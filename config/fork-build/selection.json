@@ -300,7 +300,8 @@
     },
     "38848": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/fix/queue-last-message-shortcut-20261106"
+      "ref": "refs/heads/integration/refresh-fe0e302-send-newest-38848",
+      "originalRef": "refs/heads/fix/queue-last-message-shortcut-20261106"
     }
   },
   "forkHeadSources": {
@@ -322,7 +323,7 @@
     },
     "33395": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-model-default-33395"
+      "ref": "refs/heads/integration/refresh-5d7416c-model-reset-33395"
     },
     "33362": {
       "repository": "gentslava/orca",
@@ -346,7 +347,7 @@
     },
     "34338": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-project-icons-34338"
+      "ref": "refs/heads/integration/refresh-fe0e302-project-icons-34338"
     },
     "33576": {
       "repository": "gentslava/orca",
@@ -358,7 +359,7 @@
     },
     "44452": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-mobile-child-view-44452"
+      "ref": "refs/heads/integration/refresh-5d7416c-mobile-child-view-44452"
     },
     "36593": {
       "repository": "gentslava/orca",
