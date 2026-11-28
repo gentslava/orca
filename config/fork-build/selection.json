@@ -315,7 +315,7 @@
     },
     "33383": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-live-ai-vault-33383"
+      "ref": "refs/heads/integration/refresh-3564bbc-live-history-33383"
     },
     "44451": {
       "repository": "gentslava/orca",
@@ -363,7 +363,7 @@
     },
     "36593": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-tool-disclosure-36593"
+      "ref": "refs/heads/integration/refresh-3564bbc-tool-disclosure-36593"
     },
     "33363": {
       "repository": "gentslava/orca",
@@ -371,7 +371,7 @@
     },
     "33502": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-project-order-33502"
+      "ref": "refs/heads/integration/refresh-3564bbc-project-order-33502"
     },
     "34899": {
       "repository": "gentslava/orca",
