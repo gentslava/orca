@@ -457,27 +457,6 @@ index b554c957c942d9f4feaa63781dde2be73494ed83..f79285e1532579336bde3173a215bbc7
 +export type AgentSessionPromptSuggestion = { id: string; text: string }
  
  /** Newest turn across the whole journal, including off-page long-running turns. null means no turn; older hosts omit it and clients derive from loaded rows. */
-diff --git a/src/shared/native-chat/transcript/folding/native-chat-turn-fold.ts b/src/shared/native-chat/transcript/folding/native-chat-turn-fold.ts
-index c79ece8b1c86df054f8e0394333fef156cd11a63..cc4c18ce24c6b99cbbcfc1ca299a2f3ec5e1c890 100644
---- a/src/shared/native-chat/transcript/folding/native-chat-turn-fold.ts
-+++ b/src/shared/native-chat/transcript/folding/native-chat-turn-fold.ts
-@@ -316,11 +316,9 @@ export function nativeChatHistoryTurnFold(
-       before.messages.forEach((message, index) => {
-         const at = indexes.get(message.id)
--        const turnKey = at === undefined ? undefined : input.rows[at]?.turnKey
--        if (
--          at !== undefined &&
--          turnKey !== undefined &&
--          !before.fold.foldedRows.has(index) &&
--          fold.foldedRows.has(at)
--        ) {
-+        if (at === undefined || before.fold.foldedRows.has(index) || !fold.foldedRows.has(at)) {
-+          return
-+        }
-+        const turnKey = input.rows[at]?.turnKey
-+        if (turnKey !== undefined) {
-           retained.add(turnKey)
-         }
 diff --git a/mobile/src/session/use-mobile-structured-model-default-send.test.tsx b/mobile/src/session/use-mobile-structured-model-default-send.test.tsx
 index f186b751593eb32c4f57d850be9f8a378cf0546e..0ae82b0916a28ebeed2ef4d7b6a07d6f7be52775 100644
 --- a/mobile/src/session/use-mobile-structured-model-default-send.test.tsx

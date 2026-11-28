@@ -287,7 +287,7 @@ index b67fea2542f..5b2395e33b5 100644
      }
      return super.listAvailableReleaseBuilds(channel, options)
 diff --git a/src/main/updater/lifecycle/updater-setup.ts b/src/main/updater/lifecycle/updater-setup.ts
-index c27e48b979b..43ba0bc0a6a 100644
+index c27e48b979be8677d8f63d93c4760cd9002ef996..43ba0bc0a6add1c57cfb7d7b2c23f78678b0091c 100644
 --- a/src/main/updater/lifecycle/updater-setup.ts
 +++ b/src/main/updater/lifecycle/updater-setup.ts
 @@ -22,6 +22,7 @@ import { registerAutoUpdaterHandlers } from '../updater-events'
@@ -300,7 +300,7 @@ index c27e48b979b..43ba0bc0a6a 100644
  import { sameTeamUpdateRestartScope } from './team-update-restart-record'
 @@ -98,7 +99,7 @@ export class UpdaterSetup extends UpdaterForkPreviewGuard {
    }
-
+ 
    setupAutoUpdater(mainWindow: BrowserWindow | null, opts?: UpdaterSetupOptions): void {
 -    if (this.rejectForkPreviewUpdate()) {
 +    if (!this.usesForkPreviewDownload() && this.rejectForkPreviewUpdate()) {
@@ -310,7 +310,7 @@ index c27e48b979b..43ba0bc0a6a 100644
 @@ -133,6 +134,17 @@ export class UpdaterSetup extends UpdaterForkPreviewGuard {
        return
      }
-
+ 
 +    if (this.usesForkPreviewDownload()) {
 +      const elapsed = Date.now() - (this._getLastUpdateCheckAt?.() ?? 0)
 +      if (elapsed >= AUTO_UPDATE_CHECK_INTERVAL_MS) {
@@ -327,7 +327,7 @@ index c27e48b979b..43ba0bc0a6a 100644
      // Start automatic downloads after Orca publishes the offer and finishes release checks.
 @@ -160,7 +172,7 @@ export class UpdaterSetup extends UpdaterForkPreviewGuard {
      }
-
+ 
      // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
 -    if (this.activeUpdateSource === 'release') {
 +    if (!forkMacUpdate && this.activeUpdateSource === 'release') {
@@ -337,14 +337,14 @@ index c27e48b979b..43ba0bc0a6a 100644
 @@ -257,11 +269,15 @@ export class UpdaterSetup extends UpdaterForkPreviewGuard {
        }
      })
-
+ 
 -    void this.checkForUpdateNudge()
 -    this.scheduleUpdateNudgeCheck()
 +    if (!forkMacUpdate) {
 +      void this.checkForUpdateNudge()
 +      this.scheduleUpdateNudgeCheck()
 +    }
-
+ 
      const checkDailyOnWake = () => {
 -      void this.checkForUpdateNudge()
 +      if (!forkMacUpdate) {

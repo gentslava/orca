@@ -325,7 +325,7 @@
     },
     "45437": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-quiet-chat-errors-45437"
+      "ref": "refs/heads/integration/refresh-5d7416c-claude-flagged-requests-45437"
     },
     "34338": {
       "repository": "gentslava/orca",
@@ -333,7 +333,7 @@
     },
     "33576": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-chat-retention-33576"
+      "ref": "refs/heads/integration/refresh-5d7416c-reading-position-33576"
     },
     "38963": {
       "repository": "gentslava/orca",
@@ -357,7 +357,7 @@
     },
     "34899": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-9a5a-account-quotas-34899"
+      "ref": "refs/heads/integration/refresh-5d7416c-account-quotas-34899"
     },
     "36945": {
       "repository": "gentslava/orca",
@@ -365,7 +365,7 @@
     },
     "41166": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-mobile-fallbacks-41166"
+      "ref": "refs/heads/integration/refresh-5d7416c-shared-failure-copy-41166"
     },
     "42410": {
       "repository": "gentslava/orca",
@@ -377,7 +377,7 @@
     },
     "33371": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-9a5a-usage-history-catalogs-33371"
+      "ref": "refs/heads/integration/refresh-5d7416c-usage-history-33371"
     },
     "37744": {
       "repository": "gentslava/orca",
@@ -394,6 +394,10 @@
     "48762": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/refresh-5d7416c-worker-kind-icons-48762"
+    },
+    "49959": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-5d7416c-claude-wakes-49959"
     }
   },
   "foreignHeadSources": {
