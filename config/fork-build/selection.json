@@ -108,7 +108,7 @@
     },
     {
       "number": 49959,
-      "reason": "Use the current upstream Claude wake lease and clear its wake evidence once a completion is confirmed."
+      "reason": "Keep finished Claude workers settled after a false resume. Upstream 51765 supplies the bounded monotonic wake lease, guarded running confirmations, and preserved completion details."
     },
     {
       "number": 48762,
@@ -215,14 +215,15 @@
     "41859": 42954,
     "44655": 45027,
     "44768": 44991,
-    "46187": 48573
+    "46187": 48573,
+    "49959": 51765
   },
   "reviewedUpstreamMerges": {
     "39727": {
       "head": "6fabb219837547f8fdf43c45b8d4eb4f1e963ef1",
       "merge": "c00f8448d5f4f2e3116babc29983c1c5e18c8513",
       "mergedAt": "2026-11-08T04:44:39Z",
-      "reason": "GitHub no longer serves PR metadata. The last verified release plan records the merge, whose patch matches PR 39022 and the surviving PR 39727 Git head. The relocated automation and queue readers still import directly from the owning modules."
+      "reason": "When GitHub returned HTTP 404, the verified release plan and surviving Git head established the replacement merge for PR 39022. The upstream API now confirms the same completed merge. The relocated automation and queue readers still import directly from the owning modules."
     },
     "40496": {
       "head": "187126b03eb4ec0eaaaf6f223a607db464bcb7ce",
@@ -236,7 +237,7 @@
     "38963": [34895, 36593],
     "33383": [33361],
     "33395": [33362, 44451],
-    "33502": [33361],
+    "33502": [33361, 33383],
     "33576": [44450],
     "36593": [36634],
     "46190": [48573],
@@ -375,11 +376,11 @@
     },
     "33502": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-3564bbc-project-order-33502"
+      "ref": "refs/heads/integration/refresh-b9a1-project-order-33502"
     },
     "34899": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-account-quotas-34899"
+      "ref": "refs/heads/integration/refresh-b9a1-host-quotas-34899"
     },
     "36945": {
       "repository": "gentslava/orca",
@@ -416,10 +417,6 @@
     "48762": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/refresh-5d7416c-worker-kind-icons-48762"
-    },
-    "49959": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-claude-wakes-49959"
     }
   },
   "foreignHeadSources": {
