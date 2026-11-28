@@ -661,3 +661,101 @@ index 1967b8bd38..05b805f58a 100644
  
  /** One relaunch cannot offer more chats than a profile plausibly holds. */
  export const MAX_RESTART_RESUME_SESSIONS = 512
+diff --git a/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.fixture.tsx b/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.fixture.tsx
+index d1037edbc3..87a8a1a912 100644
+--- a/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.fixture.tsx
++++ b/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.fixture.tsx
+@@ -1,7 +1,7 @@
+ import { defineFixture } from '../../../component-fixtures/component-fixture'
+ import { stubAwaitedQuestion } from '../../../component-fixtures/awaited-question-stubs'
+ import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+-import { nativeChatStructuredQuestions } from './NativeChatStructuredAsyncQuestion'
++import { nativeChatStructuredAsyncQuestion } from './NativeChatStructuredAsyncQuestion'
+ import { newestOpenStructuredAgentSessionAsyncQuestion } from '../../../../../shared/agent-session/view/structured-agent-session-async-questions'
+ import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+ 
+@@ -51,15 +51,12 @@ export const olderQuestion = defineFixture({
+   },
+   render: () => (
+     <div className="bg-background p-3">
+-      {nativeChatStructuredQuestions(
+-        // A hidden pane draws no session-link owner question, so only the async card shows.
++      {nativeChatStructuredAsyncQuestion(
+         {
+           target: { kind: 'local' },
+           agent: 'codex',
+           sessionId: 'chat-older',
+-          tabId: 'tab',
+-          isVisible: false,
+-          isFocusedGroup: false
++          tabId: 'tab'
+         },
+         { epoch: 'epoch', prompts: [], submissions: [] },
+         { messages: [NOTICE], readPhase: 'ready' },
+diff --git a/src/renderer/src/components/native-chat/queue/use-queued-message-steer-shortcuts.ts b/src/renderer/src/components/native-chat/queue/use-queued-message-steer-shortcuts.ts
+index 7f8eafbf42..cef1ed6ac0 100644
+--- a/src/renderer/src/components/native-chat/queue/use-queued-message-steer-shortcuts.ts
++++ b/src/renderer/src/components/native-chat/queue/use-queued-message-steer-shortcuts.ts
+@@ -12,9 +12,9 @@ export function useQueuedMessageSteerShortcuts({
+ }: {
+   enabled: boolean
+   editingMessageId: string | undefined
+-  inFlight: ReadonlySet<string>
+-  readInFlight: () => ReadonlySet<string>
+-  steer: (id: string) => Promise<boolean>
++  inFlight: Pick<ReadonlySet<string>, 'has'>
++  readInFlight: () => Pick<ReadonlySet<string>, 'has'>
++  steer: (id: string) => Promise<void>
+   head: QueuedMessageCard | null
+   last: QueuedMessageCard | null
+ }) {
+diff --git a/src/renderer/src/components/stats/StatsAccountQuotas.tsx b/src/renderer/src/components/stats/StatsAccountQuotas.tsx
+index 715efd5160..65117344b7 100644
+--- a/src/renderer/src/components/stats/StatsAccountQuotas.tsx
++++ b/src/renderer/src/components/stats/StatsAccountQuotas.tsx
+@@ -2,7 +2,6 @@ import { useAppStore } from '../../store'
+ import { useTranslate } from '@/i18n/use-translate'
+ import type { SettingsHostScope } from '../settings/host-scope/settings-host-scope'
+ import { resolveAccountOwner } from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
+-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+ import {
+   getUsageOwnerHostScope,
+   useAccountOwnerUsage
+@@ -10,9 +9,9 @@ import {
+ import { UsageAccountQuotas } from './UsageAccountQuotas'
+ 
+ export function StatsAccountQuotas({
+-  hostScope
++  hostTarget
+ }: {
+-  hostScope: SettingsHostScope
++  hostTarget: SettingsHostScope['target']
+ }): React.JSX.Element {
+   const t = useTranslate()
+   const localRateLimits = useAppStore((state) => state.rateLimits)
+@@ -22,11 +21,7 @@ export function StatsAccountQuotas({
+   const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
+   const openSettingsPage = useAppStore((state) => state.openSettingsPage)
+   const environments = useAppStore((state) => state.runtimeEnvironments)
+-  const selectedHost =
+-    hostScope.target.kind === 'local' && isWebClientLocation() && environments?.length === 1
+-      ? { kind: 'environment' as const, environmentId: environments[0].id }
+-      : hostScope.target
+-  const accountOwner = resolveAccountOwner(selectedHost, environments ?? [])
++  const accountOwner = resolveAccountOwner(hostTarget, environments ?? [])
+   const { rateLimits, remoteOwner, refreshRemote, accounts, accountsUnverifiable } =
+     useAccountOwnerUsage(accountOwner, localRateLimits, true)
+   return (
+diff --git a/src/renderer/src/components/stats/StatsPane.tsx b/src/renderer/src/components/stats/StatsPane.tsx
+index a71a7e2fbe..58c5aa32af 100644
+--- a/src/renderer/src/components/stats/StatsPane.tsx
++++ b/src/renderer/src/components/stats/StatsPane.tsx
+@@ -174,7 +174,7 @@ function OwnedStatsPane({
+ 
+   return (
+     <div className="@container space-y-5">
+-      {hostScope ? <StatsAccountQuotas hostScope={hostScope} /> : null}
++      <StatsAccountQuotas hostTarget={historyTarget} />
+       <div className="space-y-4">
+         <div className="flex flex-wrap items-center justify-between gap-3">
+           <h3 className="text-sm font-semibold text-foreground">
