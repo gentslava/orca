@@ -11,6 +11,14 @@
   ],
   "include": [
     {
+      "number": 33512,
+      "reason": "Keep macOS hold-to-quit with the current worker role settings and the Antigravity quota settings."
+    },
+    {
+      "number": 33417,
+      "reason": "Retain unsent drafts and queued edits with the current editor and the new tab lifecycle."
+    },
+    {
       "number": 37744,
       "reason": "Preserve owner-approved linked chat delivery with current journal storage, queued mail and worker identity checks."
     },
@@ -295,13 +303,21 @@
     }
   },
   "forkHeadSources": {
+    "33512": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-5d7416c-hold-quit-33512"
+    },
+    "33417": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-5d7416c-queued-draft-recovery-33417"
+    },
     "33383": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/refresh-a7a-live-ai-vault-33383"
     },
     "44451": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-default-picker-44451"
+      "ref": "refs/heads/integration/refresh-5d7416c-model-default-44451"
     },
     "33395": {
       "repository": "gentslava/orca",
@@ -309,7 +325,7 @@
     },
     "33362": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-queued-options-33362"
+      "ref": "refs/heads/integration/refresh-5d7416c-queued-options-33362"
     },
     "33361": {
       "repository": "gentslava/orca",
@@ -361,7 +377,7 @@
     },
     "36945": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-mobile-project-title-36945"
+      "ref": "refs/heads/integration/refresh-5d7416c-mobile-title-36945"
     },
     "41166": {
       "repository": "gentslava/orca",
