@@ -8,7 +8,14 @@ import { TabBarQuickCommandsButton } from '../tab-bar/quick-commands/TabBarQuick
 import { TabGroupPaneActionsMenu } from './panel/TabGroupPaneActionsMenu'
 import { useTabGroupWorkspaceModel } from './workspace-model/useTabGroupWorkspaceModel'
 import { closeTerminalTab } from '../terminal/tab-lifecycle/terminal-tab-actions'
-import { resolveGroupTabFromVisibleId } from './workspace-model/tab-group-visible-id'
+import {
+  resolveGroupTabFromVisibleId,
+  runGroupTabCommand
+} from './workspace-model/tab-group-visible-id'
+import {
+  workspaceStartPageForGroup,
+  workspaceAgentTourAnchor
+} from '../workspace-start/WorkspaceStartPage'
 import { getTabPaneBodyDroppableId } from './drag/useTabDragSplit'
 import type { HoveredTabInsertion } from './drag/tab-insertion'
 import { tabGroupBodyAnchorName } from './retained-pane/tab-group-body-anchor'
@@ -168,24 +175,15 @@ export default function TabGroupPanel({
         }
         closeTerminalTab(terminalId, { reason: 'user' })
       }}
-      onCloseOthers={(visibleId) => {
-        const item = resolveGroupTabFromVisibleId(model.groupTabs, visibleId)
-        if (item) {
-          commands.closeOthers(item.id)
-        }
-      }}
-      onCloseToRight={(visibleId) => {
-        const item = resolveGroupTabFromVisibleId(model.groupTabs, visibleId)
-        if (item) {
-          commands.closeToRight(item.id)
-        }
-      }}
-      onCloseToLeft={(visibleId) => {
-        const item = resolveGroupTabFromVisibleId(model.groupTabs, visibleId)
-        if (item) {
-          commands.closeToLeft(item.id)
-        }
-      }}
+      onCloseOthers={(visibleId) =>
+        runGroupTabCommand(model.groupTabs, visibleId, commands.closeOthers)
+      }
+      onCloseToRight={(visibleId) =>
+        runGroupTabCommand(model.groupTabs, visibleId, commands.closeToRight)
+      }
+      onCloseToLeft={(visibleId) =>
+        runGroupTabCommand(model.groupTabs, visibleId, commands.closeToLeft)
+      }
       onNewTerminalTab={commands.newTerminalTab}
       onNewTerminalWithShell={commands.newTerminalWithShell}
       onNewBrowserTab={commands.newBrowserTab}
@@ -366,14 +364,17 @@ export default function TabGroupPanel({
         className="relative flex-1 min-h-0 overflow-hidden"
         style={bodyAnchorStyle}
       >
-        {/* Why: the empty anchor places the agent-sessions tip in terminal-area content. */}
-        {isFocused ? (
-          <div
-            className="pointer-events-none absolute inset-x-0 top-1/4 h-px"
-            data-contextual-tour-target="workspace-agent-terminal-tip"
-            data-active-content-type={activeTab?.contentType}
-          />
-        ) : null}
+        {workspaceAgentTourAnchor(isFocused, activeTab?.contentType)}
+        {workspaceStartPageForGroup(
+          isVisible &&
+            !showsSplitLanding &&
+            !activeTab &&
+            !model.groupTabs.length &&
+            !clientHostedRows.length,
+          worktreeId,
+          groupId,
+          commands
+        )}
         {activeTab && toVisibleTabType(activeTab.contentType) === 'editor' && (
           // Why: capture the drop before Monaco so the file opens as a tab here.
           <div ref={attachEditorFileDropOwner} className="absolute inset-0 flex min-h-0 min-w-0">

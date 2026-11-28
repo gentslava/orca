@@ -49,14 +49,20 @@ let historyAccounts: ProviderAccountsSnapshot | null = null
 vi.mock('../../store', () => ({
   useAppStore: (selector: (state: Partial<AppState>) => unknown) => selector(store)
 }))
-vi.mock('../status-bar/usage/use-owner-usage-rate-limits', () => ({
-  useOwnerUsageRateLimits: () => ({
+vi.mock('../status-bar/usage/use-owner-usage-rate-limits', () => {
+  const useUsage = () => ({
     rateLimits: quota,
+    accounts: null,
+    accountsUnverifiable: false,
     remoteOwner: { environmentId: 'remote', label: 'Build server' },
     refreshRemote: noop
-  }),
-  getUsageOwnerHostScope: () => ({ kind: 'environment', environmentId: 'remote' })
-}))
+  })
+  return {
+    useOwnerUsageRateLimits: useUsage,
+    useAccountOwnerUsage: useUsage,
+    getUsageOwnerHostScope: () => ({ kind: 'environment', environmentId: 'remote' })
+  }
+})
 vi.mock('./use-usage-history', () => ({
   useUsageHistory: () => ({
     sources,
