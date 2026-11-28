@@ -18,6 +18,8 @@ function writeNoticeSentences(t: Translate): Record<AgentSessionWriteNoticeSente
     notDoneStop: () => t('session.writeNotice.notDoneStop', "The agent wasn't stopped."),
     notDoneStopTask: () =>
       t('session.writeNotice.notDoneStopTask', "The background task wasn't stopped."),
+    notDoneBackgroundTask: () =>
+      t('session.writeNotice.notDoneBackgroundTask', "Couldn't move the task to the background."),
     notDoneStopTasks: () =>
       t('session.writeNotice.notDoneStopTasks', "The background tasks weren't stopped."),
     notDoneAnswer: () => t('session.writeNotice.notDoneAnswer', 'Your answer was not sent.'),
