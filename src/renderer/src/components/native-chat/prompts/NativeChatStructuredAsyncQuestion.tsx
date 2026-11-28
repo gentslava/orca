@@ -1,3 +1,4 @@
+import { sessionLinkOwnerQuestion } from '../SessionLinkOwnerQuestion'
 import { asyncQuestionSourceScope } from '../../../../../shared/native-chat/input/native-chat-ask'
 import { structuredAgentSessionHostKey } from '../../../runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import type { NativeChatStructuredViewProps } from '../native-chat-view-types'
@@ -140,8 +141,11 @@ function NativeChatHostAsyncQuestion({
   return <NativeChatStructuredAsyncQuestion {...props} skip={skip} />
 }
 
-export function nativeChatStructuredAsyncQuestion(
-  props: Pick<NativeChatStructuredViewProps, 'target' | 'agent' | 'sessionId' | 'tabId'>,
+export function nativeChatStructuredQuestions(
+  props: Pick<
+    NativeChatStructuredViewProps,
+    'target' | 'agent' | 'sessionId' | 'tabId' | 'isVisible' | 'isFocusedGroup'
+  >,
   controller: Pick<
     ReturnType<typeof useStructuredAgentSession>,
     'epoch' | 'prompts' | 'submissions'
@@ -153,24 +157,27 @@ export function nativeChatStructuredAsyncQuestion(
   const { agent, sessionId } = props
   const { epoch } = controller
   return (
-    <NativeChatHostAsyncQuestion
-      target={props.target}
-      sessionId={sessionId}
-      paneKey={chatPaneKey(sessionId)}
-      session={session}
-      submissions={controller.submissions}
-      send={transport.send}
-      sendFollowUp={transport.sendFollowUp}
-      queuedCards={submits.queuedMessages.cards}
-      blocked={controller.prompts[0] != null}
-      sourceKey={JSON.stringify([
-        'journal',
-        structuredAgentSessionHostKey(props.target),
-        agent,
-        sessionId,
-        epoch
-      ])}
-      sourceScope={asyncQuestionSourceScope({ kind: 'journal', agent, sessionId, epoch })}
-    />
+    <>
+      <NativeChatHostAsyncQuestion
+        target={props.target}
+        sessionId={sessionId}
+        paneKey={chatPaneKey(sessionId)}
+        session={session}
+        submissions={controller.submissions}
+        send={transport.send}
+        sendFollowUp={transport.sendFollowUp}
+        queuedCards={submits.queuedMessages.cards}
+        blocked={controller.prompts[0] != null}
+        sourceKey={JSON.stringify([
+          'journal',
+          structuredAgentSessionHostKey(props.target),
+          agent,
+          sessionId,
+          epoch
+        ])}
+        sourceScope={asyncQuestionSourceScope({ kind: 'journal', agent, sessionId, epoch })}
+      />
+      {sessionLinkOwnerQuestion(props)}
+    </>
   )
 }
