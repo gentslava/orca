@@ -814,7 +814,7 @@ index aa9c3dba17..721f4f5db3 100644
  import { createBundleServer, readShellCsp } from '../preview/mobile-web-app-render-harness.mjs'
  
 diff --git a/mobile/src/i18n/en-runtime-required.json b/mobile/src/i18n/en-runtime-required.json
-index 02c9a1a7b6..a2ffb18222 100644
+index 1000288c1a..f73f73164e 100644
 --- a/mobile/src/i18n/en-runtime-required.json
 +++ b/mobile/src/i18n/en-runtime-required.json
 @@ -1,13 +1,4 @@
@@ -842,20 +842,20 @@ index 02c9a1a7b6..a2ffb18222 100644
        "ran_one": "Ran {{count}} subagent",
        "ran_other": "Ran {{count}} subagents",
 diff --git a/mobile/src/i18n/locales/en.json b/mobile/src/i18n/locales/en.json
-index 81d489bab8..02d185363d 100644
+index 8a53d20eaa..128ca0ce81 100644
 --- a/mobile/src/i18n/locales/en.json
 +++ b/mobile/src/i18n/locales/en.json
-@@ -484,7 +484,8 @@
-       "showDetails": "Show details",
+@@ -539,7 +539,8 @@
        "loading": "Loading agent sessions…",
        "showAllAgents": "Show all agents",
+       "needsNewerOrca": "Agent history needs a newer version.",
 -      "conversationUnavailable": "This conversation's history is unavailable on this host."
 +      "conversationUnavailable": "This conversation's history is unavailable on this host.",
 +      "emptyScope": "No past agent sessions in this scope."
      },
      "resumeTarget": {
        "runtimeUnavailable": "Resume from history is not available in runtime-hosted workspaces.",
-@@ -890,7 +891,8 @@
+@@ -945,7 +946,8 @@
        "moreActions": "More actions",
        "automations": "Automations",
        "sharedLinks": "Shared links",
@@ -865,7 +865,7 @@ index 81d489bab8..02d185363d 100644
      },
      "deleteConfirm": {
        "changes_one": "{{count}} uncommitted change",
-@@ -4421,6 +4423,9 @@
+@@ -4475,6 +4477,9 @@
      },
      "tool": {
        "activity": "Activity"
