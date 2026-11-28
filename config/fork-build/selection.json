@@ -304,13 +304,15 @@
     "38848": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/refresh-b9a1-send-newest-38848",
+      "integrationBase": "e2f7818c52bcba8e6c9849bb571686f63f032b06",
       "originalRef": "refs/heads/fix/queue-last-message-shortcut-20261106"
     }
   },
   "forkHeadSources": {
     "41381": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-b9a1-pinned-effort-41381"
+      "ref": "refs/heads/integration/refresh-b9a1-pinned-effort-41381",
+      "integrationBase": "8cf683bca4f3050df915e8c40f64ea607fcba4e5"
     },
     "33512": {
       "repository": "gentslava/orca",
@@ -406,7 +408,8 @@
     },
     "37744": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-b9a1-session-links-37744"
+      "ref": "refs/heads/integration/refresh-b9a1-session-links-37744",
+      "integrationBase": "219c1ab4a74fce193456fc5e339fba618267dd8c"
     },
     "50365": {
       "repository": "gentslava/orca",

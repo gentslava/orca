@@ -54,6 +54,8 @@ A metadata 404 triggers source review. Check `git ls-remote https://github.com/s
 
 ## Compose and diagnose
 
+When a selected fork or retained head was adapted in a checkout containing other chosen features, record its reviewed `integrationBase` in that source entry. Use the full commit SHA of the tested parent tree and inspect `git diff BASE HEAD` before updating the registry. The planner verifies the base is an ancestor of the frozen head and applies that delta. A conflict returns to review with the same base. The plan still records the head SHA, the reviewed base, and the upstream snapshot.
+
 Use a fresh output directory for each run. These commands run from the configuration checkout and require no application dependencies.
 
 ```sh

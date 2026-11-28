@@ -35,7 +35,8 @@ function validBranchSource(source) {
     typeof source.ref === 'string' &&
     source.ref.startsWith('refs/heads/') &&
     !source.ref.includes(':') &&
-    !/[\r\n]/.test(source.ref)
+    !/[\r\n]/.test(source.ref) &&
+    (source.integrationBase === undefined || /^[a-f0-9]{40}$/.test(source.integrationBase))
   )
 }
 
