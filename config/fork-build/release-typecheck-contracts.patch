@@ -1256,3 +1256,55 @@ index 55ec152085..8d1167e674 100644
  vi.mock('./use-usage-history', () => ({
    useUsageHistory: () => ({
      sources,
+diff --git a/mobile/src/session/floating-workspace.ts b/mobile/src/session/floating-workspace.ts
+index 4345092168..c9360bc45a 100644
+--- a/mobile/src/session/floating-workspace.ts
++++ b/mobile/src/session/floating-workspace.ts
+@@ -13,6 +13,11 @@ export function isFloatingWorkspaceWorktreeId(worktreeId: string | null | undefi
+   return worktreeId === FLOATING_WORKSPACE_WORKTREE_ID
+ }
+ 
++// Exempt synthetic ids from missing-workspace checks: no managed host catalog can ever list them.
++export function isSyntheticWorkspaceRoute(worktreeId: string): boolean {
++  return worktreeId.startsWith('folder:') || isFloatingWorkspaceWorktreeId(worktreeId)
++}
++
+ // Seed name in the route before session tabs load.
+ export function floatingWorkspaceSessionPath(hostId: string | undefined): string {
+   return `/h/${hostId}/session/${FLOATING_WORKSPACE_WORKTREE_ID}?name=${encodeURIComponent(getFloatingWorkspaceTitle(translate))}`
+diff --git a/mobile/src/session/synthetic-workspace-route.ts b/mobile/src/session/synthetic-workspace-route.ts
+deleted file mode 100644
+index b731ad8da3..0000000000
+--- a/mobile/src/session/synthetic-workspace-route.ts
++++ /dev/null
+@@ -1,6 +0,0 @@
+-import { isFloatingWorkspaceWorktreeId } from './floating-workspace'
+-
+-// Exempt synthetic ids from missing-workspace checks: no managed host catalog can ever list them.
+-export function isSyntheticWorkspaceRoute(worktreeId: string): boolean {
+-  return worktreeId.startsWith('folder:') || isFloatingWorkspaceWorktreeId(worktreeId)
+-}
+diff --git a/mobile/src/session/use-missing-worktree-bounce.ts b/mobile/src/session/use-missing-worktree-bounce.ts
+index 6b73fbd734..c91d575389 100644
+--- a/mobile/src/session/use-missing-worktree-bounce.ts
++++ b/mobile/src/session/use-missing-worktree-bounce.ts
+@@ -1,5 +1,5 @@
+ import { useEffect, useRef } from 'react'
+-import { isSyntheticWorkspaceRoute } from './synthetic-workspace-route'
++import { isSyntheticWorkspaceRoute } from './floating-workspace'
+ import type { WorktreeShowResolution } from '../worktree/navigation/worktree-show-resolution'
+ 
+ export function shouldBounceMissingWorktree(
+diff --git a/mobile/src/source-control/changes/use-mobile-source-control-loaders.ts b/mobile/src/source-control/changes/use-mobile-source-control-loaders.ts
+index 722785a53b..c4fb039f62 100644
+--- a/mobile/src/source-control/changes/use-mobile-source-control-loaders.ts
++++ b/mobile/src/source-control/changes/use-mobile-source-control-loaders.ts
+@@ -8,7 +8,7 @@ import type { HostInstance } from 'react-native'
+ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
+ import type { ConnectionState } from '../../transport/connection/connection-state'
+ import { useWorkspaceExecutionHost } from '../../navigation/workspace-execution-host'
+-import { isSyntheticWorkspaceRoute } from '../../session/synthetic-workspace-route'
++import { isSyntheticWorkspaceRoute } from '../../session/floating-workspace'
+ import { defineHostQuery, readHostQueryLive, useHostQuery } from '../../query/host-query'
+ import { hostScreenState } from '../../query/host-query-screen-state'
+ import { useLastShownData } from '../../query/use-last-shown-data'
