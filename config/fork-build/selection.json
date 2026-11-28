@@ -305,6 +305,10 @@
     }
   },
   "forkHeadSources": {
+    "41381": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-fe0e302-pinned-effort-41381"
+    },
     "33512": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/refresh-5d7416c-hold-quit-33512"
@@ -339,7 +343,7 @@
     },
     "34895": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-child-chat-history-34895"
+      "ref": "refs/heads/integration/refresh-3564bbc-child-history-34895"
     },
     "45437": {
       "repository": "gentslava/orca",
