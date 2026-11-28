@@ -1,5 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { recomputeOn } from '../../../../hooks/recompute-on'
+import type { SessionOptionDescriptor } from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
+import { isStructuredAgentSessionComposerCommand } from '../../../../../../src/shared/agent-session/view/structured-agent-session-composer'
 import type { AgentSessionSlashCommand } from '../../../../../../src/shared/agent-session/agent-session-wire'
 import type { StructuredAgentId } from '../../../../../../src/shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 
@@ -23,6 +25,8 @@ import { structuredSessionOperationId } from '../../agent-session/structured-ses
 import { isSlashCommandDraft } from '../../../../../../src/shared/native-chat/input/commands/native-chat-slash-commands'
 import { UNCONFIRMED_SEND_RESTORED_MESSAGE } from './use-mobile-native-chat-unconfirmed-sends'
 
+const EMPTY_OPTIONS: readonly SessionOptionDescriptor[] = []
+
 export function useMobileStructuredNativeChatSendBridge(args: {
   agent: StructuredAgentId | undefined
   sessionCommands?: readonly AgentSessionSlashCommand[]
@@ -34,6 +38,8 @@ export function useMobileStructuredNativeChatSendBridge(args: {
     skills?: readonly AgentJournalSkillRef[],
     intent?: MobileNativeChatSendIntent
   ) => Promise<MobileNativeChatSendOutcome>
+  isModelWritePending?: () => boolean
+  optionSnapshot?: readonly SessionOptionDescriptor[]
   captureSendOrigin: (text: string) => MobileNativeChatSendOrigin | null
   clearDraftForSend: (origin: MobileNativeChatSendOrigin, text: string) => void
   restoreRejectedDraft: (
@@ -59,6 +65,8 @@ export function useMobileStructuredNativeChatSendBridge(args: {
     captureSendOrigin,
     clearDraftForSend,
     holdUnconfirmed,
+    isModelWritePending,
+    optionSnapshot = EMPTY_OPTIONS,
     onSendError,
     restoreRejectedDraft,
     sendStructured,
@@ -77,6 +85,15 @@ export function useMobileStructuredNativeChatSendBridge(args: {
             _sentAt?: number,
             intent?: MobileNativeChatSendIntent
           ): Promise<MobileNativeChatSendOutcome> => {
+            const isHostCommand = isStructuredAgentSessionComposerCommand(
+              text,
+              agent,
+              optionSnapshot
+            )
+            if (!isHostCommand && isModelWritePending?.()) {
+              onSendError('Message not sent (model selection is still updating)')
+              return 'rejected'
+            }
             const origin = captureSendOrigin(text.trimEnd())
             if (!origin) {
               onSendError('Message not sent (disconnected)')
@@ -145,6 +162,8 @@ export function useMobileStructuredNativeChatSendBridge(args: {
       captureSendOrigin,
       clearDraftForSend,
       holdUnconfirmed,
+      isModelWritePending,
+      optionSnapshot,
       onSendError,
       restoreRejectedDraft,
       sendStructured,
