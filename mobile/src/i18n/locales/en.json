@@ -483,7 +483,8 @@
       "hideDetails": "Hide details",
       "showDetails": "Show details",
       "loading": "Loading agent sessions…",
-      "showAllAgents": "Show all agents"
+      "showAllAgents": "Show all agents",
+      "conversationUnavailable": "This conversation's history is unavailable on this host."
     },
     "resumeTarget": {
       "runtimeUnavailable": "Resume from history is not available in runtime-hosted workspaces.",
@@ -958,7 +959,6 @@
       "agentActivitySortDescription": "Agents that need attention, then most recent activity.",
       "manualWorkspaceOrderDescription": "Drag workspaces to arrange them within each group.",
       "manualProjectOrderDescription": "Drag projects to arrange them",
-      "recentProjectOrderDescription": "Most recent workspace activity",
       "detailed": "Detailed",
       "compact": "Compact",
       "fullList": "Full list",
@@ -983,7 +983,10 @@
       "searchProjectsPlaceholder": "Search projects…",
       "searchProjects": "Search projects",
       "hover": "Hover",
-      "agentActivityLayout": "Agent activity layout"
+      "agentActivityLayout": "Agent activity layout",
+      "frequent": "Frequently used",
+      "frequentProjectOrderDescription": "Most project openings by you",
+      "recentProjectOpeningDescription": "Most recently opened by you"
     },
     "workspaceOptionsSheet": {
       "projects": "Projects",
@@ -1030,6 +1033,10 @@
       "thisServer": "this server",
       "keepReachable": "Keep {{server}} reachable",
       "evenWhenAsleep": "Even when {{desktop}} sleeps"
+    },
+    "project": {
+      "unpin": "Unpin project",
+      "pin": "Pin project"
     }
   },
   "webShell": {
@@ -3427,7 +3434,9 @@
       "disconnected": "Attach failed (disconnected)",
       "permissionDenied": "Photo permission denied",
       "imageTooLarge": "Image too large to attach",
-      "attachFailed": "Attach failed"
+      "attachFailed": "Attach failed",
+      "mediaUnavailable": "Media attachments unavailable here",
+      "capacityReached": "Attachment capacity reached"
     },
     "ask": {
       "send": "Send",
@@ -3492,10 +3501,13 @@
       "onAttach": "Applies when the chat attaches",
       "heldPickRefused": "{{picked}} isn't available in this chat. Kept {{kept}}.",
       "searchModels": "Search models",
-      "noModelsMatch": "No models match “{{query}}”"
+      "noModelsMatch": "No models match “{{query}}”",
+      "futureMessages": "Choices apply to future messages.",
+      "workingWithDescription": "Agent is working. {{description}}"
     },
     "sessionOptionRows": {
       "defaultMarker": "Default",
+      "defaultModelUnreported": "Default model not reported",
       "notReportedMarker": "Not reported",
       "moreModels": "More models",
       "fewerModels": "Fewer models"
@@ -3553,6 +3565,8 @@
       "permissionAppliesNextMessage": "{{saved}} applies to your next message; running {{active}}",
       "permissionAppliesNextMessageCompact": "{{saved}} · next message",
       "permissionAppliesNextMessageTiming": "Applies next message · running {{active}}",
+      "defaultModel": "Default",
+      "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works.",
       "modelsLoading": "Loading models…",
       "signInForModels": "Sign in to see the models you can use."
     },
@@ -3618,7 +3632,11 @@
     "nativeChatProse": {
       "attachedImage": "Attached image",
       "image": "image",
-      "openImageHint": "Opens the image full size"
+      "openImageHint": "Opens the image full size",
+      "loadingImage": "Loading image",
+      "imageUnavailable": "Image unavailable",
+      "retryImageHint": "Tries to load it again",
+      "retryImage": "Image unavailable — tap to retry"
     },
     "nativeChatToolLine": {
       "durationSeconds": "{{seconds}}s",
@@ -3649,7 +3667,12 @@
       "triedFetch": "Tried to fetch",
       "searchingWeb": "Searching the web",
       "searchedWeb": "Searched the web",
-      "triedSearchWeb": "Tried to search the web"
+      "triedSearchWeb": "Tried to search the web",
+      "input": "Input",
+      "output": "Output",
+      "copyInput": "Copy input",
+      "showFullInput": "Show full input",
+      "inputUnavailable": "Input is not available in this transcript."
     },
     "nativeChatUserMessageFold": {
       "showLess": "Show less",
@@ -4377,6 +4400,9 @@
       "always": "Always allow {{server}}",
       "deny": "Deny",
       "thisServer": "this server"
+    },
+    "tool": {
+      "activity": "Activity"
     }
   },
   "sourceControl": {
@@ -8574,6 +8600,9 @@
       "show": "Show",
       "workers": "Workers"
     }
+  },
+  "workspaceOptions": {
+    "recentActivity": "Most recent workspace activity"
   },
   "sidebar": {
     "cardSlot": {
