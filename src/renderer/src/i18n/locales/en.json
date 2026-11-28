@@ -321,6 +321,9 @@
       "detailsRow": "Details row",
       "workspaceUnread": "Unread in this workspace",
       "unreadTab": "Unread tab"
+    },
+    "projectOrder": {
+      "saveFailed": "Could not save project order"
     }
   },
   "app": {
@@ -1022,6 +1025,13 @@
       "uiZoom": {
         "zoomOut": "Zoom out",
         "zoomIn": "Zoom in"
+      },
+      "holdQuit": {
+        "title": "Hold ⌘Q while agents are working",
+        "description": "Hold for about a second to quit during active work. When agents finish, a quick press quits normally.",
+        "keyword": {
+          "quit": "quit"
+        }
       }
     },
     "browser": {
@@ -1348,6 +1358,48 @@
       "codexRemoveHome": "Orca deletes this account's Codex folder on {{host}}, including its sign-in and MCP logins. This cannot be undone. If it is selected, the next Codex you start uses System default.",
       "claudeRemoveProfile": "Orca deletes this account's own Claude folder and the sign-in saved in it on {{host}}. Your System default login and chat history shared with it stay. If it is selected, the next Claude you start uses System default."
     },
+    "orchestration": {
+      "roles": {
+        "modelsUnavailable": "No models reported by this host.",
+        "unavailable": "Unavailable",
+        "notListed": "Not listed",
+        "checking": "Checking…",
+        "refreshingModels": "Refreshing models…",
+        "agent": "Agent",
+        "unconfigured": "Not configured",
+        "model": "Model",
+        "agentDefault": "Agent default",
+        "effort": "Reasoning effort",
+        "fast": "Fast",
+        "on": "On",
+        "off": "Off",
+        "title": "Worker roles",
+        "description": "Choose which agent handles each role, with a model and reasoning level for each. These profiles are saved on this Orca host.",
+        "catalog": "Agents keep their configured commands and permissions. Fast availability depends on the provider, account and workspace.",
+        "clear": "Clear profile",
+        "new": "Add a role",
+        "add": "Add",
+        "nameHint": "Use lowercase letters, digits and hyphens. Select an agent to save the role.",
+        "search": "Configure research, implementation and review agents, models, reasoning effort and Fast.",
+        "research": "Research",
+        "implementation": "Implementation",
+        "review": "Review",
+        "keyword": {
+          "role": "role",
+          "profile": "profile",
+          "research": "research",
+          "implementation": "implementation",
+          "review": "review",
+          "model": "model",
+          "effort": "effort",
+          "fast": "fast",
+          "provider": "provider"
+        },
+        "modelsFailed": "Could not load models.",
+        "modelErrorDetails": "Details",
+        "retryModels": "Retry"
+      }
+    },
     "sourceControl": {
       "gitOperationInAnotherWorkspace": "Git operation running elsewhere",
       "remoteOperationInAnotherWorkspace": "Another workspace is running a Git operation, such as push, pull, or force push. Wait for it to finish before using this action, so the two operations don't overlap.",
@@ -1610,7 +1662,9 @@
     "repository": {
       "iconPickErrors": {
         "notPng": "Repo icons must be PNG files.",
-        "tooLarge": "Repo icon image must be 256KB or smaller."
+        "tooLarge": "Repo icon image must be 256KB or smaller.",
+        "unsupportedImage": "Choose a PNG, JPEG, SVG, WebP, GIF, BMP, ICO or AVIF image.",
+        "sourceTooLarge": "Repo icon image must be 10MB or smaller."
       }
     },
     "bots": {
@@ -3594,9 +3648,6 @@
       }
     },
     "components": {
-      "railPage": {
-        "closeSearch": "Close search"
-      },
       "hostPicker": {
         "searchHosts": "Search hosts…",
         "noHostsMatch": "No hosts match.",
@@ -6757,7 +6808,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "Usage analytics provider: {{value0}}",
-          "c79f073d4c": "Usage Analytics",
           "a58aba506f": "PRs created",
           "1c96f433e2": "Time agents worked",
           "9dbec9e675": "Agents spawned",
@@ -6770,25 +6820,7 @@
           "trackingSince": "Tracking since {{value0}}"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "Providers",
-          "70f36452d4": "Cache share",
-          "327603fe8b": "Active days",
-          "0eaf937335": "Est. cost",
-          "3887b94ce5": "Total tokens",
-          "2d13e57f72": "Enable OpenCode",
-          "2f1ee2878b": "Enable Codex",
-          "0ea0cae435": "Enable Claude",
-          "6c00c46815": "Enable a provider to scan local agent logs and build the combined token ledger.",
-          "49405ccc8d": "Start tracking tokens",
-          "ca6bc5fded": "Refresh",
-          "e06d1baf5c": "Refresh usage overview",
-          "c760c481c5": "Usage Overview",
-          "55c910f4f1": "- some model prices are unavailable",
-          "enableMuse": "Enable Muse",
-          "noLocalUsageYet": "No local Claude, Codex, OpenCode, or Muse usage found yet. The overview will populate after the next agent session writes token logs.",
-          "providersEnabledWithData": "{{enabled}} enabled - {{withData}} with data",
-          "sessionCount_one": "{{formatted}} session",
-          "sessionCount_other": "{{formatted}} sessions"
+          "3887b94ce5": "Total tokens"
         },
         "share": {
           "card": {
@@ -10270,10 +10302,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "Use {{value0}} repo color",
           "useRepoIcon": "Use {{value0}} repo icon",
-          "fde066a63b": "PNG uploads must be 256KB or smaller.",
+          "fde066a63b": "PNG, JPEG, SVG, WebP, GIF, BMP, ICO or AVIF. Up to 10MB and 32 megapixels.",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "Upload PNG",
+          "381b4844fd": "Upload image",
           "7da623abcc": "Used by default — GitHub always provides one, even when the owner hasn't set a custom image.",
           "c490787d24": "Emoji",
           "b2d7fd2116": "Icon",
@@ -10298,6 +10330,7 @@
           "defaultIcon": "Default",
           "cc76342291": "Use GitHub avatar",
           "43bf3709dd": "Repo icon",
+          "imageTooLarge": "Image exceeds the 10MB or 32-megapixel limit.",
           "autoColor": "Automatic color (kept distinct from other projects)",
           "lettersDescription": "Letters “{{text}}”"
         },
@@ -11510,6 +11543,15 @@
             "96e32c1118": "MiniMax usage",
             "e8d2710689": "Muse usage",
             "aff6e6afdf": "IDE font",
+            "sidebarView": {
+              "title": "Sidebar view",
+              "description": "What the left sidebar lists: projects and their workspaces, or agent sessions by project.",
+              "sessions": "sessions",
+              "chats": "chats",
+              "conversations": "conversations",
+              "projects": "projects",
+              "workspaces": "workspaces"
+            },
             "statusBarMemory": {
               "title": "Show memory in status bar",
               "description": "Show Orca’s app memory next to the Resource Manager icon. Updates every 30 seconds while the window is focused."
@@ -16963,7 +17005,6 @@
           "githubAvatar": "GitHub avatar",
           "websiteIcon": "Website icon",
           "fetchIcon": "Fetch",
-          "uploadTooLarge": "Over 256 KB",
           "options": "Options"
         }
       },
@@ -21048,6 +21089,9 @@
         "noWslDistros": "No WSL distros found",
         "wslDistro": "WSL distro",
         "wslDistroHint": "A Linux distro on this PC"
+      },
+      "railPage": {
+        "closeSearch": "Close search"
       }
     },
     "i18n": {
@@ -21687,7 +21731,6 @@
         "imageAttachAgainLabel": "Attach again",
         "pastedImageNotKeptLabel": "Not kept",
         "imageNumber": "Image #{{number}}",
-        "imageReferenceMissing": "Image removed",
         "imagePasteFailed": "Image paste failed.",
         "imageSaving": "Saving pasted image…",
         "worktreeNotReady": "Worktree not ready — try again in a moment.",
@@ -21703,6 +21746,8 @@
         "chooseInAgentPicker": "Choose in agent picker…",
         "searchModels": "Search models…",
         "noModelsMatch": "No models match your search.",
+        "defaultModel": "Default",
+        "defaultModelDescription": "Use the agent's configured model",
         "toggleOption": "Toggle {{value0}}",
         "pillAccessibleName": "{{value0}} {{value1}}",
         "sentNotConfirmed": "Sent to the agent — not confirmed",
@@ -21780,8 +21825,13 @@
         "permissionAppliesNextMessage": "{{saved}} applies to your next message; currently using {{active}}",
         "modelAndEffortValue": "{{model}} · {{effort}}",
         "modelAndEffort": "Model and effort",
+        "nextTurnOptionsLabel": "Next turn: {{options}}",
+        "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works.",
+        "steerUnavailable": "This host cannot send drafts immediately yet. Update Orca on this host, or change the Enter action in Chat settings.",
+        "queueUnavailable": "This host cannot queue drafts yet. Update Orca on this host; your draft has been kept.",
         "modelsLoading": "Loading models…",
-        "signInForModels": "Sign in to see the models you can use."
+        "signInForModels": "Sign in to see the models you can use.",
+        "imageReferenceMissing": "Image removed"
       },
       "tool": {
         "exitCode": "exit {{value0}}",
@@ -21877,7 +21927,8 @@
         "runBrowser_one": "Used the browser {{count}} time",
         "runPlan_one": "Updated the plan {{count}} time",
         "runLiveBrowser_one": "Using the browser {{count}} time",
-        "runLivePlan_one": "Updating the plan {{count}} time"
+        "runLivePlan_one": "Updating the plan {{count}} time",
+        "activity": "Activity"
       },
       "providerFrame": {
         "byteCount_one": "{{count}} byte",
@@ -24642,6 +24693,7 @@
         "removing": "Removing…"
       }
     },
+    "tab-bar": {},
     "notes": {
       "sendButton": {
         "sendCommentsToAgent_one": "Send {{count}} comment to an agent",
@@ -24744,7 +24796,11 @@
       "openActivity": "View activity",
       "closeActivity": "Turn off activity view",
       "projects": "Projects",
-      "workspaces": "Workspaces"
+      "workspaces": "Workspaces",
+      "loadingChatAgents": "Loading chat agents…",
+      "noChatAgents": "No chat agents available on this host",
+      "activity": "Activity",
+      "sessions": "Sessions"
     }
   },
   "runtimeRpc": {
@@ -27300,6 +27356,123 @@
       "events_other": "{{count}} events",
       "sessions_other": "{{count}} sessions",
       "turns_other": "{{count}} turns"
+    },
+    "usage": {
+      "localHost": "This device",
+      "history": {
+        "detail": "History detail",
+        "providerDetails": "Original provider view",
+        "providerDetailsScope": "This provider view has its own period and project filters. Account filters above apply to the historical ledger.",
+        "title": "Historical usage",
+        "owner": "{{host}} · Recorded agent logs",
+        "refresh": "Refresh historical usage",
+        "ownerUnavailable": "Historical usage is unavailable from {{host}}. Check the host connection and update it if it does not support historical usage.",
+        "empty": "No recorded usage matches this selection. Enable a provider, refresh its scan, or change the filters."
+      },
+      "activity": {
+        "title": "Local Orca activity · since first launch",
+        "scope": "Local Orca events only. These counters use a different source and lifetime period from the historical log scan."
+      },
+      "refresh": "Refresh",
+      "breakdown": {
+        "total": "Share of {{total}} selected tokens"
+      },
+      "daily": {
+        "title": "Daily usage",
+        "metric": "Chart metric",
+        "cost": "API estimate",
+        "description": "Select a day to inspect its usage. Days without recorded usage are shown at zero.",
+        "partialCost": "Some usage has no recorded price. The chart shows the priced portion; * marks a partial estimate. This is not a billing statement.",
+        "inspect": "{{day}}: {{tokens}} tokens",
+        "inspectCost": "{{day}}: {{cost}} API-equivalent estimate",
+        "providers": "Provider series",
+        "unpriced": "Price unavailable"
+      },
+      "tokens": "Tokens",
+      "unknown": "Unknown",
+      "accounts": {
+        "title": "By account · tokens / API estimate"
+      },
+      "models": {
+        "title": "By model · tokens / API estimate"
+      },
+      "projects": {
+        "title": "By project · tokens / API estimate"
+      },
+      "session": {
+        "unavailable": "Session attribution unavailable",
+        "multipleProjects": "Multiple projects",
+        "multipleModels": "Multiple models",
+        "title": "Session drilldown",
+        "description": "Tokens match the selected period, account, provider, model, project and day. Select the last recorded day to inspect a session.",
+        "lastDay": "Last recorded day",
+        "activity": "Events / turns",
+        "input": "All input",
+        "output": "Output",
+        "showMore": "Show more sessions",
+        "estimate": "API-equivalent estimate: {{cost}}",
+        "legacy": "Some cached rows have no session attribution. Their tokens remain in the ledger; a new scan rebuilds session detail from available logs.",
+        "lifetime": "Some session rows show lifetime totals because period attribution is unavailable. Refresh the scan to rebuild their detail."
+      },
+      "account": {
+        "multiple": "Multiple accounts",
+        "coverage": "{{tokens}} tokens across {{rows}} rows have unknown account ownership and are excluded from named-account totals. Shared history and older records cannot be assigned from the current login.",
+        "unknown": "Unknown account",
+        "recorded": "Recorded account {{id}}"
+      },
+      "filter": {
+        "project": "Project",
+        "model": "Model",
+        "search": "Search {{filter}}…",
+        "noMatches": "No matches",
+        "period": "History period",
+        "provider": "Provider",
+        "allProviders": "All providers",
+        "account": "Account",
+        "allAccounts": "All accounts",
+        "allModels": "All models",
+        "allProjects": "All projects",
+        "scope": "Project scope",
+        "allLocal": "All local projects",
+        "orca": "Orca projects and folders",
+        "clearDay": "{{day}} · Clear day filter"
+      },
+      "period": {
+        "7d": "7 days",
+        "30d": "30 days",
+        "90d": "90 days",
+        "all": "All time"
+      },
+      "estimate": {
+        "partial": "Partial API-equivalent estimate",
+        "title": "API-equivalent estimate",
+        "calculation": "How these figures are calculated",
+        "explanation": "Dollar amounts are API-equivalent estimates from token logs, not subscription charges or billed spend. Unavailable model prices are excluded; OpenCode cost telemetry and Muse pricing are not treated as billing sources.",
+        "unpriced": "{{tokens}} tokens have no API price estimate."
+      },
+      "days": "Recorded days",
+      "cache": {
+        "title": "Cache read share of input",
+        "explanation": "Cache share = cache read / (new input + cache read + cache write). Cached input is included once; reasoning is already included in output."
+      },
+      "format": {
+        "notAvailable": "n/a"
+      },
+      "coverage": {
+        "counts": "Recorded coverage: {{providers}} providers · {{models}} models · {{projects}} projects · {{days}} days.",
+        "partial": "Coverage is incomplete. Disabled, unavailable or failed sources do not mean zero usage; totals include recorded rows only."
+      },
+      "source": {
+        "ownerUnsupported": "History unavailable on this host",
+        "loading": "Loading scan state…",
+        "failed": "Historical source unavailable",
+        "disabled": "Tracking disabled",
+        "scanning": "Scanning logs…",
+        "neverScanned": "Not scanned yet",
+        "updated": "Scanned {{time}}",
+        "needsRescan": "Saved totals need a new scan before they can be included. Refresh to rebuild history from available logs.",
+        "enable": "Enable {{provider}}"
+      }
     }
   },
   "github": {
@@ -31375,6 +31548,35 @@
     "browseOnline": "Browse",
     "browseOnlineLabel": "Browse community translations on orca.dev (opens in your browser)"
   },
+  "projectConversations": {
+    "defaultGroupName": "{{project}} group",
+    "hideProject": "Hide project from list",
+    "hiddenProjects": "Hidden projects",
+    "keepFiles": "Files and history are kept",
+    "restoreProject": "Restore {{project}}",
+    "projectOptionsFor": "Project options for {{project}}",
+    "visibilityFailed": "Could not save project visibility. Update Orca or try again.",
+    "search": "Search chats",
+    "projectOrder": "Project order",
+    "allChats": "Chats",
+    "archived": "Archived",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "noChats": "No chats yet",
+    "loading": "Loading chats…",
+    "noArchived": "No archived chats",
+    "noMatching": "No matching chats",
+    "untitled": "Untitled chat",
+    "unpin": "Unpin chat",
+    "pin": "Pin chat",
+    "restore": "Restore chat",
+    "archive": "Archive chat",
+    "working": "Working",
+    "needsYou": "Needs you",
+    "showMore": "Show more",
+    "newChatInProject": "New chat in {{project}}",
+    "saveFailed": "Could not save chat preferences. Update Orca or try again."
+  },
   "agentCliUpdate": {
     "updating": "Updating…",
     "tryAgain": "Try again",
@@ -31468,6 +31670,10 @@
       "previous": "Previous month",
       "next": "Next month"
     }
+  },
+  "holdQuit": {
+    "hint": "Agents are still working. Hold ⌘Q to quit.",
+    "unavailable": "Hold-to-quit is unavailable. Use the application menu to quit."
   },
   "appRail": {
     "navigationLabel": "App navigation",
