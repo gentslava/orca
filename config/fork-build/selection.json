@@ -295,7 +295,8 @@
     },
     "36634": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/fix/native-chat-tool-invocation-details"
+      "ref": "refs/heads/integration/refresh-5d7416c-tool-input-36634",
+      "originalRef": "refs/heads/fix/native-chat-tool-invocation-details"
     },
     "38848": {
       "repository": "gentslava/orca",

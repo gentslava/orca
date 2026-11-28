@@ -655,30 +655,6 @@ index 2dd636fdc5f..9b5947b0c3e 100644
  import {
    ContextMenuItem,
    ContextMenuSeparator,
-diff --git a/src/renderer/src/lib/syntax-highlighting/oniguruma-test-harness.ts b/src/renderer/src/lib/syntax-highlighting/oniguruma-test-harness.ts
-new file mode 100644
-index 00000000000..487e50fd47f
---- /dev/null
-+++ b/src/renderer/src/lib/syntax-highlighting/oniguruma-test-harness.ts
-@@ -0,0 +1,18 @@
-+import { readFile } from 'node:fs/promises'
-+import { createRequire } from 'node:module'
-+import type { Oniguruma } from './oniguruma'
-+
-+let nodeOnigurumaPromise: Promise<Oniguruma> | undefined
-+
-+/** The bundled Oniguruma WASM read from disk, for tests running outside a browser. */
-+export function loadNodeOniguruma(): Promise<Oniguruma> {
-+  nodeOnigurumaPromise ??= (async () => {
-+    const oniguruma = await import('vscode-oniguruma')
-+    const wasm = await readFile(
-+      createRequire(import.meta.url).resolve('vscode-oniguruma/release/onig.wasm')
-+    )
-+    await oniguruma.loadWASM(wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength))
-+    return oniguruma
-+  })()
-+  return nodeOnigurumaPromise
-+}
 diff --git a/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts b/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts
 index 670ac8e9164..d7c5fe6c0b5 100644
 --- a/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts
