@@ -136,11 +136,11 @@ export function useMobileStructuredAgentSession(
   const isWorking = mobileStructuredAgentSessionWorking(state)
   const queueSendsNext = structuredAgentSessionQueueSendsNext(state.nextQueuedMessageId, isWorking)
   const backgroundTasks = useMobileStructuredBackgroundTasks({
-    sessionKey,
+    ...stateArgs,
     state,
     turnId,
-    connected,
-    mutate
+    mutate,
+    onSendError
   })
   const hostStopping = useMobileStructuredSessionHostStopping({
     client,
