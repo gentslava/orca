@@ -340,15 +340,15 @@ index 51f4ea755b..6f47dcdf04 100644
    }
    return (
 diff --git a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default.test.tsx b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default.test.tsx
-index 4aedd09012..9c125e4b90 100644
+index d803a0a04e..3c39cda719 100644
 --- a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default.test.tsx
 +++ b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default.test.tsx
 @@ -52,7 +52,9 @@ it('returns the chat and later new chats to the agent default, even after an eff
        selected: true
      })
    )
--  expect(view.result.current.capture().selection).not.toHaveProperty('model')
-+  const captured = view.result.current.capture?.()
+-  expect(view.result.current.capture()?.selection).not.toHaveProperty('model')
++  const captured = view.result.current.capture()
 +  expect(captured).toBeDefined()
 +  expect(captured?.selection).not.toHaveProperty('model')
    await act(() => view.result.current.optionSurface.setOption('effort', 'high'))
