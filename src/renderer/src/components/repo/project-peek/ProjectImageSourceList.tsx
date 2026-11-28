@@ -108,7 +108,7 @@ function SourceRow({
   )
 }
 
-/** Image icon sources as one list: GitHub avatar, website icon, uploaded PNG. */
+/** Image icon sources as one list: GitHub avatar, website icon, uploaded image. */
 export function ProjectImageSourceList({
   repo,
   remote,
@@ -124,9 +124,10 @@ export function ProjectImageSourceList({
 }): React.JSX.Element {
   const t = useTranslate()
   const [sizeError, setSizeError] = React.useState(false)
-  const { uploadImage, fetchWebsiteFavicon } = useRepositoryIconImagePicks(onSetIcon, {
-    onTooLarge: () => setSizeError(true)
-  })
+  const { uploadImage, cancelUpload, uploading, showUploadSpinner, fetchWebsiteFavicon } =
+    useRepositoryIconImagePicks(onSetIcon, {
+      onTooLarge: () => setSizeError(true)
+    })
   const repoIcon = repo.repoIcon
   const source = repoIcon?.type === 'image' ? repoIcon.source : null
   const activeDomain = faviconDomain(repoIcon)
@@ -148,6 +149,7 @@ export function ProjectImageSourceList({
       : null
 
   const fetchIcon = async (): Promise<void> => {
+    cancelUpload()
     setSizeError(false)
     setStatus('fetching')
     const fetchId = ++fetchIdRef.current
@@ -184,6 +186,7 @@ export function ProjectImageSourceList({
           onClick={() => {
             setSizeError(false)
             cancelFetch()
+            cancelUpload()
             if (source !== 'github') {
               onUseGitHubAvatar()
             }
@@ -285,15 +288,20 @@ export function ProjectImageSourceList({
           )
         }
         // Stays an action even while an upload is in use, so replacing it is obvious.
-        label={t('auto.components.settings.RepositoryIconPicker.381b4844fd', 'Upload PNG')}
+        label={t('auto.components.settings.RepositoryIconPicker.381b4844fd', 'Upload image')}
         detail={
           sizeError
-            ? t('auto.components.repo.ProjectPeek.uploadTooLarge', 'Over 256 KB')
+            ? t(
+                'auto.components.settings.RepositoryIconPicker.imageTooLarge',
+                'Image exceeds the 10MB or 32-megapixel limit.'
+              )
             : source === 'upload' && repoIcon?.type === 'image'
               ? repoIcon.label
               : undefined
         }
         active={source === 'upload'}
+        busy={uploading && showUploadSpinner}
+        disabled={uploading}
         error={sizeError}
         onClick={() => {
           setSizeError(false)
