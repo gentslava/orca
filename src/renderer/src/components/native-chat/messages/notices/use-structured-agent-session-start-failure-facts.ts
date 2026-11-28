@@ -48,7 +48,7 @@ export function useStructuredAgentSessionStartFailureFacts(
 export function useStructuredChatStartFailureFacts(
   session: {
     journalItems: readonly AgentJournalRenderItem[]
-    submissions: readonly Pick<AgentJournalSubmission, 'dispatchState' | 'reason' | 'rejection'>[]
+    submissions: readonly AgentJournalSubmission[]
   },
   queue: { cards: readonly { state: string }[] },
   agent: string
@@ -60,6 +60,7 @@ export function useStructuredChatStartFailureFacts(
     )
   return useStructuredAgentSessionStartFailureFacts(
     session.journalItems,
-    needed || agent === 'claude'
+    needed || agent === 'claude',
+    session.submissions
   )
 }
