@@ -1,5 +1,6 @@
 import { agentSessionWriteNoticeParts } from '../../../../../../src/shared/agent-session/failures/agent-session-refusal-notice'
 import { mobileAgentSessionWriteNoticeText } from '../../agent-session/agent-session-write-notice-copy'
+import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { useCallback, useMemo } from 'react'
 import type { AgentChildRowContext } from '../../../../../../src/shared/agent-status/presentation/agent-child-row-model'
 import type { AgentSessionCancelResult } from '../../../../../../src/shared/agent-session/agent-session-wire'
@@ -37,6 +38,7 @@ export function useMobileStructuredBackgroundTasks(args: {
   mutate: MobileStructuredAgentMutate
   onSendError: (message: string) => void
 }): MobileStructuredBackgroundTasks {
+  const t = useMobileTranslation()
   const { connected, mutate, onSendError, sessionKey, state, turnId } = args
   const { backgroundTasks, items, latestTurn } = state
   const view = useMemo(
@@ -77,13 +79,14 @@ export function useMobileStructuredBackgroundTasks(args: {
       if (result.status === 'unknown') {
         onSendError(
           mobileAgentSessionWriteNoticeText(
-            agentSessionWriteNoticeParts({ kind: 'unconfirmed' }, 'background-task')
+            agentSessionWriteNoticeParts({ kind: 'unconfirmed' }, 'background-task'),
+            t
           )
         )
       }
       return result.status === 'accepted' && result.value.backgrounded && result.sameFence
     },
-    [mutate, onSendError, streamLive]
+    [mutate, onSendError, streamLive, t]
   )
   return useMemo(
     () => ({ sessionKey, view, rowContext, stop, background }),
