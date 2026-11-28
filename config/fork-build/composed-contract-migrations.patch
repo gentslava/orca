@@ -1,8 +1,9 @@
 diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
+index 4cec7ef621..2b13ec3a59 100644
 --- a/config/main-blocking-helper-baseline.txt
 +++ b/config/main-blocking-helper-baseline.txt
-@@ -76,7 +76,7 @@
- 2 src/main/automations/runtime-automation-service.ts
+@@ -74,7 +74,7 @@
+ 1 src/main/automations/launch/automation-run-setup-skip.ts
  1 src/main/avatar-generation/avatar-generation-ipc.ts # per Generate click: the agent env prep commit-message generation shares; its sync read is a shell rc lookup for GROK_HOME only when it is unset
  5 src/main/backend/backend-entry.ts
 -11 src/main/backend/core-runtime-activation.ts
@@ -10,7 +11,7 @@ diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-hel
  2 src/main/backend/core-runtime.ts
  1 src/main/bots/bot-access-request-watch.ts
  1 src/main/bots/bot-group-store-tables.ts # indexRemoteAsks at store open (one-shot startup); its SQL is in main-blocking-sqlite-baseline
-@@ -858,7 +858,6 @@
+@@ -850,7 +850,6 @@
  3 src/main/orca-profiles/storage/profile-legacy-state-import.ts
  4 src/main/orcad/account-launch/orcad-account-services.ts
  4 src/main/orcad/account-launch/orcad-codex-account-homes.ts
@@ -18,7 +19,7 @@ diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-hel
  2 src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts
  3 src/main/orcad/artifact-slots/orcad-artifact-cache-retention.ts
  1 src/main/orcad/artifact-slots/orcad-artifact-identity.ts
-@@ -1553,7 +1552,7 @@
+@@ -1530,7 +1529,7 @@
  4 src/shared/remote-runtime/host-store/runtime-environment-store-command.ts
  2 src/shared/remote-runtime/host-store/runtime-environment-store-file.ts
  6 src/shared/remote-runtime/host-store/runtime-environment-store-observation.ts
@@ -27,21 +28,8 @@ diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-hel
  1 src/shared/remote-runtime/host-store/runtime-environment-store-read-cache.ts
  2 src/shared/remote-runtime/host-store/runtime-environment-store-records.ts
  1 src/shared/remote-runtime/host-store/runtime-environment-store-worker-entry.ts
-diff --git a/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts b/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
-index 6d4ae695332..f75509453a9 100644
---- a/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
-+++ b/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
-@@ -279,7 +279,7 @@ export function useHostWorktreeActions(args: HostWorktreeActionsArgs) {
-           target: fullRow,
-           rows: [...state.worktrees, ...serverWorkspaces.worktrees]
-         })
--      const personalOpening = capture && (await capture)
-+      const personalOpening = capture ? await capture : null
-       // Use an empty missing hostId: the shell refuses /h//session, whereas the string undefined would name an accepted host.
-       const executionHost = routeHost ? `&executionHost=${encodeURIComponent(routeHost)}` : ''
-       const pane = paneKey ? `&paneKey=${encodeURIComponent(paneKey)}` : ''
 diff --git a/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts b/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts
-index b413e0a8631..7595f6df1cc 100644
+index b413e0a863..7595f6df1c 100644
 --- a/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts
 +++ b/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts
 @@ -89,6 +89,7 @@ it.each([
@@ -54,7 +42,7 @@ index b413e0a8631..7595f6df1cc 100644
    const rpc = new RpcDispatcher({
 diff --git a/src/main/runtime/rpc/server/runtime-rpc-mobile-ws-test-harness.ts b/src/main/runtime/rpc/server/runtime-rpc-mobile-ws-test-harness.ts
 new file mode 100644
-index 00000000000..ff64eeba7cc
+index 0000000000..ff64eeba7c
 --- /dev/null
 +++ b/src/main/runtime/rpc/server/runtime-rpc-mobile-ws-test-harness.ts
 @@ -0,0 +1,144 @@
@@ -203,7 +191,7 @@ index 00000000000..ff64eeba7cc
 +  }
 +}
 diff --git a/src/renderer/src/app-shell/platform/renderer-app-platform.ts b/src/renderer/src/app-shell/platform/renderer-app-platform.ts
-index 7d8a6c8b9e1..84127f0a2a8 100644
+index 7d8a6c8b9e..84127f0a2a 100644
 --- a/src/renderer/src/app-shell/platform/renderer-app-platform.ts
 +++ b/src/renderer/src/app-shell/platform/renderer-app-platform.ts
 @@ -23,3 +23,7 @@ export function getRendererAppPlatform(): NodeJS.Platform {
@@ -215,7 +203,7 @@ index 7d8a6c8b9e1..84127f0a2a8 100644
 +  cachedAppPlatform = undefined
 +}
 diff --git a/src/renderer/src/components/native-chat/media/visuals/native-chat-visual-read-client.ts b/src/renderer/src/components/native-chat/media/visuals/native-chat-visual-read-client.ts
-index b905c5ddf01..fbad0d364fb 100644
+index b905c5ddf0..fbad0d364f 100644
 --- a/src/renderer/src/components/native-chat/media/visuals/native-chat-visual-read-client.ts
 +++ b/src/renderer/src/components/native-chat/media/visuals/native-chat-visual-read-client.ts
 @@ -156,3 +156,8 @@ export function isRetryableNativeChatVisualFailure(
@@ -229,7 +217,7 @@ index b905c5ddf01..fbad0d364fb 100644
 +}
 diff --git a/src/renderer/src/components/native-chat/messages/actions/native-chat-tooltip-test-harness.tsx b/src/renderer/src/components/native-chat/messages/actions/native-chat-tooltip-test-harness.tsx
 new file mode 100644
-index 00000000000..28f319ee08f
+index 0000000000..28f319ee08
 --- /dev/null
 +++ b/src/renderer/src/components/native-chat/messages/actions/native-chat-tooltip-test-harness.tsx
 @@ -0,0 +1,14 @@
@@ -248,7 +236,7 @@ index 00000000000..28f319ee08f
 +  return renderUnwrapped(ui, { ...options, wrapper: TooltipProvider })
 +}
 diff --git a/src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.fixture.tsx b/src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.fixture.tsx
-index 1041811f2d3..4e639eec5c8 100644
+index 1041811f2d..4e639eec5c 100644
 --- a/src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.fixture.tsx
 +++ b/src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.fixture.tsx
 @@ -15,8 +15,6 @@ import { BOTS_HOME_PIN_RUNTIME_CAPABILITY } from '../../../../../../shared/bot-r
@@ -261,6 +249,7 @@ index 1041811f2d3..4e639eec5c8 100644
  
  export const splitShortcut = defineFixture({
 diff --git a/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.tsx b/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.tsx
+index e0a4a6bbfd..9f8034466a 100644
 --- a/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.tsx
 +++ b/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.tsx
 @@ -1,7 +1,3 @@
@@ -268,52 +257,13 @@ diff --git a/src/renderer/src/components/native-chat/prompts/NativeChatStructure
 -import { cancelStructuredPrompt } from '../session/structured/writes/native-chat-structured-stop-controls'
 -import type { RefObject } from 'react'
 -import type { useStructuredPromptResponseHold } from './use-structured-prompt-response-hold'
- import { sessionLinkOwnerQuestion } from '../SessionLinkOwnerQuestion'
  import { asyncQuestionSourceScope } from '../../../../../shared/native-chat/input/native-chat-ask'
- import { structuredAgentSessionPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
-@@ -160,81 +156,3 @@
-     </>
+ import { structuredAgentSessionHostKey } from '../../../runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
+ import type { NativeChatStructuredViewProps } from '../native-chat-view-types'
+@@ -178,42 +174,3 @@ export function nativeChatStructuredAsyncQuestion(
+     />
    )
  }
--
--export function NativeChatStructuredPrompts({
--  pane,
--  controller,
--  response,
--  session,
--  transport,
--  submits,
--  shouldFocus,
--  answerInputRef
--}: {
--  pane: Pick<
--    NativeChatStructuredViewProps,
--    'target' | 'agent' | 'sessionId' | 'tabId' | 'isVisible'
--  >
--  controller: ReturnType<typeof useStructuredAgentSession>
--  response: ReturnType<typeof useStructuredPromptResponseHold>
--  session: Pick<NativeChatLiveSession, 'messages' | 'readPhase'>
--  transport: NativeChatStructuredComposerTransport
--  submits: { queuedMessages: { cards: readonly Pick<QueuedMessageCard, 'text'>[] } }
--  shouldFocus: boolean
--  answerInputRef: RefObject<HTMLTextAreaElement | null>
--}): React.JSX.Element {
--  const prompt = controller.prompts[0] ?? null
--  const cancelPrompt = () => cancelStructuredPrompt(controller, prompt)
--  return (
--    <>
--      <NativeChatStructuredPromptCard
--        key={prompt ? `${prompt.itemId}:${prompt.revision}` : undefined}
--        prompt={prompt}
--        promptResponse={response}
--        onCancel={cancelPrompt}
--        shouldFocus={shouldFocus}
--        answerInputRef={answerInputRef}
--      />
--      {nativeChatStructuredAsyncQuestion(pane, controller, session, transport, submits)}
--    </>
--  )
--}
 -
 -export function NativeChatStructuredPrompts({
 -  pane,
@@ -354,7 +304,7 @@ diff --git a/src/renderer/src/components/native-chat/prompts/NativeChatStructure
 -  )
 -}
 diff --git a/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.fixture.tsx b/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.fixture.tsx
-index ccfdef0545e..6cdaf0a542e 100644
+index ccfdef0545..6cdaf0a542 100644
 --- a/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.fixture.tsx
 +++ b/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.fixture.tsx
 @@ -77,6 +77,7 @@ function controller(
@@ -366,7 +316,7 @@ index ccfdef0545e..6cdaf0a542e 100644
    }
  }
 diff --git a/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.test.tsx b/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.test.tsx
-index 56d179a3038..9fe69dc56ab 100644
+index 31ab6f24ce..36b31f6396 100644
 --- a/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.test.tsx
 +++ b/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.test.tsx
 @@ -50,6 +50,7 @@ function controller(
@@ -378,10 +328,10 @@ index 56d179a3038..9fe69dc56ab 100644
      ...extra
    }
 diff --git a/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRowTools.fixture.tsx b/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRowTools.fixture.tsx
-index 0cac3b71568..959c47b7195 100644
+index 51f4ea755b..6f47dcdf04 100644
 --- a/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRowTools.fixture.tsx
 +++ b/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRowTools.fixture.tsx
-@@ -37,6 +37,7 @@ function Queue({ cards }: { cards: QueuedMessageCard[] }) {
+@@ -37,6 +37,7 @@ function Queue({ cards, fontSize }: { cards: QueuedMessageCard[]; fontSize?: num
      editor: undefined,
      edit: noop,
      steerHead: undefined,
@@ -390,20 +340,22 @@ index 0cac3b71568..959c47b7195 100644
    }
    return (
 diff --git a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default.test.tsx b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default.test.tsx
-index d803a0a04ea..8c42b5ef424 100644
+index 4aedd09012..9c125e4b90 100644
 --- a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default.test.tsx
 +++ b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default.test.tsx
-@@ -52,7 +52,7 @@ it('returns the chat and later new chats to the agent default, even after an eff
+@@ -52,7 +52,9 @@ it('returns the chat and later new chats to the agent default, even after an eff
        selected: true
      })
    )
--  expect(view.result.current.capture()?.selection).not.toHaveProperty('model')
-+  expect(view.result.current.capture?.()?.selection).not.toHaveProperty('model')
+-  expect(view.result.current.capture().selection).not.toHaveProperty('model')
++  const captured = view.result.current.capture?.()
++  expect(captured).toBeDefined()
++  expect(captured?.selection).not.toHaveProperty('model')
    await act(() => view.result.current.optionSurface.setOption('effort', 'high'))
    expect(seededByNextLaunch(mocks.enqueue.mock.calls)).toBeUndefined()
    view.unmount()
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-forced-rescan-budget.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-forced-rescan-budget.ts
-index 9124f594940..1ba53075aa9 100644
+index 9124f59494..1ba53075aa 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-forced-rescan-budget.ts
 +++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-forced-rescan-budget.ts
 @@ -18,3 +18,7 @@ export function claimAiVaultForcedRescan(userRequested = false): boolean {
@@ -415,7 +367,7 @@ index 9124f594940..1ba53075aa9 100644
 +  lastForcedRescanAt = 0
 +}
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts
-index 967207b72d9..33fbbe9cc5b 100644
+index 8566cea523..50580854a5 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts
 +++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts
 @@ -1,3 +1,4 @@
@@ -447,7 +399,7 @@ index 967207b72d9..33fbbe9cc5b 100644
  import {
    type AiVaultListResult,
    type AiVaultSession,
-@@ -313,3 +320,9 @@ export function useAiVaultSessionRefresh(
+@@ -314,3 +321,9 @@ export function useAiVaultSessionRefresh(
      loadedSessionLimit: shown?.limit ?? null
    }
  }
@@ -458,7 +410,7 @@ index 967207b72d9..33fbbe9cc5b 100644
 +  resetAiVaultSessionResultCacheForTest()
 +}
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-result-cache.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-result-cache.ts
-index eafd23e65d4..2ded1281938 100644
+index eafd23e65d..2ded128193 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-result-cache.ts
 +++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-result-cache.ts
 @@ -125,3 +125,7 @@ export function forgetAiVaultSessionResult(sessionId: string): void {
@@ -470,10 +422,10 @@ index eafd23e65d4..2ded1281938 100644
 +  cachedSessionResults.clear()
 +}
 diff --git a/src/renderer/src/components/settings/repository/identity/RepositoryIconTabs.upload.test.tsx b/src/renderer/src/components/settings/repository/identity/RepositoryIconTabs.upload.test.tsx
-index 044293640be..fe3235e6915 100644
+index 6e562ed92b..0a4822d6d4 100644
 --- a/src/renderer/src/components/settings/repository/identity/RepositoryIconTabs.upload.test.tsx
 +++ b/src/renderer/src/components/settings/repository/identity/RepositoryIconTabs.upload.test.tsx
-@@ -110,6 +110,15 @@ async function renderPicker({
+@@ -112,6 +112,15 @@ async function renderPicker({
        )
      )
    })
@@ -489,30 +441,31 @@ index 044293640be..fe3235e6915 100644
    const upload = [...container.querySelectorAll('button')].find((button) =>
      button.textContent?.includes('Upload')
    )
-diff --git a/src/renderer/src/components/stats/AccountQuotaStatsPane.tsx b/src/renderer/src/components/stats/AccountQuotaStatsPane.tsx
---- a/src/renderer/src/components/stats/AccountQuotaStatsPane.tsx
-+++ b/src/renderer/src/components/stats/AccountQuotaStatsPane.tsx
-@@ -46,10 +46,14 @@
-           })
-         }
-         onManage={() => {
-+          const accountHost = getUsageOwnerHostScope(remoteOwner)
-+          if (!accountHost) {
-+            return
-+          }
-           openSettingsTarget({
-             pane: 'accounts',
-             repoId: null,
--            hostScope: getUsageOwnerHostScope(remoteOwner)
-+            hostScope: accountHost
-           })
-           openSettingsPage()
-         }}
+diff --git a/src/renderer/src/components/stats/StatsAccountQuotas.tsx b/src/renderer/src/components/stats/StatsAccountQuotas.tsx
+index f45cace9ff..715efd5160 100644
+--- a/src/renderer/src/components/stats/StatsAccountQuotas.tsx
++++ b/src/renderer/src/components/stats/StatsAccountQuotas.tsx
+@@ -44,10 +44,14 @@ export function StatsAccountQuotas({
+         })
+       }
+       onManage={() => {
++        const accountHost = getUsageOwnerHostScope(remoteOwner)
++        if (!accountHost) {
++          return
++        }
+         openSettingsTarget({
+           pane: 'accounts',
+           repoId: null,
+-          hostScope: getUsageOwnerHostScope(remoteOwner)
++          hostScope: accountHost
+         })
+         openSettingsPage()
+       }}
 diff --git a/src/renderer/src/components/stats/StatsPane.tsx b/src/renderer/src/components/stats/StatsPane.tsx
-index 088beb906a6..6dea17371be 100644
+index 34e2b20038..a71a7e2fbe 100644
 --- a/src/renderer/src/components/stats/StatsPane.tsx
 +++ b/src/renderer/src/components/stats/StatsPane.tsx
-@@ -143,9 +143,9 @@ function OwnedStatsPane({
+@@ -144,9 +144,9 @@ function OwnedStatsPane({
        : hostTarget
    const { remoteOwner } = useOwnerUsageRateLimits(localRateLimits)
    const historyTarget = selectedHost ?? getUsageOwnerHostScope(remoteOwner)
@@ -524,7 +477,7 @@ index 088beb906a6..6dea17371be 100644
        ? (environments?.find((environment) => environment.id === historyTarget.environmentId)
            ?.name ??
          remoteOwner?.label ??
-@@ -167,6 +167,10 @@ function OwnedStatsPane({
+@@ -168,6 +168,10 @@ function OwnedStatsPane({
      void fetchStatsSummary()
    }, [fetchStatsSummary])
  
@@ -534,9 +487,134 @@ index 088beb906a6..6dea17371be 100644
 +
    return (
      <div className="@container space-y-5">
-       <div className="space-y-4">
+       {hostScope ? <StatsAccountQuotas hostScope={hostScope} /> : null}
+diff --git a/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx b/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx
+index 046ca66874..6319750a93 100644
+--- a/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx
++++ b/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx
+@@ -1,5 +1,6 @@
+ import { defineFixture } from '../../component-fixtures/component-fixture'
+ import { createEmptyRateLimitState } from '../../../../shared/agent-usage/rate-limits/rate-limit-state-factory'
++import type { CodexManagedAccountSummary } from '../../../../shared/agent-accounts/managed-account-types'
+ import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+ import { UsageAccountQuotas } from './UsageAccountQuotas'
+ 
+@@ -50,26 +51,32 @@ export const savedProviderAccounts = defineFixture({
+       <UsageAccountQuotas
+         accounts={{
+           claude: { accounts: [], activeAccountId: null },
+-          codex: { accounts: [], activeAccountId: null },
++          codex: {
++            accounts: [
++              { id: 'work', email: 'work@example.test' },
++              { id: 'personal', email: 'personal@example.test' },
++              { id: 'unread', email: 'unread@example.test' }
++            ].map<CodexManagedAccountSummary>((account) => ({
++              ...account,
++              managedHomeRuntime: 'host',
++              createdAt: checkedAt,
++              updatedAt: checkedAt,
++              lastAuthenticatedAt: checkedAt
++            })),
++            activeAccountId: 'work'
++          },
+           rateLimits: null
+         }}
+         rateLimits={createEmptyRateLimitState({
+           muse: quota('muse', 24),
+-          antigravity: quota('antigravity', 31),
+-          antigravityAccounts: [
+-            {
+-              accountId: 'work',
+-              email: 'work@example.test',
+-              active: true,
+-              rateLimits: quota('antigravity', 31)
+-            },
++          codex: quota('codex', 31),
++          inactiveCodexAccounts: [
+             {
+               accountId: 'personal',
+-              email: 'personal@example.test',
+-              active: false,
+-              rateLimits: quota('antigravity', 64)
+-            },
+-            { accountId: 'unread', email: 'unread@example.test', active: false, rateLimits: null }
++              rateLimits: quota('codex', 64),
++              updatedAt: checkedAt,
++              isFetching: false
++            }
+           ]
+         })}
+         ownerLabel="Build server"
+diff --git a/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx b/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx
+index f550e04077..1683d840d5 100644
+--- a/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx
++++ b/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx
+@@ -119,34 +119,25 @@ describe('account quotas', () => {
+     expect(cards[2]).toHaveTextContent('Quota data unavailable')
+   })
+ 
+-  it('without an account list, shows reported Antigravity accounts and current accounts', () => {
+-    const antigravity = (percent: number): ProviderRateLimits => ({
+-      ...quota(percent, 'plus'),
+-      provider: 'antigravity'
+-    })
+-    const saved = (email: string, active: boolean, rateLimits: ProviderRateLimits | null) => ({
+-      accountId: email,
+-      email,
+-      active,
+-      rateLimits
+-    })
++  it('shows current Antigravity CLI quota in usage details', () => {
+     renderQuotas(
+       createEmptyRateLimitState({
+-        codex: quota(27, 'plus'),
+-        muse: { ...quota(12, 'plus'), provider: 'muse' },
+-        antigravity: antigravity(31),
+-        antigravityAccounts: [
+-          saved('active@example.test', true, antigravity(31)),
+-          saved('saved@example.test', false, antigravity(64)),
+-          saved('unread@example.test', false, null)
+-        ]
++        antigravityCli: { ...quota(31, 'plus'), provider: 'antigravity' }
+       })
+     )
+-    const cards = screen.getAllByTestId('usage-quota-antigravity')
+-    expect(cards).toHaveLength(3)
+-    expect(cards[1]).toHaveTextContent('saved@example.test')
+-    expect(cards[1]).toHaveTextContent('64% used')
+-    expect(within(cards[2]).queryByRole('progressbar')).not.toBeInTheDocument()
++    expect(screen.getByTestId('usage-quota-antigravity')).toHaveTextContent('31% used')
++  })
++
++  it('shows current supported quotas without an account list and ignores a retired provider', () => {
++    const limitsFromOlderHost = {
++      ...createEmptyRateLimitState({
++        codex: quota(27, 'plus'),
++        muse: { ...quota(12, 'plus'), provider: 'muse' }
++      }),
++      antigravity: { ...quota(31, 'plus'), provider: 'antigravity' }
++    }
++    renderQuotas(limitsFromOlderHost)
++    expect(screen.queryByTestId('usage-quota-antigravity')).not.toBeInTheDocument()
+     expect(screen.getByTestId('usage-quota-muse')).toHaveTextContent('12% used')
+     expect(screen.getByTestId('usage-quota-codex')).toHaveTextContent('identity unavailable')
+     expect(screen.getByTestId('usage-quota-coverage')).toHaveTextContent(
+diff --git a/src/renderer/src/components/stats/UsageAccountQuotas.tsx b/src/renderer/src/components/stats/UsageAccountQuotas.tsx
+index 96132289fe..d8c6543810 100644
+--- a/src/renderer/src/components/stats/UsageAccountQuotas.tsx
++++ b/src/renderer/src/components/stats/UsageAccountQuotas.tsx
+@@ -194,7 +194,7 @@ export function UsageAccountQuotas({
+         {accounts && !accountsUnverifiable && !accounts.failedProviders?.length
+           ? t(
+               'stats.usage.quota.reportedAccountCoverage',
+-              'Claude, Codex and Antigravity show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.'
++              'Claude and Codex show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.'
+             )
+           : t(
+               'stats.usage.quota.partialAccounts',
 diff --git a/src/renderer/src/components/stats/usage-account-quota-rows.ts b/src/renderer/src/components/stats/usage-account-quota-rows.ts
-index 08f703b61f63c04fae9aeb0659979178849e13ba..76e231f5b3bba436973ac6823d19bf86764f0c7d 100644
+index 08f703b61f..76e231f5b3 100644
 --- a/src/renderer/src/components/stats/usage-account-quota-rows.ts
 +++ b/src/renderer/src/components/stats/usage-account-quota-rows.ts
 @@ -1,5 +1,4 @@
@@ -545,10 +623,10 @@ index 08f703b61f63c04fae9aeb0659979178849e13ba..76e231f5b3bba436973ac6823d19bf86
    InactiveAccountUsage,
    ProviderRateLimits,
    RateLimitRuntimeTarget,
-@@ -30,7 +29,13 @@
+@@ -30,7 +29,13 @@ export type UsageAccountQuotaRow = {
    provider: ProviderRateLimits
  }
-
+ 
 -type AccountGroup = ReturnType<typeof buildClaudeStatusSwitchGroups>[number]
 +type ClaudeAccountGroup = ReturnType<typeof buildClaudeStatusSwitchGroups>[number]
 +type AccountGroup = Omit<ClaudeAccountGroup, 'targets'> & {
@@ -557,13 +635,13 @@ index 08f703b61f63c04fae9aeb0659979178849e13ba..76e231f5b3bba436973ac6823d19bf86
 +    'id' | 'label' | 'active' | 'hint'
 +  >[]
 +}
-
+ 
  function sameRuntime(left: RateLimitRuntimeTarget, right: RateLimitRuntimeTarget): boolean {
    return left.runtime === right.runtime && left.wslDistro === right.wslDistro
-@@ -102,33 +107,6 @@
+@@ -102,33 +107,6 @@ function managedQuotaRows(
    )
  }
-
+ 
 -function antigravityQuotaRows(
 -  accounts: AntigravityAccountUsage[],
 -  unverifiable: boolean,
@@ -594,7 +672,7 @@ index 08f703b61f63c04fae9aeb0659979178849e13ba..76e231f5b3bba436973ac6823d19bf86
  export function buildUsageAccountQuotaRows(
    limits: RateLimitState,
    accounts: ProviderAccountsSnapshot | null,
-@@ -188,11 +166,8 @@
+@@ -188,11 +166,8 @@ export function buildUsageAccountQuotaRows(
    return [
      ...claude,
      ...codex,
@@ -610,10 +688,10 @@ index 08f703b61f63c04fae9aeb0659979178849e13ba..76e231f5b3bba436973ac6823d19bf86
    ]
  }
 diff --git a/src/renderer/src/components/status-bar/accounts/ClaudeSwitcherForOwner.fixture.tsx b/src/renderer/src/components/status-bar/accounts/ClaudeSwitcherForOwner.fixture.tsx
-index e605c5bb7d5..4373e4cfb1b 100644
+index 622a2bd45d..5231661fe8 100644
 --- a/src/renderer/src/components/status-bar/accounts/ClaudeSwitcherForOwner.fixture.tsx
 +++ b/src/renderer/src/components/status-bar/accounts/ClaudeSwitcherForOwner.fixture.tsx
-@@ -115,6 +115,7 @@ function fixture(
+@@ -117,6 +117,7 @@ function fixture(
              owner: { target: { kind: 'local' }, wslHostDistro: wsl ? 'Ubuntu' : null },
              rateLimits: useAppStore.getState().rateLimits,
              accounts: null,
@@ -622,7 +700,7 @@ index e605c5bb7d5..4373e4cfb1b 100644
              refreshRemote: null
            }}
 diff --git a/src/renderer/src/components/status-bar/accounts/PairedAccountSwitcher.fixture.tsx b/src/renderer/src/components/status-bar/accounts/PairedAccountSwitcher.fixture.tsx
-index 7a83f1b57dc..f77b8341f65 100644
+index 7a83f1b57d..f77b8341f6 100644
 --- a/src/renderer/src/components/status-bar/accounts/PairedAccountSwitcher.fixture.tsx
 +++ b/src/renderer/src/components/status-bar/accounts/PairedAccountSwitcher.fixture.tsx
 @@ -72,6 +72,7 @@ function fixture(provider: 'claude' | 'codex', wsl = false) {
@@ -634,7 +712,7 @@ index 7a83f1b57dc..f77b8341f65 100644
      refreshRemote: null
    }
 diff --git a/src/renderer/src/components/status-bar/accounts/account-owner-routing.test.tsx b/src/renderer/src/components/status-bar/accounts/account-owner-routing.test.tsx
-index 75f22edb0a1..b91e24bc8f8 100644
+index 75f22edb0a..b91e24bc8f 100644
 --- a/src/renderer/src/components/status-bar/accounts/account-owner-routing.test.tsx
 +++ b/src/renderer/src/components/status-bar/accounts/account-owner-routing.test.tsx
 @@ -80,6 +80,7 @@ function ownerUsageFor(owner: AccountOwner): OwnerUsageRateLimits {
@@ -645,18 +723,21 @@ index 75f22edb0a1..b91e24bc8f8 100644
      remoteOwner: remote ? { environmentId: remote, label: 'Visible host' } : null,
      refreshRemote: null
    }
-diff --git a/src/renderer/src/components/tab-bar/terminal-tabs/SortableTabContextMenu.tsx b/src/renderer/src/components/tab-bar/terminal-tabs/SortableTabContextMenu.tsx
-index 2dd636fdc5f..9b5947b0c3e 100644
---- a/src/renderer/src/components/tab-bar/terminal-tabs/SortableTabContextMenu.tsx
-+++ b/src/renderer/src/components/tab-bar/terminal-tabs/SortableTabContextMenu.tsx
-@@ -1,4 +1,4 @@
--import { Link2, Pencil, Pin, PinOff, SquareTerminal, Timer, X } from 'lucide-react'
-+import { CopyX, Link2, Pencil, Pin, PinOff, SquareTerminal, Timer, X } from 'lucide-react'
- import {
-   ContextMenuItem,
-   ContextMenuSeparator,
+diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
+index 76d0ef7d2f..fcb1d39810 100644
+--- a/src/renderer/src/i18n/locales/en.json
++++ b/src/renderer/src/i18n/locales/en.json
+@@ -27669,7 +27669,7 @@
+         "title": "Current account quotas",
+         "scope": "{{host}} · Account-wide subscription windows. History filters do not change these limits.",
+         "refresh": "Refresh account quotas",
+-        "reportedAccountCoverage": "Claude, Codex and Antigravity show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.",
++        "reportedAccountCoverage": "Claude and Codex show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.",
+         "partialAccounts": "The account list is unavailable or incomplete. Only reported accounts and current provider quota snapshots are shown.",
+         "noSources": "No account quota source is available. Manage provider accounts to check your subscription.",
+         "manage": "Manage accounts",
 diff --git a/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts b/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts
-index 670ac8e9164..d7c5fe6c0b5 100644
+index 670ac8e916..d7c5fe6c0b 100644
 --- a/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts
 +++ b/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts
 @@ -161,3 +161,7 @@ export function scheduleAfterInputQuiet(
@@ -669,7 +750,7 @@ index 670ac8e9164..d7c5fe6c0b5 100644
 +}
 diff --git a/src/shared/folder-workspaces/folder-workspace-host-routing.test-fixture.ts b/src/shared/folder-workspaces/folder-workspace-host-routing.test-fixture.ts
 new file mode 100644
-index 00000000000..b041ab273e1
+index 0000000000..b041ab273e
 --- /dev/null
 +++ b/src/shared/folder-workspaces/folder-workspace-host-routing.test-fixture.ts
 @@ -0,0 +1,109 @@
@@ -782,152 +863,14 @@ index 00000000000..b041ab273e1
 +    expected: 'local'
 +  }
 +]
-diff --git a/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx b/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx
-index 046ca66874..6319750a93 100644
---- a/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx
-+++ b/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx
-@@ -1,5 +1,6 @@
- import { defineFixture } from '../../component-fixtures/component-fixture'
- import { createEmptyRateLimitState } from '../../../../shared/agent-usage/rate-limits/rate-limit-state-factory'
-+import type { CodexManagedAccountSummary } from '../../../../shared/agent-accounts/managed-account-types'
- import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
- import { UsageAccountQuotas } from './UsageAccountQuotas'
-
-@@ -50,26 +51,32 @@ export const savedProviderAccounts = defineFixture({
-       <UsageAccountQuotas
-         accounts={{
-           claude: { accounts: [], activeAccountId: null },
--          codex: { accounts: [], activeAccountId: null },
-+          codex: {
-+            accounts: [
-+              { id: 'work', email: 'work@example.test' },
-+              { id: 'personal', email: 'personal@example.test' },
-+              { id: 'unread', email: 'unread@example.test' }
-+            ].map<CodexManagedAccountSummary>((account) => ({
-+              ...account,
-+              managedHomeRuntime: 'host',
-+              createdAt: checkedAt,
-+              updatedAt: checkedAt,
-+              lastAuthenticatedAt: checkedAt
-+            })),
-+            activeAccountId: 'work'
-+          },
-           rateLimits: null
-         }}
-         rateLimits={createEmptyRateLimitState({
-           muse: quota('muse', 24),
--          antigravity: quota('antigravity', 31),
--          antigravityAccounts: [
--            {
--              accountId: 'work',
--              email: 'work@example.test',
--              active: true,
--              rateLimits: quota('antigravity', 31)
--            },
-+          codex: quota('codex', 31),
-+          inactiveCodexAccounts: [
-             {
-               accountId: 'personal',
--              email: 'personal@example.test',
--              active: false,
--              rateLimits: quota('antigravity', 64)
--            },
--            { accountId: 'unread', email: 'unread@example.test', active: false, rateLimits: null }
-+              rateLimits: quota('codex', 64),
-+              updatedAt: checkedAt,
-+              isFetching: false
-+            }
-           ]
-         })}
-         ownerLabel="Build server"
-diff --git a/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx b/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx
-index f550e04077523471c736d0320cabaa5e36092f45..1683d840d5b893b1bcab838d5e31f3a22b996213 100644
---- a/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx
-+++ b/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx
-@@ -119,34 +119,25 @@
-     expect(cards[2]).toHaveTextContent('Quota data unavailable')
-   })
-
--  it('without an account list, shows reported Antigravity accounts and current accounts', () => {
--    const antigravity = (percent: number): ProviderRateLimits => ({
--      ...quota(percent, 'plus'),
--      provider: 'antigravity'
--    })
--    const saved = (email: string, active: boolean, rateLimits: ProviderRateLimits | null) => ({
--      accountId: email,
--      email,
--      active,
--      rateLimits
--    })
-+  it('shows current Antigravity CLI quota in usage details', () => {
-     renderQuotas(
-       createEmptyRateLimitState({
--        codex: quota(27, 'plus'),
--        muse: { ...quota(12, 'plus'), provider: 'muse' },
--        antigravity: antigravity(31),
--        antigravityAccounts: [
--          saved('active@example.test', true, antigravity(31)),
--          saved('saved@example.test', false, antigravity(64)),
--          saved('unread@example.test', false, null)
--        ]
-+        antigravityCli: { ...quota(31, 'plus'), provider: 'antigravity' }
-       })
-     )
--    const cards = screen.getAllByTestId('usage-quota-antigravity')
--    expect(cards).toHaveLength(3)
--    expect(cards[1]).toHaveTextContent('saved@example.test')
--    expect(cards[1]).toHaveTextContent('64% used')
--    expect(within(cards[2]).queryByRole('progressbar')).not.toBeInTheDocument()
-+    expect(screen.getByTestId('usage-quota-antigravity')).toHaveTextContent('31% used')
-+  })
-+
-+  it('shows current supported quotas without an account list and ignores a retired provider', () => {
-+    const limitsFromOlderHost = {
-+      ...createEmptyRateLimitState({
-+        codex: quota(27, 'plus'),
-+        muse: { ...quota(12, 'plus'), provider: 'muse' }
-+      }),
-+      antigravity: { ...quota(31, 'plus'), provider: 'antigravity' }
-+    }
-+    renderQuotas(limitsFromOlderHost)
-+    expect(screen.queryByTestId('usage-quota-antigravity')).not.toBeInTheDocument()
-     expect(screen.getByTestId('usage-quota-muse')).toHaveTextContent('12% used')
-     expect(screen.getByTestId('usage-quota-codex')).toHaveTextContent('identity unavailable')
-     expect(screen.getByTestId('usage-quota-coverage')).toHaveTextContent(
-diff --git a/src/renderer/src/components/stats/UsageAccountQuotas.tsx b/src/renderer/src/components/stats/UsageAccountQuotas.tsx
-index 96132289fe..d8c6543810 100644
---- a/src/renderer/src/components/stats/UsageAccountQuotas.tsx
-+++ b/src/renderer/src/components/stats/UsageAccountQuotas.tsx
-@@ -194,7 +194,7 @@ export function UsageAccountQuotas({
-         {accounts && !accountsUnverifiable && !accounts.failedProviders?.length
-           ? t(
-               'stats.usage.quota.reportedAccountCoverage',
--              'Claude, Codex and Antigravity show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.'
-+              'Claude and Codex show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.'
-             )
-           : t(
-               'stats.usage.quota.partialAccounts',
-diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
-index 685a61b44d..4ef2787782 100644
---- a/src/renderer/src/i18n/locales/en.json
-+++ b/src/renderer/src/i18n/locales/en.json
-@@ -27474,7 +27474,7 @@
-         "title": "Current account quotas",
-         "scope": "{{host}} · Account-wide subscription windows. History filters do not change these limits.",
-         "refresh": "Refresh account quotas",
--        "reportedAccountCoverage": "Claude, Codex and Antigravity show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.",
-+        "reportedAccountCoverage": "Claude and Codex show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.",
-         "partialAccounts": "The account list is unavailable or incomplete. Only reported accounts and current provider quota snapshots are shown.",
-         "noSources": "No account quota source is available. Manage provider accounts to check your subscription.",
-         "manage": "Manage accounts",
 diff --git a/src/shared/rpc-contract/structured-agent-session/structured-agent-session-core-params.ts b/src/shared/rpc-contract/structured-agent-session/structured-agent-session-core-params.ts
-index ce246d75a876c509e1947c95a6e76f5816ccc258..597162f93cd9db2b3a43fc10b8f694a9e24534fa 100644
+index ce4a2d4fa5..597162f93c 100644
 --- a/src/shared/rpc-contract/structured-agent-session/structured-agent-session-core-params.ts
 +++ b/src/shared/rpc-contract/structured-agent-session/structured-agent-session-core-params.ts
-@@ -88,28 +88,6 @@
+@@ -88,28 +88,6 @@ export const CreateSupportParams = lazyZodSchema(() =>
      .strict()
  )
-
+ 
 -export const SendParams = lazyZodSchema(() =>
 -  z
 -    .object({
@@ -953,25 +896,3 @@ index ce246d75a876c509e1947c95a6e76f5816ccc258..597162f93cd9db2b3a43fc10b8f694a9
  export const CreateIntentParams = lazyZodSchema(() =>
    z
      .object({
-@@ -194,11 +172,16 @@
- )
-
- export const SetOptionParams = lazyZodSchema(() =>
--  z.strictObject({
--    envelope: MutationEnvelope,
--    key: Identifier('Invalid option key'),
--    value: z.string().max(MAX_OPTION_LABEL)
--  })
-+  z
-+    .strictObject({
-+      envelope: MutationEnvelope,
-+      key: Identifier('Invalid option key'),
-+      value: z.string().max(MAX_OPTION_LABEL).nullable()
-+    })
-+    .refine(
-+      (params) => params.value !== null || params.key === 'model',
-+      'Only a model has a default'
-+    )
- )
-
- export const OptionsParams = lazyZodSchema(() => z.object({ sessionId: SessionId }).strict())

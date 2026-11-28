@@ -104,33 +104,6 @@ index 00000000000..81ab79f246f
 +    await disposeBridgePortPair(pair)
 +  }
 +})
-diff --git a/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts b/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts
-index cfe6e9ae103..0e0af329c6c 100644
---- a/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts
-+++ b/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts
-@@ -10,10 +10,7 @@ import {
-   structuredAgentSessionQueueSendsNext
- } from '../../../../../src/shared/agent-session/view/structured-agent-session-live-turn'
- import { mobileStructuredLinkedPrompts } from '../input/prompts/mobile-structured-linked-prompts'
--import {
--  projectStructuredPermission,
--  projectStructuredQuestion
--} from '../input/prompts/mobile-structured-agent-prompts'
-+import * as promptProjection from '../input/prompts/mobile-structured-agent-prompts'
- import type {
-   MobileStructuredAgentSessionArgs,
-   StructuredMobileSession
-@@ -288,8 +285,8 @@ export function useMobileStructuredAgentSession(
-       requestCancel(prompt ?? linked.promptIdentity),
-     receipts,
-     actionablePromptIds: state.actionablePromptIds,
--    permission: projectStructuredPermission(approvalPrompt),
--    question: projectStructuredQuestion(questionPrompt),
-+    permission: promptProjection.projectStructuredPermission(approvalPrompt),
-+    question: promptProjection.projectStructuredQuestion(questionPrompt),
-     respondPermission,
-     respondQuestion,
-     queued,
 diff --git a/mobile/src/session/use-mobile-structured-model-default-send.test.tsx b/mobile/src/session/use-mobile-structured-model-default-send.test.tsx
 new file mode 100644
 index 00000000000..f186b751593
