@@ -759,3 +759,155 @@ index a71a7e2fbe..58c5aa32af 100644
        <div className="space-y-4">
          <div className="flex flex-wrap items-center justify-between gap-3">
            <h3 className="text-sm font-semibold text-foreground">
+diff --git a/config/scripts/mobile-web-app/mobile-web-app-history-scroll-render.test.mjs b/config/scripts/mobile-web-app/mobile-web-app-history-scroll-render.test.mjs
+index 75e71854aa..d928677836 100644
+--- a/config/scripts/mobile-web-app/mobile-web-app-history-scroll-render.test.mjs
++++ b/config/scripts/mobile-web-app/mobile-web-app-history-scroll-render.test.mjs
+@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url'
+ import { beforeAll, afterAll, describe, expect, it } from 'vitest'
+ import * as esbuild from 'esbuild'
+ import { chromium } from 'playwright-core'
++import { mobileWebAppBuildOptions } from '../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
+ import {
+-  mobileWebAppBuildOptions,
+-  MOBILE_WEB_APP_ROOT_RESET,
+-  MOBILE_WEB_APP_NATIVE_PARITY_STYLE
+-} from '../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
++  MOBILE_WEB_APP_NATIVE_PARITY_STYLE,
++  MOBILE_WEB_APP_ROOT_RESET
++} from '../build/mobile-web-app/mobile-web-app-page-styles.mjs'
+ import { mobileWebAppDependenciesPresent } from './mobile-web-app-bundle-dependencies.mjs'
+ import { createBundleServer, readShellCsp } from './preview/mobile-web-app-render-harness.mjs'
+ const mobileDir = fileURLToPath(new URL('../../../mobile', import.meta.url))
+diff --git a/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-parked-reader-render.test.mjs b/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-parked-reader-render.test.mjs
+index dfc68be1cb..a8db21795c 100644
+--- a/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-parked-reader-render.test.mjs
++++ b/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-parked-reader-render.test.mjs
+@@ -4,10 +4,8 @@ import { fileURLToPath } from 'node:url'
+ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+ import * as esbuild from 'esbuild'
+ import { chromium } from 'playwright-core'
+-import {
+-  MOBILE_WEB_APP_ROOT_RESET,
+-  mobileWebAppBuildOptions
+-} from '../../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
++import { mobileWebAppBuildOptions } from '../../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
++import { MOBILE_WEB_APP_ROOT_RESET } from '../../build/mobile-web-app/mobile-web-app-page-styles.mjs'
+ import { mobileWebAppDependenciesPresent } from '../mobile-web-app-bundle-dependencies.mjs'
+ import { createBundleServer, readShellCsp } from '../preview/mobile-web-app-render-harness.mjs'
+ 
+diff --git a/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs b/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs
+index aa9c3dba17..721f4f5db3 100644
+--- a/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs
++++ b/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs
+@@ -5,10 +5,8 @@ import { fileURLToPath } from 'node:url'
+ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+ import * as esbuild from 'esbuild'
+ import { chromium } from 'playwright-core'
+-import {
+-  MOBILE_WEB_APP_ROOT_RESET,
+-  mobileWebAppBuildOptions
+-} from '../../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
++import { mobileWebAppBuildOptions } from '../../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
++import { MOBILE_WEB_APP_ROOT_RESET } from '../../build/mobile-web-app/mobile-web-app-page-styles.mjs'
+ import { mobileWebAppDependenciesPresent } from '../mobile-web-app-bundle-dependencies.mjs'
+ import { createBundleServer, readShellCsp } from '../preview/mobile-web-app-render-harness.mjs'
+ 
+diff --git a/mobile/src/i18n/en-runtime-required.json b/mobile/src/i18n/en-runtime-required.json
+index 02c9a1a7b6..a2ffb18222 100644
+--- a/mobile/src/i18n/en-runtime-required.json
++++ b/mobile/src/i18n/en-runtime-required.json
+@@ -1,13 +1,4 @@
+ {
+-  "accounts": {
+-    "hostSignIn": {
+-      "errors": {
+-        "noPrompt": "The server's login command didn't show a sign-in link within a minute. Update Orca on the server, then try again.",
+-        "ownerSilent": "The device that started this sign-in stopped answering.",
+-        "superseded": "An account change on this host stopped the sign-in. Start it again."
+-      }
+-    }
+-  },
+   "agentHistory": {
+     "interrupted": {
+       "count_one": "{{count}} chat was interrupted",
+@@ -878,9 +869,6 @@
+       "refused": "Orca couldn't continue this chat after the restart. Send a message to continue it.",
+       "unconfirmed": "Orca asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message."
+     },
+-    "sessionOptionCopy": {
+-      "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works."
+-    },
+     "subagentGroup": {
+       "ran_one": "Ran {{count}} subagent",
+       "ran_other": "Ran {{count}} subagents",
+diff --git a/mobile/src/i18n/locales/en.json b/mobile/src/i18n/locales/en.json
+index 81d489bab8..02d185363d 100644
+--- a/mobile/src/i18n/locales/en.json
++++ b/mobile/src/i18n/locales/en.json
+@@ -484,7 +484,8 @@
+       "showDetails": "Show details",
+       "loading": "Loading agent sessions…",
+       "showAllAgents": "Show all agents",
+-      "conversationUnavailable": "This conversation's history is unavailable on this host."
++      "conversationUnavailable": "This conversation's history is unavailable on this host.",
++      "emptyScope": "No past agent sessions in this scope."
+     },
+     "resumeTarget": {
+       "runtimeUnavailable": "Resume from history is not available in runtime-hosted workspaces.",
+@@ -890,7 +891,8 @@
+       "moreActions": "More actions",
+       "automations": "Automations",
+       "sharedLinks": "Shared links",
+-      "mcpServers": "MCP servers"
++      "mcpServers": "MCP servers",
++      "backToHosts": "Back to hosts"
+     },
+     "deleteConfirm": {
+       "changes_one": "{{count}} uncommitted change",
+@@ -4421,6 +4423,9 @@
+     },
+     "tool": {
+       "activity": "Activity"
++    },
++    "sessionOptionSegments": {
++      "dispatchUnconfirmed": "Sent to the agent — not confirmed"
+     }
+   },
+   "sourceControl": {
+diff --git a/mobile/src/session/native-chat/input/session-options/mobile-native-chat-pinned-model-options.test.ts b/mobile/src/session/native-chat/input/session-options/mobile-native-chat-pinned-model-options.test.ts
+index 384ff9138c..68b85ed643 100644
+--- a/mobile/src/session/native-chat/input/session-options/mobile-native-chat-pinned-model-options.test.ts
++++ b/mobile/src/session/native-chat/input/session-options/mobile-native-chat-pinned-model-options.test.ts
+@@ -1,12 +1,14 @@
+ import { createElement, useState, type ReactNode } from 'react'
+ import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer'
+ import { ListRow } from '../../../../components/list/ListGroup'
+-import type { SessionOptionSelectChoice } from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
++import type {
++  SessionOptionDescriptor,
++  SessionOptionSelectChoice
++} from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
+ import { documentQueryClient } from '../../../../test-support/rpc-recording/react-mounting/hook-mount'
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+ import { AccessibilityInfo, Platform } from 'react-native'
+ 
+-import type { SessionOptionDescriptor } from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
+ import {
+   MobileNativeChatSessionOptionPickers,
+   type MobileNativeChatPickerPresentation
+diff --git a/mobile/src/worktree/personal-project-opening.ts b/mobile/src/worktree/personal-project-opening.ts
+index 18c33efee6..baa8467736 100644
+--- a/mobile/src/worktree/personal-project-opening.ts
++++ b/mobile/src/worktree/personal-project-opening.ts
+@@ -1,6 +1,8 @@
+-import { isSameWorktreeRow } from './row-presentation/worktree-host-row-identity'
++import {
++  getWorktreeRowIdentity,
++  isSameWorktreeRow
++} from './row-presentation/worktree-host-row-identity'
+ import type { HostWorktreeActionsArgs } from '../host-screen/host-worktree-actions-contract'
+-import { getWorktreeRowIdentity } from './row-presentation/worktree-host-row-identity'
+ import type { RpcResponse } from '../transport/rpc/rpc-wire-types'
+ import type { MobileViewState } from './workspace-list/workspace-view-settings'
+ import { randomUUID } from 'expo-crypto'
