@@ -49,6 +49,7 @@ export function MobileSessionHeader({
     hostId,
     forceReconnectHost,
     worktreeName,
+    worktreeProjectName,
     setShowHeaderMoreActions,
     requestLeaveSession,
     showConnectionRetry,
@@ -85,9 +86,16 @@ export function MobileSessionHeader({
   }
   const workspace = routeBot
     ? routeBot.bot.name
-    : worktreeName || t('session.header.terminalTitle', 'Terminal')
-  // A bot's place line says how it's doing (Paused, Working…), as its header always has.
-  const place = routeBot && botStatus ? `${routeBot.bot.name} · ${botStatus.line}` : workspace
+    : worktreeProjectName || worktreeName || t('session.header.terminalTitle', 'Terminal')
+  const workspacePlace =
+    worktreeName && worktreeProjectName && worktreeName !== worktreeProjectName
+      ? `${worktreeProjectName} · ${worktreeName}`
+      : workspace
+  const place = routeBot
+    ? botStatus
+      ? `${routeBot.bot.name} · ${botStatus.line}`
+      : workspace
+    : workspacePlace
   const leading = (
     <>
       {revealSidebar ? (
@@ -172,6 +180,7 @@ export function MobileSessionHeader({
             edges={topChrome.space ? [] : ['top']}
           >
             <NavBar
+              reserveTwoButtonSides
               leading={leading}
               center={title}
               trailing={trailing}
