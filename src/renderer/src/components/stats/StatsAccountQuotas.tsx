@@ -1,4 +1,3 @@
-import { StatsPane } from './StatsPane'
 import { useAppStore } from '../../store'
 import { useTranslate } from '@/i18n/use-translate'
 import type { SettingsHostScope } from '../settings/host-scope/settings-host-scope'
@@ -10,7 +9,7 @@ import {
 } from '../status-bar/usage/use-owner-usage-rate-limits'
 import { UsageAccountQuotas } from './UsageAccountQuotas'
 
-export function AccountQuotaStatsPane({
+export function StatsAccountQuotas({
   hostScope
 }: {
   hostScope: SettingsHostScope
@@ -31,30 +30,27 @@ export function AccountQuotaStatsPane({
   const { rateLimits, remoteOwner, refreshRemote, accounts, accountsUnverifiable } =
     useAccountOwnerUsage(accountOwner, localRateLimits, true)
   return (
-    <div className="@container space-y-5">
-      <UsageAccountQuotas
-        rateLimits={rateLimits}
-        accounts={accounts}
-        accountsUnverifiable={accountsUnverifiable}
-        localOwner={remoteOwner === null}
-        ownerLabel={remoteOwner?.label ?? t('stats.usage.localHost', 'This device')}
-        onRefresh={
-          refreshRemote ??
-          (async () => {
-            await refreshRateLimits()
-            await Promise.all([fetchInactiveClaude(), fetchInactiveCodex()])
-          })
-        }
-        onManage={() => {
-          openSettingsTarget({
-            pane: 'accounts',
-            repoId: null,
-            hostScope: getUsageOwnerHostScope(remoteOwner)
-          })
-          openSettingsPage()
-        }}
-      />
-      <StatsPane hostScope={hostScope} />
-    </div>
+    <UsageAccountQuotas
+      rateLimits={rateLimits}
+      accounts={accounts}
+      accountsUnverifiable={accountsUnverifiable}
+      localOwner={remoteOwner === null}
+      ownerLabel={remoteOwner?.label ?? t('stats.usage.localHost', 'This device')}
+      onRefresh={
+        refreshRemote ??
+        (async () => {
+          await refreshRateLimits()
+          await Promise.all([fetchInactiveClaude(), fetchInactiveCodex()])
+        })
+      }
+      onManage={() => {
+        openSettingsTarget({
+          pane: 'accounts',
+          repoId: null,
+          hostScope: getUsageOwnerHostScope(remoteOwner)
+        })
+        openSettingsPage()
+      }}
+    />
   )
 }

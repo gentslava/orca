@@ -1,4 +1,4 @@
-import { AccountQuotaStatsPane } from '../../stats/AccountQuotaStatsPane'
+import { StatsPane } from '../../stats/StatsPane'
 import { AppearancePane } from '../appearance/AppearancePane'
 import { ChatSettingsSection } from '../chat/ChatSettingsSection'
 import { InputPane } from '../input/InputPane'
@@ -182,7 +182,7 @@ export function renderStatsSettingsSection(
         <SettingsHostScopeUnavailableNotice />
       ) : (
         <SettingsGroup bodyClassName="py-4">
-          <AccountQuotaStatsPane hostScope={model.settingsHostScope} />
+          <StatsPane hostScope={model.settingsHostScope} />
         </SettingsGroup>
       )}
     </SettingsSection>
