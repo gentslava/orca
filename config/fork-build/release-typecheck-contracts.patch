@@ -911,3 +911,151 @@ index 18c33efee6..baa8467736 100644
  import type { RpcResponse } from '../transport/rpc/rpc-wire-types'
  import type { MobileViewState } from './workspace-list/workspace-view-settings'
  import { randomUUID } from 'expo-crypto'
+diff --git a/src/main/native-chat/agent-session-wire/operations/structured-agent-session-host-mutations.ts b/src/main/native-chat/agent-session-wire/operations/structured-agent-session-host-mutations.ts
+index 15b9206c23..fca4b52d2f 100644
+--- a/src/main/native-chat/agent-session-wire/operations/structured-agent-session-host-mutations.ts
++++ b/src/main/native-chat/agent-session-wire/operations/structured-agent-session-host-mutations.ts
+@@ -239,8 +239,7 @@ export async function setStructuredAgentSessionOption(
+ ): Promise<AgentSessionMutationResult<AgentSessionOptionResult>> {
+   const plan = setOptionPlan(params)
+   const { key, value } = params
+-  const noChoice =
+-    caller.readsOptionsWithoutModel === false && params.key === 'model' && params.value === ''
++  const noChoice = caller.readsOptionsWithoutModel === false && key === 'model' && value === ''
+   return mutateStructuredAgentSession(
+     context,
+     caller,
+diff --git a/src/main/runtime/rpc/methods/orchestration/worker/start/local-worker-start.ts b/src/main/runtime/rpc/methods/orchestration/worker/start/local-worker-start.ts
+index 3c3bc0dbfd..0ad2606046 100644
+--- a/src/main/runtime/rpc/methods/orchestration/worker/start/local-worker-start.ts
++++ b/src/main/runtime/rpc/methods/orchestration/worker/start/local-worker-start.ts
+@@ -73,7 +73,7 @@ export async function startLocalWorker(args: {
+   helperCreator?: DispatchContextRow
+   followUp?: WorkerFollowUp
+ }): Promise<unknown> {
+-  const { runtime, db, coordinator, callerSession, orchestrationMutation } = args
++  const { runtime, db, coordinator, callerSession, orchestrationMutation, followUp } = args
+   const recordStart = prepareWorkerStartCard(runtime, callerSession)
+   // `--terminal` names a party: a chat by its `/clear` root address, as its Dispatch does.
+   const terminal = args.params.terminal && resolveDispatchAssigneeParty(args.params.terminal, db)
+@@ -129,13 +129,10 @@ export async function startLocalWorker(args: {
+   }
+   const decided = lineageModeForResolvedAgent(runtime, args.mode, { ...args, params, agent })
+   const host = { runtime, agent, resolvedWorktree, creationTarget, terminal: params.terminal }
+-  let mode = chatWorkerMode(
+-    fastWorkerMode ?? (await preflightWorkerAgentOnHost({ ...host, mode: decided })),
+-    chat
+-  )
++  const hostMode = fastWorkerMode ?? (await preflightWorkerAgentOnHost({ ...host, mode: decided }))
++  let mode = chatWorkerMode(hostMode, chat)
+   await preflightWorkerLaunchPreferencesOnHost({ ...host, mode, createsWorktree }, launchStart)
+ 
+-  const followUp = args.followUp
+   if (followUp?.retainedChat) {
+     await runtime.ensureStructuredAgentSessionHost()
+   }
+@@ -182,7 +179,7 @@ export async function startLocalWorker(args: {
+       workerAddress: terminalHandle,
+       task: task.spec,
+       agent: agent ?? null,
+-      followUp: args.followUp && { of: args.followUp.of, reopened: Boolean(placed?.reopened) }
++      followUp: followUp && { of: followUp.of, reopened: Boolean(placed?.reopened) }
+     })
+   }
+   try {
+diff --git a/src/shared/agent-session/options/reconciliation/structured-agent-session-option-writes.ts b/src/shared/agent-session/options/reconciliation/structured-agent-session-option-writes.ts
+new file mode 100644
+index 0000000000..43cdc7d80b
+--- /dev/null
++++ b/src/shared/agent-session/options/reconciliation/structured-agent-session-option-writes.ts
+@@ -0,0 +1,29 @@
++export function createStructuredAgentSessionOptionWrites({
++  started,
++  settled
++}: {
++  started: () => void
++  settled: (readback: boolean) => void
++}) {
++  const writes = { current: { count: 0, readback: false } }
++  return {
++    writes,
++    beginOptionWrite(_id: string) {
++      const pending = writes.current
++      pending.count += 1
++      started()
++      let finished = false
++      return (readback: boolean) => {
++        if (finished || writes.current !== pending) {
++          return
++        }
++        finished = true
++        pending.count -= 1
++        pending.readback ||= readback
++        if (pending.count === 0) {
++          settled(pending.readback)
++        }
++      }
++    }
++  }
++}
+diff --git a/src/shared/agent-session/options/reconciliation/structured-agent-session-options-read-owner.ts b/src/shared/agent-session/options/reconciliation/structured-agent-session-options-read-owner.ts
+index cf905cfa37..e0d583bc6a 100644
+--- a/src/shared/agent-session/options/reconciliation/structured-agent-session-options-read-owner.ts
++++ b/src/shared/agent-session/options/reconciliation/structured-agent-session-options-read-owner.ts
+@@ -1,3 +1,4 @@
++import { createStructuredAgentSessionOptionWrites } from './structured-agent-session-option-writes'
+ import { applyKeepingIdentity } from '../structured-agent-session-option-state-identity'
+ import type { AgentSessionOptionCatalog } from '../catalog-providers/agent-session-option-catalog-types'
+ import type { AgentSessionModelCatalogResult } from '../../agent-session-wire'
+@@ -62,7 +63,6 @@ export function createStructuredAgentSessionOptionsReadOwner(
+     retryTimer = undefined
+   }
+   const optionPicks = { current: createStructuredOptionPickBook() }
+-  const writes = { current: { count: 0, readback: false } }
+   const listeners = new Set<() => void>()
+   const notify = () => listeners.forEach((listener) => listener())
+   const run = createCoalescingKeyedRunner<void>()
+@@ -175,6 +175,17 @@ export function createStructuredAgentSessionOptionsReadOwner(
+     dirty = true
+     schedule()
+   }
++  const { writes, beginOptionWrite } = createStructuredAgentSessionOptionWrites({
++    started() {
++      version++
++      dirty = true
++    },
++    settled(readback) {
++      if (readback || dirty) {
++        invalidate()
++      }
++    }
++  })
+   return {
+     getSnapshot: () => snapshot,
+     supportFor: (owner: readonly unknown[]) =>
+@@ -198,24 +209,7 @@ export function createStructuredAgentSessionOptionsReadOwner(
+     updateOptionState,
+     optionPicks,
+     writes,
+-    beginOptionWrite(_id: string) {
+-      const pending = writes.current
+-      pending.count += 1
+-      version++
+-      dirty = true
+-      let finished = false
+-      return (readback: boolean) => {
+-        if (finished || writes.current !== pending) {
+-          return
+-        }
+-        finished = true
+-        pending.count -= 1
+-        pending.readback ||= readback
+-        if (pending.count === 0 && (pending.readback || dirty)) {
+-          invalidate()
+-        }
+-      }
+-    },
++    beginOptionWrite,
+     invalidate,
+     /** Its view moved to another chat: the answer stays to show on return, but the process may restart
+      * and the options move meanwhile, so its reports and accepted inputs wait for the next answer. */
