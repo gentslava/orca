@@ -4,8 +4,11 @@ import { Clock } from 'lucide-react-native'
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
 import { ListGroup, LIST_LEADING_INSET, SectionHeader } from '../../../../components/list/ListGroup'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
-import type { Translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
+import {
+  MobileNativeChatModelOptions,
+  mobileSessionOptionSummaryRow
+} from './MobileNativeChatModelOptions'
 import { useMoreModelsShown } from './use-more-models-shown'
 import { useSessionOptionWorkingNotice } from './use-session-option-working-notice'
 import {
@@ -13,7 +16,6 @@ import {
   modelListNeedsSearch
 } from './MobileNativeChatModelSearchList'
 import {
-  isReadOnlySessionOptionValue,
   sessionOptionDispatchUnconfirmed,
   type SessionOptionDescriptor,
   type SessionOptionValue
@@ -35,9 +37,7 @@ import {
   descriptorRowElements,
   ModelPill,
   SessionOptionCaption,
-  SessionOptionLockCaption,
-  SessionOptionSummaryRow,
-  showsSessionOptionAsSwitch
+  SessionOptionLockCaption
 } from './MobileNativeChatSessionOptionRows'
 import { sortNativeChatSessionOptions } from '../../../../../../src/shared/native-chat/input/session-options/native-chat-session-option-snapshot'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../../src/shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
@@ -117,8 +117,8 @@ export function MobileNativeChatSessionOptionPickers({
     })
   }
   const searchSheet = searchLayout.search
-  const modelSearchView =
-    searchSheet && activeDescriptor !== undefined && activeDescriptor === model
+  const modelView = activeDescriptor !== undefined && activeDescriptor === model
+  const modelSearchView = searchSheet && modelView
   // Permission mode and structured picks apply to the next send, so only the rest lock mid-turn.
   const locksMidTurn = (descriptor: SessionOptionDescriptor | undefined): boolean =>
     descriptor !== undefined &&
@@ -131,7 +131,8 @@ export function MobileNativeChatSessionOptionPickers({
   const showFutureTurnNotice =
     isWorking && !permissionView && activeDescriptor?.transport === 'agent-session'
   const showWorkingNotice =
-    isWorking && (homeView ? homeRows.some(locksMidTurn) : locksMidTurn(activeDescriptor))
+    isWorking &&
+    (homeView || modelView ? homeRows.some(locksMidTurn) : locksMidTurn(activeDescriptor))
   const futureTurnNotice = useSessionOptionWorkingNotice(showWorkingNotice, showFutureTurnNotice)
 
   if (!model && !permission && options.length === 0) {
@@ -182,7 +183,7 @@ export function MobileNativeChatSessionOptionPickers({
       goHome()
     }
     void controller.setOption(descriptor.id, value).then((applied) => {
-      if (applied && descriptor !== permission) {
+      if (applied && descriptor !== permission && (!modelView || descriptor === model)) {
         goHome()
       }
     })
@@ -295,6 +296,17 @@ export function MobileNativeChatSessionOptionPickers({
                     )}
                   </ListGroup>
                 )}
+                {modelView && (options.length > 0 || permission) ? (
+                  <MobileNativeChatModelOptions
+                    options={options}
+                    permission={permission}
+                    permissionColor={permissionColor}
+                    locked={locked}
+                    onNavigate={onNavigate}
+                    onSetOption={applyOption}
+                    onInvokeAction={invokeAction}
+                  />
+                ) : null}
                 {showWorkingNotice ? <SessionOptionLockCaption /> : null}
                 {futureTurnNotice ? (
                   <SessionOptionCaption>{futureTurnNotice}</SessionOptionCaption>
@@ -317,7 +329,14 @@ export function MobileNativeChatSessionOptionPickers({
                 {homeRows.length > 0 ? (
                   <ListGroup>
                     {homeRows.flatMap((descriptor) =>
-                      optionRow(descriptor, locked, applyOption, onNavigate, t)
+                      mobileSessionOptionSummaryRow(
+                        descriptor,
+                        locked,
+                        applyOption,
+                        onNavigate,
+                        t,
+                        invokeAction
+                      )
                     )}
                   </ListGroup>
                 ) : null}
@@ -362,47 +381,4 @@ export function MobileNativeChatSessionOptionPickers({
       </BottomDrawer>
     </View>
   )
-}
-
-/** A home row: a switch in place, or the current value with a chevron to its own list. */
-function optionRow(
-  descriptor: SessionOptionDescriptor,
-  locked: (descriptor: SessionOptionDescriptor) => boolean,
-  onSetOption: (descriptor: SessionOptionDescriptor, value: SessionOptionValue) => void,
-  onNavigate: (page: string) => void,
-  t: Translate
-): React.JSX.Element[] {
-  const say = mobileNativeChatSessionOptionSay(t)
-  const disabled = locked(descriptor) || !descriptor.settable
-  if (showsSessionOptionAsSwitch(descriptor)) {
-    return descriptorRowElements(
-      {
-        descriptor,
-        disabled,
-        onSetOption: (value) => onSetOption(descriptor, value),
-        onInvokeAction: () => onNavigate(descriptor.id)
-      },
-      t
-    )
-  }
-  return [
-    <SessionOptionSummaryRow
-      key={descriptor.id}
-      label={nativeChatSessionOptionLabel(descriptor, say)}
-      value={
-        descriptor.category === 'model'
-          ? nativeChatModelPillLabel(descriptor, say)
-          : mobileSessionOptionSummaryValue(descriptor, t)
-      }
-      subtitle={
-        sessionOptionDispatchUnconfirmed(descriptor)
-          ? t('chat.sessionOptionPickers.dispatchUnconfirmed', 'Sent to the agent — not confirmed')
-          : undefined
-      }
-      disabled={disabled}
-      onPress={
-        isReadOnlySessionOptionValue(descriptor) ? undefined : () => onNavigate(descriptor.id)
-      }
-    />
-  ]
 }
