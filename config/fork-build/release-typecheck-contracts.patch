@@ -596,3 +596,68 @@ index e883dd2850cbb91ade100e53856ba885dee1b7ea..7df21a0951f7c2379c1676aebe065123
      })
 
      const reused = await callStart({
+diff --git a/src/main/runtime/orchestration/session-links/session-link-participants.ts b/src/main/runtime/orchestration/session-links/session-link-participants.ts
+index 77a2ba4061..ce9d3727ff 100644
+--- a/src/main/runtime/orchestration/session-links/session-link-participants.ts
++++ b/src/main/runtime/orchestration/session-links/session-link-participants.ts
+@@ -10,10 +10,7 @@ import {
+   clearedInto
+ } from '../addressing/session-lineage/structured-session-lineage'
+ import { structuredSessionMailReach } from '../mailbox/routing/structured-session-mail-address'
+-import {
+-  structuredAgentSessionPaneKey,
+-  structuredAgentSessionTabId
+-} from '../../../../shared/agent-session/view/structured-agent-session-projection'
++import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
+ 
+ export async function sessionLinkCandidates(
+   runtime: OrcaRuntimeService
+@@ -54,10 +51,7 @@ export async function sessionLinkCandidates(
+     const workspace = workspaces.worktrees.find(
+       (row) => row.worktreeId === record.location.workspaceId
+     )
+-    const pane = structuredAgentSessionPaneKey(
+-      structuredAgentSessionTabId(record.sessionId),
+-      record.sessionId
+-    )
++    const pane = chatPaneKey(record.sessionId)
+     const agent = workspace?.agents.find((row) => row.paneKey === pane)
+     const directory = record.launchDirectory ?? workspace?.path
+     if (!directory) {
+diff --git a/src/shared/rpc-contract/rpc-params-catalog.generated.ts b/src/shared/rpc-contract/rpc-params-catalog.generated.ts
+index cbc5ca5fc3..cf075b38f2 100644
+--- a/src/shared/rpc-contract/rpc-params-catalog.generated.ts
++++ b/src/shared/rpc-contract/rpc-params-catalog.generated.ts
+@@ -981,11 +981,11 @@ import {
+   QueuedMessageActionParams,
+   QueuedMessagesResumeParams,
+   RespondParams,
+-  SendParams,
+   SetOptionParams
+ } from './structured-agent-session/structured-agent-session-core-params'
+ import { ContinuationContextParams } from './structured-agent-session/structured-agent-session-identifiers'
+ import { AgentSessionMcpParams } from './structured-agent-session/structured-agent-session-mcp-params'
++import { SendParams } from './structured-agent-session/structured-agent-session-message-params'
+ import {
+   AcknowledgeAttentionParams,
+   AgentsParams,
+diff --git a/src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts b/src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts
+index 1967b8bd38..05b805f58a 100644
+--- a/src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts
++++ b/src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts
+@@ -24,7 +24,6 @@ export {
+   AccountHome,
+   AttachParams,
+   CreateSupportParams,
+-  SendParams,
+   CreateIntentParams,
+   CreateParams,
+   CancelParams,
+@@ -34,6 +33,7 @@ export {
+   SetOptionParams,
+   OptionsParams
+ } from './structured-agent-session-core-params'
++export { SendParams } from './structured-agent-session-message-params'
+ 
+ /** One relaunch cannot offer more chats than a profile plausibly holds. */
+ export const MAX_RESTART_RESUME_SESSIONS = 512
