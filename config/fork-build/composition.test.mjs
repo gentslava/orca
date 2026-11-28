@@ -2,8 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   applyCompatibilityPatch,
@@ -15,6 +14,7 @@ import {
 import { mergeTranslationCatalogs, parseCatalog } from './locale-merge.mjs'
 import { renderReport } from './github.mjs'
 import { pruneTranslationsWithoutSource } from './fork-localizations.mjs'
+import { git, fixture } from './composition-test-fixture.mjs'
 
 const pr = (number, extra = {}) => ({
   number,
@@ -24,27 +24,6 @@ const pr = (number, extra = {}) => ({
   head: { sha: 'a'.repeat(40) },
   ...extra
 })
-function git(cwd, ...args) {
-  return execFileSync('git', args, {
-    cwd,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe']
-  }).trim()
-}
-function fixture(run) {
-  const cwd = mkdtempSync(join(tmpdir(), 'personal-build-test-'))
-  try {
-    git(cwd, 'init', '-b', 'main')
-    git(cwd, 'config', 'user.name', 'Fork build fixture')
-    git(cwd, 'config', 'user.email', 'fork-build@example.invalid')
-    writeFileSync(join(cwd, 'file'), 'base\n')
-    git(cwd, 'add', '.')
-    git(cwd, 'commit', '-m', 'base')
-    run(cwd)
-  } finally {
-    rmSync(cwd, { recursive: true, force: true })
-  }
-}
 test('real Git: clean merge, direct conflict, combination conflict and merged ancestry', () =>
   fixture((cwd) => {
     const upstream = git(cwd, 'rev-parse', 'HEAD')

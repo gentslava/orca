@@ -1,22 +1,3 @@
-diff --git a/src/main/ai-vault/structured-conversation-navigation.test.ts b/src/main/ai-vault/structured-conversation-navigation.test.ts
---- a/src/main/ai-vault/structured-conversation-navigation.test.ts
-+++ b/src/main/ai-vault/structured-conversation-navigation.test.ts
-@@ -144,7 +144,14 @@
-       db.settleDeadWorkerTerminalRelease({
-         requestingDispatchId: started.dispatch.id,
-         resourceId: resource.id,
--        processIncarnation: resource.process_incarnation!
-+        processIncarnation: resource.process_incarnation!,
-+        expected: resource,
-+        output: () => ({
-+          kind: 'terminal_tail',
-+          content: '',
-+          archiveSource: 'terminal',
-+          archiveStatus: 'unavailable'
-+        })
-       })
-       const successor = testOrcaSessionId('561bb50e-6281-43a7-a761-4e15dc4c730a')
-       const records: AgentSessionRecord[] = [parent, worker, successor].map((sessionId) => ({
 diff --git a/src/main/runtime/orchestration/structured-session-child-metadata.test.ts b/src/main/runtime/orchestration/structured-session-child-metadata.test.ts
 --- a/src/main/runtime/orchestration/structured-session-child-metadata.test.ts
 +++ b/src/main/runtime/orchestration/structured-session-child-metadata.test.ts
@@ -376,33 +357,6 @@ index 800ec98f6a67acc4a8809f4a6122343b7c7ed858..1972597e95a3e59bb42361aabc1d2e99
 +    return record?.runtimeId === this.runtimeId ? record.worktreeId : null
    }
  
-diff --git a/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRoster.tsx b/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRoster.tsx
-index 9cfc6740b7627280586351e8acd264e2e1ff0ac2..0cd878415dc009532480f39032f17e1ca075dd80 100644
---- a/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRoster.tsx
-+++ b/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRoster.tsx
-@@ -131,6 +131,7 @@
-   // With no rows, the pill says only what is known: the provider reports work it does not list,
-   // or the worker read failed (which claims nothing about whether anything runs).
-   const unlisted = items.length === 0 && Boolean(props.incomplete)
-+  const defaultGlyph = unlisted ? 'running' : 'queued'
-   const unread = items.length === 0 && !unlisted && Boolean(props.unavailable)
-   const shown = items.length > 0 || unlisted || unread
-   const close = useLatestHandler((refocus: boolean) => {
-@@ -289,13 +290,7 @@
-         <WorkerDockPill
-           pill={pill}
-           kind={topRow?.kind}
--          glyph={
--            top
--              ? workerDockGlyph({ ...top, retired: topRow?.retired })
--              : unlisted
--                ? 'running'
--                : 'queued'
--          }
-+          glyph={top ? workerDockGlyph({ ...top, retired: topRow?.retired }) : defaultGlyph}
-           label={chipLabel}
-           spokenLabel={chipSpoken}
-           latest={topRow ? workerDockSpokenTitle(topRow.kind, workerDockRowTitle(topRow)) : count}
 diff --git a/src/renderer/src/i18n/locales/es.json b/src/renderer/src/i18n/locales/es.json
 index 25725dcf36eecacee9781ff711949008dc73dfc4..c82719c942321d315bd156843ced6ebf2d50180c 100644
 --- a/src/renderer/src/i18n/locales/es.json
@@ -476,37 +430,6 @@ index b554c957c942d9f4feaa63781dde2be73494ed83..f79285e1532579336bde3173a215bbc7
 +export type AgentSessionPromptSuggestion = { id: string; text: string }
  
  /** Newest turn across the whole journal, including off-page long-running turns. null means no turn; older hosts omit it and clients derive from loaded rows. */
-diff --git a/src/shared/native-chat/transcript/folding/native-chat-turn-fold.ts b/src/shared/native-chat/transcript/folding/native-chat-turn-fold.ts
-index c79ece8b1c86df054f8e0394333fef156cd11a63..cc4c18ce24c6b99cbbcfc1ca299a2f3ec5e1c890 100644
---- a/src/shared/native-chat/transcript/folding/native-chat-turn-fold.ts
-+++ b/src/shared/native-chat/transcript/folding/native-chat-turn-fold.ts
-@@ -316,11 +316,9 @@ export function nativeChatHistoryTurnFold(
-       before.messages.forEach((message, index) => {
-         const at = indexes.get(message.id)
--        const turnKey = at === undefined ? undefined : input.rows[at]?.turnKey
--        if (
--          at !== undefined &&
--          turnKey !== undefined &&
--          !before.fold.foldedRows.has(index) &&
--          fold.foldedRows.has(at)
--        ) {
-+        if (at === undefined || before.fold.foldedRows.has(index) || !fold.foldedRows.has(at)) {
-+          return
-+        }
-+        const turnKey = input.rows[at]?.turnKey
-+        if (turnKey !== undefined) {
-           retained.add(turnKey)
-         }
-diff --git a/mobile/src/session/native-chat/transcript/message-actions/MobileNativeChatRowOverlaysHost.image-owner.test.tsx b/mobile/src/session/native-chat/transcript/message-actions/MobileNativeChatRowOverlaysHost.image-owner.test.tsx
-index 0a8e877fbcb6a21d8ca91a5626c37c2c3e37a265..230792569b6731ead65281f51b874bcdbee6d1e6 100644
---- a/mobile/src/session/native-chat/transcript/message-actions/MobileNativeChatRowOverlaysHost.image-owner.test.tsx
-+++ b/mobile/src/session/native-chat/transcript/message-actions/MobileNativeChatRowOverlaysHost.image-owner.test.tsx
-@@ -11,4 +11,5 @@ import { stubRpcClient } from '../../../../transport/rpc/rpc-client-test-stub'
- vi.mock('react-native', async () => ({
-   ...(await import('../../../../test-support/react-native-motion-stub')).reactNativeMotionStub(),
-+  BackHandler: { addEventListener: () => ({ remove: () => {} }) },
-   Image: 'Image',
-   Modal: 'Modal',
 diff --git a/mobile/src/session/use-mobile-structured-model-default-send.test.tsx b/mobile/src/session/use-mobile-structured-model-default-send.test.tsx
 index f186b751593eb32c4f57d850be9f8a378cf0546e..0ae82b0916a28ebeed2ef4d7b6a07d6f7be52775 100644
 --- a/mobile/src/session/use-mobile-structured-model-default-send.test.tsx
@@ -646,101 +569,6 @@ index 0f0a5b584ac243f92afa81a01367fad5e06d1dae..3c38ed681e9a5cbc9994101a18acb65d
      const stop = screen.getByRole('button', { name: /^Stop .*make target-shell-1/ })
      stop.focus()
      view.rerender({ workerRows: new Map(), workerIdentities: [] })
-diff --git a/src/main/claude/child-work/claude-child-wake-lease.ts b/src/main/claude/child-work/claude-child-wake-lease.ts
-index 0c62c91ff4a3644f09f06b9e6c9247a526cb55d9..dfce3483d1b9fd88de3a61256dd5a393c28ddf45 100644
---- a/src/main/claude/child-work/claude-child-wake-lease.ts
-+++ b/src/main/claude/child-work/claude-child-wake-lease.ts
-@@ -2,7 +2,12 @@
- // owner again when its surviving descendants end, so an unbounded wake left the row working for good.
-
- import type { AgentChildWorkEvidence } from '../../../shared/agent-status/child-work/agent-status-child-work-evidence'
--import type { DecodedClaudeTask, EndedClaudeTask } from './claude-child-work-evidence'
-+import { liveClaudeTaskRunState, record } from '../background-tasks/claude-background-task-frames'
-+import {
-+  claudeRosterEntries,
-+  type DecodedClaudeTask,
-+  type EndedClaudeTask
-+} from './claude-child-work-evidence'
-
- /** Long enough for a resumed owner's first frame, short enough that a wrong guess settles quickly. */
- export const CLAUDE_CHILD_WAKE_LEASE_MS = 60_000
-@@ -68,6 +73,29 @@ export class ClaudeChildWake {
-     }
-   }
-
-+  confirmRoster(tasks: unknown): void {
-+    if (!Array.isArray(tasks)) {
-+      return
-+    }
-+    for (const { id, task, live } of claudeRosterEntries(tasks)) {
-+      if (live) {
-+        this.confirmRunning(id, task)
-+      }
-+    }
-+  }
-+
-+  confirmFrame(id: string, message: Record<string, unknown>): void {
-+    const patch = record(message.patch)
-+    if (patch && liveClaudeTaskRunState(patch.status) !== null) {
-+      this.confirmRunning(id, patch)
-+    } else if (
-+      liveClaudeTaskRunState(message.status) !== null ||
-+      message.subtype === 'task_progress'
-+    ) {
-+      this.confirmRunning(id, message)
-+    }
-+  }
-+
-   /** Whether this owner's wake already ran out, so the decoder must not read it as done. */
-   spent(id: string): boolean {
-     return this.expired.has(id)
-diff --git a/src/main/claude/child-work/claude-child-work-decoder.ts b/src/main/claude/child-work/claude-child-work-decoder.ts
-index 2de19775355e723dd70f4f83a0c535a5b57ac4c9..220be3a9f2fb62d862aa369ff3dcb7ee285c79db 100644
---- a/src/main/claude/child-work/claude-child-work-decoder.ts
-+++ b/src/main/claude/child-work/claude-child-work-decoder.ts
-@@ -25,7 +25,6 @@ import {
-   claudeChildWorkObservation,
-   type DecodedClaudeTask,
-   type EndedClaudeTask,
--  claudeRosterEntries,
-   claudeTaskProgressFacts,
-   type ClaudeTaskFacts
- } from './claude-child-work-evidence'
-@@ -70,13 +69,7 @@ export class ClaudeChildWorkDecoder {
-       return
-     }
-     if (message.subtype === 'background_tasks_changed') {
--      if (Array.isArray(message.tasks)) {
--        for (const { id, task, live } of claudeRosterEntries(message.tasks)) {
--          if (live) {
--            this.wake.confirmRunning(id, task)
--          }
--        }
--      }
-+      this.wake.confirmRoster(message.tasks)
-       const known = { live: this.live, ended: this.ended, parentOf: this.taskInvocations.parentOf }
-       for (const [id, task] of tf.claudeRosterStarts(message, known)) {
-         this.started(id, task, true)
-@@ -91,18 +84,7 @@ export class ClaudeChildWorkDecoder {
-     if (selected && (!selected.current || selected.invocation.excluded)) {
-       return
-     }
--    // Only a frame the decoder admits proves the provider runs this owner; a historical alias
--    // that is ignored above would otherwise clear the lease and leave the row working for good.
--    // A frame that does not report running (a metadata-only update) says nothing about a resume.
--    // task_progress is emitted only while a task runs, and a running update reports it under the patch.
--    const patch = record(message.patch)
--    const running = liveClaudeTaskRunState(patch?.status) ?? liveClaudeTaskRunState(message.status)
--    if (running !== null || message.subtype === 'task_progress') {
--      this.wake.confirmRunning(
--        id,
--        liveClaudeTaskRunState(patch?.status) !== null ? patch! : message
--      )
--    }
-+    this.wake.confirmFrame(id, message)
-     switch (message.subtype) {
-       case 'task_started':
-         this.started(id, message)
 diff --git a/src/main/runtime/rpc/methods/orchestration/worker/start/launch/worker-launch-preferences.ts b/src/main/runtime/rpc/methods/orchestration/worker/start/launch/worker-launch-preferences.ts
 index b17ae348f7a46c9a6c74b38b12016e22c279a2b3..a43e8fefd1e88cd1d45f26e0b923cf5e5dce25a9 100644
 --- a/src/main/runtime/rpc/methods/orchestration/worker/start/launch/worker-launch-preferences.ts
@@ -768,3 +596,318 @@ index e883dd2850cbb91ade100e53856ba885dee1b7ea..7df21a0951f7c2379c1676aebe065123
      })
 
      const reused = await callStart({
+diff --git a/src/main/runtime/orchestration/session-links/session-link-participants.ts b/src/main/runtime/orchestration/session-links/session-link-participants.ts
+index 77a2ba4061..ce9d3727ff 100644
+--- a/src/main/runtime/orchestration/session-links/session-link-participants.ts
++++ b/src/main/runtime/orchestration/session-links/session-link-participants.ts
+@@ -10,10 +10,7 @@ import {
+   clearedInto
+ } from '../addressing/session-lineage/structured-session-lineage'
+ import { structuredSessionMailReach } from '../mailbox/routing/structured-session-mail-address'
+-import {
+-  structuredAgentSessionPaneKey,
+-  structuredAgentSessionTabId
+-} from '../../../../shared/agent-session/view/structured-agent-session-projection'
++import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
+ 
+ export async function sessionLinkCandidates(
+   runtime: OrcaRuntimeService
+@@ -54,10 +51,7 @@ export async function sessionLinkCandidates(
+     const workspace = workspaces.worktrees.find(
+       (row) => row.worktreeId === record.location.workspaceId
+     )
+-    const pane = structuredAgentSessionPaneKey(
+-      structuredAgentSessionTabId(record.sessionId),
+-      record.sessionId
+-    )
++    const pane = chatPaneKey(record.sessionId)
+     const agent = workspace?.agents.find((row) => row.paneKey === pane)
+     const directory = record.launchDirectory ?? workspace?.path
+     if (!directory) {
+diff --git a/src/shared/rpc-contract/rpc-params-catalog.generated.ts b/src/shared/rpc-contract/rpc-params-catalog.generated.ts
+index cbc5ca5fc3..cf075b38f2 100644
+--- a/src/shared/rpc-contract/rpc-params-catalog.generated.ts
++++ b/src/shared/rpc-contract/rpc-params-catalog.generated.ts
+@@ -981,11 +981,11 @@ import {
+   QueuedMessageActionParams,
+   QueuedMessagesResumeParams,
+   RespondParams,
+-  SendParams,
+   SetOptionParams
+ } from './structured-agent-session/structured-agent-session-core-params'
+ import { ContinuationContextParams } from './structured-agent-session/structured-agent-session-identifiers'
+ import { AgentSessionMcpParams } from './structured-agent-session/structured-agent-session-mcp-params'
++import { SendParams } from './structured-agent-session/structured-agent-session-message-params'
+ import {
+   AcknowledgeAttentionParams,
+   AgentsParams,
+diff --git a/src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts b/src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts
+index 1967b8bd38..05b805f58a 100644
+--- a/src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts
++++ b/src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts
+@@ -24,7 +24,6 @@ export {
+   AccountHome,
+   AttachParams,
+   CreateSupportParams,
+-  SendParams,
+   CreateIntentParams,
+   CreateParams,
+   CancelParams,
+@@ -34,6 +33,7 @@ export {
+   SetOptionParams,
+   OptionsParams
+ } from './structured-agent-session-core-params'
++export { SendParams } from './structured-agent-session-message-params'
+ 
+ /** One relaunch cannot offer more chats than a profile plausibly holds. */
+ export const MAX_RESTART_RESUME_SESSIONS = 512
+diff --git a/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.fixture.tsx b/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.fixture.tsx
+index d1037edbc3..87a8a1a912 100644
+--- a/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.fixture.tsx
++++ b/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.fixture.tsx
+@@ -1,7 +1,7 @@
+ import { defineFixture } from '../../../component-fixtures/component-fixture'
+ import { stubAwaitedQuestion } from '../../../component-fixtures/awaited-question-stubs'
+ import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+-import { nativeChatStructuredQuestions } from './NativeChatStructuredAsyncQuestion'
++import { nativeChatStructuredAsyncQuestion } from './NativeChatStructuredAsyncQuestion'
+ import { newestOpenStructuredAgentSessionAsyncQuestion } from '../../../../../shared/agent-session/view/structured-agent-session-async-questions'
+ import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+ 
+@@ -51,15 +51,12 @@ export const olderQuestion = defineFixture({
+   },
+   render: () => (
+     <div className="bg-background p-3">
+-      {nativeChatStructuredQuestions(
+-        // A hidden pane draws no session-link owner question, so only the async card shows.
++      {nativeChatStructuredAsyncQuestion(
+         {
+           target: { kind: 'local' },
+           agent: 'codex',
+           sessionId: 'chat-older',
+-          tabId: 'tab',
+-          isVisible: false,
+-          isFocusedGroup: false
++          tabId: 'tab'
+         },
+         { epoch: 'epoch', prompts: [], submissions: [] },
+         { messages: [NOTICE], readPhase: 'ready' },
+diff --git a/src/renderer/src/components/native-chat/queue/use-queued-message-steer-shortcuts.ts b/src/renderer/src/components/native-chat/queue/use-queued-message-steer-shortcuts.ts
+index 7f8eafbf42..cef1ed6ac0 100644
+--- a/src/renderer/src/components/native-chat/queue/use-queued-message-steer-shortcuts.ts
++++ b/src/renderer/src/components/native-chat/queue/use-queued-message-steer-shortcuts.ts
+@@ -12,9 +12,9 @@ export function useQueuedMessageSteerShortcuts({
+ }: {
+   enabled: boolean
+   editingMessageId: string | undefined
+-  inFlight: ReadonlySet<string>
+-  readInFlight: () => ReadonlySet<string>
+-  steer: (id: string) => Promise<boolean>
++  inFlight: Pick<ReadonlySet<string>, 'has'>
++  readInFlight: () => Pick<ReadonlySet<string>, 'has'>
++  steer: (id: string) => Promise<void>
+   head: QueuedMessageCard | null
+   last: QueuedMessageCard | null
+ }) {
+diff --git a/src/renderer/src/components/stats/StatsAccountQuotas.tsx b/src/renderer/src/components/stats/StatsAccountQuotas.tsx
+index 715efd5160..65117344b7 100644
+--- a/src/renderer/src/components/stats/StatsAccountQuotas.tsx
++++ b/src/renderer/src/components/stats/StatsAccountQuotas.tsx
+@@ -2,7 +2,6 @@ import { useAppStore } from '../../store'
+ import { useTranslate } from '@/i18n/use-translate'
+ import type { SettingsHostScope } from '../settings/host-scope/settings-host-scope'
+ import { resolveAccountOwner } from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
+-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+ import {
+   getUsageOwnerHostScope,
+   useAccountOwnerUsage
+@@ -10,9 +9,9 @@ import {
+ import { UsageAccountQuotas } from './UsageAccountQuotas'
+ 
+ export function StatsAccountQuotas({
+-  hostScope
++  hostTarget
+ }: {
+-  hostScope: SettingsHostScope
++  hostTarget: SettingsHostScope['target']
+ }): React.JSX.Element {
+   const t = useTranslate()
+   const localRateLimits = useAppStore((state) => state.rateLimits)
+@@ -22,11 +21,7 @@ export function StatsAccountQuotas({
+   const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
+   const openSettingsPage = useAppStore((state) => state.openSettingsPage)
+   const environments = useAppStore((state) => state.runtimeEnvironments)
+-  const selectedHost =
+-    hostScope.target.kind === 'local' && isWebClientLocation() && environments?.length === 1
+-      ? { kind: 'environment' as const, environmentId: environments[0].id }
+-      : hostScope.target
+-  const accountOwner = resolveAccountOwner(selectedHost, environments ?? [])
++  const accountOwner = resolveAccountOwner(hostTarget, environments ?? [])
+   const { rateLimits, remoteOwner, refreshRemote, accounts, accountsUnverifiable } =
+     useAccountOwnerUsage(accountOwner, localRateLimits, true)
+   return (
+diff --git a/src/renderer/src/components/stats/StatsPane.tsx b/src/renderer/src/components/stats/StatsPane.tsx
+index a71a7e2fbe..58c5aa32af 100644
+--- a/src/renderer/src/components/stats/StatsPane.tsx
++++ b/src/renderer/src/components/stats/StatsPane.tsx
+@@ -174,7 +174,7 @@ function OwnedStatsPane({
+ 
+   return (
+     <div className="@container space-y-5">
+-      {hostScope ? <StatsAccountQuotas hostScope={hostScope} /> : null}
++      <StatsAccountQuotas hostTarget={historyTarget} />
+       <div className="space-y-4">
+         <div className="flex flex-wrap items-center justify-between gap-3">
+           <h3 className="text-sm font-semibold text-foreground">
+diff --git a/config/scripts/mobile-web-app/mobile-web-app-history-scroll-render.test.mjs b/config/scripts/mobile-web-app/mobile-web-app-history-scroll-render.test.mjs
+index 75e71854aa..d928677836 100644
+--- a/config/scripts/mobile-web-app/mobile-web-app-history-scroll-render.test.mjs
++++ b/config/scripts/mobile-web-app/mobile-web-app-history-scroll-render.test.mjs
+@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url'
+ import { beforeAll, afterAll, describe, expect, it } from 'vitest'
+ import * as esbuild from 'esbuild'
+ import { chromium } from 'playwright-core'
++import { mobileWebAppBuildOptions } from '../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
+ import {
+-  mobileWebAppBuildOptions,
+-  MOBILE_WEB_APP_ROOT_RESET,
+-  MOBILE_WEB_APP_NATIVE_PARITY_STYLE
+-} from '../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
++  MOBILE_WEB_APP_NATIVE_PARITY_STYLE,
++  MOBILE_WEB_APP_ROOT_RESET
++} from '../build/mobile-web-app/mobile-web-app-page-styles.mjs'
+ import { mobileWebAppDependenciesPresent } from './mobile-web-app-bundle-dependencies.mjs'
+ import { createBundleServer, readShellCsp } from './preview/mobile-web-app-render-harness.mjs'
+ const mobileDir = fileURLToPath(new URL('../../../mobile', import.meta.url))
+diff --git a/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-parked-reader-render.test.mjs b/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-parked-reader-render.test.mjs
+index dfc68be1cb..a8db21795c 100644
+--- a/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-parked-reader-render.test.mjs
++++ b/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-parked-reader-render.test.mjs
+@@ -4,10 +4,8 @@ import { fileURLToPath } from 'node:url'
+ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+ import * as esbuild from 'esbuild'
+ import { chromium } from 'playwright-core'
+-import {
+-  MOBILE_WEB_APP_ROOT_RESET,
+-  mobileWebAppBuildOptions
+-} from '../../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
++import { mobileWebAppBuildOptions } from '../../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
++import { MOBILE_WEB_APP_ROOT_RESET } from '../../build/mobile-web-app/mobile-web-app-page-styles.mjs'
+ import { mobileWebAppDependenciesPresent } from '../mobile-web-app-bundle-dependencies.mjs'
+ import { createBundleServer, readShellCsp } from '../preview/mobile-web-app-render-harness.mjs'
+ 
+diff --git a/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs b/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs
+index aa9c3dba17..721f4f5db3 100644
+--- a/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs
++++ b/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs
+@@ -5,10 +5,8 @@ import { fileURLToPath } from 'node:url'
+ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+ import * as esbuild from 'esbuild'
+ import { chromium } from 'playwright-core'
+-import {
+-  MOBILE_WEB_APP_ROOT_RESET,
+-  mobileWebAppBuildOptions
+-} from '../../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
++import { mobileWebAppBuildOptions } from '../../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
++import { MOBILE_WEB_APP_ROOT_RESET } from '../../build/mobile-web-app/mobile-web-app-page-styles.mjs'
+ import { mobileWebAppDependenciesPresent } from '../mobile-web-app-bundle-dependencies.mjs'
+ import { createBundleServer, readShellCsp } from '../preview/mobile-web-app-render-harness.mjs'
+ 
+diff --git a/mobile/src/i18n/en-runtime-required.json b/mobile/src/i18n/en-runtime-required.json
+index 1000288c1a..f73f73164e 100644
+--- a/mobile/src/i18n/en-runtime-required.json
++++ b/mobile/src/i18n/en-runtime-required.json
+@@ -1,13 +1,4 @@
+ {
+-  "accounts": {
+-    "hostSignIn": {
+-      "errors": {
+-        "noPrompt": "The server's login command didn't show a sign-in link within a minute. Update Orca on the server, then try again.",
+-        "ownerSilent": "The device that started this sign-in stopped answering.",
+-        "superseded": "An account change on this host stopped the sign-in. Start it again."
+-      }
+-    }
+-  },
+   "agentHistory": {
+     "interrupted": {
+       "count_one": "{{count}} chat was interrupted",
+@@ -878,9 +869,6 @@
+       "refused": "Orca couldn't continue this chat after the restart. Send a message to continue it.",
+       "unconfirmed": "Orca asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message."
+     },
+-    "sessionOptionCopy": {
+-      "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works."
+-    },
+     "subagentGroup": {
+       "ran_one": "Ran {{count}} subagent",
+       "ran_other": "Ran {{count}} subagents",
+diff --git a/mobile/src/i18n/locales/en.json b/mobile/src/i18n/locales/en.json
+index 8a53d20eaa..128ca0ce81 100644
+--- a/mobile/src/i18n/locales/en.json
++++ b/mobile/src/i18n/locales/en.json
+@@ -539,7 +539,8 @@
+       "loading": "Loading agent sessions…",
+       "showAllAgents": "Show all agents",
+       "needsNewerOrca": "Agent history needs a newer version.",
+-      "conversationUnavailable": "This conversation's history is unavailable on this host."
++      "conversationUnavailable": "This conversation's history is unavailable on this host.",
++      "emptyScope": "No past agent sessions in this scope."
+     },
+     "resumeTarget": {
+       "runtimeUnavailable": "Resume from history is not available in runtime-hosted workspaces.",
+@@ -945,7 +946,8 @@
+       "moreActions": "More actions",
+       "automations": "Automations",
+       "sharedLinks": "Shared links",
+-      "mcpServers": "MCP servers"
++      "mcpServers": "MCP servers",
++      "backToHosts": "Back to hosts"
+     },
+     "deleteConfirm": {
+       "changes_one": "{{count}} uncommitted change",
+@@ -4475,6 +4477,9 @@
+     },
+     "tool": {
+       "activity": "Activity"
++    },
++    "sessionOptionSegments": {
++      "dispatchUnconfirmed": "Sent to the agent — not confirmed"
+     }
+   },
+   "sourceControl": {
+diff --git a/mobile/src/session/native-chat/input/session-options/mobile-native-chat-pinned-model-options.test.ts b/mobile/src/session/native-chat/input/session-options/mobile-native-chat-pinned-model-options.test.ts
+index 384ff9138c..68b85ed643 100644
+--- a/mobile/src/session/native-chat/input/session-options/mobile-native-chat-pinned-model-options.test.ts
++++ b/mobile/src/session/native-chat/input/session-options/mobile-native-chat-pinned-model-options.test.ts
+@@ -1,12 +1,14 @@
+ import { createElement, useState, type ReactNode } from 'react'
+ import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer'
+ import { ListRow } from '../../../../components/list/ListGroup'
+-import type { SessionOptionSelectChoice } from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
++import type {
++  SessionOptionDescriptor,
++  SessionOptionSelectChoice
++} from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
+ import { documentQueryClient } from '../../../../test-support/rpc-recording/react-mounting/hook-mount'
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+ import { AccessibilityInfo, Platform } from 'react-native'
+ 
+-import type { SessionOptionDescriptor } from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
+ import {
+   MobileNativeChatSessionOptionPickers,
+   type MobileNativeChatPickerPresentation
+diff --git a/mobile/src/worktree/personal-project-opening.ts b/mobile/src/worktree/personal-project-opening.ts
+index 18c33efee6..baa8467736 100644
+--- a/mobile/src/worktree/personal-project-opening.ts
++++ b/mobile/src/worktree/personal-project-opening.ts
+@@ -1,6 +1,8 @@
+-import { isSameWorktreeRow } from './row-presentation/worktree-host-row-identity'
++import {
++  getWorktreeRowIdentity,
++  isSameWorktreeRow
++} from './row-presentation/worktree-host-row-identity'
+ import type { HostWorktreeActionsArgs } from '../host-screen/host-worktree-actions-contract'
+-import { getWorktreeRowIdentity } from './row-presentation/worktree-host-row-identity'
+ import type { RpcResponse } from '../transport/rpc/rpc-wire-types'
+ import type { MobileViewState } from './workspace-list/workspace-view-settings'
+ import { randomUUID } from 'expo-crypto'

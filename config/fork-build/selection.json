@@ -11,6 +11,14 @@
   ],
   "include": [
     {
+      "number": 33512,
+      "reason": "Keep macOS hold-to-quit with the current worker role settings and the Antigravity quota settings."
+    },
+    {
+      "number": 33417,
+      "reason": "Retain unsent drafts and queued edits with the current editor and the new tab lifecycle."
+    },
+    {
       "number": 37744,
       "reason": "Preserve owner-approved linked chat delivery with current journal storage, queued mail and worker identity checks."
     },
@@ -100,7 +108,7 @@
     },
     {
       "number": 49959,
-      "reason": "Use the current upstream Claude wake lease and clear its wake evidence once a completion is confirmed."
+      "reason": "Keep finished Claude workers settled after a false resume. Upstream 51765 supplies the bounded monotonic wake lease, guarded running confirmations, and preserved completion details."
     },
     {
       "number": 48762,
@@ -169,6 +177,14 @@
     {
       "number": 48773,
       "reason": "Persist manually collapsed project sections across relaunches in the desktop Sessions sidebar and Session History."
+    },
+    {
+      "number": 34480,
+      "reason": "Keep mobile chat attachments compact and preserve workspace-scoped image retries."
+    },
+    {
+      "number": 50365,
+      "reason": "Keep the Settings switch for reset countdowns in compact usage chips."
     }
   ],
   "exclude": {
@@ -199,14 +215,15 @@
     "41859": 42954,
     "44655": 45027,
     "44768": 44991,
-    "46187": 48573
+    "46187": 48573,
+    "49959": 51765
   },
   "reviewedUpstreamMerges": {
     "39727": {
       "head": "6fabb219837547f8fdf43c45b8d4eb4f1e963ef1",
       "merge": "c00f8448d5f4f2e3116babc29983c1c5e18c8513",
       "mergedAt": "2026-11-08T04:44:39Z",
-      "reason": "GitHub no longer serves PR metadata. The last verified release plan records the merge, whose patch matches PR 39022 and the surviving PR 39727 Git head. The relocated automation and queue readers still import directly from the owning modules."
+      "reason": "When GitHub returned HTTP 404, the verified release plan and surviving Git head established the replacement merge for PR 39022. The upstream API now confirms the same completed merge. The relocated automation and queue readers still import directly from the owning modules."
     },
     "40496": {
       "head": "187126b03eb4ec0eaaaf6f223a607db464bcb7ce",
@@ -218,9 +235,13 @@
   "dependencies": {
     "45437": [33363, 41166],
     "38963": [34895, 36593],
+    "37744": [34895],
+    "38848": [34895],
+    "41381": [33395],
+    "44452": [38963],
     "33383": [33361],
     "33395": [33362, 44451],
-    "33502": [33361],
+    "33502": [33361, 33383],
     "33576": [44450],
     "36593": [36634],
     "46190": [48573],
@@ -260,7 +281,6 @@
     "account-usage-row-layout.patch",
     "fork-ci-macos-arm64-image.patch",
     "composed-contract-migrations.patch",
-    "composed-qualification-format.patch",
     "selected-regressions.patch",
     "composed-source-quality.patch",
     "release-typecheck-contracts.patch"
@@ -274,37 +294,56 @@
   "retainedHeadSources": {
     "34365": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/gentslava/android-picker-refusal-diagnostics"
+      "ref": "refs/heads/integration/refresh-5d7416c-photo-diagnostics-34365",
+      "originalRef": "refs/heads/gentslava/android-picker-refusal-diagnostics"
     },
     "36634": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/fix/native-chat-tool-invocation-details"
+      "ref": "refs/heads/integration/refresh-5d7416c-tool-input-36634",
+      "originalRef": "refs/heads/fix/native-chat-tool-invocation-details"
     },
     "38848": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/fix/queue-last-message-shortcut-20261106"
+      "ref": "refs/heads/integration/refresh-b9a1-send-newest-38848",
+      "integrationBase": "e2f7818c52bcba8e6c9849bb571686f63f032b06",
+      "originalRef": "refs/heads/fix/queue-last-message-shortcut-20261106"
     }
   },
   "forkHeadSources": {
+    "41381": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-b9a1-pinned-effort-41381",
+      "integrationBase": "8cf683bca4f3050df915e8c40f64ea607fcba4e5"
+    },
+    "33512": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-5d7416c-hold-quit-33512"
+    },
+    "33417": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-5d7416c-queued-draft-recovery-33417"
+    },
     "33383": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-live-ai-vault-33383"
+      "ref": "refs/heads/integration/nov28-424669-pr33383",
+      "integrationBase": "dd8d8eaad13132ebba912eb75483c867f16a936d"
     },
     "44451": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-default-picker-44451"
+      "ref": "refs/heads/integration/refresh-5d7416c-model-default-44451"
     },
     "33395": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-model-default-33395"
+      "ref": "refs/heads/integration/nov28-424669-pr33395",
+      "integrationBase": "9812c82776d5e8cb75299bc479bd125191e5f17c"
     },
     "33362": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-queued-options-33362"
+      "ref": "refs/heads/integration/refresh-5d7416c-queued-options-33362"
     },
     "33361": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-ai-vault-recovery-33361"
+      "ref": "refs/heads/integration/refresh-5d7416c-ai-vault-33361"
     },
     "33369": {
       "repository": "gentslava/orca",
@@ -312,31 +351,33 @@
     },
     "34895": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-child-chat-history-34895"
+      "ref": "refs/heads/integration/refresh-3564bbc-child-history-34895"
     },
     "45437": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-quiet-chat-errors-45437"
+      "ref": "refs/heads/integration/refresh-5d7416c-claude-flagged-requests-45437"
     },
     "34338": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-project-icons-34338"
+      "ref": "refs/heads/integration/refresh-fe0e302-project-icons-34338"
     },
     "33576": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-chat-retention-33576"
+      "ref": "refs/heads/integration/refresh-5d7416c-reading-position-33576"
     },
     "38963": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-claude-background-38963"
+      "ref": "refs/heads/integration/nov28-424669-pr38963",
+      "integrationBase": "dcf16fcf60117172bdd94e9e707a6ebbf3fe4dfb"
     },
     "44452": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-mobile-child-view-44452"
+      "ref": "refs/heads/integration/nov28-424669-pr44452",
+      "integrationBase": "4ecd2a4b3e9649e54a35be2927caf145621373ad"
     },
     "36593": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-tool-disclosure-36593"
+      "ref": "refs/heads/integration/refresh-3564bbc-tool-disclosure-36593"
     },
     "33363": {
       "repository": "gentslava/orca",
@@ -344,19 +385,22 @@
     },
     "33502": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-project-order-33502"
+      "ref": "refs/heads/integration/nov28-424669-pr33502",
+      "integrationBase": "c9cf8a8da183f8e81a0ef43c3554460c63bc7402"
     },
     "34899": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-9a5a-account-quotas-34899"
+      "ref": "refs/heads/integration/nov28-424669-pr34899",
+      "integrationBase": "9f8780f4c917b5f0b6c355b2185383ba825ad58d"
     },
     "36945": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-mobile-project-title-36945"
+      "ref": "refs/heads/integration/nov28-424669-pr36945",
+      "integrationBase": "7440c8f72785f2e320ba1e13eefde6a5025073fd"
     },
     "41166": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-mobile-fallbacks-41166"
+      "ref": "refs/heads/integration/refresh-5d7416c-shared-failure-copy-41166"
     },
     "42410": {
       "repository": "gentslava/orca",
@@ -364,15 +408,28 @@
     },
     "43124": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-file-changes-43124"
+      "ref": "refs/heads/integration/refresh-5d7416c-turn-diffs-43124"
     },
     "33371": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-9a5a-usage-history-catalogs-33371"
+      "ref": "refs/heads/integration/refresh-5d7416c-usage-history-33371"
     },
     "37744": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-9a5a-session-links-ui-37744"
+      "ref": "refs/heads/integration/refresh-b9a1-session-links-37744",
+      "integrationBase": "219c1ab4a74fce193456fc5e339fba618267dd8c"
+    },
+    "50365": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-5d7416c-quota-countdown-50365"
+    },
+    "34480": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-5d7416c-mobile-chat-images-34480"
+    },
+    "48762": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-5d7416c-worker-kind-icons-48762"
     }
   },
   "foreignHeadSources": {
@@ -382,7 +439,7 @@
     },
     "40298": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/rename-saved-server-40298"
+      "ref": "refs/heads/integration/refresh-5d7416c-rename-host-40298"
     },
     "41578": {
       "repository": "gentslava/orca",
@@ -395,8 +452,8 @@
       "reason": "Activity rows name only the project; upstream 45027 keeps the workspace name."
     },
     "antigravity-cli-quota": {
-      "ref": "refs/heads/fix/fork-antigravity-cli-quota",
-      "reason": "Restore Gemini and other Antigravity quotas with opt-in background polling and manual refresh through the local Antigravity CLI."
+      "ref": "refs/heads/integration/nov28-antigravity-424669",
+      "reason": "Read Gemini and other Antigravity quotas from Google's installed agy, with user-enabled background polling, manual refresh, and visible errors."
     },
     "android-fork-update-channel": {
       "ref": "refs/heads/integration/fork-android-update-c475",

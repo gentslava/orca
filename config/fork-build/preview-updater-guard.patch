@@ -84,7 +84,7 @@ index 00000000000..b67fea2542f
 +  }
 +}
 diff --git a/src/main/updater/lifecycle/updater-setup.ts b/src/main/updater/lifecycle/updater-setup.ts
-index 98cd8dc4fb2..c27e48b979b 100644
+index 7e532dc6bc7b3bfeaf9deebfaa181d3b7a720118..c27e48b979be8677d8f63d93c4760cd9002ef996 100644
 --- a/src/main/updater/lifecycle/updater-setup.ts
 +++ b/src/main/updater/lifecycle/updater-setup.ts
 @@ -1,7 +1,6 @@
@@ -152,7 +152,7 @@ index 98cd8dc4fb2..c27e48b979b 100644
 -  }
 -
 -  override quitAndInstall(
--    trigger: UpdateInstallTrigger = 'manual',
+-    trigger: UpdateInstallTrigger,
 -    isCurrentTeamRestart?: () => boolean
 -  ): void {
 -    super.quitAndInstall(trigger, isCurrentTeamRestart)
