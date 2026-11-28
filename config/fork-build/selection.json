@@ -11,6 +11,10 @@
   ],
   "include": [
     {
+      "number": 51857,
+      "reason": "Restore the Expo Babel preset resolution before bundling the Android APK with an isolated pnpm install."
+    },
+    {
       "number": 33512,
       "reason": "Keep macOS hold-to-quit with the current worker role settings and the Antigravity quota settings."
     },
