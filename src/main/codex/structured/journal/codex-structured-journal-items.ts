@@ -35,7 +35,6 @@ import { readCodexDispatchEcho } from '../turns/codex-structured-dispatch-echo'
 import { codexCompletedItem, interruptedCodexItemBody } from '../items/codex-unfinished-item-body'
 import {
   endedJournalReasoning,
-  withJournalReasoningLifecycle,
   type JournalReasoningLifecycle
 } from '../../../native-chat/agent-session-journal/item-lifecycle/journal-reasoning-row'
 import type { CodexRowAttribution } from '../background-work/codex-subagent-linkage'
@@ -97,8 +96,8 @@ export class CodexJournalItems {
     }
     const turnId = readCodexTurnId(event.params) ?? this.activeTurn(event.threadId)
     const identity = this.identityFor(event.threadId, turnId, item)
-    // Count echoes for stable resume ordinals, but user bubbles come from submissions.
-    if (source === 'live' && item.type === 'userMessage') {
+    const liveInput = source === 'live' && item.type === 'userMessage'
+    if (liveInput && this.deps.attributionFor(event.threadId, turnId).agentId === undefined) {
       const echo = readCodexDispatchEcho(item, identity, this.deps.dispatchEchoes)
       return {
         handled: true,
@@ -119,12 +118,10 @@ export class CodexJournalItems {
           ? // Without a recorded start, completion cannot establish a duration.
             endedJournalReasoning(active?.startedAt === undefined ? undefined : receivedAt)
           : { state: 'running' }
-    const translated = withItemLifecycle(
-      codexCompletedItem(
-        codexJournalItem(item, this.helperName, active?.item),
-        active,
-        this.streams
-      ),
+    const translated = codexCompletedItem(
+      codexJournalItem(item, this.helperName, active?.item),
+      active,
+      this.streams,
       lifecycle
     )
     const command = readCodexJournalString(item, 'command')
@@ -309,11 +306,4 @@ export class CodexJournalItems {
     }
     return CODEX_JOURNAL_ADMITTED
   }
-}
-
-function withItemLifecycle(
-  item: ReturnType<typeof codexJournalItem>,
-  state: JournalReasoningLifecycle
-): ReturnType<typeof codexJournalItem> {
-  return item.body ? { ...item, body: withJournalReasoningLifecycle(item.body, state) } : item
 }

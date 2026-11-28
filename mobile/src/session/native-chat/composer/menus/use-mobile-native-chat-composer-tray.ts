@@ -86,7 +86,6 @@ export function useMobileNativeChatComposerTray({
   const [actionStore] = useState(createMobileQueuedCardActionStore)
   const {
     cards,
-    steerOrder = cards,
     onSend,
     onDelete,
     onClearAll,
@@ -179,8 +178,7 @@ export function useMobileNativeChatComposerTray({
           onResume,
           steerHeld,
           headLight,
-          agentWorking,
-          steerOrder
+          agentWorking
         })
       ),
       composerInputRef,
@@ -189,7 +187,7 @@ export function useMobileNativeChatComposerTray({
       steerHead: {
         steers: (alternateSteers: boolean) => {
           const head = mobileNativeChatChordHeadId(
-            { cards: steerOrder, steerHeld, agentWorking, editor },
+            { cards, steerHeld, agentWorking, editor },
             alternateSteers
           )
           // A card whose own action is on its way would refuse the press, as desktop hides it then.
@@ -197,7 +195,7 @@ export function useMobileNativeChatComposerTray({
         },
         run: (alternateSteers: boolean) => {
           const head = mobileNativeChatChordHeadId(
-            { cards: steerOrder, steerHeld, agentWorking, editor },
+            { cards, steerHeld, agentWorking, editor },
             alternateSteers
           )
           return head !== null && actions.run(head, onSend)
@@ -211,7 +209,6 @@ export function useMobileNativeChatComposerTray({
       workerDock,
       workerApprovals,
       cards,
-      steerOrder,
       composerInputRef,
       editQueuedMessage,
       editor,

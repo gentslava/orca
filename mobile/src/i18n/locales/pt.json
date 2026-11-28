@@ -606,7 +606,6 @@
       "permissions": "Permissões",
       "permissionsLabel": "Permissões, {{value}}",
       "settingsLocked": "As configurações do modelo serão desbloqueadas quando este turno terminar.",
-      "workingAnnouncement": "O agente está trabalhando. As configurações do modelo serão desbloqueadas quando este turno terminar.",
       "applying": "Aplicando…",
       "onAttach": "Aplica-se quando o chat se conectar",
       "heldPickRefused": "{{picked}} não está disponível neste chat. {{kept}} foi mantido."
@@ -2515,7 +2514,6 @@
       "prMrLink": "Link de PR/MR",
       "project": "Projeto",
       "recent": "Recente",
-      "recentProjectOrderDescription": "Atividade mais recente do espaço de trabalho",
       "searchProjects": "Buscar projetos",
       "searchProjectsPlaceholder": "Buscar projetos…",
       "selectedCount": "{{count}} de {{total}}",

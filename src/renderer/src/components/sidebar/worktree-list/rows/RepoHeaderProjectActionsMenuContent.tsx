@@ -1,3 +1,4 @@
+import { ProjectPinMenuItem } from '../../project-pin-menu-item'
 import React from 'react'
 import {
   CircleX,
@@ -64,13 +65,15 @@ export function RepoHeaderProjectActionsMenuContent({
   hostRepos,
   label,
   projectGroups,
-  actions
+  actions,
+  children
 }: {
   repo: Repo
   hostRepos?: ReadonlyMap<string, Repo>
   label: string
   projectGroups: readonly ProjectGroup[]
   actions: RepoHeaderProjectActions
+  children?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -86,6 +89,7 @@ export function RepoHeaderProjectActionsMenuContent({
       onClick={stopRepoHeaderMenuEvent}
       onKeyDown={stopRepoHeaderMenuEvent}
     >
+      <ProjectPinMenuItem repo={repo} />
       <DropdownMenuItem onSelect={() => actions.onOpenRepoSettings(repo.id)}>
         <SlidersHorizontal className="size-3.5" />
         {t('auto.components.sidebar.WorktreeList.2cdffbc728', 'Project Settings')}
@@ -132,6 +136,7 @@ export function RepoHeaderProjectActionsMenuContent({
           {t('auto.components.sidebar.WorktreeList.64e55f7f01', 'Remove from group')}
         </DropdownMenuItem>
       ) : null}
+      {children}
       <WslMoveProjectMenuItem repo={repo} />
       <WslMovedRepoUseHereMenuItem repo={repo} />
       <DropdownMenuSeparator />
