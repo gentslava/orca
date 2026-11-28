@@ -1,8 +1,8 @@
 diff --git a/config/main-blocking-worker-entries.json b/config/main-blocking-worker-entries.json
+index 53d8a2f5e4..9b2c125dbc 100644
 --- a/config/main-blocking-worker-entries.json
 +++ b/config/main-blocking-worker-entries.json
-@@ -35,5 +35,6 @@
-   "src/main/bots/bot-item-waiting-ask-keep.ts": "Bots DB worker; bot store SQL runs only inside this worker thread.",
+@@ -36,4 +36,5 @@
    "src/main/native-chat/agent-session-journal/journal-sql-reader-entry.ts": "Dedicated worker-thread entry; blocking work stays off Electron main.",
    "src/main/native-chat/agent-session-journal/journal-sql-worker-entry.ts": "Dedicated worker-thread entry; blocking work stays off Electron main.",
 -  "src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-process-entry.ts": "WSL guest program (build-wsl-guest.mjs) run on Orca's pinned Node inside the distro; its SQLite reads run in a worker thread it spawns, never in Electron main."
@@ -10,52 +10,52 @@ diff --git a/config/main-blocking-worker-entries.json b/config/main-blocking-wor
 +  "src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-process-entry.ts": "Dedicated utility process entry; the Electron child and its SQLite reader thread do not run on the main event loop."
  }
 diff --git a/config/main-sync-fs-baseline.txt b/config/main-sync-fs-baseline.txt
-index 1db6542fb95..fe10801ba81 100644
+index e771253194..ad4dcd185e 100644
 --- a/config/main-sync-fs-baseline.txt
 +++ b/config/main-sync-fs-baseline.txt
-@@ -317,8 +317,6 @@
- 4 src/main/orca-profiles/project-transfer/profile-project-state-file.ts
+@@ -314,6 +314,4 @@
  2 src/main/orca-profiles/storage/new-profile-state.ts
  5 src/main/orca-profiles/storage/profile-legacy-state-import.ts
 -4 src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts
 -2 src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts
  1 src/main/orcad/artifact-slots/orcad-artifact-identity.ts
  2 src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
- 2 src/main/orcad/artifact-slots/orcad-daemon-slot-pins.ts
 diff --git a/config/oxlint-anti-slop.json b/config/oxlint-anti-slop.json
-index 54485134c60..121166bc7a4 100644
+index 54485134c6..121166bc7a 100644
 --- a/config/oxlint-anti-slop.json
 +++ b/config/oxlint-anti-slop.json
-@@ -52,6 +52,7 @@
-         "**/*.spec.{ts,tsx}",
+@@ -53,4 +53,5 @@
          // Vitest support modules shared by split suites; only test files import them.
          "**/*-test-harness.{ts,tsx}",
 +        "**/*.test-harness.{ts,tsx}",
          "**/*-test-fixture.{ts,tsx}",
          "**/*-test-fixtures.{ts,tsx}",
-         "**/*.test-fixture.{ts,tsx}",
-diff --git a/config/react-compiler-bailout-baseline.txt b/config/react-compiler-bailout-baseline.txt
---- a/config/react-compiler-bailout-baseline.txt
-+++ b/config/react-compiler-bailout-baseline.txt
-@@ -84,7 +84,6 @@
- 5 src/renderer/src/components/diff-comments/DiffCommentPopover.tsx
- 2 src/renderer/src/components/diff-comments/diff-comment-draft-zone.ts
- 1 src/renderer/src/components/diff-comments/useDiffCommentDecorator.tsx
--3 src/renderer/src/components/dismiss/confirmation/confirmation-dialog.tsx
- 3 src/renderer/src/components/editor/check-details/actions/check-run-details-fix-with-ai.ts
- 1 src/renderer/src/components/editor/check-details/reading/use-check-details-reading-position.ts
- 3 src/renderer/src/components/editor/combined-diff/CombinedDiffViewer.tsx
-@@ -199,7 +198,6 @@
- 1 src/renderer/src/components/integrations/source-control/bitbucket-credentials-dialog.tsx
- 1 src/renderer/src/components/integrations/source-control/bitbucket-integration-card.tsx
- 1 src/renderer/src/components/link-actions/LinkActionPopover.tsx
--3 src/renderer/src/components/link-actions/link-routing-preference-dialog.tsx
- 1 src/renderer/src/components/macos-permissions/useMacTccAttributionSeveredNotice.ts
- 1 src/renderer/src/components/maintenance/terminal-daemon/SeveredTerminalDaemonBanner.tsx
- 1 src/renderer/src/components/maintenance/terminal-daemon/StalledTerminalDaemonBanner.tsx
+diff --git a/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs b/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
+index c3a66d7554..0f403a9e08 100644
+--- a/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
++++ b/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
+@@ -1,2 +1,3 @@
++import { minifyLargeMobileWebScripts } from './minify-large-mobile-web-scripts.mjs'
+ import { readFile, readdir } from 'node:fs/promises'
+ import { readRouteSnapshot } from '../../mobile-web-app/mobile-web-app-route-snapshot.mjs'
+@@ -555,5 +556,7 @@ export async function bundleMobileWebApp({ appDir = defaultAppDir } = {}) {
+   assertNoZodLocaleTables(result.metafile)
+   const entryOutputPath = entryOutput(result.metafile)
+-  const outputFiles = bannerOnlyWhereScriptsRunFirst(result.metafile, result.outputFiles)
++  const catalogOutputs = localeCatalogOutputs(result.metafile)
++  const minified = await minifyLargeMobileWebScripts(result.outputFiles, catalogOutputs)
++  const outputFiles = bannerOnlyWhereScriptsRunFirst(result.metafile, minified)
+   const renamed = renameOutputsByContent(result.metafile, outputFiles)
+   const entry = renamed.get(basename(entryOutputPath))
+@@ -567,5 +570,4 @@ export async function bundleMobileWebApp({ appDir = defaultAppDir } = {}) {
+   const images = others.filter(({ emittedName }) => !isScriptOutput(emittedName)).sort(byName)
+   const closure = entryStaticClosure(result.metafile, entryOutputPath)
+-  const catalogOutputs = localeCatalogOutputs(result.metafile)
+   return {
+     script: entry.bytes,
 diff --git a/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.mjs b/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.mjs
 new file mode 100644
-index 00000000000..0174074fbf0
+index 0000000000..0174074fbf
 --- /dev/null
 +++ b/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.mjs
 @@ -0,0 +1,30 @@
@@ -90,23 +90,20 @@ index 00000000000..0174074fbf0
 +  return files
 +}
 diff --git a/mobile/package.json b/mobile/package.json
-index 3bb1facc11c..cf485bcc639 100644
+index ed80a11013..8581ae4943 100644
 --- a/mobile/package.json
 +++ b/mobile/package.json
-@@ -98,6 +98,7 @@
-     "oxfmt": "^0.79.0",
+@@ -99,4 +99,5 @@
      "oxlint": "1.94.0",
      "react-test-renderer": "19.3.0",
 +    "terser": "5.51.2",
      "tsx": "^4.23.15",
      "typescript": "^7.0.2",
-     "typescript-api": "npm:typescript@6.0.3",
 diff --git a/mobile/pnpm-lock.yaml b/mobile/pnpm-lock.yaml
-index 77dfa7f2bda..5d85f51d4d1 100644
+index 78c9ea747f..51e3a121ea 100644
 --- a/mobile/pnpm-lock.yaml
 +++ b/mobile/pnpm-lock.yaml
-@@ -403,6 +403,9 @@ importers:
-       react-test-renderer:
+@@ -405,4 +405,7 @@ importers:
          specifier: 19.3.0
          version: 19.3.0(react@19.3.0)
 +      terser:
@@ -114,10 +111,9 @@ index 77dfa7f2bda..5d85f51d4d1 100644
 +        version: 5.51.2
        tsx:
          specifier: ^4.23.15
-         version: 4.23.15
 diff --git a/mobile/src/session/mobile-pending-model-send.test-fixture.ts b/mobile/src/session/mobile-pending-model-send.test-fixture.ts
 new file mode 100644
-index 00000000000..111a5184bb4
+index 0000000000..111a5184bb
 --- /dev/null
 +++ b/mobile/src/session/mobile-pending-model-send.test-fixture.ts
 @@ -0,0 +1,163 @@
@@ -285,16 +281,14 @@ index 00000000000..111a5184bb4
 +  )
 +}
 diff --git a/mobile/src/session/native-chat/composer/delivery/use-mobile-structured-send-with-outcome.ts b/mobile/src/session/native-chat/composer/delivery/use-mobile-structured-send-with-outcome.ts
-index 9adb526b310..435507e8d49 100644
+index 9adb526b31..435507e8d4 100644
 --- a/mobile/src/session/native-chat/composer/delivery/use-mobile-structured-send-with-outcome.ts
 +++ b/mobile/src/session/native-chat/composer/delivery/use-mobile-structured-send-with-outcome.ts
-@@ -1,3 +1,4 @@
+@@ -1,2 +1,3 @@
 +import type { MobileStructuredSendInput } from '../mobile-structured-send-input'
  import { agentSessionInteractionCommand } from '../../../../../../src/shared/agent-session/options/permissions/agent-session-interaction-mode'
  import { selectAgentSessionCurrentRequests } from '../../../../../../src/shared/agent-session/requests/agent-session-current-requests'
- import { useCallback } from 'react'
-@@ -10,27 +11,19 @@ import { pendingPromptsAllUnanswerableHere } from '../../../../../../src/shared/
- import {
+@@ -11,16 +12,11 @@ import {
    SkillRefLimitError,
    structuredAgentSessionSendBody,
 -  type StructuredAgentSessionAttachment,
@@ -312,7 +306,7 @@ index 9adb526b310..435507e8d49 100644
 -import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
  import type {
    MobileNativeChatSendIntent,
-   MobileNativeChatSendOutcome
+@@ -28,8 +24,5 @@ import type {
  } from './mobile-native-chat-send'
  import { dispatchMobileStructuredCommand } from '../commands/mobile-structured-composer-command'
 -import type { MobileNativeChatSendErrorReporter } from './use-mobile-native-chat-send-error'
@@ -321,9 +315,7 @@ index 9adb526b310..435507e8d49 100644
 -import type { MobileStructuredSendsOut } from './use-mobile-structured-stop-offer'
  import { structuredSessionOperationId } from '../../agent-session/structured-session-operation-id'
  import { UNCONFIRMED_SEND_MESSAGE } from './use-mobile-native-chat-unconfirmed-sends'
- import { timeoutForDeadline } from '../../agent-session/mobile-structured-agent-session-rpc'
-@@ -44,47 +37,9 @@ export type StructuredMobileSendAttachment =
-   | (StructuredAgentSessionAttachment & { kind?: 'image'; id?: string })
+@@ -45,45 +38,7 @@ export type StructuredMobileSendAttachment =
    | { kind: 'file'; id?: string; path: string }
  
 -export function useMobileStructuredSendWithOutcome(args: {
@@ -372,10 +364,9 @@ index 9adb526b310..435507e8d49 100644
 +): (
    text: string,
    images?: string[],
-   deadline?: number,
 diff --git a/mobile/src/session/native-chat/composer/mobile-structured-send-input.ts b/mobile/src/session/native-chat/composer/mobile-structured-send-input.ts
 new file mode 100644
-index 00000000000..84b8fc85743
+index 0000000000..84b8fc8574
 --- /dev/null
 +++ b/mobile/src/session/native-chat/composer/mobile-structured-send-input.ts
 @@ -0,0 +1,50 @@
@@ -429,21 +420,9 @@ index 00000000000..84b8fc85743
 +  // An older host refuses a send body carrying `skills`; there the `$name` text stands alone.
 +  takesSkills?: boolean
 +}
-diff --git a/mobile/src/session/native-chat/input/session-options/MobileNativeChatModelList.tsx b/mobile/src/session/native-chat/input/session-options/MobileNativeChatModelList.tsx
-index 4abdf4398f7..cc301a8216e 100644
---- a/mobile/src/session/native-chat/input/session-options/MobileNativeChatModelList.tsx
-+++ b/mobile/src/session/native-chat/input/session-options/MobileNativeChatModelList.tsx
-@@ -18,6 +18,7 @@ export function MobileNativeChatModelList(props: {
-   moreChoices: { shown: boolean; onToggle: () => void }
-   onSetOption: (value: SessionOptionValue) => void
-   onInvokeAction: () => void
-+  onReset?: () => void
- }): React.JSX.Element {
-   useMobileColorScheme()
-   const t = useMobileTranslation()
 diff --git a/mobile/src/session/structured-session-send-options.test-fixture.ts b/mobile/src/session/structured-session-send-options.test-fixture.ts
 new file mode 100644
-index 00000000000..6dc8230a498
+index 0000000000..6dc8230a49
 --- /dev/null
 +++ b/mobile/src/session/structured-session-send-options.test-fixture.ts
 @@ -0,0 +1,31 @@
@@ -478,17 +457,26 @@ index 00000000000..6dc8230a498
 +    value: structuredSendResultFixture(dispatchState, reason)
 +  })
 +}
+diff --git a/src/main/backend/core-runtime-activation.ts b/src/main/backend/core-runtime-activation.ts
+index 26ccef571d..92607cbc1e 100644
+--- a/src/main/backend/core-runtime-activation.ts
++++ b/src/main/backend/core-runtime-activation.ts
+@@ -213,5 +213,5 @@ export async function activateBackendRuntime(
+   const { restoreOrcadHostAccountLaunchEnv } =
+     await import('../orcad/account-launch/orcad-host-account-launch-env-store')
+-  restoreOrcadHostAccountLaunchEnv(runtime, runtimeUserDataPath)
++  await restoreOrcadHostAccountLaunchEnv(runtime, runtimeUserDataPath)
+   featureReadiness.open('accounts')
+   sessionSearch = await startOrcadHostSearchAndModels(profileStore, runtimeUserDataPath)
 diff --git a/src/main/claude-accounts/profiles/routing/claude-profile-installed-router.ts b/src/main/claude-accounts/profiles/routing/claude-profile-installed-router.ts
-index c90a2d5b506..6fe92f00d5e 100644
+index c90a2d5b50..6fe92f00d5 100644
 --- a/src/main/claude-accounts/profiles/routing/claude-profile-installed-router.ts
 +++ b/src/main/claude-accounts/profiles/routing/claude-profile-installed-router.ts
-@@ -1,3 +1,4 @@
+@@ -1,2 +1,3 @@
 +import { lstat } from 'node:fs/promises'
  import { basename, dirname, join } from 'node:path'
  import type { UsageAccountRoot } from '../../../usage/usage-account-attribution'
- import { isDirectory } from '../claude-profile-homes'
-@@ -7,21 +8,25 @@ import type { ClaudeWslProfileRouter } from '../wsl/claude-profile-wsl-router'
- import type { ClaudeAccountSelectionTarget } from '../../selection/runtime-selection'
+@@ -8,19 +9,23 @@ import type { ClaudeAccountSelectionTarget } from '../../selection/runtime-selec
  import type { ClaudeObservedConfigDirs } from './claude-observed-config-dirs'
  
 -export function claudeAccountHistoryRoots(): UsageAccountRoot[] {
@@ -526,10 +514,9 @@ index c90a2d5b506..6fe92f00d5e 100644
 +  return router === installed ? roots.filter((root) => root !== null) : []
  }
  
- let installed: ClaudeProfileRouter | undefined
 diff --git a/src/main/claude-usage/transcript-file-discovery-errors.test.ts b/src/main/claude-usage/transcript-file-discovery-errors.test.ts
 new file mode 100644
-index 00000000000..4d32938f387
+index 0000000000..4d32938f38
 --- /dev/null
 +++ b/src/main/claude-usage/transcript-file-discovery-errors.test.ts
 @@ -0,0 +1,89 @@
@@ -623,11 +610,10 @@ index 00000000000..4d32938f387
 +  ])
 +})
 diff --git a/src/main/claude-usage/transcript-file-discovery.ts b/src/main/claude-usage/transcript-file-discovery.ts
-index d6ec6498d33..4bb08ad8161 100644
+index d6ec6498d3..4bb08ad816 100644
 --- a/src/main/claude-usage/transcript-file-discovery.ts
 +++ b/src/main/claude-usage/transcript-file-discovery.ts
-@@ -2,11 +2,10 @@ import {
-   claudeProfileHistoryDirs,
+@@ -3,9 +3,8 @@ import {
    claudeAccountHistoryRoots
  } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
 -import { isDirectory } from '../claude-accounts/profiles/claude-profile-homes'
@@ -638,9 +624,7 @@ index d6ec6498d33..4bb08ad8161 100644
 +import { lstat, readdir } from 'node:fs/promises'
  import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
  
- const CLAUDE_PROJECTS_DIR = join(homedir(), '.claude', 'projects')
-@@ -47,13 +46,18 @@ export function claudeProfileTranscriptDirs(): string[] {
-   return [...claudeProfileHistoryDirs('projects'), ...claudeProfileHistoryDirs('transcripts')]
+@@ -48,11 +47,16 @@ export function claudeProfileTranscriptDirs(): string[] {
  }
  
 -export function claudeProfileTranscriptSources(): UsageAccountRoot[] {
@@ -663,13 +647,11 @@ index d6ec6498d33..4bb08ad8161 100644
 +  return sources.filter((source) => source !== null)
  }
  
- export async function listClaudeTranscriptFiles(
 diff --git a/src/main/ipc/ai-vault/ai-vault.ts b/src/main/ipc/ai-vault/ai-vault.ts
-index 257c4a92418..963fcb62c28 100644
+index f1f1122e48..92c425f078 100644
 --- a/src/main/ipc/ai-vault/ai-vault.ts
 +++ b/src/main/ipc/ai-vault/ai-vault.ts
-@@ -126,10 +126,7 @@ async function listAiVaultSessions(
-     ...(args?.scopeOnly === true ? { scopeOnly: true } : {})
+@@ -124,8 +124,5 @@ async function listAiVaultSessions(
    })
    const depth = requestedAiVaultSessionDepth(args)
 -  const afterFingerprint =
@@ -679,10 +661,9 @@ index 257c4a92418..963fcb62c28 100644
 +  const afterFingerprint = parsedHost?.kind === 'runtime' ? args?.afterFingerprint : undefined
    // Why: every renderer request carries its own cancellation signal, so
    // coalescing has to survive them — the coordinator hands all same-key callers
-   // one scan and only aborts it once every one of them has cancelled.
 diff --git a/src/main/orcad/account-launch/orcad-host-account-launch-env-store.test.ts b/src/main/orcad/account-launch/orcad-host-account-launch-env-store.test.ts
 new file mode 100644
-index 00000000000..f23979d8724
+index 0000000000..f23979d872
 --- /dev/null
 +++ b/src/main/orcad/account-launch/orcad-host-account-launch-env-store.test.ts
 @@ -0,0 +1,25 @@
@@ -712,18 +693,17 @@ index 00000000000..f23979d8724
 +  }
 +})
 diff --git a/src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts b/src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts
-index cb333c68a7c..95d7e6cde89 100644
+index cb333c68a7..95d7e6cde8 100644
 --- a/src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts
 +++ b/src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts
-@@ -1,21 +1,23 @@
+@@ -1,5 +1,5 @@
  // Persist desktop-pushed account environment so launches before reconnect keep the selected account.
  import { randomUUID } from 'node:crypto'
 -import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 +import { readFile, rename, rm, writeFile } from 'node:fs/promises'
  import { join } from 'node:path'
  import {
-   HostAccountLaunchEnvParams,
-   type HostAccountLaunchEnv
+@@ -8,13 +8,15 @@ import {
  } from '../../../shared/agent-launch/startup/host-account-launch-env'
  import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 -import { isWslHostOrcadProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
@@ -742,9 +722,7 @@ index cb333c68a7c..95d7e6cde89 100644
 +    raw = await readFile(join(userDataPath, FILE_NAME), 'utf8')
    } catch {
      return null
-   }
-@@ -27,31 +29,36 @@ export function readOrcadHostAccountLaunchEnv(userDataPath: string): HostAccount
-   }
+@@ -28,29 +30,34 @@ export function readOrcadHostAccountLaunchEnv(userDataPath: string): HostAccount
  }
  
 -export function writeOrcadHostAccountLaunchEnv(
@@ -790,29 +768,25 @@ index cb333c68a7c..95d7e6cde89 100644
 +    },
      wslHost
        ? { expectDesktopPush: true, refreshClaudeProfile: createWslHostClaudeProfileRefresh() }
-       : {}
 diff --git a/src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts b/src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts
-index f91a4b31a7a..dabfbf8c4d6 100644
+index f91a4b31a7..dabfbf8c4d 100644
 --- a/src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts
 +++ b/src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts
-@@ -3,7 +3,7 @@
-  * ~/.claude first, as the desktop's launches into the distro do. Without it the folder stays as it
+@@ -4,5 +4,5 @@
   * was when the account was added: Claude replays its first-run screens and misses settings changes.
   */
 -import { existsSync } from 'node:fs'
 +import { access } from 'node:fs/promises'
  import { homedir } from 'node:os'
  import { posix } from 'node:path'
- import type { HostAccountLaunchEnv } from '../../../shared/agent-launch/startup/host-account-launch-env'
-@@ -25,13 +25,19 @@ export function createWslHostClaudeProfileRefresh(
-   args: {
+@@ -26,5 +26,5 @@ export function createWslHostClaudeProfileRefresh(
      userHome?: string
      provision?: Provision
 -    hasMarker?: (markerPath: string) => boolean
 +    hasMarker?: (markerPath: string) => boolean | Promise<boolean>
      waitMs?: number
    } = {}
- ): (launchEnv: HostAccountLaunchEnv) => Promise<void> {
+@@ -32,5 +32,11 @@ export function createWslHostClaudeProfileRefresh(
    const userHome = args.userHome ?? homedir()
    const provision = args.provision ?? provisionWslClaudeAccountProfile
 -  const hasMarker = args.hasMarker ?? existsSync
@@ -825,75 +799,50 @@ index f91a4b31a7a..dabfbf8c4d6 100644
 +      ))
    const running = new Map<string, Promise<void>>()
  
-   return async (launchEnv) => {
-@@ -49,7 +55,7 @@ export function createWslHostClaudeProfileRefresh(
-     }
+@@ -50,5 +56,5 @@ export function createWslHostClaudeProfileRefresh(
      // Why both: only Orca's own folder for this account is rewritten, and only one the desktop
      // already set up; a missing folder is the desktop's to create when the account is added.
 -    if (profile.home !== configDir || !hasMarker(claudeProfileMarkerPath(profile))) {
 +    if (profile.home !== configDir || !(await hasMarker(claudeProfileMarkerPath(profile)))) {
        return
      }
-     let refresh = running.get(accountId)
-diff --git a/src/main/orcad/orcad-profile-runtime-services.ts b/src/main/orcad/orcad-profile-runtime-services.ts
-index da37b7bbaf3..4eba41af69a 100644
---- a/src/main/orcad/orcad-profile-runtime-services.ts
-+++ b/src/main/orcad/orcad-profile-runtime-services.ts
-@@ -29,7 +29,7 @@ export async function installOrcadProfileRuntimeServices({
-   // Restore the profile's account selection before admitting launches.
-   const { restoreOrcadHostAccountLaunchEnv } =
-     await import('./account-launch/orcad-host-account-launch-env-store')
--  restoreOrcadHostAccountLaunchEnv(runtime, userDataPath)
-+  await restoreOrcadHostAccountLaunchEnv(runtime, userDataPath)
-   featureReadiness.open('accounts')
- 
-   const { installOrcadSessionSearchService } = await import('./host-runtime/orcad-session-search')
 diff --git a/src/main/runtime/agent-session/environment/host-account-launch-env-state.ts b/src/main/runtime/agent-session/environment/host-account-launch-env-state.ts
-index 370212121c2..b2a9f60743f 100644
+index 370212121c..b2a9f60743 100644
 --- a/src/main/runtime/agent-session/environment/host-account-launch-env-state.ts
 +++ b/src/main/runtime/agent-session/environment/host-account-launch-env-state.ts
-@@ -15,7 +15,7 @@ import { FirstHostLaunchEnvGate } from './first-host-launch-env-gate'
- export class HostAccountLaunchEnvState {
+@@ -16,5 +16,5 @@ export class HostAccountLaunchEnvState {
    /** Pushed by the desktop that owns this host's accounts; held in memory, re-pushed on connect. */
    private hostLaunchEnv: HostAccountLaunchEnv | null = null
 -  private persistHostLaunchEnv: ((launchEnv: HostAccountLaunchEnv) => void) | null = null
 +  private persistHostLaunchEnv: ((launchEnv: HostAccountLaunchEnv) => Promise<void>) | null = null
    private readonly firstHostLaunchEnv = new FirstHostLaunchEnvGate()
    private refreshClaudeProfile: HostClaudeProfileRefresh | null = null
- 
-@@ -49,7 +49,7 @@ export class HostAccountLaunchEnvState {
-   }
+@@ -50,5 +50,5 @@ export class HostAccountLaunchEnvState {
  
    /** Refused where this host has account services of its own: they already decide every launch. */
 -  setHostLaunchEnv(launchEnv: HostAccountLaunchEnv): void {
 +  async setHostLaunchEnv(launchEnv: HostAccountLaunchEnv): Promise<void> {
      if (this.hasOwnAccountServices()) {
        throw new Error('This host manages its own provider accounts.')
-     }
-@@ -66,7 +66,7 @@ export class HostAccountLaunchEnvState {
-     }
+@@ -67,5 +67,5 @@ export class HostAccountLaunchEnvState {
      this.firstHostLaunchEnv.settle()
      try {
 -      this.persistHostLaunchEnv?.(launchEnv)
 +      await this.persistHostLaunchEnv?.(launchEnv)
      } catch (error) {
        // Environment already applies; persistence failure loses it only on restart before the next push.
-       console.warn('[accounts] Could not save the host account env:', error)
-@@ -76,7 +76,7 @@ export class HostAccountLaunchEnvState {
-   /** orcad's store: starts from the last pushed env, so launches before a reconnect keep it. */
+@@ -77,5 +77,5 @@ export class HostAccountLaunchEnvState {
    restoreHostLaunchEnv(
      saved: HostAccountLaunchEnv | null,
 -    persist: (launchEnv: HostAccountLaunchEnv) => void,
 +    persist: (launchEnv: HostAccountLaunchEnv) => Promise<void>,
      options: { expectDesktopPush?: boolean; refreshClaudeProfile?: HostClaudeProfileRefresh } = {}
    ): void {
-     this.persistHostLaunchEnv = persist
 diff --git a/src/main/runtime/agent-session/environment/runtime-account-controller.ts b/src/main/runtime/agent-session/environment/runtime-account-controller.ts
-index b205baae33d..cd919087bb0 100644
+index 6a74a96451..734f1fc61e 100644
 --- a/src/main/runtime/agent-session/environment/runtime-account-controller.ts
 +++ b/src/main/runtime/agent-session/environment/runtime-account-controller.ts
-@@ -90,14 +90,14 @@ export class RuntimeAccountController {
-   }
+@@ -91,6 +91,6 @@ export class RuntimeAccountController {
  
    /** Refused where this host has account services of its own: they already decide every launch. */
 -  setHostLaunchEnv(launchEnv: HostAccountLaunchEnv): void {
@@ -902,45 +851,35 @@ index b205baae33d..cd919087bb0 100644
 +    return this.hostAccounts.setHostLaunchEnv(launchEnv)
    }
  
-   /** orcad's store: starts from the last pushed env, so launches before a reconnect keep it. */
+@@ -98,5 +98,5 @@ export class RuntimeAccountController {
    restoreHostLaunchEnv(
      saved: HostAccountLaunchEnv | null,
 -    persist: (launchEnv: HostAccountLaunchEnv) => void,
 +    persist: (launchEnv: HostAccountLaunchEnv) => Promise<void>,
      options: { expectDesktopPush?: boolean; refreshClaudeProfile?: HostClaudeProfileRefresh } = {}
    ): void {
-     this.hostAccounts.restoreHostLaunchEnv(saved, persist, options)
 diff --git a/src/main/runtime/rpc/methods/accounts/accounts.ts b/src/main/runtime/rpc/methods/accounts/accounts.ts
-index 5f854a11c78..1f1a03808d8 100644
+index 5f854a11c7..1f1a03808d 100644
 --- a/src/main/runtime/rpc/methods/accounts/accounts.ts
 +++ b/src/main/runtime/rpc/methods/accounts/accounts.ts
-@@ -61,7 +61,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
-       if (clientKind === 'mobile') {
+@@ -62,5 +62,5 @@ const ACCOUNT_METHOD_DEFINITIONS = [
          throw new Error('Only the Orca desktop that owns this host can set its accounts.')
        }
 -      runtime.setHostAccountLaunchEnv(params)
 +      await runtime.setHostAccountLaunchEnv(params)
        return {}
      }
-   }),
 diff --git a/src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts b/src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts
-index b055225e961..226855fa780 100644
+index 319175f005..546174e20d 100644
 --- a/src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts
 +++ b/src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts
-@@ -1,9 +1,11 @@
- // WSL-host orcad must ignore Windows CLI shims; identify mounts by type because the automount root is configurable.
- import { existsSync, readFileSync } from 'node:fs'
-+import { access } from 'node:fs/promises'
- import { isAbsolute } from 'node:path'
- import { resolveCliCommand } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
+@@ -6,4 +6,5 @@ import { resolveCliCommand } from '../../../shared/shell/command-resolution/node
  
  const WINDOWS_DRIVE_MOUNT_TYPES = new Set(['drvfs', '9p', 'virtiofs'])
 +const WSL_INTEROP_PATH = '/proc/sys/fs/binfmt_misc/WSLInterop'
  
  import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
- 
-@@ -19,12 +21,12 @@ let windowsCopyVerdicts = new WeakMap<typeof resolveCliCommand, Map<string, Wind
- export function isWslGuestProcess(
+@@ -21,10 +22,10 @@ export function isWslGuestProcess(
    env: NodeJS.ProcessEnv = process.env,
    platform: NodeJS.Platform = process.platform,
 -  interopRegistered: () => boolean = () => existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')
@@ -953,9 +892,7 @@ index b055225e961..226855fa780 100644
 +  return hasWslInteropEnvironment(env) || interopRegistered()
  }
  
- export function isWslHostOrcadProcess(
-@@ -35,6 +37,26 @@ export function isWslHostOrcadProcess(
-   return env[ORCAD_WSL_HOST_ENV] === '1' && isWslGuestProcess(env, platform, interopRegistered)
+@@ -53,4 +54,24 @@ export function isWslHostOrcadProcess(
  }
  
 +export async function isWslHostOrcadProcessAsync(
@@ -980,19 +917,16 @@ index b055225e961..226855fa780 100644
 +
  /** Decode /proc/mounts octal escapes, including whitespace and backslashes. */
  function decodeMountField(field: string): string {
-   return field.replace(/\\([0-7]{3})/g, (_match, octal: string) =>
 diff --git a/src/renderer/src/components/agent/agent-launch-picker-omnibox.test-fixture.tsx b/src/renderer/src/components/agent/agent-launch-picker-omnibox.test-fixture.tsx
-index b0335445e8b..c9f50d3039b 100644
+index b0335445e8..c9f50d3039 100644
 --- a/src/renderer/src/components/agent/agent-launch-picker-omnibox.test-fixture.tsx
 +++ b/src/renderer/src/components/agent/agent-launch-picker-omnibox.test-fixture.tsx
-@@ -1,4 +1,4 @@
+@@ -1,3 +1,3 @@
 -import { act, fireEvent, getByRole, waitFor } from '@testing-library/react'
 +import { act, fireEvent, getByRole, queryByRole, waitFor } from '@testing-library/react'
  import { expect } from 'vitest'
  import type { Root } from 'react-dom/client'
- import { useAppStore } from '@/store'
-@@ -125,8 +125,14 @@ export async function verifyOmniboxPresetIdentity(
-     await waitFor(() => expect(effort('Low')).not.toBeNull())
+@@ -126,6 +126,12 @@ export async function verifyOmniboxPresetIdentity(
    }
    const close = () => fireEvent.keyDown(setupPanel()!, { key: 'Escape' })
 -  const effort = (label: string) =>
@@ -1007,116 +941,11 @@ index b0335445e8b..c9f50d3039b 100644
 +  }
    try {
      await showEntries(false)
-     await configure()
-diff --git a/src/renderer/src/components/dismiss/confirmation/confirmation-dialog.tsx b/src/renderer/src/components/dismiss/confirmation/confirmation-dialog.tsx
-index 63c476c4fec..7c5d8bfe1fc 100644
---- a/src/renderer/src/components/dismiss/confirmation/confirmation-dialog.tsx
-+++ b/src/renderer/src/components/dismiss/confirmation/confirmation-dialog.tsx
-@@ -73,13 +73,13 @@ export function ConfirmationDialogProvider({
-   const setContextualToursBlockingSurfaceVisible = useAppStore(
-     (s) => s.setContextualToursBlockingSurfaceVisible
-   )
--  const lastDisplayedRequestRef = useRef<ConfirmationDialogRequest | null>(activeRequest)
--  activeRequestRef.current = activeRequest
--  if (activeRequest) {
--    lastDisplayedRequestRef.current = activeRequest
--  }
--  // Why: Radix keeps dialog content mounted while closing; keep labels stable without a post-render Effect.
--  const displayedRequest = activeRequest ?? lastDisplayedRequestRef.current
-+  const [lastDisplayedRequest, setLastDisplayedRequest] =
-+    useState<ConfirmationDialogRequest | null>(null)
-+  useLayoutEffect(() => {
-+    activeRequestRef.current = activeRequest
-+  }, [activeRequest])
-+  // Radix retains the dialog while closing. Keep the last committed prompt's copy during exit.
-+  const displayedRequest = activeRequest ?? lastDisplayedRequest
-   const options = displayedRequest?.options
-   // Why Cancel: the "Don't ask again" checkbox now comes first, and Enter must not confirm by accident.
-   const initialFocus = options?.initialFocus ?? (options?.fields ? undefined : 'cancel')
-@@ -129,6 +129,7 @@ export function ConfirmationDialogProvider({
-         'abort',
-         () => {
-           if (activeRequestRef.current?.id === request.id) {
-+            setLastDisplayedRequest(request)
-             setDontAskAgain(false)
-             setFieldValues({})
-           }
-@@ -163,6 +164,7 @@ export function ConfirmationDialogProvider({
-       // Why: queued prompts must not inherit this request's preference or typed values.
-       setDontAskAgain(false)
-       setFieldValues({})
-+      setLastDisplayedRequest(request)
-       request.resolve(confirmed)
-       setQueue((currentQueue) => {
-         if (currentQueue[0]?.id === request.id) {
-diff --git a/src/renderer/src/components/link-actions/link-routing-preference-dialog.tsx b/src/renderer/src/components/link-actions/link-routing-preference-dialog.tsx
-index 0b7d2f035f6..da0aab31c70 100644
---- a/src/renderer/src/components/link-actions/link-routing-preference-dialog.tsx
-+++ b/src/renderer/src/components/link-actions/link-routing-preference-dialog.tsx
-@@ -35,17 +35,13 @@ export function LinkRoutingPreferenceDialogProvider({
-   const nextIdRef = useRef(0)
-   const [queue, setQueue] = useState<LinkRoutingPreferenceDialogRequest[]>([])
-   const activeRequest = queue[0] ?? null
--  const activeRequestRef = useRef<LinkRoutingPreferenceDialogRequest | null>(activeRequest)
-   const setContextualToursBlockingSurfaceVisible = useAppStore(
-     (s) => s.setContextualToursBlockingSurfaceVisible
-   )
--  const lastDisplayedRequestRef = useRef<LinkRoutingPreferenceDialogRequest | null>(activeRequest)
--  activeRequestRef.current = activeRequest
--  if (activeRequest) {
--    lastDisplayedRequestRef.current = activeRequest
--  }
--  // Why: Radix keeps dialog content mounted while closing; keep copy stable during exit animation.
--  const displayedRequest = activeRequest ?? lastDisplayedRequestRef.current
-+  const [lastDisplayedRequest, setLastDisplayedRequest] =
-+    useState<LinkRoutingPreferenceDialogRequest | null>(null)
-+  // Radix keeps the dialog mounted during its exit animation.
-+  const displayedRequest = activeRequest ?? lastDisplayedRequest
-   const openLinksInAppDefault = displayedRequest?.options.openLinksInAppDefault === true
-   const isMac = navigator.userAgent.includes('Mac')
-   const systemBrowserShortcut = isMac ? '⇧⌘' : 'Shift+Ctrl'
-@@ -84,19 +80,23 @@ export function LinkRoutingPreferenceDialogProvider({
-     })
-   }, [requestPreference])
- 
--  const settleActiveRequest = useCallback((openInOrca: boolean) => {
--    const request = activeRequestRef.current
--    if (!request) {
--      return
--    }
--    request.resolve(openInOrca)
--    setQueue((currentQueue) => {
--      if (currentQueue[0]?.id === request.id) {
--        return currentQueue.slice(1)
-+  const settleActiveRequest = useCallback(
-+    (openInOrca: boolean) => {
-+      const request = activeRequest
-+      if (!request) {
-+        return
-       }
--      return currentQueue.filter((queuedRequest) => queuedRequest.id !== request.id)
--    })
--  }, [])
-+      setLastDisplayedRequest(request)
-+      request.resolve(openInOrca)
-+      setQueue((currentQueue) => {
-+        if (currentQueue[0]?.id === request.id) {
-+          return currentQueue.slice(1)
-+        }
-+        return currentQueue.filter((queuedRequest) => queuedRequest.id !== request.id)
-+      })
-+    },
-+    [activeRequest]
-+  )
- 
-   return (
-     <LinkRoutingPreferenceDialogContext.Provider value={requestPreference}>
 diff --git a/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx b/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
-index 605b8ba57e8aeec4bfbfddf25f02c0954811ec0b..d250e91813488c6af77a24f345bc9a5a1ef9cbb2 100644
+index 4826254861..2b54ac5c10 100644
 --- a/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
 +++ b/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
-@@ -3,8 +3,7 @@ import { ChevronDown, SlidersHorizontal } from 'lucide-react'
- import { Button } from '@/components/ui/button'
+@@ -4,6 +4,5 @@ import { Button } from '@/components/ui/button'
  import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
  import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 -import { translate } from '@/i18n/i18n'
@@ -1124,9 +953,7 @@ index 605b8ba57e8aeec4bfbfddf25f02c0954811ec0b..d250e91813488c6af77a24f345bc9a5a
 +import { useTranslate } from '@/i18n/use-translate'
  import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
  import { sortNativeChatSessionOptions } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-snapshot'
- import {
-@@ -23,7 +22,10 @@ import {
-   selectedNativeChatChoice,
+@@ -24,5 +23,8 @@ import {
    nativeChatSessionOptionDisabledReason
  } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
 -import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
@@ -1136,11 +963,7 @@ index 605b8ba57e8aeec4bfbfddf25f02c0954811ec0b..d250e91813488c6af77a24f345bc9a5a
 +} from './native-chat-session-option-labels-text'
  import type { NativeChatOptionPickerRequest } from './native-chat-option-picker-request'
  import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
- import { NativeChatModelCombobox } from './NativeChatModelCombobox'
-@@ -41,16 +43,6 @@ export type NativeChatSessionOptionPickersProps = {
-   focusComposer?: () => void
- }
-
+@@ -47,12 +49,2 @@ export type NativeChatSessionOptionPickersProps = {
 -// Keep visible value text inside the accessible name for voice control (WCAG 2.5.3).
 -function pillAccessibleName(title: string, value: string, t: Translate = translate): string {
 -  return value === title
@@ -1153,19 +976,16 @@ index 605b8ba57e8aeec4bfbfddf25f02c0954811ec0b..d250e91813488c6af77a24f345bc9a5a
 -
  function PickerTrigger({
    triggerRef,
-   ...props
 diff --git a/src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-labels-text.ts b/src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-labels-text.ts
-index c11eb526834..f0523512f03 100644
+index c45a8127cf..0de81e907c 100644
 --- a/src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-labels-text.ts
 +++ b/src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-labels-text.ts
-@@ -1,4 +1,5 @@
+@@ -1,3 +1,4 @@
  import { translate } from '@/i18n/i18n'
 +import type { Translate } from '@/i18n/use-translate'
  import type {
    NativeChatSessionOptionCopyId,
-   NativeChatSessionOptionSay
-@@ -53,3 +54,13 @@ const PIECES: Record<NativeChatSessionOptionCopyId, (values?: { value0: string }
- 
+@@ -61,2 +62,12 @@ const PIECES: Record<NativeChatSessionOptionCopyId, (values?: { value0: string }
  export const sayNativeChatSessionOptionTranslated: NativeChatSessionOptionSay = (id, values) =>
    PIECES[id](values)
 +
@@ -1179,16 +999,14 @@ index c11eb526834..f0523512f03 100644
 +      })
 +}
 diff --git a/src/renderer/src/components/stats/StatsPane.tsx b/src/renderer/src/components/stats/StatsPane.tsx
-index e515d32543e..088beb906a6 100644
+index 9c535f05e5..34e2b20038 100644
 --- a/src/renderer/src/components/stats/StatsPane.tsx
 +++ b/src/renderer/src/components/stats/StatsPane.tsx
-@@ -1,3 +1,4 @@
+@@ -1,2 +1,3 @@
 +import type { StatsHost } from './StatsHostScope'
  import { useEffect, useState } from 'react'
  import { BarChart3, Bot, Check, ChevronDown, Clock, GitPullRequest } from 'lucide-react'
- import { useAppStore } from '../../store'
-@@ -114,16 +115,21 @@ function UsageAnalyticsOptionIcon({ tab }: { tab: UsageTab }): React.JSX.Element
- }
+@@ -116,14 +117,19 @@ function UsageAnalyticsOptionIcon({ tab }: { tab: UsageTab }): React.JSX.Element
  
  export function StatsPane({
 -  hostScope
@@ -1212,9 +1030,7 @@ index e515d32543e..088beb906a6 100644
 +}): React.JSX.Element {
    const t = useTranslate()
    const intlLocale = useIntlLocale()
-   const summary = useAppStore((s) => s.statsSummary)
-@@ -132,9 +138,9 @@ function OwnedStatsPane({ hostScope }: { hostScope?: SettingsHostScope }): React
-   const localRateLimits = useAppStore((state) => state.rateLimits)
+@@ -134,7 +140,7 @@ function OwnedStatsPane({ hostScope }: { hostScope?: SettingsHostScope }): React
    const environments = useAppStore((state) => state.runtimeEnvironments)
    const selectedHost =
 -    hostScope?.target.kind === 'local' && isWebClientLocation() && environments?.length === 1
@@ -1224,82 +1040,3 @@ index e515d32543e..088beb906a6 100644
 +      : hostTarget
    const { remoteOwner } = useOwnerUsageRateLimits(localRateLimits)
    const historyTarget = selectedHost ?? getUsageOwnerHostScope(remoteOwner)
-   const remoteHistory = historyTarget.kind === 'environment' || isWebClientLocation()
-diff --git a/src/renderer/src/store/slices/ui/project-order-mode-choice.ts b/src/renderer/src/store/slices/ui/project-order-mode-choice.ts
-new file mode 100644
-index 00000000000..c01eed377a9
---- /dev/null
-+++ b/src/renderer/src/store/slices/ui/project-order-mode-choice.ts
-@@ -0,0 +1,12 @@
-+import { toast } from 'sonner'
-+import { translate } from '@/i18n/i18n'
-+import type { ProjectOrderBy } from '../../../../../shared/ui-chrome/ui-chrome-types'
-+
-+/** Saves a chosen project order through its runtime owner, which updates the store once saved. */
-+export function chooseProjectOrderMode(mode: ProjectOrderBy): void {
-+  void import('@/runtime/personal-project-order-client')
-+    .then(({ writeProjectOrderMode }) => writeProjectOrderMode(mode))
-+    .catch(() =>
-+      toast.error(translate('sidebar.projectOrder.saveFailed', 'Could not save project order'))
-+    )
-+}
-diff --git a/src/renderer/src/store/slices/ui/ui-slice-preference-actions.ts b/src/renderer/src/store/slices/ui/ui-slice-preference-actions.ts
-index 58ce148c487..e90038908a5 100644
---- a/src/renderer/src/store/slices/ui/ui-slice-preference-actions.ts
-+++ b/src/renderer/src/store/slices/ui/ui-slice-preference-actions.ts
-@@ -1,5 +1,3 @@
--import { toast } from 'sonner'
--import { translate } from '@/i18n/i18n'
- import {
-   DEFAULT_STATUS_BAR_USAGE_FORMAT,
-   normalizeStatusBarUsageFormat
-@@ -45,6 +43,7 @@ import {
- import { createHostWorkspaceStatusActions } from './ui-slice-host-workspace-statuses'
- import { createUiBotPreferenceActions } from './ui-slice-bot-preference-actions'
- import { toggleCollapsedGroupSet } from './collapsed-group-toggle'
-+import { chooseProjectOrderMode } from './project-order-mode-choice'
- import { DEFAULT_SIDEBAR_VIEW } from '../../../../../shared/ui-chrome/sidebar-body'
- 
- /** Builds preference defaults and setters for the UI slice, leaving durable writes to the persistence layer. */
-@@ -70,13 +69,7 @@ export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Par
-     setSortBy: (s) => set({ sortBy: s }),
- 
-     projectOrderBy: 'manual',
--    setProjectOrderBy: (p) => {
--      void import('@/runtime/personal-project-order-client')
--        .then(({ writeProjectOrderMode }) => writeProjectOrderMode(p))
--        .catch(() =>
--          toast.error(translate('sidebar.projectOrder.saveFailed', 'Could not save project order'))
--        )
--    },
-+    setProjectOrderBy: chooseProjectOrderMode,
- 
-     showActiveOnly: false,
-     setShowActiveOnly: (v) => set({ showActiveOnly: v }),
-diff --git a/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs b/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
---- a/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
-+++ b/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
-@@ -1,3 +1,4 @@
-+import { minifyLargeMobileWebScripts } from './minify-large-mobile-web-scripts.mjs'
- import { readFile, readdir } from 'node:fs/promises'
- import { readRouteSnapshot } from '../../mobile-web-app/mobile-web-app-route-snapshot.mjs'
- import { MOBILE_WEB_APP_DEPENDENCY_PATH } from '../../mobile-web-app/mobile-web-app-bundle-dependencies.mjs'
-@@ -560,7 +561,9 @@
-   const result = await buildMobileWebAppScripts(routes)
-   assertNoZodLocaleTables(result.metafile)
-   const entryOutputPath = entryOutput(result.metafile)
--  const outputFiles = bannerOnlyWhereScriptsRunFirst(result.metafile, result.outputFiles)
-+  const catalogOutputs = localeCatalogOutputs(result.metafile)
-+  const minified = await minifyLargeMobileWebScripts(result.outputFiles, catalogOutputs)
-+  const outputFiles = bannerOnlyWhereScriptsRunFirst(result.metafile, minified)
-   const renamed = renameOutputsByContent(result.metafile, outputFiles)
-   const entry = renamed.get(basename(entryOutputPath))
-   const byName = (left, right) => (left.name < right.name ? -1 : 1)
-@@ -572,7 +575,6 @@
-   const chunks = others.filter(({ emittedName }) => isScriptOutput(emittedName)).sort(byName)
-   const images = others.filter(({ emittedName }) => !isScriptOutput(emittedName)).sort(byName)
-   const closure = entryStaticClosure(result.metafile, entryOutputPath)
--  const catalogOutputs = localeCatalogOutputs(result.metafile)
-   return {
-     script: entry.bytes,
-     chunks,

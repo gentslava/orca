@@ -378,9 +378,26 @@ export function compose(
     const before = git(cwd, ['rev-parse', 'HEAD'])
     const identity = selectedIdentity(pr)
     const message = `fork: integrate ${selectedSubject(pr)}`
-    let dependencyBase = includedDependencyBase(cwd, pr, included, dependencies)
+    const integrationBase =
+      pr.retainedHeadSource?.integrationBase ?? pr.foreignHeadSource?.integrationBase
+    if (
+      integrationBase &&
+      (integrationBase === pr.head.sha ||
+        !isAncestor(cwd, integrationBase, pr.head.sha) ||
+        carriesUnfrozenUpstream(cwd, pr.head.sha, upstream, observedUpstream))
+    ) {
+      blockers.push({
+        ...identity,
+        reason:
+          'Reviewed integration base or frozen upstream ancestry does not match the selected head'
+      })
+      continue
+    }
+    let dependencyBase = integrationBase ?? includedDependencyBase(cwd, pr, included, dependencies)
     try {
-      if (dependencyBase) {
+      if (integrationBase) {
+        prepareFeatureMerge(cwd, upstream, pr.head.sha, timestamp, integrationBase)
+      } else if (dependencyBase) {
         try {
           prepareFeatureMerge(cwd, upstream, pr.head.sha, timestamp, dependencyBase)
         } catch (error) {

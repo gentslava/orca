@@ -46,11 +46,15 @@ Run the audit below on the live source and compare its `plan.json` with the last
 | `forkFeatures`           | Name required fork-only branches without an upstream PR and record their purpose.                                                                                 |
 | `compatibilityPatches`   | List required integration corrections in application order. Keep each correction tied to a real difference between selected components.                           |
 
+A retained PR can use a reviewed continuation branch in the same fork. Record the original closed PR branch in `originalRef` and the continuation in `ref`. The planner still requires the fetched continuation to descend from the exact closed PR head.
+
 The workflow discovers open main-targeted PRs by the configured author, including drafts, and tracks those PRs after closure. Review new discoveries as well as closed, merged and retargeted PRs. A new upstream merge requires verification of the relevant code after later refactors. Inspect relevant community PRs with `gh pr list -R stablyai/orca --state open --limit 100` and `gh pr view NUMBER -R stablyai/orca`. Give priority to regressions affecting required behavior and package compatibility. Record product choices without an established priority for owner review while working through unrelated changes.
 
 A metadata 404 triggers source review. Check `git ls-remote https://github.com/stablyai/orca.git refs/pull/NUMBER/head`, the archived release plan, the claimed merge's ancestry with `git merge-base --is-ancestor`, and the actual diff with `git show` and `git patch-id --stable`. Look up renamed modules and check that the intended behavior survives. Record evidence before adding a reviewed merge or a retained source. An unavailable source remains a blocker.
 
 ## Compose and diagnose
+
+When a selected fork or retained head was adapted in a checkout containing other chosen features, record its reviewed `integrationBase` in that source entry. Use the full commit SHA of the tested parent tree and inspect `git diff BASE HEAD` before updating the registry. The planner verifies the base is an ancestor of the frozen head and applies that delta. A conflict returns to review with the same base. The plan still records the head SHA, the reviewed base, and the upstream snapshot.
 
 Use a fresh output directory for each run. These commands run from the configuration checkout and require no application dependencies.
 

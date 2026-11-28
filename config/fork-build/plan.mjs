@@ -198,7 +198,6 @@ try {
         'composed-reactive-copy.patch',
         'fork-ci-macos-arm64-image.patch',
         'composed-contract-migrations.patch',
-        'composed-qualification-format.patch',
         'selected-regressions.patch',
         'composed-source-quality.patch',
         'release-typecheck-contracts.patch'
