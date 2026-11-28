@@ -1,7 +1,8 @@
 diff --git a/src/main/native-chat/agent-session-wire/recovery/structured-agent-session-outgrown-child.ts b/src/main/native-chat/agent-session-wire/recovery/structured-agent-session-outgrown-child.ts
+index 1dc1bd4b59..6e0a362e8d 100644
 --- a/src/main/native-chat/agent-session-wire/recovery/structured-agent-session-outgrown-child.ts
 +++ b/src/main/native-chat/agent-session-wire/recovery/structured-agent-session-outgrown-child.ts
-@@ -15,6 +15,7 @@
+@@ -17,6 +17,7 @@ import type { StructuredAgentSessionLogger } from '../host/structured-agent-sess
  import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
  import {
    agentSessionAccountHomesEqual,
@@ -9,52 +10,65 @@ diff --git a/src/main/native-chat/agent-session-wire/recovery/structured-agent-s
    type AgentSessionAccountHome
  } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
  
-@@ -64,8 +65,7 @@
-   )
- }
- 
--/** Loop-free while a start launches under the account `current` reads; a read that throws is no
-- *  answer, so unreadable account evidence replaces nothing. */
-+/** Keep unreadable accounts in place; unreadable Codex selection also refuses the send. */
+@@ -75,14 +76,25 @@ function picksNewLaunchModel(
  async function launchedUnderOtherAccount(
    child: OutgrownChildReading['child'],
-   current: (() => Promise<AgentSessionAccountHome | null>) | undefined
-@@ -73,8 +73,14 @@
-   if (!child || child.phase === 'starting' || child.close || !child.accountHome || !current) {
+   current: (() => Promise<AgentSessionAccountHome | null>) | undefined,
+-  currentKey: (() => string | null) | undefined
++  currentKey: (() => string | null) | undefined,
++  refuseUnreadableCodexAccount = false
+ ): Promise<boolean> {
+   if (!child || child.phase === 'starting' || child.close) {
      return false
    }
--  const home = await current().catch(() => null)
--  return home !== null && !agentSessionAccountHomesEqual(home, child.accountHome)
-+  const accountHome = child.accountHome
-+  const home = await current().catch((error: unknown) => {
-+    if (isLegacyAgentSessionAccountHome(accountHome) && accountHome.variable === 'CODEX_HOME') {
-+      throw error
-+    }
-+    return null
-+  })
-+  return home !== null && !agentSessionAccountHomesEqual(home, accountHome)
- }
- 
- /** The bot's tools changed since this child launched; a start reads them again. */
-@@ -118,6 +124,7 @@
+-  if (child.accountHome && current) {
+-    const home = await current().catch(() => null)
+-    if (home !== null && !agentSessionAccountHomesEqual(home, child.accountHome)) {
++  const previousHome = child.accountHome
++  if (previousHome && current) {
++    const home = await current().catch((error: unknown) => {
++      if (
++        refuseUnreadableCodexAccount &&
++        isLegacyAgentSessionAccountHome(previousHome) &&
++        previousHome.variable === 'CODEX_HOME'
++      ) {
++        throw error
++      }
++      return null
++    })
++    if (home !== null && !agentSessionAccountHomesEqual(home, previousHome)) {
+       return true
+     }
+   }
+@@ -172,6 +184,12 @@ export async function retireOutgrownStructuredAgentSessionChild(
+     fence: child.fence,
+     ...(deps.next ? { nextClientMessageId: deps.next.clientMessageId } : {})
    })
-   if (
-     !(
-+      (await launchedUnderOtherAccount(session.child, deps.launchAccountHome)) ||
-       (child.phase !== 'starting' && !child.close && facts.signedOut) ||
-       picksNewLaunchModel(facts.nextMessage, deps.next, deps.requiresModelTransitionRestart) ||
-       (await launchedWithOtherPermissionMode(
-@@ -125,7 +132,6 @@
-         deps.launchPermission,
-         deps.permissionRequiresAcquisition
-       )) ||
--      (await launchedUnderOtherAccount(session.child, deps.launchAccountHome)) ||
-       (await launchedWithOtherTools(session.child, deps.launchToolsChanged))
-     ) ||
-     structuredAgentSessionChildHasOpenWork(deps.work, await deps.work.currentWork()) ||
++  const accountChanged = await launchedUnderOtherAccount(
++    session.child,
++    deps.launchAccountHome,
++    deps.launchAccountKey,
++    true
++  )
+   const reason =
+     child.phase !== 'starting' && !child.close && facts.signedOut
+       ? 'signed-out'
+@@ -183,11 +201,7 @@ export async function retireOutgrownStructuredAgentSessionChild(
+               deps.permissionRequiresAcquisition
+             ))
+           ? 'permission-mode'
+-          : (await launchedUnderOtherAccount(
+-                session.child,
+-                deps.launchAccountHome,
+-                deps.launchAccountKey
+-              ))
++          : accountChanged
+             ? 'account'
+             : (await launchedWithOtherTools(session.child, deps.launchToolsChanged))
+               ? 'tools'
 diff --git a/src/main/native-chat/agent-session-wire/recovery/testing/structured-agent-session-account-read.test.ts b/src/main/native-chat/agent-session-wire/recovery/testing/structured-agent-session-account-read.test.ts
 new file mode 100644
-index 00000000000..62169d7b1c2
+index 0000000000..62169d7b1c
 --- /dev/null
 +++ b/src/main/native-chat/agent-session-wire/recovery/testing/structured-agent-session-account-read.test.ts
 @@ -0,0 +1,87 @@

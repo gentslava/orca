@@ -235,6 +235,9 @@
   "dependencies": {
     "45437": [33363, 41166],
     "38963": [34895, 36593],
+    "37744": [34895],
+    "38848": [34895],
+    "41381": [33395],
     "33383": [33361],
     "33395": [33362, 44451],
     "33502": [33361, 33383],
@@ -277,7 +280,6 @@
     "account-usage-row-layout.patch",
     "fork-ci-macos-arm64-image.patch",
     "composed-contract-migrations.patch",
-    "composed-qualification-format.patch",
     "selected-regressions.patch",
     "composed-source-quality.patch",
     "release-typecheck-contracts.patch"
@@ -301,14 +303,14 @@
     },
     "38848": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-fe0e302-send-newest-38848",
+      "ref": "refs/heads/integration/refresh-b9a1-send-newest-38848",
       "originalRef": "refs/heads/fix/queue-last-message-shortcut-20261106"
     }
   },
   "forkHeadSources": {
     "41381": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-fe0e302-pinned-effort-41381"
+      "ref": "refs/heads/integration/refresh-b9a1-pinned-effort-41381"
     },
     "33512": {
       "repository": "gentslava/orca",
@@ -404,7 +406,7 @@
     },
     "37744": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-3564bbc-session-links-37744"
+      "ref": "refs/heads/integration/refresh-b9a1-session-links-37744"
     },
     "50365": {
       "repository": "gentslava/orca",
