@@ -325,7 +325,8 @@
     },
     "33383": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-3564bbc-live-history-33383"
+      "ref": "refs/heads/integration/nov28-424669-pr33383",
+      "integrationBase": "dd8d8eaad13132ebba912eb75483c867f16a936d"
     },
     "44451": {
       "repository": "gentslava/orca",
@@ -333,7 +334,8 @@
     },
     "33395": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-model-reset-33395"
+      "ref": "refs/heads/integration/nov28-424669-pr33395",
+      "integrationBase": "9812c82776d5e8cb75299bc479bd125191e5f17c"
     },
     "33362": {
       "repository": "gentslava/orca",
@@ -365,13 +367,13 @@
     },
     "38963": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-b9a1-background-tools-38963",
-      "integrationBase": "35fd4c27e230c37bb1ce6e4f80bda8a8b71512e8"
+      "ref": "refs/heads/integration/nov28-424669-pr38963",
+      "integrationBase": "dcf16fcf60117172bdd94e9e707a6ebbf3fe4dfb"
     },
     "44452": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-b9a1-mobile-child-view-44452",
-      "integrationBase": "d1e19bce16ca4da8ed98dd3b10e1b4631857f9c2"
+      "ref": "refs/heads/integration/nov28-424669-pr44452",
+      "integrationBase": "4ecd2a4b3e9649e54a35be2927caf145621373ad"
     },
     "36593": {
       "repository": "gentslava/orca",
@@ -383,15 +385,18 @@
     },
     "33502": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-b9a1-project-order-33502"
+      "ref": "refs/heads/integration/nov28-424669-pr33502",
+      "integrationBase": "c9cf8a8da183f8e81a0ef43c3554460c63bc7402"
     },
     "34899": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-b9a1-host-quotas-34899"
+      "ref": "refs/heads/integration/nov28-424669-pr34899",
+      "integrationBase": "9f8780f4c917b5f0b6c355b2185383ba825ad58d"
     },
     "36945": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-mobile-title-36945"
+      "ref": "refs/heads/integration/nov28-424669-pr36945",
+      "integrationBase": "7440c8f72785f2e320ba1e13eefde6a5025073fd"
     },
     "41166": {
       "repository": "gentslava/orca",
@@ -447,7 +452,7 @@
       "reason": "Activity rows name only the project; upstream 45027 keeps the workspace name."
     },
     "antigravity-cli-quota": {
-      "ref": "refs/heads/fix/antigravity-upstream-5d7416c",
+      "ref": "refs/heads/integration/nov28-antigravity-424669",
       "reason": "Read Gemini and other Antigravity quotas from Google's installed agy, with user-enabled background polling, manual refresh, and visible errors."
     },
     "android-fork-update-channel": {
