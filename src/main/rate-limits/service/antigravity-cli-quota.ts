@@ -11,6 +11,7 @@ import { localAccountRuntimeTargetKey } from '../../../shared/agent-accounts/loc
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { formatAgyErrorForDisplay } from '../providers/antigravity/antigravity-usage-error'
 import { hostShellEnvironment } from '../../runtime/agent-session/environment/structured-agent-shell-environment'
+import { resolveLoginShellEnvironment } from '../../startup/shell-environment/login-shell-environment'
 
 const MAX_ANTIGRAVITY_USAGE_AGE_MS = 30 * 60_000
 
@@ -21,7 +22,11 @@ type AntigravityUsageReceipt = {
 }
 
 async function antigravityUsageEnvironment(): Promise<NodeJS.ProcessEnv> {
-  const env = await hostShellEnvironment()
+  // A repaired or reinstalled macOS CLI can move ahead of an older install in the login PATH.
+  const env =
+    process.platform === 'darwin'
+      ? await resolveLoginShellEnvironment({ startedAfter: Date.now() })
+      : await hostShellEnvironment()
   const accountHome = getAppEnvironment().getPath('home')
   const shellHome = env.HOME ?? env.USERPROFILE ?? accountHome
   const geminiHome = env.GEMINI_HOME ?? join(shellHome, '.gemini')

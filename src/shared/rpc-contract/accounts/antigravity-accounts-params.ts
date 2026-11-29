@@ -51,7 +51,8 @@ export const AntigravityQuotaSettingsParams = lazyZodSchema(() =>
 )
 
 export const AntigravityQuotaRefreshParams = lazyZodSchema(() =>
-  AntigravityAccountTargetParams.optional()
+  // RPC normalizes a missing params payload to an empty object.
+  AntigravityAccountTargetParams.or(z.strictObject({}).transform(() => undefined)).optional()
 )
 
 export const AntigravityChatSignInStartParams = lazyZodSchema(() =>

@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { parseRpcRequestParams } from '../../runtime/rpc/dispatch/dispatcher-request-parsing'
+import { ANTIGRAVITY_CLI_QUOTA_METHODS } from '../../runtime/rpc/methods/accounts/antigravity-cli-quota'
 import { RateLimitService } from './rate-limit-service'
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 
@@ -46,6 +48,23 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+it('decodes a missing quota refresh target without discarding explicit WSL targets', () => {
+  const method = ANTIGRAVITY_CLI_QUOTA_METHODS[1]
+  const request = { id: 'quota', authToken: 'local', method: method.name }
+  const meta = { runtimeId: 'local' }
+  expect(parseRpcRequestParams(request, method, meta)).toEqual({ value: undefined })
+  expect(
+    parseRpcRequestParams(
+      { ...request, params: { runtime: 'wsl', wslDistro: 'Ubuntu' } },
+      method,
+      meta
+    )
+  ).toEqual({ value: { runtime: 'wsl', wslDistro: 'Ubuntu' } })
+  expect(
+    parseRpcRequestParams({ ...request, params: { runtime: 'darwin' } }, method, meta).error
+  ).toMatchObject({ ok: false, error: { code: 'invalid_argument' } })
+})
+
 it('starts fetching when enabled and refreshes a backgrounded profile after fifteen minutes', async () => {
   let enabled = false
   service.setAntigravityCliQuotaTarget(() => (enabled ? target : null))
@@ -76,7 +95,7 @@ it('rejects a reading if the CLI changes accounts midway', async () => {
   })
 })
 
-it('publishes the CLI diagnostic when background usage cannot be read', async () => {
+it('replaces a background eligibility failure with fresh quota after a manual refresh', async () => {
   let enabled = true
   const message = 'Antigravity is not available in your location.'
   fetchAntigravityRateLimits.mockResolvedValueOnce({
@@ -97,6 +116,13 @@ it('publishes the CLI diagnostic when background usage cannot be read', async ()
     error: message,
     session: null,
     weekly: null
+  })
+
+  await service.refreshAntigravityCliQuota()
+  expect((await service.getState()).antigravityCli).toMatchObject({
+    status: 'ok',
+    error: null,
+    session: { usedPercent: 93 }
   })
 
   enabled = false
