@@ -69,6 +69,12 @@ export function sendFailureCopy(t: Translate) {
         AGENT_SESSION_FAILURE_COPY.providerSafetyStopped,
         values
       ),
+    flaggedRequestNotSwitched: (values) =>
+      t(
+        'session.failure.flaggedRequestNotSwitched',
+        AGENT_SESSION_FAILURE_COPY.flaggedRequestNotSwitched,
+        values
+      ),
     providerResponseFailed: (values) =>
       t(
         'session.failure.providerResponseFailed',
