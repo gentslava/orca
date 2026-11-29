@@ -92,6 +92,7 @@ export const BACKEND_CAPABILITIES = [
   'usage.catalog',
   'usage.claudeProfileDirs',
   'usage.openCodeAccountDataDirs',
+  'usage.accountRoots',
   'usage.telemetry'
 ] as const
 
