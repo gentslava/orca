@@ -4,6 +4,7 @@ import { NativeChatPaneFileDropScope } from './attachments/intake/NativeChatPane
 import { useNativeChatHandOff } from './pane/actions/use-native-chat-hand-off'
 import { useNativeChatStructuredPaneNotices } from '@/components/native-chat/messages/notices/use-native-chat-structured-pane-notices'
 import { useNativeChatPaneFork } from '@/components/native-chat/messages/actions/use-native-chat-fork'
+import { sessionLinkOwnerQuestion } from './SessionLinkOwnerQuestion'
 import { useRef, useState } from 'react'
 import { NativeChatComposer } from './composer/NativeChatComposer'
 import type { NativeChatComposerHandle } from './composer/native-chat-composer-types'
@@ -347,6 +348,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 />
               )}
               {nativeChatStructuredAsyncQuestion(props, controller, session, transport, submits)}
+              {parentShown ? sessionLinkOwnerQuestion(props) : null}
               <NativeChatQueuedMessageList
                 controller={submits.queuedMessages}
                 chatWorktreeId={ownerWorktreeId ?? null}
