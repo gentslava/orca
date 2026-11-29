@@ -1,6 +1,6 @@
 diff --git a/src/main/updater/lifecycle/updater-fork-preview-guard.ts b/src/main/updater/lifecycle/updater-fork-preview-guard.ts
 new file mode 100644
-index 00000000000..b67fea2542f
+index 0000000000..b67fea2542
 --- /dev/null
 +++ b/src/main/updater/lifecycle/updater-fork-preview-guard.ts
 @@ -0,0 +1,79 @@
@@ -84,7 +84,7 @@ index 00000000000..b67fea2542f
 +  }
 +}
 diff --git a/src/main/updater/lifecycle/updater-setup.ts b/src/main/updater/lifecycle/updater-setup.ts
-index 7e532dc6bc7b3bfeaf9deebfaa181d3b7a720118..c27e48b979be8677d8f63d93c4760cd9002ef996 100644
+index 2d3f843472..d353cddaa6 100644
 --- a/src/main/updater/lifecycle/updater-setup.ts
 +++ b/src/main/updater/lifecycle/updater-setup.ts
 @@ -1,7 +1,6 @@
@@ -123,10 +123,10 @@ index 7e532dc6bc7b3bfeaf9deebfaa181d3b7a720118..c27e48b979be8677d8f63d93c4760cd9
 -  UpdateInstallTrigger
 -} from './updater-state'
 +import type { PreQuitCleanupFailureMode, UpdateInstallMode } from './updater-state'
+ import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
  
  export type UpdaterSetupOptions = {
-   getMainWindow?: () => BrowserWindow | null
-@@ -55,42 +49,11 @@ export type UpdaterSetupOptions = {
+@@ -56,42 +50,11 @@ export type UpdaterSetupOptions = {
    onBeforeQuitFailure?: PreQuitCleanupFailureMode
  }
  
@@ -170,7 +170,7 @@ index 7e532dc6bc7b3bfeaf9deebfaa181d3b7a720118..c27e48b979be8677d8f63d93c4760cd9
    getRemoteServerUpdateSupport(): RemoteServerUpdateSupport {
      return super.getRemoteServerUpdateSupport()
    }
-@@ -126,13 +89,6 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
+@@ -127,13 +90,6 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
      return super.showLinuxPackage()
    }
  
@@ -184,7 +184,7 @@ index 7e532dc6bc7b3bfeaf9deebfaa181d3b7a720118..c27e48b979be8677d8f63d93c4760cd9
    dismissNudge(): void {
      super.dismissNudge()
    }
-@@ -142,6 +98,9 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
+@@ -143,6 +99,9 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
    }
  
    setupAutoUpdater(mainWindow: BrowserWindow | null, opts?: UpdaterSetupOptions): void {
