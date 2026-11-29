@@ -2986,5 +2986,234 @@
     "patchSha256": "c35d5450b522eb957830c1d95839681d4e958649add7909466178dd6c5c17973",
     "resultSha256": "922e78bc7f14092d47531d83bb6cbacfb8235b94f7a4ea151b132a0e3b2371be",
     "reason": "Pair the bounded wake lease with upstream background-command promotion and preserve explicit provider completion evidence."
+  },
+  {
+    "path": "src/renderer/src/components/sidebar/chrome/sidebar-header-actions.tsx",
+    "blobs": [
+      "3feddc101cbb3ad8d526aad7b38bd57c25c0d6f9",
+      "62ec4fcc7a2bf43ba88a2b7ccdc21227aee3fc16",
+      "e69d088b023735297343dca26eae911a1b7f011d"
+    ],
+    "patch": "refresh-677a-33361-85db6688-f89d36a3.patch",
+    "patchSha256": "f89d36a34e64701ec0715ef53c28e1a75f27d6b34252e59aabef8651fc42aef5",
+    "resultSha256": "3cbb8e997542c948ac8f631f5693d3c50a9aca391ac9eb9423829468e8459391",
+    "reason": "Preserve the Sessions selector and remembered sidebar while using upstream Activity rail titles, controls and opt-in behavior."
+  },
+  {
+    "path": "src/main/backend-desktop/backend-desktop-capabilities.ts",
+    "blobs": [
+      "478751677c077c65a149ead51727e34f23612478",
+      "1b9a6f108adf66353ddd4746dcb7761df333c247",
+      "9fd339e41523279d378c4d70aec4c38087ebe674"
+    ],
+    "patch": "refresh-677a-33371-87a5b3ab-e86c671d.patch",
+    "patchSha256": "e86c671d441674cccc3b7b37fbdf823ce7ec1afaa5cb755051897b4dfd400323",
+    "resultSha256": "30bed49b71a11838d44562bd81c02a0253aa6e72e853e4541f05ff39b454a027",
+    "reason": "Use typed account roots for usage attribution alongside upstream multi-account scanning and the desktop capability for directory-only clients."
+  },
+  {
+    "path": "src/main/backend/backend-entry.ts",
+    "blobs": [
+      "3c407c547949ca0b80069c471801aacfc7a8ec07",
+      "c4699aa71ebefa8d91876eac3d18d162345fc341",
+      "346a00b7768fb5d511595d957927c1f30496bc61"
+    ],
+    "patch": "refresh-677a-33371-356477a3-f8a5163d.patch",
+    "patchSha256": "f8a5163d295f796f183b049bd5991d98a8744111945f33a48b872cd6d3df8462",
+    "resultSha256": "cdf3cdd47e262ea61dc8d41d263019d88e4ebdd434b44ee03fa02111d54a98b2",
+    "reason": "Use typed account roots for usage attribution alongside upstream multi-account scanning and the desktop capability for directory-only clients."
+  },
+  {
+    "path": "src/main/usage/usage-store-host-test-fixture.ts",
+    "blobs": [
+      "e844627e12f01dc27b9f522f575100bed167835b",
+      "fe8816f7c9a58d7d70240f8f584d36d93329c5e9",
+      "ae8fb78184c987e20763277783c90de1f0c5f3f5"
+    ],
+    "patch": "refresh-677a-33371-bcabe493-95d1acc8.patch",
+    "patchSha256": "95d1acc80fa8753fb791f2b81605c6126f1c4790c2d8437d9e7179659952cd54",
+    "resultSha256": "73b4b32fb7b4e201aa4678e5a49da37d1bf0d56b63b31dbded09d11aed920fa7",
+    "reason": "Use typed account roots for usage attribution alongside upstream multi-account scanning and the desktop capability for directory-only clients."
+  },
+  {
+    "path": "src/main/usage/usage-store-host.ts",
+    "blobs": [
+      "5e55cd21935779242c0c3c94b70b84dd41e9bed9",
+      "cfe419451a5ac135da0ebfd818eb3bd0229418e6",
+      "f54901888a621b231ea7625a5547640a0b1a317b"
+    ],
+    "patch": "refresh-677a-33371-2cd58952-c2e37372.patch",
+    "patchSha256": "c2e373723cd813fc93f6760ab122e08440f3d9055e3e902b97e0623fbef6201c",
+    "resultSha256": "aa6e1d9f14cc51b7fe07bc7e10eacc3c5327392b77e9ddd4330657eb50fd1422",
+    "reason": "Use typed account roots for usage attribution alongside upstream multi-account scanning and the desktop capability for directory-only clients."
+  },
+  {
+    "path": "src/shared/backend/backend-service-contract.ts",
+    "blobs": [
+      "75350976ed1ccfbd7d20efc92091eb27e4a56056",
+      "792328c106ae4ef249ed5894a5b56538f5be250a",
+      "9eb6b1fd33209701e286ad4daec80a9b88de349d"
+    ],
+    "patch": "refresh-677a-33371-241201c4-72ef2284.patch",
+    "patchSha256": "72ef228414342f9c57c3c9b4e50c7cfb562b37c0d948c3fb5ecdda56c24f510d",
+    "resultSha256": "380205c4ed92d55cc94ff3e0697b928d2c7cc91f5285cec621b72f6fc581be3e",
+    "reason": "Use typed account roots for usage attribution alongside upstream multi-account scanning and the desktop capability for directory-only clients."
+  },
+  {
+    "path": "src/main/opencode-usage/store.ts",
+    "blobs": [
+      "47984acab8d176309d660599467084cc2f124d08",
+      "864141ad8654ab03f429abb372089ac11edd690a",
+      "a946c79e1ba863b102fde15a5276f2c81adbb470"
+    ],
+    "patch": "refresh-677a-33371-bd7845be-84b6247c.patch",
+    "patchSha256": "84b6247c43431bd81db07505d0df1fb7d2532c3044376ff957e5459f636ca8a2",
+    "resultSha256": "ec8acf8edf5447a7d1380ef4f474305579614f4e01be8bd4200075a7c611d872",
+    "reason": "Use typed account roots for usage attribution alongside upstream multi-account scanning and the desktop capability for directory-only clients."
+  },
+  {
+    "path": "src/main/usage/scan-worker/usage-scan-worker-entry.ts",
+    "blobs": [
+      "31e9481dd06b83544c8a93b8a09948156e464ac9",
+      "7cf6a74c4dafe49075be232c57646e81909ce509",
+      "f35ecdc5ab4068d81979ee1c44d0b5f03422d3c5"
+    ],
+    "patch": "refresh-677a-33371-7da73313-54aae260.patch",
+    "patchSha256": "54aae26045a8dbe5145c4157998b26000f5afe23f8cd773a8fed1928dfc35071",
+    "resultSha256": "97318e2113b0776813b9563cca3111de53a8a4eda6bfa1cf1a1fa03b8fb963b4",
+    "reason": "Use typed account roots for usage attribution alongside upstream multi-account scanning and the desktop capability for directory-only clients."
+  },
+  {
+    "path": "src/main/usage/scan-worker/usage-scan-worker-protocol.ts",
+    "blobs": [
+      "e5ac4f94f119579114e411919913b1c3e9dc35ae",
+      "5858669cadfe7e59b7153e147ada0faad20761e3",
+      "ccaff835cfd72dbf0164b17a121aca9b8d568029"
+    ],
+    "patch": "refresh-677a-33371-9a180ba3-c01a2626.patch",
+    "patchSha256": "c01a262651bda8cc7bfd4d3dae3001e4a6e8738d3fdd5aa870d34de9cd5e1973",
+    "resultSha256": "66dd056a93a48d6da2712615109dae684fdbbffdad94b53da34b7ea6bbfda55e",
+    "reason": "Use typed account roots for usage attribution alongside upstream multi-account scanning and the desktop capability for directory-only clients."
+  },
+  {
+    "path": "src/main/usage/scan-worker/usage-scan-worker-spawn.ts",
+    "blobs": [
+      "a6a6d54cadcd59ecb454bdcd584025344ddf5cb8",
+      "ebc322b63e0146bcea300cadc26ccab4dc4442d3",
+      "eda6f0b0afebbe39f1fccea9bc29b8c2bc9270f8"
+    ],
+    "patch": "refresh-677a-33371-a51a5a76-82f74d83.patch",
+    "patchSha256": "82f74d83616479d210fec665e560a948b6f81f0652701a95c4e899b8b00bb681",
+    "resultSha256": "ab3fa12a82a44137d39f987d7c540aaec263fcad7b2c08a4a04394c702156cbe",
+    "reason": "Use typed account roots for usage attribution alongside upstream multi-account scanning and the desktop capability for directory-only clients."
+  },
+  {
+    "path": "src/main/opencode-usage/opencode-usage-provider.ts",
+    "blobs": [
+      "1911b5c56234c2fa59807b199f667a622510ce5d",
+      null,
+      "c3ada8d5313aa50cb1640c99143a857042a02bd8"
+    ],
+    "patch": "refresh-677a-33371-f0da094e-e3b0c442.patch",
+    "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resultSha256": null,
+    "reason": "Keep upstream retirement of the wrapper and route attributed usage through the shared scan worker directly.",
+    "deleted": true
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/ru.json",
+    "blobs": [
+      "43cd7e8da4befaa49926178fe049062b5d050aef",
+      "e4fe441687777c6c66ccab49e80a822264e748ee",
+      "dd32a7799f57defa46642d69aec2bb727b9f1916"
+    ],
+    "patch": "refresh-677a-33361-58923bac-6cb85aa2.patch",
+    "patchSha256": "6cb85aa2e1c48cce73d7077db28d8590921f1cc2a04bd3c9382a1921e502e2fd",
+    "resultSha256": "d4e9b047fa3319498c5f26ccf2a3f7c35845ce35add12ab5be7344b4bdd28118",
+    "reason": "Retain upstream Russian Activity translations and add the selected session labels key by key."
+  },
+  {
+    "path": "src/renderer/src/components/repo/project-peek/ProjectImageSourceList.tsx",
+    "blobs": [
+      "d657e818833d03170c516750e7ca094d8e72f9a8",
+      "932149dff0e7743290ee1cc9f3dcff54a3f31c59",
+      "d15309ea88c5604cca09005bdc9462b19d07f3e2"
+    ],
+    "patch": "refresh-677a-34338-5d38d43b-57f1df68.patch",
+    "patchSha256": "57f1df6828d8f57f1fb1199c6f850f05b50e541f888ddba168fdab508b187da9",
+    "resultSha256": "1e422ae5da6ca596f925232300f778c647d4f124cb9020e804e90433b35b4859",
+    "reason": "Keep accessible upstream inline errors with the selected upload cancellation, progress and raster limits."
+  },
+  {
+    "path": "src/renderer/src/components/sidebar/chrome/SidebarHeader.tsx",
+    "blobs": [
+      "1a1b4851f8eb636b1ca22358b4914585057e4887",
+      "e9af2ac6aa8a3deb2aa478834958391a2a8cd437",
+      "70129dac44b063a9004c60487bca9f9413b37f07"
+    ],
+    "patch": "refresh-677a-33361-5296a900-53cb3967.patch",
+    "patchSha256": "53cb3967aca257831251bcaa022203f00caa43055df1a04027a5185efeb9acea",
+    "resultSha256": "c62e93a709175a7db4c4d15b8e78448cd17e3f5e89890050fc6d6c1129da2a3b",
+    "reason": "Preserve the Sessions selector and remembered sidebar while using upstream Activity rail titles, controls and opt-in behavior."
+  },
+  {
+    "path": "src/main/opencode-usage/scanner.ts",
+    "blobs": [
+      "945bac7177598145be87fea4923412bb41bd399d",
+      "f99df5b96587ada1e63ef674a93bd7d5f3e0874f",
+      "815b1e1d4bb090c1c699888ea84c3f5690a072b0"
+    ],
+    "patch": "refresh-677a-33371-188bfb41-5316a446.patch",
+    "patchSha256": "5316a446127b19cc39e858ce8eeed2a768484b8ce2428175efddd4e8bff33026",
+    "resultSha256": "6bc8f2dec2fa27c13bdebdbb33683b23a17f36ef40828d066a74b84dfe311c2e",
+    "reason": "Use typed account roots for usage attribution alongside upstream multi-account scanning and the desktop capability for directory-only clients."
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/ru.json",
+    "blobs": [
+      "43cd7e8da4befaa49926178fe049062b5d050aef",
+      "dfdf9a259f9f1c624315332427393b4d27de8ed2",
+      "dd32a7799f57defa46642d69aec2bb727b9f1916"
+    ],
+    "patch": "refresh-677a-33361-58923bac-5f2a173d.patch",
+    "patchSha256": "5f2a173d526245b06076b16c3183d61a0996ed64d06b08d3730b09430a1ed1c5",
+    "resultSha256": "f1b87e0256b6349006f6fc3e8c8c3d6dc707b83a1949f10c79cb2a1d85cb12d0",
+    "reason": "Keep the latest upstream Russian UI strings and carry the selected Sessions navigation labels."
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/ru.json",
+    "blobs": [
+      "43cd7e8da4befaa49926178fe049062b5d050aef",
+      "b0132bb9d872d52dfb4d22631879366a4ff08a58",
+      "dd32a7799f57defa46642d69aec2bb727b9f1916"
+    ],
+    "patch": "refresh-677a-33361-58923bac-e5484818.patch",
+    "patchSha256": "e548481861dd2e220934c3732c8c8a0a83f1295338b8c686b768aeb4cd12dd03",
+    "resultSha256": "4a0675caa86a8b11e4569282bb7b24dc8a6d2b620c177290005671ab5a37fee3",
+    "reason": "Keep the latest upstream Russian UI strings and carry the selected Sessions navigation labels."
+  },
+  {
+    "path": "src/main/runtime/orchestration/db/messages/message-insert.ts",
+    "blobs": [
+      "3c29326c5a536b39b52056cc4e2e94f870c29dec",
+      "81d6a709110c6f46397624ec72d8933a7d557aeb",
+      "36cb33ae5205e31f68ddb3a0ac7cf350f85f428a"
+    ],
+    "patch": "refresh-677a-37744-b873e541-f493cdae.patch",
+    "patchSha256": "f493cdaedb5380728e701908fdfddfbe61ebeaf9f2c6b98b5b0491db7f02b2d1",
+    "resultSha256": "02b1ba9bcef54e94ed1d38cb089b74e8b6f72f7ff3c4ae2bb6a387d2497126de",
+    "reason": "Preserve worker-backed session-link mail and upstream transactional handoff tracking for runtime messages. Session-link inspection mail remains inside its original transaction."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockPill.tsx",
+    "blobs": [
+      "013248dbf8767ab144f86b094c4904570f208ed3",
+      "1dc55a3c20a66d986986becf72259124cadc6dc4",
+      "2135e186f49cc8835607f0ecee9e2164ed3fff17"
+    ],
+    "patch": "refresh-677a-48762-6015b5a7-29a3e5dc.patch",
+    "patchSha256": "29a3e5dce7f3555203dc5585c0bd98e619c9eeef6fd8c18eab7480bd9b7c016c",
+    "resultSha256": "4777bad4037fe436be5a2419fc1dce1a694286af760ee423672ee5c8ec6d256e",
+    "reason": "Keep command and agent glyphs and the local worker label while honoring upstream accessible names for work delegated to other chats."
   }
 ]

@@ -1109,21 +1109,18 @@ index ea75c5feda..009337cca6 100644
        }
      }
    }
-diff --git a/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts b/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
-index 66e15fbb03..0c7928db1e 100644
---- a/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
-+++ b/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
-@@ -110,13 +110,23 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
-   prefixRpcMethodGroup(
-     ['accounts.'],
-     async () => {
--      const [{ ACCOUNT_METHODS }, { ANTIGRAVITY_ACCOUNT_METHODS }, { USAGE_CREDENTIAL_METHODS }] =
--        await Promise.all([
--          import('./accounts/accounts'),
--          import('./accounts/antigravity-accounts'),
--          import('./accounts/usage-credentials')
--        ])
--      return [...ACCOUNT_METHODS, ...ANTIGRAVITY_ACCOUNT_METHODS, ...USAGE_CREDENTIAL_METHODS]
+diff --git a/src/main/runtime/rpc/methods/lazy-account-rpc-method-groups.ts b/src/main/runtime/rpc/methods/lazy-account-rpc-method-groups.ts
+new file mode 100644
+index 0000000..92ea1a5
+--- /dev/null
++++ b/src/main/runtime/rpc/methods/lazy-account-rpc-method-groups.ts
+@@ -0,0 +1,32 @@
++import { prefixRpcMethodGroup, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
++
++export const LAZY_ACCOUNT_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
++  prefixRpcMethodGroup(
++    ['accounts.'],
++    async () => {
 +      const [
 +        { ACCOUNT_METHODS },
 +        { ANTIGRAVITY_ACCOUNT_METHODS },
@@ -1141,10 +1138,54 @@ index 66e15fbb03..0c7928db1e 100644
 +        ...ANTIGRAVITY_CLI_QUOTA_METHODS,
 +        ...USAGE_CREDENTIAL_METHODS
 +      ]
-     },
-     { streamingNames: ['accounts.subscribe', 'accounts.antigravityChatSignInSubscribe'] }
++    },
++    { streamingNames: ['accounts.subscribe', 'accounts.antigravityChatSignInSubscribe'] }
++  ),
++  prefixRpcMethodGroup(
++    ['orcaAccount.'],
++    async () => (await import('./orca-account')).ORCA_ACCOUNT_METHODS,
++    { streamingNames: ['orcaAccount.subscribe'] }
++  )
++]
+diff --git a/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts b/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
+index 2474d41..65ed811 100644
+--- a/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
++++ b/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
+@@ -3,6 +3,7 @@ import { AUTO_NAME_RPC_METHODS } from '../../../../shared/worktree/branch-auto-r
+ import { AGENT_SESSION_AGENTS_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-registered-agents'
+ import { AGENT_SESSION_AVAILABILITY_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-agent-availability'
+ import { prefixRpcMethodGroup, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
++import { LAZY_ACCOUNT_RPC_METHOD_GROUPS } from './lazy-account-rpc-method-groups'
+ import { LAZY_BROWSER_RPC_METHOD_GROUPS } from './lazy-browser-rpc-method-groups'
+ import { LAZY_HOST_RPC_METHOD_GROUPS } from './lazy-host-rpc-method-groups'
+ import { LAZY_INTEGRATION_RPC_METHOD_GROUPS } from './lazy-integration-rpc-method-groups'
+@@ -109,24 +110,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
+     }
    ),
-@@ -133,10 +143,13 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
+   ...LAZY_BROWSER_RPC_METHOD_GROUPS,
+-  prefixRpcMethodGroup(
+-    ['accounts.'],
+-    async () => {
+-      const [{ ACCOUNT_METHODS }, { ANTIGRAVITY_ACCOUNT_METHODS }, { USAGE_CREDENTIAL_METHODS }] =
+-        await Promise.all([
+-          import('./accounts/accounts'),
+-          import('./accounts/antigravity-accounts'),
+-          import('./accounts/usage-credentials')
+-        ])
+-      return [...ACCOUNT_METHODS, ...ANTIGRAVITY_ACCOUNT_METHODS, ...USAGE_CREDENTIAL_METHODS]
+-    },
+-    { streamingNames: ['accounts.subscribe', 'accounts.antigravityChatSignInSubscribe'] }
+-  ),
+-  prefixRpcMethodGroup(
+-    ['orcaAccount.'],
+-    async () => (await import('./orca-account')).ORCA_ACCOUNT_METHODS,
+-    { streamingNames: ['orcaAccount.subscribe'] }
+-  ),
++  ...LAZY_ACCOUNT_RPC_METHOD_GROUPS,
+   prefixRpcMethodGroup(
+     ['github.'],
+     async () => (await import('./source-control/github/github')).GITHUB_METHODS
+@@ -135,10 +119,13 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
      ['stats.'],
      async () => (await import('./host-management/stats')).STATS_METHODS
    ),
@@ -1308,3 +1349,62 @@ index 722785a53b..c4fb039f62 100644
  import { defineHostQuery, readHostQueryLive, useHostQuery } from '../../query/host-query'
  import { hostScreenState } from '../../query/host-query-screen-state'
  import { useLastShownData } from '../../query/use-last-shown-data'
+diff --git a/src/main/orcad/orcad-usage-history.ts b/src/main/orcad/orcad-usage-history.ts
+index ef517cca1e..5874b8dab8 100644
+--- a/src/main/orcad/orcad-usage-history.ts
++++ b/src/main/orcad/orcad-usage-history.ts
+@@ -6,6 +6,7 @@ import {
+ } from '../claude-usage/transcript-file-discovery'
+ import { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktree-history'
+ import { loadKnownUsageWorktreesByRepo } from '../usage/worktree-attribution/usage-worktree-metadata'
++import { managedOpenCodeAccountDataDirs } from '../opencode/accounts/opencode-managed-account-data-dirs'
+ import { openCodeUsageAccountRoots } from '../opencode-usage/opencode-usage-account-roots'
+ import type { UsageProviderFacade } from '../usage/usage-provider-facade'
+ import type { BackendServiceCleanup as OrcadRuntimeCleanup } from '../backend/service-composition'
+@@ -33,6 +34,7 @@ export function startOrcadUsageHistory(
+       }
+     },
+     claudeProfileDirs: async () => claudeProfileTranscriptDirs(),
++    openCodeAccountDataDirs: async () => managedOpenCodeAccountDataDirs(),
+     accountRoots: async (provider) =>
+       provider === 'claude' ? claudeProfileTranscriptSources() : openCodeUsageAccountRoots(),
+     telemetry: { isEnabled: async () => false, capture: async () => false }
+diff --git a/src/renderer/src/components/native-chat/conversation/slots/native-chat-bar-over-compaction.test.ts b/src/renderer/src/components/native-chat/conversation/slots/native-chat-bar-over-compaction.test.ts
+index 9925c2af07..c74844b433 100644
+--- a/src/renderer/src/components/native-chat/conversation/slots/native-chat-bar-over-compaction.test.ts
++++ b/src/renderer/src/components/native-chat/conversation/slots/native-chat-bar-over-compaction.test.ts
+@@ -21,7 +21,12 @@ const prompt = (id: string) => row(id, 'user', 'Tidy up the date helpers.')
+ const compaction = (id: string) => row(id, 'system', 'Context compacted', 'compaction')
+ const reply = (id: string) => row(id, 'assistant', 'Done, six tests added.')
+ 
+-const emptyDiff: NativeChatTurnDiff = { files: [], added: 0, removed: 0, truncated: false }
++const emptyDiff: Omit<NativeChatTurnDiff, 'turnKey'> = {
++  files: [],
++  added: 0,
++  removed: 0,
++  truncated: false
++}
+ 
+ /** A turn keyed by its prompt's id draws its settled bar under that prompt; any other key draws
+  *  it above the turn's first row. */
+@@ -42,7 +47,7 @@ function slotsOf(
+     liveTurnKey: undefined,
+     receipts: new Map(),
+     turnStatuses: { active: null, completedByTurn },
+-    turnDiffs: new Map(diffTurn ? [[diffTurn, emptyDiff]] : []),
++    turnDiffs: new Map(diffTurn ? [[diffTurn, { ...emptyDiff, turnKey: diffTurn }]] : []),
+     expandedTurnKeys: new Set(),
+     isWorking: false,
+     lifecycleWorking: false,
+diff --git a/src/renderer/src/components/native-chat/queue/editing/NativeChatQueuedMessageComposer.fixture.tsx b/src/renderer/src/components/native-chat/queue/editing/NativeChatQueuedMessageComposer.fixture.tsx
+index 0fb3605c91..bf9037b171 100644
+--- a/src/renderer/src/components/native-chat/queue/editing/NativeChatQueuedMessageComposer.fixture.tsx
++++ b/src/renderer/src/components/native-chat/queue/editing/NativeChatQueuedMessageComposer.fixture.tsx
+@@ -86,6 +86,7 @@ function controller(edited: QueuedMessageCard): StructuredAgentSessionQueuedMess
+     },
+     edit: noop,
+     steerHead: undefined,
++    steerLast: undefined,
+     isWorking: true
+   }
+ }

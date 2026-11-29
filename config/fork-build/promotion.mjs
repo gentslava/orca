@@ -147,7 +147,7 @@ export function promoteBranches(
   cwd,
   plan,
   candidate,
-  { forkUrl = 'git@github.com:gentslava/orca.git', env = process.env } = {}
+  { forkUrl = 'git@github.com:gentslava/orca.git', env = process.env, readUpstreamMain } = {}
 ) {
   assertPlan(plan)
   if (
@@ -175,6 +175,7 @@ export function promoteBranches(
   }
   if (!resumed) {
     git(cwd, ['fetch', '--no-tags', forkUrl, main], env, { inheritEnv: false })
+    requireCurrentUpstream(plan, readUpstreamMain)
     pushPinnedForkRefs(
       cwd,
       [
@@ -188,6 +189,7 @@ export function promoteBranches(
     ...candidate,
     status: 'promoted',
     main: plan.upstream,
+    observedUpstream: plan.upstream,
     master: candidate.commit,
     archive: `refs/heads/archive/master-${plan.configuration}`,
     ...(plan.forkMain === plan.upstream
@@ -219,25 +221,17 @@ async function main() {
   }
   git(source, ['checkout', '--detach', plan.result.commit])
   const candidate = preparePromotion(source, plan)
-  const observedUpstream = requireCurrentUpstream(plan, undefined, undefined, {
-    allowForward: true
-  })
   const receipt = await withForkSyncSsh(process.env, (env) =>
     promoteBranches(source, plan, candidate, { env })
   )
-  const record = { ...receipt, observedUpstream }
-  writeFileSync(join(directory, 'promotion.json'), `${JSON.stringify(record, null, 2)}\n`)
+  writeFileSync(join(directory, 'promotion.json'), `${JSON.stringify(receipt, null, 2)}\n`)
   appendFileSync(
     process.env.GITHUB_OUTPUT,
-    `master=${record.master}\nmain=${record.main}\nobserved_upstream=${observedUpstream}\n`
+    `master=${receipt.master}\nmain=${receipt.main}\nobserved_upstream=${receipt.observedUpstream}\n`
   )
-  const drift =
-    observedUpstream === record.main
-      ? ''
-      : `\nUpstream advanced to \`${observedUpstream}\`; the next scheduled run will recompose.\n`
   appendFileSync(
     process.env.GITHUB_STEP_SUMMARY,
-    `Master promoted: \`${receipt.master}\`\n\nMain mirrored: \`${receipt.main}\`\n\nBuilt source: \`${receipt.source}\`\n${drift}`
+    `Master promoted: \`${receipt.master}\`\n\nMain mirrored: \`${receipt.main}\`\n\nBuilt source: \`${receipt.source}\`\n`
   )
 }
 

@@ -38,3 +38,11 @@ keeps bounded wake leases and the upstream command-survivor logic. Russian
 translation PR 46107 now supplies the catalog directly. Its current head and
 upstream cover every translated key from the previous adaptation with the same
 English source.
+
+On upstream `f82ba7eaa4e6`, the Sessions selector and remembered view share the
+new Activity rail. Usage history keeps attributed account roots and uses the
+current shared scan worker and the upstream OpenCode directory capability.
+Project icon uploads retain the larger raster limits, cancel control and
+accessible inline errors. The selected conversation, project order and quota
+PRs compose after their corrected prerequisites. The updater overlays keep
+the fork macOS feed and the upstream Windows architecture-specific channel.
