@@ -1,5 +1,5 @@
 diff --git a/src/main/codex/structured/items/codex-viewed-image-snapshot.test.ts b/src/main/codex/structured/items/codex-viewed-image-snapshot.test.ts
-index f3467e5..e6148ee 100644
+index 2157e67..6173808 100644
 --- a/src/main/codex/structured/items/codex-viewed-image-snapshot.test.ts
 +++ b/src/main/codex/structured/items/codex-viewed-image-snapshot.test.ts
 @@ -6,7 +6,11 @@ import { expect, it, vi } from 'vitest'
@@ -32,7 +32,7 @@ index f3467e5..e6148ee 100644
    const store = new AgentSessionAttachmentStore(agentSessionAttachmentStoreRoot(stateDirectory), {
      hasSession: (id) => id === sessionId
 diff --git a/src/main/codex/structured/items/codex-viewed-image-snapshot.ts b/src/main/codex/structured/items/codex-viewed-image-snapshot.ts
-index 2b81303..b5db2ff 100644
+index 27de144..807d260 100644
 --- a/src/main/codex/structured/items/codex-viewed-image-snapshot.ts
 +++ b/src/main/codex/structured/items/codex-viewed-image-snapshot.ts
 @@ -7,7 +7,11 @@ import { readNodeFileHandleWithinLimit } from '../../../../shared/file-content/n
@@ -48,7 +48,7 @@ index 2b81303..b5db2ff 100644
  import { LOCAL_PREVIEWABLE_BINARY_MAX_BYTES } from '../../../runtime/files/file-preview-budget'
  import { readRecord } from '../../app-server/codex-item-field-readers'
  import { imagePath } from './codex-image-item-translation'
-@@ -34,8 +38,11 @@ export function snapshotCodexViewedImage(
+@@ -35,8 +39,11 @@ export function snapshotCodexViewedImage(
    }
    const stateDirectory = dirname(store.rootDir)
    const targetPath = resolve(path)
