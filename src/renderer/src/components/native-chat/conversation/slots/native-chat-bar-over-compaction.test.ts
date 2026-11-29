@@ -21,7 +21,12 @@ const prompt = (id: string) => row(id, 'user', 'Tidy up the date helpers.')
 const compaction = (id: string) => row(id, 'system', 'Context compacted', 'compaction')
 const reply = (id: string) => row(id, 'assistant', 'Done, six tests added.')
 
-const emptyDiff: NativeChatTurnDiff = { files: [], added: 0, removed: 0, truncated: false }
+const emptyDiff: Omit<NativeChatTurnDiff, 'turnKey'> = {
+  files: [],
+  added: 0,
+  removed: 0,
+  truncated: false
+}
 
 /** A turn keyed by its prompt's id draws its settled bar under that prompt; any other key draws
  *  it above the turn's first row. */
@@ -42,7 +47,7 @@ function slotsOf(
     liveTurnKey: undefined,
     receipts: new Map(),
     turnStatuses: { active: null, completedByTurn },
-    turnDiffs: new Map(diffTurn ? [[diffTurn, emptyDiff]] : []),
+    turnDiffs: new Map(diffTurn ? [[diffTurn, { ...emptyDiff, turnKey: diffTurn }]] : []),
     expandedTurnKeys: new Set(),
     isWorking: false,
     lifecycleWorking: false,

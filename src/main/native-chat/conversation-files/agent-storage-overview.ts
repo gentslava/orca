@@ -1,5 +1,6 @@
-import { lstat, opendir } from 'node:fs/promises'
+import { lstat } from 'node:fs/promises'
 import { join, relative, resolve, sep } from 'node:path'
+import { openDirectory } from '../../../shared/open-directory'
 import { scanWorkspaceSpaceEntryTree } from '../../../shared/workspace-disk-space/workspace-space-entry-traversal'
 
 type StorageTotals = {
@@ -33,7 +34,7 @@ export async function inspectAgentStorage(
     signal,
     entryName: (entry: { name: string }) => entry.name,
     joinPath: join,
-    readDirectory: (path) => opendir(path),
+    readDirectory: openDirectory,
     checkCancelled,
     createCancellationError: () => new Error('Storage scan cancelled'),
     isCancellationError: (error) => signal?.aborted === true || error instanceof RangeError,
