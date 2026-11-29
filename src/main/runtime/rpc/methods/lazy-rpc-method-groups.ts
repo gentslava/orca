@@ -110,13 +110,23 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   prefixRpcMethodGroup(
     ['accounts.'],
     async () => {
-      const [{ ACCOUNT_METHODS }, { ANTIGRAVITY_ACCOUNT_METHODS }, { USAGE_CREDENTIAL_METHODS }] =
-        await Promise.all([
-          import('./accounts/accounts'),
-          import('./accounts/antigravity-accounts'),
-          import('./accounts/usage-credentials')
-        ])
-      return [...ACCOUNT_METHODS, ...ANTIGRAVITY_ACCOUNT_METHODS, ...USAGE_CREDENTIAL_METHODS]
+      const [
+        { ACCOUNT_METHODS },
+        { ANTIGRAVITY_ACCOUNT_METHODS },
+        { ANTIGRAVITY_CLI_QUOTA_METHODS },
+        { USAGE_CREDENTIAL_METHODS }
+      ] = await Promise.all([
+        import('./accounts/accounts'),
+        import('./accounts/antigravity-accounts'),
+        import('./accounts/antigravity-cli-quota'),
+        import('./accounts/usage-credentials')
+      ])
+      return [
+        ...ACCOUNT_METHODS,
+        ...ANTIGRAVITY_ACCOUNT_METHODS,
+        ...ANTIGRAVITY_CLI_QUOTA_METHODS,
+        ...USAGE_CREDENTIAL_METHODS
+      ]
     },
     { streamingNames: ['accounts.subscribe', 'accounts.antigravityChatSignInSubscribe'] }
   ),
@@ -133,10 +143,13 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     ['stats.'],
     async () => (await import('./host-management/stats')).STATS_METHODS
   ),
-  prefixRpcMethodGroup(
-    ['usage.'],
-    async () => (await import('./host-management/usage-analytics')).USAGE_ANALYTICS_METHODS
-  ),
+  prefixRpcMethodGroup(['usage.'], async () => {
+    const [{ USAGE_ANALYTICS_METHODS }, { USAGE_HISTORY_METHODS }] = await Promise.all([
+      import('./host-management/usage-analytics'),
+      import('./usage-history')
+    ])
+    return [...USAGE_ANALYTICS_METHODS, ...USAGE_HISTORY_METHODS]
+  }),
   prefixRpcMethodGroup(
     ['pairedServerAsks.'],
     async () =>

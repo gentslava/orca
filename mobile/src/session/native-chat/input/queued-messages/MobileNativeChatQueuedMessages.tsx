@@ -176,7 +176,6 @@ export function MobileNativeChatQueuedMessages({
   const editingHidden =
     editor !== undefined && cards.length > 0 && editor.messageId !== cards[0]!.messageId
   const showAll = open || cards.length === 1 || editingHidden
-  const shownCards = showAll ? cards : cards.slice(0, 1)
   const queueBusy = busyIds.has(QUEUE_KEY)
   const headId = lastSteerableQueuedMessageCard(cards)?.messageId
   const messageIds = cards.map((card) => card.messageId)
@@ -332,7 +331,7 @@ export function MobileNativeChatQueuedMessages({
                 {...drag}
               />
             ) : (
-              shownCards.map((card) => renderRow(card, reveal, show))
+              (showAll ? cards : cards.slice(0, 1)).map((card) => renderRow(card, reveal, show))
             )
           }}
         </MobileQueuedMessageScrollList>

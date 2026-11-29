@@ -239,8 +239,7 @@ export async function setStructuredAgentSessionOption(
 ): Promise<AgentSessionMutationResult<AgentSessionOptionResult>> {
   const plan = setOptionPlan(params)
   const { key, value } = params
-  const noChoice =
-    caller.readsOptionsWithoutModel === false && params.key === 'model' && params.value === ''
+  const noChoice = caller.readsOptionsWithoutModel === false && key === 'model' && value === ''
   return mutateStructuredAgentSession(
     context,
     caller,

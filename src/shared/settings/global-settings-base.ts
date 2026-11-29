@@ -1,3 +1,4 @@
+import type { ZcodePlanSite } from '../agent-accounts/usage-credentials/zcode-plan-sites'
 import type { WorkerRoleSettings } from '../orchestration-worker-roles'
 import type { AntigravityChatAuthSettings } from '../agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { EmulatorOpeningSettings } from '../emulator/emulator-opening-preferences'
@@ -91,4 +92,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   NewTabMenuSettings &
   UiLanguageSettings &
   ChatDeleteSettings &
-  StatusBarMemorySettings
+  StatusBarMemorySettings & {
+    /** GLM Coding Plan site whose API key is saved in AI Provider Accounts; defaults to the international Z.AI console. */
+    zcodePlanSite?: ZcodePlanSite
+  }
