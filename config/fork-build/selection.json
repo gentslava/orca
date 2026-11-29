@@ -292,7 +292,8 @@
     "selected-regressions.patch",
     "composed-source-quality.patch",
     "release-typecheck-contracts.patch",
-    "mobile-viewed-image-temporary-storage.patch"
+    "mobile-viewed-image-temporary-storage.patch",
+    "mobile-host-update-test-fixtures.patch"
   ],
   "retainClosed": {
     "34365": "Owner retains bounded photo-picker refusal diagnostics; upstream issue 34351 was closed as not reproducible.",
