@@ -3191,5 +3191,29 @@
     "patchSha256": "e548481861dd2e220934c3732c8c8a0a83f1295338b8c686b768aeb4cd12dd03",
     "resultSha256": "4a0675caa86a8b11e4569282bb7b24dc8a6d2b620c177290005671ab5a37fee3",
     "reason": "Keep the latest upstream Russian UI strings and carry the selected Sessions navigation labels."
+  },
+  {
+    "path": "src/main/runtime/orchestration/db/messages/message-insert.ts",
+    "blobs": [
+      "3c29326c5a536b39b52056cc4e2e94f870c29dec",
+      "81d6a709110c6f46397624ec72d8933a7d557aeb",
+      "36cb33ae5205e31f68ddb3a0ac7cf350f85f428a"
+    ],
+    "patch": "refresh-677a-37744-b873e541-f493cdae.patch",
+    "patchSha256": "f493cdaedb5380728e701908fdfddfbe61ebeaf9f2c6b98b5b0491db7f02b2d1",
+    "resultSha256": "02b1ba9bcef54e94ed1d38cb089b74e8b6f72f7ff3c4ae2bb6a387d2497126de",
+    "reason": "Preserve worker-backed session-link mail and upstream transactional handoff tracking for runtime messages. Session-link inspection mail remains inside its original transaction."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockPill.tsx",
+    "blobs": [
+      "013248dbf8767ab144f86b094c4904570f208ed3",
+      "1dc55a3c20a66d986986becf72259124cadc6dc4",
+      "2135e186f49cc8835607f0ecee9e2164ed3fff17"
+    ],
+    "patch": "refresh-677a-48762-6015b5a7-29a3e5dc.patch",
+    "patchSha256": "29a3e5dce7f3555203dc5585c0bd98e619c9eeef6fd8c18eab7480bd9b7c016c",
+    "resultSha256": "4777bad4037fe436be5a2419fc1dce1a694286af760ee423672ee5c8ec6d256e",
+    "reason": "Keep command and agent glyphs and the local worker label while honoring upstream accessible names for work delegated to other chats."
   }
 ]
