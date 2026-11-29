@@ -456,7 +456,7 @@
       "reason": "Activity rows name only the project; upstream 45027 keeps the workspace name."
     },
     "antigravity-cli-quota": {
-      "ref": "refs/heads/integration/nov28-antigravity-424669",
+      "ref": "refs/heads/integration/antigravity-cli-quota-refresh-recovery",
       "reason": "Read Gemini and other Antigravity quotas from Google's installed agy, with user-enabled background polling, manual refresh, and visible errors."
     },
     "android-fork-update-channel": {
