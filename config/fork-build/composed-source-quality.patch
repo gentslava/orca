@@ -2799,3 +2799,48 @@ index 6b4dfe95fd..ac4fbeac5a 100644
    /** Poll Claude usage with existing CLI credentials. Off uses live terminal readings only. */
    claudeOAuthUsageEnabled: boolean
    /** Per-agent CLI command overrides. A missing key means use the catalog default binary name. */
+diff --git a/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts b/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts
+index e735ac6661..2f0b1ae3d9 100644
+--- a/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts
++++ b/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts
+@@ -30,7 +30,6 @@ import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '
+ import type { z } from 'zod'
+ 
+ type SendParamsInput = z.infer<typeof SendParams>
+-type SendReceipt = <T extends object>(receipt: T) => T & { warnings?: SendRecipientWarning[] }
+ 
+ type GroupAgentSnapshot = OrchestrationAddressableAgent & { tabId?: string; leafId?: string }
+ 
+@@ -117,7 +116,6 @@ export async function sendGroupMessage(args: {
+   legacyCoordinatorRunId: string | undefined
+   revalidateLegacyCoordinator: (() => string) | undefined
+   recordMutationReceipt: ((receipt: unknown) => void) | undefined
+-  withSendWarnings: SendReceipt
+ }): Promise<unknown> {
+   const {
+     params,
+@@ -243,9 +241,7 @@ export async function sendGroupMessage(args: {
+           legacyAdoptedMailboxOwner
+         })
+   })
+-  const deliverableRecipients = resolvedRecipients.filter(
+-    (recipient): recipient is BareRecipientResolution & { ok: true } => recipient.ok
+-  )
++  const deliverableRecipients = resolvedRecipients.filter((recipient) => recipient.ok)
+   const senderRecipient = resolveBareOrchestrationRecipient({
+     runtime,
+     db,
+diff --git a/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts b/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
+index 35297fff60..f472ff0e40 100644
+--- a/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
++++ b/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
+@@ -302,8 +302,7 @@ export const ORCHESTRATION_SEND_METHODS = [
+         explicitRunId: params.run,
+         legacyCoordinatorRunId,
+         revalidateLegacyCoordinator,
+-        recordMutationReceipt,
+-        withSendWarnings
++        recordMutationReceipt
+       })
+     })
+   })
