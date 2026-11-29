@@ -111,6 +111,8 @@ import {
   AntigravityChatSignInCompleteParams,
   AntigravityChatSignInFlowParams,
   AntigravityChatSignInStartParams,
+  AntigravityQuotaRefreshParams,
+  AntigravityQuotaSettingsParams,
   AntigravityUnheldTerminalsParams
 } from './accounts/antigravity-accounts-params'
 import {
@@ -1192,8 +1194,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.antigravityList': AntigravityAccountTargetParams,
   'accounts.antigravityMoveUnheldTerminals': AntigravityUnheldTerminalsParams,
   'accounts.antigravityReadCurrent': AntigravityAccountTargetParams,
+  'accounts.antigravityRefreshQuota': AntigravityQuotaRefreshParams,
   'accounts.antigravityRemove': AntigravityAccountMutationParams,
   'accounts.antigravitySelect': AntigravityAccountSelectParams,
+  'accounts.antigravitySetQuotaAutoRefresh': AntigravityQuotaSettingsParams,
   'accounts.beginClaudeSignIn': BeginClaudeSignInParams,
   'accounts.cancelClaudeSignIn': FinishClaudeSignInParams,
   'accounts.consumeCodexResetCredit': ConsumeCodexResetCreditParams,
