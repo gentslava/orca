@@ -1,0 +1,126 @@
+diff --git a/mobile/src/host-screen/use-project-conversations.ts b/mobile/src/host-screen/use-project-conversations.ts
+index 811f065ccc..f17cbfaf23 100644
+--- a/mobile/src/host-screen/use-project-conversations.ts
++++ b/mobile/src/host-screen/use-project-conversations.ts
+@@ -4,4 +4,5 @@ import {
+ } from './project-conversation-history-refresh'
+ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
++import { recomputeOn } from '../hooks/recompute-on'
+ import type { RpcClient } from '../transport/rpc/rpc-client-contract'
+ import type { ExecutionHostId } from '../../../src/shared/execution-host/execution-host'
+@@ -75,8 +76,12 @@ export function useProjectConversations(controller: ProjectConversationsSource)
+     .map((host) => `${host.hostId}:${host.relay}`)
+     .join('\0')
+-  const sources = useMemo(() => {
+-    const servers = reachableServerClients(client, hostCapabilities, serversRef.current)
+-    return client ? new Map([['local' as const, client], ...servers]) : servers
+-  }, [client, hostCapabilities, serverStamp])
++  const sources = useMemo(
++    () =>
++      recomputeOn([serverStamp], () => {
++        const servers = reachableServerClients(client, hostCapabilities, serversRef.current)
++        return client ? new Map([['local' as const, client], ...servers]) : servers
++      }),
++    [client, hostCapabilities, serverStamp]
++  )
+   const authority = serverStamp ? JSON.stringify([hostCapabilities, serverStamp]) : ''
+   const cached = client ? snapshots.get(client) : undefined
+diff --git a/mobile/src/session/native-chat/subagents/mobile-native-chat-subagent-view.test.ts b/mobile/src/session/native-chat/subagents/mobile-native-chat-subagent-view.test.ts
+index b3cb7cf355..04cc49076d 100644
+--- a/mobile/src/session/native-chat/subagents/mobile-native-chat-subagent-view.test.ts
++++ b/mobile/src/session/native-chat/subagents/mobile-native-chat-subagent-view.test.ts
+@@ -39,5 +39,6 @@ it('shows the selected subagent’s rows and one final reply', () => {
+     folded: [spawn, parent],
+     agent: 'codex',
+-    source: undefined
++    source: undefined,
++    t: (_key, fallback) => fallback
+   })
+   expect(view.entry?.label).toBe('Review')
+diff --git a/mobile/src/session/native-chat/subagents/mobile-native-chat-subagent-view.ts b/mobile/src/session/native-chat/subagents/mobile-native-chat-subagent-view.ts
+index ff95c8a07e..205ec29368 100644
+--- a/mobile/src/session/native-chat/subagents/mobile-native-chat-subagent-view.ts
++++ b/mobile/src/session/native-chat/subagents/mobile-native-chat-subagent-view.ts
+@@ -20,5 +20,5 @@ import {
+ import { subagentEntryOf } from '../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-items'
+ import { foldMobileNativeChatMessages } from '../transcript/projection/mobile-native-chat-render-data'
+-import { translate } from '../../../i18n/mobile-i18n'
++import type { Translate } from '../../../i18n/mobile-i18n'
+ 
+ /** A structured chat's journal and named subagents; a terminal chat has neither. */
+@@ -36,17 +36,14 @@ export type MobileNativeChatSubagentView = {
+ }
+ 
+-function asideText(aside: NativeChatSubagentAside): string {
++function asideText(aside: NativeChatSubagentAside, t: Translate): string {
+   switch (aside) {
+     case 'no-steps':
+-      return translate('chat.subagentView.noSteps', 'No steps yet')
++      return t('chat.subagentView.noSteps', 'No steps yet')
+     case 'cleared':
+-      return translate(
+-        'chat.subagentView.beforeClear',
+-        'This subagent ran before the chat was cleared'
+-      )
++      return t('chat.subagentView.beforeClear', 'This subagent ran before the chat was cleared')
+     case 'stopped':
+-      return translate('chat.subagentView.stoppedBeforeReply', 'Stopped before replying')
++      return t('chat.subagentView.stoppedBeforeReply', 'Stopped before replying')
+     case 'no-reply':
+-      return translate('chat.subagentView.noReply', 'Ended without a reply')
++      return t('chat.subagentView.noReply', 'Ended without a reply')
+   }
+ }
+@@ -75,5 +72,6 @@ export function mobileNativeChatSubagentView({
+   folded,
+   agent,
+-  source
++  source,
++  t
+ }: {
+   agentId: string
+@@ -84,4 +82,5 @@ export function mobileNativeChatSubagentView({
+   agent: AgentType
+   source: MobileNativeChatSubagentSource | undefined
++  t: Translate
+ }): MobileNativeChatSubagentView {
+   // A nested subagent's spawn call sits in its parent's own rows.
+@@ -115,5 +114,5 @@ export function mobileNativeChatSubagentView({
+               agentId,
+               ending,
+-              ending.kind === 'aside' ? asideText(ending.aside) : '',
++              ending.kind === 'aside' ? asideText(ending.aside, t) : '',
+               entry?.settledAt
+             )
+diff --git a/mobile/src/session/native-chat/subagents/use-mobile-native-chat-subagents.tsx b/mobile/src/session/native-chat/subagents/use-mobile-native-chat-subagents.tsx
+index fbdd921eba..6320082323 100644
+--- a/mobile/src/session/native-chat/subagents/use-mobile-native-chat-subagents.tsx
++++ b/mobile/src/session/native-chat/subagents/use-mobile-native-chat-subagents.tsx
+@@ -123,7 +123,7 @@ function SubagentScreen({
+         folded,
+         agent,
+-        source: journalItems ? { journalItems, roster } : undefined
++        source: journalItems ? { journalItems, roster } : undefined,
++        t
+       }),
+-    // `t` changes with the language its ending notice is written in.
+     [agentId, messages, folded, agent, journalItems, roster, t]
+   )
+diff --git a/mobile/src/session/native-chat/transcript/viewport/MobileNativeChatPageList.tsx b/mobile/src/session/native-chat/transcript/viewport/MobileNativeChatPageList.tsx
+index 3b72d75570..5a5782aca8 100644
+--- a/mobile/src/session/native-chat/transcript/viewport/MobileNativeChatPageList.tsx
++++ b/mobile/src/session/native-chat/transcript/viewport/MobileNativeChatPageList.tsx
+@@ -1,2 +1,3 @@
++import { recomputeOn } from '../../../../hooks/recompute-on'
+ import type { MobileNativeChatPageListProps } from '../mobile-native-chat-page-list-props'
+ import { useMobileNativeChatPageItemJump } from './use-mobile-native-chat-page-item-jump'
+@@ -117,5 +118,8 @@ export function MobileNativeChatPageList({
+ 
+   const first = Math.min(normalFirst, indexOf.get(itemJump?.rowKey ?? '') ?? normalFirst)
+-  const rowHeights = useMemo(() => new Map<string, number>(), [rowKeys.scope, layoutKey])
++  const rowHeights = useMemo(
++    () => recomputeOn([rowKeys.scope, layoutKey], () => new Map<string, number>()),
++    [rowKeys.scope, layoutKey]
++  )
+   const beforeRowsHeight = mobileNativeChatUndrawnHeight(keys, first, rowHeights)
+   const measureDrawn = useCallback(
