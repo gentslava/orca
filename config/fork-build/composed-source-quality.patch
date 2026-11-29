@@ -247,23 +247,24 @@ index 22b7799412..aa9c3dba17 100644
    await page.goto(`${origin}/${hash}`)
    try {
 diff --git a/mobile/src/bots/host-bot-sections.ts b/mobile/src/bots/host-bot-sections.ts
-index 422ce3a960..5fc7bd4bac 100644
+index 1f6688d4d6..d3b3d1f59d 100644
 --- a/mobile/src/bots/host-bot-sections.ts
 +++ b/mobile/src/bots/host-bot-sections.ts
-@@ -265,3 +265,16 @@ export function isProjectListRow(
+@@ -273,3 +273,17 @@ export function isProjectListRow(
      composeWorktreeHostIdentity(resolveWorktreeHostId(row, repoHostIdByRepoId), row.worktreeId)
    )
  }
 +
 +export function appendHostBotSections<T extends { sections: Section[]; rawSections: Section[] }>(
 +  base: T,
-+  botSections: Section[]
++  drawnBots: Section[],
++  fullBots: Section[]
 +): T {
-+  return botSections.length
++  return fullBots.length
 +    ? {
 +        ...base,
-+        sections: [...botSections, ...base.sections],
-+        rawSections: [...botSections, ...base.rawSections]
++        sections: [...drawnBots, ...base.sections],
++        rawSections: [...fullBots, ...base.rawSections]
 +      }
 +    : base
 +}
@@ -329,7 +330,7 @@ index 2f90ab1c56..63b14ccb8c 100644
        state.clientRef,
        state.viewRef,
 diff --git a/mobile/src/host-screen/workspace-list/use-host-list-sections.ts b/mobile/src/host-screen/workspace-list/use-host-list-sections.ts
-index 4896021140..3d4aa4b71e 100644
+index e40a837abc..16f8cbd985 100644
 --- a/mobile/src/host-screen/workspace-list/use-host-list-sections.ts
 +++ b/mobile/src/host-screen/workspace-list/use-host-list-sections.ts
 @@ -28,7 +28,11 @@ import {
@@ -343,9 +344,9 @@ index 4896021140..3d4aa4b71e 100644
 +  type HostBotListing
 +} from '../../bots/host-bot-sections'
  import { useHostBotSections } from '../../bots/use-host-bot-sections'
+ import { useHostBotsShownAll } from '../../bots/host-bots-shown-all-store'
  import type { LastVisitedWorktreeOnHost } from '../../worktree/row-presentation/host-list-highlight'
- import { indexHiddenProjects } from '../../../../src/shared/project/catalog/hidden-projects'
-@@ -300,17 +304,9 @@ export function useHostListSections(inputs: HostListSectionsInputs): HostListSec
+@@ -304,23 +308,15 @@ export function useHostListSections(inputs: HostListSectionsInputs): HostListSec
      lastVisited
    })
    return useMemo(() => {
@@ -355,17 +356,26 @@ index 4896021140..3d4aa4b71e 100644
 -    if (botSections.sections.length === 0) {
 -      return { ...base, ...paused }
 -    }
+     // Only what the list draws is capped; the full section keeps its counts and statuses.
+-    const { capped } = botSections
++    const { capped, sections } = botSections
+     const drawnBots =
+       capped && inputs.capBots && !shownAll
+-        ? botSections.sections.map((section) => ({ ...section, data: capped.data }))
+-        : botSections.sections
 -    return {
 -      ...base,
 -      ...paused,
--      sections: [...botSections.sections, ...base.sections],
+-      sections: [...drawnBots, ...base.sections],
 -      rawSections: [...botSections.sections, ...base.rawSections]
 -    }
-+    const sections = appendHostBotSections(base, botSections.sections)
++        ? sections.map((section) => ({ ...section, data: capped.data }))
++        : sections
++    const result = appendHostBotSections(base, drawnBots, sections)
 +    return botSections.pausedMatches
-+      ? { ...sections, pausedBotMatches: botSections.pausedMatches, showPausedBots }
-+      : sections
-   }, [base, botSections, showPausedBots])
++      ? { ...result, pausedBotMatches: botSections.pausedMatches, showPausedBots }
++      : result
+   }, [base, botSections, showPausedBots, inputs.capBots, shownAll])
  }
 diff --git a/mobile/src/session/native-chat/MobileNativeChatView.tsx b/mobile/src/session/native-chat/MobileNativeChatView.tsx
 index 930dddd739..bf0c5e6668 100644

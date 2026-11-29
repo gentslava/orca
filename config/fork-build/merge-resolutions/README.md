@@ -57,3 +57,6 @@ the upstream per-agent model catalog cap. PR 33512 adds the hold-to-quit
 Swift source to the same helper compiler that accepts the upstream menu bar
 deployment target. Restoring both features also restores their existing
 dependent resolutions for background work and the mobile subagent view.
+
+On upstream `95279ce8d19e`, the floating pane toolbar retains the linked-chat
+control alongside upstream's hosted Bot Home banner and action guards.
