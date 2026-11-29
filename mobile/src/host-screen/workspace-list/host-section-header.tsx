@@ -11,6 +11,7 @@ import type { RepoLook } from '../catalog/host-repo-looks'
 import { HostPendingCreationRow } from './host-pending-creation-row'
 import { projectGroupHeaderIndent } from '../../worktree/project-sections/project-group-indent'
 import { useThemedStyles } from '../../theme/themed-styles'
+import type { HostScreenController } from '../use-host-screen-controller'
 
 // Takes the header's own fields, not the section, so a poll that rebuilds sections skips unchanged headers.
 export const HostSectionHeader = memo(function HostSectionHeader(props: {
@@ -26,6 +27,10 @@ export const HostSectionHeader = memo(function HostSectionHeader(props: {
   groupByRepo: boolean
   repoLook: RepoLook | null | undefined
   onToggle: (collapseKey: string) => void
+  pinRepo?: Section['repo']
+  pinLabel: string
+  projectPinned: boolean
+  onToggleProjectPin: HostScreenController['settings']['toggleProjectPin']
 }) {
   const styles = useThemedStyles(hostScreenStylesSheet)
   const colors = useMobileColors()
@@ -72,6 +77,21 @@ export const HostSectionHeader = memo(function HostSectionHeader(props: {
         ) : null}
         <Text style={styles.sectionTitle}>{props.title}</Text>
         <Text style={styles.sectionCount}>{props.count}</Text>
+        {props.pinRepo ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={props.pinLabel}
+            hitSlop={8}
+            onPress={(event) => {
+              event.stopPropagation()
+              if (props.pinRepo) {
+                void props.onToggleProjectPin(props.pinRepo)
+              }
+            }}
+          >
+            <Pin size={14} color={props.projectPinned ? colors.textPrimary : colors.textMuted} />
+          </Pressable>
+        ) : null}
         {props.pending && (
           <ActivityIndicator
             size="small"

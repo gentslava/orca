@@ -2610,7 +2610,6 @@
       "prMrLink": "PR/MR bağlantısı",
       "project": "Proje",
       "recent": "Son",
-      "recentProjectOrderDescription": "En son çalışma alanı etkinliği",
       "searchProjects": "Proje ara",
       "searchProjectsPlaceholder": "Proje ara…",
       "selectedCount": "{{total}} öğeden {{count}}",
