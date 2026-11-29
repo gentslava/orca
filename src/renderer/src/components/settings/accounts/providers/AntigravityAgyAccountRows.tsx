@@ -9,7 +9,14 @@ import type { AntigravityChatSignInControls } from '../../../provider-accounts/u
 import { AccountCard, AccountCardPlaceholder } from '../account-card'
 import { AccountRowActionButton, SavedAccountList } from '../provider-account-list'
 
-export type AntigravityAccountAction = 'List' | 'ReadCurrent' | 'AddCurrent' | 'Select' | 'Remove'
+export type AntigravityAccountAction =
+  | 'List'
+  | 'ReadCurrent'
+  | 'AddCurrent'
+  | 'Select'
+  | 'Remove'
+  | 'EnableQuota'
+  | 'DisableQuota'
 
 /** agy's Google logins, which agy in the terminal and Google-account chats share: the current
  *  login, then saved accounts. With `signIn`, signing in and adding an account run in Orca. */

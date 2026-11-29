@@ -46,6 +46,15 @@ export const AntigravityUnheldTerminalsParams = lazyZodSchema(() =>
     .strict()
 )
 
+export const AntigravityQuotaSettingsParams = lazyZodSchema(() =>
+  z.strictObject({ enabled: z.boolean() })
+)
+
+export const AntigravityQuotaRefreshParams = lazyZodSchema(() =>
+  // RPC normalizes a missing params payload to an empty object.
+  AntigravityAccountTargetParams.or(z.strictObject({}).transform(() => undefined)).optional()
+)
+
 export const AntigravityChatSignInStartParams = lazyZodSchema(() =>
   z.strictObject({
     intent: z.enum(['signIn', 'changeAccount']).optional()
