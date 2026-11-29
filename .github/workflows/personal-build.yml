@@ -119,9 +119,7 @@ jobs:
     if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 55
-    outputs:
-      artifact_id: ${{ steps.upload-javascript.outputs.artifact-id }}
-    env:
+    env: &javascript-env
       ORCA_PNPM_GLOBAL_VIRTUAL_STORE: '0'
       ORCA_RELEASE_JAVASCRIPT_SOURCE_SHA: ${{ needs.plan.outputs.source }}
       ORCA_CLI_BUILD_COMPILER: tsrs
@@ -139,16 +137,20 @@ jobs:
         with:
           artifact-ids: ${{ needs.plan.outputs.plan_artifact_id }}
           path: personal-build
-      - name: Restore the immutable source for the shared JavaScript bundle
+      - &restore-composed-source
+        name: Restore the immutable composed source
         run: |
           mv control "$RUNNER_TEMP/personal-control"
           node "$RUNNER_TEMP/personal-control/config/fork-build/packages.mjs" prepare personal-build/plan.json "$GITHUB_WORKSPACE"
-      - uses: ./.github/actions/install-node-dependencies
+      - &install-composed-node
+        uses: ./.github/actions/install-node-dependencies
         with:
           native-runtime: node
           persist-native-cache: 'false'
-      - uses: ./.github/actions/install-mobile-dependencies
-      - name: Install Electron package binary for upstream unit tests
+      - &install-composed-mobile
+        uses: ./.github/actions/install-mobile-dependencies
+      - &install-electron-binary
+        name: Install the Electron package binary
         run: node config/scripts/electron-installation/platform-layout/install-electron-package-binary.mjs
       - name: Verify formatting, localization and changed source
         run: node "$RUNNER_TEMP/personal-control/config/fork-build/qualification.mjs" personal-build/plan.json "$GITHUB_WORKSPACE"
@@ -179,6 +181,23 @@ jobs:
         run: |
           pnpm --dir mobile test --maxWorkers=2
           pnpm test --maxWorkers=2
+
+  bundle:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      artifact_id: ${{ steps.upload-javascript.outputs.artifact-id }}
+    env: *javascript-env
+    steps:
+      - *checkout-control
+      - *node
+      - *source-plan
+      - *restore-composed-source
+      - *install-composed-node
+      - *install-composed-mobile
+      - *install-electron-binary
       - name: Build shared JavaScript with upstream tooling
         run: |
           pnpm run build:release:javascript:parallel
@@ -193,7 +212,7 @@ jobs:
           retention-days: 14
 
   macos:
-    needs: [plan, javascript]
+    needs: [plan, bundle]
     if: needs.plan.outputs.build == 'true' && github.ref == 'refs/heads/master'
     runs-on: ${{ inputs.macos_runner == 'macos-15' && 'macos-15' || 'macos-26' }}
     timeout-minutes: 120
@@ -248,7 +267,7 @@ jobs:
       - &javascript-artifact
         uses: actions/download-artifact@v8
         with:
-          artifact-ids: ${{ needs.javascript.outputs.artifact_id }}
+          artifact-ids: ${{ needs.bundle.outputs.artifact_id }}
           path: .build/release-javascript
       - name: Build desktop, CLI, web and mobile resources
         run: |
@@ -308,7 +327,7 @@ jobs:
           retention-days: 14
 
   windows:
-    needs: [plan, javascript]
+    needs: [plan, bundle]
     if: needs.plan.outputs.build == 'true' && github.ref == 'refs/heads/master'
     runs-on: windows-2022
     timeout-minutes: 120
@@ -493,7 +512,7 @@ jobs:
           retention-days: 14
 
   linux:
-    needs: [plan, javascript]
+    needs: [plan, bundle]
     if: needs.plan.outputs.build == 'true'
     strategy:
       fail-fast: false
@@ -590,7 +609,7 @@ jobs:
           retention-days: 14
 
   stage:
-    needs: [plan, macos, verify-windows, verify-android, verify-linux]
+    needs: [plan, javascript, macos, verify-windows, verify-android, verify-linux]
     if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: macos-26-intel
     timeout-minutes: 30
@@ -600,6 +619,8 @@ jobs:
       - *checkout
       - *node
       - *source-plan
+      - name: Check upstream before staging packages
+        run: node config/fork-build/upstream-freshness.mjs personal-build/plan.json
       - uses: actions/download-artifact@v8
         with:
           pattern: personal-package-*
@@ -695,6 +716,7 @@ jobs:
       [
         plan,
         javascript,
+        bundle,
         macos,
         windows,
         android,
