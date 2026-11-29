@@ -3215,5 +3215,65 @@
     "patchSha256": "29a3e5dce7f3555203dc5585c0bd98e619c9eeef6fd8c18eab7480bd9b7c016c",
     "resultSha256": "4777bad4037fe436be5a2419fc1dce1a694286af760ee423672ee5c8ec6d256e",
     "reason": "Keep command and agent glyphs and the local worker label while honoring upstream accessible names for work delegated to other chats."
+  },
+  {
+    "path": "src/renderer/src/components/sidebar/chrome/SidebarHeader.tsx",
+    "blobs": [
+      "1a1b4851f8eb636b1ca22358b4914585057e4887",
+      "e5f11e7d384c3fd80505672889ac80d760ec177e",
+      "70129dac44b063a9004c60487bca9f9413b37f07"
+    ],
+    "patch": "refresh-97b3-33361-5296a900-d3ec188f.patch",
+    "patchSha256": "d3ec188f91f24760113fabb2273f7ebdc63fd3998a98ab5f392ea812bb815806",
+    "resultSha256": "b68be43725d0a2c79aefe07c8c0552ef7a1ff12e9bda08f0855773fb12cfff1e",
+    "reason": "Keep the selected Sessions switch beside the upstream Activity controls."
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/en.json",
+    "blobs": [
+      "9c989146103ffc7029be501ef40e6684033c2f3b",
+      "3342f69f2a743e2ff3c4175df1940fb476653dfa",
+      "829fd8b71069d5ff5a067721fc7ab497ffbcb2ee"
+    ],
+    "patch": "refresh-97b3-33361-927f1d2c-3aca2826.patch",
+    "patchSha256": "3aca28264fcb5278aef38db712a462958284761e088dcc3359ed39671c328117",
+    "resultSha256": "86edafa230d1828f9e75eecafa32cfa9848b890f534e0257029fee0d3d16314d",
+    "reason": "Retain Sessions labels and the upstream removal of the memory indicator."
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/ru.json",
+    "blobs": [
+      "43cd7e8da4befaa49926178fe049062b5d050aef",
+      "3f7d2ebe12bf86be5445cd36e89069afa0364d6f",
+      "dd32a7799f57defa46642d69aec2bb727b9f1916"
+    ],
+    "patch": "refresh-97b3-33361-58923bac-8ab2cc80.patch",
+    "patchSha256": "8ab2cc803255ed016c38c91d49bedd35b30ee9d11a4a07f5a1422dab92dc6798",
+    "resultSha256": "4436318177e86bf07fa192194bc1d7902c80072db03a13ea968433f6a89890e4",
+    "reason": "Retain approved Russian Sessions translations and the upstream removal of the memory indicator."
+  },
+  {
+    "path": "src/renderer/src/web/preload-api/preferences/web-ui-state.ts",
+    "blobs": [
+      "f00b2b693ac2052ffecbe6df25c5b877a20184e5",
+      "9c0c6274d6e709ac5fca048a4586fb80ed431742",
+      "4ff7d3ba7e2b849f28ac61d4d124cc8067d4f21a"
+    ],
+    "patch": "refresh-97b3-33361-25e3f072-8e4976ed.patch",
+    "patchSha256": "8e4976ed7d253d30d8d522001a25ee208562e7d9815c41c3c45c08a09af36145",
+    "resultSha256": "a7494d04a6d3d95fdb4911e07f491231d8ff7f3a097281eb60472217b25a111c",
+    "reason": "Persist sidebar view and UI zoom separately as browser-local settings."
+  },
+  {
+    "path": "src/shared/remote-runtime/pairing/pairing-local-ui-fields.ts",
+    "blobs": [
+      "a051d9e007f4d7618ec773b3ab9362e723add314",
+      "926641f2138a66c78352ce5a0aee7940918a035c",
+      "82b8fc464567ed9d489909c6011637023740b548"
+    ],
+    "patch": "refresh-97b3-33361-126670d7-96c9be2c.patch",
+    "patchSha256": "96c9be2cec982892216dec34253382ef24c1c95ccfbed762ef82e4ad8ec585f0",
+    "resultSha256": "ba3290da00bb0122b65ab95fc7936f83fb356a90ebe2b5029a2b18b556631810",
+    "reason": "Keep the browser sidebar view and zoom out of writes to older paired desktop hosts."
   }
 ]

@@ -1,11 +1,11 @@
 diff --git a/config/electron-builder.config.cjs b/config/electron-builder.config.cjs
-index 826a466bef..001e9976ff 100644
+index 5439b11972..8c4a6a7088 100644
 --- a/config/electron-builder.config.cjs
 +++ b/config/electron-builder.config.cjs
-@@ -120,9 +120,22 @@ const isWinDaily = process.env.ORCA_WIN_DAILY === '1'
+@@ -126,9 +126,22 @@ const isWinHourly = process.env.ORCA_WIN_HOURLY === '1'
  const isWinAdhoc = process.env.ORCA_WIN_ADHOC === '1'
- const isWinDevChannel = isWinHourly || isWinDaily || isWinAdhoc
- const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMacDaily || isMacAdhoc
+ const isWinDevChannel = isWinHourly || isWinAdhoc
+ const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
 +const forkMacTeamId = process.env.ORCA_FORK_MAC_TEAM_ID
 +if (
 +  forkMacTeamId &&
@@ -24,8 +24,8 @@ index 826a466bef..001e9976ff 100644
 +    ? undefined
 +    : process.env.ORCA_LOCAL_BUILD_VERSION
  const isHourlyChannel = isMacHourly || isWinHourly
- const isDailyChannel = isMacDaily || isWinDaily
  const isAdhocChannel = isMacAdhoc || isWinAdhoc
+ const devChannelBuildVersion = isHourlyChannel
 @@ -274,7 +287,7 @@ const macUsageDescriptions = {
    ...MACOS_FOLDER_USAGE_DESCRIPTIONS
  }
@@ -35,7 +35,7 @@ index 826a466bef..001e9976ff 100644
  
  /** @type {import('electron-builder').Configuration} */
  module.exports = {
-@@ -495,6 +508,12 @@ module.exports = {
+@@ -505,6 +518,12 @@ module.exports = {
          context.packager.appInfo.id
        )
        const architecture = macSliceArch(context.arch, 'local-build compatibility')
@@ -48,7 +48,7 @@ index 826a466bef..001e9976ff 100644
        const schedulingAddon = buildMacShipItScheduling(resourcesDir, architecture)
        await signMacStandaloneHelper(schedulingAddon, 'ShipIt scheduling', context.packager)
        const menuDeadKeyAddon = buildMacNativeAddon(
-@@ -880,14 +899,19 @@ module.exports = {
+@@ -906,14 +925,19 @@ module.exports = {
    // Dual-arch builds need target node-pty rebuilds or Intel Macs get arm64 binaries and posix_spawnp failure.
    // beforeBuild performs targeted rebuild then returns false to skip optional cpu-features.
    npmRebuild: true,
@@ -689,10 +689,10 @@ index c7d22e0dd9..983b1cb466 100644
                  <a
                    href={
 diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
-index a4d05c17bb..8536c56bc9 100644
+index 89cecf697e..445157a88a 100644
 --- a/src/renderer/src/i18n/locales/en.json
 +++ b/src/renderer/src/i18n/locales/en.json
-@@ -26509,6 +26509,9 @@
+@@ -26541,6 +26541,9 @@
      }
    },
    "updates": {
