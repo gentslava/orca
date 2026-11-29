@@ -1308,3 +1308,62 @@ index 722785a53b..c4fb039f62 100644
  import { defineHostQuery, readHostQueryLive, useHostQuery } from '../../query/host-query'
  import { hostScreenState } from '../../query/host-query-screen-state'
  import { useLastShownData } from '../../query/use-last-shown-data'
+diff --git a/src/main/orcad/orcad-usage-history.ts b/src/main/orcad/orcad-usage-history.ts
+index ef517cca1e..5874b8dab8 100644
+--- a/src/main/orcad/orcad-usage-history.ts
++++ b/src/main/orcad/orcad-usage-history.ts
+@@ -6,6 +6,7 @@ import {
+ } from '../claude-usage/transcript-file-discovery'
+ import { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktree-history'
+ import { loadKnownUsageWorktreesByRepo } from '../usage/worktree-attribution/usage-worktree-metadata'
++import { managedOpenCodeAccountDataDirs } from '../opencode/accounts/opencode-managed-account-data-dirs'
+ import { openCodeUsageAccountRoots } from '../opencode-usage/opencode-usage-account-roots'
+ import type { UsageProviderFacade } from '../usage/usage-provider-facade'
+ import type { BackendServiceCleanup as OrcadRuntimeCleanup } from '../backend/service-composition'
+@@ -33,6 +34,7 @@ export function startOrcadUsageHistory(
+       }
+     },
+     claudeProfileDirs: async () => claudeProfileTranscriptDirs(),
++    openCodeAccountDataDirs: async () => managedOpenCodeAccountDataDirs(),
+     accountRoots: async (provider) =>
+       provider === 'claude' ? claudeProfileTranscriptSources() : openCodeUsageAccountRoots(),
+     telemetry: { isEnabled: async () => false, capture: async () => false }
+diff --git a/src/renderer/src/components/native-chat/conversation/slots/native-chat-bar-over-compaction.test.ts b/src/renderer/src/components/native-chat/conversation/slots/native-chat-bar-over-compaction.test.ts
+index 9925c2af07..c74844b433 100644
+--- a/src/renderer/src/components/native-chat/conversation/slots/native-chat-bar-over-compaction.test.ts
++++ b/src/renderer/src/components/native-chat/conversation/slots/native-chat-bar-over-compaction.test.ts
+@@ -21,7 +21,12 @@ const prompt = (id: string) => row(id, 'user', 'Tidy up the date helpers.')
+ const compaction = (id: string) => row(id, 'system', 'Context compacted', 'compaction')
+ const reply = (id: string) => row(id, 'assistant', 'Done, six tests added.')
+ 
+-const emptyDiff: NativeChatTurnDiff = { files: [], added: 0, removed: 0, truncated: false }
++const emptyDiff: Omit<NativeChatTurnDiff, 'turnKey'> = {
++  files: [],
++  added: 0,
++  removed: 0,
++  truncated: false
++}
+ 
+ /** A turn keyed by its prompt's id draws its settled bar under that prompt; any other key draws
+  *  it above the turn's first row. */
+@@ -42,7 +47,7 @@ function slotsOf(
+     liveTurnKey: undefined,
+     receipts: new Map(),
+     turnStatuses: { active: null, completedByTurn },
+-    turnDiffs: new Map(diffTurn ? [[diffTurn, emptyDiff]] : []),
++    turnDiffs: new Map(diffTurn ? [[diffTurn, { ...emptyDiff, turnKey: diffTurn }]] : []),
+     expandedTurnKeys: new Set(),
+     isWorking: false,
+     lifecycleWorking: false,
+diff --git a/src/renderer/src/components/native-chat/queue/editing/NativeChatQueuedMessageComposer.fixture.tsx b/src/renderer/src/components/native-chat/queue/editing/NativeChatQueuedMessageComposer.fixture.tsx
+index 0fb3605c91..bf9037b171 100644
+--- a/src/renderer/src/components/native-chat/queue/editing/NativeChatQueuedMessageComposer.fixture.tsx
++++ b/src/renderer/src/components/native-chat/queue/editing/NativeChatQueuedMessageComposer.fixture.tsx
+@@ -86,6 +86,7 @@ function controller(edited: QueuedMessageCard): StructuredAgentSessionQueuedMess
+     },
+     edit: noop,
+     steerHead: undefined,
++    steerLast: undefined,
+     isWorking: true
+   }
+ }

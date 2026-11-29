@@ -3167,5 +3167,17 @@
     "patchSha256": "5316a446127b19cc39e858ce8eeed2a768484b8ce2428175efddd4e8bff33026",
     "resultSha256": "6bc8f2dec2fa27c13bdebdbb33683b23a17f36ef40828d066a74b84dfe311c2e",
     "reason": "Use typed account roots for usage attribution alongside upstream multi-account scanning and the desktop capability for directory-only clients."
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/ru.json",
+    "blobs": [
+      "43cd7e8da4befaa49926178fe049062b5d050aef",
+      "dfdf9a259f9f1c624315332427393b4d27de8ed2",
+      "dd32a7799f57defa46642d69aec2bb727b9f1916"
+    ],
+    "patch": "refresh-677a-33361-58923bac-5f2a173d.patch",
+    "patchSha256": "5f2a173d526245b06076b16c3183d61a0996ed64d06b08d3730b09430a1ed1c5",
+    "resultSha256": "f1b87e0256b6349006f6fc3e8c8c3d6dc707b83a1949f10c79cb2a1d85cb12d0",
+    "reason": "Keep the latest upstream Russian UI strings and carry the selected Sessions navigation labels."
   }
 ]
