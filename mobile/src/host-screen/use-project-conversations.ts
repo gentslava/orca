@@ -3,6 +3,7 @@ import {
   type ProjectConversationHistorySnapshot
 } from './project-conversation-history-refresh'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { recomputeOn } from '../hooks/recompute-on'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import type { ExecutionHostId } from '../../../src/shared/execution-host/execution-host'
 import {
@@ -74,10 +75,14 @@ export function useProjectConversations(controller: ProjectConversationsSource) 
   const serverStamp = state.serverWorkspaces.hosts
     .map((host) => `${host.hostId}:${host.relay}`)
     .join('\0')
-  const sources = useMemo(() => {
-    const servers = reachableServerClients(client, hostCapabilities, serversRef.current)
-    return client ? new Map([['local' as const, client], ...servers]) : servers
-  }, [client, hostCapabilities, serverStamp])
+  const sources = useMemo(
+    () =>
+      recomputeOn([serverStamp], () => {
+        const servers = reachableServerClients(client, hostCapabilities, serversRef.current)
+        return client ? new Map([['local' as const, client], ...servers]) : servers
+      }),
+    [client, hostCapabilities, serverStamp]
+  )
   const authority = serverStamp ? JSON.stringify([hostCapabilities, serverStamp]) : ''
   const cached = client ? snapshots.get(client) : undefined
   const belongsHere = (entry: LoadedConversations | null | undefined) =>
