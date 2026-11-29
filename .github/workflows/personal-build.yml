@@ -673,11 +673,21 @@ jobs:
           BUILT_SOURCE: ${{ needs.plan.outputs.source }}
           PROMOTED_MASTER: ${{ needs.sync.outputs.master }}
           PROMOTED_MAIN: ${{ needs.sync.outputs.main }}
+          UPSTREAM: ${{ needs.plan.outputs.upstream }}
         run: |
           [[ "$RELEASE_TAG" =~ ^personal-[0-9]+-[0-9]+$ && "$BUILT_SOURCE" =~ ^[0-9a-f]{40}$ ]]
           refs="$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main refs/heads/master)"
           grep -Fxq "$PROMOTED_MASTER"$'\t'refs/heads/master <<< "$refs"
           grep -Fxq "$PROMOTED_MAIN"$'\t'refs/heads/main <<< "$refs"
+          if [[ ! "$UPSTREAM" =~ ^[a-f0-9]{40}$ || "$PROMOTED_MAIN" != "$UPSTREAM" ]]; then
+            echo "Promoted main does not match the upstream commit in the source plan." >&2
+            exit 1
+          fi
+          upstream_ref="$(git ls-remote https://github.com/stablyai/orca.git refs/heads/main)"
+          if [[ "$upstream_ref" != "$UPSTREAM"$'\t'refs/heads/main ]]; then
+            echo "Upstream main changed after promotion. Keep the draft and run a fresh build." >&2
+            exit 1
+          fi
           gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$BUILT_SOURCE" --draft=false --prerelease --latest=false
 
   status:
