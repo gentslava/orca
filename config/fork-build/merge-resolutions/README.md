@@ -46,3 +46,8 @@ Project icon uploads retain the larger raster limits, cancel control and
 accessible inline errors. The selected conversation, project order and quota
 PRs compose after their corrected prerequisites. The updater overlays keep
 the fork macOS feed and the upstream Windows architecture-specific channel.
+
+On upstream `bb06913c8ac6`, PR 33576 keeps remembered reading position and
+disclosure state on desktop and mobile while the upstream quiet-answer
+projection removes blank rows. Both projections continue to use the selected
+history fold and upstream's visible work frontier.

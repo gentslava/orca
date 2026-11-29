@@ -3275,5 +3275,53 @@
     "patchSha256": "96c9be2cec982892216dec34253382ef24c1c95ccfbed762ef82e4ad8ec585f0",
     "resultSha256": "ba3290da00bb0122b65ab95fc7936f83fb356a90ebe2b5029a2b18b556631810",
     "reason": "Keep the browser sidebar view and zoom out of writes to older paired desktop hosts."
+  },
+  {
+    "path": "mobile/src/session/native-chat/transcript/turn-state/use-mobile-native-chat-transcript-rows.ts",
+    "blobs": [
+      "d47407ea4f6d8453a883b9daf075ac62b3b47cb6",
+      "d7ab6a57ac9ea3fbfccad0fc7e649d19c159ddd7",
+      "c2d8674fcbd13f629697b100d492613b9a6178b3"
+    ],
+    "patch": "refresh-bb069-33576-470cb2fd-971a58a5.patch",
+    "patchSha256": "971a58a552149b7c347beceb468f8888b372fc92fb044428c4da2109603457ec",
+    "resultSha256": "43e4d2ed2c4c2cc4e060962ef2230ca334a2e251de798d303764a78136093328",
+    "reason": "Keep session-scoped history folds while using the upstream hidden-answer row facts for work and bar placement."
+  },
+  {
+    "path": "mobile/src/session/native-chat/transcript/turn-state/use-mobile-native-chat-turn-disclosure.ts",
+    "blobs": [
+      "fc25ab288e2b6f41ef99e446c7369a9a2aff0431",
+      "169899e1771454b1bc46fc8ee04d2901dc4193f1",
+      "d230fc06f1e6f59c2db803fd32990af5ee3cd262"
+    ],
+    "patch": "refresh-bb069-33576-8332b032-977f237c.patch",
+    "patchSha256": "977f237cd4c3574d8abdc967f33adc5c31ad48db2a791a116e4fad57018fea2a",
+    "resultSha256": "0fb3aeb0ab65e62c5603a36caaaa6164cf4b12683cb8d0e87d71670636e19af2",
+    "reason": "Persist expanded rows per chat with the selected disclosure store and use the upstream quiet-answer hook."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-slots.ts",
+    "blobs": [
+      "4c5d83d69bdfd5dd5a2e52b19dd745687dcf8539",
+      "2bd0dce87489c7e03e55ca3e798cea32e30ed5df",
+      "8d3071a2272c32dbc6b7368e3845d56a827098c5"
+    ],
+    "patch": "refresh-bb069-33576-c3ca5ecb-e0a7239c.patch",
+    "patchSha256": "e0a7239c009c4b1dfa4ace89efd1aabb0517c68ecad8784fdc3fa4d4dc92d8f9",
+    "resultSha256": "e81023ca7d5ed4991aa0c8cc88149dad1b84f286703ec3defa889eaac325683e",
+    "reason": "Reuse the selected history folds and avoid using hidden quiet answers as the newest visible work row."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/conversation/slots/use-native-chat-transcript-slots.ts",
+    "blobs": [
+      "2043938b130e68586a4774b715c74b29933bb564",
+      "a35ef8494cb56a3024344696f8e7634a941ccd1d",
+      "85df2d04369dbdd338b08cb1576be0ed442faf51"
+    ],
+    "patch": "refresh-bb069-33576-2f5bdb8a-1e6534b7.patch",
+    "patchSha256": "1e6534b7a8168310e416dbd22dd782d6af61df964c13742ca3808bd27cd6fbb8",
+    "resultSha256": "eca8d3f11b91539699aa79fd25cff437d37b1dda7d2f280e70e4394f5ed13a3a",
+    "reason": "Refresh desktop slots when either the remembered history folds or the upstream bot-answer context changes."
   }
 ]
