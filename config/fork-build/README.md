@@ -23,7 +23,7 @@ When every conflicted path is an English or Russian desktop/mobile translation c
 ## Operation
 
 - Daily at 03:37 UTC, plus manual **Personal upstream + PR build** on `master`.
-- Pull requests and scheduled builds freeze the current upstream main once in planning. Manual diagnostics can select a full ancestor SHA with `upstream_commit`.
+- Pull requests and scheduled builds freeze the current upstream main once in planning. Manual diagnostics and branch qualification can select a full ancestor SHA with `upstream_commit`. Publishing requires the live upstream tip when planning and when promoting the verified application.
 - `audit_only` resolves lifecycle and tests composition. It can run on a maintenance branch with read-only permissions.
 - `force_build`: bypass reuse of an identical last successful composition.
 - Persistent [status issue](https://github.com/gentslava/orca/issues/12): current report, lifecycle ledger, and last successful downloads.

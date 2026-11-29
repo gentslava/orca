@@ -23,7 +23,7 @@ on:
         type: boolean
         default: false
       upstream_commit:
-        description: Optional full upstream commit for a fixed build; empty follows latest main
+        description: Optional full upstream commit for audit or branch qualification
         type: string
         default: ''
       macos_runner:

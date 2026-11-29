@@ -79,6 +79,15 @@ try {
     requested: Boolean(requestedUpstream?.trim()),
     pinned: plan.upstream !== observedUpstream
   }
+  if (
+    process.env.GITHUB_REF === 'refs/heads/master' &&
+    !plan.auditOnly &&
+    plan.upstreamBaseline.pinned
+  ) {
+    throw new Error(
+      'Master releases require current upstream main. Use audit_only or a maintenance branch for a historical snapshot.'
+    )
+  }
   plan.upstreamRelease = upstreamReleaseIdentity(api(`repos/${config.upstream}/releases/latest`))
   const own = []
   plan.authorInventory = []
