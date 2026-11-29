@@ -51,3 +51,9 @@ On upstream `bb06913c8ac6`, PR 33576 keeps remembered reading position and
 disclosure state on desktop and mobile while the upstream quiet-answer
 projection removes blank rows. Both projections continue to use the selected
 history fold and upstream's visible work frontier.
+
+On upstream `93af12095c3f`, PR 33395 retains the Default model reset with
+the upstream per-agent model catalog cap. PR 33512 adds the hold-to-quit
+Swift source to the same helper compiler that accepts the upstream menu bar
+deployment target. Restoring both features also restores their existing
+dependent resolutions for background work and the mobile subagent view.
