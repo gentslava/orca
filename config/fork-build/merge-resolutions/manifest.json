@@ -3323,5 +3323,29 @@
     "patchSha256": "1e6534b7a8168310e416dbd22dd782d6af61df964c13742ca3808bd27cd6fbb8",
     "resultSha256": "eca8d3f11b91539699aa79fd25cff437d37b1dda7d2f280e70e4394f5ed13a3a",
     "reason": "Refresh desktop slots when either the remembered history folds or the upstream bot-answer context changes."
+  },
+  {
+    "path": "src/main/native-chat/agent-model-catalog/agent-model-catalog-store.ts",
+    "blobs": [
+      "090fee25ae9155d7b679694325781cf9918bbfba",
+      "51c34df3f3e280335e48f2bc7ceac90c2aa1bc59",
+      "ec06d27ab5fb07f014d05772e9a37a7a5c2aaf82"
+    ],
+    "patch": "refresh-93af-33395-10b1917e-5861055f.patch",
+    "patchSha256": "5861055f8fe35dc922f0c4e992969db0709164525c49c671a89e1733625408a8",
+    "resultSha256": "874aae092f757c823648fc7186fe07ffe84e2d53211bdd96c18fb23da0f91223",
+    "reason": "Retain fresh in-process model discovery for Default reset and the upstream persisted per-agent catalog cap."
+  },
+  {
+    "path": "config/scripts/native-build/macos/swift-cli-helper-macos.mjs",
+    "blobs": [
+      "c71c44800fb445e9f05376d4aa16d51385d589f2",
+      "a027637ac24c3b55d87b53acd99732e4a5e50b9b",
+      "99f8e21c2435ff05e1a8af85385efda8982b3698"
+    ],
+    "patch": "refresh-93af-33512-42939816-9bb73f6b.patch",
+    "patchSha256": "9bb73f6bf79a4d76a50fe4553d1e9f7acf8747b8360553a657fc7ed2ca2d9549",
+    "resultSha256": "7ef3fd9301908928fae9ca6617414d65c30fe28e6a5991edc5a18fc2b733dddc",
+    "reason": "Build the hold-to-quit Swift sources using the upstream optional deployment target for all helpers."
   }
 ]
