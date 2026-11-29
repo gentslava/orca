@@ -11,6 +11,10 @@
   ],
   "include": [
     {
+      "number": 52575,
+      "reason": "Keep each Codex viewed image stable when filenames are reused. Apply the temporary-storage compatibility patch alongside the scratch separation from 42410."
+    },
+    {
       "number": 51857,
       "reason": "Restore the Expo Babel preset resolution before bundling the Android APK with an isolated pnpm install."
     },
@@ -287,7 +291,8 @@
     "composed-contract-migrations.patch",
     "selected-regressions.patch",
     "composed-source-quality.patch",
-    "release-typecheck-contracts.patch"
+    "release-typecheck-contracts.patch",
+    "mobile-viewed-image-temporary-storage.patch"
   ],
   "retainClosed": {
     "34365": "Owner retains bounded photo-picker refusal diagnostics; upstream issue 34351 was closed as not reproducible.",

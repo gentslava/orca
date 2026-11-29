@@ -209,7 +209,8 @@ try {
         'composed-contract-migrations.patch',
         'selected-regressions.patch',
         'composed-source-quality.patch',
-        'release-typecheck-contracts.patch'
+        'release-typecheck-contracts.patch',
+        'mobile-viewed-image-temporary-storage.patch'
       ].includes(patch)
     ) {
       throw new Error('Unrecognized compatibility correction')
