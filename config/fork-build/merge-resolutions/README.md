@@ -77,3 +77,20 @@ quota controls alongside upstream's Plugins action.
 On upstream `f91f2515a029`, mobile keeps working bots visible in the capped
 list. The upstream extraction keeps the raw list complete and fits the
 source budget, so the fork's two list assembly hunks are retired.
+
+On upstream `7ee4c2fdcc01`, the usage view waits for the lazy asynchronous
+load and preserves optional account history. Cache reads retain recoverable
+data and shutdown settles pending scans. The worker role and flagged-request
+settings coexist with upstream's workspace chat retention controls, and the
+generated RPC catalog keeps the quota methods.
+
+On upstream `047ae694e98a`, desktop usage routes retain account attribution
+while renderer documents resolve from the main bundle.
+
+On upstream `b741fd7dc753`, the mobile host controller keeps personal
+project order and upstream's Relay connection recovery state.
+
+On upstream `e249d4f89ee4`, Codex journal restoration retains tracked tool
+row identities while continuing to distinguish subagent inputs from parent
+submission echoes. The dependent linked-chat, queue and task PRs then
+compose with their existing resolutions.

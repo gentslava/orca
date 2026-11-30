@@ -9,7 +9,8 @@ import {
   compose,
   assertFrozenHead,
   freezeRetainedHead,
-  freezeForeignHead
+  freezeForeignHead,
+  resolveCompatibilityPatch
 } from './composition.mjs'
 import { mergeTranslationCatalogs, parseCatalog } from './locale-merge.mjs'
 import { renderReport } from './github.mjs'
@@ -413,6 +414,21 @@ for (const [directory, language, letters, upload, clear] of [
       assert.deepEqual(result.localeMerges, [{ number: 2, paths: [path] }])
     }))
 }
+
+test('compatibility selection accepts a new regular patch and rejects paths outside the registry', () =>
+  fixture((cwd) => {
+    const name = 'new-compatibility-correction.patch'
+    const path = join(cwd, name)
+    writeFileSync(path, 'the reviewed correction')
+    assert.equal(resolveCompatibilityPatch(cwd, name), path)
+    assert.throws(
+      () => resolveCompatibilityPatch(cwd, `../${name}`),
+      /Invalid compatibility patch name/
+    )
+    assert.throws(() => resolveCompatibilityPatch(cwd, 'missing.patch'), /must be a regular file/)
+    mkdirSync(join(cwd, 'directory.patch'))
+    assert.throws(() => resolveCompatibilityPatch(cwd, 'directory.patch'), /must be a regular file/)
+  }))
 
 test('real Git: compatibility patches merge known context and leave a clean tree after divergence', () =>
   fixture((cwd) => {

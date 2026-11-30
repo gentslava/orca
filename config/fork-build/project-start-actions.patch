@@ -101,10 +101,10 @@ index ab703eafd1..85c2e6ec46 100644
          policy['managed-browser'].state === 'enabled',
          policy['mobile-emulator'].state === 'enabled'
 diff --git a/src/renderer/src/components/tab-group/TabGroupPanel.tsx b/src/renderer/src/components/tab-group/TabGroupPanel.tsx
-index f27edbc8c7..e9269c8ae3 100644
+index b0f98b9aa9..f421b46928 100644
 --- a/src/renderer/src/components/tab-group/TabGroupPanel.tsx
 +++ b/src/renderer/src/components/tab-group/TabGroupPanel.tsx
-@@ -8,7 +8,14 @@ import { TabBarQuickCommandsButton } from '../tab-bar/quick-commands/TabBarQuick
+@@ -7,7 +7,14 @@ import { TabBarQuickCommandsButton } from '../tab-bar/quick-commands/TabBarQuick
  import { TabGroupPaneActionsMenu } from './panel/TabGroupPaneActionsMenu'
  import { useTabGroupWorkspaceModel } from './workspace-model/useTabGroupWorkspaceModel'
  import { closeTerminalTab } from '../terminal/tab-lifecycle/terminal-tab-actions'
@@ -120,7 +120,7 @@ index f27edbc8c7..e9269c8ae3 100644
  import { getTabPaneBodyDroppableId } from './drag/useTabDragSplit'
  import type { HoveredTabInsertion } from './drag/tab-insertion'
  import { tabGroupBodyAnchorName } from './retained-pane/tab-group-body-anchor'
-@@ -168,24 +175,15 @@ export default function TabGroupPanel({
+@@ -164,24 +171,15 @@ export default function TabGroupPanel({
          }
          closeTerminalTab(terminalId, { reason: 'user' })
        }}
@@ -154,7 +154,7 @@ index f27edbc8c7..e9269c8ae3 100644
        onNewTerminalTab={commands.newTerminalTab}
        onNewTerminalWithShell={commands.newTerminalWithShell}
        onNewBrowserTab={commands.newBrowserTab}
-@@ -366,14 +364,17 @@ export default function TabGroupPanel({
+@@ -364,14 +362,17 @@ export default function TabGroupPanel({
          className="relative flex-1 min-h-0 overflow-hidden"
          style={bodyAnchorStyle}
        >
@@ -178,8 +178,8 @@ index f27edbc8c7..e9269c8ae3 100644
 +          commands
 +        )}
          {activeTab && toVisibleTabType(activeTab.contentType) === 'editor' && (
-           // Why: capture the drop before Monaco so the file opens as a tab here.
-           <div ref={attachEditorFileDropOwner} className="absolute inset-0 flex min-h-0 min-w-0">
+           <TabGroupEditorSlot
+             activeFileId={activeTab.entityId}
 diff --git a/src/renderer/src/components/tab-group/workspace-model/tab-group-visible-id.ts b/src/renderer/src/components/tab-group/workspace-model/tab-group-visible-id.ts
 index 9119a4819d..1de5e6c977 100644
 --- a/src/renderer/src/components/tab-group/workspace-model/tab-group-visible-id.ts
@@ -1054,31 +1054,21 @@ index 1b01aab549..1d1921ba75 100644
    const launchAgent =
 diff --git a/src/renderer/src/lib/workspace/ownership/workspace-terminal-host-authority.test.ts b/src/renderer/src/lib/workspace/ownership/workspace-terminal-host-authority.test.ts
 new file mode 100644
-index 0000000000..856004ff59
+index 0000000000..f6564a0201
 --- /dev/null
 +++ b/src/renderer/src/lib/workspace/ownership/workspace-terminal-host-authority.test.ts
-@@ -0,0 +1,224 @@
+@@ -0,0 +1,227 @@
++import type { Repo } from '../../../../../shared/repository/repo-types'
++import type { DetectedWorktree } from '../../../../../shared/worktree/types'
 +/** Use one remote-authority question for seeding/resume: only none authorizes local terminal creation, never unverifiable. */
 +import { afterEach, describe, expect, it, vi } from 'vitest'
-+import type * as AgentStatusModule from '@/lib/agent-status/aggregation/worktree-agent-status'
 +import { createTestStore } from '@/store/testing/app-store-test-fixture'
 +import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 +import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
 +import { ensureWorktreeHasInitialTerminal } from '@/lib/workspace/activation/initial-surface/worktree-initial-terminal-seeding'
 +import { resolveWorkspaceTerminalHostAuthority } from '@/lib/workspace/ownership/workspace-terminal-host-authority'
 +
-+// Main's answer to the window's layout commands, as a switch-on build sends them.
-+vi.mock('@/runtime/rpc/calls/runtime-rpc-call', async (importOriginal) =>
-+  (
-+    await import('@/runtime/workspace-layout/testing/layout-apply-test-transport.test-fixture')
-+  ).runtimeRpcClientWithLayoutApply(await importOriginal())
-+)
-+
 +vi.mock('sonner', () => ({ toast: { info: vi.fn(), success: vi.fn(), error: vi.fn() } }))
-+vi.mock('@/lib/agent-status/aggregation/worktree-agent-status', async (importOriginal) => {
-+  const actual = await importOriginal<typeof AgentStatusModule>()
-+  return { ...actual, detectAgentStatusFromTitle: vi.fn().mockReturnValue(null) }
-+})
 +
 +type TestStore = ReturnType<typeof createTestStore>
 +
@@ -1088,7 +1078,7 @@ index 0000000000..856004ff59
 +const TARGET_ID = 'ssh-target-1'
 +const ENVIRONMENT_ID = 'runtime-env-1'
 +
-+function repo(id: string, path: string, connectionId?: string): never {
++function repo(id: string, path: string, connectionId?: string): Repo {
 +  return {
 +    id,
 +    path,
@@ -1096,7 +1086,16 @@ index 0000000000..856004ff59
 +    badgeColor: '#000',
 +    addedAt: 0,
 +    ...(connectionId ? { connectionId } : {})
-+  } as never
++  }
++}
++
++function makeDetectedWorktree(overrides: Parameters<typeof makeWorktree>[0]): DetectedWorktree {
++  return {
++    ...makeWorktree(overrides),
++    ownership: 'orca-managed',
++    selectedCheckout: false,
++    visible: true
++  }
 +}
 +
 +function seedLocal(store: TestStore): void {
@@ -1125,7 +1124,7 @@ index 0000000000..856004ff59
 +          repoId: 'repoSsh',
 +          path: '/srv/proj/feature',
 +          hostId: `ssh:${TARGET_ID}`
-+        } as never)
++        })
 +      ]
 +    }
 +  })
@@ -1220,7 +1219,7 @@ index 0000000000..856004ff59
 +    store.setState({
 +      tabsByWorktree: { [SSH_WORKTREE_ID]: [] },
 +      closedTerminalTabTombstonesByTabId: {
-+        closed: { closedAt: Date.now(), worktreeId: SSH_WORKTREE_ID }
++        closed: { closedAt: 1_700_000_000_000, worktreeId: SSH_WORKTREE_ID }
 +      }
 +    })
 +
@@ -1248,29 +1247,33 @@ index 0000000000..856004ff59
 +      worktreesByRepo: {},
 +      detectedWorktreesByRepo: {
 +        repoPaired: {
++          repoId: 'repoPaired',
 +          authoritative: true,
++          source: 'git',
 +          worktrees: [
-+            makeWorktree({
++            makeDetectedWorktree({
 +              id: PAIRED_WORKTREE_ID,
 +              repoId: 'repoPaired',
 +              path: '/srv/proj/paired',
 +              hostId: `runtime:${ENVIRONMENT_ID}`,
 +              runtimeOwnerEnvironmentId: ENVIRONMENT_ID
-+            } as never)
++            })
 +          ]
 +        },
 +        repoPairedRival: {
++          repoId: 'repoPairedRival',
 +          authoritative: true,
++          source: 'git',
 +          worktrees: [
-+            makeWorktree({
++            makeDetectedWorktree({
 +              id: PAIRED_WORKTREE_ID,
 +              repoId: 'repoPairedRival',
 +              path: '/srv/proj/paired',
 +              hostId: 'local'
-+            } as never)
++            })
 +          ]
 +        }
-+      } as never
++      }
 +    })
 +
 +    expect(resolveWorkspaceTerminalHostAuthority(store.getState(), PAIRED_WORKTREE_ID)).toBe(

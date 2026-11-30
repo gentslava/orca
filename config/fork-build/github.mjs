@@ -114,7 +114,7 @@ export function renderReport(plan) {
     `Configuration: \`${plan.configuration}\``,
     `Upstream: \`${plan.upstream || 'unresolved'}\``,
     `Version base: \`${plan.upstreamRelease?.baseVersion || 'unresolved'}\` (upstream release \`${plan.upstreamRelease?.tag || 'unresolved'}\`)`,
-    `Composition: **${plan.result?.publishable ? 'ready' : 'blocked'}**`,
+    `Composition: **${plan.result?.publishable && !plan.error ? 'ready' : 'blocked'}**`,
     `Requested mode: ${plan.auditOnly ? 'audit only' : 'build'}`,
     ''
   ]
@@ -225,7 +225,7 @@ export function renderReport(plan) {
         `- ${blocker.number || blocker.feature ? `${selectedLabel(blocker)}: ` : ''}${blocker.reason}`
       )
     }
-    if (plan.result.publishable) {
+    if (plan.result.publishable && !plan.error) {
       lines.push(
         'All required selected changes composed successfully. This does not yet establish a successful package build.'
       )

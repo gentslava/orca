@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { composableLocalePaths, mergeTranslationCatalogs, parseCatalog } from './locale-merge.mjs'
@@ -197,6 +197,17 @@ export function resolveSelectedFeatureConflicts(cwd, resolutionsDirectory, upstr
   }
   git(cwd, ['add', '--', ...paths])
   return { localePaths, patches, retirements }
+}
+
+export function resolveCompatibilityPatch(directory, name) {
+  if (typeof name !== 'string' || !/^[a-z0-9][a-z0-9-]*\.patch$/.test(name)) {
+    throw new Error(`Invalid compatibility patch name ${JSON.stringify(name)}`)
+  }
+  const path = join(directory, name)
+  if (!lstatSync(path, { throwIfNoEntry: false })?.isFile()) {
+    throw new Error(`Compatibility patch ${name} must be a regular file in the fork controls`)
+  }
+  return path
 }
 
 export function applyCompatibilityPatch(cwd, path) {

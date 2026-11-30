@@ -12,7 +12,8 @@ import {
   freezeForkFeatureHead,
   freezeRetainedHead,
   git,
-  isAncestor
+  isAncestor,
+  resolveCompatibilityPatch
 } from './composition.mjs'
 import { controlFingerprint } from './promotion.mjs'
 import { currentCompatibilityPatch } from './retired-test-fixtures.mjs'
@@ -66,6 +67,10 @@ const plan = {
   tracked: config.seed
 }
 try {
+  const compatibilityPatches = config.compatibilityPatches.map((name) => ({
+    name,
+    path: resolveCompatibilityPatch(here, name)
+  }))
   plan.targets = packageTargets(plan.outputs)
   const ledger = config.statusIssue
     ? readLedger(api(`repos/${forkRepository}/issues/${config.statusIssue}`).body)
@@ -186,37 +191,7 @@ try {
     observedUpstream,
     dependencies: config.dependencies
   })
-  for (const patch of config.compatibilityPatches) {
-    if (
-      ![
-        'preview-updater-guard.patch',
-        'fork-updater.patch',
-        'test-runner-registration.patch',
-        'integration-module-boundaries.patch',
-        'conversation-project-order.patch',
-        'model-fallback-next-turn-test.patch',
-        'reviewed-merge-target-paths.patch',
-        'upstream-module-relocations.patch',
-        'startup-chat-catalog.patch',
-        'composed-ci-contracts.patch',
-        'project-start-actions.patch',
-        'codex-selected-account-read.patch',
-        'runtime-environment-rename.patch',
-        'account-usage-row-layout.patch',
-        'composed-source-modules.patch',
-        'composed-reactive-copy.patch',
-        'fork-ci-macos-arm64-image.patch',
-        'composed-contract-migrations.patch',
-        'selected-regressions.patch',
-        'composed-source-quality.patch',
-        'release-typecheck-contracts.patch',
-        'mobile-viewed-image-temporary-storage.patch',
-        'mobile-host-update-test-fixtures.patch'
-      ].includes(patch)
-    ) {
-      throw new Error('Unrecognized compatibility correction')
-    }
-    const path = join(here, patch)
+  for (const { name: patch, path } of compatibilityPatches) {
     plan.compatibility ??= []
     plan.compatibility.push({
       file: patch,
@@ -366,6 +341,7 @@ try {
   }
 } catch (error) {
   plan.error = error.message
+  console.error(`Fork planning failed. ${plan.error}`)
   process.exitCode = 1
 } finally {
   writeFileSync(join(directory, 'plan.json'), `${JSON.stringify(plan, null, 2)}\n`)

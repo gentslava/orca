@@ -3443,5 +3443,257 @@
     "patchSha256": "614e03c36eca59a3cb9bb6e0a11873d7957d5907103c014a3e48dff569479d93",
     "resultSha256": "ab7035b6084a64949bca2308210e7a632900c63c509408f353682dc7f937ad10",
     "reason": "Keep the host-scoped quota control when upstream adds the Plugins shortcut to the status bar menu."
+  },
+  {
+    "path": "src/shared/settings/global-settings-base.ts",
+    "blobs": [
+      "ac8be93d5213d20243dbbb2fbd32e0656d4ca3d6",
+      "0f6c671b7fdf2f202a0b565e6ad3a7632ab7c6a7",
+      "04185c673b4ee5c456a65d0d105a932edf2f060d"
+    ],
+    "patch": "refresh-7ee4-33369-022f7028-f556e0d5.patch",
+    "patchSha256": "f556e0d5e1393fdc2a56e01d117aac447f12de7b72ac8c0eaa9ad2d23b7c22cf",
+    "resultSha256": "497156cfc128ce6457384fa4ce646b31eb29626e3256c0143782a8ead3a771ec",
+    "reason": "Preserve worker role preferences with upstream workspace chat history retention settings."
+  },
+  {
+    "path": "src/main/backend/usage-service.ts",
+    "blobs": [
+      "e272b83dd8bb6e7783e934d5e360801880019c1d",
+      "df355b0550c25e10dceba587867b33a40bb4f0c0",
+      "6095c196a349060ea472b7930133c193df6aafc6"
+    ],
+    "patch": "refresh-7ee4-33371-6580f027-7d695138.patch",
+    "patchSha256": "7d695138f94bf7ed75203e727c3e51b4557b5b9f73db93b567f3d0a76a86ca32",
+    "resultSha256": "915355b5373c6434deea52bbb861f6ca4e7ae6fb39097119002ad62554dee72c",
+    "reason": "Wait for the upstream lazy load before reading the selected account usage history projection."
+  },
+  {
+    "path": "src/main/usage/provider-lifecycle/usage-provider-store-lifecycle.ts",
+    "blobs": [
+      "a56f9e10e62a6514b26211a2087b79562650cf39",
+      "43157002677887f425caf5dce08fc44de0b0d5ba",
+      "6718349d263bf724538392d35c332ee54b17c1a7"
+    ],
+    "patch": "refresh-7ee4-33371-97ff37d4-178efd7f.patch",
+    "patchSha256": "178efd7f29e75495d563eeaf2a1168c23997bcbe3a607617249c33e907bef13c",
+    "resultSha256": "8a00f5a70cafa6c431ea01a38023ae855ae987d3282aa83f6afa2c7d56cc50f9",
+    "reason": "Preserve upstream's lazy asynchronous cache reads and wait for scans before flushing selected usage history."
+  },
+  {
+    "path": "src/renderer/src/components/settings/agents/agents-search.ts",
+    "blobs": [
+      "c2cd502c01d081c637c09c221253279cb4e52fcc",
+      "12fa532a82ff99e83a19815c5e72cd2dc4971fe9",
+      "ad03616ef76e9fd61746df88211a267e427bf399"
+    ],
+    "patch": "refresh-7ee4-45437-b9e1373c-a1f7c48e.patch",
+    "patchSha256": "a1f7c48e2080b3a505a09d079a5b40fad4af4b183ed7264964334e379ac0d0c5",
+    "resultSha256": "eac4657826fb6153a6bc64518342c257a344fcc337e4d8fb2417e1546717c4d3",
+    "reason": "Preserve flagged-request search terms with upstream's separate chat deletion controls."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "46a0ba6dd460df6723f6cd4d179f4a68f5392189",
+      "b9181fff5f1a084db124d8e5d19455fc44082741",
+      "e949b0324caf051233641ab7a6fc92965245df86"
+    ],
+    "patch": "refresh-7ee4-antigravity-cli-quota-63d5310a-201edf1d.patch",
+    "patchSha256": "201edf1dec6eb5abed7ade2651d0bbdc1b0658a0674065a97199fc37ff59ae6b",
+    "resultSha256": "353b9c865a1538797f15b097d6b4905bcb4b24bd1633261a317570faa31ad62e",
+    "reason": "Keep both live login and quota RPC parameters with the updated upstream method catalog."
+  },
+  {
+    "path": "src/main/backend-desktop/backend-desktop-capabilities.ts",
+    "blobs": [
+      "478751677c077c65a149ead51727e34f23612478",
+      "3411330e6692a0092450c7948895487ce01c4efb",
+      "9fd339e41523279d378c4d70aec4c38087ebe674"
+    ],
+    "patch": "refresh-047a-33371-87a5b3ab-ed8a7a3c.patch",
+    "patchSha256": "ed8a7a3c054d033717abfc3f20a9c93cb0e7ac2ac65b2f607331a8b108400c60",
+    "resultSha256": "809ebd0c92f7fad205aa03d173be8dc84812b3fcbc85887db01b35bbfdad4316",
+    "reason": "Preserve account-attributed usage routes alongside resolution of renderer pages from the main bundle."
+  },
+  {
+    "path": "mobile/src/host-screen/use-host-screen-controller.ts",
+    "blobs": [
+      "e6c3bdbd3833b2cb9e582fbdaf963279bc7e3e67",
+      "dfdb5efc5b285bcc4472f674c18c4b107578a882",
+      "c3c20f3a1726a139169e04155e99d7c8ace13033"
+    ],
+    "patch": "refresh-b741-33502-bbedafb0-161eac51.patch",
+    "patchSha256": "161eac51741850ab5ab8b0c4826168081020ff69bc144fb6a2345c7d035a9c17",
+    "resultSha256": "4922600c6847f15825288a09dfe3408f9249067b8a4fb188ec6b51dd33b5da5d",
+    "reason": "Keep personal project order and the upstream mobile host connection recovery status in the shared controller."
+  },
+  {
+    "path": "src/main/codex/structured/journal/codex-structured-journal-items.ts",
+    "blobs": [
+      "b9c89eb8c86ee8d4d77a243b38eef55f86dd9919",
+      "a173c1aab0f261a9084abae3a13449fe7b31f1f8",
+      "e38033716182c5f722a2c67fb5e885bbc9c7ab97"
+    ],
+    "patch": "refresh-e249-34895-6a131cd8-6ce8e08b.patch",
+    "patchSha256": "6ce8e08b5d63e168ba488b57195909b5f6646b7d144ffbbd7fa41a79a8706d36",
+    "resultSha256": "c9ee9710233fc45815db5529d0eddba2149ab613a0ca18c2f5a51fe98b7622aa",
+    "reason": "Keep resumed tool row identities and distinguish child input from parent submission echoes."
+  },
+  {
+    "path": "src/main/runtime/rpc/methods/structured-sessions/history/structured-agent-session-background-task-capability.ts",
+    "blobs": [
+      "6b0db8a23035cb5dc9ffdc27eb7c9c53ef258400",
+      "c14c4ba3c50fcee1e775b875d78f56e07b420f6a",
+      "caaec6a7c3b2ccf486478a578bdf9ac57f97cac6"
+    ],
+    "patch": "refresh-b591-34895-d3315e79-1246987c.patch",
+    "patchSha256": "1246987c4e943745bc8079687f247cc48047920cc437a90e7e4dd98352774cfc",
+    "resultSha256": "c5bfd24cab043d26a46ce4c9f72fca862a159ccbf4c78d0ed8fef43a18a28ce5",
+    "reason": "Hide settled-only child work from legacy readers while stripping exact-command availability from every legacy view and preserving the upstream mobile audience projection."
+  },
+  {
+    "path": "src/main/runtime/rpc/methods/structured-sessions/history/structured-agent-session-background-task-capability.ts",
+    "blobs": [
+      "caaec6a7c3b2ccf486478a578bdf9ac57f97cac6",
+      "82af491e29e1cddec287efa9cda050c4b5f809ad",
+      "6a508c2bc112e87156cb35f27f0572ede5ce60e1"
+    ],
+    "patch": "refresh-b591-38963-d3315e79-b3c4e0dd.patch",
+    "patchSha256": "b3c4e0dd51c9c7d7736d674d6c5b027b0e4b14a98f3df5d73fa3bdfb7e47290e",
+    "resultSha256": "1f6383f27bd0e205fbdb52962cd8d3cb514a7e8ced2e83644fa7caa4fae12802",
+    "reason": "Retain foreground-task actions and capability checks while using upstream command-detail audiences and keeping desktop-only credit outside the admitted roster."
+  },
+  {
+    "path": "src/shared/agent-session/background-tasks/agent-session-background-task-state-admission.ts",
+    "blobs": [
+      "ced8a5f126bbc49f0ab1d14ffb0675c53012df3a",
+      "f52a0bc745541d7da2fcbae7ba6b36be6888d558",
+      "121239be4b2559a8e964a247d19fe6c378af0e7c"
+    ],
+    "patch": "refresh-b591-38963-23bedd0b-04118dc3.patch",
+    "patchSha256": "04118dc36dcfbf4e1cb9d9bb5ef88108fbcdc4b9c06ab6e1e856cff53c5ea3b6",
+    "resultSha256": "c97d8c356330f8cc71934ee3880fad532d5469d4c5127673e4611e1b2ba4c2e0",
+    "reason": "Retain foreground-task actions and capability checks while using upstream command-detail audiences and keeping desktop-only credit outside the admitted roster."
+  },
+  {
+    "path": "src/shared/agent-session/background-tasks/agent-session-background-task-wire.ts",
+    "blobs": [
+      "43afb62d4470165ca3015fa7d4f74b6ab65d8c2d",
+      "e3d79afdfcd2b4baebe4e2f3cfbb9a510e8c0bda",
+      "eb5da10f079697d3f6a2414bbd7f21c95d3655c9"
+    ],
+    "patch": "refresh-b591-38963-c36aec8a-89ea9775.patch",
+    "patchSha256": "89ea9775c1b864b6728aa207be91db0728c2560ba236b9b2bd497914118df181",
+    "resultSha256": "ddeaad45bfb94158f36cbaef49177648b54954decfde24e8c74792234ac79e5a",
+    "reason": "Retain foreground-task actions and capability checks while using upstream command-detail audiences and keeping desktop-only credit outside the admitted roster."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "814e6802b0ba437cbe5bdcebdfcbfc85cffba5d9",
+      "3fd0dc75a41006d45f7a1388b715ff3dd68a436f",
+      "9ed8aac799452f49b065a92948848456890dec6a"
+    ],
+    "patch": "refresh-b591-38963-63d5310a-c7c3a30a.patch",
+    "patchSha256": "c7c3a30ab5c44a594d4700fa109b6bd8ece17c96df2eeb11297ee36ca3526c7a",
+    "resultSha256": "cd488c406f3604891481ca09ee93a21d8e5b68cf0a46ed6acaf3bd1798ff26cb",
+    "reason": "Retain foreground-task actions and capability checks while using upstream command-detail audiences and keeping desktop-only credit outside the admitted roster."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "46a0ba6dd460df6723f6cd4d179f4a68f5392189",
+      "f255e9a4fa4085b1cf636a81d91434f7d955e196",
+      "e949b0324caf051233641ab7a6fc92965245df86"
+    ],
+    "patch": "refresh-2c91-antigravity-cli-quota-63d5310a-67f76fad.patch",
+    "patchSha256": "67f76fade82a0d97e44b2a62f2b28e8ed641cdabffa2cadd44c7f59416f138c4",
+    "resultSha256": "c846faa77bad0e92a507fd1811f8bbdb6b995f8aa401b784e75dfcb5b4ff5d23",
+    "reason": "Keep Antigravity quota and account methods while admitting the upstream command-detail RPC and fork foreground-task RPC."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockPill.tsx",
+    "blobs": [
+      "013248dbf8767ab144f86b094c4904570f208ed3",
+      "55d75405abaa735c0d6a5d71be23b7ed3e4d0b2b",
+      "2135e186f49cc8835607f0ecee9e2164ed3fff17"
+    ],
+    "patch": "refresh-4f37-48762-6015b5a7-5f439e69.patch",
+    "patchSha256": "5f439e69c583a5824891a83bc136029cba0dd95e8f14f08c12601294d3ae9a0e",
+    "resultSha256": "d1c6ba355838a0b0c06fff059803ed982da12d7e63c6dc6b00674c42ff0f3765",
+    "reason": "Retain the visible command and agent kind icons and their accessible names with upstream worker-dock motion and the explicit ariaLabel override."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatMessageList.tsx",
+    "blobs": [
+      "7ea536fb68a9b484609def105c3656df65308ab9",
+      "92f780e38cec7b9cd57ed4576c2cdfd29b1e1a5c",
+      "0cbe78f74306340464aeda3b5bd5f71b37ece25b"
+    ],
+    "patch": "refresh-1aab-33576-8207d6bb-cd63560f.patch",
+    "patchSha256": "cd63560fd1a5058a8cd0f0e58a41cd4de376b7bd7910b8cc98681ff3fdc77aac",
+    "resultSha256": "56ad51d6a3b4d083d23cee884adc0234d97823258182aa685443c491b83c4ef4",
+    "reason": "Preserve upstream opening-turn activity suppression with the selected extracted message-list types."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "0252ae9348c559cccb5a41db13b1e08e21b9bfce",
+      "d10919cc3934fcf32017688d144d169bff935585",
+      "ed28a7ffcd5b5b8659d3f746b8e79ac5ff135a4a"
+    ],
+    "patch": "refresh-1aab-34895-1d7a4539-37885f11.patch",
+    "patchSha256": "37885f11861b30921229097d78e2249d745ac358d5e7b3780c1a9dbeb3f5793b",
+    "resultSha256": "d0a052028e6908f6c388cfb38c531df3c35d247acf6dc80724fb3877a724cad6",
+    "reason": "Keep the selected structured transcript wrapper. It forwards the current turn ID to preserve upstream opening-turn activity suppression."
+  },
+  {
+    "path": "mobile/src/host-screen/use-host-screen-controller.ts",
+    "blobs": [
+      "e6c3bdbd3833b2cb9e582fbdaf963279bc7e3e67",
+      "6189cbf2d0d1bb1c2f97c25a1f9ef221af3cc212",
+      "c3c20f3a1726a139169e04155e99d7c8ace13033"
+    ],
+    "patch": "refresh-387f-33502-bbedafb0-161eac51.patch",
+    "patchSha256": "161eac51741850ab5ab8b0c4826168081020ff69bc144fb6a2345c7d035a9c17",
+    "resultSha256": "14b4bf41a73d51b877d0a6f2650b69f3bde5c49fd5087b6fa1bdacb504e2e731",
+    "reason": "Keep upstream offline Relay detection and saved endpoint classification while applying the selected host project ordering and catalog settings."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "814e6802b0ba437cbe5bdcebdfcbfc85cffba5d9",
+      "ea29d708f5ea39985f39780d1796bb69414b185b",
+      "9ed8aac799452f49b065a92948848456890dec6a"
+    ],
+    "patch": "refresh-387f-38963-63d5310a-d05f2b5e.patch",
+    "patchSha256": "d05f2b5e144a6f9f61033e49cefffbb6270addc034a599a6be2bdd4ee57fd218",
+    "resultSha256": "fdc2b60f83c125eb054024674f922ba5ad0f01b500b53a0725a63d0de109bb2d",
+    "reason": "Keep both generated registrations for upstream command details and selected background-task control with the current upstream RPC catalog."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockPill.tsx",
+    "blobs": [
+      "013248dbf8767ab144f86b094c4904570f208ed3",
+      "98b6d8fd89923eb3f2257212ac1579eb98fd6a2d",
+      "2135e186f49cc8835607f0ecee9e2164ed3fff17"
+    ],
+    "patch": "refresh-c65c-48762-6015b5a7-c2c16e9e.patch",
+    "patchSha256": "c2c16e9eb09c8117f914607ff6ac615cdc12bc3c86c49760c99a906f1d22765a",
+    "resultSha256": "7374bf5aad858d8f61d55f98e9192047c53d6aaa375d1ea33c942295527dc0c7",
+    "reason": "Preserve the upstream worker count and accessible command title cap while showing kind icons and honoring other-chats labels."
+  },
+  {
+    "path": "src/shared/agent-session/journal/agent-session-journal-types.ts",
+    "blobs": [
+      "6c8a1207fe396d3b91766dd8a2a7cde061d8d2ec",
+      "5c027574862db34b86effef25397ae2ed7fb3256",
+      "aecdeb0ae10e8322d837cecc14eea7f5b8190249"
+    ],
+    "patch": "refresh-d949-34895-845305d0-15f51067.patch",
+    "patchSha256": "15f51067d02b67e6e76ab05746bd285ad46485cb82a54939fab661d79d8e44b9",
+    "resultSha256": "b4e05eb7581b306af837c03ad19861f7e52a02d095ac4ab733108a5520c7601b",
+    "reason": "Use the upstream assignment lookup contract, documenting Claude's new tool-call reference on resume without changing producer identity."
   }
 ]
