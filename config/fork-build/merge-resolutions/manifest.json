@@ -3863,5 +3863,17 @@
     "patchSha256": "a79da063637c6f0b423a5f0a772e97d1fab9c36e6dc7a35d78b798e91b1d85f0",
     "resultSha256": "d7394469cc6a6b82e0c832c3ebe8318341715d7f7722db820f33e2eb5ab506de",
     "reason": "Keep exact selected-session lookup and OpenCode v1/v2 ownership while checking all legacy candidates against stored SQLite identities, including selections outside the listing window."
+  },
+  {
+    "path": "src/shared/settings/host-owned-settings.ts",
+    "blobs": [
+      "214629819063f025e3acafa99291fd5b6f22bd14",
+      "bb3f4babc33bd5ded6cf0d72821dfb0ca1f849d4",
+      "2cc37a95cc0a67a07baad034f15f75c8ea2700e9"
+    ],
+    "patch": "nov30-45437-host-terminal-settings-9dac7c1d-bb3f4bab.patch",
+    "patchSha256": "2cbbf0add134675b0b12d2ab5fcd9442848a0455431cea0152921eeda04f7731",
+    "resultSha256": "38c76dd4bcf0252b72e8061552522dd92790401e00f260054b120a2e47175ca3",
+    "reason": "Accept and default upstream host-owned terminal theme settings alongside the selected Claude flagged-request action for mixed-version clients."
   }
 ]
