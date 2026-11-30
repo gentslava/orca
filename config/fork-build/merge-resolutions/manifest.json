@@ -3911,5 +3911,65 @@
     "patchSha256": "2a1be17d28043184989ed34386ca9c4f7aaf23150a332edb11559830a79e4f47",
     "resultSha256": "7a4574b9829b97ab07e37a487aa2e9df1a22115771a608244cd8df760a526df8",
     "reason": "Keep exact selected-session lookup while applying upstream storage membership to shared and beta v2 databases and reserving beta files for the v2 listing."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "0252ae9348c559cccb5a41db13b1e08e21b9bfce",
+      "b78cbeb06182078d03b848703e0b84a978647fbc",
+      "ed28a7ffcd5b5b8659d3f746b8e79ac5ff135a4a"
+    ],
+    "patch": "nov30-34895-usage-dock-structured-1d7a4539-b78cbeb0.patch",
+    "patchSha256": "2bfad8fa7057aec2398f5b6fe068db6a2141bafcb01828d6d33ff9a6492af85e",
+    "resultSha256": "cbd16737118054c678224dd0145e91e9df6c5eefd51f47e8edd8710e74de985f",
+    "reason": "Use the upstream usage limit dock and structured footer within the selected parent/child transcript navigation, including the existing file-drop, focus, and find scopes."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/prompts/NativeChatQuestionCard.tsx",
+    "blobs": [
+      "e7d91127e3ade5f8afe7294c50c2f1cf2f91965f",
+      "2f64d1ca472ed136c8a724bffd907ddf224aaaba",
+      "bbb2044b5fe5a81d67b6da86f4ec56cd6f8b615a"
+    ],
+    "patch": "nov30-37744-usage-dock-question-c47f62ce-2f64d1ca.patch",
+    "patchSha256": "a5679a47e7b10863e79de742091031fb4932de4c2f2547cb7fbe802c0661cdd4",
+    "resultSha256": "f941d45e6da0d649373a9c94928adc9cbae4eb8537365651ece7421f3a7485d1",
+    "reason": "Keep the upstream joined usage-limit surface while retaining session-link question context, custom submit text and blocked inputs."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatMessageList.tsx",
+    "blobs": [
+      "7ea536fb68a9b484609def105c3656df65308ab9",
+      "4413dbfedb7f85353a2893048ac62ecd1344e691",
+      "0cbe78f74306340464aeda3b5bd5f71b37ece25b"
+    ],
+    "patch": "nov30-33576-usage-dock-transcript-8207d6bb-4413dbfe.patch",
+    "patchSha256": "bab775ca4c7bdef4acf65706d497ee9f08e2d9b0258bd74abbdf0d3c58c98ff4",
+    "resultSha256": "8e572abeb1ff8604e8f17449a331f7dca18c536d2e75dd1824db0200044675bd",
+    "reason": "Retain remembered history folds, opening-turn suppression, hidden bot answers, and visible child/Antigravity notices while composing upstream usage cards."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-slots.ts",
+    "blobs": [
+      "4c5d83d69bdfd5dd5a2e52b19dd745687dcf8539",
+      "fa803ad04738e3f299716cb647860e94287f31b4",
+      "8d3071a2272c32dbc6b7368e3845d56a827098c5"
+    ],
+    "patch": "nov30-33576-usage-dock-transcript-c3ca5ecb-fa803ad0.patch",
+    "patchSha256": "588b8d399d75e990583f528356c3556ec8566f12ab5e05e47a04f14847a7a6d1",
+    "resultSha256": "de67f32f67c54f903088a250df737118b17c4df195d35e76223e0e18b6b0a08d",
+    "reason": "Retain remembered history folds, opening-turn suppression, hidden bot answers, and visible child/Antigravity notices while composing upstream usage cards."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/conversation/slots/use-native-chat-transcript-slots.ts",
+    "blobs": [
+      "2043938b130e68586a4774b715c74b29933bb564",
+      "36e025c3254e7d657b87d95b6a5ad11f6b169cdd",
+      "85df2d04369dbdd338b08cb1576be0ed442faf51"
+    ],
+    "patch": "nov30-33576-usage-dock-transcript-2f5bdb8a-36e025c3.patch",
+    "patchSha256": "cdd7cc00f64a989fd6848954d70c9419d8c57f9b81af2274d7858ffb01f9a384",
+    "resultSha256": "dfadaadd34cb36226b3e53db6f221be10ae9eb274ea8c06b015093037a762bc3",
+    "reason": "Retain remembered history folds, opening-turn suppression, hidden bot answers, and visible child/Antigravity notices while composing upstream usage cards."
   }
 ]
