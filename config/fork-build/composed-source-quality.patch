@@ -590,27 +590,6 @@ index a822439589..6c725f0ef6 100644
        })
        return createElement('View', null, tray.content)
      }
-diff --git a/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.tsx b/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.tsx
-index a037419a9b..ba729086b5 100644
---- a/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.tsx
-+++ b/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.tsx
-@@ -176,7 +176,6 @@ export function MobileNativeChatQueuedMessages({
-   const editingHidden =
-     editor !== undefined && cards.length > 0 && editor.messageId !== cards[0]!.messageId
-   const showAll = open || cards.length === 1 || editingHidden
--  const shownCards = showAll ? cards : cards.slice(0, 1)
-   const queueBusy = busyIds.has(QUEUE_KEY)
-   const headId = lastSteerableQueuedMessageCard(cards)?.messageId
-   const messageIds = cards.map((card) => card.messageId)
-@@ -332,7 +331,7 @@ export function MobileNativeChatQueuedMessages({
-                 {...drag}
-               />
-             ) : (
--              shownCards.map((card) => renderRow(card, reveal, show))
-+              (showAll ? cards : cards.slice(0, 1)).map((card) => renderRow(card, reveal, show))
-             )
-           }}
-         </MobileQueuedMessageScrollList>
 diff --git a/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx b/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx
 index b54f830445..715e3518c5 100644
 --- a/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx

@@ -3359,5 +3359,29 @@
     "patchSha256": "62d5ae6f655010348917dbd284227ca017855677a9731ecf771311067cb7ae1e",
     "resultSha256": "c304e60155b77ff08befd7abc7364a5c8ce46daca4a064e7e5e596d0b87bb6c7",
     "reason": "Keep the floating pane toolbar and the linked-chat control with upstream's hosted Bot Home banner and action guards."
+  },
+  {
+    "path": "mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.tsx",
+    "blobs": [
+      "806606cccdfd83ed70cb372fc356cf7017e7d24f",
+      "cc3f5b39ba015f27ce2cacc4e8121a2e72a9a0db",
+      "a037419a9b0816c818566f750d3e77d58b71bd81"
+    ],
+    "patch": "refresh-248b-38848-8bbd3fef-912c936f.patch",
+    "patchSha256": "912c936f3f3dcf7981179cc430213f5613ae9ee139a4518daeb2314948ac8429",
+    "resultSha256": "efb8bce6c1fd3f053154534403f0e8ff3de4568106ea37d7a0f0edf0bf3553b0",
+    "reason": "Keep the empty-composer shortcut and preview on the newest eligible message in the upstream unified queue, with its new sender actions and collapsed card."
+  },
+  {
+    "path": "mobile/src/session/native-chat/input/tasks/MobileNativeChatBackgroundTasks.tsx",
+    "blobs": [
+      "d7ce7dd80cd9fc27718d47181b3e1f40e9295672",
+      "e96ab63e0d324095bf88f458e5cf98f1638977f2",
+      "a3c2101e97ded1e1657967437c50c641823d80e2"
+    ],
+    "patch": "refresh-248b-38963-3d6f4513-93453ec2.patch",
+    "patchSha256": "93453ec288e384d0b23d4ecd24d854564f81e9bee62a7b83b7cb6125f040ee49",
+    "resultSha256": "85050d290abd08ee0b5b903df442b7693fa2698618d79c02c42f0d1c539e8bbd",
+    "reason": "Keep the command background action in the upstream capped scrolling task strip."
   }
 ]

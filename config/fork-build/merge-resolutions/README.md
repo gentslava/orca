@@ -60,3 +60,9 @@ dependent resolutions for background work and the mobile subagent view.
 
 On upstream `95279ce8d19e`, the floating pane toolbar retains the linked-chat
 control alongside upstream's hosted Bot Home banner and action guards.
+
+On upstream `248b7b0101fc`, PR 38848 keeps the newest eligible queued message
+as the empty-composer shortcut target in the unified mobile queue. PR 38963
+keeps the background action in the capped task strip. The dependent subagent
+view continues to open child chats from that strip. The new collapsed queue
+no longer needs the old visible-card projection in the source-quality patch.
