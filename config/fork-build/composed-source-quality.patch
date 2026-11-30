@@ -2797,9 +2797,22 @@ index 7bb239c0f1..de131ec5c4 100644
    const { runtime } = createMobileRpcSurfaceRuntime()
    Object.assign(runtime, {
 diff --git a/src/renderer/src/components/status-bar/composition/use-status-bar-controller.ts b/src/renderer/src/components/status-bar/composition/use-status-bar-controller.ts
+index 5a4480d3d9..53c63f9be2 100644
 --- a/src/renderer/src/components/status-bar/composition/use-status-bar-controller.ts
 +++ b/src/renderer/src/components/status-bar/composition/use-status-bar-controller.ts
-@@ -189,6 +189,8 @@
+@@ -133,9 +133,8 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
+     return null
+   }
+ 
+-  const { claude, codex, antigravityCli, opencodeGo, kimi, minimax, grok, cursor, zcode } =
++  const { claude, codex, antigravityCli, opencodeGo, kimi, minimax, grok, cursor, zcode, muse } =
+     rateLimits
+-  const muse = rateLimits.muse
+ 
+   // Use owner-specific durable setup flags; viewer credentials cannot establish remote configuration.
+   const usageSettings = {
+@@ -188,8 +187,10 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
+   // OpenCode Go usage can use web credentials independently of CLI detection.
    const visibleOpencodeGo = getVisibleUsageProvider('opencode-go', opencodeGo, usageSettings)
    const showOpencodeGo = visibleOpencodeGo !== null && statusBarItems.includes('opencode-go')
 -  // Why positive detection only: Orca reads no Antigravity state, and a remote owner's PATH is unknown here.
@@ -2810,3 +2823,4 @@ diff --git a/src/renderer/src/components/status-bar/composition/use-status-bar-c
 +    detectedAgentIds?.includes('antigravity') === true
    const showSsh = statusBarItems.includes('ssh')
    const showResourceUsage = statusBarItems.includes('resource-usage')
+   const showPorts = statusBarItems.includes('ports')
