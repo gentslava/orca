@@ -2796,3 +2796,17 @@ index 7bb239c0f1..de131ec5c4 100644
    const path = mkdtempSync(join(tmpdir(), 'orca-mobile-project-name-'))
    const { runtime } = createMobileRpcSurfaceRuntime()
    Object.assign(runtime, {
+diff --git a/src/renderer/src/components/status-bar/composition/use-status-bar-controller.ts b/src/renderer/src/components/status-bar/composition/use-status-bar-controller.ts
+--- a/src/renderer/src/components/status-bar/composition/use-status-bar-controller.ts
++++ b/src/renderer/src/components/status-bar/composition/use-status-bar-controller.ts
+@@ -189,6 +189,8 @@
+   const visibleOpencodeGo = getVisibleUsageProvider('opencode-go', opencodeGo, usageSettings)
+   const showOpencodeGo = visibleOpencodeGo !== null && statusBarItems.includes('opencode-go')
+-  // Why positive detection only: Orca reads no Antigravity state, and a remote owner's PATH is unknown here.
+-  const showAntigravityUsageNotice = detectedAgentIds?.includes('antigravity') === true
++  const showAntigravityUsageNotice =
++    rateLimits.antigravityCliQuotaEnabled === undefined &&
++    visibleAntigravity === null &&
++    detectedAgentIds?.includes('antigravity') === true
+   const showSsh = statusBarItems.includes('ssh')
+   const showResourceUsage = statusBarItems.includes('resource-usage')

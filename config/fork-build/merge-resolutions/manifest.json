@@ -3695,5 +3695,29 @@
     "patchSha256": "15f51067d02b67e6e76ab05746bd285ad46485cb82a54939fab661d79d8e44b9",
     "resultSha256": "b4e05eb7581b306af837c03ad19861f7e52a02d095ac4ab733108a5520c7601b",
     "reason": "Use the upstream assignment lookup contract, documenting Claude's new tool-call reference on resume without changing producer identity."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "814e6802b0ba437cbe5bdcebdfcbfc85cffba5d9",
+      "9e31bca7310d191646cd7c3193e30e90ca07ef7e",
+      "9ed8aac799452f49b065a92948848456890dec6a"
+    ],
+    "patch": "refresh-b591-38963-63d5310a-c7c3a30a.patch",
+    "patchSha256": "c7c3a30ab5c44a594d4700fa109b6bd8ece17c96df2eeb11297ee36ca3526c7a",
+    "resultSha256": "f5b646713db6be5b6232e898bc0e0eb8640bd1ee01155e6bfc2d8ad42071f2eb",
+    "reason": "Register the upstream background-command details alongside the fork's foreground/background task controls."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "46a0ba6dd460df6723f6cd4d179f4a68f5392189",
+      "f60ff067a50e96ac7389e157cef906d7819c01b4",
+      "e949b0324caf051233641ab7a6fc92965245df86"
+    ],
+    "patch": "refresh-2c91-antigravity-cli-quota-63d5310a-67f76fad.patch",
+    "patchSha256": "67f76fade82a0d97e44b2a62f2b28e8ed641cdabffa2cadd44c7f59416f138c4",
+    "resultSha256": "81fe76e4dc775a61d52da48b747ff5b7d76f7fa4e632bd2744aa1d777b411735",
+    "reason": "Keep the official CLI quota RPCs, upstream Antigravity login handling, command details and selected task controls in the generated catalog."
   }
 ]
