@@ -3743,5 +3743,65 @@
     "patchSha256": "1ba8ef1de13fe3c896dec9d08ac16db7a8c4b67e9934cf79ae1c54c5716af0fb",
     "resultSha256": "c5534e94e75617739852a5afb8962fd0f9079e6b538d0e6a13fa3f315927ae62",
     "reason": "Keep the official CLI quota RPCs, upstream Antigravity login handling, command details and selected task controls in the generated catalog while preserving the upstream speech-model deletion schema."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "814e6802b0ba437cbe5bdcebdfcbfc85cffba5d9",
+      "ed48e10fb68bae719eb44a11d26b1ffce6b09e1f",
+      "9ed8aac799452f49b065a92948848456890dec6a"
+    ],
+    "patch": "nov30-38963-cleanup-rpc-ed48e10f.patch",
+    "patchSha256": "148d772f4c29970a3d90ca30c9926f8593d9a9de9559af1328e1ad01689a06e0",
+    "resultSha256": "3a6da35c2fa519cfaeaac626d5c9c447cbf162a2b9569d396bbfef45d4397bf0",
+    "reason": "Register the upstream background-command details alongside the fork's foreground/background task controls and preserve the upstream speech-model deletion schema and workspace cleanup read and stream methods."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "46a0ba6dd460df6723f6cd4d179f4a68f5392189",
+      "502fb18f1a61d5ab27040f4c230ce4294804b0d0",
+      "e949b0324caf051233641ab7a6fc92965245df86"
+    ],
+    "patch": "nov30-antigravity-cli-quota-cleanup-rpc-502fb18f.patch",
+    "patchSha256": "1ba8ef1de13fe3c896dec9d08ac16db7a8c4b67e9934cf79ae1c54c5716af0fb",
+    "resultSha256": "d2d368bb58267a96a2c1f6c85580779d5e1719e345bf050ce7e4504dc0a7ac7b",
+    "reason": "Keep the official CLI quota RPCs, upstream Antigravity login handling, command details and selected task controls in the generated catalog with the upstream speech-model deletion schema and workspace cleanup read and stream methods."
+  },
+  {
+    "path": "src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-list.ts",
+    "blobs": [
+      "cf6b2237d23815fea08c820270a0350f58fa8c45",
+      "72ac4d95b8a07339dd6515315b0839558f9893ed",
+      "473129ae54206c1d2a1750376333844ac7ef1b9c"
+    ],
+    "patch": "nov30-33383-opencode-dedup-41330b58-72ac4d95.patch",
+    "patchSha256": "6dc60d7e37d04ab201d82adad56942e1ea3b563a2d04413f80df7d031cf62a5b",
+    "resultSha256": "d1be73901e64ce19324ad78c4e9867d33c7c343db53677cbd0aac4fc3cca03ac",
+    "reason": "Preserve targeted session lookup with the upstream rule that only the OpenCode v2 scanner indexes migrated sessions."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/messages/notices/NativeChatNoticeRow.fixture.tsx",
+    "blobs": [
+      "586cbddb6facfae3fa7e6a9b6bc5948b6c63e8ae",
+      "766d0a6505a18819175a5b155157c384cc731529",
+      "682d4bfedcc3e50a8c40edc19261f27dab64d3ab"
+    ],
+    "patch": "nov30-45437-notice-fixtures-1f481aa2-766d0a65.patch",
+    "patchSha256": "ff7b3dfdc8712573cf47d8a0643b259eea4fb98534933ae38e947f67050fea27",
+    "resultSha256": "752ffdb4d10756bdb3f8a3e1385c796fd8ad82009f540a60c4e27169ac777fd3",
+    "reason": "Preserve the upstream Antigravity CLI update states and the selected Claude stop-on-flagged-request fixtures."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/markdown/NativeChatMarkdown.tsx",
+    "blobs": [
+      "59a01f4369edc9ba9eaa608ef8ca1d2f96f2498b",
+      "8a9483d893db215755f753914336d07a88fc8423",
+      "9754f137b2404897114e94a0b987a09b80e70f9a"
+    ],
+    "patch": "nov30-49658-markdown-carousel-0bdd3925-8a9483d8.patch",
+    "patchSha256": "05fc903000353de82010fcb6716687ab77fd8c8c0dcadd6b811c04206edef1ae",
+    "resultSha256": "59e36015469cf53aa1b21f0a207037d0128eec8c2cd94fb2862222ec93bcec3f",
+    "reason": "Keep Codex document citations and route upstream Antigravity carousel images through the native chat renderer."
   }
 ]
