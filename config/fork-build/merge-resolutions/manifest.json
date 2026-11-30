@@ -3875,5 +3875,41 @@
     "patchSha256": "2cbbf0add134675b0b12d2ab5fcd9442848a0455431cea0152921eeda04f7731",
     "resultSha256": "38c76dd4bcf0252b72e8061552522dd92790401e00f260054b120a2e47175ca3",
     "reason": "Accept and default upstream host-owned terminal theme settings alongside the selected Claude flagged-request action for mixed-version clients."
+  },
+  {
+    "path": "src/main/ai-vault/scanners/opencode/session-scanner-opencode-sources.ts",
+    "blobs": [
+      "cdfae6fef3ba6eb2a02dd2941144dbfc978f39e1",
+      "b845cbff531f6bb0f43c97df41823aa7109a9cfc",
+      "dd42e7a07bec7e6329aea4bc8e85ee154b69362f"
+    ],
+    "patch": "nov30-33383-beta-database-581fc929-b845cbff.patch",
+    "patchSha256": "a68be715ef5fd4de98c83565f7c0a86761c559d763c90ac504151207f47a1d0a",
+    "resultSha256": "aeef63732489854a5abc43fea6e555e685d00d0f4104d7a0b6e1d4e9dfe9cd17",
+    "reason": "Keep exact selected-session lookup while applying upstream storage membership to shared and beta v2 databases and reserving beta files for the v2 listing."
+  },
+  {
+    "path": "src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-discovery.ts",
+    "blobs": [
+      "c6e398bdfba908ed7a391a1ad7d3fbe93172d1a0",
+      "d187a8a266eb213283c3207a5cd8235b1690b9f3",
+      "abe57f1c7e513c91e1a4c2eaaeea95b35c1cd127"
+    ],
+    "patch": "nov30-33383-beta-database-9197ca03-d187a8a2.patch",
+    "patchSha256": "5052a00b3d3adbba6e5d25b50d2b9296e3c03a398d93098e173ada76f3b64fdd",
+    "resultSha256": "7dfc3b5613087ece751f7a0eb1ee6eae667cd9d65da654fe0487e002c4b47ef6",
+    "reason": "Keep exact selected-session lookup while applying upstream storage membership to shared and beta v2 databases and reserving beta files for the v2 listing."
+  },
+  {
+    "path": "src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-list.ts",
+    "blobs": [
+      "cf6b2237d23815fea08c820270a0350f58fa8c45",
+      "d2ad3c0a13cc98876388c9d6273a7a48e1822b85",
+      "473129ae54206c1d2a1750376333844ac7ef1b9c"
+    ],
+    "patch": "nov30-33383-beta-database-41330b58-d2ad3c0a.patch",
+    "patchSha256": "2a1be17d28043184989ed34386ca9c4f7aaf23150a332edb11559830a79e4f47",
+    "resultSha256": "7a4574b9829b97ab07e37a487aa2e9df1a22115771a608244cd8df760a526df8",
+    "reason": "Keep exact selected-session lookup while applying upstream storage membership to shared and beta v2 databases and reserving beta files for the v2 listing."
   }
 ]

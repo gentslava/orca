@@ -12,20 +12,13 @@ index 7595f6df1cc..fc42d493baa 100644
    const rpc = new RpcDispatcher({
      runtime: rig.runtime,
 diff --git a/src/main/ai-vault/scanners/opencode/session-scanner-opencode-sources.test.ts b/src/main/ai-vault/scanners/opencode/session-scanner-opencode-sources.test.ts
-index e16d5ba585623f13ed48b6bf1254afa9cf5246e7..8566ebe849bec1f3ece0205851420dd608d9aec7 100644
+index e4ed1864b9873ef7a6d9d93875b4220cc523761e..872d1b50dd7a4bc3ec0ddd1e2fd50f9fd2b422d8 100644
 --- a/src/main/ai-vault/scanners/opencode/session-scanner-opencode-sources.test.ts
 +++ b/src/main/ai-vault/scanners/opencode/session-scanner-opencode-sources.test.ts
-@@ -1,4 +1,4 @@
--import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-+import { mkdir, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises'
- import { tmpdir } from 'node:os'
- import { join } from 'node:path'
- import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-@@ -95,3 +95,42 @@ test.each([
-     expect(listed).toEqual(expected)
-   }
- )
-+
+@@ -31,6 +31,45 @@ afterEach(async () => {
+   await rm(root, { recursive: true, force: true })
+ })
+ 
 +test('a selected legacy file outside the listing window stays hidden if stored in SQLite', async () => {
 +  const dbPath = join(root, 'opencode.db')
 +  writeOpenCodeSqliteDatabase(dbPath, [
@@ -64,3 +57,7 @@ index e16d5ba585623f13ed48b6bf1254afa9cf5246e7..8566ebe849bec1f3ece0205851420dd6
 +  expect(discovery?.files.map((file) => file.path)).toEqual([newerPath, `${dbPath}#ses_newer`])
 +  expect(discovery?.selectedFiles).toEqual([])
 +})
++
+ // #52576: two owners of one `<db>#<id>` key make every reconcile purge and re-index it.
+ test('a session copied into session_v2 is listed once, by OpenCode 2', async () => {
+   const dbPath = join(root, 'opencode.db')
