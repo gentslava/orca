@@ -3683,5 +3683,17 @@
     "patchSha256": "c2c16e9eb09c8117f914607ff6ac615cdc12bc3c86c49760c99a906f1d22765a",
     "resultSha256": "7374bf5aad858d8f61d55f98e9192047c53d6aaa375d1ea33c942295527dc0c7",
     "reason": "Preserve the upstream worker count and accessible command title cap while showing kind icons and honoring other-chats labels."
+  },
+  {
+    "path": "src/shared/agent-session/journal/agent-session-journal-types.ts",
+    "blobs": [
+      "6c8a1207fe396d3b91766dd8a2a7cde061d8d2ec",
+      "5c027574862db34b86effef25397ae2ed7fb3256",
+      "aecdeb0ae10e8322d837cecc14eea7f5b8190249"
+    ],
+    "patch": "refresh-d949-34895-845305d0-15f51067.patch",
+    "patchSha256": "15f51067d02b67e6e76ab05746bd285ad46485cb82a54939fab661d79d8e44b9",
+    "resultSha256": "b4e05eb7581b306af837c03ad19861f7e52a02d095ac4ab733108a5520c7601b",
+    "reason": "Use the upstream assignment lookup contract, documenting Claude's new tool-call reference on resume without changing producer identity."
   }
 ]
