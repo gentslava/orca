@@ -2762,3 +2762,25 @@ diff --git a/src/renderer/src/components/native-chat/NativeChatStructuredTranscr
                  expandSignal={false}
                  workingStartedAt={controller.workingStartedAt}
                  settledTurns={controller.settledTurns}
+diff --git a/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts b/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
+index 70134eeb67..cb78c86969 100644
+--- a/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
++++ b/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
+@@ -41,14 +41,13 @@ function channelOver(
+       adapter: { backgroundTaskStops: stops }
+     } as unknown as StructuredAgentSessionHostDeps,
+     sessions,
+-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: publish sends through `republishBackgroundTasks` only.
+-    { republishBackgroundTasks: republished } as unknown as AgentSessionSubscribers,
++    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the channel installs its read hook and publishes through this spy.
++    { hooks: {}, republishBackgroundTasks: republished } as unknown as AgentSessionSubscribers,
+     async () => {
+       throw new Error('not opened here')
+     },
+     async () => null,
+-    children,
+-    incomplete
++    { readChildWork: children, childWorkIncomplete: incomplete }
+   )
+   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the map reads only the journal's commit observer and the session's provider.
+   const session = {
