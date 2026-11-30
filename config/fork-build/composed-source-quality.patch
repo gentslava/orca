@@ -2730,3 +2730,35 @@ index b4661cc1d7..115e9e0a6c 100644
        ...sanitizedUpdates.notifications
      }),
      ...(mergedTelemetry !== undefined ? { telemetry: mergedTelemetry } : {})
+diff --git a/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts b/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
+index dc9abd99c6..624c4ed990 100644
+--- a/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
++++ b/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
+@@ -1,7 +1,7 @@
+ import { describe, expect, it } from 'vitest'
+ import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+ import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+-import { nativeChatSubagentHandoff } from './native-chat-subagent-handoff'
++import { nativeChatSubagentHandoff } from '../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-handoff'
+ 
+ const initialCall: AgentJournalRenderItem = {
+   itemId: 'initial-call',
+diff --git a/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx b/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
+--- a/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
++++ b/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
+@@ -40,6 +40,7 @@
+   | 'subagentRoster'
+   | 'railOutline'
+   | 'isWorking'
++  | 'runningTurnId'
+   | 'expandSignal'
+   | 'workingStartedAt'
+   | 'settledTurns'
+@@ -83,6 +84,7 @@
+                 subagentRoster={controller.subagentRoster}
+                 railOutline={controller.railOutline}
+                 isWorking={controller.isWorking}
++                runningTurnId={controller.turnId}
+                 expandSignal={false}
+                 workingStartedAt={controller.workingStartedAt}
+                 settledTurns={controller.settledTurns}

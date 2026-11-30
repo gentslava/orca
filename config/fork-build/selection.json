@@ -11,6 +11,10 @@
   ],
   "include": [
     {
+      "number": 52979,
+      "reason": "Keep the original Claude subagent assignment visible after a resume while the current run supplies its reply."
+    },
+    {
       "number": 52575,
       "reason": "Keep each Codex viewed image stable when filenames are reused. Apply the temporary-storage compatibility patch alongside the scratch separation from 42410."
     },
@@ -447,10 +451,6 @@
     "39918": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/cli-chat-close-39918"
-    },
-    "40298": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-rename-host-40298"
     },
     "41578": {
       "repository": "gentslava/orca",

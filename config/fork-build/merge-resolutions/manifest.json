@@ -3611,5 +3611,41 @@
     "patchSha256": "67f76fade82a0d97e44b2a62f2b28e8ed641cdabffa2cadd44c7f59416f138c4",
     "resultSha256": "c846faa77bad0e92a507fd1811f8bbdb6b995f8aa401b784e75dfcb5b4ff5d23",
     "reason": "Keep Antigravity quota and account methods while admitting the upstream command-detail RPC and fork foreground-task RPC."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockPill.tsx",
+    "blobs": [
+      "013248dbf8767ab144f86b094c4904570f208ed3",
+      "55d75405abaa735c0d6a5d71be23b7ed3e4d0b2b",
+      "2135e186f49cc8835607f0ecee9e2164ed3fff17"
+    ],
+    "patch": "refresh-4f37-48762-6015b5a7-5f439e69.patch",
+    "patchSha256": "5f439e69c583a5824891a83bc136029cba0dd95e8f14f08c12601294d3ae9a0e",
+    "resultSha256": "d1c6ba355838a0b0c06fff059803ed982da12d7e63c6dc6b00674c42ff0f3765",
+    "reason": "Retain the visible command and agent kind icons and their accessible names with upstream worker-dock motion and the explicit ariaLabel override."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatMessageList.tsx",
+    "blobs": [
+      "7ea536fb68a9b484609def105c3656df65308ab9",
+      "92f780e38cec7b9cd57ed4576c2cdfd29b1e1a5c",
+      "0cbe78f74306340464aeda3b5bd5f71b37ece25b"
+    ],
+    "patch": "refresh-1aab-33576-8207d6bb-cd63560f.patch",
+    "patchSha256": "cd63560fd1a5058a8cd0f0e58a41cd4de376b7bd7910b8cc98681ff3fdc77aac",
+    "resultSha256": "56ad51d6a3b4d083d23cee884adc0234d97823258182aa685443c491b83c4ef4",
+    "reason": "Preserve upstream opening-turn activity suppression with the selected extracted message-list types."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "0252ae9348c559cccb5a41db13b1e08e21b9bfce",
+      "d10919cc3934fcf32017688d144d169bff935585",
+      "ed28a7ffcd5b5b8659d3f746b8e79ac5ff135a4a"
+    ],
+    "patch": "refresh-1aab-34895-1d7a4539-37885f11.patch",
+    "patchSha256": "37885f11861b30921229097d78e2249d745ac358d5e7b3780c1a9dbeb3f5793b",
+    "resultSha256": "d0a052028e6908f6c388cfb38c531df3c35d247acf6dc80724fb3877a724cad6",
+    "reason": "Keep the selected structured transcript wrapper. It forwards the current turn ID to preserve upstream opening-turn activity suppression."
   }
 ]
