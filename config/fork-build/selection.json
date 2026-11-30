@@ -11,6 +11,10 @@
   ],
   "include": [
     {
+      "number": 53154,
+      "reason": "Recover the same folder workspace, chats and terminal access when its original Git checkout has moved into a child directory. Keep damaged or unavailable Git registrations intact."
+    },
+    {
       "number": 52979,
       "reason": "Keep the original Claude subagent assignment visible after a resume while the current run supplies its reply."
     },
