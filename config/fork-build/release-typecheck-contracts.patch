@@ -1111,10 +1111,11 @@ index ea75c5feda..009337cca6 100644
    }
 diff --git a/src/main/runtime/rpc/methods/lazy-account-rpc-method-groups.ts b/src/main/runtime/rpc/methods/lazy-account-rpc-method-groups.ts
 new file mode 100644
-index 0000000..92ea1a5
+index 0000000000..23fa5ca55a
 --- /dev/null
 +++ b/src/main/runtime/rpc/methods/lazy-account-rpc-method-groups.ts
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,33 @@
++import { ACCOUNT_STREAMING_METHOD_NAMES } from './accounts/account-streaming-method-names'
 +import { prefixRpcMethodGroup, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
 +
 +export const LAZY_ACCOUNT_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
@@ -1139,7 +1140,7 @@ index 0000000..92ea1a5
 +        ...USAGE_CREDENTIAL_METHODS
 +      ]
 +    },
-+    { streamingNames: ['accounts.subscribe', 'accounts.antigravityChatSignInSubscribe'] }
++    { streamingNames: ACCOUNT_STREAMING_METHOD_NAMES }
 +  ),
 +  prefixRpcMethodGroup(
 +    ['orcaAccount.'],
@@ -1148,10 +1149,13 @@ index 0000000..92ea1a5
 +  )
 +]
 diff --git a/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts b/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
-index 2474d41..65ed811 100644
+index 697117eac7..65ed8115e3 100644
 --- a/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
 +++ b/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
-@@ -3,6 +3,7 @@ import { AUTO_NAME_RPC_METHODS } from '../../../../shared/worktree/branch-auto-r
+@@ -1,9 +1,9 @@
+ import { ORCAD_TERMINAL_CENSUS_METHOD } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+-import { ACCOUNT_STREAMING_METHOD_NAMES } from './accounts/account-streaming-method-names'
+ import { AUTO_NAME_RPC_METHODS } from '../../../../shared/worktree/branch-auto-rename-attempt'
  import { AGENT_SESSION_AGENTS_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-registered-agents'
  import { AGENT_SESSION_AVAILABILITY_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-agent-availability'
  import { prefixRpcMethodGroup, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
@@ -1159,7 +1163,7 @@ index 2474d41..65ed811 100644
  import { LAZY_BROWSER_RPC_METHOD_GROUPS } from './lazy-browser-rpc-method-groups'
  import { LAZY_HOST_RPC_METHOD_GROUPS } from './lazy-host-rpc-method-groups'
  import { LAZY_INTEGRATION_RPC_METHOD_GROUPS } from './lazy-integration-rpc-method-groups'
-@@ -109,24 +110,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
+@@ -110,24 +110,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
      }
    ),
    ...LAZY_BROWSER_RPC_METHOD_GROUPS,
@@ -1174,7 +1178,7 @@ index 2474d41..65ed811 100644
 -        ])
 -      return [...ACCOUNT_METHODS, ...ANTIGRAVITY_ACCOUNT_METHODS, ...USAGE_CREDENTIAL_METHODS]
 -    },
--    { streamingNames: ['accounts.subscribe', 'accounts.antigravityChatSignInSubscribe'] }
+-    { streamingNames: ACCOUNT_STREAMING_METHOD_NAMES }
 -  ),
 -  prefixRpcMethodGroup(
 -    ['orcaAccount.'],
@@ -1185,7 +1189,7 @@ index 2474d41..65ed811 100644
    prefixRpcMethodGroup(
      ['github.'],
      async () => (await import('./source-control/github/github')).GITHUB_METHODS
-@@ -135,10 +119,13 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
+@@ -136,10 +119,13 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
      ['stats.'],
      async () => (await import('./host-management/stats')).STATS_METHODS
    ),
