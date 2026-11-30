@@ -3971,5 +3971,17 @@
     "patchSha256": "cdd7cc00f64a989fd6848954d70c9419d8c57f9b81af2274d7858ffb01f9a384",
     "resultSha256": "dfadaadd34cb36226b3e53db6f221be10ae9eb274ea8c06b015093037a762bc3",
     "reason": "Retain remembered history folds, opening-turn suppression, hidden bot answers, and visible child/Antigravity notices while composing upstream usage cards."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/viewport/virtualization/use-native-chat-transcript-window.ts",
+    "blobs": [
+      "2287e6fd1a16230e7ddd64169621ba5ecc4ef384",
+      "2428a6b94a7933341c45359d375755c0acee2753",
+      "7371cea8f453bdbda4fcfa8186c3bb093c94203b"
+    ],
+    "patch": "nov30-33576-fallback-anchor-7f60e523-2428a6b9.patch",
+    "patchSha256": "1c21abc8ffa481d1d6606b2e7318b2a5fd406447e17e27bdc660bd310254d790",
+    "resultSha256": "8babfbcd7016b073a1d0b8f4ee33802176cae58e176c1e471277b304e3fa6648",
+    "reason": "Preserve the upstream fallback anchor for folded rows together with selection 33576 stable keys and prepend compensation when loading older history."
   }
 ]
