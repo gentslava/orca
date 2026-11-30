@@ -3719,5 +3719,29 @@
     "patchSha256": "67f76fade82a0d97e44b2a62f2b28e8ed641cdabffa2cadd44c7f59416f138c4",
     "resultSha256": "81fe76e4dc775a61d52da48b747ff5b7d76f7fa4e632bd2744aa1d777b411735",
     "reason": "Keep the official CLI quota RPCs, upstream Antigravity login handling, command details and selected task controls in the generated catalog."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "814e6802b0ba437cbe5bdcebdfcbfc85cffba5d9",
+      "54012bde75b11840fc62ae1930e73147c4b2caa7",
+      "9ed8aac799452f49b065a92948848456890dec6a"
+    ],
+    "patch": "nov30-38963-speech-delete-rpc-54012bde.patch",
+    "patchSha256": "148d772f4c29970a3d90ca30c9926f8593d9a9de9559af1328e1ad01689a06e0",
+    "resultSha256": "c9c42ab3bb59732b50b1f1239701d3d7ee5238daebcf1c846ffd9638c9e8a6fc",
+    "reason": "Register the upstream background-command details alongside the fork's foreground/background task controls while preserving the upstream speech-model deletion schema."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "46a0ba6dd460df6723f6cd4d179f4a68f5392189",
+      "f579c79f0b1c42de4917caf39e74800957ed2509",
+      "e949b0324caf051233641ab7a6fc92965245df86"
+    ],
+    "patch": "nov30-antigravity-cli-quota-speech-delete-rpc-f579c79f.patch",
+    "patchSha256": "1ba8ef1de13fe3c896dec9d08ac16db7a8c4b67e9934cf79ae1c54c5716af0fb",
+    "resultSha256": "c5534e94e75617739852a5afb8962fd0f9079e6b538d0e6a13fa3f315927ae62",
+    "reason": "Keep the official CLI quota RPCs, upstream Antigravity login handling, command details and selected task controls in the generated catalog while preserving the upstream speech-model deletion schema."
   }
 ]
