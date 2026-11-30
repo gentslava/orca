@@ -73,3 +73,7 @@ state. The combined account RPC group uses upstream's streaming method list.
 
 On upstream `f11dc4e527ee`, the status bar visibility menu keeps the host-scoped
 quota controls alongside upstream's Plugins action.
+
+On upstream `f91f2515a029`, mobile keeps working bots visible in the capped
+list. The upstream extraction keeps the raw list complete and fits the
+source budget, so the fork's two list assembly hunks are retired.
