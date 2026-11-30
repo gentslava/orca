@@ -2743,9 +2743,27 @@ index f15141dace..89e8f29c08 100644
  const childRow = (
    itemId: string,
 diff --git a/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx b/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
+index 9a13fe6e03a04a3d3746e980aeb228f9d34c7849..d2f1f3ab57af22b370a809690f5cc5703085c8e1 100644
 --- a/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
 +++ b/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
-@@ -40,6 +40,7 @@
+@@ -4,7 +4,7 @@
+ } from './worker-approvals/NativeChatWorkerApprovals'
+ import { NativeChatSessionChildren } from './NativeChatSessionChildren'
+ import type { NativeChatStructuredViewProps } from './native-chat-view-types'
+-import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
++import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
+ import type { ComponentProps, ReactNode, Ref } from 'react'
+ import { NativeChatAntigravityAuthProvider } from './antigravity-auth/native-chat-antigravity-auth'
+ import { NativeChatSlackMirrorContext } from './slack-mirror/native-chat-slack-mirror'
+@@ -22,7 +22,6 @@
+ 
+ export function NativeChatStructuredTranscript({
+   pane,
+-  directory,
+   controller,
+   chat,
+   continuation,
+@@ -40,14 +39,14 @@
    | 'subagentRoster'
    | 'railOutline'
    | 'isWorking'
@@ -2753,7 +2771,31 @@ diff --git a/src/renderer/src/components/native-chat/NativeChatStructuredTranscr
    | 'expandSignal'
    | 'workingStartedAt'
    | 'settledTurns'
-@@ -83,6 +84,7 @@
+   | 'turnActivity'
+   | 'timedRows'
+ > & {
+-  pane: ComponentProps<typeof NativeChatUsageLimitActionsProvider>['pane']
+-  directory: ComponentProps<typeof NativeChatUsageLimitActionsProvider>['directory']
++  pane: Omit<NativeChatStructuredViewProps, 'mode'>
+   controller: ReturnType<typeof useStructuredAgentSession>
+   chat: ComponentProps<typeof NativeChatRowActionsProvider>['chat']
+   continuation: ReturnType<typeof useNativeChatInterruptedContinuation>['view']
+@@ -57,13 +56,7 @@
+ }): React.JSX.Element {
+   return (
+     <NativeChatRowActionsProvider pane={pane} chat={chat} forks={forks}>
+-      <NativeChatUsageLimitActionsProvider
+-        recovery={controller}
+-        pane={pane}
+-        directory={directory}
+-        messages={controller.messages}
+-        view={continuation}
+-      >
++      <NativeChatOrcaStopContext.Provider value={continuation}>
+         <NativeChatHostSetupContext.Provider value={setup}>
+           <NativeChatWorkerApprovalTimeline
+             party={nativeChatWorkerApprovalParty(pane)}
+@@ -83,6 +76,7 @@
                  subagentRoster={controller.subagentRoster}
                  railOutline={controller.railOutline}
                  isWorking={controller.isWorking}
@@ -2761,6 +2803,15 @@ diff --git a/src/renderer/src/components/native-chat/NativeChatStructuredTranscr
                  expandSignal={false}
                  workingStartedAt={controller.workingStartedAt}
                  settledTurns={controller.settledTurns}
+@@ -91,7 +85,7 @@
+             )}
+           </NativeChatWorkerApprovalTimeline>
+         </NativeChatHostSetupContext.Provider>
+-      </NativeChatUsageLimitActionsProvider>
++      </NativeChatOrcaStopContext.Provider>
+     </NativeChatRowActionsProvider>
+   )
+ }
 diff --git a/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts b/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
 index 70134eeb67..cb78c86969 100644
 --- a/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
@@ -2883,3 +2934,27 @@ index 8485e2a32e98f3d40c85e95c477c3324c29ff089..bf87e332a5a32e0f3e78d22a8a795a22
  2 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-wsl-client.ts
  1 src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-open.ts
  1 src/main/ai-vault/session-handoff-snapshot.ts
+diff --git a/src/renderer/src/components/native-chat/native-chat-message-list-props.ts b/src/renderer/src/components/native-chat/native-chat-message-list-props.ts
+index d9762b2d219f8f4e60053618d50f1d6a92fd301d..d920b4786249757808c9e3c8ba762743de0f39bd 100644
+--- a/src/renderer/src/components/native-chat/native-chat-message-list-props.ts
++++ b/src/renderer/src/components/native-chat/native-chat-message-list-props.ts
+@@ -25,6 +25,7 @@
+   botHome?: NativeChatBotKickoffView
+   ref?: Parameters<typeof useNativeChatMessageListHandle>[0]
+   session: NativeChatLiveSession
++  usageLimitInTranscript?: boolean
+   structuredAttachments?: boolean
+   journalItems?: readonly AgentJournalRenderItem[]
+   /** With the items, what places each row in its turn (structured lane). */
+diff --git a/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx b/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
+index 20ec9591d735a5b9c533fa77b596d265bd0616d6..87bd2a16e4b3b2b53c4b2519636dfdd05acb0dea 100644
+--- a/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
++++ b/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
+@@ -132,6 +132,7 @@
+               <NativeChatMessageList
+                 ref={messageListRef}
+                 session={session}
++                usageLimitInTranscript
+                 subagentRoster={roster}
+                 journalItems={journal?.items}
+                 journalSubmissions={journal?.submissions}
