@@ -3671,5 +3671,17 @@
     "patchSha256": "d05f2b5e144a6f9f61033e49cefffbb6270addc034a599a6be2bdd4ee57fd218",
     "resultSha256": "fdc2b60f83c125eb054024674f922ba5ad0f01b500b53a0725a63d0de109bb2d",
     "reason": "Keep both generated registrations for upstream command details and selected background-task control with the current upstream RPC catalog."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockPill.tsx",
+    "blobs": [
+      "013248dbf8767ab144f86b094c4904570f208ed3",
+      "98b6d8fd89923eb3f2257212ac1579eb98fd6a2d",
+      "2135e186f49cc8835607f0ecee9e2164ed3fff17"
+    ],
+    "patch": "refresh-c65c-48762-6015b5a7-8d517b33.patch",
+    "patchSha256": "8d517b33e6e6476e51072df9ab4b3c2966d2e3177405eed23d1a454b765c5d91",
+    "resultSha256": "381aabe8a337f209766197af13daa4d62d418a87a81d8cec225fcbf37c21c32f",
+    "reason": "Render the upstream folded worker count and retain command/agent kind icons, visible-first accessible names and explicit other-chats labels."
   }
 ]
