@@ -2852,3 +2852,21 @@ index ee472cdbb3455fa45a6305dd4ff70a920df0e152..9ad9dd2c60ecb4ed15133259a829bc91
                ]
              }
              // A version reader owns work too; retain admission until it drains after cancellation.
+diff --git a/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts b/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
+index 7efbdb2eb88a135c9e6cd44a9617039d4883f5de..4c73aaa127534202880aa7217dca16e76152bc61 100644
+--- a/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
++++ b/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
+@@ -255,11 +255,8 @@ export async function readNativeChatForHost(
+   request: Omit<OpenCodeNativeChatReadRequest, 'id'>,
+   signal?: AbortSignal
+ ) {
+-  const wsl = openCodeWslPath(request.dbPath)
+-  const client = wsl
+-    ? await openCodeWslClient(wsl.distro, request.dbPath, signal)
+-    : await getNativeOpenCodeSqliteClient()
+-  return client.readNativeChat({ ...request, dbPath: wsl?.linuxPath ?? request.dbPath }, signal)
++  const { client, readerDbPath } = await openCodeClientForDb(request.dbPath, signal)
++  return client.readNativeChat({ ...request, dbPath: readerDbPath }, signal)
+ }
+ 
+ export async function readOpenCodeTranscriptPageViaWorker(
