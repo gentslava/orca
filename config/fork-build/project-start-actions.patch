@@ -101,7 +101,7 @@ index ab703eafd1..85c2e6ec46 100644
          policy['managed-browser'].state === 'enabled',
          policy['mobile-emulator'].state === 'enabled'
 diff --git a/src/renderer/src/components/tab-group/TabGroupPanel.tsx b/src/renderer/src/components/tab-group/TabGroupPanel.tsx
-index f27edbc8c7..e9269c8ae3 100644
+index 780dd94b47..a09dcb6b52 100644
 --- a/src/renderer/src/components/tab-group/TabGroupPanel.tsx
 +++ b/src/renderer/src/components/tab-group/TabGroupPanel.tsx
 @@ -8,7 +8,14 @@ import { TabBarQuickCommandsButton } from '../tab-bar/quick-commands/TabBarQuick
@@ -154,7 +154,7 @@ index f27edbc8c7..e9269c8ae3 100644
        onNewTerminalTab={commands.newTerminalTab}
        onNewTerminalWithShell={commands.newTerminalWithShell}
        onNewBrowserTab={commands.newBrowserTab}
-@@ -366,14 +364,17 @@ export default function TabGroupPanel({
+@@ -368,14 +366,17 @@ export default function TabGroupPanel({
          className="relative flex-1 min-h-0 overflow-hidden"
          style={bodyAnchorStyle}
        >
@@ -177,7 +177,7 @@ index f27edbc8c7..e9269c8ae3 100644
 +          groupId,
 +          commands
 +        )}
-         {activeTab && toVisibleTabType(activeTab.contentType) === 'editor' && (
+         {isVisible && activeTab && toVisibleTabType(activeTab.contentType) === 'editor' && (
            // Why: capture the drop before Monaco so the file opens as a tab here.
            <div ref={attachEditorFileDropOwner} className="absolute inset-0 flex min-h-0 min-w-0">
 diff --git a/src/renderer/src/components/tab-group/workspace-model/tab-group-visible-id.ts b/src/renderer/src/components/tab-group/workspace-model/tab-group-visible-id.ts
