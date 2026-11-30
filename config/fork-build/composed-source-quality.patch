@@ -2783,3 +2783,16 @@ index 70134eeb67..cb78c86969 100644
    )
    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the map reads only the journal's commit observer and the session's provider.
    const session = {
+diff --git a/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts b/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
+index 7bb239c0f1..de131ec5c4 100644
+--- a/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
++++ b/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
+@@ -7,6 +7,8 @@ import { createMobileRpcSurfaceRuntime } from './runtime-rpc-mobile-method-allow
+ import { connectPhone } from '../../mobile-desktop-relay/mobile-desktop-relay-phone.test-fixture'
+ 
+ it('lets a paired phone read the project name on its workspace host', async () => {
++  // Keep the cold RPC module import outside the phone's reply wait.
++  await import('../methods/projects/repo')
+   const path = mkdtempSync(join(tmpdir(), 'orca-mobile-project-name-'))
+   const { runtime } = createMobileRpcSurfaceRuntime()
+   Object.assign(runtime, {
