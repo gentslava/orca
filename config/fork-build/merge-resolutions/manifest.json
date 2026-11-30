@@ -4019,5 +4019,17 @@
     "patchSha256": "9a4a237116e3349ff8a6766e85945e95c7eaa796f583b8a9a13b136ca74a45e1",
     "resultSha256": "38ee3f18dd0433e1b684acf144312b0cf2e76d301ad1c06fb20c5ee641bacf58",
     "reason": "Restore distinct command and agent icons while preserving the upstream stationary pill, expandable panel, and whole-row task navigation."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/viewport/virtualization/native-chat-row-height-estimate.ts",
+    "blobs": [
+      "c378094751ffde192d041975a21b797dd18d12b8",
+      "6eb9b7ebfb6afd0235dfc1cf553c1ae70e3c4e1e",
+      "ee14782fe7628451239fe10c0be91a2f11b00958"
+    ],
+    "patch": "nov30-43124-collapsed-turn-diff-a3c15e64-6eb9b7eb.patch",
+    "patchSha256": "d117b7499cda9f66ba809aee963d4e3ea9cb2816fccf9a8185d346dd70896553",
+    "resultSha256": "917a2fed082245279eec9af3c53f5ec253f0c85ebd913bbbdc005807bb5fc30f",
+    "reason": "Estimate only the visible summary header before the diff disclosure opens. Expanded lists use upstream overflow rules and are measured by the transcript virtualizer."
   }
 ]
