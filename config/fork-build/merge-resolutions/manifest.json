@@ -3503,5 +3503,29 @@
     "patchSha256": "201edf1dec6eb5abed7ade2651d0bbdc1b0658a0674065a97199fc37ff59ae6b",
     "resultSha256": "353b9c865a1538797f15b097d6b4905bcb4b24bd1633261a317570faa31ad62e",
     "reason": "Keep both live login and quota RPC parameters with the updated upstream method catalog."
+  },
+  {
+    "path": "src/main/backend-desktop/backend-desktop-capabilities.ts",
+    "blobs": [
+      "478751677c077c65a149ead51727e34f23612478",
+      "3411330e6692a0092450c7948895487ce01c4efb",
+      "9fd339e41523279d378c4d70aec4c38087ebe674"
+    ],
+    "patch": "refresh-047a-33371-87a5b3ab-ed8a7a3c.patch",
+    "patchSha256": "ed8a7a3c054d033717abfc3f20a9c93cb0e7ac2ac65b2f607331a8b108400c60",
+    "resultSha256": "809ebd0c92f7fad205aa03d173be8dc84812b3fcbc85887db01b35bbfdad4316",
+    "reason": "Preserve account-attributed usage routes alongside resolution of renderer pages from the main bundle."
+  },
+  {
+    "path": "mobile/src/host-screen/use-host-screen-controller.ts",
+    "blobs": [
+      "e6c3bdbd3833b2cb9e582fbdaf963279bc7e3e67",
+      "dfdb5efc5b285bcc4472f674c18c4b107578a882",
+      "c3c20f3a1726a139169e04155e99d7c8ace13033"
+    ],
+    "patch": "refresh-b741-33502-bbedafb0-161eac51.patch",
+    "patchSha256": "161eac51741850ab5ab8b0c4826168081020ff69bc144fb6a2345c7d035a9c17",
+    "resultSha256": "4922600c6847f15825288a09dfe3408f9249067b8a4fb188ec6b51dd33b5da5d",
+    "reason": "Keep personal project order and the upstream mobile host connection recovery status in the shared controller."
   }
 ]

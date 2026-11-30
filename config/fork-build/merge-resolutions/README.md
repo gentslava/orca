@@ -83,3 +83,9 @@ load and preserves optional account history. Cache reads retain recoverable
 data and shutdown settles pending scans. The worker role and flagged-request
 settings coexist with upstream's workspace chat retention controls, and the
 generated RPC catalog keeps the quota methods.
+
+On upstream `047ae694e98a`, desktop usage routes retain account attribution
+while renderer documents resolve from the main bundle.
+
+On upstream `b741fd7dc753`, the mobile host controller keeps personal
+project order and upstream's Relay connection recovery state.
