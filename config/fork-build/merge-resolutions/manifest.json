@@ -3839,5 +3839,29 @@
     "patchSha256": "5219684df4884e3ef3cad3764db80fa234cbb82b64b14516d7d51751fb1a6609",
     "resultSha256": "4f5d6b7fd5eb779e4699947e0864fee31004691ed7353270055ed92d95430337",
     "reason": "Keep upstream journal-backed ACP discovery and storage routing alongside fork project history, local ownership filtering, and delayed subagent indexing."
+  },
+  {
+    "path": "src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-discovery.ts",
+    "blobs": [
+      "c6e398bdfba908ed7a391a1ad7d3fbe93172d1a0",
+      "68d639b28153a3c16a08a15606c36115bf0c97b9",
+      "abe57f1c7e513c91e1a4c2eaaeea95b35c1cd127"
+    ],
+    "patch": "nov30-33383-legacy-membership-9197ca03-68d639b2.patch",
+    "patchSha256": "ee8c64ad5d299bbfacb2be778c0336fece942aba84e8409bc5ffaaf598097275",
+    "resultSha256": "a3a36c30ed4625ede97f60860e22dc05b27882fb541afc1d3de8b3ced7b62573",
+    "reason": "Keep exact selected-session lookup and OpenCode v1/v2 ownership while checking all legacy candidates against stored SQLite identities, including selections outside the listing window."
+  },
+  {
+    "path": "src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-list.ts",
+    "blobs": [
+      "cf6b2237d23815fea08c820270a0350f58fa8c45",
+      "242d2e420d2a6ff92f309397d2dd1801a67caed5",
+      "473129ae54206c1d2a1750376333844ac7ef1b9c"
+    ],
+    "patch": "nov30-33383-legacy-membership-41330b58-242d2e42.patch",
+    "patchSha256": "a79da063637c6f0b423a5f0a772e97d1fab9c36e6dc7a35d78b798e91b1d85f0",
+    "resultSha256": "d7394469cc6a6b82e0c832c3ebe8318341715d7f7722db820f33e2eb5ab506de",
+    "reason": "Keep exact selected-session lookup and OpenCode v1/v2 ownership while checking all legacy candidates against stored SQLite identities, including selections outside the listing window."
   }
 ]
