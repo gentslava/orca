@@ -70,3 +70,6 @@ no longer needs the old visible-card projection in the source-quality patch.
 On upstream `0050f4ac3283`, the Antigravity quota feature keeps its account
 fingerprint and background refresh control alongside the upstream live login
 state. The combined account RPC group uses upstream's streaming method list.
+
+On upstream `f11dc4e527ee`, the status bar visibility menu keeps the host-scoped
+quota controls alongside upstream's Plugins action.

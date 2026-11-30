@@ -3431,5 +3431,17 @@
     "patchSha256": "09604fd35a1c185e8712663e7776b78133a1d20c29b8cbc04eee5a4ead07a043",
     "resultSha256": "52e4de417ed0441bffcbb500cdb01751772e6c9f552eb60bde08966d89f11c0d",
     "reason": "Keep the usage login fingerprint and current account saving options within the existing source size gate."
+  },
+  {
+    "path": "src/renderer/src/components/status-bar/composition/StatusBarVisibilityMenu.tsx",
+    "blobs": [
+      "a10d331a47239e44ee02decf248545ce0b3cc795",
+      "1a997e299a95c1184b8289ab1ab32ca82be41e6e",
+      "1df828544a748b700a8e68b550db287b69cb3ea1"
+    ],
+    "patch": "refresh-f11d-antigravity-cli-quota-03ffb7b9-614e03c3.patch",
+    "patchSha256": "614e03c36eca59a3cb9bb6e0a11873d7957d5907103c014a3e48dff569479d93",
+    "resultSha256": "ab7035b6084a64949bca2308210e7a632900c63c509408f353682dc7f937ad10",
+    "reason": "Keep the host-scoped quota control when upstream adds the Plugins shortcut to the status bar menu."
   }
 ]
