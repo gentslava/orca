@@ -2824,3 +2824,62 @@ index 5a4480d3d9..53c63f9be2 100644
    const showSsh = statusBarItems.includes('ssh')
    const showResourceUsage = statusBarItems.includes('resource-usage')
    const showPorts = statusBarItems.includes('ports')
+diff --git a/src/main/acp/discovery/acp-at-rest-commands.ts b/src/main/acp/discovery/acp-at-rest-commands.ts
+index ee472cdbb3455fa45a6305dd4ff70a920df0e152..9ad9dd2c60ecb4ed15133259a829bc918d41ad00 100644
+--- a/src/main/acp/discovery/acp-at-rest-commands.ts
++++ b/src/main/acp/discovery/acp-at-rest-commands.ts
+@@ -12,11 +12,7 @@ import type { ProviderProcessLaunch } from '../../provider-process/provider-proc
+ import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+ import { ORCA_AGENT_SESSION_CALLER_ENV_KEYS } from '../../ipc/pty/host-env/spawn-env-keys'
+ import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
+-import {
+-  LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
+-  NATIVE_CHAT_SCRATCH_DIR_ENV,
+-  NATIVE_CHAT_TEMP_DIR_ENV
+-} from '../../native-chat/conversation-files/native-chat-visuals-delivery'
++import { nativeChatVisualsInheritedEnvToDelete } from '../../native-chat/conversation-files/native-chat-visuals-delivery'
+ import { acpListingDependsOnRelease, acpModelListingForRelease } from './acp-model-discovery-policy'
+ import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
+ import {
+@@ -151,9 +147,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
+                 ...STRUCTURED_CHILD_ENV_TO_DELETE,
+                 ...ORCA_AGENT_SESSION_CALLER_ENV_KEYS,
+                 ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV,
+-                NATIVE_CHAT_SCRATCH_DIR_ENV,
+-                NATIVE_CHAT_TEMP_DIR_ENV,
+-                LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
++                ...nativeChatVisualsInheritedEnvToDelete(null)
+               ]
+             }
+             // A version reader owns work too; retain admission until it drains after cancellation.
+diff --git a/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts b/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
+index 7efbdb2eb88a135c9e6cd44a9617039d4883f5de..4c73aaa127534202880aa7217dca16e76152bc61 100644
+--- a/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
++++ b/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
+@@ -255,11 +255,8 @@ export async function readNativeChatForHost(
+   request: Omit<OpenCodeNativeChatReadRequest, 'id'>,
+   signal?: AbortSignal
+ ) {
+-  const wsl = openCodeWslPath(request.dbPath)
+-  const client = wsl
+-    ? await openCodeWslClient(wsl.distro, request.dbPath, signal)
+-    : await getNativeOpenCodeSqliteClient()
+-  return client.readNativeChat({ ...request, dbPath: wsl?.linuxPath ?? request.dbPath }, signal)
++  const { client, readerDbPath } = await openCodeClientForDb(request.dbPath, signal)
++  return client.readNativeChat({ ...request, dbPath: readerDbPath }, signal)
+ }
+ 
+ export async function readOpenCodeTranscriptPageViaWorker(
+diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
+index 8485e2a32e98f3d40c85e95c477c3324c29ff089..bf87e332a5a32e0f3e78d22a8a795a22174f0b24 100644
+--- a/config/main-blocking-helper-baseline.txt
++++ b/config/main-blocking-helper-baseline.txt
+@@ -51,7 +51,7 @@
+ 1 src/main/ai-vault/scanners/hermes/session-scanner-hermes-sources.ts
+ 1 src/main/ai-vault/scanners/omp/omp-session-root.ts
+ 1 src/main/ai-vault/scanners/opencode/reader-transport/opencode-wsl-runtime-preparation.ts
+-5 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
++4 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
+ 2 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-wsl-client.ts
+ 1 src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-open.ts
+ 1 src/main/ai-vault/session-handoff-snapshot.ts
