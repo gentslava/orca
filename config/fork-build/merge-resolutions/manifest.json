@@ -3443,5 +3443,65 @@
     "patchSha256": "614e03c36eca59a3cb9bb6e0a11873d7957d5907103c014a3e48dff569479d93",
     "resultSha256": "ab7035b6084a64949bca2308210e7a632900c63c509408f353682dc7f937ad10",
     "reason": "Keep the host-scoped quota control when upstream adds the Plugins shortcut to the status bar menu."
+  },
+  {
+    "path": "src/shared/settings/global-settings-base.ts",
+    "blobs": [
+      "ac8be93d5213d20243dbbb2fbd32e0656d4ca3d6",
+      "0f6c671b7fdf2f202a0b565e6ad3a7632ab7c6a7",
+      "04185c673b4ee5c456a65d0d105a932edf2f060d"
+    ],
+    "patch": "refresh-7ee4-33369-022f7028-f556e0d5.patch",
+    "patchSha256": "f556e0d5e1393fdc2a56e01d117aac447f12de7b72ac8c0eaa9ad2d23b7c22cf",
+    "resultSha256": "497156cfc128ce6457384fa4ce646b31eb29626e3256c0143782a8ead3a771ec",
+    "reason": "Preserve worker role preferences with upstream workspace chat history retention settings."
+  },
+  {
+    "path": "src/main/backend/usage-service.ts",
+    "blobs": [
+      "e272b83dd8bb6e7783e934d5e360801880019c1d",
+      "df355b0550c25e10dceba587867b33a40bb4f0c0",
+      "6095c196a349060ea472b7930133c193df6aafc6"
+    ],
+    "patch": "refresh-7ee4-33371-6580f027-7d695138.patch",
+    "patchSha256": "7d695138f94bf7ed75203e727c3e51b4557b5b9f73db93b567f3d0a76a86ca32",
+    "resultSha256": "915355b5373c6434deea52bbb861f6ca4e7ae6fb39097119002ad62554dee72c",
+    "reason": "Wait for the upstream lazy load before reading the selected account usage history projection."
+  },
+  {
+    "path": "src/main/usage/provider-lifecycle/usage-provider-store-lifecycle.ts",
+    "blobs": [
+      "a56f9e10e62a6514b26211a2087b79562650cf39",
+      "43157002677887f425caf5dce08fc44de0b0d5ba",
+      "6718349d263bf724538392d35c332ee54b17c1a7"
+    ],
+    "patch": "refresh-7ee4-33371-97ff37d4-178efd7f.patch",
+    "patchSha256": "178efd7f29e75495d563eeaf2a1168c23997bcbe3a607617249c33e907bef13c",
+    "resultSha256": "8a00f5a70cafa6c431ea01a38023ae855ae987d3282aa83f6afa2c7d56cc50f9",
+    "reason": "Preserve upstream's lazy asynchronous cache reads and wait for scans before flushing selected usage history."
+  },
+  {
+    "path": "src/renderer/src/components/settings/agents/agents-search.ts",
+    "blobs": [
+      "c2cd502c01d081c637c09c221253279cb4e52fcc",
+      "12fa532a82ff99e83a19815c5e72cd2dc4971fe9",
+      "ad03616ef76e9fd61746df88211a267e427bf399"
+    ],
+    "patch": "refresh-7ee4-45437-b9e1373c-a1f7c48e.patch",
+    "patchSha256": "a1f7c48e2080b3a505a09d079a5b40fad4af4b183ed7264964334e379ac0d0c5",
+    "resultSha256": "eac4657826fb6153a6bc64518342c257a344fcc337e4d8fb2417e1546717c4d3",
+    "reason": "Preserve flagged-request search terms with upstream's separate chat deletion controls."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "46a0ba6dd460df6723f6cd4d179f4a68f5392189",
+      "b9181fff5f1a084db124d8e5d19455fc44082741",
+      "e949b0324caf051233641ab7a6fc92965245df86"
+    ],
+    "patch": "refresh-7ee4-antigravity-cli-quota-63d5310a-201edf1d.patch",
+    "patchSha256": "201edf1dec6eb5abed7ade2651d0bbdc1b0658a0674065a97199fc37ff59ae6b",
+    "resultSha256": "353b9c865a1538797f15b097d6b4905bcb4b24bd1633261a317570faa31ad62e",
+    "reason": "Keep both live login and quota RPC parameters with the updated upstream method catalog."
   }
 ]

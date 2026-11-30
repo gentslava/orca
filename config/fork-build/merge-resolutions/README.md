@@ -77,3 +77,9 @@ quota controls alongside upstream's Plugins action.
 On upstream `f91f2515a029`, mobile keeps working bots visible in the capped
 list. The upstream extraction keeps the raw list complete and fits the
 source budget, so the fork's two list assembly hunks are retired.
+
+On upstream `7ee4c2fdcc01`, the usage view waits for the lazy asynchronous
+load and preserves optional account history. Cache reads retain recoverable
+data and shutdown settles pending scans. The worker role and flagged-request
+settings coexist with upstream's workspace chat retention controls, and the
+generated RPC catalog keeps the quota methods.
