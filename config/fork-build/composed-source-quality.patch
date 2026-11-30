@@ -2870,3 +2870,16 @@ index 7efbdb2eb88a135c9e6cd44a9617039d4883f5de..4c73aaa127534202880aa7217dca16e7
  }
  
  export async function readOpenCodeTranscriptPageViaWorker(
+diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
+index 8485e2a32e98f3d40c85e95c477c3324c29ff089..bf87e332a5a32e0f3e78d22a8a795a22174f0b24 100644
+--- a/config/main-blocking-helper-baseline.txt
++++ b/config/main-blocking-helper-baseline.txt
+@@ -51,7 +51,7 @@
+ 1 src/main/ai-vault/scanners/hermes/session-scanner-hermes-sources.ts
+ 1 src/main/ai-vault/scanners/omp/omp-session-root.ts
+ 1 src/main/ai-vault/scanners/opencode/reader-transport/opencode-wsl-runtime-preparation.ts
+-5 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
++4 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
+ 2 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-wsl-client.ts
+ 1 src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-open.ts
+ 1 src/main/ai-vault/session-handoff-snapshot.ts
