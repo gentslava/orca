@@ -2731,18 +2731,17 @@ index b4661cc1d7..115e9e0a6c 100644
      }),
      ...(mergedTelemetry !== undefined ? { telemetry: mergedTelemetry } : {})
 diff --git a/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts b/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
-index dc9abd99c6..624c4ed990 100644
+index f15141dace..89e8f29c08 100644
 --- a/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
 +++ b/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
-@@ -1,7 +1,7 @@
- import { describe, expect, it } from 'vitest'
+@@ -1,6 +1,6 @@
+ import { expect, it } from 'vitest'
  import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
- import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 -import { nativeChatSubagentHandoff } from './native-chat-subagent-handoff'
 +import { nativeChatSubagentHandoff } from '../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-handoff'
  
- const initialCall: AgentJournalRenderItem = {
-   itemId: 'initial-call',
+ const childRow = (
+   itemId: string,
 diff --git a/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx b/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
 --- a/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
 +++ b/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
