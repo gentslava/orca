@@ -3983,5 +3983,41 @@
     "patchSha256": "1c21abc8ffa481d1d6606b2e7318b2a5fd406447e17e27bdc660bd310254d790",
     "resultSha256": "8babfbcd7016b073a1d0b8f4ee33802176cae58e176c1e471277b304e3fa6648",
     "reason": "Preserve the upstream fallback anchor for folded rows together with selection 33576 stable keys and prepend compensation when loading older history."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockPill.tsx",
+    "blobs": [
+      "013248dbf8767ab144f86b094c4904570f208ed3",
+      "1ec3a87925f3b66b8199e631712d01a14b9b317b",
+      "2135e186f49cc8835607f0ecee9e2164ed3fff17"
+    ],
+    "patch": "nov30-48762-stationary-dock-icons-6015b5a7-1ec3a879.patch",
+    "patchSha256": "b1768789eb93441f5a5359ba846cb9af6bbec4dd4939863b86116a05c18d56ae",
+    "resultSha256": "2bcb6946aa00f2015281e350d13a192bf361e0592a638e675f21fc141ea8d49d",
+    "reason": "Restore distinct command and agent icons while preserving the upstream stationary pill, expandable panel, and whole-row task navigation."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRoster.tsx",
+    "blobs": [
+      "7c5c361ba3e8ee91dcfd82bb57a2e66786001d5a",
+      "7f05f65bd6d09e2ed6a03ba6a5250088117bb741",
+      "02d718cf0004f41742318e082414c8e6d9098556"
+    ],
+    "patch": "nov30-48762-stationary-dock-icons-0f1067e9-7f05f65b.patch",
+    "patchSha256": "3f8984edc0caaacdc2fffe85e59968b4989737e63bd7592054e91cbeee865c26",
+    "resultSha256": "e5bd2baa32de4791226dd68c53b8403cde2c2ade7e9afbdbb88e560af84a769a",
+    "reason": "Restore distinct command and agent icons while preserving the upstream stationary pill, expandable panel, and whole-row task navigation."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRow.tsx",
+    "blobs": [
+      "5c840f04f9ebdadcdd01b4fe65fe7ad653a9466b",
+      "831dd20cb9f5a820fecac25f452f4be5138a1a91",
+      "063f190bd155e9c22604bfa9e15d57806653cba2"
+    ],
+    "patch": "nov30-48762-stationary-dock-icons-439c7a02-831dd20c.patch",
+    "patchSha256": "9a4a237116e3349ff8a6766e85945e95c7eaa796f583b8a9a13b136ca74a45e1",
+    "resultSha256": "38ee3f18dd0433e1b684acf144312b0cf2e76d301ad1c06fb20c5ee641bacf58",
+    "reason": "Restore distinct command and agent icons while preserving the upstream stationary pill, expandable panel, and whole-row task navigation."
   }
 ]
