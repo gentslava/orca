@@ -11,6 +11,10 @@
   ],
   "include": [
     {
+      "number": 53416,
+      "reason": "Restore the existing lint gate by moving Claude tool sign-in folder preparation into its own module. The existing main-process I/O ratchets follow the unchanged operations."
+    },
+    {
       "number": 53154,
       "reason": "Recover the same folder workspace, chats and terminal access when its original Git checkout has moved into a child directory. Keep damaged or unavailable Git registrations intact."
     },
