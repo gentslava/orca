@@ -4031,5 +4031,29 @@
     "patchSha256": "d117b7499cda9f66ba809aee963d4e3ea9cb2816fccf9a8185d346dd70896553",
     "resultSha256": "917a2fed082245279eec9af3c53f5ec253f0c85ebd913bbbdc005807bb5fc30f",
     "reason": "Estimate only the visible summary header before the diff disclosure opens. Expanded lists use upstream overflow rules and are measured by the transcript virtualizer."
+  },
+  {
+    "path": "src/main/native-chat/agent-session-wire/observations/structured-agent-session-saved-status.ts",
+    "blobs": [
+      "667b63784a2d99516ad119bddb652f9cf6b1cf78",
+      "f9d30d977730b636d352f50e74d76eda19f2ac20",
+      "c3f416ead1820a7ea883f349da45f5069fd4e762"
+    ],
+    "patch": "nov30-44451-safe-preview-model-d40856d9-f9d30d97.patch",
+    "patchSha256": "ddf6e3ce4eda6ae19de5597dc936e32d4ab03db6cb105f62bf581861f4106275",
+    "resultSha256": "29f7444ee852eb71db86f6040a6f23c0730cc62e100aa1ec3156a3cd921fd695",
+    "reason": "Preserve effective model defaults in saved session status and use the upstream surrogate-safe prompt and reply previews."
+  },
+  {
+    "path": "src/shared/native-chat/tools/native-chat-tool-line-view.ts",
+    "blobs": [
+      "d14e8e2832eef7a5c6ca9858dd44c191e661aa6c",
+      "1717eff346bd802625d58f052266ca0347795ca5",
+      "4409fa5be12c675d6c7d3052666ac62ab2bfb196"
+    ],
+    "patch": "nov30-36634-safe-preview-tool-detail-4a471464-1717eff3.patch",
+    "patchSha256": "416e6a5cda8058845b416ad3d90ef9ad0e1dfeb6997d05da242f78f2a844842b",
+    "resultSha256": "5c2fba10c0e70efed216506dc19c70959d733627bac22cf4164f7b2822bca1fd",
+    "reason": "Keep raw tool calls expandable and compute their input view on open. Retain upstream surrogate-safe truncation for result previews."
   }
 ]
