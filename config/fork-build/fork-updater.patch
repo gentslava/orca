@@ -554,18 +554,18 @@ index 0000000000..ca89f586b4
 +  return parseForkMacReleases(await response.json(), currentVersion, requireSigned)
 +}
 diff --git a/src/main/updater/updater-events.ts b/src/main/updater/updater-events.ts
-index 8fc27add38..37dd20e700 100644
+index 502bb2f94f3288b73324405e16c8fd9e870ecd11..1dfbcf6490e1b94282ac956c30702128afaea853 100644
 --- a/src/main/updater/updater-events.ts
 +++ b/src/main/updater/updater-events.ts
-@@ -5,6 +5,7 @@ import {
-   resetMacInstallState
+@@ -6,6 +6,7 @@
  } from './mac-install/updater-mac-install'
  import { compareVersions } from './releases/updater-fallback'
+ import { updateInfoDaemonProtocolError } from './releases/updater-daemon-protocol-hold'
 +import { isForkMacUpdateBuild } from './releases/updater-fork-release-feed'
  import { fetchChangelog } from './releases/updater-changelog'
  import { getUnsupportedSystemUpdate } from './releases/updater-system-requirement'
  import type { UpdaterHandlerContext } from './updater-handler-context'
-@@ -135,8 +136,9 @@ export function registerAutoUpdaterHandlers({
+@@ -145,8 +146,9 @@
      markUpdateAvailableEventPending(attemptId)
      void (async () => {
        try {
@@ -576,7 +576,7 @@ index 8fc27add38..37dd20e700 100644
              ? null
              : await fetchChangelog(info.version, app.getVersion()).catch(() => null)
  
-@@ -149,7 +151,7 @@ export function registerAutoUpdaterHandlers({
+@@ -159,7 +161,7 @@
  
          // A concurrent error during the fetch must not leave stale available state.
          setAvailableVersion(info.version)
@@ -585,7 +585,7 @@ index 8fc27add38..37dd20e700 100644
          // Dev jumps must not suppress real background checks by persisting lastUpdateCheckAt.
          if (!isLocalBuildCheck() && !isPinnedBuildCheck()) {
            if (missingManifestFallback || publishingWindowLastGoodCheck) {
-@@ -168,6 +170,7 @@ export function registerAutoUpdaterHandlers({
+@@ -178,6 +180,7 @@
              state: 'available',
              version: info.version,
              changelog,
