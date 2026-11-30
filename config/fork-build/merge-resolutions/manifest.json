@@ -4055,5 +4055,65 @@
     "patchSha256": "416e6a5cda8058845b416ad3d90ef9ad0e1dfeb6997d05da242f78f2a844842b",
     "resultSha256": "5c2fba10c0e70efed216506dc19c70959d733627bac22cf4164f7b2822bca1fd",
     "reason": "Keep raw tool calls expandable and compute their input view on open. Retain upstream surrogate-safe truncation for result previews."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/lines/NativeChatToolLine.tsx",
+    "blobs": [
+      "389eee2fea1535fa5c96b74dc49322ff05f28ca8",
+      "739b032fdd443152b88bd0c590f7d0f092e33010",
+      "2f1f929fba8a7d97dd423692a9aedb3f1137056a"
+    ],
+    "patch": "nov30-38963-single-line-tool-actions-d156c600-739b032f.patch",
+    "patchSha256": "a0b7696a885ee6e2cda164dc287906a0b56912ef8c950586fcdf6c47670ea45c",
+    "resultSha256": "63c1f9f649e35f6dee780e84476a42316c12bfdc25d0b6abf6cd472187224f5b",
+    "reason": "Keep the upstream one-line tool title with separate native background-task controls and the expandable detail row."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/conversation/slots/use-native-chat-transcript-slots.ts",
+    "blobs": [
+      "2043938b130e68586a4774b715c74b29933bb564",
+      "59155d63cb171daea486d89cac17e89bb410f973",
+      "85df2d04369dbdd338b08cb1576be0ed442faf51"
+    ],
+    "patch": "nov30-33576-active-usage-dock-notices-2f5bdb8a-59155d63.patch",
+    "patchSha256": "35a8a927abb8f8ff22f7c70f27417accee885bc5faa015c158819b6ebdf1ebe4",
+    "resultSha256": "112b9389e8000963fe18b2fe04ea43888d1c76e5ab6f8106d47a06f5909f5827",
+    "reason": "Use the current dock suppression only for notices it shows. Keep notices visible in child transcripts, retain Antigravity recovery, and preserve folded history and hidden bot answers."
+  },
+  {
+    "path": "src/shared/native-chat/tools/native-chat-tool-line-view.ts",
+    "blobs": [
+      "d14e8e2832eef7a5c6ca9858dd44c191e661aa6c",
+      "914370a335a235eedc8bebf823abb66ed7592c5f",
+      "4409fa5be12c675d6c7d3052666ac62ab2bfb196"
+    ],
+    "patch": "nov30-36593-keep-safe-tool-preview-4a471464-914370a3.patch",
+    "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resultSha256": "5c2fba10c0e70efed216506dc19c70959d733627bac22cf4164f7b2822bca1fd",
+    "reason": "The shared entry and lazy detail code from the stacked dependency are already present. Keep the surrogate-safe preview when the later stack repeats the old truncation expression."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "814e6802b0ba437cbe5bdcebdfcbfc85cffba5d9",
+      "a824cecdfc59d48d3b3587ca8e366e2324058b9c",
+      "9ed8aac799452f49b065a92948848456890dec6a"
+    ],
+    "patch": "nov30-38963-archive-trust-background-task-rpc-63d5310a-a824cecd.patch",
+    "patchSha256": "28060be39aeadb0126fea4e4c9bb2d10991e411b980d582d59bde70323869fe6",
+    "resultSha256": "af119a3eebcce8108b422930dcf1e3d7f116511dbdd4d4354bd40108e03264d6",
+    "reason": "Keep the registered background task params beside the new upstream folder archive and session RPCs."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "46a0ba6dd460df6723f6cd4d179f4a68f5392189",
+      "65fb4e37861181f13cf2668299eb7fc5dc39ad63",
+      "e949b0324caf051233641ab7a6fc92965245df86"
+    ],
+    "patch": "nov30-antigravity-cli-quota-archive-trust-quota-rpc-63d5310a-65fb4e37.patch",
+    "patchSha256": "d1bf39dbcf034e1e67dca0d49e337cb1ebb8ff3b4660c93af0c38c5774b3fa8a",
+    "resultSha256": "deeab9caad338ec4c116cbcc55b19e8c4a6308516239d5c92eaabfbcbdd3a6cd",
+    "reason": "Keep both quota RPCs on the generated catalog that already contains upstream folder archive trust and the selected background-task route."
   }
 ]
