@@ -3383,5 +3383,53 @@
     "patchSha256": "93453ec288e384d0b23d4ecd24d854564f81e9bee62a7b83b7cb6125f040ee49",
     "resultSha256": "85050d290abd08ee0b5b903df442b7693fa2698618d79c02c42f0d1c539e8bbd",
     "reason": "Keep the command background action in the upstream capped scrolling task strip."
+  },
+  {
+    "path": "src/main/runtime/rpc/methods/accounts/antigravity-chat-backend.ts",
+    "blobs": [
+      "f9b8eb508a5da272798a099c270e57f220135b59",
+      "2f1ef634b9b6aab42b487db72b76f9d6be7d3bcf",
+      "5d367db628d1003e207011dbe7b1bdda24d5309b"
+    ],
+    "patch": "refresh-0050-antigravity-cli-quota-46d7be1d-96ed890c.patch",
+    "patchSha256": "96ed890cb3fcff92cae83f1a19a0fd6c3e6a6e36eef5588565160db1c1c3f06c",
+    "resultSha256": "f2700558f0f0f66701ea8c0bc8f9c05db405aa93f5e6a1abe0281a92b88ceb70",
+    "reason": "Preserve quota polling settings on the account state returned for both ADC and regular agy login."
+  },
+  {
+    "path": "src/renderer/src/components/settings/accounts/providers/AntigravityAccountsSection.tsx",
+    "blobs": [
+      "de4158e306436c309c71020b978669bae6e60a6f",
+      "67bd6a9536ead221e1211b36d2e5cc2bb02c6d57",
+      "8f442d954232b3deeebb756b4855e2f0ffb57b03"
+    ],
+    "patch": "refresh-0050-antigravity-cli-quota-f69dbb43-e407a1d9.patch",
+    "patchSha256": "e407a1d905d766b849bddc0254b6a44af718ddb078806eb07d09590afaa95974",
+    "resultSha256": "0bd038e41cb2689a81d2e8c0fcd28662bcc8348406182ad268e87333f68b79ba",
+    "reason": "Keep the CLI quota switch with upstream's account login watcher and refresh path."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "46a0ba6dd460df6723f6cd4d179f4a68f5392189",
+      "83ab2a8dbad23901d23259b9804d3b40394a8928",
+      "e949b0324caf051233641ab7a6fc92965245df86"
+    ],
+    "patch": "refresh-0050-antigravity-cli-quota-63d5310a-9d247c97.patch",
+    "patchSha256": "9d247c97ec8e3ab571b2ba2b522880e2ad42a26e907d03f3edb42ee3bd52fbe5",
+    "resultSha256": "c85cc9f15f78e44c2522eadc18c4d22190ce7042e7efede5862d30524f9a64bc",
+    "reason": "Register the CLI quota parameters alongside the upstream login subscription parameters."
+  },
+  {
+    "path": "src/main/antigravity/native-account-service.ts",
+    "blobs": [
+      "c1d751062a5c2757795e8e7984b8d037a66a8005",
+      "f0737db9f3126e8eb6576885d42d74d1e8d6d858",
+      "0d870369d463501978810cbe805d507c8342269e"
+    ],
+    "patch": "refresh-0050-antigravity-cli-quota-7240114a-09604fd3.patch",
+    "patchSha256": "09604fd35a1c185e8712663e7776b78133a1d20c29b8cbc04eee5a4ead07a043",
+    "resultSha256": "52e4de417ed0441bffcbb500cdb01751772e6c9f552eb60bde08966d89f11c0d",
+    "reason": "Keep the usage login fingerprint and current account saving options within the existing source size gate."
   }
 ]

@@ -66,3 +66,7 @@ as the empty-composer shortcut target in the unified mobile queue. PR 38963
 keeps the background action in the capped task strip. The dependent subagent
 view continues to open child chats from that strip. The new collapsed queue
 no longer needs the old visible-card projection in the source-quality patch.
+
+On upstream `0050f4ac3283`, the Antigravity quota feature keeps its account
+fingerprint and background refresh control alongside the upstream live login
+state. The combined account RPC group uses upstream's streaming method list.
