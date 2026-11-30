@@ -3539,5 +3539,77 @@
     "patchSha256": "6ce8e08b5d63e168ba488b57195909b5f6646b7d144ffbbd7fa41a79a8706d36",
     "resultSha256": "c9ee9710233fc45815db5529d0eddba2149ab613a0ca18c2f5a51fe98b7622aa",
     "reason": "Keep resumed tool row identities and distinguish child input from parent submission echoes."
+  },
+  {
+    "path": "src/main/runtime/rpc/methods/structured-sessions/history/structured-agent-session-background-task-capability.ts",
+    "blobs": [
+      "6b0db8a23035cb5dc9ffdc27eb7c9c53ef258400",
+      "c14c4ba3c50fcee1e775b875d78f56e07b420f6a",
+      "caaec6a7c3b2ccf486478a578bdf9ac57f97cac6"
+    ],
+    "patch": "refresh-b591-34895-d3315e79-1246987c.patch",
+    "patchSha256": "1246987c4e943745bc8079687f247cc48047920cc437a90e7e4dd98352774cfc",
+    "resultSha256": "c5bfd24cab043d26a46ce4c9f72fca862a159ccbf4c78d0ed8fef43a18a28ce5",
+    "reason": "Hide settled-only child work from legacy readers while stripping exact-command availability from every legacy view and preserving the upstream mobile audience projection."
+  },
+  {
+    "path": "src/main/runtime/rpc/methods/structured-sessions/history/structured-agent-session-background-task-capability.ts",
+    "blobs": [
+      "caaec6a7c3b2ccf486478a578bdf9ac57f97cac6",
+      "82af491e29e1cddec287efa9cda050c4b5f809ad",
+      "6a508c2bc112e87156cb35f27f0572ede5ce60e1"
+    ],
+    "patch": "refresh-b591-38963-d3315e79-b3c4e0dd.patch",
+    "patchSha256": "b3c4e0dd51c9c7d7736d674d6c5b027b0e4b14a98f3df5d73fa3bdfb7e47290e",
+    "resultSha256": "1f6383f27bd0e205fbdb52962cd8d3cb514a7e8ced2e83644fa7caa4fae12802",
+    "reason": "Retain foreground-task actions and capability checks while using upstream command-detail audiences and keeping desktop-only credit outside the admitted roster."
+  },
+  {
+    "path": "src/shared/agent-session/background-tasks/agent-session-background-task-state-admission.ts",
+    "blobs": [
+      "ced8a5f126bbc49f0ab1d14ffb0675c53012df3a",
+      "f52a0bc745541d7da2fcbae7ba6b36be6888d558",
+      "121239be4b2559a8e964a247d19fe6c378af0e7c"
+    ],
+    "patch": "refresh-b591-38963-23bedd0b-04118dc3.patch",
+    "patchSha256": "04118dc36dcfbf4e1cb9d9bb5ef88108fbcdc4b9c06ab6e1e856cff53c5ea3b6",
+    "resultSha256": "c97d8c356330f8cc71934ee3880fad532d5469d4c5127673e4611e1b2ba4c2e0",
+    "reason": "Retain foreground-task actions and capability checks while using upstream command-detail audiences and keeping desktop-only credit outside the admitted roster."
+  },
+  {
+    "path": "src/shared/agent-session/background-tasks/agent-session-background-task-wire.ts",
+    "blobs": [
+      "43afb62d4470165ca3015fa7d4f74b6ab65d8c2d",
+      "e3d79afdfcd2b4baebe4e2f3cfbb9a510e8c0bda",
+      "eb5da10f079697d3f6a2414bbd7f21c95d3655c9"
+    ],
+    "patch": "refresh-b591-38963-c36aec8a-89ea9775.patch",
+    "patchSha256": "89ea9775c1b864b6728aa207be91db0728c2560ba236b9b2bd497914118df181",
+    "resultSha256": "ddeaad45bfb94158f36cbaef49177648b54954decfde24e8c74792234ac79e5a",
+    "reason": "Retain foreground-task actions and capability checks while using upstream command-detail audiences and keeping desktop-only credit outside the admitted roster."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "814e6802b0ba437cbe5bdcebdfcbfc85cffba5d9",
+      "3fd0dc75a41006d45f7a1388b715ff3dd68a436f",
+      "9ed8aac799452f49b065a92948848456890dec6a"
+    ],
+    "patch": "refresh-b591-38963-63d5310a-c7c3a30a.patch",
+    "patchSha256": "c7c3a30ab5c44a594d4700fa109b6bd8ece17c96df2eeb11297ee36ca3526c7a",
+    "resultSha256": "cd488c406f3604891481ca09ee93a21d8e5b68cf0a46ed6acaf3bd1798ff26cb",
+    "reason": "Retain foreground-task actions and capability checks while using upstream command-detail audiences and keeping desktop-only credit outside the admitted roster."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "46a0ba6dd460df6723f6cd4d179f4a68f5392189",
+      "f255e9a4fa4085b1cf636a81d91434f7d955e196",
+      "e949b0324caf051233641ab7a6fc92965245df86"
+    ],
+    "patch": "refresh-2c91-antigravity-cli-quota-63d5310a-67f76fad.patch",
+    "patchSha256": "67f76fade82a0d97e44b2a62f2b28e8ed641cdabffa2cadd44c7f59416f138c4",
+    "resultSha256": "c846faa77bad0e92a507fd1811f8bbdb6b995f8aa401b784e75dfcb5b4ff5d23",
+    "reason": "Keep Antigravity quota and account methods while admitting the upstream command-detail RPC and fork foreground-task RPC."
   }
 ]
