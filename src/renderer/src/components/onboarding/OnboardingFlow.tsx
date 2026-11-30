@@ -24,6 +24,10 @@ import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyb
 import { useScrollEdgeFades } from '@/lib/list-interaction/use-scroll-edge-fades'
 import { AgentSurfaceStep } from './AgentSurfaceStep'
 import { stepCopy, stepTooltipLabels } from './onboarding-step-copy'
+import { CompanyServerOnboarding } from '../employee-entry/CompanyServerOnboarding'
+import { Button } from '../ui/button'
+import { persistStep } from './use-onboarding-flow-persistence'
+import { ONBOARDING_FINAL_STEP } from '../../../../shared/onboarding/onboarding-defaults'
 
 type OnboardingFlowProps = {
   onboarding: OnboardingState
@@ -53,6 +57,7 @@ export default function OnboardingFlow({
   const languageOffer = useOnboardingLanguageOffer(onboarding.lastCompletedStep)
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false)
   const [skipConfirmOpen, setSkipConfirmOpen] = useState(false)
+  const [companyServerOpen, setCompanyServerOpen] = useState(false)
   const skipConfirmAdvancedViaRef = useRef<'button' | 'keyboard'>('button')
   const { next: flowNext, dismissOnboarding: flowDismissOnboarding } = flow
 
@@ -76,7 +81,7 @@ export default function OnboardingFlow({
   // Depend on stable callbacks/step ID so the changing flow object cannot churn the key listener.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (languagePickerOpen || skipConfirmOpen) {
+      if (languagePickerOpen || skipConfirmOpen || companyServerOpen) {
         return
       }
       // Do not submit while typing in clone URL or another editable field.
@@ -92,11 +97,11 @@ export default function OnboardingFlow({
     }
     addAppKeyListener('keydown', onKeyDown)
     return () => removeAppKeyListener('keydown', onKeyDown)
-  }, [flowNext, languagePickerOpen, skipConfirmOpen])
+  }, [flowNext, languagePickerOpen, skipConfirmOpen, companyServerOpen])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape' || skipConfirmOpen || languagePickerOpen) {
+      if (event.key !== 'Escape' || skipConfirmOpen || languagePickerOpen || companyServerOpen) {
         return
       }
       event.preventDefault()
@@ -104,7 +109,23 @@ export default function OnboardingFlow({
     }
     addAppKeyListener('keydown', onKeyDown)
     return () => removeAppKeyListener('keydown', onKeyDown)
-  }, [requestSkipConfirmation, skipConfirmOpen, languagePickerOpen])
+  }, [requestSkipConfirmation, skipConfirmOpen, languagePickerOpen, companyServerOpen])
+
+  if (companyServerOpen) {
+    return (
+      <CompanyServerOnboarding
+        onBack={() => setCompanyServerOpen(false)}
+        onOpened={async () => {
+          const state = await persistStep(ONBOARDING_FINAL_STEP, {
+            closedAt: Date.now(),
+            outcome: 'completed',
+            checklist: { ...onboarding.checklist, dismissed: true }
+          })
+          onOnboardingChange(state)
+        }}
+      />
+    )
+  }
 
   return (
     <TooltipProvider skipDelayDuration={0}>
@@ -208,6 +229,15 @@ export default function OnboardingFlow({
                 <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
                   {copy.subtitle}
                 </p>
+              ) : null}
+              {currentStep.id === 'agent_surface' ? (
+                <Button
+                  variant="outline"
+                  className="mt-4"
+                  onClick={() => setCompanyServerOpen(true)}
+                >
+                  {t('employeeEntry.onboarding.chooseCompany', 'Connect to my company assistant')}
+                </Button>
               ) : null}
             </div>
 

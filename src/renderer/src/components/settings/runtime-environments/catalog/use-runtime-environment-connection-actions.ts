@@ -11,6 +11,7 @@ import type { RuntimeStatus } from '../../../../../../shared/remote-runtime/sess
 import { evaluateHostDetails, type RuntimeHostDetails } from './runtime-environment-host-details'
 import { LOCAL_RUNTIME_VALUE, NO_RUNTIME_VALUE } from './runtime-environment-selection'
 import { refreshRuntimeProjectWorktreesAndLineage } from '@/hooks/ipc-events/workspace-catalog/runtime-project-refresh-scheduler'
+import { openCompanyAssistant } from '@/components/employee-entry/employee-entry-actions'
 
 type RuntimeEnvironmentConnectionActionParams = {
   allowLocalRuntime: boolean
@@ -119,6 +120,10 @@ export function useRuntimeEnvironmentConnectionActions({
         (repoId, options) => useAppStore.getState().fetchWorktrees(repoId, options),
         (options) => useAppStore.getState().fetchWorktreeLineage(options)
       )
+      const employeeEntry = await openCompanyAssistant(environment.id)
+      if (employeeEntry.kind === 'opened') {
+        useAppStore.getState().closeSettingsPage()
+      }
       if (mountedRef.current) {
         toast.success(
           t(

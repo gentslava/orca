@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { EmployeeEntrySchema } from '../../employee-entry/employee-entry'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isTaskProvider } from '../../work-items/task-providers'
 import type { TaskProvider } from '../../work-items/task-providers'
@@ -119,6 +120,7 @@ export const SettingsUpdate = lazyZodSchema(() =>
   z
     .object({
       ...HOST_OWNED_SETTING_UPDATE_SHAPE,
+      employeeEntry: EmployeeEntrySchema.optional(),
       machineName: z.string().trim().max(MACHINE_NAME_MAX_LENGTH).optional(),
       worktreeVisibilityDefaults: WorktreeVisibilityDefaultsUpdate.optional(),
       defaultTuiAgent: z
