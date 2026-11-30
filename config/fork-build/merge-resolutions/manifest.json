@@ -3679,9 +3679,9 @@
       "98b6d8fd89923eb3f2257212ac1579eb98fd6a2d",
       "2135e186f49cc8835607f0ecee9e2164ed3fff17"
     ],
-    "patch": "refresh-c65c-48762-6015b5a7-8d517b33.patch",
-    "patchSha256": "8d517b33e6e6476e51072df9ab4b3c2966d2e3177405eed23d1a454b765c5d91",
-    "resultSha256": "381aabe8a337f209766197af13daa4d62d418a87a81d8cec225fcbf37c21c32f",
-    "reason": "Render the upstream folded worker count and retain command/agent kind icons, visible-first accessible names and explicit other-chats labels."
+    "patch": "refresh-c65c-48762-6015b5a7-c2c16e9e.patch",
+    "patchSha256": "c2c16e9eb09c8117f914607ff6ac615cdc12bc3c86c49760c99a906f1d22765a",
+    "resultSha256": "7374bf5aad858d8f61d55f98e9192047c53d6aaa375d1ea33c942295527dc0c7",
+    "reason": "Preserve the upstream worker count and accessible command title cap while showing kind icons and honoring other-chats labels."
   }
 ]

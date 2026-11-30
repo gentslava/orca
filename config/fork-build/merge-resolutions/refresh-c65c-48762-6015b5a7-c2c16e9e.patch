@@ -10,7 +10,7 @@ diff --git a/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDock
  import { workerChipAnchor } from './worker-chip-slot'
  import type { WorkerDockGlyph as Glyph } from './worker-dock-card-order'
 +import type { WorkerDockEntry } from '../../../../../../../shared/orchestration/dock/worker-dock'
-+import { workerDockKindLabel } from './worker-dock-labels'
++import { workerDockKindLabel, workerDockSpokenTitle } from './worker-dock-labels'
  
  // Where Jump to latest rests while the open panel rises over the transcript: 8px above it.
  const JUMP_LIFT = '--native-chat-worker-jump-lift'
@@ -30,15 +30,18 @@ diff --git a/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDock
    /** The chip's text: how many run or need you, or what is known. */
    label: string
    /** The chip's count for assistive technology, both groups in full. */
-@@ -105,6 +109,7 @@
+@@ -105,6 +109,10 @@
    onEnterList: () => void
  }) {
    const t = useTranslate()
-+  const accessibleTitle = kind ? `${workerDockKindLabel(t, kind)} · ${latest}` : latest
++  const accessibleTitle =
++    kind && !commandsOnly
++      ? workerDockSpokenTitle(kind, `${workerDockKindLabel(t, kind)} · ${latest}`)
++      : latest
    return (
      <div
        data-worker-dock-header=""
-@@ -132,7 +137,7 @@
+@@ -132,7 +140,7 @@
              ? undefined
              : t('components.native-chat.workerDock.chipLabel', '{{label}}, latest: {{title}}', {
                  label: spokenLabel,
@@ -47,7 +50,7 @@ diff --git a/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDock
                }))
          }
          className={cn(
-@@ -158,6 +163,9 @@
+@@ -158,6 +166,9 @@
          }}
        >
          <WorkerDockChipDot glyph={glyph} terminal={commandsOnly} />
