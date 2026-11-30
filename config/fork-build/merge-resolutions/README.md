@@ -89,3 +89,8 @@ while renderer documents resolve from the main bundle.
 
 On upstream `b741fd7dc753`, the mobile host controller keeps personal
 project order and upstream's Relay connection recovery state.
+
+On upstream `e249d4f89ee4`, Codex journal restoration retains tracked tool
+row identities while continuing to distinguish subagent inputs from parent
+submission echoes. The dependent linked-chat, queue and task PRs then
+compose with their existing resolutions.

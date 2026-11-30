@@ -3527,5 +3527,17 @@
     "patchSha256": "161eac51741850ab5ab8b0c4826168081020ff69bc144fb6a2345c7d035a9c17",
     "resultSha256": "4922600c6847f15825288a09dfe3408f9249067b8a4fb188ec6b51dd33b5da5d",
     "reason": "Keep personal project order and the upstream mobile host connection recovery status in the shared controller."
+  },
+  {
+    "path": "src/main/codex/structured/journal/codex-structured-journal-items.ts",
+    "blobs": [
+      "b9c89eb8c86ee8d4d77a243b38eef55f86dd9919",
+      "a173c1aab0f261a9084abae3a13449fe7b31f1f8",
+      "e38033716182c5f722a2c67fb5e885bbc9c7ab97"
+    ],
+    "patch": "refresh-e249-34895-6a131cd8-6ce8e08b.patch",
+    "patchSha256": "6ce8e08b5d63e168ba488b57195909b5f6646b7d144ffbbd7fa41a79a8706d36",
+    "resultSha256": "c9ee9710233fc45815db5529d0eddba2149ab613a0ca18c2f5a51fe98b7622aa",
+    "reason": "Keep resumed tool row identities and distinguish child input from parent submission echoes."
   }
 ]
