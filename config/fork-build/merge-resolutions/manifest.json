@@ -3659,5 +3659,17 @@
     "patchSha256": "161eac51741850ab5ab8b0c4826168081020ff69bc144fb6a2345c7d035a9c17",
     "resultSha256": "14b4bf41a73d51b877d0a6f2650b69f3bde5c49fd5087b6fa1bdacb504e2e731",
     "reason": "Keep upstream offline Relay detection and saved endpoint classification while applying the selected host project ordering and catalog settings."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "814e6802b0ba437cbe5bdcebdfcbfc85cffba5d9",
+      "ea29d708f5ea39985f39780d1796bb69414b185b",
+      "9ed8aac799452f49b065a92948848456890dec6a"
+    ],
+    "patch": "refresh-387f-38963-63d5310a-d05f2b5e.patch",
+    "patchSha256": "d05f2b5e144a6f9f61033e49cefffbb6270addc034a599a6be2bdd4ee57fd218",
+    "resultSha256": "fdc2b60f83c125eb054024674f922ba5ad0f01b500b53a0725a63d0de109bb2d",
+    "reason": "Keep both generated registrations for upstream command details and selected background-task control with the current upstream RPC catalog."
   }
 ]
