@@ -3647,5 +3647,17 @@
     "patchSha256": "37885f11861b30921229097d78e2249d745ac358d5e7b3780c1a9dbeb3f5793b",
     "resultSha256": "d0a052028e6908f6c388cfb38c531df3c35d247acf6dc80724fb3877a724cad6",
     "reason": "Keep the selected structured transcript wrapper. It forwards the current turn ID to preserve upstream opening-turn activity suppression."
+  },
+  {
+    "path": "mobile/src/host-screen/use-host-screen-controller.ts",
+    "blobs": [
+      "e6c3bdbd3833b2cb9e582fbdaf963279bc7e3e67",
+      "6189cbf2d0d1bb1c2f97c25a1f9ef221af3cc212",
+      "c3c20f3a1726a139169e04155e99d7c8ace13033"
+    ],
+    "patch": "refresh-387f-33502-bbedafb0-161eac51.patch",
+    "patchSha256": "161eac51741850ab5ab8b0c4826168081020ff69bc144fb6a2345c7d035a9c17",
+    "resultSha256": "14b4bf41a73d51b877d0a6f2650b69f3bde5c49fd5087b6fa1bdacb504e2e731",
+    "reason": "Keep upstream offline Relay detection and saved endpoint classification while applying the selected host project ordering and catalog settings."
   }
 ]
