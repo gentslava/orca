@@ -3347,5 +3347,17 @@
     "patchSha256": "9bb73f6bf79a4d76a50fe4553d1e9f7acf8747b8360553a657fc7ed2ca2d9549",
     "resultSha256": "7ef3fd9301908928fae9ca6617414d65c30fe28e6a5991edc5a18fc2b733dddc",
     "reason": "Build the hold-to-quit Swift sources using the upstream optional deployment target for all helpers."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.tsx",
+    "blobs": [
+      "cbae8fb0752f267f0915cb7d67a691a8932f0f55",
+      "9b51ee01590d48de9e0963ff8510fbba3ce6f4bb",
+      "1576373cc59d961a8acb6fd5bab5947e27d0f1cf"
+    ],
+    "patch": "refresh-9527-39882-91eda24e-62d5ae6f.patch",
+    "patchSha256": "62d5ae6f655010348917dbd284227ca017855677a9731ecf771311067cb7ae1e",
+    "resultSha256": "c304e60155b77ff08befd7abc7364a5c8ce46daca4a064e7e5e596d0b87bb6c7",
+    "reason": "Keep the floating pane toolbar and the linked-chat control with upstream's hosted Bot Home banner and action guards."
   }
 ]
