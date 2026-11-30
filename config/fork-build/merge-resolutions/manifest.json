@@ -3803,5 +3803,41 @@
     "patchSha256": "05fc903000353de82010fcb6716687ab77fd8c8c0dcadd6b811c04206edef1ae",
     "resultSha256": "59e36015469cf53aa1b21f0a207037d0128eec8c2cd94fb2862222ec93bcec3f",
     "reason": "Keep Codex document citations and route upstream Antigravity carousel images through the native chat renderer."
+  },
+  {
+    "path": "src/main/ai-vault/parse-cache/session-scanner-parse-cache.ts",
+    "blobs": [
+      "334405f5010797e4285edff2654255d412aaa0c7",
+      "c2b38e4b03fd050efae5c62c562bf61b12aab049",
+      "0e46071d570147a934dec8ef8004173fc6286622"
+    ],
+    "patch": "nov30-33361-journal-history-c1d8b11c-c2b38e4b.patch",
+    "patchSha256": "0fc32380dcd9373b5646fd12b5521db786860f3b329038fe328ab06284242dc4",
+    "resultSha256": "298689fb2a836c7b96bc79f3690e68d5ff57608175f83d9ba1b5bca928006935",
+    "reason": "Keep upstream journal-backed ACP discovery and storage routing alongside fork project history, local ownership filtering, and delayed subagent indexing."
+  },
+  {
+    "path": "src/main/ai-vault/structured-sessions/history-row-ownership-lookup.ts",
+    "blobs": [
+      "3886cd33edb904e24a0ae1198cd3d8f1d7914db1",
+      "6462cb2996676294c526804fd0ba7a952481d794",
+      "826ac3d710bf10d91f7c369fb3babce65c346715"
+    ],
+    "patch": "nov30-33361-journal-history-12ba370d-6462cb29.patch",
+    "patchSha256": "684ea577def79416ae464b072fe2e4e6b92376c96836a443e23eeb09828ad99a",
+    "resultSha256": "1d4ac5db6ac8529c46857c1d78b342db18b752323feead524b80e8f0f2c50b5b",
+    "reason": "Keep upstream journal-backed ACP discovery and storage routing alongside fork project history, local ownership filtering, and delayed subagent indexing."
+  },
+  {
+    "path": "src/main/ai-vault/structured-sessions/structured-session-ownership.ts",
+    "blobs": [
+      "5d4553b163abb8945eccb19cd33a2c1d1bf57b99",
+      "8a75d36f3c9e59617dc070a72099cee02b19af40",
+      "cfaae658e3a449b3772b517ebc107277d778c382"
+    ],
+    "patch": "nov30-33361-journal-history-3270520d-8a75d36f.patch",
+    "patchSha256": "5219684df4884e3ef3cad3764db80fa234cbb82b64b14516d7d51751fb1a6609",
+    "resultSha256": "4f5d6b7fd5eb779e4699947e0864fee31004691ed7353270055ed92d95430337",
+    "reason": "Keep upstream journal-backed ACP discovery and storage routing alongside fork project history, local ownership filtering, and delayed subagent indexing."
   }
 ]
