@@ -3920,8 +3920,8 @@
       "ed28a7ffcd5b5b8659d3f746b8e79ac5ff135a4a"
     ],
     "patch": "nov30-34895-usage-dock-structured-1d7a4539-b78cbeb0.patch",
-    "patchSha256": "798c7593d89216df7b2ae5fba8ee776b9cca0bd3a996c2343d4bcb7a8a5a5d97",
-    "resultSha256": "7556b01e064b3ec1951c1e0dfe20f8a704989127045c2c72f90c23523aedbd93",
+    "patchSha256": "2bfad8fa7057aec2398f5b6fe068db6a2141bafcb01828d6d33ff9a6492af85e",
+    "resultSha256": "cbd16737118054c678224dd0145e91e9df6c5eefd51f47e8edd8710e74de985f",
     "reason": "Use the upstream usage limit dock and structured footer within the selected parent/child transcript navigation, including the existing file-drop, focus, and find scopes."
   },
   {
