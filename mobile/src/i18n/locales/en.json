@@ -3603,7 +3603,9 @@
       "onAttach": "Applies when the chat attaches",
       "heldPickRefused": "{{picked}} isn't available in this chat. Kept {{kept}}.",
       "searchModels": "Search models",
-      "noModelsMatch": "No models match “{{query}}”"
+      "noModelsMatch": "No models match “{{query}}”",
+      "futureMessages": "Choices apply to future messages.",
+      "workingWithDescription": "Agent is working. {{description}}"
     },
     "sessionOptionRows": {
       "defaultMarker": "Default",
@@ -3665,6 +3667,7 @@
       "permissionAppliesNextMessage": "{{saved}} applies to your next message; running {{active}}",
       "permissionAppliesNextMessageCompact": "{{saved}} · next message",
       "permissionAppliesNextMessageTiming": "Applies next message · running {{active}}",
+      "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works.",
       "modelsLoading": "Loading models…",
       "signInForModels": "Sign in to see the models you can use."
     },

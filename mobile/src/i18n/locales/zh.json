@@ -653,11 +653,10 @@
       "applying": "正在应用…",
       "onAttach": "聊天连接后生效",
       "heldPickRefused": "{{picked}} 在此聊天中不可用，已保留 {{kept}}",
-      "searchModels": "搜索模型",
-      "noModelsMatch": "没有与“{{query}}”匹配的模型",
       "permissionsLabel": "权限，{{value}}",
       "settingsLocked": "本轮结束后将解锁模型设置",
-      "workingAnnouncement": "智能体正在工作。本轮结束后将解锁模型设置",
+      "searchModels": "搜索模型",
+      "noModelsMatch": "没有与“{{query}}”匹配的模型",
       "title": "聊天选项"
     },
     "sessionOptionRows": {
