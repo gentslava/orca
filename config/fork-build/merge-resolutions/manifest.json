@@ -4307,5 +4307,65 @@
     "patchSha256": "cfabd4bc2efb6b50382075d51584c8975ef8623a1dadfd48f523fe9e73091ef4",
     "resultSha256": "d35faf47093f9df43b315842d193a2bb9adfb83797daa87b57e25c3d4d99a90b",
     "reason": "Keep the compact reset switch and translations while retaining upstream Antigravity grouped quota cards and their clock."
+  },
+  {
+    "path": "src/renderer/src/components/settings/runtime-environments/catalog/RuntimeEnvironmentsPane.tsx",
+    "blobs": [
+      "3f2667485c44f174aa024e05849fe0a63329cd1a",
+      "ae39c4205ac0308be375dff6b354a06d2ce54715",
+      "8342acf341c863cc0cd29c233aef1bb28dc781d4"
+    ],
+    "patch": "nov30-40298-server-settings-layout-0ed0a64e-ae39c420.patch",
+    "patchSha256": "c3320ebd1b9fe3fb9c9f1f1dbbbd8f1bb9c5558b4041079a6f4e740449547a1f",
+    "resultSha256": "6ddbae1b8d9a1c287045996c628fb6fa3f0995e23d177b4b906a6db49fc4e855",
+    "reason": "Keep the rename dialog and action for saved servers. Preserve upstream fallback host controls, focus restoration, update actions, and visible copy."
+  },
+  {
+    "path": "src/renderer/src/components/settings/runtime-environments/server-rows/runtime-server-list.tsx",
+    "blobs": [
+      "2244aa537339c9cc0882402825d7a3a27152eec0",
+      "79ab5b90591664c91a65582c9cc15408db49f7f5",
+      "1375ca2f99fa9590ee1b32e2873aa69147b59a2e"
+    ],
+    "patch": "nov30-40298-server-settings-layout-0aa75a20-79ab5b90.patch",
+    "patchSha256": "d7125729df8984c2da7d806dddb327dfe16be32b7a16cf0941942c598df2d1e2",
+    "resultSha256": "b4587298515bc40ba01ce6d19610b8e780737ad3532cfe8cbcea9651fa57089b",
+    "reason": "Keep the rename dialog and action for saved servers. Preserve upstream fallback host controls, focus restoration, update actions, and visible copy."
+  },
+  {
+    "path": "src/renderer/src/components/settings/runtime-environments/server-rows/runtime-server-row-menu.tsx",
+    "blobs": [
+      "b38c065f574689ae5667378dcbb901615f5e804c",
+      "8fce39abc05924bf23c94f1c9c4965bf3cd6c83d",
+      "ca07876c155bbd921d978c57a7061ff6542aa3ab"
+    ],
+    "patch": "nov30-40298-server-settings-layout-67ca204e-8fce39ab.patch",
+    "patchSha256": "af3da9aaed3ae7ea7ddb3a2d03d6938e6ad08bc4b17f3e1d98138f5471bbd17f",
+    "resultSha256": "30a71b116cdb8b19b782dd1e054026fdc48f375b6aea415cf5a41f7383c9e6d1",
+    "reason": "Keep the rename dialog and action for saved servers. Preserve upstream fallback host controls, focus restoration, update actions, and visible copy."
+  },
+  {
+    "path": "src/renderer/src/components/settings/runtime-environments/server-rows/runtime-server-row.tsx",
+    "blobs": [
+      "e5f96c2991432d0de8da0b8c19d7712df7b7f28f",
+      "496eac8be31224968cb20a00bdd4b1ddb903e7d7",
+      "d59ced127177bc272f42980147df213bfe4e4527"
+    ],
+    "patch": "nov30-40298-server-settings-layout-0cf760b0-496eac8b.patch",
+    "patchSha256": "f8f00f450b26aa5d1ffad422f0ae50f00472ed7e55e3d51aa2b40a1184b03d87",
+    "resultSha256": "021c097a98b6dfc868006b1934efaf3200e47f1e4bdb07fa6b9ec9dd9bc9a30a",
+    "reason": "Keep the rename dialog and action for saved servers. Preserve upstream fallback host controls, focus restoration, update actions, and visible copy."
+  },
+  {
+    "path": "src/shared/plugins/languages/protected-copy-keys.json",
+    "blobs": [
+      "ea85fe206ba78014b08883fd1eb6138965f0915b",
+      "7bf059cb854ed8e90e243cc2df23ee5e76e2f5ea",
+      "5e635a2711651a7d47c2b577770958966aeb376e"
+    ],
+    "patch": "nov30-40298-server-settings-layout-5476da32-7bf059cb.patch",
+    "patchSha256": "e8a4716b0a51a6f1ffd7ce0a31efd6e08e498d25b05d443bcd54de8725588a7d",
+    "resultSha256": "92dcc54c8be2ec393b5dbb0197a6b84da120b7251808188625651db3832b47d9",
+    "reason": "Keep the rename dialog and action for saved servers. Preserve upstream fallback host controls, focus restoration, update actions, and visible copy."
   }
 ]
