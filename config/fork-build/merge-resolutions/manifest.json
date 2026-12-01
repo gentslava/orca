@@ -4163,5 +4163,29 @@
     "patchSha256": "22bbdf0b370412ff87fe5fff2db827d546252e9fd0ff9eb4f19ea61c1d810de6",
     "resultSha256": "a0f5b81d7d87495739e072df8eaaf53057fe3d4d656932597ab54763c47522eb",
     "reason": "Retain foreground task controls and Claude resume callbacks alongside the extracted controller and Claude dispatch types."
+  },
+  {
+    "path": "mobile/src/session/native-chat/transcript/agent-messages/MobileNativeChatAgentMessageCard.tsx",
+    "blobs": [
+      "9e05a8efb06846b4d1c6b6ef48f7ae4d7aef17d1",
+      "e72da0e7afe3828596af072a18a987c06e8d33ed",
+      "9e114a7ac01acc70067c4573d49095cff0f54c86"
+    ],
+    "patch": "nov30-37744-bot-item-mail-3acfe399-e72da0e7.patch",
+    "patchSha256": "aab2f0e315d5fd140559113bdd9384230ecab633ab095ba301ffcbc5878538cf",
+    "resultSha256": "9c830a6569694bdcb84a1232e3661b178755dc914e64bc1e4fb2d2af227be487",
+    "reason": "Show the session link in mobile agent and item messages while retaining the upstream responsible bot heading, icon, and accessibility label."
+  },
+  {
+    "path": "mobile/src/i18n/en-runtime-required.json",
+    "blobs": [
+      "0ba746ce3e9ca090c20abdcefe783e5925ce99a9",
+      "e50e41b4e86d4b724bf4a30dc0bca3ff7e017819",
+      "47e1147a69f755724be4358eb33d20be2093fe7e"
+    ],
+    "patch": "nov30-41166-bot-offer-runtime-copy-24d5c6c5-e50e41b4.patch",
+    "patchSha256": "24d3acbb52766ab55ab4b600877ffb1f085e4b7dd10c1a0b04da8d8214a2f020",
+    "resultSha256": "4ba2c1319e7c6b9180a16acd5511b6564261afcb872b12dd378e6dceedd18baf",
+    "reason": "Keep the four new bot offer strings in the mobile boot catalog while using shared fallbacks for older start-failure entries."
   }
 ]

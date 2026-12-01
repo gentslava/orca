@@ -137,10 +137,10 @@ index ab71556f27..5a59fadf5f 100644
  export function settleStructuredMailAttempt(
    db: OrchestrationDb,
 diff --git a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts
-index 2510498797..2e2430822c 100644
+index 3e7b5854f76f7003102a0b36e81658c90802f74d..e35ac01f4933ea7b34563dda2b726a0a1ca1a5c8 100644
 --- a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts
 +++ b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts
-@@ -11,6 +11,7 @@ import {
+@@ -11,6 +11,7 @@
  import { mintAgentSessionOperationId } from './structured-pointer-operation-id'
  import type {
    StructuredMailFollowUp,
@@ -148,22 +148,23 @@ index 2510498797..2e2430822c 100644
    StructuredPointerDeliveryDependencies
  } from './structured-mailbox-pointer-host-contract'
  import { completionReportFollowUp } from '../../workers/reports/report-follow-up-action'
-@@ -25,12 +26,9 @@ import { StructuredMailboxParking } from '../structured-mail/structured-mailbox-
+@@ -25,12 +26,9 @@
  import { ownerAdjustedOwed, selectOwnedMail } from '../../structured-mail-owner-narrowing'
  import { StructuredMailSettledState } from '../structured-mail/structured-mail-settled-state'
  import * as mailCustody from '../structured-mail/structured-mail-custody'
-+import { observeStructuredMailAttempt } from '../structured-mail/structured-mail-attempt-observation'
- 
+-
 -export type StructuredPointerTarget = {
 -  sessionId: string
 -  /** Direct peer mail has no Dispatch; that absence must not prevent worker nudges. */
 -  dispatchId: string | null
 -}
++import { observeStructuredMailAttempt } from '../structured-mail/structured-mail-attempt-observation'
++
 +export type { StructuredPointerTarget } from './structured-mailbox-pointer-host-contract'
  
  type AdmitStep = 'next' | 'park'
  
-@@ -268,12 +266,14 @@ export class OrchestrationStructuredMailboxPointerDelivery<
+@@ -268,12 +266,14 @@
      const sessionId = target.sessionId
      // Read before the fence, so a slow item read cannot leave the send a stale one; it never stops the send.
      const reportItem = (await this.deps.reportItem?.(db, message).catch(() => null)) ?? null
@@ -174,15 +175,16 @@ index 2510498797..2e2430822c 100644
      const fence = this.deps.host.currentFence(sessionId)
 -    if (fence === null) {
 -      return 'park'
-+    if (fence === null || current.read) {
-+      return current.read ? 'next' : 'park'
-     }
+-    }
 -    // Re-read after the await above: the message could have moved and been offered whole elsewhere.
 -    const current = db.getMessageById(message.id) ?? message
++    if (fence === null || current.read) {
++      return current.read ? 'next' : 'park'
++    }
+     const itemOwner = this.deps.itemOwner?.(current) ?? null
      const { body, whole } = structuredMailMessage({
        db,
-       mailboxHandle,
-@@ -340,7 +340,7 @@ export class OrchestrationStructuredMailboxPointerDelivery<
+@@ -342,7 +342,7 @@
        case 'sent':
          // In doubt, including a resend the host answered from an earlier admission: never again.
          if (outcome.state === 'accepted' || outcome.state === 'unknown') {
