@@ -1,8 +1,8 @@
 diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
-index edadb4584c..8485e2a32e 100644
+index c07dd6cd67..0587f33ff0 100644
 --- a/config/main-blocking-helper-baseline.txt
 +++ b/config/main-blocking-helper-baseline.txt
-@@ -73,7 +73,7 @@
+@@ -74,7 +74,7 @@
  1 src/main/automations/launch/automation-run-setup-skip.ts
  1 src/main/avatar-generation/avatar-generation-ipc.ts # per Generate click: the agent env prep commit-message generation shares; its sync read is a shell rc lookup for GROK_HOME only when it is unset
  5 src/main/backend/backend-entry.ts
@@ -11,15 +11,15 @@ index edadb4584c..8485e2a32e 100644
  2 src/main/backend/core-runtime.ts
  1 src/main/bots/bot-access-request-watch.ts
  1 src/main/bots/bot-group-store-tables.ts # indexRemoteAsks at store open (one-shot startup); its SQL is in main-blocking-sqlite-baseline
-@@ -845,7 +845,6 @@
+@@ -857,7 +857,6 @@
  3 src/main/orca-profiles/storage/profile-legacy-state-import.ts
  4 src/main/orcad/account-launch/orcad-account-services.ts
  4 src/main/orcad/account-launch/orcad-codex-account-homes.ts
 -4 src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts
  2 src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts
  3 src/main/orcad/artifact-slots/orcad-artifact-cache-retention.ts
- 1 src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
-@@ -1522,7 +1521,7 @@
+ 1 src/main/orcad/artifact-slots/orcad-artifact-identity.ts
+@@ -1547,7 +1546,7 @@
  4 src/shared/remote-runtime/host-store/runtime-environment-store-command.ts
  2 src/shared/remote-runtime/host-store/runtime-environment-store-file.ts
  6 src/shared/remote-runtime/host-store/runtime-environment-store-observation.ts

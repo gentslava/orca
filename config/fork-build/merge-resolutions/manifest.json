@@ -4631,5 +4631,65 @@
     "patchSha256": "fa94332de29136d2dd19288729d17e70df903f7c19a76ca6594a5ac67801f27b",
     "resultSha256": "c7802f387ef702efe8874ae01e31e8188ff7b220f3cf556aef38f724b7eb80dd",
     "reason": "Keep Claude flagged-request search together with the upstream Default agent and history controls."
+  },
+  {
+    "path": "mobile/src/components/nav-bar/NavBar.tsx",
+    "blobs": [
+      "24e3ae0675ad7668e8f722c17446604e037afb41",
+      "ef53bd7ad1c43fbbaa7e8279382a499bb763c225",
+      "0e95fd3eecfedc7da64ea47222a0168a2b2e8c88"
+    ],
+    "patch": "nov30-36945-grouped-nav-bar-290132ec-ef53bd7a.patch",
+    "patchSha256": "16cb69a76ef7863d00a531c69bd5122c310291a73f8fcb347b47ee0eb920309b",
+    "resultSha256": "919f663bdb08de34b54505ba34d79835d3521fc571e1aad9e55a87d3f110a1cd",
+    "reason": "Preserve upstream grouped navigation and its typography tokens while reserving balanced two-button lanes for the mobile session project header."
+  },
+  {
+    "path": "mobile/src/i18n/locales/en.json",
+    "blobs": [
+      "aa037c91097ed3ea69023469ad04bfac86868bbb",
+      "39f90caffb1be5697fe7bdc9131f071875cef40b",
+      "633da12f188ece5b914eaa586747bbfec1301182"
+    ],
+    "patch": "nov30-38963-upstream-mobile-motion-d8bbab45-39f90caf.patch",
+    "patchSha256": "463ef55ea08fb690824520183b8a22db25da6def8026858037f538cc3bb88d3a",
+    "resultSha256": "88f2d40258023b9fd6c1da6788f89bf11282b07871b4501c59031c4429bdc6bf",
+    "reason": "Carry the reviewed Claude background control and capability checks through upstream mobile motion and regenerated RPC parameters while retaining the new upstream contracts."
+  },
+  {
+    "path": "mobile/src/session/native-chat/input/tasks/MobileNativeChatBackgroundTasks.tsx",
+    "blobs": [
+      "d7ce7dd80cd9fc27718d47181b3e1f40e9295672",
+      "a89f86db5883b3796f9e73d12e0a432fc86ad9ed",
+      "a3c2101e97ded1e1657967437c50c641823d80e2"
+    ],
+    "patch": "nov30-38963-upstream-mobile-motion-3d6f4513-a89f86db.patch",
+    "patchSha256": "93453ec288e384d0b23d4ecd24d854564f81e9bee62a7b83b7cb6125f040ee49",
+    "resultSha256": "e5bbc7360755c36cf533538a5615cadf8502178912ce2f12a9890291833fdac1",
+    "reason": "Carry the reviewed Claude background control and capability checks through upstream mobile motion and regenerated RPC parameters while retaining the new upstream contracts."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "814e6802b0ba437cbe5bdcebdfcbfc85cffba5d9",
+      "393ed74e2be3f28484729526a613f7f8c82dccee",
+      "9ed8aac799452f49b065a92948848456890dec6a"
+    ],
+    "patch": "nov30-38963-upstream-mobile-motion-63d5310a-393ed74e.patch",
+    "patchSha256": "28060be39aeadb0126fea4e4c9bb2d10991e411b980d582d59bde70323869fe6",
+    "resultSha256": "92c147bd64a92453006a22b7f2164f9822b9822d740fae104362fd0445617c42",
+    "reason": "Carry the reviewed Claude background control and capability checks through upstream mobile motion and regenerated RPC parameters while retaining the new upstream contracts."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRow.tsx",
+    "blobs": [
+      "5c840f04f9ebdadcdd01b4fe65fe7ad653a9466b",
+      "a4a6a5582771417a7e72b81e06fe7165e36afb43",
+      "063f190bd155e9c22604bfa9e15d57806653cba2"
+    ],
+    "patch": "nov30-48762-upstream-worker-dock-439c7a02-a4a6a558.patch",
+    "patchSha256": "46557cc311b7fe3832eb017f82c6934c6e4c8403febc17c0ceea3fba90c3e238",
+    "resultSha256": "fb580343dcb8fd6b6245a3cdd10e2fb9b6c98aa12c687ed3da5c18736e823bf2",
+    "reason": "Keep worker and command kind glyphs and speech labels with upstream roster virtualization and compact pill behavior."
   }
 ]
