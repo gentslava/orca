@@ -2619,6 +2619,10 @@
       "minutes": "{{minutes}} мин",
       "prsCreated": "Создано PR"
     },
+    "tabBar": {
+      "usage": "Лимиты",
+      "automations": "Авто"
+    },
     "tabs": {
       "automations": "Автоматизации",
       "feed": "Лента",
