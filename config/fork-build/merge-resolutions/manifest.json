@@ -4211,5 +4211,17 @@
     "patchSha256": "db20c038b0c77a80514345c08b18b954d484c951d3036d1ba04539788016c130",
     "resultSha256": "3d773145f2f0c5b012615d57088d49735a74e8aadb7f9882bc8ec16d39ffa92e",
     "reason": "Preserve Codex file citations under the upstream Markdown image opt-out for terminal question cards."
+  },
+  {
+    "path": "mobile/src/session/native-chat/transcript/agent-messages/MobileNativeChatAgentMessageCard.tsx",
+    "blobs": [
+      "9e05a8efb06846b4d1c6b6ef48f7ae4d7aef17d1",
+      "7e5d4ffdc12c67c4e25147cceff42b3c18cc86bd",
+      "9e114a7ac01acc70067c4573d49095cff0f54c86"
+    ],
+    "patch": "nov30-37744-folded-mail-card-3acfe399-7e5d4ffd.patch",
+    "patchSha256": "dd38c9c00efacc79cd0258330a43cc19d431ddc73f4ba2129e73bf1630ae545d",
+    "resultSha256": "95b9a22d8629366bebbfb6e5baba63380409b20557ac61305631dd60aaf7cccf",
+    "reason": "Keep the linked conversation label alongside upstream folded-mail rendering and responsible bot labels."
   }
 ]

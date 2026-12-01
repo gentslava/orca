@@ -1,220 +1,271 @@
-diff --git a/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-attempt-observation.ts b/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-attempt-observation.ts
-new file mode 100644
-index 0000000000..80433a9163
---- /dev/null
-+++ b/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-attempt-observation.ts
-@@ -0,0 +1,31 @@
-+import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
-+import type { StructuredMailboxPointerHost } from '../structured-pointer/structured-mailbox-pointer-host-contract'
-+import type { JournalMailObservation } from '../../../../native-chat/agent-session-journal/journal-mail-observation'
-+import type { QueuedMessageOwed } from '../../../../native-chat/agent-session-journal/queued-messages/queued-message-consume-error'
-+
-+export async function observeAndWithdrawStaleMail(
-+  host: Pick<StructuredMailboxPointerHost, 'observe' | 'observeMail' | 'withdraw'>,
-+  row: StructuredMailSendRow,
-+  owed: () => QueuedMessageOwed
-+): Promise<JournalMailObservation> {
-+  const observation = await observeStructuredMailAttempt(host, row)
-+  if (observation.state.kind === 'waiting' && owed() === 'stale') {
-+    await host.withdraw(row.session_id, row.operation_id)
-+    return observeStructuredMailAttempt(host, row)
-+  }
-+  return observation
-+}
-+
-+export async function observeStructuredMailAttempt(
-+  host: Pick<StructuredMailboxPointerHost, 'observe' | 'observeMail'>,
-+  row: StructuredMailSendRow
-+): Promise<JournalMailObservation> {
-+  return host.observeMail
-+    ? host.observeMail(row)
-+    : {
-+        epoch: '',
-+        state: await host.observe(row.session_id, row.operation_id),
-+        body: null,
-+        withdrawal: 'unknown'
-+      }
-+}
 diff --git a/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-custody.ts b/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-custody.ts
-index ab71556f27..5a59fadf5f 100644
+index 14d15474250687048e8d44677a0d5ffaafbb105e..ee05d4a9acef80f93af4bfd902b977bb8a1df926 100644
 --- a/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-custody.ts
 +++ b/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-custody.ts
-@@ -1,10 +1,14 @@
- /** Whether a chat still owes an orchestration message it was sent, and what became of each send. */
- 
+@@ -3,7 +3,7 @@
+ import type { OrchestrationDb } from '../../db/orchestration-db'
+ import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
+ import type { StructuredMailboxPointerHost } from '../structured-pointer/structured-mailbox-pointer-host-contract'
+-import type { StructuredPointerTarget } from '../structured-pointer/structured-mailbox-pointer-delivery'
++import type { StructuredPointerTarget } from '../structured-pointer/structured-mailbox-pointer-host-contract'
+ import { structuredMailboxCustody } from '../routing/structured-session-mail-target'
+ import { structuredMailWasDeliveredWhole } from './structured-mail-whole'
+ import type { JournalMailObservation } from '../../../../native-chat/agent-session-journal/journal-mail-observation'
+diff --git a/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-settlement.ts b/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-settlement.ts
+index a9d4899054f73c16c2ce9c74e0faa746b8b91d58..f614ef2d4b68cddb3330a888b7e84c501c42d167 100644
+--- a/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-settlement.ts
++++ b/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-settlement.ts
+@@ -1,4 +1,5 @@
  import type { OrchestrationDb } from '../../db/orchestration-db'
 +import type { MessageRow } from '../../db/orchestration-records'
  import type { OrchestrationCliCommand } from '../../workers/launch/orchestration-cli-command'
  import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
--import type { StructuredMailboxPointerHost } from '../structured-pointer/structured-mailbox-pointer-host-contract'
--import type { StructuredPointerTarget } from '../structured-pointer/structured-mailbox-pointer-delivery'
-+import type {
-+  StructuredMailboxPointerHost,
-+  StructuredPointerTarget
-+} from '../structured-pointer/structured-mailbox-pointer-host-contract'
-+import { observeAndWithdrawStaleMail } from './structured-mail-attempt-observation'
- import { structuredMailboxCustody } from '../routing/structured-session-mail-target'
- import { structuredMailWasDeliveredWhole } from './structured-mail-whole'
- import type { JournalMailObservation } from '../../../../native-chat/agent-session-journal/journal-mail-observation'
-@@ -124,6 +128,37 @@ export class StructuredMailAuthority {
-     return db ? this.owedTo(sessionId, mail.mailbox, ids, claimedDeliveryId) : 'stale'
-   }
+ import type { StructuredMailboxPointerHost } from '../structured-pointer/structured-mailbox-pointer-host-contract'
+@@ -8,6 +9,7 @@
+ import {
+   observeStructuredMailAttempt,
+   settleStructuredMailAttempt,
++  type StructuredMailAuthority,
+   type StructuredMailResend
+ } from './structured-mail-custody'
  
-+  async settleMovedWholeMail(
-+    host: Pick<StructuredMailboxPointerHost, 'observe' | 'observeMail' | 'withdraw'>,
-+    input: {
-+      db: OrchestrationDb
-+      mailboxHandle: string
-+      sessionId: string
-+      message: MessageRow
-+      retry: boolean
+@@ -19,6 +21,7 @@
+   mailboxHandle: string
+   host: Pick<StructuredMailboxPointerHost, 'observe' | 'observeMail' | 'withdraw' | 'wakeQueue'>
+   cliCommand: OrchestrationCliCommand
++  scope?: { sessionId: string; cardIds: ReadonlySet<string> }
+   owed: (sessionId: string, messageIds: readonly string[]) => QueuedMessageOwed
+   repoint?: (row: StructuredMailSendRow) => boolean
+   /** Whether a send the chat still holds as waiting is overdue, so in doubt; and, after the settle,
+@@ -37,6 +40,13 @@
+   // A card's rows settle together, against one observation taken after any withdrawal.
+   const cards = new Map<string, StructuredMailSendRow[]>()
+   for (const row of db.getStructuredMailSends(mailboxHandle)) {
++    if (
++      input.scope &&
++      (row.session_id !== input.scope.sessionId ||
++        !input.scope.cardIds.has(structuredMailCardIdOf(row.operation_id)))
++    ) {
++      continue
 +    }
-+  ): Promise<void> {
-+    const { db, mailboxHandle, sessionId, message } = input
-+    const marker = db.getMessageById(message.id)?.whole_offer_operation_id
-+    if (input.retry || marker == null) {
-+      return
-+    }
-+    const prior = db
-+      .getStructuredMailSendsForMessages([message.id])
-+      .find(
-+        (row) =>
-+          row.operation_id === marker &&
-+          row.mailbox_handle !== mailboxHandle &&
-+          row.session_id === sessionId
-+      )
-+    if (prior) {
-+      // The new dispatch can carry the body after the old card is proven withdrawn.
-+      const owed = () => this.owedTo(sessionId, prior.mailbox_handle, [message.id])
-+      const observation = await observeAndWithdrawStaleMail(host, prior, owed)
-+      settleStructuredMailAttempt(db, prior, observation, owed)
+     const key = `${row.session_id}\0${row.operation_id}`
+     const card = cards.get(key)
+     if (card) {
+@@ -101,6 +111,56 @@
+   )
+   wake.forEach((sessionId) => host.wakeQueue(sessionId))
+   return { outstanding, resend, released }
++}
++
++/** Reconcile a previous mailbox's whole offer before a moved message is offered here. */
++export async function settleMovedWholeMail(
++  ctx: {
++    deps: { host: StructuredMailboxPointerHost; getCliCommand: () => OrchestrationCliCommand }
++    authority: StructuredMailAuthority
++    redeliver: (mailboxHandle: string) => void
++  },
++  db: OrchestrationDb,
++  mailboxHandle: string,
++  sessionId: string,
++  members: readonly MessageRow[]
++): Promise<ReadonlySet<string>> {
++  const markers = new Map<string, string>()
++  for (const member of members) {
++    const marker = db.getMessageById(member.id)?.whole_offer_operation_id
++    if (marker != null) {
++      markers.set(member.id, marker)
 +    }
 +  }
-+
-   ended(mailboxHandle: string): boolean {
-     return (
-       this.deps.mailboxEnded?.(mailboxHandle) ??
-@@ -167,17 +202,9 @@ export async function settleStructuredMailSends(input: {
-   const wake = new Set<string>()
-   let released = false
-   for (const row of db.getStructuredMailSends(mailboxHandle)) {
--    let observation = await observeStructuredMailAttempt(host, row)
--    if (
--      input.owed(row.session_id, [row.message_id]) === 'stale' &&
--      observation.state.kind === 'waiting'
--    ) {
--      await host.withdraw(row.session_id, row.operation_id)
--      observation = await observeStructuredMailAttempt(host, row)
--    }
--    const decision = settleStructuredMailAttempt(db, row, observation, () =>
--      input.owed(row.session_id, [row.message_id])
--    )
-+    const owed = () => input.owed(row.session_id, [row.message_id])
-+    const observation = await observeAndWithdrawStaleMail(host, row, owed)
-+    const decision = settleStructuredMailAttempt(db, row, observation, owed)
-     if (decision.outstanding) {
-       outstanding.add(row.message_id)
-     }
-@@ -193,20 +220,6 @@ export async function settleStructuredMailSends(input: {
-   return { outstanding, resend, released }
++  const previousCards = new Map<string, Set<string>>()
++  if (markers.size > 0) {
++    for (const row of db.getStructuredMailSendsForMessages([...markers.keys()])) {
++      if (
++        row.mailbox_handle !== mailboxHandle &&
++        row.session_id === sessionId &&
++        markers.get(row.message_id) === row.operation_id &&
++        ctx.authority.owedTo(sessionId, row.mailbox_handle, [row.message_id]) === 'stale'
++      ) {
++        const cardIds = previousCards.get(row.mailbox_handle) ?? new Set<string>()
++        cardIds.add(structuredMailCardIdOf(row.operation_id))
++        previousCards.set(row.mailbox_handle, cardIds)
++      }
++    }
++  }
++  for (const [previousMailbox, cardIds] of previousCards) {
++    const result = await settleStructuredMailSends({
++      db,
++      mailboxHandle: previousMailbox,
++      host: ctx.deps.host,
++      cliCommand: ctx.deps.getCliCommand(),
++      scope: { sessionId, cardIds },
++      owed: (id, ids) => ctx.authority.owedTo(id, previousMailbox, ids)
++    })
++    if (result.released) {
++      queueMicrotask(() => ctx.redeliver(previousMailbox))
++    }
++  }
++  return new Set(members.filter(({ id }) => db.getMessageById(id)?.read).map(({ id }) => id))
  }
  
--export async function observeStructuredMailAttempt(
--  host: Pick<StructuredMailboxPointerHost, 'observe' | 'observeMail'>,
--  row: StructuredMailSendRow
--): Promise<JournalMailObservation> {
--  return host.observeMail
--    ? host.observeMail(row)
--    : {
--        epoch: '',
--        state: await host.observe(row.session_id, row.operation_id),
--        body: null,
--        withdrawal: 'unknown'
--      }
--}
--
- /** Every consumer applies the observed outcome to the current exact attempt and current custody. */
- export function settleStructuredMailAttempt(
-   db: OrchestrationDb,
-diff --git a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts
-index 3e7b5854f76f7003102a0b36e81658c90802f74d..e35ac01f4933ea7b34563dda2b726a0a1ca1a5c8 100644
---- a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts
-+++ b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts
-@@ -11,6 +11,7 @@
- import { mintAgentSessionOperationId } from './structured-pointer-operation-id'
+ /** A message whose own id the chat never saw, of a card the chat's journal has: the lane stopped
+diff --git a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts
+index 6fd301cc8d53d6f3b5bfab37aaf0fbde08f886ba..90a958c9f48c6c636ce277fd3ce68555362df02f 100644
+--- a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts
++++ b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts
+@@ -14,7 +14,8 @@
+ } from './structured-pointer-operation-id'
  import type {
    StructuredMailFollowUp,
-+  StructuredPointerTarget,
-   StructuredPointerDeliveryDependencies
+-  StructuredPointerDeliveryDependencies
++  StructuredPointerDeliveryDependencies,
++  StructuredPointerTarget
  } from './structured-mailbox-pointer-host-contract'
- import { completionReportFollowUp } from '../../workers/reports/report-follow-up-action'
-@@ -25,12 +26,9 @@
- import { ownerAdjustedOwed, selectOwnedMail } from '../../structured-mail-owner-narrowing'
- import { StructuredMailSettledState } from '../structured-mail/structured-mail-settled-state'
+ import { structuredMailCardBody } from '../structured-mail/structured-mail-batch'
+ import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
+@@ -23,8 +24,11 @@
  import * as mailCustody from '../structured-mail/structured-mail-custody'
+ import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
+ import { botItemMailImageBlocks } from '../structured-mail/bot-item-mail-images'
+-import type { StructuredPointerTarget } from './structured-mailbox-pointer-delivery'
+-import { readReportItems, startItemReads, withItemReads } from './structured-mail-report-items'
++import {
++  prepareMailCardMembers,
++  startItemReads,
++  withItemReads
++} from './structured-mail-report-items'
+ import { isFyi } from '../structured-mail/structured-mail-coalesce'
+ 
+ export type StructuredMailAdmitStep = 'next' | 'park' | 'split'
+@@ -34,12 +38,6 @@
+   authority: mailCustody.StructuredMailAuthority
+   replyFollowUp: StructuredMailFollowUp
+   redeliver: (mailboxHandle: string) => void
+-}
 -
+-function isResend(
+-  input: readonly MessageRow[] | readonly mailCustody.StructuredMailResend[]
+-): input is readonly mailCustody.StructuredMailResend[] {
+-  return input.length > 0 && 'row' in input[0]!
+ }
+ 
+ /** One card for these messages, each with its own reservation, under the card's one operation id once
+@@ -55,17 +53,16 @@
+   senderSnapshot: SenderSnapshotResolver
+ ): Promise<StructuredMailAdmitStep> {
+   const sessionId = target.sessionId
+-  const again = isResend(input) ? input : null
+-  const members = (
+-    isResend(input)
+-      ? input.flatMap(({ row }) => db.getMessageById(row.message_id) ?? [])
+-      : [...input]
+-  ).toSorted((a, b) => a.sequence - b.sequence)
++  const { again, members, reportItems } = await prepareMailCardMembers(
++    ctx,
++    db,
++    mailboxHandle,
++    sessionId,
++    input
++  )
+   if (members.length === 0) {
+     return 'next'
+   }
+-  // Read before the fence, so a slow item read cannot leave the send a stale one; it never stops the send.
+-  const reportItems = await readReportItems(ctx, db, members)
+   const fence = ctx.deps.host.currentFence(sessionId)
+   if (fence === null) {
+     return 'park'
+diff --git a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-report-items.ts b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-report-items.ts
+index 1782b660ec8c302c0d8ae966a8e00b0e06794f4c..3b199e9cd97947bece2e07e7e6c0ff6f2ee075d8 100644
+--- a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-report-items.ts
++++ b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-report-items.ts
+@@ -3,10 +3,48 @@
+ import type { OrchestrationMessageWaiter } from '../terminal-pointer/mailbox-pointer-eligibility'
+ import type { BotItemReportFact } from '../../../../../shared/bots/bot-item-report-hint'
+ import type { StructuredMailCardAdmission } from './structured-mail-card-admission'
++import type { StructuredMailResend } from '../structured-mail/structured-mail-custody'
++import { settleMovedWholeMail } from '../structured-mail/structured-mail-settlement'
+ 
+ const REPORT_ITEM_READS_AT_ONCE = 8
+ /** One read's own timeout: a card never waits longer for guidance than one message's card did. */
+ const REPORT_ITEM_BUDGET_MS = 2_000
++
++function isResend(
++  input: readonly MessageRow[] | readonly StructuredMailResend[]
++): input is readonly StructuredMailResend[] {
++  return input.length > 0 && 'row' in input[0]!
++}
++
++/** Read report guidance, then reconcile any earlier whole offer before a fresh admission. */
++export async function prepareMailCardMembers<TWaiter extends OrchestrationMessageWaiter>(
++  ctx: StructuredMailCardAdmission<TWaiter>,
++  db: OrchestrationDb,
++  mailboxHandle: string,
++  sessionId: string,
++  input: readonly MessageRow[] | readonly StructuredMailResend[]
++) {
++  const again = isResend(input) ? input : null
++  const members = (
++    isResend(input)
++      ? input.flatMap(({ row }) => db.getMessageById(row.message_id) ?? [])
++      : [...input]
++  ).toSorted((a, b) => a.sequence - b.sequence)
++  const reportItems = await readReportItems(ctx, db, members)
++  if (again || members.length === 0) {
++    return { again, members, reportItems }
++  }
++  const removed = await settleMovedWholeMail(ctx, db, mailboxHandle, sessionId, members)
++  if (removed.size === 0) {
++    return { again, members, reportItems }
++  }
++  const kept = (member: MessageRow | undefined) => member && !removed.has(member.id)
++  return {
++    again,
++    members: members.filter(kept),
++    reportItems: reportItems.filter((_, index) => kept(members[index]))
++  }
++}
+ 
+ /** Each member's report item, a few reads at a time, within one budget for the whole card: guidance
+  *  not read by then is left off, as for an item read that fails. */
+diff --git a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts
+index 8c638e0bd7e544407d0cac28ae3b449ecdae0803..c6f0fb81205799d1939800b288961a50fbc1a916 100644
+--- a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts
++++ b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts
+@@ -26,11 +26,7 @@
+ import * as mailCustody from '../structured-mail/structured-mail-custody'
+ import { settleStructuredMailSends } from '../structured-mail/structured-mail-settlement'
+ 
 -export type StructuredPointerTarget = {
 -  sessionId: string
 -  /** Direct peer mail has no Dispatch; that absence must not prevent worker nudges. */
 -  dispatchId: string | null
 -}
-+import { observeStructuredMailAttempt } from '../structured-mail/structured-mail-attempt-observation'
-+
 +export type { StructuredPointerTarget } from './structured-mailbox-pointer-host-contract'
  
- type AdmitStep = 'next' | 'park'
- 
-@@ -268,12 +266,14 @@
-     const sessionId = target.sessionId
-     // Read before the fence, so a slow item read cannot leave the send a stale one; it never stops the send.
-     const reportItem = (await this.deps.reportItem?.(db, message).catch(() => null)) ?? null
-+    const offer = { db, mailboxHandle, sessionId, message, retry: Boolean(again) }
-+    await this.authority.settleMovedWholeMail(this.deps.host, offer)
-+    // The earlier send may have settled or moved while the journal was read.
-+    const current = db.getMessageById(message.id) ?? message
-     const fence = this.deps.host.currentFence(sessionId)
--    if (fence === null) {
--      return 'park'
--    }
--    // Re-read after the await above: the message could have moved and been offered whole elsewhere.
--    const current = db.getMessageById(message.id) ?? message
-+    if (fence === null || current.read) {
-+      return current.read ? 'next' : 'park'
-+    }
-     const itemOwner = this.deps.itemOwner?.(current) ?? null
-     const { body, whole } = structuredMailMessage({
-       db,
-@@ -342,7 +342,7 @@
-       case 'sent':
-         // In doubt, including a resend the host answered from an earlier admission: never again.
-         if (outcome.state === 'accepted' || outcome.state === 'unknown') {
--          const observed = await mailCustody.observeStructuredMailAttempt(this.deps.host, attempt)
-+          const observed = await observeStructuredMailAttempt(this.deps.host, attempt)
-           const settled = mailCustody.settleStructuredMailAttempt(db, attempt, observed, () =>
-             this.authority.owedTo(sessionId, mailboxHandle, [message.id])
-           )
+ export class OrchestrationStructuredMailboxPointerDelivery<
+   TWaiter extends OrchestrationMessageWaiter
 diff --git a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract.ts b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract.ts
-index ac5190b8ed..e12a114e6e 100644
+index ac583d84934e3f7c5fb63edce52d4168c12fef7b..8bb623d30b31da62df8faba8448f831049629719 100644
 --- a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract.ts
 +++ b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract.ts
-@@ -3,7 +3,6 @@ import type { AgentMessageSource } from '../../../../../shared/agent-session/jou
+@@ -3,7 +3,6 @@
  import type { OrchestrationDb } from '../../db/orchestration-db'
  import type { OrchestrationCliCommand } from '../../workers/launch/orchestration-cli-command'
  import type { OrchestrationMessageWaiter } from '../terminal-pointer/mailbox-pointer-eligibility'
 -import type { StructuredPointerTarget } from './structured-mailbox-pointer-delivery'
  import type { SenderSnapshotResolver } from '../senders/agent-message-sender'
  import type { BotItemReportFact } from '../../../../../shared/bots/bot-item-report-hint'
- /** What the structured mailbox lane needs from a chat host: ordinary sends, and reads of what became of them. */
-@@ -16,6 +15,12 @@ import type {
+ import type { BotItemOwner } from '../../../../../shared/bots/bot-item-owner'
+@@ -16,6 +15,12 @@
+   JournalMailAttempt,
    JournalMailObservation
  } from '../../../../native-chat/agent-session-journal/journal-mail-observation'
- 
++
 +export type StructuredPointerTarget = {
 +  sessionId: string
 +  /** Direct peer mail has no Dispatch; that absence must not prevent worker nudges. */
 +  dispatchId: string | null
 +}
-+
+ 
  export type StructuredPointerSendOutcome =
    /** The chat's queue took it, as it takes a person's message sent while the agent works. */
-   | { kind: 'queued' }
