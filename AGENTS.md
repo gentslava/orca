@@ -10,9 +10,13 @@ Never break main. Use stacks or collapse PRs before merge
 
 # Maintaining the gentslava/orca fork
 
-When the repository owner asks «Обновляй», «Обнови Orca», «Актуализируй форк» or «Синхронизируй с upstream», execute the complete maintenance cycle in [config/fork-build/MAINTENANCE.md](./config/fork-build/MAINTENANCE.md). Start by freezing the live branch identities and reviewing the selections. Resolve integration and CI failures, run all applicable gates, and finish with an independently verified release, atomic branch promotion, and an updated status ledger.
+When the repository owner asks «Обновляй», «Обнови Orca», «Актуализируй сборку», «Актуализируй форк» or «Синхронизируй с upstream», load [the fork update skill](config/fork-build/skills/orca-fork-update/SKILL.md) and follow [the fork maintenance runbook](./config/fork-build/MAINTENANCE.md). Review live issues and PRs first. Mirror upstream main, refresh the selected feature sources, resolve conflicts, and compose the integrated master from the fresh upstream snapshot. Finish through GitHub Actions with 11 independently verified packages, lease-protected promotion, zero upstream commits behind at release, and a current issue 12 ledger.
+
+Open or identify the matching issue before opening a contributing PR and link it in the description. Use the routine packaging workflow without application test suites. Run targeted tests only when the owner requests them or when diagnosing a specific regression. Reserve full suites for explicit qualification.
 
 Use [selection.json](./config/fork-build/selection.json) for required features and reviewed source decisions. Resolve routine maintenance decisions from the repository. Record unresolved product choices for the owner and continue independent work. Keep fork-only controls out of upstream PRs.
+
+For Orca issues and PRs, read [the upstream contribution skill](config/fork-build/skills/orca-upstream-pr/SKILL.md). Search existing issues and PRs before opening anything. Reuse the existing contribution when it covers the change.
 
 # Design System
 

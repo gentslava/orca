@@ -5051,5 +5051,17 @@
     "patchSha256": "3697e58bceb71532dd9767ea628c4346c7d866cdbcd62b9d92bdfccc95a7fe40",
     "resultSha256": "f4eaffa0d9b7b06a05f7fa4a6ddc6656dfb68d3de31ef4b4a07d8047faec1422",
     "reason": "Reconcile PR 38963 at the audited 022b68a88f84 baseline using the reviewed compact source and these exact conflict stages."
+  },
+  {
+    "path": "mobile/src/host-screen/use-host-screen-controller.ts",
+    "blobs": [
+      "e6c3bdbd3833b2cb9e582fbdaf963279bc7e3e67",
+      "548a2549af64c5e58ee2a04e5c502c79cbce7421",
+      "c3c20f3a1726a139169e04155e99d7c8ace13033"
+    ],
+    "patch": "dec02-33502-548a2549af64.patch",
+    "patchSha256": "61b85050903783745c31a073dd40d5b69ad01cb254df9f6f1bdbb7756819cf68",
+    "resultSha256": "e3247e2871ed05bbf88e9ccd8e2cea4ef1a86b739436d28db7e23b26a4575478",
+    "reason": "Retain project ordering beside upstream's extracted and filtered mobile sidebar feed."
   }
 ]
