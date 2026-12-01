@@ -1,0 +1,313 @@
+diff --git a/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts b/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts
+index 2897750b267bb8f697c80271cf33fb1c49881335..f60f9af10b208b320bbdd3ea137817cd6e41fd42 100644
+--- a/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts
++++ b/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts
+@@ -6,6 +6,7 @@
+ const hostProbe = {
+   resolveEnvironment: async () => ({ PATH: '/usr/bin', NO_PROXY: 'corp.internal' }),
+   platform: 'darwin' as const,
++  credentialPresence: async () => 'present' as const,
+   now: () => 1_700_000_000_000
+ }
+ 
+@@ -102,3 +103,19 @@
+   expect(limits.status).toBe('unavailable')
+   expect(limits.usageMetadata?.failureKind).toBe('cli-unavailable')
+ })
++
++it('does not start agy when the native login cannot be read silently', async () => {
++  const spawned: string[] = []
++  const limits = await fetchAntigravityRateLimits({
++    ...hostProbe,
++    credentialPresence: async () => 'locked',
++    resolveCommand: async () => '/usr/local/bin/agy',
++    runCommand: async (spec) => {
++      spawned.push(spec.program)
++      return { code: 0, signal: null, stdout: '', stderr: '', timedOut: false }
++    }
++  })
++
++  expect(spawned).toEqual([])
++  expect(limits.usageMetadata?.failureKind).toBe('keychain-unavailable')
++})
+diff --git a/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts b/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts
+index 907695f97c1ad1da073efe9477eafcc146891086..37c51cc9fd9bd262c9f2f85f1724291e884a2d83 100644
+--- a/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts
++++ b/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts
+@@ -14,9 +14,10 @@
+   hasReachedAppVersion,
+   parseCliVersion
+ } from '../../../../shared/app-lifecycle/identity/app-version'
+-import { resolveCommandOnLocalPath } from '../../../ipc/command-path/command-path-resolver'
++import type { resolveCommandOnLocalPath } from '../../../ipc/command-path/command-path-resolver'
+ import { withConfiguredProxyEnv } from '../../../network/configured-proxy-child-env'
+-import { hostShellEnvironment } from '../../../runtime/agent-session/environment/structured-agent-shell-environment'
++import { resolveAntigravityUsageProgram } from './antigravity-usage-host-program'
++import type { agyCredentialPresence } from '../../../antigravity/agy-credential-presence'
+ import type {
+   ProviderRateLimits,
+   UsageRateLimitFailureKind
+@@ -64,6 +65,7 @@
+   runCommand?: typeof runProcess
+   resolveCommand?: typeof resolveCommandOnLocalPath
+   resolveEnvironment?: () => Promise<NodeJS.ProcessEnv>
++  credentialPresence?: typeof agyCredentialPresence
+   platform?: NodeJS.Platform
+   now?: () => number
+ }
+@@ -187,17 +189,13 @@
+         signal: options.signal
+       })
+   } else {
+-    const platform = options.platform ?? process.platform
+-    const resolveEnvironment = options.resolveEnvironment ?? (() => hostShellEnvironment())
+-    // Why the env agent launches use: agy lives on the login-shell or saved Windows PATH, not Electron's.
+-    const env = { ...(await resolveEnvironment()), ...ANTIGRAVITY_PROBE_ENV }
+-    const program = await (options.resolveCommand ?? resolveCommandOnLocalPath)(command, {
+-      platform,
+-      env
+-    })
+-    if (!program) {
+-      return notFound()
+-    }
++    const resolved = await resolveAntigravityUsageProgram(command, options)
++    if (resolved.kind !== 'found') {
++      return resolved.kind === 'missing'
++        ? notFound()
++        : unavailable(resolved.message, resolved.failure, now())
++    }
++    const { env, program } = resolved
+     // agy is a Go CLI that reads only proxy env vars; WSL runs keep the guest's own proxy env.
+     const probeEnv = withConfiguredProxyEnv(env, options.networkProxySettings) ?? env
+     const runCommand = options.runCommand ?? runProcess
+diff --git a/src/main/rate-limits/providers/antigravity/antigravity-usage-host-program.ts b/src/main/rate-limits/providers/antigravity/antigravity-usage-host-program.ts
+new file mode 100644
+index 0000000000..7106a665bcb66a6b73cc40363da9309555ab2e89
+--- /dev/null
++++ b/src/main/rate-limits/providers/antigravity/antigravity-usage-host-program.ts
+@@ -0,0 +1,72 @@
++import { homedir } from 'node:os'
++import { join, relative } from 'node:path'
++import { findHostProgram } from '../../../acp/launch/acp-launch-command'
++import { agyCredentialPresence } from '../../../antigravity/agy-credential-presence'
++import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../antigravity/antigravity-acp-launch-spec'
++import { envSelectsAgyAdcAuth } from '../../../antigravity/antigravity-chat-credential'
++import { resolveCommandOnLocalPath } from '../../../ipc/command-path/command-path-resolver'
++import { hostShellEnvironment } from '../../../runtime/agent-session/environment/structured-agent-shell-environment'
++import { resolveLoginShellEnvironment } from '../../../startup/shell-environment/login-shell-environment'
++import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
++import { ANTIGRAVITY_PROBE_ENV } from './antigravity-usage-command'
++
++async function readAntigravityUsageEnvironment(): Promise<NodeJS.ProcessEnv> {
++  // Re-read the macOS login PATH after a CLI repair or reinstall.
++  const env =
++    process.platform === 'darwin'
++      ? await resolveLoginShellEnvironment({ startedAfter: Date.now() })
++      : await hostShellEnvironment()
++  const accountHome = getAppEnvironment().getPath('home')
++  const resolvedHome = env.HOME ?? env.USERPROFILE ?? accountHome
++  if (relative(join(accountHome, '.gemini'), env.GEMINI_HOME ?? join(resolvedHome, '.gemini'))) {
++    throw new Error('The Antigravity CLI uses a different account directory on this host.')
++  }
++  return env
++}
++
++export async function resolveAntigravityUsageProgram(
++  command: string,
++  options: {
++    resolveEnvironment?: () => Promise<NodeJS.ProcessEnv>
++    platform?: NodeJS.Platform
++    resolveCommand?: typeof resolveCommandOnLocalPath
++    credentialPresence?: typeof agyCredentialPresence
++  }
++) {
++  const { platform = process.platform, resolveCommand } = options
++  const resolveEnvironment = options.resolveEnvironment ?? readAntigravityUsageEnvironment
++  const env: NodeJS.ProcessEnv = { ...(await resolveEnvironment()), ...ANTIGRAVITY_PROBE_ENV }
++  const homePath = env.HOME ?? env.USERPROFILE ?? homedir()
++  const launchEnv = Object.fromEntries(
++    Object.entries(env).filter((entry): entry is [string, string] => entry[1] !== undefined)
++  )
++  const program =
++    (await (resolveCommand ?? resolveCommandOnLocalPath)(command, { env, platform })) ??
++    (resolveCommand
++      ? null
++      : await findHostProgram(
++          command,
++          launchEnv,
++          ANTIGRAVITY_LAUNCH_SPEC.installDirectories({ env: launchEnv, homePath })
++        ))
++  if (!program) {
++    return { kind: 'missing' } as const
++  }
++  const presence = envSelectsAgyAdcAuth(launchEnv)
++    ? 'present'
++    : await (options.credentialPresence ?? agyCredentialPresence)(homePath)
++  if (presence === 'present') {
++    return { kind: 'found', program, env } as const
++  }
++  return presence === 'locked'
++    ? ({
++        kind: 'unavailable',
++        failure: 'keychain-unavailable',
++        message: 'Unlock the Antigravity keyring or sign in, then refresh usage.'
++      } as const)
++    : ({
++        kind: 'unavailable',
++        failure: 'missing-credentials',
++        message: 'Sign in to Antigravity on this host, then refresh usage.'
++      } as const)
++}
+diff --git a/src/main/runtime/rpc/methods/accounts/agy-login-change.ts b/src/main/runtime/rpc/methods/accounts/agy-login-change.ts
+index 2c5f7333c301d8906c19f0d82b2f3c628e8c3711..d925acc63c8c66aee2b8b2c8372f6057ff6bf16a 100644
+--- a/src/main/runtime/rpc/methods/accounts/agy-login-change.ts
++++ b/src/main/runtime/rpc/methods/accounts/agy-login-change.ts
+@@ -28,6 +28,7 @@
+ /** What agy's own login served: the model lists taken with it, the chats running on it, and the
+  *  checks that vouched for it. The catalog of the HOME chats launch with goes once that is known. */
+ export function forgetAgyLogin(runtime: OrcaRuntimeService): void {
++  runtime.getUsageRateLimits()?.discardAntigravityUsage()
+   noteAgyLoginChanged()
+   const launchHome = sharedAgyLaunchHome(runtime)
+   // Orca's homes list with agy's Google login too (Enterprise, the retired server's chats).
+diff --git a/src/main/runtime/rpc/methods/accounts/antigravity-account-select.ts b/src/main/runtime/rpc/methods/accounts/antigravity-account-select.ts
+index 88d8e9a35efb0bf6175b4422f745e8c9cb4b7311..c58ff5f6c7932ede814cdb8705e580cbf03d10ef 100644
+--- a/src/main/runtime/rpc/methods/accounts/antigravity-account-select.ts
++++ b/src/main/runtime/rpc/methods/accounts/antigravity-account-select.ts
+@@ -50,6 +50,9 @@
+     AGY_HOST_SELECTION.prepared({ key: accountId, target: accountId })
+   }
+   // Chats and terminals here run only on the host's agy; a WSL distro's run their own.
++  if (target.runtime !== 'host' && switched.previous !== undefined) {
++    runtime.getUsageRateLimits()?.discardAntigravityUsage()
++  }
+   if (target.runtime !== 'host' || switched.previous === undefined) {
+     return withAntigravityChatBackend(runtime, target, state)
+   }
+diff --git a/src/main/runtime/rpc/methods/accounts/antigravity-accounts.test.ts b/src/main/runtime/rpc/methods/accounts/antigravity-accounts.test.ts
+index 12472c25555e1f2ba45f9ca245796719ffc23f45..b0faa7a0b07ca9af0706dc72591f275d8f060660 100644
+--- a/src/main/runtime/rpc/methods/accounts/antigravity-accounts.test.ts
++++ b/src/main/runtime/rpc/methods/accounts/antigravity-accounts.test.ts
+@@ -33,9 +33,15 @@
+ }))
+ const { ANTIGRAVITY_ACCOUNT_METHODS } = await import('./antigravity-accounts')
+ 
++const discardUsage = vi.fn()
++const runtime = {
++  getUsageRateLimits: () => ({ discardAntigravityUsage: discardUsage }),
++  requireStore: () => ({ getSettings: () => ({}) }),
++  onAntigravityAccountSwitched: async () => ({})
++}
+ const context: RpcContext = {
+-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reaches the runtime only to show the chat backend, which catches a failed read, and to hand it the switch.
+-  runtime: { onAntigravityAccountSwitched: async () => ({}) } as unknown as RpcContext['runtime'],
++  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handlers read settings, discard old usage and hand off the switch.
++  runtime: runtime as unknown as RpcContext['runtime'],
+   caller: { kind: 'local-cli' }
+ }
+ const select = eraseRpcMethods(ANTIGRAVITY_ACCOUNT_METHODS).find(
+@@ -72,6 +78,7 @@
+ it("selecting a WSL distro's account reads its agy login only as the switch needs", async () => {
+   const wsl = await accounts()
+   agy.set('wsl', wsl.service)
++  discardUsage.mockClear()
+   vi.mocked(wsl.backend.read).mockClear()
+   if ('stream' in select) {
+     throw new Error('select streams')
+@@ -81,6 +88,7 @@
+     context
+   )
+   expect(vi.mocked(wsl.backend.read).mock.calls.length).toBe(2)
++  expect(discardUsage).toHaveBeenCalledOnce()
+ })
+ 
+ it('a switch lists again a catalog under a launch HOME sharing the login, not one with its own file', async () => {
+@@ -91,20 +99,15 @@
+     accountHome: antigravityHostAccountHome('/Users/shell-home'),
+     wslDistro: null
+   })
+-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
+-  const runtime = {
+-    requireStore: () => ({ getSettings: () => ({}) }),
+-    onAntigravityAccountSwitched: async () => ({})
+-  } as unknown as RpcContext['runtime']
+   if ('stream' in select) {
+     throw new Error('select streams')
+   }
+   saveCatalog(shellHome)
+   login.shared = false
+-  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, { ...context, runtime })
++  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
+   expect(store.shouldRefresh(shellHome)).toBe(false)
+   login.shared = true
+-  await select.handler({ target: { runtime: 'host' }, accountId: host.a }, { ...context, runtime })
++  await select.handler({ target: { runtime: 'host' }, accountId: host.a }, context)
+   expect(store.shouldRefresh(shellHome)).toBe(true)
+ })
+ 
+@@ -116,11 +119,6 @@
+     accountHome: antigravityHostAccountHome('/Users/shell-home'),
+     wslDistro: null
+   })
+-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
+-  const runtime = {
+-    requireStore: () => ({ getSettings: () => ({}) }),
+-    onAntigravityAccountSwitched: async () => ({})
+-  } as unknown as RpcContext['runtime']
+   if ('stream' in select) {
+     throw new Error('select streams')
+   }
+@@ -128,10 +126,7 @@
+   vi.mocked(host.backend.read).mockClear()
+   const held = Promise.withResolvers<NodeJS.ProcessEnv>()
+   login.env = held.promise
+-  const selecting = select.handler(
+-    { target: { runtime: 'host' }, accountId: host.b },
+-    { ...context, runtime }
+-  )
++  const selecting = select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
+   // Switched, reading agy's login only as the switch itself does.
+   await vi.waitFor(() => expect(host.getNative()).toBe(credential('b')))
+   expect(vi.mocked(host.backend.read).mock.calls.length).toBe(2)
+@@ -149,11 +144,6 @@
+     accountHome: antigravityHostAccountHome('/Users/file-home'),
+     wslDistro: null
+   })
+-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
+-  const runtime = {
+-    requireStore: () => ({ getSettings: () => ({}) }),
+-    onAntigravityAccountSwitched: async () => ({})
+-  } as unknown as RpcContext['runtime']
+   if ('stream' in select) {
+     throw new Error('select streams')
+   }
+@@ -162,7 +152,7 @@
+   void store.refresh(fileHome, 'antigravity', () => new Promise(() => {}))
+   login.shared = true
+   login.env = Promise.resolve({ HOME: '/Users/file-home', SSH_TTY: '/dev/ttys001' })
+-  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, { ...context, runtime })
++  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
+   expect(store.isListing(fileHome)).toBe(true)
+   expect(store.get(fileHome)?.seen?.models.map((model) => model.id)).toEqual(['gemini-4-neon-high'])
+ })
+@@ -175,11 +165,6 @@
+     accountHome: antigravityHostAccountHome('/Users/shell-home'),
+     wslDistro: null
+   })
+-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
+-  const runtime = {
+-    requireStore: () => ({ getSettings: () => ({}) }),
+-    onAntigravityAccountSwitched: async () => ({})
+-  } as unknown as RpcContext['runtime']
+   if ('stream' in select) {
+     throw new Error('select streams')
+   }
+@@ -187,7 +172,7 @@
+   login.env = Promise.resolve({ HOME: '/Users/shell-home' })
+   const check = Promise.withResolvers<boolean>()
+   login.launchStore = check.promise
+-  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, { ...context, runtime })
++  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
+   const b = parseAgyModelListing('gemini-5-b-high\tGemini 5 B (high)')
+   const listed = Promise.withResolvers<{ models: typeof b; origin: 'probe' }>()
+   let probes = 0

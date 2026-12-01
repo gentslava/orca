@@ -547,7 +547,7 @@ index 046ca66874..6319750a93 100644
          })}
          ownerLabel="Build server"
 diff --git a/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx b/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx
-index f550e04077..1683d840d5 100644
+index f550e04077..149850636bda9d9b544f9c3dba6791208e7c714f 100644
 --- a/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx
 +++ b/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx
 @@ -119,34 +119,25 @@ describe('account quotas', () => {
@@ -576,7 +576,7 @@ index f550e04077..1683d840d5 100644
 -          saved('saved@example.test', false, antigravity(64)),
 -          saved('unread@example.test', false, null)
 -        ]
-+        antigravityCli: { ...quota(31, 'plus'), provider: 'antigravity' }
++        antigravity: { ...quota(31, 'plus'), provider: 'antigravity' }
        })
      )
 -    const cards = screen.getAllByTestId('usage-quota-antigravity')
@@ -587,13 +587,13 @@ index f550e04077..1683d840d5 100644
 +    expect(screen.getByTestId('usage-quota-antigravity')).toHaveTextContent('31% used')
 +  })
 +
-+  it('shows current supported quotas without an account list and ignores a retired provider', () => {
++  it('shows current supported quotas while ignoring the older fork quota field', () => {
 +    const limitsFromOlderHost = {
 +      ...createEmptyRateLimitState({
 +        codex: quota(27, 'plus'),
 +        muse: { ...quota(12, 'plus'), provider: 'muse' }
 +      }),
-+      antigravity: { ...quota(31, 'plus'), provider: 'antigravity' }
++      antigravityCli: { ...quota(31, 'plus'), provider: 'antigravity' }
 +    }
 +    renderQuotas(limitsFromOlderHost)
 +    expect(screen.queryByTestId('usage-quota-antigravity')).not.toBeInTheDocument()

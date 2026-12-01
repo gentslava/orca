@@ -1040,3 +1040,16 @@ index 9c535f05e5..34e2b20038 100644
 +      : hostTarget
    const { remoteOwner } = useOwnerUsageRateLimits(localRateLimits)
    const historyTarget = selectedHost ?? getUsageOwnerHostScope(remoteOwner)
+diff --git a/src/shared/agent-session/agent-session-model-catalog-wire.ts b/src/shared/agent-session/agent-session-model-catalog-wire.ts
+index 282d6ca76c3eb078d6aa6cb890802b49ba3878ef..1d92554d9ec98628b4fd4fc4b0ef04ba994cbb27 100644
+--- a/src/shared/agent-session/agent-session-model-catalog-wire.ts
++++ b/src/shared/agent-session/agent-session-model-catalog-wire.ts
+@@ -32,6 +32,8 @@
+       /** The listed default is the model a new chat here launches with: the agent's listing names
+        *  its configured model and no workspace config can replace it. Absent from an older host. */
+       listingNamesConfiguredModel?: boolean
++      /** Original executable/configuration evidence, including an unlisted configured model. */
++      defaultModelOptions?: { model: string; effort?: string }
+       /** The named default holds in every workspace: the agent reads no project config for its
+        *  model, so an answer naming no workspace serves any new chat. Absent from an older host. */
+       defaultHoldsInEveryWorkspace?: true

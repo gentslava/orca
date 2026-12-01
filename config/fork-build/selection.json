@@ -11,6 +11,10 @@
   ],
   "include": [
     {
+      "number": 53523,
+      "reason": "Upstream supplies opt-in Antigravity quota display with background polling on desktop and mobile. Keep the fork's host discovery and account-change refresh safeguards with that integration."
+    },
+    {
       "number": 53416,
       "reason": "Restore the existing lint gate by moving Claude tool sign-in folder preparation into its own module. The existing main-process I/O ratchets follow the unchanged operations."
     },
@@ -306,7 +310,9 @@
     "release-typecheck-contracts.patch",
     "mobile-viewed-image-temporary-storage.patch",
     "mobile-host-update-test-fixtures.patch",
-    "structured-worker-follow-up-mail.patch"
+    "structured-worker-follow-up-mail.patch",
+    "antigravity-upstream-refresh.patch",
+    "upstream-changed-file-controls-tests.patch"
   ],
   "retainClosed": {
     "34365": "Owner retains bounded photo-picker refusal diagnostics; upstream issue 34351 was closed as not reproducible.",
@@ -469,10 +475,6 @@
     "activity-row-project-only": {
       "ref": "refs/heads/fix/activity-row-project-only",
       "reason": "Activity rows name only the project; upstream 45027 keeps the workspace name."
-    },
-    "antigravity-cli-quota": {
-      "ref": "refs/heads/integration/antigravity-cli-quota-refresh-recovery",
-      "reason": "Read Gemini and other Antigravity quotas from Google's installed agy, with user-enabled background polling, manual refresh, and visible errors."
     },
     "android-fork-update-channel": {
       "ref": "refs/heads/integration/fork-android-update-c475",

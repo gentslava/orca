@@ -4115,5 +4115,257 @@
     "patchSha256": "d1bf39dbcf034e1e67dca0d49e337cb1ebb8ff3b4660c93af0c38c5774b3fa8a",
     "resultSha256": "deeab9caad338ec4c116cbcc55b19e8c4a6308516239d5c92eaabfbcbdd3a6cd",
     "reason": "Keep both quota RPCs on the generated catalog that already contains upstream folder archive trust and the selected background-task route."
+  },
+  {
+    "path": "src/shared/agent-session/agent-session-wire.ts",
+    "blobs": [
+      "bf87af41c0754facc922e3633e7edce05f55b1b7",
+      "bceb8b953fb7fadef416ad4ebb816654f66d1018",
+      "b554c957c942d9f4feaa63781dde2be73494ed83"
+    ],
+    "patch": "nov30-33395-stream-model-catalog-83756131-bceb8b95.patch",
+    "patchSha256": "63ba3edf2b39c2abd4a3469bd7491338e419a3b6e40bf73f70b2b5e8c67634a7",
+    "resultSha256": "81a7af90026c7588c4ff0c99162b28d12b29e637ab403fa669dae212a393893e",
+    "reason": "Keep the selected Default model status field and move catalog evidence to upstream’s extracted model catalog module."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "0252ae9348c559cccb5a41db13b1e08e21b9bfce",
+      "d7592b6cc2e416c71be993aae4b6ef3a2fa86e4d",
+      "ed28a7ffcd5b5b8659d3f746b8e79ac5ff135a4a"
+    ],
+    "patch": "nov30-34895-stream-child-navigation-1d7a4539-d7592b6c.patch",
+    "patchSha256": "4ef77bcae9544d8dc139257de0270256b1325639b50cb0bb110d84b74382ea5f",
+    "resultSha256": "708649422adb5fd88a74adf8d26538a306b59be1bfa7a46c0ea820c947455269",
+    "reason": "Retain child navigation, parent isolation, and the usage dock while using the upstream controller hook and its parent refs."
+  },
+  {
+    "path": "src/main/claude/structured/claude-structured-session-state.ts",
+    "blobs": [
+      "6519a31fcb948abc8a97324f0d693b036d3c4c60",
+      "b72aac691ac3ad5d5e38785be8ae5c171d76d4fc",
+      "630cc1b145f24b5d90700ab168a7236d0970984a"
+    ],
+    "patch": "nov30-38963-stream-foreground-tasks-ce34fea9-b72aac69.patch",
+    "patchSha256": "23a389f699c62f3b03a0d4bce11ecb99b4a5c1c4c292938f3e3b9876bb94d363",
+    "resultSha256": "28efcb7660f3535265762849ce9e6c168e3a9c61476f24444d7b8ad420266eef",
+    "reason": "Retain foreground task controls and Claude resume callbacks alongside the extracted controller and Claude dispatch types."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "6997fe5097e28bdac5f997a31cbca57f9d3b0eae",
+      "487486e805c6a8af9319ee558b67701fa23abf62",
+      "c6ab8d0fa7b0293b5d344ed8be19409076e43bae"
+    ],
+    "patch": "nov30-38963-stream-foreground-tasks-1d7a4539-487486e8.patch",
+    "patchSha256": "22bbdf0b370412ff87fe5fff2db827d546252e9fd0ff9eb4f19ea61c1d810de6",
+    "resultSha256": "a0f5b81d7d87495739e072df8eaaf53057fe3d4d656932597ab54763c47522eb",
+    "reason": "Retain foreground task controls and Claude resume callbacks alongside the extracted controller and Claude dispatch types."
+  },
+  {
+    "path": "mobile/src/session/native-chat/transcript/agent-messages/MobileNativeChatAgentMessageCard.tsx",
+    "blobs": [
+      "9e05a8efb06846b4d1c6b6ef48f7ae4d7aef17d1",
+      "e72da0e7afe3828596af072a18a987c06e8d33ed",
+      "9e114a7ac01acc70067c4573d49095cff0f54c86"
+    ],
+    "patch": "nov30-37744-bot-item-mail-3acfe399-e72da0e7.patch",
+    "patchSha256": "aab2f0e315d5fd140559113bdd9384230ecab633ab095ba301ffcbc5878538cf",
+    "resultSha256": "9c830a6569694bdcb84a1232e3661b178755dc914e64bc1e4fb2d2af227be487",
+    "reason": "Show the session link in mobile agent and item messages while retaining the upstream responsible bot heading, icon, and accessibility label."
+  },
+  {
+    "path": "mobile/src/i18n/en-runtime-required.json",
+    "blobs": [
+      "0ba746ce3e9ca090c20abdcefe783e5925ce99a9",
+      "e50e41b4e86d4b724bf4a30dc0bca3ff7e017819",
+      "47e1147a69f755724be4358eb33d20be2093fe7e"
+    ],
+    "patch": "nov30-41166-bot-offer-runtime-copy-24d5c6c5-e50e41b4.patch",
+    "patchSha256": "24d3acbb52766ab55ab4b600877ffb1f085e4b7dd10c1a0b04da8d8214a2f020",
+    "resultSha256": "4ba2c1319e7c6b9180a16acd5511b6564261afcb872b12dd378e6dceedd18baf",
+    "reason": "Keep the four new bot offer strings in the mobile boot catalog while using shared fallbacks for older start-failure entries."
+  },
+  {
+    "path": "src/main/ai-vault/structured-sessions/structured-session-ownership.ts",
+    "blobs": [
+      "5d4553b163abb8945eccb19cd33a2c1d1bf57b99",
+      "d149507d72ac8656ea922803ad574574cf7562cc",
+      "cfaae658e3a449b3772b517ebc107277d778c382"
+    ],
+    "patch": "nov30-33361-ai-vault-redaction-3270520d-d149507d.patch",
+    "patchSha256": "12572963e0dc24614f928740835b5b83e9c020eae3809bcc7ef5c75cea7e6cde",
+    "resultSha256": "59747b4f2804d83d64ec229262753734daee49f6b736234836ecc4d98f897c71",
+    "reason": "Keep selected durable chat ownership and account projection with upstream redaction and deleted-journal filtering."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/markdown/NativeChatMarkdown.tsx",
+    "blobs": [
+      "59a01f4369edc9ba9eaa608ef8ca1d2f96f2498b",
+      "daeb0f892be3aa6e4a25557ea47c1e6cecafa5a9",
+      "9754f137b2404897114e94a0b987a09b80e70f9a"
+    ],
+    "patch": "nov30-49658-safe-markdown-images-0bdd3925-daeb0f89.patch",
+    "patchSha256": "db20c038b0c77a80514345c08b18b954d484c951d3036d1ba04539788016c130",
+    "resultSha256": "3d773145f2f0c5b012615d57088d49735a74e8aadb7f9882bc8ec16d39ffa92e",
+    "reason": "Preserve Codex file citations under the upstream Markdown image opt-out for terminal question cards."
+  },
+  {
+    "path": "mobile/src/session/native-chat/transcript/agent-messages/MobileNativeChatAgentMessageCard.tsx",
+    "blobs": [
+      "9e05a8efb06846b4d1c6b6ef48f7ae4d7aef17d1",
+      "7e5d4ffdc12c67c4e25147cceff42b3c18cc86bd",
+      "9e114a7ac01acc70067c4573d49095cff0f54c86"
+    ],
+    "patch": "nov30-37744-folded-mail-card-3acfe399-7e5d4ffd.patch",
+    "patchSha256": "dd38c9c00efacc79cd0258330a43cc19d431ddc73f4ba2129e73bf1630ae545d",
+    "resultSha256": "95b9a22d8629366bebbfb6e5baba63380409b20557ac61305631dd60aaf7cccf",
+    "reason": "Keep the linked conversation label alongside upstream folded-mail rendering and responsible bot labels."
+  },
+  {
+    "path": "mobile/src/i18n/en-runtime-required.json",
+    "blobs": [
+      "0ba746ce3e9ca090c20abdcefe783e5925ce99a9",
+      "4be5e128547fb3afbb60b7f09ed06bac07784fba",
+      "47e1147a69f755724be4358eb33d20be2093fe7e"
+    ],
+    "patch": "nov30-41166-mailbox-deadlines-24d5c6c5-4be5e128.patch",
+    "patchSha256": "091ef0279697db96de4a33e3fcbaaf65ec36cde6c73d48a87b615733ce2b4457",
+    "resultSha256": "393851a43eee4082150ffe8cfdc0cd0280c600d670d3533a04bf6381eabd00a7",
+    "reason": "Preserve upstream launch-deadline and queued-run messages while inheriting shared fallback extraction and the approved fork runtime catalog."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/diffs/NativeChatTurnDiffRollup.fixture.tsx",
+    "blobs": [
+      "69d4d005a8d2ef2284f4d1b9059d2b8b60f94410",
+      "50c1b2a23f970d9038cd4b822e9fb8062ebfd4db",
+      "9cbc53bb9c9b0cd914b3f2d58ff0249edd0de603"
+    ],
+    "patch": "nov30-43124-changed-file-opening-069f6b6d-50c1b2a2.patch",
+    "patchSha256": "8886c1ffd4ef98126f1589edf078b3db0f42f9e403943522c1d15503d8e9b25a",
+    "resultSha256": "6dad3c0f9b6336d61b030c2c5fcdb9781571eaac0468d8ce76dca083b8d47e21",
+    "reason": "Keep expandable per-turn changes and the upstream file-card open action, path labels, and focus behavior."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/diffs/NativeChatTurnDiffRollup.tsx",
+    "blobs": [
+      "dbf11f05307d799537a79a0a0cf78eef2161a130",
+      "7e304fa2c67f549f84bc8175e3771e5ea03a10a3",
+      "05067d0996c922200554e8f2843455aaae02dc35"
+    ],
+    "patch": "nov30-43124-changed-file-opening-a389386e-7e304fa2.patch",
+    "patchSha256": "7a2657ff9c8cde0907bdc63cbafd1dadd0a70a1bde47e2a6c80b5d4344c97ad4",
+    "resultSha256": "4af0388b49ba8d7335b9cc2a8e6f49cf9491c2041c2c288e37130517cb5c48c1",
+    "reason": "Keep expandable per-turn changes and the upstream file-card open action, path labels, and focus behavior."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRoster.tsx",
+    "blobs": [
+      "7c5c361ba3e8ee91dcfd82bb57a2e66786001d5a",
+      "08f1c7ff91af1eccb76853dc29985378633f4f6c",
+      "02d718cf0004f41742318e082414c8e6d9098556"
+    ],
+    "patch": "nov30-48762-worker-roster-redesign-0f1067e9-08f1c7ff.patch",
+    "patchSha256": "3f8984edc0caaacdc2fffe85e59968b4989737e63bd7592054e91cbeee865c26",
+    "resultSha256": "9c98e38a291f7b9e3f1dbccb7f1ff520080e584f2bf0e644a424be9c4f4b85b3",
+    "reason": "Keep the command and agent glyphs on the worker tray while preserving upstream roster filtering and layout."
+  },
+  {
+    "path": "src/renderer/src/components/status-bar/usage/StatusBarProviderSegment.tsx",
+    "blobs": [
+      "e6447add790391f287c85917b3eb982262dd8686",
+      "8af28ec39a845421570f508443f5244392994566",
+      "cde7dfec838ec654d30e858159e83bcce7190d5c"
+    ],
+    "patch": "nov30-50365-grouped-limits-1181828e-8af28ec3.patch",
+    "patchSha256": "c1e1fafcd9d88b1c1b70f5e89043aa913cb5fc6b82f085cc7050318662190a75",
+    "resultSha256": "0b8ca69261eae02ba38a4a90be258bafc60a72e7588d0ae390816e183b1c2334",
+    "reason": "Keep the compact reset switch and translations while retaining upstream Antigravity grouped quota cards and their clock."
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/en.json",
+    "blobs": [
+      "9c989146103ffc7029be501ef40e6684033c2f3b",
+      "43d4f0f416e19ad93adae5a9b01c706f1cbab123",
+      "f780214fb40201dc83287c1a5bda3170743a555d"
+    ],
+    "patch": "nov30-50365-grouped-limits-927f1d2c-43d4f0f4.patch",
+    "patchSha256": "ec76606dd9128ba6ce1337a8eb883379b074ac9cc8f38fb265103b3fd6f18522",
+    "resultSha256": "2cdac57a2ef8e87b23987df9e3e092b56918bb15a82cfe3513264fb173182a39",
+    "reason": "Keep the compact reset switch and translations while retaining upstream Antigravity grouped quota cards and their clock."
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/ru.json",
+    "blobs": [
+      "43cd7e8da4befaa49926178fe049062b5d050aef",
+      "99d884a26914985d4fd11b81896225c1d35e160e",
+      "5dfc380acac81c586122ff96bb69f633aceb7666"
+    ],
+    "patch": "nov30-50365-grouped-limits-58923bac-99d884a2.patch",
+    "patchSha256": "cfabd4bc2efb6b50382075d51584c8975ef8623a1dadfd48f523fe9e73091ef4",
+    "resultSha256": "d35faf47093f9df43b315842d193a2bb9adfb83797daa87b57e25c3d4d99a90b",
+    "reason": "Keep the compact reset switch and translations while retaining upstream Antigravity grouped quota cards and their clock."
+  },
+  {
+    "path": "src/renderer/src/components/settings/runtime-environments/catalog/RuntimeEnvironmentsPane.tsx",
+    "blobs": [
+      "3f2667485c44f174aa024e05849fe0a63329cd1a",
+      "ae39c4205ac0308be375dff6b354a06d2ce54715",
+      "8342acf341c863cc0cd29c233aef1bb28dc781d4"
+    ],
+    "patch": "nov30-40298-server-settings-layout-0ed0a64e-ae39c420.patch",
+    "patchSha256": "c3320ebd1b9fe3fb9c9f1f1dbbbd8f1bb9c5558b4041079a6f4e740449547a1f",
+    "resultSha256": "6ddbae1b8d9a1c287045996c628fb6fa3f0995e23d177b4b906a6db49fc4e855",
+    "reason": "Keep the rename dialog and action for saved servers. Preserve upstream fallback host controls, focus restoration, update actions, and visible copy."
+  },
+  {
+    "path": "src/renderer/src/components/settings/runtime-environments/server-rows/runtime-server-list.tsx",
+    "blobs": [
+      "2244aa537339c9cc0882402825d7a3a27152eec0",
+      "79ab5b90591664c91a65582c9cc15408db49f7f5",
+      "1375ca2f99fa9590ee1b32e2873aa69147b59a2e"
+    ],
+    "patch": "nov30-40298-server-settings-layout-0aa75a20-79ab5b90.patch",
+    "patchSha256": "d7125729df8984c2da7d806dddb327dfe16be32b7a16cf0941942c598df2d1e2",
+    "resultSha256": "b4587298515bc40ba01ce6d19610b8e780737ad3532cfe8cbcea9651fa57089b",
+    "reason": "Keep the rename dialog and action for saved servers. Preserve upstream fallback host controls, focus restoration, update actions, and visible copy."
+  },
+  {
+    "path": "src/renderer/src/components/settings/runtime-environments/server-rows/runtime-server-row-menu.tsx",
+    "blobs": [
+      "b38c065f574689ae5667378dcbb901615f5e804c",
+      "8fce39abc05924bf23c94f1c9c4965bf3cd6c83d",
+      "ca07876c155bbd921d978c57a7061ff6542aa3ab"
+    ],
+    "patch": "nov30-40298-server-settings-layout-67ca204e-8fce39ab.patch",
+    "patchSha256": "af3da9aaed3ae7ea7ddb3a2d03d6938e6ad08bc4b17f3e1d98138f5471bbd17f",
+    "resultSha256": "30a71b116cdb8b19b782dd1e054026fdc48f375b6aea415cf5a41f7383c9e6d1",
+    "reason": "Keep the rename dialog and action for saved servers. Preserve upstream fallback host controls, focus restoration, update actions, and visible copy."
+  },
+  {
+    "path": "src/renderer/src/components/settings/runtime-environments/server-rows/runtime-server-row.tsx",
+    "blobs": [
+      "e5f96c2991432d0de8da0b8c19d7712df7b7f28f",
+      "496eac8be31224968cb20a00bdd4b1ddb903e7d7",
+      "d59ced127177bc272f42980147df213bfe4e4527"
+    ],
+    "patch": "nov30-40298-server-settings-layout-0cf760b0-496eac8b.patch",
+    "patchSha256": "f8f00f450b26aa5d1ffad422f0ae50f00472ed7e55e3d51aa2b40a1184b03d87",
+    "resultSha256": "021c097a98b6dfc868006b1934efaf3200e47f1e4bdb07fa6b9ec9dd9bc9a30a",
+    "reason": "Keep the rename dialog and action for saved servers. Preserve upstream fallback host controls, focus restoration, update actions, and visible copy."
+  },
+  {
+    "path": "src/shared/plugins/languages/protected-copy-keys.json",
+    "blobs": [
+      "ea85fe206ba78014b08883fd1eb6138965f0915b",
+      "7bf059cb854ed8e90e243cc2df23ee5e76e2f5ea",
+      "5e635a2711651a7d47c2b577770958966aeb376e"
+    ],
+    "patch": "nov30-40298-server-settings-layout-5476da32-7bf059cb.patch",
+    "patchSha256": "e8a4716b0a51a6f1ffd7ce0a31efd6e08e498d25b05d443bcd54de8725588a7d",
+    "resultSha256": "92dcc54c8be2ec393b5dbb0197a6b84da120b7251808188625651db3832b47d9",
+    "reason": "Keep the rename dialog and action for saved servers. Preserve upstream fallback host controls, focus restoration, update actions, and visible copy."
   }
 ]
