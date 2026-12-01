@@ -4223,5 +4223,89 @@
     "patchSha256": "dd38c9c00efacc79cd0258330a43cc19d431ddc73f4ba2129e73bf1630ae545d",
     "resultSha256": "95b9a22d8629366bebbfb6e5baba63380409b20557ac61305631dd60aaf7cccf",
     "reason": "Keep the linked conversation label alongside upstream folded-mail rendering and responsible bot labels."
+  },
+  {
+    "path": "mobile/src/i18n/en-runtime-required.json",
+    "blobs": [
+      "0ba746ce3e9ca090c20abdcefe783e5925ce99a9",
+      "4be5e128547fb3afbb60b7f09ed06bac07784fba",
+      "47e1147a69f755724be4358eb33d20be2093fe7e"
+    ],
+    "patch": "nov30-41166-mailbox-deadlines-24d5c6c5-4be5e128.patch",
+    "patchSha256": "091ef0279697db96de4a33e3fcbaaf65ec36cde6c73d48a87b615733ce2b4457",
+    "resultSha256": "393851a43eee4082150ffe8cfdc0cd0280c600d670d3533a04bf6381eabd00a7",
+    "reason": "Preserve upstream launch-deadline and queued-run messages while inheriting shared fallback extraction and the approved fork runtime catalog."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/diffs/NativeChatTurnDiffRollup.fixture.tsx",
+    "blobs": [
+      "69d4d005a8d2ef2284f4d1b9059d2b8b60f94410",
+      "50c1b2a23f970d9038cd4b822e9fb8062ebfd4db",
+      "9cbc53bb9c9b0cd914b3f2d58ff0249edd0de603"
+    ],
+    "patch": "nov30-43124-changed-file-opening-069f6b6d-50c1b2a2.patch",
+    "patchSha256": "8886c1ffd4ef98126f1589edf078b3db0f42f9e403943522c1d15503d8e9b25a",
+    "resultSha256": "6dad3c0f9b6336d61b030c2c5fcdb9781571eaac0468d8ce76dca083b8d47e21",
+    "reason": "Keep expandable per-turn changes and the upstream file-card open action, path labels, and focus behavior."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/diffs/NativeChatTurnDiffRollup.tsx",
+    "blobs": [
+      "dbf11f05307d799537a79a0a0cf78eef2161a130",
+      "7e304fa2c67f549f84bc8175e3771e5ea03a10a3",
+      "05067d0996c922200554e8f2843455aaae02dc35"
+    ],
+    "patch": "nov30-43124-changed-file-opening-a389386e-7e304fa2.patch",
+    "patchSha256": "7a2657ff9c8cde0907bdc63cbafd1dadd0a70a1bde47e2a6c80b5d4344c97ad4",
+    "resultSha256": "4af0388b49ba8d7335b9cc2a8e6f49cf9491c2041c2c288e37130517cb5c48c1",
+    "reason": "Keep expandable per-turn changes and the upstream file-card open action, path labels, and focus behavior."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRoster.tsx",
+    "blobs": [
+      "7c5c361ba3e8ee91dcfd82bb57a2e66786001d5a",
+      "08f1c7ff91af1eccb76853dc29985378633f4f6c",
+      "02d718cf0004f41742318e082414c8e6d9098556"
+    ],
+    "patch": "nov30-48762-worker-roster-redesign-0f1067e9-08f1c7ff.patch",
+    "patchSha256": "3f8984edc0caaacdc2fffe85e59968b4989737e63bd7592054e91cbeee865c26",
+    "resultSha256": "9c98e38a291f7b9e3f1dbccb7f1ff520080e584f2bf0e644a424be9c4f4b85b3",
+    "reason": "Keep the command and agent glyphs on the worker tray while preserving upstream roster filtering and layout."
+  },
+  {
+    "path": "src/renderer/src/components/status-bar/usage/StatusBarProviderSegment.tsx",
+    "blobs": [
+      "e6447add790391f287c85917b3eb982262dd8686",
+      "8af28ec39a845421570f508443f5244392994566",
+      "cde7dfec838ec654d30e858159e83bcce7190d5c"
+    ],
+    "patch": "nov30-50365-grouped-limits-1181828e-8af28ec3.patch",
+    "patchSha256": "c1e1fafcd9d88b1c1b70f5e89043aa913cb5fc6b82f085cc7050318662190a75",
+    "resultSha256": "0b8ca69261eae02ba38a4a90be258bafc60a72e7588d0ae390816e183b1c2334",
+    "reason": "Keep the compact reset switch and translations while retaining upstream Antigravity grouped quota cards and their clock."
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/en.json",
+    "blobs": [
+      "9c989146103ffc7029be501ef40e6684033c2f3b",
+      "43d4f0f416e19ad93adae5a9b01c706f1cbab123",
+      "f780214fb40201dc83287c1a5bda3170743a555d"
+    ],
+    "patch": "nov30-50365-grouped-limits-927f1d2c-43d4f0f4.patch",
+    "patchSha256": "ec76606dd9128ba6ce1337a8eb883379b074ac9cc8f38fb265103b3fd6f18522",
+    "resultSha256": "2cdac57a2ef8e87b23987df9e3e092b56918bb15a82cfe3513264fb173182a39",
+    "reason": "Keep the compact reset switch and translations while retaining upstream Antigravity grouped quota cards and their clock."
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/ru.json",
+    "blobs": [
+      "43cd7e8da4befaa49926178fe049062b5d050aef",
+      "99d884a26914985d4fd11b81896225c1d35e160e",
+      "5dfc380acac81c586122ff96bb69f633aceb7666"
+    ],
+    "patch": "nov30-50365-grouped-limits-58923bac-99d884a2.patch",
+    "patchSha256": "cfabd4bc2efb6b50382075d51584c8975ef8623a1dadfd48f523fe9e73091ef4",
+    "resultSha256": "d35faf47093f9df43b315842d193a2bb9adfb83797daa87b57e25c3d4d99a90b",
+    "reason": "Keep the compact reset switch and translations while retaining upstream Antigravity grouped quota cards and their clock."
   }
 ]

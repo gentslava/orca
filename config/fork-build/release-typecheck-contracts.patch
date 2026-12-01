@@ -896,21 +896,6 @@ index 384ff9138c..68b85ed643 100644
  import {
    MobileNativeChatSessionOptionPickers,
    type MobileNativeChatPickerPresentation
-diff --git a/mobile/src/worktree/personal-project-opening.ts b/mobile/src/worktree/personal-project-opening.ts
-index 18c33efee6..baa8467736 100644
---- a/mobile/src/worktree/personal-project-opening.ts
-+++ b/mobile/src/worktree/personal-project-opening.ts
-@@ -1,6 +1,8 @@
--import { isSameWorktreeRow } from './row-presentation/worktree-host-row-identity'
-+import {
-+  getWorktreeRowIdentity,
-+  isSameWorktreeRow
-+} from './row-presentation/worktree-host-row-identity'
- import type { HostWorktreeActionsArgs } from '../host-screen/host-worktree-actions-contract'
--import { getWorktreeRowIdentity } from './row-presentation/worktree-host-row-identity'
- import type { RpcResponse } from '../transport/rpc/rpc-wire-types'
- import type { MobileViewState } from './workspace-list/workspace-view-settings'
- import { randomUUID } from 'expo-crypto'
 diff --git a/src/main/native-chat/agent-session-wire/operations/structured-agent-session-host-mutations.ts b/src/main/native-chat/agent-session-wire/operations/structured-agent-session-host-mutations.ts
 index 15b9206c23..fca4b52d2f 100644
 --- a/src/main/native-chat/agent-session-wire/operations/structured-agent-session-host-mutations.ts
