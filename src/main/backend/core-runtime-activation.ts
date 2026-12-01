@@ -211,6 +211,8 @@ export async function activateBackendRuntime(
     registerCleanup,
     attachAccounts: () => accountLaunch?.attachToRuntime(runtime)
   })
+  const { startOrcadUsageHistory } = await import('../orcad/orcad-usage-history')
+  startOrcadUsageHistory(runtimeUserDataPath, profileStore, runtime.usageHistory, registerCleanup)
   // Restore prior desktop-pushed account selection before automations or CLI launches.
   const { restoreOrcadHostAccountLaunchEnv } =
     await import('../orcad/account-launch/orcad-host-account-launch-env-store')
