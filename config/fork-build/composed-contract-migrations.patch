@@ -1,5 +1,5 @@
 diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
-index c07dd6cd67..0587f33ff0 100644
+index 0dbdc6c8af2c5c51c50ccae6afb73d966cbdb1be..ae4a9aa1d7cbc01d3397a993265b5c00c4f968f9 100644
 --- a/config/main-blocking-helper-baseline.txt
 +++ b/config/main-blocking-helper-baseline.txt
 @@ -74,7 +74,7 @@
@@ -11,7 +11,7 @@ index c07dd6cd67..0587f33ff0 100644
  2 src/main/backend/core-runtime.ts
  1 src/main/bots/bot-access-request-watch.ts
  1 src/main/bots/bot-group-store-tables.ts # indexRemoteAsks at store open (one-shot startup); its SQL is in main-blocking-sqlite-baseline
-@@ -857,7 +857,6 @@
+@@ -850,7 +850,6 @@
  3 src/main/orca-profiles/storage/profile-legacy-state-import.ts
  4 src/main/orcad/account-launch/orcad-account-services.ts
  4 src/main/orcad/account-launch/orcad-codex-account-homes.ts
@@ -19,7 +19,7 @@ index c07dd6cd67..0587f33ff0 100644
  2 src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts
  3 src/main/orcad/artifact-slots/orcad-artifact-cache-retention.ts
  1 src/main/orcad/artifact-slots/orcad-artifact-identity.ts
-@@ -1547,7 +1546,7 @@
+@@ -1538,7 +1537,7 @@
  4 src/shared/remote-runtime/host-store/runtime-environment-store-command.ts
  2 src/shared/remote-runtime/host-store/runtime-environment-store-file.ts
  6 src/shared/remote-runtime/host-store/runtime-environment-store-observation.ts
@@ -29,7 +29,7 @@ index c07dd6cd67..0587f33ff0 100644
  2 src/shared/remote-runtime/host-store/runtime-environment-store-records.ts
  1 src/shared/remote-runtime/host-store/runtime-environment-store-worker-entry.ts
 diff --git a/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts b/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts
-index b413e0a863..7595f6df1c 100644
+index b413e0a86319aa45571dd0819f20f38f07fcd4f0..7595f6df1cc35b74504c171d14534dcc05919842 100644
 --- a/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts
 +++ b/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts
 @@ -89,6 +89,7 @@ it.each([
@@ -42,7 +42,7 @@ index b413e0a863..7595f6df1c 100644
    const rpc = new RpcDispatcher({
 diff --git a/src/main/runtime/rpc/server/runtime-rpc-mobile-ws-test-harness.ts b/src/main/runtime/rpc/server/runtime-rpc-mobile-ws-test-harness.ts
 new file mode 100644
-index 0000000000..ff64eeba7c
+index 0000000000000000000000000000000000000000..ff64eeba7cc1f6def1cfa0bb802a2614e4201f00
 --- /dev/null
 +++ b/src/main/runtime/rpc/server/runtime-rpc-mobile-ws-test-harness.ts
 @@ -0,0 +1,144 @@
@@ -191,7 +191,7 @@ index 0000000000..ff64eeba7c
 +  }
 +}
 diff --git a/src/renderer/src/app-shell/platform/renderer-app-platform.ts b/src/renderer/src/app-shell/platform/renderer-app-platform.ts
-index 7d8a6c8b9e..84127f0a2a 100644
+index 7d8a6c8b9e1957307dacff79a8af80dfd831c5de..84127f0a2a86d7fcb96122192fe0ed1f01d74c33 100644
 --- a/src/renderer/src/app-shell/platform/renderer-app-platform.ts
 +++ b/src/renderer/src/app-shell/platform/renderer-app-platform.ts
 @@ -23,3 +23,7 @@ export function getRendererAppPlatform(): NodeJS.Platform {
@@ -203,7 +203,7 @@ index 7d8a6c8b9e..84127f0a2a 100644
 +  cachedAppPlatform = undefined
 +}
 diff --git a/src/renderer/src/components/native-chat/media/visuals/native-chat-visual-read-client.ts b/src/renderer/src/components/native-chat/media/visuals/native-chat-visual-read-client.ts
-index b905c5ddf0..fbad0d364f 100644
+index b905c5ddf01cf11938cdea2ca65bc0eb481dddc0..fbad0d364fbf7e0d193766baff49ab86bb73ae85 100644
 --- a/src/renderer/src/components/native-chat/media/visuals/native-chat-visual-read-client.ts
 +++ b/src/renderer/src/components/native-chat/media/visuals/native-chat-visual-read-client.ts
 @@ -156,3 +156,8 @@ export function isRetryableNativeChatVisualFailure(
@@ -217,7 +217,7 @@ index b905c5ddf0..fbad0d364f 100644
 +}
 diff --git a/src/renderer/src/components/native-chat/messages/actions/native-chat-tooltip-test-harness.tsx b/src/renderer/src/components/native-chat/messages/actions/native-chat-tooltip-test-harness.tsx
 new file mode 100644
-index 0000000000..28f319ee08
+index 0000000000000000000000000000000000000000..28f319ee08f3c0e327702b15c59c57e5b2f77992
 --- /dev/null
 +++ b/src/renderer/src/components/native-chat/messages/actions/native-chat-tooltip-test-harness.tsx
 @@ -0,0 +1,14 @@
@@ -236,7 +236,7 @@ index 0000000000..28f319ee08
 +  return renderUnwrapped(ui, { ...options, wrapper: TooltipProvider })
 +}
 diff --git a/src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.fixture.tsx b/src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.fixture.tsx
-index 1041811f2d..4e639eec5c 100644
+index 1041811f2d3db076d0262af767fe7ac5b069be85..4e639eec5c83f2907bde00d6d755dce473bd2213 100644
 --- a/src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.fixture.tsx
 +++ b/src/renderer/src/components/native-chat/pane/actions/NativeChatPaneHeader.fixture.tsx
 @@ -15,8 +15,6 @@ import { BOTS_HOME_PIN_RUNTIME_CAPABILITY } from '../../../../../../shared/bot-r
@@ -249,7 +249,7 @@ index 1041811f2d..4e639eec5c 100644
  
  export const splitShortcut = defineFixture({
 diff --git a/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.tsx b/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.tsx
-index e0a4a6bbfd..9f8034466a 100644
+index e0a4a6bbfdbe43317b248a03633b209993a09126..9f8034466ada46cef79720134292a8eb92615064 100644
 --- a/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.tsx
 +++ b/src/renderer/src/components/native-chat/prompts/NativeChatStructuredAsyncQuestion.tsx
 @@ -1,7 +1,3 @@
@@ -304,7 +304,7 @@ index e0a4a6bbfd..9f8034466a 100644
 -  )
 -}
 diff --git a/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.fixture.tsx b/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.fixture.tsx
-index ccfdef0545..6cdaf0a542 100644
+index ccfdef0545e4e3f7817c9d7202f9d98ea1992681..6cdaf0a542e9b46086eac8455af7d99524b5515f 100644
 --- a/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.fixture.tsx
 +++ b/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.fixture.tsx
 @@ -77,6 +77,7 @@ function controller(
@@ -316,7 +316,7 @@ index ccfdef0545..6cdaf0a542 100644
    }
  }
 diff --git a/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.test.tsx b/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.test.tsx
-index 31ab6f24ce..36b31f6396 100644
+index 31ab6f24ceb7351c03e9be1d2e2b9232bb0c3ad5..36b31f639601d74310f03ced2a81e2b5aa4884c4 100644
 --- a/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.test.tsx
 +++ b/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.test.tsx
 @@ -50,6 +50,7 @@ function controller(
@@ -328,7 +328,7 @@ index 31ab6f24ce..36b31f6396 100644
      ...extra
    }
 diff --git a/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRowTools.fixture.tsx b/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRowTools.fixture.tsx
-index 51f4ea755b..6f47dcdf04 100644
+index 51f4ea755b13078af66041d72158b23bf9fe0023..6f47dcdf0444097e4a0f649b3cbfba47844dc6ea 100644
 --- a/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRowTools.fixture.tsx
 +++ b/src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRowTools.fixture.tsx
 @@ -37,6 +37,7 @@ function Queue({ cards, fontSize }: { cards: QueuedMessageCard[]; fontSize?: num
@@ -340,7 +340,7 @@ index 51f4ea755b..6f47dcdf04 100644
    }
    return (
 diff --git a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default.test.tsx b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default.test.tsx
-index d803a0a04e..3c39cda719 100644
+index d803a0a04ea37cba01f8299b2cc3870173650711..3c39cda719a6ade846319bb03d7594d5f63fea12 100644
 --- a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default.test.tsx
 +++ b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default.test.tsx
 @@ -52,7 +52,9 @@ it('returns the chat and later new chats to the agent default, even after an eff
@@ -355,7 +355,7 @@ index d803a0a04e..3c39cda719 100644
    expect(seededByNextLaunch(mocks.enqueue.mock.calls)).toBeUndefined()
    view.unmount()
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-forced-rescan-budget.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-forced-rescan-budget.ts
-index 9124f59494..1ba53075aa 100644
+index 9124f5949402abcd10e3e8e6d3929d91e88ec83d..1ba53075aa97cdc8a18b4c01c52e7e147fa3e81c 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-forced-rescan-budget.ts
 +++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-forced-rescan-budget.ts
 @@ -18,3 +18,7 @@ export function claimAiVaultForcedRescan(userRequested = false): boolean {
@@ -367,7 +367,7 @@ index 9124f59494..1ba53075aa 100644
 +  lastForcedRescanAt = 0
 +}
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts
-index 8566cea523..50580854a5 100644
+index 8566cea52375bb7a893c4668c4530e1eccd3d9be..50580854a571c4bebafa687e8a62c8574b7e8f93 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts
 +++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts
 @@ -1,3 +1,4 @@
@@ -410,7 +410,7 @@ index 8566cea523..50580854a5 100644
 +  resetAiVaultSessionResultCacheForTest()
 +}
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-result-cache.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-result-cache.ts
-index eafd23e65d..2ded128193 100644
+index eafd23e65d48c67d69c8b899cf6f4289cb48a681..2ded1281938fe7fbdf369cceed52de1631c9d78c 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-result-cache.ts
 +++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-result-cache.ts
 @@ -125,3 +125,7 @@ export function forgetAiVaultSessionResult(sessionId: string): void {
@@ -422,7 +422,7 @@ index eafd23e65d..2ded128193 100644
 +  cachedSessionResults.clear()
 +}
 diff --git a/src/renderer/src/components/settings/repository/identity/RepositoryIconTabs.upload.test.tsx b/src/renderer/src/components/settings/repository/identity/RepositoryIconTabs.upload.test.tsx
-index 6e562ed92b..0a4822d6d4 100644
+index 6e562ed92b6836601f87230e48a7b22dd1226517..0a4822d6d4718b77c2b96fd787353454c5802f83 100644
 --- a/src/renderer/src/components/settings/repository/identity/RepositoryIconTabs.upload.test.tsx
 +++ b/src/renderer/src/components/settings/repository/identity/RepositoryIconTabs.upload.test.tsx
 @@ -112,6 +112,15 @@ async function renderPicker({
@@ -442,7 +442,7 @@ index 6e562ed92b..0a4822d6d4 100644
      button.textContent?.includes('Upload')
    )
 diff --git a/src/renderer/src/components/stats/StatsAccountQuotas.tsx b/src/renderer/src/components/stats/StatsAccountQuotas.tsx
-index f45cace9ff..715efd5160 100644
+index f45cace9ffd3619d10fcd61a7473c7917452e63e..715efd5160f6a32eb903a3e5a71838b43b9deb07 100644
 --- a/src/renderer/src/components/stats/StatsAccountQuotas.tsx
 +++ b/src/renderer/src/components/stats/StatsAccountQuotas.tsx
 @@ -44,10 +44,14 @@ export function StatsAccountQuotas({
@@ -462,7 +462,7 @@ index f45cace9ff..715efd5160 100644
          openSettingsPage()
        }}
 diff --git a/src/renderer/src/components/stats/StatsPane.tsx b/src/renderer/src/components/stats/StatsPane.tsx
-index 34e2b20038..a71a7e2fbe 100644
+index 34e2b20038b6b602ec0dc8490ab5c29041da41be..a71a7e2fbefeadab1579c52dc98a1783f24070e1 100644
 --- a/src/renderer/src/components/stats/StatsPane.tsx
 +++ b/src/renderer/src/components/stats/StatsPane.tsx
 @@ -144,9 +144,9 @@ function OwnedStatsPane({
@@ -489,7 +489,7 @@ index 34e2b20038..a71a7e2fbe 100644
      <div className="@container space-y-5">
        {hostScope ? <StatsAccountQuotas hostScope={hostScope} /> : null}
 diff --git a/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx b/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx
-index 046ca66874..6319750a93 100644
+index 046ca668745209dd49bdfbba89d16f18eb168e17..6319750a93024eb733fc524ea953c525fb2f7e50 100644
 --- a/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx
 +++ b/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx
 @@ -1,5 +1,6 @@
@@ -547,7 +547,7 @@ index 046ca66874..6319750a93 100644
          })}
          ownerLabel="Build server"
 diff --git a/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx b/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx
-index f550e04077..149850636bda9d9b544f9c3dba6791208e7c714f 100644
+index f550e04077523471c736d0320cabaa5e36092f45..149850636bda9d9b544f9c3dba6791208e7c714f 100644
 --- a/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx
 +++ b/src/renderer/src/components/stats/UsageAccountQuotas.test.tsx
 @@ -119,34 +119,25 @@ describe('account quotas', () => {
@@ -601,7 +601,7 @@ index f550e04077..149850636bda9d9b544f9c3dba6791208e7c714f 100644
      expect(screen.getByTestId('usage-quota-codex')).toHaveTextContent('identity unavailable')
      expect(screen.getByTestId('usage-quota-coverage')).toHaveTextContent(
 diff --git a/src/renderer/src/components/stats/UsageAccountQuotas.tsx b/src/renderer/src/components/stats/UsageAccountQuotas.tsx
-index 96132289fe..d8c6543810 100644
+index 96132289fe2f7d6a28b24df3564f1c64dce3fe96..d8c6543810c21ecfc546ecd21ba39a9117c88925 100644
 --- a/src/renderer/src/components/stats/UsageAccountQuotas.tsx
 +++ b/src/renderer/src/components/stats/UsageAccountQuotas.tsx
 @@ -194,7 +194,7 @@ export function UsageAccountQuotas({
@@ -614,7 +614,7 @@ index 96132289fe..d8c6543810 100644
            : t(
                'stats.usage.quota.partialAccounts',
 diff --git a/src/renderer/src/components/stats/usage-account-quota-rows.ts b/src/renderer/src/components/stats/usage-account-quota-rows.ts
-index 08f703b61f..76e231f5b3 100644
+index 08f703b61f63c04fae9aeb0659979178849e13ba..76e231f5b3bba436973ac6823d19bf86764f0c7d 100644
 --- a/src/renderer/src/components/stats/usage-account-quota-rows.ts
 +++ b/src/renderer/src/components/stats/usage-account-quota-rows.ts
 @@ -1,5 +1,4 @@
@@ -688,7 +688,7 @@ index 08f703b61f..76e231f5b3 100644
    ]
  }
 diff --git a/src/renderer/src/components/status-bar/accounts/ClaudeSwitcherForOwner.fixture.tsx b/src/renderer/src/components/status-bar/accounts/ClaudeSwitcherForOwner.fixture.tsx
-index 622a2bd45d..5231661fe8 100644
+index 622a2bd45de12a3aa208b47ab3a978f4088bfd5a..5231661fe8999fd750cb0e2930c0834648be6f35 100644
 --- a/src/renderer/src/components/status-bar/accounts/ClaudeSwitcherForOwner.fixture.tsx
 +++ b/src/renderer/src/components/status-bar/accounts/ClaudeSwitcherForOwner.fixture.tsx
 @@ -117,6 +117,7 @@ function fixture(
@@ -700,7 +700,7 @@ index 622a2bd45d..5231661fe8 100644
              refreshRemote: null
            }}
 diff --git a/src/renderer/src/components/status-bar/accounts/PairedAccountSwitcher.fixture.tsx b/src/renderer/src/components/status-bar/accounts/PairedAccountSwitcher.fixture.tsx
-index 7a83f1b57d..f77b8341f6 100644
+index 7a83f1b57dcde54bb6fc6392ba59994829f77132..f77b8341f6542663383e8d24413fdb0f2b5f892c 100644
 --- a/src/renderer/src/components/status-bar/accounts/PairedAccountSwitcher.fixture.tsx
 +++ b/src/renderer/src/components/status-bar/accounts/PairedAccountSwitcher.fixture.tsx
 @@ -72,6 +72,7 @@ function fixture(provider: 'claude' | 'codex', wsl = false) {
@@ -712,7 +712,7 @@ index 7a83f1b57d..f77b8341f6 100644
      refreshRemote: null
    }
 diff --git a/src/renderer/src/components/status-bar/accounts/account-owner-routing.test.tsx b/src/renderer/src/components/status-bar/accounts/account-owner-routing.test.tsx
-index 75f22edb0a..b91e24bc8f 100644
+index 75f22edb0a1ba48c7e36656ce33f29abdfb1d9a0..b91e24bc8f86268196520d49838d07a3a5ec5717 100644
 --- a/src/renderer/src/components/status-bar/accounts/account-owner-routing.test.tsx
 +++ b/src/renderer/src/components/status-bar/accounts/account-owner-routing.test.tsx
 @@ -80,6 +80,7 @@ function ownerUsageFor(owner: AccountOwner): OwnerUsageRateLimits {
@@ -724,10 +724,10 @@ index 75f22edb0a..b91e24bc8f 100644
      refreshRemote: null
    }
 diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
-index 76d0ef7d2f..fcb1d39810 100644
+index 6ec6a02ce061fe20b26a7d311e105922b51ac2ff..3870118c4b7d3166299b41c0885ad34ea9e457f8 100644
 --- a/src/renderer/src/i18n/locales/en.json
 +++ b/src/renderer/src/i18n/locales/en.json
-@@ -27669,7 +27669,7 @@
+@@ -27947,7 +27947,7 @@
          "title": "Current account quotas",
          "scope": "{{host}} · Account-wide subscription windows. History filters do not change these limits.",
          "refresh": "Refresh account quotas",
@@ -737,7 +737,7 @@ index 76d0ef7d2f..fcb1d39810 100644
          "noSources": "No account quota source is available. Manage provider accounts to check your subscription.",
          "manage": "Manage accounts",
 diff --git a/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts b/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts
-index 670ac8e916..d7c5fe6c0b 100644
+index 670ac8e91645d80db58f102a43d94290d16d5295..d7c5fe6c0b57521145ca29e35d6fc81397163282 100644
 --- a/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts
 +++ b/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts
 @@ -161,3 +161,7 @@ export function scheduleAfterInputQuiet(
@@ -750,7 +750,7 @@ index 670ac8e916..d7c5fe6c0b 100644
 +}
 diff --git a/src/shared/folder-workspaces/folder-workspace-host-routing.test-fixture.ts b/src/shared/folder-workspaces/folder-workspace-host-routing.test-fixture.ts
 new file mode 100644
-index 0000000000..b041ab273e
+index 0000000000000000000000000000000000000000..b041ab273e19970c55981ace7ce1af17b6555857
 --- /dev/null
 +++ b/src/shared/folder-workspaces/folder-workspace-host-routing.test-fixture.ts
 @@ -0,0 +1,109 @@
@@ -864,7 +864,7 @@ index 0000000000..b041ab273e
 +  }
 +]
 diff --git a/src/shared/rpc-contract/structured-agent-session/structured-agent-session-core-params.ts b/src/shared/rpc-contract/structured-agent-session/structured-agent-session-core-params.ts
-index ce4a2d4fa5..597162f93c 100644
+index ce4a2d4fa569b9fbd7ce5f8f5621f16485489fff..597162f93cd9db2b3a43fc10b8f694a9e24534fa 100644
 --- a/src/shared/rpc-contract/structured-agent-session/structured-agent-session-core-params.ts
 +++ b/src/shared/rpc-contract/structured-agent-session/structured-agent-session-core-params.ts
 @@ -88,28 +88,6 @@ export const CreateSupportParams = lazyZodSchema(() =>

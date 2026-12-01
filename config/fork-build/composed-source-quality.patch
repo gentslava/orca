@@ -1,8 +1,21 @@
+diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
+index ae4a9aa1d7cbc01d3397a993265b5c00c4f968f9..852a232f6b80fd7e1769d550df1fb24ce7077d2e 100644
+--- a/config/main-blocking-helper-baseline.txt
++++ b/config/main-blocking-helper-baseline.txt
+@@ -51,7 +51,7 @@
+ 1 src/main/ai-vault/scanners/hermes/session-scanner-hermes-sources.ts
+ 1 src/main/ai-vault/scanners/omp/omp-session-root.ts
+ 2 src/main/ai-vault/scanners/opencode/reader-transport/opencode-wsl-runtime-preparation.ts
+-5 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
++4 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
+ 2 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-wsl-client.ts
+ 1 src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-open.ts
+ 1 src/main/ai-vault/session-handoff-snapshot.ts
 diff --git a/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs b/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
-index 0f403a9e08..490e245fa4 100644
+index acf47ff396e47c8ec77696ace970a7f3b46d55f2..8d87332f86bcf6946380be7b8a49d89fbd9e13ba 100644
 --- a/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
 +++ b/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
-@@ -474,10 +474,8 @@ export async function readLocaleCatalogs(directory = localeCatalogDir) {
+@@ -479,10 +479,8 @@ export async function readLocaleCatalogs(directory = localeCatalogDir) {
    return Promise.all(
      names.map(async (name) => {
        // Minify: the host sends and the phone keeps the parsed object, not the source layout.
@@ -16,7 +29,7 @@ index 0f403a9e08..490e245fa4 100644
        return {
          locale: name.slice(0, -'.json'.length),
 diff --git a/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.mjs b/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.mjs
-index 0174074fbf..3a30d9bad2 100644
+index 0174074fbf0c7dff6c234f649d8547ebfe239fc8..3a30d9bad26a9c36c82c6f124c656507e33368a1 100644
 --- a/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.mjs
 +++ b/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.mjs
 @@ -1,11 +1,17 @@
@@ -59,7 +72,7 @@ index 0174074fbf..3a30d9bad2 100644
    return files
 diff --git a/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.test.mjs b/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.test.mjs
 new file mode 100644
-index 0000000000..46c4096ecf
+index 0000000000000000000000000000000000000000..46c4096ecf957e3abc3b202bd4335f18ec053a0e
 --- /dev/null
 +++ b/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.test.mjs
 @@ -0,0 +1,20 @@
@@ -84,7 +97,7 @@ index 0000000000..46c4096ecf
 +  expect(importingScript.contents.toString()).toBe('export const value=1;')
 +})
 diff --git a/config/scripts/ci/unit-selection/check-test-file-runners.mjs b/config/scripts/ci/unit-selection/check-test-file-runners.mjs
-index 95ddf219ee..a6c03664f6 100644
+index 95ddf219ee65d51dbf98aad7aa55f4a98e035c0d..a6c03664f6d8831c35d507732a5258efa8e7e3c0 100644
 --- a/config/scripts/ci/unit-selection/check-test-file-runners.mjs
 +++ b/config/scripts/ci/unit-selection/check-test-file-runners.mjs
 @@ -261,8 +261,11 @@ function trackedCodeSources(root) {
@@ -101,7 +114,7 @@ index 95ddf219ee..a6c03664f6 100644
        return null
      }
 diff --git a/config/scripts/mobile-web-app/mobile-web-app-project-conversations-render.test.mjs b/config/scripts/mobile-web-app/mobile-web-app-project-conversations-render.test.mjs
-index fccd8a5ca9..b7edfc208f 100644
+index fccd8a5ca9f7936c323d4eeace4977326dbb14c6..b7edfc208ff7573ac2ab7f17c75f172810ca3236 100644
 --- a/config/scripts/mobile-web-app/mobile-web-app-project-conversations-render.test.mjs
 +++ b/config/scripts/mobile-web-app/mobile-web-app-project-conversations-render.test.mjs
 @@ -5,13 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -134,7 +147,7 @@ index fccd8a5ca9..b7edfc208f 100644
    const served = await createBundleServer({ outDir: built.outDir, cspHeader: await readShellCsp() })
 diff --git a/config/scripts/mobile-web-app/preview/project-conversations-shell.mjs b/config/scripts/mobile-web-app/preview/project-conversations-shell.mjs
 new file mode 100644
-index 0000000000..8d546b24c6
+index 0000000000000000000000000000000000000000..8d546b24c6243af47ff3a2b4af9413b7c6b4e9e4
 --- /dev/null
 +++ b/config/scripts/mobile-web-app/preview/project-conversations-shell.mjs
 @@ -0,0 +1,93 @@
@@ -232,7 +245,7 @@ index 0000000000..8d546b24c6
 +  globalThis.orcaBridge = channel
 +}
 diff --git a/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs b/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs
-index 22b7799412..aa9c3dba17 100644
+index 22b77994127a189a60bcf180d9f31b761682c8b5..aa9c3dba17b1e2655b785d780ef6772fa75d4b1a 100644
 --- a/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs
 +++ b/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs
 @@ -149,7 +149,9 @@ async function openChat(hash = '') {
@@ -247,7 +260,7 @@ index 22b7799412..aa9c3dba17 100644
    await page.goto(`${origin}/${hash}`)
    try {
 diff --git a/mobile/src/host-screen/conversation-project-actions.test.tsx b/mobile/src/host-screen/conversation-project-actions.test.tsx
-index 7adc4c2e66..786e8ab610 100644
+index 7adc4c2e66b4a1b8fc29713e6a81eecd1a78e9c8..786e8ab61013e537fc3e13d96d68dc30f5d626f0 100644
 --- a/mobile/src/host-screen/conversation-project-actions.test.tsx
 +++ b/mobile/src/host-screen/conversation-project-actions.test.tsx
 @@ -1,4 +1,4 @@
@@ -268,7 +281,7 @@ index 7adc4c2e66..786e8ab610 100644
    await act(async () =>
      tree.update(
 diff --git a/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts b/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
-index 2f90ab1c56..63b14ccb8c 100644
+index 2f90ab1c5621e93dfad95863cccc5777a212e76c..63b14ccb8cacf57e8868f40e6e29638d8de2ff6b 100644
 --- a/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
 +++ b/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
 @@ -1,7 +1,7 @@
@@ -308,10 +321,10 @@ index 2f90ab1c56..63b14ccb8c 100644
        state.clientRef,
        state.viewRef,
 diff --git a/mobile/src/session/native-chat/MobileNativeChatView.tsx b/mobile/src/session/native-chat/MobileNativeChatView.tsx
-index 930dddd739..bf0c5e6668 100644
+index 95c5b79d2a3584e8961145df9771b37618679c14..9fdb3896294cecb4e147d992bbd28c128ee1b346 100644
 --- a/mobile/src/session/native-chat/MobileNativeChatView.tsx
 +++ b/mobile/src/session/native-chat/MobileNativeChatView.tsx
-@@ -152,9 +152,8 @@ export function MobileNativeChatView({
+@@ -150,9 +150,8 @@ export function MobileNativeChatView({
  }: Props): React.JSX.Element {
    const styles = useThemedStyles(stylesSheet)
    const t = useMobileTranslation()
@@ -325,7 +338,7 @@ index 930dddd739..bf0c5e6668 100644
  
 diff --git a/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session-queued.test-fixture.ts b/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session-queued.test-fixture.ts
 new file mode 100644
-index 0000000000..03221a2d5c
+index 0000000000000000000000000000000000000000..03221a2d5cf9fdee5d22773b8ee49e6260aacae0
 --- /dev/null
 +++ b/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session-queued.test-fixture.ts
 @@ -0,0 +1,155 @@
@@ -485,7 +498,7 @@ index 0000000000..03221a2d5c
 +  }
 +}
 diff --git a/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.chord.test.tsx b/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.chord.test.tsx
-index a822439589..6c725f0ef6 100644
+index a822439589f2c1376847d0c4f8a6e9ba5179e693..6c725f0ef6efcab5d7b754eeb41c84c0a1ac0618 100644
 --- a/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.chord.test.tsx
 +++ b/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.chord.test.tsx
 @@ -55,6 +55,9 @@ vi.mock('lucide-react-native', () => ({
@@ -521,7 +534,7 @@ index a822439589..6c725f0ef6 100644
        return createElement('View', null, tray.content)
      }
 diff --git a/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx b/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx
-index b54f830445..715e3518c5 100644
+index b54f830445fe3b816120dc0ce60c95a58bb70dfb..715e3518c53ff8091d669a3964bab96101e349a9 100644
 --- a/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx
 +++ b/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx
 @@ -58,6 +58,7 @@ vi.mock('lucide-react-native', () => ({
@@ -534,7 +547,7 @@ index b54f830445..715e3518c5 100644
    ShieldQuestion: 'ShieldQuestion',
 diff --git a/mobile/src/session/structured-agent-send-result.test-fixture.ts b/mobile/src/session/structured-agent-send-result.test-fixture.ts
 new file mode 100644
-index 0000000000..e01d70af51
+index 0000000000000000000000000000000000000000..e01d70af515e3bbbc6d6842b3a4a80df9d84eb0f
 --- /dev/null
 +++ b/mobile/src/session/structured-agent-send-result.test-fixture.ts
 @@ -0,0 +1,23 @@
@@ -563,7 +576,7 @@ index 0000000000..e01d70af51
 +}
 diff --git a/mobile/src/test-support/query-client-test-renderer.ts b/mobile/src/test-support/query-client-test-renderer.ts
 new file mode 100644
-index 0000000000..c7c7d2ae2c
+index 0000000000000000000000000000000000000000..c7c7d2ae2c5e3559d162837437ef42feed305a2f
 --- /dev/null
 +++ b/mobile/src/test-support/query-client-test-renderer.ts
 @@ -0,0 +1,25 @@
@@ -593,7 +606,7 @@ index 0000000000..c7c7d2ae2c
 +  })
 +}
 diff --git a/mobile/src/worktree/navigation/worktree-show-resolution.ts b/mobile/src/worktree/navigation/worktree-show-resolution.ts
-index 95876af78e..a5b1324a7b 100644
+index 95876af78eeb180f529e4e1722f4a94ebfeca097..a5b1324a7bc963653846613f9534045f3f349351 100644
 --- a/mobile/src/worktree/navigation/worktree-show-resolution.ts
 +++ b/mobile/src/worktree/navigation/worktree-show-resolution.ts
 @@ -30,3 +30,19 @@ export function classifyWorktreeShowResponse(response: RpcResponse): WorktreeSho
@@ -617,7 +630,7 @@ index 95876af78e..a5b1324a7b 100644
 +  }
 +}
 diff --git a/mobile/src/worktree/personal-project-opening.ts b/mobile/src/worktree/personal-project-opening.ts
-index c490e60bf0..18c33efee6 100644
+index c490e60bf0540549cc0b7f04a932144bfde66983..baa84677360171d18fdd10c7755fcf889cd28e3b 100644
 --- a/mobile/src/worktree/personal-project-opening.ts
 +++ b/mobile/src/worktree/personal-project-opening.ts
 @@ -1,4 +1,8 @@
@@ -661,10 +674,10 @@ index c490e60bf0..18c33efee6 100644
    const target =
      'repoId' in args.target
 diff --git a/mobile/src/worktree/row-presentation/use-live-worktree-name.ts b/mobile/src/worktree/row-presentation/use-live-worktree-name.ts
-index 24e34ff59f..d078a48a24 100644
+index 1124c96e6949dd637c70dc4caf834ac22ddd18f3..6afc1a9e1f22ebd1084b35db532527a72496cdf4 100644
 --- a/mobile/src/worktree/row-presentation/use-live-worktree-name.ts
 +++ b/mobile/src/worktree/row-presentation/use-live-worktree-name.ts
-@@ -15,6 +15,7 @@ import {
+@@ -16,6 +16,7 @@ import {
  import { useMobileTranslation } from '../../i18n/use-mobile-translation'
  import {
    classifyWorktreeShowResponse,
@@ -672,7 +685,7 @@ index 24e34ff59f..d078a48a24 100644
    type WorktreeShowResolution
  } from '../navigation/worktree-show-resolution'
  
-@@ -123,19 +124,13 @@ export function useLiveWorktreeName({
+@@ -124,19 +125,13 @@ export function useLiveWorktreeName({
              return
            }
            const classified = classifyWorktreeShowResponse(response)
@@ -699,38 +712,39 @@ index 24e34ff59f..d078a48a24 100644
            setResolved((current) =>
              current.client === client &&
              current.worktreeId === worktreeId &&
+diff --git a/src/main/acp/discovery/acp-at-rest-commands.ts b/src/main/acp/discovery/acp-at-rest-commands.ts
+index ee472cdbb3455fa45a6305dd4ff70a920df0e152..9ad9dd2c60ecb4ed15133259a829bc918d41ad00 100644
+--- a/src/main/acp/discovery/acp-at-rest-commands.ts
++++ b/src/main/acp/discovery/acp-at-rest-commands.ts
+@@ -12,11 +12,7 @@ import type { ProviderProcessLaunch } from '../../provider-process/provider-proc
+ import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+ import { ORCA_AGENT_SESSION_CALLER_ENV_KEYS } from '../../ipc/pty/host-env/spawn-env-keys'
+ import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
+-import {
+-  LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
+-  NATIVE_CHAT_SCRATCH_DIR_ENV,
+-  NATIVE_CHAT_TEMP_DIR_ENV
+-} from '../../native-chat/conversation-files/native-chat-visuals-delivery'
++import { nativeChatVisualsInheritedEnvToDelete } from '../../native-chat/conversation-files/native-chat-visuals-delivery'
+ import { acpListingDependsOnRelease, acpModelListingForRelease } from './acp-model-discovery-policy'
+ import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
+ import {
+@@ -151,9 +147,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
+                 ...STRUCTURED_CHILD_ENV_TO_DELETE,
+                 ...ORCA_AGENT_SESSION_CALLER_ENV_KEYS,
+                 ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV,
+-                NATIVE_CHAT_SCRATCH_DIR_ENV,
+-                NATIVE_CHAT_TEMP_DIR_ENV,
+-                LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
++                ...nativeChatVisualsInheritedEnvToDelete(null)
+               ]
+             }
+             // A version reader owns work too; retain admission until it drains after cancellation.
 diff --git a/src/main/acp/discovery/acp-model-catalog-probe.ts b/src/main/acp/discovery/acp-model-catalog-probe.ts
-index c5c15b0e0c..6e59c4637d 100644
+index f1f79a2f5d2228f470c8c1f04d1f9e3b8aae3cce..55f3ec11ef3ecc9fd82196a5275e07e0353d2346 100644
 --- a/src/main/acp/discovery/acp-model-catalog-probe.ts
 +++ b/src/main/acp/discovery/acp-model-catalog-probe.ts
-@@ -12,7 +12,7 @@ import type {
-   AgentModelCatalogProbe,
-   AgentModelCatalogLookup
- } from '../../native-chat/agent-model-catalog/agent-model-catalog-discovery'
--import { agentModelCatalogInputStamp } from '../../native-chat/agent-model-catalog/agent-model-catalog-input-stamp'
-+import { agentModelCatalogDirectoryStamps } from '../../native-chat/agent-model-catalog/agent-model-catalog-input-stamp'
- import {
-   runAgentModelCatalogListing,
-   runAgentModelCatalogSession
-@@ -96,14 +96,9 @@ export function createAcpModelCatalogProbe(
-     return {
-       answerSignIn: spec.signIn?.answered,
-       identity: { command, prefixArgs, cwd, workspace },
--      inputStamp: JSON.stringify(
--        await Promise.all(
--          [
--            ...new Set([cwd, ...(discovery.kind === 'command' && workspace ? [workspace] : [])])
--          ].map((directory) =>
--            agentModelCatalogInputStamp({ command, prefixArgs, cwd: directory, env })
--          )
--        )
-+      inputStamp: await agentModelCatalogDirectoryStamps(
-+        { command, prefixArgs, cwd, env },
-+        discovery.kind === 'command' ? workspace : undefined
-       ),
-       run: async (
-         signal?: AbortSignal,
-@@ -111,7 +106,6 @@ export function createAcpModelCatalogProbe(
+@@ -109,7 +109,6 @@ export function createAcpModelCatalogProbe(
          selectedModels?: readonly string[],
          publish?: AgentModelCatalogProgress
        ) => {
@@ -738,7 +752,7 @@ index c5c15b0e0c..6e59c4637d 100644
          const operation = runOperation
          assertStructuredAgentResolutionCurrent(operation)
          const release = await checkAcpLaunchVersion(
-@@ -128,7 +122,7 @@ export function createAcpModelCatalogProbe(
+@@ -126,7 +125,7 @@ export function createAcpModelCatalogProbe(
          if (listing === null) {
            throw new Error(`${spec.agent} at ${command} lists its models only through its chats`)
          }
@@ -747,7 +761,7 @@ index c5c15b0e0c..6e59c4637d 100644
          let models: AgentSessionModelOption[]
          let attemptedModels: string[] | undefined
          try {
-@@ -150,7 +144,7 @@ export function createAcpModelCatalogProbe(
+@@ -148,7 +147,7 @@ export function createAcpModelCatalogProbe(
            // OMP records every model switch as account usage; starting on the picked model records none.
            const launchedModel =
              spec.launchesWithModel && usesModelSpecificAcpEfforts(spec.agent)
@@ -756,7 +770,7 @@ index c5c15b0e0c..6e59c4637d 100644
                : undefined
            if (listing.kind === 'command') {
              const stdout = await (deps.runListing ?? runAgentModelCatalogListing)(
-@@ -202,7 +196,7 @@ export function createAcpModelCatalogProbe(
+@@ -200,7 +199,7 @@ export function createAcpModelCatalogProbe(
                        connection,
                        sessionCwd,
                        operation,
@@ -765,9 +779,27 @@ index c5c15b0e0c..6e59c4637d 100644
                        model,
                        spec.dialect.effortChangesModel ? ready : undefined,
                        (result) =>
+diff --git a/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts b/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
+index debba514fcfdc4f0320f78f4c5689cdf552a3395..bffa47b5d51362a798cb814474346ac8da250da5 100644
+--- a/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
++++ b/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
+@@ -228,11 +228,8 @@ export async function readNativeChatForHost(
+   request: Omit<OpenCodeNativeChatReadRequest, 'id'>,
+   signal?: AbortSignal
+ ) {
+-  const wsl = openCodeWslPath(request.dbPath)
+-  const client = wsl
+-    ? await openCodeWslClient(wsl.distro, request.dbPath, signal)
+-    : await getNativeOpenCodeSqliteClient()
+-  return client.readNativeChat({ ...request, dbPath: wsl?.linuxPath ?? request.dbPath }, signal)
++  const { client, readerDbPath } = await openCodeClientForDb(request.dbPath, signal)
++  return client.readNativeChat({ ...request, dbPath: readerDbPath }, signal)
+ }
+ 
+ export async function readOpenCodeTranscriptPageViaWorker(
 diff --git a/src/main/claude/structured/claude-structured-session-identity.test-fixture.ts b/src/main/claude/structured/claude-structured-session-identity.test-fixture.ts
 new file mode 100644
-index 0000000000..33ff3d2be1
+index 0000000000000000000000000000000000000000..33ff3d2be15665d0083a08355d532b0d6524a5b4
 --- /dev/null
 +++ b/src/main/claude/structured/claude-structured-session-identity.test-fixture.ts
 @@ -0,0 +1,14 @@
@@ -786,7 +818,7 @@ index 0000000000..33ff3d2be1
 +  }
 +}
 diff --git a/src/main/claude/structured/claude-structured-session-test-support.ts b/src/main/claude/structured/claude-structured-session-test-support.ts
-index accf186275..184a061dbb 100644
+index accf186275be6bbdd914d339ac34ccdd4291e4b0..184a061dbbeb82011ab727d79219803aad28d03c 100644
 --- a/src/main/claude/structured/claude-structured-session-test-support.ts
 +++ b/src/main/claude/structured/claude-structured-session-test-support.ts
 @@ -1,5 +1,4 @@
@@ -867,10 +899,10 @@ index accf186275..184a061dbb 100644
        cancelAsyncMessage: async (uuid) => {
          connection.calls.push({ subtype: 'cancel_async_message', params: { uuid } })
 diff --git a/src/main/codex/structured/journal/codex-structured-journal-items.ts b/src/main/codex/structured/journal/codex-structured-journal-items.ts
-index e380337161..212e04b682 100644
+index 6485397b36728a28e426ac4d93ab721de487910e..acfb0b04995c13666e2895494ff9d5c544213d2f 100644
 --- a/src/main/codex/structured/journal/codex-structured-journal-items.ts
 +++ b/src/main/codex/structured/journal/codex-structured-journal-items.ts
-@@ -183,27 +183,22 @@ export class CodexJournalItems {
+@@ -187,27 +187,22 @@ export class CodexJournalItems {
      if (!translated.body) {
        return CODEX_JOURNAL_ADMITTED
      }
@@ -907,7 +939,7 @@ index e380337161..212e04b682 100644
    }
  
    /** A kept agent's running command: later output streams onto its row with its saved fields. */
-@@ -279,30 +274,28 @@ export class CodexJournalItems {
+@@ -280,30 +275,28 @@ export class CodexJournalItems {
      while (this.activeItems.size - this.streams.persistentCount > room) {
        const oldest = [...this.activeItems].find(
          ([, active]) => !codexCommandOutlivesTurn(active.item)
@@ -957,7 +989,7 @@ index e380337161..212e04b682 100644
      return CODEX_JOURNAL_ADMITTED
    }
 diff --git a/src/main/daemon/shell-readiness/testing/bash-prompt-command-composition.test.ts b/src/main/daemon/shell-readiness/testing/bash-prompt-command-composition.test.ts
-index 6daa3b973a..f5533c2a06 100644
+index 6daa3b973a90c413d74ef6bbd621fe15b2b678ed..f5533c2a068ade637e26e570c59679f985c01c91 100644
 --- a/src/main/daemon/shell-readiness/testing/bash-prompt-command-composition.test.ts
 +++ b/src/main/daemon/shell-readiness/testing/bash-prompt-command-composition.test.ts
 @@ -29,7 +29,13 @@ function runInteractiveBash(
@@ -976,7 +1008,7 @@ index 6daa3b973a..f5533c2a06 100644
      bash,
      ['-lc', '"$BASH" --noprofile --rcfile "$1" -i 2>&1', 'bash', rcfile],
 diff --git a/src/main/ipc/ai-vault/ai-vault-startup-catalog.test.ts b/src/main/ipc/ai-vault/ai-vault-startup-catalog.test.ts
-index 18a6e5411b..11dba8fb37 100644
+index 18a6e5411b8eed90433e4a9d2cbb31ce67ef12da..11dba8fb3738d77c828da81f2d755859276a7946 100644
 --- a/src/main/ipc/ai-vault/ai-vault-startup-catalog.test.ts
 +++ b/src/main/ipc/ai-vault/ai-vault-startup-catalog.test.ts
 @@ -16,9 +16,9 @@ vi.mock('electron', () => ({
@@ -1006,7 +1038,7 @@ index 18a6e5411b..11dba8fb37 100644
        includesStructuredSessions: true,
        sessions: [{ source: 'structured-record', title: 'Saved catalog chat' }]
 diff --git a/src/main/native-chat/agent-model-catalog/agent-model-catalog-input-stamp.ts b/src/main/native-chat/agent-model-catalog/agent-model-catalog-input-stamp.ts
-index bec2060341..8bcf2e7195 100644
+index bec20603412049571610f0ca915644a80f048066..8bcf2e7195d155a7bbf716ac29208283c9372e81 100644
 --- a/src/main/native-chat/agent-model-catalog/agent-model-catalog-input-stamp.ts
 +++ b/src/main/native-chat/agent-model-catalog/agent-model-catalog-input-stamp.ts
 @@ -68,3 +68,14 @@ export async function agentModelCatalogInputStamp(input: {
@@ -1025,7 +1057,7 @@ index bec2060341..8bcf2e7195 100644
 +  return JSON.stringify(stamps)
 +}
 diff --git a/src/main/native-chat/agent-model-catalog/agent-model-catalog-refresh.ts b/src/main/native-chat/agent-model-catalog/agent-model-catalog-refresh.ts
-index 42ce38751d..1afc63d82b 100644
+index 42ce38751df731b28ae6578fb479259b72fd6022..1afc63d82b966d86b7da820003229a8f3a42bf67 100644
 --- a/src/main/native-chat/agent-model-catalog/agent-model-catalog-refresh.ts
 +++ b/src/main/native-chat/agent-model-catalog/agent-model-catalog-refresh.ts
 @@ -244,7 +244,6 @@ export function createAgentModelCatalogRefreshes(context: {
@@ -1046,7 +1078,7 @@ index 42ce38751d..1afc63d82b 100644
      refreshes.set(key, held)
      held.done = run()
 diff --git a/src/main/native-chat/agent-session-wire/options/structured-agent-session-configured-default-model.test.ts b/src/main/native-chat/agent-session-wire/options/structured-agent-session-configured-default-model.test.ts
-index 2e80c3e577..649ca75129 100644
+index 2e80c3e577f7f2317edf59780dc9952f43aa0f7d..649ca75129ea66fbc420453a03bb03b3ba918ebf 100644
 --- a/src/main/native-chat/agent-session-wire/options/structured-agent-session-configured-default-model.test.ts
 +++ b/src/main/native-chat/agent-session-wire/options/structured-agent-session-configured-default-model.test.ts
 @@ -180,13 +180,20 @@ it.each([true, false])(
@@ -1074,7 +1106,7 @@ index 2e80c3e577..649ca75129 100644
      expect(options).toHaveProperty('defaultModel', { id: 'configured-model', label: 'Configured' })
    }
 diff --git a/src/main/native-chat/agent-session-wire/options/structured-agent-session-model-default.test.ts b/src/main/native-chat/agent-session-wire/options/structured-agent-session-model-default.test.ts
-index aa22f134f4..e53bc60ab7 100644
+index aa22f134f4aa22140c6a389e18d7bf66447ef69e..e53bc60ab7b6e2098033cca0c21f1e52271a0ba9 100644
 --- a/src/main/native-chat/agent-session-wire/options/structured-agent-session-model-default.test.ts
 +++ b/src/main/native-chat/agent-session-wire/options/structured-agent-session-model-default.test.ts
 @@ -32,7 +32,7 @@ async function openRigTurnFor(
@@ -1086,8 +1118,91 @@ index aa22f134f4..e53bc60ab7 100644
    await journal.appendItem(
      { provider: 'codex', threadId: THREAD, turnId, ordinal: 0 },
      {
+diff --git a/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts b/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
+index 70134eeb67c7c5a6c5ddf3e9ce061d5039b252cf..cb78c869694f1dbcd627b2204465ea01fad8a206 100644
+--- a/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
++++ b/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
+@@ -41,14 +41,13 @@ function channelOver(
+       adapter: { backgroundTaskStops: stops }
+     } as unknown as StructuredAgentSessionHostDeps,
+     sessions,
+-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: publish sends through `republishBackgroundTasks` only.
+-    { republishBackgroundTasks: republished } as unknown as AgentSessionSubscribers,
++    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the channel installs its read hook and publishes through this spy.
++    { hooks: {}, republishBackgroundTasks: republished } as unknown as AgentSessionSubscribers,
+     async () => {
+       throw new Error('not opened here')
+     },
+     async () => null,
+-    children,
+-    incomplete
++    { readChildWork: children, childWorkIncomplete: incomplete }
+   )
+   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the map reads only the journal's commit observer and the session's provider.
+   const session = {
+diff --git a/src/main/persistence/applying-settings/settings-update.ts b/src/main/persistence/applying-settings/settings-update.ts
+index b4661cc1d7a889fc5a303c1f3c416a86513a0e62..115e9e0a6c59b536635c23a433b5bf4caffbcb48 100644
+--- a/src/main/persistence/applying-settings/settings-update.ts
++++ b/src/main/persistence/applying-settings/settings-update.ts
+@@ -261,44 +261,41 @@ export function updateSettings(
+       )
+     }
+   }
+-  const historyWithPreviousLayout = buildWorkspaceDirHistoryForUpdate(
+-    operations.state.settings,
+-    sanitizedUpdates
+-  )
+-  if (historyWithPreviousLayout) {
+-    sanitizedUpdates.workspaceDirHistory = historyWithPreviousLayout
++  const previousSettings = operations.state.settings
++  const workspaceDirHistory = buildWorkspaceDirHistoryForUpdate(previousSettings, sanitizedUpdates)
++  if (workspaceDirHistory) {
++    sanitizedUpdates.workspaceDirHistory = workspaceDirHistory
+   }
+   // Partial telemetry updates must preserve siblings such as installId.
+   const mergedTelemetry =
+     sanitizedUpdates.telemetry !== undefined
+-      ? { ...operations.state.settings.telemetry, ...sanitizedUpdates.telemetry }
+-      : operations.state.settings.telemetry
++      ? { ...previousSettings.telemetry, ...sanitizedUpdates.telemetry }
++      : previousSettings.telemetry
+   if ('sourceControlAi' in sanitizedUpdates) {
+     sanitizedUpdates.sourceControlAi = retireLegacyInstructionsForClearedTextActionRecipes(
+       sanitizedUpdates.sourceControlAi,
+-      operations.state.settings
++      previousSettings
+     )
+     const normalizedSourceControlAi = normalizeSourceControlAiSettings(
+       sanitizedUpdates.sourceControlAi,
+-      operations.state.settings.commitMessageAi
++      previousSettings.commitMessageAi
+     )
+     sanitizedUpdates.sourceControlAi = normalizedSourceControlAi
+     sanitizedUpdates.commitMessageAi = projectSourceControlAiToLegacyCommitMessageAi(
+       normalizedSourceControlAi,
+-      operations.state.settings.commitMessageAi
++      previousSettings.commitMessageAi
+     )
+   } else if ('commitMessageAi' in sanitizedUpdates) {
+     sanitizedUpdates.sourceControlAi = mergeLegacyCommitMessageAiIntoSourceControlAi(
+-      operations.state.settings.sourceControlAi,
++      previousSettings.sourceControlAi,
+       sanitizedUpdates.commitMessageAi
+     )
+   }
+-  const previousSettings = operations.state.settings
+   operations.state.settings = {
+-    ...operations.state.settings,
++    ...previousSettings,
+     ...sanitizedUpdates,
+     notifications: normalizeNotificationSettings({
+-      ...operations.state.settings.notifications,
++      ...previousSettings.notifications,
+       ...sanitizedUpdates.notifications
+     }),
+     ...(mergedTelemetry !== undefined ? { telemetry: mergedTelemetry } : {})
 diff --git a/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts b/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts
-index fc42d493ba..e55c6e9dac 100644
+index fc42d493baaae3e1a47011c365fc55377ed5661b..e55c6e9dac2e63e831baae08ad40f1d6a77f1837 100644
 --- a/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts
 +++ b/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts
 @@ -1,3 +1,9 @@
@@ -1135,7 +1250,7 @@ index fc42d493ba..e55c6e9dac 100644
    const rpc = new RpcDispatcher({
      runtime: rig.runtime,
 diff --git a/src/main/runtime/agent-session/lifecycle/structured-agent-session-tab-authority.test-support.ts b/src/main/runtime/agent-session/lifecycle/structured-agent-session-tab-authority.test-support.ts
-index 5d1ff5e43c..a82348312a 100644
+index 5d1ff5e43c632b59466af4c28147a5e383780fa8..a82348312ab7611b86f6b09dc2be1cd02ea6fb02 100644
 --- a/src/main/runtime/agent-session/lifecycle/structured-agent-session-tab-authority.test-support.ts
 +++ b/src/main/runtime/agent-session/lifecycle/structured-agent-session-tab-authority.test-support.ts
 @@ -50,7 +50,7 @@ afterEach(async () => {
@@ -1148,7 +1263,7 @@ index 5d1ff5e43c..a82348312a 100644
  
  export class AuthorityRuntime extends OrcaRuntimeService {
 diff --git a/src/main/runtime/orchestration/mailbox/routing/mailbox-terminal-identity.ts b/src/main/runtime/orchestration/mailbox/routing/mailbox-terminal-identity.ts
-index 6cdcd51234..138cca7689 100644
+index 6cdcd51234050ff3abe2c05ca3c2cbb7fb9af5e5..138cca7689272c20de486f1cb3ff7e374d46cfe7 100644
 --- a/src/main/runtime/orchestration/mailbox/routing/mailbox-terminal-identity.ts
 +++ b/src/main/runtime/orchestration/mailbox/routing/mailbox-terminal-identity.ts
 @@ -1,3 +1,5 @@
@@ -1177,7 +1292,7 @@ index 6cdcd51234..138cca7689 100644
      const pty = this.getPtyRecordForPaneKey(paneKey)
      return pty ? this.getOrchestrationMailboxTerminal(pty.ptyId) : null
 diff --git a/src/main/runtime/orchestration/mailbox/routing/terminal-pane-mail-routing.ts b/src/main/runtime/orchestration/mailbox/routing/terminal-pane-mail-routing.ts
-index b3e21302a7..5597261409 100644
+index b3e21302a7bb93b65b35d659d84e2f779203404d..5597261409a04d1622b8840b1e52bf27ae25e510 100644
 --- a/src/main/runtime/orchestration/mailbox/routing/terminal-pane-mail-routing.ts
 +++ b/src/main/runtime/orchestration/mailbox/routing/terminal-pane-mail-routing.ts
 @@ -20,7 +20,6 @@ import {
@@ -1216,7 +1331,7 @@ index b3e21302a7..5597261409 100644
      this.orchestrationMailboxNotifications.deliverForHandle(handle, reservedTypes)
    }
 diff --git a/src/main/runtime/orchestration/session-links/session-link-store.ts b/src/main/runtime/orchestration/session-links/session-link-store.ts
-index d5f8ff82b5..0cd62dc66a 100644
+index d5f8ff82b567cbf1647f4f8676fde7095e1c278b..0cd62dc66aa91ec5c44979b4a914ee4a3566313c 100644
 --- a/src/main/runtime/orchestration/session-links/session-link-store.ts
 +++ b/src/main/runtime/orchestration/session-links/session-link-store.ts
 @@ -2,6 +2,7 @@ import { appendSessionLinkMessage, type SessionLinkAppend } from './session-link
@@ -1239,7 +1354,7 @@ index d5f8ff82b5..0cd62dc66a 100644
  /** The orchestration database connection the store runs on: the worker's own, or a test's. */
  export type SessionLinkDatabase = {
 diff --git a/src/main/runtime/orchestration/structured-session-child-metadata.ts b/src/main/runtime/orchestration/structured-session-child-metadata.ts
-index 467e9216c0..0ce5f65d58 100644
+index 467e9216c02ea31c5d9cfd398cf222e8c454d80e..0ce5f65d58c75acbb0ca36152f655795a83be89d 100644
 --- a/src/main/runtime/orchestration/structured-session-child-metadata.ts
 +++ b/src/main/runtime/orchestration/structured-session-child-metadata.ts
 @@ -1,4 +1,5 @@
@@ -1258,7 +1373,7 @@ index 467e9216c0..0ce5f65d58 100644
  export function structuredSessionChildMetadata(args: {
    dispatch: DispatchContextRow
 diff --git a/src/main/runtime/orchestration/structured-session-child-workers.ts b/src/main/runtime/orchestration/structured-session-child-workers.ts
-index b2ddc670de..6e021624f3 100644
+index b2ddc670de9ad7031aee359dc5bb8b29dbc86ba0..6e021624f3e1547761b6ad7944af20a007d69fc6 100644
 --- a/src/main/runtime/orchestration/structured-session-child-workers.ts
 +++ b/src/main/runtime/orchestration/structured-session-child-workers.ts
 @@ -1,4 +1,5 @@
@@ -1279,7 +1394,7 @@ index b2ddc670de..6e021624f3 100644
  const PAGE_SIZE = 100
  
 diff --git a/src/main/runtime/rpc/methods/history/ai-vault-history-recovery.test.ts b/src/main/runtime/rpc/methods/history/ai-vault-history-recovery.test.ts
-index b798f1a6e5..45e0525ec4 100644
+index b798f1a6e5953e50492387dab519c20541a2a591..45e0525ec485968f1f827cbab078bb5ca7255d5d 100644
 --- a/src/main/runtime/rpc/methods/history/ai-vault-history-recovery.test.ts
 +++ b/src/main/runtime/rpc/methods/history/ai-vault-history-recovery.test.ts
 @@ -284,25 +284,35 @@ describe('aiVault.listSessions handler + shared cache', () => {
@@ -1333,7 +1448,7 @@ index b798f1a6e5..45e0525ec4 100644
    })
  })
 diff --git a/src/main/runtime/rpc/methods/orchestration/federation/paired-server-asks.test.ts b/src/main/runtime/rpc/methods/orchestration/federation/paired-server-asks.test.ts
-index c7bb0382f9..09adfce03c 100644
+index c7bb0382f97b0b67a1404487784692bd233b9764..09adfce03c08c689b628a9c1de474c1773548d07 100644
 --- a/src/main/runtime/rpc/methods/orchestration/federation/paired-server-asks.test.ts
 +++ b/src/main/runtime/rpc/methods/orchestration/federation/paired-server-asks.test.ts
 @@ -1,3 +1,4 @@
@@ -1349,8 +1464,53 @@ index c7bb0382f9..09adfce03c 100644
      const runtime = new OrcaRuntimeService(null, undefined, {
        orchestrationEnvironmentTransport: transport
      })
+diff --git a/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts b/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts
+index e735ac6661118e3b079965d0df44c168bb5bd2dd..2f0b1ae3d9ae0b8837bace2541d1668be1eed225 100644
+--- a/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts
++++ b/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts
+@@ -30,7 +30,6 @@ import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '
+ import type { z } from 'zod'
+ 
+ type SendParamsInput = z.infer<typeof SendParams>
+-type SendReceipt = <T extends object>(receipt: T) => T & { warnings?: SendRecipientWarning[] }
+ 
+ type GroupAgentSnapshot = OrchestrationAddressableAgent & { tabId?: string; leafId?: string }
+ 
+@@ -117,7 +116,6 @@ export async function sendGroupMessage(args: {
+   legacyCoordinatorRunId: string | undefined
+   revalidateLegacyCoordinator: (() => string) | undefined
+   recordMutationReceipt: ((receipt: unknown) => void) | undefined
+-  withSendWarnings: SendReceipt
+ }): Promise<unknown> {
+   const {
+     params,
+@@ -243,9 +241,7 @@ export async function sendGroupMessage(args: {
+           legacyAdoptedMailboxOwner
+         })
+   })
+-  const deliverableRecipients = resolvedRecipients.filter(
+-    (recipient): recipient is BareRecipientResolution & { ok: true } => recipient.ok
+-  )
++  const deliverableRecipients = resolvedRecipients.filter((recipient) => recipient.ok)
+   const senderRecipient = resolveBareOrchestrationRecipient({
+     runtime,
+     db,
+diff --git a/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts b/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
+index 26448c5b0ae12c63cb32f4a951c797ab3a2c3985..9ebc61bea4ec73de6e201953c0013339c76b2d77 100644
+--- a/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
++++ b/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
+@@ -301,8 +301,7 @@ export const ORCHESTRATION_SEND_METHODS = [
+         explicitRunId: params.run,
+         legacyCoordinatorRunId: context.legacyCoordinatorRunId,
+         revalidateLegacyCoordinator,
+-        recordMutationReceipt,
+-        withSendWarnings
++        recordMutationReceipt
+       })
+     })
+   })
 diff --git a/src/main/runtime/rpc/methods/orchestration/worker/worker-start-launch-preflight.ts b/src/main/runtime/rpc/methods/orchestration/worker/worker-start-launch-preflight.ts
-index 1933bd85b5..4c5fa3b177 100644
+index 1933bd85b5fb6394f630b98b1bd96eefba499f27..4c5fa3b17768eb08616485dca9d1a552900d8182 100644
 --- a/src/main/runtime/rpc/methods/orchestration/worker/worker-start-launch-preflight.ts
 +++ b/src/main/runtime/rpc/methods/orchestration/worker/worker-start-launch-preflight.ts
 @@ -1,3 +1,4 @@
@@ -1381,7 +1541,7 @@ index 1933bd85b5..4c5fa3b177 100644
 +  }
 +}
 diff --git a/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts b/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts
-index 17713bc325..7c7e4c5a21 100644
+index 17713bc325ca9704179aa7033c74ceaa00eac296..7c7e4c5a2112338ef0f3212e62ebbd1a35494ee1 100644
 --- a/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts
 +++ b/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts
 @@ -15,7 +15,7 @@ import {
@@ -1428,28 +1588,21 @@ index 17713bc325..7c7e4c5a21 100644
    }
    if (existingTask) {
      await assertWorkerStartTaskSpecWithinPromptBudget(existingTask.spec)
-diff --git a/src/main/runtime/rpc/server/runtime-rpc-mobile-ws-test-harness.ts b/src/main/runtime/rpc/server/runtime-rpc-mobile-ws-test-harness.ts
-index ff64eeba7c..ceb54d3a32 100644
---- a/src/main/runtime/rpc/server/runtime-rpc-mobile-ws-test-harness.ts
-+++ b/src/main/runtime/rpc/server/runtime-rpc-mobile-ws-test-harness.ts
-@@ -110,8 +110,13 @@ export function createEncryptedWsResponseReader(session: AuthenticatedMobileWs):
-       typeof data === 'string' ? data : data.toString('utf-8'),
-       session.sharedKey
-     )
--    expect(decrypted).toBeTruthy()
--    const response = JSON.parse(decrypted!) as Record<string, unknown>
-+    if (!decrypted) {
-+      throw new Error('Fixture received an unreadable RPC reply')
-+    }
-+    const response: unknown = JSON.parse(decrypted)
-+    if (!response || typeof response !== 'object' || !('id' in response)) {
-+      throw new Error('Fixture received an invalid RPC reply')
-+    }
-     const waiterIndex = waiters.findIndex(
-       (waiter) => response.id === waiter.id && waiter.predicate(response)
-     )
+diff --git a/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts b/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
+index 7bb239c0f16f400ad8bca4df0b1719bc575fbc37..de131ec5c45c3fcac21b3bcda97a03effc2ee5d2 100644
+--- a/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
++++ b/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
+@@ -7,6 +7,8 @@ import { createMobileRpcSurfaceRuntime } from './runtime-rpc-mobile-method-allow
+ import { connectPhone } from '../../mobile-desktop-relay/mobile-desktop-relay-phone.test-fixture'
+ 
+ it('lets a paired phone read the project name on its workspace host', async () => {
++  // Keep the cold RPC module import outside the phone's reply wait.
++  await import('../methods/projects/repo')
+   const path = mkdtempSync(join(tmpdir(), 'orca-mobile-project-name-'))
+   const { runtime } = createMobileRpcSurfaceRuntime()
+   Object.assign(runtime, {
 diff --git a/src/main/usage/usage-account-attribution.test.ts b/src/main/usage/usage-account-attribution.test.ts
-index 68f9024177..64f598f6b6 100644
+index 68f9024177334128748b7f39f52d2d0492021c66..64f598f6b6e90343c6984e54eb2176bd13140dca 100644
 --- a/src/main/usage/usage-account-attribution.test.ts
 +++ b/src/main/usage/usage-account-attribution.test.ts
 @@ -83,6 +83,7 @@ describe('account provenance on the original collectors', () => {
@@ -1509,8 +1662,90 @@ index 68f9024177..64f598f6b6 100644
        { path: linked, accountId: 'wrong' }
      ])
      expect(tokensByAccount(projectClaudeUsageHistory(claude.dailyAggregates))).toEqual({
+diff --git a/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx b/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
+index 20ec9591d735a5b9c533fa77b596d265bd0616d6..87bd2a16e4b3b2b53c4b2519636dfdd05acb0dea 100644
+--- a/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
++++ b/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
+@@ -132,6 +132,7 @@ export function NativeChatChildTranscriptFrame({
+               <NativeChatMessageList
+                 ref={messageListRef}
+                 session={session}
++                usageLimitInTranscript
+                 subagentRoster={roster}
+                 journalItems={journal?.items}
+                 journalSubmissions={journal?.submissions}
+diff --git a/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx b/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
+index f1699b509313a044c9686ca77080fd8259673988..19fd275fe31c0e7ff3eded30f6e518e1fe118853 100644
+--- a/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
++++ b/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
+@@ -4,7 +4,7 @@ import {
+ } from './worker-approvals/NativeChatWorkerApprovals'
+ import { NativeChatSessionChildren } from './NativeChatSessionChildren'
+ import type { NativeChatStructuredViewProps } from './native-chat-view-types'
+-import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
++import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
+ import type { ComponentProps, ReactNode, Ref } from 'react'
+ import { NativeChatAntigravityAuthProvider } from './antigravity-auth/native-chat-antigravity-auth'
+ import { NativeChatSlackMirrorContext } from './slack-mirror/native-chat-slack-mirror'
+@@ -22,7 +22,6 @@ import type { NativeChatMessageListHandle } from './messages/actions/use-native-
+ 
+ export function NativeChatStructuredTranscript({
+   pane,
+-  directory,
+   controller,
+   chat,
+   continuation,
+@@ -41,14 +40,14 @@ export function NativeChatStructuredTranscript({
+   | 'subagentRoster'
+   | 'railOutline'
+   | 'isWorking'
++  | 'runningTurnId'
+   | 'expandSignal'
+   | 'workingStartedAt'
+   | 'settledTurns'
+   | 'turnActivity'
+   | 'timedRows'
+ > & {
+-  pane: ComponentProps<typeof NativeChatUsageLimitActionsProvider>['pane']
+-  directory: ComponentProps<typeof NativeChatUsageLimitActionsProvider>['directory']
++  pane: Omit<NativeChatStructuredViewProps, 'mode'>
+   controller: ReturnType<typeof useStructuredAgentSession>
+   chat: ComponentProps<typeof NativeChatRowActionsProvider>['chat']
+   continuation: ReturnType<typeof useNativeChatInterruptedContinuation>['view']
+@@ -59,13 +58,7 @@ export function NativeChatStructuredTranscript({
+ }): React.JSX.Element {
+   return (
+     <NativeChatRowActionsProvider pane={pane} chat={chat} forks={forks}>
+-      <NativeChatUsageLimitActionsProvider
+-        recovery={controller}
+-        pane={pane}
+-        directory={directory}
+-        messages={controller.messages}
+-        view={continuation}
+-      >
++      <NativeChatOrcaStopContext.Provider value={continuation}>
+         <NativeChatHostSetupContext.Provider value={setup}>
+           <NativeChatWorkerApprovalTimeline
+             party={nativeChatWorkerApprovalParty(pane)}
+@@ -85,6 +78,7 @@ export function NativeChatStructuredTranscript({
+                 subagentRoster={controller.subagentRoster}
+                 railOutline={controller.railOutline}
+                 isWorking={controller.isWorking}
++                runningTurnId={controller.turnId}
+                 expandSignal={false}
+                 workingStartedAt={controller.workingStartedAt}
+                 settledTurns={controller.settledTurns}
+@@ -93,7 +87,7 @@ export function NativeChatStructuredTranscript({
+             )}
+           </NativeChatWorkerApprovalTimeline>
+         </NativeChatHostSetupContext.Provider>
+-      </NativeChatUsageLimitActionsProvider>
++      </NativeChatOrcaStopContext.Provider>
+     </NativeChatRowActionsProvider>
+   )
+ }
 diff --git a/src/renderer/src/components/native-chat/composer/editor/native-chat-prompt-editor.test-support.ts b/src/renderer/src/components/native-chat/composer/editor/native-chat-prompt-editor.test-support.ts
-index ac74aeaf7d..678624b8bc 100644
+index ac74aeaf7d7e4df8167c162aed6824a6722c18f5..678624b8bc39173621fb914eb2783a48656941fd 100644
 --- a/src/renderer/src/components/native-chat/composer/editor/native-chat-prompt-editor.test-support.ts
 +++ b/src/renderer/src/components/native-chat/composer/editor/native-chat-prompt-editor.test-support.ts
 @@ -1,10 +1,13 @@
@@ -1529,8 +1764,39 @@ index ac74aeaf7d..678624b8bc 100644
  }
  
  export function promptValue(element: HTMLElement): string {
+diff --git a/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx b/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
+index 30d5a58882c75600ca8d7a52fa37fe944784c027..f87c713fa4230025ad9bb605addc5fbea99d2b09 100644
+--- a/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
++++ b/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
+@@ -132,13 +132,13 @@ function transcript(
+   const { result } = renderHook(
+     () =>
+       useNativeChatTranscriptSlots({
++        scopeKey: 'usage-limit-notice-test',
+         messages,
+         turnKeys: messages.map(() => undefined),
+         liveTurnKey: undefined,
+         receipts: new Map(),
+         turnStatuses: { active: null, completedByTurn: {} },
+         turnDiffs: new Map(),
+-        expandedTurnKeys: new Set(),
+         isWorking: false,
+         lifecycleWorking: false,
+         line: { tailRow: null, thinking: false }
+diff --git a/src/renderer/src/components/native-chat/native-chat-message-list-props.ts b/src/renderer/src/components/native-chat/native-chat-message-list-props.ts
+index d9762b2d219f8f4e60053618d50f1d6a92fd301d..d920b4786249757808c9e3c8ba762743de0f39bd 100644
+--- a/src/renderer/src/components/native-chat/native-chat-message-list-props.ts
++++ b/src/renderer/src/components/native-chat/native-chat-message-list-props.ts
+@@ -25,6 +25,7 @@ export type NativeChatMessageListProps = {
+   botHome?: NativeChatBotKickoffView
+   ref?: Parameters<typeof useNativeChatMessageListHandle>[0]
+   session: NativeChatLiveSession
++  usageLimitInTranscript?: boolean
+   structuredAttachments?: boolean
+   journalItems?: readonly AgentJournalRenderItem[]
+   /** With the items, what places each row in its turn (structured lane). */
 diff --git a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-options.ts b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-options.ts
-index af0dd9831e..db4ddb9de9 100644
+index af0dd9831e0d82c5d4f849ab8a7e00af06eca80f..db4ddb9de99aac25427207385aa801a083de04f7 100644
 --- a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-options.ts
 +++ b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-options.ts
 @@ -232,21 +232,18 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
@@ -1563,8 +1829,20 @@ index af0dd9831e..db4ddb9de9 100644
        getSnapshot: () => optionSnapshot,
        demandModelCatalog,
        ...(cliUpdateAgent && cliUpdateModels && startCliUpdate && openCliUpdateFailure
+diff --git a/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts b/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
+index f15141dace15305cfac776bc2e3653bf541cc8bc..89e8f29c08278435d5dd328d3fd08d4179242ba5 100644
+--- a/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
++++ b/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
+@@ -1,6 +1,6 @@
+ import { expect, it } from 'vitest'
+ import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+-import { nativeChatSubagentHandoff } from './native-chat-subagent-handoff'
++import { nativeChatSubagentHandoff } from '../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-handoff'
+ 
+ const childRow = (
+   itemId: string,
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.test.ts b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.test.ts
-index 4cd0c95bd5..02225f4486 100644
+index 4cd0c95bd591d3c44d58d208cb22111e8378fc20..02225f448667f3d822644552321edc09045567df 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.test.ts
 +++ b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.test.ts
 @@ -248,6 +248,7 @@ describe('buildAiVaultProjectContext', () => {
@@ -1575,20 +1853,8 @@ index 4cd0c95bd5..02225f4486 100644
        executionHostId: undefined as unknown as AiVaultSession['executionHostId']
      })
  
-diff --git a/src/renderer/src/components/settings/runtime-environments/RuntimeServersSection.fixture.tsx b/src/renderer/src/components/settings/runtime-environments/RuntimeServersSection.fixture.tsx
-index 666114762d..6f88badbb6 100644
---- a/src/renderer/src/components/settings/runtime-environments/RuntimeServersSection.fixture.tsx
-+++ b/src/renderer/src/components/settings/runtime-environments/RuntimeServersSection.fixture.tsx
-@@ -175,6 +175,7 @@ function Section({
-             onConnect={() => {}}
-             onDisconnect={() => {}}
-             onRemove={() => {}}
-+            onRename={() => {}}
-             onMakeDefault={() => {}}
-             onCheckForUpdates={() => {}}
-             onRecheck={() => {}}
 diff --git a/src/renderer/src/components/sidebar/SidebarSectionDragOverlay.tsx b/src/renderer/src/components/sidebar/SidebarSectionDragOverlay.tsx
-index a6ec7ff438..68eabb29ba 100644
+index a6ec7ff438d68605aa24b2816f46a2600ae64870..68eabb29ba87ec0a2e08984b48f5497e25c7ce00 100644
 --- a/src/renderer/src/components/sidebar/SidebarSectionDragOverlay.tsx
 +++ b/src/renderer/src/components/sidebar/SidebarSectionDragOverlay.tsx
 @@ -1,11 +1,26 @@
@@ -1620,7 +1886,7 @@ index a6ec7ff438..68eabb29ba 100644
    sidebarStyle
  }: {
 diff --git a/src/renderer/src/components/sidebar/index.tsx b/src/renderer/src/components/sidebar/index.tsx
-index dda961b754..4ef7bca25f 100644
+index dda961b7543616fe6fe5dd63f9ef256c20a1c19b..4ef7bca25fe08a4fa582db38a6a4a96aba8c3452 100644
 --- a/src/renderer/src/components/sidebar/index.tsx
 +++ b/src/renderer/src/components/sidebar/index.tsx
 @@ -5,8 +5,7 @@ import {
@@ -1664,7 +1930,7 @@ index dda961b754..4ef7bca25f 100644
  type SidebarProps = {
    worktreeScrollOffsetRef: React.MutableRefObject<number>
 diff --git a/src/shared/agent-session/agent-session-foreground-task.ts b/src/shared/agent-session/agent-session-foreground-task.ts
-index 21c607f9da..a620e5a9aa 100644
+index 21c607f9dabd5537c24165337f0cbd5bfcc57d32..a620e5a9aa78b06835b1b9dd53241c5dbb2516a4 100644
 --- a/src/shared/agent-session/agent-session-foreground-task.ts
 +++ b/src/shared/agent-session/agent-session-foreground-task.ts
 @@ -1,14 +1,17 @@
@@ -1694,7 +1960,7 @@ index 21c607f9da..a620e5a9aa 100644
  /** Captured by the executing host; a later process or turn cannot inherit this action. */
  export type AgentSessionForegroundTask = z.infer<typeof AgentSessionForegroundTaskSchema>
 diff --git a/src/shared/agent-session/lifecycle/agent-session-record.ts b/src/shared/agent-session/lifecycle/agent-session-record.ts
-index ca57c3809b..2098431018 100644
+index ca57c3809b35b3b83735de96ed1b1e2bb08b0048..20984310185f65f1346b384cea715414f4f63ee2 100644
 --- a/src/shared/agent-session/lifecycle/agent-session-record.ts
 +++ b/src/shared/agent-session/lifecycle/agent-session-record.ts
 @@ -307,13 +307,10 @@ function isPersistedAgentSessionObservationLease(
@@ -1715,7 +1981,7 @@ index ca57c3809b..2098431018 100644
        record.schemaVersion === AGENT_SESSION_RECORD_SCHEMA_VERSION &&
        isAgentSessionId(record.sessionId) &&
 diff --git a/src/shared/conversation-navigation-preferences.ts b/src/shared/conversation-navigation-preferences.ts
-index 6dc3637913..bb44fefdb4 100644
+index 6dc3637913ada47e8473760932710eb842ec3ed6..bb44fefdb4d2d9f1d5a730d5bdcb7aa2102a6ba0 100644
 --- a/src/shared/conversation-navigation-preferences.ts
 +++ b/src/shared/conversation-navigation-preferences.ts
 @@ -1,37 +1,45 @@
@@ -1790,7 +2056,7 @@ index 6dc3637913..bb44fefdb4 100644
  export function conversationProjectVisibilityKey(host: string, projectKey: string): string {
    return JSON.stringify([host, projectKey])
 diff --git a/src/shared/orchestration-worker-roles.ts b/src/shared/orchestration-worker-roles.ts
-index 090399d344..59a7bdc3fb 100644
+index 090399d34431a0193686e4718003ffb07f0f3124..59a7bdc3fb23e8b8a842c0a030b6dde5c0b596d1 100644
 --- a/src/shared/orchestration-worker-roles.ts
 +++ b/src/shared/orchestration-worker-roles.ts
 @@ -1,33 +1,45 @@
@@ -1863,7 +2129,7 @@ index 090399d344..59a7bdc3fb 100644
  export type WorkerRoleProfile = z.infer<typeof WorkerRoleProfileSchema>
  export type WorkerRoleProfiles = Record<string, WorkerRoleProfile>
 diff --git a/src/shared/personal-project-order.ts b/src/shared/personal-project-order.ts
-index ac2bc6032c..a4b37fab17 100644
+index ac2bc6032cec9be23094328b023532ba9261ea73..a4b37fab17384669b364ddb917c1aae3c88324d9 100644
 --- a/src/shared/personal-project-order.ts
 +++ b/src/shared/personal-project-order.ts
 @@ -1,23 +1,28 @@
@@ -1911,7 +2177,7 @@ index ac2bc6032c..a4b37fab17 100644
  export function normalizePersonalProjectOrder(value: unknown): PersonalProjectOrder {
 diff --git a/src/shared/rpc-contract/client-ui/client-ui-browser-fields-params.ts b/src/shared/rpc-contract/client-ui/client-ui-browser-fields-params.ts
 new file mode 100644
-index 0000000000..dd59d9d101
+index 0000000000000000000000000000000000000000..dd59d9d10107024164921a74fb756d0962ed6a94
 --- /dev/null
 +++ b/src/shared/rpc-contract/client-ui/client-ui-browser-fields-params.ts
 @@ -0,0 +1,21 @@
@@ -1937,7 +2203,7 @@ index 0000000000..dd59d9d101
 +  }
 +}
 diff --git a/src/shared/rpc-contract/client-ui/client-ui-params.ts b/src/shared/rpc-contract/client-ui/client-ui-params.ts
-index b1f0875ab1..099a70d51c 100644
+index c028f47d41149d5852b143d5edd3106a75d5116c..04b17c5900c3ccf1b2e38911baacffceac7df95a 100644
 --- a/src/shared/rpc-contract/client-ui/client-ui-params.ts
 +++ b/src/shared/rpc-contract/client-ui/client-ui-params.ts
 @@ -1,3 +1,4 @@
@@ -1945,7 +2211,7 @@ index b1f0875ab1..099a70d51c 100644
  import { GitHistoryRefName } from '../source-control/git-params'
  import * as z from 'zod'
  import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-@@ -250,21 +251,7 @@ export const UiUpdateFields = lazyZodSchema(() =>
+@@ -251,21 +252,7 @@ export const UiUpdateFields = lazyZodSchema(() =>
        acknowledgedAgentsByPaneKey: z.record(z.string(), z.number().finite()).optional(),
        activityClearedAtByPaneKey: z.record(z.string(), z.number().finite()).optional(),
        manuallyUnreadTurnsByPaneKey: z.record(z.string(), z.number().finite()).optional(),
@@ -1969,7 +2235,7 @@ index b1f0875ab1..099a70d51c 100644
          .object({
            x: z.number().finite(),
 diff --git a/src/shared/rpc-contract/personal-project-order-params.ts b/src/shared/rpc-contract/personal-project-order-params.ts
-index 1053f30945..015262c19a 100644
+index 1053f30945090179f3465d696fe242d8c2f8c949..015262c19a224ba87694a767b3305b8855a4d253 100644
 --- a/src/shared/rpc-contract/personal-project-order-params.ts
 +++ b/src/shared/rpc-contract/personal-project-order-params.ts
 @@ -1,27 +1,34 @@
@@ -2029,7 +2295,7 @@ index 1053f30945..015262c19a 100644
  export type RecordProjectOpenRequest = z.infer<typeof RecordProjectOpenParams>
  export type SetProjectPinnedRequest = z.infer<typeof SetProjectPinnedParams>
 diff --git a/src/shared/rpc-contract/structured-agent-session-background-params.ts b/src/shared/rpc-contract/structured-agent-session-background-params.ts
-index c28ef740fd..870157d225 100644
+index c28ef740fdc60ef05eb335bd8165c6db3664f91e..870157d225c05ed35f67586ccf05a51b0e0dd73d 100644
 --- a/src/shared/rpc-contract/structured-agent-session-background-params.ts
 +++ b/src/shared/rpc-contract/structured-agent-session-background-params.ts
 @@ -1,10 +1,13 @@
@@ -2053,7 +2319,7 @@ index c28ef740fd..870157d225 100644
 +    .strict()
 +)
 diff --git a/src/shared/rpc-contract/usage-history-params.ts b/src/shared/rpc-contract/usage-history-params.ts
-index 225f3990c3..58646bf68c 100644
+index 225f3990c3a3237e3e623897697a13dbba729b0e..58646bf68ccb9207c775691fb45a43f9d51a6ddc 100644
 --- a/src/shared/rpc-contract/usage-history-params.ts
 +++ b/src/shared/rpc-contract/usage-history-params.ts
 @@ -1,21 +1,28 @@
@@ -2102,7 +2368,7 @@ index 225f3990c3..58646bf68c 100644
 +  })
 +)
 diff --git a/src/shared/session-link.ts b/src/shared/session-link.ts
-index 2fd5d2997c..a1351a37a7 100644
+index 2fd5d2997ce24e94e53d3436e554524c8c75d4c9..a1351a37a7546ebc32587306c0c5019fb4761c01 100644
 --- a/src/shared/session-link.ts
 +++ b/src/shared/session-link.ts
 @@ -1,4 +1,5 @@
@@ -2547,7 +2813,7 @@ index 7d8d2f75832e59ca46ee1f874c089f93649c65e0..125f7b642ed0d083815e3d1c51ac3b26
  import type { GlobalSettings } from './global-settings-types'
  import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
  import type { NotificationSettings } from '../notifications/notification-settings-types'
-@@ -259,13 +260,7 @@
+@@ -259,13 +260,7 @@ export function buildDefaultSettings(args: {
      visibleTaskProvidersDefaultedForJira: true,
      defaultRepoSelection: null,
      defaultLinearTeamSelection: null,
@@ -2564,7 +2830,7 @@ index 7d8d2f75832e59ca46ee1f874c089f93649c65e0..125f7b642ed0d083815e3d1c51ac3b26
      // Arguments hold only the user's own text; the permission flag comes from the choice below.
 diff --git a/src/shared/settings/default-provider-quota-settings.ts b/src/shared/settings/default-provider-quota-settings.ts
 new file mode 100644
-index 0000000000..bc448826e0
+index 0000000000000000000000000000000000000000..bc448826e07c4b294d98c92f755cac2b650ec411
 --- /dev/null
 +++ b/src/shared/settings/default-provider-quota-settings.ts
 @@ -0,0 +1,20 @@
@@ -2589,7 +2855,7 @@ index 0000000000..bc448826e0
 +  | 'claudeOAuthUsageEnabled'
 +>
 diff --git a/src/shared/settings/global-settings-base.ts b/src/shared/settings/global-settings-base.ts
-index 40cc535efe..4f6c5130d4 100644
+index d7ec8e2a1b978759de10516973750eba95a4ebca..a46601ed738b8e100f213b71db70d4ebafe89a4e 100644
 --- a/src/shared/settings/global-settings-base.ts
 +++ b/src/shared/settings/global-settings-base.ts
 @@ -1,3 +1,4 @@
@@ -2607,10 +2873,10 @@ index 40cc535efe..4f6c5130d4 100644
 +    zcodePlanSite?: ZcodePlanSite
 +  }
 diff --git a/src/shared/settings/global-settings-types.ts b/src/shared/settings/global-settings-types.ts
-index 0bafc2f076cfcd0735da1a5b08202581a9a60a05..20019c9dde0f596d0d3e1d777dd4b9be6177f2a5 100644
+index 544c8214841e2e9a4e1dbd9bbb21c4cb50a506d5..874276c05f01a38f3e6c99b36237a554e165676c 100644
 --- a/src/shared/settings/global-settings-types.ts
 +++ b/src/shared/settings/global-settings-types.ts
-@@ -29,7 +29,6 @@
+@@ -29,7 +29,6 @@ import type { NotificationSettings } from '../notifications/notification-setting
  import type { CtrlTabOrderMode } from '../workspace-layout/tab-groups/tab-types'
  import type { TerminalQuickCommand } from '../terminal/quick-commands/terminal-quick-command-types'
  import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
@@ -2618,7 +2884,7 @@ index 0bafc2f076cfcd0735da1a5b08202581a9a60a05..20019c9dde0f596d0d3e1d777dd4b9be
  import type {
    AgentDashboardMode,
    BranchPrefixStrategy,
-@@ -369,8 +368,6 @@
+@@ -366,8 +365,6 @@ export type GlobalSettings = GlobalSettingsBase & {
    minimaxUsageModels: string
    /** MiniMax account region; defaults to overseas for existing users. */
    minimaxEndpoint: MiniMaxEndpoint
@@ -2627,328 +2893,3 @@ index 0bafc2f076cfcd0735da1a5b08202581a9a60a05..20019c9dde0f596d0d3e1d777dd4b9be
    /** Poll Claude usage with existing CLI credentials. Off uses live terminal readings only. */
    claudeOAuthUsageEnabled: boolean
    /** Opt-in background Antigravity usage checks via `agy -p /usage`; off by default per Antigravity team's guidance. */
-diff --git a/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts b/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts
-index e735ac6661..2f0b1ae3d9 100644
---- a/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts
-+++ b/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts
-@@ -30,7 +30,6 @@ import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '
- import type { z } from 'zod'
- 
- type SendParamsInput = z.infer<typeof SendParams>
--type SendReceipt = <T extends object>(receipt: T) => T & { warnings?: SendRecipientWarning[] }
- 
- type GroupAgentSnapshot = OrchestrationAddressableAgent & { tabId?: string; leafId?: string }
- 
-@@ -117,7 +116,6 @@ export async function sendGroupMessage(args: {
-   legacyCoordinatorRunId: string | undefined
-   revalidateLegacyCoordinator: (() => string) | undefined
-   recordMutationReceipt: ((receipt: unknown) => void) | undefined
--  withSendWarnings: SendReceipt
- }): Promise<unknown> {
-   const {
-     params,
-@@ -243,9 +241,7 @@ export async function sendGroupMessage(args: {
-           legacyAdoptedMailboxOwner
-         })
-   })
--  const deliverableRecipients = resolvedRecipients.filter(
--    (recipient): recipient is BareRecipientResolution & { ok: true } => recipient.ok
--  )
-+  const deliverableRecipients = resolvedRecipients.filter((recipient) => recipient.ok)
-   const senderRecipient = resolveBareOrchestrationRecipient({
-     runtime,
-     db,
-diff --git a/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts b/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
-index 35297fff60..f472ff0e40 100644
---- a/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
-+++ b/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
-@@ -302,8 +302,7 @@ export const ORCHESTRATION_SEND_METHODS = [
-         explicitRunId: params.run,
-         legacyCoordinatorRunId,
-         revalidateLegacyCoordinator,
--        recordMutationReceipt,
--        withSendWarnings
-+        recordMutationReceipt
-       })
-     })
-   })
-diff --git a/src/main/persistence/applying-settings/settings-update.ts b/src/main/persistence/applying-settings/settings-update.ts
-index b4661cc1d7..115e9e0a6c 100644
---- a/src/main/persistence/applying-settings/settings-update.ts
-+++ b/src/main/persistence/applying-settings/settings-update.ts
-@@ -261,44 +261,41 @@ export function updateSettings(
-       )
-     }
-   }
--  const historyWithPreviousLayout = buildWorkspaceDirHistoryForUpdate(
--    operations.state.settings,
--    sanitizedUpdates
--  )
--  if (historyWithPreviousLayout) {
--    sanitizedUpdates.workspaceDirHistory = historyWithPreviousLayout
-+  const previousSettings = operations.state.settings
-+  const workspaceDirHistory = buildWorkspaceDirHistoryForUpdate(previousSettings, sanitizedUpdates)
-+  if (workspaceDirHistory) {
-+    sanitizedUpdates.workspaceDirHistory = workspaceDirHistory
-   }
-   // Partial telemetry updates must preserve siblings such as installId.
-   const mergedTelemetry =
-     sanitizedUpdates.telemetry !== undefined
--      ? { ...operations.state.settings.telemetry, ...sanitizedUpdates.telemetry }
--      : operations.state.settings.telemetry
-+      ? { ...previousSettings.telemetry, ...sanitizedUpdates.telemetry }
-+      : previousSettings.telemetry
-   if ('sourceControlAi' in sanitizedUpdates) {
-     sanitizedUpdates.sourceControlAi = retireLegacyInstructionsForClearedTextActionRecipes(
-       sanitizedUpdates.sourceControlAi,
--      operations.state.settings
-+      previousSettings
-     )
-     const normalizedSourceControlAi = normalizeSourceControlAiSettings(
-       sanitizedUpdates.sourceControlAi,
--      operations.state.settings.commitMessageAi
-+      previousSettings.commitMessageAi
-     )
-     sanitizedUpdates.sourceControlAi = normalizedSourceControlAi
-     sanitizedUpdates.commitMessageAi = projectSourceControlAiToLegacyCommitMessageAi(
-       normalizedSourceControlAi,
--      operations.state.settings.commitMessageAi
-+      previousSettings.commitMessageAi
-     )
-   } else if ('commitMessageAi' in sanitizedUpdates) {
-     sanitizedUpdates.sourceControlAi = mergeLegacyCommitMessageAiIntoSourceControlAi(
--      operations.state.settings.sourceControlAi,
-+      previousSettings.sourceControlAi,
-       sanitizedUpdates.commitMessageAi
-     )
-   }
--  const previousSettings = operations.state.settings
-   operations.state.settings = {
--    ...operations.state.settings,
-+    ...previousSettings,
-     ...sanitizedUpdates,
-     notifications: normalizeNotificationSettings({
--      ...operations.state.settings.notifications,
-+      ...previousSettings.notifications,
-       ...sanitizedUpdates.notifications
-     }),
-     ...(mergedTelemetry !== undefined ? { telemetry: mergedTelemetry } : {})
-diff --git a/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts b/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
-index f15141dace..89e8f29c08 100644
---- a/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
-+++ b/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
-@@ -1,6 +1,6 @@
- import { expect, it } from 'vitest'
- import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
--import { nativeChatSubagentHandoff } from './native-chat-subagent-handoff'
-+import { nativeChatSubagentHandoff } from '../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-handoff'
- 
- const childRow = (
-   itemId: string,
-diff --git a/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx b/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
-index 9a13fe6e03a04a3d3746e980aeb228f9d34c7849..d2f1f3ab57af22b370a809690f5cc5703085c8e1 100644
---- a/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
-+++ b/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
-@@ -4,7 +4,7 @@
- } from './worker-approvals/NativeChatWorkerApprovals'
- import { NativeChatSessionChildren } from './NativeChatSessionChildren'
- import type { NativeChatStructuredViewProps } from './native-chat-view-types'
--import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
-+import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
- import type { ComponentProps, ReactNode, Ref } from 'react'
- import { NativeChatAntigravityAuthProvider } from './antigravity-auth/native-chat-antigravity-auth'
- import { NativeChatSlackMirrorContext } from './slack-mirror/native-chat-slack-mirror'
-@@ -22,7 +22,6 @@
- 
- export function NativeChatStructuredTranscript({
-   pane,
--  directory,
-   controller,
-   chat,
-   continuation,
-@@ -40,14 +39,14 @@
-   | 'subagentRoster'
-   | 'railOutline'
-   | 'isWorking'
-+  | 'runningTurnId'
-   | 'expandSignal'
-   | 'workingStartedAt'
-   | 'settledTurns'
-   | 'turnActivity'
-   | 'timedRows'
- > & {
--  pane: ComponentProps<typeof NativeChatUsageLimitActionsProvider>['pane']
--  directory: ComponentProps<typeof NativeChatUsageLimitActionsProvider>['directory']
-+  pane: Omit<NativeChatStructuredViewProps, 'mode'>
-   controller: ReturnType<typeof useStructuredAgentSession>
-   chat: ComponentProps<typeof NativeChatRowActionsProvider>['chat']
-   continuation: ReturnType<typeof useNativeChatInterruptedContinuation>['view']
-@@ -57,13 +56,7 @@
- }): React.JSX.Element {
-   return (
-     <NativeChatRowActionsProvider pane={pane} chat={chat} forks={forks}>
--      <NativeChatUsageLimitActionsProvider
--        recovery={controller}
--        pane={pane}
--        directory={directory}
--        messages={controller.messages}
--        view={continuation}
--      >
-+      <NativeChatOrcaStopContext.Provider value={continuation}>
-         <NativeChatHostSetupContext.Provider value={setup}>
-           <NativeChatWorkerApprovalTimeline
-             party={nativeChatWorkerApprovalParty(pane)}
-@@ -83,6 +76,7 @@
-                 subagentRoster={controller.subagentRoster}
-                 railOutline={controller.railOutline}
-                 isWorking={controller.isWorking}
-+                runningTurnId={controller.turnId}
-                 expandSignal={false}
-                 workingStartedAt={controller.workingStartedAt}
-                 settledTurns={controller.settledTurns}
-@@ -91,7 +85,7 @@
-             )}
-           </NativeChatWorkerApprovalTimeline>
-         </NativeChatHostSetupContext.Provider>
--      </NativeChatUsageLimitActionsProvider>
-+      </NativeChatOrcaStopContext.Provider>
-     </NativeChatRowActionsProvider>
-   )
- }
-diff --git a/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts b/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
-index 70134eeb67..cb78c86969 100644
---- a/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
-+++ b/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
-@@ -41,14 +41,13 @@ function channelOver(
-       adapter: { backgroundTaskStops: stops }
-     } as unknown as StructuredAgentSessionHostDeps,
-     sessions,
--    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: publish sends through `republishBackgroundTasks` only.
--    { republishBackgroundTasks: republished } as unknown as AgentSessionSubscribers,
-+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the channel installs its read hook and publishes through this spy.
-+    { hooks: {}, republishBackgroundTasks: republished } as unknown as AgentSessionSubscribers,
-     async () => {
-       throw new Error('not opened here')
-     },
-     async () => null,
--    children,
--    incomplete
-+    { readChildWork: children, childWorkIncomplete: incomplete }
-   )
-   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the map reads only the journal's commit observer and the session's provider.
-   const session = {
-diff --git a/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts b/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
-index 7bb239c0f1..de131ec5c4 100644
---- a/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
-+++ b/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
-@@ -7,6 +7,8 @@ import { createMobileRpcSurfaceRuntime } from './runtime-rpc-mobile-method-allow
- import { connectPhone } from '../../mobile-desktop-relay/mobile-desktop-relay-phone.test-fixture'
- 
- it('lets a paired phone read the project name on its workspace host', async () => {
-+  // Keep the cold RPC module import outside the phone's reply wait.
-+  await import('../methods/projects/repo')
-   const path = mkdtempSync(join(tmpdir(), 'orca-mobile-project-name-'))
-   const { runtime } = createMobileRpcSurfaceRuntime()
-   Object.assign(runtime, {
-diff --git a/src/main/acp/discovery/acp-at-rest-commands.ts b/src/main/acp/discovery/acp-at-rest-commands.ts
-index ee472cdbb3455fa45a6305dd4ff70a920df0e152..9ad9dd2c60ecb4ed15133259a829bc918d41ad00 100644
---- a/src/main/acp/discovery/acp-at-rest-commands.ts
-+++ b/src/main/acp/discovery/acp-at-rest-commands.ts
-@@ -12,11 +12,7 @@ import type { ProviderProcessLaunch } from '../../provider-process/provider-proc
- import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
- import { ORCA_AGENT_SESSION_CALLER_ENV_KEYS } from '../../ipc/pty/host-env/spawn-env-keys'
- import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
--import {
--  LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
--  NATIVE_CHAT_SCRATCH_DIR_ENV,
--  NATIVE_CHAT_TEMP_DIR_ENV
--} from '../../native-chat/conversation-files/native-chat-visuals-delivery'
-+import { nativeChatVisualsInheritedEnvToDelete } from '../../native-chat/conversation-files/native-chat-visuals-delivery'
- import { acpListingDependsOnRelease, acpModelListingForRelease } from './acp-model-discovery-policy'
- import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
- import {
-@@ -151,9 +147,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
-                 ...STRUCTURED_CHILD_ENV_TO_DELETE,
-                 ...ORCA_AGENT_SESSION_CALLER_ENV_KEYS,
-                 ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV,
--                NATIVE_CHAT_SCRATCH_DIR_ENV,
--                NATIVE_CHAT_TEMP_DIR_ENV,
--                LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
-+                ...nativeChatVisualsInheritedEnvToDelete(null)
-               ]
-             }
-             // A version reader owns work too; retain admission until it drains after cancellation.
-diff --git a/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts b/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
-index 7efbdb2eb88a135c9e6cd44a9617039d4883f5de..4c73aaa127534202880aa7217dca16e76152bc61 100644
---- a/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
-+++ b/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
-@@ -255,11 +255,8 @@ export async function readNativeChatForHost(
-   request: Omit<OpenCodeNativeChatReadRequest, 'id'>,
-   signal?: AbortSignal
- ) {
--  const wsl = openCodeWslPath(request.dbPath)
--  const client = wsl
--    ? await openCodeWslClient(wsl.distro, request.dbPath, signal)
--    : await getNativeOpenCodeSqliteClient()
--  return client.readNativeChat({ ...request, dbPath: wsl?.linuxPath ?? request.dbPath }, signal)
-+  const { client, readerDbPath } = await openCodeClientForDb(request.dbPath, signal)
-+  return client.readNativeChat({ ...request, dbPath: readerDbPath }, signal)
- }
- 
- export async function readOpenCodeTranscriptPageViaWorker(
-diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
-index 52e096f6ae02f5ad2d4e56f7f33401098f394f3a..d37fd8ecb0f90bf0f026c2c636c73c2aa09873ac 100644
---- a/config/main-blocking-helper-baseline.txt
-+++ b/config/main-blocking-helper-baseline.txt
-@@ -51,7 +51,7 @@
- 1 src/main/ai-vault/scanners/hermes/session-scanner-hermes-sources.ts
- 1 src/main/ai-vault/scanners/omp/omp-session-root.ts
- 2 src/main/ai-vault/scanners/opencode/reader-transport/opencode-wsl-runtime-preparation.ts
--5 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
-+4 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
- 2 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-wsl-client.ts
- 1 src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-open.ts
- 1 src/main/ai-vault/session-handoff-snapshot.ts
-diff --git a/src/renderer/src/components/native-chat/native-chat-message-list-props.ts b/src/renderer/src/components/native-chat/native-chat-message-list-props.ts
-index d9762b2d219f8f4e60053618d50f1d6a92fd301d..d920b4786249757808c9e3c8ba762743de0f39bd 100644
---- a/src/renderer/src/components/native-chat/native-chat-message-list-props.ts
-+++ b/src/renderer/src/components/native-chat/native-chat-message-list-props.ts
-@@ -25,6 +25,7 @@
-   botHome?: NativeChatBotKickoffView
-   ref?: Parameters<typeof useNativeChatMessageListHandle>[0]
-   session: NativeChatLiveSession
-+  usageLimitInTranscript?: boolean
-   structuredAttachments?: boolean
-   journalItems?: readonly AgentJournalRenderItem[]
-   /** With the items, what places each row in its turn (structured lane). */
-diff --git a/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx b/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
-index 20ec9591d735a5b9c533fa77b596d265bd0616d6..87bd2a16e4b3b2b53c4b2519636dfdd05acb0dea 100644
---- a/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
-+++ b/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
-@@ -132,6 +132,7 @@
-               <NativeChatMessageList
-                 ref={messageListRef}
-                 session={session}
-+                usageLimitInTranscript
-                 subagentRoster={roster}
-                 journalItems={journal?.items}
-                 journalSubmissions={journal?.submissions}
-diff --git a/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx b/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
-index 049b0e24de648f171c8577dc36613c0cce488f36..e3990d43c4fa0f8edc38fdd031bf19b7a5f2e5fe 100644
---- a/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
-+++ b/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
-@@ -126,13 +126,13 @@
-   const { result } = renderHook(
-     () =>
-       useNativeChatTranscriptSlots({
-+        scopeKey: 'usage-limit-notice-test',
-         messages,
-         turnKeys: messages.map(() => undefined),
-         liveTurnKey: undefined,
-         receipts: new Map(),
-         turnStatuses: { active: null, completedByTurn: {} },
-         turnDiffs: new Map(),
--        expandedTurnKeys: new Set(),
-         isWorking: false,
-         lifecycleWorking: false,
-         line: { tailRow: null, thinking: false }
