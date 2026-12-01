@@ -1,0 +1,21 @@
+diff --git a/mobile/src/host-screen/workspace-list/use-host-list-sections.ts b/mobile/src/host-screen/workspace-list/use-host-list-sections.ts
+index f3bdab65229..7e56617dcf4 100644
+--- a/mobile/src/host-screen/workspace-list/use-host-list-sections.ts
++++ b/mobile/src/host-screen/workspace-list/use-host-list-sections.ts
+@@ -157,7 +157,6 @@ function useLegacyHostListSections({
+ }
+ 
+ const NO_SECTIONS: Section[] = []
+-const PHONE_FEED_LINEAGE = { acceptLegacyLineage: true }
+ 
+ function useFeedHostListSections({
+   client,
+@@ -195,7 +194,7 @@ function useFeedHostListSections({
+     () =>
+       domains
+         ? buildSidebarFeedRows(domains, catalog, view, {
+-            ...PHONE_FEED_LINEAGE,
++            acceptLegacyLineage: true,
+             botListedWorktreeIdentities: botListedIdentities
+           })
+         : null,
