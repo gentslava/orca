@@ -897,10 +897,23 @@ index 384ff9138c..68b85ed643 100644
    MobileNativeChatSessionOptionPickers,
    type MobileNativeChatPickerPresentation
 diff --git a/src/main/native-chat/agent-session-wire/operations/structured-agent-session-host-mutations.ts b/src/main/native-chat/agent-session-wire/operations/structured-agent-session-host-mutations.ts
-index 15b9206c23..fca4b52d2f 100644
+index 8ac4f5e7fe62c4cf846da361e37b88d6e77e07e9..3b97455cccb5b14053beef4b290129cad94ec275 100644
 --- a/src/main/native-chat/agent-session-wire/operations/structured-agent-session-host-mutations.ts
 +++ b/src/main/native-chat/agent-session-wire/operations/structured-agent-session-host-mutations.ts
-@@ -239,8 +239,7 @@ export async function setStructuredAgentSessionOption(
+@@ -56,11 +56,7 @@
+ 
+ import type { StructuredAgentSessionCaller } from '../host/structured-agent-session-host-types'
+ import '../options/structured-agent-session-options-read'
+-import { recordStructuredAgentSessionOptionIntent } from '../options/structured-agent-session-option-intent'
+-import { resetStructuredAgentSessionModel } from '../options/structured-agent-session-model-default'
+-import { confirmIdleStructuredAgentSessionOption } from '../options/structured-agent-session-idle-option'
+-import { applyStructuredAgentSessionPermissionPick } from '../options/structured-agent-session-live-permission'
+-import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
++import { applyStructuredAgentSessionOption } from '../options/structured-agent-session-option-mutation'
+ 
+ export function sendStructuredAgentSessionTurn(
+   context: StructuredAgentSessionMutationContext,
+@@ -243,8 +239,7 @@
  ): Promise<AgentSessionMutationResult<AgentSessionOptionResult>> {
    const plan = setOptionPlan(params)
    const { key, value } = params
@@ -910,6 +923,98 @@ index 15b9206c23..fca4b52d2f 100644
    return mutateStructuredAgentSession(
      context,
      caller,
+@@ -252,33 +247,13 @@
+     {
+       ...plan,
+       conversationWrite: true,
+-      run: async (ctx) => {
+-        if (value === null) {
+-          const hasChild = Boolean(context.sessions.get(ctx.sessionId)?.child)
+-          return resetStructuredAgentSessionModel(context.deps, ctx, hasChild)
+-        }
+-        const input = { key, value }
+-        const picked = await recordStructuredAgentSessionOptionIntent(context.deps, ctx, input, {
+-          readsWithoutModel: caller.readsOptionsWithoutModel !== false
+-        })
+-        if (picked.ok && key === 'model' && value) {
+-          context.deps.adapter.noteModelPick?.({ sessionId: ctx.sessionId, fence: ctx.fence })
+-        }
+-        if (picked.ok && key === AGENT_CHAT_PERMISSION_MODE_OPTION_ID) {
+-          applyStructuredAgentSessionPermissionPick(context, ctx)
+-        } else if (picked.ok) {
+-          const confirming = confirmIdleStructuredAgentSessionOption(context, ctx, input)
+-          context.trackProviderOperation?.(confirming)
+-          void confirming.catch((error) => {
+-            ctx.logger.warn('confirming idle session metadata failed', {
+-              scope: 'idle-option',
+-              sessionId: ctx.sessionId,
+-              error
+-            })
+-          })
+-        }
+-        return picked
+-      },
++      run: (ctx) =>
++        applyStructuredAgentSessionOption(
++          context,
++          ctx,
++          { key, value },
++          caller.readsOptionsWithoutModel !== false
++        ),
+       ...(noChoice
+         ? {
+             settledOutcome: (value: AgentSessionOptionResult) => ({
+diff --git a/src/main/native-chat/agent-session-wire/options/structured-agent-session-option-mutation.ts b/src/main/native-chat/agent-session-wire/options/structured-agent-session-option-mutation.ts
+new file mode 100644
+index 0000000000..ae2fbb2006a4ed0ae1e48dc902826c477793de0b
+--- /dev/null
++++ b/src/main/native-chat/agent-session-wire/options/structured-agent-session-option-mutation.ts
+@@ -0,0 +1,45 @@
++import type { AgentSessionOptionResult } from '../../../../shared/agent-session/agent-session-wire'
++import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
++import type {
++  AgentSessionTurnContext,
++  TurnOutcome
++} from '../operations/structured-agent-session-turns'
++import { recordStructuredAgentSessionOptionIntent } from './structured-agent-session-option-intent'
++import { resetStructuredAgentSessionModel } from './structured-agent-session-model-default'
++import { confirmIdleStructuredAgentSessionOption } from './structured-agent-session-idle-option'
++import { applyStructuredAgentSessionPermissionPick } from './structured-agent-session-live-permission'
++import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
++
++export async function applyStructuredAgentSessionOption(
++  context: StructuredAgentSessionMutationContext,
++  ctx: AgentSessionTurnContext,
++  input: { key: string; value: string | null },
++  readsWithoutModel: boolean
++): Promise<TurnOutcome<AgentSessionOptionResult>> {
++  const { key, value } = input
++  if (value === null) {
++    const hasChild = Boolean(context.sessions.get(ctx.sessionId)?.child)
++    return resetStructuredAgentSessionModel(context.deps, ctx, hasChild)
++  }
++  const pick = { key, value }
++  const picked = await recordStructuredAgentSessionOptionIntent(context.deps, ctx, pick, {
++    readsWithoutModel
++  })
++  if (picked.ok && key === 'model' && value) {
++    context.deps.adapter.noteModelPick?.({ sessionId: ctx.sessionId, fence: ctx.fence })
++  }
++  if (picked.ok && key === AGENT_CHAT_PERMISSION_MODE_OPTION_ID) {
++    applyStructuredAgentSessionPermissionPick(context, ctx)
++  } else if (picked.ok) {
++    const confirming = confirmIdleStructuredAgentSessionOption(context, ctx, pick)
++    context.trackProviderOperation?.(confirming)
++    void confirming.catch((error) => {
++      ctx.logger.warn('confirming idle session metadata failed', {
++        scope: 'idle-option',
++        sessionId: ctx.sessionId,
++        error
++      })
++    })
++  }
++  return picked
++}
 diff --git a/src/main/runtime/rpc/methods/orchestration/worker/start/local-worker-start.ts b/src/main/runtime/rpc/methods/orchestration/worker/start/local-worker-start.ts
 index 3c3bc0dbfd..0ad2606046 100644
 --- a/src/main/runtime/rpc/methods/orchestration/worker/start/local-worker-start.ts
