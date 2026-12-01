@@ -4607,5 +4607,17 @@
     "patchSha256": "48277799cc3f1e2cf5e39d096347c1de366e28e26d6652e9c9f5b615b89acc67",
     "resultSha256": "725899ef134664c3bd9d4887d86c2f27edf2f7d9c63b00490472ce7925f3d3a4",
     "reason": "Retain new Antigravity failure detection in the composed window-level session and shared start-failure reader."
+  },
+  {
+    "path": "src/renderer/src/components/status-bar/usage/StatusBarProviderSegment.tsx",
+    "blobs": [
+      "e6447add790391f287c85917b3eb982262dd8686",
+      "344f1bbc703fbd9cf87c3c9f8bb295dfb66d93d0",
+      "cde7dfec838ec654d30e858159e83bcce7190d5c"
+    ],
+    "patch": "nov30-50365-current-grouped-usage-1181828e-344f1bbc.patch",
+    "patchSha256": "f88296504b56736b29c790066d30e83051fbe6ae76e65242bb97ba422bab424f",
+    "resultSha256": "2b7b65f48a41dc6e438d5a716bc59d99654a9796c3c1474def1e594b171ac0b9",
+    "reason": "Keep the opt-in compact reset countdown alongside upstream model-pool labels."
   }
 ]
