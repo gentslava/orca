@@ -26,6 +26,10 @@ import {
 import { createLocalBuildVersion } from '../scripts/desktop-distribution/macos/build-mac-local.mjs'
 import { packageTargets } from './package-targets.mjs'
 import { signedMacTeamId } from './macos-update-channel.mjs'
+import {
+  readReviewedMasterSource,
+  requireReviewedMasterDispatch
+} from './reviewed-master-source.mjs'
 
 const here = import.meta.dirname
 const forkRepository = process.env.GITHUB_REPOSITORY || 'gentslava/orca'
@@ -40,6 +44,7 @@ const { values: options } = parseArgs({
   }
 })
 const requestedUpstream = options.upstream ?? process.env.FORK_BUILD_UPSTREAM_COMMIT
+const reviewedSource = process.env.FORK_BUILD_REVIEWED_SOURCE?.trim()
 const directory = resolve(options.output || process.env.FORK_BUILD_OUTPUT || 'personal-build')
 const source = join(directory, 'source')
 let createdSource = false
@@ -67,6 +72,9 @@ const plan = {
   tracked: config.seed
 }
 try {
+  if (reviewedSource) {
+    requireReviewedMasterDispatch(reviewedSource, process.env)
+  }
   const compatibilityPatches = config.compatibilityPatches.map((name) => ({
     name,
     path: resolveCompatibilityPatch(here, name)
@@ -186,77 +194,93 @@ try {
       plan.blockers.push({ feature: feature.feature, reason: error.message })
     }
   }
-  plan.result = compose(source, plan.upstream, frozen, {
-    timestamp: plan.timestamp,
-    observedUpstream,
-    dependencies: config.dependencies
-  })
-  for (const { name: patch, path } of compatibilityPatches) {
-    plan.compatibility ??= []
-    plan.compatibility.push({
-      file: patch,
-      sha256: createHash('sha256').update(readFileSync(path)).digest('hex')
+  if (reviewedSource) {
+    git(source, ['fetch', '--no-tags', `https://github.com/${forkRepository}.git`, configuration])
+    plan.result = readReviewedMasterSource(source, {
+      configuration,
+      commit: reviewedSource,
+      upstream: plan.upstream,
+      selections: frozen
     })
-    try {
-      const current = currentCompatibilityPatch(
-        source,
-        plan.upstream,
-        readFileSync(path, 'utf8'),
-        git
-      )
-      if (!current.text && !current.retirements.length) {
-        throw new Error('Empty required compatibility correction')
-      }
-      let applicable = path
-      if (current.retirements.length) {
-        Object.assign(plan.compatibility.at(-1), {
-          retiredTestFixtures: current.retirements,
-          appliedSha256: createHash('sha256').update(current.text).digest('hex')
+    plan.reviewedSource = reviewedSource
+    plan.compatibility = compatibilityPatches.map(({ name, path }) => ({
+      file: name,
+      sha256: createHash('sha256').update(readFileSync(path)).digest('hex'),
+      method: 'reviewed-master'
+    }))
+  } else {
+    plan.result = compose(source, plan.upstream, frozen, {
+      timestamp: plan.timestamp,
+      observedUpstream,
+      dependencies: config.dependencies
+    })
+    for (const { name: patch, path } of compatibilityPatches) {
+      plan.compatibility ??= []
+      plan.compatibility.push({
+        file: patch,
+        sha256: createHash('sha256').update(readFileSync(path)).digest('hex')
+      })
+      try {
+        const current = currentCompatibilityPatch(
+          source,
+          plan.upstream,
+          readFileSync(path, 'utf8'),
+          git
+        )
+        if (!current.text && !current.retirements.length) {
+          throw new Error('Empty required compatibility correction')
+        }
+        let applicable = path
+        if (current.retirements.length) {
+          Object.assign(plan.compatibility.at(-1), {
+            retiredTestFixtures: current.retirements,
+            appliedSha256: createHash('sha256').update(current.text).digest('hex')
+          })
+          const filtered = join(source, '.git/fork-compatibility-patches')
+          mkdirSync(filtered, { recursive: true })
+          applicable = join(filtered, patch)
+          writeFileSync(applicable, current.text)
+        }
+        if (current.text) {
+          plan.compatibility.at(-1).method = applyCompatibilityPatch(source, applicable)
+          git(source, ['commit', '-m', `Personal packaging policy: ${patch}`], {
+            GIT_AUTHOR_DATE: plan.timestamp,
+            GIT_COMMITTER_DATE: plan.timestamp
+          })
+        }
+      } catch (error) {
+        plan.blockers.push({
+          reason: `Required compatibility correction failed: ${patch}: ${error.message}`
         })
-        const filtered = join(source, '.git/fork-compatibility-patches')
-        mkdirSync(filtered, { recursive: true })
-        applicable = join(filtered, patch)
-        writeFileSync(applicable, current.text)
       }
-      if (current.text) {
-        plan.compatibility.at(-1).method = applyCompatibilityPatch(source, applicable)
-        git(source, ['commit', '-m', `Personal packaging policy: ${patch}`], {
+    }
+    try {
+      plan.localizations = applyForkLocalizations(source, here, git, plan.timestamp)
+    } catch (error) {
+      plan.blockers.push({ reason: `Required fork localization failed: ${error.message}` })
+    }
+    if (
+      plan.result.publishable &&
+      !plan.blockers.length &&
+      git(source, ['rev-parse', 'HEAD']) !== plan.result.commit
+    ) {
+      const overlays = git(
+        source,
+        [
+          'commit-tree',
+          git(source, ['write-tree']),
+          '-p',
+          plan.result.commit,
+          '-m',
+          'fork: apply required compatibility and localization'
+        ],
+        {
           GIT_AUTHOR_DATE: plan.timestamp,
           GIT_COMMITTER_DATE: plan.timestamp
-        })
-      }
-    } catch (error) {
-      plan.blockers.push({
-        reason: `Required compatibility correction failed: ${patch}: ${error.message}`
-      })
+        }
+      )
+      git(source, ['reset', '--hard', overlays])
     }
-  }
-  try {
-    plan.localizations = applyForkLocalizations(source, here, git, plan.timestamp)
-  } catch (error) {
-    plan.blockers.push({ reason: `Required fork localization failed: ${error.message}` })
-  }
-  if (
-    plan.result.publishable &&
-    !plan.blockers.length &&
-    git(source, ['rev-parse', 'HEAD']) !== plan.result.commit
-  ) {
-    const overlays = git(
-      source,
-      [
-        'commit-tree',
-        git(source, ['write-tree']),
-        '-p',
-        plan.result.commit,
-        '-m',
-        'fork: apply required compatibility and localization'
-      ],
-      {
-        GIT_AUTHOR_DATE: plan.timestamp,
-        GIT_COMMITTER_DATE: plan.timestamp
-      }
-    )
-    git(source, ['reset', '--hard', overlays])
   }
   plan.result.commit = git(source, ['rev-parse', 'HEAD'])
   plan.result.tree = git(source, ['rev-parse', 'HEAD^{tree}'])
@@ -301,6 +325,7 @@ try {
       JSON.stringify({
         configuration: controlFingerprint(process.cwd(), configuration),
         upstream: plan.upstream,
+        reviewedSource: plan.reviewedSource,
         upstreamRelease: plan.upstreamRelease,
         heads: plan.selections.map((pr) => [
           pr.number,

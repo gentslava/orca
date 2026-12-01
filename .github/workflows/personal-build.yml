@@ -26,6 +26,10 @@ on:
         description: Optional full upstream commit for audit or branch qualification
         type: string
         default: ''
+      reviewed_source:
+        description: Optional exact application commit already reviewed and synced on fork master
+        type: string
+        default: ''
       macos_runner:
         description: Hosted ARM64 image for the macOS release lane
         type: choice
@@ -94,6 +98,7 @@ jobs:
           AUDIT_ONLY: ${{ inputs.audit_only || false }}
           FORCE_BUILD: ${{ inputs.force_build || false }}
           FORK_BUILD_UPSTREAM_COMMIT: ${{ inputs.upstream_commit || '' }}
+          FORK_BUILD_REVIEWED_SOURCE: ${{ inputs.reviewed_source || '' }}
           FORK_MAC_SIGN_TREE: ${{ inputs.macos_sign_tree || '' }}
           FORK_MAC_SIGN_TEAM_ID: ${{ vars.ORCA_FORK_MAC_TEAM_ID }}
         run: node config/fork-build/plan.mjs

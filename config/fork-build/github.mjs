@@ -243,6 +243,9 @@ export function renderReport(plan) {
       `Selections with no remaining tree change: ${plan.result.unchangedSelections.map(selectedLabel).join(', ')}.`
     )
   }
+  if (plan.reviewedSource) {
+    lines.push('', `Reviewed master application source: \`${plan.reviewedSource}\`.`)
+  }
   if (plan.authorInventory?.length) {
     lines.push('', `Owner PR inventory: ${plan.authorInventory.length}; full records in plan.json.`)
   }

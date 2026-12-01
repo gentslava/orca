@@ -7,7 +7,7 @@ import { pushPinnedForkRefs, requireForkMaster } from '../scripts/fork-upstream-
 import { withForkSyncSsh } from '../scripts/fork-upstream-ssh.mjs'
 import { isDirectInvocation } from '../scripts/tool-invocation/script-entry-detection.mjs'
 
-const controlPaths = [
+export const controlPaths = [
   'AGENTS.md',
   '.github/dependabot.yml',
   '.github/workflows/personal-build.yml',
