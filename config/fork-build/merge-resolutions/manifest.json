@@ -4475,5 +4475,17 @@
     "patchSha256": "705cc926aae760cd4f106f874d54d062a01556737f7a98b258b951d6de41f9bf",
     "resultSha256": "0ae9b207ad55e37f869cb05ccdd662868017aee067fa1a200ebcfd8c44a24733",
     "reason": "Keep per-account usage history and recovery-only requests on the upstream backend broker, preserving frame retirement, RPC limits, and port errors."
+  },
+  {
+    "path": "config/scripts/test-runtime/sqlite-admission/vitest-node-runtime-files.mjs",
+    "blobs": [
+      "90995b6e7afd546791962a7c413abba33726254a",
+      "ab411914cf8b5ab79af58a0e2d374a356b53e5b8",
+      "fe7512daf34e41871418451a44109d8487a041bf"
+    ],
+    "patch": "nov30-38963-keep-node-background-test-94aa51a3-ab411914.patch",
+    "patchSha256": "254e950be8cafb8dca457b316634fd442ab75fa310edeb0cf08c2858735133ff",
+    "resultSha256": "9012fffe49ee319a9cf0e172f12aa680cd83dcfd06198043f39d5a555ff79af8",
+    "reason": "Keep the Claude background task contract test on Node after upstream deletes its obsolete worktree slot queue."
   }
 ]
