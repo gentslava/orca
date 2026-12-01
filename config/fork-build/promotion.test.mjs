@@ -134,6 +134,13 @@ test('fork feature integrations count as selected-feature history for promotion'
     )
   }))
 
+test('promotion rejects an empty commit above upstream', () =>
+  fixture(({ cwd, plan }) => {
+    git(cwd, ['commit', '--allow-empty', '-m', 'Unexpected empty selection'])
+    const result = { ...plan.result, commit: git(cwd, ['rev-parse', 'HEAD']) }
+    assert.throws(() => preparePromotion(cwd, { ...plan, result }), /empty fork commit/)
+  }))
+
 test('a newer upstream main keeps both fork refs at the previous release', () =>
   fixture((f) => {
     const newer = 'b'.repeat(40)

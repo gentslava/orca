@@ -310,6 +310,10 @@ function directConflicts(cwd, upstream, sha) {
 
 function sealSelectedFeature(cwd, before, pr, timestamp) {
   const tree = git(cwd, ['write-tree'])
+  if (tree === git(cwd, ['rev-parse', `${before}^{tree}`])) {
+    git(cwd, ['reset', '--hard', before])
+    return false
+  }
   const commit = git(
     cwd,
     [
@@ -326,14 +330,15 @@ function sealSelectedFeature(cwd, before, pr, timestamp) {
     }
   )
   git(cwd, ['reset', '--hard', commit])
+  return true
 }
 
-function includedDependencyBase(cwd, pr, included, dependencies) {
+function includedDependencyBase(cwd, pr, composed, dependencies) {
   const declared = dependencies[pr.number] ?? []
   if (!declared.length) {
     return undefined
   }
-  const selected = included.filter(({ number }) => declared.includes(number))
+  const selected = composed.filter(({ number }) => declared.includes(number))
   return selected.find(
     ({ head }) =>
       isAncestor(cwd, head, pr.head.sha) &&
@@ -354,6 +359,8 @@ export function compose(
 ) {
   git(cwd, ['checkout', '-B', 'personal-candidate', upstream])
   const included = [],
+    unchangedSelections = [],
+    composed = [],
     localeMerges = [],
     reviewedResolutions = [],
     retiredFixtures = [],
@@ -389,6 +396,14 @@ export function compose(
     const before = git(cwd, ['rev-parse', 'HEAD'])
     const identity = selectedIdentity(pr)
     const message = `fork: integrate ${selectedSubject(pr)}`
+    const record = { ...identity, head: pr.head.sha }
+    const seal = () => {
+      const destination = sealSelectedFeature(cwd, before, pr, timestamp)
+        ? included
+        : unchangedSelections
+      destination.push(record)
+      composed.push(record)
+    }
     const integrationBase =
       pr.retainedHeadSource?.integrationBase ?? pr.foreignHeadSource?.integrationBase
     if (
@@ -404,7 +419,7 @@ export function compose(
       })
       continue
     }
-    let dependencyBase = integrationBase ?? includedDependencyBase(cwd, pr, included, dependencies)
+    let dependencyBase = integrationBase ?? includedDependencyBase(cwd, pr, composed, dependencies)
     try {
       if (integrationBase) {
         prepareFeatureMerge(cwd, upstream, pr.head.sha, timestamp, integrationBase)
@@ -439,8 +454,7 @@ export function compose(
         )
         localeMerges.push({ ...identity, paths: repaired })
       }
-      sealSelectedFeature(cwd, before, pr, timestamp)
-      included.push({ ...identity, head: pr.head.sha })
+      seal()
     } catch (error) {
       const paths = git(cwd, ['diff', '--name-only', '--diff-filter=U']).split('\n').filter(Boolean)
       const resolution = resolveSelectedFeatureConflicts(cwd, resolutionsDirectory, upstream)
@@ -450,8 +464,7 @@ export function compose(
           GIT_AUTHOR_DATE: timestamp,
           GIT_COMMITTER_DATE: timestamp
         })
-        sealSelectedFeature(cwd, before, pr, timestamp)
-        included.push({ ...identity, head: pr.head.sha })
+        seal()
         const localePaths = [...new Set([...resolution.localePaths, ...repaired])]
         if (localePaths.length) {
           localeMerges.push({ ...identity, paths: localePaths })
@@ -485,6 +498,7 @@ export function compose(
     commit: git(cwd, ['rev-parse', 'HEAD']),
     tree: git(cwd, ['rev-parse', 'HEAD^{tree}']),
     included,
+    unchangedSelections,
     localeMerges,
     reviewedResolutions,
     retiredFixtures,

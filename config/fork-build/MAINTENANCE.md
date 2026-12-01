@@ -68,6 +68,8 @@ node config/fork-build/plan.mjs --force --keep-source --output /tmp/orca-candida
 
 The audit composes without packaging or publishing. Review `report.md`, `plan.json` and the retained `source` checkout. Use the plan's upstream and PR heads with `prepareFeatureMerge` from [composition.mjs](composition.mjs) in a disposable checkout to reproduce individual conflict stages. Use `git ls-files -u` and `git show :1:path`, `:2:path`, `:3:path` to compare the common ancestor and both edits. Fix atomic feature incompatibilities on their owner branches or on reviewed fork integration branches. Preserve the intended behavior, upstream contracts and author history. When both inputs only conflict in the combined source, keep the repair in [merge-resolutions](merge-resolutions/README.md) with the three exact input blobs, a reviewed patch and the result digest. Preserve tests that protect invariants. Remove old resolutions or overlays only after verifying that the new tree provides their behavior or that the underlying path was deliberately retired.
 
+Each selected change contributes at most one linear commit above upstream. When the verified merge leaves the tree unchanged, the plan records the selection in `result.unchangedSelections` without creating a commit. Changes whose merge SHA is an ancestor of the frozen upstream are recorded in `result.suppliedByUpstream`. Promotion preserves the remaining fork policy in its own control commit and archives the previous history.
+
 Review updater behavior, compatibility contracts, localization overlays and their baseline inputs. Check `git diff --check`. For an existing successful plan with dependencies installed in its source checkout, repeat the exact-source checks from the trusted configuration checkout.
 
 ```sh

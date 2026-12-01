@@ -73,6 +73,8 @@ function forkFeatureLine(result, feature) {
     state = `composed from ${branch}`
   } else if (result.satisfiedFeatures?.includes(feature.feature)) {
     state = `already contained in upstream; skipped ${branch}`
+  } else if (result.unchangedSelections?.some((entry) => entry.feature === feature.feature)) {
+    state = `already present in the composition; evaluated ${branch}`
   }
   return `- ${feature.feature}: ${state}. ${feature.reason}`
 }
@@ -233,6 +235,12 @@ export function renderReport(plan) {
     lines.push(
       '',
       `Already supplied by upstream: ${plan.result.suppliedByUpstream.map((n) => `PR ${n}`).join(', ') || 'none'}.`
+    )
+  }
+  if (plan.result?.unchangedSelections?.length) {
+    lines.push(
+      '',
+      `Selections with no remaining tree change: ${plan.result.unchangedSelections.map(selectedLabel).join(', ')}.`
     )
   }
   if (plan.authorInventory?.length) {

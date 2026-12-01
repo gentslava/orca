@@ -74,6 +74,13 @@ export function preparePromotion(cwd, plan) {
   ) {
     throw new Error('Built source must contain only the linear selected-feature history')
   }
+  const trees = git(cwd, ['log', '--reverse', '--format=%T', `${plan.upstream}..HEAD`])
+    .split('\n')
+    .filter(Boolean)
+  const upstreamTree = git(cwd, ['rev-parse', `${plan.upstream}^{tree}`])
+  if (trees.some((tree, index) => tree === (trees[index - 1] ?? upstreamTree))) {
+    throw new Error('Built source contains an empty fork commit')
+  }
   const paths = git(cwd, [
     'ls-tree',
     '-r',
