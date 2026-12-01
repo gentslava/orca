@@ -4367,5 +4367,53 @@
     "patchSha256": "e8a4716b0a51a6f1ffd7ce0a31efd6e08e498d25b05d443bcd54de8725588a7d",
     "resultSha256": "92dcc54c8be2ec393b5dbb0197a6b84da120b7251808188625651db3832b47d9",
     "reason": "Keep the rename dialog and action for saved servers. Preserve upstream fallback host controls, focus restoration, update actions, and visible copy."
+  },
+  {
+    "path": "src/shared/plugins/languages/protected-copy-keys.json",
+    "blobs": [
+      "ea85fe206ba78014b08883fd1eb6138965f0915b",
+      "1c91a4e3e5edba7c097d33523a551911ecb3f6df",
+      "5e635a2711651a7d47c2b577770958966aeb376e"
+    ],
+    "patch": "nov30-40298-upstream-resource-catalog-5476da32-1c91a4e3.patch",
+    "patchSha256": "e8a4716b0a51a6f1ffd7ce0a31efd6e08e498d25b05d443bcd54de8725588a7d",
+    "resultSha256": "f589d3022ed00390fd2828336e24daeb95cff8e68a126932ecdd7a669ba5b164",
+    "reason": "Retain the upstream resource manager copy catalog and the rename copy for saved servers."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRoster.tsx",
+    "blobs": [
+      "7c5c361ba3e8ee91dcfd82bb57a2e66786001d5a",
+      "83cbea765654077c33c3a31257ce8bc10f8a7a4d",
+      "02d718cf0004f41742318e082414c8e6d9098556"
+    ],
+    "patch": "nov30-48762-delegated-worker-count-0f1067e9-83cbea76.patch",
+    "patchSha256": "d4607b92042e40eee3ddcbc85e4a5e2f252134ac2910a7843a12e44044bfaa85",
+    "resultSha256": "e68a8d95e303644d63451ccff83ee28170db6cfb19980b0bad0ac714c815cf89",
+    "reason": "Keep the command and worker glyphs together with the upstream delegated worker count, dock layout and keyboard controls."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockPill.tsx",
+    "blobs": [
+      "013248dbf8767ab144f86b094c4904570f208ed3",
+      "3c14f64582f9aaa6358c507ab586e23ce852e1d5",
+      "2135e186f49cc8835607f0ecee9e2164ed3fff17"
+    ],
+    "patch": "nov30-48762-dock-hover-dismissal-6015b5a7-3c14f645.patch",
+    "patchSha256": "589c2fa2ff1ed383105b3d79882d2b3ad3c90a61cbd110b163a4b6c363ebdcaa",
+    "resultSha256": "e93b3ac683f91654091d5fbb37dbcc0091b3f93f2eea0525c6af1a6e00017d7c",
+    "reason": "Preserve explicit command and agent glyphs when the updated worker popover closes after the pointer leaves."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRoster.tsx",
+    "blobs": [
+      "7c5c361ba3e8ee91dcfd82bb57a2e66786001d5a",
+      "1e4245ddff57943ffbd08d1c93ae016f28a4214e",
+      "02d718cf0004f41742318e082414c8e6d9098556"
+    ],
+    "patch": "nov30-48762-dock-hover-dismissal-0f1067e9-1e4245dd.patch",
+    "patchSha256": "b912f98158d1927908d5191ccf30a10c5e95eed09b55d1c8d913f662e82a5685",
+    "resultSha256": "ad715d6228fa581a4d87f6bc44173fe16cd4ac821a5cb00a51f974ae6cfb5bfc",
+    "reason": "Preserve explicit command and agent glyphs when the updated worker popover closes after the pointer leaves."
   }
 ]
