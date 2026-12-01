@@ -1111,10 +1111,10 @@ index ea75c5feda..009337cca6 100644
    }
 diff --git a/src/main/runtime/rpc/methods/lazy-account-rpc-method-groups.ts b/src/main/runtime/rpc/methods/lazy-account-rpc-method-groups.ts
 new file mode 100644
-index 0000000000..23fa5ca55a
+index 0000000000..0895ebb839114dbeb6a138831a2c718d1519b673
 --- /dev/null
 +++ b/src/main/runtime/rpc/methods/lazy-account-rpc-method-groups.ts
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,30 @@
 +import { ACCOUNT_STREAMING_METHOD_NAMES } from './accounts/account-streaming-method-names'
 +import { prefixRpcMethodGroup, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
 +
@@ -1125,18 +1125,15 @@ index 0000000000..23fa5ca55a
 +      const [
 +        { ACCOUNT_METHODS },
 +        { ANTIGRAVITY_ACCOUNT_METHODS },
-+        { ANTIGRAVITY_CLI_QUOTA_METHODS },
 +        { USAGE_CREDENTIAL_METHODS }
 +      ] = await Promise.all([
 +        import('./accounts/accounts'),
 +        import('./accounts/antigravity-accounts'),
-+        import('./accounts/antigravity-cli-quota'),
 +        import('./accounts/usage-credentials')
 +      ])
 +      return [
 +        ...ACCOUNT_METHODS,
 +        ...ANTIGRAVITY_ACCOUNT_METHODS,
-+        ...ANTIGRAVITY_CLI_QUOTA_METHODS,
 +        ...USAGE_CREDENTIAL_METHODS
 +      ]
 +    },
