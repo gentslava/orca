@@ -10,6 +10,10 @@ import {
   type LiveWorktreeName
 } from '../worktree/row-presentation/use-live-worktree-name'
 
+vi.mock('react-native', () => ({
+  AppState: { currentState: 'active' }
+}))
+
 vi.mock('expo-router', async () => {
   const React = await import('react')
   return {
