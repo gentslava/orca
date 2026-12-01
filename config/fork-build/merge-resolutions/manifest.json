@@ -4439,5 +4439,41 @@
     "patchSha256": "0cfd1ed684039adba14d0f428d2d56e9b0d60d1745453bc9fed942b86e7ce6cf",
     "resultSha256": "db4ab2b927890b9eee2bf084ae8d496b1be4825935ce74c4c3819b5e0cd5446b",
     "reason": "Retain search for Claude flagged-request settings alongside upstream account and agent settings entries."
+  },
+  {
+    "path": "src/main/backend-desktop/backend-desktop-capabilities.ts",
+    "blobs": [
+      "478751677c077c65a149ead51727e34f23612478",
+      "05198ff71c0ace738da7d064affa63c2f583814e",
+      "9fd339e41523279d378c4d70aec4c38087ebe674"
+    ],
+    "patch": "nov30-33371-upstream-backend-broker-87a5b3ab-05198ff7.patch",
+    "patchSha256": "de4d9f7e88b2c0081aac821eaebbfdd400d0ab1cff83024e4260cb252735190e",
+    "resultSha256": "2b0f321909fa390080dfa24915aa76ebab45d0685f8e517c50c134aae89bc4e7",
+    "reason": "Keep per-account usage history and recovery-only requests on the upstream backend broker, preserving frame retirement, RPC limits, and port errors."
+  },
+  {
+    "path": "src/main/backend-desktop/backend-supervisor.ts",
+    "blobs": [
+      "fe857ac80fea1ad9fa2f653f832e2627032b449c",
+      "d080a2fdd1b039b4655dc9e013bfc03a92e02ef9",
+      "4629c45b4961dbbe948fe3a02ac73f7361fd3928"
+    ],
+    "patch": "nov30-33371-upstream-backend-broker-cfd28b95-d080a2fd.patch",
+    "patchSha256": "980eba3b75c46267af3c9fc2aadd6d7bdf293d74e625a1f6d853422ca7a9590c",
+    "resultSha256": "50cd0beac8f7c47a41778925a3e0bc365b1a9489c4eef2b167ca4e43ab12711f",
+    "reason": "Keep per-account usage history and recovery-only requests on the upstream backend broker, preserving frame retirement, RPC limits, and port errors."
+  },
+  {
+    "path": "src/shared/backend/backend-service-contract.ts",
+    "blobs": [
+      "75350976ed1ccfbd7d20efc92091eb27e4a56056",
+      "24018e4c9106df584c3c0f6161008308f22e6d5e",
+      "9eb6b1fd33209701e286ad4daec80a9b88de349d"
+    ],
+    "patch": "nov30-33371-upstream-backend-broker-241201c4-24018e4c.patch",
+    "patchSha256": "705cc926aae760cd4f106f874d54d062a01556737f7a98b258b951d6de41f9bf",
+    "resultSha256": "0ae9b207ad55e37f869cb05ccdd662868017aee067fa1a200ebcfd8c44a24733",
+    "reason": "Keep per-account usage history and recovery-only requests on the upstream backend broker, preserving frame retirement, RPC limits, and port errors."
   }
 ]
