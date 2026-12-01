@@ -77,11 +77,12 @@ index 5439b11972..8c4a6a7088 100644
  
  // Stamp the effective channel version where node-mode CLI code can read it.
 diff --git a/src/main/updater/lifecycle/updater-fork-preview-guard.ts b/src/main/updater/lifecycle/updater-fork-preview-guard.ts
-index b67fea2542..5b2395e33b 100644
+index b67fea2542..9ed1e8afca 100644
 --- a/src/main/updater/lifecycle/updater-fork-preview-guard.ts
 +++ b/src/main/updater/lifecycle/updater-fork-preview-guard.ts
-@@ -1,17 +1,127 @@
+@@ -1,17 +1,156 @@
  import { app } from 'electron'
++import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 +import { updateDelayDaysToMs } from '../../../shared/updater/update-delay'
 +import {
 +  applyReleaseDelay,
@@ -137,11 +138,33 @@ index b67fea2542..5b2395e33b 100644
 +
 +  protected override runBackgroundUpdateCheck(nudgeId?: string | null): boolean {
 +    return this.usesForkPreviewDownload()
-+      ? this.checkForkPreview(false)
++      ? this.areBackgroundUpdateChecksEnabled() && this.checkForkPreview(false)
 +      : super.runBackgroundUpdateCheck(nudgeId)
 +  }
 +
++  protected override async checkForUpdateNudge(): Promise<void> {
++    if (!isForkMacBuild()) {
++      await super.checkForUpdateNudge()
++    }
++  }
++
++  protected override scheduleUpdateNudgeCheck(): void {
++    if (!isForkMacBuild()) {
++      super.scheduleUpdateNudgeCheck()
++    }
++  }
++
 +  private checkForkPreview(userInitiated: boolean, ignoreDelay = false): boolean {
++    if (this.isTeamUpdatesDisabled()) {
++      if (userInitiated) {
++        this.sendStatus({
++          state: 'error',
++          ...updaterCodedMessage('teamUpdatePolicy'),
++          userInitiated: true
++        })
++      }
++      return false
++    }
 +    if (userInitiated) {
 +      this.userInitiatedCheck = true
 +    }
@@ -156,6 +179,12 @@ index b67fea2542..5b2395e33b 100644
 +    void this.findForkRelease(attempt, false, ignoreDelay)
 +      .then((release) => {
 +        if (!this.isActiveUpdateCheckAttempt(attempt)) {
++          return
++        }
++        if (this.isTeamUpdatesDisabled()) {
++          this.userInitiatedCheck = false
++          this.finishActiveUpdateCheckAttempt()
++          this.sendStatus({ state: 'not-available', userInitiated })
 +          return
 +        }
 +        this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
@@ -214,7 +243,7 @@ index b67fea2542..5b2395e33b 100644
        return false
      }
      this.sendStatus({ state: 'not-available', userInitiated })
-@@ -19,20 +129,36 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
+@@ -19,49 +158,59 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
    }
  
    checkForUpdates(): void {
@@ -240,29 +269,39 @@ index b67fea2542..5b2395e33b 100644
    }
  
    downloadUpdate(automatic = false): void {
+-    if (this.rejectForkPreviewUpdate(!automatic)) {
 +    if (this.usesForkPreviewDownload()) {
 +      const status = this.currentStatus
-+      if (!automatic && status.state === 'available' && status.manualDownloadUrl) {
++      if (
++        !automatic &&
++        !this.isTeamUpdatesDisabled() &&
++        status.state === 'available' &&
++        status.manualDownloadUrl
++      ) {
 +        const window = this.getMainWindow()
 +        if (window && !window.isDestroyed() && !window.webContents.isDestroyed()) {
 +          window.webContents.downloadURL(status.manualDownloadUrl)
 +        }
 +      }
-+      return
-+    }
-     if (this.rejectForkPreviewUpdate(!automatic)) {
        return
      }
-@@ -40,7 +166,7 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
+-    super.downloadUpdate(automatic)
+-  }
+-
+-  applyAutomaticUpdatesSetting(): void {
+-    if (this.rejectForkPreviewUpdate()) {
++    if (this.rejectForkPreviewUpdate(!automatic)) {
+       return
+     }
+-    if (this.currentStatus.state === 'downloaded' && !this.currentStatus.installing) {
+-      this.publishDownloadStatus(this.currentStatus)
+-    } else {
+-      this.downloadAvailableUpdateAutomatically()
+-    }
++    super.downloadUpdate(automatic)
    }
  
-   applyAutomaticUpdatesSetting(): void {
--    if (this.rejectForkPreviewUpdate()) {
-+    if (this.usesForkPreviewDownload() || this.rejectForkPreviewUpdate()) {
-       return
-     }
-     if (this.currentStatus.state === 'downloaded' && !this.currentStatus.installing) {
-@@ -54,14 +180,14 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
+   override quitAndInstall(
      trigger: UpdateInstallTrigger = 'manual',
      isCurrentTeamRestart?: () => boolean
    ): void {
@@ -279,7 +318,7 @@ index b67fea2542..5b2395e33b 100644
        return { state: 'not-available' }
      }
      return super.getUpdateStatus()
-@@ -71,7 +197,7 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
+@@ -71,7 +220,7 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
      channel: ReleaseChannel,
      options?: ReleaseBuildListOptions
    ): Promise<ReleaseBuild[]> {
@@ -289,72 +328,123 @@ index b67fea2542..5b2395e33b 100644
      }
      return super.listAvailableReleaseBuilds(channel, options)
 diff --git a/src/main/updater/lifecycle/updater-setup.ts b/src/main/updater/lifecycle/updater-setup.ts
-index d353cddaa6..5d745f508a 100644
+index ddf129ad9a..1e070df5aa 100644
 --- a/src/main/updater/lifecycle/updater-setup.ts
 +++ b/src/main/updater/lifecycle/updater-setup.ts
-@@ -22,6 +22,7 @@ import { registerAutoUpdaterHandlers } from '../updater-events'
+@@ -24,7 +24,8 @@ import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-in
+ import { registerAutoUpdaterHandlers } from '../updater-events'
  import { getServeUpdateHandoffFailure } from '../serve-update-handoff'
  import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
- import { AUTO_UPDATE_CHECK_INTERVAL_MS, TEAM_POLICY_CHECK_RETRY_MS } from './updater-state'
+-import { UpdaterDownloadInstall } from './updater-download-install'
++import { UpdaterForkPreviewGuard } from './updater-fork-preview-guard'
 +import { isForkMacUpdateBuild } from '../releases/updater-fork-release-feed'
- import { UpdaterForkPreviewGuard } from './updater-fork-preview-guard'
  import type { TeamRestartOptions } from './updater-required-restart'
  import { sameTeamUpdateRestartScope } from './team-update-restart-record'
-@@ -99,7 +100,7 @@ export class UpdaterSetup extends UpdaterForkPreviewGuard {
-   }
+ import { configureMacShipItScheduling } from '../mac-install/macos-shipit-scheduling'
+@@ -57,11 +58,7 @@ export type UpdaterSetupOptions = {
+   onBeforeQuitFailure?: PreQuitCleanupFailureMode
+ }
  
-   setupAutoUpdater(mainWindow: BrowserWindow | null, opts?: UpdaterSetupOptions): void {
--    if (this.rejectForkPreviewUpdate()) {
-+    if (!this.usesForkPreviewDownload() && this.rejectForkPreviewUpdate()) {
+-export class UpdaterSetup extends UpdaterDownloadInstall {
+-  checkForUpdates(): void {
+-    this.checkForUpdatesInBackground()
+-  }
+-
++export class UpdaterSetup extends UpdaterForkPreviewGuard {
+   checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
+     super.checkForUpdatesFromMenu(options)
+   }
+@@ -78,7 +75,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
+     if (this.autoUpdaterInitialized) {
+       this.armAutomaticUpdateSchedules()
+     }
+-    if (!this.isAutomaticDownloadAndInstallEnabled()) {
++    if (this.usesForkPreviewDownload() || !this.isAutomaticDownloadAndInstallEnabled()) {
        return
      }
-     // Keep direct-window callers compatible; desktop composition supplies the lifecycle getter.
-@@ -134,6 +135,17 @@ export class UpdaterSetup extends UpdaterForkPreviewGuard {
+     if (this.currentStatus.state === 'downloaded' && !this.currentStatus.installing) {
+@@ -187,6 +184,23 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
        return
      }
  
 +    if (this.usesForkPreviewDownload()) {
-+      const elapsed = Date.now() - (this._getLastUpdateCheckAt?.() ?? 0)
-+      if (elapsed >= AUTO_UPDATE_CHECK_INTERVAL_MS) {
-+        this.runBackgroundUpdateCheck()
-+      } else {
-+        this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS - elapsed)
++      if (!this.autoUpdaterInitialized) {
++        this.autoUpdaterInitialized = true
++        const policy = this.trackTeamUpdatePolicy(opts?.onTeamUpdatePolicyChanged)
++        this.startAutomaticUpdateMonitors({
++          lastUpdateCheckAt: opts?.getLastUpdateCheckAt?.() ?? null,
++          forceImmediate: Boolean(
++            policy?.forceUpdates || requiredMinimumVersion(policy, app.getVersion())
++          )
++        })
 +      }
 +      return
 +    }
++    if (this.rejectForkPreviewUpdate()) {
++      return
++    }
 +
-+    const forkMacUpdate = isForkMacUpdateBuild()
      const autoUpdater = this.getAutoUpdater()
      configureMacShipItScheduling()
      // Start automatic downloads after Orca publishes the offer and finishes release checks.
-@@ -161,7 +173,7 @@ export class UpdaterSetup extends UpdaterForkPreviewGuard {
+@@ -214,7 +228,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
      }
  
      // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
 -    if (this.activeUpdateSource === 'release') {
-+    if (!forkMacUpdate && this.activeUpdateSource === 'release') {
++    if (!isForkMacUpdateBuild() && this.activeUpdateSource === 'release') {
        autoUpdater.setFeedURL(
          getGenericUpdateFeedOptions('https://github.com/stablyai/orca/releases/latest/download')
        )
-@@ -257,11 +269,15 @@ export class UpdaterSetup extends UpdaterForkPreviewGuard {
-       }
+@@ -225,22 +239,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
+     this.autoUpdaterInitialized = true
+     autoUpdater.on('login', handleElectronUpdaterProxyLogin)
+ 
+-    let previousPolicy = this.getTeamUpdatePolicy?.()
+-    let previousScope = this.teamRestartOptions?.scope()
+-    opts?.onTeamUpdatePolicyChanged?.(() => {
+-      const next = this.getTeamUpdatePolicy?.()
+-      const nextScope = this.teamRestartOptions?.scope()
+-      const checkNeeded =
+-        (managesUpdates(previousPolicy) || managesUpdates(next)) &&
+-        (!sameTeamUpdatePolicy(previousPolicy, next) ||
+-          !sameTeamUpdateRestartScope(previousScope, nextScope))
+-      previousPolicy = next
+-      previousScope = nextScope
+-      if (!checkNeeded || this.invalidateTeamRestart()) {
+-        return
+-      }
+-      this.applyTeamPolicyUpdateChange(next)
+-    })
++    const previousPolicy = this.trackTeamUpdatePolicy(opts?.onTeamUpdatePolicyChanged)
+ 
+     registerAutoUpdaterHandlers({
+       autoUpdater,
+@@ -314,4 +313,24 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
+       )
      })
- 
--    void this.checkForUpdateNudge()
--    this.scheduleUpdateNudgeCheck()
-+    if (!forkMacUpdate) {
-+      void this.checkForUpdateNudge()
-+      this.scheduleUpdateNudgeCheck()
-+    }
- 
-     const checkDailyOnWake = () => {
--      void this.checkForUpdateNudge()
-+      if (!forkMacUpdate) {
-+        void this.checkForUpdateNudge()
+   }
++
++  private trackTeamUpdatePolicy(register: UpdaterSetupOptions['onTeamUpdatePolicyChanged']) {
++    let previousPolicy = this.getTeamUpdatePolicy?.()
++    let previousScope = this.teamRestartOptions?.scope()
++    register?.(() => {
++      const next = this.getTeamUpdatePolicy?.()
++      const nextScope = this.teamRestartOptions?.scope()
++      const checkNeeded =
++        (managesUpdates(previousPolicy) || managesUpdates(next)) &&
++        (!sameTeamUpdatePolicy(previousPolicy, next) ||
++          !sameTeamUpdateRestartScope(previousScope, nextScope))
++      previousPolicy = next
++      previousScope = nextScope
++      if (!checkNeeded || this.invalidateTeamRestart()) {
++        return
 +      }
-       if (
-         this.backgroundCheckLaunchPending ||
-         this.currentStatus.state === 'checking' ||
++      this.applyTeamPolicyUpdateChange(next)
++    })
++    return previousPolicy
++  }
+ }
 diff --git a/src/main/updater/releases/updater-fallback.ts b/src/main/updater/releases/updater-fallback.ts
 index 69fe2b4c34..44bec4fa71 100644
 --- a/src/main/updater/releases/updater-fallback.ts
@@ -669,25 +759,25 @@ index e132f0d1c4..a2c80548bf 100644
        onClose={onDismiss}
        externallyManaged={status.externallyManaged}
 diff --git a/src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx b/src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx
-index c7d22e0dd9..983b1cb466 100644
+index 992058b591..7fb5c4238c 100644
 --- a/src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx
 +++ b/src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx
-@@ -238,6 +238,15 @@ export function GeneralUpdateSettingsSection({
-                     'Version {{version}} is available.',
-                     { version: updateStatus.version }
-                   )}
-+              {updateStatus.manualDownloadUrl && (
-+                <>
-+                  {' '}
-+                  {t(
-+                    'updates.forkPreview.manualInstall',
-+                    'Install the downloaded update manually.'
+@@ -165,6 +165,15 @@ export function GeneralUpdateSettingsSection({
+                         'Version {{version}} is available.',
+                         { version: updateStatus.version }
+                       )}
++                  {updateStatus.manualDownloadUrl && (
++                    <>
++                      {' '}
++                      {t(
++                        'updates.forkPreview.manualInstall',
++                        'Install the downloaded update manually.'
++                      )}
++                    </>
 +                  )}
-+                </>
-+              )}
-               {updateStatus.source !== 'local' && (
-                 <a
-                   href={
+                   {updateStatus.source !== 'local' && (
+                     <a
+                       href={
 diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
 index 89cecf697e..445157a88a 100644
 --- a/src/renderer/src/i18n/locales/en.json
@@ -715,3 +805,94 @@ index ae2a8ba8ed..4602f20447 100644
      }
    | {
        state: 'not-available'
+diff --git a/src/main/updater/mac-install/updater-mac-install.test.ts b/src/main/updater/mac-install/updater-mac-install.test.ts
+index 6c1127ebc7..fa25d327cf 100644
+--- a/src/main/updater/mac-install/updater-mac-install.test.ts
++++ b/src/main/updater/mac-install/updater-mac-install.test.ts
+@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events'
+ import { afterEach, expect, it, vi } from 'vitest'
+ import { app, autoUpdater, powerMonitor } from 'electron'
+ import { UpdaterSetup } from '../lifecycle/updater-setup'
++import * as forkReleaseFeed from '../releases/updater-fork-release-feed'
+ import { MAC_DEFERRED_STAGING_TIMEOUT_MS } from '../lifecycle/updater-state'
+ import { beginMacUpdateDownload, isMacInstallerReady } from './updater-mac-install'
+ 
+@@ -20,6 +21,16 @@ vi.mock('../releases/updater-prerelease-feed', () => ({
+   fetchNewerReleaseTagsWithReadiness: async () => ({ state: 'ready', tags: [`v${version}`] })
+ }))
+ vi.mock('../releases/updater-changelog', () => ({ fetchChangelog: async () => null }))
++vi.mock('../releases/updater-fork-release-feed', async (importOriginal) => {
++  const feed = await importOriginal<typeof forkReleaseFeed>()
++  return {
++    ...feed,
++    fetchForkMacReleases: vi.fn(),
++    isForkMacBuild: vi.fn(() => false),
++    isForkMacUpdateBuild: () => false,
++    isPersonalForkBuild: vi.fn(() => false)
++  }
++})
+ 
+ const version = '1.4.273'
+ const jsUpdater = Object.assign(new EventEmitter(), {
+@@ -38,6 +49,10 @@ afterEach(() => {
+   app.removeAllListeners()
+   powerMonitor.removeAllListeners()
+   jsUpdater.removeAllListeners()
++  vi.mocked(forkReleaseFeed.isForkMacBuild).mockReturnValue(false)
++  vi.mocked(forkReleaseFeed.isPersonalForkBuild).mockReturnValue(false)
++  vi.mocked(forkReleaseFeed.fetchForkMacReleases).mockReset()
++  vi.restoreAllMocks()
+   beginMacUpdateDownload()
+ })
+ 
+@@ -82,3 +97,50 @@ it.runIf(process.platform === 'darwin')(
+     })
+   }
+ )
++
++it('keeps fork preview updates manual and obeys the automatic check setting', async () => {
++  vi.useFakeTimers({ now: 0 })
++  vi.mocked(forkReleaseFeed.isForkMacBuild).mockReturnValue(true)
++  vi.mocked(forkReleaseFeed.isPersonalForkBuild).mockReturnValue(true)
++  vi.mocked(forkReleaseFeed.fetchForkMacReleases).mockResolvedValue([
++    { tag: 'personal-12345-1', version, releasedAt: 1 }
++  ])
++  const nativeDownload = vi.spyOn(jsUpdater, 'downloadUpdate')
++  const updater = new UpdaterSetup()
++  let mode: 'off' | 'auto' = 'off'
++  updater.setupAutoUpdater(null, { getAutomaticUpdateMode: () => mode })
++
++  powerMonitor.emit('resume')
++  await vi.advanceTimersByTimeAsync(0)
++  expect(forkReleaseFeed.fetchForkMacReleases).not.toHaveBeenCalled()
++
++  updater.checkForUpdatesFromMenu()
++  await vi.advanceTimersByTimeAsync(0)
++  expect(updater.getUpdateStatus()).toMatchObject({
++    state: 'available',
++    manualDownloadUrl:
++      'https://github.com/gentslava/orca/releases/download/personal-12345-1/orca-macos-arm64.dmg'
++  })
++
++  mode = 'auto'
++  updater.applyAutomaticUpdatesSetting()
++  updater.downloadUpdate(true)
++  expect(nativeDownload).not.toHaveBeenCalled()
++})
++
++it('blocks a manual fork preview check when the team disables updates', () => {
++  vi.useFakeTimers({ now: 0 })
++  vi.mocked(forkReleaseFeed.isForkMacBuild).mockReturnValue(true)
++  vi.mocked(forkReleaseFeed.isPersonalForkBuild).mockReturnValue(true)
++  const updater = new UpdaterSetup()
++  updater.setupAutoUpdater(null, {
++    getTeamUpdatePolicy: () => ({ orgIds: ['org_a'], disableUpdates: true })
++  })
++
++  updater.checkForUpdatesFromMenu()
++  expect(updater.getUpdateStatus()).toMatchObject({
++    state: 'error',
++    messageCode: 'teamUpdatePolicy'
++  })
++  expect(forkReleaseFeed.fetchForkMacReleases).not.toHaveBeenCalled()
++})
