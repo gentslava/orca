@@ -51,6 +51,9 @@ export async function selectAntigravityAccount(
     AGY_HOST_SELECTION.prepared({ key: accountId, target: accountId })
   }
   // Chats and terminals here run only on the host's agy; a WSL distro's run their own.
+  if (target.runtime !== 'host' && switched.previous !== undefined) {
+    runtime.getUsageRateLimits()?.discardAntigravityUsage()
+  }
   if (target.runtime !== 'host' || switched.previous === undefined) {
     return withAntigravityChatBackend(runtime, target, state)
   }

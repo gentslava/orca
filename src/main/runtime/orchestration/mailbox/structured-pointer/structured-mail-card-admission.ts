@@ -14,7 +14,8 @@ import {
 } from './structured-pointer-operation-id'
 import type {
   StructuredMailFollowUp,
-  StructuredPointerDeliveryDependencies
+  StructuredPointerDeliveryDependencies,
+  StructuredPointerTarget
 } from './structured-mailbox-pointer-host-contract'
 import { structuredMailCardBody } from '../structured-mail/structured-mail-batch'
 import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
@@ -23,8 +24,11 @@ import type { AgentMessageSource } from '../../../../../shared/agent-session/jou
 import * as mailCustody from '../structured-mail/structured-mail-custody'
 import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
 import { botItemMailImageBlocks } from '../structured-mail/bot-item-mail-images'
-import type { StructuredPointerTarget } from './structured-mailbox-pointer-delivery'
-import { readReportItems, startItemReads, withItemReads } from './structured-mail-report-items'
+import {
+  prepareMailCardMembers,
+  startItemReads,
+  withItemReads
+} from './structured-mail-report-items'
 import { isFyi } from '../structured-mail/structured-mail-coalesce'
 
 export type StructuredMailAdmitStep = 'next' | 'park' | 'split'
@@ -34,12 +38,6 @@ export type StructuredMailCardAdmission<TWaiter extends OrchestrationMessageWait
   authority: mailCustody.StructuredMailAuthority
   replyFollowUp: StructuredMailFollowUp
   redeliver: (mailboxHandle: string) => void
-}
-
-function isResend(
-  input: readonly MessageRow[] | readonly mailCustody.StructuredMailResend[]
-): input is readonly mailCustody.StructuredMailResend[] {
-  return input.length > 0 && 'row' in input[0]!
 }
 
 /** One card for these messages, each with its own reservation, under the card's one operation id once
@@ -55,17 +53,16 @@ export async function admitStructuredMailCard<TWaiter extends OrchestrationMessa
   senderSnapshot: SenderSnapshotResolver
 ): Promise<StructuredMailAdmitStep> {
   const sessionId = target.sessionId
-  const again = isResend(input) ? input : null
-  const members = (
-    isResend(input)
-      ? input.flatMap(({ row }) => db.getMessageById(row.message_id) ?? [])
-      : [...input]
-  ).toSorted((a, b) => a.sequence - b.sequence)
+  const { again, members, reportItems } = await prepareMailCardMembers(
+    ctx,
+    db,
+    mailboxHandle,
+    sessionId,
+    input
+  )
   if (members.length === 0) {
     return 'next'
   }
-  // Read before the fence, so a slow item read cannot leave the send a stale one; it never stops the send.
-  const reportItems = await readReportItems(ctx, db, members)
   const fence = ctx.deps.host.currentFence(sessionId)
   if (fence === null) {
     return 'park'

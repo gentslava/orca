@@ -132,13 +132,13 @@ function transcript(
   const { result } = renderHook(
     () =>
       useNativeChatTranscriptSlots({
+        scopeKey: 'usage-limit-notice-test',
         messages,
         turnKeys: messages.map(() => undefined),
         liveTurnKey: undefined,
         receipts: new Map(),
         turnStatuses: { active: null, completedByTurn: {} },
         turnDiffs: new Map(),
-        expandedTurnKeys: new Set(),
         isWorking: false,
         lifecycleWorking: false,
         line: { tailRow: null, thinking: false }
@@ -298,6 +298,7 @@ describe('pure usage-limit notice rows in the main transcript', () => {
       const { result } = renderHook(
         () =>
           useNativeChatTranscriptSlots({
+            scopeKey: 'usage-limit-account-recovery-test',
             agentName: 'Antigravity',
             messages,
             turnKeys: messages.map(() => undefined),
@@ -305,7 +306,6 @@ describe('pure usage-limit notice rows in the main transcript', () => {
             receipts: new Map(),
             turnStatuses: { active: null, completedByTurn: {} },
             turnDiffs: new Map(),
-            expandedTurnKeys: new Set(),
             isWorking: false,
             lifecycleWorking: false,
             line: { tailRow: null, thinking: false }

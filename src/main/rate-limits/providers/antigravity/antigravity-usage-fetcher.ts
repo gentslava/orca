@@ -15,6 +15,7 @@ import {
   parseCliVersion
 } from '../../../../shared/app-lifecycle/identity/app-version'
 import type { resolveCommandOnLocalPath } from '../../../ipc/command-path/command-path-resolver'
+import type { agyCredentialPresence } from '../../../antigravity/agy-credential-presence'
 import type {
   ProviderRateLimits,
   UsageRateLimitFailureKind
@@ -63,6 +64,7 @@ export type AntigravityUsageDependencies = {
   runCommand?: typeof runProcess
   resolveCommand?: typeof resolveCommandOnLocalPath
   resolveEnvironment?: () => Promise<NodeJS.ProcessEnv>
+  credentialPresence?: typeof agyCredentialPresence
   platform?: NodeJS.Platform
   now?: () => number
 }
@@ -192,8 +194,8 @@ async function readAntigravityUsage(
       })
   } else {
     const hostRunner = await prepareHostAntigravityRunner(command, options)
-    if (!hostRunner) {
-      return notFound()
+    if (!hostRunner || 'failure' in hostRunner) {
+      return hostRunner ? unavailable(hostRunner.message, hostRunner.failure, now()) : notFound()
     }
     run = hostRunner.run
     verifyVersion = hostRunner.verifyVersion

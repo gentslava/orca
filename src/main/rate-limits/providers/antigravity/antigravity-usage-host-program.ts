@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import { runProcess } from '@orca/process-host'
 import {
   hasReachedAppVersion,
@@ -8,10 +8,14 @@ import {
 } from '../../../../shared/app-lifecycle/identity/app-version'
 import type { NetworkProxySettings } from '../../../../shared/network/network-proxy'
 import { windowsLocalAppDataBinDirectories } from '../../../acp/launch/acp-windows-install-directories'
+import { agyCredentialPresence } from '../../../antigravity/agy-credential-presence'
+import { envSelectsAgyAdcAuth } from '../../../antigravity/antigravity-chat-credential'
+import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { resolveCommandOnLocalPath } from '../../../ipc/command-path/command-path-resolver'
 import { withConfiguredProxyEnv } from '../../../network/configured-proxy-child-env'
 import { resolvePathEnvKey } from '../../../pty/environment/windows-path-segment-merge'
 import { hostShellEnvironment } from '../../../runtime/agent-session/environment/structured-agent-shell-environment'
+import { resolveLoginShellEnvironment } from '../../../startup/shell-environment/login-shell-environment'
 import {
   ANTIGRAVITY_MIN_USAGE_VERSION,
   ANTIGRAVITY_PROBE_ENV,
@@ -204,19 +208,40 @@ export type HostAntigravityRunner = {
   >
 }
 
+type HostAntigravityAdmissionFailure = {
+  failure: 'keychain-unavailable' | 'missing-credentials'
+  message: string
+}
+
+async function readAntigravityUsageEnvironment(): Promise<NodeJS.ProcessEnv> {
+  const env =
+    process.platform === 'darwin'
+      ? await resolveLoginShellEnvironment({ startedAfter: Date.now() })
+      : await hostShellEnvironment()
+  const accountHome = getAppEnvironment().getPath('home')
+  const resolvedHome =
+    readEnvCaseInsensitive(env, 'HOME') ?? readEnvCaseInsensitive(env, 'USERPROFILE') ?? accountHome
+  const geminiHome = readEnvCaseInsensitive(env, 'GEMINI_HOME') ?? join(resolvedHome, '.gemini')
+  if (relative(join(accountHome, '.gemini'), geminiHome)) {
+    throw new Error('The Antigravity CLI uses a different account directory on this host.')
+  }
+  return env
+}
+
 export async function prepareHostAntigravityRunner(
   command: string,
   options: {
     platform?: NodeJS.Platform
     resolveEnvironment?: () => Promise<NodeJS.ProcessEnv>
     resolveCommand?: typeof resolveCommandOnLocalPath
+    credentialPresence?: typeof agyCredentialPresence
     runCommand?: typeof runProcess
     networkProxySettings?: NetworkProxySettings
     signal?: AbortSignal
   }
-): Promise<HostAntigravityRunner | null> {
+): Promise<HostAntigravityRunner | HostAntigravityAdmissionFailure | null> {
   const platform = options.platform ?? process.platform
-  const resolveEnvironment = options.resolveEnvironment ?? (() => hostShellEnvironment())
+  const resolveEnvironment = options.resolveEnvironment ?? readAntigravityUsageEnvironment
   // Why the env agent launches use: agy lives on the login-shell or saved Windows PATH, not Electron's.
   const env = buildAntigravityHostProbeEnv(await resolveEnvironment(), platform)
   const program = await resolveAntigravityHostProgram(command, {
@@ -226,6 +251,23 @@ export async function prepareHostAntigravityRunner(
   })
   if (!program) {
     return null
+  }
+  const homePath =
+    readEnvCaseInsensitive(env, 'HOME') ?? readEnvCaseInsensitive(env, 'USERPROFILE') ?? homedir()
+  if (!envSelectsAgyAdcAuth(definedEnv(env))) {
+    const presence = await (options.credentialPresence ?? agyCredentialPresence)(homePath)
+    if (presence === 'locked') {
+      return {
+        failure: 'keychain-unavailable',
+        message: 'Unlock the Antigravity keyring or sign in, then refresh usage.'
+      }
+    }
+    if (presence !== 'present') {
+      return {
+        failure: 'missing-credentials',
+        message: 'Sign in to Antigravity on this host, then refresh usage.'
+      }
+    }
   }
   // agy is a Go CLI that reads only proxy env vars; WSL runs keep the guest's own proxy env.
   const probeEnv = withConfiguredProxyEnv(env, options.networkProxySettings) ?? env

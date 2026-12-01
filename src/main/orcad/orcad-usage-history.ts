@@ -6,6 +6,7 @@ import {
 } from '../claude-usage/transcript-file-discovery'
 import { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktree-history'
 import { loadKnownUsageWorktreesByRepo } from '../usage/worktree-attribution/usage-worktree-metadata'
+import { managedOpenCodeAccountDataDirs } from '../opencode/accounts/opencode-managed-account-data-dirs'
 import { openCodeUsageAccountRoots } from '../opencode-usage/opencode-usage-account-roots'
 import type { UsageProviderFacade } from '../usage/usage-provider-facade'
 import type { BackendServiceCleanup as OrcadRuntimeCleanup } from '../backend/service-composition'
@@ -33,6 +34,7 @@ export function startOrcadUsageHistory(
       }
     },
     claudeProfileDirs: async () => claudeProfileTranscriptDirs(),
+    openCodeAccountDataDirs: async () => managedOpenCodeAccountDataDirs(),
     accountRoots: async (provider) =>
       provider === 'claude' ? claudeProfileTranscriptSources() : openCodeUsageAccountRoots(),
     telemetry: { isEnabled: async () => false, capture: async () => false }

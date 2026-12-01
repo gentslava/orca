@@ -4,7 +4,7 @@ import {
 } from './worker-approvals/NativeChatWorkerApprovals'
 import { NativeChatSessionChildren } from './NativeChatSessionChildren'
 import type { NativeChatStructuredViewProps } from './native-chat-view-types'
-import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
+import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
 import type { ComponentProps, ReactNode, Ref } from 'react'
 import { NativeChatAntigravityAuthProvider } from './antigravity-auth/native-chat-antigravity-auth'
 import { NativeChatSlackMirrorContext } from './slack-mirror/native-chat-slack-mirror'
@@ -22,13 +22,13 @@ import type { NativeChatMessageListHandle } from './messages/actions/use-native-
 
 export function NativeChatStructuredTranscript({
   pane,
-  directory,
   controller,
   chat,
   continuation,
   setup,
   forks,
   messageListRef,
+  transcriptResetCount,
   ...props
 }: Omit<
   ComponentProps<typeof NativeChatSubagentTranscripts>,
@@ -40,30 +40,25 @@ export function NativeChatStructuredTranscript({
   | 'subagentRoster'
   | 'railOutline'
   | 'isWorking'
+  | 'runningTurnId'
   | 'expandSignal'
   | 'workingStartedAt'
   | 'settledTurns'
   | 'turnActivity'
   | 'timedRows'
 > & {
-  pane: ComponentProps<typeof NativeChatUsageLimitActionsProvider>['pane']
-  directory: ComponentProps<typeof NativeChatUsageLimitActionsProvider>['directory']
+  pane: Omit<NativeChatStructuredViewProps, 'mode'>
   controller: ReturnType<typeof useStructuredAgentSession>
   chat: ComponentProps<typeof NativeChatRowActionsProvider>['chat']
   continuation: ReturnType<typeof useNativeChatInterruptedContinuation>['view']
   forks: ComponentProps<typeof NativeChatRowActionsProvider>['forks']
   setup: NativeChatHostSetup
   messageListRef: Ref<NativeChatMessageListHandle>
+  transcriptResetCount: number
 }): React.JSX.Element {
   return (
     <NativeChatRowActionsProvider pane={pane} chat={chat} forks={forks}>
-      <NativeChatUsageLimitActionsProvider
-        recovery={controller}
-        pane={pane}
-        directory={directory}
-        messages={controller.messages}
-        view={continuation}
-      >
+      <NativeChatOrcaStopContext.Provider value={continuation}>
         <NativeChatHostSetupContext.Provider value={setup}>
           <NativeChatWorkerApprovalTimeline
             party={nativeChatWorkerApprovalParty(pane)}
@@ -74,7 +69,7 @@ export function NativeChatStructuredTranscript({
                 {...props}
                 timedRows={timedRows}
                 structuredAttachments
-                key={`${controller.epoch}:${controller.contextClear.clears}`}
+                key={transcriptResetCount}
                 ref={messageListRef}
                 journalItems={controller.journalItems}
                 journalSubmissions={controller.submissions}
@@ -83,6 +78,7 @@ export function NativeChatStructuredTranscript({
                 subagentRoster={controller.subagentRoster}
                 railOutline={controller.railOutline}
                 isWorking={controller.isWorking}
+                runningTurnId={controller.turnId}
                 expandSignal={false}
                 workingStartedAt={controller.workingStartedAt}
                 settledTurns={controller.settledTurns}
@@ -91,7 +87,7 @@ export function NativeChatStructuredTranscript({
             )}
           </NativeChatWorkerApprovalTimeline>
         </NativeChatHostSetupContext.Provider>
-      </NativeChatUsageLimitActionsProvider>
+      </NativeChatOrcaStopContext.Provider>
     </NativeChatRowActionsProvider>
   )
 }
