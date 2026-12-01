@@ -21859,6 +21859,7 @@
         "orcaStopRebootUnnamed": "The remote server restarted while this response was in progress."
       },
       "composer": {
+        "confirmEscapeStop": "Press Esc again to stop",
         "send": "Send",
         "planMode": "Plan",
         "moreControls": "More chat controls",
