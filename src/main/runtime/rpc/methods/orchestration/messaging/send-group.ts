@@ -30,7 +30,6 @@ import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '
 import type { z } from 'zod'
 
 type SendParamsInput = z.infer<typeof SendParams>
-type SendReceipt = <T extends object>(receipt: T) => T & { warnings?: SendRecipientWarning[] }
 
 type GroupAgentSnapshot = OrchestrationAddressableAgent & { tabId?: string; leafId?: string }
 
@@ -117,7 +116,6 @@ export async function sendGroupMessage(args: {
   legacyCoordinatorRunId: string | undefined
   revalidateLegacyCoordinator: (() => string) | undefined
   recordMutationReceipt: ((receipt: unknown) => void) | undefined
-  withSendWarnings: SendReceipt
 }): Promise<unknown> {
   const {
     params,
@@ -243,9 +241,7 @@ export async function sendGroupMessage(args: {
           legacyAdoptedMailboxOwner
         })
   })
-  const deliverableRecipients = resolvedRecipients.filter(
-    (recipient): recipient is BareRecipientResolution & { ok: true } => recipient.ok
-  )
+  const deliverableRecipients = resolvedRecipients.filter((recipient) => recipient.ok)
   const senderRecipient = resolveBareOrchestrationRecipient({
     runtime,
     db,

@@ -302,8 +302,7 @@ export const ORCHESTRATION_SEND_METHODS = [
         explicitRunId: params.run,
         legacyCoordinatorRunId,
         revalidateLegacyCoordinator,
-        recordMutationReceipt,
-        withSendWarnings
+        recordMutationReceipt
       })
     })
   })

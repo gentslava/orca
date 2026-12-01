@@ -60,7 +60,7 @@ export function useStructuredChatStartFailureFacts(
     )
   return useStructuredAgentSessionStartFailureFacts(
     session.journalItems,
-    needed || agent === 'claude',
+    needed || agent === 'claude' || agent === 'antigravity',
     session.submissions
   )
 }

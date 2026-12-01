@@ -31,6 +31,45 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true })
 })
 
+test('a selected legacy file outside the listing window stays hidden if stored in SQLite', async () => {
+  const dbPath = join(root, 'opencode.db')
+  writeOpenCodeSqliteDatabase(dbPath, [
+    { id: 'ses_stored', turns: [{ role: 'user', parts: ['older'] }] },
+    {
+      id: 'ses_newer',
+      turns: [
+        { role: 'user', parts: ['newer'] },
+        { role: 'assistant', parts: ['reply'] }
+      ]
+    }
+  ])
+  const storageDir = join(root, 'storage')
+  const projectDir = join(storageDir, 'session', 'project')
+  const selectedPath = join(projectDir, 'ses_stored.json')
+  const newerPath = join(projectDir, 'ses_legacy_only.json')
+  await mkdir(projectDir, { recursive: true })
+  await writeFile(selectedPath, JSON.stringify({ id: 'ses_stored' }))
+  await writeFile(newerPath, JSON.stringify({ id: 'ses_legacy_only' }))
+  await utimes(selectedPath, 1, 1)
+  await utimes(newerPath, 2, 2)
+
+  const discoveries = await Promise.all(
+    opencodeDiscoveries(
+      {
+        opencodeDbPaths: [dbPath],
+        opencodeStorageDir: storageDir,
+        selectedSessionId: `local:opencode:ses_stored:${selectedPath}`
+      },
+      [],
+      1,
+      []
+    )
+  )
+  const discovery = discoveries.find((item) => item.agent === 'opencode')
+  expect(discovery?.files.map((file) => file.path)).toEqual([newerPath, `${dbPath}#ses_newer`])
+  expect(discovery?.selectedFiles).toEqual([])
+})
+
 // #52576: two owners of one `<db>#<id>` key make every reconcile purge and re-index it.
 test('a session copied into session_v2 is listed once, by OpenCode 2', async () => {
   const dbPath = join(root, 'opencode.db')

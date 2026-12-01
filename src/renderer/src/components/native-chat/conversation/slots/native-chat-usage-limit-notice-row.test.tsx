@@ -132,13 +132,13 @@ function transcript(
   const { result } = renderHook(
     () =>
       useNativeChatTranscriptSlots({
+        scopeKey: 'usage-limit-notice-test',
         messages,
         turnKeys: messages.map(() => undefined),
         liveTurnKey: undefined,
         receipts: new Map(),
         turnStatuses: { active: null, completedByTurn: {} },
         turnDiffs: new Map(),
-        expandedTurnKeys: new Set(),
         isWorking: false,
         lifecycleWorking: false,
         line: { tailRow: null, thinking: false }

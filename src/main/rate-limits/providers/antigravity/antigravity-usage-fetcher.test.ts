@@ -9,8 +9,25 @@ import { ANTIGRAVITY_SIGN_IN_HOLD_RETRY_AT_MS } from './antigravity-usage-comman
 const hostProbe = {
   resolveEnvironment: async () => ({ PATH: '/usr/bin', NO_PROXY: 'corp.internal' }),
   platform: 'darwin' as const,
+  credentialPresence: async () => 'present' as const,
   now: () => 1_700_000_000_000
 }
+
+it('does not start agy when the native login cannot be read silently', async () => {
+  const spawned: string[] = []
+  const limits = await fetchAntigravityRateLimits({
+    ...hostProbe,
+    credentialPresence: async () => 'locked',
+    resolveCommand: async () => '/usr/local/bin/agy',
+    runCommand: async (spec) => {
+      spawned.push(spec.program)
+      return { code: 0, signal: null, stdout: '', stderr: '', timedOut: false }
+    }
+  })
+
+  expect(spawned).toEqual([])
+  expect(limits.usageMetadata?.failureKind).toBe('keychain-unavailable')
+})
 
 it('parses grouped agy /usage envelopes and forwards Settings proxy env', async () => {
   const spawnedEnvs: (NodeJS.ProcessEnv | undefined)[] = []
@@ -146,6 +163,7 @@ it('discovers native Windows agy in LOCALAPPDATA when absent from PATH and scrub
     const spawned: { program: string; env?: NodeJS.ProcessEnv }[] = []
     const limits = await fetchAntigravityRateLimits({
       platform: 'win32',
+      credentialPresence: hostProbe.credentialPresence,
       now: () => 1_700_000_000_000,
       resolveEnvironment: async () => ({
         Path: emptyBin,
