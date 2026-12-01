@@ -4487,5 +4487,101 @@
     "patchSha256": "254e950be8cafb8dca457b316634fd442ab75fa310edeb0cf08c2858735133ff",
     "resultSha256": "9012fffe49ee319a9cf0e172f12aa680cd83dcfd06198043f39d5a555ff79af8",
     "reason": "Keep the Claude background task contract test on Node after upstream deletes its obsolete worktree slot queue."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/composer/editor/NativeChatPromptEditor.tsx",
+    "blobs": [
+      "64248d9ee812bbf270dbb2a36ee6675d9d7c91b4",
+      "fd0da3a30ca114f52a3a7baf4feec2083fffb7bc",
+      "a847a1b1a4173fc0807d855c59cdfe1633ce4c3d"
+    ],
+    "patch": "nov30-33417-window-level-composer-429d4c83-fd0da3a3.patch",
+    "patchSha256": "194fe9398669094d74bdf108883b566946c1645f0665e9b9b3684814ab02e012",
+    "resultSha256": "e0a167668e5158e1418c5c432bd63b972758a25efa8b653e6cf5893cda3f87f5",
+    "reason": "Apply the prompt editor image mode through the window-scoped opening state while preserving drafts and attachments."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatMessageList.tsx",
+    "blobs": [
+      "7ea536fb68a9b484609def105c3656df65308ab9",
+      "7ca832fcfabf981bbf14ab6d3fb7b8a804ebb765",
+      "0cbe78f74306340464aeda3b5bd5f71b37ece25b"
+    ],
+    "patch": "nov30-33576-window-level-transcript-8207d6bb-7ca832fc.patch",
+    "patchSha256": "bab775ca4c7bdef4acf65706d497ee9f08e2d9b0258bd74abbdf0d3c58c98ff4",
+    "resultSha256": "fee04cb5577f2f38a904167951d5ea4cebd8d1ecf1a65a38debdae2d18bd1087",
+    "reason": "Preserve reading position through history prepends alongside upstream per-transcript row measurements and surface reuse."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/viewport/virtualization/use-native-chat-transcript-window.ts",
+    "blobs": [
+      "2287e6fd1a16230e7ddd64169621ba5ecc4ef384",
+      "a124f13b69233be7ea76ddbdc7113c90294f9bf4",
+      "7371cea8f453bdbda4fcfa8186c3bb093c94203b"
+    ],
+    "patch": "nov30-33576-window-level-transcript-7f60e523-a124f13b.patch",
+    "patchSha256": "b1651a336c87fd2e90e38b88279922c5e00ff1ef0aa9b353f1bdf687ca3a5951",
+    "resultSha256": "a18d045ad7e35721f42256a29f5b1c86ce4b62dbca4e5a825b11404fda8bce6f",
+    "reason": "Preserve reading position through history prepends alongside upstream per-transcript row measurements and surface reuse."
+  },
+  {
+    "path": "src/shared/plugins/languages/protected-copy-keys.json",
+    "blobs": [
+      "ea85fe206ba78014b08883fd1eb6138965f0915b",
+      "32dd51436c00be78af575b4cca5fd44a19377d7c",
+      "5e635a2711651a7d47c2b577770958966aeb376e"
+    ],
+    "patch": "nov30-40298-current-server-rows-5476da32-32dd5143.patch",
+    "patchSha256": "e8a4716b0a51a6f1ffd7ce0a31efd6e08e498d25b05d443bcd54de8725588a7d",
+    "resultSha256": "2adce06bc68740ec5a2e4af2d81cbdc881815de800f628724404e3c14ab4c7f2",
+    "reason": "Carry the reviewed saved-environment rename behavior over the current upstream settings row bases."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "0252ae9348c559cccb5a41db13b1e08e21b9bfce",
+      "44d7e0383ac3398640e37aa8273cd6acbd4cded7",
+      "ed28a7ffcd5b5b8659d3f746b8e79ac5ff135a4a"
+    ],
+    "patch": "nov30-34895-window-level-child-history-1d7a4539-44d7e038.patch",
+    "patchSha256": "7506021b8c70e5179e47b81b33175dd93864b5fe9447d0ea0e00fd6aef7dc394",
+    "resultSha256": "725899ef134664c3bd9d4887d86c2f27edf2f7d9c63b00490472ce7925f3d3a4",
+    "reason": "Keep retained child navigation and transcript context on the reusable upstream chat surface with scope-aware rewind and clear handling."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "ed28a7ffcd5b5b8659d3f746b8e79ac5ff135a4a",
+      "6502aff6dafdc582341a4f84454931bc22c6d4bc",
+      "6997fe5097e28bdac5f997a31cbca57f9d3b0eae"
+    ],
+    "patch": "nov30-37744-window-level-session-links-1d7a4539-6502aff6.patch",
+    "patchSha256": "16718d5107f36bf69bc74becc94c6f9ff505d1b0c1a3d58f651f1541b4dbdaa1",
+    "resultSha256": "7c88bbbf01f90ba4e025a956fc849644052931ba8536c2bf847802e711af4584",
+    "reason": "Keep owner-controlled session-link questions in the shared chat surface without local session state."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/composer/NativeChatComposerPane.tsx",
+    "blobs": [
+      "b39f27d44f0451c7c879127a38207177e103cd66",
+      "ea81ace6444f28abf7fa8fde8c46bc98ce15c52d",
+      "d9894e9aaa32fed94a4901f64b3b3ebddfd9eae4"
+    ],
+    "patch": "nov30-38848-window-level-queued-steering-9da6a921-ea81ace6.patch",
+    "patchSha256": "c5574c122f8908bd5c4cbb0d277ccfad516628e333a09e5321076f0008512485",
+    "resultSha256": "1b425372776cc38c06b307e45e391a400d4bc87cdefb498594e2ced49bd90441",
+    "reason": "Keep newest-queued-message steering on the window-scoped composer, retaining its draft, caret and notice ownership."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "6997fe5097e28bdac5f997a31cbca57f9d3b0eae",
+      "0f70f653fe8f345e2a6d332aa4201f93e28b1200",
+      "c6ab8d0fa7b0293b5d344ed8be19409076e43bae"
+    ],
+    "patch": "nov30-38963-window-level-background-tasks-1d7a4539-0f70f653.patch",
+    "patchSha256": "929b5d50c816739c399f689f3849549a8c1a216c2b4b5367ca8c45b0daf7ce65",
+    "resultSha256": "05bc845e871facdede311d3a589a6562272288c7eedcdfe74e500701a9d0fd53",
+    "reason": "Keep Claude background tasks and task controls on the persistent chat surface alongside retained transcript navigation."
   }
 ]

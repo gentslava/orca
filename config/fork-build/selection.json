@@ -188,7 +188,7 @@
     },
     {
       "number": 41381,
-      "reason": "Keep model search, effort slider and other options visible in the mobile picker while only the model catalogue scrolls; match desktop structure and retain touch, keyboard, remote pending and model-specific choice behavior."
+      "reason": "Use upstream searchable model catalogues from PRs 48491 and 49257. Retain the discrete effort slider and keep options alongside the model catalogue with touch, keyboard, and remote pending behavior."
     },
     {
       "number": 41540,
@@ -291,6 +291,7 @@
     "fork-updater.patch",
     "test-runner-registration.patch",
     "integration-module-boundaries.patch",
+    "native-chat-surface-reuse.patch",
     "conversation-project-order.patch",
     "model-fallback-next-turn-test.patch",
     "reviewed-merge-target-paths.patch",
