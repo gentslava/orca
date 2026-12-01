@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto'
 import type { Dirent } from 'node:fs'
-import { lstat, mkdir, opendir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
 
@@ -109,12 +109,12 @@ async function keptBy(
       return changed
     }
     if (info.isDirectory()) {
-      for await (const entry of await opendir(current)) {
+      for (const name of await readdir(current)) {
         // A checkout can hold the only copy of uncommitted or unpushed work.
-        if (entry.name === GIT_DIRECTORY) {
+        if (name === GIT_DIRECTORY) {
           return 'git'
         }
-        pending.push(join(current, entry.name))
+        pending.push(join(current, name))
       }
     }
   }

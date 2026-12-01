@@ -11,7 +11,6 @@ import { useRef } from 'react'
 import { NativeChatStructuredDockFooter } from './pane/dock/NativeChatStructuredDockFooter'
 import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
 import type { NativeChatComposerHandle } from './composer/native-chat-composer-types'
-import type { NativeChatOptionPickerRequest } from './session/options/controls/native-chat-option-picker-request'
 import { NativeChatHistoryPlaceholder } from './host-access/NativeChatHistoryPlaceholder'
 import {
   NativeChatStructuredContexts,
