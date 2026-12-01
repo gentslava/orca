@@ -684,10 +684,10 @@ index 502bb2f94f3288b73324405e16c8fd9e870ecd11..1dfbcf6490e1b94282ac956c30702128
              ...(isExternallyManagedLinuxInstall() ? { externallyManaged: true } : {})
            },
 diff --git a/src/renderer/src/components/maintenance/update-card/UpdateAvailableCardContent.tsx b/src/renderer/src/components/maintenance/update-card/UpdateAvailableCardContent.tsx
-index 9c26aa45f6..860a2e9355 100644
+index 756757e0fc..03806fa629 100644
 --- a/src/renderer/src/components/maintenance/update-card/UpdateAvailableCardContent.tsx
 +++ b/src/renderer/src/components/maintenance/update-card/UpdateAvailableCardContent.tsx
-@@ -121,12 +121,14 @@ export function UpdateAvailableRichContent({
+@@ -122,12 +122,14 @@
  export function UpdateAvailableSimpleContent({
    version,
    releaseUrl,
@@ -702,18 +702,27 @@ index 9c26aa45f6..860a2e9355 100644
    onUpdate: () => void
    onClose: () => void
    externallyManaged?: boolean
-@@ -157,7 +159,9 @@ export function UpdateAvailableSimpleContent({
+@@ -159,12 +161,14 @@
+       {externallyManaged ? (
          <ExternallyManagedNote />
        ) : (
-         <p className="text-xs leading-relaxed text-muted-foreground">
--          {t('auto.components.UpdateCard.fdd4a364fa', "Sessions won't be interrupted.")}
-+          {manualInstall
-+            ? t('updates.forkPreview.manualInstall', 'Install the downloaded update manually.')
-+            : t('auto.components.UpdateCard.fdd4a364fa', "Sessions won't be interrupted.")}
-         </p>
+-        reassuranceSeen && (
++        (manualInstall || reassuranceSeen) && (
+           <p className="text-xs leading-relaxed text-muted-foreground">
+-            {t(
+-              'auto.components.UpdateCard.b1d867f4fb',
+-              "Your terminal sessions won't be interrupted during the update."
+-            )}
++            {manualInstall
++              ? t('updates.forkPreview.manualInstall', 'Install the downloaded update manually.')
++              : t(
++                  'auto.components.UpdateCard.b1d867f4fb',
++                  "Your terminal sessions won't be interrupted during the update."
++                )}
+           </p>
+         )
        )}
-       {releaseUrl && (
-@@ -176,7 +180,12 @@ export function UpdateAvailableSimpleContent({
+@@ -184,7 +188,12 @@
            onClick={onUpdate}
            className="mt-0.5 w-full cursor-pointer"
          >
