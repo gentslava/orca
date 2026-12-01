@@ -27,15 +27,18 @@ index 68b85ed643..795df4844d 100644
  vi.mock('react-native', () => ({
    AccessibilityInfo: { announceForAccessibilityWithOptions: vi.fn() },
 diff --git a/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx b/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx
-index 715e3518c5..31deffe138 100644
+index 715e3518c53ff8091d669a3964bab96101e349a9..25a52d2ec3ebc45c39de3beb8dcf3d94e5d2fb1a 100644
 --- a/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx
 +++ b/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx
-@@ -7,6 +7,9 @@ import type {
+@@ -7,6 +7,12 @@
    NativeChatToolCallBlock
  } from '../../../../../../src/shared/native-chat/native-chat-types'
  
 +vi.mock('../../../../host-update-notice/HostUpdateNotice', () => ({
 +  useHostUpdateToast: () => ({ message: 'Needs a newer Orca on the computer', action: null })
++}))
++vi.mock('../bot-cards/MobileBotCreateOfferCard', () => ({
++  MobileBotCreateOfferCard: 'MobileBotCreateOfferCard'
 +}))
  vi.mock('react-native', async () => {
    const React = await import('react')
