@@ -28,7 +28,8 @@ import { packageTargets } from './package-targets.mjs'
 import { signedMacTeamId } from './macos-update-channel.mjs'
 import {
   readReviewedMasterSource,
-  requireReviewedMasterDispatch
+  requireReviewedMasterDispatch,
+  reviewedMasterUpstream
 } from './reviewed-master-source.mjs'
 
 const here = import.meta.dirname
@@ -86,7 +87,13 @@ try {
   plan.previous = ledger
   plan.forkMain = api(`repos/${forkRepository}/git/ref/heads/main`).object.sha
   const observedUpstream = api(`repos/${config.upstream}/git/ref/heads/${config.base}`).object.sha
-  plan.upstream = selectUpstreamBuildCommit(observedUpstream, requestedUpstream)
+  if (reviewedSource && requestedUpstream) {
+    throw new Error('The reviewed master receipt already identifies the upstream snapshot')
+  }
+  const plannedUpstream = reviewedSource
+    ? reviewedMasterUpstream(process.cwd(), configuration, reviewedSource)
+    : requestedUpstream
+  plan.upstream = selectUpstreamBuildCommit(observedUpstream, plannedUpstream)
   plan.upstreamBaseline = {
     observed: observedUpstream,
     requested: Boolean(requestedUpstream?.trim()),
@@ -95,6 +102,7 @@ try {
   if (
     process.env.GITHUB_REF === 'refs/heads/master' &&
     !plan.auditOnly &&
+    !reviewedSource &&
     plan.upstreamBaseline.pinned
   ) {
     throw new Error(

@@ -5,7 +5,8 @@ import { join } from 'node:path'
 import { git, fixture } from './composition-test-fixture.mjs'
 import {
   readReviewedMasterSource,
-  requireReviewedMasterDispatch
+  requireReviewedMasterDispatch,
+  reviewedMasterUpstream
 } from './reviewed-master-source.mjs'
 
 test('a manually reviewed master must match the upstream commit and ordered PR heads', () =>
@@ -18,8 +19,17 @@ test('a manually reviewed master must match the upstream commit and ordered PR h
     const commit = git(cwd, 'rev-parse', 'HEAD')
     writeFileSync(join(cwd, 'AGENTS.md'), 'fork guidance\n')
     git(cwd, 'add', 'AGENTS.md')
-    git(cwd, 'commit', '-m', 'preserve controls')
+    git(
+      cwd,
+      'commit',
+      '-m',
+      'preserve controls',
+      '-m',
+      `Upstream: ${upstream}\nReviewed-Source: ${commit}`
+    )
     const configuration = git(cwd, 'rev-parse', 'HEAD')
+    assert.equal(reviewedMasterUpstream(cwd, configuration, commit), upstream)
+    assert.throws(() => reviewedMasterUpstream(cwd, configuration, 'c'.repeat(40)), /receipt/)
     const selection = { number: 2, head: { sha: head } }
     const proof = { configuration, commit, upstream, selections: [selection] }
     const result = readReviewedMasterSource(cwd, proof)

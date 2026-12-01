@@ -15,6 +15,15 @@ export function requireReviewedMasterDispatch(commit, env) {
   }
 }
 
+export function reviewedMasterUpstream(cwd, configuration, commit) {
+  const message = git(cwd, ['show', '-s', '--format=%B', configuration])
+  const expected = message.match(/^Upstream: ([a-f0-9]{40})$/m)?.[1]
+  if (!expected || !message.split('\n').includes(`Reviewed-Source: ${commit}`)) {
+    throw new Error('Reviewed master is missing its exact source and upstream receipt')
+  }
+  return expected
+}
+
 export function readReviewedMasterSource(cwd, { configuration, commit, upstream, selections }) {
   if (
     ![configuration, commit, upstream].every((value) => shaPattern.test(value)) ||
