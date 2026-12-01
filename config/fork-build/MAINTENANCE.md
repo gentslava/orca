@@ -3,7 +3,7 @@
 ## Branches and authority
 
 - `stablyai/orca:main` supplies the upstream application.
-- `gentslava/orca:main` mirrors the upstream SHA used in the latest promotion.
+- `gentslava/orca:main` mirrors upstream main. It can be refreshed before the application is composed.
 - `gentslava/orca:master` contains the verified composition plus fork control files. Pull requests for maintenance target this branch. Use an isolated checkout based on its live remote head.
 - [selection.json](selection.json) defines which features the build requires. [Issue 12](https://github.com/gentslava/orca/issues/12) tracks selected PRs across closures and records the last verified, promoted release.
 - [personal-build.yml](../../.github/workflows/personal-build.yml) is the scheduled and manual release entry point. The separate macOS preview workflow is for diagnostics and uploads its result to Actions.
@@ -14,7 +14,7 @@ Read [AGENTS.md](../../AGENTS.md). Work from an isolated control checkout based 
 
 1. **Review issues and PRs first.** Inventory owner PRs and open issues. Compare states and heads with the last source plan and issue 12. Confirm that merged changes appear on upstream main. Review closed PRs for retained behavior and verify the actual behavior of replacements. Check issue links and review which issues still need work.
 2. **Refresh the mirror.** Fetch live upstream main. Fast-forward `origin/main` to the same SHA, using the exact previous main lease and an archive ref in the same atomic push. Verify both remote refs.
-3. **Refresh selected PRs on the new main.** Audit composition and resolve conflicts. Update owned feature PRs when the incompatibility belongs to the PR. Use a reviewed integration ref for foreign PRs or changes needing earlier selected features. Preserve the original authors and recoverable heads. Skip contributions confirmed in upstream.
+3. **Refresh selected PRs on the new main.** Audit composition and resolve conflicts. Refresh an owned feature branch against the new `origin/main` when its diff or dependency needs to change. Use a reviewed integration ref for foreign PRs or changes needing earlier selected features. Preserve the original authors and recoverable heads. Skip contributions confirmed in upstream.
 4. **Compose, package and promote.** Apply each effective selection to fresh upstream in dependency order, then apply the needed compatibility and localization patches. Inspect the complete tree and resolve all blockers. Launch GitHub Actions and follow the run to package verification, promotion and publication. Update issue 12.
 
 ```sh
@@ -75,10 +75,9 @@ A metadata 404 triggers source review. Check `git ls-remote https://github.com/s
 
 When a selected fork or retained head was adapted in a checkout containing other chosen features, record its reviewed `integrationBase` in that source entry. Use the full commit SHA of the tested parent tree and inspect `git diff BASE HEAD` before updating the registry. The planner verifies the base is an ancestor of the frozen head and applies that delta. A conflict returns to review with the same base. The plan still records the head SHA, the reviewed base, and the upstream snapshot.
 
-Use a fresh output directory for each run. These commands run from the configuration checkout and require no application dependencies.
+Use a fresh output directory for each run. These commands run from the configuration checkout and require no application dependencies. Put the output directory on a volume with space for a temporary checkout. Set `FORK_BUILD_REFERENCE` to an existing local Orca clone to reuse its Git objects.
 
 ```sh
-node --test config/fork-build/*.test.mjs
 actionlint .github/workflows/personal-build.yml .github/workflows/fork-preview-macos-arm64.yml
 node config/fork-build/plan.mjs --audit --keep-source --output /tmp/orca-audit
 node config/fork-build/plan.mjs --audit --upstream FULL_UPSTREAM_SHA --output /tmp/orca-historical
