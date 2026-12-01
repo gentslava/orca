@@ -1,13 +1,17 @@
 diff --git a/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-custody.ts b/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-custody.ts
-index 14d15474250687048e8d44677a0d5ffaafbb105e..ee05d4a9acef80f93af4bfd902b977bb8a1df926 100644
+index 14d15474250687048e8d44677a0d5ffaafbb105e..3c46e523f6bfa2676cb2556dbbbc1adc52c020f1 100644
 --- a/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-custody.ts
 +++ b/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-custody.ts
-@@ -3,7 +3,7 @@
+@@ -2,8 +2,10 @@
+ 
  import type { OrchestrationDb } from '../../db/orchestration-db'
  import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
- import type { StructuredMailboxPointerHost } from '../structured-pointer/structured-mailbox-pointer-host-contract'
+-import type { StructuredMailboxPointerHost } from '../structured-pointer/structured-mailbox-pointer-host-contract'
 -import type { StructuredPointerTarget } from '../structured-pointer/structured-mailbox-pointer-delivery'
-+import type { StructuredPointerTarget } from '../structured-pointer/structured-mailbox-pointer-host-contract'
++import type {
++  StructuredMailboxPointerHost,
++  StructuredPointerTarget
++} from '../structured-pointer/structured-mailbox-pointer-host-contract'
  import { structuredMailboxCustody } from '../routing/structured-session-mail-target'
  import { structuredMailWasDeliveredWhole } from './structured-mail-whole'
  import type { JournalMailObservation } from '../../../../native-chat/agent-session-journal/journal-mail-observation'
