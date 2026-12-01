@@ -4415,5 +4415,77 @@
     "patchSha256": "b912f98158d1927908d5191ccf30a10c5e95eed09b55d1c8d913f662e82a5685",
     "resultSha256": "ad715d6228fa581a4d87f6bc44173fe16cd4ac821a5cb00a51f974ae6cfb5bfc",
     "reason": "Preserve explicit command and agent glyphs when the updated worker popover closes after the pointer leaves."
+  },
+  {
+    "path": "src/shared/settings/global-settings-base.ts",
+    "blobs": [
+      "ac8be93d5213d20243dbbb2fbd32e0656d4ca3d6",
+      "4243b9ffcb773f399c0bfc9e167cc7dcab4a7712",
+      "04185c673b4ee5c456a65d0d105a932edf2f060d"
+    ],
+    "patch": "nov30-33369-upstream-update-policy-022f7028-4243b9ff.patch",
+    "patchSha256": "6359bf6d091e54049efb0fb996f5bd1722c4f34d5bf89eff918866d78da523dd",
+    "resultSha256": "8c35993ccf22f2564208b7c36ce08e940755c975340d39b5e139062a9b4f735b",
+    "reason": "Preserve the worker-role settings on the global settings contract alongside the upstream automatic update modes."
+  },
+  {
+    "path": "src/renderer/src/components/settings/agents/agents-search.ts",
+    "blobs": [
+      "c2cd502c01d081c637c09c221253279cb4e52fcc",
+      "bf26d990aee16146e2806c2f3fd78a96f99b1bf9",
+      "ad03616ef76e9fd61746df88211a267e427bf399"
+    ],
+    "patch": "nov30-45437-upstream-update-policy-b9e1373c-bf26d990.patch",
+    "patchSha256": "0cfd1ed684039adba14d0f428d2d56e9b0d60d1745453bc9fed942b86e7ce6cf",
+    "resultSha256": "db4ab2b927890b9eee2bf084ae8d496b1be4825935ce74c4c3819b5e0cd5446b",
+    "reason": "Retain search for Claude flagged-request settings alongside upstream account and agent settings entries."
+  },
+  {
+    "path": "src/main/backend-desktop/backend-desktop-capabilities.ts",
+    "blobs": [
+      "478751677c077c65a149ead51727e34f23612478",
+      "05198ff71c0ace738da7d064affa63c2f583814e",
+      "9fd339e41523279d378c4d70aec4c38087ebe674"
+    ],
+    "patch": "nov30-33371-upstream-backend-broker-87a5b3ab-05198ff7.patch",
+    "patchSha256": "de4d9f7e88b2c0081aac821eaebbfdd400d0ab1cff83024e4260cb252735190e",
+    "resultSha256": "2b0f321909fa390080dfa24915aa76ebab45d0685f8e517c50c134aae89bc4e7",
+    "reason": "Keep per-account usage history and recovery-only requests on the upstream backend broker, preserving frame retirement, RPC limits, and port errors."
+  },
+  {
+    "path": "src/main/backend-desktop/backend-supervisor.ts",
+    "blobs": [
+      "fe857ac80fea1ad9fa2f653f832e2627032b449c",
+      "d080a2fdd1b039b4655dc9e013bfc03a92e02ef9",
+      "4629c45b4961dbbe948fe3a02ac73f7361fd3928"
+    ],
+    "patch": "nov30-33371-upstream-backend-broker-cfd28b95-d080a2fd.patch",
+    "patchSha256": "980eba3b75c46267af3c9fc2aadd6d7bdf293d74e625a1f6d853422ca7a9590c",
+    "resultSha256": "50cd0beac8f7c47a41778925a3e0bc365b1a9489c4eef2b167ca4e43ab12711f",
+    "reason": "Keep per-account usage history and recovery-only requests on the upstream backend broker, preserving frame retirement, RPC limits, and port errors."
+  },
+  {
+    "path": "src/shared/backend/backend-service-contract.ts",
+    "blobs": [
+      "75350976ed1ccfbd7d20efc92091eb27e4a56056",
+      "24018e4c9106df584c3c0f6161008308f22e6d5e",
+      "9eb6b1fd33209701e286ad4daec80a9b88de349d"
+    ],
+    "patch": "nov30-33371-upstream-backend-broker-241201c4-24018e4c.patch",
+    "patchSha256": "705cc926aae760cd4f106f874d54d062a01556737f7a98b258b951d6de41f9bf",
+    "resultSha256": "0ae9b207ad55e37f869cb05ccdd662868017aee067fa1a200ebcfd8c44a24733",
+    "reason": "Keep per-account usage history and recovery-only requests on the upstream backend broker, preserving frame retirement, RPC limits, and port errors."
+  },
+  {
+    "path": "config/scripts/test-runtime/sqlite-admission/vitest-node-runtime-files.mjs",
+    "blobs": [
+      "90995b6e7afd546791962a7c413abba33726254a",
+      "ab411914cf8b5ab79af58a0e2d374a356b53e5b8",
+      "fe7512daf34e41871418451a44109d8487a041bf"
+    ],
+    "patch": "nov30-38963-keep-node-background-test-94aa51a3-ab411914.patch",
+    "patchSha256": "254e950be8cafb8dca457b316634fd442ab75fa310edeb0cf08c2858735133ff",
+    "resultSha256": "9012fffe49ee319a9cf0e172f12aa680cd83dcfd06198043f39d5a555ff79af8",
+    "reason": "Keep the Claude background task contract test on Node after upstream deletes its obsolete worktree slot queue."
   }
 ]
