@@ -4583,5 +4583,29 @@
     "patchSha256": "929b5d50c816739c399f689f3849549a8c1a216c2b4b5367ca8c45b0daf7ce65",
     "resultSha256": "05bc845e871facdede311d3a589a6562272288c7eedcdfe74e500701a9d0fd53",
     "reason": "Keep Claude background tasks and task controls on the persistent chat surface alongside retained transcript navigation."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/conversation/slots/use-native-chat-transcript-slots.ts",
+    "blobs": [
+      "2043938b130e68586a4774b715c74b29933bb564",
+      "0c255f2b6d686350d007551ab8b63d9de671d0a8",
+      "85df2d04369dbdd338b08cb1576be0ed442faf51"
+    ],
+    "patch": "nov30-33576-current-auth-recovery-2f5bdb8a-0c255f2b.patch",
+    "patchSha256": "cb688b4023d70ac16071794df455eef98134c46c0f783dd480b946f407cdc908",
+    "resultSha256": "b4b8eb593846e3c9b9d959e269772535309a17a501b952c49145f238a4d2f584",
+    "reason": "Keep retained transcripts visible while honoring turn-scoped upstream Antigravity sign-in recovery."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "0252ae9348c559cccb5a41db13b1e08e21b9bfce",
+      "1a8fd53d7ebd91a59f31b17a170b3dd8ecc1f7db",
+      "ed28a7ffcd5b5b8659d3f746b8e79ac5ff135a4a"
+    ],
+    "patch": "nov30-34895-current-auth-recovery-1d7a4539-1a8fd53d.patch",
+    "patchSha256": "48277799cc3f1e2cf5e39d096347c1de366e28e26d6652e9c9f5b615b89acc67",
+    "resultSha256": "725899ef134664c3bd9d4887d86c2f27edf2f7d9c63b00490472ce7925f3d3a4",
+    "reason": "Retain new Antigravity failure detection in the composed window-level session and shared start-failure reader."
   }
 ]

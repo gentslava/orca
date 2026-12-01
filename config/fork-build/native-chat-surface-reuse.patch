@@ -87,3 +87,16 @@ index 39a5a07152..d64636debd 100644
 +  useNativeChatLaunchDraftAdoption({ ...launch, draft, setDraft, setCaret: caretState.setCaret })
 +  return { draftState, ...caretState }
  }
+diff --git a/src/renderer/src/components/native-chat/messages/notices/use-structured-agent-session-start-failure-facts.ts b/src/renderer/src/components/native-chat/messages/notices/use-structured-agent-session-start-failure-facts.ts
+index 29197b28ee..0a4c400fbd 100644
+--- a/src/renderer/src/components/native-chat/messages/notices/use-structured-agent-session-start-failure-facts.ts
++++ b/src/renderer/src/components/native-chat/messages/notices/use-structured-agent-session-start-failure-facts.ts
+@@ -60,7 +60,7 @@
+     )
+   return useStructuredAgentSessionStartFailureFacts(
+     session.journalItems,
+-    needed || agent === 'claude',
++    needed || agent === 'claude' || agent === 'antigravity',
+     session.submissions
+   )
+ }
