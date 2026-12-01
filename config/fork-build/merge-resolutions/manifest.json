@@ -4115,5 +4115,53 @@
     "patchSha256": "d1bf39dbcf034e1e67dca0d49e337cb1ebb8ff3b4660c93af0c38c5774b3fa8a",
     "resultSha256": "deeab9caad338ec4c116cbcc55b19e8c4a6308516239d5c92eaabfbcbdd3a6cd",
     "reason": "Keep both quota RPCs on the generated catalog that already contains upstream folder archive trust and the selected background-task route."
+  },
+  {
+    "path": "src/shared/agent-session/agent-session-wire.ts",
+    "blobs": [
+      "bf87af41c0754facc922e3633e7edce05f55b1b7",
+      "bceb8b953fb7fadef416ad4ebb816654f66d1018",
+      "b554c957c942d9f4feaa63781dde2be73494ed83"
+    ],
+    "patch": "nov30-33395-stream-model-catalog-83756131-bceb8b95.patch",
+    "patchSha256": "63ba3edf2b39c2abd4a3469bd7491338e419a3b6e40bf73f70b2b5e8c67634a7",
+    "resultSha256": "81a7af90026c7588c4ff0c99162b28d12b29e637ab403fa669dae212a393893e",
+    "reason": "Keep the selected Default model status field and move catalog evidence to upstream’s extracted model catalog module."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "0252ae9348c559cccb5a41db13b1e08e21b9bfce",
+      "d7592b6cc2e416c71be993aae4b6ef3a2fa86e4d",
+      "ed28a7ffcd5b5b8659d3f746b8e79ac5ff135a4a"
+    ],
+    "patch": "nov30-34895-stream-child-navigation-1d7a4539-d7592b6c.patch",
+    "patchSha256": "4ef77bcae9544d8dc139257de0270256b1325639b50cb0bb110d84b74382ea5f",
+    "resultSha256": "708649422adb5fd88a74adf8d26538a306b59be1bfa7a46c0ea820c947455269",
+    "reason": "Retain child navigation, parent isolation, and the usage dock while using the upstream controller hook and its parent refs."
+  },
+  {
+    "path": "src/main/claude/structured/claude-structured-session-state.ts",
+    "blobs": [
+      "6519a31fcb948abc8a97324f0d693b036d3c4c60",
+      "b72aac691ac3ad5d5e38785be8ae5c171d76d4fc",
+      "630cc1b145f24b5d90700ab168a7236d0970984a"
+    ],
+    "patch": "nov30-38963-stream-foreground-tasks-ce34fea9-b72aac69.patch",
+    "patchSha256": "23a389f699c62f3b03a0d4bce11ecb99b4a5c1c4c292938f3e3b9876bb94d363",
+    "resultSha256": "28efcb7660f3535265762849ce9e6c168e3a9c61476f24444d7b8ad420266eef",
+    "reason": "Retain foreground task controls and Claude resume callbacks alongside the extracted controller and Claude dispatch types."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "6997fe5097e28bdac5f997a31cbca57f9d3b0eae",
+      "487486e805c6a8af9319ee558b67701fa23abf62",
+      "c6ab8d0fa7b0293b5d344ed8be19409076e43bae"
+    ],
+    "patch": "nov30-38963-stream-foreground-tasks-1d7a4539-487486e8.patch",
+    "patchSha256": "22bbdf0b370412ff87fe5fff2db827d546252e9fd0ff9eb4f19ea61c1d810de6",
+    "resultSha256": "a0f5b81d7d87495739e072df8eaaf53057fe3d4d656932597ab54763c47522eb",
+    "reason": "Retain foreground task controls and Claude resume callbacks alongside the extracted controller and Claude dispatch types."
   }
 ]
