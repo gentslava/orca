@@ -70,7 +70,6 @@ export function useHostScreenController({
     useHostProtocolGates()
   const storedHost = peekStoredHost(hostId)
   const state = useHostScreenState(hostId, storedHost)
-  const settings = useHostViewSettings({ client, connState, state })
   const connectionVerdict = classifyConnection(
     {
       state: connState,
@@ -95,6 +94,13 @@ export function useHostScreenController({
     sidebarFeed?.feed.kind === 'ready'
       ? (sidebarFeed.feed.domains.projectCatalog ?? state.servedProjectSections)
       : state.servedProjectSections
+  const settings = useHostViewSettings({
+    client,
+    connState,
+    state,
+    hostCapabilities,
+    projectCatalog
+  })
   // The host's botsChanged re-reads its own bots; a reconnect or the foreground, every host's.
   const [botsChangeKeys, noteBotsChanged] = useReducer(
     (keys: Record<BotsChangeScope, number>, scope: BotsChangeScope) => ({
@@ -137,6 +143,7 @@ export function useHostScreenController({
     connState,
     embedded,
     fetchWorktrees: catalog.fetchWorktrees,
+    projectCatalog,
     forgetHostClient,
     hostCapabilities,
     hostId,
