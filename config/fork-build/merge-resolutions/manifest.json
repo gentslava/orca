@@ -4187,5 +4187,29 @@
     "patchSha256": "24d3acbb52766ab55ab4b600877ffb1f085e4b7dd10c1a0b04da8d8214a2f020",
     "resultSha256": "4ba2c1319e7c6b9180a16acd5511b6564261afcb872b12dd378e6dceedd18baf",
     "reason": "Keep the four new bot offer strings in the mobile boot catalog while using shared fallbacks for older start-failure entries."
+  },
+  {
+    "path": "src/main/ai-vault/structured-sessions/structured-session-ownership.ts",
+    "blobs": [
+      "5d4553b163abb8945eccb19cd33a2c1d1bf57b99",
+      "d149507d72ac8656ea922803ad574574cf7562cc",
+      "cfaae658e3a449b3772b517ebc107277d778c382"
+    ],
+    "patch": "nov30-33361-ai-vault-redaction-3270520d-d149507d.patch",
+    "patchSha256": "12572963e0dc24614f928740835b5b83e9c020eae3809bcc7ef5c75cea7e6cde",
+    "resultSha256": "59747b4f2804d83d64ec229262753734daee49f6b736234836ecc4d98f897c71",
+    "reason": "Keep selected durable chat ownership and account projection with upstream redaction and deleted-journal filtering."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/markdown/NativeChatMarkdown.tsx",
+    "blobs": [
+      "59a01f4369edc9ba9eaa608ef8ca1d2f96f2498b",
+      "daeb0f892be3aa6e4a25557ea47c1e6cecafa5a9",
+      "9754f137b2404897114e94a0b987a09b80e70f9a"
+    ],
+    "patch": "nov30-49658-safe-markdown-images-0bdd3925-daeb0f89.patch",
+    "patchSha256": "db20c038b0c77a80514345c08b18b954d484c951d3036d1ba04539788016c130",
+    "resultSha256": "3d773145f2f0c5b012615d57088d49735a74e8aadb7f9882bc8ec16d39ffa92e",
+    "reason": "Preserve Codex file citations under the upstream Markdown image opt-out for terminal question cards."
   }
 ]
