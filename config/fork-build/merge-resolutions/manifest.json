@@ -4619,5 +4619,17 @@
     "patchSha256": "f88296504b56736b29c790066d30e83051fbe6ae76e65242bb97ba422bab424f",
     "resultSha256": "2b7b65f48a41dc6e438d5a716bc59d99654a9796c3c1474def1e594b171ac0b9",
     "reason": "Keep the opt-in compact reset countdown alongside upstream model-pool labels."
+  },
+  {
+    "path": "src/renderer/src/components/settings/agents/agents-search.ts",
+    "blobs": [
+      "c2cd502c01d081c637c09c221253279cb4e52fcc",
+      "7799d5fa95cc76ad0ba49c3bc8f4612589ae0815",
+      "ad03616ef76e9fd61746df88211a267e427bf399"
+    ],
+    "patch": "nov30-45437-native-default-agent-search-b9e1373c-7799d5fa.patch",
+    "patchSha256": "fa94332de29136d2dd19288729d17e70df903f7c19a76ca6594a5ac67801f27b",
+    "resultSha256": "c7802f387ef702efe8874ae01e31e8188ff7b220f3cf556aef38f724b7eb80dd",
+    "reason": "Keep Claude flagged-request search together with the upstream Default agent and history controls."
   }
 ]
