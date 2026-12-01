@@ -82,7 +82,7 @@ index 907695f97c1ad1da073efe9477eafcc146891086..37c51cc9fd9bd262c9f2f85f1724291e
      const runCommand = options.runCommand ?? runProcess
 diff --git a/src/main/rate-limits/providers/antigravity/antigravity-usage-host-program.ts b/src/main/rate-limits/providers/antigravity/antigravity-usage-host-program.ts
 new file mode 100644
-index 0000000000..7f8fee21075ff93a262cb0bc7596741630010f30
+index 0000000000..7106a665bcb66a6b73cc40363da9309555ab2e89
 --- /dev/null
 +++ b/src/main/rate-limits/providers/antigravity/antigravity-usage-host-program.ts
 @@ -0,0 +1,72 @@
@@ -140,7 +140,7 @@ index 0000000000..7f8fee21075ff93a262cb0bc7596741630010f30
 +  if (!program) {
 +    return { kind: 'missing' } as const
 +  }
-+  const presence = envSelectsAgyAdcAuth(env)
++  const presence = envSelectsAgyAdcAuth(launchEnv)
 +    ? 'present'
 +    : await (options.credentialPresence ?? agyCredentialPresence)(homePath)
 +  if (presence === 'present') {
