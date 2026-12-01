@@ -1,3 +1,9 @@
+import {
+  projectHostNotificationSettings,
+  projectHostDisplayLabels,
+  projectVoiceSettings
+} from './runtime-client-setting-projections'
+import { EmployeeEntrySettings } from './employee-entry-settings'
 import { publishedLegacyChatPermissionMode } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { getClaudeAgentViewService } from '../../../claude/agent-view/agent-view-service'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
@@ -13,7 +19,6 @@ import { haveSameDisabledTuiAgents } from '../../../../shared/agent-launch/catal
 import { normalizeSourceControlGroupOrder } from '../../../../shared/source-control/listing/source-control-group-order'
 import { applyNativeChatSessionOptionSettingsMutation } from '../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
 import type { NativeChatSessionOptionSettingsMutation } from '../../../../shared/native-chat/input/native-chat-session-options'
-import { getHostDisplayLabelOverrides } from '../../../../shared/execution-host/host-setting-overrides'
 import { getSettingsFocusedExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { getDefaultWorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { nativeChatQueueFollowUps } from '../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
@@ -38,22 +43,16 @@ import { agentLaunchSettingsRollbackUpdates } from '../../terminal/launch/agent-
 import type {
   RuntimeClientSettings,
   RuntimeClientSettingsUpdate,
-  RuntimeHostDisplayLabelOverrides
+  RuntimeSharingServicePresence
 } from './runtime-client-settings-shape'
 import { normalizeNewTabMenuLayout } from '../../../../shared/new-tab-menu/new-tab-menu-layout'
 import { hostNativeChatDefaults } from '../../../../shared/native-chat/settings/native-chat-providers'
 import { getDefaultNotificationSettings } from '../../../../shared/notifications/notification-settings-defaults'
-import type { NotificationSettings } from '../../../../shared/notifications/notification-settings-types'
 import { projectSourceControlLaunchRecipes } from './runtime-client-source-control-ai-projection'
 import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
 
-/** Which Orca cloud services this host registered; headless hosts register none. */
-export type RuntimeSharingServicePresence = {
-  artifacts(): boolean
-  skills(): boolean
-}
-
 export class RuntimeClientSettingsController {
+  private readonly employeeEntryState = new EmployeeEntrySettings()
   private reconciliationGeneration = 0
   private reconciliationTail: Promise<void> = Promise.resolve()
 
@@ -76,6 +75,7 @@ export class RuntimeClientSettingsController {
     const launchProfile = composeAgentLaunchProfile(settings, process.platform)
     return {
       ...projectHostOwnedSettings(settings),
+      employeeEntry: this.employeeEntryState.project(settings.employeeEntry),
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
       newWorkspaceSetupOnly: false,
       disabledTuiAgents: settings.disabledTuiAgents ?? [],
@@ -128,13 +128,8 @@ export class RuntimeClientSettingsController {
         ? {}
         : { agentSkillSharingEnabled: isAgentSkillSharingEnabled(settings) }),
       machineName: settings.machineName ?? '',
-      // A paired browser dictates through this host, which refuses unless these allow it.
-      voice: {
-        enabled: settings.voice?.enabled === true,
-        sttModel: settings.voice?.sttModel ?? ''
-      },
+      voice: projectVoiceSettings(settings.voice),
       nativeChatPermissionMode: publishedLegacyChatPermissionMode(settings),
-      // Mirror the host preference; delivery still depends on queue capability.
       nativeChatQueueFollowUps: nativeChatQueueFollowUps(settings),
       // Resolved, so a phone can tell a reported value from an older host's absence.
       nativeChatCiResultLines: nativeChatShowsCiResultLines(settings),
@@ -144,11 +139,7 @@ export class RuntimeClientSettingsController {
       // the agent saved for each one as the desktop does. Absent on older hosts.
       sourceControlAi: projectSourceControlLaunchRecipes(settings),
       nativeChatDefaults: hostNativeChatDefaults(settings, this.isHeadless()),
-      hostSettingOverrides: Object.fromEntries(
-        [
-          ...getHostDisplayLabelOverrides({ hostSettingOverrides: settings.hostSettingOverrides })
-        ].map(([hostId, displayLabel]) => [hostId, { displayLabel }])
-      ) as RuntimeHostDisplayLabelOverrides
+      hostSettingOverrides: projectHostDisplayLabels(settings)
     }
   }
 
@@ -156,9 +147,21 @@ export class RuntimeClientSettingsController {
     if (!this.store?.getSettings || !this.store.updateSettings) {
       throw new Error('runtime_unavailable')
     }
+    if (updates.employeeEntry !== undefined) {
+      await this.employeeEntryState.update(this.store, updates.employeeEntry)
+      if (Object.keys(updates).length === 1) {
+        return this.get()
+      }
+    }
     const beforeSettings = this.store.getSettings()
     const before = beforeSettings.agentStatusHooksEnabled !== false
-    const { agentDefaultArgs, agentDefaultEnv, hostNotifications, ...otherUpdates } = updates
+    const {
+      employeeEntry: _employeeEntry,
+      agentDefaultArgs,
+      agentDefaultEnv,
+      hostNotifications,
+      ...otherUpdates
+    } = updates
     // Legacy clients can select an agent or a shell, but cannot select None.
     this.store.updateSettings(
       {
@@ -320,11 +323,4 @@ export class RuntimeClientSettingsController {
     this.reconciliationTail = reconciliation.catch(() => {})
     return reconciliation
   }
-}
-
-function projectHostNotificationSettings(
-  settings: NotificationSettings = getDefaultNotificationSettings()
-): RuntimeClientSettings['hostNotifications'] {
-  const { enabled, agentTaskComplete, agentNeedsInput, terminalBell } = settings
-  return { enabled, agentTaskComplete, agentNeedsInput, terminalBell }
 }

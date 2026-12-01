@@ -1,3 +1,4 @@
+import { EMPLOYEE_ENTRY_COMMAND_SPECS } from './employee-entry'
 import type { CommandSpec } from '../discovery/command-spec'
 import { ACCOUNT_COMMAND_SPECS } from './account'
 import { AUTH_COMMAND_SPECS } from './auth'
@@ -51,6 +52,7 @@ import { MCP_COMMAND_SPECS } from './mcp'
 
 export const COMMAND_SPECS: CommandSpec[] = [
   ...CORE_COMMAND_SPECS,
+  ...EMPLOYEE_ENTRY_COMMAND_SPECS,
   ...REFERENCE_COMMAND_SPECS,
   ...ARTIFACT_COMMAND_SPECS,
   ...ACCOUNT_COMMAND_SPECS,

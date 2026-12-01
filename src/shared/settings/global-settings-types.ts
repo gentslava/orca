@@ -28,6 +28,7 @@ import type {
 import type { NotificationSettings } from '../notifications/notification-settings-types'
 import type { CtrlTabOrderMode } from '../workspace-layout/tab-groups/tab-types'
 import type { TerminalQuickCommand } from '../terminal/quick-commands/terminal-quick-command-types'
+import type { EmployeeEntry } from '../employee-entry/employee-entry'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import type {
   AgentDashboardMode,
@@ -46,6 +47,7 @@ import type { WorktreeVisibilityDefaults } from '../repository/repo-types'
 export type MiniMaxEndpoint = 'overseas' | 'cn'
 
 export type GlobalSettings = GlobalSettingsBase & {
+  employeeEntry?: EmployeeEntry
   workspaceDir: string
   /** Host-owned defaults used when a repository has no explicit visibility override. */
   worktreeVisibilityDefaults?: WorktreeVisibilityDefaults

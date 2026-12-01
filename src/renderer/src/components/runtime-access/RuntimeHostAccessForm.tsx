@@ -23,6 +23,7 @@ const HEADLESS_SERVE_COMMAND = 'orca serve --pairing-address <address>'
 const NO_TAKEN_NAMES: readonly { name: string }[] = []
 
 type RuntimeHostAccessFormProps = {
+  purpose?: 'server' | 'company-assistant'
   name: string
   /** Names already in use, so the blank-name default shown matches what will be saved. */
   takenNames?: readonly { name: string }[]
@@ -36,6 +37,7 @@ type RuntimeHostAccessFormProps = {
 }
 
 export function RuntimeHostAccessForm({
+  purpose = 'server',
   name,
   takenNames = NO_TAKEN_NAMES,
   accessLink,
@@ -204,15 +206,17 @@ export function RuntimeHostAccessForm({
         />
       ) : null}
 
-      <p className="text-xs text-muted-foreground">
-        {t(
-          'auto.components.settings.RuntimeHostAccessForm.headlessHelpPrefix',
-          'Running Orca without a window? On that computer, run'
-        )}{' '}
-        <code className="whitespace-nowrap rounded bg-muted px-1 py-0.5 font-mono text-2xs text-foreground">
-          {HEADLESS_SERVE_COMMAND}
-        </code>
-      </p>
+      {purpose === 'server' ? (
+        <p className="text-xs text-muted-foreground">
+          {t(
+            'auto.components.settings.RuntimeHostAccessForm.headlessHelpPrefix',
+            'Running Orca without a window? On that computer, run'
+          )}{' '}
+          <code className="whitespace-nowrap rounded bg-muted px-1 py-0.5 font-mono text-2xs text-foreground">
+            {HEADLESS_SERVE_COMMAND}
+          </code>
+        </p>
+      ) : null}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={busy}>
@@ -220,12 +224,14 @@ export function RuntimeHostAccessForm({
         </Button>
         <Button type="submit" size="sm" disabled={!canSubmit}>
           {busy ? <Loader2 className="animate-spin" /> : <Plus />}
-          {tunnelOverrideEnabled
-            ? t(
-                'auto.components.settings.RuntimeHostAccessForm.addServerWithTunnel',
-                'Add via tunnel'
-              )
-            : t('auto.components.settings.RuntimeHostAccessForm.addServer', 'Add server')}
+          {purpose === 'company-assistant'
+            ? t('employeeEntry.connect', 'Open company assistant')
+            : tunnelOverrideEnabled
+              ? t(
+                  'auto.components.settings.RuntimeHostAccessForm.addServerWithTunnel',
+                  'Add via tunnel'
+                )
+              : t('auto.components.settings.RuntimeHostAccessForm.addServer', 'Add server')}
         </Button>
       </div>
     </form>

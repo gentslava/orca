@@ -10,6 +10,7 @@ import { defaultServerNameForAccessLink } from '../../../../../../shared/remote-
 import { forgetCachedRuntimeHostDetails } from './use-runtime-environment-catalog'
 import type { RuntimeHostAccessFailure } from '../../../runtime-access/RuntimeHostAccessFailureAlert'
 import { warnWslHostServerStop } from '../../../sidebar/host-lifecycle/wsl-host-removal'
+import { openCompanyAssistant } from '@/components/employee-entry/employee-entry-actions'
 
 type RuntimeEnvironmentMutationActionParams = {
   settings: GlobalSettings
@@ -105,15 +106,20 @@ export function useRuntimeEnvironmentMutationActions({
           await loadEnvironments()
           return
         }
-      } else if (!result.updatedExisting) {
-        if (mountedRef.current) {
-          toast.success(
-            t(
-              'auto.components.settings.RuntimeEnvironmentsPane.connectedNewProjectsHint',
-              'Connected to {{value0}}. To create new projects there by default, choose it under New projects open on.',
-              { value0: result.environment.name }
+      } else {
+        const employeeEntry = await openCompanyAssistant(result.environment.id)
+        if (employeeEntry.kind === 'opened') {
+          useAppStore.getState().closeSettingsPage()
+        } else if (employeeEntry.kind === 'none' && !result.updatedExisting) {
+          if (mountedRef.current) {
+            toast.success(
+              t(
+                'auto.components.settings.RuntimeEnvironmentsPane.connectedNewProjectsHint',
+                'Connected to {{value0}}. To create new projects there by default, choose it under New projects open on.',
+                { value0: result.environment.name }
+              )
             )
-          )
+          }
         }
       }
       if (mountedRef.current) {
