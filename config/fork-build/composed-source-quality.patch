@@ -2958,3 +2958,22 @@ index 20ec9591d735a5b9c533fa77b596d265bd0616d6..87bd2a16e4b3b2b53c4b2519636dfdd0
                  subagentRoster={roster}
                  journalItems={journal?.items}
                  journalSubmissions={journal?.submissions}
+diff --git a/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx b/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
+index 049b0e24de648f171c8577dc36613c0cce488f36..e3990d43c4fa0f8edc38fdd031bf19b7a5f2e5fe 100644
+--- a/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
++++ b/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
+@@ -126,13 +126,13 @@
+   const { result } = renderHook(
+     () =>
+       useNativeChatTranscriptSlots({
++        scopeKey: 'usage-limit-notice-test',
+         messages,
+         turnKeys: messages.map(() => undefined),
+         liveTurnKey: undefined,
+         receipts: new Map(),
+         turnStatuses: { active: null, completedByTurn: {} },
+         turnDiffs: new Map(),
+-        expandedTurnKeys: new Set(),
+         isWorking: false,
+         lifecycleWorking: false,
+         line: { tailRow: null, thinking: false }
