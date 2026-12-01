@@ -42,10 +42,10 @@ index b413e0a86319aa45571dd0819f20f38f07fcd4f0..7595f6df1cc35b74504c171d14534dcc
    const rpc = new RpcDispatcher({
 diff --git a/src/main/runtime/rpc/server/runtime-rpc-mobile-ws-test-harness.ts b/src/main/runtime/rpc/server/runtime-rpc-mobile-ws-test-harness.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..ff64eeba7cc1f6def1cfa0bb802a2614e4201f00
+index 0000000000000000000000000000000000000000..ceb54d3a326b94090172131f2120373287f9ef57
 --- /dev/null
 +++ b/src/main/runtime/rpc/server/runtime-rpc-mobile-ws-test-harness.ts
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,149 @@
 +import { expect } from 'vitest'
 +import WebSocket from 'ws'
 +import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
@@ -158,8 +158,13 @@ index 0000000000000000000000000000000000000000..ff64eeba7cc1f6def1cfa0bb802a2614
 +      typeof data === 'string' ? data : data.toString('utf-8'),
 +      session.sharedKey
 +    )
-+    expect(decrypted).toBeTruthy()
-+    const response = JSON.parse(decrypted!) as Record<string, unknown>
++    if (!decrypted) {
++      throw new Error('Fixture received an unreadable RPC reply')
++    }
++    const response: unknown = JSON.parse(decrypted)
++    if (!response || typeof response !== 'object' || !('id' in response)) {
++      throw new Error('Fixture received an invalid RPC reply')
++    }
 +    const waiterIndex = waiters.findIndex(
 +      (waiter) => response.id === waiter.id && waiter.predicate(response)
 +    )
