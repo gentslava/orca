@@ -4415,5 +4415,29 @@
     "patchSha256": "b912f98158d1927908d5191ccf30a10c5e95eed09b55d1c8d913f662e82a5685",
     "resultSha256": "ad715d6228fa581a4d87f6bc44173fe16cd4ac821a5cb00a51f974ae6cfb5bfc",
     "reason": "Preserve explicit command and agent glyphs when the updated worker popover closes after the pointer leaves."
+  },
+  {
+    "path": "src/shared/settings/global-settings-base.ts",
+    "blobs": [
+      "ac8be93d5213d20243dbbb2fbd32e0656d4ca3d6",
+      "4243b9ffcb773f399c0bfc9e167cc7dcab4a7712",
+      "04185c673b4ee5c456a65d0d105a932edf2f060d"
+    ],
+    "patch": "nov30-33369-upstream-update-policy-022f7028-4243b9ff.patch",
+    "patchSha256": "6359bf6d091e54049efb0fb996f5bd1722c4f34d5bf89eff918866d78da523dd",
+    "resultSha256": "8c35993ccf22f2564208b7c36ce08e940755c975340d39b5e139062a9b4f735b",
+    "reason": "Preserve the worker-role settings on the global settings contract alongside the upstream automatic update modes."
+  },
+  {
+    "path": "src/renderer/src/components/settings/agents/agents-search.ts",
+    "blobs": [
+      "c2cd502c01d081c637c09c221253279cb4e52fcc",
+      "bf26d990aee16146e2806c2f3fd78a96f99b1bf9",
+      "ad03616ef76e9fd61746df88211a267e427bf399"
+    ],
+    "patch": "nov30-45437-upstream-update-policy-b9e1373c-bf26d990.patch",
+    "patchSha256": "0cfd1ed684039adba14d0f428d2d56e9b0d60d1745453bc9fed942b86e7ce6cf",
+    "resultSha256": "db4ab2b927890b9eee2bf084ae8d496b1be4825935ce74c4c3819b5e0cd5446b",
+    "reason": "Retain search for Claude flagged-request settings alongside upstream account and agent settings entries."
   }
 ]
