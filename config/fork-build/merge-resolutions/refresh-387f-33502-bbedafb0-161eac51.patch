@@ -1,0 +1,33 @@
+diff --git a/mobile/src/host-screen/use-host-screen-controller.ts b/mobile/src/host-screen/use-host-screen-controller.ts
+--- a/mobile/src/host-screen/use-host-screen-controller.ts
++++ b/mobile/src/host-screen/use-host-screen-controller.ts
+@@ -70,7 +70,6 @@
+     useHostProtocolGates()
+   const storedHost = peekStoredHost(hostId)
+   const state = useHostScreenState(hostId, storedHost)
+-  const settings = useHostViewSettings({ client, connState, state })
+   const connectionVerdict = classifyConnection(
+     {
+       state: connState,
+@@ -95,6 +94,13 @@
+     sidebarFeed?.feed.kind === 'ready'
+       ? (sidebarFeed.feed.domains.projectCatalog ?? state.servedProjectSections)
+       : state.servedProjectSections
++  const settings = useHostViewSettings({
++    client,
++    connState,
++    state,
++    hostCapabilities,
++    projectCatalog
++  })
+   // The host's botsChanged re-reads its own bots; a reconnect or the foreground, every host's.
+   const [botsChangeKeys, noteBotsChanged] = useReducer(
+     (keys: Record<BotsChangeScope, number>, scope: BotsChangeScope) => ({
+@@ -131,6 +137,7 @@
+     connState,
+     embedded,
+     fetchWorktrees: catalog.fetchWorktrees,
++    projectCatalog,
+     forgetHostClient,
+     hostCapabilities,
+     hostId,
