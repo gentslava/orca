@@ -10,7 +10,7 @@
 
 ## Start an update
 
-Read [AGENTS.md](../../AGENTS.md). Work from an isolated control checkout based on live fork master. Record the live upstream main, fork main and fork master SHAs and the last successful release from issue 12. Use Node 24 and the committed package manager for any diagnostics.
+Read [AGENTS.md](../../AGENTS.md) and the [fork update skill](skills/orca-fork-update/SKILL.md). Work from an isolated control checkout based on live fork master. Record the live upstream main, fork main and fork master SHAs and the last successful release from issue 12. Use Node 24 and the committed package manager for any diagnostics.
 
 1. **Review issues and PRs first.** Inventory owner PRs and open issues. Compare states and heads with the last source plan and issue 12. Confirm that merged changes appear on upstream main. Review closed PRs for retained behavior and verify the actual behavior of replacements. Check issue links and review which issues still need work.
 2. **Refresh the mirror.** Fetch live upstream main. Fast-forward `origin/main` to the same SHA, using the exact previous main lease and an archive ref in the same atomic push. Verify both remote refs.
