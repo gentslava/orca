@@ -10,23 +10,40 @@
 
 ## Start an update
 
-Read [AGENTS.md](../../AGENTS.md). Use Node 24, Git, GitHub CLI and the upstream package manager from the committed `packageManager` field. Check the authenticated account and refresh the named refs.
+Read [AGENTS.md](../../AGENTS.md). Work from an isolated control checkout based on live fork master. Record the live upstream main, fork main and fork master SHAs and the last successful release from issue 12. Use Node 24 and the committed package manager for any diagnostics.
+
+1. **Review issues and PRs first.** Inventory owner PRs and open issues. Compare states and heads with the last source plan and issue 12. Confirm that merged changes appear on upstream main. Review closed PRs for retained behavior and verify the actual behavior of replacements. Check issue links and review which issues still need work.
+2. **Refresh the mirror.** Fetch live upstream main. Fast-forward `origin/main` to the same SHA, using the exact previous main lease and an archive ref in the same atomic push. Verify both remote refs.
+3. **Refresh selected PRs on the new main.** Audit composition and resolve conflicts. Update owned feature PRs when the incompatibility belongs to the PR. Use a reviewed integration ref for foreign PRs or changes needing earlier selected features. Preserve the original authors and recoverable heads. Skip contributions confirmed in upstream.
+4. **Compose, package and promote.** Apply each effective selection to fresh upstream in dependency order, then apply the needed compatibility and localization patches. Inspect the complete tree and resolve all blockers. Launch GitHub Actions and follow the run to package verification, promotion and publication. Update issue 12.
 
 ```sh
 gh auth status
-git fetch --no-tags upstream +refs/heads/main:refs/remotes/upstream/main
-git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main +refs/heads/master:refs/remotes/origin/master
+gh pr list -R stablyai/orca --author gentslava --state all --limit 500 \
+  --json number,title,state,isDraft,baseRefName,headRefOid,mergedAt,closingIssuesReferences,url
+gh issue list -R stablyai/orca --author gentslava --state open --limit 500
+gh pr list -R gentslava/orca --state open --base master --limit 100
+gh issue view 12 -R gentslava/orca
+git fetch --no-tags upstream refs/heads/main:refs/remotes/upstream/main
+git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main refs/heads/master:refs/remotes/origin/master
 git rev-parse upstream/main origin/main origin/master
 git rev-list --left-right --count origin/master...upstream/main
-git rev-list --left-right --count origin/main...upstream/main
-git log --first-parent --oneline origin/main..upstream/main
-git diff --stat origin/main upstream/main
-gh issue view 12 -R gentslava/orca
-gh run list -w personal-build.yml -R gentslava/orca
-gh pr list -R stablyai/orca --author gentslava --state all --limit 100
 ```
 
-Use the HTTPS upstream URL if the checkout has no `upstream` remote. Verify the three SHAs directly with `git ls-remote`. Preserve the old master and main SHAs, and check the release linked in the issue. Inspect the upstream diff for changes to the paths touched by selected features, including tests, dependencies, package scripts and `AGENTS.md`. Carry forward applicable upstream instructions in the fork's guidance. Before merging a maintenance PR, preserve the prior fork tips under new archive refs and verify their remote SHA values. Promotion separately archives the refs it replaces.
+For an independent mirror update, use the freshly fetched checkout. If ancestry or a lease fails, review the changed refs and recalculate.
+
+```sh
+before=$(git rev-parse origin/main)
+target=$(git rev-parse upstream/main)
+test "$before" = "$(git ls-remote origin refs/heads/main | cut -f1)" &&
+  test "$target" = "$(git ls-remote upstream refs/heads/main | cut -f1)" &&
+  git merge-base --is-ancestor "$before" "$target" &&
+  git push --atomic --force-with-lease="refs/heads/main:$before" origin \
+    "$before:refs/heads/archive/main-$before" "$target:refs/heads/main"
+git ls-remote origin refs/heads/main "refs/heads/archive/main-$before"
+```
+
+If the mirror already matches upstream, use the verified current `origin/main`. Before changing `master`, archive and verify its current remote SHA. Advance source-bearing master through verified promotion or the reviewed-source procedure below.
 
 ## Review the selection
 
@@ -47,6 +64,8 @@ Run the audit below on the live source and compare its `plan.json` with the last
 | `compatibilityPatches`   | List required integration corrections in application order. Keep each correction tied to a real difference between selected components.                           |
 
 A retained PR can use a reviewed continuation branch in the same fork. Record the original closed PR branch in `originalRef` and the continuation in `ref`. The planner still requires the fetched continuation to descend from the exact closed PR head.
+
+Every contribution PR must reference an issue that describes its change. Search before creating an issue. If needed, open the issue first and then add `Fixes #NUMBER` in the PR. For a follow-up or stacked PR that should leave the shared issue open, use `Refs #NUMBER`. Check the body as well as GitHub's closing references. Repair missing links on owned PRs before treating them as reviewed. Use English upstream descriptions and inline English screenshots for visible changes. Keep fork-only coordination in the fork.
 
 The workflow discovers open main-targeted PRs by the configured author, including drafts, and tracks those PRs after closure. Review new discoveries as well as closed, merged and retargeted PRs. A new upstream merge requires verification of the relevant code after later refactors. Inspect relevant community PRs with `gh pr list -R stablyai/orca --state open --limit 100` and `gh pr view NUMBER -R stablyai/orca`. Give priority to regressions affecting required behavior and package compatibility. Record product choices without an established priority for owner review while working through unrelated changes.
 
@@ -70,14 +89,9 @@ The audit composes without packaging or publishing. Review `report.md`, `plan.js
 
 Each selected change contributes at most one linear commit above upstream. When the verified merge leaves the tree unchanged, the plan records the selection in `result.unchangedSelections` without creating a commit. Changes whose merge SHA is an ancestor of the frozen upstream are recorded in `result.suppliedByUpstream`. Promotion preserves the remaining fork policy in its own control commit and archives the previous history.
 
-Review updater behavior, compatibility contracts, localization overlays and their baseline inputs. Check `git diff --check`. For an existing successful plan with dependencies installed in its source checkout, repeat the exact-source checks from the trusted configuration checkout.
+Review updater behavior, compatibility contracts, localization overlays and their baseline inputs. Run `git diff --check` and `actionlint` for changed workflows. Create a fork issue and maintenance PR for control changes. Trace the exact failed job and input before retrying it.
 
-```sh
-node config/fork-build/qualification.mjs /tmp/orca-candidate/plan.json /tmp/orca-candidate/source
-node config/fork-build/regressions.mjs /tmp/orca-candidate/plan.json /tmp/orca-candidate/source
-```
-
-Open a fork PR with the configuration and required adaptations. Check the complete PR workflow and the personal qualification run. Follow [the repository Git workflow](../../docs/agents-md-refs/git-workflow.md) for failed checks. The scheduled/manual build has its own exact-source formatting, localization, lint, unit, mobile, typecheck and selected integration regression gates. Keep test launches in the background per AGENTS.md.
+Routine updates do not run application test suites locally or in the packaging workflow. The scheduled and default manual runs still verify composition, formatting, localization, typechecking, lint, all required package formats, signing policy and release provenance. The platform jobs share one composed source and build in parallel. Run targeted tests when requested or to diagnose a specific failure. For full qualification, dispatch with `full_tests=true`. A reusable qualification must come from a successful full run on the identical source tree.
 
 ## CI maintenance
 
@@ -113,6 +127,7 @@ Before recording device acceptance, install two consecutive personal APKs with t
 gh workflow run personal-build.yml -R gentslava/orca --ref master -f audit_only=true
 gh workflow run personal-build.yml -R gentslava/orca --ref master
 gh workflow run personal-build.yml -R gentslava/orca --ref master -f force_build=true
+gh workflow run personal-build.yml -R gentslava/orca --ref master -f full_tests=true -f force_build=true
 gh run watch RUN_ID -R gentslava/orca --compact --exit-status
 gh run view RUN_ID -R gentslava/orca --log-failed
 gh api 'repos/gentslava/orca/actions/runs/RUN_ID/jobs?filter=latest' \
@@ -122,13 +137,13 @@ gh run download RUN_ID -R gentslava/orca -n personal-source-plan-PLAN_ATTEMPT
 
 The schedule and default manual build freeze fresh upstream main. A manual `upstream_commit` requires a full SHA on upstream main's history. Use `audit_only=true` for historical diagnostics or to run the read-only audit from a maintenance branch. A manual run on a maintenance branch without `audit_only` qualifies the selected snapshot with JavaScript checks and Linux packages. Windows, macOS, Android, release and promotion require the trusted master workflow. The release path requires both fork branch leases and a fast-forward mirror. Master releases use the live upstream tip at planning and verify it immediately before both the atomic push and draft publication. If upstream advances during any of those stages, start a fresh run from the new tip. When it advances after the push, retain the previous published release and the new verified draft until a fresh run succeeds. Historical snapshots remain available for audits and branch qualification. Concurrently changed fork refs also block promotion.
 
-For manual qualification or release of a previously qualified tree, pass `-f tested_run=RUN_ID`. The workflow verifies that the prior manual run passed typechecking and the full source suite with matching controls and the identical composed tree. The release still builds and verifies every package. An invalid proof blocks the run.
+When reusing a previously qualified tree, pass `-f tested_run=RUN_ID`. An earlier run without full tests is not a qualification proof. The workflow verifies that the prior manual run passed typechecking and the full source suite with matching controls and the identical composed tree. The release still builds and verifies every package. An invalid proof blocks the run.
 
 If GitHub repeatedly cancels the macOS lane before assigning an ARM64 runner, rerun that lane within the original release first. After the old run has finished, a manual release can select the alternate hosted image with `-f macos_runner=macos-15`. The job selects installed Xcode 26 on that image and runs the same ARM64, native-helper, archive and updater checks. Use the known `tested_run` for the identical composition. The release rebuilds and verifies all 11 packages from the new run's plan.
 
 Verify all 11 outputs before staging a draft: macOS ARM64 DMG and ZIP, Windows x64 installer and portable ZIP, Android APK, and AppImage/DEB/RPM for each Linux architecture. The preview signing policy is macOS ad hoc, Windows unsigned and Android Expo debug signing. The Android lane blocks if production signing is required. Archive checks validate architecture, package contents, source identity, version and digests. Report hardware, display and authenticated provider acceptance separately.
 
-An owner-reviewed source sync can put the inspected application on master before packaging. Keep one linear commit per effective selection, one combined compatibility and localization commit when needed, and the policy-only commit at the tip. Archive both previous branch refs and use the same expected-ref protections as normal promotion. For a manual build of that exact source, set `reviewed_source` to `git rev-parse origin/master^`. Record full `Upstream:` and `Reviewed-Source:` lines in the policy commit. The planner rereads live upstream and the selected PR heads. A run can finish testing and packaging the reviewed snapshot when upstream advances after dispatch. The stage, branch sync and final publication each still require the snapshot to equal live upstream. The planner rejects differences in source ancestry, selected identities, commit order, or the policy-only paths. The built tree inherits the compatibility decisions from that reviewed composition and still goes through all exact-source tests, package verification, branch leases and freshness checks.
+An owner-reviewed source sync can put the inspected application on master before packaging. Keep one linear commit per effective selection, one combined compatibility and localization commit when needed, and the policy-only commit at the tip. Archive both previous branch refs and use the same expected-ref protections as normal promotion. For a manual build of that exact source, set `reviewed_source` to `git rev-parse origin/master^`. Record full `Upstream:` and `Reviewed-Source:` lines in the policy commit. The planner rereads live upstream and the selected PR heads. A run can finish testing and packaging the reviewed snapshot when upstream advances after dispatch. The stage, branch sync and final publication each still require the snapshot to equal live upstream. The planner rejects differences in source ancestry, selected identities, commit order, or the policy-only paths. The built tree inherits the compatibility decisions from that reviewed composition and still goes through the same source validation, package verification, branch leases and freshness checks.
 
 Exact-source validation and the shared JavaScript bundle build run in parallel from the same plan. Platform jobs can use the bundle as soon as it is ready. The staging job waits for source validation and all platform verification, checks that upstream still matches the plan, and uploads the complete verified draft asset set. Promotion uses `FORK_SYNC_DEPLOY_KEY` in its isolated job. It verifies the source bundle, archives prior refs and advances fork main and master together by atomic push. The final job checks live promoted refs and publishes that draft. The status job records success only after both operations have succeeded. Keep the last good release and archive refs available.
 

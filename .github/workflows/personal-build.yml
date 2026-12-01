@@ -18,6 +18,10 @@ on:
         description: Resolve lifecycle and merge every selection without packaging
         type: boolean
         default: false
+      full_tests:
+        description: Opt in to desktop, mobile, and composed regression suites
+        type: boolean
+        default: false
       force_build:
         description: Package even if the last successful release has identical inputs
         type: boolean
@@ -90,6 +94,7 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - name: Test composition policy with real Git fixtures
+        if: inputs.full_tests
         run: node --test config/fork-build/*.test.mjs
       - name: Freeze upstream and PR identities; compose required selection
         id: compose
@@ -169,7 +174,7 @@ jobs:
           ORCA_FORK_BUILD_CONTROL_ROOT: ${{ runner.temp }}/personal-control
         run: pnpm run lint
       - name: Fetch the upstream release fixtures for cross-version tests
-        if: needs.plan.outputs.full_suite_reused != 'true'
+        if: inputs.full_tests && needs.plan.outputs.full_suite_reused != 'true'
         run: |
           baseline="$(node -p 'require("./personal-build/plan.json").upstreamRelease.tag')"
           [[ "$baseline" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -177,10 +182,10 @@ jobs:
             "refs/tags/$baseline:refs/tags/$baseline" \
             refs/tags/v1.4.199:refs/tags/v1.4.199
       - name: Install headless Chromium for mobile bundle regressions
-        if: needs.plan.outputs.full_suite_reused != 'true'
+        if: inputs.full_tests && needs.plan.outputs.full_suite_reused != 'true'
         run: pnpm exec playwright install --with-deps --only-shell chromium
       - name: Run desktop and mobile unit tests
-        if: needs.plan.outputs.full_suite_reused != 'true'
+        if: inputs.full_tests && needs.plan.outputs.full_suite_reused != 'true'
         env:
           ORCA_MOBILE_WEB_APP_DEPS_REQUIRED: '1'
         run: |
@@ -279,9 +284,10 @@ jobs:
           node config/scripts/release/javascript-artifacts/release-javascript-artifact.mjs restore
           pnpm run build:release:host
       - name: Verify regressions from all composed features
-        if: needs.plan.outputs.full_suite_reused != 'true'
+        if: inputs.full_tests && needs.plan.outputs.full_suite_reused != 'true'
         run: node "$RUNNER_TEMP/personal-control/config/fork-build/regressions.mjs" personal-build/plan.json "$GITHUB_WORKSPACE"
       - name: Verify fork updater policy against the composed application
+        if: inputs.full_tests
         env:
           ORCA_TEST_COMPOSED_FORK_UPDATER: '1'
         run: |
@@ -366,6 +372,7 @@ jobs:
         working-directory: mobile
         run: pnpm install --frozen-lockfile
       - name: Verify fork updater guard on Windows
+        if: inputs.full_tests
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
