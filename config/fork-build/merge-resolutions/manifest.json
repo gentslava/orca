@@ -4391,5 +4391,29 @@
     "patchSha256": "d4607b92042e40eee3ddcbc85e4a5e2f252134ac2910a7843a12e44044bfaa85",
     "resultSha256": "e68a8d95e303644d63451ccff83ee28170db6cfb19980b0bad0ac714c815cf89",
     "reason": "Keep the command and worker glyphs together with the upstream delegated worker count, dock layout and keyboard controls."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockPill.tsx",
+    "blobs": [
+      "013248dbf8767ab144f86b094c4904570f208ed3",
+      "3c14f64582f9aaa6358c507ab586e23ce852e1d5",
+      "2135e186f49cc8835607f0ecee9e2164ed3fff17"
+    ],
+    "patch": "nov30-48762-dock-hover-dismissal-6015b5a7-3c14f645.patch",
+    "patchSha256": "589c2fa2ff1ed383105b3d79882d2b3ad3c90a61cbd110b163a4b6c363ebdcaa",
+    "resultSha256": "e93b3ac683f91654091d5fbb37dbcc0091b3f93f2eea0525c6af1a6e00017d7c",
+    "reason": "Preserve explicit command and agent glyphs when the updated worker popover closes after the pointer leaves."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRoster.tsx",
+    "blobs": [
+      "7c5c361ba3e8ee91dcfd82bb57a2e66786001d5a",
+      "1e4245ddff57943ffbd08d1c93ae016f28a4214e",
+      "02d718cf0004f41742318e082414c8e6d9098556"
+    ],
+    "patch": "nov30-48762-dock-hover-dismissal-0f1067e9-1e4245dd.patch",
+    "patchSha256": "b912f98158d1927908d5191ccf30a10c5e95eed09b55d1c8d913f662e82a5685",
+    "resultSha256": "ad715d6228fa581a4d87f6bc44173fe16cd4ac821a5cb00a51f974ae6cfb5bfc",
+    "reason": "Preserve explicit command and agent glyphs when the updated worker popover closes after the pointer leaves."
   }
 ]
