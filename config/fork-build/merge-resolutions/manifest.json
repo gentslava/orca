@@ -4691,5 +4691,101 @@
     "patchSha256": "46557cc311b7fe3832eb017f82c6934c6e4c8403febc17c0ceea3fba90c3e238",
     "resultSha256": "fb580343dcb8fd6b6245a3cdd10e2fb9b6c98aa12c687ed3da5c18736e823bf2",
     "reason": "Keep worker and command kind glyphs and speech labels with upstream roster virtualization and compact pill behavior."
+  },
+  {
+    "path": "src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-dispatch.ts",
+    "blobs": [
+      "5df7daf589a69a56a46c9653415ba077d555fff3",
+      "35a601f76fdb5cf95a7a240014759a77d69090bb",
+      "54f99e9ded33be769cd358bbb35ffc5175479f79"
+    ],
+    "patch": "nov30-33383-selected-sqlite-reader-e1c93c0c-35a601f7.patch",
+    "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resultSha256": "bf75ad2e3a7cf94f727109103aa7702cea715108a9365c2be77d7a40ed755fe6",
+    "reason": "Continue loading the selected historical session in the shared SQLite reader while retaining upstream Devin discovery, scope results and SQLite container accounting."
+  },
+  {
+    "path": "src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-discovery.ts",
+    "blobs": [
+      "c6e398bdfba908ed7a391a1ad7d3fbe93172d1a0",
+      "07d798bbfcce7af40f61940e5312bb8b86656b12",
+      "abe57f1c7e513c91e1a4c2eaaeea95b35c1cd127"
+    ],
+    "patch": "nov30-33383-selected-sqlite-reader-9197ca03-07d798bb.patch",
+    "patchSha256": "ce10bd084aea5d856f65bda0c5756ee33450a036e88a7b7b6a0721b21afa36e3",
+    "resultSha256": "a6d32ceac1534afcc075ab03b5d0a30c441c2718a1950c9bcc12ecc88f4acc1e",
+    "reason": "Continue loading the selected historical session in the shared SQLite reader while retaining upstream Devin discovery, scope results and SQLite container accounting."
+  },
+  {
+    "path": "src/main/ai-vault/scanners/zcode/session-scanner-zcode-sources.ts",
+    "blobs": [
+      "2943c6299039b69cefc467963390a2dd047720a2",
+      "7c762edafa9bf7595356a865c80b249aaca5090b",
+      "49a519ca5cb293c4cce26450b1e9c8f6237521a1"
+    ],
+    "patch": "nov30-33383-selected-sqlite-reader-fc9a1f2a-7c762eda.patch",
+    "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resultSha256": "479f8891faad400bb7711d06aa469509df2f5e3817ea86eb99617c35187143a3",
+    "reason": "Continue loading the selected historical session in the shared SQLite reader while retaining upstream Devin discovery, scope results and SQLite container accounting."
+  },
+  {
+    "path": "src/main/ai-vault/session-scanner-types.ts",
+    "blobs": [
+      "45643ef648d7a3a0374328b394e4f03f8a13bcc9",
+      "dab8a9b2dfb102e5436fb13e37b695195a210e4d",
+      "26cc7dbc801744fa20ce5d40c9858e2d59e4a192"
+    ],
+    "patch": "nov30-33383-selected-sqlite-reader-40a80ae7-dab8a9b2.patch",
+    "patchSha256": "1b61e75e307d0065bec3bda262c01423c8e5480b82f59d5c197fe88b250f8b80",
+    "resultSha256": "26036291a3909e031c43e4c5798bc5700b8f82ab7ac212efbf1ad56315e742f2",
+    "reason": "Continue loading the selected historical session in the shared SQLite reader while retaining upstream Devin discovery, scope results and SQLite container accounting."
+  },
+  {
+    "path": "mobile/src/i18n/locales/zh.json",
+    "blobs": [
+      "c01378234a430b72d8772b823fa31386d4bd1c86",
+      "018960798b1baa7f6cb1db5c63e0b5f68d94a0d3",
+      "35cfd642a1d33e5edc41618532373a58c8ed85d2"
+    ],
+    "patch": "nov30-33502-project-order-after-scan-28f1b87a-01896079.patch",
+    "patchSha256": "d75ce4dbbf68b3e83848c2b0a67c11f2c8196dea30a30e4041e95fcb00960d48",
+    "resultSha256": "fa14256d7681b7dc496749f7cc28f8f489d95b7c915be976f8b464620d573af4",
+    "reason": "Keep the mobile project order fields and action settings with the restored conversation preference RPC and current host feed."
+  },
+  {
+    "path": "mobile/src/session/native-chat/transcript/message-actions/MobileNativeChatRowOverlaysHost.tsx",
+    "blobs": [
+      "0af7d55fc152def8bff4d87bef584aca95cff0b6",
+      "a11e09c8f1bd08dd9674ffd83b09f1f945e6cfbb",
+      "c697fef438b14f940a489eb1cee08164e2683942"
+    ],
+    "patch": "nov30-34480-image-source-haptics-d6188cc8-a11e09c8.patch",
+    "patchSha256": "96c98f4209e80ddf5dbf5dc589bb29d52661350eeee1e9d5e11bc2948165847c",
+    "resultSha256": "b19469f988e9361daab2dbd34a1406ff77ab80b7e9f6ab25d4c00d2048e608ff",
+    "reason": "Keep the precise image owner for paired mobile previews while preserving the new press and long-press haptic distinction."
+  },
+  {
+    "path": "mobile/src/session/native-chat/transcript/tool-results/MobileNativeChatToolLine.tsx",
+    "blobs": [
+      "7735543c48f5bc8fe7a1724798765c7511a0e211",
+      "2e656342fc9084b0a8b16180ac26d844ef98d6b0",
+      "95d9769682583ac1dbb3ed58182b44898d8d1555"
+    ],
+    "patch": "nov30-36634-invocation-glyph-size-7d724b19-2e656342.patch",
+    "patchSha256": "3a8c706e2a092a87d453bccd3b039b0bb5ad50db05f27aca5d9e7e8b69652f9b",
+    "resultSha256": "09c13794381cefda12988186e4a6d6fd181866fecd061b7d24fa495d92c9e5e7",
+    "reason": "Preserve the full tool invocation on explicit expansion and the upstream mobile transcript glyph sizes."
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/en.json",
+    "blobs": [
+      "9c989146103ffc7029be501ef40e6684033c2f3b",
+      "29676eb1275fc9dbfe3b81c7224fb7e4aaa9cadf",
+      "914c6338da68d466680f8566dfcf5747f4328a4d"
+    ],
+    "patch": "nov30-36634-invocation-glyph-size-927f1d2c-29676eb1.patch",
+    "patchSha256": "19d2923582ba1bdf030de8522b1456597662b006c11c885dd18e1dcd86fb973d",
+    "resultSha256": "130fc9481ff8d5495719f25221728f596d26821f797423f4deff20a4f7a2a1fa",
+    "reason": "Preserve the full tool invocation on explicit expansion and the upstream mobile transcript glyph sizes."
   }
 ]
