@@ -1,12 +1,17 @@
+import type { Paragraph } from 'mdast'
 import type { Extension as FromMarkdownExtension } from 'mdast-util-from-markdown'
 import type { Construct, Extension, State, Tokenizer } from 'micromark-util-types'
 import type { Processor } from 'unified'
+import { parseFileLinkLocation } from '../../../../../shared/file-links/file-link-location'
 import {
   CODEX_FILE_CITATION_MAX_LENGTH,
   CODEX_FILE_CITATION_START,
   parseCodexFileCitation
 } from '../../../../../shared/native-chat/file-access/codex-file-citation'
-import { createNativeChatFileHref } from '../../../../../shared/native-chat/file-access/native-chat-href-routing'
+import {
+  createNativeChatFileHref,
+  routeNativeChatHref
+} from '../../../../../shared/native-chat/file-access/native-chat-href-routing'
 
 declare module 'micromark-util-types' {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- declaration merging needs an interface.
@@ -58,6 +63,34 @@ const tokenize: Tokenizer = (effects, ok, nok) => {
 
 const construct: Construct = { name: TOKEN, tokenize }
 const micromark: Extension = { text: { 58: construct } }
+
+function removeDuplicateCitationAfterFileLink({ children }: Paragraph): void {
+  const link = children.at(-3)
+  const separator = children.at(-2)
+  const citation = children.at(-1)
+  if (
+    link?.type !== 'link' ||
+    separator?.type !== 'text' ||
+    !/^[ \t]*(?:·[ \t]*)?$/.test(separator.value) ||
+    citation?.type !== 'link'
+  ) {
+    return
+  }
+
+  const linkedFile = routeNativeChatHref(link.url)
+  const citedFile = routeNativeChatHref(citation.url)
+  if (
+    linkedFile.kind === 'file' &&
+    !linkedFile.pathKind &&
+    linkedFile.line === null &&
+    parseFileLinkLocation(linkedFile.pathText)?.line === null &&
+    citedFile.kind === 'file' &&
+    citedFile.pathText === linkedFile.pathText
+  ) {
+    children.splice(-2)
+  }
+}
+
 const fromMarkdown: FromMarkdownExtension = {
   enter: {
     [TOKEN](token) {
@@ -80,6 +113,10 @@ const fromMarkdown: FromMarkdownExtension = {
   exit: {
     [TOKEN](token) {
       this.exit(token)
+      const parent = this.stack.at(-1)
+      if (parent?.type === 'paragraph') {
+        removeDuplicateCitationAfterFileLink(parent)
+      }
     }
   }
 }
