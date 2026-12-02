@@ -21,6 +21,9 @@ const FORK_WRITE_URL = `git@github.com:${FORK}.git`
 const UPSTREAM_URL = 'https://github.com/stablyai/orca.git'
 const CANDIDATE_REF = 'refs/heads/fork-upstream-candidate'
 const MIRROR_REF = 'refs/heads/gentslava/fork-upstream-main'
+export const FORK_ROLLBACK_REF = 'refs/heads/archive/fork-rollbacks'
+const EMPTY_REF = '0'.repeat(40)
+const ROLLBACK_MANIFEST = 'archived-refs.tsv'
 
 function git(cwd, args, options = {}) {
   return execFileSync('git', args, { cwd, encoding: 'utf8', ...options }).trim()
@@ -208,6 +211,50 @@ export function promoteCandidate(
   return 'promoted'
 }
 
+function prepareRollbackUpdate(cwd, backups, { forkUrl, env }) {
+  const current = git(cwd, ['ls-remote', '--refs', forkUrl, FORK_ROLLBACK_REF], { env })
+  const before = current ? current.split('\t')[0] : EMPTY_REF
+  assertSha(before)
+  let archived = []
+  if (current) {
+    git(cwd, ['fetch', '--no-tags', forkUrl, before], { env })
+    archived = git(cwd, ['show', `${before}:${ROLLBACK_MANIFEST}`], { env }).split('\n')
+  }
+  const records = backups.map(({ ref, before: sha }) => {
+    const name = ref.slice('refs/heads/'.length)
+    return `${sha}\trefs/heads/archive/${name}-${sha}`
+  })
+  const manifest = [...new Set([...archived, ...records])].filter(Boolean).sort().join('\n')
+  const blob = git(cwd, ['hash-object', '-w', '--stdin'], { env, input: `${manifest}\n` })
+  const tree = git(cwd, ['mktree'], {
+    env,
+    input: `100644 blob ${blob}\t${ROLLBACK_MANIFEST}\n`
+  })
+  const parents = new Set(backups.map(({ before: sha }) => sha))
+  if (current) {
+    parents.add(before)
+  }
+  const after = git(
+    cwd,
+    [
+      '-c',
+      'user.name=github-actions[bot]',
+      '-c',
+      'user.email=41898282+github-actions[bot]@users.noreply.github.com',
+      'commit-tree',
+      tree,
+      ...[...parents].flatMap((sha) => ['-p', sha]),
+      '-m',
+      'Record fork rollback tips before source synchronization'
+    ],
+    { env }
+  )
+  if ([...parents].some((sha) => !ancestor(cwd, sha, after, { env }))) {
+    throw new Error('Rollback ledger lost archived history')
+  }
+  return { ref: FORK_ROLLBACK_REF, before, after }
+}
+
 export function pushPinnedForkRefs(
   cwd,
   updates,
@@ -233,18 +280,15 @@ export function pushPinnedForkRefs(
   if (replaceMaster && !master) {
     throw new Error('Clean-history promotion requires an exact master update')
   }
-  const backups = updates
-    .filter(
-      ({ ref, before, after }) =>
-        (replaceMaster && ref === 'refs/heads/master') ||
-        (archiveMain && ref === 'refs/heads/main' && before !== after)
-    )
-    .map(({ ref, before }) => ({
-      ref: `refs/heads/archive/${ref.slice('refs/heads/'.length)}-${before}`,
-      before: '0'.repeat(40),
-      after: before
-    }))
-  const pinnedUpdates = [...updates, ...backups]
+  const backups = updates.filter(
+    ({ ref, before, after }) =>
+      before !== after &&
+      ((replaceMaster && ref === 'refs/heads/master') || (archiveMain && ref === 'refs/heads/main'))
+  )
+  const rollback = backups.length
+    ? prepareRollbackUpdate(cwd, backups, { forkUrl, env })
+    : undefined
+  const pinnedUpdates = rollback ? [...updates, rollback] : updates
   const hooks = mkdtempSync(join(tmpdir(), 'orca-fork-promotion-'))
   try {
     // Check the push advertisement too; a fetch followed by an ordinary push has a race window.
@@ -267,7 +311,11 @@ export function pushPinnedForkRefs(
         'push',
         '--atomic',
         ...(replaceMaster ? [`--force-with-lease=refs/heads/master:${master.before}`] : []),
-        ...backups.map(({ ref }) => `--force-with-lease=${ref}:`),
+        ...(rollback
+          ? [
+              `--force-with-lease=${rollback.ref}:${rollback.before === EMPTY_REF ? '' : rollback.before}`
+            ]
+          : []),
         forkUrl,
         ...pinnedUpdates.map((entry) => `${entry.after}:${entry.ref}`)
       ],

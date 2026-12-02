@@ -13,7 +13,7 @@
 Read [AGENTS.md](../../AGENTS.md) and the [fork update skill](skills/orca-fork-update/SKILL.md). Work from an isolated control checkout based on live fork master. Record the live upstream main, fork main and fork master SHAs and the last successful release from issue 12. Use Node 24 and the committed package manager for any diagnostics.
 
 1. **Review issues and PRs first.** Inventory owner PRs and open issues. Compare states and heads with the last source plan and issue 12. Confirm that merged changes appear on upstream main. Review closed PRs for retained behavior and verify the actual behavior of replacements. Check issue links and review which issues still need work.
-2. **Refresh the mirror.** Fetch live upstream main. Fast-forward `origin/main` to the same SHA, using the exact previous main lease and an archive ref in the same atomic push. Verify both remote refs.
+2. **Refresh the mirror.** Fetch live upstream main. Fast-forward `origin/main` to the same SHA, using the exact previous main lease and the rollback ledger in the same atomic push. Verify both remote refs.
 3. **Refresh selected PRs on the new main.** Audit composition and resolve conflicts. Refresh an owned feature branch against the new `origin/main` when its diff or dependency needs to change. Use a reviewed integration ref for foreign PRs or changes needing earlier selected features. Preserve the original authors and recoverable heads. Skip contributions confirmed in upstream.
 4. **Compose, advance master, then package.** Apply each effective selection and its compatibility patches. Validate the full composition and publish its reviewed source to master through the expected-ref procedure below. Verify zero upstream commits behind before dispatching GitHub Actions. Follow the run through package verification and publication, then update issue 12.
 
@@ -33,14 +33,24 @@ git rev-list --left-right --count origin/master...upstream/main
 For an independent mirror update, use the freshly fetched checkout. If ancestry or a lease fails, review the changed refs and recalculate.
 
 ```sh
-before=$(git rev-parse origin/main)
-target=$(git rev-parse upstream/main)
-test "$before" = "$(git ls-remote origin refs/heads/main | cut -f1)" &&
-  test "$target" = "$(git ls-remote upstream refs/heads/main | cut -f1)" &&
-  git merge-base --is-ancestor "$before" "$target" &&
-  git push --atomic --force-with-lease="refs/heads/main:$before" origin \
-    "$before:refs/heads/archive/main-$before" "$target:refs/heads/main"
-git ls-remote origin refs/heads/main "refs/heads/archive/main-$before"
+# Run from an isolated checkout of the current fork controls.
+node --input-type=module <<'JS'
+import { execFileSync } from 'node:child_process'
+import { pushPinnedForkRefs } from './config/scripts/fork-upstream-sync.mjs'
+
+const git = (args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+const before = git(['rev-parse', 'origin/main'])
+const after = git(['rev-parse', 'upstream/main'])
+const upstream = git(['ls-remote', 'upstream', 'refs/heads/main']).split('\t')[0]
+if (after !== upstream) throw new Error('Refresh upstream/main before moving the mirror')
+if (before !== after) {
+  pushPinnedForkRefs(process.cwd(), [{ ref: 'refs/heads/main', before, after }], {
+    forkUrl: 'origin',
+    archiveMain: true
+  })
+}
+JS
+git ls-remote origin refs/heads/main refs/heads/archive/fork-rollbacks
 ```
 
 If the mirror already matches upstream, use the verified current `origin/main`. Before changing `master`, archive and verify its current remote SHA. Advance source-bearing master through verified promotion or the reviewed-source procedure below.
@@ -69,9 +79,9 @@ Every contribution PR must reference an issue that describes its change. Search 
 
 The workflow discovers open main-targeted PRs by the configured author, including drafts, and tracks those PRs after closure. Review new discoveries as well as closed, merged and retargeted PRs. A new upstream merge requires verification of the relevant code after later refactors. Inspect relevant community PRs with `gh pr list -R stablyai/orca --state open --limit 100` and `gh pr view NUMBER -R stablyai/orca`. Give priority to regressions affecting required behavior and package compatibility. Record product choices without an established priority for owner review while working through unrelated changes.
 
-After verifying a PR's merge is in the live target branch, delete its merged feature branch during the audit. Only delete branches owned by our fork. Check the exact remote head against the PR's recorded head. Check the selection, retained and integration sources, open PR heads and bases, and checked-out worktrees first. If a dependency still needs the branch, keep it and record the reason. Preserve the merged head under an archive ref when its exact commit is absent from the target branch's ancestry. Use a lease-protected push to delete the branch, atomically with the archive when needed. Skip a branch already deleted on GitHub. For PRs closed without merge, preserve the branch until its disposition is explicitly reviewed.
+After verifying a PR's merge is in the live target branch, delete its merged feature branch during the audit. Only delete branches owned by our fork. Check the exact remote head against the PR's recorded head. Check the selection, retained and integration sources, open PR heads and bases, and checked-out worktrees first. If a dependency still needs the branch, keep it and record the reason. Preserve the merged head in the rollback ledger when its exact commit is absent from the target branch's ancestry. Use a lease-protected push to delete the branch, atomically with the archive when needed. Skip a branch already deleted on GitHub. For PRs closed without merge, preserve the branch until its disposition is explicitly reviewed.
 
-Clean obsolete fork maintenance branches during each audit. Check active worktrees, open PR heads and bases, the selection registry and integration refs. Put generated `archive/main-SHA`, `archive/master-SHA` and `archive/merged-NUMBER-SHA` tips in `refs/heads/archive/fork-rollbacks`, with the exact names and SHAs in `archived-refs.tsv`. The ledger commit keeps its previous tip and each archived commit as parents. Verify every archived SHA is an ancestor of the new ledger. Move the ledger and delete redundant branches in one atomic push with exact leases. Preserve the active rollback and any branch still in use. Read the ledger with `git fetch origin archive/fork-rollbacks` followed by `git show FETCH_HEAD:archived-refs.tsv`.
+Clean obsolete fork maintenance branches during each audit. Check active worktrees, open PR heads and bases, the selection registry and integration refs. Promotion writes backup tips straight to `refs/heads/archive/fork-rollbacks`. Fold any older, redundant generated `archive/main-SHA`, `archive/master-SHA` and `archive/merged-NUMBER-SHA` refs into the same ledger, with the exact names and SHAs in `archived-refs.tsv`. The ledger commit keeps its previous tip and each archived commit as parents. Verify every archived SHA is an ancestor of the new ledger. Move the ledger and delete redundant branches in one atomic push with exact leases. Preserve the active rollback and any branch still in use. Read the ledger with `git fetch origin archive/fork-rollbacks` followed by `git show FETCH_HEAD:archived-refs.tsv`.
 
 A metadata 404 triggers source review. Check `git ls-remote https://github.com/stablyai/orca.git refs/pull/NUMBER/head`, the archived release plan, the claimed merge's ancestry with `git merge-base --is-ancestor`, and the actual diff with `git show` and `git patch-id --stable`. Look up renamed modules and check that the intended behavior survives. Record evidence before adding a reviewed merge or a retained source. An unavailable source remains a blocker.
 
@@ -148,7 +158,7 @@ Verify all 11 outputs before staging a draft: macOS ARM64 DMG and ZIP, Windows x
 
 For an owner-directed release, put the inspected application on master before packaging. Keep one linear commit per effective selection, one combined compatibility and localization commit when needed, and the policy-only commit at the tip. Archive both previous branch refs and use the same expected-ref protections as normal promotion. For a manual build of that exact source, set `reviewed_source` to `git rev-parse origin/master^`. Record full `Upstream:` and `Reviewed-Source:` lines in the policy commit. The planner rereads live upstream and the selected PR heads. The planner also requires the reviewed upstream snapshot and fork mirror to match live upstream. A new upstream commit requires a fresh composition before packaging can start. The planner rejects differences in source ancestry, selected identities, commit order, or the policy-only paths. The built tree inherits the compatibility decisions from that reviewed composition and still goes through the same source validation, package verification, branch leases and freshness checks.
 
-Exact-source validation and the shared JavaScript bundle build run in parallel from the same plan. Platform jobs can use the bundle as soon as it is ready. The staging job waits for source validation and all platform verification, checks that upstream still matches the plan, and uploads the complete verified draft asset set. Promotion uses `FORK_SYNC_DEPLOY_KEY` in its isolated job. It verifies the source bundle, archives prior refs and advances fork main and master together by atomic push. The final job checks live promoted refs and publishes that draft. The status job records success only after both operations have succeeded. Keep the last good release and archive refs available.
+Exact-source validation precedes the isolated promotion job. It uses `FORK_SYNC_DEPLOY_KEY` to advance fork main and master and record both prior tips in the rollback ledger in one atomic push. Package jobs use the shared JavaScript bundle from that pinned source. The staging job waits for all platform verification, checks that upstream still matches the plan, and uploads the complete verified draft asset set. The final job checks live promoted refs and publishes that draft. The status job records success only after both operations have succeeded. Keep the last good release and archive refs available.
 
 After that status update, the retention job keeps the newly published personal release and the previously promoted release recorded in the plan. It verifies both release identities and their provenance assets before deleting older published `personal-RUN-ATTEMPT` prereleases and their downloads. Drafts, other releases, Git tags and archive branches are preserved. A failed or skipped publication never reaches cleanup. The first release with no recorded rollback leaves existing downloads available. Inspect `personal-release-retention/release-retention.json` for the deletion receipt. To preview the same policy, run `node config/fork-build/release-retention.mjs PLAN_DIRECTORY` with the successful run's `GITHUB_REPOSITORY`, `GITHUB_REF`, `GITHUB_SHA`, `GITHUB_RUN_ID` and both result variables; only the trusted workflow passes `--apply`.
 

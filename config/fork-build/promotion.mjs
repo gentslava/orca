@@ -3,7 +3,11 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { git, isAncestor } from './composition.mjs'
 import { requireCurrentUpstream } from './upstream-freshness.mjs'
-import { pushPinnedForkRefs, requireForkMaster } from '../scripts/fork-upstream-sync.mjs'
+import {
+  FORK_ROLLBACK_REF,
+  pushPinnedForkRefs,
+  requireForkMaster
+} from '../scripts/fork-upstream-sync.mjs'
 import { withForkSyncSsh } from '../scripts/fork-upstream-ssh.mjs'
 import { isDirectInvocation } from '../scripts/tool-invocation/script-entry-detection.mjs'
 
@@ -207,10 +211,7 @@ export function promoteBranches(
     main: plan.upstream,
     observedUpstream: plan.upstream,
     master: candidate.commit,
-    ...(plan.reviewedSource ? {} : { archive: `refs/heads/archive/master-${plan.configuration}` }),
-    ...(plan.forkMain === plan.upstream
-      ? {}
-      : { mainArchive: `refs/heads/archive/main-${plan.forkMain}` })
+    ...(!plan.reviewedSource ? { archive: FORK_ROLLBACK_REF } : {})
   }
 }
 

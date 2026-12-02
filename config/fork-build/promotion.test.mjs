@@ -87,16 +87,28 @@ test('promotes the exact built application, preserves control without importing 
       readUpstreamMain: f.readUpstreamMain
     })
     assert.equal(result.status, 'promoted')
+    const ledger = 'refs/heads/archive/fork-rollbacks'
+    assert.equal(result.archive, ledger)
     assert.equal(
-      git(f.remote, ['rev-parse', `refs/heads/archive/master-${plan.configuration}`]),
-      plan.configuration
+      git(f.remote, ['for-each-ref', '--format=%(refname)', 'refs/heads/archive']),
+      ledger
     )
+    assert.deepEqual(
+      git(f.remote, ['show', `${ledger}:archived-refs.tsv`])
+        .split('\n')
+        .sort(),
+      [
+        `${f.main}\trefs/heads/archive/main-${f.main}`,
+        `${plan.configuration}\trefs/heads/archive/master-${plan.configuration}`
+      ].sort()
+    )
+    git(f.remote, ['merge-base', '--is-ancestor', plan.configuration, ledger])
+    git(f.remote, ['merge-base', '--is-ancestor', f.main, ledger])
     assert.throws(() =>
       git(cwd, ['merge-base', '--is-ancestor', plan.configuration, candidate.commit])
     )
     assert.equal(git(f.remote, ['rev-parse', 'master']), candidate.commit)
     assert.equal(git(f.remote, ['rev-parse', 'main']), plan.upstream)
-    assert.equal(git(f.remote, ['rev-parse', `refs/heads/archive/main-${f.main}`]), f.main)
     assert.equal(
       git(f.remote, ['show', 'master:config/fork-build/MAINTENANCE.md']),
       'maintenance instructions'
