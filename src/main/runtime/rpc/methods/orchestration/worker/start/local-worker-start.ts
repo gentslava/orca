@@ -73,7 +73,7 @@ export async function startLocalWorker(args: {
   helperCreator?: DispatchContextRow
   followUp?: WorkerFollowUp
 }): Promise<unknown> {
-  const { runtime, db, coordinator, callerSession, orchestrationMutation } = args
+  const { runtime, db, coordinator, callerSession, orchestrationMutation, followUp } = args
   const recordStart = prepareWorkerStartCard(runtime, callerSession)
   // `--terminal` names a party: a chat by its `/clear` root address, as its Dispatch does.
   const terminal = args.params.terminal && resolveDispatchAssigneeParty(args.params.terminal, db)
@@ -129,13 +129,10 @@ export async function startLocalWorker(args: {
   }
   const decided = lineageModeForResolvedAgent(runtime, args.mode, { ...args, params, agent })
   const host = { runtime, agent, resolvedWorktree, creationTarget, terminal: params.terminal }
-  let mode = chatWorkerMode(
-    fastWorkerMode ?? (await preflightWorkerAgentOnHost({ ...host, mode: decided })),
-    chat
-  )
+  const hostMode = fastWorkerMode ?? (await preflightWorkerAgentOnHost({ ...host, mode: decided }))
+  let mode = chatWorkerMode(hostMode, chat)
   await preflightWorkerLaunchPreferencesOnHost({ ...host, mode, createsWorktree }, launchStart)
 
-  const followUp = args.followUp
   if (followUp?.retainedChat) {
     await runtime.ensureStructuredAgentSessionHost()
   }
@@ -182,7 +179,7 @@ export async function startLocalWorker(args: {
       workerAddress: terminalHandle,
       task: task.spec,
       agent: agent ?? null,
-      followUp: args.followUp && { of: args.followUp.of, reopened: Boolean(placed?.reopened) }
+      followUp: followUp && { of: followUp.of, reopened: Boolean(placed?.reopened) }
     })
   }
   try {
