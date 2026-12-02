@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { git, isAncestor } from './composition.mjs'
-import { recordUpstreamMove, requireCurrentUpstream } from './upstream-freshness.mjs'
 import {
   FORK_ROLLBACK_REF,
   pushPinnedForkRefs,
@@ -165,7 +164,7 @@ export function promoteBranches(
   cwd,
   plan,
   candidate,
-  { forkUrl = 'git@github.com:gentslava/orca.git', env = process.env, readUpstreamMain } = {}
+  { forkUrl = 'git@github.com:gentslava/orca.git', env = process.env } = {}
 ) {
   assertPlan(plan)
   if (
@@ -194,7 +193,6 @@ export function promoteBranches(
   if (!resumed) {
     git(cwd, ['fetch', '--no-tags', forkUrl, main], env, { inheritEnv: false })
   }
-  requireCurrentUpstream(plan, readUpstreamMain)
   if (!resumed) {
     pushPinnedForkRefs(
       cwd,
@@ -209,7 +207,6 @@ export function promoteBranches(
     ...candidate,
     status: 'promoted',
     main: plan.upstream,
-    observedUpstream: plan.upstream,
     master: candidate.commit,
     ...(!plan.reviewedSource ? { archive: FORK_ROLLBACK_REF } : {})
   }
@@ -226,7 +223,6 @@ async function main() {
   ) {
     throw new Error('Promotion configuration differs from the trusted workflow checkout')
   }
-  requireCurrentUpstream(plan)
   const source = join(directory, 'promotion-source')
   mkdirSync(source)
   git(source, ['init'])
@@ -243,10 +239,7 @@ async function main() {
     promoteBranches(source, plan, candidate, { env })
   )
   writeFileSync(join(directory, 'promotion.json'), `${JSON.stringify(receipt, null, 2)}\n`)
-  appendFileSync(
-    process.env.GITHUB_OUTPUT,
-    `master=${receipt.master}\nmain=${receipt.main}\nobserved_upstream=${receipt.observedUpstream}\n`
-  )
+  appendFileSync(process.env.GITHUB_OUTPUT, `master=${receipt.master}\nmain=${receipt.main}\n`)
   appendFileSync(
     process.env.GITHUB_STEP_SUMMARY,
     `Master promoted: \`${receipt.master}\`\n\nMain mirrored: \`${receipt.main}\`\n\nBuilt source: \`${receipt.source}\`\n`
@@ -255,7 +248,6 @@ async function main() {
 
 if (isDirectInvocation(import.meta.url, process.argv[1])) {
   main().catch((error) => {
-    recordUpstreamMove(error)
     console.error(error)
     process.exitCode = 1
   })

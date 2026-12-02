@@ -16,7 +16,6 @@ import {
   resolveCompatibilityPatch
 } from './composition.mjs'
 import { controlFingerprint } from './promotion.mjs'
-import { recordUpstreamMove, UpstreamMovedError } from './upstream-freshness.mjs'
 import { currentCompatibilityPatch } from './retired-test-fixtures.mjs'
 import { applyForkLocalizations } from './fork-localizations.mjs'
 import { upstreamReleaseIdentity } from './upstream-release-identity.mjs'
@@ -83,12 +82,12 @@ try {
     path: resolveCompatibilityPatch(here, name)
   }))
   plan.targets = packageTargets(plan.outputs)
+  const observedUpstream = api(`repos/${config.upstream}/git/ref/heads/${config.base}`).object.sha
   const ledger = config.statusIssue
     ? readLedger(api(`repos/${forkRepository}/issues/${config.statusIssue}`).body)
     : { tracked: [] }
   plan.previous = ledger
   plan.forkMain = api(`repos/${forkRepository}/git/ref/heads/main`).object.sha
-  const observedUpstream = api(`repos/${config.upstream}/git/ref/heads/${config.base}`).object.sha
   if (reviewedSource && requestedUpstream) {
     throw new Error('The reviewed master receipt already identifies the upstream snapshot')
   }
@@ -107,7 +106,9 @@ try {
     plan.upstreamBaseline.pinned
   ) {
     if (reviewedSource) {
-      throw new UpstreamMovedError(plan.upstream, observedUpstream)
+      throw new Error(
+        `Reviewed master uses upstream ${plan.upstream}, but upstream main at planning is ${observedUpstream}. Dispatch without reviewed_source to compose the current snapshot.`
+      )
     }
     throw new Error(
       'Master releases require current upstream main. Use audit_only or a maintenance branch for a historical snapshot.'
@@ -408,7 +409,6 @@ try {
     ])
   }
 } catch (error) {
-  recordUpstreamMove(error)
   plan.error = error.message
   console.error(`Fork planning failed. ${plan.error}`)
   process.exitCode = 1

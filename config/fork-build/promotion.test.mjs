@@ -55,8 +55,7 @@ function fixture(run) {
     }
     const candidate = preparePromotion(cwd, plan)
     git(cwd, ['reset', '--hard', source])
-    const readUpstreamMain = () => `${upstream}\trefs/heads/main`
-    return run({ root, cwd, remote, main, intermediate, plan, candidate, readUpstreamMain })
+    return run({ root, cwd, remote, main, intermediate, plan, candidate })
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -83,8 +82,7 @@ test('promotes the exact built application, preserves control without importing 
     )
     assert.equal(controlFingerprint(cwd, plan.result.commit), controlFingerprint(cwd, f.main))
     const result = promoteBranches(cwd, plan, candidate, {
-      forkUrl: f.remote,
-      readUpstreamMain: f.readUpstreamMain
+      forkUrl: f.remote
     })
     assert.equal(result.status, 'promoted')
     const ledger = 'refs/heads/archive/fork-rollbacks'
@@ -115,8 +113,7 @@ test('promotes the exact built application, preserves control without importing 
     )
     assert.deepEqual(
       promoteBranches(cwd, plan, candidate, {
-        forkUrl: f.remote,
-        readUpstreamMain: f.readUpstreamMain
+        forkUrl: f.remote
       }),
       result
     )
@@ -153,20 +150,20 @@ test('promotion rejects an empty commit above upstream', () =>
     assert.throws(() => preparePromotion(cwd, { ...plan, result }), /empty fork commit/)
   }))
 
-test('a newer upstream main keeps both fork refs at the previous release', () =>
+test('promotes the frozen source even if upstream receives additional commits', () =>
   fixture((f) => {
-    const newer = 'b'.repeat(40)
-    assert.throws(
-      () =>
-        promoteBranches(f.cwd, f.plan, f.candidate, {
-          forkUrl: f.remote,
-          readUpstreamMain: () => `${newer}\trefs/heads/main`
-        }),
-      /Upstream main moved/
-    )
-    assert.equal(git(f.remote, ['rev-parse', 'master']), f.plan.configuration)
-    assert.equal(git(f.remote, ['rev-parse', 'main']), f.main)
-    assert.equal(git(f.remote, ['for-each-ref', 'refs/heads/archive']), '')
+    const remoteUpstream = join(f.root, 'upstream.git')
+    git(f.cwd, ['init', '--bare', remoteUpstream])
+    git(f.cwd, ['push', remoteUpstream, `${f.plan.upstream}:refs/heads/main`])
+    git(f.cwd, ['checkout', '--detach', f.plan.upstream])
+    const newer = commit(f.cwd, 'later-upstream', 'next release\n')
+    git(f.cwd, ['push', remoteUpstream, `${newer}:refs/heads/main`])
+    const result = promoteBranches(f.cwd, f.plan, f.candidate, { forkUrl: f.remote })
+    assert.equal(result.main, f.plan.upstream)
+    assert.equal(result.source, f.plan.result.commit)
+    assert.equal(git(f.remote, ['rev-parse', 'main']), f.plan.upstream)
+    assert.equal(git(f.remote, ['rev-parse', 'master^']), f.plan.result.commit)
+    assert.equal(git(remoteUpstream, ['rev-parse', 'main']), newer)
   }))
 
 test('a concurrent master update preserves both remote branches', () =>
@@ -177,8 +174,7 @@ test('a concurrent master update preserves both remote branches', () =>
     assert.throws(
       () =>
         promoteBranches(f.cwd, f.plan, f.candidate, {
-          forkUrl: f.remote,
-          readUpstreamMain: f.readUpstreamMain
+          forkUrl: f.remote
         }),
       /Master moved/
     )
@@ -194,8 +190,7 @@ test('a newer main cannot be rewound even when master could advance', () =>
     assert.throws(
       () =>
         promoteBranches(f.cwd, f.plan, f.candidate, {
-          forkUrl: f.remote,
-          readUpstreamMain: f.readUpstreamMain
+          forkUrl: f.remote
         }),
       /rewind/
     )
@@ -213,8 +208,7 @@ test(
       chmodSync(hook, 0o755)
       assert.throws(() =>
         promoteBranches(f.cwd, f.plan, f.candidate, {
-          forkUrl: f.remote,
-          readUpstreamMain: f.readUpstreamMain
+          forkUrl: f.remote
         })
       )
       assert.equal(git(f.remote, ['rev-parse', 'master']), f.plan.configuration)
@@ -247,8 +241,7 @@ test(
       assert.throws(() =>
         promoteBranches(f.cwd, f.plan, f.candidate, {
           forkUrl: f.remote,
-          env,
-          readUpstreamMain: f.readUpstreamMain
+          env
         })
       )
       assert.equal(git(f.remote, ['rev-parse', 'master']), f.plan.configuration)
