@@ -1308,19 +1308,6 @@ index c251a176a3..c3f05d07ef 100644
    // A model the CLI already lists is pickable, whatever the list says it needs.
    const needsUpdate = cliUpdate
      ? cliUpdate.models.filter((model) => !choices.some((choice) => choice.value === model.id))
-diff --git a/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx b/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
-index 2b54ac5c10..5fb7272e28 100644
---- a/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
-+++ b/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
-@@ -314,7 +314,7 @@ function SessionOptionPopover(props: {
-             defaultChoice={
-               model.defaultChoice && props.onReset
-                 ? {
--                    selected: defaultSelected,
-+                    ...model.defaultChoice,
-                     modelLabel: defaultSelected && resolved ? modelLabel : undefined,
-                     onSelect: () => reset(model)
-                   }
 diff --git a/src/renderer/src/components/sidebar/ProjectConversationList.test.tsx b/src/renderer/src/components/sidebar/ProjectConversationList.test.tsx
 index f8e07db84e..84a7b57846 100644
 --- a/src/renderer/src/components/sidebar/ProjectConversationList.test.tsx

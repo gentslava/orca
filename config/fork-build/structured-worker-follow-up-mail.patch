@@ -113,7 +113,6 @@ index a9d4899054f73c16c2ce9c74e0faa746b8b91d58..f614ef2d4b68cddb3330a888b7e84c50
  
  /** A message whose own id the chat never saw, of a card the chat's journal has: the lane stopped
 diff --git a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts
-index 6fd301cc8d53d6f3b5bfab37aaf0fbde08f886ba..90a958c9f48c6c636ce277fd3ce68555362df02f 100644
 --- a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts
 +++ b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts
 @@ -14,7 +14,8 @@
@@ -125,22 +124,25 @@ index 6fd301cc8d53d6f3b5bfab37aaf0fbde08f886ba..90a958c9f48c6c636ce277fd3ce68555
 +  StructuredPointerTarget
  } from './structured-mailbox-pointer-host-contract'
  import { structuredMailCardBody } from '../structured-mail/structured-mail-batch'
- import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
-@@ -23,8 +24,11 @@
+ import {
+@@ -26,8 +27,15 @@
+ import type { AgentMessageSource } from '../../../../../shared/agent-session/journal/agent-session-message-source'
  import * as mailCustody from '../structured-mail/structured-mail-custody'
- import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
- import { botItemMailImageBlocks } from '../structured-mail/bot-item-mail-images'
--import type { StructuredPointerTarget } from './structured-mailbox-pointer-delivery'
--import { readReportItems, startItemReads, withItemReads } from './structured-mail-report-items'
+ import type { StructuredPointerTarget } from './structured-mailbox-pointer-delivery'
+-import { readReportItems } from './structured-mail-report-items'
+ import { restoredMailNeedsRunningAgent } from './restored-mail-admission'
++import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
++import { botItemMailImageBlocks } from '../structured-mail/bot-item-mail-images'
 +import {
 +  prepareMailCardMembers,
 +  startItemReads,
 +  withItemReads
 +} from './structured-mail-report-items'
- import { isFyi } from '../structured-mail/structured-mail-coalesce'
++import { isFyi } from '../structured-mail/structured-mail-coalesce'
  
  export type StructuredMailAdmitStep = 'next' | 'park' | 'split'
-@@ -34,12 +38,6 @@
+ 
+@@ -36,12 +44,6 @@
    authority: mailCustody.StructuredMailAuthority
    replyFollowUp: StructuredMailFollowUp
    redeliver: (mailboxHandle: string) => void
@@ -153,8 +155,8 @@ index 6fd301cc8d53d6f3b5bfab37aaf0fbde08f886ba..90a958c9f48c6c636ce277fd3ce68555
  }
  
  /** One card for these messages, each with its own reservation, under the card's one operation id once
-@@ -55,17 +53,16 @@
-   senderSnapshot: SenderSnapshotResolver
+@@ -58,12 +60,13 @@
+   admissionCache?: StructuredMailAdmissionCache
  ): Promise<StructuredMailAdmitStep> {
    const sessionId = target.sessionId
 -  const again = isResend(input) ? input : null
@@ -173,11 +175,15 @@ index 6fd301cc8d53d6f3b5bfab37aaf0fbde08f886ba..90a958c9f48c6c636ce277fd3ce68555
    if (members.length === 0) {
      return 'next'
    }
+@@ -71,8 +74,6 @@
+     !again && !restoredMailNeedsRunningAgent(mailboxHandle)
+       ? ctx.deps.escalationAdmission
+       : undefined
 -  // Read before the fence, so a slow item read cannot leave the send a stale one; it never stops the send.
 -  const reportItems = await readReportItems(ctx, db, members)
    const fence = ctx.deps.host.currentFence(sessionId)
    if (fence === null) {
-     return 'park'
+     const retry = retryRefusal()
 diff --git a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-report-items.ts b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-report-items.ts
 index 1782b660ec8c302c0d8ae966a8e00b0e06794f4c..3b199e9cd97947bece2e07e7e6c0ff6f2ee075d8 100644
 --- a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-report-items.ts

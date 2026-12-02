@@ -1,77 +1,9 @@
-diff --git a/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts b/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts
-index 667bb736ea..f66af78f04 100644
---- a/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts
-+++ b/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts
-@@ -9,8 +9,25 @@
- const hostProbe = {
-   resolveEnvironment: async () => ({ PATH: '/usr/bin', NO_PROXY: 'corp.internal' }),
-   platform: 'darwin' as const,
-+  credentialPresence: async () => 'present' as const,
-   now: () => 1_700_000_000_000
- }
-+
-+it('does not start agy when the native login cannot be read silently', async () => {
-+  const spawned: string[] = []
-+  const limits = await fetchAntigravityRateLimits({
-+    ...hostProbe,
-+    credentialPresence: async () => 'locked',
-+    resolveCommand: async () => '/usr/local/bin/agy',
-+    runCommand: async (spec) => {
-+      spawned.push(spec.program)
-+      return { code: 0, signal: null, stdout: '', stderr: '', timedOut: false }
-+    }
-+  })
-+
-+  expect(spawned).toEqual([])
-+  expect(limits.usageMetadata?.failureKind).toBe('keychain-unavailable')
-+})
- 
- it('parses grouped agy /usage envelopes and forwards Settings proxy env', async () => {
-   const spawnedEnvs: (NodeJS.ProcessEnv | undefined)[] = []
-@@ -146,6 +163,7 @@
-     const spawned: { program: string; env?: NodeJS.ProcessEnv }[] = []
-     const limits = await fetchAntigravityRateLimits({
-       platform: 'win32',
-+      credentialPresence: hostProbe.credentialPresence,
-       now: () => 1_700_000_000_000,
-       resolveEnvironment: async () => ({
-         Path: emptyBin,
-diff --git a/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts b/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts
-index 34c04315ac..4acafc306f 100644
---- a/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts
-+++ b/src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts
-@@ -15,6 +15,7 @@
-   parseCliVersion
- } from '../../../../shared/app-lifecycle/identity/app-version'
- import type { resolveCommandOnLocalPath } from '../../../ipc/command-path/command-path-resolver'
-+import type { agyCredentialPresence } from '../../../antigravity/agy-credential-presence'
- import type {
-   ProviderRateLimits,
-   UsageRateLimitFailureKind
-@@ -63,6 +64,7 @@
-   runCommand?: typeof runProcess
-   resolveCommand?: typeof resolveCommandOnLocalPath
-   resolveEnvironment?: () => Promise<NodeJS.ProcessEnv>
-+  credentialPresence?: typeof agyCredentialPresence
-   platform?: NodeJS.Platform
-   now?: () => number
- }
-@@ -192,8 +194,8 @@
-       })
-   } else {
-     const hostRunner = await prepareHostAntigravityRunner(command, options)
--    if (!hostRunner) {
--      return notFound()
-+    if (!hostRunner || 'failure' in hostRunner) {
-+      return hostRunner ? unavailable(hostRunner.message, hostRunner.failure, now()) : notFound()
-     }
-     run = hostRunner.run
-     verifyVersion = hostRunner.verifyVersion
 diff --git a/src/main/rate-limits/providers/antigravity/antigravity-usage-host-program.ts b/src/main/rate-limits/providers/antigravity/antigravity-usage-host-program.ts
-index 338f9a90db..28ab9a205b 100644
 --- a/src/main/rate-limits/providers/antigravity/antigravity-usage-host-program.ts
 +++ b/src/main/rate-limits/providers/antigravity/antigravity-usage-host-program.ts
-@@ -1,6 +1,6 @@
+@@ -1,6 +1,8 @@
++import { resolveLoginShellEnvironment } from '../../../startup/shell-environment/login-shell-environment'
++import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
  import { stat } from 'node:fs/promises'
  import { homedir } from 'node:os'
 -import { join } from 'node:path'
@@ -79,30 +11,10 @@ index 338f9a90db..28ab9a205b 100644
  import { runProcess } from '@orca/process-host'
  import {
    hasReachedAppVersion,
-@@ -8,10 +8,14 @@
- } from '../../../../shared/app-lifecycle/identity/app-version'
- import type { NetworkProxySettings } from '../../../../shared/network/network-proxy'
- import { windowsLocalAppDataBinDirectories } from '../../../acp/launch/acp-windows-install-directories'
-+import { agyCredentialPresence } from '../../../antigravity/agy-credential-presence'
-+import { envSelectsAgyAdcAuth } from '../../../antigravity/antigravity-chat-credential'
-+import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
- import { resolveCommandOnLocalPath } from '../../../ipc/command-path/command-path-resolver'
- import { withConfiguredProxyEnv } from '../../../network/configured-proxy-child-env'
- import { resolvePathEnvKey } from '../../../pty/environment/windows-path-segment-merge'
- import { hostShellEnvironment } from '../../../runtime/agent-session/environment/structured-agent-shell-environment'
-+import { resolveLoginShellEnvironment } from '../../../startup/shell-environment/login-shell-environment'
- import {
-   ANTIGRAVITY_MIN_USAGE_VERSION,
-   ANTIGRAVITY_PROBE_ENV,
-@@ -204,19 +208,40 @@
+@@ -213,6 +215,21 @@
    >
  }
  
-+type HostAntigravityAdmissionFailure = {
-+  failure: 'keychain-unavailable' | 'missing-credentials'
-+  message: string
-+}
-+
 +async function readAntigravityUsageEnvironment(): Promise<NodeJS.ProcessEnv> {
 +  const env =
 +    process.platform === 'darwin'
@@ -121,46 +33,15 @@ index 338f9a90db..28ab9a205b 100644
  export async function prepareHostAntigravityRunner(
    command: string,
    options: {
-     platform?: NodeJS.Platform
-     resolveEnvironment?: () => Promise<NodeJS.ProcessEnv>
-     resolveCommand?: typeof resolveCommandOnLocalPath
-+    credentialPresence?: typeof agyCredentialPresence
-     runCommand?: typeof runProcess
-     networkProxySettings?: NetworkProxySettings
-     signal?: AbortSignal
+@@ -225,7 +242,7 @@
    }
--): Promise<HostAntigravityRunner | null> {
-+): Promise<HostAntigravityRunner | HostAntigravityAdmissionFailure | null> {
+ ): Promise<HostAntigravityRunner | null> {
    const platform = options.platform ?? process.platform
 -  const resolveEnvironment = options.resolveEnvironment ?? (() => hostShellEnvironment())
 +  const resolveEnvironment = options.resolveEnvironment ?? readAntigravityUsageEnvironment
    // Why the env agent launches use: agy lives on the login-shell or saved Windows PATH, not Electron's.
    const env = buildAntigravityHostProbeEnv(await resolveEnvironment(), platform)
    const program = await resolveAntigravityHostProgram(command, {
-@@ -226,6 +251,23 @@
-   })
-   if (!program) {
-     return null
-+  }
-+  const homePath =
-+    readEnvCaseInsensitive(env, 'HOME') ?? readEnvCaseInsensitive(env, 'USERPROFILE') ?? homedir()
-+  if (!envSelectsAgyAdcAuth(definedEnv(env))) {
-+    const presence = await (options.credentialPresence ?? agyCredentialPresence)(homePath)
-+    if (presence === 'locked') {
-+      return {
-+        failure: 'keychain-unavailable',
-+        message: 'Unlock the Antigravity keyring or sign in, then refresh usage.'
-+      }
-+    }
-+    if (presence !== 'present') {
-+      return {
-+        failure: 'missing-credentials',
-+        message: 'Sign in to Antigravity on this host, then refresh usage.'
-+      }
-+    }
-   }
-   // agy is a Go CLI that reads only proxy env vars; WSL runs keep the guest's own proxy env.
-   const probeEnv = withConfiguredProxyEnv(env, options.networkProxySettings) ?? env
 diff --git a/src/main/runtime/rpc/methods/accounts/agy-login-change.ts b/src/main/runtime/rpc/methods/accounts/agy-login-change.ts
 index 2c5f7333c301d8906c19f0d82b2f3c628e8c3711..d925acc63c8c66aee2b8b2c8372f6057ff6bf16a 100644
 --- a/src/main/runtime/rpc/methods/accounts/agy-login-change.ts

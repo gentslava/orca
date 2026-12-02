@@ -1,8 +1,7 @@
 diff --git a/src/main/native-chat/agent-session-wire/recovery/structured-agent-session-outgrown-child.ts b/src/main/native-chat/agent-session-wire/recovery/structured-agent-session-outgrown-child.ts
-index 1dc1bd4b59..6e0a362e8d 100644
 --- a/src/main/native-chat/agent-session-wire/recovery/structured-agent-session-outgrown-child.ts
 +++ b/src/main/native-chat/agent-session-wire/recovery/structured-agent-session-outgrown-child.ts
-@@ -17,6 +17,7 @@ import type { StructuredAgentSessionLogger } from '../host/structured-agent-sess
+@@ -17,6 +17,7 @@
  import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
  import {
    agentSessionAccountHomesEqual,
@@ -10,7 +9,7 @@ index 1dc1bd4b59..6e0a362e8d 100644
    type AgentSessionAccountHome
  } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
  
-@@ -75,14 +76,25 @@ function picksNewLaunchModel(
+@@ -75,14 +76,25 @@
  async function launchedUnderOtherAccount(
    child: OutgrownChildReading['child'],
    current: (() => Promise<AgentSessionAccountHome | null>) | undefined,
@@ -40,7 +39,7 @@ index 1dc1bd4b59..6e0a362e8d 100644
        return true
      }
    }
-@@ -172,6 +184,12 @@ export async function retireOutgrownStructuredAgentSessionChild(
+@@ -172,6 +184,12 @@
      fence: child.fence,
      ...(deps.next ? { nextClientMessageId: deps.next.clientMessageId } : {})
    })
@@ -53,19 +52,19 @@ index 1dc1bd4b59..6e0a362e8d 100644
    const reason =
      child.phase !== 'starting' && !child.close && facts.signedOut
        ? 'signed-out'
-@@ -183,11 +201,7 @@ export async function retireOutgrownStructuredAgentSessionChild(
-               deps.permissionRequiresAcquisition
-             ))
-           ? 'permission-mode'
--          : (await launchedUnderOtherAccount(
--                session.child,
--                deps.launchAccountHome,
--                deps.launchAccountKey
--              ))
-+          : accountChanged
-             ? 'account'
-             : (await launchedWithOtherTools(session.child, deps.launchToolsChanged))
-               ? 'tools'
+@@ -185,11 +203,7 @@
+                 deps.permissionRequiresAcquisition
+               ))
+             ? 'permission-mode'
+-            : (await launchedUnderOtherAccount(
+-                  session.child,
+-                  deps.launchAccountHome,
+-                  deps.launchAccountKey
+-                ))
++            : accountChanged
+               ? 'account'
+               : (await launchedWithOtherTools(session.child, deps.launchToolsChanged))
+                 ? 'tools'
 diff --git a/src/main/native-chat/agent-session-wire/recovery/testing/structured-agent-session-account-read.test.ts b/src/main/native-chat/agent-session-wire/recovery/testing/structured-agent-session-account-read.test.ts
 new file mode 100644
 index 0000000000..62169d7b1c

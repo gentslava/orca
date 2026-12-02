@@ -51,7 +51,7 @@ function assertPlan(plan) {
     plan.auditOnly ||
     plan.reuse
   ) {
-    throw new Error('Only a complete packaged personal build may be promoted')
+    throw new Error('Only a complete release composition may be promoted')
   }
 }
 
@@ -122,22 +122,29 @@ export function preparePromotion(cwd, plan) {
     throw new Error('Promotion changed application code outside the control allowlist')
   }
   const tree = git(cwd, ['write-tree'])
-  const commit = git(
-    cwd,
-    [
-      'commit-tree',
-      tree,
-      '-p',
-      plan.result.commit,
-      '-m',
-      `fork: promote verified personal build on upstream ${plan.upstream}\n\nBuilt source: ${plan.result.commit}\nWorkflow: ${plan.runUrl}`
-    ],
-    {
-      GIT_AUTHOR_DATE: plan.timestamp,
-      GIT_COMMITTER_DATE: plan.timestamp
-    }
-  )
-  if (controlFingerprint(cwd, commit) !== controlFingerprint(cwd, plan.configuration)) {
+  const commit =
+    plan.reviewedSource === plan.result.commit
+      ? plan.configuration
+      : git(
+          cwd,
+          [
+            'commit-tree',
+            tree,
+            '-p',
+            plan.result.commit,
+            '-m',
+            `fork: promote verified personal build on upstream ${plan.upstream}\n\nBuilt source: ${plan.result.commit}\nWorkflow: ${plan.runUrl}`
+          ],
+          {
+            GIT_AUTHOR_DATE: plan.timestamp,
+            GIT_COMMITTER_DATE: plan.timestamp
+          }
+        )
+  if (
+    git(cwd, ['rev-parse', `${commit}^{tree}`]) !== tree ||
+    git(cwd, ['show', '-s', '--format=%P', commit]) !== plan.result.commit ||
+    controlFingerprint(cwd, commit) !== controlFingerprint(cwd, plan.configuration)
+  ) {
     throw new Error('Promotion did not preserve the pinned fork control files')
   }
   return {
@@ -182,7 +189,9 @@ export function promoteBranches(
   }
   if (!resumed) {
     git(cwd, ['fetch', '--no-tags', forkUrl, main], env, { inheritEnv: false })
-    requireCurrentUpstream(plan, readUpstreamMain)
+  }
+  requireCurrentUpstream(plan, readUpstreamMain)
+  if (!resumed) {
     pushPinnedForkRefs(
       cwd,
       [
@@ -198,7 +207,7 @@ export function promoteBranches(
     main: plan.upstream,
     observedUpstream: plan.upstream,
     master: candidate.commit,
-    archive: `refs/heads/archive/master-${plan.configuration}`,
+    ...(plan.reviewedSource ? {} : { archive: `refs/heads/archive/master-${plan.configuration}` }),
     ...(plan.forkMain === plan.upstream
       ? {}
       : { mainArchive: `refs/heads/archive/main-${plan.forkMain}` })

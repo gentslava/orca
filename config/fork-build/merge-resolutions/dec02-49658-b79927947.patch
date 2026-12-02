@@ -1,0 +1,18 @@
+--- a/src/renderer/src/components/native-chat/markdown/NativeChatMarkdown.tsx
++++ b/src/renderer/src/components/native-chat/markdown/NativeChatMarkdown.tsx
+@@ -33,6 +33,7 @@
+   CommentMarkdownCarouselImageContext,
+   type CommentMarkdownCarouselImageRenderer
+ } from '@/components/comment-markdown/comment-markdown-code-renderers'
++import { remarkNativeChatCodexFileCitations } from './native-chat-codex-file-citation'
+ import { remarkNativeChatFileDestinations } from './native-chat-markdown-file-destinations'
+ import { remarkNativeChatListItemNumbers } from './native-chat-markdown-list-item-numbers'
+ import { createNativeChatItemLinkExtension } from './native-chat-markdown-item-links'
+@@ -112,6 +113,7 @@
+   return {
+     remarkPlugins: [
+       ...(visualExtension?.remarkPlugins ?? []),
++      remarkNativeChatCodexFileCitations,
+       remarkNativeChatFileDestinations,
+       ...(mentions?.remarkPlugins ?? []),
+       ...items.remarkPlugins

@@ -193,8 +193,11 @@ jobs:
           pnpm test --maxWorkers=2
 
   bundle:
-    needs: plan
-    if: needs.plan.outputs.build == 'true'
+    needs: [plan, sync]
+    if: >-
+      !cancelled() && needs.plan.outputs.build == 'true' &&
+      (needs.sync.result == 'success' ||
+        (github.ref != 'refs/heads/master' && needs.sync.result == 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
@@ -439,7 +442,7 @@ jobs:
           retention-days: 14
 
   android:
-    needs: plan
+    needs: [plan, sync]
     if: needs.plan.outputs.build == 'true' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -658,7 +661,7 @@ jobs:
         run: node config/fork-build/release-draft.mjs personal-build personal-packages
 
   sync:
-    needs: [plan, stage]
+    needs: [plan, javascript]
     if: github.repository == 'gentslava/orca' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -674,7 +677,7 @@ jobs:
           persist-credentials: false
       - *node
       - *source-plan
-      - name: Promote verified application to master and mirror upstream to main atomically
+      - name: Move master and main to the validated composition before packaging
         id: promote
         env:
           FORK_SYNC_DEPLOY_KEY: ${{ secrets.FORK_SYNC_DEPLOY_KEY }}
@@ -692,14 +695,14 @@ jobs:
           retention-days: 14
 
   publish:
-    needs: [plan, sync]
+    needs: [plan, sync, stage]
     if: github.repository == 'gentslava/orca' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - name: Publish the staged release after successful branch promotion
+      - name: Publish only the verified packages for the current master
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.plan.outputs.tag }}

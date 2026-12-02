@@ -327,7 +327,10 @@
     "session-link-worker-packaging.patch",
     "desktop-composed-contracts.patch",
     "native-chat-retired-crew-context.patch",
-    "mobile-host-list-feed-lineage.patch"
+    "mobile-host-list-feed-lineage.patch",
+    "next-turn-harness-default.patch",
+    "compact-reset-status-schema.patch",
+    "provider-switch-send-params.patch"
   ],
   "retainClosed": {
     "34365": "Owner retains bounded photo-picker refusal diagnostics; upstream issue 34351 was closed as not reproducible.",

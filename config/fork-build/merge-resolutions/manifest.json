@@ -2181,7 +2181,7 @@
     "patch": "refresh-order-after-history-71397d9b.patch",
     "patchSha256": "b0048ad359df413d84ddc633d429dd344c26e806ff61b66c1403973fa0256159",
     "resultSha256": "b6016b09f1a4ea48a1834d9a148170d0ac56521c9047710df89c239913dce120",
-    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature\u2019s RPC and persisted UI changes."
+    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature’s RPC and persisted UI changes."
   },
   {
     "path": "mobile/src/host-screen/use-host-screen-controller.ts",
@@ -2193,7 +2193,7 @@
     "patch": "refresh-order-after-history-bbedafb0.patch",
     "patchSha256": "850eb48ba57b6f855fa74285e8138c155168cb9526a100a0e60df7ae2fe52787",
     "resultSha256": "049a8097f0ee5f95846c7a4eb7a5291bf8e6415318c31e7e5932addefbac6196",
-    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature\u2019s RPC and persisted UI changes."
+    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature’s RPC and persisted UI changes."
   },
   {
     "path": "src/main/ai-vault/structured-conversation-navigation.ts",
@@ -2205,7 +2205,7 @@
     "patch": "refresh-order-after-history-31ab9448.patch",
     "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "resultSha256": "bd0482671060547cf4583d4438f5ed9d0a33ccedd7a2638883fdeb7b8b8a5440",
-    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature\u2019s RPC and persisted UI changes."
+    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature’s RPC and persisted UI changes."
   },
   {
     "path": "src/main/ipc/ai-vault/ai-vault.ts",
@@ -2217,7 +2217,7 @@
     "patch": "refresh-order-after-history-814a4225.patch",
     "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "resultSha256": "273bc5feb74ddd64a71e1a529333ffbe6424f8f33f299302025c675a380e2bca",
-    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature\u2019s RPC and persisted UI changes."
+    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature’s RPC and persisted UI changes."
   },
   {
     "path": "src/main/runtime/rpc/methods/history/ai-vault.ts",
@@ -2229,7 +2229,7 @@
     "patch": "refresh-order-after-history-b0b361ad.patch",
     "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "resultSha256": "4983c71e3adf91177db3b2e232c0f53b4bb7f3d2ea0b05f9879d75a464c95d34",
-    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature\u2019s RPC and persisted UI changes."
+    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature’s RPC and persisted UI changes."
   },
   {
     "path": "src/main/runtime/rpc/server/runtime-rpc-mobile-paired-desktop-methods.ts",
@@ -2241,7 +2241,7 @@
     "patch": "refresh-order-after-history-19ec9a33.patch",
     "patchSha256": "ae4327ff203e17218c0b5bc56ccafeb0d03a94639a1ab91471259b4a114219db",
     "resultSha256": "0dfe5dd30926e580f8c487ba2bd57d555a6d6748be8f944159151f2a919bf91f",
-    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature\u2019s RPC and persisted UI changes."
+    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature’s RPC and persisted UI changes."
   },
   {
     "path": "src/shared/ai-vault/contracts/ai-vault-types.ts",
@@ -2253,7 +2253,7 @@
     "patch": "refresh-order-after-history-b9b0f477.patch",
     "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "resultSha256": "ec623db8b53199d09cc5c5fe77d44f9becaf1a638bb5ad542db71a028995b5ee",
-    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature\u2019s RPC and persisted UI changes."
+    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature’s RPC and persisted UI changes."
   },
   {
     "path": "src/shared/rpc-contract/ai-vault/ai-vault-params.ts",
@@ -2265,7 +2265,7 @@
     "patch": "refresh-order-after-history-061b9452.patch",
     "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "resultSha256": "8d7f25a50c958b106b23b2d078ddc42029be1580ab2fd4b98a07ff10665d852d",
-    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature\u2019s RPC and persisted UI changes."
+    "reason": "Compose personal project order with host-scoped conversation history and its live refresh. Keep each feature’s RPC and persisted UI changes."
   },
   {
     "path": "src/main/runtime/rpc/server/runtime-rpc-mobile-paired-desktop-methods.ts",
@@ -4126,7 +4126,7 @@
     "patch": "nov30-33395-stream-model-catalog-83756131-bceb8b95.patch",
     "patchSha256": "63ba3edf2b39c2abd4a3469bd7491338e419a3b6e40bf73f70b2b5e8c67634a7",
     "resultSha256": "81a7af90026c7588c4ff0c99162b28d12b29e637ab403fa669dae212a393893e",
-    "reason": "Keep the selected Default model status field and move catalog evidence to upstream\u2019s extracted model catalog module."
+    "reason": "Keep the selected Default model status field and move catalog evidence to upstream’s extracted model catalog module."
   },
   {
     "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
@@ -5063,5 +5063,377 @@
     "patchSha256": "61b85050903783745c31a073dd40d5b69ad01cb254df9f6f1bdbb7756819cf68",
     "resultSha256": "e3247e2871ed05bbf88e9ccd8e2cea4ef1a86b739436d28db7e23b26a4575478",
     "reason": "Retain project ordering beside upstream's extracted and filtered mobile sidebar feed."
+  },
+  {
+    "path": "src/shared/agent-session/agent-session-wire.ts",
+    "blobs": [
+      "bf87af41c0754facc922e3633e7edce05f55b1b7",
+      "ba790d1ab6b4219bb59ff267d8e1e89019a282de",
+      "b554c957c942d9f4feaa63781dde2be73494ed83"
+    ],
+    "patch": "dec02-33395-1ee792791.patch",
+    "patchSha256": "e9837c1bd096d0d09d74f2d9fe81b0e0bb8f30d0061d23bee22643585088f588",
+    "resultSha256": "66dcb2211c7bf2e63c2f7f83053282649385fe3d8ae64478ae940d6f73b0c3b8",
+    "reason": "Replay the previously reviewed feature delta on the current candidate, preserving the independent upstream changes."
+  },
+  {
+    "path": "src/shared/agent-session/journal/agent-session-journal-types.ts",
+    "blobs": [
+      "6c8a1207fe396d3b91766dd8a2a7cde061d8d2ec",
+      "0f40ddffe0a98e65a7b2f1dca4fa250f12a6b349",
+      "aecdeb0ae10e8322d837cecc14eea7f5b8190249"
+    ],
+    "patch": "dec02-34895-0463a331a.patch",
+    "patchSha256": "93043610ad6c4a2642de2a024c67ffcee994c184fe7956b69d02419854e3b495",
+    "resultSha256": "b36d2914aec7d565554ab57022c8c6e7860a4181837b78a943832741593e8a28",
+    "reason": "Replay the previously reviewed feature delta on the current candidate, preserving the independent upstream changes."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/composer/NativeChatComposerPane.tsx",
+    "blobs": [
+      "b39f27d44f0451c7c879127a38207177e103cd66",
+      "b4e035736556241eac28e7463046671394329f08",
+      "d9894e9aaa32fed94a4901f64b3b3ebddfd9eae4"
+    ],
+    "patch": "dec02-38848-1987a41fe.patch",
+    "patchSha256": "64e7d49c166e472a45307817e35c603748d05a1473ae67b84add67296765dbb8",
+    "resultSha256": "049af8256450a3d57d093b15b4cb836f79f6d0e281f15dc4d9f8af0692e15a66",
+    "reason": "Replay the previously reviewed feature delta on the current candidate, preserving the independent upstream changes."
+  },
+  {
+    "path": "config/scripts/test-runtime/sqlite-admission/vitest-node-runtime-files.mjs",
+    "blobs": [
+      "90995b6e7afd546791962a7c413abba33726254a",
+      "1e3892acb998d72c8bf9f61a9fbdcfad998b1313",
+      "fe7512daf34e41871418451a44109d8487a041bf"
+    ],
+    "patch": "dec02-38963-050419a23.patch",
+    "patchSha256": "656c9b3af0f2819632f3ab741009d10b78e9c01e13dc74ce245edaf384931d1c",
+    "resultSha256": "0de4f79c9acd30344d8875bac8b3fcd8cc703274b550f1b66122c8d1019e4c69",
+    "reason": "Replay the previously reviewed feature delta on the current candidate, preserving the independent upstream changes."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/markdown/NativeChatMarkdown.tsx",
+    "blobs": [
+      "59a01f4369edc9ba9eaa608ef8ca1d2f96f2498b",
+      "797d19c152b00e33e78987218f52ba9ebb8fbaca",
+      "9754f137b2404897114e94a0b987a09b80e70f9a"
+    ],
+    "patch": "dec02-49658-b79927947.patch",
+    "patchSha256": "5d20fb4c2d4934f718d153b3030ec7cf19aa501899b8a764d905099cb9305e17",
+    "resultSha256": "80612904de99c0b194b3d89b21ac39a6bd3312adf4d65eda6ebdb7edde47911f",
+    "reason": "Replay the previously reviewed feature delta on the current candidate, preserving the independent upstream changes."
+  },
+  {
+    "path": "src/main/native-chat/agent-session-wire/delivery/structured-agent-session-send-admission.ts",
+    "blobs": [
+      "fcd3ed904dc57aa6e7cd5bbe3c98ef5a2cbdb2d1",
+      "2b1d95128ee9a4f73c6a2ac4dc571b0368177e41",
+      "7446b6d34c3828f6ddec80900126bc7e4fa6754f"
+    ],
+    "patch": "dec02-33362-a9b4af061.patch",
+    "patchSha256": "19933ad4e99628019429bbf679ad66b3913f15b3cd446795121c4bbc655760ce",
+    "resultSha256": "a07a1a84e6bf9202ccd83fc14a621cc7067770a3c5bb6e9f5018f53b64fd4364",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx",
+    "blobs": [
+      "2f322e759f4de153496f51a6474c6a031bce1778",
+      "16e02fac3f76ebde96511c74e0cb93991b04531e",
+      "f5d161e9f3feb47bfcb2058c0a3b6db25ed3e499"
+    ],
+    "patch": "dec02-33362-ddff2039e.patch",
+    "patchSha256": "fcd52e8b93311d3546b39c4ba58596363aae7306774c41fc27b4d6c96b2ba078",
+    "resultSha256": "38226260c883a313defbd49a89a234ef3f55461e8b152c89b990088092300592",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-send-options.ts",
+    "blobs": [
+      "1756c670cc72fd10fcb5caa459241bf22f6a5b67",
+      "58bf447b4ee73d95514d575798f8a548e08ff99f",
+      "bd3547775d47b01e842f69f533a804ca731ef2e7"
+    ],
+    "patch": "dec02-33362-a8176bf6d.patch",
+    "patchSha256": "969d53aecd8e2e4ff017d9c1bbc3439b7173ccab6cbfce729d93b2279b77c2d4",
+    "resultSha256": "d511c5753e3d0b1136ded2d42401c6c92b25d887d1c7dd7911b87debe2382f5a",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts",
+    "blobs": [
+      "79a3ff8c3473af32f32febc4b64e1e436da61da7",
+      "88cc5455c752505479fcf30d2247d9082e118a06",
+      "3bc8fb94936c414dd29210b297f7a57b0dc262c9"
+    ],
+    "patch": "dec02-33362-c46e2a4c5.patch",
+    "patchSha256": "22c8e58ce33375cb745a317de1a2a1caee73a77363a2e423fe0df180feeb2b13",
+    "resultSha256": "5f8f2b9ec40c2eeff8213e07d10d3e0044963269a6f2d97e7a22422809f39286",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/main/native-chat/agent-session-wire/observations/structured-agent-session-status-summary.ts",
+    "blobs": [
+      "53dde1268a14af3734e8ada426397b5d6d1ce244",
+      "cf773c7a4aaad2ee343933f2619f772c2571716d",
+      "0cc15439d417e17bc9d58f58b67e4df6c3a986cb"
+    ],
+    "patch": "dec02-44451-fe41a0823.patch",
+    "patchSha256": "4839256d897fedecdee6e07ae33daa0995aef4e3e4d385381387e908705418c7",
+    "resultSha256": "953fb637e2675fc60f416ffd0c34accad1e347b6d349571b29f4d45a134aba7d",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/session/options/controls/NativeChatModelCombobox.tsx",
+    "blobs": [
+      "061d7fc02b1057de151a5c5824a90d687e03f724",
+      "ba383edd71c3af853797892514567063e055687f",
+      "c251a176a3af21b0ff477aa9e8de419b7a8cc6af"
+    ],
+    "patch": "dec02-44451-9a650004c.patch",
+    "patchSha256": "8abfa67a2ff120b736e50eb071bd466c515f9dbb9fcb5886af56b652ae1bf4c4",
+    "resultSha256": "48a96f4dd6176a2932508fb760fe9dae89782c7e378c77cef006af7339692f52",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx",
+    "blobs": [
+      "2f322e759f4de153496f51a6474c6a031bce1778",
+      "e83294cec0d467b93882f39f1240704be7a1dd4e",
+      "985e64e9d0291b6a732af8f3df836621ef412488"
+    ],
+    "patch": "dec02-44451-f84270c37.patch",
+    "patchSha256": "b539270e035d040f398be0e64ac2b75d7b78e203dc6a90402223e93071c54524",
+    "resultSha256": "a0ea966bb38bdced36636af085dea91f268b9bd6f2dc96fef99b1114c89ddb23",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/shared/agent-session/capabilities/agent-session-runtime-capabilities.ts",
+    "blobs": [
+      "c8c6ffdefa3ec34628d4bf30c0fbe2c3765b4693",
+      "c6445d1c464c8bc63ecdae4a3d3b928af8b27179",
+      "91f101f102b222566f3a9ddfe0c8c0bed7dcfefd"
+    ],
+    "patch": "dec02-44451-a0508a954.patch",
+    "patchSha256": "6a8c324485257825e5ec88c4ce6818e9ffcfa74b39a4e10736df0860d953ea23",
+    "resultSha256": "01eef4f408a99ded3d1737c3e22a45f7aa83c92450c1e94ad4fd1ae7ac4e4be0",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/shared/agent-session/agent-session-wire.ts",
+    "blobs": [
+      "bf87af41c0754facc922e3633e7edce05f55b1b7",
+      "fc1110ddf69b706c34324a2f77c2580310b80ce8",
+      "b554c957c942d9f4feaa63781dde2be73494ed83"
+    ],
+    "patch": "dec02-33395-3801ac5ab.patch",
+    "patchSha256": "e9837c1bd096d0d09d74f2d9fe81b0e0bb8f30d0061d23bee22643585088f588",
+    "resultSha256": "ce7fb0e1036f51b0c05c6417b2dafe057dabec0cb5ada55b1b89b77509dab5b8",
+    "reason": "Replay the previously reviewed feature delta on the current candidate, preserving the independent upstream changes."
+  },
+  {
+    "path": "src/renderer/src/App.tsx",
+    "blobs": [
+      "8f785d1a1a3f1bcdee7314358ee23dace7384370",
+      "2ffb039c13b3fe4edaeddb07b187b0bfd06f7925",
+      "e4bc4e05584f2d2c0cca0d678837966931d91b35"
+    ],
+    "patch": "dec02-33512-78190b809.patch",
+    "patchSha256": "037703ac04ee118a4ad9ebbeb14dd24c17c2b970ba28838b423a8d2a4abad588",
+    "resultSha256": "4f86be7f6686cf15fc646109a5773432d73fbfdff4bca445953784de94040f67",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx",
+    "blobs": [
+      "a022830b07deea865866dd7eaab62b62322ab652",
+      "ba9f34e8c14e2da8377b5adad54349c401f912e2",
+      "cda2d893e2e57780d040089b54ac53420d490876"
+    ],
+    "patch": "dec02-34866-7ef25e2c2.patch",
+    "patchSha256": "2933921ea8ba40afca3ca560cec97b8be4f0577437e8a05595ed4f5953618d53",
+    "resultSha256": "3132059f72b5b2ed46f1dbb7f4a4aba058d6de25a115287d69ea8975f7f1efbe",
+    "reason": "Keep keyboard focus on the effort slider and retain harness-search focus for the combined picker."
+  },
+  {
+    "path": "mobile/src/session/MobileSessionHeader.tsx",
+    "blobs": [
+      "561427b33147de9085aa230ec97843c866337021",
+      "77dd761daf25ef66c613d5629cdd0b73dc25a3fe",
+      "65ac3e09811aebd46d5e80b69366d66f717ea528"
+    ],
+    "patch": "dec02-36945-2854bc5e0.patch",
+    "patchSha256": "5b87a5287cd33ceb8524d847866ac6a0760383f4c75278405f3fa0058b6e74b2",
+    "resultSha256": "5097d503ce9d8c87a0231f941dd3d8f46477ea21cfb2cd433b4fa673f6f85d3f",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRoster.tsx",
+    "blobs": [
+      "7c5c361ba3e8ee91dcfd82bb57a2e66786001d5a",
+      "f1df986595a2b16ff7e5c8b340448459dee9174e",
+      "02d718cf0004f41742318e082414c8e6d9098556"
+    ],
+    "patch": "dec02-48762-e8cf69d86.patch",
+    "patchSha256": "a4b5a65861ad956c1f7db16a2e604457e4366590b3a6d0c07e2b7570513951f6",
+    "resultSha256": "8eaa8f70270b1dbe4a30e4f3de6689249e39018f6d5398b4c47a55a8a0c506df",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts",
+    "blobs": [
+      "3bc8fb94936c414dd29210b297f7a57b0dc262c9",
+      "08854987ca9ecd54168cf103da194ebb9c1986bf",
+      "69d0186e5a2c47cc93570a09a50823fd92ca1aeb"
+    ],
+    "patch": "dec02-33395-33aaf3270.patch",
+    "patchSha256": "1d2205a8cc73a61a5f01cb9ed844ed1566da9c330e4125f3fe6102679cd5790f",
+    "resultSha256": "9a08ece411050f8b4dbc3a590b75e3400cbad32f74e693c491ff36a3cda7a39f",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/session/structured/use-structured-agent-session.ts",
+    "blobs": [
+      "fae795783c080670baebb654ffc4f7b23e6f4a06",
+      "d2f58c23eba980945c00506181c75c37a53e01bb",
+      "f13f29a63b78f6c9226966abdfd0a9774bf77de2"
+    ],
+    "patch": "dec02-33395-65f3597c8.patch",
+    "patchSha256": "dda702d481cfb20b5266d4fd2e918c6474157bf396c740bdcac465eba822c2e6",
+    "resultSha256": "c4ff3d277cf1d0fdb9a9b93c677f10ec0aa650594ccb028cd18469f8000c711e",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "0252ae9348c559cccb5a41db13b1e08e21b9bfce",
+      "be251769007099ca1c469f925c7bfaabf7e03715",
+      "ed28a7ffcd5b5b8659d3f746b8e79ac5ff135a4a"
+    ],
+    "patch": "dec02-34895-175085fb8.patch",
+    "patchSha256": "0584ae9375584c8e63dfc22adc3596eea1bf9d70bf15f91d389e68d301d349f4",
+    "resultSha256": "8414af66bcb399b1a6e27c34b749535f3d95ae0e7d4a3a33ffe6263efbf4284b",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "mobile/src/i18n/en-runtime-required.json",
+    "blobs": [
+      "0ba746ce3e9ca090c20abdcefe783e5925ce99a9",
+      "8cebf5ead069c60223a7447a67832ee89247df25",
+      "47e1147a69f755724be4358eb33d20be2093fe7e"
+    ],
+    "patch": "dec02-41166-816ec7268.patch",
+    "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resultSha256": "b26dd8d3b1f56bfcb782ac149d2e56b1f4c3c077446075635abc92348c5d8c72",
+    "reason": "Keep the current generated startup catalog until it is regenerated from the combined mobile sources."
+  },
+  {
+    "path": "mobile/src/session/native-chat/transcript/agent-messages/MobileNativeChatAgentMessageCard.tsx",
+    "blobs": [
+      "9e05a8efb06846b4d1c6b6ef48f7ae4d7aef17d1",
+      "fd99f1db3ac70c4cd731b54e563ddb8f596dba8e",
+      "9e114a7ac01acc70067c4573d49095cff0f54c86"
+    ],
+    "patch": "dec02-37744-e2fa6ca82.patch",
+    "patchSha256": "3e5630212a794e437ea46a105c5ab188f5d5547c9b5f5db8dd8ad511bfa6c6c1",
+    "resultSha256": "314605dc4f9b8f8b83fd944dc9deb2b858ccd811f12bebdd53c5b0991e9ad11b",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/main/runtime/orchestration/db/schema/create-tables.ts",
+    "blobs": [
+      "597ee253eb7661fde1780d52aef7dd9aa1bdf97c",
+      "ca23040be03f255891dc14fffe1d2995bb0d2c09",
+      "49eaa1654c83778cc8d0cfabc73b71e3a052f75e"
+    ],
+    "patch": "dec02-37744-354a106eb.patch",
+    "patchSha256": "764504049ddf9bb14c796f186476611da50769a9563d0cce26f3575c81548cb3",
+    "resultSha256": "0b36bd6fee87536452bd1e73fff560c178e6cfec8c4914c9e5f3fb3f2b14575f",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "ed28a7ffcd5b5b8659d3f746b8e79ac5ff135a4a",
+      "a35fdf88cefa341b3634d90e70b2f957f956b16d",
+      "6997fe5097e28bdac5f997a31cbca57f9d3b0eae"
+    ],
+    "patch": "dec02-37744-e609a97a1.patch",
+    "patchSha256": "5ea980cd0e6d8e39b827f77d17f157ede14f039bcc0555f4e7999fe4251f9700",
+    "resultSha256": "403d4ff144c8c8f3bf65ae9d9dd09f66f488645d4222ba953c25dcb2211095cb",
+    "reason": "Keep the owner question in the visible parent chat with the current child navigation and provider context."
+  },
+  {
+    "path": "src/main/native-chat/agent-session-wire/providers/structured-agent-session-adapter-router.ts",
+    "blobs": [
+      "ecaa0123a77d7b941d6aaa0ad083e3e1c9f649d3",
+      "92936b7aad0190497ddc48c6658e48ccd46243d9",
+      "e1071affcb268f78070d225ce0c8973aa83cfbc0"
+    ],
+    "patch": "dec02-38963-c81d40f08.patch",
+    "patchSha256": "4659fe1260e7c6987115c4f02b1c8bdcac1513f04f3e21258829c359306e42b5",
+    "resultSha256": "451af0e24d83eb0181929eab13b07effe95fc01bc87cc3c42b03d2d62e430a9c",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "blobs": [
+      "6997fe5097e28bdac5f997a31cbca57f9d3b0eae",
+      "c0ff970a8a358eec20f1888d204dffdcf74f2245",
+      "c6ab8d0fa7b0293b5d344ed8be19409076e43bae"
+    ],
+    "patch": "dec02-38963-792681905.patch",
+    "patchSha256": "414aba357180327b177fbd73041f5a8a1f2d74c7cc4b4d6fd17acfeab8df24c2",
+    "resultSha256": "b990b874561ec5bc2d292ca339d0a8db2e4d598d1a7955bfb1d2f60ed1ec62ea",
+    "reason": "Expose the foreground task action while preserving the upstream session body and child navigation."
+  },
+  {
+    "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+    "blobs": [
+      "814e6802b0ba437cbe5bdcebdfcbfc85cffba5d9",
+      "c455a97026eccd6b94703f37ea399adf695295af",
+      "9ed8aac799452f49b065a92948848456890dec6a"
+    ],
+    "patch": "dec02-38963-27fbb2da6.patch",
+    "patchSha256": "4a393d0990f7c0ce9ef74895828ea37fc2f627f7db20287bb60660a5db7a66b2",
+    "resultSha256": "7dc32ff5ca29dc5de51c1317a1b93d3de66934a156a5d62d4bddfb9f5a91a617",
+    "reason": "Replay the previously reviewed feature delta on the current candidate, preserving the independent upstream changes."
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRow.tsx",
+    "blobs": [
+      "5c840f04f9ebdadcdd01b4fe65fe7ad653a9466b",
+      "30c69af946b93d766dcc51939837846766382432",
+      "063f190bd155e9c22604bfa9e15d57806653cba2"
+    ],
+    "patch": "dec02-48762-271673564.patch",
+    "patchSha256": "8d03fa2785ab25329325ec72bc7083d4b26cbd684143459048122da12bcdae6d",
+    "resultSha256": "1fd87c5bcb7b5c15b84b2fc31ba40f1b4394ebfd1ce1e0c245c8cd6d82f0f8ca",
+    "reason": "Replay the previously reviewed feature delta on the current candidate, preserving the independent upstream changes."
+  },
+  {
+    "path": "src/shared/rpc-contract/client-ui/client-ui-params.ts",
+    "blobs": [
+      "54167a26b47a3582bcc8be809115be13260ba104",
+      "97b63f31514c6137a6f154693443cdccf4fafa05",
+      "2ea4ad217aa2a180c4c257df53eb95a9cf2258b0"
+    ],
+    "patch": "dec02-50365-994f13fae.patch",
+    "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resultSha256": "dd50ba9ede448d85a6489bb002b50a8c8abe99f25138a28316b529265b7e5483",
+    "reason": "Preserve existing status-bar fields and carry the compact reset preference into the current UI settings contract."
+  },
+  {
+    "path": "mobile/src/session/native-chat/transcript/messages/MobileNativeChatSubagentGroup.tsx",
+    "blobs": [
+      "9483444601e03778dd8ed1d9c1e703e7dd035c9e",
+      "4db5b8ab30cbe6ca2326af083021a7b45fa6a46a",
+      "9a0d5a1da84c670f21cf6217fe0fa6b18a61500a"
+    ],
+    "patch": "dec02-44452-64c345864.patch",
+    "patchSha256": "5a213cefcbe1db38acd4639fc3fec1ff744aeb0099f2a587bd3dd7121561788c",
+    "resultSha256": "db3f9f0c3749d80633120fd2cdc3d793dbb991be81216f2e3b5b54939c80342a",
+    "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
   }
 ]

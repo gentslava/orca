@@ -102,12 +102,14 @@ try {
   if (
     process.env.GITHUB_REF === 'refs/heads/master' &&
     !plan.auditOnly &&
-    !reviewedSource &&
     plan.upstreamBaseline.pinned
   ) {
     throw new Error(
       'Master releases require current upstream main. Use audit_only or a maintenance branch for a historical snapshot.'
     )
+  }
+  if (reviewedSource && plan.forkMain !== plan.upstream) {
+    throw new Error('The fork mirror must match current upstream before packaging reviewed master')
   }
   plan.upstreamRelease = upstreamReleaseIdentity(api(`repos/${config.upstream}/releases/latest`))
   const own = []

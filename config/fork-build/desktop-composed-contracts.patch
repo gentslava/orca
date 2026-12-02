@@ -23,18 +23,6 @@ index b65ab1c7d6a..cd89716d4ab 100644
        })
      )
      return this.resolveOrchestrationAgentLauncher(selector, platform, shell)
-diff --git a/src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx b/src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx
-index 0b307c5dc51..7bcf6e9de18 100644
---- a/src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx
-+++ b/src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx
-@@ -12,7 +12,6 @@ import { useRef } from 'react'
- import { NativeChatStructuredDockFooter } from './pane/dock/NativeChatStructuredDockFooter'
- import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
- import type { NativeChatComposerHandle } from './composer/native-chat-composer-types'
--import type { NativeChatOptionPickerRequest } from './session/options/controls/native-chat-option-picker-request'
- import { NativeChatHistoryPlaceholder } from './host-access/NativeChatHistoryPlaceholder'
- import {
-   NativeChatStructuredContexts,
 diff --git a/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx b/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
 index f87c713fa42..02c7b42f159 100644
 --- a/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx

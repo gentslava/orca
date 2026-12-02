@@ -2805,7 +2805,6 @@ index 2fd5d2997ce24e94e53d3436e554524c8c75d4c9..a1351a37a7546ebc32587306c0c5019f
  export function sessionLinkPeers(link: SessionLink, id: string): SessionLinkParticipant[] {
    const own = link.participants.find((p) => p.sessionId === id)
 diff --git a/src/shared/settings/default-global-settings.ts b/src/shared/settings/default-global-settings.ts
-index 7d8d2f75832e59ca46ee1f874c089f93649c65e0..125f7b642ed0d083815e3d1c51ac3b2664473a42 100644
 --- a/src/shared/settings/default-global-settings.ts
 +++ b/src/shared/settings/default-global-settings.ts
 @@ -1,3 +1,4 @@
@@ -2813,7 +2812,7 @@ index 7d8d2f75832e59ca46ee1f874c089f93649c65e0..125f7b642ed0d083815e3d1c51ac3b26
  import type { GlobalSettings } from './global-settings-types'
  import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
  import type { NotificationSettings } from '../notifications/notification-settings-types'
-@@ -259,13 +260,7 @@ export function buildDefaultSettings(args: {
+@@ -259,13 +260,8 @@
      visibleTaskProvidersDefaultedForJira: true,
      defaultRepoSelection: null,
      defaultLinearTeamSelection: null,
@@ -2825,9 +2824,10 @@ index 7d8d2f75832e59ca46ee1f874c089f93649c65e0..125f7b642ed0d083815e3d1c51ac3b26
 -    zcodePlanSite: 'zai',
 -    claudeOAuthUsageEnabled: true,
 +    ...DEFAULT_PROVIDER_QUOTA_SETTINGS,
-     antigravityUsageEnabled: false,
++    antigravityUsageEnabled: false,
      agentCmdOverrides: {},
      // Arguments hold only the user's own text; the permission flag comes from the choice below.
+     agentDefaultArgs: {},
 diff --git a/src/shared/settings/default-provider-quota-settings.ts b/src/shared/settings/default-provider-quota-settings.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..bc448826e07c4b294d98c92f755cac2b650ec411
