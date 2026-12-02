@@ -3,10 +3,48 @@ import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { OrchestrationMessageWaiter } from '../terminal-pointer/mailbox-pointer-eligibility'
 import type { BotItemReportFact } from '../../../../../shared/bots/bot-item-report-hint'
 import type { StructuredMailCardAdmission } from './structured-mail-card-admission'
+import type { StructuredMailResend } from '../structured-mail/structured-mail-custody'
+import { settleMovedWholeMail } from '../structured-mail/structured-mail-settlement'
 
 const REPORT_ITEM_READS_AT_ONCE = 8
 /** One read's own timeout: a card never waits longer for guidance than one message's card did. */
 const REPORT_ITEM_BUDGET_MS = 2_000
+
+function isResend(
+  input: readonly MessageRow[] | readonly StructuredMailResend[]
+): input is readonly StructuredMailResend[] {
+  return input.length > 0 && 'row' in input[0]!
+}
+
+/** Read report guidance, then reconcile any earlier whole offer before a fresh admission. */
+export async function prepareMailCardMembers<TWaiter extends OrchestrationMessageWaiter>(
+  ctx: StructuredMailCardAdmission<TWaiter>,
+  db: OrchestrationDb,
+  mailboxHandle: string,
+  sessionId: string,
+  input: readonly MessageRow[] | readonly StructuredMailResend[]
+) {
+  const again = isResend(input) ? input : null
+  const members = (
+    isResend(input)
+      ? input.flatMap(({ row }) => db.getMessageById(row.message_id) ?? [])
+      : [...input]
+  ).toSorted((a, b) => a.sequence - b.sequence)
+  const reportItems = await readReportItems(ctx, db, members)
+  if (again || members.length === 0) {
+    return { again, members, reportItems }
+  }
+  const removed = await settleMovedWholeMail(ctx, db, mailboxHandle, sessionId, members)
+  if (removed.size === 0) {
+    return { again, members, reportItems }
+  }
+  const kept = (member: MessageRow | undefined) => member && !removed.has(member.id)
+  return {
+    again,
+    members: members.filter(kept),
+    reportItems: reportItems.filter((_, index) => kept(members[index]))
+  }
+}
 
 /** Each member's report item, a few reads at a time, within one budget for the whole card: guidance
  *  not read by then is left off, as for an item read that fails. */
