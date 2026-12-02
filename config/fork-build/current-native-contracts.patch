@@ -1039,3 +1039,49 @@ index 125f7b642ed0d083815e3d1c51ac3b2664473a42..d22c8686e5b1d8c4bc98a2c7edd6cfbd
      agentCmdOverrides: {},
      // Arguments hold only the user's own text; the permission flag comes from the choice below.
      agentDefaultArgs: {},
+diff --git a/src/main/native-chat/agent-session-wire/delivery/structured-agent-session-send-admission.ts b/src/main/native-chat/agent-session-wire/delivery/structured-agent-session-send-admission.ts
+index 5e2539edd89..29c47eb67a8 100644
+--- a/src/main/native-chat/agent-session-wire/delivery/structured-agent-session-send-admission.ts
++++ b/src/main/native-chat/agent-session-wire/delivery/structured-agent-session-send-admission.ts
+@@ -91,7 +91,7 @@ export async function admitStructuredAgentSessionSend(
+       ? { options: undefined }
+       : params.steer && params.delivery !== 'queue-if-active'
+         ? await captureStructuredSteerOptions(ctx, params.options, params.selection)
+-      : captureStructuredExecutionOptions(ctx, params.options, params.selection)
++        : captureStructuredExecutionOptions(ctx, params.options, params.selection)
+   if ('refusal' in captured) {
+     return { ok: false as const, refusal: captured.refusal }
+   }
+diff --git a/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-send-options.ts b/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-send-options.ts
+index 77bf2b32842..df4438817cb 100644
+--- a/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-send-options.ts
++++ b/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-send-options.ts
+@@ -26,7 +26,9 @@ export function useStructuredAgentSessionSendOptions(
+     'optionStateRef' | 'optionView' | 'takesSendOptions' | 'takesSelection'
+   > &
+     Partial<Pick<ReturnType<typeof useStructuredAgentSessionOptionState>, 'controller'>>
+-): () => Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'> | undefined {
++): () =>
++  | Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'>
++  | undefined {
+   const { sessionId, agent, target, launch } = args
+   const { optionStateRef, optionView, controller, takesSendOptions, takesSelection } = source
+   const remoteSwitchSupported =
+diff --git a/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts b/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts
+index 058e13d89e3..c8595b21a25 100644
+--- a/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts
++++ b/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts
+@@ -46,10 +46,9 @@ export function useStructuredAgentSessionSends(args: {
+   /** The chat reads Stopping: a send made now is drawn after the turn being stopped. */
+   stopping?: boolean
+   /** The composer's model and effort each send carries; undefined to a host that takes none. */
+-  sendSelection?: () => Pick<
+-    StructuredAgentSessionSendControl,
+-    'options' | 'selection' | 'optionsAgent'
+-  > | undefined
++  sendSelection?: () =>
++    | Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'>
++    | undefined
+   /** A model write the next message must wait for. */
+   isModelWritePending?: () => boolean
+   sendOptions?: () => Readonly<Record<string, string>> | undefined
