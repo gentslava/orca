@@ -262,44 +262,41 @@ export function updateSettings(
       )
     }
   }
-  const historyWithPreviousLayout = buildWorkspaceDirHistoryForUpdate(
-    operations.state.settings,
-    sanitizedUpdates
-  )
-  if (historyWithPreviousLayout) {
-    sanitizedUpdates.workspaceDirHistory = historyWithPreviousLayout
+  const previousSettings = operations.state.settings
+  const workspaceDirHistory = buildWorkspaceDirHistoryForUpdate(previousSettings, sanitizedUpdates)
+  if (workspaceDirHistory) {
+    sanitizedUpdates.workspaceDirHistory = workspaceDirHistory
   }
   // Partial telemetry updates must preserve siblings such as installId.
   const mergedTelemetry =
     sanitizedUpdates.telemetry !== undefined
-      ? { ...operations.state.settings.telemetry, ...sanitizedUpdates.telemetry }
-      : operations.state.settings.telemetry
+      ? { ...previousSettings.telemetry, ...sanitizedUpdates.telemetry }
+      : previousSettings.telemetry
   if ('sourceControlAi' in sanitizedUpdates) {
     sanitizedUpdates.sourceControlAi = retireLegacyInstructionsForClearedTextActionRecipes(
       sanitizedUpdates.sourceControlAi,
-      operations.state.settings
+      previousSettings
     )
     const normalizedSourceControlAi = normalizeSourceControlAiSettings(
       sanitizedUpdates.sourceControlAi,
-      operations.state.settings.commitMessageAi
+      previousSettings.commitMessageAi
     )
     sanitizedUpdates.sourceControlAi = normalizedSourceControlAi
     sanitizedUpdates.commitMessageAi = projectSourceControlAiToLegacyCommitMessageAi(
       normalizedSourceControlAi,
-      operations.state.settings.commitMessageAi
+      previousSettings.commitMessageAi
     )
   } else if ('commitMessageAi' in sanitizedUpdates) {
     sanitizedUpdates.sourceControlAi = mergeLegacyCommitMessageAiIntoSourceControlAi(
-      operations.state.settings.sourceControlAi,
+      previousSettings.sourceControlAi,
       sanitizedUpdates.commitMessageAi
     )
   }
-  const previousSettings = operations.state.settings
   operations.state.settings = {
-    ...operations.state.settings,
+    ...previousSettings,
     ...sanitizedUpdates,
     notifications: normalizeNotificationSettings({
-      ...operations.state.settings.notifications,
+      ...previousSettings.notifications,
       ...sanitizedUpdates.notifications
     }),
     ...(mergedTelemetry !== undefined ? { telemetry: mergedTelemetry } : {})
