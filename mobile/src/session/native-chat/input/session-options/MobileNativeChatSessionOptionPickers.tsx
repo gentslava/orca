@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, Keyboard, Platform, View } from 'react-native'
+import { Keyboard, View } from 'react-native'
 import { Clock } from 'lucide-react-native'
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
 import { ListGroup, LIST_LEADING_INSET, SectionHeader } from '../../../../components/list/ListGroup'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
-import { translate, type Translate } from '../../../../i18n/mobile-i18n'
+import type { Translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { useMoreModelsShown } from './use-more-models-shown'
+import { useSessionOptionWorkingNotice } from './use-session-option-working-notice'
 import {
   MobileNativeChatModelSearchList,
   modelListNeedsSearch
@@ -144,21 +145,11 @@ export function MobileNativeChatSessionOptionPickers({
     (descriptor) => descriptor !== model && descriptor !== permission
   )
   const homeRows = [...(model ? [model] : []), ...options]
+  const showFutureTurnNotice =
+    isWorking && !permissionView && activeDescriptor?.transport === 'agent-session'
   const showWorkingNotice =
     isWorking && (homeView ? homeRows.some(locksMidTurn) : locksMidTurn(activeDescriptor))
-
-  useEffect(() => {
-    if (Platform.OS === 'ios' && showWorkingNotice) {
-      // Queued announcements cannot be canceled when the picker closes or changes pages.
-      AccessibilityInfo.announceForAccessibilityWithOptions(
-        translate(
-          'chat.sessionOptionPickers.workingAnnouncement',
-          'Agent is working. Model settings unlock when this turn finishes.'
-        ),
-        { queue: false }
-      )
-    }
-  }, [showWorkingNotice])
+  const futureTurnNotice = useSessionOptionWorkingNotice(showWorkingNotice, showFutureTurnNotice)
 
   if (!model && !permission && options.length === 0) {
     return null
@@ -314,6 +305,9 @@ export function MobileNativeChatSessionOptionPickers({
                   </ListGroup>
                 )}
                 {showWorkingNotice ? <SessionOptionLockCaption /> : null}
+                {futureTurnNotice ? (
+                  <SessionOptionCaption>{futureTurnNotice}</SessionOptionCaption>
+                ) : null}
                 {sessionOptionDispatchUnconfirmed(activeDescriptor) ? (
                   <SessionOptionCaption>
                     {t(
