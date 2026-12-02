@@ -6,7 +6,7 @@ import { api, readLedger } from './github.mjs'
 import { packageTargets, personalPackageOutputs } from './package-targets.mjs'
 
 const repository = 'gentslava/orca'
-const personalTag = /^personal-[1-9]\d*-[1-9]\d*$/
+const personalTag = /^personal-([1-9]\d*)-([1-9]\d*)$/
 const commitSha = /^[a-f0-9]{40}$/
 
 function matchesRelease(ledger, plan) {
@@ -19,9 +19,37 @@ function matchesRelease(ledger, plan) {
   )
 }
 
-function isPersonalRelease(release) {
+function isPersonalPrerelease(release) {
+  return release.prerelease === true && personalTag.test(release.tag_name)
+}
+
+function isAbandonedDraft(release, publishedAt, read) {
+  if (
+    release.draft !== true ||
+    release.author?.login !== 'github-actions[bot]' ||
+    release.published_at !== null
+  ) {
+    return false
+  }
+  const [, id, attempt] = personalTag.exec(release.tag_name)
+  let run
+  try {
+    run = read(`repos/${repository}/actions/runs/${id}`)
+  } catch (error) {
+    if (/^gh: .*\(HTTP 404\)$/m.test(error.stderr?.toString() || '')) {
+      return false
+    }
+    throw error
+  }
   return (
-    release.draft === false && release.prerelease === true && personalTag.test(release.tag_name)
+    String(run.id) === id &&
+    run.path === '.github/workflows/personal-build.yml' &&
+    run.head_branch === 'master' &&
+    run.head_sha === release.target_commitish &&
+    String(run.run_attempt) === attempt &&
+    run.status === 'completed' &&
+    Date.parse(run.updated_at) < publishedAt &&
+    ['failure', 'cancelled', 'timed_out'].includes(run.conclusion)
   )
 }
 
@@ -93,7 +121,7 @@ export function retainCurrentRelease({ plan, environment, read, remove, record, 
     if (!Array.isArray(batch)) {
       throw new Error('Invalid release inventory')
     }
-    releases.push(...batch.filter(isPersonalRelease))
+    releases.push(...batch.filter(isPersonalPrerelease))
     if (batch.length < 100) {
       break
     }
@@ -111,36 +139,30 @@ export function retainCurrentRelease({ plan, environment, read, remove, record, 
     }
     ids.add(release.id)
     tags.add(release.tag_name)
-    if (!Number.isFinite(Date.parse(release.published_at))) {
+    if (release.draft === false && !Number.isFinite(Date.parse(release.published_at))) {
       throw new Error('Published release has no valid publication date')
     }
   }
   const current = releases.find((release) => release.tag_name === tag)
-  if (!current || current.target_commitish !== plan.result.commit || !hasVerifiedAssets(current)) {
+  if (
+    !current ||
+    current.draft !== false ||
+    current.target_commitish !== plan.result.commit ||
+    !hasVerifiedAssets(current)
+  ) {
     throw new Error('Published release does not match the verified source')
   }
 
-  const older = releases.filter((release) => release.id !== current.id)
-  if (
-    older.some((release) => Date.parse(release.published_at) >= Date.parse(current.published_at))
-  ) {
+  const publishedAt = Date.parse(current.published_at)
+  const older = releases.filter((release) => release.draft === false && release.id !== current.id)
+  if (older.some((release) => Date.parse(release.published_at) >= publishedAt)) {
     throw new Error('A newer or simultaneous personal release exists; refusing cleanup')
   }
   const entry = ({ id, tag_name }) => ({ id, tag: tag_name })
   receipt.kept.push(entry(current))
-  const previous = plan.previous?.lastGood
-  if (!previous?.promoted) {
-    record(receipt)
-    return receipt
-  }
-  const rollback = older.find((release) => release.tag_name === previous.tag)
-  if (!rollback || rollback.target_commitish !== previous.commit || !hasVerifiedAssets(rollback)) {
-    throw new Error('Previous promoted release is unavailable for rollback; refusing cleanup')
-  }
-  receipt.kept.push(entry(rollback))
-  const candidates = older.filter(
-    (release) => Date.parse(release.published_at) < Date.parse(rollback.published_at)
-  )
+
+  const abandoned = releases.filter((release) => isAbandonedDraft(release, publishedAt, read))
+  const candidates = [...abandoned, ...older]
   receipt.candidates = candidates.map(entry)
   record(receipt)
   if (!apply) {
@@ -151,11 +173,13 @@ export function retainCurrentRelease({ plan, environment, read, remove, record, 
     checkLiveLedger()
     const live = read(`repos/${repository}/releases/${release.id}`)
     if (
-      !isPersonalRelease(live) ||
+      !isPersonalPrerelease(live) ||
       live.id !== release.id ||
       live.tag_name !== release.tag_name ||
+      live.draft !== release.draft ||
       live.published_at !== release.published_at ||
-      live.target_commitish !== release.target_commitish
+      live.target_commitish !== release.target_commitish ||
+      (release.draft && !isAbandonedDraft(live, publishedAt, read))
     ) {
       throw new Error('Release changed since inventory; refusing deletion')
     }

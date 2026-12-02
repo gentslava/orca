@@ -26,6 +26,7 @@ function scenario() {
     tag_name: tag,
     target_commitish: tag === plan.releaseTag ? plan.result.commit : 'd'.repeat(40),
     prerelease: true,
+    author: { login: 'github-actions[bot]' },
     assets: [
       'release-verification.json',
       'SHA256SUMS',
@@ -51,6 +52,21 @@ function scenario() {
     release(21, 'personal-21-1', null, true),
     { ...release(8, 'personal-8-1', '2026-11-08T00:00:00Z'), prerelease: false }
   ]
+  const run = {
+    id: 19,
+    path: '.github/workflows/personal-build.yml',
+    head_branch: 'master',
+    head_sha: 'd'.repeat(40),
+    run_attempt: 1,
+    status: 'completed',
+    conclusion: 'failure',
+    updated_at: '2026-11-09T23:55:00Z'
+  }
+  releases.push(release(19, 'personal-19-1', null, true))
+  const runs = new Map([
+    [run.id, run],
+    [21, { ...run, id: 21, status: 'in_progress', conclusion: null }]
+  ])
   const removed = []
   const records = []
   const input = {
@@ -69,6 +85,9 @@ function scenario() {
       if (path.includes('/issues/')) {
         return { body: `<!-- orca-personal-ledger\n${JSON.stringify(ledger)}\n-->` }
       }
+      if (path.includes('/actions/runs/')) {
+        return runs.get(Number(path.split('/').at(-1)))
+      }
       if (path.includes('?')) {
         const page = Number(new URLSearchParams(path.split('?')[1]).get('page'))
         return releases.slice((page - 1) * 100, page * 100)
@@ -78,27 +97,26 @@ function scenario() {
     remove: (path) => removed.push(Number(path.split('/').at(-1))),
     record: (receipt) => records.push(structuredClone(receipt))
   }
-  return { input, ledger, releases, release, removed, records }
+  return { input, ledger, releases, release, runs, removed, records }
 }
 
-test('keeps both promoted releases and removes older personal prereleases only', () => {
+test('keeps one verified release and removes older personal prereleases and abandoned drafts', () => {
   const { input, removed, records } = scenario()
   const candidates = [
+    { id: 19, tag: 'personal-19-1' },
+    { id: 10, tag: 'personal-10-1' },
     { id: 5, tag: 'personal-5-1' },
     { id: 6, tag: 'personal-6-1' }
   ]
   assert.deepEqual(retainCurrentRelease(input), {
-    kept: [
-      { id: 20, tag: 'personal-20-1' },
-      { id: 10, tag: 'personal-10-1' }
-    ],
+    kept: [{ id: 20, tag: 'personal-20-1' }],
     candidates,
     deleted: candidates,
     deleteGitTags: false,
     preview: false
   })
-  assert.deepEqual(removed, [5, 6])
-  assert.equal(records.length, 3)
+  assert.deepEqual(removed, [19, 10, 5, 6])
+  assert.equal(records.length, 5)
 })
 
 test('previews without deleting and accepts a plan reused on a workflow retry', () => {
@@ -109,15 +127,39 @@ test('previews without deleting and accepts a plan reused on a workflow retry', 
   assert.equal(receipt.preview, true)
   assert.deepEqual(
     receipt.candidates.map(({ id }) => id),
-    [5, 6]
+    [19, 10, 5, 6]
   )
   assert.deepEqual(removed, [])
 })
 
-test('preserves every older release when there is no recorded rollback', () => {
-  const { input, removed } = scenario()
-  delete input.plan.previous
-  assert.deepEqual(retainCurrentRelease(input).kept, [{ id: 20, tag: 'personal-20-1' }])
+test('preserves drafts from active, newer, unrelated or unverified workflow attempts', () => {
+  for (const change of [
+    ({ run }) => (run.status = 'queued'),
+    ({ run }) => (run.updated_at = '2026-11-11T00:00:00Z'),
+    ({ run }) => (run.path = '.github/workflows/another-build.yml'),
+    ({ run }) => (run.head_branch = 'development'),
+    ({ run }) => (run.head_sha = 'e'.repeat(40)),
+    ({ run }) => (run.run_attempt = 2),
+    ({ run }) => (run.conclusion = 'success'),
+    ({ draft }) => (draft.author.login = 'maintainer')
+  ]) {
+    const { input, releases, runs, removed } = scenario()
+    change({ run: runs.get(19), draft: releases.find(({ id }) => id === 19) })
+    retainCurrentRelease(input)
+    assert.deepEqual(removed, [10, 5, 6])
+  }
+})
+
+test('aborts if an inventoried draft is rerunning by the time it would be deleted', () => {
+  const { input, runs, removed } = scenario()
+  const read = input.read
+  input.read = (path) => {
+    if (path.endsWith('/releases/19')) {
+      runs.get(19).status = 'in_progress'
+    }
+    return read(path)
+  }
+  assert.throws(() => retainCurrentRelease(input), /Release changed since inventory/)
   assert.deepEqual(removed, [])
 })
 
@@ -153,7 +195,7 @@ test('failed, unpromoted, audit, reused and foreign runs never read or delete re
 })
 
 test('stale ledgers and newer releases abort before any deletion', () => {
-  for (const kind of ['live', 'newer', 'source', 'rollback', 'assets', 'configuration']) {
+  for (const kind of ['live', 'newer', 'source', 'assets', 'configuration']) {
     const { input, releases, release, removed } = scenario()
     if (kind === 'live') {
       const read = input.read
@@ -165,11 +207,8 @@ test('stale ledgers and newer releases abort before any deletion', () => {
     if (kind === 'source') {
       releases[0].target_commitish = input.plan.configuration
     }
-    if (kind === 'rollback') {
-      releases[1].target_commitish = input.plan.configuration
-    }
     if (kind === 'assets') {
-      releases[1].assets = releases[1].assets.filter(({ name }) => name !== 'orca-android.apk')
+      releases[0].assets = releases[0].assets.filter(({ name }) => name !== 'orca-android.apk')
     }
     if (kind === 'configuration') {
       input.environment.GITHUB_SHA = 'b'.repeat(40)
@@ -204,5 +243,5 @@ test('a concurrent ledger change stops cleanup before the next deletion', () => 
     ledger.lastGood.tag = 'personal-21-1'
   }
   assert.throws(() => retainCurrentRelease(input), /Last successful release changed/)
-  assert.deepEqual(removed, [5])
+  assert.deepEqual(removed, [19])
 })

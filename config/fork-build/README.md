@@ -176,7 +176,7 @@ The existing client width preference now applies at the common Settings content 
 
 ## Release history
 
-The personal workflow retains previous releases and rollback refs. The status issue points to the latest release that finished both promotion and publication. See [the release procedure](MAINTENANCE.md#release-and-recovery) for draft recovery.
+The personal workflow keeps one verified published release and retains Git tags and rollback refs. The status issue points to the latest release that finished both promotion and publication. See [the release procedure](MAINTENANCE.md#release-and-recovery) for draft recovery.
 
 Atomic 34895 owns the terminal delivery/pending projection and command-marker hooks extracted from its enlarged view. Their three duplicate sections are removed from `composed-source-modules.patch`; source line budgets are unchanged. Its session-children RPC and the collaboration RPCs declare their access through the current upstream method factory while retaining existing authorization and mail boundaries.
 

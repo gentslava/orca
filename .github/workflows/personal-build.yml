@@ -774,6 +774,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: write
       issues: read
     steps:
@@ -783,7 +784,7 @@ jobs:
         with:
           artifact-ids: ${{ needs.plan.outputs.plan_artifact_id }}
           path: personal-build
-      - name: Keep the published release and its verified rollback
+      - name: Keep the current verified release and prune stale downloads
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLICATION: ${{ needs.publish.result }}
