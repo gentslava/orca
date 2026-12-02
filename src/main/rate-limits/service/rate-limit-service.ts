@@ -170,6 +170,10 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
     if (!changed) {
       return
     }
+    this.discardAntigravityUsage()
+  }
+
+  discardAntigravityUsage(): void {
     this.abortAntigravityUsageFetch()
     this.antigravityFetchGeneration += 1
     this.activeFailureStreakByProvider.antigravity = 0
