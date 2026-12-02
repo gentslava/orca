@@ -22142,6 +22142,7 @@
         "runPlan_one": "Updated the plan {{count}} time",
         "runLiveBrowser_one": "Using the browser {{count}} time",
         "runLivePlan_one": "Updating the plan {{count}} time",
+        "activity": "Activity",
         "openCurrentFile": "{{action}} (current version)"
       },
       "providerFrame": {
@@ -22604,7 +22605,6 @@
       "explicitChatWslMoveToHost": "Chat is not available in a WSL folder opened from Windows. Run the project on a WSL host to chat there, or open the agent in a terminal.",
       "explicitChatWslRunAsHost": "Run {{distro}} as a host",
       "explicitChatSsh": "Chat is not available over SSH. Open the agent in a terminal instead.",
-      "explicitChatWorkspaceAccess": "Orca doesn't have permission to open this workspace folder. Check the folder's permissions and try again.",
       "explicitChatUnavailable": "This workspace cannot run the chat. Check the agent installation or open it in a terminal.",
       "structuredSessionHostDeclined": "Opened {{value0}} in a terminal",
       "structuredSessionTerminalNotVisible": "Orca opened {{value0}} in a terminal, but couldn't show it here when the launch finished. Your chat draft was kept.",
@@ -23175,9 +23175,6 @@
         "finished": "Sign-in finished",
         "finishedWith": "Sign-in finished · {{message}}"
       },
-      "attachment": {
-        "preview": "Preview attachment"
-      },
       "offerCard": {
         "notNow": "Not now",
         "dismiss": "Dismiss",
@@ -23524,6 +23521,10 @@
         "sampleCall": "Sample call",
         "sampleNote": "Starts a real run",
         "send": "Send"
+      },
+      "explicitChatWorkspaceAccess": "Orca doesn't have permission to open this workspace folder. Check the folder's permissions and try again.",
+      "attachment": {
+        "preview": "Preview attachment"
       },
       "harnessSwitch": {
         "switchTo": "Switch to {{agent}}",
@@ -31824,35 +31825,6 @@
     "browseOnline": "Browse",
     "browseOnlineLabel": "Browse community translations on orca.dev (opens in your browser)"
   },
-  "projectConversations": {
-    "defaultGroupName": "{{project}} group",
-    "hideProject": "Hide project from list",
-    "hiddenProjects": "Hidden projects",
-    "keepFiles": "Files and history are kept",
-    "restoreProject": "Restore {{project}}",
-    "projectOptionsFor": "Project options for {{project}}",
-    "visibilityFailed": "Could not save project visibility. Update Orca or try again.",
-    "search": "Search chats",
-    "projectOrder": "Project order",
-    "allChats": "Chats",
-    "archived": "Archived",
-    "moveUp": "Move up",
-    "moveDown": "Move down",
-    "noChats": "No chats yet",
-    "loading": "Loading chats…",
-    "noArchived": "No archived chats",
-    "noMatching": "No matching chats",
-    "untitled": "Untitled chat",
-    "unpin": "Unpin chat",
-    "pin": "Pin chat",
-    "restore": "Restore chat",
-    "archive": "Archive chat",
-    "working": "Working",
-    "needsYou": "Needs you",
-    "showMore": "Show more",
-    "newChatInProject": "New chat in {{project}}",
-    "saveFailed": "Could not save chat preferences. Update Orca or try again."
-  },
   "agentCliUpdate": {
     "updating": "Updating…",
     "tryAgain": "Try again",
@@ -31993,6 +31965,35 @@
       "badJson": "Check the pasted JSON: it doesn’t parse.",
       "none": "Orca found no server it can add. SSE servers, servers with their own OAuth client or tool filters, and values read from the environment (${VAR}) aren’t supported."
     }
+  },
+  "projectConversations": {
+    "defaultGroupName": "{{project}} group",
+    "hideProject": "Hide project from list",
+    "hiddenProjects": "Hidden projects",
+    "keepFiles": "Files and history are kept",
+    "restoreProject": "Restore {{project}}",
+    "projectOptionsFor": "Project options for {{project}}",
+    "visibilityFailed": "Could not save project visibility. Update Orca or try again.",
+    "search": "Search chats",
+    "projectOrder": "Project order",
+    "allChats": "Chats",
+    "archived": "Archived",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "noChats": "No chats yet",
+    "loading": "Loading chats…",
+    "noArchived": "No archived chats",
+    "noMatching": "No matching chats",
+    "untitled": "Untitled chat",
+    "unpin": "Unpin chat",
+    "pin": "Pin chat",
+    "restore": "Restore chat",
+    "archive": "Archive chat",
+    "working": "Working",
+    "needsYou": "Needs you",
+    "showMore": "Show more",
+    "newChatInProject": "New chat in {{project}}",
+    "saveFailed": "Could not save chat preferences. Update Orca or try again."
   },
   "files": {
     "changedFile": {
