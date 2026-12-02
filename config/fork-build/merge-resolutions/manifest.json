@@ -5459,5 +5459,41 @@
     "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "resultSha256": "2775bc122f39a707c88146e79e11c854c21ef798f94c380cbd54ca146c4636bf",
     "reason": "Preserve the current generated mobile startup catalog during the shared startup fallback merge."
+  },
+  {
+    "path": "mobile/src/i18n/locales/en.json",
+    "blobs": [
+      "aa037c91097ed3ea69023469ad04bfac86868bbb",
+      "33e0c8ae06bcbc9bd38d74858b2b3d002dbc8e6f",
+      "633da12f188ece5b914eaa586747bbfec1301182"
+    ],
+    "patch": "dec02-live-38963-1.patch",
+    "patchSha256": "430dd88b6ed3d320dbab731e62aff61cbe045e468ac10e7ca6c9205523ad65a8",
+    "resultSha256": "2c7df05c0bceca3d2c8767fa9c03aa31321bae8e30e78ca6fb40c2af7a748cce",
+    "reason": "Keep the upstream English catalog and add the three new background-task action labels."
+  },
+  {
+    "path": "src/main/native-chat/agent-session-wire/providers/structured-agent-session-adapter-router.ts",
+    "blobs": [
+      "ecaa0123a77d7b941d6aaa0ad083e3e1c9f649d3",
+      "cc4d13398caea41a9b24f26e41eab1b9900f80a9",
+      "e1071affcb268f78070d225ce0c8973aa83cfbc0"
+    ],
+    "patch": "dec02-live-38963-4.patch",
+    "patchSha256": "4659fe1260e7c6987115c4f02b1c8bdcac1513f04f3e21258829c359306e42b5",
+    "resultSha256": "69879984fdc586be26d42ebec0d6e9ac1e1d024522e96eb226ec48cf947f029c",
+    "reason": "Use the foreground and background task routes while preserving the existing owner routing."
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/en.json",
+    "blobs": [
+      "28a061e934b88150cb076a6f085e5fb7d8e6f011",
+      "fde7dab0fc19407e09499a87d435db99a8e505a6",
+      "695d0d3b4edfe85e87af735205785d145fc067fa"
+    ],
+    "patch": "dec02-live-38963-7.patch",
+    "patchSha256": "3e9e4988f3fb1d637a0e0512c972e13c405793e2d10977e3d6891455b255d3cd",
+    "resultSha256": "70e64c73bbb64b3a3d4a3b2e6b0c4d5eee2f7576cce8f8925f11c0b1b98b34b4",
+    "reason": "Keep the upstream English catalog and add the three new background-task action labels."
   }
 ]
