@@ -1,9 +1,6 @@
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import {
-  queueWorkspaceArchive,
-  queueWorkspaceDelete
-} from '../../runtime/workspaces/lifecycle/workspace-lifecycle-commands'
+import { queueWorkspaceDelete } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-commands'
 import { getEffectiveHooks } from '../../workspace-hooks/hooks'
 import { errorMessage } from '../../../shared/errors/error-message'
 import {
@@ -23,6 +20,7 @@ import {
   type PairedFolderChildren
 } from './workspace-cleanup-paired-folder-children'
 import { readWorkspaceCleanupTerminalActivity } from './workspace-cleanup-terminal-activity'
+import { archiveCheckedWorkspace } from './workspace-cleanup-archive-step'
 import { keptRunOutcome } from './workspace-cleanup-run-summary'
 import {
   createBotUsageLimitHoldChecker,
@@ -182,19 +180,7 @@ async function deleteCheckedWorkspace(
   const selector = selectorFor(workspace)
   try {
     if (recheck.action === 'archive') {
-      const hostId = workspace.ref.executionHostId
-      const archived = await queueWorkspaceArchive(runtime, selector, hostId, () =>
-        runtime.archiveManagedWorktree(selector, {
-          ...(hostId ? { hostId } : {}),
-          ...(recheck.localBranch ? { expectedLocalBranch: recheck.localBranch } : {})
-        })
-      )
-      return {
-        outcome: 'archived',
-        reason: recheck.reason,
-        branchKept: archived.branch,
-        ...(recheck.localBranch ? { branchHeadKept: recheck.localBranch.head } : {})
-      }
+      return await archiveCheckedWorkspace(runtime, workspace, selector, recheck)
     }
     // Never forced: Git's own dirty-checkout refusal stays the last guard.
     const result = await queueWorkspaceDelete(

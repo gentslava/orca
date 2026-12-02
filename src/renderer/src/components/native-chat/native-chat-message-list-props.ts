@@ -25,6 +25,7 @@ export type NativeChatMessageListProps = {
   botHome?: NativeChatBotKickoffView
   ref?: Parameters<typeof useNativeChatMessageListHandle>[0]
   session: NativeChatLiveSession
+  usageLimitInTranscript?: boolean
   structuredAttachments?: boolean
   journalItems?: readonly AgentJournalRenderItem[]
   /** With the items, what places each row in its turn (structured lane). */
