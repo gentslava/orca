@@ -38,7 +38,12 @@ type NativeChatModelComboboxProps = {
   /** Called for a model other than the current one; the list stays as it is. */
   onSelect: (value: string) => void
   /** Offered where the host can return the chat to the agent's own model. */
-  defaultChoice?: { selected: boolean; modelLabel: string | undefined; onSelect: () => void }
+  defaultChoice?: {
+    selected: boolean
+    modelLabel: string | undefined
+    model?: SessionOptionSelectChoice
+    onSelect: () => void
+  }
   /** The chat host's own CLI, too old for models on Orca's list. */
   cliUpdate?: SessionOptionsCliUpdate
   /** Override search placeholder, e.g. "Search Claude models…" inside the many-harness switcher. */
@@ -91,9 +96,16 @@ export function NativeChatModelCombobox({
   )
   const legacyChoices = listed.filter(folded)
   const defaultLabel = t('components.native-chat.composer.defaultModel', 'Default')
-  const defaultDescription =
-    defaultChoice?.modelLabel ??
-    t('components.native-chat.composer.defaultModelDescription', "Use the agent's configured model")
+  const defaultModel = defaultChoice?.model
+  const defaultDescription = defaultModel
+    ? [nativeChatSessionChoiceLabel(defaultModel, say), defaultModel.description]
+        .filter(Boolean)
+        .join(' · ')
+    : (defaultChoice?.modelLabel ??
+      t(
+        'components.native-chat.composer.defaultModelDescription',
+        "Use the agent's configured model"
+      ))
   // A model the CLI already lists is pickable, whatever the list says it needs.
   const needsUpdate = cliUpdate
     ? cliUpdate.models.filter((model) => !choices.some((choice) => choice.value === model.id))
