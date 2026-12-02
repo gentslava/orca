@@ -1,6 +1,7 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import type { RequestPermissionRequest } from '../acp/generated/acp-protocol.generated'
 import { acpLaunchPermission } from '../acp/launch/acp-launch-permission-modes'
+import { applyAcpHandshakePermissionMode } from '../acp/options/acp-live-permission-mode'
 import { AcpStructuredOptions } from '../acp/options/acp-structured-options'
 import { acpStructuredPermissionHandler } from '../acp/requests/acp-structured-permission-handler'
 import { HERMES_LAUNCH_SPEC } from '../hermes/hermes-acp-launch-spec'
@@ -98,4 +99,64 @@ it('auto-approves only unclaimed agy permissions while running in full-access', 
     prompts
   )
   expect(await onHermes(baseRequest, context)).toEqual(PROMPTED)
+})
+
+it('selects agy Auto without letting Orca answer the permissions that agy still asks for', async () => {
+  const spec = ANTIGRAVITY_LAUNCH_SPEC
+  const options = new AcpStructuredOptions(spec.dialect)
+  const offered = modeConfig('default').map((option) => ({
+    ...option,
+    options: [{ value: 'auto', name: 'Auto' }]
+  }))
+  options.adoptConfigOptions(offered)
+  const child = {
+    lane: {},
+    spec,
+    options,
+    ...acpLaunchPermission(spec, false, 'auto'),
+    turns: { acceptsRequests: true }
+  }
+  const setConfigOption = vi.fn<
+    Parameters<typeof applyAcpHandshakePermissionMode>[0]['connection']['setConfigOption']
+  >(async (_id, value, _meta, received) => {
+    const response = {
+      configOptions: offered.map((item) => ({ ...item, currentValue: String(value) }))
+    }
+    received?.(response)
+    return response
+  })
+  await applyAcpHandshakePermissionMode({
+    child,
+    connection: { setConfigOption },
+    options,
+    agentName: 'Antigravity',
+    reopen: false,
+    wanted: 'auto',
+    assertStarting: () => {}
+  })
+  expect(setConfigOption.mock.calls[0]?.slice(0, 2)).toEqual(['mode', 'auto'])
+  expect(child.launchArgsGrantFullAccess).toBe(false)
+  expect(options.reportedPermissionMode(child.permissionModes)).toBe('auto')
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: handler reads only these fields.
+  const onPermission = acpStructuredPermissionHandler(() => child as never, spec, prompts)
+  expect(await onPermission(baseRequest, context)).toEqual(PROMPTED)
+})
+
+it('declines the selected Auto mode before sending when agy does not offer it', async () => {
+  const spec = ANTIGRAVITY_LAUNCH_SPEC
+  const options = new AcpStructuredOptions(spec.dialect)
+  options.adoptConfigOptions(modeConfig('default'))
+  const setConfigOption = vi.fn()
+  await expect(
+    applyAcpHandshakePermissionMode({
+      child: { spec, options, ...acpLaunchPermission(spec, false, 'auto') },
+      connection: { setConfigOption },
+      options,
+      agentName: 'Antigravity',
+      reopen: false,
+      wanted: 'auto',
+      assertStarting: () => {}
+    })
+  ).rejects.toMatchObject({ reason: 'autoPermissionUnavailable' })
+  expect(setConfigOption).not.toHaveBeenCalled()
 })
