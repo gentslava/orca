@@ -13,6 +13,8 @@ export const PAIRING_LOCAL_UI_FIELDS = [
   'sidebarOpen',
   // UI zoom scales the window it is set in; a browser's choice would rescale the desktop's windows.
   'uiZoomLevel',
+  // The sidebar view is a per-window choice like sidebarOpen; older hosts reject the new key.
+  'sidebarView',
   // Activity bar placement is a per-viewport layout choice like sidebarOpen; older hosts reject the new key.
   'activityBarPosition',
   'activityBarOrder',
