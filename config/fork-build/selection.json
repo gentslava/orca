@@ -2,12 +2,56 @@
   "schemaVersion": 1,
   "upstream": "stablyai/orca",
   "base": "main",
-  "authors": ["gentslava"],
+  "authors": [
+    "gentslava"
+  ],
   "seed": [
-    33360, 33361, 33362, 33363, 33365, 33369, 33371, 33375, 33383, 33395, 33403, 33417, 33502,
-    33512, 33576, 34338, 34365, 34471, 34480, 34866, 34895, 34899, 36548, 36558, 36569, 36572,
-    36574, 36593, 36606, 36607, 36858, 36892, 37279, 37717, 40728, 40816, 44450, 44451, 44452,
-    44655, 44768, 45385, 45437, 46107, 46187, 46190
+    33360,
+    33361,
+    33362,
+    33363,
+    33365,
+    33369,
+    33371,
+    33375,
+    33383,
+    33395,
+    33403,
+    33417,
+    33502,
+    33512,
+    33576,
+    34338,
+    34365,
+    34471,
+    34480,
+    34866,
+    34895,
+    34899,
+    36548,
+    36558,
+    36569,
+    36572,
+    36574,
+    36593,
+    36606,
+    36607,
+    36858,
+    36892,
+    37279,
+    37717,
+    40728,
+    40816,
+    44450,
+    44451,
+    44452,
+    44655,
+    44768,
+    45385,
+    45437,
+    46107,
+    46187,
+    46190
   ],
   "include": [
     {
@@ -266,20 +310,52 @@
     }
   },
   "dependencies": {
-    "45437": [33363, 41166],
-    "38963": [34895, 36593],
-    "37744": [34895],
-    "38848": [34895],
-    "41381": [33395],
-    "44452": [38963],
-    "33383": [33361],
-    "33395": [33362, 44451],
-    "33502": [33361, 33383],
-    "33576": [53932],
-    "36593": [36634],
-    "46190": [48573],
-    "48773": [33361],
-    "34899": [33371]
+    "33383": [
+      33361
+    ],
+    "33395": [
+      33362,
+      44451
+    ],
+    "33502": [
+      33361,
+      33383
+    ],
+    "33576": [
+      53932
+    ],
+    "34899": [
+      33371
+    ],
+    "36593": [
+      36634
+    ],
+    "37744": [
+      34895
+    ],
+    "38848": [
+      34895
+    ],
+    "38963": [
+      34895,
+      36593
+    ],
+    "41381": [
+      33395
+    ],
+    "44452": [
+      38963
+    ],
+    "45437": [
+      33363,
+      41166
+    ],
+    "46190": [
+      48573
+    ],
+    "48773": [
+      33361
+    ]
   },
   "outputs": [
     "macos-arm64-dmg",
@@ -330,7 +406,8 @@
     "mobile-host-list-feed-lineage.patch",
     "next-turn-harness-default.patch",
     "compact-reset-status-schema.patch",
-    "provider-switch-send-params.patch"
+    "provider-switch-send-params.patch",
+    "current-native-contracts.patch"
   ],
   "retainClosed": {
     "34365": "Owner retains bounded photo-picker refusal diagnostics; upstream issue 34351 was closed as not reproducible.",
@@ -358,97 +435,97 @@
     }
   },
   "forkHeadSources": {
-    "41381": {
+    "33361": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-b9a1-pinned-effort-41381",
-      "integrationBase": "8cf683bca4f3050df915e8c40f64ea607fcba4e5"
+      "ref": "refs/heads/integration/refresh-5d7416c-ai-vault-33361"
     },
-    "33512": {
+    "33362": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-hold-quit-33512"
+      "ref": "refs/heads/integration/refresh-5d7416c-queued-options-33362"
     },
-    "33417": {
+    "33363": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-queued-draft-recovery-33417"
+      "ref": "refs/heads/integration/refresh-a7a-compact-activity-33363"
+    },
+    "33369": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-a7a-worker-launch-options-33369"
+    },
+    "33371": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-5d7416c-usage-history-33371"
     },
     "33383": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/nov28-424669-pr33383",
       "integrationBase": "dd8d8eaad13132ebba912eb75483c867f16a936d"
     },
-    "44451": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-model-default-44451"
-    },
     "33395": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/nov28-424669-pr33395",
       "integrationBase": "9812c82776d5e8cb75299bc479bd125191e5f17c"
     },
-    "33362": {
+    "33417": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-queued-options-33362"
-    },
-    "33361": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-ai-vault-33361"
-    },
-    "33369": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-worker-launch-options-33369"
-    },
-    "34895": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-3564bbc-child-history-34895"
-    },
-    "45437": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-claude-flagged-requests-45437"
-    },
-    "34338": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-fe0e302-project-icons-34338"
-    },
-    "33576": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-reading-position-33576"
-    },
-    "38963": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/nov28-424669-pr38963",
-      "integrationBase": "dcf16fcf60117172bdd94e9e707a6ebbf3fe4dfb"
-    },
-    "44452": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/nov28-424669-pr44452",
-      "integrationBase": "4ecd2a4b3e9649e54a35be2927caf145621373ad"
-    },
-    "36593": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-3564bbc-tool-disclosure-36593"
-    },
-    "33363": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-compact-activity-33363"
+      "ref": "refs/heads/integration/refresh-5d7416c-queued-draft-recovery-33417"
     },
     "33502": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/nov28-424669-pr33502",
       "integrationBase": "c9cf8a8da183f8e81a0ef43c3554460c63bc7402"
     },
+    "33512": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-5d7416c-hold-quit-33512"
+    },
+    "33576": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-5d7416c-reading-position-33576"
+    },
+    "34338": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-fe0e302-project-icons-34338"
+    },
+    "34480": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-5d7416c-mobile-chat-images-34480"
+    },
+    "34895": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-3564bbc-child-history-34895"
+    },
     "34899": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/nov28-424669-pr34899",
       "integrationBase": "9f8780f4c917b5f0b6c355b2185383ba825ad58d"
+    },
+    "36593": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-3564bbc-tool-disclosure-36593"
     },
     "36945": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/nov28-424669-pr36945",
       "integrationBase": "7440c8f72785f2e320ba1e13eefde6a5025073fd"
     },
+    "37744": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-b9a1-session-links-37744",
+      "integrationBase": "219c1ab4a74fce193456fc5e339fba618267dd8c"
+    },
+    "38963": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/nov28-424669-pr38963",
+      "integrationBase": "dcf16fcf60117172bdd94e9e707a6ebbf3fe4dfb"
+    },
     "41166": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/refresh-5d7416c-shared-failure-copy-41166"
+    },
+    "41381": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-b9a1-pinned-effort-41381",
+      "integrationBase": "8cf683bca4f3050df915e8c40f64ea607fcba4e5"
     },
     "42410": {
       "repository": "gentslava/orca",
@@ -458,26 +535,26 @@
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/refresh-5d7416c-turn-diffs-43124"
     },
-    "33371": {
+    "44451": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-usage-history-33371"
+      "ref": "refs/heads/integration/refresh-5d7416c-model-default-44451"
     },
-    "37744": {
+    "44452": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-b9a1-session-links-37744",
-      "integrationBase": "219c1ab4a74fce193456fc5e339fba618267dd8c"
+      "ref": "refs/heads/integration/nov28-424669-pr44452",
+      "integrationBase": "4ecd2a4b3e9649e54a35be2927caf145621373ad"
     },
-    "50365": {
+    "45437": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-quota-countdown-50365"
-    },
-    "34480": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-mobile-chat-images-34480"
+      "ref": "refs/heads/integration/refresh-5d7416c-claude-flagged-requests-45437"
     },
     "48762": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/refresh-5d7416c-worker-kind-icons-48762"
+    },
+    "50365": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/refresh-5d7416c-quota-countdown-50365"
     }
   },
   "foreignHeadSources": {
