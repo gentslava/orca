@@ -122,9 +122,9 @@ function SubagentScreen({
         messages,
         folded,
         agent,
-        source: journalItems ? { journalItems, roster } : undefined
+        source: journalItems ? { journalItems, roster } : undefined,
+        t
       }),
-    // `t` changes with the language its ending notice is written in.
     [agentId, messages, folded, agent, journalItems, roster, t]
   )
   const state = normalizeSubagentState(entry?.state ?? 'working')
