@@ -162,7 +162,6 @@ function useLegacyHostListSections({
 }
 
 const NO_SECTIONS: Section[] = []
-const PHONE_FEED_LINEAGE = { acceptLegacyLineage: true }
 
 function useFeedHostListSections({
   client,
@@ -200,7 +199,7 @@ function useFeedHostListSections({
     () =>
       domains
         ? buildSidebarFeedRows(domains, catalog, view, {
-            ...PHONE_FEED_LINEAGE,
+            acceptLegacyLineage: true,
             botListedWorktreeIdentities: botListedIdentities
           })
         : null,

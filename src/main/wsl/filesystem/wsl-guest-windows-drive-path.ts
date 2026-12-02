@@ -9,6 +9,7 @@ import {
 } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 
 const WINDOWS_DRIVE_MOUNT_TYPES = new Set(['drvfs', '9p', 'virtiofs'])
+const WSL_INTEROP_PATH = '/proc/sys/fs/binfmt_misc/WSLInterop'
 
 import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 
@@ -24,12 +25,12 @@ let windowsCopyVerdicts = new WeakMap<typeof resolveCliCommand, Map<string, Wind
 export function isWslGuestProcess(
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform,
-  interopRegistered: () => boolean = () => existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')
+  interopRegistered: () => boolean = () => existsSync(WSL_INTEROP_PATH)
 ): boolean {
   if (platform !== 'linux') {
     return false
   }
-  return Boolean(env.WSL_DISTRO_NAME?.trim() || env.WSL_INTEROP?.trim()) || interopRegistered()
+  return hasWslInteropEnvironment(env) || interopRegistered()
 }
 
 export async function isWslGuestProcessAsync(
@@ -54,6 +55,26 @@ export function isWslHostOrcadProcess(
   interopRegistered?: () => boolean
 ): boolean {
   return env[ORCAD_WSL_HOST_ENV] === '1' && isWslGuestProcess(env, platform, interopRegistered)
+}
+
+export async function isWslHostOrcadProcessAsync(
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform
+): Promise<boolean> {
+  if (platform !== 'linux' || env[ORCAD_WSL_HOST_ENV] !== '1') {
+    return false
+  }
+  return (
+    hasWslInteropEnvironment(env) ||
+    (await access(WSL_INTEROP_PATH).then(
+      () => true,
+      () => false
+    ))
+  )
+}
+
+function hasWslInteropEnvironment(env: NodeJS.ProcessEnv): boolean {
+  return Boolean(env.WSL_DISTRO_NAME?.trim() || env.WSL_INTEROP?.trim())
 }
 
 /** Decode /proc/mounts octal escapes, including whitespace and backslashes. */
