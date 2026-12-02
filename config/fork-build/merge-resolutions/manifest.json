@@ -5435,5 +5435,29 @@
     "patchSha256": "5a213cefcbe1db38acd4639fc3fec1ff744aeb0099f2a587bd3dd7121561788c",
     "resultSha256": "db3f9f0c3749d80633120fd2cdc3d793dbb991be81216f2e3b5b54939c80342a",
     "reason": "Keep the selected feature changes with the current upstream contracts at this exact merge."
+  },
+  {
+    "path": "src/renderer/src/App.tsx",
+    "blobs": [
+      "8f785d1a1a3f1bcdee7314358ee23dace7384370",
+      "acee9c34225919a2f6a6028cff778ee762251bda",
+      "e4bc4e05584f2d2c0cca0d678837966931d91b35"
+    ],
+    "patch": "dec02-live-33512-1.patch",
+    "patchSha256": "3a50eda3d60aec24de7130211e989dfa16fa031b42eae59db592ccf1501b92b1",
+    "resultSha256": "02c1565422e2a1feff06284d67910e2c80a59c6b851fe1c911aeb1ad84b9ff92",
+    "reason": "Retain the managed sign-in gate and the hold-to-quit notice and activity tracking."
+  },
+  {
+    "path": "mobile/src/i18n/en-runtime-required.json",
+    "blobs": [
+      "0ba746ce3e9ca090c20abdcefe783e5925ce99a9",
+      "2f2542f8b8bb402e6ee6bab1a7c35218ddb722cb",
+      "47e1147a69f755724be4358eb33d20be2093fe7e"
+    ],
+    "patch": "dec02-live-41166-0.patch",
+    "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resultSha256": "2775bc122f39a707c88146e79e11c854c21ef798f94c380cbd54ca146c4636bf",
+    "reason": "Preserve the current generated mobile startup catalog during the shared startup fallback merge."
   }
 ]
