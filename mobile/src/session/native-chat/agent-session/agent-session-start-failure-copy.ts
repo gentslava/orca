@@ -223,6 +223,12 @@ export function startFailureCopy(t: Translate) {
         AGENT_SESSION_FAILURE_COPY.runtimeNotInstalled,
         values
       ),
+    autoPermissionUnavailable: (values) =>
+      t(
+        'session.failure.autoPermissionUnavailable',
+        AGENT_SESSION_FAILURE_COPY.autoPermissionUnavailable,
+        values
+      ),
     fullAccessAsRoot: (values) =>
       t('session.failure.fullAccessAsRoot', AGENT_SESSION_FAILURE_COPY.fullAccessAsRoot, values),
     botToolsNeedStatusHooks: (values) =>
