@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ComponentProps } from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
@@ -43,6 +43,7 @@ type NativeChatHarnessSwitcherPopoverProps = {
   harnessSwitch: NativeChatHarnessSwitchControl
   model: SessionOptionDescriptor
   modelReason: string | null
+  defaultChoice?: ComponentProps<typeof NativeChatModelCombobox>['defaultChoice']
   options: readonly SessionOptionDescriptor[]
   pendingIds: ReadonlySet<string>
   cliUpdate?: SessionOptionsCliUpdate
@@ -147,6 +148,7 @@ function HarnessSwitcherBody({
   onSelectPane,
   model,
   modelReason,
+  defaultChoice,
   options,
   pendingIds,
   cliUpdate,
@@ -228,6 +230,7 @@ function HarnessSwitcherBody({
               currentValue={model.fallbackModel ?? model.kind.currentValue}
               readOnly={!model.settable}
               readOnlyReason={modelReason}
+              defaultChoice={defaultChoice}
               busy={pendingIds.has(model.id) || harnessSwitch.switching}
               onSelect={(value) => onSetOption(model, value)}
               cliUpdate={cliUpdate}
