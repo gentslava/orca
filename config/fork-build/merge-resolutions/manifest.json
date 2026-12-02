@@ -5495,5 +5495,41 @@
     "patchSha256": "3e9e4988f3fb1d637a0e0512c972e13c405793e2d10977e3d6891455b255d3cd",
     "resultSha256": "70e64c73bbb64b3a3d4a3b2e6b0c4d5eee2f7576cce8f8925f11c0b1b98b34b4",
     "reason": "Keep the upstream English catalog and add the three new background-task action labels."
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/en.json",
+    "blobs": [
+      "9c989146103ffc7029be501ef40e6684033c2f3b",
+      "8247f09353e6e805633315d57b5476f87ce5175e",
+      "f780214fb40201dc83287c1a5bda3170743a555d"
+    ],
+    "patch": "dec02-live-50365-1.patch",
+    "patchSha256": "c5cb4905942947216b8c3f2c9d7b1725975de58109d1ce0d51b8aa50acecc9f0",
+    "resultSha256": "8d3c3272a0d2fa44ca5d9511157f81d8fe0db8d4be041703869978e7c79e780c",
+    "reason": "Keep existing translations and add the compact reset countdown labels."
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/ru.json",
+    "blobs": [
+      "43cd7e8da4befaa49926178fe049062b5d050aef",
+      "3544a2d39146a1033e05646d1b9fad72824d1a06",
+      "5dfc380acac81c586122ff96bb69f633aceb7666"
+    ],
+    "patch": "dec02-live-50365-2.patch",
+    "patchSha256": "5975d910634cb8977cdf87af5f17ed90a87028127013f8db09a7d1b01d267424",
+    "resultSha256": "3c68c6c06244d6aec5e9d0ce6544d3e02d9e46e4cf432a305fa78ea9dfa23389",
+    "reason": "Keep existing translations and add the compact reset countdown labels."
+  },
+  {
+    "path": "src/shared/rpc-contract/client-ui/client-ui-params.ts",
+    "blobs": [
+      "54167a26b47a3582bcc8be809115be13260ba104",
+      "0e1d73192b862ebef2f67c980f75c58084247f38",
+      "2ea4ad217aa2a180c4c257df53eb95a9cf2258b0"
+    ],
+    "patch": "dec02-live-50365-3.patch",
+    "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resultSha256": "1eb674976f0990e83721092f2ec75864556a17051578ba045b43bc346e7c6d7b",
+    "reason": "Keep the current extracted status-bar parameter schema and extend its compact countdown field in the compatibility patch."
   }
 ]
