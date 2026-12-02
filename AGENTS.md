@@ -18,6 +18,8 @@ Use [selection.json](./config/fork-build/selection.json) for required features a
 
 For Orca issues and PRs, read [the upstream contribution skill](config/fork-build/skills/orca-upstream-pr/SKILL.md). Search existing issues and PRs before opening anything. Reuse the existing contribution when it covers the change.
 
+Before rebasing a selected PR, compare the conflicting behavior with current upstream and read the linked issue’s closure reason and timeline. Follow [the PR lifecycle procedure](config/fork-build/MAINTENANCE.md#decide-whether-a-pr-still-belongs) to retire superseded work, propose any remaining fix upstream, or retain a needed fork-only change. Prioritize fixes in official Orca, including the desktop and iOS clients.
+
 # Design System
 
 All UI work — layout, color, typography, spacing, component selection, UX behavior — must follow [`docs/STYLEGUIDE.md`](./docs/STYLEGUIDE.md). Use the tokens defined in `src/renderer/src/assets/main.css` (the canonical source) and the shadcn primitives in `src/renderer/src/components/ui/`. Don't invent new color values, font sizes, or shadow tiers when a documented one already covers the role. Read the `docs/styleguide/` deep dive it links only when your change touches that topic. When STYLEGUIDE.md is silent, follow the resolution order in its final section.

@@ -14,6 +14,10 @@ Load the current upstream `.github/CONTRIBUTING.md` and `.github/pull_request_te
 3. If no issue covers the change, open one before the PR. Write both in English. For a bug give the platform and version when known, concise reproduction, actual and expected behavior. For a feature describe the user task, current friction and expected result. Use a sanitized minimal example.
 4. Target `stablyai/orca:main` with an atomic feature or fix from an isolated branch based on fresh upstream. Tag the issue as `Fixes #NUMBER` when the PR delivers it. For a partial contribution, follow the current template and issue guidance on linking. Keep fork packaging and compatibility overlays in `gentslava/orca`.
 
+## Recheck before refreshing a PR
+
+Read the linked issue’s state reason, closure discussion and successors. Compare the conflicting code and the original reproduction with current upstream. Verify equivalent behavior when upstream solved the issue differently. Close our obsolete PR with the reason and successor once the linked issue’s closure is understood. If a distinct gap remains, reuse a matching upstream issue and PR, or open a focused issue before proposing a replacement. When maintainers decline the approach, clarify the unmet need or propose a solution that fits their direction. Keep a still-needed fix in a fork issue and PR when upstream cannot take it. Aim for official desktop and mobile releases. Use [the lifecycle procedure](../../MAINTENANCE.md#decide-whether-a-pr-still-belongs) for the selection decision.
+
 ## Prepare the review
 
 - Fill every required section of the current template. Start with the effect on the user. Explain the specific mechanism, affected platforms and hosts, verification performed, performance cost, risk and rollback. Make an explicit `## Performance` entry. Keep any generated PR test LoC block intact when editing a description.
