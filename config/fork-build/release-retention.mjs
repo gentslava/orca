@@ -143,9 +143,14 @@ export function retainCurrentRelease({ plan, environment, read, remove, record, 
       throw new Error('Published release has no valid publication date')
     }
   }
-  const current = releases.find((release) => release.tag_name === tag)
+  const current = read(`repos/${repository}/releases/tags/${encodeURIComponent(tag)}`)
   if (
     !current ||
+    !isPersonalPrerelease(current) ||
+    current.tag_name !== tag ||
+    !Number.isSafeInteger(current.id) ||
+    current.id <= 0 ||
+    !Number.isFinite(Date.parse(current.published_at)) ||
     current.draft !== false ||
     current.target_commitish !== plan.result.commit ||
     !hasVerifiedAssets(current)

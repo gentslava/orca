@@ -88,6 +88,11 @@ function scenario() {
       if (path.includes('/actions/runs/')) {
         return runs.get(Number(path.split('/').at(-1)))
       }
+      if (path.includes('/releases/tags/')) {
+        return releases.find(
+          (entry) => entry.tag_name === decodeURIComponent(path.split('/').at(-1))
+        )
+      }
       if (path.includes('?')) {
         const page = Number(new URLSearchParams(path.split('?')[1]).get('page'))
         return releases.slice((page - 1) * 100, page * 100)
@@ -244,4 +249,18 @@ test('a concurrent ledger change stops cleanup before the next deletion', () => 
   }
   assert.throws(() => retainCurrentRelease(input), /Last successful release changed/)
   assert.deepEqual(removed, [19])
+})
+
+test('a stale release list cannot hide the verified release or cause its deletion', () => {
+  const { input, removed } = scenario()
+  const read = input.read
+  input.read = (path) => {
+    const result = read(path)
+    return path.includes('/releases?')
+      ? result.filter((release) => release.tag_name !== input.plan.releaseTag)
+      : result
+  }
+  const result = retainCurrentRelease(input)
+  assert.deepEqual(result.kept, [{ id: 20, tag: 'personal-20-1' }])
+  assert.deepEqual(removed, [19, 10, 5, 6])
 })
