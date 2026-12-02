@@ -1,11 +1,10 @@
+import { agentCliTooOldWords } from './agent-session-installation-copy'
 import {
   CLAUDE_PROFILE_MISSING_MESSAGE,
   CLAUDE_PROFILE_SETUP_FAILED_MESSAGE
 } from '../../agent-accounts/claude/claude-profile-routing'
 import type { AgentSessionRefusalReference } from './agent-session-wire-refusals'
 import { agentSessionRefusalAgentInstallation } from './agent-session-write-failure'
-import type { AgentCliInstallationProblem } from '../../agent-launch/catalog/agent-cli-installation-problem'
-import { tuiAgentDisplayName } from '../../agent-launch/catalog/tui-agent-display-names'
 // Share whole English sentence pieces: the host interpolates them; desktop translates each with the same fallback.
 
 /** Sentences a refusal notice shows too, so a chat says them one way. */
@@ -253,20 +252,6 @@ export type AgentSessionFailureSay = (
   values?: AgentSessionFailureCopyValues
 ) => string
 
-/** `host` is the reader's name for the chat's host; the host itself can only say this computer. */
-export function agentCliTooOldWords(
-  { agent, installedVersion, minimumVersion }: AgentCliInstallationProblem,
-  say: AgentSessionFailureSay,
-  host = 'this computer'
-): string {
-  return say('cliTooOld', {
-    agent: tuiAgentDisplayName(agent) ?? agent,
-    host,
-    installedVersion,
-    minimumVersion
-  })
-}
-
 /** A refusal's installation sentence; a refusal saved before `agentInstallation` is Codex's. */
 export function agentCliInstallationFailureWords(
   refusal: AgentSessionRefusalReference | undefined,
@@ -313,14 +298,16 @@ export function agentSessionForkSourceFailureWords(
     'forkOriginalLatestOnlyNamed'
   ] as const) {
     const [prefix, suffix] = sayAgentSessionFailureEnglish(id, { agent }).split('{{detail}}')
-    if (
+    const matches =
       suffix === undefined
         ? message === prefix
         : message.startsWith(prefix) && message.endsWith(suffix)
-    ) {
+    if (matches) {
       const detail = suffix && message.slice(prefix.length, -suffix.length)
       return say(id, detail === undefined ? { agent } : { agent, detail })
     }
   }
   return null
 }
+
+export { agentCliTooOldWords } from './agent-session-installation-copy'
