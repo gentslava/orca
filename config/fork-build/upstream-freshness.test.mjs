@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
-import { requireCurrentUpstream } from './upstream-freshness.mjs'
+import {
+  recordUpstreamMove,
+  requireCurrentUpstream,
+  UpstreamMovedError
+} from './upstream-freshness.mjs'
 
 const head = 'a'.repeat(40)
 const plan = { repository: 'stablyai/orca', upstream: head }
@@ -43,4 +50,24 @@ test('an explicitly requested SHA cannot authorize a stale promotion', () => {
     () => requireCurrentUpstream(stale, () => `${newer}\trefs/heads/main`),
     /Upstream main moved.*rerun composition and checks/
   )
+})
+
+test('only confirmed upstream motion emits an automatic retry signal', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'orca-upstream-retry-'))
+  const output = join(folder, 'output')
+  try {
+    const newer = 'b'.repeat(40)
+    assert.throws(
+      () => requireCurrentUpstream(plan, () => newer + '\trefs/heads/main'),
+      (error) => {
+        assert.ok(error instanceof UpstreamMovedError)
+        recordUpstreamMove(error, output)
+        return true
+      }
+    )
+    recordUpstreamMove(new Error('Could not verify current upstream'), output)
+    assert.equal(readFileSync(output, 'utf8'), 'upstream_moved=' + newer + '\n')
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
 })

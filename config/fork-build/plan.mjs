@@ -16,6 +16,7 @@ import {
   resolveCompatibilityPatch
 } from './composition.mjs'
 import { controlFingerprint } from './promotion.mjs'
+import { recordUpstreamMove, UpstreamMovedError } from './upstream-freshness.mjs'
 import { currentCompatibilityPatch } from './retired-test-fixtures.mjs'
 import { applyForkLocalizations } from './fork-localizations.mjs'
 import { upstreamReleaseIdentity } from './upstream-release-identity.mjs'
@@ -105,6 +106,9 @@ try {
     !plan.auditOnly &&
     plan.upstreamBaseline.pinned
   ) {
+    if (reviewedSource) {
+      throw new UpstreamMovedError(plan.upstream, observedUpstream)
+    }
     throw new Error(
       'Master releases require current upstream main. Use audit_only or a maintenance branch for a historical snapshot.'
     )
@@ -404,6 +408,7 @@ try {
     ])
   }
 } catch (error) {
+  recordUpstreamMove(error)
   plan.error = error.message
   console.error(`Fork planning failed. ${plan.error}`)
   process.exitCode = 1

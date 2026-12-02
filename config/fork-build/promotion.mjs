@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { git, isAncestor } from './composition.mjs'
-import { requireCurrentUpstream } from './upstream-freshness.mjs'
+import { recordUpstreamMove, requireCurrentUpstream } from './upstream-freshness.mjs'
 import {
   FORK_ROLLBACK_REF,
   pushPinnedForkRefs,
@@ -226,6 +226,7 @@ async function main() {
   ) {
     throw new Error('Promotion configuration differs from the trusted workflow checkout')
   }
+  requireCurrentUpstream(plan)
   const source = join(directory, 'promotion-source')
   mkdirSync(source)
   git(source, ['init'])
@@ -254,6 +255,7 @@ async function main() {
 
 if (isDirectInvocation(import.meta.url, process.argv[1])) {
   main().catch((error) => {
+    recordUpstreamMove(error)
     console.error(error)
     process.exitCode = 1
   })

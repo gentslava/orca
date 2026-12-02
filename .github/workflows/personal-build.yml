@@ -47,6 +47,10 @@ on:
         description: Optional successful fork qualification run for the identical source tree
         type: string
         default: ''
+      freshness_retries:
+        description: Automatic follow-ups after upstream moves during an ordinary release (0–2)
+        type: number
+        default: 2
 
 permissions:
   contents: read
@@ -75,6 +79,7 @@ jobs:
       actions: read
     outputs:
       build: ${{ steps.compose.outputs.build }}
+      upstream_moved: ${{ steps.freshness.outputs.upstream_moved || steps.compose.outputs.upstream_moved }}
       receipt: ${{ steps.compose.outputs.receipt }}
       tag: ${{ steps.compose.outputs.tag }}
       source: ${{ steps.compose.outputs.source }}
@@ -107,6 +112,10 @@ jobs:
           FORK_MAC_SIGN_TREE: ${{ inputs.macos_sign_tree || '' }}
           FORK_MAC_SIGN_TEAM_ID: ${{ vars.ORCA_FORK_MAC_TEAM_ID }}
         run: node config/fork-build/plan.mjs
+      - name: Check upstream before dispatching source checks
+        id: freshness
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && steps.compose.outputs.build == 'true'
+        run: node config/fork-build/upstream-freshness.mjs personal-build/plan.json
       - name: Verify prior qualification for this exact source tree
         id: qualification
         if: inputs.tested_run && steps.compose.outputs.build == 'true'
@@ -129,6 +138,8 @@ jobs:
     if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 55
+    outputs:
+      upstream_moved: ${{ steps.freshness.outputs.upstream_moved }}
     env: &javascript-env
       ORCA_PNPM_GLOBAL_VIRTUAL_STORE: '0'
       ORCA_RELEASE_JAVASCRIPT_SOURCE_SHA: ${{ needs.plan.outputs.source }}
@@ -147,6 +158,10 @@ jobs:
         with:
           artifact-ids: ${{ needs.plan.outputs.plan_artifact_id }}
           path: personal-build
+      - name: Check upstream before installing source dependencies
+        id: freshness
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        run: node control/config/fork-build/upstream-freshness.mjs personal-build/plan.json
       - &restore-composed-source
         name: Restore the immutable composed source
         run: |
@@ -630,11 +645,14 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+    outputs:
+      upstream_moved: ${{ steps.freshness.outputs.upstream_moved }}
     steps:
       - *checkout
       - *node
       - *source-plan
       - name: Check upstream before staging packages
+        id: freshness
         run: node config/fork-build/upstream-freshness.mjs personal-build/plan.json
       - uses: actions/download-artifact@v8
         with:
@@ -669,6 +687,7 @@ jobs:
       master: ${{ steps.promote.outputs.master }}
       main: ${{ steps.promote.outputs.main }}
       observed_upstream: ${{ steps.promote.outputs.observed_upstream }}
+      upstream_moved: ${{ steps.promote.outputs.upstream_moved }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -701,8 +720,11 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+    outputs:
+      upstream_moved: ${{ steps.release.outputs.upstream_moved }}
     steps:
       - name: Publish only the verified packages for the current master
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.plan.outputs.tag }}
@@ -721,7 +743,11 @@ jobs:
           fi
           upstream_ref="$(git ls-remote https://github.com/stablyai/orca.git refs/heads/main)"
           if [[ "$upstream_ref" != "$UPSTREAM"$'\t'refs/heads/main ]]; then
-            echo "Upstream main changed after promotion. Keep the draft and run a fresh build." >&2
+            upstream_pattern=$'^([0-9a-f]{40})\trefs/heads/main$'
+            if [[ "$upstream_ref" =~ $upstream_pattern ]]; then
+              printf 'upstream_moved=%s\n' "${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+            fi
+            echo "Upstream main no longer matches the verified source. Keeping the draft." >&2
             exit 1
           fi
           gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$BUILT_SOURCE" --draft=false --prerelease --latest=false
@@ -771,10 +797,44 @@ jobs:
           PUBLICATION: ${{ needs.publish.result }}
           BRANCH_SYNC: ${{ needs.sync.result }}
           PROMOTED_MAIN: ${{ needs.sync.outputs.main }}
-          OBSERVED_UPSTREAM: ${{ needs.sync.outputs.observed_upstream }}
+          OBSERVED_UPSTREAM: ${{ needs.publish.outputs.upstream_moved || needs.stage.outputs.upstream_moved || needs.sync.outputs.upstream_moved || needs.javascript.outputs.upstream_moved || needs.plan.outputs.upstream_moved || needs.sync.outputs.observed_upstream }}
         run: |
           mkdir -p personal-build
           node config/fork-build/status.mjs personal-build
+
+  refresh-upstream:
+    needs: [plan, javascript, sync, stage, publish, status]
+    if: >-
+      !cancelled() && github.repository == 'gentslava/orca' && github.ref == 'refs/heads/master' &&
+      github.run_attempt == 1 && !inputs.audit_only && !inputs.tested_run && !inputs.macos_sign_tree &&
+      !inputs.upstream_commit &&
+      (github.event_name == 'schedule' ||
+        (github.event_name == 'workflow_dispatch' && inputs.freshness_retries > 0 && inputs.freshness_retries <= 2)) &&
+      (needs.plan.outputs.upstream_moved || needs.javascript.outputs.upstream_moved || needs.sync.outputs.upstream_moved ||
+        needs.stage.outputs.upstream_moved || needs.publish.outputs.upstream_moved)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Queue the same release workflow against live upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REMAINING: ${{ github.event_name == 'schedule' && 2 || inputs.freshness_retries }}
+          FORCE_BUILD: ${{ inputs.force_build || false }}
+          FULL_TESTS: ${{ inputs.full_tests || false }}
+          MACOS_RUNNER: ${{ inputs.macos_runner || 'macos-26' }}
+        run: |
+          [[ "$REMAINING" =~ ^[12]$ ]]
+          active=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/personal-build.yml/runs?branch=master&per_page=30" \
+            | jq --arg current "$GITHUB_RUN_ID" 'any(.workflow_runs[]; (.id | tostring) != $current and .status != "completed")')
+          if [[ "$active" == true ]]; then
+            echo "A master release run is already active." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh workflow run personal-build.yml --repo "$GITHUB_REPOSITORY" --ref master \
+            -f "freshness_retries=$((REMAINING - 1))" -f "force_build=$FORCE_BUILD" \
+            -f "full_tests=$FULL_TESTS" -f "macos_runner=$MACOS_RUNNER" | tee -a "$GITHUB_STEP_SUMMARY"
 
   retention:
     needs: [plan, sync, publish, status]
