@@ -35,6 +35,7 @@ export function forgetAgyLogin(
   runtime: OrcaRuntimeService,
   options?: { signedIn?: boolean }
 ): void {
+  runtime.getUsageRateLimits()?.discardAntigravityUsage()
   noteAgyLoginChanged()
   if (options?.signedIn) {
     const antigravityChatAuth = runtime.requireStore().getSettings().antigravityChatAuth
