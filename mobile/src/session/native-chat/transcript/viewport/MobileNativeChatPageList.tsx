@@ -1,3 +1,4 @@
+import { recomputeOn } from '../../../../hooks/recompute-on'
 import type { MobileNativeChatPageListProps } from '../mobile-native-chat-page-list-props'
 import { useMobileNativeChatPageItemJump } from './use-mobile-native-chat-page-item-jump'
 import {
@@ -116,7 +117,10 @@ export function MobileNativeChatPageList({
           Math.max(0, n - (kept?.count ?? FIRST_ROWS)))
 
   const first = Math.min(normalFirst, indexOf.get(itemJump?.rowKey ?? '') ?? normalFirst)
-  const rowHeights = useMemo(() => new Map<string, number>(), [rowKeys.scope, layoutKey])
+  const rowHeights = useMemo(
+    () => recomputeOn([rowKeys.scope, layoutKey], () => new Map<string, number>()),
+    [rowKeys.scope, layoutKey]
+  )
   const beforeRowsHeight = mobileNativeChatUndrawnHeight(keys, first, rowHeights)
   const measureDrawn = useCallback(
     (s: Scroller) => measureMobileNativeChatPageRows(s, rowHeights),
