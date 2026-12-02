@@ -91,7 +91,7 @@ export async function admitStructuredAgentSessionSend(
       ? { options: undefined }
       : params.steer && params.delivery !== 'queue-if-active'
         ? await captureStructuredSteerOptions(ctx, params.options, params.selection)
-      : captureStructuredExecutionOptions(ctx, params.options, params.selection)
+        : captureStructuredExecutionOptions(ctx, params.options, params.selection)
   if ('refusal' in captured) {
     return { ok: false as const, refusal: captured.refusal }
   }
