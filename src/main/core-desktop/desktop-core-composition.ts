@@ -136,12 +136,11 @@ function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreCo
   initOnboardingCohortClassifier(store)
   core.stats = new StatsCollector()
   feedAgentSessionStats(core.stats, agentHookServer)
-  const usageWorktrees = new UsageWorktreeHistory(
+  core.usageWorktreeHistory = new UsageWorktreeHistory(
     store,
     join(getCanonicalUserDataPath(), 'orca-usage-worktree-history.json')
   )
-  core.usageWorktreeHistory = usageWorktrees
-  const usage = native.startUsageBackend(usageWorktrees)
+  const usage = native.startUsageBackend(core.usageWorktreeHistory)
   core.claudeUsage = usage.claudeUsage
   core.codexUsage = usage.codexUsage
   core.invokeUsage = usage.invokeUsage
