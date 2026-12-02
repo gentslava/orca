@@ -117,7 +117,7 @@ index 5f33da351bf602e60b95c6e6fa7251188f516a61..a0c72029625b3472beca07ed014df148
  
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-archive-step.ts b/src/main/workspaces/cleanup/workspace-cleanup-archive-step.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..a60f37f7ed58d9ac8c3c0990f72b412cc5c140a6
+index 0000000000000000000000000000000000000000..03034ffeadead13c1c792f518b3eb3d58e2be64f
 --- /dev/null
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-archive-step.ts
 @@ -0,0 +1,26 @@
@@ -131,7 +131,7 @@ index 0000000000000000000000000000000000000000..a60f37f7ed58d9ac8c3c0990f72b412c
 +  runtime: OrcaRuntimeService,
 +  workspace: WorkspaceCleanupWorkspace,
 +  selector: string,
-+  recheck: Extract<WorkspaceCleanupEvaluation, { action: 'archive' }>
++  recheck: Extract<WorkspaceCleanupEvaluation, { action: 'archive' | 'delete' }>
 +): Promise<RemovalOutcome> {
 +  const hostId = workspace.ref.executionHostId
 +  const archived = await queueWorkspaceArchive(runtime, selector, hostId, () =>
