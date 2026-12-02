@@ -28,6 +28,7 @@ import { packageTargets } from './package-targets.mjs'
 import { signedMacTeamId } from './macos-update-channel.mjs'
 import {
   readReviewedMasterSource,
+  replayApprovedMaster,
   requireReviewedMasterDispatch,
   reviewedMasterUpstream
 } from './reviewed-master-source.mjs'
@@ -204,15 +205,43 @@ try {
       plan.blockers.push({ feature: feature.feature, reason: error.message })
     }
   }
-  if (reviewedSource) {
+  let replayed
+  if (
+    !reviewedSource &&
+    !plan.auditOnly &&
+    !plan.blockers.length &&
+    !requestedUpstream &&
+    forkRepository === 'gentslava/orca' &&
+    process.env.GITHUB_REF === 'refs/heads/master' &&
+    ['schedule', 'workflow_dispatch'].includes(process.env.GITHUB_EVENT_NAME)
+  ) {
     git(source, ['fetch', '--no-tags', `https://github.com/${forkRepository}.git`, configuration])
-    plan.result = readReviewedMasterSource(source, {
+    replayed = replayApprovedMaster(source, {
       configuration,
-      commit: reviewedSource,
       upstream: plan.upstream,
-      selections: frozen
+      selections: frozen,
+      timestamp: plan.timestamp
     })
-    plan.reviewedSource = reviewedSource
+    if (replayed) {
+      plan.replay = replayed.receipt
+    }
+  }
+  if (reviewedSource || replayed?.result) {
+    if (reviewedSource) {
+      git(source, ['fetch', '--no-tags', `https://github.com/${forkRepository}.git`, configuration])
+      plan.result = readReviewedMasterSource(source, {
+        configuration,
+        commit: reviewedSource,
+        upstream: plan.upstream,
+        selections: frozen
+      })
+      plan.reviewedSource = reviewedSource
+    } else {
+      plan.result = replayed.result
+      if (plan.result.commit === replayed.receipt.source && plan.forkMain === plan.upstream) {
+        plan.reviewedSource = plan.result.commit
+      }
+    }
     plan.compatibility = compatibilityPatches.map(({ name, path }) => ({
       file: name,
       sha256: createHash('sha256').update(readFileSync(path)).digest('hex'),
@@ -335,7 +364,7 @@ try {
       JSON.stringify({
         configuration: controlFingerprint(process.cwd(), configuration),
         upstream: plan.upstream,
-        reviewedSource: plan.reviewedSource,
+        sourceTree: plan.result.tree,
         upstreamRelease: plan.upstreamRelease,
         heads: plan.selections.map((pr) => [
           pr.number,

@@ -137,7 +137,7 @@ export function preparePromotion(cwd, plan) {
             '-p',
             plan.result.commit,
             '-m',
-            `fork: promote verified personal build on upstream ${plan.upstream}\n\nBuilt source: ${plan.result.commit}\nWorkflow: ${plan.runUrl}`
+            `fork: promote verified personal build on upstream ${plan.upstream}\n\nUpstream: ${plan.upstream}\nReviewed-Source: ${plan.result.commit}\nWorkflow: ${plan.runUrl}`
           ],
           {
             GIT_AUTHOR_DATE: plan.timestamp,
