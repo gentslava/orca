@@ -96,7 +96,7 @@ index ed80a11013..8581ae4943 100644
 @@ -99,4 +99,5 @@
      "oxlint": "1.94.0",
      "react-test-renderer": "19.3.0",
-+    "terser": "5.51.2",
++    "terser": "5.51.4",
      "tsx": "^4.23.15",
      "typescript": "^7.0.2",
 diff --git a/mobile/pnpm-lock.yaml b/mobile/pnpm-lock.yaml
@@ -107,8 +107,8 @@ index 78c9ea747f..51e3a121ea 100644
          specifier: 19.3.0
          version: 19.3.0(react@19.3.0)
 +      terser:
-+        specifier: 5.51.2
-+        version: 5.51.2
++        specifier: 5.51.4
++        version: 5.51.4
        tsx:
          specifier: ^4.23.15
 diff --git a/mobile/src/session/mobile-pending-model-send.test-fixture.ts b/mobile/src/session/mobile-pending-model-send.test-fixture.ts
