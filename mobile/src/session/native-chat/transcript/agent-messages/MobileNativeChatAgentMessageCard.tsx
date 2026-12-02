@@ -120,6 +120,9 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
   const words = mobileAgentMessageLead(heading, t)
   const kind = mobileAgentMessageKind(heading, t)
   const preview = useMemo(() => agentMessagePreviewLine(text).line, [text])
+  const link = from.link
+    ? ` · ${t('chat.agentMessage.sessionLink', 'Link')}: ${from.link.title}`
+    : ''
   const items = message.agentStartItems ?? []
   const merged = message.mergedEvents ?? []
   const canCopy = agentMessageCanCopy(text)
@@ -171,7 +174,7 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
             ? 'running'
             : badge
       }
-      label={`${spokenHead}${waiting ? `, ${t('chat.agentMessage.row.notSentYet', 'not sent yet')}` : ''}${
+      label={`${spokenHead}${link}${waiting ? `, ${t('chat.agentMessage.row.notSentYet', 'not sent yet')}` : ''}${
         preview ? `: ${preview}` : ''
       }`}
       action={openSender}
@@ -261,6 +264,7 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
             ) : (
               <MobileNativeChatEventName>{itemUpdateLabel}</MobileNativeChatEventName>
             )}
+            {link}
             {/* The open message shows its first line itself. */}
             {preview && !open ? ` ${preview}` : null}
           </>
@@ -288,6 +292,7 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
                 </MobileNativeChatEventName>
               </>
             ) : null}
+            {link}
             {/* The open message shows its first line itself. */}
             {preview && !open ? ` ${preview}` : null}
           </>
