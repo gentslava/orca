@@ -109,7 +109,6 @@ export function createAcpModelCatalogProbe(
         selectedModels?: readonly string[],
         publish?: AgentModelCatalogProgress
       ) => {
-        const options = { signal, operation: runOperation, selectedModels }
         const operation = runOperation
         assertStructuredAgentResolutionCurrent(operation)
         const release = await checkAcpLaunchVersion(
@@ -126,7 +125,7 @@ export function createAcpModelCatalogProbe(
         if (listing === null) {
           throw new Error(`${spec.agent} at ${command} lists its models only through its chats`)
         }
-        const gate = enterAcpListingGate(spec.launchGate, options.signal)
+        const gate = enterAcpListingGate(spec.launchGate, signal)
         let models: AgentSessionModelOption[]
         let attemptedModels: string[] | undefined
         try {
@@ -148,7 +147,7 @@ export function createAcpModelCatalogProbe(
           // OMP records every model switch as account usage; starting on the picked model records none.
           const launchedModel =
             spec.launchesWithModel && usesModelSpecificAcpEfforts(spec.agent)
-              ? options?.selectedModels?.[0]
+              ? selectedModels?.[0]
               : undefined
           if (listing.kind === 'command') {
             const stdout = await (deps.runListing ?? runAgentModelCatalogListing)(
@@ -200,7 +199,7 @@ export function createAcpModelCatalogProbe(
                       connection,
                       sessionCwd,
                       operation,
-                      options?.selectedModels,
+                      selectedModels,
                       model,
                       spec.dialect.effortChangesModel ? ready : undefined,
                       (result) =>
