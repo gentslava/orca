@@ -756,8 +756,8 @@ index f1f79a2f5d2228f470c8c1f04d1f9e3b8aae3cce..55f3ec11ef3ecc9fd82196a5275e07e0
          if (listing === null) {
            throw new Error(`${spec.agent} at ${command} lists its models only through its chats`)
          }
--        const gate = enterAcpListingGate(spec.launchGate, options.signal)
-+        const gate = enterAcpListingGate(spec.launchGate, signal)
+-        const gate = await enterAcpListingGate(spec.launchGate, options.signal, accountHome)
++        const gate = await enterAcpListingGate(spec.launchGate, signal, accountHome)
          let models: AgentSessionModelOption[]
          let attemptedModels: string[] | undefined
          try {

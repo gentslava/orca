@@ -43,17 +43,16 @@ diff --git a/src/main/rate-limits/providers/antigravity/antigravity-usage-host-p
    const env = buildAntigravityHostProbeEnv(await resolveEnvironment(), platform)
    const program = await resolveAntigravityHostProgram(command, {
 diff --git a/src/main/runtime/rpc/methods/accounts/agy-login-change.ts b/src/main/runtime/rpc/methods/accounts/agy-login-change.ts
-index 2c5f7333c301d8906c19f0d82b2f3c628e8c3711..d925acc63c8c66aee2b8b2c8372f6057ff6bf16a 100644
 --- a/src/main/runtime/rpc/methods/accounts/agy-login-change.ts
 +++ b/src/main/runtime/rpc/methods/accounts/agy-login-change.ts
-@@ -28,6 +28,7 @@
- /** What agy's own login served: the model lists taken with it, the chats running on it, and the
-  *  checks that vouched for it. The catalog of the HOME chats launch with goes once that is known. */
- export function forgetAgyLogin(runtime: OrcaRuntimeService): void {
+@@ -35,6 +35,7 @@ export function forgetAgyLogin(
+   runtime: OrcaRuntimeService,
+   options?: { signedIn?: boolean }
+ ): void {
 +  runtime.getUsageRateLimits()?.discardAntigravityUsage()
    noteAgyLoginChanged()
-   const launchHome = sharedAgyLaunchHome(runtime)
-   // Orca's homes list with agy's Google login too (Enterprise, the retired server's chats).
+   if (options?.signedIn) {
+     const antigravityChatAuth = runtime.requireStore().getSettings().antigravityChatAuth
 diff --git a/src/main/runtime/rpc/methods/accounts/antigravity-account-select.ts b/src/main/runtime/rpc/methods/accounts/antigravity-account-select.ts
 index 88d8e9a35efb0bf6175b4422f745e8c9cb4b7311..c58ff5f6c7932ede814cdb8705e580cbf03d10ef 100644
 --- a/src/main/runtime/rpc/methods/accounts/antigravity-account-select.ts

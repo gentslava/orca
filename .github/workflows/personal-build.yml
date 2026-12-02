@@ -34,11 +34,6 @@ on:
         description: Optional exact application commit already reviewed and synced on fork master
         type: string
         default: ''
-      macos_runner:
-        description: Hosted ARM64 image for the macOS release lane
-        type: choice
-        options: [macos-26, macos-15]
-        default: macos-26
       macos_sign_tree:
         description: Exact reviewed composition tree for an authorized Developer ID release
         type: string
@@ -227,7 +222,7 @@ jobs:
   macos:
     needs: [plan, bundle]
     if: needs.plan.outputs.build == 'true' && github.ref == 'refs/heads/master'
-    runs-on: ${{ inputs.macos_runner == 'macos-15' && 'macos-15' || 'macos-26' }}
+    runs-on: macos-26
     timeout-minutes: 120
     environment: ${{ inputs.macos_sign_tree && 'fork-macos-signing' || 'fork-macos-preview' }}
     env:
@@ -248,15 +243,6 @@ jobs:
       - *checkout-control
       - *node
       - *source-plan
-      - name: Select the installed Xcode 26 toolchain on macOS 15
-        if: inputs.macos_runner == 'macos-15'
-        run: |
-          set -euo pipefail
-          xcode=$(find /Applications -maxdepth 1 -type d -name 'Xcode_26.*.app' | sort -V | tail -n 1)
-          test -n "$xcode"
-          export DEVELOPER_DIR="$xcode/Contents/Developer"
-          xcodebuild -version
-          printf 'DEVELOPER_DIR=%s\n' "$DEVELOPER_DIR" >> "$GITHUB_ENV"
       - name: Restore the frozen source and require native ARM64
         run: |
           set -euo pipefail

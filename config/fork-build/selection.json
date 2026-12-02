@@ -411,7 +411,8 @@
     "next-turn-harness-default.patch",
     "compact-reset-status-schema.patch",
     "provider-switch-send-params.patch",
-    "current-native-contracts.patch"
+    "current-native-contracts.patch",
+    "upstream-growth-source-budget.patch"
   ],
   "retainClosed": {
     "34365": "Owner retains bounded photo-picker refusal diagnostics; upstream issue 34351 was closed as not reproducible.",
