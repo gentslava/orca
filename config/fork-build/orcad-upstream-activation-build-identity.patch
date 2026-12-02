@@ -1,0 +1,44 @@
+diff --git a/src/main/managed-server/activation/orcad-installed-activation.test.ts b/src/main/managed-server/activation/orcad-installed-activation.test.ts
+index 85dc187dec3..ab806a39669 100644
+--- a/src/main/managed-server/activation/orcad-installed-activation.test.ts
++++ b/src/main/managed-server/activation/orcad-installed-activation.test.ts
+@@ -36,11 +36,12 @@ afterEach(() => {
+   }
+ })
+ 
+-/** A standalone Bun bundle: a compiled `orcad` binary and `.version`, no `orcad.js` launcher. */
+-function bunBundleDir(): string {
+-  const dir = mkdtempSync(join(tmpdir(), 'orcad-bun-bundle-'))
++/** A bundle with no launcher artifact at all (`.version` only): since #54890 a standalone Bun
++ * bundle's compiled `orcad` binary proves its identity, so only a bundle missing every launcher
++ * candidate is unreadable. */
++function launcherlessBundleDir(): string {
++  const dir = mkdtempSync(join(tmpdir(), 'orcad-launcherless-bundle-'))
+   dirs.push(dir)
+-  writeFileSync(join(dir, 'orcad'), 'compiled-binary')
+   writeFileSync(join(dir, '.version'), `${CANDIDATE}\n`)
+   return dir
+ }
+@@ -93,7 +94,7 @@ describe('activating a bundle whose build identity is unreadable', () => {
+         conn: {} as OrcadHostTransport,
+         host: getRemoteHostPlatform('linux-x64'),
+         remoteHome: '/home/u',
+-        localOrcadDir: bunBundleDir(),
++        localOrcadDir: launcherlessBundleDir(),
+         nodePath: '/usr/bin/node',
+         userDataDir: '/home/u/.orca',
+         bindHost: '127.0.0.1',
+diff --git a/src/main/managed-server/activation/orcad-installed-activation.ts b/src/main/managed-server/activation/orcad-installed-activation.ts
+index b65f7932716..72abd40854e 100644
+--- a/src/main/managed-server/activation/orcad-installed-activation.ts
++++ b/src/main/managed-server/activation/orcad-installed-activation.ts
+@@ -156,9 +156,6 @@ export async function activateInstalledOrcad(
+     }
+   }
+ 
+-  // Hash the candidate artifact before stopping any serving incumbent so a missing file cannot strand it.
+-  const candidateBuildHash = computeLocalOrcadBuildHash(options.localOrcadDir)
+-
+   // Scan snapshot room before recount so slow scans cannot outdate stop admission.
+   const roomless = await orcadSnapshotRoomRefusal(options, record, fullVersion)
+   if (roomless) {
