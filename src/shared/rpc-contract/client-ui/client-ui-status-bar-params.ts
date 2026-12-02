@@ -32,6 +32,7 @@ export const StatusBarItems = lazyZodSchema(() =>
 const StatusBarUsageFormat = lazyZodSchema(() =>
   z.object({
     template: z.string(),
+    compactResetCountdown: z.boolean().optional(),
     byProvider: z
       .object({
         claude: z.string().optional(),
