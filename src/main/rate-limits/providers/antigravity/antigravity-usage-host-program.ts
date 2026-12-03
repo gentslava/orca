@@ -1,6 +1,8 @@
+import { resolveLoginShellEnvironment } from '../../../startup/shell-environment/login-shell-environment'
+import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import { runProcess } from '@orca/process-host'
 import {
   hasReachedAppVersion,
@@ -213,6 +215,21 @@ export type HostAntigravityRunner = {
   >
 }
 
+async function readAntigravityUsageEnvironment(): Promise<NodeJS.ProcessEnv> {
+  const env =
+    process.platform === 'darwin'
+      ? await resolveLoginShellEnvironment({ startedAfter: Date.now() })
+      : await hostShellEnvironment()
+  const accountHome = getAppEnvironment().getPath('home')
+  const resolvedHome =
+    readEnvCaseInsensitive(env, 'HOME') ?? readEnvCaseInsensitive(env, 'USERPROFILE') ?? accountHome
+  const geminiHome = readEnvCaseInsensitive(env, 'GEMINI_HOME') ?? join(resolvedHome, '.gemini')
+  if (relative(join(accountHome, '.gemini'), geminiHome)) {
+    throw new Error('The Antigravity CLI uses a different account directory on this host.')
+  }
+  return env
+}
+
 export async function prepareHostAntigravityRunner(
   command: string,
   options: {
@@ -225,7 +242,7 @@ export async function prepareHostAntigravityRunner(
   }
 ): Promise<HostAntigravityRunner | null> {
   const platform = options.platform ?? process.platform
-  const resolveEnvironment = options.resolveEnvironment ?? (() => hostShellEnvironment())
+  const resolveEnvironment = options.resolveEnvironment ?? readAntigravityUsageEnvironment
   // Why the env agent launches use: agy lives on the login-shell or saved Windows PATH, not Electron's.
   const env = buildAntigravityHostProbeEnv(await resolveEnvironment(), platform)
   const program = await resolveAntigravityHostProgram(command, {

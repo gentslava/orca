@@ -94,7 +94,7 @@ export function WorkerRoleSettings({
             ) : null}
           </div>
           <WorkerRoleProfileEditor
-            role={role}
+            roleId={role}
             profile={profiles[role]}
             disabled={pending}
             disabledAgents={settings.disabledTuiAgents}
