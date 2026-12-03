@@ -22172,6 +22172,10 @@
         "retryChats": "Retry",
         "permissionAppliesNextMessage": "{{saved}} applies to your next message; currently using {{active}}",
         "modelAndEffort": "Model and effort",
+        "nextTurnOptionsLabel": "Next turn: {{options}}",
+        "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works.",
+        "steerUnavailable": "This host cannot send drafts immediately yet. Update Orca on this host, or change the Enter action in Chat settings.",
+        "queueUnavailable": "This host cannot queue drafts yet. Update Orca on this host; your draft has been kept.",
         "modelsLoading": "Loading models…",
         "signInForModels": "Sign in to see the models you can use."
       },
@@ -22903,15 +22907,6 @@
         "renameSessionTerminal": "Rename the session in Terminal",
         "timelineTerminal": "Browse the session timeline in Terminal",
         "exportTerminal": "Export the session in Terminal"
-      },
-      "modelDescriptions": {
-        "grok_4_7": "xAI's latest frontier model",
-        "grok_4_6": "xAI's previous frontier model",
-        "grok_4_5": "An earlier xAI frontier model",
-        "fable": "Most capable for the hardest, longest-running tasks",
-        "opus": "Best for everyday, complex tasks",
-        "sonnet": "Efficient for routine tasks",
-        "haiku": "Fastest for quick answers"
       },
       "transcript": {
         "imageFallback": "Image"
@@ -23668,6 +23663,15 @@
         "switchTo": "Switch to {{agent}}",
         "pendingNextTurn": "Switches to {{agent}} for your next message",
         "failed": "Could not switch agent"
+      },
+      "modelDescriptions": {
+        "grok_4_7": "xAI's latest frontier model",
+        "grok_4_6": "xAI's previous frontier model",
+        "grok_4_5": "An earlier xAI frontier model",
+        "fable": "Most capable for the hardest, longest-running tasks",
+        "opus": "Best for everyday, complex tasks",
+        "sonnet": "Efficient for routine tasks",
+        "haiku": "Fastest for quick answers"
       }
     },
     "tab": {
