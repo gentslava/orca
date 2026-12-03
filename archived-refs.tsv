@@ -119,6 +119,7 @@
 779d6a5af4e19a8eef891d4a8009e69ede71403f	refs/heads/fix/fork-retained-features-20261107
 77c1cc4f688139574ce35c5c7dac711fc6f19293	refs/heads/archive/master-77c1cc4f688139574ce35c5c7dac711fc6f19293
 795c24df1affebe1332c1e6ec49bec65e0ca7024	refs/heads/archive/merged-39915-795c24df1affebe1332c1e6ec49bec65e0ca7024
+79df9fb2cc8cf2bd5867124cfd1fcf3ca8a407c2	refs/heads/fix/visible-devtools-menu-target
 7c9b7d559ca5f93851d2e69f6509314cbb800d38	refs/heads/integration/refresh-9a5a-session-links-ui-37744
 7e00e07fc76e60d707cdc35e9e7a82ed0db13c57	refs/heads/fix/frozen-source-package-contract
 7e5c69da3fd28e732eba33a30beb7dd8e9a22f8a	refs/heads/archive/master-7e5c69da3fd28e732eba33a30beb7dd8e9a22f8a
