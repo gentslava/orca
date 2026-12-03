@@ -1,13 +1,4 @@
 {
-  "accounts": {
-    "hostSignIn": {
-      "errors": {
-        "noPrompt": "The server's login command didn't show a sign-in link within a minute. Update Orca on the server, then try again.",
-        "ownerSilent": "The device that started this sign-in stopped answering.",
-        "superseded": "An account change on this host stopped the sign-in. Start it again."
-      }
-    }
-  },
   "agentHistory": {
     "interrupted": {
       "count_one": "{{count}} chat was interrupted",
@@ -1001,9 +992,6 @@
       "notConnected": "Orca couldn't reconnect this chat after the restart, so it didn't ask the agent to continue.",
       "refused": "Orca couldn't continue this chat after the restart. Send a message to continue it.",
       "unconfirmed": "Orca asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message."
-    },
-    "sessionOptionCopy": {
-      "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works."
     },
     "subagentGroup": {
       "ran_one": "Ran {{count}} subagent",
