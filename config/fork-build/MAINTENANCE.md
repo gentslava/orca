@@ -98,6 +98,12 @@ Clean obsolete fork maintenance branches during each audit. Check active worktre
 
 A metadata 404 triggers source review. Check `git ls-remote https://github.com/stablyai/orca.git refs/pull/NUMBER/head`, the archived release plan, the claimed merge's ancestry with `git merge-base --is-ancestor`, and the actual diff with `git show` and `git patch-id --stable`. Look up renamed modules and check that the intended behavior survives. Record evidence before adding a reviewed merge or a retained source. An unavailable source remains a blocker.
 
+### Reclaim the update's temporary files
+
+Keep durable reports in the chat scratch directory and disposable source exports, builds and diagnostics in the chat temporary directory. Reuse the existing Git reference and dependency store instead of installing another full copy for every PR. Additional validation exports need their own writable dependency metadata and workspace links; do not point the entire `node_modules` directory at another checkout, where package-manager verification can rewrite that checkout's links.
+
+After verification and publication, remove the update's disposable outputs and source exports once no running job uses them. Preserve unpublished changes, private reports and any source that is not recoverable from the published heads or rollback ledger. Recheck containment, symlinks, tracked files and current process references before removing a reviewed artifact directory. Keep uncertain candidates and record why. Report the actual available-space change separately from estimated directory sizes: hard links and shared filesystem blocks can make those values differ.
+
 ## Compose and diagnose
 
 When a selected fork or retained head was adapted in a checkout containing other chosen features, record its reviewed `integrationBase` in that source entry. Use the full commit SHA of the tested parent tree and inspect `git diff BASE HEAD` before updating the registry. The planner verifies the base is an ancestor of the frozen head and applies that delta. A conflict returns to review with the same base. The plan still records the head SHA, the reviewed base, and the upstream snapshot.
