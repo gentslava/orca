@@ -35,6 +35,7 @@ import { NativeChatHarnessSwitcherPopover } from './NativeChatHarnessSwitcherPop
 import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
 import { isAgentSessionProviderSwitchReleased } from '../../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import { useNativeChatViewGuard } from '../../../pane/ownership/native-chat-view-memory'
+import { withPendingValue, type PendingPick } from './native-chat-session-option-pending-pick'
 
 export type NativeChatSessionOptionPickersProps = {
   surface: SessionOptionsSurface | null
@@ -49,35 +50,7 @@ export type NativeChatSessionOptionPickersProps = {
   defaultOpen?: boolean
 }
 
-/** A descriptor write in flight; its value shows until it settles. */
-type PendingPick = { id: string; value?: SessionOptionValue }
 const NO_PENDING_PICKS: ReadonlyMap<string, PendingPick> = new Map()
-
-// Show pending picks in place while open; refusal restores the host snapshot.
-function withPendingValue(
-  descriptor: SessionOptionDescriptor,
-  pending: PendingPick | null
-): SessionOptionDescriptor {
-  if (pending?.id !== descriptor.id) {
-    return descriptor
-  }
-  const { kind } = descriptor
-  if (kind.type === 'select' && typeof pending.value === 'string') {
-    return {
-      ...descriptor,
-      valueSource: 'dispatched',
-      kind: { ...kind, currentValue: pending.value }
-    }
-  }
-  if (kind.type === 'boolean' && typeof pending.value === 'boolean') {
-    return {
-      ...descriptor,
-      valueSource: 'dispatched',
-      kind: { ...kind, currentValue: pending.value }
-    }
-  }
-  return descriptor
-}
 
 // Keep visible value text inside the accessible name for voice control (WCAG 2.5.3).
 function pillAccessibleName(title: string, value: string, t: Translate = translate): string {
@@ -100,6 +73,7 @@ function SessionOptionPopover(props: {
   request: NativeChatOptionPickerRequest | null
   onSet: (descriptor: SessionOptionDescriptor, value: SessionOptionValue) => void
   onAction: (descriptor: SessionOptionDescriptor) => void
+  onReset?: (descriptor: SessionOptionDescriptor) => void
   focusComposer?: () => void
   harnessSwitch?: NativeChatHarnessSwitchControl | null
   defaultOpen?: boolean
@@ -137,11 +111,18 @@ function SessionOptionPopover(props: {
   }, [open, demandModelCatalog])
   const focusReturn = useNativeChatPickerFocusReturn(props.focusComposer)
   const modelTitle = t('components.native-chat.composer.model', 'Model')
-  const liveModelLabel = nativeChatModelPillLabel(model, say)
+  const defaultSelected = model.defaultChoice?.selected === true
+  const resolved = model.valueSource !== 'unknown' && model.valueSource !== 'default'
+  const liveModelLabel =
+    defaultSelected && !resolved
+      ? t('components.native-chat.composer.defaultModel', 'Default')
+      : nativeChatModelPillLabel(model, say)
   const effort = options.find((option) => option.id === 'effort')
   const effortChoice =
     effort && effort.valueSource !== 'unknown' ? selectedNativeChatChoice(effort) : null
-  const knownModel = model.valueSource !== 'unknown' && selectedNativeChatChoice(model)
+  const knownModel =
+    (defaultSelected && !resolved) ||
+    (model.valueSource !== 'unknown' && selectedNativeChatChoice(model))
   const pendingSwitch = harnessSwitch?.pendingSwitch ?? null
   const shownAgent = harnessSwitch ? harnessSwitch.selectedAgent : null
   const shownAgentLabel = shownAgent ? structuredAgentLabel(shownAgent) : null
@@ -201,6 +182,7 @@ function SessionOptionPopover(props: {
     }
     // During a provider fallback, picking the saved model is a real change.
     if (
+      descriptor.defaultChoice?.selected ||
       descriptor.valueSource === 'unknown' ||
       descriptor.valueSource === 'default' ||
       (descriptor.fallbackModel ?? descriptor.kind.currentValue) !== value
@@ -208,6 +190,20 @@ function SessionOptionPopover(props: {
       props.onSet(descriptor, value)
     }
   }
+  const reset = (descriptor: SessionOptionDescriptor): void => {
+    if (!pendingIds.has(descriptor.id)) {
+      focusReturn.notePick()
+      props.onReset?.(descriptor)
+    }
+  }
+  const defaultChoice =
+    model.defaultChoice && props.onReset
+      ? {
+          selected: defaultSelected,
+          modelLabel: defaultSelected && resolved ? liveModelLabel : undefined,
+          onSelect: () => reset(model)
+        }
+      : undefined
   const act = (descriptor: SessionOptionDescriptor): void => {
     if (pendingIds.has(descriptor.id)) {
       return
@@ -308,6 +304,7 @@ function SessionOptionPopover(props: {
               harnessSwitch={harnessSwitch}
               model={model}
               modelReason={modelReason}
+              defaultChoice={defaultChoice}
               options={options}
               pendingIds={pendingIds}
               cliUpdate={props.cliUpdate}
@@ -326,6 +323,7 @@ function SessionOptionPopover(props: {
                 readOnly={!model.settable}
                 readOnlyReason={modelReason}
                 busy={pendingIds.has(model.id)}
+                defaultChoice={defaultChoice}
                 onSelect={(value) => set(model, value)}
                 cliUpdate={props.cliUpdate}
               />
@@ -382,6 +380,7 @@ function NativeChatSessionOptionPickersInner({
     return null
   }
   const model = withPendingValue(reportedModel, pending.get(reportedModel.id) ?? null)
+  const resetOption = surface.resetOption
   const options = sortNativeChatSessionOptions(snapshot)
     .filter((descriptor) => descriptor.id !== 'interactionMode')
     .map((descriptor) => withPendingValue(descriptor, pending.get(descriptor.id) ?? null))
@@ -422,6 +421,13 @@ function NativeChatSessionOptionPickersInner({
           runSessionOptionSurfaceCall({ id: descriptor.id }, markPending(descriptor.id), () =>
             surface.invokeAction(descriptor.id)
           )
+        }
+        onReset={
+          resetOption &&
+          ((descriptor) =>
+            runSessionOptionSurfaceCall({ id: descriptor.id }, markPending(descriptor.id), () =>
+              resetOption(descriptor.id)
+            ))
         }
         focusComposer={focusComposer}
       />
