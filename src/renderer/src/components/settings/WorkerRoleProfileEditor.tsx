@@ -19,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 const INHERIT = '_inherit'
 
 export function WorkerRoleProfileEditor({
-  role,
+  roleId,
   profile,
   disabled,
   disabledAgents,
@@ -27,7 +27,7 @@ export function WorkerRoleProfileEditor({
   structuredFast,
   onChange
 }: {
-  role: string
+  roleId: string
   profile: WorkerRoleProfile | undefined
   disabled: boolean
   disabledAgents: readonly string[]
@@ -91,7 +91,7 @@ export function WorkerRoleProfileEditor({
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="space-y-1">
-        <Label htmlFor={`worker-role-${role}-agent`}>
+        <Label htmlFor={`worker-role-${roleId}-agent`}>
           {t('settings.orchestration.roles.agent', 'Agent')}
         </Label>
         <Select
@@ -99,7 +99,7 @@ export function WorkerRoleProfileEditor({
           disabled={disabled}
           onValueChange={(agent) => onChange(agent === INHERIT ? undefined : { agent })}
         >
-          <SelectTrigger id={`worker-role-${role}-agent`}>
+          <SelectTrigger id={`worker-role-${roleId}-agent`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -125,7 +125,7 @@ export function WorkerRoleProfileEditor({
         </Select>
       </div>
       <div className="space-y-1">
-        <Label htmlFor={`worker-role-${role}-model`}>
+        <Label htmlFor={`worker-role-${roleId}-model`}>
           {t('settings.orchestration.roles.model', 'Model')}
         </Label>
         <Select
@@ -139,8 +139,8 @@ export function WorkerRoleProfileEditor({
           onValueChange={(value) => writeOption('model', value)}
         >
           <SelectTrigger
-            id={`worker-role-${role}-model`}
-            aria-describedby={catalogError ? `worker-role-${role}-model-error` : undefined}
+            id={`worker-role-${roleId}-model`}
+            aria-describedby={catalogError ? `worker-role-${roleId}-model-error` : undefined}
           >
             <SelectValue />
           </SelectTrigger>
@@ -176,7 +176,7 @@ export function WorkerRoleProfileEditor({
         {catalogError ? (
           <div className="space-y-1">
             <p
-              id={`worker-role-${role}-model-error`}
+              id={`worker-role-${roleId}-model-error`}
               role="status"
               className="text-xs text-muted-foreground"
             >
@@ -205,7 +205,7 @@ export function WorkerRoleProfileEditor({
         ) : null}
       </div>
       <div className="space-y-1">
-        <Label htmlFor={`worker-role-${role}-effort`}>
+        <Label htmlFor={`worker-role-${roleId}-effort`}>
           {t('settings.orchestration.roles.effort', 'Reasoning effort')}
         </Label>
         <Select
@@ -215,7 +215,7 @@ export function WorkerRoleProfileEditor({
           }
           onValueChange={(value) => writeOption('effort', value)}
         >
-          <SelectTrigger id={`worker-role-${role}-effort`}>
+          <SelectTrigger id={`worker-role-${roleId}-effort`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -240,7 +240,7 @@ export function WorkerRoleProfileEditor({
         </Select>
       </div>
       <div className="space-y-1">
-        <Label htmlFor={`worker-role-${role}-fast`}>
+        <Label htmlFor={`worker-role-${roleId}-fast`}>
           {t('settings.orchestration.roles.fast', 'Fast')}
         </Label>
         <Select
@@ -250,7 +250,7 @@ export function WorkerRoleProfileEditor({
           }
           onValueChange={(value) => writeOption('fastMode', value)}
         >
-          <SelectTrigger id={`worker-role-${role}-fast`}>
+          <SelectTrigger id={`worker-role-${roleId}-fast`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
