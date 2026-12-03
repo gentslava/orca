@@ -1032,7 +1032,7 @@
         "lineHeightKeywordLineSpacing": "line spacing",
         "lineHeightKeywordLeading": "leading",
         "width": "Width",
-        "widthDescription": "How wide messages and the message box can grow in a wide pane.",
+        "widthDescription": "How wide chats and Settings pages can grow.",
         "resetAppearance": "Reset chat appearance",
         "resetDescription": "Restore the defaults above.",
         "resetKeyword": "reset",
