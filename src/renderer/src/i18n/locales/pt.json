@@ -24600,7 +24600,6 @@
           "readyCount_many": "{{count}} espaços de trabalho encontrados."
         },
         "relativeTime": {
-          "never": "Nunca",
           "justNow": "Agora mesmo",
           "minutesAgo": "há {{value0}}m",
           "hoursAgo": "há {{value0}}h",
@@ -24653,8 +24652,7 @@
           "mainCheckout": "Não é possível excluir o checkout principal do projeto.",
           "uncommittedFiles_one": "{{count}} arquivo não confirmado",
           "uncommittedFiles_many": "{{count}} arquivos não confirmados",
-          "uncommittedFiles_other": "{{count}} arquivos não confirmados",
-          "couldntCheck": "Não foi possível verificar alterações"
+          "uncommittedFiles_other": "{{count}} arquivos não confirmados"
         },
         "group": {
           "empty": "Nenhum espaço de trabalho aqui.",
@@ -25139,7 +25137,6 @@
         "title": "Limpeza de Espaços de Trabalho",
         "description": "Remova os espaços de trabalho com os quais você já terminou. Antes de remover qualquer coisa, o Orca verifica novamente se há trabalho não salvo.",
         "unsupportedHost": "Este host executa uma versão do Orca sem limpeza automática. Atualize o Orca nele para usar estas configurações.",
-        "previewFailed": "Não foi possível verificar a quais espaços de trabalho esta alteração se aplica.",
         "pinFailed": "Não foi possível manter {{name}}.",
         "rules": {
           "recommended": "Recomendado",
@@ -25175,8 +25172,7 @@
           "title": "Proteção",
           "keepIgnoredFiles": "Manter espaços de trabalho com arquivos ignorados",
           "keepIgnoredFilesDescription": "Arquivos como .env e configurações locais não podem ser recuperados. node_modules e saídas de build não contam.",
-          "alwaysKeptLabel": "Sempre mantidos",
-          "alwaysKeptList": "Espaços de trabalho fixados, agentes ou terminais em execução, alterações não salvas no editor, alterações não commitadas, commits não enviados."
+          "alwaysKeptLabel": "Sempre mantidos"
         },
         "activity": {
           "loadFailed": "Não foi possível carregar a atividade: {{error}}",
@@ -25282,9 +25278,6 @@
         "status": {
           "lastRunFailed": "A última execução {{when}} não pôde ser concluída: {{error}}",
           "lastRunNothing": "A última execução {{when}} não removeu nada.",
-          "lastRunFreed_one": "A última execução {{when}} removeu {{count}} espaço de trabalho e liberou {{size}}.",
-          "lastRunFreed_other": "A última execução {{when}} removeu {{count}} espaços de trabalho e liberou {{size}}.",
-          "lastRunFreed_many": "A última execução {{when}} removeu {{count}} espaços de trabalho e liberou {{size}}.",
           "lastRunRemoved_one": "A última execução {{when}} removeu {{count}} espaço de trabalho.",
           "lastRunRemoved_other": "A última execução {{when}} removeu {{count}} espaços de trabalho.",
           "lastRunRemoved_many": "A última execução {{when}} removeu {{count}} espaços de trabalho.",
@@ -25317,9 +25310,6 @@
         "disableIgnoredFiles": {
           "title": "Desativar a proteção de arquivos ignorados?",
           "description": "Nos projetos que usam estas regras de limpeza, os arquivos ignorados deixarão de impedir a limpeza automática. Arquivos como .env e configurações locais podem ser excluídos e não poderão ser recuperados.",
-          "matches_one": "Sem fixar, {{count}} espaço de trabalho adicional será excluído alguns segundos depois que você desativar a proteção.",
-          "matches_other": "Sem fixar, {{count}} espaços de trabalho adicionais serão excluídos alguns segundos depois que você desativar a proteção.",
-          "matches_many": "Sem fixar, {{count}} espaços de trabalho adicionais serão excluídos alguns segundos depois que você desativar a proteção.",
           "noMatches": "Nenhum espaço de trabalho adicional corresponde agora. Esta configuração afeta limpezas futuras nos projetos que usam estas regras.",
           "turnOff": "Desativar proteção"
         },
@@ -26692,6 +26682,12 @@
         "provisionFailed": "A VM não foi criada ou a criação foi interrompida. Abra as Configurações para destruí-la ou removê-la."
       },
       "suspendFailed": "Falha ao suspender o espaço de trabalho da VM"
+    },
+    "start": {
+      "title": "O que você quer abrir?",
+      "description": "Escolha um agente ou uma ferramenta para este projeto.",
+      "agents": "Agentes",
+      "manageAgents": "Gerenciar agentes"
     }
   },
   "tabHoverCard": {

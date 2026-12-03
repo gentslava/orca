@@ -4,11 +4,10 @@ import {
 } from './worker-approvals/NativeChatWorkerApprovals'
 import { NativeChatSessionChildren } from './NativeChatSessionChildren'
 import type { NativeChatStructuredViewProps } from './native-chat-view-types'
-import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
+import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
 import type { ComponentProps, ReactNode, Ref } from 'react'
 import { NativeChatAntigravityAuthProvider } from './antigravity-auth/native-chat-antigravity-auth'
 import { NativeChatSlackMirrorContext } from './slack-mirror/native-chat-slack-mirror'
-import { NativeChatCrewContext } from '../orchestration-crew/use-native-chat-crew'
 import { NativeChatChildNavigationContext } from './native-chat-child-navigation'
 import { NativeChatSubagentTranscripts } from './subagents/NativeChatSubagentTranscripts'
 import { NativeChatRowActionsProvider } from './messages/actions/NativeChatRowActionsProvider'
@@ -22,7 +21,6 @@ import type { NativeChatMessageListHandle } from './messages/actions/use-native-
 
 export function NativeChatStructuredTranscript({
   pane,
-  directory,
   controller,
   chat,
   continuation,
@@ -40,14 +38,14 @@ export function NativeChatStructuredTranscript({
   | 'subagentRoster'
   | 'railOutline'
   | 'isWorking'
+  | 'runningTurnId'
   | 'expandSignal'
   | 'workingStartedAt'
   | 'settledTurns'
   | 'turnActivity'
   | 'timedRows'
 > & {
-  pane: ComponentProps<typeof NativeChatUsageLimitActionsProvider>['pane']
-  directory: ComponentProps<typeof NativeChatUsageLimitActionsProvider>['directory']
+  pane: Omit<NativeChatStructuredViewProps, 'mode'>
   controller: ReturnType<typeof useStructuredAgentSession>
   chat: ComponentProps<typeof NativeChatRowActionsProvider>['chat']
   continuation: ReturnType<typeof useNativeChatInterruptedContinuation>['view']
@@ -57,13 +55,7 @@ export function NativeChatStructuredTranscript({
 }): React.JSX.Element {
   return (
     <NativeChatRowActionsProvider pane={pane} chat={chat} forks={forks}>
-      <NativeChatUsageLimitActionsProvider
-        recovery={controller}
-        pane={pane}
-        directory={directory}
-        messages={controller.messages}
-        view={continuation}
-      >
+      <NativeChatOrcaStopContext.Provider value={continuation}>
         <NativeChatHostSetupContext.Provider value={setup}>
           <NativeChatWorkerApprovalTimeline
             party={nativeChatWorkerApprovalParty(pane)}
@@ -83,6 +75,7 @@ export function NativeChatStructuredTranscript({
                 subagentRoster={controller.subagentRoster}
                 railOutline={controller.railOutline}
                 isWorking={controller.isWorking}
+                runningTurnId={controller.turnId}
                 expandSignal={false}
                 workingStartedAt={controller.workingStartedAt}
                 settledTurns={controller.settledTurns}
@@ -91,7 +84,7 @@ export function NativeChatStructuredTranscript({
             )}
           </NativeChatWorkerApprovalTimeline>
         </NativeChatHostSetupContext.Provider>
-      </NativeChatUsageLimitActionsProvider>
+      </NativeChatOrcaStopContext.Provider>
     </NativeChatRowActionsProvider>
   )
 }
@@ -114,28 +107,24 @@ export function NativeChatStructuredTranscriptFrame({
   )
 }
 
-/** What every part of a chat pane reads: its Antigravity sign-in, Slack mirror, crew and child navigation. */
+/** What every part of a chat pane reads: its Antigravity sign-in, Slack mirror and child navigation. */
 export function NativeChatStructuredContexts({
   antigravityAuth,
   slackMirror,
-  crew,
   childNavigation,
   children
 }: {
   antigravityAuth: ComponentProps<typeof NativeChatAntigravityAuthProvider>['target']
   slackMirror: ComponentProps<typeof NativeChatSlackMirrorContext.Provider>['value']
-  crew: ComponentProps<typeof NativeChatCrewContext.Provider>['value']
   childNavigation: ComponentProps<typeof NativeChatChildNavigationContext.Provider>['value']
   children: ReactNode
 }): React.JSX.Element {
   return (
     <NativeChatAntigravityAuthProvider target={antigravityAuth}>
       <NativeChatSlackMirrorContext.Provider value={slackMirror}>
-        <NativeChatCrewContext.Provider value={crew}>
-          <NativeChatChildNavigationContext.Provider value={childNavigation}>
-            {children}
-          </NativeChatChildNavigationContext.Provider>
-        </NativeChatCrewContext.Provider>
+        <NativeChatChildNavigationContext.Provider value={childNavigation}>
+          {children}
+        </NativeChatChildNavigationContext.Provider>
       </NativeChatSlackMirrorContext.Provider>
     </NativeChatAntigravityAuthProvider>
   )

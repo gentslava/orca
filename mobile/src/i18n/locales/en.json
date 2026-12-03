@@ -559,7 +559,8 @@
       "loading": "Loading agent sessions…",
       "showAllAgents": "Show all agents",
       "needsNewerOrca": "Agent history needs a newer version.",
-      "conversationUnavailable": "This conversation's history is unavailable on this host."
+      "conversationUnavailable": "This conversation's history is unavailable on this host.",
+      "emptyScope": "No past agent sessions in this scope."
     },
     "resumeTarget": {
       "runtimeUnavailable": "Resume from history is not available in runtime-hosted workspaces.",
@@ -977,7 +978,8 @@
       "moreActions": "More actions",
       "automations": "Automations",
       "sharedLinks": "Shared links",
-      "mcpServers": "MCP servers"
+      "mcpServers": "MCP servers",
+      "backToHosts": "Back to hosts"
     },
     "deleteConfirm": {
       "changes_one": "{{count}} uncommitted change",
@@ -4562,6 +4564,9 @@
     },
     "tool": {
       "activity": "Activity"
+    },
+    "sessionOptionSegments": {
+      "dispatchUnconfirmed": "Sent to the agent — not confirmed"
     }
   },
   "sourceControl": {

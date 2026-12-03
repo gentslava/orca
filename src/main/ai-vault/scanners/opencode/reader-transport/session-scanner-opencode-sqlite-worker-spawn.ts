@@ -228,11 +228,8 @@ export async function readNativeChatForHost(
   request: Omit<OpenCodeNativeChatReadRequest, 'id'>,
   signal?: AbortSignal
 ) {
-  const wsl = openCodeWslPath(request.dbPath)
-  const client = wsl
-    ? await openCodeWslClient(wsl.distro, request.dbPath, signal)
-    : await getNativeOpenCodeSqliteClient()
-  return client.readNativeChat({ ...request, dbPath: wsl?.linuxPath ?? request.dbPath }, signal)
+  const { client, readerDbPath } = await openCodeClientForDb(request.dbPath, signal)
+  return client.readNativeChat({ ...request, dbPath: readerDbPath }, signal)
 }
 
 export async function readOpenCodeTranscriptPageViaWorker(
