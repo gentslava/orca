@@ -1,3 +1,4 @@
+import { UsageProviderFacade } from '../usage/usage-provider-facade'
 import { announceAgentCliUpdatesFinished } from '../agent-cli-update/agent-cli-update-events'
 import type { AgentMessageSource } from '../../shared/agent-session/journal/agent-session-message-source'
 import { chatMailPlace } from '../external-conversations/external-conversation-links'
@@ -70,6 +71,8 @@ import { publishActivityMarkChanges } from './client/activity-marks/activity-mar
 
 // oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- SAFETY: The existing Linear installer supplies the canonical prototype surface.
 class OrcaRuntimeService extends OrcaRuntimeWithRelayHostNotices {
+  readonly usageHistory = new UsageProviderFacade()
+
   protected override assertStructuredQueuedMessageAllowed(sessionId: string, messageId: string) {
     botGroups.assertBotGroupQueuedMessageAllowed(this, sessionId, messageId)
   }
