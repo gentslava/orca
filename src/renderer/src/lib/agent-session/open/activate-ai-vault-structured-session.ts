@@ -1,3 +1,4 @@
+import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { openDesktopStructuredSessionInteraction } from './open-existing-structured-session'
 import type { StructuredSessionOpenAdapterDeps } from './open-existing-structured-session'
 import { showAgentPaneUnavailable } from '@/components/terminal-pane/agent-status/stale-agent-row'
@@ -28,7 +29,6 @@ import { cancelPendingBotThreadOpen } from './bot-thread-open-lifecycle'
 import { historyChatOpenKey, watchChatOpenIntent } from './chat-open-intent'
 import { isBotGroupMemberSession } from '../../../../../shared/bots/bot-group'
 import { openBotGroupMemberRoom } from './open-bot-group-member-room'
-import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
 
 type StructuredSessionActivationDeps = StructuredSessionOpenAdapterDeps &
   StructuredSessionOpenFeedback
@@ -94,7 +94,16 @@ export async function activateAiVaultStructuredSession(
   if (!options?.deps?.signal) {
     cancelPendingBotThreadOpen()
   }
-  const owner = target ?? ipcOrRuntimeTargetForHostId(session.executionHostId) ?? undefined
+  const owner =
+    target ??
+    (session.executionHostId
+      ? (structuredAgentSessionTargetForHost(session.executionHostId) ?? undefined)
+      : undefined)
+  if (!owner && session.executionHostId) {
+    const feedback = options?.deps ?? structuredSessionOpenFeedback
+    feedback.hostCannotOpen()
+    return true
+  }
   const retry =
     options?.retry ?? (() => activateAiVaultStructuredSession(session, undefined, owner))
   const source = {
