@@ -62,5 +62,6 @@ export const HOST_RUNTIME_CAPABILITIES = [
   'workspace-cleanup.profile-storage-reclaim.v1',
   WORKSPACE_CLEANUP_SCHEDULE_CAPABILITY,
   WORKSPACE_CLEANUP_BACKGROUND_START_CAPABILITY,
+  'workspace-cleanup.discard-inactive-local-changes.v1',
   HOST_NOTIFICATION_SETTINGS_RUNTIME_CAPABILITY
 ] as const
