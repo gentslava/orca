@@ -30,6 +30,7 @@ import {
 import { getTightestUsageSection, getUsageHeadlineSection } from './usage-headline-sections'
 import { formatBareUsagePercentage } from './usage-percentage-label'
 import { formatUsageChipTitle } from './usage-chip-title'
+import { formatLocalizedResetDuration } from './usage-reset-caption'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, useIntlLocale, type Translate } from '@/i18n/use-translate'
 import { getStatusBarUsageSections } from '../composition/status-bar-usage-sections'
@@ -258,6 +259,7 @@ export function ProviderSegment({
   measuring = false
 }: ProviderSegmentProps): React.JSX.Element {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
   const provider = p?.provider ?? 'claude'
   const usageFormat = useAppStore((state) => state.statusBarUsageFormat)
   const template = resolveStatusBarUsageTemplate(usageFormat, provider)
@@ -273,6 +275,11 @@ export function ProviderSegment({
   const sections = getStatusBarUsageSections(p, mode, t)
   const groupedBuckets = sections.map((section) => section.window).filter(isGroupedUsagePool)
   const showLabels = mode === 'verbose' || !compact
+  const compactBar = barMode === 'compact'
+  const compactResetAt =
+    compactBar && mode === 'compact' && !compact && !template && usageFormat?.compactResetCountdown
+      ? sections[0]?.window.resetsAt
+      : undefined
   // Why: gate only the clock, never the label, so visibility can't change width and re-trigger itself.
   const now = useResetCountdownClock(
     !countdownActive
@@ -283,10 +290,10 @@ export function ProviderSegment({
           ? groupedBuckets
               .filter((bucket) => clampUsedPercent(bucket.usedPercent) >= USAGE_WARNING_PERCENT)
               .map((bucket) => bucket.resetsAt)
-          : []
+          : [compactResetAt]
   )
+  const resetCountdown = formatLocalizedResetDuration(compactResetAt, now, intlLocale)
 
-  const compactBar = barMode === 'compact'
   const hasData = p ? hasUsageData(p) : false
 
   // Why static: unfocused windows never poll, so a pending chip's pulse would redraw the compositor indefinitely.
@@ -396,6 +403,9 @@ export function ProviderSegment({
               labelFirst={section.labelFirst}
               compact={compactBar}
             />
+            {resetCountdown ? (
+              <span className="tabular-nums text-muted-foreground">{resetCountdown}</span>
+            ) : null}
           </React.Fragment>
         ))
       )}
