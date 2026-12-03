@@ -24008,7 +24008,6 @@
           "readyCount_other": "{{count}} workspaces found."
         },
         "relativeTime": {
-          "never": "Never",
           "justNow": "Just now",
           "minutesAgo": "{{value0}}m ago",
           "hoursAgo": "{{value0}}h ago",
@@ -24065,7 +24064,6 @@
           "mainCheckout": "Can't delete the project's main checkout.",
           "uncommittedFiles_one": "{{count}} uncommitted file",
           "uncommittedFiles_other": "{{count}} uncommitted files",
-          "couldntCheck": "Couldn't check for changes",
           "changesNotChecked": "Changes not checked"
         },
         "group": {
@@ -24553,7 +24551,6 @@
         "title": "Workspace Cleanup",
         "description": "Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work.",
         "unsupportedHost": "This host runs an Orca version without automatic cleanup. Update Orca on it to use these settings.",
-        "previewFailed": "Couldn't check which workspaces this change matches.",
         "pinFailed": "Couldn't keep {{name}}.",
         "rules": {
           "retainedBranchNote": "Ordinary deletion removes merged branches and keeps unmerged ones. Archiving a checkout keeps its local branch.",
@@ -24595,7 +24592,6 @@
           "keepIgnoredFiles": "Keep workspaces with ignored files",
           "keepIgnoredFilesDescription": "Files like .env and local config can't be recovered. node_modules and build output don't count.",
           "alwaysKeptLabel": "Always kept",
-          "alwaysKeptList": "Pinned workspaces, running agents or terminals, unsaved editor changes, uncommitted changes, unpushed commits.",
           "discardLocalChanges": "Discard local changes in abandoned workspaces",
           "discardLocalChangesDescription": "After the inactive period, permanently delete uncommitted and untracked files when removing the checkout. Local branches are retained.",
           "alwaysKeptCore": "Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled."
@@ -24674,7 +24670,8 @@
           "botWorkActive": "Bot work still active",
           "botWorkspaceShared": "Still needed by a bot",
           "botStorageUnverified": "Couldn't verify bot state",
-          "openPr": "Pull request still open"
+          "openPr": "Pull request still open",
+          "activityUnknown": "Activity could not be verified"
         },
         "trigger": {
           "startup": "On startup",
@@ -24709,8 +24706,6 @@
         "status": {
           "lastRunFailed": "Last run {{when}} couldn't finish: {{error}}",
           "lastRunNothing": "Last run {{when}} removed nothing.",
-          "lastRunFreed_one": "Last run {{when}} removed 1 workspace and freed {{size}}.",
-          "lastRunFreed_other": "Last run {{when}} removed {{count}} workspaces and freed {{size}}.",
           "lastRunRemoved_one": "Last run {{when}} removed 1 workspace.",
           "lastRunRemoved_other": "Last run {{when}} removed {{count}} workspaces.",
           "nextRun": "Next run {{when}}.",
@@ -24719,7 +24714,8 @@
           "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
           "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
           "lastRunRemovedData": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
-          "lastRunRemovedData_one": "Last run {{when}} removed 1 workspace containing approximately {{size}} of data."
+          "lastRunRemovedData_one": "Last run {{when}} removed 1 workspace containing approximately {{size}} of data.",
+          "lastRunRemovedData_other": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data."
         },
         "change": {
           "title": "Change {{rule}}?",
@@ -24743,8 +24739,6 @@
         "disableIgnoredFiles": {
           "title": "Turn off ignored-file protection?",
           "description": "For projects using these cleanup rules, ignored files will no longer prevent automatic cleanup. Files such as .env and local config may be deleted and cannot be recovered.",
-          "matches_one": "Without pinning, {{count}} additional workspace will be deleted a few seconds after you turn off protection.",
-          "matches_other": "Without pinning, {{count}} additional workspaces will be deleted a few seconds after you turn off protection.",
           "noMatches": "No additional workspaces match right now. This setting affects future cleanup in projects using these rules.",
           "turnOff": "Turn off protection"
         },
@@ -24849,7 +24843,8 @@
           "applyFailed": "Couldn't apply the cleanup changes.",
           "reviewTitle": "Apply cleanup rules?",
           "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
-          "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run."
+          "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run.",
+          "reviewDescription_other": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run."
         },
         "discard": {
           "title": "Allow discarding abandoned local changes?",
@@ -27035,6 +27030,12 @@
       "checksPassing": "{{review}} checks: Passing",
       "open": "{{review}}: Open"
     },
+    "start": {
+      "title": "What would you like to open?",
+      "description": "Choose an agent or a tool for this project.",
+      "agents": "Agents",
+      "manageAgents": "Manage agents"
+    },
     "vm": {
       "menu": {
         "waking": "Waking VM…",
@@ -27084,6 +27085,10 @@
     }
   },
   "updates": {
+    "forkPreview": {
+      "downloadUpdate": "Download update",
+      "manualInstall": "Install the downloaded update manually."
+    },
     "installOnQuit": {
       "title": "Update ready to install",
       "summary": "Quit Orca. Reopen after installation.",
@@ -28302,7 +28307,7 @@
         "title": "Current account quotas",
         "scope": "{{host}} · Account-wide subscription windows. History filters do not change these limits.",
         "refresh": "Refresh account quotas",
-        "reportedAccountCoverage": "Claude, Codex and Antigravity show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.",
+        "reportedAccountCoverage": "Claude and Codex show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.",
         "partialAccounts": "The account list is unavailable or incomplete. Only reported accounts and current provider quota snapshots are shown.",
         "noSources": "No account quota source is available. Manage provider accounts to check your subscription.",
         "manage": "Manage accounts",

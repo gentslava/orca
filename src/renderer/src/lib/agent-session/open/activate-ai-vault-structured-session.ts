@@ -1,3 +1,4 @@
+import { openingPairedHostId, selectsOtherHost } from './structured-session-open-host'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { openDesktopStructuredSessionInteraction } from './open-existing-structured-session'
 import type { StructuredSessionOpenAdapterDeps } from './open-existing-structured-session'
@@ -7,11 +8,8 @@ import { toast } from 'sonner'
 import { activateAndRevealWorktree } from '../../workspace/activation/worktree-activation'
 import { activateWslMovedWorkspace } from '../../workspace/activation/wsl-moved-chat-activation'
 import { useAppStore } from '@/store/index'
-import { runtimeEnvironmentIdOrLocalUnlessTwin } from '../../workspace/ownership/worktree-runtime-owner'
 import {
   LOCAL_EXECUTION_HOST_ID,
-  parseExecutionHostId,
-  toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import type { AiVaultSession } from '../../../../../shared/ai-vault/contracts/ai-vault-types'
@@ -205,48 +203,6 @@ async function openDesktopStructuredSessionWhileCurrent(
       current
     )
   )
-}
-
-/** The host an open targets, so its same-id workspace is selected, never a twin on another host. */
-function openingPairedHostId(
-  source: StructuredSessionOpenSource,
-  host: RuntimeClientTarget | undefined
-): ExecutionHostId | null {
-  if (host) {
-    return host.kind === 'environment'
-      ? toRuntimeExecutionHostId(host.environmentId)
-      : LOCAL_EXECUTION_HOST_ID
-  }
-  const workspace =
-    source.kind === 'history'
-      ? source.structuredSession.workspaceId
-      : source.kind === 'notification'
-        ? source.worktreeId
-        : null
-  const environmentId = workspace
-    ? runtimeEnvironmentIdOrLocalUnlessTwin(useAppStore.getState(), workspace)
-    : null
-  return environmentId ? toRuntimeExecutionHostId(environmentId) : null
-}
-
-/** Whether the selection shows another host's copy; a local open only moves off a paired twin. */
-function selectsOtherHost(
-  selected: ExecutionHostId | null,
-  wanted: ExecutionHostId | null,
-  workspace: string
-): boolean {
-  if (wanted === null) {
-    return false
-  }
-  if (wanted === LOCAL_EXECUTION_HOST_ID) {
-    return parseExecutionHostId(selected)?.kind === 'runtime'
-  }
-  if (selected !== null) {
-    return selected !== wanted
-  }
-  // An unstamped selection still names the wanted host when only that host has this workspace.
-  const owner = runtimeEnvironmentIdOrLocalUnlessTwin(useAppStore.getState(), workspace)
-  return !owner || toRuntimeExecutionHostId(owner) !== wanted
 }
 
 function presentDesktopStructuredSession(

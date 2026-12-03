@@ -3,6 +3,10 @@ import { cn } from '@/lib/class-names'
 import { LinkActionPopover } from '@/components/link-actions/LinkActionPopover'
 import { NATIVE_CHAT_APPEARANCE_ROOT_CLASS } from './appearance/native-chat-appearance-style'
 import { NativeChatFindBar } from './viewport/find/NativeChatFindBar'
+import {
+  NativeChatHostFindContext,
+  type NativeChatHostFind
+} from './viewport/find/native-chat-host-find'
 import { NativeChatFindQueryContext } from './viewport/find/native-chat-find-query'
 import { NativeChatSessionHistoryScopeContext } from './native-chat-session-history-scope'
 import { NativeChatLinkProviders } from './links/actions/NativeChatLinkProviders'
@@ -76,4 +80,18 @@ export function NativeChatSurfaceFindBar({
   return surface.find.isOpen ? (
     <NativeChatFindBar find={surface.find} isVisible={isVisible} />
   ) : null
+}
+
+export function nativeChatStoredFindOverlay(
+  surface: NativeChatSurfaceState,
+  isVisible: boolean,
+  sessionId: string,
+  hostFind: NativeChatHostFind | null
+): React.JSX.Element {
+  return (
+    <NativeChatHostFindContext value={hostFind}>
+      {/* A pending search must not follow a slot into a different conversation. */}
+      <NativeChatSurfaceFindBar key={sessionId} surface={surface} isVisible={isVisible} />
+    </NativeChatHostFindContext>
+  )
 }
