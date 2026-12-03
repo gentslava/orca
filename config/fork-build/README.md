@@ -73,7 +73,7 @@ Tests run without application dependencies:
 
 ```sh
 node --test config/fork-build/selection-retained.test.mjs config/fork-build/composition.test.mjs config/fork-build/status-record.test.mjs config/fork-build/promotion.test.mjs
-actionlint .github/workflows/personal-build.yml
+actionlint -config-file config/fork-build/actionlint.yaml .github/workflows/personal-build.yml
 ```
 
 The macOS fork-upstream preview remains available for manual diagnostics and produces Actions artifacts. The personal workflow owns branch promotion.
@@ -132,7 +132,7 @@ Publication checks fork main and master against the source plan and promotion re
 
 Every run resolves the latest upstream main and live PR heads once, then shares that exact plan and Git bundle across all three required package jobs. Windows and Android are independently extracted and verified on fresh trusted runners before the common release can be published. A failure on any platform blocks publication and promotion; the status issue names every result. No partial release or older-upstream fallback is automatic.
 
-macOS packaging uses the standard `macos-26` ARM64 image. The separate trusted publisher uses `macos-26-intel`: archive verification reads the ARM64 binaries with `lipo` and `codesign`, without launching them, so it does not need an ARM64 runner. The native ARM64 build guard, target architecture check, signatures, full app-tree comparison and common publication gate still apply. Infrastructure retries rerun failed jobs and preserve successful platform packages.
+macOS packaging uses the standard `xcode-27` ARM64 image (macOS 27 and Xcode 27). The separate trusted publisher uses `macos-26-intel`: archive verification reads the ARM64 binaries with `lipo` and `codesign`, without launching them, so it does not need an ARM64 runner. The native ARM64 build guard, target architecture check, signatures, full app-tree comparison and common publication gate still apply. Infrastructure retries rerun failed jobs and preserve successful platform packages.
 
 Fork CI uses the same `macos-26` ARM64 image for performance contracts and the ARM64 hostile-host cell. The macOS 15 ARM64 pool failed to acquire either job twice during the November 10 refresh. The Intel hostile-host cell stays on `macos-15-intel`; all platform cells, assertions and repository permissions remain intact.
 

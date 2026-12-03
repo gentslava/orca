@@ -111,7 +111,7 @@ When a selected fork or retained head was adapted in a checkout containing other
 Use a fresh output directory for each run. These commands run from the configuration checkout and require no application dependencies. Put the output directory on a volume with space for a temporary checkout. Set `FORK_BUILD_REFERENCE` to an existing local Orca clone to reuse its Git objects.
 
 ```sh
-actionlint .github/workflows/personal-build.yml .github/workflows/fork-preview-macos-arm64.yml
+actionlint -config-file config/fork-build/actionlint.yaml .github/workflows/personal-build.yml .github/workflows/fork-preview-macos-arm64.yml
 node config/fork-build/plan.mjs --audit --keep-source --output /tmp/orca-audit
 node config/fork-build/plan.mjs --audit --upstream FULL_UPSTREAM_SHA --output /tmp/orca-historical
 node config/fork-build/plan.mjs --force --keep-source --output /tmp/orca-candidate
@@ -173,7 +173,7 @@ A manual `upstream_commit` selects a full SHA on upstream main's history for aud
 
 When reusing a previously qualified tree, pass `-f tested_run=RUN_ID`. An earlier run without full tests is not a qualification proof. The workflow verifies that the prior manual run passed typechecking and the full source suite with matching controls and the identical composed tree. The release still builds and verifies every package. An invalid proof blocks the run.
 
-Use the current `macos-26` ARM64 image for macOS packaging. Capacity cancellations can be retried on that lane while preserving the frozen source and successful platform jobs. Before adopting a newer macOS image, verify its official GitHub label, ARM64 architecture and Xcode support, then update the workflow and these instructions together. Keep all native-helper, archive, updater and independent package checks.
+Use the current `xcode-27` ARM64 image (macOS 27 and Xcode 27) for macOS packaging. GitHub lists this standard Apple Silicon label as generally available in its [Xcode 27 announcement](https://github.blog/changelog/2026-10-15-xcode-27-runner-image-generally-available/) and [runner image inventory](https://github.com/actions/runner-images#available-images). Capacity cancellations can be retried on that lane while preserving the frozen source and successful platform jobs. Before adopting a newer macOS image, verify its official GitHub label, ARM64 architecture and Xcode support, then update the workflow and these instructions together. Keep all native-helper, archive, updater and independent package checks.
 
 Verify all 11 outputs before staging a draft: macOS ARM64 DMG and ZIP, Windows x64 installer and portable ZIP, Android APK, and AppImage/DEB/RPM for each Linux architecture. The preview signing policy is macOS ad hoc, Windows unsigned and Android Expo debug signing. The Android lane blocks if production signing is required. Archive checks validate architecture, package contents, source identity, version and digests. Report hardware, display and authenticated provider acceptance separately.
 

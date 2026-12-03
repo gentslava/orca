@@ -5,7 +5,7 @@ const targets = [
     id: 'macos-arm64',
     platform: 'darwin',
     architecture: 'arm64',
-    runner: 'macos-26',
+    runner: 'xcode-27',
     outputs: ['macos-arm64-dmg', 'macos-arm64-zip']
   },
   {
