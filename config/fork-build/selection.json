@@ -637,12 +637,12 @@
     "45437": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec05-reviewed-pr-45437",
-      "integrationBase": "978f328f84887412daf0d74663479ba01ca1cfb7"
+      "integrationBase": "55b732673777c7bbe18c5336f9a90a0c968a4c7d"
     },
     "48762": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec05-reviewed-pr-48762",
-      "integrationBase": "e4aba3009fb1318ae9fe34a1f6c73f92582e9c99"
+      "integrationBase": "36dc70a96894d5f959f9a994c3002fce1670bd1b"
     },
     "50365": {
       "repository": "gentslava/orca",

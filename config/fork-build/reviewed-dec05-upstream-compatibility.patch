@@ -5247,16 +5247,34 @@ index 561061ba0d8..2130e8b89fa 100644
          ? {
              settledOutcome: (value: AgentSessionOptionResult) => ({
 diff --git a/src/main/native-chat/agent-session-wire/options/structured-agent-session-configured-default-model.test.ts b/src/main/native-chat/agent-session-wire/options/structured-agent-session-configured-default-model.test.ts
-index 2e80c3e577f..649ca75129e 100644
+index 2e80c3e577f..97fc266e439 100644
 --- a/src/main/native-chat/agent-session-wire/options/structured-agent-session-configured-default-model.test.ts
 +++ b/src/main/native-chat/agent-session-wire/options/structured-agent-session-configured-default-model.test.ts
+@@ -86,7 +86,7 @@ function catalog(namesConfigured: boolean) {
+ }
+ 
+ it('snapshots the original host default for future queued messages while preserving the running turn', async () => {
+-  const first = await rig.workingSend({ model: 'picked-model', effort: 'high' })
++  const first = await rig.workingSend({ carried: { model: 'picked-model', effort: 'high' } })
+   await rig.settleAccepted(first, 'first')
+   await openRigTurnFor(rig, first)
+   const before = await rig.send('before reset', 'queue-if-active', {
+@@ -122,7 +122,7 @@ it('snapshots the original host default for future queued messages while preserv
+ })
+ 
+ it('resets to an original configured model even when it is absent from the picker catalog', async () => {
+-  await rig.workingSend({ model: 'picked-model' })
++  await rig.workingSend({ carried: { model: 'picked-model' } })
+   const read = catalog(true)
+   read.mockResolvedValue({
+     ...(await read()),
 @@ -180,13 +180,20 @@ it.each([true, false])(
    'keeps the saved Default baseline when host configuration later changes (readsWithoutModel=%s)',
    async (readsWithoutModel) => {
      const read = catalog(true)
 -    const sessionId = await unstartedChat('preview-saved-default')
 -    await pick('model', null, sessionId)
-+    const first = await rig.workingSend({ model: 'picked-model' })
++    const first = await rig.workingSend({ carried: { model: 'picked-model' } })
 +    await rig.settleAccepted(first, 'first')
 +    await openRigTurnFor(rig, first)
 +    expect(await pick('model', null)).toMatchObject({ ok: true })
@@ -5275,7 +5293,7 @@ index 2e80c3e577f..649ca75129e 100644
      expect(options).toHaveProperty('defaultModel', { id: 'configured-model', label: 'Configured' })
    }
 diff --git a/src/main/native-chat/agent-session-wire/options/structured-agent-session-model-default.test.ts b/src/main/native-chat/agent-session-wire/options/structured-agent-session-model-default.test.ts
-index aa22f134f4a..e53bc60ab7b 100644
+index aa22f134f4a..708229443ae 100644
 --- a/src/main/native-chat/agent-session-wire/options/structured-agent-session-model-default.test.ts
 +++ b/src/main/native-chat/agent-session-wire/options/structured-agent-session-model-default.test.ts
 @@ -32,7 +32,7 @@ async function openRigTurnFor(
@@ -5287,6 +5305,24 @@ index aa22f134f4a..e53bc60ab7b 100644
    await journal.appendItem(
      { provider: 'codex', threadId: THREAD, turnId, ordinal: 0 },
      {
+@@ -128,7 +128,7 @@ it('keeps the model a Default chat first ran on as its default, never as a pick'
+ })
+ 
+ it("moves a chat that ran to the agent's configured model for its next message", async () => {
+-  const first = await rig.workingSend({ model: 'picked-model' })
++  const first = await rig.workingSend({ carried: { model: 'picked-model' } })
+   await rig.settleAccepted(first, 'first')
+   await openRigTurnFor(rig, first)
+   catalog(true)
+@@ -146,7 +146,7 @@ it("moves a chat that ran to the agent's configured model for its next message",
+ })
+ 
+ it("refuses a chat that ran when the host can't name the configured model", async () => {
+-  await rig.workingSend({ model: 'picked-model' })
++  await rig.workingSend({ carried: { model: 'picked-model' } })
+   catalog(false)
+   expect(await pick('model', null)).toMatchObject({ ok: false })
+   expect(rig.store.getRecord(SESSION)?.defaultModelOptions).toBeUndefined()
 diff --git a/src/main/native-chat/agent-session-wire/options/structured-agent-session-option-mutation.ts b/src/main/native-chat/agent-session-wire/options/structured-agent-session-option-mutation.ts
 new file mode 100644
 index 00000000000..ae2fbb2006a
@@ -9461,7 +9497,7 @@ index 00000000000..381c90e3e4f
 +  )
 +}
 diff --git a/src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx b/src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx
-index d5267597df3..8a00fb94de3 100644
+index 566cd0f4a14..124bc2b5fca 100644
 --- a/src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx
 +++ b/src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx
 @@ -1,26 +1,22 @@
@@ -9518,10 +9554,10 @@ index d5267597df3..8a00fb94de3 100644
  import { useNativeChatComposerError } from './composer/controls/use-native-chat-composer-notice'
  import { useNativeChatProvisionalLaunch } from './host-access/use-native-chat-provisional-launch'
 -import { NativeChatRowActionsProvider } from './messages/actions/NativeChatRowActionsProvider'
+ import { NativeChatQueuedMessageList } from './queue/NativeChatQueuedMessageList'
  import { cancelStructuredPrompt } from './session/structured/writes/native-chat-structured-stop-controls'
  import { useNativeChatBotHome } from './NativeChatBotHomeScope'
- import { useNativeChatPaneFork } from '@/components/native-chat/messages/actions/use-native-chat-fork'
-@@ -72,15 +62,10 @@ import { useBotForWorkspace } from '@/components/bots/bot-workspace'
+@@ -73,15 +63,10 @@ import { useBotForWorkspace } from '@/components/bots/bot-workspace'
  import { useNativeChatHostSendGate } from '@/components/native-chat/host-access/use-native-chat-host-send-gate'
  import { useStructuredAgentSessionStartFailureFacts } from '@/components/native-chat/messages/notices/use-structured-agent-session-start-failure-facts'
  import { pendingPromptsAllUnanswerableHere } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
@@ -9537,9 +9573,45 @@ index d5267597df3..8a00fb94de3 100644
  
  export function NativeChatStructuredSession(props: Omit<NativeChatStructuredViewProps, 'mode'>) {
    const { ownerWorktreeId, turnBot, bot: chatBot } = useBotChatOwner(props)
-@@ -263,188 +248,153 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
-       focusComposer
-     }
+@@ -165,7 +150,11 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
+   // A bot's page whose server is down keeps its last read; the recovery card stands in for the composer.
+   const pageBot = useBotForWorkspace(ownerWorktreeId ?? null)
+   const botServerDown = pageBot !== null && hostOutage !== null && hostOutage.kind !== 'stopped'
+-  const subagents = useStructuredNativeChatSubagents({ ...activeProps, paneKey, controller })
++  const subagents = useStructuredNativeChatSubagents({
++    ...activeProps,
++    paneKey,
++    controller
++  })
+   const composerShown =
+     (prompt === null || promptsUnanswerable) && readFailure?.final !== true && !botServerDown
+   // An owned prompt keeps its card; otherwise a missing program leaves the composer disabled.
+@@ -245,206 +234,170 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
+     hostNotice: botServerDown ? null : hostNotice,
+     kickoffSignIn: bot.signInOwed
+   })
+-  const usageDock = {
+-    shown: !readFailure?.final,
+-    composerShown,
+-    answerablePrompt: prompt !== null && !promptsUnanswerable,
+-    rootRef: surface.rootRef,
+-    questionAnswerInputRef,
+-    focusComposer
+-  }
+   const usageProviderProps = {
+     recovery: controller,
+     pane: { ...activeProps, isVisible: parentShown },
+     directory: fileLinkContext,
+     view: continuation.view,
+-    dock: usageDock
++    dock: {
++      shown: !readFailure?.final,
++      composerShown,
++      answerablePrompt: prompt !== null && !promptsUnanswerable,
++      rootRef: surface.rootRef,
++      questionAnswerInputRef,
++      focusComposer
++    }
    }
 +  const childTranscript = childNavigator.child ? (
 +    <NativeChatChildTranscriptStack
@@ -9741,6 +9813,17 @@ index d5267597df3..8a00fb94de3 100644
 -                transport,
 -                submits
 -              )}
+-              <NativeChatQueuedMessageList
+-                controller={submits.queuedMessages}
+-                chatWorktreeId={ownerWorktreeId ?? null}
+-                agentName={agentLabel}
+-                statedFailures={startFailures}
+-                steerHeld={
+-                  bot.stopControls.stopping || hostHeld || hostExecution.pendingSwitch !== null
+-                }
+-                focusComposer={focusComposer}
+-                editAttachTo={{ terminalTabId: props.tabId, agent: activeAgent, transport }}
+-              />
 -              <NativeChatStructuredDockFooter
 -                pane={activeProps}
 -                paneKey={paneKey}
@@ -9760,14 +9843,6 @@ index d5267597df3..8a00fb94de3 100644
 -                transport={transport}
 -                notices={notices}
 -                messages={session.messages}
--                queued={{
--                  controller: submits.queuedMessages,
--                  chatWorktreeId: ownerWorktreeId ?? null,
--                  statedFailures: startFailures,
--                  steerHeld:
--                    bot.stopControls.stopping || hostHeld || hostExecution.pendingSwitch !== null,
--                  focusComposer
--                }}
 -              />
 -            </NativeChatUsageLimitActionsProvider>
 -          </NativeChatSubagentSheetLayer>
@@ -9833,6 +9908,17 @@ index d5267597df3..8a00fb94de3 100644
 +            />
 +          )}
 +          {nativeChatStructuredAsyncQuestion(activeProps, controller, session, transport, submits)}
++          <NativeChatQueuedMessageList
++            controller={submits.queuedMessages}
++            chatWorktreeId={ownerWorktreeId ?? null}
++            agentName={agentLabel}
++            statedFailures={startFailures}
++            steerHeld={
++              bot.stopControls.stopping || hostHeld || hostExecution.pendingSwitch !== null
++            }
++            focusComposer={focusComposer}
++            editAttachTo={{ terminalTabId: props.tabId, agent: activeAgent, transport }}
++          />
 +          <NativeChatStructuredDockFooter
 +            pane={activeProps}
 +            paneKey={paneKey}
@@ -9852,14 +9938,6 @@ index d5267597df3..8a00fb94de3 100644
 +            transport={transport}
 +            notices={notices}
 +            messages={session.messages}
-+            queued={{
-+              controller: submits.queuedMessages,
-+              chatWorktreeId: ownerWorktreeId ?? null,
-+              statedFailures: startFailures,
-+              steerHeld:
-+                bot.stopControls.stopping || hostHeld || hostExecution.pendingSwitch !== null,
-+              focusComposer
-+            }}
 +          />
 +        </NativeChatUsageLimitActionsProvider>
 +      </NativeChatSubagentSheetLayer>
@@ -10402,6 +10480,127 @@ index 9925c2af070..c74844b4337 100644
      expandedTurnKeys: new Set(),
      isWorking: false,
      lifecycleWorking: false,
+diff --git a/src/renderer/src/components/native-chat/conversation/slots/native-chat-restored-history-notice-row.test.tsx b/src/renderer/src/components/native-chat/conversation/slots/native-chat-restored-history-notice-row.test.tsx
+deleted file mode 100644
+index f7613aedc3d..00000000000
+--- a/src/renderer/src/components/native-chat/conversation/slots/native-chat-restored-history-notice-row.test.tsx
++++ /dev/null
+@@ -1,115 +0,0 @@
+-// @vitest-environment happy-dom
+-import { act, cleanup, render, renderHook } from '@testing-library/react'
+-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+-import { agentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
+-import { agentSessionFailureWords } from '../../../../../../shared/agent-session/failures/agent-session-failure-words'
+-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+-import { i18n } from '@/i18n/i18n'
+-import { NativeChatTranscriptRow } from '../../messages/rows/NativeChatTranscriptRow'
+-import { useNativeChatTranscriptRowContext } from './use-native-chat-transcript-row-context'
+-import { useNativeChatTranscriptSlots } from './use-native-chat-transcript-slots'
+-
+-// A sentinel catalog renames Antigravity, as a translation may, while its host still writes English.
+-beforeAll(async () => {
+-  i18n.addResourceBundle(
+-    'zh',
+-    'translation',
+-    {
+-      auto: { lib: { agent: { catalog: { '691dd11789': 'Antigravity-ZH' } } } },
+-      components: {
+-        'native-chat': {
+-          failureWords: { sessionRestoredWithHistory: 'RESTORED-ZH {{agent}}' }
+-        }
+-      }
+-    },
+-    true,
+-    true
+-  )
+-  await act(async () => {
+-    await i18n.changeLanguage('zh')
+-  })
+-})
+-
+-afterAll(async () => {
+-  i18n.removeResourceBundle('zh', 'translation')
+-  await i18n.changeLanguage('en')
+-})
+-
+-afterEach(cleanup)
+-
+-/** The host's words for this fact, naming the agent as the host does. */
+-function hostText(hostName: string): string {
+-  return agentSessionFailureWords(agentSessionFailureFact('sessionRestoredWithHistory'), {
+-    surface: 'row',
+-    agentName: hostName
+-  }).text
+-}
+-
+-/** What an Antigravity chat's transcript row shows for one restored-session status line. */
+-function shownRow(text: string): string {
+-  const message: NativeChatMessage = {
+-    id: 'restored',
+-    role: 'system',
+-    source: 'transcript',
+-    timestamp: 1,
+-    blocks: [
+-      {
+-        type: 'text',
+-        text,
+-        tone: 'warning',
+-        failure: agentSessionFailureFact('sessionRestoredWithHistory')
+-      }
+-    ]
+-  }
+-  const { result: slots } = renderHook(() =>
+-    useNativeChatTranscriptSlots({
+-      messages: [message],
+-      turnKeys: [undefined],
+-      liveTurnKey: undefined,
+-      receipts: new Map(),
+-      turnStatuses: { active: null, completedByTurn: {} },
+-      turnDiffs: new Map(),
+-      expandedTurnKeys: new Set(),
+-      isWorking: false,
+-      lifecycleWorking: false,
+-      line: { tailRow: null, thinking: false }
+-    })
+-  )
+-  const { result: context } = renderHook(() =>
+-    useNativeChatTranscriptRowContext({
+-      session: { agent: 'antigravity', sessionId: 'session-1' },
+-      turnBot: null,
+-      hostWork: undefined,
+-      expandSignal: false,
+-      revealedDiff: null,
+-      taskListPredecessors: new Map(),
+-      expandedTurnIds: new Set(),
+-      onToggleExpandedTurn: () => {},
+-      onScrollMessageToTop: () => {},
+-      readerAtEnd: () => true,
+-      onRevealDiff: () => {}
+-    })
+-  )
+-  expect(context.current.agentName).toBe('Antigravity-ZH')
+-  const slot = slots.current.slots.find((entry) => entry.kind === 'message')
+-  if (!slot) {
+-    throw new Error('no message slot')
+-  }
+-  const { container } = render(<NativeChatTranscriptRow slot={slot} context={context.current} />)
+-  return container.textContent ?? ''
+-}
+-
+-describe('restored-with-history notice under a translated agent label', () => {
+-  it('recognizes the host English name and shows the translated label', () => {
+-    const shown = shownRow(hostText('Antigravity'))
+-    expect(shown).toContain('RESTORED-ZH Antigravity-ZH')
+-    expect(shown).not.toContain("couldn't reopen")
+-  })
+-
+-  it('keeps host words with extra prose or another agent verbatim', () => {
+-    const extra = `${hostText('Antigravity')} Session abc123 expired.`
+-    expect(shownRow(extra)).toContain(extra)
+-    const otherAgent = hostText('Codex')
+-    expect(shownRow(otherAgent)).toContain(otherAgent)
+-  })
+-})
 diff --git a/src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-input.ts b/src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-input.ts
 index a84b95bf9d0..2dc73a9c0e0 100644
 --- a/src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-input.ts
@@ -10694,7 +10893,7 @@ index 00000000000..28f319ee08f
 +  return renderUnwrapped(ui, { ...options, wrapper: TooltipProvider })
 +}
 diff --git a/src/renderer/src/components/native-chat/messages/rows/NativeChatMessageRow.tsx b/src/renderer/src/components/native-chat/messages/rows/NativeChatMessageRow.tsx
-index 27b43cace64..1e809fe7057 100644
+index ba33e6e1ad2..aa7dd2e272e 100644
 --- a/src/renderer/src/components/native-chat/messages/rows/NativeChatMessageRow.tsx
 +++ b/src/renderer/src/components/native-chat/messages/rows/NativeChatMessageRow.tsx
 @@ -22,7 +22,7 @@ import { NativeChatAutomationRunRow } from '../../automation-run/NativeChatAutom
@@ -11957,34 +12156,6 @@ index 2ffa0680765..4f0eed837a2 100644
      return standaloneRows.length > 0 ? <div className={spacing}>{standaloneRows}</div> : null
    }
  
-diff --git a/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockPill.tsx b/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockPill.tsx
-index 1c8997fedf7..666cd4952d2 100644
---- a/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockPill.tsx
-+++ b/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockPill.tsx
-@@ -190,8 +190,10 @@ export function WorkerDockPill({
-               </span>
-               <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
-                 <WorkerDockChipDot glyph={glyph} terminal={commandsOnly} />
--                {kind && !(commandsOnly && kind === 'command' && glyph === 'running') ? <WorkerDockKindIcon kind={kind} /> : null}
--          <WorkerDockChipLabel label={label} />
-+                {kind && !(commandsOnly && kind === 'command' && glyph === 'running') ? (
-+                  <WorkerDockKindIcon kind={kind} />
-+                ) : null}
-+                <WorkerDockChipLabel label={label} />
-               </span>
-             </>
-           ) : null}
-@@ -199,7 +201,9 @@ export function WorkerDockPill({
-       ) : (
-         <>
-           <WorkerDockChipDot glyph={glyph} terminal={commandsOnly} />
--          {kind && !(commandsOnly && kind === 'command' && glyph === 'running') ? <WorkerDockKindIcon kind={kind} /> : null}
-+          {kind && !(commandsOnly && kind === 'command' && glyph === 'running') ? (
-+            <WorkerDockKindIcon kind={kind} />
-+          ) : null}
-           <WorkerDockChipLabel label={label} />
-         </>
-       )}
 diff --git a/src/renderer/src/components/native-chat/tools/tasks/dock/worker-dock-command-group.test.tsx b/src/renderer/src/components/native-chat/tools/tasks/dock/worker-dock-command-group.test.tsx
 index c0268f058f4..49f2221fa2a 100644
 --- a/src/renderer/src/components/native-chat/tools/tasks/dock/worker-dock-command-group.test.tsx
@@ -13679,7 +13850,7 @@ index a6ec7ff438d..68eabb29ba8 100644
    sidebarStyle
  }: {
 diff --git a/src/renderer/src/components/sidebar/index.tsx b/src/renderer/src/components/sidebar/index.tsx
-index 133ccfdd791..041702fc525 100644
+index be6909c13e1..7738059f85d 100644
 --- a/src/renderer/src/components/sidebar/index.tsx
 +++ b/src/renderer/src/components/sidebar/index.tsx
 @@ -5,8 +5,7 @@ import {
@@ -13701,7 +13872,7 @@ index 133ccfdd791..041702fc525 100644
  import { PROJECTS_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
  import { useBotsEnabled } from '@/lib/bot-catalog'
  import { useSidebarBotsSectionShown } from '@/components/bots/sidebar-bots-section-shown'
-@@ -69,20 +68,6 @@ const AgentDashboardSidebarHost = lazyWithRetry(
+@@ -70,20 +69,6 @@ const AgentDashboardSidebarHost = lazyWithRetry(
  
  const MIN_WIDTH = 220
  const MAX_WIDTH = 500
@@ -17779,7 +17950,7 @@ index 9cd1f5ffb43..bdd92a4e658 100644
    },
    "workspace": {
 diff --git a/src/renderer/src/i18n/locales/de.json b/src/renderer/src/i18n/locales/de.json
-index 32b5959792e..058bf35d616 100644
+index 0b7d06621b6..6a4726c1f7d 100644
 --- a/src/renderer/src/i18n/locales/de.json
 +++ b/src/renderer/src/i18n/locales/de.json
 @@ -23473,7 +23473,6 @@
@@ -17850,10 +18021,10 @@ index 32b5959792e..058bf35d616 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
-index 16e5e5e1f05..a3f330e4b78 100644
+index 365339c6522..1434fb665ca 100644
 --- a/src/renderer/src/i18n/locales/en.json
 +++ b/src/renderer/src/i18n/locales/en.json
-@@ -24351,7 +24351,6 @@
+@@ -24346,7 +24346,6 @@
            "pairedScanStreamClosed": "Workspace cleanup scan stream closed"
          },
          "relativeTime": {
@@ -17861,7 +18032,7 @@ index 16e5e5e1f05..a3f330e4b78 100644
            "justNow": "Just now",
            "minutesAgo": "{{value0}}m ago",
            "hoursAgo": "{{value0}}h ago",
-@@ -24408,7 +24407,6 @@
+@@ -24403,7 +24402,6 @@
            "mainCheckout": "Can't delete the project's main checkout.",
            "uncommittedFiles_one": "{{count}} uncommitted file",
            "uncommittedFiles_other": "{{count}} uncommitted files",
@@ -17869,7 +18040,7 @@ index 16e5e5e1f05..a3f330e4b78 100644
            "changesNotChecked": "Changes not checked"
          },
          "group": {
-@@ -24906,7 +24904,6 @@
+@@ -24901,7 +24899,6 @@
          "title": "Workspace Cleanup",
          "description": "Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work.",
          "unsupportedHost": "This host runs an Orca version without automatic cleanup. Update Orca on it to use these settings.",
@@ -17877,7 +18048,7 @@ index 16e5e5e1f05..a3f330e4b78 100644
          "pinFailed": "Couldn't keep {{name}}.",
          "rules": {
            "retainedBranchNote": "Ordinary deletion removes merged branches and keeps unmerged ones. Archiving a checkout keeps its local branch.",
-@@ -24948,7 +24945,6 @@
+@@ -24943,7 +24940,6 @@
            "keepIgnoredFiles": "Keep workspaces with ignored files",
            "keepIgnoredFilesDescription": "Files like .env and local config can't be recovered. node_modules and build output don't count.",
            "alwaysKeptLabel": "Always kept",
@@ -17885,7 +18056,7 @@ index 16e5e5e1f05..a3f330e4b78 100644
            "discardLocalChanges": "Discard local changes in abandoned workspaces",
            "discardLocalChangesDescription": "After the inactive period, permanently delete uncommitted and untracked files when removing the checkout. Local branches are retained.",
            "alwaysKeptCore": "Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled."
-@@ -25027,7 +25023,8 @@
+@@ -25022,7 +25018,8 @@
            "botWorkActive": "Bot work still active",
            "botWorkspaceShared": "Still needed by a bot",
            "botStorageUnverified": "Couldn't verify bot state",
@@ -17895,7 +18066,7 @@ index 16e5e5e1f05..a3f330e4b78 100644
          },
          "trigger": {
            "startup": "On startup",
-@@ -25062,8 +25059,6 @@
+@@ -25057,8 +25054,6 @@
          "status": {
            "lastRunFailed": "Last run {{when}} couldn't finish: {{error}}",
            "lastRunNothing": "Last run {{when}} removed nothing.",
@@ -17904,7 +18075,7 @@ index 16e5e5e1f05..a3f330e4b78 100644
            "lastRunRemoved_one": "Last run {{when}} removed 1 workspace.",
            "lastRunRemoved_other": "Last run {{when}} removed {{count}} workspaces.",
            "nextRun": "Next run {{when}}.",
-@@ -25072,7 +25067,8 @@
+@@ -25067,7 +25062,8 @@
            "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
            "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
            "lastRunRemovedData": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
@@ -17914,7 +18085,7 @@ index 16e5e5e1f05..a3f330e4b78 100644
          },
          "change": {
            "title": "Change {{rule}}?",
-@@ -25096,8 +25092,6 @@
+@@ -25091,8 +25087,6 @@
          "disableIgnoredFiles": {
            "title": "Turn off ignored-file protection?",
            "description": "For projects using these cleanup rules, ignored files will no longer prevent automatic cleanup. Files such as .env and local config may be deleted and cannot be recovered.",
@@ -17923,7 +18094,7 @@ index 16e5e5e1f05..a3f330e4b78 100644
            "noMatches": "No additional workspaces match right now. This setting affects future cleanup in projects using these rules.",
            "turnOff": "Turn off protection"
          },
-@@ -25202,7 +25196,8 @@
+@@ -25197,7 +25191,8 @@
            "applyFailed": "Couldn't apply the cleanup changes.",
            "reviewTitle": "Apply cleanup rules?",
            "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
@@ -17933,7 +18104,7 @@ index 16e5e5e1f05..a3f330e4b78 100644
          },
          "discard": {
            "title": "Allow discarding abandoned local changes?",
-@@ -27437,6 +27432,12 @@
+@@ -27432,6 +27427,12 @@
        "checksPassing": "{{review}} checks: Passing",
        "open": "{{review}}: Open"
      },
@@ -17946,7 +18117,7 @@ index 16e5e5e1f05..a3f330e4b78 100644
      "vm": {
        "menu": {
          "waking": "Waking VM…",
-@@ -27486,8 +27487,9 @@
+@@ -27481,8 +27482,9 @@
      }
    },
    "updates": {
@@ -17958,7 +18129,7 @@ index 16e5e5e1f05..a3f330e4b78 100644
      },
      "installOnQuit": {
        "title": "Update ready to install",
-@@ -27581,7 +27583,10 @@
+@@ -27576,7 +27578,10 @@
        "deadline": "Restart by {{deadline}}. Orca saves your sessions before restarting.",
        "download": "Open downloads"
      },
@@ -17970,7 +18141,7 @@ index 16e5e5e1f05..a3f330e4b78 100644
    },
    "jira": {
      "connect": {
-@@ -28728,7 +28733,7 @@
+@@ -28723,7 +28728,7 @@
          "title": "Current account quotas",
          "scope": "{{host}} · Account-wide subscription windows. History filters do not change these limits.",
          "refresh": "Refresh account quotas",
@@ -69712,7 +69883,7 @@ index 00000000000..76e3c4ae654
 +  | 'claudeOAuthUsageEnabled'
 +>
 diff --git a/src/shared/settings/global-settings-types.ts b/src/shared/settings/global-settings-types.ts
-index 08a4adac908..3b0201b6202 100644
+index a11d9bd13a8..bba38ab75ec 100644
 --- a/src/shared/settings/global-settings-types.ts
 +++ b/src/shared/settings/global-settings-types.ts
 @@ -1,3 +1,4 @@
@@ -69728,7 +69899,7 @@ index 08a4adac908..3b0201b6202 100644
  import type { GitDiffEncoding } from '../git/diff/git-diff-encoding'
  import type {
    AgentDashboardMode,
-@@ -45,461 +45,448 @@ import type {
+@@ -45,463 +45,450 @@ import type {
  import type { WorktreeVisibilityDefaults } from '../repository/repo-types'
  
  /** MiniMax account region used to select the quota endpoint. */
@@ -70460,6 +70631,8 @@ index 08a4adac908..3b0201b6202 100644
 +    experimentalActivity: boolean
 +    /** Experimental: pop-out Kanban dashboard for monitoring and opening agent terminals across worktrees. */
 +    experimentalAgentDashboardPopout?: boolean
++    /** Keeps the opt-in row discoverable after the dashboard is turned off. */
++    experimentalAgentDashboardEverEnabled?: boolean
 +    /** Experimental: panel beside chats and terminals listing the agents each agent works with; off mounts nothing. */
 +    experimentalOrchestrationPanel?: boolean
 +    /** Experimental: icon-only app rail left of the workspace list for switching between Orca destinations; on for new profiles, off for profiles saved before this default. */
@@ -70578,6 +70751,8 @@ index 08a4adac908..3b0201b6202 100644
 -  experimentalActivity: boolean
 -  /** Experimental: pop-out Kanban dashboard for monitoring and opening agent terminals across worktrees. */
 -  experimentalAgentDashboardPopout?: boolean
+-  /** Set the first time the Agent Dashboard is enabled, so its opt-in row stays findable after it is turned off. */
+-  experimentalAgentDashboardEverEnabled?: boolean
 -  /** Experimental: panel beside chats and terminals listing the agents each agent works with; off mounts nothing. */
 -  experimentalOrchestrationPanel?: boolean
 -  /** Experimental: icon-only app rail left of the workspace list for switching between Orca destinations; on for new profiles, off for profiles saved before this default. */
