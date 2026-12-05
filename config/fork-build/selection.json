@@ -364,7 +364,7 @@
     },
     {
       "number": 57662,
-      "reason": "Owner requested file transfer, Save to Files and explicit public Markdown/HTML artifact links from open mobile documents in this release."
+      "reason": "Share and save open mobile documents, publish explicit Markdown/HTML artifact links, and keep binary-file transfer preparation, cancellation and errors visible."
     }
   ],
   "exclude": {
@@ -512,7 +512,7 @@
     "33361": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec05-reviewed-pr-33361",
-      "integrationBase": "91b64aca18c7086f604bcd255fb3c7bdadc0087b"
+      "integrationBase": "f6546fdd1cda985c9d7766eb062fdf2c210c5faf"
     },
     "33362": {
       "repository": "gentslava/orca",
@@ -762,7 +762,7 @@
     "57662": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec05-reviewed-pr-57662",
-      "integrationBase": "657fdb7164a000e524fc2daab5dabc206fed854a"
+      "integrationBase": "7b3cb18a61b3799b978d1c004a5fc29869be8b5f"
     }
   },
   "foreignHeadSources": {
