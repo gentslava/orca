@@ -21,6 +21,7 @@ export function useMobileFileExplorerShare(
   const sharer = useFileSharer()
   // The row whose file is downloading; its sheet row spins until the share sheet is up.
   const [sharing, setSharing] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const [, refreshActions] = useState(0)
   const scopeRef = useRef({ key: scope, generation: 0 })
   if (scopeRef.current.key !== scope) {
@@ -52,6 +53,7 @@ export function useMobileFileExplorerShare(
       : { worktreeId, relativePath: node.relativePath }
     const attempt = { scope: scopeToken }
     pending.current = attempt
+    setError(null)
     setSharing(node.relativePath)
     void sharer.share(file).then(
       () => {
@@ -69,13 +71,14 @@ export function useMobileFileExplorerShare(
         pending.current = null
         setSharing(null)
         triggerError()
-        showToast(
+        const message =
           error instanceof FileShareRefusedError
             ? error.message
             : t('files.fileExplorerRowActions.shareFailed', "Couldn't share {{name}}", {
                 name: node.name
               })
-        )
+        setError(message)
+        showToast(message)
       }
     )
   }
@@ -100,6 +103,7 @@ export function useMobileFileExplorerShare(
 
   // Closing the sheet while the file downloads abandons it, so no share sheet opens later.
   const cancel = () => {
+    setError(null)
     scopeToken.generation++
     refreshActions((version) => version + 1)
     if (pending.current?.scope === scopeToken) {
@@ -125,6 +129,6 @@ export function useMobileFileExplorerShare(
   useEffect(() => onPageAppInactive(() => cancelRef.current()), [])
 
   return sharer
-    ? { sharing, share, cancel, canShareGrantedFiles: sharer.canShareGrantedFiles }
+    ? { sharing, error, share, cancel, canShareGrantedFiles: sharer.canShareGrantedFiles }
     : null
 }
