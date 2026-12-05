@@ -269,6 +269,7 @@ export function NativeChatNoticeRow({
       'modelUnavailable',
       'providerUnavailable',
       'providerSafetyStopped',
+      'flaggedRequestNotSwitched',
       'providerResponseFailed',
       'sessionRestoredWithHistory'
     ].includes(failure.kind)
