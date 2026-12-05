@@ -25083,6 +25083,26 @@
           "runningButton": "Running…",
           "runNow": "Run rules now"
         },
+        "schedule": {
+          "readFailed": "Couldn't read the cleanup schedule.",
+          "saveFailed": "Couldn't save the cleanup schedule.",
+          "title": "Schedule",
+          "hostTime": "Runs on the selected computer, using its local time. Missed daily runs resume once the computer is available.",
+          "unsupported": "Update this computer to configure its cleanup schedule.",
+          "loading": "Loading schedule…",
+          "frequency": "Run cleanup",
+          "hourly": "Hourly",
+          "daily": "Daily",
+          "startup": "On startup",
+          "time": "Local time",
+          "idle": "Only when this computer is idle",
+          "idleUnsupported": "This host cannot observe desktop idle time. Time-based cleanup is still available.",
+          "idleDescription": "Wait for inactivity before scheduled cleanup. Clean up now can still run immediately.",
+          "idleMinutes": "Idle for",
+          "minutes": "minutes",
+          "waitingIdle": "Waiting for this computer to become idle.",
+          "waitingUnavailable": "Waiting: this host's idle state is unavailable."
+        },
         "storage": {
           "temporary": "Chat temporary files",
           "scratch": "Chat reports and scratch files",
@@ -32908,6 +32928,12 @@
     "browseOnline": "Browse",
     "browseOnlineLabel": "Browse community translations on orca.dev (opens in your browser)"
   },
+  "files": {
+    "changedFile": {
+      "openInOrcaBrowserToSide": "Open in Orca Browser to the Side",
+      "openMarkdownPreviewToSide": "Open Markdown Preview to the Side"
+    }
+  },
   "agentCliUpdate": {
     "updating": "Updating…",
     "tryAgain": "Try again",
@@ -33050,45 +33076,6 @@
       "none": "Orca found no server it can add. SSE servers, servers with their own OAuth client or tool filters, and values read from the environment (${VAR}) aren’t supported."
     }
   },
-  "projectConversations": {
-    "defaultGroupName": "{{project}} group",
-    "hideProject": "Hide project from list",
-    "hiddenProjects": "Hidden projects",
-    "keepFiles": "Files and history are kept",
-    "restoreProject": "Restore {{project}}",
-    "projectOptionsFor": "Project options for {{project}}",
-    "visibilityFailed": "Could not save project visibility. Update Orca or try again.",
-    "search": "Search chats",
-    "projectOrder": "Project order",
-    "allChats": "Chats",
-    "archived": "Archived",
-    "moveUp": "Move up",
-    "moveDown": "Move down",
-    "noChats": "No chats yet",
-    "loading": "Loading chats…",
-    "noArchived": "No archived chats",
-    "noMatching": "No matching chats",
-    "untitled": "Untitled chat",
-    "unpin": "Unpin chat",
-    "pin": "Pin chat",
-    "restore": "Restore chat",
-    "archive": "Archive chat",
-    "working": "Working",
-    "needsYou": "Needs you",
-    "showMore": "Show more",
-    "newChatInProject": "New chat in {{project}}",
-    "saveFailed": "Could not save chat preferences. Update Orca or try again."
-  },
-  "holdQuit": {
-    "hint": "Agents are still working. Hold ⌘Q to quit.",
-    "unavailable": "Hold-to-quit is unavailable. Use the application menu to quit."
-  },
-  "files": {
-    "changedFile": {
-      "openInOrcaBrowserToSide": "Open in Orca Browser to the Side",
-      "openMarkdownPreviewToSide": "Open Markdown Preview to the Side"
-    }
-  },
   "activityInbox": {
     "accessRequest": "{{name}} asked for access",
     "accessContext": "Access request · {{source}}",
@@ -33178,6 +33165,39 @@
       "gitUnconfirmed": "Couldn't check with Git, so cleanup didn't finish",
       "replacementCheckoutKept": "A new checkout now uses this folder, so it was kept"
     }
+  },
+  "projectConversations": {
+    "defaultGroupName": "{{project}} group",
+    "hideProject": "Hide project from list",
+    "hiddenProjects": "Hidden projects",
+    "keepFiles": "Files and history are kept",
+    "restoreProject": "Restore {{project}}",
+    "projectOptionsFor": "Project options for {{project}}",
+    "visibilityFailed": "Could not save project visibility. Update Orca or try again.",
+    "search": "Search chats",
+    "projectOrder": "Project order",
+    "allChats": "Chats",
+    "archived": "Archived",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "noChats": "No chats yet",
+    "loading": "Loading chats…",
+    "noArchived": "No archived chats",
+    "noMatching": "No matching chats",
+    "untitled": "Untitled chat",
+    "unpin": "Unpin chat",
+    "pin": "Pin chat",
+    "restore": "Restore chat",
+    "archive": "Archive chat",
+    "working": "Working",
+    "needsYou": "Needs you",
+    "showMore": "Show more",
+    "newChatInProject": "New chat in {{project}}",
+    "saveFailed": "Could not save chat preferences. Update Orca or try again."
+  },
+  "holdQuit": {
+    "hint": "Agents are still working. Hold ⌘Q to quit.",
+    "unavailable": "Hold-to-quit is unavailable. Use the application menu to quit."
   },
   "queueBatch": {
     "changed": "The queue changed. Check the latest messages and try again.",
