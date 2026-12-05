@@ -17,6 +17,8 @@ import {
 export const electronRuntimeDesktopSurface: RuntimeDesktopSurface = {
   translateNotification: translateMain,
   isAwayForMobileNotifications: () => readDesktopAwayState(powerMonitor),
+  isIdleForWorkspaceCleanup: (thresholdSeconds) =>
+    readDesktopAwayState(powerMonitor, thresholdSeconds),
   showNotification: ({ title, body, sound }) => {
     if (!Notification.isSupported()) {
       return false
