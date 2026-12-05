@@ -35,7 +35,6 @@ import { WorkspaceLifecycleQueue } from '../../runtime/workspaces/lifecycle/work
 import { workspaceLifecycleKey } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-commands'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { removeWorkspacesForCleanup } from './workspace-cleanup-removal-step'
-import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import { mergeWorktreeMetaForWrite } from '../../persistence/loading-store/worktree-metadata/worktree-meta-write-normalization'
 import { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { LocalPtyProvider } from '../../providers/local-pty/local-pty-provider'
