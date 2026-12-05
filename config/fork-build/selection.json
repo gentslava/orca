@@ -313,6 +313,14 @@
     {
       "number": 54208,
       "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 55139,
+      "reason": "Share host-granted chat-linked files outside a workspace through the existing contributor's native artifact handoff; preserve newer Office viewing, attachment reads, cache validation and cancellation."
+    },
+    {
+      "number": 57662,
+      "reason": "Owner requested file transfer, Save to Files and explicit public Markdown/HTML artifact links from open mobile documents in this release."
     }
   ],
   "exclude": {
@@ -672,6 +680,11 @@
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec05-reviewed-pr-55495",
       "integrationBase": "8684265c8cfaa862938f0a4188045088386a4f69"
+    },
+    "57662": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-57662",
+      "integrationBase": "84d34590a81942ac06d947975cf5b8090096710c"
     }
   },
   "foreignHeadSources": {
@@ -688,6 +701,11 @@
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec05-reviewed-pr-40298",
       "integrationBase": "9699ba1814aeef1847df6d9f5b3db59eeed1ef2c"
+    },
+    "55139": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-55139",
+      "integrationBase": "ad8012fec48a1d7510adfbde027184db76869552"
     }
   },
   "forkFeatures": {
