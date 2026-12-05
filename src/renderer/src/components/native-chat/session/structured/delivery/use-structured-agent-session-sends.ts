@@ -50,12 +50,15 @@ export function useStructuredAgentSessionSends(args: {
     StructuredAgentSessionSendControl,
     'options' | 'selection' | 'optionsAgent'
   > | undefined
+  /** A model write the next message must wait for. */
+  isModelWritePending?: () => boolean
   sendOptions?: () => Readonly<Record<string, string>> | undefined
 }) {
   const {
     cursor,
     fence,
     historyLoaded,
+    isModelWritePending,
     isWorking = false,
     queue,
     queuedMessageIds,
@@ -124,6 +127,9 @@ export function useStructuredAgentSessionSends(args: {
       if (!text.trim() && attachments.length === 0) {
         return false
       }
+      if (isModelWritePending?.()) {
+        return false
+      }
       if (request?.delivery === 'queue-if-active' && queue.capability !== 'supported') {
         return false
       }
@@ -177,6 +183,7 @@ export function useStructuredAgentSessionSends(args: {
         : true
     },
     [
+      isModelWritePending,
       isWorking,
       queue,
       queuedMessageIds,
