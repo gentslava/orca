@@ -1,3 +1,4 @@
+import { NativeChatForegroundTaskAction } from '../../../NativeChatForegroundTaskAction'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { AgentSessionCommandDetailTuple } from '../../../../../../../shared/agent-session/background-tasks/agent-session-command-details'
 import {
@@ -225,6 +226,9 @@ export const WorkerDockRow = memo(function WorkerDockRow({
               'opacity-0 group-[:hover]/worker:opacity-100 group-[:hover]/worker:[&>*:not(svg)]:pointer-events-auto group-focus-within/worker:opacity-100 group-focus-within/worker:[&>*:not(svg)]:pointer-events-auto [@media(pointer:coarse)]:opacity-100 [@media(pointer:coarse)]:[&>*:not(svg)]:pointer-events-auto'
         )}
       >
+        {row?.providerId && row.kind !== 'worker' ? (
+          <NativeChatForegroundTaskAction taskId={row.providerId} />
+        ) : null}
         {row ? <WorkerDockRowAction row={row} pending={pending} onAction={onAction} /> : null}
       </div>
     </div>
