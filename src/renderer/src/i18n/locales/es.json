@@ -9678,8 +9678,6 @@
           "emojiDescription": "Emoji {{emoji}}",
           "lucideDescription": "Icono {{label}} con el color del repositorio",
           "defaultIcon": "Predeterminado",
-          "cc76342291": "Usar avatar de GitHub",
-          "43bf3709dd": "Icono del repositorio",
           "imageTooLarge": "La imagen supera el límite de 10 MB o 32 megapíxeles.",
           "autoColor": "Color automático (distinto del de otros proyectos)",
           "lettersDescription": "Letras «{{text}}»"
