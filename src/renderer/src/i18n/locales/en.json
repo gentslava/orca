@@ -1,18 +1,4 @@
 {
-  "queueBatch": {
-    "changed": "The queue changed. Check the latest messages and try again.",
-    "stopping": "Wait for the agent to stop before sending the queue.",
-    "working": "Wait for the agent to finish before sending the queue.",
-    "unavailable": "Wait for the conversation to be ready before sending the queue.",
-    "prompt": "Answer the pending request before sending the queue.",
-    "editing": "Finish editing the queued message before sending the queue.",
-    "held": "A queued message is held and must be sent on its own.",
-    "command": "Queued slash commands must be sent on their own.",
-    "separate": "A queued message must be delivered separately.",
-    "settings": "Queued messages use different settings.",
-    "limits": "The queued messages exceed the limits for one message.",
-    "incomplete": "The full queue must be loaded to send all messages."
-  },
   "agentLaunch": {
     "connectSsh": "Connect to this workspace’s SSH host, then try again.",
     "sshUnavailable": "Terminal launch is unavailable on this SSH host. Open a terminal in the workspace and start the agent there.",
@@ -345,6 +331,9 @@
       "workspaceUnread": "Unread in this workspace",
       "unreadTab": "Unread tab",
       "detailsRow": "Details row"
+    },
+    "projectOrder": {
+      "saveFailed": "Could not save project order"
     },
     "agentMarkStack": {
       "summary": "{{agents}} · {{status}}"
@@ -4058,9 +4047,6 @@
       }
     },
     "components": {
-      "railPage": {
-        "closeSearch": "Close search"
-      },
       "hostPicker": {
         "searchHosts": "Search hosts…",
         "noHostsMatch": "No hosts match.",
@@ -11973,7 +11959,6 @@
             "1b404ee6ad": "Show Orca Mobile button",
             "183e6b8ef9": "ZCode usage",
             "d408ece868": "Minimize to tray on close",
-            "585be839e9": "Gemini usage",
             "20e7d30150": "OpenCode Go usage",
             "ca64c95969": "Grok usage",
             "7f5d534f81": "Show automations button",
@@ -11988,12 +11973,19 @@
             "96e32c1118": "MiniMax usage",
             "e8d2710689": "Muse usage",
             "aff6e6afdf": "IDE font",
+            "sidebarView": {
+              "title": "Sidebar view",
+              "description": "What the left sidebar lists: projects and their workspaces, or agent sessions by project.",
+              "sessions": "sessions",
+              "chats": "chats",
+              "conversations": "conversations",
+              "projects": "projects",
+              "workspaces": "workspaces"
+            },
             "ba1f9d39a6": "Antigravity usage",
             "antigravityUsageDescription": "Show Antigravity subscription usage in the status bar.",
             "antigravityKeyword": "antigravity",
             "51b0ccd6a2": "google",
-            "2804a920ad": "gemini",
-            "9660c5b2f1": "Show Gemini token and cost usage in the status bar.",
             "deepseekTitle": "DeepSeek balance",
             "deepseekDescription": "Show your DeepSeek API prepaid balance in the status bar.",
             "deepseek": "deepseek",
@@ -12006,7 +11998,10 @@
                 "github": "github",
                 "aic": "ai credits"
               }
-            }
+            },
+            "585be839e9": "Gemini usage",
+            "2804a920ad": "gemini",
+            "9660c5b2f1": "Show Gemini token and cost usage in the status bar."
           }
         },
         "auto": {
@@ -21633,6 +21628,9 @@
         "wslDistro": "WSL distro",
         "wslDistroHint": "A Linux distro on this PC"
       },
+      "railPage": {
+        "closeSearch": "Close search"
+      },
       "ManagedSignInGate": {
         "invalidTitle": "Organization policy error",
         "invalidDescription": "This device has an invalid Orca managed configuration. Contact your IT administrator to fix the policy.",
@@ -25448,6 +25446,7 @@
         "removing": "Removing…"
       }
     },
+    "tab-bar": {},
     "notes": {
       "sendButton": {
         "sendCommentsToAgent_one": "Send {{count}} comment to an agent",
@@ -25550,7 +25549,11 @@
       "openActivity": "View activity",
       "closeActivity": "Turn off activity view",
       "projects": "Projects",
-      "workspaces": "Workspaces"
+      "workspaces": "Workspaces",
+      "loadingChatAgents": "Loading chat agents…",
+      "noChatAgents": "No chat agents available on this host",
+      "activity": "Activity",
+      "sessions": "Sessions"
     }
   },
   "runtimeRpc": {
@@ -32535,6 +32538,35 @@
     "browseOnline": "Browse",
     "browseOnlineLabel": "Browse community translations on orca.dev (opens in your browser)"
   },
+  "projectConversations": {
+    "defaultGroupName": "{{project}} group",
+    "hideProject": "Hide project from list",
+    "hiddenProjects": "Hidden projects",
+    "keepFiles": "Files and history are kept",
+    "restoreProject": "Restore {{project}}",
+    "projectOptionsFor": "Project options for {{project}}",
+    "visibilityFailed": "Could not save project visibility. Update Orca or try again.",
+    "search": "Search chats",
+    "projectOrder": "Project order",
+    "allChats": "Chats",
+    "archived": "Archived",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "noChats": "No chats yet",
+    "loading": "Loading chats…",
+    "noArchived": "No archived chats",
+    "noMatching": "No matching chats",
+    "untitled": "Untitled chat",
+    "unpin": "Unpin chat",
+    "pin": "Pin chat",
+    "restore": "Restore chat",
+    "archive": "Archive chat",
+    "working": "Working",
+    "needsYou": "Needs you",
+    "showMore": "Show more",
+    "newChatInProject": "New chat in {{project}}",
+    "saveFailed": "Could not save chat preferences. Update Orca or try again."
+  },
   "agentCliUpdate": {
     "updating": "Updating…",
     "tryAgain": "Try again",
@@ -32677,6 +32709,12 @@
       "none": "Orca found no server it can add. SSE servers, servers with their own OAuth client or tool filters, and values read from the environment (${VAR}) aren’t supported."
     }
   },
+  "files": {
+    "changedFile": {
+      "openInOrcaBrowserToSide": "Open in Orca Browser to the Side",
+      "openMarkdownPreviewToSide": "Open Markdown Preview to the Side"
+    }
+  },
   "activityInbox": {
     "accessRequest": "{{name}} asked for access",
     "accessContext": "Access request · {{source}}",
@@ -32719,12 +32757,6 @@
     "rowCount_one": "{{count}} item",
     "rowCount_other": "{{count}} items"
   },
-  "orchestration": {
-    "progressNote": {
-      "earlierSuffix": "(earlier note)",
-      "fromSuffix": "(note from {{clock}})"
-    }
-  },
   "statusBar": {
     "attention": {
       "agents": "Agents",
@@ -32762,10 +32794,10 @@
       "busyOn": "Busy: {{names}}"
     }
   },
-  "files": {
-    "changedFile": {
-      "openInOrcaBrowserToSide": "Open in Orca Browser to the Side",
-      "openMarkdownPreviewToSide": "Open Markdown Preview to the Side"
+  "orchestration": {
+    "progressNote": {
+      "earlierSuffix": "(earlier note)",
+      "fromSuffix": "(note from {{clock}})"
     }
   },
   "workspaceCleanup": {
@@ -32773,6 +32805,20 @@
       "gitUnconfirmed": "Couldn't check with Git, so cleanup didn't finish",
       "replacementCheckoutKept": "A new checkout now uses this folder, so it was kept"
     }
+  },
+  "queueBatch": {
+    "changed": "The queue changed. Check the latest messages and try again.",
+    "stopping": "Wait for the agent to stop before sending the queue.",
+    "working": "Wait for the agent to finish before sending the queue.",
+    "unavailable": "Wait for the conversation to be ready before sending the queue.",
+    "prompt": "Answer the pending request before sending the queue.",
+    "editing": "Finish editing the queued message before sending the queue.",
+    "held": "A queued message is held and must be sent on its own.",
+    "command": "Queued slash commands must be sent on their own.",
+    "separate": "A queued message must be delivered separately.",
+    "settings": "Queued messages use different settings.",
+    "limits": "The queued messages exceed the limits for one message.",
+    "incomplete": "The full queue must be loaded to send all messages."
   },
   "hosts": {
     "relayedWsl": {
