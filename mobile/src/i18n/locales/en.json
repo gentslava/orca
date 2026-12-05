@@ -3694,6 +3694,7 @@
       "closed": "Not sent before Orca closed"
     },
     "sessionOptionPickers": {
+      "optionsSection": "Options",
       "workingAnnouncement": "Agent is working. Model settings unlock when this turn finishes.",
       "title": "Chat options",
       "modelFullAccessLabel": "Model, {{value}}, full access",
