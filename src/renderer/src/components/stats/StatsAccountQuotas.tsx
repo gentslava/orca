@@ -2,7 +2,6 @@ import { useAppStore } from '../../store'
 import { useTranslate } from '@/i18n/use-translate'
 import type { SettingsHostScope } from '../settings/host-scope/settings-host-scope'
 import { resolveAccountOwner } from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import {
   getUsageOwnerHostScope,
   useAccountOwnerUsage
@@ -10,9 +9,9 @@ import {
 import { UsageAccountQuotas } from './UsageAccountQuotas'
 
 export function StatsAccountQuotas({
-  hostScope
+  hostTarget
 }: {
-  hostScope: SettingsHostScope
+  hostTarget: SettingsHostScope['target']
 }): React.JSX.Element {
   const t = useTranslate()
   const localRateLimits = useAppStore((state) => state.rateLimits)
@@ -22,11 +21,7 @@ export function StatsAccountQuotas({
   const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
   const openSettingsPage = useAppStore((state) => state.openSettingsPage)
   const environments = useAppStore((state) => state.runtimeEnvironments)
-  const selectedHost =
-    hostScope.target.kind === 'local' && isWebClientLocation() && environments?.length === 1
-      ? { kind: 'environment' as const, environmentId: environments[0].id }
-      : hostScope.target
-  const accountOwner = resolveAccountOwner(selectedHost, environments ?? [])
+  const accountOwner = resolveAccountOwner(hostTarget, environments ?? [])
   const { rateLimits, remoteOwner, refreshRemote, accounts, accountsUnverifiable } =
     useAccountOwnerUsage(accountOwner, localRateLimits, null, { includeAccounts: true })
   return (
@@ -44,10 +39,14 @@ export function StatsAccountQuotas({
         })
       }
       onManage={() => {
+        const accountHost = getUsageOwnerHostScope(remoteOwner)
+        if (!accountHost) {
+          return
+        }
         openSettingsTarget({
           pane: 'accounts',
           repoId: null,
-          hostScope: getUsageOwnerHostScope(remoteOwner)
+          hostScope: accountHost
         })
         openSettingsPage()
       }}

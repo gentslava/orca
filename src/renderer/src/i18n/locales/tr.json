@@ -23450,7 +23450,6 @@
           "pairedScanStreamClosed": "Çalışma alanı temizlik taramasının veri akışı kapatıldı"
         },
         "relativeTime": {
-          "never": "Hiçbir zaman",
           "justNow": "Az önce",
           "minutesAgo": "{{value0}}dk önce",
           "hoursAgo": "{{value0}}sa önce",
@@ -23501,8 +23500,7 @@
           "unreachable": "{{host}} ile bağlantı kurulamıyor. Silmek için yeniden bağlanın veya Orca’dan kaldırın.",
           "mainCheckout": "Projenin ana checkout’u silinemez.",
           "uncommittedFiles_one": "{{count}} commit edilmemiş dosya",
-          "uncommittedFiles_other": "{{count}} commit edilmemiş dosya",
-          "couldntCheck": "Değişiklikler kontrol edilemedi"
+          "uncommittedFiles_other": "{{count}} commit edilmemiş dosya"
         },
         "group": {
           "empty": "Burada çalışma alanı yok.",
@@ -24001,7 +23999,6 @@
         "title": "Çalışma Alanı Temizliği",
         "description": "İşinizin bittiği çalışma alanlarını kaldırın. Orca herhangi bir şeyi kaldırmadan önce kaydedilmemiş çalışma olup olmadığını yeniden denetler.",
         "unsupportedHost": "Bu bilgisayardaki Orca sürümü otomatik temizlemeyi desteklemiyor. Bu ayarları kullanmak için o bilgisayarda Orca’yı güncelleyin.",
-        "previewFailed": "Bu değişiklikten hangi çalışma alanlarının etkileneceği denetlenemedi.",
         "pinFailed": "{{name}} korunamadı.",
         "rules": {
           "recommended": "Önerilen",
@@ -24035,8 +24032,7 @@
           "title": "Koruma",
           "keepIgnoredFiles": "Yok sayılan dosyalar içeren çalışma alanlarını koru",
           "keepIgnoredFilesDescription": ".env ve yerel yapılandırma dosyaları silinirse kurtarılamaz. node_modules ve derleme çıktıları bu korumanın kapsamına girmez.",
-          "alwaysKeptLabel": "Her zaman korunur",
-          "alwaysKeptList": "Sabitlenmiş çalışma alanları, çalışan ajan veya terminaller, düzenleyicide kaydedilmemiş değişiklikler, commit edilmemiş değişiklikler ve push edilmemiş commit’ler."
+          "alwaysKeptLabel": "Her zaman korunur"
         },
         "activity": {
           "loadFailed": "Etkinlik yüklenemedi: {{error}}",
@@ -24137,8 +24133,6 @@
         "status": {
           "lastRunFailed": "Son temizleme ({{when}}) tamamlanamadı: {{error}}",
           "lastRunNothing": "Son temizlemede ({{when}}) hiçbir şey kaldırılmadı.",
-          "lastRunFreed_one": "Son temizlemede ({{when}}) 1 çalışma alanı kaldırıldı ve diskte {{size}} yer açıldı.",
-          "lastRunFreed_other": "Son temizlemede ({{when}}) {{count}} çalışma alanı kaldırıldı ve diskte {{size}} yer açıldı.",
           "lastRunRemoved_one": "Son temizlemede ({{when}}) 1 çalışma alanı kaldırıldı.",
           "lastRunRemoved_other": "Son temizlemede ({{when}}) {{count}} çalışma alanı kaldırıldı.",
           "nextRun": "Sonraki temizleme: {{when}}.",
@@ -24168,8 +24162,6 @@
         "disableIgnoredFiles": {
           "title": "Yok sayılan dosyaların korunması kapatılsın mı?",
           "description": "Bu kuralları kullanan projelerde, yok sayılan dosyaların bulunması artık otomatik temizlemeyi engellemeyecek. .env ve yerel yapılandırma dosyaları gibi dosyalar silinebilir. Silinen dosyalar kurtarılamaz.",
-          "matches_one": "Sabitlenmezse {{count}} çalışma alanı daha, korumayı kapattıktan birkaç saniye sonra silinecek.",
-          "matches_other": "Sabitlenmezse {{count}} çalışma alanı daha, korumayı kapattıktan birkaç saniye sonra silinecek.",
           "noMatches": "Şu anda eşleşen başka çalışma alanı yok. Bu ayar, bu kuralları kullanan projelerde bundan sonraki temizlemeleri etkiler.",
           "turnOff": "Korumayı kapat"
         },
@@ -26273,6 +26265,12 @@
         "provisionFailed": "Sanal makine oluşturulamadı veya oluşturma işlemi yarıda kesildi. Makineyi yok etmek veya kaydını kaldırmak için Ayarlar’ı açın."
       },
       "suspendFailed": "Sanal makinedeki çalışma alanı askıya alınamadı"
+    },
+    "start": {
+      "title": "Ne açmak istersiniz?",
+      "description": "Bu proje için bir aracı veya araç seçin.",
+      "agents": "Aracılar",
+      "manageAgents": "Aracıları yönet"
     }
   },
   "tabHoverCard": {
