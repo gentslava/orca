@@ -182,6 +182,7 @@ export function useMobileStructuredAgentSession(
     controller: mcp.commands,
     sessionCommands: args.sessionCommands,
     onSendError,
+    isModelWritePending: options.isModelWritePending,
     queueSendsNext,
     sendSelection: options.sendSelection,
     hostSupport
