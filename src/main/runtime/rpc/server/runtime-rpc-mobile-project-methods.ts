@@ -12,6 +12,7 @@ export const MOBILE_PROJECT_RPC_METHODS = [
   'repo.list',
   'repo.saveSparsePreset',
   'repo.searchRefs',
+  'repo.show',
   'repo.sparsePresets',
   'repo.update',
   // Add project from the phone (mobile.project-admission.v1): the host's own add, clone and create rules.
