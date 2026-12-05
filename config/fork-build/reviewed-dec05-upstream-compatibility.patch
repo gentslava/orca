@@ -1542,7 +1542,7 @@ index 567748abb6db9dfdb218bcd429f23a147072e2f0..653f0e179151cdb81a53b4617ee83d91
        "ran_one": "Ran {{count}} subagent",
        "ran_other": "Ran {{count}} subagents",
 diff --git a/mobile/src/i18n/locales/en.json b/mobile/src/i18n/locales/en.json
-index 817caef57241a953877ce04fba5451bdcd4fdef5..109cb8c97607e4dead5b5eed45075fef18003ff3 100644
+index c0f31df95c9e638589777d97415fb7d750eb4cb1..aff901c3939c407a87d77a61f728949df01fb3a8 100644
 --- a/mobile/src/i18n/locales/en.json
 +++ b/mobile/src/i18n/locales/en.json
 @@ -567,7 +567,8 @@
@@ -1565,7 +1565,7 @@ index 817caef57241a953877ce04fba5451bdcd4fdef5..109cb8c97607e4dead5b5eed45075fef
      },
      "deleteConfirm": {
        "changes_one": "{{count}} uncommitted change",
-@@ -4700,6 +4702,9 @@
+@@ -4701,6 +4703,9 @@
      "tool": {
        "activity": "Activity"
      },
