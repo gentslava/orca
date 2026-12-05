@@ -84,7 +84,7 @@ export class CodexAccountService {
   private readonly registration: CodexAccountRegistration
 
   constructor(
-    private readonly store: Store,
+    store: Store,
     rateLimits: RateLimitService,
     private readonly runtimeHome: CodexRuntimeHomeService,
     lifecycle: CodexAccountServiceLifecycle = {}
@@ -105,7 +105,9 @@ export class CodexAccountService {
       serializeMutation: (operation) => this.serializeMutation(operation),
       getSnapshot: () => this.selection.snapshot(),
       toSummary: (account) =>
-        toCodexManagedAccountSummary(account, store.getSettings().managedAccountDisplayNames)
+        toCodexManagedAccountSummary(account, store.getSettings().managedAccountDisplayNames),
+      onAutomaticResult: (account, status) =>
+        this.selection.recordExpiringResetStatus(account, status)
     })
     this.selection = new CodexAccountSelection({
       store,
@@ -231,23 +233,12 @@ export class CodexAccountService {
     accountId: string,
     displayName: string | null
   ): Promise<CodexRateLimitAccountsState> {
-    const before = this.store.getSettings().managedAccountDisplayNames
-    const state = this.selection.rename(accountId, displayName)
-    // Account streams otherwise republish only on usage changes; an unchanged name writes nothing.
-    if (this.store.getSettings().managedAccountDisplayNames !== before) {
-      for (const listener of this.renameListeners) {
-        listener()
-      }
-    }
-    return state
+    return this.selection.rename(accountId, displayName)
   }
 
   /** Listeners live as long as their account stream subscription. */
   onAccountRenamed(listener: () => void): () => void {
-    this.renameListeners.add(listener)
-    return () => {
-      this.renameListeners.delete(listener)
-    }
+    return this.selection.onAccountDetailsChanged(listener)
   }
 
   async selectAccount(accountId: string | null): Promise<CodexRateLimitAccountsState> {
@@ -284,6 +275,17 @@ export class CodexAccountService {
 
   async consumeCurrentRateLimitResetCredit(): Promise<CodexRateLimitResetResult> {
     return this.resetCredits.consumeCurrent()
+  }
+
+  setAutoUseExpiringReset(
+    accountId: string,
+    enabled: boolean
+  ): Promise<CodexRateLimitAccountsState> {
+    return this.serializeMutation(() => this.selection.setAutoUseExpiringReset(accountId, enabled))
+  }
+
+  checkExpiringResetCredit(): Promise<void> {
+    return this.resetCredits.checkExpiringCredit()
   }
 
   private async runCodexLogin(
