@@ -1,3 +1,9 @@
+import {
+  isMobileNativeChatPageScroller,
+  mobileNativeChatPageElement,
+  type MobileNativeChatPageScroller
+} from './mobile-native-chat-page-scroll-node'
+import { recomputeOn } from '../../../../hooks/recompute-on'
 import type { MobileNativeChatPageListProps } from '../mobile-native-chat-page-list-props'
 import { useMobileNativeChatPageItemJump } from './use-mobile-native-chat-page-item-jump'
 import {
@@ -11,7 +17,6 @@ import {
   type ReactElement
 } from 'react'
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from 'react-native'
-import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { MobileNativeChatPageScroll } from './MobileNativeChatPageScroll'
 import {
   DRAW_AHEAD_SCREENS,
@@ -22,10 +27,7 @@ import {
   type MobileNativeChatScrollNode
 } from './mobile-native-chat-reading-place'
 import { scrollWritesStopMomentum } from './mobile-native-chat-scroll-motion'
-import {
-  connectMobileNativeChatScrollContact,
-  type MobileNativeChatScrollEventTarget
-} from './mobile-native-chat-scroll-gesture'
+import { connectMobileNativeChatScrollContact } from './mobile-native-chat-scroll-gesture'
 import {
   savedMobileNativeChatDrawn,
   useMobileNativeChatPlaceKeeper,
@@ -47,23 +49,10 @@ const FETCH_REACH_SCREENS = 10
 // Wait for scroll and touch rest before corrections so iOS momentum is not interrupted.
 const REST_MS = 300
 
-type Row = { item: NativeChatMessage; index: number }
-type Scroller = MobileNativeChatScrollNode & MobileNativeChatScrollEventTarget
-// RN 0.88 types these handles as native tags; on web they are the DOM nodes this list observes.
-function isScroller(node: unknown): node is Scroller {
-  return typeof node === 'object' && node !== null && 'addEventListener' in node
-}
-function domElementOf(node: unknown): Element | null {
-  return typeof Element !== 'undefined' && node instanceof Element ? node : null
-}
-type Held = {
-  rows: readonly NativeChatMessage[]
-  header: ReactElement | null
-  footer: ReactElement | null
-  // Freeze renderItem too: grouping/turn context changes a row even if its message is unchanged.
-  renderItem: (row: Row) => ReactElement
-  layoutKey: string
-}
+type Held = Pick<
+  MobileNativeChatPageListProps,
+  'rows' | 'header' | 'footer' | 'renderItem' | 'layoutKey'
+>
 
 // End anchoring preserves position when history prepends; restore after below-reader changes only at rest or on regroup.
 export function MobileNativeChatPageList({
@@ -86,9 +75,9 @@ export function MobileNativeChatPageList({
   onNearTop
 }: MobileNativeChatPageListProps): ReactElement {
   const scroll = useRef<ScrollViewInstance>(null)
-  const scroller = useCallback((): Scroller | null => {
+  const scroller = useCallback((): MobileNativeChatPageScroller | null => {
     const node: unknown = scroll.current?.getScrollableNode()
-    return isScroller(node) ? node : null
+    return isMobileNativeChatPageScroller(node) ? node : null
   }, [])
 
   // Hold below-reader growth during a fling: correcting scroll mid-fling stops iOS momentum. Keep the hold in a ref to avoid a render until release.
@@ -126,10 +115,13 @@ export function MobileNativeChatPageList({
           Math.max(0, n - (kept?.count ?? FIRST_ROWS)))
 
   const first = Math.min(normalFirst, indexOf.get(itemJump?.rowKey ?? '') ?? normalFirst)
-  const rowHeights = useMemo(() => new Map<string, number>(), [rowKeys.scope, layoutKey])
+  const rowHeights = useMemo(
+    () => recomputeOn([rowKeys.scope, layoutKey], () => new Map<string, number>()),
+    [rowKeys.scope, layoutKey]
+  )
   const beforeRowsHeight = mobileNativeChatUndrawnHeight(keys, first, rowHeights)
   const measureDrawn = useCallback(
-    (s: Scroller) => measureMobileNativeChatPageRows(s, rowHeights),
+    (s: MobileNativeChatPageScroller) => measureMobileNativeChatPageRows(s, rowHeights),
     [rowHeights]
   )
   useLayoutEffect(() => {
@@ -230,7 +222,7 @@ export function MobileNativeChatPageList({
   }, [])
 
   const drawAndFetch = useCallback(
-    (s: Scroller) => {
+    (s: MobileNativeChatPageScroller) => {
       const {
         first: at,
         opening,
@@ -329,8 +321,8 @@ export function MobileNativeChatPageList({
   // Content and viewport resizes (e.g. the composer growing) bypass commits; restore nested scroll boxes first.
   useEffect(() => {
     const s = scroller()
-    const viewport = domElementOf(scroll.current?.getScrollableNode())
-    const content = domElementOf(scroll.current?.getInnerViewNode())
+    const viewport = mobileNativeChatPageElement(scroll.current?.getScrollableNode())
+    const content = mobileNativeChatPageElement(scroll.current?.getInnerViewNode())
     if (!s || !viewport || !content || typeof ResizeObserver === 'undefined') {
       return
     }

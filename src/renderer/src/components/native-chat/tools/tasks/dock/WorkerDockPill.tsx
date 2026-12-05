@@ -190,8 +190,10 @@ export function WorkerDockPill({
               </span>
               <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
                 <WorkerDockChipDot glyph={glyph} terminal={commandsOnly} />
-                {kind && !(commandsOnly && kind === 'command' && glyph === 'running') ? <WorkerDockKindIcon kind={kind} /> : null}
-          <WorkerDockChipLabel label={label} />
+                {kind && !(commandsOnly && kind === 'command' && glyph === 'running') ? (
+                  <WorkerDockKindIcon kind={kind} />
+                ) : null}
+                <WorkerDockChipLabel label={label} />
               </span>
             </>
           ) : null}
@@ -199,7 +201,9 @@ export function WorkerDockPill({
       ) : (
         <>
           <WorkerDockChipDot glyph={glyph} terminal={commandsOnly} />
-          {kind && !(commandsOnly && kind === 'command' && glyph === 'running') ? <WorkerDockKindIcon kind={kind} /> : null}
+          {kind && !(commandsOnly && kind === 'command' && glyph === 'running') ? (
+            <WorkerDockKindIcon kind={kind} />
+          ) : null}
           <WorkerDockChipLabel label={label} />
         </>
       )}

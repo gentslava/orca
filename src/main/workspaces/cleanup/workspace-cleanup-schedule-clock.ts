@@ -1,3 +1,4 @@
+import { awakeMsOf, scheduledDelayAfterRun } from './workspace-cleanup-run-schedule'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 import {
   normalizeWorkspaceCleanupSchedule,
@@ -11,6 +12,7 @@ const HOUR_MS = 3_600_000
 type ScheduleDeps = {
   readSchedule: () => unknown
   readLastFinishedAt: () => Promise<number>
+  readStartupDelay?: () => Promise<number>
   hasWork: () => boolean
   hasWorkspaceRules: () => boolean
   chatHistoryDueAt: () => number
@@ -21,6 +23,8 @@ type ScheduleDeps = {
 export class WorkspaceCleanupScheduleClock {
   private readonly startupAt = Date.now()
   private startupComplete = false
+  private startupNotBeforeAt = this.startupAt + 120_000
+  private hourlyNotBeforeAt = 0
   private lastFinishedAt = 0
   private lastCheckedAt = 0
   private timer: ReturnType<typeof setTimeout> | null = null
@@ -35,6 +39,12 @@ export class WorkspaceCleanupScheduleClock {
     this.started = true
     try {
       this.lastFinishedAt = Math.max(this.lastFinishedAt, await this.deps.readLastFinishedAt())
+      if (this.deps.readStartupDelay) {
+        this.startupNotBeforeAt = Math.max(
+          this.startupNotBeforeAt,
+          Date.now() + (await this.deps.readStartupDelay())
+        )
+      }
     } catch (error) {
       console.warn('[workspace-cleanup] Could not read prior schedule run', error)
     }
@@ -124,7 +134,11 @@ export class WorkspaceCleanupScheduleClock {
       this.schedule(
         Math.max(
           0,
-          (this.startupComplete ? next : Math.max(next, this.startupAt + 120_000)) - Date.now()
+          Math.max(
+            this.startupComplete ? next : Math.max(next, this.startupAt + 120_000),
+            schedule.mode === 'hourly' ? this.hourlyNotBeforeAt : 0,
+            schedule.mode === 'hourly' && !this.startupComplete ? this.startupNotBeforeAt : 0
+          ) - Date.now()
         ),
         schedule.mode === 'startup' || (schedule.mode === 'hourly' && !this.startupComplete)
           ? 'startup'
@@ -171,7 +185,8 @@ export class WorkspaceCleanupScheduleClock {
       }
       this.waitingFor = null
       this.lastCheckedAt = Date.now()
-      await this.deps.run(trigger)
+      const ranMs = await awakeMsOf(() => this.deps.run(trigger))
+      this.hourlyNotBeforeAt = Date.now() + scheduledDelayAfterRun(ranMs)
       this.finished(Date.now())
     } catch (error) {
       console.error('[workspace-cleanup] Scheduled run failed', error)
