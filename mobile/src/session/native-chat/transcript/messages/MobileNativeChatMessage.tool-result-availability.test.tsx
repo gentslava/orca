@@ -7,6 +7,15 @@ import type {
   NativeChatToolCallBlock
 } from '../../../../../../src/shared/native-chat/native-chat-types'
 
+vi.mock('../../../../host-update-notice/HostUpdateNotice', () => ({
+  useHostUpdateToast: () => ({ message: 'Needs a newer Orca on the computer', action: null })
+}))
+vi.mock('../../../../bots/items/MobileBotItemCommentAttachments', () => ({
+  MobileBotItemCommentAttachments: 'MobileBotItemCommentAttachments'
+}))
+vi.mock('../bot-cards/MobileBotCreateOfferCard', () => ({
+  MobileBotCreateOfferCard: 'MobileBotCreateOfferCard'
+}))
 vi.mock('react-native', async () => {
   const React = await import('react')
   const Text = ({ children, ...props }: { children?: ReactNode }): ReactNode =>
@@ -58,6 +67,7 @@ vi.mock('lucide-react-native', () => ({
   Play: 'Play',
   Plug: 'Plug',
   Search: 'Search',
+  Send: 'Send',
   ShieldCheck: 'ShieldCheck',
   ShieldMinus: 'ShieldMinus',
   ShieldQuestion: 'ShieldQuestion',

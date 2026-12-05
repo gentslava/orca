@@ -23307,7 +23307,6 @@
           "pairedScanStreamClosed": "Le flux du scan de nettoyage des espaces de travail est fermé"
         },
         "relativeTime": {
-          "never": "Jamais",
           "justNow": "À l'instant",
           "minutesAgo": "il y a {{value0}} min",
           "hoursAgo": "il y a {{value0}} h",
@@ -23360,8 +23359,7 @@
           "mainCheckout": "Impossible de supprimer le checkout principal du projet.",
           "uncommittedFiles_one": "{{count}} fichier non commité",
           "uncommittedFiles_many": "{{count}} fichiers non commités",
-          "uncommittedFiles_other": "{{count}} fichiers non commités",
-          "couldntCheck": "Impossible de vérifier les modifications"
+          "uncommittedFiles_other": "{{count}} fichiers non commités"
         },
         "group": {
           "empty": "Aucun espace de travail ici.",
@@ -23975,7 +23973,6 @@
         "title": "Nettoyage des espaces de travail",
         "description": "Supprimez les espaces de travail dont vous n'avez plus besoin. Avant toute suppression, Orca vérifie à nouveau qu'il n'y a pas de travail non enregistré.",
         "unsupportedHost": "Cet hôte exécute une version d'Orca sans nettoyage automatique. Mettez-y Orca à jour pour utiliser ces paramètres.",
-        "previewFailed": "Impossible de vérifier à quels espaces de travail correspond ce changement.",
         "pinFailed": "Impossible de conserver {{name}}.",
         "rules": {
           "recommended": "Recommandé",
@@ -24011,8 +24008,7 @@
           "title": "Protection",
           "keepIgnoredFiles": "Conserver les espaces de travail contenant des fichiers ignorés",
           "keepIgnoredFilesDescription": "Les fichiers comme .env et la configuration locale ne peuvent pas être récupérés. node_modules et les sorties de build ne comptent pas.",
-          "alwaysKeptLabel": "Toujours conservés",
-          "alwaysKeptList": "Espaces de travail épinglés, agents ou terminaux en cours d'exécution, modifications non enregistrées dans l'éditeur, modifications non validées, commits non poussés."
+          "alwaysKeptLabel": "Toujours conservés"
         },
         "activity": {
           "loadFailed": "Impossible de charger l'activité : {{error}}",
@@ -24118,9 +24114,6 @@
         "status": {
           "lastRunFailed": "La dernière exécution ({{when}}) n'a pas pu se terminer : {{error}}",
           "lastRunNothing": "La dernière exécution ({{when}}) n'a rien supprimé.",
-          "lastRunFreed_one": "La dernière exécution ({{when}}) a supprimé {{count}} espace de travail et libéré {{size}}.",
-          "lastRunFreed_other": "La dernière exécution ({{when}}) a supprimé {{count}} espaces de travail et libéré {{size}}.",
-          "lastRunFreed_many": "La dernière exécution ({{when}}) a supprimé {{count}} espaces de travail et libéré {{size}}.",
           "lastRunRemoved_one": "La dernière exécution ({{when}}) a supprimé {{count}} espace de travail.",
           "lastRunRemoved_other": "La dernière exécution ({{when}}) a supprimé {{count}} espaces de travail.",
           "lastRunRemoved_many": "La dernière exécution ({{when}}) a supprimé {{count}} espaces de travail.",
@@ -24153,9 +24146,6 @@
         "disableIgnoredFiles": {
           "title": "Désactiver la protection des fichiers ignorés ?",
           "description": "Pour les projets qui utilisent ces règles de nettoyage, les fichiers ignorés n'empêcheront plus le nettoyage automatique. Des fichiers comme .env et la configuration locale pourront être supprimés et ne pourront pas être récupérés.",
-          "matches_one": "Sans épinglage, {{count}} espace de travail supplémentaire sera supprimé quelques secondes après la désactivation de la protection.",
-          "matches_other": "Sans épinglage, {{count}} espaces de travail supplémentaires seront supprimés quelques secondes après la désactivation de la protection.",
-          "matches_many": "Sans épinglage, {{count}} espaces de travail supplémentaires seront supprimés quelques secondes après la désactivation de la protection.",
           "noMatches": "Aucun espace de travail supplémentaire ne correspond en ce moment. Ce paramètre affecte les nettoyages futurs dans les projets qui utilisent ces règles.",
           "turnOff": "Désactiver la protection"
         },
@@ -26769,6 +26759,12 @@
         "provisionFailed": "La VM n'a pas été créée, ou sa création a été interrompue. Ouvrez les Paramètres pour la détruire ou la retirer."
       },
       "suspendFailed": "Impossible de suspendre l'espace de travail VM"
+    },
+    "start": {
+      "title": "Que souhaitez-vous ouvrir ?",
+      "description": "Choisissez un agent ou un outil pour ce projet.",
+      "agents": "Agents",
+      "manageAgents": "Gérer les agents"
     }
   },
   "tabHoverCard": {
