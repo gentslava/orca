@@ -53,3 +53,11 @@ export type NativeChatTranscriptSlotsInput = {
   foldedRequestMail?: ReadonlySet<string>
   timedRows?: readonly { key: string; at: number }[]
 }
+
+export type NativeChatTranscriptLine = {
+  tailRow: 'awaiting-input' | 'activity' | null
+  thinking: boolean
+  stopping?: boolean
+  activityText?: string | null
+  waitingFor?: string | null
+}
