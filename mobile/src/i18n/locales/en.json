@@ -1,18 +1,4 @@
 {
-  "queueBatch": {
-    "changed": "The queue changed. Check the latest messages and try again.",
-    "stopping": "Wait for the agent to stop before sending the queue.",
-    "working": "Wait for the agent to finish before sending the queue.",
-    "unavailable": "Wait for the conversation to be ready before sending the queue.",
-    "prompt": "Answer the pending request before sending the queue.",
-    "editing": "Finish editing the queued message before sending the queue.",
-    "held": "A queued message is held and must be sent on its own.",
-    "command": "Queued slash commands must be sent on their own.",
-    "separate": "A queued message must be delivered separately.",
-    "settings": "Queued messages use different settings.",
-    "limits": "The queued messages exceed the limits for one message.",
-    "incomplete": "The full queue must be loaded to send all messages."
-  },
   "settings": {
     "appearance": {
       "theme": {
@@ -3597,15 +3583,6 @@
     }
   },
   "chat": {
-    "botContext": {
-      "memory": "Memory edited outside this chat",
-      "soul": "Updated soul applied"
-    },
-    "tidyUp": {
-      "tidiedMemory": "Tidied memory",
-      "changes_one": "{{count}} change",
-      "changes_other": "{{count}} changes"
-    },
     "composer": {
       "addToMessage": "Add to message",
       "attachImage": "Attach image",
@@ -3718,6 +3695,7 @@
     },
     "sessionOptionRows": {
       "defaultMarker": "Default",
+      "defaultModelUnreported": "Default model not reported",
       "notReportedMarker": "Not reported",
       "moreModels": "More models",
       "fewerModels": "Fewer models",
@@ -3768,7 +3746,6 @@
       "mediumShort": "Med",
       "xhighShort": "XHigh",
       "fast": "Fast",
-      "noEffortLevels": "No effort levels",
       "toggleOption": "Toggle {{value0}}",
       "chooseInAgentPicker": "Choose in agent picker…",
       "setWhenSessionStarts": "Set when the session starts.",
@@ -3777,9 +3754,11 @@
       "permissionAppliesNextMessage": "{{saved}} applies to your next message; running {{active}}",
       "permissionAppliesNextMessageCompact": "{{saved}} · next message",
       "permissionAppliesNextMessageTiming": "Applies next message · running {{active}}",
+      "defaultModel": "Default",
       "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works.",
       "modelsLoading": "Loading models…",
-      "signInForModels": "Sign in to see the models you can use."
+      "signInForModels": "Sign in to see the models you can use.",
+      "noEffortLevels": "No effort levels"
     },
     "streamFrame": {
       "streamFailed": "Transcript stream failed",
@@ -3843,10 +3822,6 @@
       "compactionTokens": "{{before}} → {{after}} tokens",
       "compactionTokensBefore": "from {{before}} tokens",
       "compactionTokensAfter": "now {{after}} tokens"
-    },
-    "lookAroundOff": {
-      "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
-      "turnedOff_other": "Look around turned off: the last {{count}} looks failed. Turn it back on in Settings."
     },
     "ciResultLine": {
       "failingLead": "CI failing on",
@@ -4623,9 +4598,6 @@
       "running": "Running",
       "failed": "Failed"
     },
-    "tool": {
-      "activity": "Activity"
-    },
     "workerApproval": {
       "allowFor": "Allow {{tool}} for {{worker}}?",
       "title": "{{worker}} · {{title}}",
@@ -4665,6 +4637,22 @@
       "serverAccess": "Let agents on {{server}} message bots here?",
       "allow": "Allow",
       "notNow": "Not now"
+    },
+    "tool": {
+      "activity": "Activity"
+    },
+    "botContext": {
+      "memory": "Memory edited outside this chat",
+      "soul": "Updated soul applied"
+    },
+    "tidyUp": {
+      "tidiedMemory": "Tidied memory",
+      "changes_one": "{{count}} change",
+      "changes_other": "{{count}} changes"
+    },
+    "lookAroundOff": {
+      "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
+      "turnedOff_other": "Look around turned off: the last {{count}} looks failed. Turn it back on in Settings."
     },
     "sharedHeld": {
       "waiting": "Waiting for {{owner}}’s computer",
@@ -9153,6 +9141,20 @@
     "hostUnavailable": "That computer isn’t reachable",
     "cloneAccessFailed": "Couldn’t find this repository, or it’s private. Sign in to {{service}} on {{host}} and retry.",
     "cloneFailedLine": "Couldn’t clone {{name}}."
+  },
+  "queueBatch": {
+    "changed": "The queue changed. Check the latest messages and try again.",
+    "stopping": "Wait for the agent to stop before sending the queue.",
+    "working": "Wait for the agent to finish before sending the queue.",
+    "unavailable": "Wait for the conversation to be ready before sending the queue.",
+    "prompt": "Answer the pending request before sending the queue.",
+    "editing": "Finish editing the queued message before sending the queue.",
+    "held": "A queued message is held and must be sent on its own.",
+    "command": "Queued slash commands must be sent on their own.",
+    "separate": "A queued message must be delivered separately.",
+    "settings": "Queued messages use different settings.",
+    "limits": "The queued messages exceed the limits for one message.",
+    "incomplete": "The full queue must be loaded to send all messages."
   },
   "nativeChat": {
     "hiddenCharacters": {
