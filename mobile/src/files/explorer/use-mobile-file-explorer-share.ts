@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useFocusEffect } from 'expo-router'
+import { onPageAppInactive } from '../../mobile-web-shell/bridge/page-lifecycle/bridge-app-inactive'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import {
   FileShareRefusedError,
@@ -88,6 +90,13 @@ export function useMobileFileExplorerShare(
       sharer?.cancel()
     }
   }
+
+  const cancelRef = useRef(cancel)
+  useEffect(() => {
+    cancelRef.current = cancel
+  })
+  useFocusEffect(useCallback(() => () => cancelRef.current(), []))
+  useEffect(() => onPageAppInactive(() => cancelRef.current()), [])
 
   return sharer
     ? { sharing, share, cancel, canShareGrantedFiles: sharer.canShareGrantedFiles }
