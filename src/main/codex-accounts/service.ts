@@ -70,7 +70,6 @@ export class CodexAccountService {
   private serializeMutation<T>(operation: () => Promise<T>): Promise<T> {
     return runKeyedSerializedOperation(this.mutationQueue, 'accounts', operation)
   }
-  private readonly renameListeners = new Set<() => void>()
   private cancelPendingCodexLogin: (() => boolean) | null = null
   private pendingLoginUrl: string | null = null
   private readonly pendingLoginUrlListeners = new Set<(url: string | null) => void>()

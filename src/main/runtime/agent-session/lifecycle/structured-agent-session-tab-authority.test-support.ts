@@ -68,7 +68,7 @@ afterEach(async () => {
   }
   runtimes.clear()
   vi.restoreAllMocks()
-  await rm(root, { recursive: true, force: true })
+  await rm(root, { recursive: true, force: true, maxRetries: 3 })
 })
 
 export class AuthorityRuntime extends OrcaRuntimeService {
