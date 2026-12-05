@@ -22412,7 +22412,6 @@
           "pairedScanStreamClosed": "ワークスペースのクリーンアップスキャンのストリームが閉じられました"
         },
         "relativeTime": {
-          "never": "一度もない",
           "justNow": "ちょうど今",
           "minutesAgo": "{{value0}}分前",
           "hoursAgo": "{{value0}}時間前",
@@ -22461,8 +22460,7 @@
           "notGit": "Git ワークスペースではありません。代わりにプロジェクトを Orca から削除してください。",
           "unreachable": "{{host}} に接続できません。削除するには再接続するか、Orca から削除してください。",
           "mainCheckout": "プロジェクトのメインチェックアウトは削除できません。",
-          "uncommittedFiles_other": "未コミットのファイル {{count}} 件",
-          "couldntCheck": "変更を確認できませんでした"
+          "uncommittedFiles_other": "未コミットのファイル {{count}} 件"
         },
         "group": {
           "empty": "ここにワークスペースはありません。",
@@ -23019,7 +23017,6 @@
         "title": "ワークスペースのクリーンアップ",
         "description": "使い終わったワークスペースを削除します。削除する前に、Orca は未保存の作業がないか再度確認します。",
         "unsupportedHost": "このホストでは自動クリーンアップのない Orca バージョンが動作しています。これらの設定を使用するには、このホストの Orca を更新してください。",
-        "previewFailed": "この変更に一致するワークスペースを確認できませんでした。",
         "pinFailed": "{{name}} を保持できませんでした。",
         "rules": {
           "recommended": "推奨",
@@ -23051,8 +23048,7 @@
           "title": "保護",
           "keepIgnoredFiles": "Git の無視対象ファイルがあるワークスペースを保持",
           "keepIgnoredFilesDescription": ".env やローカル設定などのファイルは復元できません。node_modules やビルド出力は対象外です。",
-          "alwaysKeptLabel": "常に保持",
-          "alwaysKeptList": "ピン留めしたワークスペース、実行中の Agent やターミナル、エディターの未保存の変更、未コミットの変更、未プッシュのコミット。"
+          "alwaysKeptLabel": "常に保持"
         },
         "keep": {
           "folderWorkspaceSibling": "このワークスペースの別のリポジトリが使用中",
@@ -23109,7 +23105,6 @@
         "status": {
           "lastRunFailed": "前回の実行（{{when}}）を完了できませんでした: {{error}}",
           "lastRunNothing": "前回の実行（{{when}}）では何も削除されませんでした。",
-          "lastRunFreed_other": "前回の実行（{{when}}）で {{count}} 個のワークスペースを削除し、{{size}} を解放しました。",
           "lastRunRemoved_other": "前回の実行（{{when}}）で {{count}} 個のワークスペースを削除しました。",
           "nextRun": "次回の実行: {{when}}。",
           "justNow": "たった今",
@@ -23136,7 +23131,6 @@
         "disableIgnoredFiles": {
           "title": "Git の無視対象ファイルの保護をオフにしますか？",
           "description": "これらのクリーンアップのルールを使用するプロジェクトでは、Git の無視対象ファイルがあっても自動クリーンアップが止まらなくなります。.env やローカル設定などのファイルが削除される可能性があり、復元できません。",
-          "matches_other": "ピン留めしない場合、保護をオフにした数秒後に、さらに {{count}} 個のワークスペースが削除されます。",
           "noMatches": "現在、追加で一致するワークスペースはありません。この設定は、これらのルールを使用するプロジェクトの今後のクリーンアップに影響します。",
           "turnOff": "保護をオフにする"
         },
@@ -25877,6 +25871,12 @@
       "draft": "{{review}}: 下書き",
       "merged": "{{review}}: マージ済み",
       "open": "{{review}}: オープン"
+    },
+    "start": {
+      "title": "何を開きますか？",
+      "description": "このプロジェクトで使う Agent やツールを選択してください。",
+      "agents": "Agent",
+      "manageAgents": "Agent を管理"
     },
     "vm": {
       "menu": {

@@ -115,12 +115,14 @@ export function UpdateAvailableRichContent({
 export function UpdateAvailableSimpleContent({
   version,
   releaseUrl,
+  manualInstall = false,
   onUpdate,
   onClose,
   externallyManaged = false
 }: {
   version: string
   releaseUrl?: string
+  manualInstall?: boolean
   onUpdate: () => void
   onClose: () => void
   externallyManaged?: boolean
@@ -145,12 +147,14 @@ export function UpdateAvailableSimpleContent({
       {externallyManaged ? (
         <ExternallyManagedNote />
       ) : (
-        reassuranceSeen && (
+        (manualInstall || reassuranceSeen) && (
           <p className="text-xs leading-relaxed text-muted-foreground">
-            {t(
-              'auto.components.UpdateCard.b1d867f4fb',
-              "Your terminal sessions won't be interrupted during the update."
-            )}
+            {manualInstall
+              ? t('updates.forkPreview.manualInstall', 'Install the downloaded update manually.')
+              : t(
+                  'auto.components.UpdateCard.b1d867f4fb',
+                  "Your terminal sessions won't be interrupted during the update."
+                )}
           </p>
         )
       )}
@@ -170,7 +174,9 @@ export function UpdateAvailableSimpleContent({
           onClick={onUpdate}
           className="mt-0.5 w-full cursor-pointer"
         >
-          {t('auto.components.UpdateCard.ec8fe71cfc', 'Update')}
+          {manualInstall
+            ? t('updates.forkPreview.downloadUpdate', 'Download update')
+            : t('auto.components.UpdateCard.ec8fe71cfc', 'Update')}
         </Button>
       )}
     </div>
