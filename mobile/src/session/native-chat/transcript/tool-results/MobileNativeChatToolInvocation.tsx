@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import { mcpToolIdentity } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-identity'
 import { Pressable, Text, View } from 'react-native'
 import type { NativeChatToolCallBlock } from '../../../../../../src/shared/native-chat/native-chat-types'
@@ -11,28 +11,25 @@ import { MobileSourceCopyButton } from '../../../../components/code-presentation
 import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { useThemedStyles } from '../../../../theme/themed-styles'
-import { MobileNativeChatOwnedScrollView } from '../viewport/MobileNativeChatOwnedScrollView'
+import { MobileNativeChatDisclosureContext } from '../viewport/mobile-native-chat-disclosure-store'
 import { toolStylesSheet, toolType } from './mobile-native-chat-tool-styles'
 
 export function MobileNativeChatToolInvocation({
   call,
   showsInput,
-  fontScale,
-  rootIdentity,
-  positionKey
+  fontScale
 }: {
   call: NativeChatToolCallBlock
   /** False when the row draws the input itself, as a diff or a command. */
   showsInput: boolean
   fontScale: number
-  rootIdentity: string
-  positionKey: string
 }): React.JSX.Element {
   const styles = useThemedStyles(toolStylesSheet)
   const t = useMobileTranslation()
   const type = toolType(fontScale)
   const input = useMemo(() => formatToolInput(call.input), [call.input])
   const [expanded, setExpanded] = useState(false)
+  const disclosures = useContext(MobileNativeChatDisclosureContext)
   const available = call.input !== null && call.input !== undefined
   const identity = call.mcpIdentity ?? mcpToolIdentity(call.name)
   return (
@@ -56,21 +53,18 @@ export function MobileNativeChatToolInvocation({
               accessibilityLabel={t('chat.nativeChatToolLine.copyInput', 'Copy input')}
             />
           </View>
-          <MobileNativeChatOwnedScrollView
-            rootIdentity={rootIdentity}
-            positionKey={positionKey}
-            style={[styles.codeBox, styles.codeScroll]}
-            nestedScrollEnabled
-            keyboardShouldPersistTaps="handled"
-          >
+          <View style={styles.codeBox}>
             <Text selectable={INLINE_TEXT_SELECTION} style={[styles.codeText, type.code]}>
               {expanded ? input : truncateToolDetail(input)}
             </Text>
-          </MobileNativeChatOwnedScrollView>
+          </View>
           {!expanded && input.length > MAX_TOOL_DETAIL_LENGTH ? (
             <Pressable
               accessibilityRole="button"
-              onPress={() => setExpanded(true)}
+              onPress={() => {
+                disclosures?.releaseFollow?.()
+                setExpanded(true)
+              }}
               style={styles.taskDisclosure}
             >
               <Text style={[styles.lineWord, type.meta]}>
