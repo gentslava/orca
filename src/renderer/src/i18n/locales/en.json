@@ -1101,6 +1101,13 @@
         "zoomOut": "Zoom out",
         "zoomIn": "Zoom in"
       },
+      "holdQuit": {
+        "title": "Hold ⌘Q while agents are working",
+        "description": "Hold for about a second to quit during active work. When agents finish, a quick press quits normally.",
+        "keyword": {
+          "quit": "quit"
+        }
+      },
       "worktreeCardStyle": {
         "prFocused": "PR focused",
         "minimal": "Minimal"
@@ -2306,10 +2313,6 @@
       "hostReadFailed": "Couldn’t load artifact publishing settings from {{host}}.",
       "hostUnsupported": "Artifact publishing is unavailable on {{host}}."
     },
-    "shareSkills": {
-      "hostReadFailed": "Couldn’t load skill publishing settings from {{host}}.",
-      "hostUnsupported": "Skill publishing is unavailable on {{host}}."
-    },
     "navigation": {
       "accounts": {
         "description": "Optional account switching and usage setup for Claude, Codex, Gemini, Antigravity, OpenCode Go, MiniMax, and Grok."
@@ -2531,14 +2534,6 @@
         "files": "From this folder’s files"
       }
     },
-    "pairedServerAccess": {
-      "thisServer": "this server",
-      "sectionTitle": "Messages from other computers",
-      "tooltip": "Agents on allowed computers can send messages and requests to bots here.",
-      "switchLabel": "Let agents on {{server}} message bots here",
-      "updateServer": "Update Orca on {{server}}",
-      "sharedAgent": "{{agent}} (shared)"
-    },
     "about": {
       "star": {
         "starred": "Starred"
@@ -2607,25 +2602,6 @@
         "browserBlockGuidance": "End the browser process (PID {{pids}}), then retry. Its server keeps running.",
         "browserBlockGuidanceMany": "End the browser processes (PIDs {{pids}}), then retry. Their servers keep running."
       }
-    },
-    "linkedAccounts": {
-      "unlink": "Unlink",
-      "linkAccount": "Link account",
-      "anotherAccount": "Another account",
-      "link": "Link",
-      "waiting": "Waiting for {{service}}…",
-      "cancel": "Cancel",
-      "none": "Not linked",
-      "title": "Linked accounts",
-      "signedOutOnHost": "Sign {{host}} in to Orca again.",
-      "signedOut": "Sign in to Orca again.",
-      "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
-      "retry": "Try again",
-      "unlinkTitle": "Unlink {{name}} on {{service}}?",
-      "unlinkNoteWorkspace": "Bots shared with you won’t know it’s you in that workspace.",
-      "unlinkNote": "Bots shared with you won’t know it’s you on {{service}}.",
-      "slackOff": "Linking Slack isn’t available yet.",
-      "unlinkTitleIn": "Unlink {{name}} in {{workspace}}?"
     },
     "integrations": {
       "gitea": {
@@ -2698,6 +2674,37 @@
         "closeAccount": "close account",
         "gdpr": "GDPR"
       }
+    },
+    "shareSkills": {
+      "hostReadFailed": "Couldn’t load skill publishing settings from {{host}}.",
+      "hostUnsupported": "Skill publishing is unavailable on {{host}}."
+    },
+    "pairedServerAccess": {
+      "thisServer": "this server",
+      "sectionTitle": "Messages from other computers",
+      "tooltip": "Agents on allowed computers can send messages and requests to bots here.",
+      "switchLabel": "Let agents on {{server}} message bots here",
+      "updateServer": "Update Orca on {{server}}",
+      "sharedAgent": "{{agent}} (shared)"
+    },
+    "linkedAccounts": {
+      "unlink": "Unlink",
+      "linkAccount": "Link account",
+      "anotherAccount": "Another account",
+      "link": "Link",
+      "waiting": "Waiting for {{service}}…",
+      "cancel": "Cancel",
+      "none": "Not linked",
+      "title": "Linked accounts",
+      "signedOutOnHost": "Sign {{host}} in to Orca again.",
+      "signedOut": "Sign in to Orca again.",
+      "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
+      "retry": "Try again",
+      "unlinkTitle": "Unlink {{name}} on {{service}}?",
+      "unlinkNoteWorkspace": "Bots shared with you won’t know it’s you in that workspace.",
+      "unlinkNote": "Bots shared with you won’t know it’s you on {{service}}.",
+      "slackOff": "Linking Slack isn’t available yet.",
+      "unlinkTitleIn": "Unlink {{name}} in {{workspace}}?"
     },
     "projects": {
       "showCheckouts": "Show checkouts for {{name}}",
@@ -32746,6 +32753,10 @@
       "previous": "Previous month",
       "next": "Next month"
     }
+  },
+  "holdQuit": {
+    "hint": "Agents are still working. Hold ⌘Q to quit.",
+    "unavailable": "Hold-to-quit is unavailable. Use the application menu to quit."
   },
   "appRail": {
     "navigationLabel": "App navigation",
