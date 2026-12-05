@@ -1,3 +1,5 @@
+import { observeNativeChatSubmissionAppend } from '../../drafts/native-chat-composer-submission-observation'
+import { nativeChatStructuredSendError } from './structured-composer-command-error-text'
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
 import {
   readNativeChatReplyTarget,
@@ -11,11 +13,7 @@ import {
   captureNativeChatStagedInput
 } from '../../drafts/native-chat-draft-attachment-staging'
 import { mayHoldAgentReferences } from '../../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
-import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
-import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
-import { MAX_SKILL_REFS } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
-import { SkillRefLimitError } from '../../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import {
   promptHasInteractionModeSkill,
   promptSkillRefs
@@ -38,13 +36,8 @@ export type {
   NativeChatStructuredComposerSend
 } from './native-chat-structured-composer-transport'
 import { nativeChatAttachImagesAgainReason } from '../../attachments/chips/native-chat-image-reattach'
-import { nativeChatNoticeFromError } from '../controls/native-chat-composer-notice'
-import { agentSessionWriteNoticeText } from '../../messages/notices/agent-session-write-notice-text'
 import { translate } from '@/i18n/i18n'
-import {
-  captureNativeChatComposerSubmission,
-  subscribeToNativeChatComposerDraftAppend
-} from '../../drafts/native-chat-composer-draft-memory'
+import { captureNativeChatComposerSubmission } from '../../drafts/native-chat-composer-draft-memory'
 import {
   finishNativeChatComposerSubmission,
   readNativeChatComposerDraft,
@@ -180,15 +173,7 @@ export function useNativeChatStructuredComposerSend({
       const submission = captureNativeChatComposerSubmission(draftScopeKey)
       let consumed = false
       let replyTakenAt: number | undefined
-      let completeAddition = false
-      submission.stopObserving = subscribeToNativeChatComposerDraftAppend(
-        draftScopeKey,
-        (addition) => {
-          if (typeof addition !== 'function' && addition.document !== undefined) {
-            completeAddition = true
-          }
-        }
-      )
+      const completeAddition = observeNativeChatSubmissionAppend(draftScopeKey, submission)
       const stagedInput =
         !hostCommand &&
         !structuredTransport.attachmentStagingScope &&
@@ -215,7 +200,7 @@ export function useNativeChatStructuredComposerSend({
         if (!left) {
           return
         }
-        if (completeAddition) {
+        if (completeAddition()) {
           updateNativeChatComposerDraft(
             draftScopeKey,
             { ...left, document: left.document },
@@ -223,7 +208,7 @@ export function useNativeChatStructuredComposerSend({
           )
         }
         if (hostCommand && !isCurrent()) {
-          if (!completeAddition) {
+          if (!completeAddition()) {
             updateNativeChatComposerDraft(
               draftScopeKey,
               { text: left.text, document: undefined, images: left.images },
@@ -301,19 +286,7 @@ export function useNativeChatStructuredComposerSend({
           if (hostCommand && !isCurrent()) {
             return false
           }
-          const notice = nativeChatNoticeFromError(
-            error,
-            error instanceof SkillRefLimitError
-              ? translate(
-                  'components.native-chat.composer.tooManySkills',
-                  'Your message was not sent to {{agent}}. Keep at most {{limit}} selected skill files and try again.',
-                  {
-                    agent: isTuiAgent(agent) ? getAgentLabel(agent) : formatAgentTypeLabel(agent),
-                    limit: MAX_SKILL_REFS
-                  }
-                )
-              : agentSessionWriteNoticeText([hostCommand ? 'notDoneCommand' : 'notDoneSend'])
-          )
+          const notice = nativeChatStructuredSendError(agent, error, hostCommand)
           structuredTransport.onError(notice.text, { errorText: notice.errorText })
           return false
         })

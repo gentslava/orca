@@ -32,16 +32,17 @@ it('finds a recent edit inside an old checkout and refuses to age an untracked n
     { cwd: root }
   )
   const old = new Date('2026-01-01T00:00:00Z')
-  const beforeEdit = Date.now()
+  const fresh = new Date('2026-06-01T00:00:00Z')
   await writeFile(join(root, 'tracked.txt'), 'fresh local edit')
+  await utimes(join(root, 'tracked.txt'), fresh, fresh)
   await utimes(root, old, old)
   const activity = await readWorkspaceCleanupLocalFileActivity(root, noIgnoredFiles)
   expect(activity).not.toBeNull()
-  expect(activity).toBeGreaterThanOrEqual(beforeEdit - 1000)
+  expect(activity).toBeGreaterThanOrEqual(fresh.getTime())
 
   await gitExecFileAsync(['checkout', '--', 'tracked.txt'], { cwd: root })
-  const beforeConfigEdit = Date.now()
   await writeFile(join(root, '.env'), 'LOCAL_ONLY=example')
+  await utimes(join(root, '.env'), fresh, fresh)
   expect(await readWorkspaceCleanupLocalFileActivity(root, noIgnoredFiles)).toBe(0)
   expect(
     await readWorkspaceCleanupLocalFileActivity(root, {
@@ -50,7 +51,7 @@ it('finds a recent edit inside an old checkout and refuses to age an untracked n
       paths: ['.env'],
       complete: true
     })
-  ).toBeGreaterThanOrEqual(beforeConfigEdit - 1000)
+  ).toBeGreaterThanOrEqual(fresh.getTime())
 
   const nested = join(root, 'nested')
   await mkdir(nested)
