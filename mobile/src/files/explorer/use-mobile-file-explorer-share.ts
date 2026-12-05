@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useFocusEffect } from 'expo-router'
+import { onPageAppInactive } from '../../mobile-web-shell/bridge/page-lifecycle/bridge-app-inactive'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import {
   FileShareRefusedError,
@@ -20,6 +22,11 @@ export function useMobileFileExplorerShare(
   // The row whose file is downloading; its sheet row spins until the share sheet is up.
   const [sharing, setSharing] = useState<string | null>(null)
   const pending = useRef<object | null>(null)
+  const active = useRef(true)
+  const generation = useRef(0)
+  const renderedGeneration = generation.current
+  const currentScope = useRef(scope)
+  currentScope.current = scope
 
   const share = (
     node: Pick<TreeNode, 'name' | 'relativePath'>,
@@ -27,7 +34,14 @@ export function useMobileFileExplorerShare(
     /** A host file outside the workspace: shared through its grant instead of its relative path. */
     grant?: { absolutePath: string; grantId: string }
   ) => {
-    if (!sharer || pending.current || (grant && !sharer.canShareGrantedFiles)) {
+    if (
+      !sharer ||
+      pending.current ||
+      (grant && !sharer.canShareGrantedFiles) ||
+      !active.current ||
+      generation.current !== renderedGeneration ||
+      currentScope.current !== scope
+    ) {
       return
     }
     const file: SharedHostFile = grant
@@ -71,6 +85,7 @@ export function useMobileFileExplorerShare(
   })
   useEffect(
     () => () => {
+      generation.current++
       if (pending.current) {
         pending.current = null
         setSharing(null)
@@ -82,12 +97,28 @@ export function useMobileFileExplorerShare(
 
   // Closing the sheet while the file downloads abandons it, so no share sheet opens later.
   const cancel = () => {
+    generation.current++
     if (pending.current) {
       pending.current = null
       setSharing(null)
       sharer?.cancel()
     }
   }
+
+  const cancelRef = useRef(cancel)
+  useEffect(() => {
+    cancelRef.current = cancel
+  })
+  useFocusEffect(
+    useCallback(() => {
+      active.current = true
+      return () => {
+        active.current = false
+        cancelRef.current()
+      }
+    }, [])
+  )
+  useEffect(() => onPageAppInactive(() => cancelRef.current()), [])
 
   return sharer
     ? { sharing, share, cancel, canShareGrantedFiles: sharer.canShareGrantedFiles }
