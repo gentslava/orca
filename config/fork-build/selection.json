@@ -281,13 +281,54 @@
     {
       "number": 54870,
       "reason": "Retain the reviewed PR 54870 behavior on the current upstream through a fork integration source; keep the contribution atomic."
+    },
+    {
+      "number": 33365,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 33375,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 34471,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 40638,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 41354,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 54134,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 54136,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 54208,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 55139,
+      "reason": "Share host-granted chat-linked files outside a workspace through the existing contributor's native artifact handoff; preserve newer Office viewing, attachment reads, cache validation and cancellation."
+    },
+    {
+      "number": 57662,
+      "reason": "Owner requested file transfer, Save to Files and explicit public Markdown/HTML artifact links from open mobile documents in this release."
     }
   ],
   "exclude": {
     "36572": "Retired: shipped iOS and Android shells install their native channel per document; the injected live-document replacement is not a supported production lifecycle.",
     "36980": "Retired: Mobile Home redesigned and bottom quick-actions bar removed in upstream PR 38206; original layout request obsolete per owner decision.",
     "40831": "Obsolete test-only seed-read repair: upstream 41350 at e902c9a65b69 retired the entire legacy-leaf E2E after failing pristine-main/branch controls; no replacement coverage or resolution of separate tab-restoration issues40841/40842 is claimed. PR closed, source branch retained.",
-    "40980": "Upstream 48304, 48305 and 49165 discover the actual account-scoped agy session models, refresh the catalog on sign-in and avoid background listing. That replaces the older agy models probe."
+    "40980": "Upstream 48304, 48305 and 49165 discover the actual account-scoped agy session models, refresh the catalog on sign-in and avoid background listing. That replaces the older agy models probe.",
+    "34866": "Upstream 56325, 57101 and 57547 ship the compact stepped effort control, passive level, commit-on-release and unknown-level handling on all desktop pickers; merge ancestry and source reviewed on df4a56124b158626cd95a89754e2863bc2dfc57b."
   },
   "replacements": {
     "33360": 45985,
@@ -361,7 +402,7 @@
     "linux-arm64-rpm"
   ],
   "statusIssue": 12,
-  "compatibilityPatches": ["reviewed-dec03-upstream-compatibility.patch"],
+  "compatibilityPatches": ["reviewed-dec05-upstream-compatibility.patch"],
   "retainClosed": {
     "34365": "Owner retains bounded photo-picker refusal diagnostics; upstream issue 34351 was closed as not reproducible.",
     "36634": "Owner retains full tool invocation details in expanded chat rows; upstream issue 36633 was closed as not planned and the maintainer alternative 36958 was closed unmerged.",
@@ -372,235 +413,285 @@
   "retainedHeadSources": {
     "34365": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-photo-diagnostics-34365",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-34365",
       "originalRef": "refs/heads/gentslava/android-picker-refusal-diagnostics",
-      "integrationBase": "509aa6e820e612eca25d6e1252154cc4dff0476a"
+      "integrationBase": "354827acea7996f65218136ee081fa7118242a03"
     },
     "36634": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-tool-input-36634",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-36634",
       "originalRef": "refs/heads/fix/native-chat-tool-invocation-details",
-      "integrationBase": "97180d642e21d9bf556b63f9d1044a94c1990edf"
+      "integrationBase": "a0a5da40bcbea8780fa812fb183aa3d09f653af0"
     },
     "38848": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-b9a1-send-newest-38848",
-      "integrationBase": "a5ba8a6b7552ebf3849e6257de3630e55a863de7",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-38848",
+      "integrationBase": "afa6e5f4167b7060ce6061676ec17d48cda63b62",
       "originalRef": "refs/heads/fix/queue-last-message-shortcut-20261106"
     }
   },
   "forkHeadSources": {
     "33361": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-ai-vault-33361",
-      "integrationBase": "e97a30d2b2cb63a814d1ed860719f2e1252c46b9"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-33361",
+      "integrationBase": "91b64aca18c7086f604bcd255fb3c7bdadc0087b"
     },
     "33362": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-queued-options-33362",
-      "integrationBase": "a2b2f168b54ad74c3fba86349c53cdf1364d1c66"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-33362",
+      "integrationBase": "673b849332e36da91f1bbca552b7af00b408c2c7"
     },
     "33363": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-compact-activity-33363",
-      "integrationBase": "242b45f62c7c328f93e8e357fa37fa7c2ef8fc09"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-33363",
+      "integrationBase": "884aa7e12674d0616ff21211ee968bdbf161de6d"
     },
     "33369": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-worker-launch-options-33369",
-      "integrationBase": "337b662208b0fa90a1db32aee71b6857040e07e4"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-33369",
+      "integrationBase": "a4c40395ee3377b3bebe46451ad44194197b7e2e"
     },
     "33371": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-usage-history-33371",
-      "integrationBase": "ee220367cd1ad6cd52f41d55608773e87d391e1c"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-33371",
+      "integrationBase": "f98955d10209afc581ecac6042a17d9198a4e671"
     },
     "33383": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/nov28-424669-pr33383",
-      "integrationBase": "f78bee26328e6d77d5d949882200c43f6f286f59"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-33383",
+      "integrationBase": "9912dba83d124d2c96c9c434ac97033a0116dd73"
     },
     "33395": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/nov28-424669-pr33395",
-      "integrationBase": "1ee82bdb4d986b7d35ec1ea58f29a44bc9d8b5c5"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-33395",
+      "integrationBase": "ef0d86a03e7276b9e4f6b8d9c8606c7a6405e8c5"
     },
     "33417": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-queued-draft-recovery-33417",
-      "integrationBase": "90524f6740e943f46046cf9ef18bab31c2809d68"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-33417",
+      "integrationBase": "2b48caf7e207648e521f497beb3f1331102bcfb3"
     },
     "33502": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/nov28-424669-pr33502",
-      "integrationBase": "8342151ad9bd62968eafd928484bd139ac8d859a"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-33502",
+      "integrationBase": "defffc1791c871b47438b7277f0d02a21245b1eb"
     },
     "33512": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-hold-quit-33512",
-      "integrationBase": "2f9bd79aac2049dc1099fec7c9e8466760698154"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-33512",
+      "integrationBase": "4db76b8a58c2c5b44a86da3be99480325bc19d5e"
     },
     "33576": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-reading-position-33576",
-      "integrationBase": "a7020178dacc811c6957261e11dc88317f8b99fc"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-33576",
+      "integrationBase": "603035fd160bd49a955f564a12a99cb7b33407bc"
     },
     "34338": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-fe0e302-project-icons-34338",
-      "integrationBase": "6af142ae448bcfee67ee435b450fc30ebc4082b2"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-34338",
+      "integrationBase": "1d755798e439f3766863b5596021e2c1dd3bd441"
     },
     "34480": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-mobile-chat-images-34480",
-      "integrationBase": "458cbc9169cc80ae6f47ad1f7b2355e3f759acf1"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-34480",
+      "integrationBase": "8a71f711baa476a62296ec4b4d8e5d1755bd55c9"
     },
     "34895": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-3564bbc-child-history-34895",
-      "integrationBase": "924f83626962586d73cac83c8ebeeecc2a73ebe3"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-34895",
+      "integrationBase": "eab19452aa8bb665b9cb0733dd94780ca9164ba7"
     },
     "34899": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/nov28-424669-pr34899",
-      "integrationBase": "22812ddb286db4bef93daf3a271e117c4d7d302e"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-34899",
+      "integrationBase": "d3a4dae9deaaa5ec4f00a8e23d987bdf14b71856"
     },
     "36593": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-3564bbc-tool-disclosure-36593",
-      "integrationBase": "355b5210a5a3b3369799f83246bce356a24de3d7"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-36593",
+      "integrationBase": "a0274a1ac2ad887c3c42d73f5ad8117c2a533fc1"
     },
     "36945": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/nov28-424669-pr36945",
-      "integrationBase": "9f4d298777ca11574f4909def4644b89b1fdaa51"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-36945",
+      "integrationBase": "9efe7cbc6becd4ed3f5b2ecf7258ab4fa0c9b9c0"
     },
     "37744": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-b9a1-session-links-37744",
-      "integrationBase": "cdee9faaac59eac93582b41b0980e195a5dee4fc"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-37744",
+      "integrationBase": "45758072861b00f08d2289183a6ccb72922caf9a"
     },
     "38963": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/nov28-424669-pr38963",
-      "integrationBase": "b7c080c32095e1e813accebbc8a81ede297b54d6"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-38963",
+      "integrationBase": "dbdedce5d6d9899da3374c1c067807be343cde10"
     },
     "41166": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-shared-failure-copy-41166",
-      "integrationBase": "f48474a499a11e2d8b126ae644075ea162812778"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-41166",
+      "integrationBase": "45efb68f02fadb76c00137d8e0e86c527bfe4fad"
     },
     "41381": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-b9a1-pinned-effort-41381",
-      "integrationBase": "f86f428f2fc671b59d5205000a12a0f8a181a281"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-41381",
+      "integrationBase": "548fe69eaee2b47857c97c89aeb42d68d44f873f"
     },
     "42410": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-a7a-conversation-files-42410",
-      "integrationBase": "d14ab961d750d7da9833e84b9bc7b9a04856c468"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-42410",
+      "integrationBase": "9da8d3839a6617a318cb6f289cb338d1249f1b58"
     },
     "43124": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-turn-diffs-43124",
-      "integrationBase": "beb593912d23b18cccd246544dc6e81557a87f9e"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-43124",
+      "integrationBase": "357b6d7d2eac18e06c7f3b0897763010971b7d62"
     },
     "44451": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-model-default-44451",
-      "integrationBase": "6b731d3902607cbacd6ed03d77a5b291636ebb8c"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-44451",
+      "integrationBase": "cb0ea533f82084a47ea8bb4c474ba7ba149e805a"
     },
     "44452": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/nov28-424669-pr44452",
-      "integrationBase": "e1b60414ff433fabc4d764b34d635796d89b0c8f"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-44452",
+      "integrationBase": "1973fa3d682f234065a9328e14330eada4690b10"
     },
     "45437": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-claude-flagged-requests-45437",
-      "integrationBase": "71920b0013b575dfffb434f5758c864347298e77"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-45437",
+      "integrationBase": "978f328f84887412daf0d74663479ba01ca1cfb7"
     },
     "48762": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-worker-kind-icons-48762",
-      "integrationBase": "4452a2c56fe8ae1d14319834121f84fd2e0ef31c"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-48762",
+      "integrationBase": "e4aba3009fb1318ae9fe34a1f6c73f92582e9c99"
     },
     "50365": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/refresh-5d7416c-quota-countdown-50365",
-      "integrationBase": "a7bd70f21b0e0c31b6241574db0ce716233f64ce"
-    },
-    "34866": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-34866",
-      "integrationBase": "26d142cbad5d30f86de80492cef3e31a0d5ae6f8"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-50365",
+      "integrationBase": "c1607ceeedb6ffbc67996486db70b436a596f196"
     },
     "39882": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-39882",
-      "integrationBase": "c6871fa72fded7ee285e3f4a07ddf1ea7c02bdc7"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-39882",
+      "integrationBase": "29d0a7945ffa3496bbdbf33672a9a56b6515eac8"
     },
     "41099": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-41099",
-      "integrationBase": "a9dd52fe01bc63655318f2e8a98eb80d9527b5df"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-41099",
+      "integrationBase": "097e60e7fa7e3af076381833ef19490bfcf8e656"
     },
     "48773": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-48773",
-      "integrationBase": "f74df3b1b8b8e12b5b27ac5f420927381c08683f"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-48773",
+      "integrationBase": "3c127f63872b25c57a1cc1e58d2f543a6a21f962"
     },
     "49658": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-49658",
-      "integrationBase": "2b990f7c4577077959d47757b795646b6a984f8d"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-49658",
+      "integrationBase": "de73a06cc95721f969de7f6a0a42df1d5341839f"
     },
     "52621": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-52621",
-      "integrationBase": "b379e479c42bb3b3811347ef30110d4bfc528ac1"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-52621",
+      "integrationBase": "5ef9438a4b4d84e4456350079f178f2dded37e4a"
     },
     "53621": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-53621",
-      "integrationBase": "2ef889562e0e6a98161291700d758a0bf5ea05df"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-53621",
+      "integrationBase": "f1e7275166efc13581378355b9f3759953f6254f"
     },
     "54178": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-54178",
-      "integrationBase": "2ca797bc0ea13de3cee4736a0168334c921b5b74"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-54178",
+      "integrationBase": "a61addc5ac0b58f010c48525ee9aa5789d35e402"
     },
     "54870": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-54870",
-      "integrationBase": "d76cc35dcec17abdecc18e7e38b765832fa1ac0d"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-54870",
+      "integrationBase": "8191aa4b7a205f243f883a252f44589dd6155232"
     },
     "55499": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-55499",
-      "integrationBase": "e9380a0ae3784d21a27f810a160ffd9e5e6c6420"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-55499",
+      "integrationBase": "e9018f3054b15aef0d83336ad53061f228719185"
     },
     "55500": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-55500",
-      "integrationBase": "f3a4cc1bfc68a9a48b3de4e7b3131b696f015790"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-55500",
+      "integrationBase": "ed4b24a3451190892d8cec2a5f3c14f41f2c3cc4"
     },
     "55503": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-55503",
-      "integrationBase": "3bfd2de09cb9008248a7187d2c99f5b3593f0176"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-55503",
+      "integrationBase": "bb33b4d68632259b19e9eb20c4d8d3163df44552"
     },
     "55739": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-55739",
-      "integrationBase": "26944c8e57e61df0eb9a7552bdab6ca4f314cf8a"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-55739",
+      "integrationBase": "d0d6a6cd530b0ec79643ed8ca2481898d3d3294a"
+    },
+    "33365": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-33365",
+      "integrationBase": "23b59496c2c55b8ca0b635009864dac5796567fc"
+    },
+    "33375": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-33375",
+      "integrationBase": "61aac4b1e5b665d4a842de24f045ab736e3fb805"
+    },
+    "34471": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-34471",
+      "integrationBase": "712b80276bc6e5ea354e40d3e3d494423cbf5b3f"
+    },
+    "40638": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-40638",
+      "integrationBase": "9664caff43ab2ecd1d2e1fb8255869686b7c117f"
+    },
+    "41354": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-41354",
+      "integrationBase": "95cefc93cdc28819adbe2ad940918a9415e24e26"
+    },
+    "52575": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-52575",
+      "integrationBase": "1b53e4ab3bc37b21f55c9b6b5ddd1b0104c1bc84"
+    },
+    "54134": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-54134",
+      "integrationBase": "4757d68b4c2a44ed6e8b25c9f62a7d909d37c152"
+    },
+    "54136": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-54136",
+      "integrationBase": "25ed7db59b87bf822c13c056a0a7b2c43767a421"
+    },
+    "54208": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-54208",
+      "integrationBase": "ffcb7e45f6c0569d17c6ad0ce739c0e852d7af48"
+    },
+    "55495": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-55495",
+      "integrationBase": "2b5273d3264415abe9a097d2003a413af7f357ff"
+    },
+    "57662": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-57662",
+      "integrationBase": "c9b4c90ef41ebf9c8d909fa5aeeb43e2f60f25f9"
     }
   },
   "foreignHeadSources": {
     "39918": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/cli-chat-close-39918",
-      "integrationBase": "1b4c8da50cccc28477fb3ec8aae59fc0693a9cd2"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-39918",
+      "integrationBase": "331016414c3e9078ec4f009ad5044ef944bea792"
     },
     "41578": {
       "repository": "gentslava/orca",
@@ -608,8 +699,13 @@
     },
     "40298": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec03-reviewed-pr-40298",
-      "integrationBase": "c799bc7a3a49cf05b4a30fce1098606575f2025f"
+      "ref": "refs/heads/integration/dec05-reviewed-pr-40298",
+      "integrationBase": "d5f6637fd69f93d3b17419bc4a3242189f47eef4"
+    },
+    "55139": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec05-reviewed-pr-55139",
+      "integrationBase": "87f65e260f66828c67c8b389c04bd63e18e71b17"
     }
   },
   "forkFeatures": {
