@@ -11,7 +11,16 @@ import { WorkspaceCleanupSettingsPane } from './WorkspaceCleanupSettingsPane'
 const settings = {
   ...getDefaultSettings('/Users/test'),
   uiLanguage: 'en' as const,
-  workspaceCleanupPolicy: { ...getDefaultWorkspaceCleanupRules(), merged: { enabled: true } }
+  workspaceCleanupPolicy: {
+    ...getDefaultWorkspaceCleanupRules(),
+    merged: { enabled: true },
+    inactive: {
+      enabled: true,
+      afterDays: 14,
+      action: 'delete' as const,
+      discardLocalChanges: false
+    }
+  }
 }
 
 const startedAt = Date.parse('2026-11-16T09:00:00.000Z')
@@ -70,21 +79,28 @@ const scheduleStatus: WorkspaceCleanupScheduleStatus = {
 }
 
 function setup(): void {
+  document.documentElement.dataset.cleanupPreviewCalls = '0'
   Object.assign(window.api, {
     runtime: {
       ...window.api.runtime,
-      call: async ({ method }: { method: string }) => ({
-        id: 'fixture',
-        ok: true,
-        result:
-          method === 'workspaceCleanup.schedule'
-            ? scheduleStatus
-            : method === 'workspaceCleanup.profileStorage.status'
-              ? measuredStorageStatus()
-              : method === 'workspaceCleanup.report'
-                ? report
-                : { evaluatedAt: 0, rows: [] }
-      })
+      call: async ({ method }: { method: string }) => {
+        if (method === 'workspaceCleanup.preview') {
+          const count = Number(document.documentElement.dataset.cleanupPreviewCalls ?? 0) + 1
+          document.documentElement.dataset.cleanupPreviewCalls = String(count)
+        }
+        return {
+          id: 'fixture',
+          ok: true,
+          result:
+            method === 'workspaceCleanup.schedule'
+              ? scheduleStatus
+              : method === 'workspaceCleanup.profileStorage.status'
+                ? measuredStorageStatus()
+                : method === 'workspaceCleanup.report'
+                  ? report
+                  : { evaluatedAt: Date.now(), rows: [] }
+        }
+      }
     }
   })
 }
@@ -110,6 +126,7 @@ export const withActivity = defineFixture({
   setup,
   render: () => <Pane />
 })
+
 async function settle(): Promise<void> {
   await new Promise<void>((resolve) =>
     requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
@@ -175,4 +192,87 @@ export const scheduleNightIdle = defineFixture({
   setup,
   render: () => <ProofPane />,
   interact: english
+})
+
+export const draftChanges = defineFixture({
+  width: 820,
+  store: { settings },
+  setup,
+  render: () => <Pane />,
+  interact: async (frame) => {
+    await setRendererUiLanguage('en')
+    await settle()
+    const document = frame.ownerDocument
+    document
+      .querySelector<HTMLButtonElement>('[role="switch"][aria-label="Delete unchanged workspaces"]')
+      ?.click()
+    document
+      .querySelector<HTMLButtonElement>(
+        '[role="checkbox"][aria-label="Discard local changes in abandoned workspaces"]'
+      )
+      ?.click()
+    await settle()
+  }
+})
+
+export const discardConfirmationEmpty = defineFixture({
+  width: 820,
+  store: { settings },
+  setup,
+  render: () => <Pane />,
+  interact: async (frame) => {
+    await setRendererUiLanguage('en')
+    await settle()
+    const document = frame.ownerDocument
+    document
+      .querySelector<HTMLButtonElement>(
+        '[role="checkbox"][aria-label="Discard local changes in abandoned workspaces"]'
+      )
+      ?.click()
+    await settle()
+    Array.from(document.querySelectorAll('button'))
+      .find((button) => button.textContent?.trim() === 'Apply changes')
+      ?.click()
+    await settle()
+  }
+})
+
+export const staleDiscardConfirmation = defineFixture({
+  width: 820,
+  store: { settings },
+  setup,
+  render: () => <Pane />,
+  interact: async (frame) => {
+    await setRendererUiLanguage('en')
+    await settle()
+    const document = frame.ownerDocument
+    document
+      .querySelector<HTMLButtonElement>(
+        '[role="checkbox"][aria-label="Discard local changes in abandoned workspaces"]'
+      )
+      ?.click()
+    await settle()
+    Array.from(document.querySelectorAll('button'))
+      .find((button) => button.textContent?.trim() === 'Apply changes')
+      ?.click()
+    await settle()
+    useAppStore.setState((state) => {
+      const current = state.settings
+      if (!current) {
+        return state
+      }
+      const rules = current.workspaceCleanupPolicy ?? getDefaultWorkspaceCleanupRules()
+      return {
+        settings: {
+          ...current,
+          workspaceCleanupPolicy: { ...rules, inactive: { ...rules.inactive, afterDays: 1 } }
+        }
+      }
+    })
+    await settle()
+    Array.from(document.querySelectorAll('button'))
+      .find((button) => button.textContent?.trim() === 'Allow discarding local changes')
+      ?.click()
+    await settle()
+  }
 })
