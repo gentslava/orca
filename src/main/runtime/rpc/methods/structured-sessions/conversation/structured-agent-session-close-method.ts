@@ -5,8 +5,8 @@ import '../../../../../../shared/rpc-contract/structured-agent-session/structure
 import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-rename-params'
 import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-queued-edit-params'
 import {
-  requireStructuredCapability,
-  requireStructuredCleanupHost
+  requireCloseStructuredCapability,
+  requireCloseStructuredHost
 } from '../creation/structured-agent-session-gate'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import { runsForBot } from '../../../../../bots/bot-session-tabs'
@@ -24,7 +24,7 @@ export const STRUCTURED_AGENT_SESSION_CLOSE_METHOD = defineLayoutWriteMethod({
   share: 'not-shared',
   params: OptionsParams,
   handler: async (params, ctx) => {
-    requireStructuredCapability(ctx)
+    requireCloseStructuredCapability(ctx)
     // A bot's thread or run keeps working when its tab closes; it waits in the bot's Activity.
     const keepRunning = runsForBot(ctx.runtime.bots, params.sessionId)
     // Record close before requiring host so even failed closes fence racing creates.
@@ -35,7 +35,8 @@ export const STRUCTURED_AGENT_SESSION_CLOSE_METHOD = defineLayoutWriteMethod({
           null
       )
     }
-    const host = requireStructuredCleanupHost(ctx)
+    const host = await requireCloseStructuredHost(ctx)
+    const found = host.deps.store.getConversation(params.sessionId) !== null
     // The caller's close: a teammate's in their own Home closes their tab only.
     if (
       !(
@@ -48,7 +49,7 @@ export const STRUCTURED_AGENT_SESSION_CLOSE_METHOD = defineLayoutWriteMethod({
       if (!keepRunning) {
         await host.close(params.sessionId, 'user-close')
       }
-      return { ok: true as const }
+      return { ok: true as const, found }
     }
     const surface = captureStructuredSessionSurface(host, params.sessionId, ctx.runtime)
     try {
@@ -67,6 +68,6 @@ export const STRUCTURED_AGENT_SESSION_CLOSE_METHOD = defineLayoutWriteMethod({
         await host.close(params.sessionId, 'user-close')
       }
     }
-    return { ok: true as const }
+    return { ok: true as const, found }
   }
 })
