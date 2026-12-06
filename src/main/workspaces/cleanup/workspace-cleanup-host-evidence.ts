@@ -16,7 +16,10 @@ import {
   getPersistedWorkspaceCleanupActivityAt,
   type WorkspaceCleanupBlocker
 } from '../../../shared/workspace-cleanup/workspace-cleanup'
-import type { WorkspaceCleanupRules } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
+import {
+  hasEnabledWorkspaceCleanupRule,
+  type WorkspaceCleanupRules
+} from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import type { WorkspaceCleanupEvaluationInput } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -131,4 +134,11 @@ export function withCleanupHostBlockers(
     blockers.push('dirty-editor-buffer')
   }
   return { ...input, blockers }
+}
+
+export function needsCleanupAbsenceEvidence(
+  summary: RuntimeWorktreePsSummary,
+  rules: WorkspaceCleanupRules
+): boolean {
+  return !summary.isMainWorktree && !summary.isPinned && hasEnabledWorkspaceCleanupRule(rules)
 }

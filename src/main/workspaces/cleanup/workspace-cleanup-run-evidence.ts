@@ -23,10 +23,9 @@ import {
   WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT,
   type WorkspaceCleanupCandidate
 } from '../../../shared/workspace-cleanup/workspace-cleanup'
-import {
-  hasEnabledWorkspaceCleanupRule,
-  type ResolvedWorkspaceCleanupPolicy,
-  type WorkspaceCleanupRules
+import type {
+  ResolvedWorkspaceCleanupPolicy,
+  WorkspaceCleanupRules
 } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import {
   evaluateWorkspaceCleanup,
@@ -55,6 +54,7 @@ import {
   isOwnedCleanupSummary,
   listWorkspaceCleanupOwnedRepos,
   needsCleanupGitEvidence,
+  needsCleanupAbsenceEvidence,
   withCleanupHostBlockers
 } from './workspace-cleanup-host-evidence'
 
@@ -221,11 +221,8 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
       )
       .map((summary) => summary.worktreeId)
     const absenceTargets = summaries
-      .filter(
-        (summary) =>
-          !summary.isMainWorktree &&
-          !summary.isPinned &&
-          hasEnabledWorkspaceCleanupRule(policies.get(summary.repoId)!.rules)
+      .filter((summary) =>
+        needsCleanupAbsenceEvidence(summary, policies.get(summary.repoId)!.rules)
       )
       .map((summary) => summary.worktreeId)
     const scanTargetIds = [...new Set([...gitTargets, ...absenceTargets])]

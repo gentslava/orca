@@ -23523,7 +23523,6 @@
           "pairedScanStreamClosed": "Stream der Suche nach zu bereinigenden Arbeitsbereichen geschlossen"
         },
         "relativeTime": {
-          "never": "Nie",
           "justNow": "Gerade eben",
           "minutesAgo": "vor {{value0}} Min.",
           "hoursAgo": "vor {{value0}} Std.",
@@ -23574,8 +23573,7 @@
           "unreachable": "{{host}} ist nicht erreichbar. Verbinde dich erneut, um zu löschen, oder entferne ihn aus Orca.",
           "mainCheckout": "Der Haupt-Checkout des Projekts kann nicht gelöscht werden.",
           "uncommittedFiles_one": "{{count}} nicht committete Datei",
-          "uncommittedFiles_other": "{{count}} nicht committete Dateien",
-          "couldntCheck": "Änderungen konnten nicht geprüft werden"
+          "uncommittedFiles_other": "{{count}} nicht committete Dateien"
         },
         "group": {
           "empty": "Keine Arbeitsbereiche.",
@@ -24051,7 +24049,6 @@
         "title": "Bereinigung von Arbeitsbereichen",
         "description": "Entferne Arbeitsbereiche, mit denen du fertig bist. Bevor etwas entfernt wird, prüft Orca erneut auf ungespeicherte Arbeit.",
         "unsupportedHost": "Auf diesem Host läuft eine Orca-Version ohne automatische Bereinigung. Aktualisiere Orca dort, um diese Einstellungen zu verwenden.",
-        "previewFailed": "Es konnte nicht geprüft werden, auf welche Arbeitsbereiche diese Änderung zutrifft.",
         "pinFailed": "{{name}} konnte nicht behalten werden.",
         "rules": {
           "recommended": "Empfohlen",
@@ -24085,8 +24082,7 @@
           "title": "Schutz",
           "keepIgnoredFiles": "Arbeitsbereiche mit ignorierten Dateien behalten",
           "keepIgnoredFilesDescription": "Dateien wie .env und lokale Konfiguration lassen sich nicht wiederherstellen. node_modules und Build-Ausgaben zählen nicht.",
-          "alwaysKeptLabel": "Immer behalten",
-          "alwaysKeptList": "Angeheftete Arbeitsbereiche, laufende Agenten oder Terminals, ungespeicherte Editor-Änderungen, nicht committete Änderungen, nicht gepushte Commits."
+          "alwaysKeptLabel": "Immer behalten"
         },
         "activity": {
           "loadFailed": "Aktivität konnte nicht geladen werden: {{error}}",
@@ -24187,8 +24183,6 @@
         "status": {
           "lastRunFailed": "Die letzte Ausführung {{when}} konnte nicht abgeschlossen werden: {{error}}",
           "lastRunNothing": "Die letzte Ausführung {{when}} hat nichts entfernt.",
-          "lastRunFreed_one": "Die letzte Ausführung {{when}} hat 1 Arbeitsbereich entfernt und {{size}} freigegeben.",
-          "lastRunFreed_other": "Die letzte Ausführung {{when}} hat {{count}} Arbeitsbereiche entfernt und {{size}} freigegeben.",
           "lastRunRemoved_one": "Die letzte Ausführung {{when}} hat 1 Arbeitsbereich entfernt.",
           "lastRunRemoved_other": "Die letzte Ausführung {{when}} hat {{count}} Arbeitsbereiche entfernt.",
           "nextRun": "Nächste Ausführung {{when}}.",
@@ -24218,8 +24212,6 @@
         "disableIgnoredFiles": {
           "title": "Schutz für ignorierte Dateien deaktivieren?",
           "description": "Bei Projekten mit diesen Bereinigungsregeln verhindern ignorierte Dateien die automatische Bereinigung nicht mehr. Dateien wie .env und lokale Konfiguration können gelöscht werden und lassen sich nicht wiederherstellen.",
-          "matches_one": "Ohne Anheften wird {{count}} weiterer Arbeitsbereich wenige Sekunden nach dem Deaktivieren des Schutzes gelöscht.",
-          "matches_other": "Ohne Anheften werden {{count}} weitere Arbeitsbereiche wenige Sekunden nach dem Deaktivieren des Schutzes gelöscht.",
           "noMatches": "Ohne diesen Schutz würden derzeit keine weiteren Arbeitsbereiche bereinigt. Diese Einstellung wirkt sich auf künftige Bereinigungen in Projekten mit diesen Regeln aus.",
           "turnOff": "Schutz deaktivieren"
         },
@@ -26347,6 +26339,12 @@
         "provisionFailed": "Die VM wurde nicht erstellt, oder die Erstellung wurde unterbrochen. Öffne die Einstellungen, um sie zu löschen oder zu entfernen."
       },
       "suspendFailed": "VM-Arbeitsbereich konnte nicht angehalten werden"
+    },
+    "start": {
+      "title": "Was möchtest du öffnen?",
+      "description": "Wähle einen Agenten oder ein Werkzeug für dieses Projekt.",
+      "agents": "Agenten",
+      "manageAgents": "Agenten verwalten"
     }
   },
   "tabHoverCard": {

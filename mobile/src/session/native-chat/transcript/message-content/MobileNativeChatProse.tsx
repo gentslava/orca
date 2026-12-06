@@ -5,9 +5,7 @@ import { Text } from 'react-native'
 import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
 import { MobileNativeChatMarkdown } from './MobileNativeChatMarkdown'
 import { MobileMarkdownRemoteImageGate } from '../../../../components/markdown/blocks/MobileMarkdownRemoteImageGate'
-import {
-  classifyRemoteChatImageUrl
-} from '../../../../../../src/shared/native-chat/media/remote-chat-image-url'
+import { classifyRemoteChatImageUrl } from '../../../../../../src/shared/native-chat/media/remote-chat-image-url'
 import {
   isImageRefBlock,
   isTextBlock,
@@ -158,7 +156,6 @@ export function Prose({
     )
   }
   if (isImageRefBlock(block)) {
-
     return (
       <MobileNativeChatImageAttachment
         block={block}

@@ -241,7 +241,9 @@ export function WorkspaceCleanupSettingsPane({
       {applyChanges}
       <WorkspaceCleanupScheduleSection owner={owner} onChanged={activity.refreshReport} />
       <WorkspaceCleanupStorageSection owner={owner} />
-      {showActivity ? <WorkspaceCleanupActivitySection hostReport={hostReport} owner={owner} /> : null}
+      {showActivity ? (
+        <WorkspaceCleanupActivitySection hostReport={hostReport} owner={owner} />
+      ) : null}
       {changeDialog}
     </>
   )
