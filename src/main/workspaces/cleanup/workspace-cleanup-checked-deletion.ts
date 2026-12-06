@@ -154,7 +154,6 @@ export async function deleteCheckedWorkspace(args: {
     const discarding = !registrationOnly && recheck.discardLocalChanges === true
     if (discarding && !args.verifyDiscard) {
       throw new Error('Automatic discard requires a fresh inactivity and checkout check.')
-
     }
     const result = await runtime.removeManagedWorktree(selector, {
       hostId,
@@ -170,7 +169,6 @@ export async function deleteCheckedWorkspace(args: {
           }
         : {}),
       ...(registrationOnly ? { registrationOnly: true, deleteBranch: false } : {})
-
     })
     if (result.replacementCheckoutAtPath) {
       const error =

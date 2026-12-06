@@ -149,13 +149,13 @@ export const MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP = [
   ['./h/[hostId]/mcp.tsx', 49],
   ['./h/[hostId]/new-workspace.tsx', 54],
   ['./h/[hostId]/pr/[worktreeId].tsx', 55],
-  ['./h/[hostId]/review/[worktreeId].tsx', 63],
-  ['./h/[hostId]/session/[worktreeId].tsx', 83],
+  ['./h/[hostId]/review/[worktreeId].tsx', 64],
+  ['./h/[hostId]/session/[worktreeId].tsx', 84],
   ['./h/[hostId]/shared/[environmentId]/[sessionId].tsx', 92],
-  ['./h/[hostId]/shared/[environmentId]/index.tsx', 93],
-  ['./h/[hostId]/source-control/[worktreeId].tsx', 95],
-  ['./h/[hostId]/tasks.tsx', 100],
-  ['./h/_layout.tsx', 103]
+  ['./h/[hostId]/shared/[environmentId]/index.tsx', 94],
+  ['./h/[hostId]/source-control/[worktreeId].tsx', 96],
+  ['./h/[hostId]/tasks.tsx', 101],
+  ['./h/_layout.tsx', 104]
 ]
 
 const sweptScripts = MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP.map(([, scripts]) => scripts)

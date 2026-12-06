@@ -23200,7 +23200,6 @@
           "pairedScanStreamClosed": "工作區清理掃描串流已關閉"
         },
         "relativeTime": {
-          "never": "從未",
           "justNow": "剛剛",
           "minutesAgo": "{{value0}} 分鐘前",
           "hoursAgo": "{{value0}} 小時前",
@@ -23249,8 +23248,7 @@
           "notGit": "不是 Git 工作區。請改為從 Orca 中移除該專案。",
           "unreachable": "無法連線 {{host}}。重新連線後即可刪除，或將其從 Orca 中移除。",
           "mainCheckout": "無法刪除專案的主要簽出。",
-          "uncommittedFiles_other": "{{count}} 個未提交的檔案",
-          "couldntCheck": "無法檢查變更"
+          "uncommittedFiles_other": "{{count}} 個未提交的檔案"
         },
         "group": {
           "empty": "這裡沒有工作區。",
@@ -23714,7 +23712,6 @@
         "title": "工作區清理",
         "description": "移除你已用完的工作區。移除任何內容之前，Orca 會再次檢查是否有未儲存的工作。",
         "unsupportedHost": "此主機執行的 Orca 版本不支援自動清理。請更新該主機上的 Orca 以使用這些設定。",
-        "previewFailed": "無法確認此變更後哪些工作區會符合。",
         "pinFailed": "無法保留 {{name}}。",
         "rules": {
           "recommended": "推薦",
@@ -23746,8 +23743,7 @@
           "title": "保護",
           "keepIgnoredFiles": "有 Git 忽略的檔案時保留工作區",
           "keepIgnoredFilesDescription": ".env 和本機設定之類的檔案無法復原。node_modules 和建置輸出不算在內。",
-          "alwaysKeptLabel": "一律保留",
-          "alwaysKeptList": "已固定的工作區、執行中的代理程式或終端機、編輯器中未儲存的變更、未提交的變更、未推送的提交。"
+          "alwaysKeptLabel": "一律保留"
         },
         "activity": {
           "loadFailed": "無法載入活動記錄：{{error}}",
@@ -23843,7 +23839,6 @@
         "status": {
           "lastRunFailed": "上次執行（{{when}}）未能完成：{{error}}",
           "lastRunNothing": "上次執行（{{when}}）沒有移除任何工作區。",
-          "lastRunFreed_other": "上次執行（{{when}}）移除了 {{count}} 個工作區，釋放 {{size}}。",
           "lastRunRemoved_other": "上次執行（{{when}}）移除了 {{count}} 個工作區。",
           "nextRun": "下次執行：{{when}}。",
           "justNow": "剛剛",
@@ -23870,7 +23865,6 @@
         "disableIgnoredFiles": {
           "title": "不再保護 Git 忽略的檔案？",
           "description": "使用這些清理規則的專案中，Git 忽略的檔案將不再阻止自動清理。.env 和本機設定之類的檔案可能會被刪除，且無法復原。",
-          "matches_other": "若不固定，關閉保護幾秒後將額外刪除 {{count}} 個工作區。",
           "noMatches": "目前沒有額外符合的工作區。此設定會影響使用這些規則的專案日後的清理。",
           "turnOff": "關閉保護"
         },
@@ -25979,6 +25973,12 @@
         "provisionFailed": "虛擬機器未建立，或建立過程中斷。請開啟「設定」將其銷毀或移除。"
       },
       "suspendFailed": "無法暫停虛擬機器工作區"
+    },
+    "start": {
+      "title": "要開啟什麼？",
+      "description": "為此專案選擇代理或工具。",
+      "agents": "代理",
+      "manageAgents": "管理代理"
     }
   },
   "tabHoverCard": {

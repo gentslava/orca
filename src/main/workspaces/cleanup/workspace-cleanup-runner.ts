@@ -1,3 +1,4 @@
+import { createWorkspaceCleanupPreviewReader } from './workspace-cleanup-preview-flight'
 import { randomUUID } from 'node:crypto'
 import { WorkspaceCleanupScheduleClock } from './workspace-cleanup-schedule-clock'
 import {
@@ -13,12 +14,10 @@ import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import {
   getDefaultWorkspaceCleanupRules,
-  mergeWorkspaceCleanupRulesInput,
   type WorkspaceCleanupRules
 } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { errorMessage } from '../../../shared/errors/error-message'
 import type {
-  WorkspaceCleanupPreview,
   WorkspaceCleanupReport,
   WorkspaceCleanupRun,
   WorkspaceCleanupRunRow,
@@ -49,8 +48,11 @@ import {
   WorkspaceCleanupGitEvidenceReuse,
   type WorkspaceCleanupGitEvidencePass
 } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
-import { awakeMsOf, deferStartupRun, evidencePassOptions, reusesEvidence } from './workspace-cleanup-run-schedule'
-
+import {
+  evidencePassOptions,
+  readWorkspaceCleanupStartupDelay,
+  reusesEvidence
+} from './workspace-cleanup-run-schedule'
 
 const RUNNER_GIT_CAUSE = { family: 'cleanup', reason: 'cleanup-runner', cache: 'uncached' } as const
 
@@ -66,7 +68,6 @@ export class WorkspaceCleanupRunner {
   private currentRunId: string | null = null
   private reportedRunning = false
   // Every caller asking for the same rules while one evaluation runs shares it: reopened pages, several clients.
-  private readonly previews = new Map<string, Promise<WorkspaceCleanupPreview>>()
   private enabledRules = new Set<string>()
   private chatHistoryParts: ReadonlySet<string> = new Set()
   private unsubscribe: (() => void) | null = null
@@ -80,11 +81,12 @@ export class WorkspaceCleanupRunner {
     this.chatHistory = new ChatHistorySweepSchedule(deps.store, this.abort.signal)
     this.scheduleClock = new WorkspaceCleanupScheduleClock({
       readSchedule: () => deps.store.getSettings().workspaceCleanupSchedule,
-      deferStartupRun: (defer) => deferStartupRun(deps.historyDirectory, defer),
       readLastFinishedAt: () =>
         readWorkspaceCleanupScheduleFinished(deps.store, deps.historyDirectory),
+      readStartupDelay: () => readWorkspaceCleanupStartupDelay(deps.historyDirectory),
       hasWork: () => this.enabledRules.size > 0 || this.chatHistoryParts.size > 0,
       hasWorkspaceRules: () => this.enabledRules.size > 0,
+      hasBacklog: () => this.evidenceReuse.hasBacklog(),
       chatHistoryDueAt: () => this.chatHistory.hourlyDueAt(),
       run: (trigger) => this.runScheduled(trigger)
     })
@@ -115,16 +117,18 @@ export class WorkspaceCleanupRunner {
     this.abort.abort()
   }
 
-  isRunning(): boolean {
-    return this.current !== null
+  isRunning = (): boolean => this.current !== null
+
+  private async waitForFreshRun(): Promise<void> {
+    while (this.current && this.currentTrigger && reusesEvidence(this.currentTrigger)) {
+      await this.current.catch(() => undefined)
+    }
   }
 
   async runNow(
     trigger: Extract<WorkspaceCleanupRunTrigger, 'run-now' | 'cli'>
   ): Promise<WorkspaceCleanupRun> {
-    while (this.current && this.currentTrigger && reusesEvidence(this.currentTrigger)) {
-      await this.current.catch(() => undefined)
-    }
+    await this.waitForFreshRun()
     if (this.current) {
       return this.current
     }
@@ -137,9 +141,7 @@ export class WorkspaceCleanupRunner {
     id: string
     running: true
   }> {
-    while (this.current && this.currentTrigger && reusesEvidence(this.currentTrigger)) {
-      await this.current.catch(() => undefined)
-    }
+    await this.waitForFreshRun()
     if (this.current && this.currentRunId) {
       return { id: this.currentRunId, running: true }
     }
@@ -151,45 +153,18 @@ export class WorkspaceCleanupRunner {
     return { id, running: true }
   }
 
-  scheduleStatus(): WorkspaceCleanupScheduleStatus {
-    return this.scheduleClock.status()
-  }
+  scheduleStatus = (): WorkspaceCleanupScheduleStatus => this.scheduleClock.status()
 
-  async configureSchedule(
-    schedule: WorkspaceCleanupSchedule
-  ): Promise<WorkspaceCleanupScheduleStatus> {
+  async configureSchedule(schedule: WorkspaceCleanupSchedule) {
     await saveWorkspaceCleanupSchedule(this.deps.store, schedule)
     this.scheduleClock.changed()
     return this.scheduleStatus()
   }
 
-  preview(rules?: unknown): Promise<WorkspaceCleanupPreview> {
-    const effective =
-      rules !== undefined
-        ? mergeWorkspaceCleanupRulesInput(this.globalRules(), rules)
-        : this.globalRules()
-    const key = JSON.stringify(effective)
-    const shared = this.previews.get(key)
-    if (shared) {
-      return shared
-    }
-    const evaluation = this.evaluatePreview(effective)
-    this.previews.set(key, evaluation)
-    void evaluation
-      .catch(() => undefined)
-      .finally(() => {
-        if (this.previews.get(key) === evaluation) {
-          this.previews.delete(key)
-        }
-      })
-    return evaluation
-  }
-
-  private async evaluatePreview(rules: WorkspaceCleanupRules): Promise<WorkspaceCleanupPreview> {
-    const evaluatedAt = Date.now()
-    const decided = await this.evaluate(rules, evaluatedAt)
-    return { evaluatedAt, rows: decided.map(({ ref, evaluation }) => ({ ...ref, evaluation })) }
-  }
+  preview = createWorkspaceCleanupPreviewReader(
+    () => this.globalRules(),
+    (rules, at) => this.evaluate(rules, at)
+  )
 
   async report(): Promise<WorkspaceCleanupReport> {
     const runs = await readWorkspaceCleanupRunHistory(this.deps.historyDirectory)
@@ -206,9 +181,8 @@ export class WorkspaceCleanupRunner {
     }
   }
 
-  private globalRules(): WorkspaceCleanupRules {
-    return this.deps.store.getSettings().workspaceCleanupPolicy ?? getDefaultWorkspaceCleanupRules()
-  }
+  private globalRules = (): WorkspaceCleanupRules =>
+    this.deps.store.getSettings().workspaceCleanupPolicy ?? getDefaultWorkspaceCleanupRules()
 
   private async runScheduled(trigger: WorkspaceCleanupRunTrigger): Promise<void> {
     const joined = this.current
@@ -223,7 +197,6 @@ export class WorkspaceCleanupRunner {
       const id = randomUUID()
       this.currentRunId = id
       await this.track(this.execute(trigger, id), trigger)
-
     }
   }
 
