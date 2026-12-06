@@ -21,6 +21,7 @@ import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostSc
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { useWorkspaceCleanupHostRules } from './use-workspace-cleanup-host-rules'
 import { useWorkspaceCleanupHostActivity } from './use-workspace-cleanup-host-activity'
+import { WorkspaceCleanupStorageSection } from './workspace-cleanup-storage-section'
 import { WorkspaceCleanupAutomaticSection } from './workspace-cleanup-automatic-section'
 import { WorkspaceCleanupManualSection } from './workspace-cleanup-manual-section'
 import { WorkspaceCleanupActivitySection } from './workspace-cleanup-activity-section'
@@ -77,8 +78,15 @@ export function WorkspaceCleanupSettingsPane({
   )
   const rules = hostRules.state === 'ready' ? hostRules.rules : null
   const supportsBotWorkspaces = hostRules.state === 'ready' ? hostRules.supportsBotWorkspaces : true
+  const supportsHiddenExternal =
+    hostRules.state === 'ready' && hostRules.supportsHiddenExternalWorktrees
   const { hostReport, preview, cleaningUp, cleanUpNow, previewRules, adoptPreview } =
-    useWorkspaceCleanupHostActivity(owner, botRuleOnly ? null : rules, supportsBotWorkspaces)
+    useWorkspaceCleanupHostActivity(
+      owner,
+      botRuleOnly ? null : rules,
+      supportsBotWorkspaces,
+      supportsHiddenExternal
+    )
   const matches = useMemo(() => summarizeMatches(preview), [preview])
   const [pending, setPending] = useState<{
     key: WorkspaceCleanupRuleKey
@@ -177,7 +185,8 @@ export function WorkspaceCleanupSettingsPane({
     }
     const nextRules = change(latest)
     const checked =
-      request && hasEnabledWorkspaceCleanupRule(nextRules)
+      request &&
+      (hasEnabledWorkspaceCleanupRule(nextRules) || request.kind === 'include-hidden-worktrees')
         ? await previewNewRemovals(latest, nextRules, !enabling)
         : { rows: [], nextPreview: null }
     if (!mountedRef.current) {
@@ -348,7 +357,10 @@ export function WorkspaceCleanupSettingsPane({
     search.automationRuns,
     search.orchestrationWorkers
   ])
-  const showProtection = matchesSettingsSearch(query, [search.keepIgnoredFiles])
+  const showProtection = matchesSettingsSearch(query, [
+    search.keepIgnoredFiles,
+    ...(supportsHiddenExternal ? [search.includeHiddenWorktrees] : [])
+  ])
   const showActivity = matchesSettingsSearch(query, [search.activity])
 
   const ruleRows = (
@@ -403,24 +415,16 @@ export function WorkspaceCleanupSettingsPane({
       </WorkspaceCleanupAutomaticSection>
       {showProtection ? (
         <WorkspaceCleanupProtectionSection
-          keepIgnoredFiles={currentRules.keepWhen === 'any-local-files'}
+          rules={currentRules}
           disabled={busy}
-          onToggleKeepIgnoredFiles={() => {
-            const keepIgnored = currentRules.keepWhen !== 'any-local-files'
-            void applyRules(
-              (latest) => ({
-                ...latest,
-                keepWhen: keepIgnored ? 'any-local-files' : 'uncommitted'
-              }),
-              // Keeping more can only delete less; letting ignored files go asks first.
-              keepIgnored
-                ? null
-                : { kind: 'disable-ignored-files', ruleTitle: search.keepIgnoredFiles.title }
-            )
-          }}
+          supportsHiddenExternal={supportsHiddenExternal}
+          onChangeRules={applyRules}
         />
       ) : null}
-      {showActivity ? <WorkspaceCleanupActivitySection hostReport={hostReport} /> : null}
+      <WorkspaceCleanupStorageSection owner={owner} />
+      {showActivity ? (
+        <WorkspaceCleanupActivitySection hostReport={hostReport} owner={owner} />
+      ) : null}
       {changeDialog}
     </>
   )
