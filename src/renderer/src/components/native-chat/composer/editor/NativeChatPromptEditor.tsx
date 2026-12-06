@@ -1,10 +1,10 @@
 import { nativeChatCaretOnVisualEdge } from './native-chat-prompt-caret-edge'
-import { insertAgentReferences, NativeChatAgentReference } from './native-chat-agent-reference'
+import { insertAgentReferences } from './native-chat-agent-reference'
 import {
   nativeChatDraftPositions,
   hasUnsavedNativeChatComposerDraftChange
 } from '../../drafts/native-chat-composer-draft-memory'
-import { createPromptTextPositionTracking } from './native-chat-prompt-text-position'
+import { useNativeChatPromptOpeningState } from './use-native-chat-prompt-opening-state'
 import { resolveNativeChatPastedText } from '../../paste/native-chat-composer-pasted-text-references'
 import { NativeChatPastedTextScopeProvider } from './native-chat-pasted-text-state'
 import {
@@ -16,39 +16,50 @@ import { subscribeToNativeChatComposerDraft } from '../../drafts/native-chat-com
 import { closeHistory } from '@tiptap/pm/history'
 import { Slice } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { shallow } from 'zustand/shallow'
 import { EditorContent } from '@tiptap/react'
 import {
   NativeChatComposerEditorView,
   useNativeChatComposerEditor
 } from './native-chat-composer-editor-owner'
-import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import {
+  applyPromptTextChanges,
   fileReferenceContent,
   insertPromptMention,
   NativeChatFileReference,
   NativeChatImageReference,
-  nativeChatPromptPillsFor,
+  pastePromptContent,
   promptLeafText,
   promptText,
   promptTextOffset,
   promptTextPosition
 } from './native-chat-prompt-document'
 import { openingPromptContent, promptTextContent } from './native-chat-prompt-document-text'
+import { toLfPastedText } from '@/lib/clipboard/clipboard-line-endings'
 import type {
   NativeChatComposerInput,
   NativeChatPromptEditorProps
 } from './native-chat-composer-input'
 import { NativeChatImageRowProvider } from './NativeChatImageReferencePill'
+import {
+  pillLeadingSideChatCommand,
+  sideChatEnabled,
+  syncSideChatPill,
+  withSideChatPillsAsText
+} from './native-chat-side-chat-node'
+import { nativeChatPromptExtensions } from './native-chat-prompt-extensions'
 import { focusMountedNativeChatEditor, mountedEditorView } from './native-chat-mounted-editor-view'
-import { NativeChatUnkernedRunDecorations } from './native-chat-unkerned-run-decorations'
-import { NativeChatHardBreakParagraphs } from './native-chat-hard-break-paragraphs'
 
 import { useNativeChatComposerMount } from '../focus/native-chat-composer-mount'
+import { useNativeChatComposerMarkdown } from './markdown/use-native-chat-composer-markdown'
 import { useNativeChatPromptEditorHandle } from '../../native-chat-prompt-editor-handle'
 import { useAppStore } from '@/store'
+import {
+  nativeChatAddedSliceProps,
+  stripNativeChatAddedText
+} from '../controls/native-chat-hidden-characters'
 
 const NO_IMAGES: readonly string[] = []
 const NOT_COMPOSING = (): boolean => false
@@ -69,18 +80,22 @@ function NativePromptEditor({
   initialValue,
   disabled,
   placeholder,
+  sideChat = false,
   onChange,
   onSelect,
   className,
   ...events
 }: NativeChatPromptEditorProps): React.JSX.Element {
-  // Only an editor given its image row holds image chips; chat keeps images in its tray.
   const imageChips = imageRow !== undefined
-  const textPositions = useMemo(() => createPromptTextPositionTracking(), [])
-  const adopted = useRef(readNativeChatDraftSnapshot(scopeKey, initialValue))
-  const [initialContent] = useState(() =>
-    openingPromptContent(adopted.current?.document, initialValue, imageChips)
+  const { textPositions, snapshot, initialContent } = useNativeChatPromptOpeningState(
+    scopeKey,
+    initialValue,
+    imageChips
   )
+  const adopted = useRef(snapshot)
+  useLayoutEffect(() => {
+    adopted.current = snapshot
+  }, [snapshot])
   const spellcheck = useAppStore((s) => s.settings?.nativeChatComposerSpellcheck !== false)
   const claimSelection = () => {
     selection.claim()
@@ -89,30 +104,10 @@ function NativePromptEditor({
       position.pending = false
     }
   }
+  const addedSlice = useMemo(() => nativeChatAddedSliceProps(scopeKey), [scopeKey])
   const { editor, historyPaths, selection } = useNativeChatComposerEditor(scopeKey ?? '', {
     extensions: [
-      StarterKit.configure({
-        blockquote: false,
-        bold: false,
-        bulletList: false,
-        code: false,
-        codeBlock: false,
-        dropcursor: false,
-        gapcursor: false,
-        heading: false,
-        horizontalRule: false,
-        italic: false,
-        link: false,
-        listItem: false,
-        orderedList: false,
-        strike: false,
-        underline: false,
-        trailingNode: false
-      }),
-      NativeChatAgentReference,
-      ...nativeChatPromptPillsFor(imageChips),
-      NativeChatUnkernedRunDecorations,
-      NativeChatHardBreakParagraphs,
+      ...nativeChatPromptExtensions(imageChips),
       // A disabled box still says why it is disabled, as the plain text box's placeholder does.
       Placeholder.configure({
         placeholder: ({ editor }) => {
@@ -135,8 +130,13 @@ function NativePromptEditor({
         spellcheck: spellcheck ? 'true' : 'false',
         // Chromium on macOS still applies system text replacements under spellcheck=false; autocorrect=off stops them.
         ...(spellcheck ? {} : { autocorrect: 'off', autocapitalize: 'off' }),
-        class: `${className ?? ''} whitespace-pre-wrap break-words [&_p]:m-0 [&_p.is-editor-empty:only-child]:before:content-[attr(data-placeholder)] [&_p.is-editor-empty:only-child]:before:text-chat-foreground-faint [&_p.is-editor-empty:only-child]:before:float-left [&_p.is-editor-empty:only-child]:before:h-0 [&_p.is-editor-empty:only-child]:before:pointer-events-none`,
-        ...Object.fromEntries(Object.entries(events).filter(([key]) => key.startsWith('aria-')))
+        class: `${className ?? ''} whitespace-pre-wrap break-words [&_p]:m-0 [&_p.is-editor-empty:only-child]:before:content-[attr(data-placeholder)] [&_p.is-editor-empty:only-child]:before:text-chat-foreground-faint [&_p.is-editor-empty:only-child]:before:float-start [&_p.is-editor-empty:only-child]:before:h-0 [&_p.is-editor-empty:only-child]:before:pointer-events-none`,
+        // An absent value drops the attribute; ProseMirror would write "undefined".
+        ...Object.fromEntries(
+          Object.entries(events).filter(
+            ([key, value]) => key.startsWith('aria-') && value !== undefined
+          )
+        )
       },
       // Clipboard input is read as plain text, as a draft is: a bot's token in it becomes its pill.
       handlePaste: (view, event) => {
@@ -145,15 +145,20 @@ function NativePromptEditor({
         }
         const text = event.clipboardData?.getData('text/plain')
         if (text == null) {
-          return false
+          return addedSlice.settlePaste(true)
         }
-        const content = editor?.schema.nodeFromJSON(promptTextContent(text, imageChips))
+        addedSlice.settlePaste(false)
+        const content = editor?.schema.nodeFromJSON(
+          promptTextContent(stripNativeChatAddedText(scopeKey, toLfPastedText(text)), imageChips)
+        )
         if (!content) {
           return false
         }
-        view.dispatch(view.state.tr.replaceSelection(new Slice(content.content, 1, 1)))
+        pastePromptContent(view, content)
         return true
       },
+      transformPasted: addedSlice.transformPasted,
+      handleDrop: addedSlice.handleDrop,
       clipboardTextSerializer: (slice) =>
         resolveNativeChatPastedText(
           scopeKey ?? '',
@@ -181,7 +186,7 @@ function NativePromptEditor({
         writeNativeChatDraftDocument(
           scopeKey,
           promptText(current.state.doc),
-          current.getJSON(),
+          withSideChatPillsAsText(current.getJSON()),
           pastedTextFiles
         )
       }
@@ -254,6 +259,7 @@ function NativePromptEditor({
   }, [editor, scopeKey, historyPaths])
 
   useLayoutEffect(() => editor?.setEditable(!disabled, false), [disabled, editor])
+  useLayoutEffect(() => syncSideChatPill(editor, sideChat), [editor, sideChat])
 
   const input = useMemo<NativeChatComposerInput | null>(
     () =>
@@ -262,12 +268,9 @@ function NativePromptEditor({
             trackTextPosition: (offset, changed) =>
               textPositions.track(editor.state.doc, offset, changed),
             insertAgentReferences: (references) => insertAgentReferences(editor, references),
-            insertText: (text) => {
-              const content = editor.schema.nodeFromJSON(promptTextContent(text, imageChips))
-              editor.view.dispatch(
-                editor.state.tr.replaceSelection(new Slice(content.content, 1, 1))
-              )
-            },
+            // Pastes and dictation come through here; each undoes on its own.
+            insertText: (text) =>
+              pastePromptContent(editor.view, editor.schema.nodeFromJSON(promptTextContent(text, imageChips))),
             get value() {
               return promptText(editor.state.doc)
             },
@@ -283,9 +286,12 @@ function NativePromptEditor({
                 to: promptTextOffset(doc, editor.state.selection.to)
               }
               adopted.current = readNativeChatDraftSnapshot(scopeKey, value)
-              const opening = openingPromptContent(adopted.current?.document, '', imageChips)
-              if (adopted.current?.document || !value) {
-                editor.commands.setContent(opening, { emitUpdate: false })
+              const stored = adopted.current?.document
+              if (stored || !value) {
+                editor.commands.setContent(openingPromptContent(stored, '', imageChips), {
+                  emitUpdate: false
+                })
+                syncSideChatPill(editor, sideChatEnabled(editor))
                 applyPosition(previousRange)
                 return
               }
@@ -331,9 +337,7 @@ function NativePromptEditor({
             focus: () => focusMountedNativeChatEditor(editor),
             contains: (node) => mountedEditorView(editor)?.dom.contains(node) === true,
             isCaretOnVisualEdge: (edge) => nativeChatCaretOnVisualEdge(editor, edge),
-            select: () => {
-              editor.commands.selectAll()
-            },
+            select: () => editor.commands.selectAll(),
             setSelectionRange: (from, to) => {
               const { doc } = editor.state
               editor.commands.setTextSelection({
@@ -341,6 +345,7 @@ function NativePromptEditor({
                 to: promptTextPosition(doc, to ?? 0)
               })
             },
+            applyTextEdit: (edit) => applyPromptTextChanges(editor, edit),
             insertSkill: (from, to, token, path) => {
               const { doc } = editor.state
               const range = { from: promptTextPosition(doc, from), to: promptTextPosition(doc, to) }
@@ -356,6 +361,12 @@ function NativePromptEditor({
             },
             insertMention: (from, to, token, agent) =>
               insertPromptMention(editor, from, to, token, agent),
+            pillSideChatCommand: () => {
+              const tr = pillLeadingSideChatCommand(editor)
+              if (tr) {
+                editor.view.dispatch(closeHistory(tr))
+              }
+            },
             removeImageReferences: (attachmentId) => {
               const { tr } = editor.state
               editor.state.doc.descendants((node, position) => {
@@ -393,12 +404,14 @@ function NativePromptEditor({
     [editor, scopeKey, applyPosition, imageChips, textPositions]
   )
   useNativeChatPromptEditorHandle(inputRef, editor, input)
+  const languagePicker = useNativeChatComposerMarkdown(editor)
   useNativeChatComposerMount(scopeKey ?? '', input, isComposing, disabled)
 
   return (
     <NativeChatPastedTextScopeProvider value={scopeKey ?? ''}>
       <NativeChatImageRowProvider value={imageRow ?? NO_IMAGES}>
         <NativeChatComposerEditorView editor={editor} />
+        {languagePicker}
         <EditorContent
           editor={editor}
           {...events}
