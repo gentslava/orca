@@ -55,7 +55,7 @@ export function useHostWorktreeActions(args: HostWorktreeActionsArgs) {
     setOptimisticActiveWorktreeIdentity,
     setPinnedIds,
     serverWorkspaces,
-    setNewWorktreeVisible,
+    setNewWorktreeVisible: setNewWorkspace,
     setServerNotice,
     setServerWorkspaces,
     setSleptIds,
@@ -77,14 +77,8 @@ export function useHostWorktreeActions(args: HostWorktreeActionsArgs) {
     }
   }, [router])
 
-  const openNewWorktreeModal = useCallback(
-    () => setNewWorktreeVisible(true),
-    [setNewWorktreeVisible]
-  )
-  const closeNewWorktreeModal = useCallback(
-    () => setNewWorktreeVisible(false),
-    [setNewWorktreeVisible]
-  )
+  const openNewWorktreeModal = useCallback(() => setNewWorkspace(true), [setNewWorkspace])
+  const closeNewWorktreeModal = useCallback(() => setNewWorkspace(false), [setNewWorkspace])
 
   const updateLocalPins = useCallback(
     (worktreeId: string, pinned: boolean) => {
@@ -266,19 +260,14 @@ export function useHostWorktreeActions(args: HostWorktreeActionsArgs) {
       if (routeHost === null) {
         return
       }
-      const fullRow = [...state.worktrees, ...serverWorkspaces.worktrees].find(
-        (row) => getWorktreeRowIdentity(row) === getWorktreeRowIdentity(item)
-      )
-      const capture =
-        fullRow &&
-        captureMobilePersonalOpening({
-          client,
-          hostId,
-          capabilities: hostCapabilities,
-          catalog: args.projectCatalog ?? state.servedProjectSections,
-          target: fullRow,
-          rows: [...state.worktrees, ...serverWorkspaces.worktrees]
-        })
+      const capture = captureMobilePersonalOpening({
+        client,
+        hostId,
+        capabilities: hostCapabilities,
+        target: item,
+        catalog: args.projectCatalog ?? state.servedProjectSections,
+        rows: [...state.worktrees, ...serverWorkspaces.worktrees]
+      })
       const personalOpening = capture && (await capture)
       // Use an empty missing hostId: the shell refuses /h//session, whereas the string undefined would name an accepted host.
       const executionHost = routeHost ? `&executionHost=${encodeURIComponent(routeHost)}` : ''

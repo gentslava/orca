@@ -76,6 +76,12 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
             ? null
             : Object.entries(request.sessionOptions).sort(),
           request.extraAgentArgs ?? null,
+          ...(request.launchPreferences?.fastMode !== undefined
+            ? ['fastMode', request.launchPreferences.fastMode]
+            : []),
+          ...(request.launchPreferences?.serviceTier !== undefined
+            ? ['serviceTier', request.launchPreferences.serviceTier]
+            : []),
           request.startupCwd ?? null,
           ...(request.trustWorktreeId ? [request.trustWorktreeId] : []),
           request.presentation ?? null,
@@ -147,6 +153,12 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
               ? null
               : Object.entries(request.sessionOptions).sort(),
             request.extraAgentArgs ?? null,
+            ...(request.launchPreferences?.fastMode !== undefined
+              ? ['fastMode', request.launchPreferences.fastMode]
+              : []),
+            ...(request.launchPreferences?.serviceTier !== undefined
+              ? ['serviceTier', request.launchPreferences.serviceTier]
+              : []),
             startupCwd ?? null,
             ...(request.trustWorktreeId ? [request.trustWorktreeId] : []),
             request.presentation ?? null,
@@ -182,6 +194,7 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
       }
       try {
         terminal = await this.createTerminal(`id:${workspace.id}`, {
+          ...(caller.holder ? { holder: caller.holder } : {}),
           // Only the agent-session RPC reaches here: the caller's own act.
           wslUserAct: true,
           // No requested surface: the host-planned launch uses unknown.
@@ -203,6 +216,8 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
           accountEnv: request.accountEnv,
           terminalImageViewerSupported: caller.terminalImageViewerSupported,
           terminalKittyKeyboardProtocol: request.terminalKittyKeyboardProtocol,
+          terminalColorQueryReplies: request.terminalColorQueryReplies,
+          terminalViewAttributes: request.terminalViewAttributes,
           cwd: startupCwd,
           ...(request.trustWorktreeId ? { trustWorktreeId: request.trustWorktreeId } : {}),
           presentation: request.presentation ?? 'background',

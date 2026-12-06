@@ -19,6 +19,10 @@ export const UI_STATE_DISPOSITIONS = {
     item: 38,
     note: 'Non-Git project keys name the setup owner and execution host; both need the WSL host rewrite.'
   },
+  conversationPreferences: notApplicableDisposition(
+    38,
+    'Conversation preferences retain their execution-host-qualified identities.'
+  ),
   manualRepoOrder: moveDisposition(38, {
     rewriteDesktopCopy: true,
     note: "The desktop copy's hostId changes from 'local' to the WSL host."
@@ -36,6 +40,7 @@ export const UI_STATE_DISPOSITIONS = {
   acknowledgedAgentsByPaneKey: moveDisposition(38, { note: 'Pane keys are kept.' }),
   activityClearedAtByPaneKey: moveDisposition(38, { note: 'Pane keys are kept.' }),
   manuallyUnreadTurnsByPaneKey: moveDisposition(38, { note: 'Pane keys are kept.' }),
+  teammateActivityMarks: moveDisposition(38, { note: 'Pane keys are kept.' }),
   trustedOrcaHooks: notApplicableDisposition(
     40,
     'Kept by repoId, which the move keeps; wsl-moved-repo-ui-retention.ts stops the trust prune dropping it.'
@@ -90,6 +95,7 @@ export const UI_STATE_GLOBAL_FIELDS = [
   'activeView',
   'sidebarWidth',
   'sidebarOpen',
+  'sidebarView',
   'rightSidebarOpen',
   'rightSidebarTab',
   'rightSidebarExplorerView',
@@ -118,7 +124,10 @@ export const UI_STATE_GLOBAL_FIELDS = [
   'agentsHideCliCreatedWorkspaces',
   'hideBotCreatedWorkspaces',
   'botSidebarView',
+  'botsVisibleHostIds',
   'botChatFolds',
+  'botItemActivityMarks',
+  'activityMarkSeeds',
   'agentsShowChildAgents',
   'agentsCompactMode',
   'agentsShowSearch',
@@ -166,6 +175,8 @@ export const UI_STATE_GLOBAL_FIELDS = [
   'codexSharedSettingsNoticeSeen',
   'worktreeCardsUpdateNoticeSeen',
   'worktreeCardsIntroNoticeSeen',
+  'worktreeCardsV2IntroNoticeSeen',
+  'worktreeCardsMinimalDisplayIntroSeen',
   'speechModelUpdateNoticeSeen',
   'claudeDiffPanelNoticeSeen',
   'claudeAccountSignInNoticeSeen',
@@ -200,7 +211,10 @@ export const UI_STATE_GLOBAL_FIELDS = [
   'contextualToursAutoEligible',
   'osc52ClipboardDefaultOnNoticePending',
   '_antigravityStatusBarDefaultAdded',
+  '_antigravityStatusBarDefaultRestored',
   '_cursorStatusBarDefaultAdded',
+  '_copilotStatusBarDefaultAdded',
+  '_deepseekStatusBarDefaultAdded',
   '_expandedWorktreeCardPropertiesDefaulted',
   '_explorerDisplayRootMigrated',
   '_gitBlameStatusBarDefaultAdded',
