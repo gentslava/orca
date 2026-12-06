@@ -10,7 +10,6 @@ import type {
   WorkspaceCleanupAutomationRunLookup,
   WorkspaceCleanupCandidate,
   WorkspaceCleanupScanArgs,
-  WorkspaceCleanupScanError,
   WorkspaceCleanupScanResult
 } from '../../../shared/workspace-cleanup/workspace-cleanup'
 import {
@@ -18,7 +17,10 @@ import {
   listCleanupGitWorktrees
 } from './workspace-cleanup-worktree-listing'
 import type { WorkspaceCleanupGitRoute } from './workspace-cleanup-git-route'
-import { shouldScanBroadWorkspaceCleanupWorktree } from './workspace-cleanup-scan-eligibility'
+import {
+  workspaceCleanupInactivityCheck,
+  shouldScanBroadWorkspaceCleanupWorktree
+} from './workspace-cleanup-scan-eligibility'
 import {
   resolvePersistedWorkspaceCleanupActivityWorktree,
   resolveWorkspaceCleanupActivityWithTimeout,
@@ -27,8 +29,7 @@ import {
 import {
   buildWorkspaceCleanupCandidate,
   buildWorkspaceCleanupCandidateFromError,
-  createWorkspaceCleanupAutomationRunLookup,
-  isWorkspaceInactiveForCleanup
+  createWorkspaceCleanupAutomationRunLookup
 } from './workspace-cleanup-candidate'
 import { synthesizeDisconnectedSshCleanupCandidates } from './workspace-cleanup-disconnected-ssh'
 import {
@@ -41,7 +42,8 @@ import { listWorkspaceCleanupFolderWorkspaces } from './workspace-cleanup-folder
 import { createWorkspaceCleanupRepoRefs } from './workspace-cleanup-merge-evidence'
 import {
   createWorkspaceCleanupProgressEmitter,
-  type WorkspaceCleanupScanOptions
+  type WorkspaceCleanupScanOptions,
+  type WorkspaceCleanupScanRepoProgress
 } from './workspace-cleanup-progress-emitter'
 import {
   getTargetWorktreeIdsByRepo,
@@ -57,12 +59,6 @@ import {
 const WORKTREE_SCAN_CONCURRENCY = 3
 // Overlap repo scans to avoid summing SSH listing round-trip latency.
 const REPO_SCAN_CONCURRENCY = 2
-
-type WorkspaceCleanupScanRepoProgress = {
-  onWorktreesDiscovered?: (count: number) => void
-  onCandidateScanned?: (candidate: WorkspaceCleanupCandidate) => void
-  onErrors?: (errors: WorkspaceCleanupScanError[]) => void
-}
 
 export async function scanWorkspaceCleanup(
   store: RuntimeStore,
@@ -120,6 +116,7 @@ export async function scanWorkspaceCleanup(
           findAutomationRun,
           findReleasedWorker,
           getOrchestrationDb: options.getOrchestrationDb,
+          gitEvidenceReuse: options.gitEvidenceReuse,
           targetWorktreeIds: targetWorktreeIdsByRepo.get(repo.id),
           refreshTargetActivity: args.worktreeId !== undefined || args.refreshActivity === true,
           includeAllWorkspaces: args.includeAllWorkspaces === true,
@@ -151,6 +148,7 @@ async function scanRepoWorkspaces(
     findAutomationRun: WorkspaceCleanupAutomationRunLookup
     findReleasedWorker?: WorkspaceCleanupReleasedWorkerLookup
     getOrchestrationDb?: WorkspaceCleanupScanOptions['getOrchestrationDb']
+    gitEvidenceReuse?: WorkspaceCleanupScanOptions['gitEvidenceReuse']
     targetWorktreeIds?: ReadonlySet<string>
     refreshTargetActivity: boolean
     includeAllWorkspaces: boolean
@@ -177,6 +175,7 @@ async function scanRepoWorkspaces(
   } = args
   const errors: WorkspaceCleanupScanResult['errors'] = []
   const repoIsFolder = isFolderRepo(repo)
+  const isInactiveAtScan = workspaceCleanupInactivityCheck(store.getSettings(), repo, scannedAt)
   let route: WorkspaceCleanupGitRoute
   let gitWorktrees: GitWorktreeInfo[] = []
 
@@ -237,7 +236,8 @@ async function scanRepoWorkspaces(
           includeAllWorkspaces,
           repoIsFolder,
           worktree,
-          scannedAt
+          scannedAt,
+          isInactive: isInactiveAtScan
         })
       )
   // Discover all targeted/full-list rows upfront so progress does not stay near 100%.
@@ -249,6 +249,7 @@ async function scanRepoWorkspaces(
   let activityStatsUnavailable = false
   const fsActivityCache: WorkspaceCleanupFsActivityCache = new Map()
   const repoRefs = createWorkspaceCleanupRepoRefs(repo, signal)
+  const gitEvidenceReuse = args.gitEvidenceReuse?.forRepo(repo, prCache, repoRefs, signal)
   const findReleasedWorker =
     args.findReleasedWorker ??
     createWorkspaceCleanupReleasedWorkerLookup(
@@ -263,10 +264,7 @@ async function scanRepoWorkspaces(
       throwIfWorkspaceCleanupScanAborted(signal)
       // Filesystem activity protects external worktrees missing Orca stamps from deletion suggestions.
       const persistedActivityWorktree = resolvePersistedWorkspaceCleanupActivityWorktree(worktree)
-      const persistedActivityIsRecent = !isWorkspaceInactiveForCleanup(
-        persistedActivityWorktree,
-        scannedAt
-      )
+      const persistedActivityIsRecent = !isInactiveAtScan(persistedActivityWorktree)
       const worktreeWithActivity =
         activityStatsUnavailable ||
         (targetWorktreeIds ? !refreshTargetActivity : persistedActivityIsRecent)
@@ -276,11 +274,12 @@ async function scanRepoWorkspaces(
               worktree,
               () => {
                 activityStatsUnavailable = true
+                gitEvidenceReuse?.markFilesystemStalled()
               },
               signal,
               fsActivityCache
             )
-      const isInactive = isWorkspaceInactiveForCleanup(worktreeWithActivity, scannedAt)
+      const isInactive = isInactiveAtScan(worktreeWithActivity)
       if (!targetWorktreeIds && !includeAllWorkspaces && !isInactive) {
         return null
       }
@@ -297,9 +296,10 @@ async function scanRepoWorkspaces(
         skipGit: skipGitWorktreeIds.has(worktreeWithActivity.id) || !isInactive,
         forceGitCheck: Boolean(targetWorktreeIds),
         findAutomationRun,
-        releasedWorker: findReleasedWorker(worktreeWithActivity, mergedWorktrees),
+        releasedWorker: await findReleasedWorker(worktreeWithActivity, mergedWorktrees),
         signal,
-        repoRefs
+        repoRefs,
+        gitEvidenceReuse
       }).catch((error) => {
         if (error instanceof WorkspaceCleanupScanCancelledError) {
           throw error
@@ -311,9 +311,7 @@ async function scanRepoWorkspaces(
       return candidate
     }
   )
-  const candidates = candidatesWithSkipped.filter(
-    (candidate): candidate is WorkspaceCleanupCandidate => candidate !== null
-  )
+  const candidates = candidatesWithSkipped.filter((candidate) => candidate !== null)
 
   return { scannedAt, candidates, errors }
 }

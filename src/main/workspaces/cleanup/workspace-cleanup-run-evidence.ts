@@ -27,7 +27,12 @@ import type {
   ResolvedWorkspaceCleanupPolicy,
   WorkspaceCleanupRules
 } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
-import type { WorkspaceCleanupEvaluationInput } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
+import {
+  evaluateWorkspaceCleanup,
+  type WorkspaceCleanupEvaluationInput
+} from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
+import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
+import { readWorkspaceCleanupLocalFileActivity } from './workspace-cleanup-local-file-activity'
 import type { WorkspaceCleanupWorkspaceRef } from '../../../shared/workspace-cleanup/workspace-cleanup-run'
 import { shortWorkspaceCleanupBranchName } from '../../../shared/workspace-cleanup/workspace-cleanup-candidate-fields'
 import type { WorkspaceCleanupPaneAgentStates } from './workspace-cleanup-terminal-activity'
@@ -42,6 +47,7 @@ import {
   createPassBotAutomationIndex,
   type BotAutomationIndex
 } from './workspace-cleanup-bot-automation-index'
+import type { WorkspaceCleanupGitEvidencePass } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
 import {
   cleanupInputWithoutGit,
   dirtyEditorWorktreeIds,
@@ -78,7 +84,8 @@ async function scanTargets(
   runtime: OrcaRuntimeService,
   worktreeIds: string[],
   signal: AbortSignal | undefined,
-  readAutomationIndex: () => BotAutomationIndex
+  readAutomationIndex: () => BotAutomationIndex,
+  gitEvidenceReuse: WorkspaceCleanupGitEvidencePass | undefined
 ): Promise<Map<string, WorkspaceCleanupCandidate>> {
   const candidates = new Map<string, WorkspaceCleanupCandidate>()
   for (let start = 0; start < worktreeIds.length; start += WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT) {
@@ -91,7 +98,8 @@ async function scanTargets(
       {
         signal,
         getOrchestrationDb: () => runtime.getExistingOrchestrationDb(),
-        findAutomationRun: (runId) => readAutomationIndex().getRun(runId)
+        findAutomationRun: (runId) => readAutomationIndex().getRun(runId),
+        gitEvidenceReuse
       }
     )
     for (const candidate of result.candidates) {
@@ -121,6 +129,8 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
   readPairedFolderChildren?: () => Promise<PairedFolderChildren>
   /** Pass-scoped automation index reader reused across initial scan, backfill refresh, and rechecks. */
   readAutomationIndex?: () => BotAutomationIndex
+  /** Background runner pass only; removal rechecks never pass it, so they always read fresh. */
+  gitEvidenceReuse?: WorkspaceCleanupGitEvidencePass
   signal?: AbortSignal
 }): Promise<WorkspaceCleanupWorkspace[]> {
   const { store, runtime, globalRules, now, worktreeId, folderKey, signal } = args
@@ -150,7 +160,10 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
     const readPairedFolderChildren =
       args.readPairedFolderChildren ?? pairedFolderChildrenOnce(runtime)
     const loadSummaries = async () => {
-      const ps = await runtime.getWorktreePs(WORKTREE_PS_LIMIT, true, false, scopedWorktreeId)
+      const ps = await runtime.getWorktreePs(WORKTREE_PS_LIMIT, true, false, scopedWorktreeId, {
+        viewer: 'owner',
+        includeSidebarHidden: globalRules.includeHiddenExternalWorktrees
+      })
       if (ps.truncated) {
         throw new Error('Could not list every workspace on this host.')
       }
@@ -165,7 +178,7 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
       return { membership, summaries }
     }
     let { membership, summaries } = await loadSummaries()
-    let preGit = collectBotCleanupPreGitContext({
+    let preGit = await collectBotCleanupPreGitContext({
       store,
       runtime,
       summaries,
@@ -184,7 +197,7 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
         await backfillWorkspaceCleanupPRCache({ store, runtime, worktreeIds: backfillIds, signal })
         ;({ membership, summaries } = await loadSummaries())
         // Refresh orchestration snapshot and read current automation index so work started during PR backfill is never missed.
-        preGit = collectBotCleanupPreGitContext({
+        preGit = await collectBotCleanupPreGitContext({
           store,
           runtime,
           summaries,
@@ -204,7 +217,14 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
         )
       )
       .map((summary) => summary.worktreeId)
-    const candidates = await scanTargets(store, runtime, gitTargets, signal, readAutomationIndex)
+    const candidates = await scanTargets(
+      store,
+      runtime,
+      gitTargets,
+      signal,
+      readAutomationIndex,
+      args.gitEvidenceReuse
+    )
     const botCtx = await collectBotCleanupPostGitContext({
       store,
       runtime,
@@ -217,7 +237,7 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
     const dirtyEditors = dirtyEditorWorktreeIds(store, runtime)
     const scanned = new Set(gitTargets)
     const reviewAt = args.reviewNow ? args.reviewNow() : now
-    return summaries.map((summary) => {
+    const workspaces = summaries.map((summary) => {
       const repo = repos.get(summary.repoId)!
       const candidate = candidates.get(summary.worktreeId)
       const agentLive = summary.agents.some((agent) => LIVE_AGENT_STATES.has(agent.state))
@@ -266,6 +286,26 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
         localFolderKey,
         findPairedHeldFolders: membership.findPairedHeldFolders,
         readPairedFolderChildren
+      }
+    })
+    return await mapWithConcurrency(workspaces, 2, async (workspace) => {
+      const evaluation = evaluateWorkspaceCleanup(workspace.input, workspace.policy, reviewAt)
+      if (evaluation.action !== 'keep' || evaluation.cause !== 'local-activity-unknown') {
+        return workspace
+      }
+      const activity = await readWorkspaceCleanupLocalFileActivity(
+        workspace.ref.path,
+        workspace.input.git.atRiskLocalFiles,
+        signal,
+        workspace.policy.rules.keepWhen
+      )
+      return {
+        ...workspace,
+        input: {
+          ...workspace.input,
+          lastActivityAt: Math.max(workspace.input.lastActivityAt, activity ?? 0),
+          git: { ...workspace.input.git, localChangesLastActivityAt: activity }
+        }
       }
     })
   } finally {
