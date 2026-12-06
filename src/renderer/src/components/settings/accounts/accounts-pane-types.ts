@@ -16,6 +16,7 @@ import type { ProviderAccountRuntimeView } from '../../provider-accounts/provide
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import type { LocalAccountRuntime } from '../../../lib/provider-accounts/account-runtime-label'
+import type { AccountsPaneOrder } from './accounts-pane-order'
 
 export type AccountsPaneProps = {
   settings: GlobalSettings
@@ -36,6 +37,7 @@ export type AccountsPaneProps = {
 export type ProviderAccountAction =
   | 'idle'
   | 'adding'
+  | `auto-reset:${string}`
   | `reauth:${string}`
   | `remove:${string}`
   | `select:${string}`
@@ -74,6 +76,7 @@ export type ClaudeAccountActionRunner = (
 
 export type AccountsPaneSectionModel = {
   settings: GlobalSettings
+  accountOrder?: AccountsPaneOrder
   /** Host whose accounts the pane lists and mutates. */
   accountOwner: RuntimeClientTarget
   updateSettings: (updates: Partial<GlobalSettings>) => Promise<void> | void
