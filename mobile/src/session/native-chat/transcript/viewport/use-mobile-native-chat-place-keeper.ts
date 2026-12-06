@@ -86,32 +86,29 @@ export function useMobileNativeChatPlaceKeeper<S extends MobileNativeChatScrollN
         const head = mobileNativeChatRowAbove(s, DRAW_AHEAD_SCREENS * s.clientHeight)
         const from = Math.max(first, indexOf.get(head ?? '') ?? first)
         const saved = { firstKey: keys[from] ?? null, count: n - from, place: place.current }
-        if (keys[first] !== undefined) {
-          // Runs before the anchor below: appends may slide the opening tail window only until the
-          // reader takes it, and a window the reader took is released when they follow again.
-          setDrawn((current) => {
-            if (current.scope !== rowKeys.scope || current.firstKey === null || current.automatic) {
-              return {
-                scope: rowKeys.scope,
-                firstKey: keys[first]!,
-                count: n - first,
-                fromStart: first === 0,
-                detached: true
-              }
-            }
-            return current.fromStart || current.detached ? current : { ...current, detached: true }
-          })
-        }
         setBoundedScopeCacheEntry(savedPlaces, rowKeys.scope, saved, MAX_CACHED_TRANSCRIPTS)
         const drawnFrom = keys[first]
         if (drawnFrom !== undefined) {
-          // Anchor a sliding window to its first drawn row so arriving rows extend below a parked reader.
-          setDrawn((was) => {
-            const anchored =
-              was.scope === rowKeys.scope &&
-              was.firstKey !== null &&
-              (indexOf.has(was.firstKey) || indexOf.has(rowKeys.current(was.firstKey) ?? ''))
-            return anchored ? was : { scope: rowKeys.scope, firstKey: drawnFrom, count: n - first }
+          setDrawn((current) => {
+            const hasAnchor =
+              current.scope === rowKeys.scope &&
+              !current.automatic &&
+              (current.fromStart ||
+                (current.firstKey !== null &&
+                  (indexOf.has(current.firstKey) ||
+                    indexOf.has(rowKeys.current(current.firstKey) ?? ''))))
+            if (hasAnchor) {
+              return current.fromStart || current.detached
+                ? current
+                : { ...current, detached: true }
+            }
+            return {
+              scope: rowKeys.scope,
+              firstKey: drawnFrom,
+              count: n - first,
+              fromStart: first === 0,
+              detached: true
+            }
           })
         }
       } else {
