@@ -1,6 +1,6 @@
 import { useState, type PointerEvent } from 'react'
-import { colors, feedback, radii } from '../../../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../../../theme/use-mobile-color-scheme'
+import { feedback, radii } from '../../../../theme/mobile-theme'
+import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import type { MobileSessionOptionSliderTrackProps } from './MobileNativeChatSessionOptionSlider'
 
 const THUMB = 20
@@ -8,7 +8,7 @@ const THUMB = 20
 export function MobileSessionOptionSliderTrack(
   props: MobileSessionOptionSliderTrackProps
 ): React.JSX.Element {
-  useMobileColorScheme()
+  const colors = useMobileColors()
   const [preview, setPreview] = useState<number | null>(null)
   const shown = preview ?? props.value
   const clear = (): void => {

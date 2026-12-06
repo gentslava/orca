@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Text, View } from 'react-native'
-import { colors, spacing, typography } from '../../../../theme/mobile-theme'
-import { themedStyleSheet } from '../../../../theme/themed-styles'
-import { useMobileColorScheme } from '../../../../theme/use-mobile-color-scheme'
+import { spacing, typography } from '../../../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import {
   sessionOptionDispatchUnconfirmed,
@@ -14,7 +13,7 @@ import {
   nativeChatSessionChoiceShortLabel,
   nativeChatSessionOptionLabel
 } from '../../../../../../src/shared/native-chat/input/session-options/native-chat-session-option-labels'
-import { sayMobileNativeChatSessionOption as say } from './native-chat-session-option-copy'
+import { mobileNativeChatSessionOptionSay } from './native-chat-session-option-copy'
 import { SessionOptionCaption } from './MobileNativeChatSessionOptionRows'
 import { MobileSessionOptionSliderTrack } from './MobileSessionOptionSliderTrack'
 import { orderEffortLevels } from '../../../../../../src/shared/agent-session/options/view/effort-level-order'
@@ -66,8 +65,9 @@ function Slider({
   disabled: boolean
   onSetOption: (value: SessionOptionValue) => void
 }): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
+  const say = mobileNativeChatSessionOptionSay(t)
   const [preview, setPreview] = useState<number | null>(null)
   const { currentValue } = descriptor.kind
   const choices = orderEffortLevels(descriptor.kind.choices)
@@ -115,7 +115,7 @@ function Slider({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   option: { paddingHorizontal: spacing.lg },
   heading: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   label: { color: colors.textSecondary, fontSize: typography.metaSize },

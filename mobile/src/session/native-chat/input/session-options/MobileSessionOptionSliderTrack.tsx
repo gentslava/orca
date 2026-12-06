@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react'
 import { View } from 'react-native'
-import { colors, feedback, radii } from '../../../../theme/mobile-theme'
-import { themedStyleSheet } from '../../../../theme/themed-styles'
-import { useMobileColorScheme } from '../../../../theme/use-mobile-color-scheme'
+import { feedback, radii } from '../../../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import type { MobileSessionOptionSliderTrackProps } from './MobileNativeChatSessionOptionSlider'
 
 const THUMB = 20
@@ -10,7 +9,7 @@ const THUMB = 20
 export function MobileSessionOptionSliderTrack(
   props: MobileSessionOptionSliderTrackProps
 ): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   const { count, value, disabled, onPreview, onCommit } = props
   const [width, setWidth] = useState(0)
   const draft = useRef<number | null>(null)
@@ -90,7 +89,7 @@ export function MobileSessionOptionSliderTrack(
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   touchTarget: { height: 44, justifyContent: 'center' },
   disabled: { opacity: feedback.disabledOpacity },
   rail: {
