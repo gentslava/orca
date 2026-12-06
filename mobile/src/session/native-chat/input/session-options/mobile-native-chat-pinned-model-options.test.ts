@@ -1,18 +1,26 @@
 import { createElement, useState, type ReactNode } from 'react'
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer'
 import { ListRow } from '../../../../components/list/ListGroup'
-import type { SessionOptionSelectChoice } from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
+import type {
+  SessionOptionDescriptor,
+  SessionOptionSelectChoice
+} from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
 import { documentQueryClient } from '../../../../test-support/rpc-recording/react-mounting/hook-mount'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AccessibilityInfo, Platform } from 'react-native'
 
-import type { SessionOptionDescriptor } from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
 import {
   MobileNativeChatSessionOptionPickers,
   type MobileNativeChatPickerPresentation
 } from './MobileNativeChatSessionOptionPickers'
 import type { MobileNativeChatSessionOptionsController } from './use-mobile-native-chat-session-options'
 
+vi.mock('../../../../components/feedback/MobileStateView', () => ({
+  MobileNoMatchState: 'MobileNoMatchState'
+}))
+vi.mock('../../../../host-update-notice/HostUpdateNotice', () => ({
+  HostUpdateNotice: 'HostUpdateNotice'
+}))
 vi.mock('../../../../components/controls/MobileSwitch', () => ({ MobileSwitch: 'Switch' }))
 vi.mock('react-native', () => ({
   AccessibilityInfo: { announceForAccessibilityWithOptions: vi.fn() },

@@ -115,7 +115,8 @@ async function finishedStructuredWorker(
     runtime,
     worktreeId: host.deps.store.getConversation(COORDINATOR)!.location.workspaceId,
     agent: 'codex',
-    dispatchId: started.dispatch.id
+    dispatchId: started.dispatch.id,
+    person: 'owner'
   })
   db.prepareStartingWorkerAuthority({
     dispatchId: started.dispatch.id,

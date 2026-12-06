@@ -1,3 +1,4 @@
+import type { StatsHost } from './StatsHostScope'
 import { useEffect, useState } from 'react'
 import { BarChart3, Bot, Check, ChevronDown, Clock, GitPullRequest } from 'lucide-react'
 import { useAppStore } from '../../store'
@@ -115,16 +116,21 @@ function UsageAnalyticsOptionIcon({ tab }: { tab: UsageTab }): React.JSX.Element
 }
 
 export function StatsPane({
-  hostScope
-}: { hostScope?: SettingsHostScope } = {}): React.JSX.Element {
+  hostScope,
+  host
+}: { hostScope?: SettingsHostScope; host?: StatsHost } = {}): React.JSX.Element {
   return hostScope?.available === false ? (
     <SettingsHostScopeUnavailableNotice />
   ) : (
-    <OwnedStatsPane hostScope={hostScope} />
+    <OwnedStatsPane hostTarget={hostScope?.target ?? host?.target} />
   )
 }
 
-function OwnedStatsPane({ hostScope }: { hostScope?: SettingsHostScope }): React.JSX.Element {
+function OwnedStatsPane({
+  hostTarget
+}: {
+  hostTarget?: SettingsHostScope['target']
+}): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const summary = useAppStore((s) => s.statsSummary)
@@ -133,18 +139,19 @@ function OwnedStatsPane({ hostScope }: { hostScope?: SettingsHostScope }): React
   const localRateLimits = useAppStore((state) => state.rateLimits)
   const environments = useAppStore((state) => state.runtimeEnvironments)
   const selectedHost =
-    hostScope?.target.kind === 'local' && isWebClientLocation() && environments?.length === 1
+    hostTarget?.kind === 'local' && isWebClientLocation() && environments?.length === 1
       ? { kind: 'environment' as const, environmentId: environments[0].id }
-      : hostScope?.target
+      : hostTarget
   const { remoteOwner } = useOwnerUsageRateLimits(localRateLimits)
   const historyTarget = selectedHost ?? getUsageOwnerHostScope(remoteOwner)
-  const remoteHistory = historyTarget.kind === 'environment' || isWebClientLocation()
+  const historyEnvironmentId =
+    historyTarget?.kind === 'environment' ? historyTarget.environmentId : null
+  const remoteHistory = historyEnvironmentId !== null || isWebClientLocation()
   const historyOwnerLabel =
-    historyTarget.kind === 'environment'
-      ? (environments?.find((environment) => environment.id === historyTarget.environmentId)
-          ?.name ??
+    historyEnvironmentId !== null
+      ? (environments?.find((environment) => environment.id === historyEnvironmentId)?.name ??
         remoteOwner?.label ??
-        historyTarget.environmentId)
+        historyEnvironmentId)
       : t('stats.usage.localHost', 'This device')
   const [activeUsageTab, setActiveUsageTab] = useState<UsageTab>('overview')
   // Grok credits come from this computer's status bar, so a remote host has no Grok tab.
@@ -162,9 +169,13 @@ function OwnedStatsPane({ hostScope }: { hostScope?: SettingsHostScope }): React
     void fetchStatsSummary()
   }, [fetchStatsSummary])
 
+  if (!historyTarget) {
+    return <SettingsHostScopeUnavailableNotice />
+  }
+
   return (
     <div className="@container space-y-5">
-      {hostScope ? <StatsAccountQuotas hostScope={hostScope} /> : null}
+      <StatsAccountQuotas hostTarget={historyTarget} />
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-sm font-semibold text-foreground">
