@@ -1,26 +1,23 @@
+import { preflightFederatedWorkerLaunch } from '../../rpc/methods/orchestration/federation/federated-worker-launch-preflight'
 import type { FederatedWorkerStartRequest } from './federated-worker-start-request'
 import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
-  ORCHESTRATION_CONTRACT_RUNTIME_CAPABILITY,
   ORCHESTRATION_FEDERATION_CONTROL_MAIL_PROTOCOL_VERSION,
   ORCHESTRATION_FEDERATION_CONTROL_MAIL_RUNTIME_CAPABILITY,
   ORCHESTRATION_FEDERATION_LIFECYCLE_SETTLEMENT_PROTOCOL_VERSION,
   ORCHESTRATION_FEDERATION_LIFECYCLE_SETTLEMENT_RUNTIME_CAPABILITY,
-  ORCHESTRATION_FEDERATION_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_TURN_STOP_REPORTS_RUNTIME_CAPABILITY
 } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
-import { orchestrationMigrationData } from '../../../../shared/orchestration/orchestration-rpc-contract'
 import { OrchestrationError } from '../orchestration-error'
 import {
   assertWorkerLaunchPreferencesCreateTerminal,
   joinWorkerStartWarnings,
-  resolveFederatedWorkerLaunchPreferences,
   resolveFederatedWorkerLaunchReceipt
 } from '../../rpc/methods/orchestration/worker/start/launch/worker-launch-preferences'
 import { callRemoteStartWithRetryLaunchFallback } from '../../rpc/methods/orchestration/worker/start/worker-retry-launch-defaults'
 import { validateFederatedWorkerStartPlacement } from '../../rpc/methods/orchestration/worker/start/launch/worker-start-validation'
 import { resolveFederatedWorkerStartBudgets } from '../../rpc/methods/orchestration/worker/start/launch/worker-start-budgets'
-import { resolveDispatchCreator } from '../../rpc/methods/orchestration/runs/dispatch-creator'
+import { startingDispatchCreator } from '../../rpc/methods/orchestration/runs/dispatch-creator'
 import {
   isReadyRemoteFederatedWorkerStartReceipt,
   parseRemoteFederatedWorkerStartReceipt
@@ -28,6 +25,7 @@ import {
 import { isWorkerStartTimeoutWithinTimerLimit } from '../../../../shared/orchestration/orchestration-timing-budgets'
 import {
   federatedFailedReceipt,
+  federatedFailedStartReason,
   federatedUnknownReceipt,
   isKnownRemoteStartFailure
 } from './federated-worker-start-receipts'
@@ -79,24 +77,14 @@ export async function startFederatedWorker(args: FederatedWorkerStartRequest): P
     undefined,
     pairingFence
   )) as RuntimeStatus
-  if (!status.capabilities?.includes(ORCHESTRATION_CONTRACT_RUNTIME_CAPABILITY)) {
-    throw new OrchestrationError(
-      'orchestration_migration_required',
-      `Connected server ${server.name} does not support the current orchestration contract. No effects were applied.`,
-      orchestrationMigrationData('runtime_capability_missing')
-    )
-  }
-  if (!status.capabilities?.includes(ORCHESTRATION_FEDERATION_RUNTIME_CAPABILITY)) {
-    throw new OrchestrationError(
-      'capability_unsupported',
-      `Connected server ${server.name} does not support orchestration federation.`
-    )
-  }
-  const launchPlan = resolveFederatedWorkerLaunchPreferences({
+  const launchPlan = await preflightFederatedWorkerLaunch({
     params,
+    runtime,
+    server,
+    status,
+    worktree,
     createsWorktree,
-    capabilities: status.capabilities,
-    serverName: server.name
+    preflightTimeoutMs: budgets.preflightTimeoutMs
   })
   const { requestedLaunch } = launchPlan
   const childParent = createMode
@@ -124,7 +112,7 @@ export async function startFederatedWorker(args: FederatedWorkerStartRequest): P
   const creationSetupSource = params.setup ? 'explicit_request' : 'orchestration_default'
   const runId = args.bindRunId()
   const started = db.createStartingWorkerDispatch({
-    creator: resolveDispatchCreator(runtime, params.from, args.callerSession),
+    creator: startingDispatchCreator(runtime, params.from, args.callerSession, args.callerScope),
     maxDepth: runtime.getNestedWorkerMaxDepth(),
     taskId: task?.id,
     taskSpec: params.spec,
@@ -177,7 +165,9 @@ export async function startFederatedWorker(args: FederatedWorkerStartRequest): P
   try {
     const called = await callRemoteStartWithRetryLaunchFallback({
       ...launchPlan,
-      inherited: params.inheritedLaunchPreferences,
+      requestedLaunch,
+      inherited: params.inheritedLaunchPreferences && !params.role && params.fastMode === undefined,
+      retryWorktree: { ...params, effectsApplied: true },
       onFallback: (dropped) => {
         launch = dropped.requestedLaunch
         warning = joinWorkerStartWarnings(dropped.warning, childWarning)
@@ -207,8 +197,10 @@ export async function startFederatedWorker(args: FederatedWorkerStartRequest): P
             setupSource: createsWorktree ? creationSetupSource : undefined,
             terminal: params.terminal,
             agent: params.agent,
+            role: params.role,
             model,
             effort,
+            fastMode: params.fastMode,
             timeoutMs: budgets.readinessTimeoutMs,
             devMode: params.devMode
           },
@@ -225,13 +217,15 @@ export async function startFederatedWorker(args: FederatedWorkerStartRequest): P
       )
     }
     recordWorkerLaunchObservation(db, started.dispatch.id, remote.launch)
+    if (isReadyRemoteFederatedWorkerStartReceipt(remote)) {
+      recordReadyFederatedDispatch(db, started.dispatch.id, remote)
+    }
     launch = resolveFederatedWorkerLaunchReceipt(
       remote.launch,
       called.requestedLaunch,
       remote.state === 'ready'
     )
     if (isReadyRemoteFederatedWorkerStartReceipt(remote)) {
-      recordReadyFederatedDispatch(db, started.dispatch.id, remote)
       const readyWorker = db.markWorkerDispatchReady(started.dispatch.id)
       runtime.ensureOrchestrationFederationRelay(runId)
       const reportsTurnStops = status.capabilities?.includes(
@@ -274,7 +268,7 @@ export async function startFederatedWorker(args: FederatedWorkerStartRequest): P
       const worker = db.failWorkerStart(
         started.dispatch.id,
         remote.failedStage ?? 'remote_attach',
-        remote.lastError ?? `The worker server returned ${remote.state}.`
+        federatedFailedStartReason(params, remote)
       )
       reportFailedWorkerStart(db, worker, notifyArrival)
       return federatedFailedReceipt(worker, { runId, taskId: taskForRemote.id }, server, {
