@@ -7,6 +7,8 @@ import { createMobileRpcSurfaceRuntime } from './runtime-rpc-mobile-method-allow
 import { connectPhone } from '../../mobile-desktop-relay/mobile-desktop-relay-phone.test-fixture'
 
 it('lets a paired phone read the project name on its workspace host', async () => {
+  // Keep the cold RPC module import outside the phone's reply wait.
+  await import('../methods/projects/repo')
   const path = mkdtempSync(join(tmpdir(), 'orca-mobile-project-name-'))
   const { runtime } = createMobileRpcSurfaceRuntime()
   Object.assign(runtime, {
