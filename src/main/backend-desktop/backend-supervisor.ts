@@ -1,13 +1,12 @@
 import { app, ipcMain, MessageChannelMain, utilityProcess, type WebContents } from 'electron'
 import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
-import { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
+import type { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
 import {
   BACKEND_PORT_REQUEST,
   BACKEND_UTILITY_PROCESS_NAME,
   type AutomationUsageClient,
   type BackendConnectionPurpose
 } from '../../shared/backend/backend-service-contract'
-import { backendMessagePort } from '../backend/backend-message-port'
 import {
   currentWorkerEntryLayout,
   resolveWorkerThreadEntryPath
@@ -15,17 +14,24 @@ import {
 import { ManagedOrcadEventWindow } from '../managed-server/lifecycle/orcad-managed-event-window'
 import { ORCAD_SHUTDOWN_DEADLINE_MS } from '../orcad/host-lifecycle/managed-stop/orcad-stop-deadlines'
 import {
-  createBackendDesktopCapabilities,
-  admitBackendPortRequest,
-  deliverBackendDocumentPort,
-  trackBackendDocument,
-  notifyBackendDocuments,
-  type BackendDocument
+  BackendIdleStopTimer,
+  createBackendControlRpc,
+  isBackendReadyMessage,
+  stopBackendUtilityChild,
+  terminateBackendChild,
+  type BackendChildMessage,
+  type BackendSupervisorOptions
 } from './backend-desktop-capabilities'
+import { BackendDocumentPortBroker } from './backend-document-port-broker'
 import type { UsageWorktreeSource } from '../usage/worktree-attribution/usage-worktree-metadata'
 
 export { captureBackendBootstrap } from './backend-bootstrap'
 import { capturedBootstrap, sendBackendBootstrap } from './backend-bootstrap'
+
+export {
+  BACKEND_RPC_STALL_TIMEOUT_MS,
+  type BackendSupervisorOptions
+} from './backend-desktop-capabilities'
 
 export class BackendSupervisor {
   private child: ReturnType<typeof utilityProcess.fork> | null = null
@@ -37,66 +43,56 @@ export class BackendSupervisor {
   private restartTimer: ReturnType<typeof setTimeout> | undefined
   private readonly failures = new ManagedOrcadEventWindow(10 * 60_000, Date.now)
   private incarnation: string | undefined
-  private readonly documents = new Map<number, BackendDocument>()
+  private readonly documents: BackendDocumentPortBroker
+  private readonly idleStop = new BackendIdleStopTimer()
+  private readonly idleRetired = new WeakSet<ReturnType<typeof utilityProcess.fork>>()
+  private activeControlCalls = 0
   private stopping?: Promise<void>
 
   private readonly retireRenderer = (_event: unknown, contents: WebContents): void =>
-    this.documents.get(contents.id)?.retire()
+    this.documents.retireContents(contents.id)
 
-  constructor(private readonly store: UsageWorktreeSource) {
+  constructor(
+    private readonly store: UsageWorktreeSource,
+    private readonly options?: BackendSupervisorOptions
+  ) {
     if (!capturedBootstrap) {
       throw new Error('Backend paths were not captured during preflight.')
     }
+    this.documents = new BackendDocumentPortBroker({
+      isDesiredRunning: () => this.desiredRunning,
+      onActivity: () => this.idleStop.clear(),
+      onDocumentRetired: (id) => {
+        this.child?.postMessage({ type: 'retire', document: id })
+        this.scheduleIdleStopIfUnused()
+      },
+      acquireReady: (admittedPurpose) => ({
+        ready: admittedPurpose === 'recovery' ? this.ready : this.ensureReady(true),
+        child: this.child
+      }),
+      getCurrentChild: () => this.child,
+      getIncarnation: () => this.incarnation
+    })
     app.on('render-process-gone', this.retireRenderer)
-    ipcMain.handle(
-      BACKEND_PORT_REQUEST,
-      async (event, token: unknown, purpose: unknown = 'demand') => {
-        const admitted = admitBackendPortRequest(event, token, purpose)
-        const { sender, senderFrame, role } = admitted
-        const document = trackBackendDocument(
-          this.documents,
-          sender,
-          senderFrame,
-          { token: admitted.token, role },
-          (id) => this.child?.postMessage({ type: 'retire', document: id })
-        )
-        if (!this.desiredRunning) {
-          throw new Error('Orca is shutting down.')
-        }
-        const ready = admitted.purpose === 'recovery' ? this.ready : this.ensureReady(true)
-        const child = this.child
-        if (!ready) {
-          throw new Error('Usage is unavailable. Try refreshing the usage view.')
-        }
-        await ready
-        const incarnation = this.incarnation
-        if (
-          this.documents.get(sender.id) !== document ||
-          !this.desiredRunning ||
-          !child ||
-          this.child !== child ||
-          !incarnation ||
-          sender.isDestroyed() ||
-          sender.mainFrame !== senderFrame
-        ) {
-          throw new Error('The document was replaced before Orca connected.')
-        }
-        deliverBackendDocumentPort(child, document, incarnation)
-        return document.token
-      }
+    ipcMain.handle(BACKEND_PORT_REQUEST, (event, token: unknown, purpose: unknown = 'demand') =>
+      this.documents.handlePortRequest(event, token, purpose)
     )
-    void this.ensureReady(false).catch(() => {})
+    // Start the usage utility process on first demand (BACKEND_PORT_REQUEST or callControl)
+    // rather than eagerly at launch, saving ~28 MiB physical footprint when Usage is unused.
   }
 
   automationClient(provider: 'claudeUsage' | 'codexUsage'): AutomationUsageClient {
     return {
-      getAutomationRunUsage: async (input) => {
+      getAutomationRunUsage: async (input) =>
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The private usage service returns its typed automation result for this provider method.
-        return (await this.invokeUsage(`${provider}:getAutomationRunUsage`, input)) as Awaited<
+        (await this.callControl(`${provider}:getAutomationRunUsage`, input)) as Awaited<
           ReturnType<AutomationUsageClient['getAutomationRunUsage']>
         >
-      }
     }
+  }
+
+  callControl(method: string, params: unknown): Promise<unknown> {
+    return this.invokeUsage(method, params)
   }
 
   async invokeUsage(
@@ -104,43 +100,92 @@ export class BackendSupervisor {
     params: unknown,
     purpose?: BackendConnectionPurpose
   ): Promise<unknown> {
-    const ready = purpose === 'recovery' ? this.ready : this.ensureReady(true)
-    const control = this.control
-    if (!ready) {
-      throw new Error('Usage is unavailable. Try refreshing the usage view.')
+    this.idleStop.clear()
+    this.activeControlCalls += 1
+    try {
+      const ready = purpose === 'recovery' ? this.ready : this.ensureReady(true)
+      if (!ready) {
+        throw new Error('Usage is unavailable. Try refreshing the usage view.')
+      }
+      const control = this.control
+      await ready
+      if (!this.desiredRunning || !control || this.control !== control) {
+        throw new Error('Usage disconnected. Try again after it reconnects.')
+      }
+      return await control.call(method, params)
+    } finally {
+      this.activeControlCalls -= 1
+      this.scheduleIdleStopIfUnused()
     }
-    await ready
-    if (!this.desiredRunning || !control || this.control !== control) {
-      throw new Error('Usage disconnected. Try again after it reconnects.')
+  }
+
+  private clearChildState(): void {
+    this.child = null
+    this.control = null
+    this.incarnation = undefined
+    this.ready = null
+    this.disposeFailedStartup = undefined
+  }
+
+  private isUnused(): boolean {
+    return (
+      this.child !== null &&
+      this.desiredRunning &&
+      this.documents.size === 0 &&
+      this.activeControlCalls === 0
+    )
+  }
+
+  private scheduleIdleStopIfUnused(): void {
+    if (!this.isUnused()) {
+      return
     }
-    return control.call(method, params)
+    this.idleStop.schedule(() => {
+      if (this.isUnused() && this.child) {
+        const { child, control } = this
+        this.idleRetired.add(child)
+        this.clearChildState()
+        terminateBackendChild(child, control)
+      }
+    })
   }
 
   stop(): Promise<void> {
     this.stopping ??= (async () => {
       this.desiredRunning = false
+      this.idleStop.clear()
       app.off('render-process-gone', this.retireRenderer)
       clearTimeout(this.restartTimer)
       this.restartTimer = undefined
       const child = this.child
-      for (const document of this.documents.values()) {
-        document.retire()
-      }
+      this.documents.retireAll()
       ipcMain.removeHandler(BACKEND_PORT_REQUEST)
-      if (!child) {
-        return
-      }
-      const exited = this.exited
-      const deadline = setTimeout(() => {
-        if (this.child === child) {
-          child.kill()
-        }
-      }, ORCAD_SHUTDOWN_DEADLINE_MS + 1_000)
-      this.control?.close()
-      await exited
-      clearTimeout(deadline)
+      await stopBackendUtilityChild({
+        child,
+        control: this.control,
+        exited: this.exited,
+        isCurrentChild: (candidate) => this.child === candidate,
+        deadlineMs: ORCAD_SHUTDOWN_DEADLINE_MS + 1_000
+      })
     })()
     return this.stopping
+  }
+
+  private scheduleRestart(): void {
+    const recentFailures = this.failures.recent('backend').length
+    if (!this.desiredRunning || this.documents.size === 0 || recentFailures >= 3) {
+      return
+    }
+    const restartTimer = setTimeout(
+      () => {
+        if (this.restartTimer === restartTimer) {
+          this.restartTimer = undefined
+          void this.ensureReady(false).catch(() => {})
+        }
+      },
+      250 * 2 ** recentFailures
+    )
+    this.restartTimer = restartTimer
   }
 
   private async ensureReady(explicit: boolean): Promise<void> {
@@ -171,11 +216,11 @@ export class BackendSupervisor {
       stdio: ['ignore', 'ignore', 'pipe']
     })
     this.child = child
-    this.control = new BackendPortRpc(
-      backendMessagePort(port1),
-      'desktop',
-      createBackendDesktopCapabilities(this.store)
-    )
+    this.control = createBackendControlRpc(port1, this.store, this.options, () => {
+      if (this.child === child && this.desiredRunning) {
+        terminateBackendChild(child, this.control)
+      }
+    })
     let childPid = child.pid
     child.once('spawn', () => {
       childPid = child.pid
@@ -201,50 +246,29 @@ export class BackendSupervisor {
           this.disposeFailedStartup = () => {
             disposed = true
             const control = this.control
-            this.child = null
-            this.control = null
-            this.incarnation = undefined
-            this.ready = null
-            this.disposeFailedStartup = undefined
+            this.clearChildState()
             clearTimeout(startupDeadline)
-            control?.close()
-            try {
-              child.kill()
-            } catch {}
+            terminateBackendChild(child, control)
           }
         }
         reject(error)
       }
-      child.on(
-        'message',
-        (message: {
-          type?: string
-          protocol?: number
-          capabilities?: string[]
-          incarnation?: string
-        }) => {
-          if (this.child !== child || settled || !this.desiredRunning) {
-            return
-          }
-          if (
-            message.type === 'ready' &&
-            message.protocol === 1 &&
-            message.capabilities?.includes('usage') &&
-            typeof message.incarnation === 'string'
-          ) {
-            incarnation = message.incarnation
-            this.incarnation = incarnation
-            settled = true
-            clearTimeout(startupDeadline)
-            resolve()
-            notifyBackendDocuments(this.documents, true, false)
-          }
-          if (message.type === 'failed') {
-            failed(new Error('Usage could not start. Try refreshing the usage view.'))
-            child.kill()
-          }
+      child.on('message', (message: BackendChildMessage) => {
+        if (this.child !== child || settled || !this.desiredRunning) {
+          return
         }
-      )
+        if (isBackendReadyMessage(message)) {
+          incarnation = message.incarnation
+          this.incarnation = incarnation
+          settled = true
+          clearTimeout(startupDeadline)
+          resolve()
+          this.documents.notifyConnectionChanged(true)
+        } else if (message.type === 'failed') {
+          failed(new Error('Usage could not start. Try refreshing the usage view.'))
+          child.kill()
+        }
+      })
     })
     this.ready = ready
     const startupDeadline = setTimeout(() => {
@@ -256,45 +280,29 @@ export class BackendSupervisor {
     child.stderr?.on('data', (chunk: Buffer) =>
       console.warn(`[backend] ${chunk.toString().slice(0, 16_384)}`)
     )
-    child.on('error', () => {
+    child.on('error', () =>
       failed(new Error('Usage could not start. Try refreshing the usage view.'))
-    })
+    )
     child.once('exit', (code) => {
       recordDurableCrashBreadcrumb('backend_process_exited', {
         pid: childPid ?? null,
         incarnation: incarnation ?? null,
         exitCode: code,
-        expected: disposed || !this.desiredRunning
+        expected: disposed || this.idleRetired.has(child) || !this.desiredRunning
       })
       clearTimeout(startupDeadline)
       failed(new Error('Usage disconnected. Try again after it reconnects.'))
       if (this.child === child) {
         this.control?.close()
-        this.control = null
-        this.child = null
-        this.incarnation = undefined
-        this.ready = null
-        this.disposeFailedStartup = undefined
+        this.clearChildState()
         if (this.desiredRunning) {
           this.failures.record('backend')
         }
-        const deaths = this.failures.recent('backend').length
-        notifyBackendDocuments(this.documents, false, this.desiredRunning && deaths >= 3)
-        if (this.desiredRunning) {
-          if (deaths < 3) {
-            const restartTimer = setTimeout(
-              () => {
-                if (this.restartTimer !== restartTimer) {
-                  return
-                }
-                this.restartTimer = undefined
-                void this.ensureReady(false).catch(() => {})
-              },
-              250 * 2 ** deaths
-            )
-            this.restartTimer = restartTimer
-          }
-        }
+        this.documents.notifyConnectionChanged(
+          false,
+          this.desiredRunning && this.failures.recent('backend').length >= 3
+        )
+        this.scheduleRestart()
       }
       settleExit()
     })

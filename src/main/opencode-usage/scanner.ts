@@ -1,3 +1,4 @@
+import { dirname } from 'node:path'
 import { yieldToEventLoop } from '../../shared/concurrency/event-loop-yield'
 import Database from '../sqlite/sync-database'
 import { createUsageEventAggregation } from '../usage/rollups/usage-event-aggregation'
@@ -59,7 +60,12 @@ const openCodeUsageAggregation = createUsageEventAggregation<
         (target.cacheWriteInputTokens ?? 0) + (source.cacheWriteInputTokens ?? 0)
     }
   },
-  cloneSessionForMerge: (session) => structuredClone(session)
+  cloneSessionForMerge: (session) => ({
+    ...session,
+    locationBreakdown: session.locationBreakdown.map((location) => ({ ...location })),
+    modelBreakdown: session.modelBreakdown.map((model) => ({ ...model })),
+    locationModelBreakdown: session.locationModelBreakdown.map((entry) => ({ ...entry }))
+  })
 })
 
 const { finalizeSessions, mergeSessions, mergeDailyAggregates, sortDailyAggregates } =
@@ -126,7 +132,7 @@ export async function scanOpenCodeUsageDatabases(
   worktrees: OpenCodeUsageWorktreeRef[],
   previousProcessedDatabases: OpenCodeUsagePersistedDatabase[],
   onFilesScanned?: (count: number) => void,
-  accountRoots: UsageAccountRoot[] = [],
+  accountSources: readonly (UsageAccountRoot | string)[] = [],
   reuseProjections = true,
   accountAttributionAvailable = true
 ): Promise<{
@@ -134,14 +140,16 @@ export async function scanOpenCodeUsageDatabases(
   sessions: OpenCodeUsageSession[]
   dailyAggregates: OpenCodeUsageDailyAggregate[]
 }> {
-  const dbPaths = [
-    ...new Set([
-      ...(await listOpenCodeDatabases()),
-      ...(
-        await Promise.all(accountRoots.map((root) => listOpenCodeDatabasesInDirectory(root.path)))
-      ).flat()
-    ])
-  ].sort()
+  const accountRoots = accountSources.filter(
+    (root): root is UsageAccountRoot => typeof root !== 'string'
+  )
+  const discovered = await Promise.all([
+    listOpenCodeDatabases(),
+    ...accountSources.map((root) =>
+      listOpenCodeDatabasesInDirectory(typeof root === 'string' ? root : root.path)
+    )
+  ])
+  const dbPaths = [...new Set(discovered.flat())].sort()
   const previousByPath = new Map(
     previousProcessedDatabases.map((database) => [database.path, database])
   )
@@ -191,14 +199,17 @@ export async function scanOpenCodeUsageDatabases(
   }
 
   // A returning live database must reclaim sticky backup ownership; backups owning nothing
-  // need no reparse when live data changes.
+  // need no reparse when live data changes. Backups sit beside their live database, so a
+  // change in another store (a managed account) must not reparse this one.
   const demotedReusePaths: string[] = []
   for (const [dbPath, reused] of reusedByPath) {
     if ((reused.ownedSessionIds?.length ?? 0) === 0) {
       continue
     }
+    const directory = dirname(dbPath)
     const higherPriorityParsing = pathsToParse.some(
-      (candidate) => compareOpenCodeClaimPriority(candidate, dbPath) < 0
+      (candidate) =>
+        dirname(candidate) === directory && compareOpenCodeClaimPriority(candidate, dbPath) < 0
     )
     if (higherPriorityParsing) {
       demotedReusePaths.push(dbPath)
