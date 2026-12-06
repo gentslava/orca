@@ -43,7 +43,7 @@ import {
   buildProjectSections,
   getProjectGroupingForRepo
 } from '../../../../src/shared/sidebar-list/sections/project-section-grouping'
-import { translate } from '../../i18n/mobile-i18n'
+import type { Translate } from '../../i18n/mobile-i18n'
 import {
   indexHiddenProjects,
   isRepoHidden,
@@ -51,6 +51,8 @@ import {
 } from '../../../../src/shared/project/catalog/hidden-projects'
 import { filterWorktrees, isPhoneRowInHiddenProject } from './workspace-row-filtering'
 import { buildSectionRepoMap } from './section-repo-map'
+import { withoutUnlistedHostPlaceholders } from '../project-sections/projects-listed-elsewhere'
+import { translateWorkspaceStatusLabel } from './workspace-status-label'
 import { keepHiddenRowsBelowFolders } from '../../../../src/shared/sidebar-list/folders/folder-workspace-occurrences'
 import {
   placeInProjectGroupTree,
@@ -88,6 +90,7 @@ export function isWorktreePinned(w: Worktree, localPins: Set<string>): boolean {
 }
 
 export function buildMobileWorkspacePlan(
+  t: Translate,
   worktrees: Worktree[],
   sortMode: WorkspaceSortBy,
   filters: FilterState,
@@ -102,12 +105,12 @@ export function buildMobileWorkspacePlan(
   lineageStores?: Parameters<typeof getMobileWorkspaceLineageChildren>[1]
 ) {
   const groupLabels = {
-    pinned: translate('worktree.workspaceListSections.pinned', 'Pinned'),
-    all: translate('worktree.workspaceListSections.all', 'All'),
-    done: translate('worktree.workspaceListSections.done', 'Done'),
-    'in-review': translate('worktree.workspaceListSections.inReview', 'In review'),
-    'in-progress': translate('worktree.workspaceListSections.inProgress', 'In progress'),
-    closed: translate('worktree.workspaceListSections.closed', 'Closed')
+    pinned: t('worktree.workspaceListSections.pinned', 'Pinned'),
+    all: t('worktree.workspaceListSections.all', 'All'),
+    done: t('worktree.workspaceListSections.done', 'Done'),
+    'in-review': t('worktree.workspaceListSections.inReview', 'In review'),
+    'in-progress': t('worktree.workspaceListSections.inProgress', 'In progress'),
+    closed: t('worktree.workspaceListSections.closed', 'Closed')
   }
   const hiddenProjects = indexHiddenProjects(projectCatalog.repos, LOCAL_EXECUTION_HOST_ID)
   const listedFilterIds = withoutHiddenFilterRepoIds(filters.filterRepoIds, hiddenProjects)
@@ -133,7 +136,7 @@ export function buildMobileWorkspacePlan(
     identityOf: getWorktreeRowIdentity,
     isHidden: isHiddenRow
   })
-  const repoMap = buildSectionRepoMap(projectCatalog.repos, worktrees)
+  const repoMap = buildSectionRepoMap(projectCatalog.repos, worktrees, t)
   const projectIndex = buildProjectGroupingIndex(projectCatalog.grouping ?? undefined)
   let groupTreePlacements = new Map<string, GroupTreePlacement>()
   const occurrencePlan = buildWorktreeOccurrencePlan({
@@ -166,15 +169,19 @@ export function buildMobileWorkspacePlan(
         )
         const representedRepoIds = new Set(worktrees.map((w) => w.repoId))
         const query = search.trim().toLowerCase()
-        const placeholderRepoIds = projectCatalog.repos
-          .filter(
+        const placeholderRepoIds = withoutUnlistedHostPlaceholders(
+          projectCatalog.repos.filter(
             (repo) =>
               !representedRepoIds.has(repo.id) &&
               !isRepoHidden(repo) &&
               (listedFilterIds.length === 0 || listedFilterIds.includes(repo.id)) &&
               (!query || repo.displayName.toLowerCase().includes(query))
-          )
-          .map((repo) => repo.id)
+          ),
+          folderLane.projectRows,
+          (w) => folderLane.groupingRootOf(w).repoId,
+          projectCatalog.unlistedHostIds,
+          (repoId) => getProjectGroupingForRepo(repoId, repoMap, projectIndex).key
+        ).map((repo) => repo.id)
         const projectSections = buildProjectSections({
           items: folderLane.projectRows,
           repoIdOf: (w) => w.repoId,
@@ -204,7 +211,7 @@ export function buildMobileWorkspacePlan(
           entries: projectSections,
           catalog: projectCatalog,
           folderRowsByGroupId: folderLane.folderRowsByGroupId,
-          narrowed: query.length > 0,
+          narrowed: query.length > 0 || listedFilterIds.length > 0,
           projectSection,
           groupSection: (key, title, rows) =>
             makeSection(key, title, withFolderWorkspacesLast(rows))
@@ -229,8 +236,7 @@ export function buildMobileWorkspacePlan(
             sections.push(
               makeSection(
                 getWorkspaceStatusGroupKey(status.id),
-                // Status names are the host's (user-editable) labels, as on desktop.
-                status.label,
+                translateWorkspaceStatusLabel(status, t),
                 withFolderWorkspacesLast(items)
               )
             )
@@ -288,5 +294,5 @@ export function buildMobileWorkspacePlan(
 }
 
 export function buildSections(...args: Parameters<typeof buildMobileWorkspacePlan>): Section[] {
-  return buildMobileWorkspacePlan(...args).render(args[8] ?? new Set())
+  return buildMobileWorkspacePlan(...args).render(args[9] ?? new Set())
 }
