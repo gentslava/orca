@@ -3,7 +3,7 @@ import { useStructuredAgentSessionOptionStamp } from '../../status/structured-ag
 
 import { renderHook } from '@testing-library/react'
 import { vi, type Mock } from 'vitest'
-import type { RuntimeClientTarget } from '../../../../../../../shared/runtime-client-target'
+import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type * as LaunchOptions from '@/lib/agent-session/launch/structured-agent-session-launch-options'
 import type * as HostCapability from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import type { SelectionOutcome } from '../../../../../../../shared/agent-session/options/selection/structured-agent-session-selection-operations'
@@ -190,6 +190,7 @@ function mutateWith(reply: MutateCall): {
 }
 
 type RenderProps = {
+  isWorking?: boolean
   sessionId?: string
   transportEnabled: boolean
   fence: number | null
@@ -235,6 +236,7 @@ function renderOptions(initial: RenderProps, mutate: StructuredAgentSessionMutat
         sessionId: props.sessionId ?? 'session-1',
         target: props.paired ? PAIRED_TARGET : LOCAL_TARGET,
         transportEnabled: props.transportEnabled,
+        isWorking: props.isWorking,
         isVisible: !props.hidden,
         providerVisible: props.transportEnabled && !props.hidden,
         ...(props.providerStarting ? { providerStarting: true } : {}),

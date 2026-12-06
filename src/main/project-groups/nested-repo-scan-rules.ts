@@ -1,4 +1,4 @@
-import type { NestedRepoScanOptions } from '../../shared/project-group-types'
+import type { NestedRepoScanOptions } from '../../shared/project/groups/project-group-types'
 
 export type NestedRepoDirectoryEntry = {
   name: string
@@ -76,7 +76,7 @@ export function normalizeNestedRepoScanOptions(options: unknown): NormalizedNest
   }
 }
 
-function shouldSkipDirectory(name: string, depth: number): boolean {
+export function shouldSkipNestedRepoDirectory(name: string, depth: number): boolean {
   if (VCS_METADATA_DIRS.has(name)) {
     return true
   }
@@ -225,7 +225,7 @@ export function isIgnoredNestedRepoDirectory(
       ignored = !rule.negate
     }
   }
-  return ignored || shouldSkipDirectory(name, segments.length - 1)
+  return ignored || shouldSkipNestedRepoDirectory(name, segments.length - 1)
 }
 
 export async function readNestedRepoGitignoreRules(args: {

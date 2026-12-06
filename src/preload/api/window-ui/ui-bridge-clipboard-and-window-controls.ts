@@ -1,3 +1,4 @@
+import { sleepingMailUiApi } from './ui-sleeping-mail-api'
 import type { AgentSessionAttachmentClipboardTarget } from '../../../shared/agent-session/agent-session-attachments'
 import { ipcRenderer, webFrame } from 'electron'
 import {
@@ -6,18 +7,32 @@ import {
   plainTextContextMenuTargetChannel,
   type RichMarkdownContextMenuCommandPayload,
   type RichMarkdownContextMenuTableTarget
-} from '../../../shared/rich-markdown-context-menu'
-import type { RuntimeNavigationTarget } from '../../../shared/runtime-navigation'
+} from '../../../shared/editor/markdown/rich-markdown-context-menu'
+import type { RuntimeNavigationTarget } from '../../../shared/remote-runtime/session-graph/runtime-navigation'
 import type { TerminalSurfaceCloseTarget } from '../../../shared/workspace-layout/terminal-surfaces/terminal-surface-close-target'
-import type { ClipboardImageThumbnail } from '../../../shared/clipboard-image'
-import type { ReadClipboardTextOptions } from '../../../shared/clipboard-text'
+import type { ClipboardImageThumbnail } from '../../../shared/clipboard/clipboard-image'
+import type { ReadClipboardTextOptions } from '../../../shared/clipboard/clipboard-text'
+import type {
+  ClipboardPasteContent,
+  ReadClipboardPasteContentOptions
+} from '../../../shared/clipboard/clipboard-paste-content'
 import type {
   AgentPaneActivityReply,
   AgentPaneActivityRequest
 } from '../../../shared/agent-status/presentation/agent-list-status'
 import type { PreloadApi } from '../../api-types'
+import type { HoldQuitNotice } from '../../../shared/mac-hold-quit'
 
 export const uiClipboardAndWindowControlsApi = {
+  onHoldQuitNotice: (callback) => {
+    const listener = (_event: Electron.IpcRendererEvent, notice: HoldQuitNotice): void =>
+      callback(notice)
+    ipcRenderer.on('ui:holdQuitNotice', listener)
+    return () => ipcRenderer.off('ui:holdQuitNotice', listener)
+  },
+  setHoldQuitActivity: (busy: boolean): void => {
+    ipcRenderer.send('ui:holdQuitActivity', busy)
+  },
   onOpenDiffFromMobile: (
     callback: (data: {
       worktreeId: string
@@ -83,12 +98,7 @@ export const uiClipboardAndWindowControlsApi = {
   respondProjectMovePause: (response) => {
     ipcRenderer.send('ui:projectMovePauseResponse', response)
   },
-  onResumeSleepingAgents: (callback: (data: { worktreeId: string }) => void): (() => void) => {
-    const listener = (_event: Electron.IpcRendererEvent, data: { worktreeId: string }) =>
-      callback(data)
-    ipcRenderer.on('ui:resumeSleepingAgents', listener)
-    return () => ipcRenderer.removeListener('ui:resumeSleepingAgents', listener)
-  },
+  ...sleepingMailUiApi,
   onApplyAgentPaneActivity: (callback: (data: AgentPaneActivityRequest) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, data: AgentPaneActivityRequest) =>
       callback(data)
@@ -106,7 +116,9 @@ export const uiClipboardAndWindowControlsApi = {
   },
   readClipboardText: (options?: ReadClipboardTextOptions): Promise<string> =>
     ipcRenderer.invoke('clipboard:readText', options),
-  readClipboardLinkHtml: (): Promise<string> => ipcRenderer.invoke('clipboard:readLinkHtml'),
+  readClipboardPasteContent: (
+    options?: ReadClipboardPasteContentOptions
+  ): Promise<ClipboardPasteContent> => ipcRenderer.invoke('clipboard:readPasteContent', options),
   readSelectionClipboardText: (options?: ReadClipboardTextOptions): Promise<string> =>
     ipcRenderer.invoke('clipboard:readSelectionText', options),
   saveClipboardImageAsTempFile: (args?: {
@@ -115,6 +127,9 @@ export const uiClipboardAndWindowControlsApi = {
     agentSessionAttachment?: AgentSessionAttachmentClipboardTarget
     forNativeChatDraft?: boolean
     forStructuredChat?: boolean
+    /** A marked notes image to save in place of the clipboard's image. */
+    png?: Uint8Array
+    eventImageBytes?: Uint8Array
   }): Promise<string | null> => ipcRenderer.invoke('clipboard:saveImageAsTempFile', args),
   savePastedTextAsFile: (args: {
     text: string
@@ -122,7 +137,6 @@ export const uiClipboardAndWindowControlsApi = {
     agentSessionAttachment?: AgentSessionAttachmentClipboardTarget
   }): Promise<string> => ipcRenderer.invoke('clipboard:savePastedTextAsFile', args),
   clipboardHasImage: (): Promise<boolean> => ipcRenderer.invoke('clipboard:hasImage'),
-  readClipboardFilePaths: (): Promise<string[]> => ipcRenderer.invoke('clipboard:readFilePaths'),
   restoreNativeChatPastes: (
     paths: string[]
   ): Promise<{ path: string; kept: boolean; exists: boolean }[]> =>
@@ -137,6 +151,9 @@ export const uiClipboardAndWindowControlsApi = {
     ipcRenderer.invoke('clipboard:readImageThumbnail'),
   writeClipboardText: (text: string): Promise<void> =>
     ipcRenderer.invoke('clipboard:writeText', text),
+  /** For a secret: cleared from the clipboard after a minute if it's still there. */
+  writeSecretClipboardText: (text: string): Promise<{ clearsLater: boolean }> =>
+    ipcRenderer.invoke('clipboard:writeSecretText', text),
   writeTerminalClipboardText: (text: string): Promise<void> =>
     ipcRenderer.invoke('clipboard:writeTerminalText', text),
   writeSelectionClipboardText: (text: string): Promise<void> =>
