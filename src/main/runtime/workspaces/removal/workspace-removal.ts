@@ -53,13 +53,11 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
     worktreeSelector: string,
     options: RemoveManagedWorktreeOptions = {}
   ): Promise<RemoveWorktreeResult & { warning?: string }> {
-    const {
-      force = false,
-      runHooks = false,
-      allowUnverifiedPtyStop = false,
-      allowFailedArchiveHook = false,
-      hostId
-    } = options
+    const force = options.force ?? false
+    const runHooks = options.runHooks ?? false
+    const allowUnverifiedPtyStop = options.allowUnverifiedPtyStop ?? false
+    const allowFailedArchiveHook = options.allowFailedArchiveHook ?? false
+    const hostId = options.hostId
     const store = this.requireStore()
     const cleanupHostId = parseExecutionHostId(hostId)?.id
     const removalTarget = await this.resolveWorktreeRemovalTarget(worktreeSelector, cleanupHostId)
@@ -69,7 +67,6 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
         import('./workspace-registration-removal'),
         import('./runtime-registered-local-worktree-removal')
       ])
-    // The repo row names the host; a caller may omit hostId for a worktree on another host.
     const fenceOwner = mods.resolveWorktreeRemovalRepoOwner(
       store,
       removalTarget.repoId,
@@ -80,13 +77,11 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
     if (isWslMoveSourceHost(fenceHostId)) {
       assertWslMoveWorkspaceWritable(store, removalTarget.id)
     }
-    // Why: a retry or a second client asking while Git still deletes joins that removal.
     const pending = this.joinPendingWorktreeRemoval(removalTarget.id, options)
     if (pending) {
       await mods.waitForWorktreeRemovalAcceptance(removalTarget.id, cleanupHostId)
       return options.waitForBackgroundRemoval ? await pending : { removing: true }
     }
-    // Identity read now: the purge drops the row before listeners hear `removed`.
     const removed = {
       kind: 'removed' as const,
       worktreeId: removalTarget.id,
@@ -133,6 +128,7 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
           removalHostId,
           repo,
           force,
+          registrationOnly: options.registrationOnly,
           archive: { runHooks, allowFailedArchiveHook }
         })
         if (orphanOrFolderResult) {
@@ -156,6 +152,9 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
           mods.resolveWorktreeRemovalHome(route),
           localWorktreeGitOptions
         )
+        if (options.registrationOnly && !registeredWorktree) {
+          throw new Error('Registration-only cleanup requires a registered linked checkout.')
+        }
         if (
           await this.retryFailedRemoval(
             route,
@@ -200,14 +199,17 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
           })
         }
         const canonicalWorktreePath = registeredWorktree.path
-        const deleteBranch = options.deleteBranch ?? removedMeta?.preserveBranchOnDelete !== true
+        const deleteBranch =
+          !options.registrationOnly &&
+          (options.deleteBranch ?? removedMeta?.preserveBranchOnDelete !== true)
         if (
-          await mods.isStaleLocalWorktreeRegistration(
+          options.registrationOnly ||
+          (await mods.isStaleLocalWorktreeRegistration(
             registeredWorktree,
             force,
             removedMeta,
             localWorktreeGitOptions
-          )
+          ))
         ) {
           const removalResult = await mods.removeStaleLocalWorktreeRegistration({
             canonicalWorktreePath,
@@ -286,7 +288,6 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
     this.removeManagedWorktreeInFlight.track(cleanupScopeKey, optionsKey, removal)
     try {
       const accepted = await removal
-      // A background removal emits this when Git finishes instead.
       if (!accepted.removing && !accepted.replacementCheckoutAtPath) {
         emitRemoved()
       }

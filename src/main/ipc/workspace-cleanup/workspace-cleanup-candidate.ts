@@ -121,6 +121,7 @@ export async function buildWorkspaceCleanupCandidate(args: {
       upstreamAhead: gitEvidence.upstreamAhead,
       upstreamBehind: gitEvidence.upstreamBehind,
       checkedAt: gitEvidence.checkedAt,
+      ...(gitEvidence.missingCheckout ? { missingCheckout: true } : {}),
       ...(gitEvidence.dirtyFileCount !== undefined
         ? { dirtyFileCount: gitEvidence.dirtyFileCount }
         : {}),

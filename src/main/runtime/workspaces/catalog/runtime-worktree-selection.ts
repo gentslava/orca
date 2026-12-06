@@ -17,6 +17,8 @@ export type RuntimeWorktreeRemovalTarget = {
 /** Named options prevent interchangeable safety-waiver booleans from silently authorizing the wrong destructive delete. */
 export type RemoveManagedWorktreeOptions = {
   force?: boolean
+  /** Restrict removal to registration metadata for a path that is still missing. */
+  registrationOnly?: boolean
   deleteBranch?: boolean
   runHooks?: boolean
   /** Waives proof that every PTY stopped (#11960). Set by explicit Force Delete only. */
@@ -34,6 +36,7 @@ export function getRuntimeWorktreeRemovalOptionsKey(
   options: Pick<
     RemoveManagedWorktreeOptions,
     | 'force'
+    | 'registrationOnly'
     | 'runHooks'
     | 'allowUnverifiedPtyStop'
     | 'allowFailedArchiveHook'
@@ -52,7 +55,7 @@ export function getRuntimeWorktreeRemovalOptionsKey(
       : options.deleteBranch
         ? 'delete-branch'
         : 'keep-branch'
-  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}`
+  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}:${options.registrationOnly ? 'registration-only' : 'checkout'}`
   // An archive keeps the metadata a plain delete purges; they must never share one reply.
   return options.archive ? `archive:${removalKey}` : removalKey
 }

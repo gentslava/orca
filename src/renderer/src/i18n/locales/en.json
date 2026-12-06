@@ -25208,7 +25208,8 @@
           "automationRun": "Automation run",
           "orchestrationWorker": "Orchestration worker",
           "mergedNumber": "{{label}} · #{{number}}",
-          "botWorkspace": "Bot workspace"
+          "botWorkspace": "Bot workspace",
+          "missingCheckout": "Checkout missing"
         },
         "keep": {
           "pinned": "Pinned",

@@ -227,59 +227,82 @@ describe.skipIf(process.platform === 'win32')('executeWorktreeRemoval for dead w
     expect(await git(['branch', '--list', 'feature/empty-dead'], repoPath)).toBe('')
   })
 
-  it('escapes Delete-failed limbo when Git already pruned the worktree but a markerless folder remains on disk', async () => {
-    const repoPath = join(scratchDir, 'repo')
-    const worktreePath = join(scratchDir, 'pruned-dead-wt')
-    const recordsDir = join(scratchDir, 'records')
-    await initRepo(repoPath)
-    await git(['worktree', 'add', '-q', worktreePath, '-b', 'feature/pruned-dead'], repoPath)
-    await mkdir(recordsDir, { recursive: true })
-    await loadWorktreeRemovalRecords(recordsDir)
+  it.each([false, true])(
+    'honors registration-only=%s when a pruned worktree has a failed-removal record',
+    async (registrationOnly) => {
+      const repoPath = join(scratchDir, 'repo')
+      const worktreePath = join(scratchDir, 'pruned-dead-wt')
+      const recordsDir = join(scratchDir, 'records')
+      await initRepo(repoPath)
+      await git(['worktree', 'add', '-q', worktreePath, '-b', 'feature/pruned-dead'], repoPath)
+      await mkdir(recordsDir, { recursive: true })
+      await loadWorktreeRemovalRecords(recordsDir)
 
-    const head = (await git(['rev-parse', 'HEAD'], worktreePath)).trim()
-    await unlink(join(worktreePath, '.git'))
-    await writeFile(join(worktreePath, 'leftover.txt'), 'keep untouched\n')
-    await git(['worktree', 'prune'], repoPath)
+      const head = (await git(['rev-parse', 'HEAD'], worktreePath)).trim()
+      await unlink(join(worktreePath, '.git'))
+      await writeFile(join(worktreePath, 'leftover.txt'), 'keep untouched\n')
+      await git(['worktree', 'prune'], repoPath)
 
-    const worktreeId = `repo::${worktreePath}`
-    const repo = { id: 'repo', path: repoPath, displayName: 'repo', badgeColor: '', addedAt: 0 }
-    failedWorktreeRemovals.set(worktreeId, {
-      worktreeId,
-      repoId: 'repo',
-      repoPath,
-      worktreePath,
-      branch: 'feature/pruned-dead',
-      head,
-      deleteBranch: true,
-      force: false,
-      requestedAt: 1_700_000_000_000,
-      failure: {
-        message: `Failed to delete worktree at ${worktreePath}.`,
-        failedAt: 1_700_000_000_000
+      const worktreeId = `repo::${worktreePath}`
+      const repo = { id: 'repo', path: repoPath, displayName: 'repo', badgeColor: '', addedAt: 0 }
+      failedWorktreeRemovals.set(worktreeId, {
+        worktreeId,
+        repoId: 'repo',
+        repoPath,
+        worktreePath,
+        branch: 'feature/pruned-dead',
+        head,
+        deleteBranch: true,
+        force: false,
+        requestedAt: 1_700_000_000_000,
+        failure: {
+          message: `Failed to delete worktree at ${worktreePath}.`,
+          failedAt: 1_700_000_000_000
+        }
+      })
+
+      let metadataRemoved = false
+      const context = createTestContext(repo, () => {
+        metadataRemoved = true
+      })
+
+      if (registrationOnly) {
+        await expect(
+          executeWorktreeRemoval(
+            context,
+            { worktreeId, registrationOnly: true },
+            repo,
+            'repo',
+            worktreePath,
+            'local'
+          )
+        ).rejects.toThrow('Registration-only cleanup requires a registered linked checkout.')
+        expect(metadataRemoved).toBe(false)
+        expect(failedWorktreeRemovals.has(worktreeId)).toBe(true)
+        expect(await readFile(join(worktreePath, 'leftover.txt'), 'utf8')).toBe('keep untouched\n')
+        expect((await git(['rev-parse', 'refs/heads/feature/pruned-dead'], repoPath)).trim()).toBe(
+          head
+        )
+        return
       }
-    })
 
-    let metadataRemoved = false
-    const context = createTestContext(repo, () => {
-      metadataRemoved = true
-    })
+      const accepted = await executeWorktreeRemoval(
+        context,
+        { worktreeId, force: false },
+        repo,
+        'repo',
+        worktreePath,
+        'local'
+      )
+      const result = await finishAcceptedWorktreeRemoval(accepted, worktreeId, 'local')
 
-    const accepted = await executeWorktreeRemoval(
-      context,
-      { worktreeId, force: false },
-      repo,
-      'repo',
-      worktreePath,
-      'local'
-    )
-    const result = await finishAcceptedWorktreeRemoval(accepted, worktreeId, 'local')
-
-    expect(result).toEqual({})
-    expect(metadataRemoved).toBe(true)
-    expect(failedWorktreeRemovals.has(worktreeId)).toBe(false)
-    expect(await readFile(join(worktreePath, 'leftover.txt'), 'utf8')).toBe('keep untouched\n')
-    expect(await git(['branch', '--list', 'feature/pruned-dead'], repoPath)).toBe('')
-  })
+      expect(result).toEqual({})
+      expect(metadataRemoved).toBe(true)
+      expect(failedWorktreeRemovals.has(worktreeId)).toBe(false)
+      expect(await readFile(join(worktreePath, 'leftover.txt'), 'utf8')).toBe('keep untouched\n')
+      expect(await git(['branch', '--list', 'feature/pruned-dead'], repoPath)).toBe('')
+    }
+  )
 
   it('resumes and unregisters an interrupted removal when .git disappeared while leftover files remain', async () => {
     const repoPath = join(scratchDir, 'repo')

@@ -110,6 +110,8 @@ export type WorkspaceCleanupCandidate = {
     retainedDoneAgentCount?: number
   }
   git: {
+    /** The owning host verified a prunable registration whose checkout path is absent. */
+    missingCheckout?: true
     clean: boolean | null
     upstreamAhead: number | null
     upstreamBehind: number | null

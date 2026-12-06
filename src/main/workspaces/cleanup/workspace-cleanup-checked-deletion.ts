@@ -131,7 +131,10 @@ export async function deleteCheckedWorkspace(args: {
     // Never forced: Git's own dirty-checkout refusal stays the last guard.
     const result = await runtime.removeManagedWorktree(selector, {
       hostId,
-      waitForBackgroundRemoval: true
+      waitForBackgroundRemoval: true,
+      ...(recheck.reason === 'missing-checkout'
+        ? { registrationOnly: true, deleteBranch: false }
+        : {})
     })
     if (result.replacementCheckoutAtPath) {
       const error =
