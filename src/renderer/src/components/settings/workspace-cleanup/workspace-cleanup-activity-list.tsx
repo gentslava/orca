@@ -1,5 +1,11 @@
 import { Fragment, useState } from 'react'
-import { ChevronDown, ChevronRight, TriangleAlert } from 'lucide-react'
+import { ChevronRight, TriangleAlert } from 'lucide-react'
+import { Collapse } from '@/components/ui/collapse'
+import { toast } from 'sonner'
+import { Button } from '../../ui/button'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { errorMessage } from '../../../../../shared/errors/error-message'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
@@ -23,9 +29,11 @@ import {
 
 /** Each run's receipt, newest first; the newest opens expanded. */
 export function WorkspaceCleanupActivityList({
-  runs
+  runs,
+  owner
 }: {
   runs: WorkspaceCleanupRun[]
+  owner?: RuntimeClientTarget
 }): React.JSX.Element {
   // Only the newest run opens by default; a run the viewer toggled keeps its state.
   const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(new Map())
@@ -35,6 +43,7 @@ export function WorkspaceCleanupActivityList({
         <ActivityRun
           key={run.id}
           run={run}
+          owner={owner}
           open={toggled.get(run.id) ?? index === 0}
           onToggle={() =>
             setToggled((previous) => {
@@ -57,10 +66,12 @@ export function WorkspaceCleanupActivityList({
 
 function ActivityRun({
   run,
+  owner,
   open,
   onToggle
 }: {
   run: WorkspaceCleanupRun
+  owner?: RuntimeClientTarget
   open: boolean
   onToggle: () => void
 }): React.JSX.Element {
@@ -99,8 +110,6 @@ function ActivityRun({
     hour: 'numeric',
     minute: '2-digit'
   }).format(run.startedAt)
-  const Chevron = open ? ChevronDown : ChevronRight
-
   return (
     <div data-settings-row="" className="@container py-3">
       <button
@@ -109,10 +118,6 @@ function ActivityRun({
         onClick={onToggle}
         className="flex w-full items-start gap-x-2 text-left"
       >
-        <span className="flex h-5 w-4 shrink-0 items-center justify-center text-muted-foreground">
-          <Chevron className="size-3.5" />
-        </span>
-        {/* The chevron keeps its own column, so wrapped lines start under the date, not under it. */}
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className="whitespace-nowrap text-sm font-medium tabular-nums">{when}</span>
           {/* A localized trigger can outgrow the narrowest run, so it wraps under the date. */}
@@ -168,9 +173,18 @@ function ActivityRun({
             )}
           </span>
         </span>
+        <span className="flex h-5 shrink-0 items-center text-muted-foreground">
+          <ChevronRight
+            aria-hidden="true"
+            className={cn(
+              'size-3.5 transition-transform motion-reduce:transition-none',
+              open && 'rotate-90'
+            )}
+          />
+        </span>
       </button>
-      {open ? (
-        <div className="mt-1 pl-6">
+      <Collapse open={open}>
+        <div className="mt-1">
           {run.error ? <ErrorLine message={run.error} /> : null}
           {removed.length > 0 ? (
             <>
@@ -183,7 +197,7 @@ function ActivityRun({
                 className={`${WIDE_ROWS} @xl:grid-cols-[minmax(12rem,1fr)_minmax(0,auto)_auto_auto]`}
               >
                 {removed.map((row) => (
-                  <RemovedRow key={workspaceCleanupRowKey(row)} row={row} />
+                  <RemovedRow key={workspaceCleanupRowKey(row)} row={row} owner={owner} />
                 ))}
               </div>
             </>
@@ -208,7 +222,7 @@ function ActivityRun({
             </>
           ) : null}
         </div>
-      ) : null}
+      </Collapse>
     </div>
   )
 }
@@ -263,8 +277,44 @@ function ErrorLine({ message }: { message: string }): React.JSX.Element {
   )
 }
 
-function RemovedRow({ row }: { row: WorkspaceCleanupRunRow }): React.JSX.Element {
+function RemovedRow({
+  row,
+  owner
+}: {
+  row: WorkspaceCleanupRunRow
+  owner?: RuntimeClientTarget
+}): React.JSX.Element {
   const t = useTranslate()
+  const [restore, setRestore] = useState<'idle' | 'running' | 'restored'>('idle')
+  async function restoreWorkspace(): Promise<void> {
+    if (!owner || restore !== 'idle') {
+      return
+    }
+    setRestore('running')
+    try {
+      await callRuntimeRpc(
+        owner,
+        'worktree.restore',
+        {
+          worktree: `id:${row.worktreeId}`,
+          ...(row.executionHostId ? { hostId: row.executionHostId } : {}),
+          ...(row.branchHeadKept ? { expectedArchivedHead: row.branchHeadKept } : {}),
+          setupDecision: 'skip'
+        },
+        { timeoutMs: 120_000 }
+      )
+      setRestore('restored')
+    } catch (error) {
+      setRestore('idle')
+      toast.error(
+        t(
+          'components.settings.workspaceCleanup.activity.restoreFailed',
+          "Couldn't restore workspace: {{error}}",
+          { error: errorMessage(error) }
+        )
+      )
+    }
+  }
   return (
     <div className={`flex flex-col items-start gap-y-1 py-1.5 ${WIDE_ROW} @xl:items-baseline`}>
       <WorkspaceCleanupWorkspaceLine workspace={row} wrap className="w-full" />
@@ -285,6 +335,23 @@ function RemovedRow({ row }: { row: WorkspaceCleanupRunRow }): React.JSX.Element
           {row.sizeBytes !== undefined ? formatBytes(row.sizeBytes) : null}
         </span>
       </span>
+      {row.branchHeadKept && row.branchKept ? (
+        <span className="break-all text-xs text-muted-foreground" title={row.branchHeadKept}>
+          {row.branchKept} · {row.branchHeadKept.slice(0, 12)}
+        </span>
+      ) : null}
+      {owner && row.outcome === 'archived' ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => void restoreWorkspace()}
+          disabled={restore !== 'idle'}
+        >
+          {restore === 'restored'
+            ? t('components.settings.workspaceCleanup.activity.restored', 'Restored')
+            : t('components.settings.workspaceCleanup.activity.restore', 'Restore')}
+        </Button>
+      ) : null}
     </div>
   )
 }

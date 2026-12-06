@@ -24,6 +24,7 @@ import {
   getProjectGroupingForRepo,
   type ProjectSectionModel
 } from './sections/project-section-grouping'
+import { createProjectGroupHostLookup } from './hosts/project-group-host-ids'
 import { buildWorktreeOccurrencePlan } from './lineage/worktree-occurrence-plan'
 import { getWorktreeHostIdentity } from '../worktree/host-qualified-identity'
 import type { OrderedGroupEntry } from './sections/worktree-group-entry'
@@ -62,6 +63,8 @@ export type SidebarRowPlanInputs = {
   /** Visible worktrees in the frozen sort order. */
   worktrees: Worktree[]
   repoMap: Map<string, Repo>
+  /** Every host's registration of every project (repo.list); repoMap keeps one per id. */
+  repos: readonly Repo[]
   /** Defaults to repoMap's registration for the row's repo id. */
   repoOfWorktree?: RepoOfWorktree
   prGroupOf: SidebarPRGroupReader
@@ -98,6 +101,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
     sortBy,
     worktrees,
     repoMap,
+    repos,
     repoOfWorktree,
     prGroupOf,
     repoOrder,
@@ -161,7 +165,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
     isPinned: (worktree) => worktree.isPinned === true && !folders.isFolder(worktree),
     duplicatePinned: pinnedDisplayPolicy === 'duplicate-in-groups',
     owningSectionKeyOf: (worktree) =>
-      getProjectGroupingForRepo(worktree.repoId, repoMap, projectIndex).key,
+      getProjectGroupingForRepo(worktree.repoId, repoMap, projectIndex, repoOf(worktree)).key,
     projectIdOf: (worktree) => worktree.repoId,
     sectionsOf: ({ pinned, natural, displayRootByIdentity }) =>
       buildSidebarOccurrenceSections({
@@ -173,6 +177,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
         folders,
         lineageChildren,
         repoMap,
+        repoOfWorktree: repoOf,
         prGroupOf,
         workspaceStatuses,
         projectIndex,
@@ -312,5 +317,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
 
     return result
   }
-  return { occurrencePlan, render }
+  // Only host sections read it, to place an empty group; built once per plan, on first use.
+  const getProjectGroupHostIds = createProjectGroupHostLookup(repos, projectGroups, defaultHostId)
+  return { occurrencePlan, render, getProjectGroupHostIds }
 }

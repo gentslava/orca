@@ -277,6 +277,12 @@ orca chat rename --name "Migrate auth"
 
 Renames a chat tab, the same as renaming it by hand. `--session` takes the `sessionId` that `orca agent launch` prints. Run inside a chat, it defaults to that chat; with `--environment` it is required.
 
+```bash
+orca chat close --session <sessionId> --json
+```
+
+Closes a chat tab and stops its agent, the same as closing the tab by hand. The conversation stays in Session History. `--session` is always required, so a chat never closes itself by accident.
+
 ## Files
 
 ```bash
@@ -369,11 +375,11 @@ The `orca linear` surface is what agents use via the `orca-linear` skill (legacy
 
 ### Connect
 
-Each Orca host keeps its own Linear connection. Connect a headless server or recipe VM from a shell, with the API key on stdin:
+Each Orca host keeps its own Linear connection. Connect a paired server, headless server or recipe VM from its own shell, with the API key on stdin:
 
 ```bash
 printf %s "$LINEAR_API_KEY" | orca linear connect
-printf %s "$LINEAR_API_KEY" | orca linear connect --environment build-vm --json
+printf %s "$LINEAR_API_KEY" | orca linear connect --json
 # PowerShell
 $env:LINEAR_API_KEY | orca linear connect
 ```
