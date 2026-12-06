@@ -19,10 +19,8 @@ import { BrowserExpectedUrlMismatch } from '../../shared/browser/client-hosting/
 import { BrowserClientPageCommandError } from '../browser/client-pages/execution/browser-client-page-command-failure'
 import { startCodexHooks } from '../codex/hooks/reconciliation/codex-hook-reconcile'
 import { hydrateAgentCliShellPath } from '../agent-hooks/installation/local-agent-cli-presence'
-// oxfmt-ignore
-import { isAgentStatusHooksEnabledForAgent, isAgentStatusHooksSwitchedOnForAgent } from '../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
-import { startHostManagedAgentHooks } from '../agent-hooks/installation/managed-agent-hook-startup'
-import { registerAgentHookConsentIpc } from '../agent-hooks/installation/agent-hook-consent-ipc'
+import { isAgentStatusHooksEnabledForAgent } from '../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
+import { reconcileStartupManagedAgentHooks } from '../agent-hooks/installation/managed-agent-hook-startup'
 import { shouldInstallManagedHooks } from '../startup/configure-process'
 import { installFirstWorkRenameHookSubscription } from '../agent-hooks/first-work/first-work-rename-hook-subscription'
 import { installAgentTurnWorktreeActivity } from '../agent-hooks/runtime/agent-turn-worktree-activity'
@@ -55,6 +53,7 @@ import { StatsCollector } from '../stats/collector'
 import { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktree-history'
 import { feedAgentSessionStats } from '../stats/agent-session-stats-feed'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
+import type { UsageHistoryInvoker } from '../usage/usage-provider-facade'
 
 export type DesktopCorePaths = {
   userData: string
@@ -75,6 +74,7 @@ export type DesktopCoreNative = {
   startUsageBackend(history: UsageWorktreeHistory): {
     claudeUsage: AutomationUsageClient
     codexUsage: AutomationUsageClient
+    invokeUsage: UsageHistoryInvoker
   }
   getDesktopWindowStatus(): RuntimeDesktopWindowStatus
   sendTerminalSideEffects(batch: TerminalSideEffectBatch): void
@@ -142,6 +142,7 @@ function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreCo
   const usage = native.startUsageBackend(usageWorktrees)
   core.claudeUsage = usage.claudeUsage
   core.codexUsage = usage.codexUsage
+  core.invokeUsage = usage.invokeUsage
 }
 
 async function sweepOrphanedAgentBrowserSessionsIfPresent(
@@ -265,7 +266,6 @@ export async function composeDesktopCore(
   installFirstWorkRenameHookSubscription(firstWorkRenameDeps(store, runtime))
   installAgentTurnWorktreeActivity()
   await initializeMainProcessPlugins(core, store)
-  registerAgentHookConsentIpc(store, { shouldHydrateShellPath: paths.isPackaged })
   startBrowserAutomation(core, runtime, native, paths.userData)
   let releaseProviderMaintenance: () => void = () => {}
   const providerMaintenanceReady = new Promise<void>((resolve) => {
@@ -298,7 +298,6 @@ export async function composeDesktopCore(
     startAfter: providerMaintenanceReady,
     pathReady: paths.isPackaged ? hydrateAgentCliShellPath() : Promise.resolve(),
     isEnabled: () => isAgentStatusHooksEnabledForAgent(store.getSettings(), 'codex'),
-    shouldWarmAnswer: () => isAgentStatusHooksSwitchedOnForAgent(store.getSettings(), 'codex'),
     resolveLaunchHome: () => {
       if (!core.codexRuntimeHome) {
         throw new Error('Codex runtime home service is not initialized')
@@ -307,7 +306,8 @@ export async function composeDesktopCore(
     }
   })
   if (shouldInstallManagedHooks(!paths.isPackaged)) {
-    core.installRemoteManagedAgentHooks = startHostManagedAgentHooks(store, {
+    reconcileStartupManagedAgentHooks({
+      getSettings: () => store.getSettings(),
       isQuitting: native.isQuitting,
       shouldHydrateShellPath: paths.isPackaged
     })

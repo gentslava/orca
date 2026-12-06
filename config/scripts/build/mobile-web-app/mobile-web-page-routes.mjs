@@ -59,12 +59,14 @@ const DECLARED_PAGE_ROUTES = [
   {
     pathname: '/h/[hostId]/files/[worktreeId]',
     grants: ['navigate', 'storage', 'externalLink', 'haptics', 'native.clipboard.write'],
-    // Older shells cannot open PDFs; the preview asks for an app update instead. Without native.file.share the row sheet has no Share.
+    // Older shells cannot open PDFs or Office files; the preview asks for an app update instead. Without native.file.share the row sheet has no Share; native.artifact.share enables granted files outside the workspace.
     // Match preview grants for in-document navigation; older shells render inert HTML links.
     optionalGrants: [
       'externalNavigation',
       'native.pdf.view',
+      'native.document.view',
       'native.file.share',
+      'native.artifact.share',
       'native.image.act',
       DEVICE_STORE_GRANT
     ]
@@ -76,7 +78,9 @@ const DECLARED_PAGE_ROUTES = [
     optionalGrants: [
       'externalNavigation',
       'native.pdf.view',
+      'native.document.view',
       'native.file.share',
+      'native.artifact.share',
       'native.image.act',
       DEVICE_STORE_GRANT
     ]
@@ -127,6 +131,38 @@ const DECLARED_PAGE_ROUTES = [
       DEVICE_STORE_GRANT
     ]
   },
+  // A shared agent's page and its chats run on the phone's own link to the agent's host, which only a
+  // shell that serves its watch and Send again (the shared-agents verb) can give them. Its chats take
+  // photos and dictation as a chat's do (audio all-or-none, the phone's recognizer optional); New chat
+  // and Back navigate, and Copy writes the clipboard.
+  {
+    pathname: '/h/[hostId]/shared/[environmentId]',
+    grants: ['navigate', 'storage', 'externalLink', 'haptics', 'native.sharedagents.act'],
+    optionalGrants: [DEVICE_STORE_GRANT]
+  },
+  {
+    pathname: '/h/[hostId]/shared/[environmentId]/[sessionId]',
+    grants: [
+      'navigate',
+      'storage',
+      'externalLink',
+      'haptics',
+      'native.clipboard.write',
+      'native.media.pick',
+      'native.media.read',
+      'native.media.release',
+      'native.audio.start',
+      'native.audio.read',
+      'native.audio.stop',
+      'native.sharedagents.act'
+    ],
+    optionalGrants: [
+      'externalNavigation',
+      'native.image.act',
+      'native.speech.act',
+      DEVICE_STORE_GRANT
+    ]
+  },
   // Session alone needs media/audio/screencast grants: native clipboard read/write, navigation/storage/external links/haptics come from actual closure callers.
   // Media pick/read/release are all-or-none; partial set can start handle upload it cannot finish. Audio start/read/stop likewise must permit closing mic; device owns wake lock.
   // screencastBinary lets the pane request wantsBinary from shells that encode frames.
@@ -148,12 +184,14 @@ const DECLARED_PAGE_ROUTES = [
       'native.audio.read',
       'native.audio.stop'
     ],
-    // Optional media.name falls back to the file type; terminalKeyRail falls back to the page's row; the image viewer drops its actions without native.image.act; the docked Files has no Share without native.file.share; dictation uses the computer without native.speech.act; without native.a11y.announce only the page's live region speaks; without native.link.open a link counts as opened once the shell takes it.
+    // Optional media.name falls back to the file type; terminalKeyRail falls back to the page's row; the image viewer drops its actions without native.image.act; the docked Files has no Share without native.file.share, nor a chat-linked file outside the workspace without native.artifact.share; dictation uses the computer without native.speech.act; without native.a11y.announce only the page's live region speaks; without native.link.open a link counts as opened once the shell takes it.
     optionalGrants: [
       'externalNavigation',
       'native.media.name',
       'native.pdf.view',
+      'native.document.view',
       'native.file.share',
+      'native.artifact.share',
       'native.image.act',
       'native.speech.act',
       'native.a11y.announce',

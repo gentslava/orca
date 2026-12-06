@@ -10,6 +10,9 @@ export function WorkspaceCleanupProtectionSection({
   keepIgnoredFiles,
   disabled,
   onToggleKeepIgnoredFiles,
+  includeHiddenExternalWorktrees = false,
+  supportsHiddenExternal = false,
+  onToggleHiddenExternal,
   discardLocalChanges = false,
   supportsDiscardLocalChanges = false,
   onToggleDiscardLocalChanges
@@ -17,6 +20,9 @@ export function WorkspaceCleanupProtectionSection({
   keepIgnoredFiles: boolean
   disabled: boolean
   onToggleKeepIgnoredFiles: () => void
+  includeHiddenExternalWorktrees?: boolean
+  supportsHiddenExternal?: boolean
+  onToggleHiddenExternal: () => void
   discardLocalChanges?: boolean
   supportsDiscardLocalChanges?: boolean
   onToggleDiscardLocalChanges?: () => void
@@ -42,6 +48,17 @@ export function WorkspaceCleanupProtectionSection({
           onChange={onToggleKeepIgnoredFiles}
         />
       </SearchableSetting>
+      {supportsHiddenExternal ? (
+        <SearchableSetting {...search.includeHiddenWorktrees}>
+          <SettingsSwitchRow
+            label={search.includeHiddenWorktrees.title}
+            description={search.includeHiddenWorktrees.description}
+            checked={includeHiddenExternalWorktrees}
+            disabled={disabled}
+            onChange={onToggleHiddenExternal}
+          />
+        </SearchableSetting>
+      ) : null}
       {supportsDiscardLocalChanges ? (
         <SearchableSetting {...search.discardLocalChanges}>
           <SettingsRow

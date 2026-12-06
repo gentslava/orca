@@ -52,6 +52,7 @@ export type WorkspaceCleanupEvaluation =
   | {
       action: 'delete' | 'archive'
       reason: WorkspaceCleanupRuleReason
+      localBranch?: NonNullable<WorkspaceCleanupCandidate['git']['localBranch']>
       discardLocalChanges?: boolean
     }
   | {
@@ -151,9 +152,13 @@ function protectionCause(
   input: WorkspaceCleanupEvaluationInput,
   policy: ResolvedWorkspaceCleanupPolicy,
   reason: WorkspaceCleanupRuleReason,
+  archiveBranch: boolean,
   discardLocalChanges: boolean
 ): WorkspaceCleanupKeepCause | null {
   for (const [blocker, cause] of PROTECTIONS) {
+    if (blocker === 'unpushed-commits' && archiveBranch) {
+      continue
+    }
     if (discardLocalChanges && (blocker === 'dirty-files' || blocker === 'unpushed-commits')) {
       continue
     }
@@ -161,6 +166,7 @@ function protectionCause(
     if (
       blocker === 'ignored-files' &&
       reason !== 'bot-workspace' &&
+      !archiveBranch &&
       policy.rules.keepWhen !== 'any-local-files'
     ) {
       continue
@@ -200,9 +206,13 @@ export function evaluateWorkspaceCleanup(
   }
   const elapsedMs = hasKnownActivity ? now - input.lastActivityAt : 0
   const matches = matchRules(input, policy, elapsedMs)
-  const matched = matches.find(
-    (match): match is { reason: WorkspaceCleanupRuleReason } => 'reason' in match
-  )
+  const archiveBranch =
+    !matches.some((match) => 'reason' in match && match.reason === 'bot-workspace') &&
+    policy.rules.inactive.action === 'archive-local-branch' &&
+    matches.some((match) => 'reason' in match && match.reason === 'inactive')
+  const matched = archiveBranch
+    ? { reason: 'inactive' as const }
+    : matches.find((match): match is { reason: WorkspaceCleanupRuleReason } => 'reason' in match)
   if (!matched) {
     const waiting = closestWaiting(matches)
     return waiting
@@ -228,7 +238,7 @@ export function evaluateWorkspaceCleanup(
     discardOptIn &&
     localActivityKnown &&
     now - localActivity >= policy.rules.inactive.afterDays * DAY_MS
-  const protection = protectionCause(input, policy, reason, discardLocalChanges)
+  const protection = protectionCause(input, policy, reason, archiveBranch, discardLocalChanges)
   if (protection) {
     if (
       discardOptIn &&
@@ -238,6 +248,16 @@ export function evaluateWorkspaceCleanup(
       return { action: 'keep', cause: 'local-activity-unknown', reason }
     }
     return { action: 'keep', cause: protection, reason }
+  }
+  if (archiveBranch) {
+    const { localBranch, atRiskLocalFiles } = input.git
+    if (!localBranch || !atRiskLocalFiles) {
+      return { action: 'keep', cause: 'git-unknown', reason }
+    }
+    if (!atRiskLocalFiles.complete || atRiskLocalFiles.count > 0) {
+      return { action: 'keep', cause: 'ignored-files', reason }
+    }
+    return { action: 'archive', reason, localBranch }
   }
   if (reason !== 'inactive' || policy.rules.inactive.action === 'delete') {
     return {
