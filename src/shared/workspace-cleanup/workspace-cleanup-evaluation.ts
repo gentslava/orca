@@ -45,6 +45,7 @@ export type WorkspaceCleanupKeepCause =
   | 'archive-script'
   | 'removing'
   | 'folder-workspace-sibling'
+  | 'checkout-missing'
 
 export type WorkspaceCleanupWaiting = { elapsedDays: number; afterDays: number }
 
@@ -200,6 +201,10 @@ export function evaluateWorkspaceCleanup(
   }
   if (input.blockers.includes('pinned')) {
     return { action: 'keep', cause: 'pinned' }
+  }
+  // An unmounted drive or a hand-moved checkout looks missing too, so only the user removes its registration.
+  if (input.git.checkoutMissing) {
+    return { action: 'keep', cause: 'checkout-missing' }
   }
   const hasKnownActivity = Number.isFinite(input.lastActivityAt) && input.lastActivityAt > 0
   if (!hasKnownActivity) {
