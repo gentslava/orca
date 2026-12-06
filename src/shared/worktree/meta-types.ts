@@ -1,6 +1,6 @@
-import type { ExecutionHostId } from '../execution-host'
+import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { TaskSourceContext } from '../work-items/task-source-context'
-import type { EphemeralVmCheckoutMode } from '../orca-yaml-hook-types'
+import type { EphemeralVmCheckoutMode } from '../workspace-setup/orca-yaml-hook-types'
 import type {
   AutomationWorkspaceProvenance,
   CliWorkspaceProvenance,
@@ -11,10 +11,11 @@ import type {
   WorkspaceStatus
 } from './types'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
-import type { OrcaWorkspaceLayout } from '../orca-workspace-layout'
-import type { DiffComment, MobileDiffReviewState } from '../diff-comment-types'
+import type { OrcaWorkspaceLayout } from './paths/orca-workspace-layout'
+import type { DiffComment, MobileDiffReviewState } from '../file-review/diff-comment-types'
 import type { SmartTier } from '../sidebar-list/sorting/sort-stamps'
-import type { ExternalConversationLink } from '../external-conversation-link'
+import type { ExternalConversationLink } from '../connectors/external-conversation-link'
+import type { TaskFolderMemberCheckout } from '../project/task-folder/task-folder-types'
 
 export type ArchivedCheckout = {
   branch: string
@@ -32,6 +33,14 @@ export type WorktreeMeta = {
   hostId?: ExecutionHostId
   /** See Worktree.projectHostSetupId. Persisted for project-first workspace ownership. */
   projectHostSetupId?: string
+  /** Owning multi-repo TaskFolder workspace ID; prevents duplicate per-repo rows & false pruning. */
+  taskFolderId?: string
+  /** Member ID inside the owning TaskFolder workspace. */
+  taskFolderMemberId?: string
+  /** Multi-repo TaskFolder root directory (parent of sibling member checkouts) used as terminal/agent CWD. */
+  taskFolderRoot?: string
+  /** Materialized member checkouts inside taskFolderRoot. */
+  taskFolderMembers?: TaskFolderMemberCheckout[]
   /** See Worktree.ephemeralVmCheckoutMode. */
   ephemeralVmCheckoutMode?: EphemeralVmCheckoutMode
   /** See Worktree.creatorProvenance. */
