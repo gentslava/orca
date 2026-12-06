@@ -53,6 +53,7 @@ export async function discoverFiles(args: {
   issues: AiVaultScanIssue[]
   extensions: string[]
   filePredicate?: (path: string) => boolean
+  selectFiles?: (files: readonly FileWithMtime[]) => FileWithMtime[]
   contentDependencyPath?: (path: string) => string | undefined | Promise<string | undefined>
   directoryPredicate?: (name: string, depth: number) => boolean
   // Sees each listing the walk already made, so callers can read layout without another readdir.
@@ -64,7 +65,9 @@ export async function discoverFiles(args: {
   statCache?: SessionDiscoveryStatCache
   signal?: AbortSignal
 }): Promise<SessionFileDiscovery> {
+  const selectFiles = args.selectFiles
   const files = new SessionNewestFiles(args.limit)
+  const collectedForSelect: FileWithMtime[] | null = selectFiles ? [] : null
   const selectedFiles: FileWithMtime[] = []
   const scopeFiles: FileWithMtime[] | undefined = args.keepScopeFiles ? [] : undefined
   let refusedSidecar = false
@@ -72,6 +75,28 @@ export async function discoverFiles(args: {
   let pending: Promise<SessionFileObservation[]> | null = null
   const native = !isWslUncPath(args.rootDir)
   const source = { close: (): void => undefined }
+
+  function retainFile(file: Omit<FileWithMtime, 'modifiedAt'>): void {
+    const modifiedAt = new Date(file.mtimeMs)
+    const selected =
+      selectedFiles.length === 0 &&
+      isSelectedSessionFile(args.selectedSessionId, args.agent, file.path, args.executionHostId)
+    if (
+      Number.isNaN(modifiedAt.getTime()) ||
+      selected ||
+      files.wouldRetain(file.mtimeMs) ||
+      scopeFiles
+    ) {
+      const candidate = { ...file, modifiedAt: modifiedAt.toISOString() }
+      if (selected) {
+        selectedFiles.push(candidate)
+      }
+      const left = files.add(candidate)
+      if (left) {
+        scopeFiles?.push(left)
+      }
+    }
+  }
 
   function consume(observations: readonly SessionFileObservation[]): void {
     // A stat the cancel cut short is not an unreadable file; never record it.
@@ -94,30 +119,13 @@ export async function discoverFiles(args: {
         })
       }
       try {
-        const modifiedAt = new Date(observation.file.mtimeMs)
-        if (
-          selectedFiles.length === 0 &&
-          isSelectedSessionFile(
-            args.selectedSessionId,
-            args.agent,
-            observation.file.path,
-            args.executionHostId
-          )
-        ) {
-          selectedFiles.push({ ...observation.file, modifiedAt: modifiedAt.toISOString() })
-        }
-        if (
-          Number.isNaN(modifiedAt.getTime()) ||
-          files.wouldRetain(observation.file.mtimeMs) ||
-          scopeFiles
-        ) {
-          const left = files.add({
+        if (collectedForSelect) {
+          collectedForSelect.push({
             ...observation.file,
-            modifiedAt: modifiedAt.toISOString()
+            modifiedAt: new Date(observation.file.mtimeMs).toISOString()
           })
-          if (left) {
-            scopeFiles?.push(left)
-          }
+        } else {
+          retainFile(observation.file)
         }
       } catch (err) {
         recordSessionScanIssue(args.issues, {
@@ -239,6 +247,11 @@ export async function discoverFiles(args: {
     return { agent: args.agent, rootDir: args.rootDir, files: [] }
   } finally {
     source.close()
+  }
+  if (selectFiles && collectedForSelect) {
+    for (const file of selectFiles(collectedForSelect)) {
+      retainFile(file)
+    }
   }
   return {
     agent: args.agent,

@@ -3,7 +3,8 @@ import { BottomDrawer } from '../components/bottom-drawer/BottomDrawer'
 import { MobileAgentIcon } from '../components/icons/MobileAgentIcon'
 import type { MobileNewTabAgentOption } from '../session/agent-launch/mobile-new-tab-agent-options'
 import { conversationCopy } from './conversation-copy'
-import { conversationStyles as styles } from './conversation-styles'
+import { conversationStylesSheet } from './conversation-styles'
+import { useThemedStyles } from '../theme/themed-styles'
 
 export function ConversationAgentSheet({
   visible,
@@ -16,6 +17,7 @@ export function ConversationAgentSheet({
   onClose: () => void
   onLaunch: (option: MobileNewTabAgentOption) => void
 }) {
+  const styles = useThemedStyles(conversationStylesSheet)
   return (
     <BottomDrawer visible={visible} onClose={onClose}>
       <View style={styles.drawer}>

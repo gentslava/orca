@@ -7,6 +7,7 @@ import {
 } from '../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
 import { claudeProviderHandle } from '../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import type { AiVaultListResult } from '../../shared/ai-vault/contracts/ai-vault-types'
+import { filterAiVaultSessions } from '../../shared/ai-vault/session-display/ai-vault-session-filters'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { AgentSessionConversationKeys } from '../runtime/agent-session/records/agent-session-conversation-key-index'
 import {
@@ -143,7 +144,14 @@ describe('primary conversation navigation from the durable session catalog', () 
       db.settleDeadWorkerTerminalRelease({
         requestingDispatchId: started.dispatch.id,
         resourceId: resource.id,
-        processIncarnation: resource.process_incarnation!
+        processIncarnation: resource.process_incarnation!,
+        expected: resource,
+        output: () => ({
+          kind: 'terminal_tail',
+          content: '',
+          archiveSource: 'terminal',
+          archiveStatus: 'unavailable'
+        })
       })
       const successor = testOrcaSessionId('561bb50e-6281-43a7-a761-4e15dc4c730a')
       const records: AgentSessionRecord[] = [parent, worker, successor].map((sessionId) => ({
@@ -268,6 +276,18 @@ describe('primary conversation navigation from the durable session catalog', () 
           structuredSession: { sessionId: record.sessionId, workspaceId: 'folder:notes' }
         })
       ])
+      const filters = {
+        query: '',
+        agents: [result.sessions[0]!.agent],
+        scope: 'all' as const,
+        sort: 'updated' as const,
+        activeWorktreePaths: [],
+        hideEmptySessions: true
+      }
+      expect(filterAiVaultSessions(result.sessions, filters)).toEqual([])
+      expect(
+        filterAiVaultSessions(result.sessions, { ...filters, preserveStructuredSessions: true })
+      ).toEqual(result.sessions)
       expect(
         projectStructuredAiVaultSessions(EMPTY, () => false, { includeStructuredSessions: true })
           .sessions

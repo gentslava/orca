@@ -6,7 +6,8 @@ import type {
 import { BottomDrawer } from '../components/bottom-drawer/BottomDrawer'
 import type { ConversationRow } from './project-conversations'
 import { conversationCopy } from './conversation-copy'
-import { conversationStyles as styles } from './conversation-styles'
+import { conversationStylesSheet } from './conversation-styles'
+import { useThemedStyles } from '../theme/themed-styles'
 
 export function ConversationDetailsSheet({
   details,
@@ -29,6 +30,7 @@ export function ConversationDetailsSheet({
   archived: boolean
   connected: boolean
 }) {
+  const styles = useThemedStyles(conversationStylesSheet)
   const copy = conversationCopy()
   return (
     <BottomDrawer visible={details !== null} onClose={() => onClose()}>

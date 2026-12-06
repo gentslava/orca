@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { conversationPreferenceKey } from '../../../src/shared/conversation-navigation-preferences'
 import type { ProjectSectionCatalog } from '../worktree/workspace-list/workspace-list-sections'
-import { structuredAgentSessionPaneKey } from '../../../src/shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '../../../src/shared/agent-session/view/structured-agent-session-projection'
 import { getWorktreeRowIdentity } from '../worktree/row-presentation/worktree-host-row-identity'
 import {
   buildProjectConversations,
@@ -154,7 +154,7 @@ describe('projects containing conversations', () => {
       history: [saved]
     })
     expect(project?.data).toHaveLength(1)
-    expect(project?.data[0]?.paneKey).toBe(structuredAgentSessionPaneKey('tab-one', sessionId))
+    expect(project?.data[0]?.paneKey).toBe(chatPaneKey(sessionId))
   })
 
   it('does not cross host boundaries when workspace ids and paths are identical', () => {

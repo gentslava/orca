@@ -3,12 +3,13 @@ import { MoreHorizontal, Pin } from 'lucide-react-native'
 import { formatAgentTypeLabel } from '../../../src/shared/agent-status/presentation/agent-type-label'
 import { MobileAgentIcon } from '../components/icons/MobileAgentIcon'
 import { AgentStateDot } from '../agents/presentation/AgentStateDot'
-import { colors } from '../theme/mobile-theme'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { ConversationRow } from './conversation-project'
-import { conversationCopy, conversationTimeAgo } from './conversation-copy'
-import { agentStateLabel } from '../worktree/agent-lineage/agent-row-display'
-import { conversationStyles as styles } from './conversation-styles'
+import { conversationCopy } from './conversation-copy'
+import { agentStateLabel, formatTimeAgo } from '../worktree/agent-lineage/agent-row-display'
+import { conversationStylesSheet } from './conversation-styles'
+import { useThemedStyles } from '../theme/themed-styles'
+import { useMobileTranslation } from '../i18n/use-mobile-translation'
 
 export function ConversationListRow({
   item,
@@ -27,7 +28,9 @@ export function ConversationListRow({
   onOpen: (row: ConversationRow) => void
   onDetails: (row: ConversationRow) => void
 }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(conversationStylesSheet)
+  const t = useMobileTranslation()
+  const colors = useMobileColors()
   const copy = conversationCopy()
   const offline = !connected || Boolean(item.workspaceContext?.hostContextHealthLabel)
   return (
@@ -77,9 +80,9 @@ export function ConversationListRow({
                         : item.status === 'unverifiable'
                           ? copy.unconfirmed
                           : item.status === 'permission'
-                            ? agentStateLabel(item.status)
+                            ? agentStateLabel(item.status, t)
                             : copy[item.status],
-                item.at ? conversationTimeAgo(item.at, now) : null
+                item.at ? formatTimeAgo(item.at, now, t) : null
               ]
                 .filter(Boolean)
                 .join(' · ')}
