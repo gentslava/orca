@@ -1,6 +1,7 @@
 import type { VirtualItem } from '@tanstack/react-virtual'
 import type { NativeChatAlignEdge } from './use-native-chat-viewport-align'
 
+/** What the transcript's virtual window gives its rows, scroll owner and Find. */
 export type NativeChatTranscriptWindow = {
   virtualItems: VirtualItem[]
   totalSize: number
@@ -23,4 +24,7 @@ export type NativeChatTranscriptWindow = {
   consumeProgrammaticScroll: (event: Event) => boolean
   /** Rebase a pending end reconcile while the reader takes over this frame. */
   reconcileReaderScroll: (isTakingOver: boolean) => void
+  /** Put the reader back on a message after Find folds or unfolds the transcript. */
+  restoreFindAnchor: (messageId: string, offset: number) => void
+  unfoldedForFind: boolean
 }

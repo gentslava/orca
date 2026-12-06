@@ -192,16 +192,20 @@ export function useNativeChatOlderHistoryAutoload({
     if (!shouldObserve || !sentinel || !root) {
       return
     }
+    let observing = true
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.at(-1)?.isIntersecting) {
+        if (observing && entries.at(-1)?.isIntersecting) {
           loadPageFromObserver()
         }
       },
       { root, rootMargin: `${NATIVE_CHAT_OLDER_HISTORY_PREFETCH_PX}px 0px 0px 0px` }
     )
     observer.observe(sentinel)
-    return () => observer.disconnect()
+    return () => {
+      observing = false
+      observer.disconnect()
+    }
   }, [scrollRef, sentinel, shouldObserve, historyKey, pageRevision])
 
   return {

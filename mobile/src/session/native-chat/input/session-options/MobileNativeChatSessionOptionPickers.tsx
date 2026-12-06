@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, Keyboard, Platform, View } from 'react-native'
+import { Keyboard, View } from 'react-native'
 import { Clock } from 'lucide-react-native'
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
 import { ListGroup, LIST_LEADING_INSET, SectionHeader } from '../../../../components/list/ListGroup'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
-import { translate, type Translate } from '../../../../i18n/mobile-i18n'
+import type { Translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { useMoreModelsShown } from './use-more-models-shown'
+import { useSessionOptionWorkingNotice } from './use-session-option-working-notice'
 import {
   MobileNativeChatModelSearchList,
   modelListNeedsSearch
@@ -45,37 +46,20 @@ import {
   permissionChoiceLeading,
   permissionModeIcon
 } from './mobile-native-chat-permission-mode-icons'
-import type { MobileNativeChatSessionOptionsController } from './use-mobile-native-chat-session-options'
+import type {
+  MobileNativeChatSessionOptionPickersProps,
+  PresentationProps
+} from '../mobile-native-chat-session-option-picker-contract'
+export type {
+  MobileNativeChatPickerPresentation,
+  MobileNativeChatSessionOptionPickersProps
+} from '../mobile-native-chat-session-option-picker-contract'
 import { sessionOptionPickerStylesSheet as stylesSheet } from './mobile-native-chat-session-option-picker-styles'
-import {
-  MobileNativeChatContextSection,
-  type MobileNativeChatContext
-} from '../../composer/commands/MobileNativeChatContextUsage'
+import { MobileNativeChatContextSection } from '../../composer/commands/MobileNativeChatContextUsage'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useThemedStyles } from '../../../../theme/themed-styles'
 
-export type MobileNativeChatPickerPresentation = { page: string | null; refocus: boolean }
-
-/** The sheet's first page: every option at a glance. Other pages are a descriptor's id. */
 const SESSION_OPTIONS_HOME = '\u0000options'
-
-export type MobileNativeChatSessionOptionPickersProps = {
-  controller: MobileNativeChatSessionOptionsController
-  // Mid-turn terminal model commands would interleave with agent output.
-  isWorking: boolean
-  // Block applies during composer send: the host’s body/Enter delay could submit the setting as prompt text.
-  sendInFlight?: boolean
-}
-
-type PresentationProps = {
-  /** The sheet's title: the agent's name. */
-  title?: string
-  context?: MobileNativeChatContext
-  presentation: MobileNativeChatPickerPresentation | null
-  onNavigate: (page: string | null) => void
-  onDrawerOpen: (page: string) => void
-  onDrawerAfterClose?: () => void
-}
 
 export function MobileNativeChatSessionOptionPickers({
   controller,
@@ -144,21 +128,11 @@ export function MobileNativeChatSessionOptionPickers({
     (descriptor) => descriptor !== model && descriptor !== permission
   )
   const homeRows = [...(model ? [model] : []), ...options]
+  const showFutureTurnNotice =
+    isWorking && !permissionView && activeDescriptor?.transport === 'agent-session'
   const showWorkingNotice =
     isWorking && (homeView ? homeRows.some(locksMidTurn) : locksMidTurn(activeDescriptor))
-
-  useEffect(() => {
-    if (Platform.OS === 'ios' && showWorkingNotice) {
-      // Queued announcements cannot be canceled when the picker closes or changes pages.
-      AccessibilityInfo.announceForAccessibilityWithOptions(
-        translate(
-          'chat.sessionOptionPickers.workingAnnouncement',
-          'Agent is working. Model settings unlock when this turn finishes.'
-        ),
-        { queue: false }
-      )
-    }
-  }, [showWorkingNotice])
+  const futureTurnNotice = useSessionOptionWorkingNotice(showWorkingNotice, showFutureTurnNotice)
 
   if (!model && !permission && options.length === 0) {
     return null
@@ -166,6 +140,12 @@ export function MobileNativeChatSessionOptionPickers({
   const busy = pendingId !== null || sendInFlight
   const locked = (descriptor: SessionOptionDescriptor): boolean =>
     busy || (isWorking && locksMidTurn(descriptor))
+  const resetModel =
+    controller.optionSurface?.resetOption && activeDescriptor?.defaultChoice
+      ? () => {
+          void controller.optionSurface?.resetOption?.(activeDescriptor.id)
+        }
+      : undefined
   const reason = nativeChatSessionOptionDisabledReason(activeDescriptor?.disabledReason, say)
   // An Own chat looks like the mode its agent reports, as an explicit pick of that mode would.
   const permissionValue = mobileEffectivePermissionValue(permission)
@@ -291,6 +271,7 @@ export function MobileNativeChatSessionOptionPickers({
                     model={activeDescriptor}
                     disabled={locked(activeDescriptor)}
                     moreChoices={moreModels}
+                    onReset={resetModel}
                     onSetOption={(value) => applyOption(activeDescriptor, value)}
                   />
                 ) : (
@@ -301,6 +282,7 @@ export function MobileNativeChatSessionOptionPickers({
                         disabled: locked(activeDescriptor),
                         onSetOption: (value) => applyOption(activeDescriptor, value),
                         onInvokeAction: () => invokeAction(activeDescriptor),
+                        onReset: resetModel,
                         ...(activeDescriptor === model ? { moreChoices: moreModels } : {}),
                         ...(permissionView
                           ? {
@@ -314,6 +296,9 @@ export function MobileNativeChatSessionOptionPickers({
                   </ListGroup>
                 )}
                 {showWorkingNotice ? <SessionOptionLockCaption /> : null}
+                {futureTurnNotice ? (
+                  <SessionOptionCaption>{futureTurnNotice}</SessionOptionCaption>
+                ) : null}
                 {sessionOptionDispatchUnconfirmed(activeDescriptor) ? (
                   <SessionOptionCaption>
                     {t(

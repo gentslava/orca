@@ -37,6 +37,9 @@ export type NativeChatToolRunAsides = {
   after: readonly React.JSX.Element[]
 }
 
+/** Work rows of one kind sit the transcript's small gap apart. */
+const WORK_ROWS_CLASS = 'flex flex-col gap-2'
+
 /** Stable empty default: a fresh array literal per render breaks memoization. */
 const NO_SUBAGENT_GROUPS: NativeChatSubagentGroupBlock[] = []
 const NO_BACKGROUND_TASKS: NativeChatBackgroundTaskBlock[] = []
@@ -133,21 +136,27 @@ export function NativeChatToolRun({
   // A single command is more recognizable than its category summary. Its words read translate(), so key it on `t`.
   const runSentence = recomputeOn([t], () => nativeChatToolRunSentence(headerBlocks, { live }))
   const fallbackLabel =
-    fallbackKey === 'result'
-      ? t('components.native-chat.tool.result', NATIVE_CHAT_TOOL_ACTIVITY_COPY.result)
-      : t('components.native-chat.tool.callCount', '{{count}} tool calls', {
-          count: callCount,
-          defaultValue_one: '{{count}} tool call'
-        })
+    callCount === 0 && asideCount > 0
+      ? t('components.native-chat.tool.activity', 'Activity')
+      : fallbackKey === 'result'
+        ? t('components.native-chat.tool.result', NATIVE_CHAT_TOOL_ACTIVITY_COPY.result)
+        : t('components.native-chat.tool.callCount', '{{count}} tool calls', {
+            count: callCount,
+            defaultValue_one: '{{count}} tool call'
+          })
 
   // Standalone rosters/tasks have no tool calls for a header to summarize.
-  if (blocks.length === 0) {
-    return standaloneRows.length > 0 ? <div className={spacing}>{standaloneRows}</div> : null
+  if (blocks.length === 0 && asideCount === 0) {
+    return standaloneRows.length > 0 ? (
+      <div className={cn(spacing, WORK_ROWS_CLASS)}>{standaloneRows}</div>
+    ) : null
   }
 
   return (
     <div className={spacing}>
-      {standaloneRows}
+      {standaloneRows.length > 0 ? (
+        <div className={cn(WORK_ROWS_CLASS, 'mb-2')}>{standaloneRows}</div>
+      ) : null}
       {hasAskCall ? (
         <NativeChatAwaitingInputRow
           subject={askSubject}
