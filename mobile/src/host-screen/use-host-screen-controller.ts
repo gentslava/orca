@@ -70,7 +70,6 @@ export function useHostScreenController({
     useHostProtocolGates()
   const storedHost = peekStoredHost(hostId)
   const state = useHostScreenState(hostId, storedHost)
-  const settings = useHostViewSettings({ client, connState, state })
   const connectionVerdict = classifyConnection(
     {
       state: connState,
@@ -91,13 +90,24 @@ export function useHostScreenController({
 
   useHostScreenIdentity({ client, hostId, state })
   const sidebarFeed = useSwitchedHostSidebarFeed(client, hostId)
+  const projectCatalog =
+    sidebarFeed?.feed.kind === 'ready'
+      ? (sidebarFeed.feed.domains.projectCatalog ?? state.servedProjectSections)
+      : state.servedProjectSections
+  const settings = useHostViewSettings({
+    client,
+    connState,
+    state,
+    hostCapabilities,
+    projectCatalog
+  })
   // The host's botsChanged re-reads its own bots; a reconnect or the foreground, every host's.
   const [botsChangeKeys, noteBotsChanged] = useReducer(
     (keys: Record<BotsChangeScope, number>, scope: BotsChangeScope) => ({
       ...keys,
       [scope]: keys[scope] + 1
     }),
-    { host: 0, 'host-threads': 0, 'every-host': 0 }
+    { host: 0, 'host-threads': 0, 'host-own-work': 0, 'every-host': 0 }
   )
   // The computer New bot starts on, while it is open.
   const [newBotHostId, setNewBotHostId] = useState<ExecutionHostId | null>(null)
@@ -133,6 +143,7 @@ export function useHostScreenController({
     connState,
     embedded,
     fetchWorktrees: catalog.fetchWorktrees,
+    projectCatalog,
     forgetHostClient,
     hostCapabilities,
     hostId,
@@ -161,8 +172,10 @@ export function useHostScreenController({
     serverHosts: state.serverWorkspaces.hosts,
     rowsKey: botRowsKey,
     changeKey: botsChangeKeys['every-host'],
-    pairedChangeKey: botsChangeKeys.host + botsChangeKeys['host-threads'],
-    pairedThreadsKey: botsChangeKeys['host-threads']
+    pairedChangeKey:
+      botsChangeKeys.host + botsChangeKeys['host-threads'] + botsChangeKeys['host-own-work'],
+    pairedThreadsKey: botsChangeKeys['host-threads'],
+    pairedOwnWorkKey: botsChangeKeys['host-threads'] + botsChangeKeys['host-own-work']
   })
   const sectionsResult = useHostListSections({
     client,
@@ -209,11 +222,13 @@ export function useHostScreenController({
     collapsedGroups,
     feed,
     projectOrderBy,
+    projectCatalog,
     client,
     connectionVerdict,
     connState,
     contentMaxWidth,
     displayWorktrees,
+    hostContextOf,
     embedded,
     existingWorktreePaths,
     floatingWorkspaceEnabled,
