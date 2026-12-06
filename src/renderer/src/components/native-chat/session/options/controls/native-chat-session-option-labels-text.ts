@@ -8,6 +8,7 @@ import type {
 
 const PIECES: Record<NativeChatSessionOptionCopyId, (values?: { value0: string }) => string> = {
   model: () => translate('components.native-chat.composer.model', 'Model'),
+  defaultModel: () => translate('components.native-chat.composer.defaultModel', 'Default'),
   effort: () => translate('components.native-chat.composer.effort', 'Effort'),
   fastMode: () => translate('components.native-chat.composer.fastMode', 'Fast mode'),
   speed: () => translate('components.native-chat.composer.speed', 'Speed'),
@@ -27,6 +28,9 @@ const PIECES: Record<NativeChatSessionOptionCopyId, (values?: { value0: string }
   mediumShort: () => translate('components.native-chat.composer.optionValueShort.medium', 'Med'),
   xhighShort: () => translate('components.native-chat.composer.optionValueShort.xhigh', 'XHigh'),
   fast: () => translate('components.native-chat.composer.optionValue.fast', 'Fast'),
+  noEffortLevels: () =>
+    translate('components.native-chat.composer.noEffortLevels', 'No effort levels'),
+  notSet: () => translate('components.native-chat.composer.notSet', 'Not set'),
   toggleOption: (values) =>
     translate('components.native-chat.composer.toggleOption', 'Toggle {{value0}}', values),
   chooseInAgentPicker: () =>
@@ -40,6 +44,18 @@ const PIECES: Record<NativeChatSessionOptionCopyId, (values?: { value0: string }
     translate(
       'components.native-chat.composer.availableAfterSessionStarts',
       'Available after the session starts.'
+    ),
+  futureOptionsRequireUpdate: () =>
+    translate(
+      'components.native-chat.composer.futureOptionsRequireUpdate',
+      'Update Orca on this host to change future-turn choices while the agent works.'
+    ),
+  modelsLoading: () =>
+    translate('components.native-chat.composer.modelsLoading', 'Loading models…'),
+  signInForModels: () =>
+    translate(
+      'components.native-chat.composer.signInForModels',
+      'Sign in to see the models you can use.'
     ),
   sessionOptions: () =>
     translate('components.native-chat.composer.sessionOptions', 'Session options')

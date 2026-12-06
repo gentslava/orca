@@ -93,6 +93,9 @@ function Meta({
   if (worker.waitsOnBackground) {
     return <>{t('bots.activity.waitsOnBackground', 'Waiting on its background task')}</>
   }
+  if (worker.idle) {
+    return <>{t('components.native-chat.workerDock.idle', 'Idle')}</>
+  }
   if (worker.state === 'asking-bot') {
     return (
       <>
@@ -117,7 +120,8 @@ export function botChatTreeWorkerRunning(worker: BotChatTreeWorker): boolean {
 }
 
 /** What a click on the worker opens: its automation run, its session, or its pane; nothing to open
- *  when it has none of them. */
+ *  when it has none of them. A start that failed before its agent ran has no session, so only a
+ *  workspace it left behind opens. */
 export function botChatTreeWorkerOpen(
   bot: Bot,
   worker: BotChatTreeWorker
@@ -126,7 +130,7 @@ export function botChatTreeWorkerOpen(
   if (run) {
     return () => openBotAutomation(bot.hostId, run.automationId, run.runId)
   }
-  if (dispatchId) {
+  if (dispatchId && !worker.neverStarted) {
     return () =>
       openOrchestrationWorker(
         {
@@ -193,6 +197,7 @@ export function BotChatTreeWorkerRow({
       workspaceId={worktreeId ?? null}
       worker={null}
       canStop={running && Boolean(dispatchId)}
+      target={botTarget(bot)}
       agent={worker.agent}
       summary={worker.summary}
       nested={{ settled: !running }}
@@ -201,6 +206,8 @@ export function BotChatTreeWorkerRow({
           <UsageLimitStopMark stop={stop} />
         ) : worker.waitsOnBackground ? (
           <AgentStateDot state="monitoring" size="md" title={null} />
+        ) : worker.idle ? (
+          <AgentStateDot state="idle" size="md" title={null} />
         ) : (
           <WorkerStateIcon state={worker.state} />
         )
