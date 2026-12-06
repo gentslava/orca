@@ -29,11 +29,15 @@ export type NativeChatTurnDiffFile = {
   added: number
   removed: number
   truncated: boolean
+  /** The turn's last edit removed the file, so there is nothing left to open. */
+  deleted: boolean
   target: NativeChatDiffTarget
   edits: NativeChatTurnDiffEdit[]
 }
 
 export type NativeChatTurnDiff = {
+  /** Keys reader state: a turn's first edit moves when earlier history loads into it. */
+  turnKey: string
   files: NativeChatTurnDiffFile[]
   added: number
   removed: number
@@ -87,6 +91,7 @@ export function nativeChatTurnDiffs(
             added: 0,
             removed: 0,
             truncated: false,
+            deleted: false,
             target,
             edits: []
           }
@@ -101,6 +106,7 @@ export function nativeChatTurnDiffs(
         entry.added += file.added
         entry.removed += file.removed
         entry.truncated ||= file.truncated
+        entry.deleted = file.changeKind === 'deleted'
         entry.target = target
         entry.edits.push({ call, result: edit.result, fileIndex, target, order: editOrder++ })
         files.set(file.path, entry)
@@ -113,6 +119,7 @@ export function nativeChatTurnDiffs(
       return [
         key,
         {
+          turnKey: key,
           files,
           added: files.reduce((sum, file) => sum + file.added, 0),
           removed: files.reduce((sum, file) => sum + file.removed, 0),
@@ -134,6 +141,7 @@ export function sameNativeChatTurnDiff(
     left === right ||
     (!!left &&
       !!right &&
+      left.turnKey === right.turnKey &&
       left.added === right.added &&
       left.removed === right.removed &&
       left.truncated === right.truncated &&

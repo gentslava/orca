@@ -5,6 +5,7 @@ import { gunzipSync } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   readUsageSourceCache,
+  readUsageSourceCacheForScan,
   splitUsageCacheFile,
   usageSourceCachePath,
   writeUsageSourceCache
@@ -50,8 +51,7 @@ describe('usage source cache file', () => {
     const ref = {
       path: join(directory, 'sources.json'),
       schemaVersion: 7,
-      worktreeFingerprint: 'w',
-      reuse: true
+      worktreeFingerprint: 'w'
     }
     const label = `${'a'.repeat(4095)}😀é\n"\\\u0000\ud800`
     const shared = { totalTokens: 29 }
@@ -95,8 +95,7 @@ describe('usage source cache file', () => {
     const ref = {
       path: join(directory, 'sources.json'),
       schemaVersion: 7,
-      worktreeFingerprint: 'w',
-      reuse: true
+      worktreeFingerprint: 'w'
     }
     const complete = '{"schemaVersion":7,"worktreeFingerprint":"w","sources":[{"tokens":29}]}'
     for (const text of [complete.slice(0, -1), `${complete} null`, `${complete} garbage`]) {
@@ -109,22 +108,31 @@ describe('usage source cache file', () => {
     const ref = {
       path: join(directory, 'sources.json'),
       schemaVersion: 7,
-      worktreeFingerprint: 'w',
-      reuse: true
+      worktreeFingerprint: 'w'
     }
     writeFileSync(
       ref.path,
       '{"schemaVersion":7,"worktreeFingerprint":"w","sources":[null,7,["a.jsonl"],{"path":"a.jsonl"}]}'
     )
     expect(await readUsageSourceCache(ref)).toEqual([{ path: 'a.jsonl' }])
+    expect(await readUsageSourceCacheForScan({ ...ref, hadPreviousHistory: true })).toEqual({
+      sources: [{ path: 'a.jsonl' }],
+      reuseProjections: true,
+      accountAttributionAvailable: true
+    })
+    writeFileSync(ref.path, '{"schemaVersion":7,"worktreeFingerprint":"w","sources":[null,7,[]]}')
+    expect(await readUsageSourceCacheForScan({ ...ref, hadPreviousHistory: true })).toEqual({
+      sources: [],
+      reuseProjections: true,
+      accountAttributionAvailable: false
+    })
   })
 
   it('keeps the prior cache and removes the partial temp when encoding fails after writing', async () => {
     const ref = {
       path: join(directory, 'sources.json'),
       schemaVersion: 7,
-      worktreeFingerprint: 'w',
-      reuse: true
+      worktreeFingerprint: 'w'
     }
     await writeUsageSourceCache(ref, [{ totalTokens: 29 }])
     const cyclic: { self?: unknown } = {}
