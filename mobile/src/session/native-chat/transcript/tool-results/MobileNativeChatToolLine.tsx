@@ -2,10 +2,7 @@ import { useContext, useMemo } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { MobileNativeChatOwnedScrollView } from '../viewport/MobileNativeChatOwnedScrollView'
 import { ChevronRight } from 'lucide-react-native'
-import {
-  diffFromText,
-  diffFromToolCall
-} from '../../../../../../src/shared/native-chat/tools/native-chat-diff'
+import { diffFromText } from '../../../../../../src/shared/native-chat/tools/native-chat-diff'
 import type { NativeChatDiffLine } from '../../../../../../src/shared/native-chat/tools/native-chat-diff'
 import {
   mcpToolIdentity,
@@ -13,36 +10,39 @@ import {
 } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-identity'
 import { nativeChatToolIconName } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-icon'
 import { nativeChatToolRowVerbCopy } from './native-chat-tool-row-verb-copy'
-import { nativeChatToolLineView } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-line-view'
+import {
+  nativeChatToolCallInputView,
+  nativeChatToolLineView
+} from '../../../../../../src/shared/native-chat/tools/native-chat-tool-line-view'
+import type { NativeChatToolLineLabel } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-line-label'
 import type {
   NativeChatToolCallBlock,
   NativeChatToolResultBlock
 } from '../../../../../../src/shared/native-chat/native-chat-types'
-import { MobileSourceCopyButton } from '../../../../components/code-presentation/MobileSourceCopyButton'
 import { MobileSyntaxSegments } from '../../../../components/code-presentation/MobileSyntaxSegments'
 import { MarkdownLinkHandlerContext } from '../../../../components/markdown/links/markdown-link-handler'
 import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
-import { colors, pressedStyle } from '../../../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../../../theme/use-mobile-color-scheme'
+import { pressedStyle } from '../../../../theme/mobile-theme'
+import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { highlightMobileCode } from '../../../../files/session-documents/mobile-file-syntax'
 import { MobileNativeChatToolGlyph } from './MobileNativeChatToolIcon'
 import { MobileNativeChatToolOutput } from '../message-content/MobileNativeChatFullContent'
 import { useMobileNativeChatOpenedDetail } from '../../visual/mobile-native-chat-opened-detail'
 import { useMobileNativeChatDisclosure } from '../viewport/mobile-native-chat-disclosure-store'
 import { MobileNativeChatToolInvocation } from './MobileNativeChatToolInvocation'
-import { toolStyles as styles, toolType } from './mobile-native-chat-tool-styles'
+import { TOOL_GLYPH_SIZE, toolStylesSheet, toolType } from './mobile-native-chat-tool-styles'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { useMobileNativeChatOpenFile } from '../../links/mobile-native-chat-open-file-context'
+import { useThemedStyles } from '../../../../theme/themed-styles'
 
 function toolDuration(durationMs: unknown, t: Translate): string | null {
   if (typeof durationMs !== 'number' || !Number.isFinite(durationMs) || durationMs < 0) {
     return null
   }
+  // Under a second is not worth a word on the row.
   if (durationMs < 1000) {
-    return t('chat.nativeChatToolLine.durationMilliseconds', '{{milliseconds}}ms', {
-      milliseconds: Math.round(durationMs)
-    })
+    return null
   }
   const totalSeconds = Math.floor(durationMs / 1000)
   const seconds = totalSeconds % 60
@@ -70,7 +70,7 @@ function SearchResults({
   results: NativeChatWebSearchResult[]
   fontScale: number
 }): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(toolStylesSheet)
   const type = toolType(fontScale).meta
   const openLink = useContext(MarkdownLinkHandlerContext)
   return (
@@ -92,7 +92,7 @@ function SearchResults({
 }
 
 function DiffView({ lines, fontScale }: { lines: NativeChatDiffLine[]; fontScale: number }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(toolStylesSheet)
   const type = toolType(fontScale).code
   return (
     <View style={styles.codeBox}>
@@ -119,8 +119,7 @@ function DiffView({ lines, fontScale }: { lines: NativeChatDiffLine[]; fontScale
 function ToolLineDetail({
   call,
   body,
-  fullCommand,
-  commandLanguage,
+  label,
   results,
   fontScale,
   disclosureKey,
@@ -128,34 +127,33 @@ function ToolLineDetail({
 }: {
   call: NativeChatToolCallBlock | undefined
   body: NativeChatToolResultBlock | undefined
-  fullCommand: string | null
-  commandLanguage: string | null
+  label: NativeChatToolLineLabel | null
   results: NativeChatWebSearchResult[]
   fontScale: number
   disclosureKey?: string
   memberId?: string
 }): React.JSX.Element {
-  useMobileColorScheme()
-  const diff = call
-    ? diffFromToolCall(call.name, call.input)
-    : body
-      ? diffFromText(body.output)
-      : null
-  const command = useMemo(
+  const styles = useThemedStyles(toolStylesSheet)
+  const input = call ? nativeChatToolCallInputView(call, label) : null
+  const diff = input ? input.diff : body ? diffFromText(body.output) : null
+  const command = input?.command ?? null
+  const commandLanguage = label?.commandLanguage ?? null
+  const commandSegments = useMemo(
     () =>
-      !diff && fullCommand && commandLanguage
-        ? highlightMobileCode(fullCommand, commandLanguage).segments
+      command !== null && commandLanguage
+        ? highlightMobileCode(command, commandLanguage).segments
         : null,
-    [diff, fullCommand, commandLanguage]
+    [command, commandLanguage]
   )
   const type = toolType(fontScale).code
   const onLayout = useMobileNativeChatOpenedDetail()
   const t = useMobileTranslation()
   return (
     <View style={styles.detail} onLayout={onLayout}>
-      {call ? (
+      {call && input ? (
         <MobileNativeChatToolInvocation
           call={call}
+          showsInput={input.showsBody}
           fontScale={fontScale}
           rootIdentity={`${memberId ?? call.callId ?? 'detail'}:input`}
           positionKey={`${disclosureKey ?? call.callId ?? 'detail'}:input`}
@@ -163,7 +161,7 @@ function ToolLineDetail({
       ) : null}
       {results.length > 0 ? <SearchResults results={results} fontScale={fontScale} /> : null}
       {diff ? <DiffView lines={diff} fontScale={fontScale} /> : null}
-      {!diff && fullCommand ? (
+      {command !== null ? (
         <MobileNativeChatOwnedScrollView
           rootIdentity={`${memberId ?? call?.callId ?? 'detail'}:command`}
           positionKey={`${disclosureKey ?? call?.callId ?? 'detail'}:command`}
@@ -172,7 +170,7 @@ function ToolLineDetail({
           keyboardShouldPersistTaps="handled"
         >
           <Text selectable={INLINE_TEXT_SELECTION} style={[styles.codeText, type]}>
-            {command ? <MobileSyntaxSegments segments={command} /> : fullCommand}
+            {commandSegments ? <MobileSyntaxSegments segments={commandSegments} /> : command}
           </Text>
         </MobileNativeChatOwnedScrollView>
       ) : null}
@@ -208,7 +206,8 @@ export function MobileNativeChatToolLine({
   disclosureKey?: string
   fontScale: number
 }): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(toolStylesSheet)
+  const colors = useMobileColors()
   const onOpenFile = useMobileNativeChatOpenFile()
   const t = useMobileTranslation()
   const [expanded, setExpanded] = useMobileNativeChatDisclosure(disclosureKey, false)
@@ -216,8 +215,6 @@ export function MobileNativeChatToolLine({
     () => nativeChatToolLineView(block, result),
     [block, result]
   )
-  const commandDetail = label?.commandDetail ?? null
-  const fullCommand = label?.fullCommand ?? null
   const verb = label?.verb ? nativeChatToolRowVerbCopy(t)[label.verb] : null
   const commandAlone = label?.command === true && verb !== null && label.target.length > 0
   const mcp = call ? mcpToolIdentity(call.name, call.mcpIdentity) : null
@@ -229,8 +226,10 @@ export function MobileNativeChatToolLine({
   const target = label ? label.target : resultPreview
   const filePath = label?.filePath ?? null
   const type = toolType(fontScale)
-  const iconSize = 15 * fontScale
-  const exitCode = call && Number.isSafeInteger(call.exitCode) ? call.exitCode : undefined
+  const iconSize = TOOL_GLYPH_SIZE * fontScale
+  // Success is the norm, so only a failing exit code is shown.
+  const exitCode =
+    call && Number.isSafeInteger(call.exitCode) && call.exitCode !== 0 ? call.exitCode : undefined
   const duration = call ? toolDuration(call.durationMs, t) : null
 
   return (
@@ -243,7 +242,7 @@ export function MobileNativeChatToolLine({
           accessibilityRole="button"
           accessibilityState={hasDetail ? { expanded } : undefined}
         >
-          <View style={[styles.iconSlot, { width: iconSize }]}>
+          <View style={styles.iconSlot}>
             {call ? (
               <MobileNativeChatToolGlyph
                 name={nativeChatToolIconName(call.name, call.mcpIdentity, call.input)}
@@ -271,7 +270,7 @@ export function MobileNativeChatToolLine({
           {/* Held at the row's right edge, so the carets of a run line up in one column. */}
           <View style={styles.lineTrailing}>
             {exitCode !== undefined ? (
-              <Text style={[styles.lineMeta, type.meta, exitCode !== 0 && styles.errorText]}>
+              <Text style={[styles.lineMeta, type.meta, styles.errorText]}>
                 {t('chat.nativeChatToolLine.exitCode', 'exit {{exitCode}}', { exitCode })}
               </Text>
             ) : null}
@@ -283,12 +282,6 @@ export function MobileNativeChatToolLine({
             ) : null}
           </View>
         </Pressable>
-        {fullCommand ? (
-          <MobileSourceCopyButton
-            text={fullCommand}
-            accessibilityLabel={t('chat.nativeChatToolLine.copyCommand', 'Copy command')}
-          />
-        ) : null}
       </View>
       {hasDetail && expanded ? (
         <ToolLineDetail
@@ -296,8 +289,7 @@ export function MobileNativeChatToolLine({
           disclosureKey={disclosureKey}
           call={call}
           body={body}
-          fullCommand={commandDetail}
-          commandLanguage={label?.commandLanguage ?? null}
+          label={label}
           results={results}
           fontScale={fontScale}
         />
