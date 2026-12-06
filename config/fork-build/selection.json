@@ -634,7 +634,7 @@
     },
     "55500": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec06-cleanup-pr-55500",
+      "ref": "refs/heads/integration/dec06-reviewed-cleanup-pr-55500",
       "integrationBase": "ec83a660df903917ce3870cbcbf9afc1ffcce6df"
     },
     "55503": {
@@ -714,7 +714,7 @@
     },
     "58353": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec06-cleanup-pr-58353",
+      "ref": "refs/heads/integration/dec06-reviewed-cleanup-pr-58353",
       "integrationBase": "de5f30d8976ec9aa4745c8d5e2030484df050d0e"
     }
   },
