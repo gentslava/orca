@@ -1,4 +1,5 @@
 import type { WorkspaceCleanupScheduleStatus } from '../../../../../shared/workspace-cleanup/workspace-cleanup-schedule'
+import type { WorkspaceCleanupProfileStorageStatus } from '../../../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
 import { setRendererUiLanguage } from '@/i18n/i18n'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
@@ -45,6 +46,22 @@ const report: WorkspaceCleanupReport = {
   ]
 }
 
+const storageStatus: WorkspaceCleanupProfileStorageStatus = {
+  stateDirectory: '/sample/orca-profile',
+  running: false,
+  scanId: null,
+  startedAt: null,
+  finishedAt: null,
+  result: null,
+  error: null,
+  volume: {
+    availableBytes: 43_000_000_000,
+    freeBytes: 32_000_000_000,
+    totalBytes: 995_000_000_000,
+    sampledAt: startedAt
+  }
+}
+
 const scheduleStatus: WorkspaceCleanupScheduleStatus = {
   schedule: { mode: 'daily', dailyTime: '03:00', onlyWhenIdle: true, idleMinutes: 10 },
   idleSupported: true,
@@ -62,9 +79,11 @@ function setup(): void {
         result:
           method === 'workspaceCleanup.schedule'
             ? scheduleStatus
-            : method === 'workspaceCleanup.report'
-              ? report
-              : { evaluatedAt: 0, rows: [] }
+            : method === 'workspaceCleanup.profileStorage.status'
+              ? measuredStorageStatus()
+              : method === 'workspaceCleanup.report'
+                ? report
+                : { evaluatedAt: 0, rows: [] }
       })
     }
   })
@@ -109,6 +128,46 @@ async function english(): Promise<void> {
   await setRendererUiLanguage('en')
   await settle()
 }
+
+function measuredStorageStatus(): WorkspaceCleanupProfileStorageStatus {
+  const measuredAt = Date.now() - 15 * 60_000
+  const entries = [
+    { name: 'chat-temporary', gib: 76 },
+    { name: 'chat-scratch', gib: 67 },
+    { name: 'codex-accounts', gib: 1.8 },
+    { name: 'claude-accounts', gib: 0.6 },
+    { name: 'Cache', gib: 1.5 },
+    { name: 'agent-session-attachments', gib: 0.4 }
+  ].map(({ name, gib }) => ({
+    name,
+    referencedBytes: Math.round(gib * 1024 ** 3),
+    uniqueAllocatedBytes: Math.round(gib * 1024 ** 3),
+    skippedEntries: 0
+  }))
+  const bytes = entries.reduce((sum, entry) => sum + entry.uniqueAllocatedBytes, 0)
+  return {
+    ...storageStatus,
+    startedAt: measuredAt - 10_000,
+    finishedAt: measuredAt,
+    result: {
+      stateDirectory: storageStatus.stateDirectory,
+      measuredAt,
+      partial: false,
+      allocation: 'blocks',
+      scannedEntries: 248_716,
+      entries,
+      totals: { referencedBytes: bytes, uniqueAllocatedBytes: bytes, skippedEntries: 0 }
+    }
+  }
+}
+
+export const profileStorageLoaded = defineFixture({
+  width: 1000,
+  store: { settings, settingsSearchQuery: 'storage' },
+  setup,
+  render: () => <ProofPane />,
+  interact: english
+})
 
 export const scheduleNightIdle = defineFixture({
   width: 1000,

@@ -1,10 +1,18 @@
 import { useMemo } from 'react'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { i18n } from '../../../../i18n/i18n'
-import { agentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
+import {
+  agentSessionFailureFact,
+  providerDiagnostic
+} from '../../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../../../shared/agent-session/failures/agent-session-failure-words'
 import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import { NativeChatNoticeRow } from './NativeChatNoticeRow'
+import {
+  lookAroundOffNoteBody,
+  tidyUpOffNoteBody,
+  type LookAroundOffNote
+} from '../../../../../../shared/bots/bot-look-around-off-note'
 import { NativeChatHostSetupContext } from '../../host-access/native-chat-host-setup'
 import { AGENT_SESSION_HOST_STATUS_COPY } from '../../../../../../shared/agent-session/view/agent-session-host-status-rows'
 import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '../../../../../../shared/agent-session/journal/agent-session-turn-notice'
@@ -126,6 +134,34 @@ export const contextNotes = defineFixture({ width: 600, render: () => <ContextNo
 
 export const contextNotesNarrow = defineFixture({ width: 340, render: () => <ContextNotes /> })
 
+// The Home Chat lines failed looks and tidy-ups leave when they turn themselves off.
+function LookAroundOffNotes(): React.JSX.Element {
+  return (
+    <div className="flex flex-col gap-1 bg-chat-pane p-4">
+      {[10, 1].map((count) => (
+        <NativeChatNoticeRow key={count} block={lookAroundOffNoteBlock({ botId: 'b1', count })} />
+      ))}
+      <NativeChatNoticeRow block={tidyUpOffNoteBlock()} />
+    </div>
+  )
+}
+
+function lookAroundOffNoteBlock(note: LookAroundOffNote): NativeChatTextBlock {
+  const { text, presentation, lookAroundOff } = lookAroundOffNoteBody(note)
+  return { type: 'text', text, presentation, lookAroundOff }
+}
+
+function tidyUpOffNoteBlock(): NativeChatTextBlock {
+  const { text, presentation, tidyUpOff } = tidyUpOffNoteBody({
+    botId: 'b1',
+    count: 10,
+    error: 'The agent exited before it answered.'
+  })
+  return { type: 'text', text, presentation, tidyUpOff }
+}
+
+export const lookAroundOff = defineFixture({ width: 600, render: () => <LookAroundOffNotes /> })
+
 function AccountSwitchNote({ notice }: { notice: AgentAccountSwitchNotice }): React.JSX.Element {
   const head = JSON.stringify(notice)
   // The row the host writes into a chat about its saved account.
@@ -228,4 +264,35 @@ export const antigravityOutdatedFailed = defineFixture({
 export const antigravityOutdatedUpdated = defineFixture({
   width: 600,
   render: () => <OutdatedAgyNotice updated />
+})
+
+// The row a flagged Claude request ends its turn with when switching models is off.
+const claudeFlaggedRequest: NativeChatTextBlock = {
+  type: 'text',
+  tone: 'error',
+  ...agentSessionFailureWords(
+    agentSessionFailureFact('flaggedRequestNotSwitched', {
+      detail: providerDiagnostic(
+        "API Error: Claude Opus 5.5's safeguards flagged this message. Request ID: req_fixture",
+        'log'
+      )
+    }),
+    { agentName: 'Claude', provider: 'claude', surface: 'row' }
+  )
+}
+
+export const claudeFlaggedRequestStopped = defineFixture({
+  width: 600,
+  render: () => (
+    <div className="bg-chat-pane p-4">
+      <NativeChatNoticeRow agentName="Claude" block={claudeFlaggedRequest} />
+    </div>
+  )
+})
+
+export const claudeFlaggedRequestStoppedRussian = defineFixture({
+  ...claudeFlaggedRequestStopped,
+  interact: async () => {
+    await i18n.changeLanguage('ru')
+  }
 })
