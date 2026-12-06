@@ -23,7 +23,10 @@ import { cn } from '@/lib/class-names'
 import { withoutPendingNativeChatVisualDirectiveTail } from '../../../../../shared/native-chat/visuals/native-chat-visual-directive'
 import { NativeChatMarkdownCodeBlockContext } from './native-chat-markdown-code-block-context'
 import { useNativeChatVisualMarkdownExtension } from '../media/visuals/native-chat-visual-markdown-extension'
-import { useNativeChatFileLinkExists } from '../links/actions/use-native-chat-file-link-existence'
+import {
+  useNativeChatFileLinkExists,
+  useNativeChatFileLinkWindowsHost
+} from '../links/actions/use-native-chat-file-link-existence'
 import {
   NativeChatMarkdownImageLinkContext,
   NativeChatMarkdownImage
@@ -33,6 +36,7 @@ import {
   CommentMarkdownCarouselImageContext,
   type CommentMarkdownCarouselImageRenderer
 } from '@/components/comment-markdown/comment-markdown-code-renderers'
+import { remarkNativeChatCodexFileCitations } from './native-chat-codex-file-citation'
 import { remarkNativeChatFileDestinations } from './native-chat-markdown-file-destinations'
 import { remarkNativeChatListItemNumbers } from './native-chat-markdown-list-item-numbers'
 import { createNativeChatItemLinkExtension } from './native-chat-markdown-item-links'
@@ -65,7 +69,11 @@ function useWordFadeArmed(fading: boolean): boolean {
 
 type NativeChatMarkdownProps = Omit<
   ComponentProps<typeof CommentMarkdown>,
-  'fileLinkExists' | 'onLinkClick' | 'allowFileUriLinks' | 'singleTildeStrikethrough'
+  | 'fileLinkExists'
+  | 'fileLinkWindowsHost'
+  | 'onLinkClick'
+  | 'allowFileUriLinks'
+  | 'singleTildeStrikethrough'
 > & {
   /** Underline file paths in the text that exist in the chat's workspace, when the chat can open them. */
   linkifyFilePaths?: boolean
@@ -112,6 +120,7 @@ function withFileDestinations(
   return {
     remarkPlugins: [
       ...(visualExtension?.remarkPlugins ?? []),
+      remarkNativeChatCodexFileCitations,
       remarkNativeChatFileDestinations,
       ...(mentions?.remarkPlugins ?? []),
       ...items.remarkPlugins
@@ -319,6 +328,7 @@ export function NativeChatMarkdown({
     linkifyFilePaths && onLinkClick !== undefined,
     streaming
   )
+  const fileLinkWindowsHost = useNativeChatFileLinkWindowsHost()
   const { githubRepo } = useContext(NativeChatLinkPeekContext)
   const contentGrowing = growing || streaming
   const codeBlockContext = useMemo(
@@ -338,6 +348,9 @@ export function NativeChatMarkdown({
           growing={contentGrowing}
           // Only the document variant's links can peek; bare #123 links follow it.
           githubRepo={variant === 'document' ? githubRepo?.referenceRepo : undefined}
+          linkQualifiedGitHubReferences={
+            variant === 'document' && githubRepo?.linkQualifiedGitHubReferences
+          }
           onLinkClick={onLinkClick}
           allowFileUriLinks={onLinkClick !== undefined}
           content={
@@ -348,6 +361,7 @@ export function NativeChatMarkdown({
           math
           extension={extension}
           fileLinkExists={fileLinkExists}
+          fileLinkWindowsHost={fileLinkWindowsHost}
           fadeFrom={fadeFrom}
           renderMermaid={!streaming}
           keepMermaidSourceWhilePending
