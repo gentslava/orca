@@ -13,6 +13,7 @@ import {
   getPreferredWebRuntimeConnection,
   readStoredWebRuntimeEnvironment,
   replaceStoredTokenWithDeviceKey,
+  saveStoredWebRuntimeEnvironmentIfCurrent,
   updateStoredEnvironmentRuntimeId,
   type StoredWebRuntimeEnvironment
 } from '../../pairing/web-runtime-environment'
@@ -27,6 +28,7 @@ export const webRuntimeState: {
   worktreeVisibilityDefaultsRuntimeEnvironmentId: string | null
   worktreeVisibilityDefaultsRuntimeValue: WorktreeVisibilityDefaults | null
   worktreeCardDetailsRowRuntimeEnvironmentId: string | null
+  worktreeCardV2RuntimeEnvironmentId: string | null
   activeClient: WebRuntimeClient | null
   activeClientEnvironmentId: string | null
   cachedDetectedWorktrees: { loadedAt: number; worktrees: Worktree[] } | null
@@ -37,6 +39,7 @@ export const webRuntimeState: {
   worktreeVisibilityDefaultsRuntimeEnvironmentId: null,
   worktreeVisibilityDefaultsRuntimeValue: null,
   worktreeCardDetailsRowRuntimeEnvironmentId: null,
+  worktreeCardV2RuntimeEnvironmentId: null,
   activeClient: null,
   activeClientEnvironmentId: null,
   cachedDetectedWorktrees: null
@@ -210,6 +213,16 @@ const PAIRING_CHANGED_MESSAGE = 'The paired Orca server changed while the reques
 
 export function assertActiveEnvironment(environmentId: string): void {
   if (requireActiveEnvironment().id !== environmentId) {
+    throw new Error(PAIRING_CHANGED_MESSAGE)
+  }
+}
+
+/** Writes `next` only while storage still holds `expected`'s exact pairing; compare-and-swap so another tab's change cannot land between a check and the write. */
+export function saveEnvironmentIfPairingCurrent(
+  next: StoredWebRuntimeEnvironment,
+  expected: StoredWebRuntimeEnvironment
+): void {
+  if (!saveStoredWebRuntimeEnvironmentIfCurrent(next, expected)) {
     throw new Error(PAIRING_CHANGED_MESSAGE)
   }
 }
