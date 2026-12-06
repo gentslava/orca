@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useNativeChatComposerCaret } from './use-native-chat-composer-caret'
 import { useNativeChatDraft } from '../../drafts/use-native-chat-draft'
 import { useNativeChatLaunchDraftAdoption } from '../../drafts/use-native-chat-launch-draft-adoption'
 
@@ -12,7 +12,7 @@ export function useNativeChatComposerDraftSession(
 ) {
   const draftState = useNativeChatDraft(scope, isComposing)
   const { draft, setDraft } = draftState
-  const [caret, setCaret] = useState(draft.length)
-  useNativeChatLaunchDraftAdoption({ ...launch, draft, setDraft, setCaret })
-  return { draftState, caret, setCaret }
+  const caretState = useNativeChatComposerCaret(scope, draft.length)
+  useNativeChatLaunchDraftAdoption({ ...launch, draft, setDraft, setCaret: caretState.setCaret })
+  return { draftState, ...caretState }
 }
