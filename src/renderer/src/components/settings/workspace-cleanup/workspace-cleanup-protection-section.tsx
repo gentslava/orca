@@ -12,6 +12,9 @@ export function WorkspaceCleanupProtectionSection({
   onToggleKeepIgnoredFiles,
   discardLocalChanges = false,
   supportsDiscardLocalChanges = false,
+  includeHiddenExternalWorktrees = false,
+  supportsHiddenExternal = false,
+  onToggleIncludeHiddenExternalWorktrees,
   onToggleDiscardLocalChanges
 }: {
   keepIgnoredFiles: boolean
@@ -19,6 +22,9 @@ export function WorkspaceCleanupProtectionSection({
   onToggleKeepIgnoredFiles: () => void
   discardLocalChanges?: boolean
   supportsDiscardLocalChanges?: boolean
+  includeHiddenExternalWorktrees?: boolean
+  supportsHiddenExternal?: boolean
+  onToggleIncludeHiddenExternalWorktrees?: () => void
   onToggleDiscardLocalChanges?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -42,6 +48,17 @@ export function WorkspaceCleanupProtectionSection({
           onChange={onToggleKeepIgnoredFiles}
         />
       </SearchableSetting>
+      {supportsHiddenExternal ? (
+        <SearchableSetting {...search.includeHiddenWorktrees}>
+          <SettingsSwitchRow
+            label={search.includeHiddenWorktrees.title}
+            description={search.includeHiddenWorktrees.description}
+            checked={includeHiddenExternalWorktrees}
+            disabled={disabled}
+            onChange={onToggleIncludeHiddenExternalWorktrees}
+          />
+        </SearchableSetting>
+      ) : null}
       {supportsDiscardLocalChanges ? (
         <SearchableSetting {...search.discardLocalChanges}>
           <SettingsRow

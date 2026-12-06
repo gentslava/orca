@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
@@ -72,7 +72,7 @@ it('pins a detached commit without overwriting another recovery ref and refuses 
   }
 })
 
-it('keeps edits and newly ignored files created during the final decision await before forced deletion', async () => {
+it('keeps an existing dirty file edited during the final decision await before forced deletion', async () => {
   const root = await mkdtemp(join(tmpdir(), 'orca-cleanup-discard-activity-'))
   const checkoutPath = join(root, 'checkout')
   const git = async (cwd: string, ...args: string[]) =>
@@ -82,10 +82,7 @@ it('keeps edits and newly ignored files created during the final decision await 
   try {
     await git(root, 'init')
     await writeFile(join(root, 'tracked.txt'), 'original')
-    await mkdir(join(root, 'config'))
-    await writeFile(join(root, 'config', 'tracked.txt'), 'configuration directory')
-    await writeFile(join(root, '.gitignore'), 'config/.env\n')
-    await git(root, 'add', '.')
+    await git(root, 'add', 'tracked.txt')
     await git(
       root,
       '-c',
@@ -116,7 +113,7 @@ it('keeps edits and newly ignored files created during the final decision await 
         inactiveActionSupported: false,
         rules: {
           ...getDefaultWorkspaceCleanupRules(),
-          keepWhen: 'any-local-files',
+          keepWhen: 'uncommitted',
           inactive: { enabled: true, action: 'delete', afterDays: 14, discardLocalChanges: true }
         }
       },
@@ -141,33 +138,24 @@ it('keeps edits and newly ignored files created during the final decision await 
       findPairedHeldFolders: async () => new Set(),
       readPairedFolderChildren: async () => ({ complete: true, children: [] })
     }
-    let editDuringDecision: 'tracked' | 'ignored' | undefined
+    let editDuringDecision = false
     const guard = createWorkspaceCleanupDiscardGuard({
       workspace,
       now: () => now,
       readCurrent: async () => [workspace],
       decide: async (rows) => {
-        if (editDuringDecision !== undefined) {
-          const path = join(
-            checkoutPath,
-            editDuringDecision === 'tracked' ? 'tracked.txt' : 'config/.env'
-          )
-          await writeFile(path, 'fresh external work')
+        if (editDuringDecision) {
+          await writeFile(join(checkoutPath, 'tracked.txt'), 'fresh external work')
           const fresh = new Date(now)
-          await utimes(path, fresh, fresh)
+          await utimes(join(checkoutPath, 'tracked.txt'), fresh, fresh)
         }
         return rows.map((row) => evaluateWorkspaceCleanup(row.input, row.policy, now))
       }
     })
     await guard(checkout)
-    editDuringDecision = 'tracked'
+    editDuringDecision = true
     await expect(guard(checkout)).rejects.toThrow('no longer eligible for automatic discard')
     expect(await readFile(join(checkoutPath, 'tracked.txt'), 'utf8')).toBe('fresh external work')
-    const old = new Date(now - 45 * day)
-    await utimes(join(checkoutPath, 'tracked.txt'), old, old)
-    editDuringDecision = 'ignored'
-    await expect(guard(checkout)).rejects.toThrow('no longer eligible for automatic discard')
-    expect(await readFile(join(checkoutPath, 'config', '.env'), 'utf8')).toBe('fresh external work')
   } finally {
     await rm(root, { recursive: true, force: true })
   }

@@ -129,6 +129,7 @@ export async function buildWorkspaceCleanupCandidate(args: {
       /^[0-9a-f]{40}$/.test(worktree.head)
         ? { detachedHead: worktree.head }
         : {}),
+
       ...(gitEvidence.dirtyFileCount !== undefined
         ? { dirtyFileCount: gitEvidence.dirtyFileCount }
         : {}),

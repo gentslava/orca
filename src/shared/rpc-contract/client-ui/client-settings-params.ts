@@ -59,6 +59,7 @@ const NativeChatSessionOptionAgent = lazyZodSchema(() =>
 
 export const NativeChatSessionOptionsMutation = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
+    z.object({ type: z.literal('clear-model'), agent: NativeChatSessionOptionAgent }).strict(),
     z
       .object({
         type: z.literal('apply-picks'),
@@ -170,7 +171,6 @@ export const SettingsUpdate = lazyZodSchema(() =>
       hostNotifications: HostNotificationSettingsUpdate.optional(),
       workspaceCleanupPolicy: WorkspaceCleanupRulesParam.optional(),
       expectedWorkspaceCleanupPolicy: WorkspaceCleanupRulesParam.optional(),
-      workspaceCleanupKeepWorktreeIds: z.array(z.string().min(1).max(4096)).max(1000).optional(),
       prAutoRefresh: z.enum(PR_AUTO_REFRESH_CADENCES).optional(),
       newTabMenuLayout: z.unknown().transform(normalizeNewTabMenuLayout).optional(),
       floatingTerminalNewTabMenuLayout: z.unknown().transform(normalizeNewTabMenuLayout).optional()

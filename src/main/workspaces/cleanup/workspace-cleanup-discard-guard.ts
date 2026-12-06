@@ -11,7 +11,6 @@ import { errorMessage } from '../../../shared/errors/error-message'
 import { retainCleanupDetachedHead } from '../../git/refs/maintenance/retained-cleanup-detached-head'
 import { workspaceCleanupCheckoutRef } from '../../../shared/workspace-cleanup/workspace-cleanup-candidate-fields'
 import { readWorkspaceCleanupLocalFileActivity } from './workspace-cleanup-local-file-activity'
-import { readWorktreeAtRiskLocalFiles } from '../../git/worktrees/removal/worktree-at-risk-local-files'
 
 type DiscardHead = { ref: string | null; head: string }
 
@@ -104,18 +103,10 @@ export function createWorkspaceCleanupDiscardGuard(args: {
       ) {
         throw new Error('Workspace is no longer eligible for automatic discard; files were kept.')
       }
-      const ignoredFiles =
-        currentWorkspace.policy.rules.keepWhen === 'any-local-files'
-          ? await readWorktreeAtRiskLocalFiles({
-              worktreePath: checkout.path,
-              mainCheckoutPath: currentWorkspace.repo.path,
-              gitOptions: { signal: args.signal }
-            })
-          : undefined
-      // Resample paths too: a new ignored file can appear during the decision await.
+      // Last asynchronous evidence read: edits during ref/decision awaits must still keep the checkout.
       const activity = await readWorkspaceCleanupLocalFileActivity(
         checkout.path,
-        ignoredFiles,
+        currentWorkspace.input.git.atRiskLocalFiles,
         args.signal,
         currentWorkspace.policy.rules.keepWhen
       )

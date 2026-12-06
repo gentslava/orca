@@ -8,6 +8,7 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   'agentSession.reveal',
   'agentSession.send',
   'agentSession.cancel',
+  'agentSession.backgroundTask',
   // Continue a turn Orca's own stop cut off; phones gate on agent-session.continue-interrupted.phone.v1.
   'agentSession.continueInterrupted',
   'agentSession.queuedMessageSend',
@@ -37,6 +38,7 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   // `/usage` in a Codex chat; phones offer it where the host advertises agent-session.account-usage.phone.v1.
   'agentSession.accountUsage',
   'agentSession.history',
+  'agentSession.continuationContext',
   'agentSession.currentRequests',
   'agentSession.subscribe',
   'agentSession.unsubscribe',

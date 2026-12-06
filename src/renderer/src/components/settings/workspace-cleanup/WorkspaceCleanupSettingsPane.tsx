@@ -1,7 +1,11 @@
 import { useMemo } from 'react'
+import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store'
 import { useAppStateValue } from '@/store/retained-views/app-state-view'
+import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { hasEnabledWorkspaceCleanupRule } from '../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -20,6 +24,8 @@ import { WorkspaceCleanupRuleChangeDialog } from './workspace-cleanup-rule-chang
 import { getWorkspaceCleanupSettingsSearchParts } from './workspace-cleanup-settings-search'
 import { useWorkspaceCleanupRulesDraft } from './use-workspace-cleanup-rules-draft'
 import { WorkspaceCleanupApplyChanges } from './workspace-cleanup-apply-changes'
+import { WorkspaceCleanupScheduleSection } from './workspace-cleanup-schedule-section'
+import { WorkspaceCleanupStorageSection } from './workspace-cleanup-storage-section'
 
 export function WorkspaceCleanupSettingsPane({
   hostScope,
@@ -35,6 +41,7 @@ export function WorkspaceCleanupSettingsPane({
   const t = useTranslate()
   const owner = hostScope.target
   const query = useAppStateValue((state) => state.settingsSearchQuery)
+  const updateWorktreeMeta = useAppStore((state) => state.updateWorktreeMeta)
   const { hostRules, readLatest, reload, update } = useWorkspaceCleanupHostRules(
     owner,
     settings,
@@ -42,12 +49,15 @@ export function WorkspaceCleanupSettingsPane({
   )
   const rules = hostRules.state === 'ready' ? hostRules.rules : null
   const supportsBotWorkspaces = hostRules.state === 'ready' ? hostRules.supportsBotWorkspaces : true
+  const supportsHiddenExternal =
+    hostRules.state === 'ready' && hostRules.supportsHiddenExternalWorktrees
   const supportsDiscardLocalChanges =
     hostRules.state === 'ready' && hostRules.supportsDiscardLocalChanges
   const activity = useWorkspaceCleanupHostActivity(
     owner,
     botRuleOnly ? null : rules,
     supportsBotWorkspaces,
+    supportsHiddenExternal,
     supportsDiscardLocalChanges
   )
   const { hostReport, preview, cleaningUp, cleanUpNow, previewRules, adoptPreview } = activity
@@ -57,18 +67,39 @@ export function WorkspaceCleanupSettingsPane({
     rules,
     readLatest,
     previewRules,
-    save: async (next, checked, expected, kept) => {
-      const saved = await update(next, expected, {
-        keepWorktreeIds: kept.map((row) => row.worktreeId),
-        requiresGuard:
-          Boolean(checked?.rows.some((row) => row.evaluation.action !== 'keep')) ||
-          next.inactive.discardLocalChanges === true ||
-          (expected.keepWhen === 'any-local-files' && next.keepWhen !== 'any-local-files')
-      })
+    save: async (next, checked, expected) => {
+      const saved = await update(next, expected)
       if (saved && checked) {
         adoptPreview(next, checked)
       }
       return saved
+    },
+    pinRows: async (rows, isCurrent) => {
+      for (const row of rows) {
+        if (!isCurrent()) {
+          return false
+        }
+        const result = await updateWorktreeMeta(
+          row.worktreeId,
+          { isPinned: true },
+          {
+            executionHostId:
+              owner.kind === 'environment'
+                ? getRuntimeTargetHostId(owner)
+                : (row.executionHostId ?? LOCAL_EXECUTION_HOST_ID)
+          }
+        )
+        if (!result.ok) {
+          toast.error(
+            t('components.settings.workspaceCleanup.pinFailed', "Couldn't keep {{name}}.", {
+              name: row.displayName
+            }),
+            { description: result.error }
+          )
+          return false
+        }
+      }
+      return true
     }
   })
   const search = getWorkspaceCleanupSettingsSearchParts()
@@ -122,7 +153,8 @@ export function WorkspaceCleanupSettingsPane({
   ])
   const showProtection = matchesSettingsSearch(query, [
     search.keepIgnoredFiles,
-    ...(supportsDiscardLocalChanges ? [search.discardLocalChanges] : [])
+    ...(supportsDiscardLocalChanges ? [search.discardLocalChanges] : []),
+    ...(supportsHiddenExternal ? [search.includeHiddenWorktrees] : [])
   ])
   const showActivity = matchesSettingsSearch(query, [search.activity])
   const ruleRows = (
@@ -185,6 +217,14 @@ export function WorkspaceCleanupSettingsPane({
               keepWhen: current.keepWhen === 'any-local-files' ? 'uncommitted' : 'any-local-files'
             }))
           }
+          includeHiddenExternalWorktrees={currentRules.includeHiddenExternalWorktrees === true}
+          supportsHiddenExternal={supportsHiddenExternal}
+          onToggleIncludeHiddenExternalWorktrees={() =>
+            draft.edit((current) => ({
+              ...current,
+              includeHiddenExternalWorktrees: current.includeHiddenExternalWorktrees !== true
+            }))
+          }
           discardLocalChanges={currentRules.inactive.discardLocalChanges === true}
           supportsDiscardLocalChanges={supportsDiscardLocalChanges}
           onToggleDiscardLocalChanges={() =>
@@ -199,7 +239,9 @@ export function WorkspaceCleanupSettingsPane({
         />
       ) : null}
       {applyChanges}
-      {showActivity ? <WorkspaceCleanupActivitySection hostReport={hostReport} /> : null}
+      <WorkspaceCleanupScheduleSection owner={owner} onChanged={activity.refreshReport} />
+      <WorkspaceCleanupStorageSection owner={owner} />
+      {showActivity ? <WorkspaceCleanupActivitySection hostReport={hostReport} owner={owner} /> : null}
       {changeDialog}
     </>
   )

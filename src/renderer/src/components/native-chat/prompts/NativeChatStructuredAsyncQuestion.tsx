@@ -1,3 +1,7 @@
+import { NativeChatStructuredPromptCard } from './NativeChatStructuredPromptCard'
+import { cancelStructuredPrompt } from '../session/structured/writes/native-chat-structured-stop-controls'
+import type { RefObject } from 'react'
+import type { useStructuredPromptResponseHold } from './use-structured-prompt-response-hold'
 import { asyncQuestionSourceScope } from '../../../../../shared/native-chat/input/native-chat-ask'
 import { structuredAgentSessionHostKey } from '../../../runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import type { NativeChatStructuredViewProps } from '../native-chat-view-types'
@@ -33,8 +37,8 @@ const useNativeChatAnswerGivenBack = createNativeChatAnswerGivenBackHook({ useEf
 
 type PromptAnswerOperation = NativeChatAnswerOperation & { promptKey: string }
 
-/** Async questions leave the composer usable; the next ordinary send answers them, and Skip hides
- *  them on every device where the host saves it, else on this screen only. */
+/** Async questions keep the composer usable; card answers reach the current turn immediately, and
+ *  Skip hides them on every device where the host saves it, else on this screen only. */
 export function NativeChatStructuredAsyncQuestion({
   paneKey,
   skip,
@@ -180,5 +184,44 @@ export function nativeChatStructuredAsyncQuestion(
       ])}
       sourceScope={asyncQuestionSourceScope({ kind: 'journal', agent, sessionId, epoch })}
     />
+  )
+}
+
+export function NativeChatStructuredPrompts({
+  pane,
+  controller,
+  response,
+  session,
+  transport,
+  submits,
+  shouldFocus,
+  answerInputRef
+}: {
+  pane: Pick<
+    NativeChatStructuredViewProps,
+    'target' | 'agent' | 'sessionId' | 'tabId' | 'isVisible'
+  >
+  controller: ReturnType<typeof useStructuredAgentSession>
+  response: ReturnType<typeof useStructuredPromptResponseHold>
+  session: Pick<NativeChatLiveSession, 'messages' | 'readPhase'>
+  transport: NativeChatStructuredComposerTransport
+  submits: { queuedMessages: { cards: readonly Pick<QueuedMessageCard, 'text'>[] } }
+  shouldFocus: boolean
+  answerInputRef: RefObject<HTMLTextAreaElement | null>
+}): React.JSX.Element {
+  const prompt = controller.prompts[0] ?? null
+  const cancelPrompt = () => cancelStructuredPrompt(controller, prompt)
+  return (
+    <>
+      <NativeChatStructuredPromptCard
+        key={prompt ? `${prompt.itemId}:${prompt.revision}` : undefined}
+        prompt={prompt}
+        promptResponse={response}
+        onCancel={cancelPrompt}
+        shouldFocus={shouldFocus}
+        answerInputRef={answerInputRef}
+      />
+      {nativeChatStructuredAsyncQuestion(pane, controller, session, transport, submits)}
+    </>
   )
 }

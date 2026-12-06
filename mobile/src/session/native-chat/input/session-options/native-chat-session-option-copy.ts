@@ -4,6 +4,8 @@ import { translate, type Translate } from '../../../../i18n/mobile-i18n'
 export function mobileNativeChatSessionOptionSay(t: Translate): NativeChatSessionOptionSay {
   return (id, values) => {
     switch (id) {
+      case 'defaultModel':
+        return t('chat.sessionOptionCopy.defaultModel', 'Default')
       case 'model':
         return t('chat.sessionOptionCopy.model', 'Model')
       case 'effort':
@@ -58,6 +60,11 @@ export function mobileNativeChatSessionOptionSay(t: Translate): NativeChatSessio
         return t(
           'chat.sessionOptionCopy.availableAfterSessionStarts',
           'Available after the session starts.'
+        )
+      case 'futureOptionsRequireUpdate':
+        return t(
+          'chat.sessionOptionCopy.futureOptionsRequireUpdate',
+          'Update Orca on this host to change future-turn choices while the agent works.'
         )
       case 'modelsLoading':
         return t('chat.sessionOptionCopy.modelsLoading', 'Loading models…')

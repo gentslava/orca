@@ -6127,7 +6127,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "Proveedor de análisis de uso: {{value0}}",
-          "c79f073d4c": "Análisis de uso",
           "a58aba506f": "PRs creados",
           "1c96f433e2": "Tiempo trabajado por agentes",
           "9dbec9e675": "Agents iniciados",
@@ -9626,10 +9625,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "Usar {{value0}} como color del repositorio",
           "useRepoIcon": "Usar {{value0}} como icono del repositorio",
-          "fde066a63b": "Las cargas PNG deben tener un tamaño de 256 KB o menos.",
+          "fde066a63b": "PNG, JPEG, SVG, WebP, GIF, BMP, ICO o AVIF. Hasta 10 MB y 32 megapíxeles.",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "Subir PNG",
+          "381b4844fd": "Subir imagen",
           "7da623abcc": "Se usa de forma predeterminada: GitHub siempre proporciona uno, incluso cuando el propietario no configuró una imagen personalizada.",
           "c490787d24": "Emoji",
           "b2d7fd2116": "Icono",
@@ -9654,6 +9653,7 @@
           "emojiDescription": "Emoji {{emoji}}",
           "lucideDescription": "Icono {{label}} con el color del repositorio",
           "defaultIcon": "Predeterminado",
+          "imageTooLarge": "La imagen supera el límite de 10 MB o 32 megapíxeles.",
           "autoColor": "Color automático (distinto del de otros proyectos)",
           "lettersDescription": "Letras «{{text}}»"
         },
@@ -16349,7 +16349,6 @@
           "githubAvatar": "Avatar de GitHub",
           "websiteIcon": "Icono del sitio web",
           "fetchIcon": "Obtener",
-          "uploadTooLarge": "Más de 256 KB",
           "options": "Opciones"
         }
       },
@@ -23539,16 +23538,13 @@
         "previewFailed": "No se pudo comprobar con qué espacios de trabajo coincide este cambio.",
         "pinFailed": "No se pudo conservar {{name}}.",
         "rules": {
-          "branchNote": "Las ramas fusionadas se eliminan con su espacio de trabajo. Las ramas sin fusionar se conservan.",
           "recommended": "Recomendado",
           "inactiveDescription": "Sin actividad durante {{count}} días.",
           "advancedDescription": "Espacios de trabajo de automatizaciones y de trabajadores de orquestación",
           "inactiveFor": "Inactivo durante",
           "days": "días",
           "then": "Luego",
-          "archiveDescription": "Archivar libera espacio en disco y mantiene el espacio de trabajo en la barra lateral.",
           "deleteDescription": "Eliminar quita el espacio de trabajo y su carpeta.",
-          "archive": "Archivar",
           "delete": "Eliminar",
           "matchesCount": "Coincide ahora con {{count}} espacios de trabajo",
           "hideMatches": "Ocultar",
@@ -23558,7 +23554,6 @@
           "unchanged": "Eliminar espacios de trabajo sin cambios",
           "unchangedDescription": "Sin confirmaciones más allá de la rama predeterminada y sin ediciones.",
           "inactiveCleanUp": "Limpiar espacios de trabajo inactivos",
-          "inactive": "Eliminar espacios de trabajo inactivos",
           "automationRuns": "Eliminar espacios de trabajo de automatizaciones terminadas",
           "automationRunsDescription": "Espacios de trabajo que creó una ejecución de automatización, una vez terminada la ejecución.",
           "orchestrationWorkers": "Eliminar espacios de trabajo de trabajadores de orquestación liberados",

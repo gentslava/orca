@@ -134,8 +134,16 @@ export async function deleteCheckedWorkspace(args: {
       throw new WorkspaceCleanupHold('bot-workspace-shared')
     }
     if (recheck.action === 'archive') {
-      const archived = await runtime.archiveManagedWorktree(selector, { hostId })
-      return { outcome: 'archived', reason: recheck.reason, branchKept: archived.branch }
+      const archived = await runtime.archiveManagedWorktree(selector, {
+        hostId,
+        ...(recheck.localBranch ? { expectedLocalBranch: recheck.localBranch } : {})
+      })
+      return {
+        outcome: 'archived',
+        reason: recheck.reason,
+        branchKept: archived.branch,
+        ...(recheck.localBranch ? { branchHeadKept: recheck.localBranch.head } : {})
+      }
     }
     const discarding = recheck.discardLocalChanges === true
     if (discarding && !args.verifyDiscard) {
