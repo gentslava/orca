@@ -1,4 +1,14 @@
 import { randomUUID } from 'node:crypto'
+import { WorkspaceCleanupScheduleClock } from './workspace-cleanup-schedule-clock'
+import {
+  saveWorkspaceCleanupSchedule,
+  readWorkspaceCleanupScheduleFinished,
+  recordWorkspaceCleanupScheduleFinished
+} from './workspace-cleanup-schedule-settings'
+import type {
+  WorkspaceCleanupSchedule,
+  WorkspaceCleanupScheduleStatus
+} from '../../../shared/workspace-cleanup/workspace-cleanup-schedule'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import {
@@ -39,47 +49,43 @@ import {
   WorkspaceCleanupGitEvidenceReuse,
   type WorkspaceCleanupGitEvidencePass
 } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
-import {
-  awakeMsOf,
-  deferStartupRun,
-  reportedWorkspaceCleanupNextRunAt,
-  reusesEvidence,
-  scheduledDelayAfterRun,
-  SETTINGS_DEBOUNCE_MS,
-  STARTUP_DELAY_MS
-} from './workspace-cleanup-run-schedule'
+import { reusesEvidence } from './workspace-cleanup-run-schedule'
 
 const RUNNER_GIT_CAUSE = { family: 'cleanup', reason: 'cleanup-runner', cache: 'uncached' } as const
 
 export type WorkspaceCleanupRunnerDeps = {
   runtime: OrcaRuntimeService
   store: RuntimeStore
-  /** Profile storage directory: the run history and space-analysis sidecars live here. */
   historyDirectory: string
 }
 
-/** Applies the user's cleanup rules to the workspaces this process owns, one run at a time. */
 export class WorkspaceCleanupRunner {
-  private readonly deps: WorkspaceCleanupRunnerDeps
   private current: Promise<WorkspaceCleanupRun> | null = null
   private currentTrigger: WorkspaceCleanupRunTrigger | null = null
+  private currentRunId: string | null = null
   private reportedRunning = false
   // Every caller asking for the same rules while one evaluation runs shares it: reopened pages, several clients.
   private readonly previews = new Map<string, Promise<WorkspaceCleanupPreview>>()
-  private timer: ReturnType<typeof setTimeout> | null = null
-  private nextRunAt: number | null = null
-  private nextTrigger: WorkspaceCleanupRunTrigger | null = null
   private enabledRules = new Set<string>()
   private chatHistoryParts: ReadonlySet<string> = new Set()
   private unsubscribe: (() => void) | null = null
   private readonly abort = new AbortController()
   private readonly evidenceReuse = new WorkspaceCleanupGitEvidenceReuse()
 
+  private readonly scheduleClock: WorkspaceCleanupScheduleClock
   private readonly chatHistory: ChatHistorySweepSchedule
 
-  constructor(deps: WorkspaceCleanupRunnerDeps) {
-    this.deps = deps
+  constructor(private readonly deps: WorkspaceCleanupRunnerDeps) {
     this.chatHistory = new ChatHistorySweepSchedule(deps.store, this.abort.signal)
+    this.scheduleClock = new WorkspaceCleanupScheduleClock({
+      readSchedule: () => deps.store.getSettings().workspaceCleanupSchedule,
+      readLastFinishedAt: () =>
+        readWorkspaceCleanupScheduleFinished(deps.store, deps.historyDirectory),
+      hasWork: () => this.enabledRules.size > 0 || this.chatHistoryParts.size > 0,
+      hasWorkspaceRules: () => this.enabledRules.size > 0,
+      chatHistoryDueAt: () => this.chatHistory.hourlyDueAt(),
+      run: (trigger) => this.runScheduled(trigger)
+    })
   }
 
   start(): void {
@@ -97,21 +103,13 @@ export class WorkspaceCleanupRunner {
       // Counting as a consumer would turn on per-chunk terminal output scanning on headless hosts.
       { consumesTerminalSideEffects: false }
     )
-    this.schedule(STARTUP_DELAY_MS, 'startup')
-    // Only the untouched startup timer moves: a rules change or a run asked for meanwhile wins.
-    void deferStartupRun(this.deps.historyDirectory, (delayMs) => {
-      if (this.timer && this.nextTrigger === 'startup') {
-        this.schedule(delayMs, 'startup')
-      }
-    })
+    void this.scheduleClock.start()
   }
 
   stop(): void {
     this.unsubscribe?.()
     this.unsubscribe = null
-    clearTimeout(this.timer ?? undefined)
-    this.timer = null
-    this.nextRunAt = null
+    this.scheduleClock.stop()
     this.abort.abort()
   }
 
@@ -119,17 +117,50 @@ export class WorkspaceCleanupRunner {
     return this.current !== null
   }
 
-  /** Runs now, or joins a run already going that reads fresh: runs never overlap. */
   async runNow(
     trigger: Extract<WorkspaceCleanupRunTrigger, 'run-now' | 'cli'>
   ): Promise<WorkspaceCleanupRun> {
     while (this.current && this.currentTrigger && reusesEvidence(this.currentTrigger)) {
       await this.current.catch(() => undefined)
     }
-    return this.current ?? this.track(this.execute(trigger), trigger)
+    if (this.current) {
+      return this.current
+    }
+    const id = randomUUID()
+    this.currentRunId = id
+    return this.track(this.execute(trigger, id), trigger)
   }
 
-  /** What a run would do now, removing nothing; `rules` previews other global rules. */
+  async startNow(trigger: Extract<WorkspaceCleanupRunTrigger, 'run-now' | 'cli'>): Promise<{
+    id: string
+    running: true
+  }> {
+    while (this.current && this.currentTrigger && reusesEvidence(this.currentTrigger)) {
+      await this.current.catch(() => undefined)
+    }
+    if (this.current && this.currentRunId) {
+      return { id: this.currentRunId, running: true }
+    }
+    const id = randomUUID()
+    this.currentRunId = id
+    void this.track(this.execute(trigger, id), trigger).catch((error) => {
+      console.error('[workspace-cleanup] Background run failed', error)
+    })
+    return { id, running: true }
+  }
+
+  scheduleStatus(): WorkspaceCleanupScheduleStatus {
+    return this.scheduleClock.status()
+  }
+
+  async configureSchedule(
+    schedule: WorkspaceCleanupSchedule
+  ): Promise<WorkspaceCleanupScheduleStatus> {
+    await saveWorkspaceCleanupSchedule(this.deps.store, schedule)
+    this.scheduleClock.changed()
+    return this.scheduleStatus()
+  }
+
   preview(rules?: unknown): Promise<WorkspaceCleanupPreview> {
     const effective =
       rules !== undefined
@@ -167,13 +198,9 @@ export class WorkspaceCleanupRunner {
     return {
       runs,
       running,
-      nextRunAt: reportedWorkspaceCleanupNextRunAt({
-        nextRunAt: this.nextRunAt,
-        nextTrigger: this.nextTrigger,
-        rulesOn: this.enabledRules.size > 0,
-        chatHistoryOn: this.chatHistoryParts.size > 0,
-        chatHistoryDueAt: () => this.chatHistory.hourlyDueAt()
-      })
+      ...(this.currentRunId ? { currentRunId: this.currentRunId } : {}),
+      automaticSchedule: this.scheduleStatus(),
+      nextRunAt: this.scheduleClock.status().nextRunAt
     }
   }
 
@@ -181,36 +208,19 @@ export class WorkspaceCleanupRunner {
     return this.deps.store.getSettings().workspaceCleanupPolicy ?? getDefaultWorkspaceCleanupRules()
   }
 
-  private schedule(delayMs: number, trigger: WorkspaceCleanupRunTrigger): void {
-    clearTimeout(this.timer ?? undefined)
-    this.nextRunAt = Date.now() + delayMs
-    this.nextTrigger = trigger
-    this.timer = setTimeout(() => {
-      this.timer = null
-      void this.runScheduled(trigger)
-    }, delayMs)
-    this.timer.unref?.()
-  }
-
   private async runScheduled(trigger: WorkspaceCleanupRunTrigger): Promise<void> {
-    let ranMs = 0
-    try {
-      // A run already going may have read the rules before the change that scheduled this one.
-      await this.current?.catch(() => undefined)
-      // Off by default: with nothing due, a scheduled run costs nothing and leaves no record.
-      if (
-        this.unsubscribe &&
-        (this.enabledRules.size > 0 || this.chatHistory.isDue(trigger, Date.now()))
-      ) {
-        ranMs = await awakeMsOf(() => this.current ?? this.track(this.execute(trigger), trigger))
-      }
-    } catch (error) {
-      console.error('[workspace-cleanup] Scheduled run failed', error)
-    } finally {
-      // A rule change during this run already queued its own run; don't push it out an hour.
-      if (this.unsubscribe && !this.timer) {
-        this.schedule(scheduledDelayAfterRun(ranMs), 'hourly')
-      }
+    const joined = this.current
+    await joined?.catch(() => undefined)
+    if (joined && trigger !== 'settings') {
+      return
+    }
+    if (
+      this.unsubscribe &&
+      (this.enabledRules.size > 0 || this.chatHistory.isDue(trigger, Date.now()))
+    ) {
+      const id = randomUUID()
+      this.currentRunId = id
+      await this.track(this.execute(trigger, id), trigger)
     }
   }
 
@@ -223,7 +233,7 @@ export class WorkspaceCleanupRunner {
       hasNewCleanupEntry(this.enabledRules, previous) ||
       hasNewCleanupEntry(this.chatHistoryParts, chatHistoryWasOn)
     ) {
-      this.schedule(SETTINGS_DEBOUNCE_MS, 'settings')
+      this.scheduleClock.rulesChanged()
     }
   }
 
@@ -234,12 +244,14 @@ export class WorkspaceCleanupRunner {
     this.current = run
     this.currentTrigger = trigger
     this.reportedRunning = false
-    void run.finally(() => {
+    const clear = (): void => {
       if (this.current === run) {
         this.current = null
+        this.currentRunId = null
         this.reportedRunning = false
       }
-    })
+    }
+    void run.then(clear, clear)
     return run
   }
 
@@ -264,7 +276,10 @@ export class WorkspaceCleanupRunner {
     )
   }
 
-  private async execute(trigger: WorkspaceCleanupRunTrigger): Promise<WorkspaceCleanupRun> {
+  private async execute(
+    trigger: WorkspaceCleanupRunTrigger,
+    id: string
+  ): Promise<WorkspaceCleanupRun> {
     const startedAt = Date.now()
     const rows: WorkspaceCleanupRunRow[] = []
     let error: string | undefined
@@ -303,7 +318,7 @@ export class WorkspaceCleanupRunner {
     // After removals, so this run's deleted workspaces are gone from disk; a rule failure doesn't block it.
     const sweep = await this.chatHistory.sweepIfDue(trigger, startedAt)
     const run = summarizeWorkspaceCleanupRun({
-      id: randomUUID(),
+      id,
       trigger,
       startedAt,
       finishedAt: Date.now(),
@@ -319,9 +334,12 @@ export class WorkspaceCleanupRunner {
         console.error('[workspace-cleanup] Could not save the run report', error)
       }
     }
+    await recordWorkspaceCleanupScheduleFinished(this.deps.store, run.finishedAt)
     // Clear `current` atomically before notifying so no late `report()` can return `running: true` without a finish event.
     const shouldNotify = persist || this.reportedRunning
     this.current = null
+    this.currentRunId = null
+    this.scheduleClock.finished(run.finishedAt)
     this.reportedRunning = false
     if (shouldNotify) {
       const { rows: _rows, ...summary } = run
