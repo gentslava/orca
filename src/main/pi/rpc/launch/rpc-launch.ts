@@ -2,13 +2,12 @@ import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../../shared/agent-ses
 import { ORCA_AGENT_SESSION_CALLER_ENV_KEYS } from '../../../ipc/pty/host-env/spawn-env-keys'
 import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../../runtime/agent-session/environment/structured-session-child-env'
 import {
-  LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
-  NATIVE_CHAT_SCRATCH_DIR_ENV,
   withNativeChatVisualsEnv,
+  nativeChatVisualsInheritedEnvToDelete,
   type NativeChatVisualsLaunch
 } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import type { ProviderProcessLaunch } from '../../../provider-process/provider-process-launch'
-import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
+import { toolFreeSession, type ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import { compareAppVersions } from '../../../../shared/app-lifecycle/identity/app-version'
 import type { AgentCliVersionCheck } from '../../../agent-launch/preflight/agent-cli-version-probe'
 import { AgentCliInstallationError } from '../../../native-chat/agent-launch/agent-cli-installation-error'
@@ -51,9 +50,7 @@ export function withPiVisualsEnv(
 ): { env: Record<string, string>; inheritedEnvToDelete: readonly string[] } {
   return {
     env: withNativeChatVisualsEnv(env, visuals),
-    inheritedEnvToDelete: visuals
-      ? [LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV]
-      : [NATIVE_CHAT_SCRATCH_DIR_ENV, LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV]
+    inheritedEnvToDelete: nativeChatVisualsInheritedEnvToDelete(visuals)
   }
 }
 
@@ -101,7 +98,7 @@ export function piToolLimit(
   readOnly: ReadOnlySessionMode | null,
   launchVersion: AgentCliVersionCheck
 ): PiToolLimit | null {
-  const tools = readOnly === 'reply-only' ? 'none' : readOnly ? 'read' : null
+  const tools = toolFreeSession(readOnly) ? 'none' : readOnly ? 'read' : null
   if (
     tools &&
     launchVersion.status === 'ready' &&
