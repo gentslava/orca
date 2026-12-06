@@ -229,9 +229,8 @@ export class UsageLimitAccountHolds {
     this.beginPass()
   }
 
-  withSwitchReset<T extends NativeChatUsageLimitCut>(id: string, cut: T): T & SwitchReset {
-    return accountSwitchReset(id, cut, this.movedSince, this.relaunched)
-  }
+  withSwitchReset = <T extends NativeChatUsageLimitCut>(id: string, cut: T): T & SwitchReset =>
+    accountSwitchReset(id, cut, this.movedSince, this.relaunched)
 
   askForRelaunchRoom = (
     id: string,

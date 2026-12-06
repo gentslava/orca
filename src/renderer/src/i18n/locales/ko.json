@@ -6034,25 +6034,7 @@
           "trackingSince": "{{value0}} 이후 추적 중"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "공급자",
-          "70f36452d4": "캐시 비율",
-          "327603fe8b": "활성 일수",
-          "0eaf937335": "예상 비용",
-          "3887b94ce5": "총 토큰",
-          "2d13e57f72": "OpenCode 활성화",
-          "2f1ee2878b": "Codex 활성화",
-          "0ea0cae435": "Claude 활성화",
-          "6c00c46815": "공급자를 활성화해 로컬 에이전트 로그를 스캔하고 통합 토큰 원장을 만드세요.",
-          "49405ccc8d": "토큰 추적 시작",
-          "ca6bc5fded": "새로고침",
-          "e06d1baf5c": "사용량 개요 새로고침",
-          "c760c481c5": "사용량 개요",
-          "55c910f4f1": "- 일부 모델 가격 확인 불가",
-          "enableMuse": "Muse 활성화",
-          "noLocalUsageYet": "아직 로컬 Claude, Codex, OpenCode 또는 Muse 사용량을 찾지 못했습니다. 다음 에이전트 세션이 토큰 로그를 기록하면 개요가 채워집니다.",
-          "providersEnabledWithData": "{{enabled}}개 활성화 - {{withData}}개에 데이터 있음",
-          "sessionCount_one": "세션 {{formatted}}개",
-          "sessionCount_other": "세션 {{formatted}}개"
+          "3887b94ce5": "총 토큰"
         },
         "share": {
           "card": {
@@ -22691,7 +22673,6 @@
           "githubPullRequestNumber": "PR #{{value0}}"
         },
         "relativeTime": {
-          "never": "없음",
           "justNow": "방금",
           "minutesAgo": "{{value0}}분 전",
           "hoursAgo": "{{value0}}시간 전",
@@ -22742,8 +22723,7 @@
           "unreachable": "{{host}}에 연결할 수 없습니다. 다시 연결해 삭제하거나 Orca에서 제거하세요.",
           "mainCheckout": "프로젝트의 기본 체크아웃은 삭제할 수 없습니다.",
           "uncommittedFiles_one": "커밋되지 않은 파일 {{count}}개",
-          "uncommittedFiles_other": "커밋되지 않은 파일 {{count}}개",
-          "couldntCheck": "변경 사항을 확인하지 못했습니다"
+          "uncommittedFiles_other": "커밋되지 않은 파일 {{count}}개"
         },
         "group": {
           "empty": "여기에 워크스페이스가 없습니다.",
@@ -23225,7 +23205,6 @@
         "title": "워크스페이스 정리",
         "description": "다 쓴 워크스페이스를 제거합니다. 제거하기 전에 Orca가 저장하지 않은 작업이 있는지 다시 확인합니다.",
         "unsupportedHost": "이 호스트의 Orca 버전은 자동 정리를 지원하지 않습니다. 이 설정을 쓰려면 해당 호스트의 Orca를 업데이트하세요.",
-        "previewFailed": "이 변경에 해당하는 워크스페이스를 확인할 수 없습니다.",
         "pinFailed": "{{name}}을(를) 유지할 수 없습니다.",
         "rules": {
           "recommended": "권장",
@@ -23259,8 +23238,7 @@
           "title": "보호",
           "keepIgnoredFiles": "무시된 파일이 있는 워크스페이스 유지",
           "keepIgnoredFilesDescription": ".env, 로컬 설정 같은 파일은 복구할 수 없습니다. node_modules와 빌드 결과물은 포함하지 않습니다.",
-          "alwaysKeptLabel": "항상 유지",
-          "alwaysKeptList": "고정한 워크스페이스, 실행 중인 에이전트 또는 터미널, 저장하지 않은 편집기 변경, 커밋하지 않은 변경, 푸시하지 않은 커밋."
+          "alwaysKeptLabel": "항상 유지"
         },
         "activity": {
           "loadFailed": "활동을 불러올 수 없습니다: {{error}}",
@@ -23361,8 +23339,6 @@
         "status": {
           "lastRunFailed": "{{when}}의 마지막 실행을 완료하지 못했습니다: {{error}}",
           "lastRunNothing": "{{when}}의 마지막 실행에서 제거한 항목이 없습니다.",
-          "lastRunFreed_one": "{{when}}의 마지막 실행에서 워크스페이스 1개를 제거하고 {{size}}을(를) 확보했습니다.",
-          "lastRunFreed_other": "{{when}}의 마지막 실행에서 워크스페이스 {{count}}개를 제거하고 {{size}}을(를) 확보했습니다.",
           "lastRunRemoved_one": "{{when}}의 마지막 실행에서 워크스페이스 1개를 제거했습니다.",
           "lastRunRemoved_other": "{{when}}의 마지막 실행에서 워크스페이스 {{count}}개를 제거했습니다.",
           "nextRun": "다음 실행: {{when}}.",
@@ -23392,8 +23368,6 @@
         "disableIgnoredFiles": {
           "title": "무시된 파일 보호를 끌까요?",
           "description": "이 정리 규칙을 사용하는 프로젝트에서는 무시된 파일이 있어도 자동 정리가 진행됩니다. .env, 로컬 설정 같은 파일이 삭제될 수 있으며 복구할 수 없습니다.",
-          "matches_one": "고정하지 않으면 보호를 끈 뒤 몇 초 후에 워크스페이스 {{count}}개가 추가로 삭제됩니다.",
-          "matches_other": "고정하지 않으면 보호를 끈 뒤 몇 초 후에 워크스페이스 {{count}}개가 추가로 삭제됩니다.",
           "noMatches": "지금 추가로 조건에 맞는 워크스페이스는 없습니다. 이 설정은 이 규칙을 사용하는 프로젝트의 이후 정리에 영향을 줍니다.",
           "turnOff": "보호 끄기"
         },
@@ -26271,6 +26245,12 @@
         "provisionFailed": "VM이 만들어지지 않았거나 생성이 중단되었습니다. 설정을 열어 삭제하거나 제거하세요."
       },
       "suspendFailed": "VM 워크스페이스를 일시 중지하지 못했습니다"
+    },
+    "start": {
+      "title": "무엇을 여시겠어요?",
+      "description": "이 프로젝트에서 사용할 에이전트나 도구를 선택하세요.",
+      "agents": "에이전트",
+      "manageAgents": "에이전트 관리"
     }
   },
   "tabHoverCard": {

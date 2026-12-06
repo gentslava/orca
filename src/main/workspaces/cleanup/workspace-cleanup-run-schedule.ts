@@ -84,3 +84,11 @@ export function reportedWorkspaceCleanupNextRunAt(args: {
   const due = args.chatHistoryDueAt()
   return due <= next ? next : next + Math.ceil((due - next) / HOURLY_MS) * HOURLY_MS
 }
+
+export async function readWorkspaceCleanupStartupDelay(historyDirectory: string): Promise<number> {
+  let delay = STARTUP_DELAY_MS
+  await deferStartupRun(historyDirectory, (next) => {
+    delay = next
+  })
+  return delay
+}
