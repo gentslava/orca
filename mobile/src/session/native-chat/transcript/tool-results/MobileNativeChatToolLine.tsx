@@ -1,6 +1,5 @@
 import { useContext, useMemo } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { MobileNativeChatOwnedScrollView } from '../viewport/MobileNativeChatOwnedScrollView'
 import { ChevronRight } from 'lucide-react-native'
 import { diffFromText } from '../../../../../../src/shared/native-chat/tools/native-chat-diff'
 import type { NativeChatDiffLine } from '../../../../../../src/shared/native-chat/tools/native-chat-diff'
@@ -156,24 +155,16 @@ function ToolLineDetail({
           call={call}
           showsInput={input.showsBody}
           fontScale={fontScale}
-          rootIdentity={`${memberId ?? call.callId ?? 'detail'}:input`}
-          positionKey={`${disclosureKey ?? call.callId ?? 'detail'}:input`}
         />
       ) : null}
       {results.length > 0 ? <SearchResults results={results} fontScale={fontScale} /> : null}
       {diff ? <DiffView lines={diff} fontScale={fontScale} /> : null}
       {command !== null ? (
-        <MobileNativeChatOwnedScrollView
-          rootIdentity={`${memberId ?? call?.callId ?? 'detail'}:command`}
-          positionKey={`${disclosureKey ?? call?.callId ?? 'detail'}:command`}
-          style={[styles.codeBox, styles.codeScroll]}
-          nestedScrollEnabled
-          keyboardShouldPersistTaps="handled"
-        >
+        <View style={styles.codeBox}>
           <Text selectable={INLINE_TEXT_SELECTION} style={[styles.codeText, type]}>
             {commandSegments ? <MobileSyntaxSegments segments={commandSegments} /> : command}
           </Text>
-        </MobileNativeChatOwnedScrollView>
+        </View>
       ) : null}
       {body ? (
         <View>
@@ -211,10 +202,14 @@ export function MobileNativeChatToolLine({
   const colors = useMobileColors()
   const onOpenFile = useMobileNativeChatOpenFile()
   const t = useMobileTranslation()
-  const [expanded, setExpanded] = useMobileNativeChatDisclosure(disclosureKey, false)
   const { call, label, body, resultPreview, failed, results, hasDetail } = useMemo(
     () => nativeChatToolLineView(block, result),
     [block, result]
+  )
+  const [expanded, setExpanded] = useMobileNativeChatDisclosure(
+    disclosureKey,
+    false,
+    call?.state !== 'running'
   )
   const verb = label?.verb ? nativeChatToolRowVerbCopy(t)[label.verb] : null
   const commandAlone = label?.command === true && verb !== null && label.target.length > 0
