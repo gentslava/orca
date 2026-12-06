@@ -4,10 +4,9 @@ import {
   NATIVE_CHAT_USER_MESSAGE_MAX_UNFOLDED_LINES,
   nativeChatUserMessageFolds
 } from '../../../../../../src/shared/native-chat/transcript/folding/native-chat-user-message-fold'
-import { styles as markdownStyles } from '../../../../components/markdown/mobile-markdown-styles'
-import { colors, spacing, typography, pressedStyle } from '../../../../theme/mobile-theme'
-import { themedStyleSheet } from '../../../../theme/themed-styles'
-import { useMobileColorScheme } from '../../../../theme/use-mobile-color-scheme'
+import { chatStylesSheet } from '../../../../components/markdown/mobile-markdown-chat-ramp'
+import { spacing, typography, pressedStyle } from '../../../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useNativeChatProseText } from '../../preferences/native-chat-text-settings'
 import type { useMobileNativeChatFullMessage } from './MobileNativeChatFullContent'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
@@ -19,6 +18,7 @@ export function MobileNativeChatUserMessageFold({
   onToggle,
   recovery,
   status,
+  attachments,
   children
 }: {
   text: string
@@ -28,13 +28,16 @@ export function MobileNativeChatUserMessageFold({
   onToggle: () => void
   recovery?: ReturnType<typeof useMobileNativeChatFullMessage>['recovery']
   status?: React.ReactNode
+  /** Image attachments, drawn above the text and never folded with it. */
+  attachments?: React.ReactNode[]
   children: React.ReactNode
 }): React.JSX.Element {
-  useMobileColorScheme()
+  const markdownStyles = useThemedStyles(chatStylesSheet)
+  const styles = useThemedStyles(stylesThemedSheet)
   const t = useMobileTranslation()
   const longText = useMemo(() => nativeChatUserMessageFolds(text), [text])
   const [height, setHeight] = useState<number | null>(null)
-  const { textScale, lineSpacing } = useNativeChatProseText(fontScale)
+  const { textScale, lineSpacing } = useNativeChatProseText(fontScale, true)
   const clip =
     NATIVE_CHAT_USER_MESSAGE_MAX_UNFOLDED_LINES *
     markdownStyles.paragraph.lineHeight *
@@ -44,6 +47,7 @@ export function MobileNativeChatUserMessageFold({
   const folds = longText && (height === null || height >= clip - 1)
   return (
     <>
+      {attachments?.length ? <View style={styles.attachments}>{attachments}</View> : null}
       {longText ? (
         <View style={folds && !open ? { maxHeight: clip, overflow: 'hidden' } : undefined}>
           <View onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>{children}</View>
@@ -78,7 +82,12 @@ export function MobileNativeChatUserMessageFold({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesThemedSheet = themedStyleSheet((colors) => ({
+  attachments: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm
+  },
   toggle: {
     alignSelf: 'flex-end',
     paddingTop: spacing.xs
