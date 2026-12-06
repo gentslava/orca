@@ -19,6 +19,8 @@ export type WorkspaceCleanupScanOptions = {
   findAutomationRun?: WorkspaceCleanupAutomationRunLookup
   /** Background runner only; manual scans always read fresh evidence. */
   gitEvidenceReuse?: WorkspaceCleanupGitEvidencePass
+  /** Other targeted rows check only absence; they never read status, refs, or activity. */
+  gitEvidenceWorktreeIds?: ReadonlySet<string>
 }
 
 export type WorkspaceCleanupScanRepoProgress = {

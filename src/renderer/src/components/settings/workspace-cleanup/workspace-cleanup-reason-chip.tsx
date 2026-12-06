@@ -17,6 +17,7 @@ import type { WorkspaceCleanupRuleReason } from '../../../../../shared/workspace
 import { formatCleanupRuleReasonBadge } from './workspace-cleanup-run-labels'
 
 const REASON_ICONS: Record<WorkspaceCleanupRuleReason, LucideIcon> = {
+  'missing-checkout': GitCommitHorizontal,
   'bot-workspace': Bot,
   merged: GitMerge,
   unchanged: GitCommitHorizontal,

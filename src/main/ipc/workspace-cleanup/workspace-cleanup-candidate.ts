@@ -84,18 +84,25 @@ export async function buildWorkspaceCleanupCandidate(args: {
 
   const coordinatorBranch = releasedWorker?.coordinatorBranch
   const reuse = args.gitEvidenceReuse
-  const gitEvidence = !shouldReadGit
-    ? createEmptyWorkspaceCleanupGitEvidence()
-    : await readWorkspaceCleanupGitEvidence(
-        worktree,
-        repo,
-        route,
-        prCache,
-        repoRefs,
-        signal,
-        coordinatorBranch,
-        reuse ? (parts) => reuse.read(worktree, coordinatorBranch, parts) : undefined
-      )
+  const shouldCheckMissing =
+    !repoIsFolder && !worktree.isMainWorktree && !worktree.isPinned && worktree.prunable === true
+  const gitEvidence =
+    !shouldReadGit && !shouldCheckMissing
+      ? createEmptyWorkspaceCleanupGitEvidence()
+      : await readWorkspaceCleanupGitEvidence(
+          worktree,
+          repo,
+          route,
+          prCache,
+          repoRefs,
+          signal,
+          coordinatorBranch,
+          !shouldReadGit
+            ? async () => 'deferred' as const
+            : reuse
+              ? (parts) => reuse.read(worktree, coordinatorBranch, parts)
+              : undefined
+        )
   appendWorkspaceCleanupItems(blockers, gitEvidence.blockers)
   appendWorkspaceCleanupItems(reasons, getWorkspaceCleanupMergeReasons(gitEvidence.merge))
   appendWorkspaceCleanupItems(
@@ -103,6 +110,7 @@ export async function buildWorkspaceCleanupCandidate(args: {
     getWorkspaceCleanupOrchestrationWorkerReasons(releasedWorker !== undefined, gitEvidence.merge)
   )
 
+  const checkoutRef = workspaceCleanupCheckoutRef(worktree.branch)
   const candidateWithoutFingerprint: WorkspaceCleanupCandidate = {
     worktreeId: worktree.id,
     repoId: repo.id,
@@ -122,13 +130,15 @@ export async function buildWorkspaceCleanupCandidate(args: {
       upstreamAhead: gitEvidence.upstreamAhead,
       upstreamBehind: gitEvidence.upstreamBehind,
       checkedAt: gitEvidence.checkedAt,
-      ...(worktree.branch.startsWith('refs/heads/') && worktree.head
-        ? { localBranch: { ref: worktree.branch, head: worktree.head } }
+      ...(checkoutRef && worktree.head
+        ? { localBranch: { ref: checkoutRef, head: worktree.head } }
         : {}),
-      ...(workspaceCleanupCheckoutRef(worktree.branch) === null &&
+      ...(checkoutRef === null &&
       /^[0-9a-f]{40}$/.test(worktree.head)
         ? { detachedHead: worktree.head }
         : {}),
+
+      ...(gitEvidence.missingCheckout ? { missingCheckout: true } : {}),
 
       ...(gitEvidence.dirtyFileCount !== undefined
         ? { dirtyFileCount: gitEvidence.dirtyFileCount }

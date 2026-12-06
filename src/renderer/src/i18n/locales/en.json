@@ -25328,7 +25328,8 @@
           "automationRun": "Automation run",
           "orchestrationWorker": "Orchestration worker",
           "mergedNumber": "{{label}} · #{{number}}",
-          "botWorkspace": "Bot workspace"
+          "botWorkspace": "Bot workspace",
+          "missingCheckout": "Checkout missing"
         },
         "keep": {
           "pinned": "Pinned",
@@ -33639,7 +33640,8 @@
   "workspaceCleanup": {
     "removal": {
       "gitUnconfirmed": "Couldn't check with Git, so cleanup didn't finish",
-      "replacementCheckoutKept": "A new checkout now uses this folder, so it was kept"
+      "replacementCheckoutKept": "A new checkout now uses this folder, so it was kept",
+      "missingCheckoutHostUpdateRequired": "Update Orca on this computer before cleaning missing workspaces."
     }
   },
   "hosts": {

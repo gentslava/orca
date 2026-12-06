@@ -6,6 +6,7 @@ import type {
 
 /** Plain-words names for the rule that matched a workspace. */
 export const WORKSPACE_CLEANUP_RULE_REASON_LABELS: Record<WorkspaceCleanupRuleReason, string> = {
+  'missing-checkout': 'checkout already missing',
   'bot-workspace': 'finished bot workspace',
   merged: 'merged',
   unchanged: 'no changes',

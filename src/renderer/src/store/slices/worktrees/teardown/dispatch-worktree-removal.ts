@@ -1,3 +1,4 @@
+import { translate } from '@/i18n/i18n'
 import { showNestedWorktreePreservedBranchesToast } from '@/components/sidebar/workspace-actions/deletion/nested-worktree-preserved-branches-toast'
 import {
   parseExecutionHostId,
@@ -21,6 +22,8 @@ import {
 } from '../../../../../../shared/worktree/removal/structured-session-teardown-refusal'
 import { RuntimeRpcCallError } from '../../../../runtime/rpc/calls/runtime-rpc-result'
 import { worktreeRemovalReplyTimeoutMs } from '../../../../../../shared/worktree/removal/archive-hook-removal-gate'
+import { runtimeEnvironmentCapabilityProof } from '@/runtime/rpc/compatibility/runtime-capability-proof'
+import { WORKTREE_REGISTRATION_ONLY_REMOVAL_CAPABILITY } from '../../../../../../shared/remote-runtime/protocol/host-runtime-capabilities'
 
 /** Carry hostId across every removal transport: repoId::path alone repeats across hosts and cannot identify the confirmed copy (STA-4343). */
 export async function dispatchWorktreeRemoval(args: {
@@ -98,11 +101,23 @@ async function requestWorktreeRemoval(
     options?.assertBeforeDispatch?.()
   }
   if (target.kind === 'local') {
+    if (options?.registrationOnly) {
+      const status = await window.api.runtime.getStatus()
+      if (!status.capabilities?.includes(WORKTREE_REGISTRATION_ONLY_REMOVAL_CAPABILITY)) {
+        throw new Error(
+          translate(
+            'workspaceCleanup.removal.missingCheckoutHostUpdateRequired',
+            'Update Orca on this computer before cleaning missing workspaces.'
+          )
+        )
+      }
+    }
     beforeSend()
     return window.api.worktrees.remove({
       worktreeId,
       hostId,
       force,
+      ...(options?.registrationOnly ? { registrationOnly: true } : {}),
       ...(options?.approvedNestedWorktrees
         ? { approvedNestedWorktrees: options.approvedNestedWorktrees }
         : {}),
@@ -114,6 +129,20 @@ async function requestWorktreeRemoval(
   }
   const effectiveHostId =
     options?.sameIdSurvivingHostId != null ? hostId : qualifyRuntimeCallHost(target, hostId)
+  const proof = options?.registrationOnly
+    ? await runtimeEnvironmentCapabilityProof(
+        target.environmentId,
+        WORKTREE_REGISTRATION_ONLY_REMOVAL_CAPABILITY
+      )
+    : undefined
+  if (proof && !proof.supported) {
+    throw new Error(
+      translate(
+        'workspaceCleanup.removal.missingCheckoutHostUpdateRequired',
+        'Update Orca on this computer before cleaning missing workspaces.'
+      )
+    )
+  }
   return callRuntimeRpc<RemoveWorktreeResult>(
     target,
     'worktree.rm',
@@ -121,6 +150,7 @@ async function requestWorktreeRemoval(
       worktree: toRuntimeWorktreeSelector(worktreeId),
       ...(effectiveHostId ? { hostId: effectiveHostId } : {}),
       force,
+      ...(options?.registrationOnly ? { registrationOnly: true } : {}),
       allowUnverifiedPtyStop: options?.allowUnverifiedPtyStop === true,
       // Send waiver only when true; older hosts silently strip unknown params at this version boundary.
       ...(options?.allowFailedArchiveHook === true ? { allowFailedArchiveHook: true } : {}),
@@ -137,6 +167,8 @@ async function requestWorktreeRemoval(
         options?.approvedNestedWorktrees?.length
       ),
       beforeSend,
+      expectedEnvironmentRuntimeId: proof?.runtimeId,
+      expectedEnvironmentPairingRevision: proof?.pairingRevision,
       // Deleting a workspace is the user's act: it may wake an idle-stopped WSL host (#46567).
       wake: true
     }

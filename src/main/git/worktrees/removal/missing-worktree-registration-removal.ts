@@ -23,6 +23,7 @@ import { listWorktreesStrict } from '../catalog/worktree-listing'
 import { areWorktreePathsEqual } from '../catalog/worktree-path-comparison'
 import { bumpWorktreeScanGeneration } from '../catalog/worktree-scan-cache'
 import { invalidateSparseCheckoutState } from '../sparse-checkout/worktree-sparse-checkout-cache'
+import { retainCleanupDetachedHead } from '../../refs/maintenance/retained-cleanup-detached-head'
 import type { GitWorktreeExecOptions } from '../worktree-operation-options'
 
 export function buildWorktreeAdminOptions(repoPath: string, options: GitWorktreeExecOptions) {
@@ -111,7 +112,7 @@ export async function stageAndDisposeLinkedWorktreeAdminDir(args: {
   options: GitWorktreeExecOptions
   force: boolean
   verifyBeforeStage: () => Promise<void>
-  verifyAfterStage?: () => Promise<void>
+  verifyAfterStage?: (stagedDir: string) => Promise<void>
 }): Promise<void> {
   const {
     repoPath,
@@ -145,7 +146,7 @@ export async function stageAndDisposeLinkedWorktreeAdminDir(args: {
     throw error
   }
   try {
-    await verifyAfterStage?.()
+    await verifyAfterStage?.(stagedDir)
     if (
       !(await doesLinkedWorktreeAdminMatchPath(stagedDir, worktreePath, adminOptions, adminDir))
     ) {
@@ -194,6 +195,22 @@ export async function removeMissingWorktreeRegistration(
   if (adminDir) {
     await assertWorktreeAdminUnlocked(adminDir, options.signal)
     const access = getLocalWorktreePathAccess(options, worktreePath)
+    const assertCheckoutStillMissing = async (): Promise<void> => {
+      if (!(await isWorktreePathMissing(worktreePath, access.statPath))) {
+        throw new Error(`Worktree path appeared during deletion: ${worktreePath}. Retry deletion.`)
+      }
+    }
+    const retainDetachedHead = async (directory: string): Promise<void> => {
+      const rawHead = await readGitAdminFile(join(directory, 'HEAD'), options.signal)
+      if (rawHead === null) {
+        throw new Error('Could not verify the missing checkout commit before cleanup.')
+      }
+      const head = rawHead.trim()
+      if (head.startsWith('ref: refs/heads/')) {
+        return
+      }
+      await retainCleanupDetachedHead(head, { ...options, cwd: repoPath })
+    }
     await stageAndDisposeLinkedWorktreeAdminDir({
       repoPath,
       worktreePath,
@@ -202,11 +219,12 @@ export async function removeMissingWorktreeRegistration(
       options,
       force: options.force === true,
       verifyBeforeStage: async () => {
-        if (!(await isWorktreePathMissing(worktreePath, access.statPath))) {
-          throw new Error(
-            `Worktree path appeared during deletion: ${worktreePath}. Retry deletion.`
-          )
-        }
+        await assertCheckoutStillMissing()
+        await retainDetachedHead(adminDir)
+      },
+      verifyAfterStage: async (stagedDir) => {
+        await assertCheckoutStillMissing()
+        await retainDetachedHead(stagedDir)
       }
     })
   }

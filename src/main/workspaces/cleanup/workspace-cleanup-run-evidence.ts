@@ -23,9 +23,10 @@ import {
   WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT,
   type WorkspaceCleanupCandidate
 } from '../../../shared/workspace-cleanup/workspace-cleanup'
-import type {
-  ResolvedWorkspaceCleanupPolicy,
-  WorkspaceCleanupRules
+import {
+  hasEnabledWorkspaceCleanupRule,
+  type ResolvedWorkspaceCleanupPolicy,
+  type WorkspaceCleanupRules
 } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import {
   evaluateWorkspaceCleanup,
@@ -83,6 +84,7 @@ async function scanTargets(
   store: RuntimeStore,
   runtime: OrcaRuntimeService,
   worktreeIds: string[],
+  gitEvidenceWorktreeIds: ReadonlySet<string>,
   signal: AbortSignal | undefined,
   readAutomationIndex: () => BotAutomationIndex,
   gitEvidenceReuse: WorkspaceCleanupGitEvidencePass | undefined
@@ -99,7 +101,8 @@ async function scanTargets(
         signal,
         getOrchestrationDb: () => runtime.getExistingOrchestrationDb(),
         findAutomationRun: (runId) => readAutomationIndex().getRun(runId),
-        gitEvidenceReuse
+        gitEvidenceReuse,
+        gitEvidenceWorktreeIds
       }
     )
     for (const candidate of result.candidates) {
@@ -217,10 +220,20 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
         )
       )
       .map((summary) => summary.worktreeId)
+    const absenceTargets = summaries
+      .filter(
+        (summary) =>
+          !summary.isMainWorktree &&
+          !summary.isPinned &&
+          hasEnabledWorkspaceCleanupRule(policies.get(summary.repoId)!.rules)
+      )
+      .map((summary) => summary.worktreeId)
+    const scanTargetIds = [...new Set([...gitTargets, ...absenceTargets])]
     const candidates = await scanTargets(
       store,
       runtime,
-      gitTargets,
+      scanTargetIds,
+      new Set(gitTargets),
       signal,
       readAutomationIndex,
       args.gitEvidenceReuse
@@ -235,7 +248,7 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
     })
 
     const dirtyEditors = dirtyEditorWorktreeIds(store, runtime)
-    const scanned = new Set(gitTargets)
+    const scanned = new Set(scanTargetIds)
     const reviewAt = args.reviewNow ? args.reviewNow() : now
     const workspaces = summaries.map((summary) => {
       const repo = repos.get(summary.repoId)!

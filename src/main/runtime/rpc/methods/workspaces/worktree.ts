@@ -218,6 +218,9 @@ export const WORKTREE_METHODS = [
     handler: async (params, context) => {
       const { runtime } = context
       if (runtime.ownsRecipeWorkspaceRemoval?.(params)) {
+        if (params.registrationOnly) {
+          throw new Error('Registration-only cleanup cannot remove a recipe workspace.')
+        }
         return runtime.removeRecipeWorkspace(params)
       }
       // Translate a paired client's runtime-local host spelling before host-qualified reads.

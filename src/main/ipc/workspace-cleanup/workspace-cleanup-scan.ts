@@ -117,6 +117,7 @@ export async function scanWorkspaceCleanup(
           findReleasedWorker,
           getOrchestrationDb: options.getOrchestrationDb,
           gitEvidenceReuse: options.gitEvidenceReuse,
+          gitEvidenceWorktreeIds: options.gitEvidenceWorktreeIds,
           targetWorktreeIds: targetWorktreeIdsByRepo.get(repo.id),
           refreshTargetActivity: args.worktreeId !== undefined || args.refreshActivity === true,
           includeAllWorkspaces: args.includeAllWorkspaces === true,
@@ -139,22 +140,20 @@ export async function scanWorkspaceCleanup(
 }
 
 async function scanRepoWorkspaces(
-  args: {
-    store: RuntimeStore
-    repo: Repo
-    repoOwnerCount: number
-    scannedAt: number
-    prCache: PRCacheView<PRInfo>
-    findAutomationRun: WorkspaceCleanupAutomationRunLookup
-    findReleasedWorker?: WorkspaceCleanupReleasedWorkerLookup
-    getOrchestrationDb?: WorkspaceCleanupScanOptions['getOrchestrationDb']
-    gitEvidenceReuse?: WorkspaceCleanupScanOptions['gitEvidenceReuse']
-    targetWorktreeIds?: ReadonlySet<string>
-    refreshTargetActivity: boolean
-    includeAllWorkspaces: boolean
-    skipGitWorktreeIds: Set<string>
-    signal?: AbortSignal
-  } & WorkspaceCleanupScanRepoProgress
+  args: WorkspaceCleanupScanOptions &
+    WorkspaceCleanupScanRepoProgress & {
+      store: RuntimeStore
+      repo: Repo
+      repoOwnerCount: number
+      scannedAt: number
+      prCache: PRCacheView<PRInfo>
+      findAutomationRun: WorkspaceCleanupAutomationRunLookup
+      findReleasedWorker?: WorkspaceCleanupReleasedWorkerLookup
+      targetWorktreeIds?: ReadonlySet<string>
+      refreshTargetActivity: boolean
+      includeAllWorkspaces: boolean
+      skipGitWorktreeIds: Set<string>
+    }
 ): Promise<WorkspaceCleanupScanResult> {
   const {
     store,
@@ -167,7 +166,6 @@ async function scanRepoWorkspaces(
     targetWorktreeIds,
     refreshTargetActivity,
     includeAllWorkspaces,
-    skipGitWorktreeIds,
     signal,
     onWorktreesDiscovered,
     onCandidateScanned,
@@ -263,9 +261,11 @@ async function scanRepoWorkspaces(
     async (worktree) => {
       throwIfWorkspaceCleanupScanAborted(signal)
       // Filesystem activity protects external worktrees missing Orca stamps from deletion suggestions.
+      const absenceOnly = args.gitEvidenceWorktreeIds?.has(worktree.id) === false
       const persistedActivityWorktree = resolvePersistedWorkspaceCleanupActivityWorktree(worktree)
       const persistedActivityIsRecent = !isInactiveAtScan(persistedActivityWorktree)
       const worktreeWithActivity =
+        absenceOnly ||
         activityStatsUnavailable ||
         (targetWorktreeIds ? !refreshTargetActivity : persistedActivityIsRecent)
           ? persistedActivityWorktree
@@ -293,8 +293,8 @@ async function scanRepoWorkspaces(
         route,
         prCache,
         // Defer Git for active rows during fleet scans; forced removal preflight reads fresh evidence.
-        skipGit: skipGitWorktreeIds.has(worktreeWithActivity.id) || !isInactive,
-        forceGitCheck: Boolean(targetWorktreeIds),
+        skipGit: absenceOnly || args.skipGitWorktreeIds.has(worktreeWithActivity.id) || !isInactive,
+        forceGitCheck: Boolean(targetWorktreeIds) && !absenceOnly,
         findAutomationRun,
         releasedWorker: await findReleasedWorker(worktreeWithActivity, mergedWorktrees),
         signal,
