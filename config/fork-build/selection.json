@@ -474,7 +474,7 @@
     },
     "33371": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec06-cleanup-pr-33371",
+      "ref": "refs/heads/integration/dec06-cleanup-usage-15m",
       "integrationBase": "bb5fc52d4bfe33444b6b62cb963ee04a62855f10"
     },
     "33383": {
