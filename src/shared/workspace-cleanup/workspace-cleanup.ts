@@ -1,6 +1,6 @@
 // Type-only, so the cycle back through workspace-cleanup-filter-model erases at build.
 import type { WorkspaceCleanupBrowseState } from './workspace-cleanup-browse-state'
-import type { ExecutionHostId } from '../execution-host'
+import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { HostedReviewProvider } from '../source-control/hosted-review/hosted-review-contracts'
 import { getWorkspaceCleanupCandidateHostId } from './workspace-cleanup-host-identity'
 import type { WorktreeAtRiskLocalFiles } from '../worktree/removal/at-risk-local-files'
@@ -21,6 +21,7 @@ export type WorkspaceCleanupReason =
   | 'unchanged'
   | 'automation-run'
   | 'orchestration-worker'
+  | 'bot-workspace'
 
 /** What HEAD holds beyond the workspace's base ref (worktree base, else project base, else repo default). */
 export type WorkspaceCleanupMergeEvidence = {
@@ -29,6 +30,11 @@ export type WorkspaceCleanupMergeEvidence = {
     number: number
     provider: Exclude<HostedReviewProvider, 'unsupported'>
     containsHead: boolean
+  }
+  /** Closed (unmerged) review for the branch; used for dedicated bot cleanup when HEAD is pushed. */
+  closedReview?: {
+    number: number
+    provider: Exclude<HostedReviewProvider, 'unsupported'>
   }
   /** Every change on HEAD is in the base: an ancestor, or Git proved a squash or rebase landed it. */
   headInDefaultBranch: boolean
@@ -53,6 +59,10 @@ export type WorkspaceCleanupBlocker =
   | 'dirty-editor-buffer'
   | 'recent-visible-context'
   | 'live-agent'
+  | 'bot-work-active'
+  | 'bot-workspace-shared'
+  | 'bot-storage-unverified'
+  | 'open-pr'
   | 'ssh-disconnected'
   | 'git-status-error'
   | 'dirty-files'
@@ -95,13 +105,17 @@ export type WorkspaceCleanupCandidate = {
     browserTabCount: number
     diffCommentCount: number
     newestDiffCommentAt: number | null
-    retainedDoneAgentCount: number
+    finishedAgentCount?: number | null
+    /** Accepted from older hosts, never used as finished-agent evidence. */
+    retainedDoneAgentCount?: number
   }
   git: {
     clean: boolean | null
     upstreamAhead: number | null
     upstreamBehind: number | null
     checkedAt: number | null
+    /** Changed/untracked entries in `git status`; absent from older hosts. */
+    dirtyFileCount?: number | null
     /** Absent when Git was not read or the base ref could not be resolved. */
     merge?: WorkspaceCleanupMergeEvidence
     /** Absent from older hosts, which never checked ignored files. */
