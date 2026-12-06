@@ -79,14 +79,14 @@ export function scanCodexUsageFilesViaWorker(
 export function scanOpenCodeUsageDatabasesViaWorker(
   worktrees: UsageScanWorktreeRef[],
   sourceCache: UsageSourceCacheRef,
-  accountRoots?: UsageAccountRoot[]
+  accountSources?: (UsageAccountRoot | string)[]
 ): Promise<{
   sessions: OpenCodeUsageSession[]
   dailyAggregates: OpenCodeUsageDailyAggregate[]
 }> {
   return scanOpenCodeUsageOnWorker(
     (body) =>
-      getSharedClient().scan(body.providerId === 'opencode' ? { ...body, accountRoots } : body),
+      getSharedClient().scan(body.providerId === 'opencode' ? { ...body, accountSources } : body),
     worktrees,
     sourceCache
   )

@@ -34,7 +34,7 @@ export type UsageScanWorkerScanBody =
   | {
       operation: 'scan'
       providerId: 'opencode'
-      accountRoots?: UsageAccountRoot[]
+      accountSources?: (UsageAccountRoot | string)[]
       worktrees: UsageScanWorktreeRef[]
       sourceCache: UsageSourceCacheRef
     }
