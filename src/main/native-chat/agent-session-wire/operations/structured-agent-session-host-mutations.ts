@@ -39,8 +39,12 @@ import {
   type MutationPlan
 } from './structured-agent-session-mutation-plans'
 import { promptPlan } from './structured-agent-session-prompt-plan'
+import { noteBackgroundStopRequested } from '../termination/background-stop-requests'
 import { agentSessionMutationAdmitsNow } from './structured-agent-session-mutation-admits-now'
-import { admitStructuredAgentSessionSend } from '../delivery/structured-agent-session-send-admission'
+import {
+  admitStructuredAgentSessionSend,
+  type StructuredSendHostParams
+} from '../delivery/structured-agent-session-send-admission'
 import { cancelStructuredAgentSessionPrompt } from './structured-agent-session-prompt-cancel'
 import { mutateWithChatStop } from './structured-agent-session-chat-stop'
 import {
@@ -53,6 +57,7 @@ import { openWithReadyStructuredAgentSessionChild } from './structured-agent-ses
 import type { StructuredAgentSessionCaller } from '../host/structured-agent-session-host-types'
 import '../options/structured-agent-session-options-read'
 import { recordStructuredAgentSessionOptionIntent } from '../options/structured-agent-session-option-intent'
+import { resetStructuredAgentSessionModel } from '../options/structured-agent-session-model-default'
 import { confirmIdleStructuredAgentSessionOption } from '../options/structured-agent-session-idle-option'
 import { applyStructuredAgentSessionPermissionPick } from '../options/structured-agent-session-live-permission'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
@@ -65,16 +70,19 @@ export function sendStructuredAgentSessionTurn(
     body: AgentJournalMessageItem
     retryUnknown?: true
     delivery?: 'queue-if-active'
+    steer?: true
     queuedImageCards?: boolean
     options?: Readonly<Record<string, string>>
     selection?: Readonly<Record<string, string>>
-    usageLimitContinuationOfTurnItemId?: string
     /** Client send RPCs set origin=client for recovery; host mail/continuations/launch sends omit it. */
     userSend?: true
     /** Host-origin personal text, including launch prompts; other agents carry from instead. */
     personsMessage?: true
     beforeRun?: () => void | Promise<void>
-  } & Parameters<typeof sendTellingAdmitted>[2],
+    /** The journal has the message: called as soon as its admission commits. */
+    admitted?: () => void | Promise<void>
+  } & Parameters<typeof sendTellingAdmitted>[2] &
+    StructuredSendHostParams,
   arrival?: Parameters<typeof sendPreparation>[2]
 ): Promise<AgentSessionMutationResult<AgentSessionSendResult>> {
   const plan = sendPlan(params)
@@ -105,7 +113,9 @@ export function sendStructuredAgentSessionTurn(
             const sent = await sendTellingAdmitted(context.deps, record, params, ctx, () =>
               admitStructuredAgentSessionSend(context, ctx, params)
             )
-            if (!sent.ok) {
+            if (sent.ok) {
+              await params.admitted?.()
+            } else {
               forgetNativeChatPrompt(ctx.journal, params.envelope.clientOperationId)
             }
             return sent
@@ -138,6 +148,7 @@ export function cancelStructuredAgentSessionTurn(
 ): Promise<AgentSessionMutationResult<AgentSessionCancelResult>> {
   if (params.scope) {
     const { sessionId } = params.envelope
+    noteBackgroundStopRequested(sessionId)
     return mutateStructuredAgentSession(
       context,
       caller,
@@ -228,9 +239,10 @@ export function respondToStructuredAgentSessionPrompt(
 export async function setStructuredAgentSessionOption(
   context: StructuredAgentSessionMutationContext,
   caller: StructuredAgentSessionCaller,
-  params: { envelope: AgentSessionMutationEnvelope; key: string; value: string }
+  params: { envelope: AgentSessionMutationEnvelope; key: string; value: string | null }
 ): Promise<AgentSessionMutationResult<AgentSessionOptionResult>> {
   const plan = setOptionPlan(params)
+  const { key, value } = params
   const noChoice =
     caller.readsOptionsWithoutModel === false && params.key === 'model' && params.value === ''
   return mutateStructuredAgentSession(
@@ -241,16 +253,21 @@ export async function setStructuredAgentSessionOption(
       ...plan,
       conversationWrite: true,
       run: async (ctx) => {
-        const picked = await recordStructuredAgentSessionOptionIntent(context.deps, ctx, params, {
+        if (value === null) {
+          const hasChild = Boolean(context.sessions.get(ctx.sessionId)?.child)
+          return resetStructuredAgentSessionModel(context.deps, ctx, hasChild)
+        }
+        const input = { key, value }
+        const picked = await recordStructuredAgentSessionOptionIntent(context.deps, ctx, input, {
           readsWithoutModel: caller.readsOptionsWithoutModel !== false
         })
-        if (picked.ok && params.key === 'model' && params.value) {
+        if (picked.ok && key === 'model' && value) {
           context.deps.adapter.noteModelPick?.({ sessionId: ctx.sessionId, fence: ctx.fence })
         }
-        if (picked.ok && params.key === AGENT_CHAT_PERMISSION_MODE_OPTION_ID) {
+        if (picked.ok && key === AGENT_CHAT_PERMISSION_MODE_OPTION_ID) {
           applyStructuredAgentSessionPermissionPick(context, ctx)
         } else if (picked.ok) {
-          const confirming = confirmIdleStructuredAgentSessionOption(context, ctx, params)
+          const confirming = confirmIdleStructuredAgentSessionOption(context, ctx, input)
           context.trackProviderOperation?.(confirming)
           void confirming.catch((error) => {
             ctx.logger.warn('confirming idle session metadata failed', {
