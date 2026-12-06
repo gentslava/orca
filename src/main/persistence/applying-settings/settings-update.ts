@@ -9,6 +9,7 @@ import {
   normalizeNativeChatProviderChoices
 } from '../../../shared/native-chat/settings/native-chat-providers'
 import { resolveNestedWorkerMaxDepth } from '../../../shared/orchestration/workers/nested-worker-depth'
+import { sanitizeWorkerRoleProfileUpdates } from '../../../shared/orchestration-worker-roles'
 import { sanitizeAgentLaunchProfileUpdates } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { normalizeTerminalQuickCommands } from '../../../shared/terminal/quick-commands/terminal-quick-commands'
 import { assertTerminalQuickCommandsStorable } from '../../../shared/terminal/quick-commands/terminal-quick-command-prompt-limit'
@@ -35,18 +36,17 @@ import {
   normalizeMobilePairingCustomAddress,
   normalizeMobilePairingCustomAddresses
 } from '../../../shared/remote-runtime/pairing/mobile-pairing-custom-address'
-import { mergeLegacyCommitMessageAiIntoSourceControlAi } from '../../../shared/source-control/ai/settings/source-control-ai-legacy-reconciliation'
-import { normalizeSourceControlAiSettings } from '../../../shared/source-control/ai/settings/source-control-ai-settings'
-import { projectSourceControlAiToLegacyCommitMessageAi } from '../../../shared/source-control/ai/settings/source-control-ai-legacy-projection'
 import type { ProtectedSecretPersistence } from '../../credentials/protected-secret-persistence'
 import { normalizeNotificationSettings } from './onboarding-normalization'
-import { retireLegacyInstructionsForClearedTextActionRecipes } from './source-control-settings'
+import { reconcileSourceControlSettingsUpdate } from './source-control-settings'
 import {
   buildWorkspaceDirHistoryForUpdate,
   normalizeWorkspaceDirSetting,
   stripRetiredGlobalSettings
 } from './terminal-settings-migrations'
 import { chatHistoryDeletionUpdates } from '../../../shared/settings/workspace-chat-history-settings'
+import { applyProviderAccountOrderUpdate } from './provider-account-order-update'
+import { applyAutomaticAccountSwitchSettingsUpdate } from './automatic-account-switch-settings-update'
 
 export type SettingsMutationOperations = {
   state: PersistedState
@@ -62,6 +62,15 @@ export function updateSettings(
   options: { notifyListeners?: boolean; originWebContentsId?: number } = {}
 ): GlobalSettings {
   const sanitizedUpdates = normalizeWorkspaceDirSetting(stripRetiredGlobalSettings(updates))
+  applyProviderAccountOrderUpdate(operations.state.settings, sanitizedUpdates)
+  applyAutomaticAccountSwitchSettingsUpdate(operations.state.settings, updates, sanitizedUpdates)
+  if (
+    'providerAccountOrder' in updates &&
+    sanitizedUpdates.providerAccountOrder === undefined &&
+    Object.keys(updates).length === 1
+  ) {
+    return operations.state.settings
+  }
   Object.assign(sanitizedUpdates, chatHistoryDeletionUpdates(operations.state.settings, updates))
   const linkBehavior = updates.terminalLinkClickBehavior
   if (linkBehavior === 'actions' || linkBehavior === 'open' || linkBehavior === 'none') {
@@ -80,6 +89,9 @@ export function updateSettings(
   if ('showMenuBarIcon' in updates) {
     sanitizedUpdates.showMenuBarIcon = updates.showMenuBarIcon === true
   }
+  if ('holdQuitWhileAgentsWork' in updates) {
+    sanitizedUpdates.holdQuitWhileAgentsWork = updates.holdQuitWhileAgentsWork === true
+  }
   if ('linuxTilingWindowMode' in updates) {
     sanitizedUpdates.linuxTilingWindowMode = updates.linuxTilingWindowMode === true
   }
@@ -95,6 +107,9 @@ export function updateSettings(
       sanitizedUpdates.experimentalActivityCenter = false
     }
   }
+  if ('appRailAutoHide' in updates) {
+    sanitizedUpdates.appRailAutoHide = updates.appRailAutoHide === true
+  }
   if ('experimentalActivityCenter' in updates) {
     const railEnabled =
       'experimentalAppRail' in sanitizedUpdates
@@ -108,6 +123,7 @@ export function updateSettings(
       nestedWorkerMaxDepth: updates.nestedWorkerMaxDepth
     })
   }
+  sanitizeWorkerRoleProfileUpdates(sanitizedUpdates, updates)
   if ('nativeChatAppearance' in updates) {
     sanitizedUpdates.nativeChatAppearance = normalizeNativeChatAppearanceSettings(
       updates.nativeChatAppearance
@@ -269,26 +285,7 @@ export function updateSettings(
     sanitizedUpdates.telemetry !== undefined
       ? { ...operations.state.settings.telemetry, ...sanitizedUpdates.telemetry }
       : operations.state.settings.telemetry
-  if ('sourceControlAi' in sanitizedUpdates) {
-    sanitizedUpdates.sourceControlAi = retireLegacyInstructionsForClearedTextActionRecipes(
-      sanitizedUpdates.sourceControlAi,
-      operations.state.settings
-    )
-    const normalizedSourceControlAi = normalizeSourceControlAiSettings(
-      sanitizedUpdates.sourceControlAi,
-      operations.state.settings.commitMessageAi
-    )
-    sanitizedUpdates.sourceControlAi = normalizedSourceControlAi
-    sanitizedUpdates.commitMessageAi = projectSourceControlAiToLegacyCommitMessageAi(
-      normalizedSourceControlAi,
-      operations.state.settings.commitMessageAi
-    )
-  } else if ('commitMessageAi' in sanitizedUpdates) {
-    sanitizedUpdates.sourceControlAi = mergeLegacyCommitMessageAiIntoSourceControlAi(
-      operations.state.settings.sourceControlAi,
-      sanitizedUpdates.commitMessageAi
-    )
-  }
+  reconcileSourceControlSettingsUpdate(operations.state.settings, sanitizedUpdates)
   const previousSettings = operations.state.settings
   operations.state.settings = {
     ...operations.state.settings,

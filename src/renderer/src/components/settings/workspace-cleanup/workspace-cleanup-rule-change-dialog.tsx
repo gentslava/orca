@@ -21,7 +21,7 @@ import { WorkspaceCleanupReasonChip } from './workspace-cleanup-reason-chip'
 
 export type WorkspaceCleanupRuleChangeRequest = {
   /** `change`: a setting other than a rule switch, such as the inactive days, widened what is deleted. */
-  kind: 'enable' | 'change' | 'disable-ignored-files'
+  kind: 'enable' | 'change' | 'disable-ignored-files' | 'include-hidden-worktrees'
   ruleTitle: string
   rows: WorkspaceCleanupPreviewRow[]
 }
@@ -184,6 +184,18 @@ export function WorkspaceCleanupRuleChangeDialog({
                       reason={row.evaluation.reason}
                       prNumber={row.prNumber}
                     />
+                  ) : null}
+                  {row.evaluation.action === 'archive' && row.evaluation.localBranch ? (
+                    <span className="basis-full break-all text-xs text-muted-foreground">
+                      {t(
+                        'components.settings.workspaceCleanup.activity.retainedCommit',
+                        'Keep {{branch}} at {{commit}}',
+                        {
+                          branch: row.evaluation.localBranch.ref.slice('refs/heads/'.length),
+                          commit: row.evaluation.localBranch.head.slice(0, 12)
+                        }
+                      )}
+                    </span>
                   ) : null}
                   <span
                     className={cn(

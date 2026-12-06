@@ -12,10 +12,7 @@ import type { ProviderProcessLaunch } from '../../provider-process/provider-proc
 import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { ORCA_AGENT_SESSION_CALLER_ENV_KEYS } from '../../ipc/pty/host-env/spawn-env-keys'
 import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
-import {
-  LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
-  NATIVE_CHAT_SCRATCH_DIR_ENV
-} from '../../native-chat/conversation-files/native-chat-visuals-delivery'
+import { nativeChatVisualsInheritedEnvToDelete } from '../../native-chat/conversation-files/native-chat-visuals-delivery'
 import { acpListingDependsOnRelease, acpModelListingForRelease } from './acp-model-discovery-policy'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import {
@@ -29,10 +26,8 @@ import { acpListingSessionDiscard } from './acp-listing-session-discard'
 import { supportsAcpStructuredLocation } from '../session/acp-structured-location-support'
 import { checkAcpLaunchVersion } from '../launch/acp-launch-version'
 import { acpChatHomeNow } from '../launch/acp-launch-home-before-first-turn'
-import {
-  resolveAcpLaunchInvocation,
-  type AcpLaunchInvocationDeps
-} from '../launch/acp-structured-launch-resolution'
+import { acpProcessCwd, type AcpLaunchInvocationDeps } from '../launch/acp-launch-invocation'
+import { resolveAcpLaunchInvocation } from '../launch/acp-structured-launch-resolution'
 import {
   awaitAcpDiscovery,
   readAcpSessionCommands,
@@ -143,15 +138,14 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
             const launchSpec = invocation.spec
             const launch = {
               ...invocation,
-              cwd,
+              cwd: await acpProcessCwd({ spec: launchSpec, cwd, env: invocation.env }),
               env: { ...invocation.env },
               envToDelete: [
                 ...invocation.envToDelete,
                 ...STRUCTURED_CHILD_ENV_TO_DELETE,
                 ...ORCA_AGENT_SESSION_CALLER_ENV_KEYS,
                 ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV,
-                NATIVE_CHAT_SCRATCH_DIR_ENV,
-                LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
+                ...nativeChatVisualsInheritedEnvToDelete(null)
               ]
             }
             // A version reader owns work too; retain admission until it drains after cancellation.
@@ -193,8 +187,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
             // Like a model listing: no scan while the sign-in method changes, and the files a
             // start writes for the method saved now.
             const auth = invocation.antigravityChatAuth
-            const { env } = launch
-            gate = await enterAcpListingAccount(launchSpec, env, auth, signal, check, accountHome)
+            gate = await enterAcpListingAccount(launch, signal, check, accountHome)
             const gated = gate.signal
             discardSessions = acpListingSessionDiscard(
               spec.agent,
@@ -203,13 +196,20 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
               cwd,
               launch
             )
-            let folderArgs: string[] = []
-            if (listing.sessionFolderArgs) {
-              folder = await acpRunFolder(
-                join(deps.dataDirectory, 'acp-command-sessions', spec.agent),
-                deps.logger
-              )
-              folderArgs = listing.sessionFolderArgs(folder.path)
+            let args = [
+              ...launchSpec.args({ fullAccess: false, pluginDirs: skill?.pluginDirs ?? [] }),
+              ...(skill?.args ?? [])
+            ]
+            if (listing.argsInSessionFolder) {
+              folder = await (listing.createSessionFolder?.(deps.dataDirectory) ??
+                acpRunFolder(
+                  join(deps.dataDirectory, 'acp-command-sessions', spec.agent),
+                  deps.logger
+                ))
+              args = await listing.argsInSessionFolder(folder.path, args, launch.env, {
+                antigravityChatAuth: auth
+              })
+              gated.throwIfAborted()
               check()
             }
             const connection = gate.retain(
@@ -217,12 +217,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
                 {
                   ...launch,
                   env: { ...launch.env, ...skill?.env },
-                  args: [
-                    ...invocation.prefixArgs,
-                    ...launchSpec.args({ fullAccess: false, pluginDirs: skill?.pluginDirs ?? [] }),
-                    ...(skill?.args ?? []),
-                    ...folderArgs
-                  ]
+                  args: [...invocation.prefixArgs, ...args]
                 },
                 { clientInfo: acpClientInfo(launchSpec) }
               )
