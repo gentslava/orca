@@ -1,6 +1,6 @@
-import { isRepoOnCatalogHost } from '../../../shared/execution-host'
-import type { WorkspaceHookOwner } from '../../../shared/workspace-hook-owner'
-import type { Repo } from '../../../shared/repo-types'
+import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
+import type { WorkspaceHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
+import type { Repo } from '../../../shared/repository/repo-types'
 import type { ArchiveHookOverride } from '../../../shared/worktree/removal/archive-hook-removal-gate'
 import { removeFolderSetupRunnerFiles } from '../../workspace-hooks/folder-setup-runner-files'
 import { getEffectiveHooks, runHook } from '../../workspace-hooks/hooks'
@@ -29,7 +29,8 @@ export async function gateFolderWorkspaceRemovalOnArchiveHook(args: {
   if (!hooks?.scripts.archive) {
     return undefined
   }
-  const result = await runHook('archive', repo.path, repo, repo.path, args.runtimeTarget(), {
+  const hookCwd = args.workspacePath || repo.path
+  const result = await runHook('archive', hookCwd, repo, repo.path, args.runtimeTarget(), {
     identity: {
       worktreeId: args.worktreeId,
       displayName: args.displayName,
@@ -38,7 +39,7 @@ export async function gateFolderWorkspaceRemovalOnArchiveHook(args: {
     hooks
   })
   return gateWorktreeRemovalOnArchiveHook({
-    worktreePath: repo.path,
+    worktreePath: hookCwd,
     result,
     allowFailure: args.allowFailure
   })
