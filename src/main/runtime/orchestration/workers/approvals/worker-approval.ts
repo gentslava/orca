@@ -1,3 +1,8 @@
+import {
+  approvalAutoReviewText,
+  ApprovalAutoReviewSchema,
+  type ApprovalAutoReview
+} from '../../../../../shared/agent-session/requests/prompts/approval-auto-review'
 /** A worker's permission prompt as its coordinator sees it: which option an answer picks, and the
  *  structured payload its escalation and closing message carry. */
 import type {
@@ -13,6 +18,36 @@ import {
 } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
 import { replaceWrappedDispatchCapabilities } from '../../terminal-authority/views/worker-terminal-redaction'
 
+function redactAutoReview(review: ApprovalAutoReview): ApprovalAutoReview {
+  const mask = (text: string, max: number) => {
+    const value = replaceWrappedDispatchCapabilities(text).value
+    return value.length > max ? `${value.slice(0, max - 1)}…` : value
+  }
+  const result = review.result
+  const redacted = {
+    ...review,
+    result: result
+      ? {
+          decision: mask(result.decision, 128),
+          mode: mask(result.mode, 128),
+          ...(result.trigger
+            ? {
+                trigger: {
+                  type: mask(result.trigger.type, 256),
+                  ...(result.trigger.detail === undefined
+                    ? {}
+                    : { detail: mask(result.trigger.detail, 2048) })
+                }
+              }
+            : {})
+        }
+      : null
+  }
+  return (
+    ApprovalAutoReviewSchema.safeParse(redacted).data ?? { provider: review.provider, result: null }
+  )
+}
+
 /** Masks dispatch capability tokens in an approval summary and reports whether any match crossed a line break. */
 export function redactApprovalSummaryFields(summary: WorkerApprovalPayload['summary']): {
   summary: WorkerApprovalPayload['summary']
@@ -27,13 +62,18 @@ export function redactApprovalSummaryFields(summary: WorkerApprovalPayload['summ
       title: title.value,
       ...(tool ? { tool: tool.value } : {}),
       detail: detail?.value ?? null,
-      reason: reason?.value ?? null
+      reason: reason?.value ?? null,
+      ...(summary.automaticReview
+        ? { automaticReview: redactAutoReview(summary.automaticReview) }
+        : {})
     },
     wrapped:
       title.wrapped ||
       tool?.wrapped === true ||
       detail?.wrapped === true ||
-      reason?.wrapped === true
+      reason?.wrapped === true ||
+      (summary.automaticReview !== undefined &&
+        replaceWrappedDispatchCapabilities(approvalAutoReviewText(summary.automaticReview)).wrapped)
   }
 }
 
@@ -50,7 +90,8 @@ export function chatApprovalRedactedAcrossLines(item: AgentJournalApprovalItem):
     title: item.displayName ? `Allow ${item.displayName}?` : item.title,
     ...(item.toolName ? { tool: item.toolName } : {}),
     detail: item.detail,
-    reason: item.decisionReason ?? null
+    reason: item.decisionReason ?? null,
+    ...(item.automaticReview ? { automaticReview: item.automaticReview } : {})
   }).wrapped
 }
 
@@ -163,7 +204,12 @@ export function workerApprovalPayload(input: {
     item.decisionReason !== undefined
       ? replaceWrappedDispatchCapabilities(item.decisionReason)
       : null
-  const wrapped = detailMask?.wrapped === true || titleMask.wrapped || reasonMask?.wrapped === true
+  const wrapped =
+    detailMask?.wrapped === true ||
+    titleMask.wrapped ||
+    reasonMask?.wrapped === true ||
+    (item.automaticReview !== undefined &&
+      replaceWrappedDispatchCapabilities(approvalAutoReviewText(item.automaticReview)).wrapped)
   const actions = workerApprovalActions(item.options)
   const open: WorkerApprovalPayload = {
     v: 1,
@@ -174,7 +220,8 @@ export function workerApprovalPayload(input: {
       title: titleMask.value,
       ...(item.toolName ? { tool: replaceWrappedDispatchCapabilities(item.toolName).value } : {}),
       detail,
-      reason: reasonMask?.value ?? null
+      reason: reasonMask?.value ?? null,
+      ...(item.automaticReview ? { automaticReview: redactAutoReview(item.automaticReview) } : {})
     },
     // Refuse automatic allow whenever cross-line capability redaction touched the prompt text.
     allowedActions: wrapped ? actions.filter((action) => action !== 'allow') : actions,
