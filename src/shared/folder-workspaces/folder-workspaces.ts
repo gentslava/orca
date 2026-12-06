@@ -1,10 +1,10 @@
 import type { FolderWorkspace } from './folder-workspace-types'
-import type { ProjectGroup } from '../project-group-types'
+import type { ProjectGroup } from '../project/groups/project-group-types'
 import { isTuiAgent } from '../agent-launch/catalog/tui-agent-config'
 import { normalizeStoredTaskSourceContext } from '../work-items/task-source-context'
 import { normalizeWorkspaceLinkedItem } from '../workspace-attachments/workspace-linked-item'
 import { isWorkspaceLinkedItemSourceContextMatch } from '../workspace-attachments/workspace-linked-item-source-context'
-import { normalizeWorkspaceCreatorProvenance } from '../workspace-creator-provenance'
+import { normalizeWorkspaceCreatorProvenance } from '../workspace/identity/workspace-creator-provenance'
 import { getWorkspaceAttachments } from '../workspace-attachments/workspace-attachments'
 import { isSmartTier } from '../sidebar-list/sorting/sort-stamps'
 import { normalizeOrcadRetainedMarker } from '../remote-runtime/orcad-lifecycle/orcad-retained-marker'
@@ -42,13 +42,17 @@ export function normalizeFolderWorkspaces(
       continue
     }
     const group = groupsById.get(raw.projectGroupId)
-    if (!group) {
+    const projectId =
+      typeof raw.projectId === 'string' && raw.projectId.trim().length > 0
+        ? raw.projectId
+        : undefined
+    if (!group && !projectId) {
       continue
     }
     const folderPath =
       typeof raw.folderPath === 'string' && raw.folderPath.trim().length > 0
         ? raw.folderPath
-        : group.parentPath
+        : group?.parentPath
     if (!folderPath) {
       continue
     }
@@ -63,6 +67,11 @@ export function normalizeFolderWorkspaces(
     workspaces.push({
       id: raw.id,
       projectGroupId: raw.projectGroupId,
+      ...(projectId ? { projectId } : {}),
+      ...(Array.isArray(raw.taskFolderMembers) ? { taskFolderMembers: raw.taskFolderMembers } : {}),
+      ...(Array.isArray(raw.taskFolderExtraRoots)
+        ? { taskFolderExtraRoots: raw.taskFolderExtraRoots }
+        : {}),
       name: normalizeFolderWorkspaceName(raw.name),
       folderPath,
       connectionId:
@@ -70,7 +79,7 @@ export function normalizeFolderWorkspaces(
           ? raw.connectionId
           : raw.connectionId === null
             ? null
-            : (group.connectionId ?? null),
+            : (group?.connectionId ?? null),
       ...(creatorProvenance ? { creatorProvenance } : {}),
       linkedTask,
       ...(raw.linkedItems !== undefined

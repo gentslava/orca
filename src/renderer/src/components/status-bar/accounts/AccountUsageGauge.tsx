@@ -1,13 +1,14 @@
 import React from 'react'
 import { useAppStore } from '../../../store'
-import type { ProviderRateLimits } from '../../../../../shared/rate-limit-types'
-import { normalizeUsagePercentageDisplay } from '../../../../../shared/usage-percentage-display'
+import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { normalizeUsagePercentageDisplay } from '../../../../../shared/agent-usage/display/usage-percentage-display'
 import { useTranslate } from '@/i18n/use-translate'
 import { getTightestUsageSection, usedSections } from '../usage/usage-headline-sections'
 import { getUsageRosterRowState } from '../usage/usage-roster-row-state'
-import { isClaudeUsageWaitingForClaude } from '../usage/usage-error-copy'
+import { isClaudeUsageWaitingForClaude } from '../../../../../shared/agent-usage/status-copy/usage-error-copy'
 import { formatUsagePercentageLabel } from '../usage/usage-percentage-label'
 import { UsageBar, UsageValue } from '../usage/usage-meter'
+import { formatSummaryPoolGroupLabel } from '../usage/usage-pool-label'
 
 export function useNotCheckedDescription(): string {
   const t = useTranslate()
@@ -67,15 +68,24 @@ export function AccountUsageGauge({
       </span>
     )
   }
+  const poolLabel = formatSummaryPoolGroupLabel(limits, headline.window)
+  const usageLabel = formatUsagePercentageLabel(headline.window.usedPercent, display, t)
   return (
     <div
       role="img"
-      aria-label={formatUsagePercentageLabel(headline.window.usedPercent, display, t)}
+      aria-label={poolLabel ? `${poolLabel} ${usageLabel}` : usageLabel}
       className={`flex items-center justify-end gap-2 ${isFetching ? 'animate-pulse motion-reduce:animate-none' : ''}`}
     >
+      {poolLabel ? (
+        <span className="min-w-0 truncate text-2xs text-muted-foreground" title={poolLabel}>
+          {poolLabel}
+        </span>
+      ) : null}
+      {/* Why health: account rows only render inside a provider's details card. */}
       <UsageBar
         usedPercent={headline.window.usedPercent}
         display={display}
+        tone="health"
         className="h-[5px] w-[30px] shrink-0"
       />
       <UsageValue

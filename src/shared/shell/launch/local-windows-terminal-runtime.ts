@@ -1,5 +1,5 @@
 import type { ProjectExecutionRuntimeResolution } from '../../execution-host/project-execution-runtime'
-import type { GlobalSettings } from '../../global-settings-types'
+import type { GlobalSettings } from '../../settings/global-settings-types'
 
 type LocalWindowsTerminalRuntimeSettings =
   | Partial<Pick<GlobalSettings, 'terminalWindowsShell' | 'terminalWindowsWslDistro'>>
@@ -11,7 +11,7 @@ export type LocalWindowsTerminalRuntimeOptions = {
 }
 
 export function isWslShellName(shellPath: string | undefined): boolean {
-  const shellName = shellPath?.replaceAll('\\', '/').split('/').pop()?.toLowerCase()
+  const shellName = shellPath?.trim().replaceAll('\\', '/').split('/').pop()?.toLowerCase()
   return shellName === 'wsl.exe' || shellName === 'wsl'
 }
 

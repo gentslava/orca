@@ -1,10 +1,10 @@
-import { DEFAULT_TERMINAL_INACTIVE_PANE_OPACITY } from '../../../../../../shared/constants'
+import { DEFAULT_TERMINAL_INACTIVE_PANE_OPACITY } from '../../../../../../shared/terminal/appearance/terminal-pane-opacity'
 import { NumberField } from '../../form-controls/SettingsFormControls'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { SettingsGroupSubsection } from '../../section-layout/SettingsGroup'
 import { clampNumber, resolvePaneStyleOptions } from '@/lib/terminal/appearance/terminal-theme'
 import { useTranslate } from '@/i18n/use-translate'
-import type { GlobalSettings } from '../../../../../../shared/global-settings-types'
+import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 
 type TerminalPaneAppearanceSectionProps = {
   settings: GlobalSettings
@@ -51,36 +51,6 @@ export function TerminalPaneAppearanceSection({
           onChange={(value) =>
             updateSettings({
               terminalInactivePaneOpacity: clampNumber(value, 0, 1)
-            })
-          }
-        />
-      </SearchableSetting>
-      <SearchableSetting
-        title={t(
-          'auto.components.settings.TerminalAppearanceSection.835aad4f9d',
-          'Divider thickness'
-        )}
-        description={t(
-          'auto.components.settings.TerminalAppearanceSection.a14a427ae4',
-          'Thickness of the pane divider line.'
-        )}
-        keywords={['pane', 'divider', 'thickness']}
-      >
-        <NumberField
-          label={t(
-            'auto.components.settings.TerminalAppearanceSection.835aad4f9d',
-            'Divider thickness'
-          )}
-          description=""
-          value={paneStyleOptions.dividerThicknessPx}
-          defaultValue={1}
-          min={1}
-          max={32}
-          step={1}
-          suffix="px"
-          onChange={(value) =>
-            updateSettings({
-              terminalDividerThicknessPx: clampNumber(value, 1, 32)
             })
           }
         />

@@ -1,6 +1,6 @@
 // Share exhaustive launch-to-telemetry mapping between renderer and main so new agents retain distinct attribution.
 
-import type { AgentKind } from '../../telemetry-property-schemas'
+import type { AgentKind } from '../../telemetry/schemas/telemetry-property-schemas'
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 
 type ConcreteAgentKind = Exclude<AgentKind, 'other'>
@@ -15,6 +15,7 @@ const TUI_AGENT_KIND_BY_AGENT = {
   opencode: 'opencode',
   opencode2: 'opencode2',
   'mimo-code': 'mimo-code',
+  'minimax-code': 'minimax-code',
   pi: 'pi',
   omp: 'omp',
   'prime-agent': 'prime-agent',
@@ -50,6 +51,7 @@ const TUI_AGENT_KIND_BY_AGENT = {
   muse: 'muse',
   zcode: 'zcode',
   dsh: 'dsh',
+  reasonix: 'reasonix',
   jcode: 'jcode'
 } satisfies Record<TuiAgent, ConcreteAgentKind>
 
