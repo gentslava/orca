@@ -8,19 +8,22 @@ import {
   structuredAgentSessionCommandChangesConversation
 } from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
 import type { Translate } from '../../../../i18n/use-translate'
+import { translate } from '@/i18n/i18n'
 
 export type NativeChatComposerSendState = {
   /** Why Send is disabled, when the user can do something about it. */
   sendBlockedReason: string | null
   /** Nothing may be sent yet: an upload, a paste being saved, or the host holds it. */
   sendHeld: boolean
+  /** This draft's Send was taken and is still going out (its side chat opening): Send shows it. */
+  sendPending: boolean
   /** The draft holds text or images: while the agent works, Send takes Stop's place. */
   hasDraft: boolean
   sendButtonDisabled: boolean
   /** While the agent works: what Cmd/Ctrl+Enter would do instead of a plain send, when it differs. */
   alternateSend: NativeChatFollowUpBehavior | undefined
-  /** Cmd/Ctrl+Enter on an empty composer sends the head queued card now: into the running turn, or with none running (a paused queue after Stop), as its own. */
-  chordSteersHead: boolean
+  /** Cmd/Ctrl+Enter on an empty composer sends the last queued card now: into the running turn, or with none running (a paused queue after Stop), as its own. */
+  chordSteersQueued: boolean
   /** Mid-turn sends cancel the running turn first: steer hints and previews read Interrupt & send. */
   steerInterrupts: boolean
   /** The agent's guess at the next prompt, shown in place of the placeholder of an empty, idle composer. */
@@ -58,17 +61,24 @@ export function nativeChatComposerSendState(
     goalMode?: boolean
     /** A picked bot chat that can't take the message, or isn't checked yet: Send waits. */
     mentionHold?: boolean
+    /** The draft is a side question and a fork from this chat is opening: Send waits on it. */
+    sideChatOpening?: boolean
+    /** The draft is the side question whose Send is opening that fork: Send shows it going out. */
+    sideChatSent?: boolean
   },
   t?: Translate
 ): NativeChatComposerSendState {
   const { structuredTransport: transport } = input
   const imageBlock = nativeChatImageSendBlock(input.imageAttachments, t)
+  const sideChatHold = input.sideChatOpening === true && !input.editSession
+  const sendPending = sideChatHold && input.sideChatSent === true
   const localHold =
     input.pastedTextSaving ||
     input.disabled ||
     transport?.sendOut === true ||
     imageBlock.holdsSend ||
-    input.mentionHold === true
+    input.mentionHold === true ||
+    sideChatHold
   const hostHold = transport?.sendBlockedReason !== undefined
   const sendHeld = localHold || hostHold
   // Like Enter, a held host still takes commands that start no turn.
@@ -105,15 +115,19 @@ export function nativeChatComposerSendState(
   return {
     // The host's reason labels Send only while it holds this draft.
     sendBlockedReason:
+      (sideChatHold
+        ? (t ?? translate)('components.native-chat.fork.pending', 'Forking this chat…')
+        : null) ??
       imageBlock.reason ??
       (hostHold && !runsWhileHostHolds ? transport?.sendBlockedReason : null) ??
       null,
     sendHeld,
+    sendPending,
     hasDraft,
     sendButtonDisabled,
     alternateSend,
     // Never where the chord queues, or a second press would steer the card the first one just queued.
-    chordSteersHead:
+    chordSteersQueued:
       input.messageDelivery &&
       !input.editSession &&
       (alternateSend === 'steer' || !input.isWorking),

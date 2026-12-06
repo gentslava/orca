@@ -23,6 +23,7 @@ import { LINEAR_METHODS } from './integrations/linear/linear'
 import { LINEAR_AGENT_ACCESS_METHODS } from './integrations/linear/linear-agent-access'
 import { JIRA_METHODS } from './integrations/jira/jira'
 import { COMPUTER_METHODS } from './computer/computer'
+import { USAGE_HISTORY_METHODS } from './usage-history'
 import { AUTOMATION_METHODS } from './automations/automations'
 import { AUTOMATIC_WORK_METHODS } from './automations/automatic-work'
 import { ARTIFACT_METHODS } from './artifacts/artifacts'
@@ -75,6 +76,7 @@ import { WORKSPACE_CLEANUP_SCAN_METHODS } from './workspaces/workspace-cleanup-s
 import { WORKTREE_ARCHIVE_METHODS } from './workspaces/worktree-archive-methods'
 import { AGENT_CONVERSATION_METHODS } from './agent-conversations/agent-conversation-methods'
 import { NOTIFICATION_METHODS } from './notifications/notifications'
+import { SESSION_TAB_OPEN_FILE_METHOD } from './session-tabs/session-tab-open-file-method'
 import { FILE_METHODS } from './files/files'
 import { GIT_METHODS } from './source-control/git/git'
 import { CLIPBOARD_METHODS } from './clipboard/clipboard'
@@ -183,8 +185,10 @@ const SERVICE_RPC_METHODS = [
   ...ANTIGRAVITY_ACCOUNT_METHODS,
   ...ORCA_ACCOUNT_METHODS,
   ...USAGE_CREDENTIAL_METHODS,
+  SESSION_TAB_OPEN_FILE_METHOD,
   ...GITHUB_METHODS,
   ...NOTIFICATION_METHODS,
+  ...USAGE_HISTORY_METHODS,
   ...FILE_METHODS,
   ...GIT_METHODS,
   ...CLIPBOARD_METHODS,
