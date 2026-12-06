@@ -4,6 +4,10 @@ import { useCallback } from 'react'
 import { Text } from 'react-native'
 import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
 import { MobileNativeChatMarkdown } from './MobileNativeChatMarkdown'
+import { MobileMarkdownRemoteImageGate } from '../../../../components/markdown/blocks/MobileMarkdownRemoteImageGate'
+import {
+  classifyRemoteChatImageUrl
+} from '../../../../../../src/shared/native-chat/media/remote-chat-image-url'
 import {
   isImageRefBlock,
   isTextBlock,
@@ -14,11 +18,12 @@ import { isAgentSessionHostStatusPresentation } from '../../../../../../src/shar
 import { withoutPendingNativeChatVisualDirectiveTail } from '../../../../../../src/shared/native-chat/visuals/native-chat-visual-directive'
 import { MobileNativeChatMarkdownRowKeyContext } from '../viewport/mobile-native-chat-disclosure-store'
 import { MobileNativeChatImageAttachment } from '../../visual/MobileNativeChatImageAttachment'
-import { scaledType, styles, TEXT_SIZE } from '../messages/mobile-native-chat-message-styles'
+import { scaledType, stylesSheet, TEXT_SIZE } from '../messages/mobile-native-chat-message-styles'
 import type { MobileNativeChatVisualRender } from '../../visual/mobile-native-chat-visual-context'
-import { useMobileColorScheme } from '../../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { nativeChatHostStatusCopy } from '../notices/native-chat-notice-copy'
+import { useThemedStyles } from '../../../../theme/themed-styles'
+import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 
 /** A user message's text as Prose draws it: a Slack message's drawn form in place of the readable
  *  text the message keeps for copy. */
@@ -59,11 +64,39 @@ export function Prose({
   /** Android only: routes a long press on a link span to the row's actions sheet. */
   onLongPress?: () => void
 }): React.JSX.Element | null {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
-  const prose = useNativeChatProseText(fontScale)
+  const prose = useNativeChatProseText(fontScale, userMessage === true)
   const renderImage = useCallback(
     (href: string, alt: string): React.ReactNode => {
+      const remote = classifyRemoteChatImageUrl(href)
+      if (remote) {
+        const block =
+          remote.kind === 'https' ? mobileNativeChatMarkdownImageBlock(remote.url, alt) : null
+        // Preserve plain-link fallback for unsupported HTTPS formats (e.g. SVG) that cannot render natively.
+        if (remote.kind === 'https' && !block) {
+          return null
+        }
+        return (
+          <MobileMarkdownRemoteImageGate
+            key={remote.url}
+            remote={remote}
+            alt={alt}
+            renderLoaded={() =>
+              block ? (
+                <MobileNativeChatImageAttachment
+                  compact={userMessage}
+                  block={block}
+                  fontScale={fontScale}
+                  onLongPress={onLongPress}
+                  allowRemote
+                />
+              ) : null
+            }
+          />
+        )
+      }
       const image = mobileNativeChatMarkdownImageBlock(href, alt)
       return image ? (
         <MobileNativeChatImageAttachment
@@ -81,7 +114,11 @@ export function Prose({
       return (
         <Text
           selectable={INLINE_TEXT_SELECTION}
-          style={[styles.hostNotice, scaledType(TEXT_SIZE, fontScale)]}
+          style={[
+            styles.hostNotice,
+            scaledType(TEXT_SIZE, fontScale),
+            block.tone === 'warning' && { color: colors.statusAmber }
+          ]}
         >
           {nativeChatHostStatusCopy(t)[block.presentation]}
         </Text>
@@ -108,9 +145,10 @@ export function Prose({
               ? withoutPendingNativeChatVisualDirectiveTail(text)
               : text
           }
-          growing={revealing}
+          growing={growing || revealing}
           streaming={growing || revealing}
           renderVisual={renderVisual}
+          tone="reply"
           rangeSelectable
           {...prose}
           onLongPress={onLongPress}
@@ -120,6 +158,7 @@ export function Prose({
     )
   }
   if (isImageRefBlock(block)) {
+
     return (
       <MobileNativeChatImageAttachment
         block={block}

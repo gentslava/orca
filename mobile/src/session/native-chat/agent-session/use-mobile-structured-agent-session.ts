@@ -1,9 +1,10 @@
 import { useMobileStructuredAsyncQuestions } from './use-mobile-structured-async-questions'
+import { useMobileStructuredReadError } from './use-mobile-structured-read-error'
+import { useMobileUnresolvedFailureRows } from '../status/use-mobile-unresolved-failure-rows'
 import { structuredChatTranscriptIdentity } from '../transcript/persistence/mobile-native-chat-transcript-store'
 import { useMemo, useRef } from 'react'
 import { tuiAgentDisplayName } from '../../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
 import { mobileStructuredAgentSessionWorking } from './mobile-structured-agent-session-working'
-import { isFinalAgentSessionReadRefusal } from '../../../../../src/shared/agent-session/failures/structured-agent-session-read-refusal'
 import {
   runningStructuredAgentSessionTurnId,
   structuredAgentSessionQueueSendsNext
@@ -23,6 +24,7 @@ import { useMobileStructuredStopPress } from '../composer/delivery/use-mobile-st
 import { useMobileStructuredSessionHostStopping } from './use-mobile-structured-session-host-execution'
 import { useMobileStructuredPromptResponses } from '../input/prompts/use-mobile-structured-prompt-responses'
 import { useMobileStructuredAgentOptions } from '../input/session-options/use-mobile-structured-agent-options'
+import { useMobileStructuredAccountUsage } from '../usage/use-mobile-structured-account-usage'
 import { useHostModelCatalogCache } from '../input/session-options/mobile-host-model-catalog-query'
 import { useMobileStructuredCommandController } from '../composer/commands/use-mobile-structured-command-controller'
 import { useMobileStructuredSessionOptionStamp } from '../input/session-options/use-mobile-structured-session-option-stamp'
@@ -54,13 +56,11 @@ export function useMobileStructuredAgentSession(
   const {
     agent,
     client,
-    hostId,
     pairedHostClient: paired,
     connected,
     sessionId,
     sourceIdentity = '',
     enabled,
-    onActionResolved,
     onSendError,
     hostSupport,
     onCommandsChanged
@@ -86,7 +86,7 @@ export function useMobileStructuredAgentSession(
   const turnId = runningStructuredAgentSessionTurnId(state)
   const options = useMobileStructuredAgentOptions({
     agent,
-    modelCatalogCache: useHostModelCatalogCache({ hostId, client, agent, enabled }),
+    modelCatalogCache: useHostModelCatalogCache({ hostId: args.hostId, client, agent, enabled }),
     client,
     sessionId,
     enabled,
@@ -103,7 +103,7 @@ export function useMobileStructuredAgentSession(
     unloadedTurnRevisions: state.unloadedTurnRevisions,
     hostSupport
   })
-  const { contextUsageSupport, ...optionFields } = options
+  const { contextUsageSupport, accountUsageReported, ...optionFields } = options
 
   const { status, epoch } = state
   const linked = useMemo(
@@ -111,14 +111,6 @@ export function useMobileStructuredAgentSession(
     [state, args.itemLink, sessionId]
   )
   const { approvalPrompt, questionPrompt } = linked
-  const { respondPermission, respondQuestion } = useMobileStructuredPromptResponses({
-    approvalItemId: approvalPrompt?.itemId,
-    questionItemId: questionPrompt?.itemId,
-    stateRef,
-    mutate,
-    questionAnswersSupported: hostSupport?.questionAnswers ?? null,
-    onSendError
-  })
 
   const sends = useMobileStructuredSends({
     ...stateArgs,
@@ -130,10 +122,7 @@ export function useMobileStructuredAgentSession(
   })
   const transcript = useMobileStructuredTranscript(agent, state, sends.optimistic, sessionKey)
   const { clearing, transcriptItems, messages, receipts } = transcript
-  const turnTiming = useMobileStructuredAgentTurnTiming(
-    { ...state, items: transcriptItems },
-    turnId
-  )
+  const timing = useMobileStructuredAgentTurnTiming({ ...state, items: transcriptItems }, turnId)
   const isWorking = mobileStructuredAgentSessionWorking(state)
   const queueSendsNext = structuredAgentSessionQueueSendsNext(state.nextQueuedMessageId, isWorking)
   const backgroundTasks = useMobileStructuredBackgroundTasks({
@@ -142,11 +131,6 @@ export function useMobileStructuredAgentSession(
     turnId,
     connected,
     mutate
-  })
-  const hostStopping = useMobileStructuredSessionHostStopping({
-    client,
-    sessionId,
-    enabled: enabled && connected && hostSupport?.statusFeed === true
   })
   const stopPress = useMobileStructuredStopPress(sessionKey)
   const { canStop, sendsOut } = useMobileStructuredStopOffer({
@@ -160,7 +144,11 @@ export function useMobileStructuredAgentSession(
     turnId,
     isWorking,
     canStop,
-    hostStopping,
+    hostStopping: useMobileStructuredSessionHostStopping({
+      client,
+      sessionId,
+      enabled: enabled && connected && hostSupport?.statusFeed === true
+    }),
     stopPressed: stopPress.pressed,
     queueCapable,
     queueFollowUps,
@@ -170,7 +158,7 @@ export function useMobileStructuredAgentSession(
     sessionKey,
     report: options.threadGoalSupport,
     turnId,
-    workingStartedAt: turnTiming.workingStartedAt,
+    workingStartedAt: timing.workingStartedAt,
     working: isWorking || queueSendsNext,
     mutate,
     commands: useMobileStructuredCommandController(options)
@@ -183,6 +171,7 @@ export function useMobileStructuredAgentSession(
     enabled,
     queueCapable,
     queueFollowUps,
+    steerCapable: hostSupport?.steerDraft === true,
     commandsWait: queueCapable && hostSupport?.queuedCommands === true,
     stateRef,
     stopping: turnIndicator.stopping,
@@ -193,9 +182,10 @@ export function useMobileStructuredAgentSession(
     controller: mcp.commands,
     sessionCommands: args.sessionCommands,
     onSendError,
+    isModelWritePending: options.isModelWritePending,
     queueSendsNext,
     sendSelection: options.sendSelection,
-    takesSkills: hostSupport?.sendSkills === true
+    hostSupport
   })
   const commandRefusalCauses = useMemo(
     () => ({
@@ -217,6 +207,16 @@ export function useMobileStructuredAgentSession(
     send: sendWithOutcomeUngated
   })
   useMobileStructuredThreadGoalSend(goal.sendRef, sendWithOutcome)
+  const promptResponses = useMobileStructuredPromptResponses({
+    approvalItemId: approvalPrompt?.itemId,
+    questionItemId: questionPrompt?.itemId,
+    stateRef,
+    mutate,
+    questionAnswersSupported: hostSupport?.questionAnswers ?? null,
+    onSendError,
+    composer: { send: sendWithOutcome, append: args.appendComposerText }
+  })
+  const unresolvedFailureRows = useMobileUnresolvedFailureRows(state.items)
   const usageLimit = useMobileNativeChatUsageLimit(args, state, {
     busy: isWorking || queueSendsNext || sendsOut.sending(),
     send: sendWithOutcome
@@ -227,6 +227,13 @@ export function useMobileStructuredAgentSession(
     sessionKey,
     agentName: agent ? (tuiAgentDisplayName(agent) ?? agent) : undefined,
     journalItems: state.items,
+    transcriptShown: messages.length > 0,
+    // A saved or reloading copy is not this chat's current queue yet.
+    queueCurrent: status !== 'loading' && savedAt === null,
+    batchCapable: hostSupport?.queueBatch === true,
+    batchWorking: isWorking || queueSendsNext || sendsOut.sending(),
+    batchPromptOpen: approvalPrompt !== null || questionPrompt !== null,
+    batchStopping: turnIndicator.stopping,
     queuedMessages,
     queuePause,
     submissions: state.submissions,
@@ -237,8 +244,7 @@ export function useMobileStructuredAgentSession(
     editCapable: hostSupport ? hostSupport.queuedMessageEdit === true : null,
     chatActive: enabled,
     enabled: enabled && connected,
-    mutate,
-    ...(onActionResolved ? { onActionResolved } : {})
+    mutate
   })
   // Stop preserves host-held cards under queue pause; only a later user action resumes them.
   const requestCancel = useMobileStructuredRequestCancel({
@@ -253,7 +259,7 @@ export function useMobileStructuredAgentSession(
   return {
     ...optionFields,
     journal: { items: state.items, submissions: state.submissions },
-    contextUsage: useMobileStructuredContextUsage(state.items, contextUsageSupport, state.epoch),
+    contextUsage: useMobileStructuredContextUsage(state, contextUsageSupport),
     visualSource: useMobileNativeChatVisualSource(client, sessionId),
     ...useMobileStructuredAsyncQuestions(args, epoch),
     imagePreviewsByMessageId: sends.imagePreviewsByMessageId,
@@ -264,8 +270,7 @@ export function useMobileStructuredAgentSession(
       status,
       // A stored copy can't answer "is this ask still open?" until a live frame confirms it.
       transcriptLoading: status === 'loading' || savedAt !== null,
-      error: state.error,
-      readFailedFinally: status === 'error' && isFinalAgentSessionReadRefusal(state.readRefusal),
+      ...useMobileStructuredReadError(state),
       clearing,
       hasMore: state.hasOlder && olderPages !== 'unavailable' && !clearing,
       loadingEarlier: olderPages === 'loading',
@@ -278,7 +283,7 @@ export function useMobileStructuredAgentSession(
     sendFollowUp: turnIndicator.sendFollowUp ?? null,
     turnId,
     turnIndicator,
-    ...turnTiming,
+    ...timing,
     sendWithOutcome,
     holdUnconfirmed: sends.holdUnconfirmed,
     cancel: () => void stopPress.track(() => requestCancel()),
@@ -286,10 +291,9 @@ export function useMobileStructuredAgentSession(
       requestCancel(prompt ?? linked.promptIdentity),
     receipts,
     actionablePromptIds: state.actionablePromptIds,
-    permission: projectStructuredPermission(approvalPrompt),
+    permission: projectStructuredPermission(approvalPrompt, args.appendComposerText && agent),
     question: projectStructuredQuestion(questionPrompt),
-    respondPermission,
-    respondQuestion,
+    ...promptResponses,
     queued,
     commandRefusalCauses,
     backgroundTasks,
@@ -299,7 +303,9 @@ export function useMobileStructuredAgentSession(
     ),
     threadGoal: goal.threadGoal,
     mcpPanel: mcp.mcpPanel,
+    accountUsage: useMobileStructuredAccountUsage(args, accountUsageReported),
     rewind,
-    usageLimit
+    usageLimit,
+    unresolvedFailureRows
   }
 }
