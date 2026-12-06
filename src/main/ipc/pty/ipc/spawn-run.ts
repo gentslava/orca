@@ -1,11 +1,11 @@
 import { AGENT_LAUNCH_PANE_REFUSED_CODE } from '../../../../shared/agent-launch/contracts/agent-launch-pane-verdict'
-import { requireAcceptedSpawn } from '../spawn-outcome'
-import { runPtySpawn, normalizePtySpawnSessionId } from '../spawn-operation'
+import { requireAcceptedSpawn } from '../spawn/spawn-outcome'
+import { runPtySpawn, normalizePtySpawnSessionId } from '../spawn/spawn-operation'
 import { checkPtyIpcLaunchPane, resolveEarlyPaneKey } from './spawn-begin'
 import { stopReplacedPaneOwner } from '../pane/pane-owner-replacement'
-import { keepAbsentBindingForSwap } from './spawn-absent-binding-swap'
+import { keepsAbsentBindingForSwap } from './spawn-absent-binding-swap'
 import { planPaneAgentLaunch } from './spawn-agent-launch'
-import { applyAgentLaunchPluginHook } from '../spawn-agent-launch-plugin-hook'
+import { applyAgentLaunchPluginHook } from '../spawn/spawn-agent-launch-plugin-hook'
 import { endPaneAgentLaunch } from './spawn-agent-launch-end'
 import { preparePtyIpcSpawnPreflight } from './spawn-preflight'
 import { assemblePtyIpcSpawnEnv } from './spawn-env'
@@ -101,7 +101,7 @@ export async function runPtyIpcSpawn(deps: PtySpawnIpcDeps, request: PtySpawnIpc
         deps.transitionSpawnHiddenRendererPtyDeliveryState(ctx.preSpawnHiddenMarkId, false)
       }
     },
-    adoption: () => ({ renderer: true, keepAbsentBinding: keepAbsentBindingForSwap(ctx) }),
+    adoption: () => ({ renderer: true, keepAbsentBinding: keepsAbsentBindingForSwap(ctx) }),
     ...(args.replacesPtyId !== undefined
       ? {
           replace: async () => {

@@ -64,7 +64,12 @@ export function normalizeSortBy(sortBy: unknown): PersistedState['ui']['sortBy']
 export function normalizeProjectOrderBy(
   projectOrderBy: unknown
 ): PersistedState['ui']['projectOrderBy'] {
-  if (projectOrderBy === 'manual' || projectOrderBy === 'recent') {
+  if (
+    projectOrderBy === 'manual' ||
+    projectOrderBy === 'recent' ||
+    projectOrderBy === 'frequent' ||
+    projectOrderBy === 'name'
+  ) {
     return projectOrderBy
   }
   return getDefaultUIState().projectOrderBy
@@ -79,7 +84,12 @@ export function normalizeRightSidebarTab(tab: unknown): PersistedState['ui']['ri
     tab === 'pr-checks' ||
     tab === 'source-control' ||
     tab === 'checks' ||
-    tab === 'ports'
+    tab === 'ports' ||
+    tab === 'bot-activity' ||
+    tab === 'bot-automations' ||
+    tab === 'bot-connectors' ||
+    tab === 'bot-chats' ||
+    tab === 'bot-people'
   ) {
     return tab
   }

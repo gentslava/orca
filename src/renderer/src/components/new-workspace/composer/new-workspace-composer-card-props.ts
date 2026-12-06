@@ -3,7 +3,7 @@ import type {
   AgentPickerEntry
 } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { AgentComboboxSurfaceRows } from '@/components/agent/agent-combobox-surface-items'
-import type { ComposerAgentRows } from '@/hooks/composer-state/composer-agent-rows-target'
+import type { ComposerAgentRows } from '@/hooks/composer-state/card-projection/composer-agent-rows-target'
 import type RepoCombobox from '@/components/repo/RepoCombobox'
 import type { NewWorkspaceProjectOption } from '@/lib/workspace/creation/new-workspace-project-options'
 import type { ProjectHostSetupOption } from '@/lib/workspace/creation/project-host-setup-options'
@@ -31,6 +31,11 @@ export type RepoOption = React.ComponentProps<typeof RepoCombobox>['repos'][numb
 export const EMPTY_PROJECT_OPTIONS: NewWorkspaceProjectOption[] = []
 export const EMPTY_PROJECT_HOST_SETUP_OPTIONS: ProjectHostSetupOption[] = []
 export const EMPTY_EPHEMERAL_VM_RECIPES: EphemeralVmRecipeOption[] = []
+
+export type ComposerSetupFailure = {
+  exitCode?: number | null
+  errorOutput?: string | null
+}
 
 export type NewWorkspaceComposerCardProps = {
   contextualTourSource?: string
@@ -123,6 +128,7 @@ export type NewWorkspaceComposerCardProps = {
   note: string
   onNoteChange: (value: string) => void
   setupConfig: SetupConfig | null
+  setupFailure?: ComposerSetupFailure | null
   requiresExplicitSetupChoice: boolean
   setupDecision: 'run' | 'skip' | null
   onSetupDecisionChange: (value: 'run' | 'skip') => void
@@ -146,4 +152,6 @@ export type NewWorkspaceComposerCardProps = {
   onAddProjectOverride?: () => void
   onAddProjectEntryRequest?: (request: AddRepoDialogEntryRequest) => void
   onNestedDialogOpenChange?: (open: boolean) => void
+  onManageProjects?: (repoId: string | null) => void
+  onManageHosts?: () => void
 }

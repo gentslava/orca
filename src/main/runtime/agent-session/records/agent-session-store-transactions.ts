@@ -1,4 +1,8 @@
-import { AgentSessionProviderAliasIndex } from './agent-session-provider-alias-index'
+import { AgentSessionConversationKeyIndexes } from './agent-session-conversation-key-index'
+import { drainSerializedPromiseQueue } from '../../../../shared/concurrency/keyed-serialized-operations'
+import { AgentSessionRecordsChanged } from './agent-session-records-changed'
+import { AgentSessionLeaseHolderIndex } from './agent-session-lease-holder-index'
+import type { AgentSessionClearIndex } from './agent-session-record-lineage'
 import {
   applyAgentSessionStoreCommand,
   type AgentSessionStoreCommand,
@@ -17,7 +21,7 @@ import type { CommandReceiptScope } from '../../../native-chat/agent-session-jou
 import {
   agentSessionRuntimeIncarnation,
   attributeAgentSessionRuntime
-} from '../agent-session-runtime-attribution'
+} from './agent-session-runtime-attribution'
 import {
   beginAgentSessionRuntimeRecord,
   readAgentSessionRuntimeEnds
@@ -25,7 +29,7 @@ import {
 import {
   agentSessionReplacedRuntimes,
   type AgentSessionReplacedRuntime
-} from '../agent-session-replaced-runtime'
+} from '../ownership/agent-session-replaced-runtime'
 import {
   agentSessionStoreRowChanges,
   type AgentSessionStoreRowWrites
@@ -49,13 +53,15 @@ export class AgentSessionStoreTransactions {
   private readonly admittedSends = new Map<string, number>()
   readonly acceptedSendListeners = new Set<(sessionId: string) => void>()
   readonly deathEvidenceListeners = new Set<(sessionId: string) => void>()
-  readonly firstRecordListeners = new Set<() => void>()
+  readonly heldChangeListeners = new Set<() => void>()
+  readonly recordsChanged = new AgentSessionRecordsChanged()
   private published: AgentSessionStoreState
   /** Moves only when a commit changes what chat sender identity reads. */
   senderIdentityRevision = 0
   /** Lineage survives admission and lease writes; membership and committed clear invalidate it. */
   private lineage: object = {}
-  private providerAliases: AgentSessionProviderAliasIndex | null = null
+  readonly keyIndexes = new AgentSessionConversationKeyIndexes()
+  readonly leaseHolders: AgentSessionLeaseHolderIndex
   private readonly receiptCommits = new WeakMap<
     JournalReceiptStage,
     { remaining: number; results: (readonly JournalWriterEffectResult[])[]; failed: boolean }
@@ -66,12 +72,14 @@ export class AgentSessionStoreTransactions {
     private readonly journalDatabase: JournalSqlDatabase,
     loaded: AgentSessionStoreState,
     hostId: string,
-    readonly legacySessionTabIds: readonly string[]
+    readonly legacySessionTabIds: readonly string[],
+    readonly clearIndex: AgentSessionClearIndex
   ) {
     this.published = {
       ...loaded,
       runtimeEnds: readAgentSessionRuntimeEnds(journalDatabase.stateDirectory)
     }
+    this.leaseHolders = new AgentSessionLeaseHolderIndex(this.published)
     this.replacedRuntimes = agentSessionReplacedRuntimes(this.published, {
       hostId,
       incarnation: agentSessionRuntimeIncarnation()
@@ -92,19 +100,20 @@ export class AgentSessionStoreTransactions {
     return this.lineage
   }
 
-  providerAliasOwner(nativeId: string): string | null {
-    this.providerAliases ??= new AgentSessionProviderAliasIndex(this.published)
-    return this.providerAliases.owner(nativeId)
-  }
-
   get readOnly(): boolean {
     return this.journalDatabase.readOnly
   }
 
   admittedSendCount = (sessionId: string): number => this.admittedSends.get(sessionId) ?? 0
+  queueTail = (): Promise<unknown> => this.queue
+  drain = (): Promise<void> => drainSerializedPromiseQueue(() => this.queue)
 
-  readCommandReceipt(scope: CommandReceiptScope, operationId: string) {
-    return this.journalDatabase.readCommandReceipt(scope, operationId)
+  readCommandReceipt(
+    scope: CommandReceiptScope,
+    operationId: string,
+    options?: { signal?: AbortSignal }
+  ) {
+    return this.journalDatabase.readCommandReceipt(scope, operationId, options)
   }
 
   record<C extends AgentSessionRecordCommand>(
@@ -120,6 +129,10 @@ export class AgentSessionStoreTransactions {
     check?: () => void
   ): Promise<AgentSessionStoreCommandResult<C>> {
     return this.executeMutation({ kind: 'command', command }, check)
+  }
+
+  private runtimeStamp() {
+    return { incarnation: agentSessionRuntimeIncarnation(), ends: this.published.runtimeEnds }
   }
 
   private executeMutation<T>(input: AgentSessionStoreMutation, check?: () => void): Promise<T> {
@@ -140,16 +153,7 @@ export class AgentSessionStoreTransactions {
       }
       assertJournalChatReadable(this.readOnly)
       const [result] = await this.journalDatabase.effects([
-        {
-          kind: 'store',
-          mutation: {
-            input,
-            runtime: {
-              incarnation: agentSessionRuntimeIncarnation(),
-              ends: this.published.runtimeEnds
-            }
-          }
-        }
+        { kind: 'store', mutation: { input, runtime: this.runtimeStamp() } }
       ])
       const [store] = this.publishResults([result])
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the store effect returns the result of this exact typed mutation.
@@ -212,10 +216,7 @@ export class AgentSessionStoreTransactions {
               mutation: {
                 input: effective,
                 at: context.savedAt,
-                runtime: {
-                  incarnation: agentSessionRuntimeIncarnation(),
-                  ends: this.published.runtimeEnds
-                }
+                runtime: this.runtimeStamp()
               }
             }
           ],
@@ -292,27 +293,30 @@ export class AgentSessionStoreTransactions {
       }
       if (changes.lineage) {
         this.lineage = {}
+        this.clearIndex.applyCommitted(published, draft, writes.records)
       }
       if (adopt) {
         adopt()
       } else {
         this.published = draft
       }
-      if (published.unreadableRecords !== draft.unreadableRecords) {
-        this.providerAliases = null
-      } else {
-        this.providerAliases?.applyCommitted(this.published, writes.records)
-      }
+      this.leaseHolders.applyCommitted(this.published, writes.records)
+      this.keyIndexes.applyCommitted(
+        published,
+        this.published,
+        writes.records,
+        published.unreadableRecords !== draft.unreadableRecords
+      )
       notifyAgentSessionStoreCacheChanges(published, draft, writes)
       for (const id of changes.deaths) {
         this.deathEvidenceListeners.forEach((listener) => listener(id))
       }
-      if (
-        !heldBefore &&
-        (this.published.records.size > 0 || this.published.unreadableRecords.size > 0)
-      ) {
-        this.firstRecordListeners.forEach((listener) => listener())
+      // Cleanup can delete the last chat, so held flips both ways.
+      const heldNow = this.published.records.size > 0 || this.published.unreadableRecords.size > 0
+      if (heldBefore !== heldNow) {
+        this.heldChangeListeners.forEach((listener) => listener())
       }
+      this.recordsChanged.notify(writes)
     }
   }
 }
