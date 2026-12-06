@@ -83,18 +83,25 @@ export async function buildWorkspaceCleanupCandidate(args: {
 
   const coordinatorBranch = releasedWorker?.coordinatorBranch
   const reuse = args.gitEvidenceReuse
-  const gitEvidence = !shouldReadGit
-    ? createEmptyWorkspaceCleanupGitEvidence()
-    : await readWorkspaceCleanupGitEvidence(
-        worktree,
-        repo,
-        route,
-        prCache,
-        repoRefs,
-        signal,
-        coordinatorBranch,
-        reuse ? (parts) => reuse.read(worktree, coordinatorBranch, parts) : undefined
-      )
+  const shouldCheckMissing =
+    !repoIsFolder && !worktree.isMainWorktree && !worktree.isPinned && worktree.prunable === true
+  const gitEvidence =
+    !shouldReadGit && !shouldCheckMissing
+      ? createEmptyWorkspaceCleanupGitEvidence()
+      : await readWorkspaceCleanupGitEvidence(
+          worktree,
+          repo,
+          route,
+          prCache,
+          repoRefs,
+          signal,
+          coordinatorBranch,
+          !shouldReadGit
+            ? async () => 'deferred' as const
+            : reuse
+              ? (parts) => reuse.read(worktree, coordinatorBranch, parts)
+              : undefined
+        )
   appendWorkspaceCleanupItems(blockers, gitEvidence.blockers)
   appendWorkspaceCleanupItems(reasons, getWorkspaceCleanupMergeReasons(gitEvidence.merge))
   appendWorkspaceCleanupItems(

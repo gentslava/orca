@@ -1,7 +1,16 @@
 // Real Git: deleting dead/prunable worktrees whose directory still exists on disk without `.git`.
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readFile, realpath, symlink, unlink, writeFile } from 'node:fs/promises'
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  realpath,
+  rename,
+  symlink,
+  unlink,
+  writeFile
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -29,6 +38,12 @@ import { resolveArchivableCheckout } from '../../../runtime/workspaces/archive/w
 import { removeRuntimeRegisteredLocalWorktree } from '../../../runtime/workspaces/removal/runtime-registered-local-worktree-removal'
 import type { WorktreeIpcContext } from '../worktree-ipc-context'
 import { executeWorktreeRemoval } from './execute-worktree-removal'
+import { requiresRegistrationOnlyWorkspaceCleanupRemoval } from '../../../../shared/workspace-cleanup/workspace-cleanup'
+import { evaluateWorkspaceCleanup } from '../../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
+import { getDefaultWorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
+import { buildWorkspaceCleanupCandidate } from '../../workspace-cleanup/workspace-cleanup-candidate'
+import { createWorkspaceCleanupRepoRefs } from '../../workspace-cleanup/workspace-cleanup-merge-evidence'
+import { mergeWorktree } from '../metadata/worktree-metadata-merge'
 
 const execFileAsync = promisify(execFile)
 installRealWorkerThreadChildProcesses()
@@ -184,6 +199,82 @@ describe.skipIf(process.platform === 'win32')('executeWorktreeRemoval for dead w
     // Unverified non-empty folder and its files/symlinks remain untouched on disk.
     expect(await readFile(join(worktreePath, 'keep.txt'), 'utf8')).toBe('preserve me\n')
     expect(existsSync(join(worktreePath, '.env'))).toBe(true)
+  })
+
+  it('preserves a clean checkout restored after registration-only cleanup was approved', async () => {
+    const repoPath = join(scratchDir, 'repo')
+    const worktreePath = join(scratchDir, 'restored')
+    const parkedPath = join(scratchDir, 'parked')
+    await initRepo(repoPath)
+    const recordsDir = join(scratchDir, 'records')
+    await mkdir(recordsDir)
+    await loadWorktreeRemovalRecords(recordsDir)
+    await git(['worktree', 'add', '-qb', 'feature/restored', worktreePath], repoPath)
+    const repo = { id: 'repo', path: repoPath, displayName: 'repo', badgeColor: '', addedAt: 0 }
+    const worktreeId = `repo::${worktreePath}`
+    const candidate = async () => {
+      const row = (await listWorktreesStrict(repoPath)).find((item) => item.path === worktreePath)
+      if (!row) {
+        throw new Error('Fixture checkout was not registered')
+      }
+      return buildWorkspaceCleanupCandidate({
+        repo,
+        worktree: { ...mergeWorktree(repo.id, row, undefined), lastActivityAt: 1 },
+        scannedAt: Date.now(),
+        route: { kind: 'local', hostId: 'local' },
+        prCache: {},
+        skipGit: false,
+        forceGitCheck: true,
+        findAutomationRun: () => undefined,
+        repoRefs: createWorkspaceCleanupRepoRefs(repo)
+      })
+    }
+    const policy = {
+      source: 'global' as const,
+      inactiveActionSupported: false,
+      rules: {
+        ...getDefaultWorkspaceCleanupRules(),
+        inactive: { enabled: true, afterDays: 14, action: 'delete' as const }
+      }
+    }
+    await rename(worktreePath, parkedPath)
+    const approved = await candidate()
+    expect(evaluateWorkspaceCleanup(approved, policy, Date.now())).toEqual({
+      action: 'delete',
+      reason: 'missing-checkout'
+    })
+    await rename(parkedPath, worktreePath)
+    const current = await candidate()
+    expect(evaluateWorkspaceCleanup(current, policy, Date.now())).toEqual({
+      action: 'delete',
+      reason: 'inactive'
+    })
+    const context = createTestContext(repo, () => {})
+    let refusal: unknown
+    try {
+      const accepted = await executeWorktreeRemoval(
+        context,
+        {
+          worktreeId,
+          registrationOnly: requiresRegistrationOnlyWorkspaceCleanupRemoval(current, approved)
+        },
+        repo,
+        repo.id,
+        worktreePath,
+        'local'
+      )
+      await finishAcceptedWorktreeRemoval(accepted, worktreeId, 'local')
+    } catch (error) {
+      refusal = error
+    }
+    expect(await readFile(join(worktreePath, 'seed.txt'), 'utf8')).toBe('seed\n')
+    expect(refusal).toMatchObject({ message: expect.stringContaining('still exists on disk') })
+    expect((await listWorktreesStrict(repoPath)).some((row) => row.path === worktreePath)).toBe(
+      true
+    )
+    expect((await git(['rev-parse', 'refs/heads/feature/restored'], repoPath)).trim()).toBe(
+      (await git(['rev-parse', 'HEAD'], worktreePath)).trim()
+    )
   })
 
   it('removes an empty .git-less worktree directory and unregisters it cleanly', async () => {

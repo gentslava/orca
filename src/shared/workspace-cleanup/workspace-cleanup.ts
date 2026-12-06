@@ -205,6 +205,14 @@ export function canQueueWorkspaceCleanupCandidate(
   return !candidate.blockers.some((blocker) => WORKSPACE_CLEANUP_QUEUE_BLOCKERS.has(blocker))
 }
 
+/** Once admitted as metadata-only, a refreshed checkout cannot widen the removal to its files. */
+export function requiresRegistrationOnlyWorkspaceCleanupRemoval(
+  current: Pick<WorkspaceCleanupCandidate, 'git'>,
+  approved?: Pick<WorkspaceCleanupCandidate, 'git'>
+): boolean {
+  return current.git.missingCheckout === true || approved?.git.missingCheckout === true
+}
+
 export function shouldForceWorkspaceCleanupRemoval(
   candidate: Pick<WorkspaceCleanupCandidate, 'blockers' | 'git'>
 ): boolean {

@@ -1,3 +1,4 @@
+import { translate } from '@/i18n/i18n'
 import { showNestedWorktreePreservedBranchesToast } from '@/components/sidebar/workspace-actions/deletion/nested-worktree-preserved-branches-toast'
 import {
   parseExecutionHostId,
@@ -103,7 +104,12 @@ async function requestWorktreeRemoval(
     if (options?.registrationOnly) {
       const status = await window.api.runtime.getStatus()
       if (!status.capabilities?.includes(WORKTREE_REGISTRATION_ONLY_REMOVAL_CAPABILITY)) {
-        throw new Error('Update Orca on this computer before cleaning missing workspaces.')
+        throw new Error(
+          translate(
+            'workspaceCleanup.removal.missingCheckoutHostUpdateRequired',
+            'Update Orca on this computer before cleaning missing workspaces.'
+          )
+        )
       }
     }
     beforeSend()
@@ -130,7 +136,12 @@ async function requestWorktreeRemoval(
       )
     : undefined
   if (proof && !proof.supported) {
-    throw new Error('Update Orca on this computer before cleaning missing workspaces.')
+    throw new Error(
+      translate(
+        'workspaceCleanup.removal.missingCheckoutHostUpdateRequired',
+        'Update Orca on this computer before cleaning missing workspaces.'
+      )
+    )
   }
   return callRuntimeRpc<RemoveWorktreeResult>(
     target,

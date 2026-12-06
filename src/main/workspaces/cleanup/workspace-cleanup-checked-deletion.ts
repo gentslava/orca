@@ -10,6 +10,7 @@ import {
 import { errorMessage } from '../../../shared/errors/error-message'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { keptCheckoutCertainty } from '../../../shared/worktree/create-types'
+import { requiresRegistrationOnlyWorkspaceCleanupRemoval } from '../../../shared/workspace-cleanup/workspace-cleanup'
 import type { WorkspaceCleanupEvaluation } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
 import type { WorkspaceCleanupRunRow } from '../../../shared/workspace-cleanup/workspace-cleanup-run'
 import {
@@ -49,6 +50,7 @@ export async function deleteCheckedWorkspace(args: {
   runtime: OrcaRuntimeService
   store: RuntimeStore
   workspace: WorkspaceCleanupWorkspace
+  approvedInput: WorkspaceCleanupWorkspace['input']
   recheck: Extract<WorkspaceCleanupEvaluation, { action: 'delete' | 'archive' }>
   readAutomationIndex: () => BotAutomationIndex
   signal?: AbortSignal
@@ -56,6 +58,10 @@ export async function deleteCheckedWorkspace(args: {
   const { runtime, store, workspace, recheck, readAutomationIndex, signal } = args
   const { worktreeId, repoId, path, executionHostId } = workspace.ref
   const selector = `id:${worktreeId}`
+  const registrationOnly = requiresRegistrationOnlyWorkspaceCleanupRemoval(
+    workspace.input,
+    args.approvedInput
+  )
   // Cleanup only collects checkouts owned by this execution host.
   const hostId = executionHostId ?? LOCAL_EXECUTION_HOST_ID
   const run = async (): Promise<RemovalOutcome> => {
@@ -124,7 +130,7 @@ export async function deleteCheckedWorkspace(args: {
     if (readAutomationIndex().recurringTargetWorktreeIds.has(worktreeId)) {
       throw new WorkspaceCleanupHold('bot-workspace-shared')
     }
-    if (recheck.action === 'archive') {
+    if (recheck.action === 'archive' && !registrationOnly) {
       const archived = await runtime.archiveManagedWorktree(selector, { hostId })
       return { outcome: 'archived', reason: recheck.reason, branchKept: archived.branch }
     }
@@ -132,9 +138,7 @@ export async function deleteCheckedWorkspace(args: {
     const result = await runtime.removeManagedWorktree(selector, {
       hostId,
       waitForBackgroundRemoval: true,
-      ...(recheck.reason === 'missing-checkout'
-        ? { registrationOnly: true, deleteBranch: false }
-        : {})
+      ...(registrationOnly ? { registrationOnly: true, deleteBranch: false } : {})
     })
     if (result.replacementCheckoutAtPath) {
       const error =
@@ -160,7 +164,11 @@ export async function deleteCheckedWorkspace(args: {
         lostContact: deleteLostContact,
         observe: observeTerminals(runtime, selector),
         // A manual removal must not join a cleanup that can be vetoed.
-        delete: { key: `cleanup:${recheck.action}`, force: false, label: worktreeId }
+        delete: {
+          key: `cleanup:${registrationOnly ? 'registration-only' : recheck.action}`,
+          force: false,
+          label: worktreeId
+        }
       }
     )
   } catch (error) {

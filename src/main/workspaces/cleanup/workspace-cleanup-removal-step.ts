@@ -267,6 +267,7 @@ export async function removeWorkspacesForCleanup<TRef>(args: {
         runtime,
         store,
         workspace: entry.workspace,
+        approvedInput: workspace.input,
         recheck: entry.evaluation,
         readAutomationIndex,
         signal
