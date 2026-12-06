@@ -11,6 +11,11 @@ import {
   getWorkerAutoReleaseSearchKeywords,
   getWorkerAutoReleaseTitle
 } from './worker-auto-release-copy'
+import {
+  getCoordinatorApprovalsDescription,
+  getCoordinatorApprovalsSearchKeywords,
+  getCoordinatorApprovalsTitle
+} from './coordinator-approvals-copy'
 
 type OrchestrationPaneSearchOptions = {
   includeLocalRuntimeSettings?: boolean
@@ -18,16 +23,19 @@ type OrchestrationPaneSearchOptions = {
 
 const NESTED_WORKER_DEPTH_SEARCH_ENTRY_ID = 'nested-worker-depth'
 const WORKER_AUTO_RELEASE_SEARCH_ENTRY_ID = 'worker-auto-release'
+const COORDINATOR_APPROVALS_SEARCH_ENTRY_ID = 'coordinator-approvals'
 const LOCAL_RUNTIME_SEARCH_ENTRY_IDS: ReadonlySet<string | undefined> = new Set([
+  'worker-roles',
   NESTED_WORKER_DEPTH_SEARCH_ENTRY_ID,
-  WORKER_AUTO_RELEASE_SEARCH_ENTRY_ID
+  WORKER_AUTO_RELEASE_SEARCH_ENTRY_ID,
+  COORDINATOR_APPROVALS_SEARCH_ENTRY_ID
 ])
 
 const getAllOrchestrationPaneSearchEntries = createLocalizedCatalog(() => [
   {
     title: translate(
-      'auto.components.settings.orchestration.search.c34045764e',
-      'Agent Orchestration'
+      'auto.components.settings.orchestration.search.abafc3f10f',
+      'Agent orchestration'
     ),
     description: translate(
       'auto.components.settings.orchestration.search.e05ff36753',
@@ -91,6 +99,28 @@ const getAllOrchestrationPaneSearchEntries = createLocalizedCatalog(() => [
     ]
   },
   {
+    id: 'worker-roles',
+    title: translate('settings.orchestration.roles.title', 'Worker roles'),
+    description: translate(
+      'settings.orchestration.roles.search',
+      'Configure research, implementation and review agents, models, reasoning effort and Fast.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('settings.orchestration.roles.keyword.role', 'role'),
+      ...translateSearchKeyword('settings.orchestration.roles.keyword.profile', 'profile'),
+      ...translateSearchKeyword('settings.orchestration.roles.keyword.research', 'research'),
+      ...translateSearchKeyword(
+        'settings.orchestration.roles.keyword.implementation',
+        'implementation'
+      ),
+      ...translateSearchKeyword('settings.orchestration.roles.keyword.review', 'review'),
+      ...translateSearchKeyword('settings.orchestration.roles.keyword.model', 'model'),
+      ...translateSearchKeyword('settings.orchestration.roles.keyword.effort', 'effort'),
+      ...translateSearchKeyword('settings.orchestration.roles.keyword.fast', 'fast'),
+      ...translateSearchKeyword('settings.orchestration.roles.keyword.provider', 'provider')
+    ]
+  },
+  {
     id: NESTED_WORKER_DEPTH_SEARCH_ENTRY_ID,
     title: getNestedWorkerDepthTitle(),
     description: getNestedWorkerDepthDescription(),
@@ -101,6 +131,12 @@ const getAllOrchestrationPaneSearchEntries = createLocalizedCatalog(() => [
     title: getWorkerAutoReleaseTitle(),
     description: getWorkerAutoReleaseDescription(),
     keywords: getWorkerAutoReleaseSearchKeywords()
+  },
+  {
+    id: COORDINATOR_APPROVALS_SEARCH_ENTRY_ID,
+    title: getCoordinatorApprovalsTitle(),
+    description: getCoordinatorApprovalsDescription(),
+    keywords: getCoordinatorApprovalsSearchKeywords()
   }
 ])
 

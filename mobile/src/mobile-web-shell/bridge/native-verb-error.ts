@@ -27,12 +27,14 @@ export const NATIVE_VERB_REASONS = [
   'native_audio_not_capturing',
   'native_pdf_no_viewer',
   'native_pdf_host_outdated',
+  'native_file_host_outdated',
   'native_image_permission_denied',
   'native_verb_not_a_verb',
   'bridge_cap_exceeded',
   'bridge_host_disposed',
   'reply-too-large',
-  'unreported'
+  'unreported',
+  'native_document_no_viewer',
 ] as const
 
 export type NativeVerbReason = (typeof NATIVE_VERB_REASONS)[number]
