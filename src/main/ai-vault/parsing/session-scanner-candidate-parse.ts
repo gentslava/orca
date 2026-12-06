@@ -5,7 +5,7 @@ import {
   type SessionFileChoice,
   type SessionParseResult
 } from '../session-scanner-types'
-import { yieldToEventLoop } from '../../../shared/event-loop-yield'
+import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
 import { isTextTaskRequestSession } from './text-task-request-sessions'
 import { candidateFileTime } from '../scanners/antigravity/antigravity-transcript-candidates'
 import {
@@ -16,7 +16,7 @@ import {
   type AiVaultSession
 } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import { aiVaultScanIssueText } from '../../../shared/ai-vault/scanning/ai-vault-scan-issue-copy'
-import type { ExecutionHostId } from '../../../shared/execution-host'
+import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { ScannedSessionCollection } from './session-root-dedup'
 import type { AntigravityWorkspaceResolver } from '../scanners/antigravity/session-scanner-antigravity-history'
 import {
@@ -33,6 +33,8 @@ import {
 import { canStopParsingSessions } from './session-scan-cutoff'
 import { throwIfAiVaultScanCancelled } from '../scan-lifecycle/ai-vault-scan-cancellation'
 import { noteAiVaultScanWorkChanged } from '../scan-lifecycle/ai-vault-scan-progress'
+import { readCursorDesktopProjectCwd } from '../scanners/cursor/session-scanner-cursor-chat-meta'
+import { mergeCursorChatMeta } from '../parse-cache/session-scanner-sidecar-enrichment'
 
 const SESSION_PARSE_CONCURRENCY = 8
 
@@ -183,6 +185,17 @@ export async function parseSessionCandidate(
       : await parseAgentSessionFileCached(candidate, platform, parseStats, undefined, signal)
     if (session && candidate.antigravityHistoryPath && antigravityWorkspaceResolver) {
       session = await antigravityWorkspaceResolver.enrich(session, candidate.antigravityHistoryPath)
+    }
+    // Keep workspace-derived locations out of the transcript cache so rescans can correct them.
+    if (session?.agent === 'cursor' && session.cwd === null) {
+      const cwd = await readCursorDesktopProjectCwd(session.filePath, signal)
+      if (cwd) {
+        session = mergeCursorChatMeta(
+          session,
+          { cwd, title: null, createdAt: null, updatedAt: null },
+          platform
+        )
+      }
     }
     return {
       session: session ? withSessionExecutionHost(session, executionHostId) : null,
