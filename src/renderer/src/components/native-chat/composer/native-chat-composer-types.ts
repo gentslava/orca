@@ -51,7 +51,12 @@ export type NativeChatComposerProps = {
   /** Tab hosting the agent; used to resolve the live ptyId + runtime settings. */
   terminalTabId: string
   /** Input-only edit session: every submit saves, Escape cancels, and send-only actions are absent. */
-  editSession?: { save: () => void; cancel: () => void; canSave: boolean }
+  editSession?: {
+    save: () => void
+    cancel: () => void
+    canSave: boolean
+    saveBlockedReason?: string
+  }
   /** Stable split-leaf identity; unlike a PTY id, this survives reconnects. */
   paneKey: string
   /** Unsent-draft owner; defaults to paneKey, while structured chats share conversation scope. */
@@ -100,6 +105,8 @@ export type NativeChatComposerProps = {
   launchPrompt?: { placeholder: string; onEmptySubmit: () => void }
   /** Cmd/Ctrl+Shift+Enter steers the head queued card; false when it can't. */
   steerHead?: () => boolean
+  /** Empty Cmd/Ctrl+Enter sends the newest queued card. */
+  steerLast?: () => boolean
   /** The chat's own notices, shown in the composer's notice card above its input. */
   notices?: readonly NativeChatComposerNotice[]
   /** The conversation Up/Down recalls prompts from. */
