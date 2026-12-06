@@ -66,8 +66,10 @@ export function captureAutomationRunMessage(
     runId: run.id,
     automation: botAutomationFacts(automation),
     trigger: run.trigger,
+    ...(automation.bot?.home ? { home: automation.bot.home } : {}),
     ...(run.trigger === 'scheduled' ? { scheduledFor: run.scheduledFor } : {}),
     ...(wait ? { wait } : {}),
+    ...(automation.bot?.chat?.toConversation ? { toConversation: true as const } : {}),
     ...(run.event ? { event: runEvent(run.event, run, asker) } : {}),
     instructionsLength: automation.prompt.length
   }
