@@ -74,6 +74,8 @@ export function startRuntimePullRequestWatches(
 }
 
 export type RuntimeStructuredAgentSessionHostBootstrapContext = {
+  getLocalProvider?: OrcaRuntimeService['getLocalProvider']
+  listTerminals?: OrcaRuntimeService['listTerminals']
   legacySessionTabIds: StructuredHostDeps['legacySessionTabIds']
   teammateHomeBots: StructuredHostDeps['teammateHomeBots']
   claimKeyId: StructuredHostDeps['claimKeyId']
@@ -173,7 +175,21 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         enabled: () => context.requireStore().getSettings().nativeChatIdleCompaction !== false
       },
       nativeChatVisuals: {
-        isEnabled: () => context.requireStore().getSettings().nativeChatInlineVisuals !== false
+        isEnabled: () => context.requireStore().getSettings().nativeChatInlineVisuals !== false,
+        canRemoveTemporarySession: async (key, currentPath) => {
+          const { createWorkspaceCleanupTemporarySessionGate } =
+            await import('../../../workspaces/cleanup/workspace-cleanup-temporary-storage')
+          return createWorkspaceCleanupTemporarySessionGate(
+            {
+              getLocalProvider: () => context.getLocalProvider?.() ?? null,
+              listTerminals: (...args) =>
+                context.listTerminals
+                  ? context.listTerminals(...args)
+                  : Promise.reject(new Error('Terminal inventory unavailable'))
+            },
+            getProfileUserDataPath()
+          )(key, currentPath)
+        }
       },
       ...structuredAgentSettingGates(() => context.requireStore().getSettings()),
       launchAccountHome: (record, purpose) =>
