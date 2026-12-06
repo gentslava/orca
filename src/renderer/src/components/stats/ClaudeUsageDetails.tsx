@@ -3,7 +3,7 @@ import type {
   ClaudeUsageDailyPoint,
   ClaudeUsageSessionRow,
   ClaudeUsageSummary
-} from '../../../../shared/claude-usage-types'
+} from '../../../../shared/agent-usage/analytics/claude-usage-types'
 import { ClaudeUsageDailyChart } from './ClaudeUsageDailyChart'
 import { UsageBreakdownSection } from './UsageBreakdownSection'
 import { UsageRecentSessionsTable } from './UsageRecentSessionsTable'
@@ -37,7 +37,7 @@ export function ClaudeUsageDetails({
           rows={modelBreakdown.map((row) => ({
             key: row.key,
             label: row.label,
-            tokens: row.inputTokens + row.outputTokens,
+            tokens: row.inputTokens + row.outputTokens + row.cacheReadTokens + row.cacheWriteTokens,
             sessions: row.sessions,
             eventsOrTurns: row.turns
           }))}
@@ -50,7 +50,7 @@ export function ClaudeUsageDetails({
           rows={projectBreakdown.map((row) => ({
             key: row.key,
             label: row.label,
-            tokens: row.inputTokens + row.outputTokens,
+            tokens: row.inputTokens + row.outputTokens + row.cacheReadTokens + row.cacheWriteTokens,
             sessions: row.sessions,
             eventsOrTurns: row.turns
           }))}

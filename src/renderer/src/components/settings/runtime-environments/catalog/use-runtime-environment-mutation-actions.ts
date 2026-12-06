@@ -2,14 +2,14 @@ import { useState, type MutableRefObject } from 'react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
-import type { GlobalSettings } from '../../../../../../shared/global-settings-types'
+import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { RuntimeStatus } from '../../../../../../shared/runtime-session-contracts'
+import type { RuntimeStatus } from '../../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { isRuntimeEnvironmentRemovalBlocked } from './runtime-environment-host-details'
 import { defaultServerNameForAccessLink } from '../../../../../../shared/remote-runtime/host-catalog/runtime-host-default-name'
 import { forgetCachedRuntimeHostDetails } from './use-runtime-environment-catalog'
 import type { RuntimeHostAccessFailure } from '../../../runtime-access/RuntimeHostAccessFailureAlert'
-import { warnWslHostServerStop } from '../../../sidebar/wsl-host-removal'
+import { warnWslHostServerStop } from '../../../sidebar/host-lifecycle/wsl-host-removal'
 
 type RuntimeEnvironmentMutationActionParams = {
   settings: GlobalSettings
@@ -35,6 +35,8 @@ export function useRuntimeEnvironmentMutationActions({
   const [isSaving, setIsSaving] = useState(false)
   const [removingId, setRemovingId] = useState<string | null>(null)
   const [removeError, setRemoveError] = useState<string | null>(null)
+  const [renamingId, setRenamingId] = useState<string | null>(null)
+  const [renameError, setRenameError] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [pairingCode, setPairingCode] = useState('')
   const [addServerFailure, setAddServerFailure] = useState<RuntimeHostAccessFailure | null>(null)
@@ -107,8 +109,8 @@ export function useRuntimeEnvironmentMutationActions({
         if (mountedRef.current) {
           toast.success(
             t(
-              'auto.components.settings.RuntimeEnvironmentsPane.connectedNewProjectsHint',
-              'Connected to {{value0}}. To create new projects there by default, choose it under New projects open on.',
+              'auto.components.settings.RuntimeEnvironmentsPane.connectedNewProjectsRowMenuHint',
+              'Connected to {{value0}}. To create new projects there by default, choose Open new projects here in its ⋯ menu.',
               { value0: result.environment.name }
             )
           )
@@ -145,8 +147,8 @@ export function useRuntimeEnvironmentMutationActions({
         if (mountedRef.current) {
           setRemoveError(
             t(
-              'auto.components.settings.RuntimeEnvironmentsPane.removeDefaultServerBlocked',
-              'This server is the default host for new projects. Choose another one under New projects open on before removing it.'
+              'auto.components.settings.RuntimeEnvironmentsPane.removeDefaultServerRowMenuBlocked',
+              'This server is the default host for new projects. Change the default from a server’s ⋯ menu before removing it.'
             )
           )
         }
@@ -179,11 +181,45 @@ export function useRuntimeEnvironmentMutationActions({
     }
   }
 
+  const renameEnvironment = async (
+    environment: PublicKnownRuntimeEnvironment,
+    nextName: string
+  ): Promise<boolean> => {
+    const trimmedName = nextName.trim()
+    setRenamingId(environment.id)
+    setRenameError(null)
+    try {
+      await window.api.runtimeEnvironments.rename({ selector: environment.id, name: trimmedName })
+      await loadEnvironments()
+      if (mountedRef.current) {
+        toast.success(
+          t(
+            'auto.components.settings.RuntimeEnvironmentsPane.serverRenamed',
+            'Renamed to {{value0}}.',
+            { value0: trimmedName }
+          )
+        )
+        setRenamingId(null)
+      }
+      return true
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to rename server.'
+      if (mountedRef.current) {
+        setRenameError(message)
+        setRenamingId(null)
+      }
+      return false
+    }
+  }
+
   return {
     isSaving,
     removingId,
     removeError,
     setRemoveError,
+    renamingId,
+    renameError,
+    setRenameError,
     name,
     setName,
     pairingCode,
@@ -192,6 +228,7 @@ export function useRuntimeEnvironmentMutationActions({
     setAddServerFailure,
     closeAddServerForm,
     addEnvironment,
-    removeEnvironment
+    removeEnvironment,
+    renameEnvironment
   }
 }
