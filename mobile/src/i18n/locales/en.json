@@ -3857,6 +3857,10 @@
     "nativeChatProse": {
       "attachedImage": "Attached image",
       "openImageHint": "Opens the image full size",
+      "loadingImage": "Loading image",
+      "imageUnavailable": "Image unavailable",
+      "retryImageHint": "Tries to load it again",
+      "retryImage": "Image unavailable — tap to retry",
       "pastedImage": "Pasted image",
       "imageCount": "{{count}} images"
     },
