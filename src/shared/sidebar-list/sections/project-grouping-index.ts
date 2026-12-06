@@ -1,7 +1,9 @@
-import type { PersonalProjectOrder } from '../../personal-project-order'
-import { projectPreferenceKeyForSetup } from '../../project-preference-identity'
-import { toSshExecutionHostId } from '../../execution-host/execution-host'
+import type { ExecutionHostId } from '../../execution-host/execution-host'
+import { getRepoExecutionHostId, toSshExecutionHostId } from '../../execution-host/execution-host'
 import type { Project, ProjectHostSetup } from '../../project/project-types'
+import type { Repo } from '../../repository/repo-types'
+import type { PersonalProjectOrder, ProjectPreference } from '../../personal-project-order'
+import { projectPreferenceKeyForSetup } from '../../project-preference-identity'
 import { parseWslUncPath } from '../../file-access/wsl-paths'
 import {
   isWindowsAbsolutePathLike,
@@ -39,6 +41,28 @@ export type ProjectGroupingIndex = {
   setupByRepoId: Map<string, ProjectSectionSetup>
   setupByRepoHostId: Map<string, ProjectSectionSetup>
   surfaceKeysRequiringSetupGroups: Set<string>
+}
+
+/** The repo fields section grouping, labelling and ordering read. */
+export type ProjectSectionRepo = {
+  id: string
+  displayName: string
+  path: string
+  addedAt?: number
+  connectionId?: string | null
+  executionHostId?: ExecutionHostId | null
+}
+
+/** One project section: its rows, the repo that anchors its header, and every repo it holds. */
+export type ProjectSectionEntry<Item, R extends ProjectSectionRepo = Repo> = {
+  label: string
+  projectPreferenceKey?: string
+  projectPreference?: ProjectPreference
+  items: Item[]
+  /** Owning-project activity, when display placement files rows under another project. */
+  activityItems?: readonly Item[]
+  repo?: R
+  repoIds: Set<string>
 }
 
 const projectGroupingIndexCache = new WeakMap<ProjectSectionModel, ProjectGroupingIndex | null>()
@@ -112,29 +136,37 @@ export function buildProjectGroupingIndex(
       surfaceKeysRequiringSetupGroups.add(surfaceKey)
     }
   }
+  const projectById = new Map<string, ProjectSectionProject>()
+  for (let i = 0; i < projects.length; i += 1) {
+    projectById.set(projects[i].id, projects[i])
+  }
+  const setupByRepoId = new Map<string, ProjectSectionSetup>()
+  for (let i = 0; i < projectHostSetups.length; i += 1) {
+    setupByRepoId.set(projectHostSetups[i].repoId, projectHostSetups[i])
+  }
+
+  const setupByRepoHostId = new Map<string, ProjectSectionSetup>()
   const firstHostKeyByProject = new Map<string, string>()
   const hostLocalCollisionIds = new Set<string>()
   for (const setup of projectHostSetups) {
-    if (!setup.projectId.startsWith('repo:')) {
-      continue
+    setupByRepoHostId.set(JSON.stringify([setup.hostId, setup.repoId]), setup)
+    if (setup.projectId.startsWith('repo:')) {
+      const key = projectPreferenceKeyForSetup(setup)
+      const previous = firstHostKeyByProject.get(setup.projectId)
+      if (previous !== undefined && previous !== key) {
+        hostLocalCollisionIds.add(setup.projectId)
+      }
+      firstHostKeyByProject.set(setup.projectId, key)
     }
-    const key = projectPreferenceKeyForSetup(setup)
-    const previous = firstHostKeyByProject.get(setup.projectId)
-    if (previous !== undefined && previous !== key) {
-      hostLocalCollisionIds.add(setup.projectId)
-    }
-    firstHostKeyByProject.set(setup.projectId, key)
   }
   const index = {
+    projectById,
+    setupByRepoId,
+    setupByRepoHostId,
+    surfaceKeysRequiringSetupGroups,
     personalProjectOrder: model.personalProjectOrder,
     projectHostSetups,
-    hostLocalCollisionIds,
-    projectById: new Map(projects.map((project) => [project.id, project])),
-    setupByRepoHostId: new Map(
-      projectHostSetups.map((setup) => [JSON.stringify([setup.hostId, setup.repoId]), setup])
-    ),
-    setupByRepoId: new Map(projectHostSetups.map((setup) => [setup.repoId, setup])),
-    surfaceKeysRequiringSetupGroups
+    hostLocalCollisionIds
   }
   projectGroupingIndexCache.set(model, index)
   return index
@@ -149,4 +181,89 @@ export function isCheckoutScopedProjectSetup(
     projectIndex.surfaceKeysRequiringSetupGroups.has(getProjectSetupSurfaceKey(setup)) &&
     isDistinctUserCheckout(setup)
   )
+}
+
+export type ProjectHeaderRevealTarget<R extends Pick<ProjectSectionRepo, 'displayName'> = Repo> = {
+  key: string
+  label: string
+  repo?: R
+  projectId?: string
+}
+
+const NULL_PROJECT_GROUPING_INDEX_KEY: object = {}
+const projectGroupingForRepoCache = new WeakMap<
+  ReadonlyMap<string, unknown>,
+  WeakMap<object, Map<string, ProjectHeaderRevealTarget<Pick<ProjectSectionRepo, 'displayName'>>>>
+>()
+
+export function getProjectGroupingForRepo<R extends Pick<ProjectSectionRepo, 'displayName'>>(
+  repoId: string,
+  repoMap: ReadonlyMap<string, R>,
+  projectIndex: ProjectGroupingIndex | null,
+  ownerRepo?: R & ProjectSectionRepo
+): ProjectHeaderRevealTarget<R> {
+  const repo = ownerRepo ?? repoMap.get(repoId)
+  const ownerHost = ownerRepo ? getRepoExecutionHostId(ownerRepo) : undefined
+  const cacheKey = ownerHost ? JSON.stringify([ownerHost, repoId]) : repoId
+  const indexKey: object = projectIndex ?? NULL_PROJECT_GROUPING_INDEX_KEY
+  let byIndex = projectGroupingForRepoCache.get(repoMap)
+  let byRepoId = byIndex?.get(indexKey)
+  const cached = byRepoId?.get(cacheKey)
+  if (cached && cached.repo === repo) {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the cached repo is the identical value of type R, or both repos are absent.
+    return cached as ProjectHeaderRevealTarget<R>
+  }
+  const setup = ownerHost
+    ? projectIndex?.setupByRepoHostId.get(cacheKey)
+    : projectIndex?.setupByRepoId.get(repoId)
+  const project = setup ? projectIndex?.projectById.get(setup.projectId) : undefined
+  let result: ProjectHeaderRevealTarget<R>
+  if (!setup || !project) {
+    result = {
+      key: `repo:${repoId}`,
+      label: repo?.displayName ?? 'Unknown',
+      repo
+    }
+  } else if (projectIndex?.hostLocalCollisionIds.has(project.id)) {
+    result = {
+      key: `project:${projectPreferenceKeyForSetup(setup)}`,
+      label: repo?.displayName ?? setup.displayName,
+      repo,
+      projectId: project.id
+    }
+  } else if (projectIndex && isCheckoutScopedProjectSetup(setup, projectIndex)) {
+    // Why: only the ambiguous surface needs checkout-specific headers.
+    result = {
+      key: `project:${project.id}::setup:${repoId}`,
+      label: repo?.displayName ?? setup.displayName,
+      repo,
+      projectId: project.id
+    }
+  } else {
+    // Provisioned copies and unambiguous checkouts share project identity rather than path-scoped setup identity.
+    result = {
+      key: `project:${project.id}`,
+      label: project.displayName,
+      repo,
+      projectId: project.id
+    }
+  }
+  if (!byIndex) {
+    byIndex = new WeakMap()
+    projectGroupingForRepoCache.set(repoMap, byIndex)
+  }
+  if (!byRepoId) {
+    byRepoId = new Map()
+    byIndex.set(indexKey, byRepoId)
+  }
+  byRepoId.set(cacheKey, result)
+  return result
+}
+
+export function getProjectHeaderRevealTarget(
+  repoId: string,
+  repoMap: Map<string, Repo>,
+  projectGrouping?: ProjectGroupingModel
+): ProjectHeaderRevealTarget {
+  return getProjectGroupingForRepo(repoId, repoMap, buildProjectGroupingIndex(projectGrouping))
 }
