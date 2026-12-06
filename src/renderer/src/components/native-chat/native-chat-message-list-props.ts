@@ -1,29 +1,28 @@
-import type { NativeChatTimedRow } from './conversation/slots/native-chat-timed-rows'
+import type { BotChatIdentity } from '../bots/use-bot-chat-identity'
 import type { NativeChatLiveSession } from './session/terminal/read/native-chat-live-session-contract'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import type { NativeChatTurnActivity } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-activity'
 import type { StructuredAgentSessionHostWork } from './session/structured/use-structured-agent-session-transport-state'
 import type { NativeChatDeliveryNotice } from './messages/rows/NativeChatMessageRow'
-import type { StructuredAgentSubagentRoster } from '../../../../shared/agent-session/view/structured-agent-session-subagent-roster'
+import type { NativeChatTimedRow } from './conversation/slots/native-chat-timed-rows'
 import type { NativeChatSubagentView } from './subagents/native-chat-open-subagent'
+import type { StructuredAgentSubagentRoster } from '../../../../shared/agent-session/view/structured-agent-session-subagent-roster'
 import type { NativeChatRailOutlineEntry } from './viewport/rail/native-chat-message-rail-items'
-import type { useNativeChatMessageListHandle } from './messages/actions/use-native-chat-reveal-latest'
+import type { AgentSessionLatestTurn } from '../../../../shared/agent-session/agent-session-wire'
+import type { NativeChatSettledTurns } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+import type { NativeChatAwaitingInput } from '../../../../shared/native-chat/transcript/turns/native-chat-terminal-turn'
+import type { NativeChatBotKickoffView } from './native-chat-bot-kickoff-view'
+import type { NativeChatMessageListHandle } from './messages/actions/use-native-chat-reveal-latest'
 import type {
   AgentJournalRenderItem,
   AgentJournalSubmission
 } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionLatestTurn } from '../../../../shared/agent-session/agent-session-wire'
-import type { NativeChatSettledTurns } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
-import type { NativeChatAwaitingInput } from '../../../../shared/native-chat/transcript/turns/native-chat-terminal-turn'
-import type { BotChatIdentity } from '../bots/use-bot-chat-identity'
-import type { NativeChatBotKickoffView } from './native-chat-bot-kickoff-view'
 
 export type NativeChatMessageListProps = {
-  /** The worker chip drawn over the transcript end. */
+  /** The worker chip, drawn at the transcript's end over it, above the docked task list. */
   workerChip?: React.ReactNode
   turnBot?: BotChatIdentity | null
-  botHome?: NativeChatBotKickoffView
-  ref?: Parameters<typeof useNativeChatMessageListHandle>[0]
+  ref?: React.Ref<NativeChatMessageListHandle>
   session: NativeChatLiveSession
   structuredAttachments?: boolean
   journalItems?: readonly AgentJournalRenderItem[]
@@ -35,6 +34,7 @@ export type NativeChatMessageListProps = {
   journalHostWork?: StructuredAgentSessionHostWork
   /** Every subagent the session's rosters named, whether or not its roster row is loaded. */
   subagentRoster?: StructuredAgentSubagentRoster
+  /** The subagent a sheet shows instead of the conversation (its own rows, no turns), and how to open one. */
   subagentView?: NativeChatSubagentView
   /** User messages older than the loaded window, from the host's outline. */
   railOutline?: readonly NativeChatRailOutlineEntry[] | null
@@ -54,4 +54,6 @@ export type NativeChatMessageListProps = {
   /** A person's Stop is ending the live turn: its tail line reads "Stopping…". */
   stopping?: boolean
   runtimeContext?: RuntimeFileOperationArgs | null
+  /** A bot Chat's kickoff view, and a new bot's first screen over the transcript. */
+  botHome?: NativeChatBotKickoffView
 }
