@@ -42,7 +42,7 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
   help: '--help                 Show this help message',
   'include-visual-layouts': '--include-visual-layouts Include tab and pane topology in JSON output',
   interrupt: '--interrupt            Send as an interrupt-style input when supported',
-  'keep-open': '--keep-open            Keep the worker open after it finishes',
+  'keep-open': '--keep-open            Stay open after the worker finishes',
   'spec-file': '--spec-file <path|->  Read the spec from a file or stdin',
   id: '--id <id>             Identifier for a target item or permission',
   issue: '--issue <number|null>  Linked GitHub issue number',
@@ -61,6 +61,8 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
   mode: '--mode <mode>          Mode such as edit, diff, or both',
   model: '--model <id>          Provider model id for a new agent launch',
   effort: '--effort <level>      Reasoning effort for the selected model',
+  role: '--role <name>         Saved worker role on the Run home',
+  fast: '--fast <on|off>       Explicit Fast launch preference, when supported',
   'mouse-button': '--mouse-button <btn>   Mouse button: left, right, or middle',
   modifiers: '--modifiers <chord>  Modifier keys held only for this click',
   name: '--name <name>          Name for the new worktree or automation',
@@ -107,7 +109,7 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
   'workspace-status':
     '--workspace-status <id> Board status id (defaults: todo, in-progress, in-review, completed)',
   staged: '--staged               Open staged source-control changes',
-  provider: '--provider <agent>     Agent id such as codex, claude, or gemini',
+  provider: '--provider <agent>     Agent id such as codex, claude, or antigravity',
   'source-context':
     '--source-context <json|null> Explicit TaskSourceContext for automation task/provider data',
   trigger: '--trigger <schedule>   Automation schedule preset, cron, or RRULE',
@@ -138,7 +140,9 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
   'value-stdin': '--value-stdin          Read value payload from stdin',
   'window-id': '--window-id <id>      Target a window id from list-windows',
   'window-index': '--window-index <n>   Target a window index from list-windows',
-  element: '--element <ref>        Element ref from snapshot (e.g. e3)',
+  element:
+    '--element <ref|sel>    Element ref from snapshot (e.g. @e3), CSS selector, or xpath=//...',
+  selector: '--selector <css|xpath> CSS selector or xpath=//... (alias for --element)',
   url: '--url <url>            URL to navigate to',
   value: '--value <text>         Value to fill or select',
   input: '--input <text>         Text to type at current focus',
