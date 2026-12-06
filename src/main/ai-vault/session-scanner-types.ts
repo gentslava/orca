@@ -26,6 +26,7 @@ export type AiVaultScanOptions = {
   defaultCodexHomeDir?: string
   wslHomeDirs?: readonly string[]
   wslOpenCodeReaders?: readonly OpenCodeWslRuntime[]
+  geminiSessionsDir?: string
   antigravityBrainDir?: string
   antigravityAppHome?: string
   /** Orca's managed Antigravity chat transcripts; resolved by the host process. */
@@ -33,6 +34,8 @@ export type AiVaultScanOptions = {
   includeAntigravityIdeSessions?: boolean
   copilotSessionsDir?: string
   cursorProjectsDir?: string
+  /** Cursor Desktop's workspaceStorage; defaults to the macOS location and is unread elsewhere. */
+  cursorWorkspaceStorageDir?: string
   /** Native Chat's Cursor sessions and the config folders they run in; resolved by the host process. */
   cursorAcpSessions?: {
     folders: readonly { configDir: string; sessionIds: readonly string[] }[]
@@ -63,6 +66,7 @@ export type AiVaultScanOptions = {
   jcodeSessionsDir?: string
   kiroSessionsDir?: string
   kiroV3SessionsDir?: string
+  dshSessionsDir?: string
   /** Orca's chat journal database (`agent-session-domain.db`) for embedded sessions lacking native files. */
   orcaJournalDbPath?: string
   /** Folder workspace id -> directory path for journal records without a pinned launchDirectory. */
@@ -70,6 +74,7 @@ export type AiVaultScanOptions = {
   limit?: number
   unlimited?: boolean
   limitPerAgent?: number
+  selectedSessionId?: string
   // Include sessions for these workspace paths beyond the recency cap (AI_VAULT_SCOPE_CWD_SOURCES).
   scopePaths?: readonly string[]
   // Return only scopePaths sessions, skipping the global recency pass (Workspace and Project).
@@ -124,6 +129,7 @@ export type SessionFileDiscovery = {
   orcaJournal?: boolean
   files: FileWithMtime[]
   sqliteContainer?: { path: string; fullyEnumerated: boolean }
+  selectedFiles?: FileWithMtime[]
   // Discovered beyond `files`, kept only for a scoped scan's in-scope walk.
   scopeFiles?: FileWithMtime[]
   // Conversation folder -> one top-level artifact file, seen while walking Antigravity brains.
