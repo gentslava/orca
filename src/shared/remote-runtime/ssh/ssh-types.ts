@@ -1,6 +1,6 @@
 import type { SshPendingPtyKill } from './ssh-pending-pty-kill'
 import type { OrcadSshProvisioningIntent } from '../orcad-lifecycle/orcad-ssh-provisioning'
-import type { NodeDistMirrorAttempt } from '../../node-dist-mirror'
+import type { NodeDistMirrorAttempt } from '../../node-runtime/node-dist-mirror'
 
 export const MIN_SSH_RELAY_GRACE_PERIOD_SECONDS = 60
 export const MAX_SSH_RELAY_GRACE_PERIOD_SECONDS = 7 * 24 * 60 * 60
@@ -41,6 +41,8 @@ export type SshTarget = {
   username: string
   /** Path to private key file, if using key-based auth. */
   identityFile?: string
+  /** True when ssh_config set IdentityFile none with no explicit key path. */
+  identityFileNone?: boolean
   /** SSH agent socket path from IdentityAgent, if configured. */
   identityAgent?: string
   /** Whether OpenSSH IdentitiesOnly should limit public-key auth attempts. */
@@ -405,10 +407,7 @@ export type SshPtyConsumerRecovery = {
   clientGeneration: number
   ownerGeneration: number
   ownerLease: string
-  outputFlowControl?: {
-    version: 1
-    windowSu: number
-  }
+  outputFlowControl?: { version: 1; windowSu: number }
 }
 
 export type PortForwardEntry = {

@@ -2,7 +2,7 @@ import { win32 as pathWin32 } from 'node:path'
 import { isWindowsGitBashShellPath } from '../../../pty/shell-startup/git-bash'
 import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
 import { toLinuxPath, toWindowsWslPath } from '../../../../shared/file-access/wsl-paths'
-import { msysDrivePathToWindows } from '../../../../shared/cross-platform-path'
+import { msysDrivePathToWindows } from '../../../../shared/file-access/cross-platform-path'
 import {
   buildWslExecArgs,
   buildWslInteractiveLoginShellCommand
@@ -10,7 +10,7 @@ import {
 import { quotePosixShell } from '../../../../shared/shell/launch/shell-argument-quoting'
 import { getBashWrapperLaunchArgs } from '../../local-pty/local-pty-shell-ready'
 import { ensureShellReadyWrappersAt } from '../../local-pty/local-pty-shell-ready-wrapper-generation'
-import { encodePowerShellCommand } from '../../../../shared/powershell-command-encoding'
+import { encodePowerShellCommand } from '../../../../shared/shell/launch/powershell-command-encoding'
 import {
   getPowerShellOsc133Bootstrap,
   getPowerShellOsc133StartupCommandMark
@@ -62,8 +62,9 @@ function getCmdShellArgStartupCommand(command?: string): string | null {
   if (!command || command.length > STARTUP_COMMAND_TEXT_MAX_CHARS) {
     return null
   }
-  // node-pty C-runtime escaping changes cmd /K quotes; interactive stdin preserves them.
-  if (command.includes('"')) {
+  // C-runtime escaping mutates cmd /K quotes and trailing backslashes, and cmd /K stops at CR/LF;
+  // interactive stdin preserves all three.
+  if (command.includes('"') || /[\r\n]/.test(command) || command.endsWith('\\')) {
     return null
   }
   const commandArg = `${CMD_UTF8_SETUP_COMMAND} & ${command}`

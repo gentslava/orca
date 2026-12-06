@@ -16,7 +16,7 @@ import type {
   AgentSessionWriteFailure,
   AgentSessionWriteKind
 } from '../../../../../../shared/agent-session/failures/agent-session-write-failure'
-import { joinSentences } from '../../../../../../shared/sentence-joining'
+import { joinSentences } from '../../../../../../shared/text/sentence-joining'
 import { sayAgentSessionFailureTranslated } from './agent-session-failure-words-text'
 
 const SENTENCES: Record<AgentSessionWriteNoticeSentence, () => string> = {
@@ -30,6 +30,11 @@ const SENTENCES: Record<AgentSessionWriteNoticeSentence, () => string> = {
   notDoneStop: () => translate('components.native-chat.writeNotice.notDoneStop', COPY.notDoneStop),
   notDoneStopTask: () =>
     translate('components.native-chat.writeNotice.notDoneStopTask', COPY.notDoneStopTask),
+  notDoneBackgroundTask: () =>
+    translate(
+      'components.native-chat.writeNotice.notDoneBackgroundTask',
+      COPY.notDoneBackgroundTask
+    ),
   notDoneStopTasks: () =>
     translate('components.native-chat.writeNotice.notDoneStopTasks', COPY.notDoneStopTasks),
   notDoneAnswer: () =>
@@ -67,6 +72,11 @@ const SENTENCES: Record<AgentSessionWriteNoticeSentence, () => string> = {
     translate('components.native-chat.writeNotice.historyUnusable', COPY.historyUnusable),
   historyUnavailable: () =>
     translate('components.native-chat.writeNotice.historyUnavailable', COPY.historyUnavailable),
+  diskFull: () => translate('components.native-chat.writeNotice.diskFull', COPY.diskFull),
+  freeDiskSpace: () =>
+    translate('components.native-chat.writeNotice.freeDiskSpace', COPY.freeDiskSpace),
+  savedInOtherFolder: () =>
+    translate('components.native-chat.writeNotice.savedInOtherFolder', COPY.savedInOtherFolder),
   savedByNewerOrca: () =>
     translate('components.native-chat.writeNotice.savedByNewerOrca', COPY.savedByNewerOrca),
   updateOrcaToKeepUsing: () =>
@@ -156,8 +166,12 @@ const SENTENCES: Record<AgentSessionWriteNoticeSentence, () => string> = {
     translate('components.native-chat.writeNotice.shortenMessage', COPY.shortenMessage),
   optionRejected: () =>
     translate('components.native-chat.writeNotice.optionRejected', COPY.optionRejected),
+  pickDropsApprovals: () =>
+    translate('components.native-chat.writeNotice.pickDropsApprovals', COPY.pickDropsApprovals),
   goalsUnsupported: () =>
     translate('components.native-chat.writeNotice.goalsUnsupported', COPY.goalsUnsupported),
+  goalsDisabled: () =>
+    translate('components.native-chat.writeNotice.goalsDisabled', COPY.goalsDisabled),
   agentRefused: () =>
     translate('components.native-chat.writeNotice.agentRefused', COPY.agentRefused),
   ownerUnproven: () =>

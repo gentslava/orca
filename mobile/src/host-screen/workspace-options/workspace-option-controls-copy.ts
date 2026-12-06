@@ -1,6 +1,6 @@
 import * as viewOptions from '../../../../src/shared/workspace-view/workspace-view-options'
 import type { WorkspaceViewChoice } from '../../../../src/shared/workspace-view/workspace-view-options'
-import type { WorktreeCardProperty } from '../../../../src/shared/ui-chrome-types'
+import type { WorktreeCardProperty } from '../../../../src/shared/ui-chrome/ui-chrome-types'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { phoneCardPropertyChoices } from './phone-card-property-choices'
 import type { HostScreenController } from '../use-host-screen-controller'
@@ -51,17 +51,23 @@ export const projectOrderChoices = (t: Translate) =>
   workspaceOptionChoices(
     viewOptions.WORKSPACE_PROJECT_ORDER_CHOICES,
     {
+      name: t('hostScreen.workspaceOptionControls.name', 'Name'),
+      frequent: t('hostScreen.workspaceOptionControls.frequent', 'Frequently used'),
       manual: t('hostScreen.workspaceOptionControls.manual', 'Manual'),
       recent: t('hostScreen.workspaceOptionControls.recent', 'Recent')
     },
     {
+      frequent: t(
+        'hostScreen.workspaceOptionControls.frequentProjectOrderDescription',
+        'Most project openings by you'
+      ),
       manual: t(
         'hostScreen.workspaceOptionControls.manualProjectOrderDescription',
         'Drag projects to arrange them'
       ),
       recent: t(
-        'hostScreen.workspaceOptionControls.recentProjectOrderDescription',
-        'Most recent workspace activity'
+        'hostScreen.workspaceOptionControls.recentProjectOpeningDescription',
+        'Most recently opened by you'
       )
     }
   )
@@ -106,6 +112,7 @@ export function cardDisplayChoices(
       issue: t('hostScreen.workspaceOptionControls.githubIssues', 'GitHub issues'),
       'linear-issue': t('hostScreen.workspaceOptionControls.linearIssues', 'Linear issues'),
       'jira-issue': t('hostScreen.workspaceOptionControls.jiraIssues', 'Jira issues'),
+      pr: t('hostScreen.workspaceOptionControls.prMrLink', 'PR/MR link'),
       comment: t('hostScreen.workspaceOptionControls.notes', 'Notes'),
       automation: t('hostScreen.workspaceOptionControls.automation', 'Automation'),
       cli: 'Orca CLI',

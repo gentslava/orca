@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { abortSignalReason } from '../../abort-signal-reason'
+import { abortSignalReason } from '../../concurrency/abort-signal-reason'
 import { serializeRemoteRuntimeRpcRequest } from '../remote-runtime-memory-limits'
 import {
   prepareRemoteRuntimeRequest,
@@ -36,6 +36,9 @@ export function requestSharedControl<TResult>(args: {
   refreshTimeoutOnKeepalive?: boolean
   /** Runs once the socket is ready, just before sending; a throw rejects without sending. */
   beforeSend?: () => void
+  /** Tags a background request so an idle host doesn't count it as use. */
+  idlePassive?: boolean
+  binaryChannel?: number
   prepareGuard?: () => Promise<() => boolean | void>
   captureSendGuard?: () => () => void
 }): Promise<RuntimeRpcResponse<TResult>> {
@@ -54,7 +57,9 @@ export function requestSharedControl<TResult>(args: {
             deviceToken: args.deviceToken,
             method: args.method,
             params,
-            envelope
+            envelope,
+            idlePassive: args.idlePassive,
+            binaryChannel: args.binaryChannel
           }),
         args.params,
         args.envelope,

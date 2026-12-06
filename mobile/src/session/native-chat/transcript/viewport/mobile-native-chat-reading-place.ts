@@ -12,7 +12,7 @@ type Tagged = {
   getAttribute: (name: string) => string | null
   querySelectorAll: (selector: string) => ArrayLike<Tagged>
 }
-type Sibling = Tagged & { nextElementSibling: Sibling | null }
+type Sibling = Tagged & { children?: ArrayLike<Sibling>; nextElementSibling: Sibling | null }
 type RowBox = Sibling & { children: ArrayLike<Sibling> }
 export type MobileNativeChatScrollNode = Tagged & {
   scrollTop: number
@@ -25,14 +25,19 @@ type Keys = Pick<MobileNativeChatRowKeys, 'current' | 'placement'>
 
 export type MobileNativeChatReadingUnit = {
   key: string
+  /** From the scroller's top, so a place saved on an earlier visit holds if the scroller moved. */
   top: number
   member?: string
   placed: string
 }
 
+/** How many screens of rows the page list draws above the view. */
+export const DRAW_AHEAD_SCREENS = 3
+
 const ROW = 'chat-row:'
 const MEMBER = 'chat-member:'
 const ROWS = 'data-chat-rows'
+const PAGE_ROW = 'data-native-chat-page-row'
 
 // Lets the reading place index rows instead of searching the page.
 export const mobileNativeChatRowBoxProps = { [ROWS]: '' }
@@ -80,7 +85,7 @@ function unitsOf(
       break
     }
     if (id === 'run' ? box.top >= view.top : onScreen(box, view)) {
-      shown.push({ ...self, top: box.top, member: id })
+      shown.push({ ...self, top: box.top - view.top, member: id })
     }
   }
   const lines = shown.filter((unit) => unit.member !== 'run')
@@ -98,7 +103,9 @@ function drawnRows(scroller: MobileNativeChatScrollNode): Sibling[] {
   if (!box) {
     return []
   }
-  const rows = Array.from(box.children)
+  const rows = Array.from(box.children).flatMap((row) =>
+    row.getAttribute(PAGE_ROW) !== null ? Array.from(row.children ?? []) : [row]
+  )
   for (let next = box.nextElementSibling; next; next = next.nextElementSibling) {
     if (rowIdOf(next) !== undefined) {
       rows.push(next)
@@ -160,7 +167,7 @@ export function mobileNativeChatReadingPlace(
   }
   const unit = ({ id, node }: { id: string; node: Tagged }): MobileNativeChatReadingUnit => ({
     key: id,
-    top: node.getBoundingClientRect().top,
+    top: node.getBoundingClientRect().top - view.top,
     placed: placement(id)
   })
   const units = rows.slice(low, end).flatMap((node) => {
@@ -191,12 +198,13 @@ function drawn(
   return row && tagged(row, MEMBER).find((m) => m.id === member || m.id === paired)?.node
 }
 
+/** How far the place's first still-drawn unit moved; undefined when none of it is drawn. */
 export function mobileNativeChatReadingDrift(
   place: readonly MobileNativeChatReadingUnit[],
   scroller: MobileNativeChatScrollNode,
   keys: Keys,
   roots?: MobileNativeChatScrollRoots
-): number {
+): number | undefined {
   const rows = new Map(
     drawnRows(scroller).flatMap((node) => {
       const id = rowIdOf(node)
@@ -206,8 +214,33 @@ export function mobileNativeChatReadingDrift(
   for (const unit of place) {
     const node = drawn(unit, rows, keys, roots)
     if (node) {
-      return node.getBoundingClientRect().top - unit.top
+      return node.getBoundingClientRect().top - scroller.getBoundingClientRect().top - unit.top
     }
   }
-  return 0
+  return undefined
+}
+
+export function measureMobileNativeChatPageRows(
+  scroller: MobileNativeChatScrollNode,
+  heights: Map<string, number>
+): void {
+  for (const row of Array.from(scroller.querySelectorAll(`[${PAGE_ROW}]`))) {
+    const key = row.getAttribute(PAGE_ROW)
+    if (key !== null) {
+      const box = row.getBoundingClientRect()
+      heights.set(key, box.bottom - box.top)
+    }
+  }
+}
+
+export function mobileNativeChatUndrawnHeight(
+  keys: readonly string[],
+  first: number,
+  heights: ReadonlyMap<string, number>
+): number {
+  let height = 0
+  for (let index = 0; index < first; index += 1) {
+    height += heights.get(keys[index]!) ?? 0
+  }
+  return height
 }

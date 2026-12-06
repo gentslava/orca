@@ -1,5 +1,5 @@
-import type { MobileProjectSectionCatalog } from '../../../../shared/mobile-project-sections-contract'
-import type { PersistedUIState } from '../../../../shared/persisted-ui-state-types'
+import type { MobileProjectSectionCatalog } from '../../../../shared/sidebar-list/catalog/mobile-project-sections-contract'
+import type { PersistedUIState } from '../../../../shared/orca-profiles/persisted-ui-state-types'
 import {
   buildSidebarProjectCatalog,
   type PairedServerCatalog
@@ -16,7 +16,10 @@ export type SidebarProjectCatalogStore = Pick<
   'getRepos' | 'getProjectGroups' | 'getFolderWorkspaces' | 'getSshTargets' | 'getProjectHostSetups'
 > &
   Partial<Pick<RuntimeStore, 'getProjects'>> & {
-    getUI?: () => Pick<PersistedUIState, 'manualRepoOrder' | 'projectOrderBy'>
+    getUI?: () => Pick<
+      PersistedUIState,
+      'manualRepoOrder' | 'projectOrderBy' | 'personalProjectOrder'
+    >
   }
 
 /** This host's store as clients may list it, with its paired servers' catalogs. */
