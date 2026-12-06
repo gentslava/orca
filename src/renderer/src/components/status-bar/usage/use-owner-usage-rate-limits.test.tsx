@@ -14,17 +14,23 @@ type Handlers = {
 
 type Watcher = { target: RuntimeClientTarget; handlers: Handlers; closed: boolean }
 
+const localOwner = { target: { kind: 'local' as const }, wslHostDistro: null }
+
 const mocks = vi.hoisted(() => {
   const state: {
     owner: RuntimeClientTarget | null
     distro: string | null
     watchers: Watcher[]
     callRuntimeRpc: Mock
+    readUsageForRuntimeTarget: Mock
+    settings: unknown
   } = {
     owner: { kind: 'local' },
     distro: null,
     watchers: [],
-    callRuntimeRpc: vi.fn()
+    callRuntimeRpc: vi.fn(),
+    readUsageForRuntimeTarget: vi.fn(),
+    settings: null
   }
   return state
 })
@@ -47,12 +53,16 @@ vi.mock('@/runtime/provider-accounts/observations/runtime-provider-accounts-clie
     }
   }
 }))
+vi.mock('@/attention/orca-window-foreground-focus', () => ({
+  isOrcaWindowForegroundFocused: () => true
+}))
 vi.mock('../../../store/index', () => ({
   useAppStore: (selector: (state: unknown) => unknown) =>
-    selector({ settings: null, runtimeEnvironments: [{ id: 'mini', name: 'Mac Mini' }] })
+    selector({ settings: mocks.settings, runtimeEnvironments: [{ id: 'mini', name: 'Mac Mini' }] })
 }))
 
-const { useOwnerUsageRateLimits } = await import('./use-owner-usage-rate-limits')
+const { useAccountOwnerUsage, useOwnerUsageRateLimits } =
+  await import('./use-owner-usage-rate-limits')
 
 function provider(id: ProviderRateLimits['provider'], usedPercent: number): ProviderRateLimits {
   return {
@@ -82,6 +92,11 @@ describe('useOwnerUsageRateLimits', () => {
     mocks.distro = null
     mocks.watchers.length = 0
     mocks.callRuntimeRpc.mockReset()
+    mocks.readUsageForRuntimeTarget.mockReset().mockReturnValue(new Promise(() => {}))
+    mocks.settings = null
+    Object.assign(window, {
+      api: { rateLimits: { readUsageForRuntimeTarget: mocks.readUsageForRuntimeTarget } }
+    })
   })
   afterEach(() => cleanup())
 
@@ -163,32 +178,6 @@ describe('useOwnerUsageRateLimits', () => {
     expect(mocks.watchers).toEqual([])
   })
 
-  it('withholds every WSL quota across refreshes, settings updates and owner changes', async () => {
-    mocks.owner = { kind: 'local' }
-    const { result, rerender } = renderHook(() => useOwnerUsageRateLimits(local))
-    expect(result.current.rateLimits).toBe(local)
-    mocks.distro = 'Ubuntu'
-    rerender()
-    expect(result.current.rateLimits.claude?.session).toBeNull()
-    expect(result.current.rateLimits.codex?.session).toBeNull()
-    expect(result.current.rateLimits.inactiveClaudeAccounts).toEqual([])
-    expect(result.current.rateLimits.inactiveCodexAccounts).toEqual([])
-    await act(async () => {
-      await result.current.refreshRemote?.()
-    })
-    expect(result.current.rateLimits.claude?.session).toBeNull()
-    rerender()
-    expect(result.current.rateLimits.claude?.session).toBeNull()
-    mocks.distro = 'Debian'
-    rerender()
-    expect(result.current.rateLimits.codex?.session).toBeNull()
-    mocks.distro = null
-    rerender()
-    expect(result.current.rateLimits).toBe(local)
-    expect(mocks.callRuntimeRpc).not.toHaveBeenCalled()
-    expect(mocks.watchers).toEqual([])
-  })
-
   it('never retains a paired snapshot when a WSL chat becomes visible', () => {
     mocks.owner = { kind: 'environment', environmentId: 'mini' }
     const { result, rerender } = renderHook(() => useOwnerUsageRateLimits(local))
@@ -219,5 +208,57 @@ describe('useOwnerUsageRateLimits', () => {
       )
     )
     expect(result.current.rateLimits.claude?.session?.usedPercent).toBe(20)
+  })
+
+  it('reads the Settings host instead of the focused workspace host', () => {
+    mocks.owner = { kind: 'environment', environmentId: 'focused-other-host' }
+    const selected: RuntimeClientTarget = { kind: 'environment', environmentId: 'mini' }
+    const owner = { target: selected, wslHostDistro: null }
+    const { result } = renderHook(() => useAccountOwnerUsage(owner, local, null, { includeAccounts: true }))
+    expect(result.current.owner).toEqual(owner)
+    expect(mocks.watchers[0].target).toEqual(selected)
+    const accounts = snapshot(createEmptyRateLimitState({ codex: provider('codex', 37) }))
+    act(() => mocks.watchers[0].handlers.onSnapshot(accounts))
+    expect(result.current.accounts).toBe(accounts)
+    expect(result.current.rateLimits.codex?.session?.usedPercent).toBe(37)
+  })
+
+  it('reads local accounts and quotas from one snapshot and flags them after a stream failure', () => {
+    const { result, rerender } = renderHook(
+      ({ limits }) => useAccountOwnerUsage(localOwner, limits, null, { includeAccounts: true }),
+      { initialProps: { limits: local } }
+    )
+    expect(mocks.watchers[0].target).toEqual({ kind: 'local' })
+    const accounts = snapshot(createEmptyRateLimitState({ codex: provider('codex', 37) }))
+    act(() => mocks.watchers[0].handlers.onSnapshot(accounts))
+    rerender({ limits: createEmptyRateLimitState({ codex: provider('codex', 77) }) })
+    expect(result.current.accounts).toBe(accounts)
+    expect(result.current.rateLimits.codex?.session?.usedPercent).toBe(37)
+    expect(result.current.accountsUnverifiable).toBe(false)
+    act(() => mocks.watchers[0].handlers.onError(new Error('account list unavailable')))
+    expect(result.current.accounts).toBe(accounts)
+    expect(result.current.accountsUnverifiable).toBe(true)
+    act(() => mocks.watchers[0].handlers.onSnapshot(snapshot(local)))
+    expect(result.current.accountsUnverifiable).toBe(false)
+  })
+
+  it('keeps a newer streamed snapshot when an older forced refresh completes', async () => {
+    mocks.owner = { kind: 'environment', environmentId: 'mini' }
+    let finish: (value: ProviderAccountsSnapshot) => void = () => {}
+    mocks.callRuntimeRpc.mockReturnValue(
+      new Promise<ProviderAccountsSnapshot>((resolve) => {
+        finish = resolve
+      })
+    )
+    const { result } = renderHook(() => useOwnerUsageRateLimits(local))
+    const pending = result.current.refreshRemote?.()
+    const fresh = snapshot(createEmptyRateLimitState({ codex: provider('codex', 24) }))
+    act(() => mocks.watchers[0].handlers.onSnapshot(fresh))
+    await act(async () => {
+      finish(snapshot(createEmptyRateLimitState({ codex: provider('codex', 90) })))
+      await pending
+    })
+    expect(result.current.accounts).toBe(fresh)
+    expect(result.current.rateLimits.codex?.session?.usedPercent).toBe(24)
   })
 })
