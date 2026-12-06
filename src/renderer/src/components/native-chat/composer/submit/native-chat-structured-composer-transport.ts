@@ -1,5 +1,10 @@
+import type { NativeChatPickerState } from '../pickers/use-native-chat-picker-state'
 import type { NativeChatMcpTrayState } from '@/components/native-chat/mcp/use-native-chat-mcp-tray'
+import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
+import type { StructuredAgentSessionQueueDelivery } from '../../queue/structured-agent-session-queue-request'
+import type { StructuredAgentSessionHostCapabilityState } from '../../../../../../shared/agent-session/capabilities/structured-agent-session-host-capability'
 import type { CaptureStructuredAgentSessionPresentation } from '../../session/structured/writes/use-structured-agent-session-mutate'
+import type { AgentSessionThreadGoalOutcome } from '../../../../../../shared/agent-session/failures/agent-session-write-failure'
 import type { AgentSessionConversationCommand } from '../../../../../../shared/agent-session/conversation-context/agent-session-conversation-command'
 import type { NativeChatComposerImageAttachment } from '../../attachments/chips/native-chat-image-attachment'
 import type { StructuredAgentSessionSendRequest } from '../../session/structured/delivery/structured-agent-session-send-slot'
@@ -10,6 +15,7 @@ import type {
   SessionOptionDescriptor
 } from '../../../../../../shared/native-chat/input/native-chat-session-options'
 import type { NativeChatOptionPickerRequest } from '../../session/options/controls/native-chat-option-picker-request'
+import type { NativeChatHarnessSwitchControl } from '../../session/options/structured/use-native-chat-harness-switch'
 import type {
   AgentSessionPromptSuggestion,
   AgentSessionSlashCommand
@@ -19,6 +25,9 @@ import type { NativeChatComposerErrorDetail } from '../controls/native-chat-comp
 import type { NativeChatSideChat } from '../../messages/actions/use-native-chat-side-chat'
 
 export type NativeChatStructuredComposerTransport = {
+  queue?: StructuredAgentSessionQueueDelivery
+  isWorking?: boolean
+  steerCapability?: StructuredAgentSessionHostCapabilityState
   capturePresentation: CaptureStructuredAgentSessionPresentation
   conversationCommands?: readonly AgentSessionConversationCommand[]
   compactInstructions?: boolean
@@ -33,6 +42,8 @@ export type NativeChatStructuredComposerTransport = {
   sendBlockedReason?: string
   /** What a plain send does now, and whether Cmd/Ctrl+Enter would send it the other way. */
   sendFollowUp?: NativeChatSendFollowUp
+  /** Sending into the running turn cancels it first: mid-turn steer controls read Interrupt & send. */
+  steerInterrupts?: boolean
   /** `onSent` fires once a conversation command leaves for the host, before its reply. */
   dispatchCommand: (
     text: string,
@@ -41,6 +52,7 @@ export type NativeChatStructuredComposerTransport = {
   optionsSurface: SessionOptionsSurface
   optionSnapshot: SessionOptionDescriptor[]
   optionPickerRequest?: NativeChatOptionPickerRequest | null
+  harnessSwitch?: NativeChatHarnessSwitchControl | null
   /** Use host-reported slash commands, falling back to curated catalogs for older hosts. */
   sessionCommands?: readonly AgentSessionSlashCommand[]
   /** Request command refresh; updated choices arrive through sessionCommands. */
@@ -58,7 +70,9 @@ export type NativeChatStructuredComposerTransport = {
   pendingCreationId?: string
   worktreeId?: string
   /** Present only where the host can set this session's goal. */
-  threadGoal?: { setObjective: (objective: string) => Promise<boolean> }
+  threadGoal?: {
+    setObjective: (objective: string) => Promise<AgentSessionThreadGoalOutcome>
+  }
   /** `/btw`; absent where Orca can't fork this chat, so the command stays the agent's. */
   sideChat?: NativeChatSideChat
   /** Present only where the host can read this chat's Codex account usage. */
@@ -82,3 +96,21 @@ export type NativeChatStructuredComposerTransport = {
   sessionPending?: boolean
   sessionPendingNotice?: string
 }
+
+export type UseNativeChatStructuredComposerSendArgs = {
+  agent: AgentType
+  draftScopeKey: string
+  imageAttachments: readonly NativeChatComposerImageAttachment[]
+  structuredTransport?: NativeChatStructuredComposerTransport
+  isComposing: () => boolean
+  classifySend: NativeChatPickerState['classifySend']
+  clearSkillOrigin: () => void
+  setDraft: (value: string) => void
+  setCaret: (caret: number) => void
+}
+
+export type NativeChatStructuredComposerSend = (
+  text: string,
+  attachments?: readonly NativeChatComposerImageAttachment[],
+  request?: StructuredAgentSessionSendRequest
+) => Promise<boolean>
