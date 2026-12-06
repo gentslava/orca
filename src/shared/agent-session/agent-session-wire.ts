@@ -37,7 +37,12 @@ import type { NativeChatSubagentEntry } from '../native-chat/native-chat-types'
 import type { AgentSessionStatusPermissionFields } from './options/permissions/agent-session-status-permission-fields'
 import type { StructuredAgentSessionProjectedStatus } from './view/structured-agent-session-projection'
 
-export type AgentSessionTurnActivity = { turnId: string; text: string }
+import type {
+  AgentSessionTurnActivity,
+  AgentSessionTurnRetryActivity,
+  AgentSessionTurnRetryKind
+} from './agent-session-turn-activity-wire'
+export type { AgentSessionTurnActivity, AgentSessionTurnRetryActivity, AgentSessionTurnRetryKind }
 
 /** The agent's guess at the user's next prompt; never journaled, replaced when a turn opens. */
 export type AgentSessionPromptSuggestion = {
@@ -72,6 +77,8 @@ export type AgentSessionHistoryRequest = {
   /** Required for `before` and `after`; ignored for `tail`. */
   cursor?: AgentJournalCursor
   limit?: number
+  /** Inclusive lower sequence for a `before` page. The cursor remains exclusive. */
+  fromSequence?: number
 }
 
 /** A subagent named by a roster row the page does not carry, while its own rows are on it. */
@@ -235,7 +242,9 @@ export type AgentSessionStatusSummary = {
   latestPrompt: string
   /** Provider model in force for the next turn; absent until the host has read the options. */
   model?: string
-  /** Legacy host execution report; clients use the saved model for option invalidation. */
+  /** The chat follows the agent's default model, which `model` names once known. Absent from older hosts. */
+  modelDefault?: boolean
+  /** Current child's reported execution model, independent of the next-turn selection. */
   reportedModel?: string
   /** The current child's provider fallback model; moving it makes clients re-read options. */
   fallbackModel?: string
@@ -405,7 +414,9 @@ export type AgentSessionPromptResult = {
 
 export type AgentSessionOptionResult = {
   key: string
-  value: string
+  /** Null when the model went back to the agent's default. */
+  value: string | null
+  modelDefault?: boolean
   /** Full effective next-turn values when the provider reconciled related options. */
   options?: Record<string, string>
 }

@@ -105,6 +105,7 @@ const WorktreeList = React.memo(function WorktreeList({
   const boardStatuses = useWorkspaceBoardStatuses()
   const sortBy = useAppStore((s) => s.sortBy)
   const projectOrderBy = useAppStore((s) => s.projectOrderBy)
+  const personalProjectOrder = useAppStore((s) => s.personalProjectOrder)
   const {
     openModal,
     openSettingsPage,
@@ -132,13 +133,14 @@ const WorktreeList = React.memo(function WorktreeList({
   const projectGrouping = useMemo(
     () => ({
       projects: projectHostSetupProjection.projects,
-      projectHostSetups: projectHostSetupProjection.setups
+      projectHostSetups: projectHostSetupProjection.setups,
+      personalProjectOrder
     }),
-    [projectHostSetupProjection]
+    [projectHostSetupProjection, personalProjectOrder]
   )
 
   const agentSendTargetWorktreeId = useAgentSendTargetWorktreeId()
-  const { filterState, hasFilters, hidesWorkspaces, clearFilters, revealWorkspaceFilters } =
+  const { filterState, hasFilters, clearFilters, revealWorkspaceFilters } =
     useSidebarWorktreeFilters()
   const { visibleWorktrees, visibleScope, externalWorktreeCards, rowModel } = useSidebarListModel({
     filterState,
@@ -259,8 +261,7 @@ const WorktreeList = React.memo(function WorktreeList({
     worktreeMap,
     worktrees: allWorktrees,
     folderWorkspaces,
-    // Reveal lifts saved preferences too: you asked to see that row.
-    hasFilters: hidesWorkspaces,
+    hasFilters,
     revealWorkspaceFilters
   })
 

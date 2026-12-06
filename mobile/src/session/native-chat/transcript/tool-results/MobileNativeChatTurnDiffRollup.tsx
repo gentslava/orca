@@ -41,11 +41,6 @@ function FileRow({
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(!open)}
       >
-        <ChevronRight
-          size={14 * fontScale}
-          color={colors.textMuted}
-          style={open ? styles.open : undefined}
-        />
         <Text style={[styles.path, type.meta]} numberOfLines={1}>
           {name}
         </Text>
@@ -54,6 +49,11 @@ function FileRow({
         </Text>
         <Text style={[styles.added, type.meta]}>+{file.added}</Text>
         <Text style={[styles.removed, type.meta]}>-{file.removed}</Text>
+        <ChevronRight
+          size={14 * fontScale}
+          color={colors.textMuted}
+          style={open ? styles.open : undefined}
+        />
       </Pressable>
       {open
         ? file.edits.map((edit) => {
@@ -86,7 +86,7 @@ export function MobileNativeChatTurnDiffRollup({
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
-  const turnKey = diff.files[0]?.edits[0]?.target.messageId
+  const turnKey = diff.turnKey
   const [open, setOpen] = useMobileNativeChatDisclosure(`turn-diff-open:${turnKey}`, false)
   const [showAll, setShowAll] = useMobileNativeChatDisclosure(`turn-diff-files:${turnKey}`, false)
   const { visible: files, hiddenCount: remaining } = visibleWithOverflow(

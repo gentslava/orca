@@ -8,6 +8,7 @@ import {
 } from '../../agent-session/options/agent-session-option-catalog'
 import { piModelOptionIdRefusal } from '../../agent-session/options/catalog-providers/agent-session-option-catalog-pi'
 import { resolveAgentSessionOptionLaunch } from '../../agent-session/options/launch/agent-session-option-launch'
+import type { AgentLaunchSurface } from '../contracts/agent-launch-surface'
 import type { TuiAgent } from '../catalog/tui-agent'
 
 export const OPENCODE_MODEL_VERSION_REFUSAL =
@@ -26,16 +27,30 @@ export type AgentLaunchModelPreferenceCheck =
   | { preferences: AgentLaunchPreferences | undefined }
   | { refusal: AgentLaunchModelPreferenceRefusal }
 
+export function isStructuredOnlyWorkerLaunchPreferences(agent: TuiAgent): boolean {
+  const catalog = getAgentSessionOptionLaunchCatalog(agent)
+  return Boolean(catalog?.supportsWorkerLaunchPreferences && !catalog.modelApply.launchArgs)
+}
+
+export function structuredOnlyModelLaunchRefusal(agent: TuiAgent): string {
+  return `Agent ${agent} only supports --model and --effort in Chat mode. Switch ${agent} to Chat mode (or pass --surface chat), or omit --model.`
+}
+
 export function checkAgentLaunchModelPreferences(args: {
   agent: TuiAgent
   /** OpenCode model choices need a fresh terminal on a supported execution host. */
   openCodeModelLaunchSupported?: boolean
   createsWorktree?: boolean
+  surface?: AgentLaunchSurface
   model?: string
   effort?: string
+  fastMode?: boolean
 }): AgentLaunchModelPreferenceCheck {
   if (args.effort && !args.model) {
     return refuse('invalid_argument', '--effort requires --model.')
+  }
+  if (args.fastMode !== undefined && !args.model) {
+    return refuse('invalid_argument', '--fast requires --model.')
   }
   if (!args.model) {
     return { preferences: undefined }
@@ -54,11 +69,15 @@ export function checkAgentLaunchModelPreferences(args: {
   }
 
   const catalog = getAgentSessionOptionLaunchCatalog(args.agent)
-  if (!catalog?.supportsWorkerLaunchPreferences || !catalog.modelApply.launchArgs) {
+  if (!catalog?.supportsWorkerLaunchPreferences) {
     return refuse(
       'invalid_argument',
       `Agent ${args.agent} does not support launch-time model selection. Omit --model to run the model from its own config.`
     )
+  }
+  const structuredOnly = !catalog.modelApply.launchArgs
+  if (structuredOnly && args.surface === 'terminal') {
+    return refuse('invalid_argument', structuredOnlyModelLaunchRefusal(args.agent))
   }
 
   const piRefusal = args.agent === 'pi' ? piModelOptionIdRefusal(args.model) : undefined
@@ -84,14 +103,32 @@ export function checkAgentLaunchModelPreferences(args: {
     }
   }
 
+  if (args.fastMode !== undefined) {
+    const option = findCatalogOption(findCatalogModel(catalog, args.model), 'fastMode')
+    if (
+      option?.kind.type !== 'boolean' ||
+      (!option.apply.launchArgs && !option.apply.composedIntoModel)
+    ) {
+      return refuse(
+        'capability_unsupported',
+        `Agent ${args.agent} model ${args.model} does not support Fast at launch.`
+      )
+    }
+  }
+
   const requested: AgentLaunchPreferences = {
     model: args.model,
-    ...(args.effort ? { effort: args.effort } : {})
+    ...(args.effort ? { effort: args.effort } : {}),
+    ...(args.fastMode !== undefined ? { fastMode: args.fastMode } : {})
+  }
+  if (structuredOnly) {
+    return { preferences: requested }
   }
   const resolved = resolveAgentSessionOptionLaunch(args.agent, requested, [], false)
   if (
     resolved.appliedValues.model !== args.model ||
-    resolved.appliedValues.effort !== args.effort
+    resolved.appliedValues.effort !== args.effort ||
+    resolved.appliedValues.fastMode !== args.fastMode
   ) {
     return refuse(
       'invalid_argument',
