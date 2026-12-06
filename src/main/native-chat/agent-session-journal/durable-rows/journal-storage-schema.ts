@@ -122,6 +122,7 @@ const orchestration = lazyZodSchema(() =>
 )
 const messageSource = lazyZodSchema(() =>
   z.object({
+    link: z.object({ id: salvaged, title: salvaged, eventId: salvaged }).nullable().optional(),
     kind: salvaged,
     senders: z.array(sender.nullable()).nullable().optional(),
     orchestration: orchestration.nullable().optional()
@@ -144,6 +145,7 @@ const block = lazyZodSchema(() =>
         .object({ operationId: z.string(), afterFence: z.number(), clearedAt: z.number() })
         .optional(),
       failure: storedFailureFact.optional(),
+      liveRetryShown: z.literal(true).optional(),
       orcaStop: z.object({ cause: z.string(), turnItemId: text }).optional(),
       usageLimitTurnItemId: text,
       ...storedBotStatusNotes,
@@ -160,6 +162,13 @@ const block = lazyZodSchema(() =>
           fromAgent: z.string(),
           toAgent: z.string(),
           toModel: z.string().optional()
+        })
+        .optional(),
+      compaction: z
+        .object({
+          tokensBefore: z.number().optional(),
+          tokensAfter: z.number().optional(),
+          idle: z.literal(true).optional()
         })
         .optional()
     }),
