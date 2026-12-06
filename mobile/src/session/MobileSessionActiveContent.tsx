@@ -12,7 +12,7 @@ import { CircleAlert } from 'lucide-react-native'
 import { MobileBrowserTabBody } from '../browser/MobileBrowserTabBody'
 import { TerminalPaneView } from '../terminal/session/pane-layout/TerminalPaneView'
 import { MountedTerminalPanes } from '../terminal/session/pane-layout/mounted-terminal-lru'
-import { MobileNativeChatOverlay } from './native-chat/MobileNativeChatOverlay'
+import { MobileNativeChatOverlay } from './native-chat/MobileNativeChatOverlayVisibility'
 import { useMobileSessionNativeChatHostOutage } from './native-chat/status/mobile-native-chat-host-outage'
 import { MobileAgentMessageProvider } from './native-chat/transcript/agent-messages/MobileAgentMessageProvider'
 import { MobileNativeChatForkProvider } from './MobileNativeChatForkProvider'
@@ -36,9 +36,7 @@ import { FileReader } from '../files/session-documents/MobileSessionFileReader'
 import { MobileSessionContentState } from './MobileSessionContentState'
 import { MobileStateView } from '../components/feedback/MobileStateView'
 import { MarkdownReader } from '../files/session-documents/MobileSessionMarkdownReader'
-import { markdownTabDraftKey } from '../drafts/document-edit-draft-rows'
 import { workspaceDraftRowKey } from '../drafts/durable-draft-rows'
-import { loadMarkdownPreviewImage } from '../files/markdown/mobile-markdown-image-source'
 
 export function MobileSessionActiveContent(props: {
   controller: MobileSessionController
@@ -49,11 +47,10 @@ export function MobileSessionActiveContent(props: {
   const t = useMobileTranslation()
   const executionHost = useWorkspaceExecutionHost()
   const [paneFrame, setPaneFrame] = useState({ width: 0, height: 0 })
-  const windowWidth = useWindowDimensions().width
   const paneDirection = terminalPaneDirection(
     paneFrame,
     controller.terminalSplitLayout,
-    windowWidth
+    useWindowDimensions().width
   )
   const {
     hostId,
@@ -179,20 +176,16 @@ export function MobileSessionActiveContent(props: {
     ) : activeMarkdownTab ? (
       <View style={styles.markdownFrame}>
         <MarkdownReader
-          documentId={activeMarkdownTab.id}
-          draftKey={markdownTabDraftKey(
-            { hostId, executionHost, worktreeId },
-            activeMarkdownTab.id
-          )}
+          tab={activeMarkdownTab}
+          session={{ client, hostId, executionHost, worktreeId }}
           doc={controller.markdownDocs.get(activeMarkdownTab.id)}
           onRefresh={() => void readMarkdownTab(activeMarkdownTab)}
           onChange={(content) => updateMarkdownLocalContent(activeMarkdownTab.id, content)}
           onSave={() => void saveMarkdownTab(activeMarkdownTab)}
           onCopy={(text) => void copyMarkdownText(text)}
           onDiscard={() => discardMarkdownLocalContent(activeMarkdownTab)}
-          loadImageSource={(path) =>
-            loadMarkdownPreviewImage(client, worktreeId, activeMarkdownTab.relativePath, path)
-          }
+          onOpenLink={openUrlInOrca}
+          onOpenFileFailed={showToast}
           keyboardLift={keyboardLift}
         />
         {toast}
@@ -335,10 +328,10 @@ export function MobileSessionActiveContent(props: {
         <MobileNativeChatDictationPreviewContext.Provider value={chatDictationPreview}>
           <MobileAgentMessageProvider
             key={JSON.stringify([hostId, executionHost, worktreeId])}
+            {...{ hostId, executionHost, worktreeId, open: openSender }}
             tabs={controller.sessionTabs}
             terminals={controller.terminals}
             scopeKey={nativeChatImageSource}
-            open={openSender}
           >
             <MobileNativeChatForkProvider controller={controller}>
               <MobileBotCardHostProvider {...{ client, hostId, executionHost, hostTitle }}>
@@ -347,6 +340,7 @@ export function MobileSessionActiveContent(props: {
                     controller={nativeChatController}
                     imageSource={nativeChatImageSource}
                     worktreePath={controller.worktreePath}
+                    worktreeHostId={controller.worktreeHostId}
                     connState={controller.connState}
                     activeSessionTabId={controller.activeSessionTab?.id}
                     onOpenFile={handleNativeChatFileTap}

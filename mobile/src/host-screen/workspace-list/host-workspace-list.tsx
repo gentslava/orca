@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactElement } from 'react'
 import { AccessibilityInfo, Animated, Platform, RefreshControl, View } from 'react-native'
+import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+import { resolveProjectPreferenceKey } from '../../../../src/shared/project-preference-identity'
+import { getRepoExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { isBotsListRow, useMobileBotsListParts } from '../../bots/use-mobile-bots-list-parts'
 import { TransientToast } from '../../components/feedback/TransientToast'
+import { DesktopLinkPairingBanner } from '../../components/host-connection/DesktopLinkPairingBanner'
+import { useOptionalHostProtocolGates } from '../../components/host-connection/host-protocol-gates-context'
 import { isConnectionOutage } from '../../transport/connection/connection-health'
 import type { CollapsingTitle } from '../../components/nav-bar/PageTitle'
 import { WorktreeListRow } from '../../worktree/row-presentation/WorktreeListRow'
@@ -51,6 +56,7 @@ export function HostWorkspaceList({
   const styles = useThemedStyles(stylesSheet)
   const rowStyles = useThemedStyles(rowStylesSheet)
   const colors = useMobileColors()
+  const t = useMobileTranslation()
   const colorScheme = useMobileColorScheme()
   const {
     actions,
@@ -74,6 +80,7 @@ export function HostWorkspaceList({
     state
   } = controller
   const { rawSections, sections, repoById } = sectionsResult
+  const chatsHidden = useOptionalHostProtocolGates()?.agentSessionsHidden === true
   const bots = useMobileBotsListParts(controller)
   const { pending } = settings.pendingViewChanges
   // A collapse the desktop has not answered within SLOW_PENDING_MS spins on its header.
@@ -166,6 +173,17 @@ export function HostWorkspaceList({
   const renderSectionHeader = useCallback(
     ({ section }: { section: Section }) => {
       const collapseKey = section.collapseKey ?? section.key
+      const projectKey =
+        section.repo && controller.projectCatalog
+          ? resolveProjectPreferenceKey(
+              section.repo.id,
+              controller.projectCatalog.setups,
+              getRepoExecutionHostId(section.repo)
+            )
+          : null
+      const pinned = projectKey
+        ? state.view.personalProjectOrder?.projects[projectKey]?.pinned === true
+        : false
       return (
         bots.header(section, collapsedGroups, pendingCollapseKeys, toggleCollapsed) ?? (
           <HostSectionHeader
@@ -181,6 +199,14 @@ export function HostWorkspaceList({
             groupByRepo={groupBy === 'repo'}
             repoLook={groupBy === 'repo' && section.repo ? repoLookById.get(section.repo.id) : null}
             onToggle={toggleCollapsed}
+            pinRepo={projectKey && settings.supportsPersonalProjectOrder ? section.repo : undefined}
+            pinLabel={
+              pinned
+                ? t('hostScreen.project.unpin', 'Unpin project')
+                : t('hostScreen.project.pin', 'Pin project')
+            }
+            projectPinned={pinned}
+            onToggleProjectPin={settings.toggleProjectPin}
           />
         )
       )
@@ -192,6 +218,11 @@ export function HostWorkspaceList({
       groupBy,
       repoLookById,
       toggleCollapsed,
+      controller.projectCatalog,
+      state.view.personalProjectOrder,
+      settings.supportsPersonalProjectOrder,
+      settings.toggleProjectPin,
+      t,
       bots
     ]
   )
@@ -295,9 +326,23 @@ export function HostWorkspaceList({
       />
     )
 
+  // A per-connection fact, not a transient notice: mounted under the title only when shown, with no animation owners.
+  const desktopLinkBanner =
+    chatsHidden && connState === 'connected' ? (
+      <DesktopLinkPairingBanner onRepair={() => router.push('/pair-scan')} />
+    ) : null
+  const listHeader = desktopLinkBanner ? (
+    <>
+      {pageTitle?.element}
+      {desktopLinkBanner}
+    </>
+  ) : (
+    pageTitle?.element
+  )
+
   return (
     <>
-      {hasRows ? null : pageTitle?.element}
+      {hasRows ? null : listHeader}
 
       {controller.feed?.kind === 'reopen' ? (
         <HostWorkspaceListReopen aboveRows={sections.length > 0} />
@@ -308,13 +353,17 @@ export function HostWorkspaceList({
       {hasRows && (
         <Animated.SectionList
           ref={activeWorktreeScroll.sectionListRef}
-          ListHeaderComponent={pageTitle?.element}
+          ListHeaderComponent={listHeader}
           ListFooterComponent={listState ?? undefined}
           onScroll={pageTitle?.collapsing.onScroll}
           {...pageTitle?.collapsing.touchHandlers}
           scrollEventThrottle={16}
           sections={folds.sections}
           extraData={colorScheme}
+          initialNumToRender={16}
+          maxToRenderPerBatch={12}
+          windowSize={7}
+          removeClippedSubviews={Platform.OS === 'android'}
           keyExtractor={({ row, view }) => view.sectionListKey ?? getWorktreeRowIdentity(row)}
           stickySectionHeadersEnabled={false}
           // Why: keep the search IME up while tapping clear.
