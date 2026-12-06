@@ -2533,6 +2533,10 @@
       "minutes": "{{minutes}} dk",
       "prsCreated": "Oluşturulan PR'lar"
     },
+    "tabBar": {
+      "usage": "Kullanım",
+      "automations": "Otomasyon"
+    },
     "tabs": {
       "automations": "Otomasyonlar",
       "feed": "Akış",
