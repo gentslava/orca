@@ -45,6 +45,9 @@ export const MAIN_BUILD_ENTRY_POINTS: Record<string, string> = {
   'orchestration-reader-entry': resolve(
     'src/main/runtime/orchestration/db/reader-worker/orchestration-reader-entry.ts'
   ),
+  'session-link-worker-entry': resolve(
+    'src/main/runtime/orchestration/session-links/worker/session-link-worker-entry.ts'
+  ),
   'session-scanner-service-entry': resolve(
     'src/main/ai-vault/scan-service/session-scanner-service-entry.ts'
   ),
@@ -78,6 +81,9 @@ export const MAIN_BUILD_ENTRY_POINTS: Record<string, string> = {
   'workspace-space-scan-worker-entry': resolve(
     'src/main/workspaces/space-analysis/workspace-space-scan-worker-entry.ts'
   ),
+  'worktree-catalog-worker-entry': resolve(
+    'src/main/workspaces/catalog/worker/worktree-catalog-worker-entry.ts'
+  ),
   // A long PDF's text extraction would freeze the window on the main thread.
   'google-pdf-text-worker-entry': resolve('src/main/google/google-pdf-text-worker-entry.ts'),
   // Why: a first account setup can merge a large history tree with sync fs calls.
@@ -93,6 +99,9 @@ export const MAIN_BUILD_ENTRY_POINTS: Record<string, string> = {
   // Isolate native @parcel/watcher faults from main (#7547).
   'parcel-watcher-process-entry': resolve(
     'src/main/ipc/filesystem/watcher-process/parcel-watcher-process-entry.ts'
+  ),
+  'worktree-stat-worker-entry': resolve(
+    'src/main/ipc/worktrees/stat-worker/worktree-stat-worker-entry.ts'
   ),
   // Why: `orca serve` runs it under ELECTRON_RUN_AS_NODE so the CLI never bundles orcad prep.
   [ORCAD_LOCAL_SERVE_SELECTION_ENTRY]: resolve(
