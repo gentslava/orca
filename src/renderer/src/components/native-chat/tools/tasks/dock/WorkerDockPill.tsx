@@ -3,9 +3,11 @@ import { useEffect, useLayoutEffect, type KeyboardEvent, type RefObject } from '
 import { ChevronUp } from 'lucide-react'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import { cn } from '@/lib/class-names'
-import { WorkerDockGlyph } from './WorkerDockGlyph'
+import { WorkerDockGlyph, WorkerDockKindIcon } from './WorkerDockGlyph'
 import { workerChipAnchor } from './worker-chip-slot'
 import type { WorkerDockGlyph as Glyph } from './worker-dock-card-order'
+import type { WorkerDockEntry } from '../../../../../../../shared/orchestration/dock/worker-dock'
+import { workerDockKindLabel, workerDockSpokenTitle } from './worker-dock-labels'
 
 // Where Jump to latest rests: above the chip, or 8px above the open panel.
 const JUMP_LIFT = '--native-chat-worker-jump-lift'
@@ -51,8 +53,10 @@ function WorkerDockChipLabel({ label }: { label: string }) {
   return (
     <span data-worker-dock-pill-title="" className="flex h-[1lh] min-w-0 flex-wrap overflow-hidden">
       <span className={rest.length ? 'shrink-0' : 'min-w-0 truncate'}>{lead}</span>
-      {/* A no-break space: a plain one would collapse at the item's edge. */}
-      {rest.length ? <span className="shrink-0">{`\u00a0· ${rest.join(' · ')}`}</span> : null}
+      {/* Each trailing segment wraps on its own, so a narrow pane drops the rightmost count first. */}
+      {rest.map((part, index) => (
+        <span key={index} className="shrink-0">{`\u00a0· ${part}`}</span>
+      ))}
     </span>
   )
 }
@@ -61,6 +65,7 @@ function WorkerDockChipLabel({ label }: { label: string }) {
 export function WorkerDockPill({
   pill,
   glyph,
+  kind,
   label,
   spokenLabel = label,
   ariaLabel,
@@ -74,6 +79,7 @@ export function WorkerDockPill({
 }: {
   pill: RefObject<HTMLButtonElement | null>
   glyph: Glyph | false
+  kind?: WorkerDockEntry['kind']
   /** The chip's text: how many run or need you, or what is known. */
   label: string
   /** The chip's count for assistive technology, both groups in full. */
@@ -93,6 +99,10 @@ export function WorkerDockPill({
   onEnterList: () => void
 }) {
   const t = useTranslate()
+  const accessibleTitle =
+    kind && !commandsOnly
+      ? workerDockSpokenTitle(kind, `${workerDockKindLabel(t, kind)} · ${latest}`)
+      : latest
   return (
     <button
       ref={pill}
@@ -107,7 +117,7 @@ export function WorkerDockPill({
           ? undefined
           : t('components.native-chat.workerDock.chipLabel', '{{label}}, latest: {{title}}', {
               label: spokenLabel,
-              title: latest
+              title: accessibleTitle
             }))
       }
       className={cn(
@@ -124,6 +134,9 @@ export function WorkerDockPill({
       }}
     >
       <WorkerDockChipDot glyph={glyph} terminal={commandsOnly} />
+      {kind && !(commandsOnly && kind === 'command' && glyph === 'running') ? (
+        <WorkerDockKindIcon kind={kind} />
+      ) : null}
       <WorkerDockChipLabel label={label} />
       <ChevronUp
         aria-hidden="true"
