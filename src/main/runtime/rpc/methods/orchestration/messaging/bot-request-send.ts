@@ -1,3 +1,4 @@
+import { sessionLinkMailBoundary } from '../../../../orchestration/session-links/session-link-mail-boundary'
 /** Stores mail to a bot with Orca's record of the request beside it, after the checks pass. */
 
 import { isBotGroupMemberSession } from '../../../../../../shared/bots/bot-group'
@@ -48,7 +49,7 @@ import { resolveBareOrchestrationRecipient } from './recipient-routing'
 import { sessionCallerOf } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import { handoffMailbox } from '../../../../orchestration/dock/worker-dock-delegations'
 import { statusNoteInstead } from './bot-status-note'
-import { assertGroupRequestChat } from './bot-group-request-chat'
+import { groupRequestChat } from './bot-group-request-chat'
 
 type SendParamsInput = Pick<
   z.infer<typeof SendParams>,
@@ -154,7 +155,7 @@ async function admitBotRequestMail(
   card: ReturnType<typeof ownerChatCard>,
   asked: Pick<BotRequestRecord, 'askedInConversation'>
 ): Promise<unknown> {
-  const { runtime, db, params, receiving, acting } = args
+  const { runtime, db, params, receiving, acting, teammate } = args
   const chain = botRequestChain(db, acting.sessionId, acting.turn)
   /** Checked now and again just before storing, after every wait, against the bot as it is then. */
   const check = () => {
@@ -176,9 +177,9 @@ async function admitBotRequestMail(
   }
   const { bot: target, purpose } = check()
   const groupScope = isBotGroupMemberSession(acting.sessionId)
-    ? await runtimeBotGroups(runtime).peerScope(acting.sessionId, target.id, acting.turn.rootItemId)
+    ? await runtimeBotGroups(runtime).peerScope(acting.sessionId, target.id, acting.turn)
     : null
-  assertGroupRequestChat(groupScope, args, target.name)
+  const landsIn = groupRequestChat(groupScope, args, target.name)
   // Kept by uid: an item's number reads as a different item on a paired computer.
   const item = params.item ? await resolveItem(runtime.botItems.store(), params.item) : null
   const record: BotRequestRecord = {
@@ -214,23 +215,17 @@ async function admitBotRequestMail(
   const sendTurn = acting.worker ? `dispatch:${acting.worker}` : chain.turnKey
   const key = {
     rootKey: chain.rootKey ?? `send:${randomUUID()}`,
-    // Only this same send again is a duplicate; a new request to a bot the chain reached is delivered.
-    ...(sendTurn ? { sendKey: botRequestSendKey(sendTurn, target.id, purpose, params) } : {}),
+    // A send is keyed by the chat it lands in: only this same send to that chat again is a duplicate;
+    // a new request to a bot the chain reached is delivered.
+    ...(sendTurn ? { sendKey: botRequestSendKey(sendTurn, target, landsIn, purpose, params) } : {}),
     toBotId: target.id,
     purpose
   }
-  const blockedReceipt = (
-    blocked: Exclude<BotRequestAdmission, { kind: 'sent' }>
-  ): { sent: false; receipt: unknown } => {
+  const blockedReceipt = (blocked: Exclude<BotRequestAdmission, { kind: 'sent' }>) => {
     const earlier = db.getMessageById(blocked.messageId)
-    return {
-      sent: false,
-      receipt: {
-        ...(earlier ? { message: exposeMessage(earlier) } : {}),
-        duplicate: true,
-        next: `${target.name} already has this request, so no second message was sent.`
-      }
-    }
+    const message = earlier ? { message: exposeMessage(earlier) } : {}
+    const next = `${target.name} already has this request, so no second message was sent.`
+    return { sent: false, receipt: { ...message, duplicate: true, next } }
   }
   const messageId = args.messageId ?? generateId('msg')
   // Checked before a conversation is made for it; the store checks again as it stores.
@@ -246,6 +241,7 @@ async function admitBotRequestMail(
     depth: record.depth,
     record: JSON.stringify(record)
   }
+  const linkBoundary = await sessionLinkMailBoundary(db, acting.sessionId)
   /** `reserved`: the request's place is already held, so only its mail is stored. */
   /** `held`: the chat a failed turn holds that this request queues in, named to the sender. */
   const admit = (address: string, reserved = false, held?: HeldChat | null) => {
@@ -262,6 +258,7 @@ async function admitBotRequestMail(
     if (!recipient.ok) {
       throw new OrchestrationError(recipient.code, recipient.message)
     }
+    linkBoundary.assert(recipient.to)
     // The bot may have been paused or removed while the Chat was found.
     check()
     runtimeBotGroups(runtime).assertPeerScope(groupScope)
@@ -324,8 +321,8 @@ async function admitBotRequestMail(
     const home = receiving.chat !== null && receiving.chat === target.chatSessionId
     return admit(args.to, false, await failureHeldChat(runtime, receiving.chat, home)).receipt
   }
-  // Held through the store, so a new Chat can't retire this one between choosing it and mailing it.
-  return runtimeBotChats(runtime).withChat(target.id, async (sessionId) => {
+  // Held through the store, so a new Chat can't retire it before mailing; a teammate's goes to their Home.
+  return runtimeBotChats(runtime).withChat(target.id, teammate ?? 'owner', async (sessionId) => {
     const held = await failureHeldChat(runtime, sessionId, true)
     return admit(sessionAddress(sessionId), false, held).receipt
   })

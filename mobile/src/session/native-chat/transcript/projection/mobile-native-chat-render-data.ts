@@ -2,9 +2,10 @@ import { foldAutomationRunCards } from '../../../../../../src/shared/native-chat
 import { formatAgentTypeLabel } from '../../../../../../src/shared/agent-status/presentation/agent-type-label'
 import { describeLoadError } from '../../../../components/feedback/load-error-description'
 import type { NativeChatEmptyStateCopy } from '../../../../../../src/shared/native-chat/native-chat-empty-state'
-import { isRootAgentJournalItem } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-producer'
+import { agentJournalItemSubagentId } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-producer'
 import { stripNoiseMessages } from '../../../../../../src/shared/native-chat/transcript/messages/native-chat-noise'
 import { nativeChatStreamingMessage } from '../../../../../../src/shared/native-chat/transcript/streaming/native-chat-streaming'
+import { isAgentSessionReplyBoundary } from '../../../../../../src/shared/agent-session/journal/agent-session-reply-boundary'
 import { isWordlessProviderFrameMessage } from '../../../../../../src/shared/native-chat/transcript/notices/native-chat-provider-frame-summary'
 import {
   foldToolMessages,
@@ -98,29 +99,38 @@ export type MobileNativeChatPendingItem = {
   pendingSend?: NativeChatMessage['pendingSend']
 }
 
+/** `producer` names whose rows to draw: null for the chat's own agent, else one subagent's id. */
 export function foldMobileNativeChatMessages(
   messages: readonly NativeChatMessage[],
-  agent: AgentType
+  agent: AgentType,
+  producer: string | null = null
 ): NativeChatMessage[] {
   return foldAutomationRunCards(
     finishMobileNativeChatMessages(
-      foldToolMessages(foldSubagentItems(prepareMobileNativeChatMessages(messages, agent)))
+      foldToolMessages(
+        foldSubagentItems(prepareMobileNativeChatMessages(messages, agent, undefined, producer))
+      )
     )
   )
 }
 
+function drawsFor(message: NativeChatMessage, producer: string | null): boolean {
+  return agentJournalItemSubagentId(message) === producer && !isUndrawnProviderFrameMessage(message)
+}
+
 export function isMobileNativeChatSource(message: NativeChatMessage): boolean {
-  return isRootAgentJournalItem(message) && !isUndrawnProviderFrameMessage(message)
+  return drawsFor(message, null)
 }
 
 export function prepareMobileNativeChatMessages(
   messages: readonly NativeChatMessage[],
   agent: AgentType,
-  recordSource?: (message: NativeChatMessage, visible: boolean) => void
+  recordSource?: (message: NativeChatMessage, visible: boolean) => void,
+  producer: string | null = null
 ): NativeChatMessage[] {
   return prepareNativeChatMessages(
     messages.filter((message) => {
-      const visible = isMobileNativeChatSource(message)
+      const visible = drawsFor(message, producer)
       recordSource?.(message, visible)
       return visible
     }),
@@ -133,7 +143,8 @@ export function finishMobileNativeChatMessages(
 ): NativeChatMessage[] {
   // Plan frames must not consume another call's result.
   return projectNativeChatTaskListFrames(stripNoiseMessages(messages)).filter(
-    (message) => !isWordlessProviderFrameMessage(message)
+    // A reply boundary draws nothing but still ends the answer before it in the turn fold.
+    (message) => !isWordlessProviderFrameMessage(message) || isAgentSessionReplyBoundary(message)
   )
 }
 
