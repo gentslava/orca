@@ -1,13 +1,15 @@
 import { isWorktreeRetiredByRemoval } from '../../../../../shared/worktree/removal/removal-visibility'
+import { signalWorkspaceActivation } from './workspace-activation-signal'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '../ownership/worktree-runtime-owner'
 import { noteUserWorkspaceOpen } from './workspace-switch-user-act'
 import { useAppStore } from '@/store/index'
+import { capturePersonalProjectOpening } from '@/lib/personal-project-opening'
 import { activateWebRuntimeSessionWorktree } from '@/runtime/web-session-tabs-sync/actions/web-runtime-worktree-activation'
 import { isWebRuntimeSessionActive } from '@/runtime/web-session-tabs-sync/identity/web-runtime-session-environment'
 import { registerWorktreeActivation } from '@/lib/workspace/activation/worktree-activation-nav-registration'
 import { workspaceHasSleepingAgentSessions } from '@/lib/workspace/activation/worktree-agent-activation-gate'
 import { resumeSleepingAgentSessionsForWorktree } from '@/lib/agent-session/resume/resume-sleeping-agent-session'
-import { shouldAutoCreateInitialTerminal } from '@/components/terminal/initial-terminal'
+import { shouldAutoCreateInitialTerminal } from '@/lib/workspace/activation/initial-surface/initial-terminal'
 import {
   folderWorkspaceKey,
   parseWorkspaceKey
@@ -61,6 +63,7 @@ export function activateAndRevealFolderWorkspaceWithOutcome(
   folderWorkspaceId: string,
   opts?: FolderWorkspaceActivationOptions
 ): WorkspaceActivationOutcome {
+  signalWorkspaceActivation()
   const state = useAppStore.getState()
   const folderWorkspaceOwner = findFolderWorkspaceOwner(
     state,
@@ -157,6 +160,7 @@ export function activateAndRevealWorktreeWithOutcome(
   worktreeId: string,
   opts?: WorktreeActivationOptions
 ): WorkspaceActivationOutcome {
+  signalWorkspaceActivation()
   const state = useAppStore.getState()
   // The floating workspace owns a separate panel, never the main window's selection.
   if (isFloatingWorkspaceId(worktreeId)) {
@@ -175,6 +179,8 @@ export function activateAndRevealWorktreeWithOutcome(
     state.setActiveView('terminal')
     return { opened: { primaryTabId: null } }
   }
+  const personalOpening = capturePersonalProjectOpening(state, wt.repoId, worktreeId, opts)
+  let activationAcknowledgement: Promise<boolean> = Promise.resolve(true)
   const hasActivationWork = Boolean(
     opts?.startup || opts?.setup || opts?.defaultTabs || opts?.issueCommand
   )
@@ -193,7 +199,7 @@ export function activateAndRevealWorktreeWithOutcome(
   }
   noteUserWorkspaceOpen(worktreeId, opts?.navigationIntent)
 
-  state.setActiveWorktree(
+  const activated = state.setActiveWorktree(
     worktreeId,
     opts?.executionHostId,
     buildActivationStateTransition(state, worktreeId, {
@@ -210,7 +216,7 @@ export function activateAndRevealWorktreeWithOutcome(
       : runtimeEnvironmentIdOrLocalUnlessTwin(postActivationState, wt.id)
   if (opts?.notifyHostRuntime !== false && isWebRuntimeSessionActive(ownerRuntimeEnvironmentId)) {
     // Why: paired web clients own only local selection, so the desktop host publishes session surfaces without treating it as a nav command.
-    void activateWebRuntimeSessionWorktree({
+    activationAcknowledgement = activateWebRuntimeSessionWorktree({
       worktreeId,
       environmentId: ownerRuntimeEnvironmentId
     })
@@ -253,6 +259,7 @@ export function activateAndRevealWorktreeWithOutcome(
             ...(providesInitialSurface ? { callerProvidesSurface: true } : {}),
             ...(seedUserDefaultSurface ? { seedUserDefaultSurface: true } : {}),
             ...(opts?.initialCwd ? { initialCwd: opts.initialCwd } : {}),
+            ...(opts?.executionHostId ? { executionHostId: opts.executionHostId } : {}),
             reseedEmptiedWorkspace: !providesInitialSurface
           }
         )
@@ -293,6 +300,7 @@ export function activateAndRevealWorktreeWithOutcome(
     })
   recordShownTabFocus(useAppStore.getState(), worktreeId)
 
+  personalOpening?.(activated, activationAcknowledgement)
   return { opened: { primaryTabId, ...(startupAccepted ? { startupAccepted } : {}) } }
 }
 

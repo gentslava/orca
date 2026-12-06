@@ -1,3 +1,4 @@
+import { extractFullFirstUserPromptText } from '../../prompts/session-scanner-first-user-prompt'
 import {
   remoteSessionContentLines,
   type RemoteSessionContent
@@ -27,6 +28,7 @@ import {
 } from '../../parsing/session-scanner-accumulator'
 import { addSessionContent } from '../../parsing/session-scanner-messages'
 import { countSubagentTranscripts } from './session-scanner-subagent-transcripts'
+import { claudeHarnessTurnTitle } from './claude-harness-turn-title'
 import { asRecord } from '../../parsing/session-record-fields'
 import { claudeUsageTotal } from '../../parsing/session-scanner-token-values'
 import {
@@ -34,7 +36,13 @@ import {
   normalizeTitleText
 } from '../../parsing/session-scanner-text-normalization'
 import { extractString } from '../../../../shared/text/trimmed-string'
-import { parseJsonObject } from '../../parsing/session-json-object'
+import { readJsonObjectMembers } from '../../parsing/session-json-object'
+import {
+  CLAUDE_SYNTHETIC_METADATA_FIELDS,
+  CLAUDE_SYNTHETIC_MODEL,
+  CLAUDE_SYNTHETIC_PRESENCE_FIELDS,
+  claudeMessageWithoutSyntheticText
+} from '../../../../shared/agent-hook-listener/providers/claude/transcripts/claude-synthetic-message'
 
 type ParserSessionOptions = {
   signal?: AbortSignal
@@ -47,6 +55,8 @@ export type ClaudeSessionParseState = {
   metaTitle: string | null
   generatedTitle: string | null
   firstUserTitle: string | null
+  afterLocalCommandCaveat: boolean
+  conversationContent: NonNullable<AiVaultSession['conversationContent']>
 }
 
 export function createClaudeSessionParseState(
@@ -62,7 +72,9 @@ export function createClaudeSessionParseState(
     }),
     metaTitle: null,
     generatedTitle: null,
-    firstUserTitle: null
+    firstUserTitle: null,
+    afterLocalCommandCaveat: false,
+    conversationContent: 'empty'
   }
 }
 
@@ -70,21 +82,76 @@ export function cloneClaudeSessionParseState(
   state: ClaudeSessionParseState
 ): ClaudeSessionParseState {
   return {
+    ...state,
     accumulator: {
       ...state.accumulator,
       previewMessages: [...state.accumulator.previewMessages]
-    },
-    metaTitle: state.metaTitle,
-    generatedTitle: state.generatedTitle,
-    firstUserTitle: state.firstUserTitle
+    }
   }
 }
 
+// Every top-level field consumeClaudeSessionRecord reads; keep in sync when it reads another.
+const CLAUDE_RECORD_FIELDS: ReadonlySet<string> = new Set([
+  'type',
+  'sessionId',
+  'timestamp',
+  'cwd',
+  'gitBranch',
+  'customTitle',
+  'aiTitle',
+  'agentName',
+  'operation',
+  'content',
+  'lastPrompt',
+  'isMeta',
+  'message',
+  ...CLAUDE_SYNTHETIC_METADATA_FIELDS
+])
+
+// Tool results and attachments can parse to ~20x their size; listing never reads them (#42921).
 export function consumeClaudeSessionLine(state: ClaudeSessionParseState, line: string): void {
-  const record = parseJsonObject(line)
-  if (record) {
-    consumeClaudeSessionRecord(state, record)
+  const markUnknown = () => {
+    if (line.trim() && state.conversationContent !== 'present') {
+      state.conversationContent = 'unknown'
+    }
   }
+  const members = readJsonObjectMembers(line, CLAUDE_RECORD_FIELDS)
+  if (!members) {
+    markUnknown()
+    return
+  }
+  const record: Record<string, unknown> = {}
+  try {
+    for (const [key, raw] of members) {
+      if (key !== 'message' && !CLAUDE_SYNTHETIC_METADATA_FIELDS.has(key)) {
+        record[key] = JSON.parse(raw)
+      }
+    }
+    const message = members.get('message')
+    // Other record types, such as api-request-blob, carry whole API requests here.
+    if (message !== undefined && (record.type === 'user' || record.type === 'assistant')) {
+      record.message = JSON.parse(message)
+    }
+    // Only `<synthetic>` assistant rows need error/command flags; avoid parsing large payloads on ordinary rows.
+    if (record.type === 'assistant' && asRecord(record.message)?.model === CLAUDE_SYNTHETIC_MODEL) {
+      for (const key of CLAUDE_SYNTHETIC_METADATA_FIELDS) {
+        const raw = members.get(key)
+        if (raw !== undefined) {
+          record[key] = CLAUDE_SYNTHETIC_PRESENCE_FIELDS.has(key)
+            ? raw !== 'null'
+              ? true
+              : null
+            : raw.length > 256
+              ? true
+              : JSON.parse(raw)
+        }
+      }
+    }
+  } catch {
+    markUnknown()
+    return
+  }
+  consumeClaudeSessionRecord(state, record)
 }
 
 export function consumeClaudeSessionRecord(
@@ -112,8 +179,14 @@ export function consumeClaudeSessionRecord(
     return
   }
 
-  if (record.type === 'agent-name' && !state.generatedTitle) {
-    state.metaTitle ??= normalizeTitleText(extractString(record.agentName) ?? '')
+  if (record.type === 'agent-name') {
+    if (!state.generatedTitle) {
+      state.metaTitle ??= normalizeTitleText(extractString(record.agentName) ?? '')
+    }
+    return
+  }
+
+  if (record.type === 'mode' || record.type === 'permission-mode') {
     return
   }
 
@@ -131,6 +204,7 @@ export function consumeClaudeSessionRecord(
     const prompt = normalizePromptField(record.lastPrompt)
     if (prompt) {
       accumulator.lastUserPrompt = prompt
+      state.conversationContent = 'present'
     }
     return
   }
@@ -139,30 +213,51 @@ export function consumeClaudeSessionRecord(
     accumulator.messageCount++
     const title = extractMessageText(record.message)
     // Known injected tags may lack isMeta; custom tags must remain real prompts rather than fallback titles.
-    const isMetaUserTurn =
-      record.isMeta === true || (title != null && isKnownHarnessInjectedUserTurnText(title))
-    addSessionContent(accumulator, 'user', asRecord(record.message)?.content, record.timestamp, {
+    const isHarnessTurn = title != null && isKnownHarnessInjectedUserTurnText(title)
+    const isMetaUserTurn = record.isMeta === true || isHarnessTurn
+    const content = asRecord(record.message)?.content
+    addSessionContent(accumulator, 'user', content, record.timestamp, {
       seedFirstUserPrompt: !isMetaUserTurn
     })
-    if (title) {
-      if (isMetaUserTurn) {
-        state.metaTitle ??= title
-      } else {
-        state.firstUserTitle ??= title
-      }
+    // A caveat precedes local commands (/clear, /model) and bash-mode input, which name nothing.
+    const followsLocalCommandCaveat = state.afterLocalCommandCaveat
+    state.afterLocalCommandCaveat = isHarnessTurn && title.startsWith('<local-command-caveat')
+    if (!isMetaUserTurn && !followsLocalCommandCaveat) {
+      state.conversationContent = 'present'
+    }
+    if (!title) {
+      return
+    }
+    if (!isMetaUserTurn) {
+      const prompt = extractFullFirstUserPromptText(content)
+      state.firstUserTitle ??= prompt ? normalizeTitleText(prompt) : null
+    } else if (!isHarnessTurn) {
+      state.metaTitle ??= title
+    } else if (!followsLocalCommandCaveat && state.metaTitle === null) {
+      // Raw text keeps command args and envelope bodies that the 96-character title cuts off.
+      state.metaTitle = claudeHarnessTurnTitle(typeof content === 'string' ? content : title)
     }
     return
   }
 
   if (record.type === 'assistant') {
+    const stripped = claudeMessageWithoutSyntheticText(record)
+    if (!stripped) {
+      return
+    }
+    state.conversationContent = 'present'
     accumulator.messageCount++
-    const message = asRecord(record.message)
+    const message = asRecord(stripped.message)
     addSessionContent(accumulator, 'assistant', message?.content, record.timestamp)
     const model = extractString(message?.model)
-    if (model) {
+    if (model && model !== CLAUDE_SYNTHETIC_MODEL) {
       accumulator.model = model
     }
     accumulator.totalTokens += claudeUsageTotal(message?.usage)
+    return
+  }
+  if (state.conversationContent !== 'present') {
+    state.conversationContent = 'unknown'
   }
 }
 
@@ -173,7 +268,7 @@ export async function finalizeClaudeSessionParseState(
 ): Promise<AiVaultSession | null> {
   // Detach previews so later appends cannot mutate a published session.
   const snapshot = cloneClaudeSessionParseState(state)
-  // Explicit custom titles win, then generated names, real prompts and injected-context fallbacks.
+  // Explicit custom titles win, then generated names, real prompts and agent names.
   snapshot.accumulator.fallbackTitle =
     snapshot.generatedTitle ?? snapshot.firstUserTitle ?? snapshot.metaTitle
   // Count only on the transcript-owning host; runtime hosts stamp identity after parsing, while SSH walks supply counts.
@@ -185,9 +280,17 @@ export async function finalizeClaudeSessionParseState(
       options.signal
     )
   }
-  // A rename (custom-title) or Claude's generated name is the session's own; prompts and metadata are stand-ins.
   const titleKind = snapshot.accumulator.title || snapshot.generatedTitle ? 'named' : 'fallback'
-  return finalizeSession(snapshot.accumulator, platform, { ...options, titleKind })
+  const session = finalizeSession(snapshot.accumulator, platform, { ...options, titleKind })
+  return session
+    ? {
+        ...session,
+        conversationContent:
+          session.queuedMessageCount > 0 || session.subagentTranscriptCount > 0
+            ? 'present'
+            : snapshot.conversationContent
+      }
+    : null
 }
 
 export function createClaudeSessionResumeState(

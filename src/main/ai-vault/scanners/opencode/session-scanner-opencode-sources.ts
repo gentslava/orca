@@ -1,4 +1,5 @@
-import { basename, dirname, join } from 'node:path'
+import { isSelectedSessionFile } from '../../session-scanner-selection'
+import { dirname, join } from 'node:path'
 import type { AiVaultScanIssue } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import type { WslTranscriptFsError } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-error'
 import { resolveOpenCodeStorageDirectory } from '../../../opencode/accounts/opencode-data-directory'
@@ -9,7 +10,6 @@ import {
 import { recordSessionScanIssue, scanIssueTextFromError } from '../../parsing/session-scan-issues'
 import { discoverOpenCodeSessions } from './sqlite/session-scanner-opencode-sqlite-discovery'
 import { listOpenCode2SqliteSessionsViaWorker } from './reader-transport/session-scanner-opencode-sqlite-worker-spawn'
-import { isOpenCodeV2DatabaseName } from '../../../../shared/agent-session/lifecycle/provider-handles/opencode-database-name'
 import type { AiVaultScanOptions, SessionFileDiscovery } from '../../session-scanner-types'
 import { scopeWalksAgentFiles } from '../../scope/session-scope-cwd'
 
@@ -27,21 +27,25 @@ export function opencodeDiscoveries(
   return opencodeSources(options, wslHomeDirs, issues).flatMap((source) => {
     const { storageDir } = source
     const paths = source.dbPaths()
+    // Current releases share opencode.db with v1; the worker checks for v2 tables.
+    const opencode2Discovery = paths.then((dbPaths) =>
+      discoverOpenCode2Sessions(storageDir, dbPaths, limit, issues, options)
+    )
     return [
       paths.then((dbPaths) =>
         discoverOpenCodeSessions({
           storageDir,
-          dbPaths: dbPaths.filter((path) => !isOpenCodeV2DatabaseName(basename(path))),
+          dbPaths,
+          opencode2Discovery,
           limitPerAgent: limit,
           issues,
           scopePaths: options.scopePaths,
+          selectedSessionId: options.selectedSessionId,
+          statCache: options.statCache,
           signal: options.signal
         })
       ),
-      // Current releases share opencode.db with v1; the worker checks for v2 tables.
-      paths.then((dbPaths) =>
-        discoverOpenCode2Sessions(storageDir, dbPaths, limit, issues, options)
-      )
+      opencode2Discovery
     ]
   })
 }
@@ -100,6 +104,7 @@ async function discoverOpenCode2Sessions(
       limit,
       issues,
       scopePaths,
+      selectedSessionId: options.selectedSessionId,
       signal: options.signal
     }).then((candidates) => candidates.map((candidate) => candidate.file))
   const [files, scopeFiles] = await Promise.all([
@@ -110,6 +115,9 @@ async function discoverOpenCode2Sessions(
     agent: 'opencode2' as const,
     rootDir: storageDir,
     files,
+    selectedFiles: files.filter((file) =>
+      isSelectedSessionFile(options.selectedSessionId, 'opencode2', file.path)
+    ),
     ...(scopeFiles ? { scopeFiles } : {})
   }
 }
