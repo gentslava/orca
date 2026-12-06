@@ -20,7 +20,7 @@ import {
 } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
-import { NativeChatUsageLimitContinueSetting } from './NativeChatUsageLimitContinueSetting'
+import { NativeChatHostSwitchSetting } from './NativeChatHostSwitchSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { getChatBehaviorEntriesByKey, getChatBehaviorTitle } from './chat-behavior-search'
 import { getChatPermissionSearchEntry } from './chat-permission-search'
@@ -46,7 +46,6 @@ export function ChatBehaviorSetting({
   const t = useTranslate()
   const typedPermissions = useChatSettingsOwnPermissions()
   const query = useAppStore((state) => state.settingsSearchQuery)
-  // A host without the capability ignores the preference; the choice would do nothing.
   const hostQueuesMessages = useStructuredAgentSessionHostQueuesMessages(STRUCTURED_CHAT_HOST)
   const hostContinuesUsageLimits =
     useStructuredAgentSessionHostCapabilityState(
@@ -61,11 +60,14 @@ export function ChatBehaviorSetting({
     entries.resumeOnRestart,
     entries.idleStop,
     ...(hostContinuesUsageLimits ? [entries.autoContinueAfterUsageLimit] : []),
+    entries.idleCompaction,
     ...(hostQueuesMessages ? [entries.queueFollowUps] : []),
     entries.scrollToLatestOnSend,
     entries.markNewMessages,
     entries.linkPreviews,
     entries.composerSpellcheck,
+    entries.composerMarkdown,
+    entries.composerDetails,
     entries.promptSuggestions,
     entries.shellEnvironment
   ]
@@ -78,6 +80,8 @@ export function ChatBehaviorSetting({
   const markNewMessages = nativeChatMarksNewMessages(settings)
   const linkPreviewsEnabled = settings.nativeChatLinkPreviews !== false
   const composerSpellcheckEnabled = settings.nativeChatComposerSpellcheck !== false
+  const composerMarkdownEnabled = settings.nativeChatComposerMarkdown !== false
+  const composerDetailsShown = settings.nativeChatComposerDetails === true
   const promptSuggestions = nativeChatShowsPromptSuggestions(settings)
   return (
     <SettingsGroup id="chat-behavior" title={getChatBehaviorTitle(t)}>
@@ -126,14 +130,37 @@ export function ChatBehaviorSetting({
           forceVisible={forceVisible}
           className="max-w-none"
         >
-          <NativeChatUsageLimitContinueSetting
+          <NativeChatHostSwitchSetting
             settings={settings}
             hostScope={hostScope}
+            settingKey="nativeChatAutoContinueAfterUsageLimit"
             label={entries.autoContinueAfterUsageLimit.title}
             description={entries.autoContinueAfterUsageLimit.description}
+            ariaLabel={t(
+              'components.settings.nativeChat.usageLimitContinueToggleLabel',
+              'Toggle continuing chats when a usage limit resets'
+            )}
           />
         </SearchableSetting>
       ) : null}
+      <SearchableSetting
+        {...entries.idleCompaction}
+        id={entries.idleCompaction.targetSectionId}
+        forceVisible={forceVisible}
+        className="max-w-none"
+      >
+        <NativeChatHostSwitchSetting
+          settings={settings}
+          hostScope={hostScope}
+          settingKey="nativeChatIdleCompaction"
+          label={entries.idleCompaction.title}
+          description={entries.idleCompaction.description}
+          ariaLabel={t(
+            'components.settings.nativeChat.idleCompactionToggleLabel',
+            'Toggle compacting idle Claude chats'
+          )}
+        />
+      </SearchableSetting>
       {hostQueuesMessages ? (
         <SearchableSetting
           {...entries.queueFollowUps}
@@ -209,6 +236,32 @@ export function ChatBehaviorSetting({
           onChange={() =>
             updateSettings({ nativeChatComposerSpellcheck: !composerSpellcheckEnabled })
           }
+        />
+      </SearchableSetting>
+      <SearchableSetting
+        {...entries.composerMarkdown}
+        id={entries.composerMarkdown.targetSectionId}
+        forceVisible={forceVisible}
+        className="max-w-none"
+      >
+        <SettingsSwitchRow
+          label={entries.composerMarkdown.title}
+          description={entries.composerMarkdown.description}
+          checked={composerMarkdownEnabled}
+          ariaLabel={entries.composerMarkdown.title}
+          onChange={() => updateSettings({ nativeChatComposerMarkdown: !composerMarkdownEnabled })}
+        />
+      </SearchableSetting>
+      <SearchableSetting
+        {...entries.composerDetails}
+        id={entries.composerDetails.targetSectionId}
+        forceVisible={forceVisible}
+        className="max-w-none"
+      >
+        <SettingsSwitchRow
+          label={entries.composerDetails.title}
+          checked={composerDetailsShown}
+          onChange={() => updateSettings({ nativeChatComposerDetails: !composerDetailsShown })}
         />
       </SearchableSetting>
       <SearchableSetting

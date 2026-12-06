@@ -21,6 +21,7 @@ import type { PluginUpdateReviewNotices } from '../plugins/catalog/plugin-update
 import type { PluginMarketplaceService } from '../plugins/catalog/plugin-marketplace-service'
 import type { PluginMarketplaceInstaller } from '../plugins/catalog/plugin-marketplace-installer'
 import type { KeybindingService } from '../keybindings/keybinding-service'
+import type { DesktopPairingNotification } from '../../shared/remote-runtime/pairing/desktop-pairing-notification'
 import type { MobileRelayStatusDetail } from '../../shared/remote-runtime/relay/mobile-relay-status'
 import type { EmulatorBridge } from '../emulator/emulator-bridge'
 import type { createCodexSessionMigrationScheduler } from '../codex/history/backfill/codex-session-migration-scheduler'
@@ -28,6 +29,7 @@ import type { Store } from '../persistence/loading-store/store'
 import type { RendererShutdownCheckpointService } from './renderer-shutdown-checkpoint-service'
 import { ServeReadinessPublisher } from '../server/serve-readiness'
 import { beginProfileShutdownCheckpoint } from '../persistence/profile-shutdown-checkpoint'
+import type { UsageHistoryInvoker } from '../usage/usage-provider-facade'
 
 /** The desktop application core's services; composition fills the slots, shutdown retires them. */
 export class DesktopCore {
@@ -35,20 +37,25 @@ export class DesktopCore {
   usageWorktreeHistory: UsageWorktreeHistory | null = null
   claudeUsage: AutomationUsageClient | null = null
   codexUsage: AutomationUsageClient | null = null
+  /** The usage process's history methods, for the runtime's usage-history facade. */
+  invokeUsage: UsageHistoryInvoker | null = null
   codexAccounts: CodexAccountService | null = null
   codexRuntimeHome: CodexRuntimeHomeService | null = null
   codexSessionMigration: ReturnType<typeof createCodexSessionMigrationScheduler> | null = null
   claudeAccounts: ClaudeAccountService | null = null
   claudeRuntimeAuth: ClaudeRuntimeAuthService | null = null
   orcaAccount: OrcaAccountService | null = null
+  stopTeamPolicyRefresh: (() => void) | null = null
   runtime: OrcaRuntimeService | null = null
   rateLimits: RateLimitService | null = null
   runtimeRpc: OrcaRuntimeRpcServer | null = null
+  installRemoteManagedAgentHooks?: () => void
   readonly serveReadinessPublisher = new ServeReadinessPublisher()
   relayHost: RelayHost | null = null
   desktopPushService: DesktopPushService | null = null
   desktopRelayStatus: MobileRelayStatusDetail = { status: 'offline' }
   pendingUnpairedDeviceAuthFailure = false
+  pendingDesktopPairingNotifications: DesktopPairingNotification[] = []
   starNag: StarNagService | null = null
   uninstallRepoMaintenanceIdleGate: (() => Promise<void>) | null = null
   uninstallHookStatusRepublish: (() => void) | null = null
@@ -56,12 +63,19 @@ export class DesktopCore {
   watcherShutdownDone = false
   automations: AutomationService | null = null
   pluginService: PluginService | null = null
+  stopTeamPluginPolicy: (() => void) | null = null
   pluginKillListService: PluginKillListService | null = null
   pluginInstallStatsService: PluginInstallStatsService | null = null
   pluginMarketplaceService: PluginMarketplaceService | null = null
   pluginMarketplaceInstaller: PluginMarketplaceInstaller | null = null
-  pluginAutoUpdater: PluginAutoUpdater | null = null
-  pluginUpdateReviewNotices: PluginUpdateReviewNotices | null = null
+  ensurePluginMarketplaceServices:
+    | (() => Promise<{
+        marketplace: PluginMarketplaceService
+        installer: PluginMarketplaceInstaller
+      }>)
+    | null = null
+  pluginAutoUpdater: Pick<PluginAutoUpdater, 'getState' | 'dispose'> | null = null
+  pluginUpdateReviewNotices: Pick<PluginUpdateReviewNotices, 'take'> | null = null
   keybindings: KeybindingService | null = null
   emulatorBridge: EmulatorBridge | null = null
   skillTransactionRecovery: Promise<unknown> = Promise.resolve()
