@@ -74,7 +74,6 @@ export function useWorktreeGitStatusObservation(
   const setUpstreamStatus = useAppStore((s) => s.setUpstreamStatus)
   const openFiles = useAppStore((s) => (owner ? NO_OWNER_FILES : s.openFiles))
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
-  const rightSidebarTab = useAppStore((s) => s.rightSidebarTab)
   const rightSidebarExplorerView = useAppStore(getExplorerTreeView)
   const pollingAllowed = useAppStore((s) =>
     owner
@@ -83,7 +82,7 @@ export function useWorktreeGitStatusObservation(
           activeWorktreeId,
           worktreePath: activeWorktree?.path ?? null,
           rightSidebarOpen: s.rightSidebarOpen,
-          rightSidebarTab: s.rightSidebarTab,
+          rightSidebarTab: s.rightSidebarEffectiveTab ?? s.rightSidebarTab,
           rightSidebarExplorerView: getExplorerTreeView(s),
           openFiles: s.openFiles
         })
@@ -95,7 +94,7 @@ export function useWorktreeGitStatusObservation(
           activeWorktreeId,
           worktreePath: activeWorktree?.path ?? null,
           rightSidebarOpen: s.rightSidebarOpen,
-          rightSidebarTab: s.rightSidebarTab,
+          rightSidebarTab: s.rightSidebarEffectiveTab ?? s.rightSidebarTab,
           rightSidebarExplorerView: getExplorerTreeView(s),
           openFiles: s.openFiles
         })
@@ -304,9 +303,9 @@ export function useWorktreeGitStatusObservation(
     gitStatusHugeByWorktree: activeWorktreeId ? { [activeWorktreeId]: huge } : {},
     isConnectionReady: () => isActiveConnectionReady,
     openFiles,
+    ownerScoped: owner !== null,
     rightSidebarExplorerView,
     rightSidebarOpen,
-    rightSidebarTab,
     worktreePath
   })
 

@@ -1,13 +1,10 @@
+import { formatFileLinkLocation } from '../../../../../src/shared/file-links/file-link-location'
 import { routeNativeChatHref } from '../../../../../src/shared/native-chat/file-access/native-chat-href-routing'
 
 export type MarkdownHrefRoute =
   | { kind: 'web'; url: string }
   | { kind: 'file'; pathText: string; pathKind?: 'literal' }
   | { kind: 'none' }
-
-function withLineSuffix(pathText: string, line: number | null): string {
-  return line === null ? pathText : `${pathText}:${line}`
-}
 
 export function routeMarkdownHref(href: string): MarkdownHrefRoute {
   const route = routeNativeChatHref(href)
@@ -16,7 +13,7 @@ export function routeMarkdownHref(href: string): MarkdownHrefRoute {
   }
   return {
     kind: 'file',
-    pathText: withLineSuffix(route.pathText, route.line),
+    pathText: formatFileLinkLocation(route),
     ...(route.pathKind ? { pathKind: route.pathKind } : {})
   }
 }
