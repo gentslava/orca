@@ -1,19 +1,19 @@
 // Which live workspace owns a saved session's cwd, on the host that recorded it; shared by desktop and mobile.
 
-import { parseWslUncPath } from '../../wsl-paths'
+import { createNormalizedAiVaultScopeCwdMatcher } from '../scanning/ai-vault-scope-cwd-match'
+import { parseWslUncPath } from '../../file-access/wsl-paths'
 import { splitWorktreeIdForFilesystem } from '../../worktree/id'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId,
   type ExecutionHostId
-} from '../../execution-host'
+} from '../../execution-host/execution-host'
 import {
-  createNormalizedPathInsideOrEqualMatcher,
   isRuntimePathAbsolute,
   normalizeRuntimePathForComparison,
   normalizeRuntimePathSeparators
-} from '../../cross-platform-path'
+} from '../../file-access/cross-platform-path'
 import type { AiVaultSession } from '../contracts/ai-vault-types'
 import type { Worktree } from '../../worktree/types'
 import { matchAiVaultSessionCwdCandidates } from '../scanning/ai-vault-session-cwd-candidates'
@@ -47,7 +47,7 @@ type WorktreeCandidate = {
   status: Exclude<AiVaultSessionWorktreeStatus, 'current'>
   source: 'current-path' | 'prior-path'
   // Precomputed so a 500-session scan doesn't re-normalize ~500 roots per session.
-  ownsNormalizedCwd: (normalizedCwd: string) => boolean
+  ownsNormalizedCwd: ReturnType<typeof createNormalizedAiVaultScopeCwdMatcher>
   normalizedPathLength: number
   normalizedPath: string
 }
@@ -92,6 +92,8 @@ function resolveWorktreeInfoFromCandidates(
   const recorded = hostCandidates.find(
     (candidate) =>
       candidate.worktree.id === session.structuredSession?.workspaceId &&
+      candidate.hostId === sessionHostId &&
+      candidate.source === 'current-path' &&
       !candidate.worktree.isArchived
   )
   if (recorded) {
@@ -267,7 +269,7 @@ function makeWorktreeCandidates(
     hostId,
     status: worktree.isArchived ? 'archived' : 'active',
     source,
-    ownsNormalizedCwd: createNormalizedPathInsideOrEqualMatcher(cwdPath),
+    ownsNormalizedCwd: createNormalizedAiVaultScopeCwdMatcher([path]),
     normalizedPath: normalizeRuntimePathForComparison(cwdPath),
     normalizedPathLength: normalizeRuntimePathForComparison(path).length
   }))

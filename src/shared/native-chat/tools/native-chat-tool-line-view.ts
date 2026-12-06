@@ -1,14 +1,16 @@
-import { agentJournalToolCallLifecycle } from '../../agent-journal-tool-call-lifecycle'
+import { agentJournalToolCallLifecycle } from '../../agent-session/journal/agent-journal-tool-call-lifecycle'
 import {
   isToolCallBlock,
   type NativeChatToolCallBlock,
   type NativeChatToolResultBlock
 } from '../native-chat-types'
+import { diffFromToolCall, type NativeChatDiffLine } from './native-chat-diff'
 import { toolWebSearchResults, type NativeChatWebSearchResult } from './native-chat-tool-identity'
 import {
   nativeChatToolLineLabel,
   type NativeChatToolLineLabel
 } from './native-chat-tool-line-label'
+import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 
 export type NativeChatToolLineView = {
   call: NativeChatToolCallBlock | undefined
@@ -37,6 +39,29 @@ export function nativeChatToolLineView(
   const failed = lifecycle === 'failed' || (lifecycle !== 'interrupted' && result?.isError === true)
   const results = call ? toolWebSearchResults(call.webSearchResults) : NO_SEARCH_RESULTS
   const hasDetail = call !== undefined || body !== undefined
-  const resultPreview = call ? '' : (body?.output.split('\n')[0]?.slice(0, 80) ?? '')
+  let resultPreview = ''
+  if (!call && body) {
+    const firstLine = body.output.trimStart().split('\n')[0]
+    resultPreview = firstLine ? sliceAtCodeUnitLimit(firstLine, 80) : ''
+  }
+
   return { call, label, body, resultPreview, failed, results, hasDetail }
+}
+
+export type NativeChatToolCallInputView = {
+  diff: NativeChatDiffLine[] | null
+  /** The command to draw highlighted, when it is the whole input. */
+  command: string | null
+  /** False when the diff or the command already is the input. */
+  showsBody: boolean
+}
+
+/** Derived on open, so collapsed rows do no diff work. */
+export function nativeChatToolCallInputView(
+  call: NativeChatToolCallBlock,
+  label: NativeChatToolLineLabel | null
+): NativeChatToolCallInputView {
+  const diff = diffFromToolCall(call.name, call.input)
+  const command = diff ? null : (label?.commandDetail ?? null)
+  return { diff, command, showsBody: diff === null && command === null }
 }

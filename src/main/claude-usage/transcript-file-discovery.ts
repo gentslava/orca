@@ -1,8 +1,13 @@
-import { claudeProfileHistoryDirs } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
+import {
+  claudeProfileHistoryDirs,
+  claudeAccountHistoryRoots
+} from '../claude-accounts/profiles/routing/claude-profile-installed-router'
+import { isDirectory } from '../claude-accounts/profiles/claude-profile-homes'
+import type { UsageAccountRoot } from '../usage/usage-account-attribution'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { readdir } from 'node:fs/promises'
-import { isDefinitiveAbsence } from '../../shared/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 
 const CLAUDE_PROJECTS_DIR = join(homedir(), '.claude', 'projects')
 const CLAUDE_TRANSCRIPTS_DIR = join(homedir(), '.claude', 'transcripts')
@@ -40,6 +45,15 @@ function appendDiscoveredFiles(target: string[], source: readonly string[]): voi
 /** Resolved by the host process: a scan worker has no account router of its own. */
 export function claudeProfileTranscriptDirs(): string[] {
   return [...claudeProfileHistoryDirs('projects'), ...claudeProfileHistoryDirs('transcripts')]
+}
+
+export function claudeProfileTranscriptSources(): UsageAccountRoot[] {
+  return claudeAccountHistoryRoots().flatMap((root) =>
+    ['projects', 'transcripts'].flatMap((surface) => {
+      const path = join(root.path, surface)
+      return isDirectory(path) ? [{ path, accountId: root.accountId }] : []
+    })
+  )
 }
 
 export async function listClaudeTranscriptFiles(

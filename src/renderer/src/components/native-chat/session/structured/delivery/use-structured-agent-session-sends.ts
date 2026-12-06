@@ -3,12 +3,13 @@ import type {
   StructuredAgentSessionAttachment
 } from '../../../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
-import { AGENT_SESSION_SEND_SKILLS_RUNTIME_CAPABILITY } from '../../../../../../../shared/agent-session/agent-session-create-capabilities'
+import { AGENT_SESSION_SEND_SKILLS_RUNTIME_CAPABILITY } from '../../../../../../../shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
+import { AGENT_SESSION_STEER_DRAFT_RUNTIME_CAPABILITY } from '../../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import type { StructuredAgentSessionSendRequest } from './structured-agent-session-send-slot'
 import { useCallback, useEffect, useEffectEvent, useSyncExternalStore } from 'react'
 import type { AgentJournalCursor } from '../../../../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalSubmission } from '../../../../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { RuntimeClientTarget } from '../../../../../../../shared/runtime-client-target'
+import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   structuredAgentSessionQueueRequest,
   type StructuredAgentSessionQueueDelivery
@@ -27,6 +28,7 @@ import {
 import { noteStructuredAgentSessionFence } from './structured-agent-session-send-attempt'
 import { recoverLegacyStructuredAgentSessionOutbox } from './structured-agent-session-legacy-outbox'
 import { pendingSendsOutsideQueuedCards } from '../../../queue/structured-agent-session-sending-queued-cards'
+import { useNativeChatPaneLifetimeEffect } from '../../../pane/ownership/native-chat-pane-lifetime'
 
 /** The open chat's view of its sends: they live in the sender, which works without this view. */
 export function useStructuredAgentSessionSends(args: {
@@ -44,13 +46,19 @@ export function useStructuredAgentSessionSends(args: {
   /** The chat reads Stopping: a send made now is drawn after the turn being stopped. */
   stopping?: boolean
   /** The composer's model and effort each send carries; undefined to a host that takes none. */
-  sendSelection?: () => Pick<StructuredAgentSessionSendControl, 'options' | 'selection'>
+  sendSelection?: () => Pick<
+    StructuredAgentSessionSendControl,
+    'options' | 'selection' | 'optionsAgent'
+  > | undefined
+  /** A model write the next message must wait for. */
+  isModelWritePending?: () => boolean
   sendOptions?: () => Readonly<Record<string, string>> | undefined
 }) {
   const {
     cursor,
     fence,
     historyLoaded,
+    isModelWritePending,
     isWorking = false,
     queue,
     queuedMessageIds,
@@ -67,10 +75,16 @@ export function useStructuredAgentSessionSends(args: {
       target,
       AGENT_SESSION_SEND_SKILLS_RUNTIME_CAPABILITY
     ) === 'supported'
+  const steerCapability = useStructuredAgentSessionHostCapabilityState(
+    target,
+    AGENT_SESSION_STEER_DRAFT_RUNTIME_CAPABILITY
+  )
   const subscribe = useCallback(
     (listener: () => void) => subscribeToStructuredAgentSessionPendingSends(sessionId, listener),
     [sessionId]
   )
+  // Retain recorded echoes until history catches up, including while Activity disconnects the view.
+  useNativeChatPaneLifetimeEffect(useCallback(() => subscribe(() => {}), [subscribe]))
   const pending = useSyncExternalStore(subscribe, () =>
     getStructuredAgentSessionPendingSends(sessionId)
   )
@@ -113,8 +127,27 @@ export function useStructuredAgentSessionSends(args: {
       if (!text.trim() && attachments.length === 0) {
         return false
       }
-      const delivery = structuredAgentSessionQueueRequest(queue, request?.alternate)
-      const captured = sendSelection?.() ?? { options: sendOptions?.() }
+      if (isModelWritePending?.()) {
+        return false
+      }
+      if (request?.delivery === 'queue-if-active' && queue.capability !== 'supported') {
+        return false
+      }
+      if (request?.delivery === 'immediate' && steerCapability !== 'supported') {
+        return false
+      }
+      const delivery =
+        request?.delivery === 'immediate'
+          ? undefined
+          : (request?.delivery ?? structuredAgentSessionQueueRequest(queue, request?.alternate))
+      const sendsTargetSelection = Boolean(request?.targetSelection && (!isWorking || delivery))
+      const steers =
+        request?.delivery === 'immediate' ||
+        (!delivery && isWorking && steerCapability === 'supported')
+      const captured = sendSelection ? sendSelection() : { options: sendOptions?.() }
+      if (captured === undefined) {
+        return false
+      }
       const sent = sendStructuredAgentSessionMessage({
         sessionId,
         target,
@@ -122,11 +155,14 @@ export function useStructuredAgentSessionSends(args: {
         text,
         attachments,
         ...(request?.prepareAttachments ? { prepareAttachments: request.prepareAttachments } : {}),
+        ...(steers ? { steer: true as const } : {}),
         ...(request?.callerKeepsText ? { callerKeepsText: request.callerKeepsText } : {}),
+        ...(request?.replyCustody ? { replyCustody: request.replyCustody } : {}),
         ...(request?.usageLimitContinuationOfTurnItemId
           ? { usageLimitContinuationOfTurnItemId: request.usageLimitContinuationOfTurnItemId }
           : {}),
         ...(delivery ? { delivery } : {}),
+        ...(sendsTargetSelection ? { targetSelection: request?.targetSelection } : {}),
         ...captured,
         ...(takesSkills && request?.skills?.length ? { skills: request.skills } : {}),
         ...(stopping ? { sentWhileStopping: true as const } : {})
@@ -147,12 +183,14 @@ export function useStructuredAgentSessionSends(args: {
         : true
     },
     [
+      isModelWritePending,
       isWorking,
       queue,
       queuedMessageIds,
       sendSelection,
       sendOptions,
       sessionId,
+      steerCapability,
       stopping,
       takesSkills,
       target
@@ -161,6 +199,7 @@ export function useStructuredAgentSessionSends(args: {
 
   return {
     pending,
+    steerCapability,
     /** A write such as a /clear keeps every send out meanwhile. */
     held,
     /** Why the last message came back to the composer, until the next send. */

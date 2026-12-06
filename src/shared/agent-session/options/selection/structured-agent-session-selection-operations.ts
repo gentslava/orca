@@ -42,6 +42,7 @@ export function createStructuredSessionSelectionController(
   let sequence = 0
   let revision = 0
   let adopted = 0
+  let modelDefault = false
   const inFlight = new Set<Promise<SelectionOutcome>>()
   const operations = new Map<number, SelectionOperation>()
   const latest = new Map<string, number>()
@@ -86,6 +87,9 @@ export function createStructuredSessionSelectionController(
       terminalRevision = revision + 1
     }
     if (outcome.kind === 'accepted') {
+      if (operation.key === 'model') {
+        modelDefault = false
+      }
       const model =
         operation.key === 'model' ? (outcome.options.model ?? operation.model) : operation.model
       const value = decodeStructuredAgentSessionOptionValue(
@@ -100,7 +104,7 @@ export function createStructuredSessionSelectionController(
         (remembered.get(key) ?? 0) < operation.identity
       ) {
         remembered.set(key, operation.identity)
-        const adopt = adopted <= operation.identity
+        const adopt = adopted <= operation.identity && !modelDefault
         adopted = Math.max(adopted, operation.identity)
         try {
           remember([
@@ -143,6 +147,9 @@ export function createStructuredSessionSelectionController(
     return request
   }
   return {
+    setModelDefault: (selected: boolean) => {
+      modelDefault = selected
+    },
     subscribe: (listener: () => void) => {
       listeners.add(listener)
       return () => {
@@ -181,7 +188,11 @@ export function createStructuredSessionSelectionController(
           settle(previous, { kind: 'superseded' })
         }
       }
-      const reply = Promise.withResolvers<SelectionOutcome>()
+      // Not Promise.withResolvers: the phone's WebKit before iOS 17.4 lacks it.
+      let resolve: (outcome: SelectionOutcome) => void = () => {}
+      const result = new Promise<SelectionOutcome>((resolveResult) => {
+        resolve = resolveResult
+      })
       const operation: SelectionOperation = {
         identity: ++sequence,
         key,
@@ -189,8 +200,8 @@ export function createStructuredSessionSelectionController(
         model: key === 'model' ? value : model,
         ...(adoptsModel === false && key !== 'model' ? { adoptsModel } : {}),
         transmitted: false,
-        result: reply.promise,
-        resolve: reply.resolve
+        result,
+        resolve
       }
       operation.previousPending = pendingTail
       if (pendingTail) {
