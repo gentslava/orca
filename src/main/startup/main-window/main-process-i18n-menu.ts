@@ -5,12 +5,19 @@ import {
   rebuildAppMenu,
   getNextDefaultOnAppearanceSettingValue
 } from '../../menu/register-app-menu'
-import { zoomDashboardPopoutIfFocused } from '../../window/dashboard-popout-window'
-import { zoomWorkspaceSpaceWindowIfFocused } from '../../window/workspace-space-window'
+import {
+  isDashboardPopoutRenderer,
+  zoomDashboardPopoutIfFocused
+} from '../../window/dashboard-popout-window'
+import {
+  isWorkspaceSpaceWindowRenderer,
+  zoomWorkspaceSpaceWindowIfFocused
+} from '../../window/workspace-space-window'
 import { recordCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/crash-breadcrumb-store'
 import { mainProcessState as state } from '../main-process-state'
 import {
   getAppMenuQuitHandlers,
+  quitFromUserCommand,
   openSettingsFromSystemMenu,
   runUserInitiatedUpdateCheck,
   sendOpenCrashReport,
@@ -20,6 +27,8 @@ import {
 } from './main-window-actions'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
+import { installDesktopHoldQuit } from '../../window/desktop-hold-quit'
+import { isTrustedUIRenderer } from '../../ipc/ui'
 
 export async function initializeMainProcessI18nAndMenu(): Promise<void> {
   const store = state.store
@@ -28,9 +37,26 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
   }
   await setMainUiLanguage(store.getSettings().uiLanguage)
   logStartupMilestone('i18n-ready')
+  installDesktopHoldQuit({
+    settings: store,
+    isActivityOwner: isTrustedUIRenderer,
+    isLocalWorkActive: () => (state.agentAwakeService?.getWorkingAgentCount() ?? 0) > 0,
+    getKeybindings: () => state.core.keybindings?.getOverrides(),
+    isUIRenderer: (sender) =>
+      isTrustedUIRenderer(sender) ||
+      isDashboardPopoutRenderer(sender) ||
+      isWorkspaceSpaceWindowRenderer(sender),
+    quit: quitFromUserCommand,
+    rebuildMenu: rebuildAppMenu
+  })
   registerAppMenu({
     appMenuLabel: state.devInstanceIdentity?.name ?? app.name,
     ...getAppMenuQuitHandlers(),
+    holdQuitShortcut: {
+      isEnabled: () =>
+        process.platform === 'darwin' && store.getSettings().holdQuitWhileAgentsWork === true,
+      quit: quitFromUserCommand
+    },
     onCheckForUpdates: (options) => {
       runUserInitiatedUpdateCheck(options)
     },
@@ -43,7 +69,8 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
     onOpenSettings: openSettingsFromSystemMenu,
     onOpenWorktreePalette: (targetWindow) =>
       sendOpenWorktreePalette(targetWindow instanceof BrowserWindow ? targetWindow : null),
-    toggleFocusedPageDevTools: (focused) => browserManager.toggleDevToolsOfFocusedPage(focused),
+    toggleFocusedPageDevTools: (focused, window) =>
+      browserManager.toggleDevToolsOfFocusedPage(focused, window),
     onOpenSetupGuide: (targetWindow) => {
       recordCrashBreadcrumb('setup_guide_opened')
       sendOpenSetupGuide(targetWindow instanceof BrowserWindow ? targetWindow : null)
@@ -82,8 +109,11 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
         return
       }
       const current = store.getSettings()
-      // Missing default-on values must toggle from visible to hidden.
-      const next = getNextDefaultOnAppearanceSettingValue(current[key])
+      // Missing default-on values must toggle from visible to hidden; the Mobile item is default-off.
+      const next =
+        key === 'showMobileButton'
+          ? current.showMobileButton !== true
+          : getNextDefaultOnAppearanceSettingValue(current[key])
       store.updateSettings({ [key]: next }, { notifyListeners: true })
       rebuildAppMenu()
     },
@@ -93,7 +123,7 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
       return {
         showTasksButton: settings.showTasksButton !== false,
         showAutomationsButton: settings.showAutomationsButton !== false,
-        showMobileButton: settings.showMobileButton !== false,
+        showMobileButton: settings.showMobileButton === true,
         showTitlebarAppName: settings.showTitlebarAppName !== false,
         statusBarVisible: ui.statusBarVisible !== false
       }

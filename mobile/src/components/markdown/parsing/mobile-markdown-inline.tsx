@@ -15,7 +15,7 @@ import { MobileMarkdownMath } from '../math/MobileMarkdownMath'
 
 export type MarkdownInlineContext = {
   // File targets call this when viewer exists; omit to keep paths plain.
-  onOpenFile?: (pathText: string) => void
+  onOpenFile?: (pathText: string, pathKind?: 'literal') => void
   // Web links other than mail go here; the screen decides where they open.
   onOpenLink: (url: string) => void
   /** Host-confirmed paths are already links in the tree; draw no others. */
@@ -46,7 +46,11 @@ export function openMarkdownHref(
     return
   }
   if (route.kind === 'file' && ctx.onOpenFile) {
-    ctx.onOpenFile(route.pathText)
+    if (route.pathKind) {
+      ctx.onOpenFile(route.pathText, route.pathKind)
+    } else {
+      ctx.onOpenFile(route.pathText)
+    }
   }
 }
 
@@ -168,7 +172,12 @@ function renderPhrasing(
         node.tag === 'kbd'
           ? [ctx.styles.inlineCode, ctx.styles.kbd, ctx.tone.inlineCode]
           : node.tag === 'sup' || node.tag === 'sub'
-            ? [ctx.styles[node.tag], ctx.textScale !== 1 ? { fontSize: 10 * ctx.textScale } : null]
+            ? [
+                ctx.styles[node.tag],
+                ctx.textScale !== 1
+                  ? { fontSize: ctx.styles[node.tag].fontSize * ctx.textScale }
+                  : null
+              ]
             : node.tag === 'ins'
               ? ctx.styles.ins
               : null
@@ -200,7 +209,7 @@ function renderPhrasing(
           style={[
             outer,
             ctx.styles.sup,
-            ctx.textScale !== 1 ? { fontSize: 10 * ctx.textScale } : null,
+            ctx.textScale !== 1 ? { fontSize: ctx.styles.sup.fontSize * ctx.textScale } : null,
             ctx.styles.footnoteReference,
             ctx.tone.link
           ]}
