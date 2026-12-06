@@ -1,0 +1,976 @@
+diff --git a/config/electron-builder.config.cjs b/config/electron-builder.config.cjs
+index 5439b11972..8c4a6a7088 100644
+--- a/config/electron-builder.config.cjs
++++ b/config/electron-builder.config.cjs
+@@ -126,9 +126,22 @@ const isWinHourly = process.env.ORCA_WIN_HOURLY === '1'
+ const isWinAdhoc = process.env.ORCA_WIN_ADHOC === '1'
+ const isWinDevChannel = isWinHourly || isWinAdhoc
+ const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
++const forkMacTeamId = process.env.ORCA_FORK_MAC_TEAM_ID
++if (
++  forkMacTeamId &&
++  (!isMacRelease ||
++    !/^[A-Z0-9]{10}$/.test(forkMacTeamId) ||
++    !/[.-]signed\.local\.forkpreview\.\d+\.[0-9a-f]{12}$/.test(
++      process.env.ORCA_LOCAL_BUILD_VERSION ?? ''
++    ))
++) {
++  throw new Error('Signed fork packaging requires a Developer ID team and a pinned fork version')
++}
+ const isLinuxArm64Release = process.env.ORCA_LINUX_ARM64_RELEASE === '1'
+ const localBuildVersion =
+-  isMacRelease || isWinDevChannel ? undefined : process.env.ORCA_LOCAL_BUILD_VERSION
++  (isMacRelease && !forkMacTeamId) || isWinDevChannel
++    ? undefined
++    : process.env.ORCA_LOCAL_BUILD_VERSION
+ const isHourlyChannel = isMacHourly || isWinHourly
+ const isAdhocChannel = isMacAdhoc || isWinAdhoc
+ const devChannelBuildVersion = isHourlyChannel
+@@ -274,7 +287,7 @@ const macUsageDescriptions = {
+   ...MACOS_FOLDER_USAGE_DESCRIPTIONS
+ }
+ // Developer ID team that signs every release-channel mac build.
+-const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
++const ORCA_MAC_TEAM_ID = forkMacTeamId ?? '6CX3WHS9HZ'
+ 
+ /** @type {import('electron-builder').Configuration} */
+ module.exports = {
+@@ -505,6 +518,12 @@ module.exports = {
+         context.packager.appInfo.id
+       )
+       const architecture = macSliceArch(context.arch, 'local-build compatibility')
++      if (forkMacTeamId) {
++        if (architecture !== 'arm64') {
++          throw new Error('The fork update channel requires the macOS ARM64 package')
++        }
++        writeFileSync(join(resourcesDir, 'orca-fork-macos-update-channel'), 'gentslava/orca\n')
++      }
+       const schedulingAddon = buildMacShipItScheduling(resourcesDir, architecture)
+       await signMacStandaloneHelper(schedulingAddon, 'ShipIt scheduling', context.packager)
+       const menuDeadKeyAddon = buildMacNativeAddon(
+@@ -906,14 +925,19 @@ module.exports = {
+   // Dual-arch builds need target node-pty rebuilds or Intel Macs get arm64 binaries and posix_spawnp failure.
+   // beforeBuild performs targeted rebuild then returns false to skip optional cpu-features.
+   npmRebuild: true,
+-  publish: {
+-    provider: 'github',
+-    owner: 'stablyai',
+-    repo: devChannelRepo ?? 'orca',
+-    // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
+-    releaseType: devChannelRepo ? 'prerelease' : 'draft',
+-    ...getWindowsUpdateChannelPublishOptions()
+-  }
++  publish: forkMacTeamId
++    ? {
++        provider: 'generic',
++        url: 'https://github.com/gentslava/orca/releases'
++      }
++    : {
++        provider: 'github',
++        owner: 'stablyai',
++        repo: devChannelRepo ?? 'orca',
++        // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
++        releaseType: devChannelRepo ? 'prerelease' : 'draft',
++        ...getWindowsUpdateChannelPublishOptions()
++      }
+ }
+ 
+ // Stamp the effective channel version where node-mode CLI code can read it.
+diff --git a/src/main/updater/lifecycle/updater-fork-preview-guard.ts b/src/main/updater/lifecycle/updater-fork-preview-guard.ts
+index b67fea2542..9ed1e8afca 100644
+--- a/src/main/updater/lifecycle/updater-fork-preview-guard.ts
++++ b/src/main/updater/lifecycle/updater-fork-preview-guard.ts
+@@ -1,17 +1,156 @@
+ import { app } from 'electron'
++import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
++import { updateDelayDaysToMs } from '../../../shared/updater/update-delay'
++import {
++  applyReleaseDelay,
++  toDelayedUpdate,
++  type DatedReleaseTag
++} from '../releases/updater-release-delay'
++import {
++  fetchForkMacReleases,
++  forkMacDmg,
++  isForkMacBuild,
++  forkReleaseDownloadUrl,
++  forkReleasePage,
++  isForkMacUpdateBuild,
++  isPersonalForkBuild
++} from '../releases/updater-fork-release-feed'
+ import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
+ import type { UpdateCheckOptions, UpdateStatus } from '../../../shared/updater/update-status-types'
+ import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
+ import { UpdaterDownloadInstall } from './updater-download-install'
+-import type { UpdateInstallTrigger } from './updater-state'
+-
+-function isForkPreviewBuild(): boolean {
+-  return /(?:-|\.)local\.forkpreview\.\d+\.[0-9a-f]{1,12}$/.test(app.getVersion())
+-}
++import { AUTO_UPDATE_CHECK_INTERVAL_MS, type UpdateInstallTrigger } from './updater-state'
++import type { UpdateCheckVariant } from './updater-types'
+ 
+ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
++  private forkReleaseUrl: string | undefined
++
++  protected usesForkPreviewDownload(): boolean {
++    return isForkMacBuild() && !isForkMacUpdateBuild()
++  }
++
++  private async findForkRelease(
++    attempt: number | null,
++    requireSigned: boolean,
++    ignoreDelay: boolean
++  ): Promise<DatedReleaseTag | undefined> {
++    const version = app.getVersion()
++    const delayDays = ignoreDelay ? 0 : (this.getUpdateDelayDays?.() ?? 0)
++    const releases = await fetchForkMacReleases(version, requireSigned)
++    if (attempt === null || !this.isActiveUpdateCheckAttempt(attempt)) {
++      return undefined
++    }
++    const { eligible, releaseDelay } =
++      delayDays > 0
++        ? applyReleaseDelay(releases, releases, version, updateDelayDaysToMs(delayDays), Date.now())
++        : { eligible: releases, releaseDelay: null }
++    this.delayedUpdate = toDelayedUpdate(releaseDelay?.heldRelease, delayDays)
++    return eligible[0]
++  }
++
++  protected override runBackgroundUpdateCheck(nudgeId?: string | null): boolean {
++    return this.usesForkPreviewDownload()
++      ? this.areBackgroundUpdateChecksEnabled() && this.checkForkPreview(false)
++      : super.runBackgroundUpdateCheck(nudgeId)
++  }
++
++  protected override async checkForUpdateNudge(): Promise<void> {
++    if (!isForkMacBuild()) {
++      await super.checkForUpdateNudge()
++    }
++  }
++
++  protected override scheduleUpdateNudgeCheck(): void {
++    if (!isForkMacBuild()) {
++      super.scheduleUpdateNudgeCheck()
++    }
++  }
++
++  private checkForkPreview(userInitiated: boolean, ignoreDelay = false): boolean {
++    if (this.isTeamUpdatesDisabled()) {
++      if (userInitiated) {
++        this.sendStatus({
++          state: 'error',
++          ...updaterCodedMessage('teamUpdatePolicy'),
++          userInitiated: true
++        })
++      }
++      return false
++    }
++    if (userInitiated) {
++      this.userInitiatedCheck = true
++    }
++    if (this.currentStatus.state === 'checking') {
++      if (userInitiated) {
++        this.sendStatus({ state: 'checking', userInitiated: true })
++      }
++      return false
++    }
++    const attempt = this.beginUpdateCheckAttempt()
++    this.sendStatus({ state: 'checking', userInitiated })
++    void this.findForkRelease(attempt, false, ignoreDelay)
++      .then((release) => {
++        if (!this.isActiveUpdateCheckAttempt(attempt)) {
++          return
++        }
++        if (this.isTeamUpdatesDisabled()) {
++          this.userInitiatedCheck = false
++          this.finishActiveUpdateCheckAttempt()
++          this.sendStatus({ state: 'not-available', userInitiated })
++          return
++        }
++        this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
++        if (!release) {
++          this.settleHeldUpdateCheck(attempt)
++          return
++        }
++        this.userInitiatedCheck = false
++        this.recordCompletedUpdateCheck()
++        this.sendSettledCheckStatus({
++          state: 'available',
++          version: release.version,
++          releaseUrl: forkReleasePage(release.tag),
++          manualDownloadUrl: `${forkReleaseDownloadUrl(release.tag)}/${forkMacDmg}`,
++          changelog: null
++        })
++      })
++      .catch((error: unknown) => {
++        if (this.isActiveUpdateCheckAttempt(attempt)) {
++          const wasUserInitiated = this.userInitiatedCheck
++          this.userInitiatedCheck = false
++          void this.sendCheckFailureStatus(String(error), wasUserInitiated, 'promise', error)
++        }
++      })
++    return true
++  }
++
++  protected override async pinDefaultReleaseFeed(
++    variant: UpdateCheckVariant = 'default'
++  ): Promise<'ready' | 'not-available'> {
++    if (!isForkMacUpdateBuild()) {
++      return super.pinDefaultReleaseFeed(variant)
++    }
++    const ignoreDelay = this.ignoreUpdateDelayOnce
++    this.ignoreUpdateDelayOnce = false
++    const release = await this.findForkRelease(this.activeUpdateCheckAttemptId, true, ignoreDelay)
++    if (!release) {
++      return 'not-available'
++    }
++    const updater = this.getAutoUpdater()
++    updater.allowDowngrade = false
++    updater.allowPrerelease = true
++    updater.disableDifferentialDownload = true
++    updater.setFeedURL({ provider: 'generic', url: forkReleaseDownloadUrl(release.tag) })
++    this.forkReleaseUrl = forkReleasePage(release.tag)
++    return 'ready'
++  }
++
++  protected override getKnownReleaseUrl(): string | undefined {
++    return this.forkReleaseUrl ?? super.getKnownReleaseUrl()
++  }
++
+   protected rejectForkPreviewUpdate(userInitiated = false): boolean {
+-    if (!isForkPreviewBuild()) {
++    if (!isPersonalForkBuild() || isForkMacUpdateBuild()) {
+       return false
+     }
+     this.sendStatus({ state: 'not-available', userInitiated })
+@@ -19,49 +158,59 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
+   }
+ 
+   checkForUpdates(): void {
+-    if (this.rejectForkPreviewUpdate()) {
++    if (!this.usesForkPreviewDownload() && this.rejectForkPreviewUpdate()) {
+       return
+     }
+     this.checkForUpdatesInBackground()
+   }
+ 
+   checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
++    if (this.usesForkPreviewDownload()) {
++      this.checkForkPreview(true, options?.ignoreUpdateDelay)
++      return
++    }
+     if (this.rejectForkPreviewUpdate(true)) {
+       return
+     }
+-    super.checkForUpdatesFromMenu(options)
++    super.checkForUpdatesFromMenu(
++      isForkMacUpdateBuild() ? { ignoreUpdateDelay: options?.ignoreUpdateDelay } : options
++    )
+   }
+ 
+   downloadUpdate(automatic = false): void {
+-    if (this.rejectForkPreviewUpdate(!automatic)) {
++    if (this.usesForkPreviewDownload()) {
++      const status = this.currentStatus
++      if (
++        !automatic &&
++        !this.isTeamUpdatesDisabled() &&
++        status.state === 'available' &&
++        status.manualDownloadUrl
++      ) {
++        const window = this.getMainWindow()
++        if (window && !window.isDestroyed() && !window.webContents.isDestroyed()) {
++          window.webContents.downloadURL(status.manualDownloadUrl)
++        }
++      }
+       return
+     }
+-    super.downloadUpdate(automatic)
+-  }
+-
+-  applyAutomaticUpdatesSetting(): void {
+-    if (this.rejectForkPreviewUpdate()) {
++    if (this.rejectForkPreviewUpdate(!automatic)) {
+       return
+     }
+-    if (this.currentStatus.state === 'downloaded' && !this.currentStatus.installing) {
+-      this.publishDownloadStatus(this.currentStatus)
+-    } else {
+-      this.downloadAvailableUpdateAutomatically()
+-    }
++    super.downloadUpdate(automatic)
+   }
+ 
+   override quitAndInstall(
+     trigger: UpdateInstallTrigger = 'manual',
+     isCurrentTeamRestart?: () => boolean
+   ): void {
+-    if (this.rejectForkPreviewUpdate(trigger === 'manual')) {
++    if (this.usesForkPreviewDownload() || this.rejectForkPreviewUpdate(trigger === 'manual')) {
+       return
+     }
+     super.quitAndInstall(trigger, isCurrentTeamRestart)
+   }
+ 
+   getUpdateStatus(): UpdateStatus {
+-    if (isForkPreviewBuild()) {
++    if (isPersonalForkBuild() && !isForkMacBuild()) {
+       return { state: 'not-available' }
+     }
+     return super.getUpdateStatus()
+@@ -71,7 +220,7 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
+     channel: ReleaseChannel,
+     options?: ReleaseBuildListOptions
+   ): Promise<ReleaseBuild[]> {
+-    if (this.rejectForkPreviewUpdate(true)) {
++    if (isPersonalForkBuild()) {
+       return []
+     }
+     return super.listAvailableReleaseBuilds(channel, options)
+diff --git a/src/main/updater/lifecycle/updater-setup.ts b/src/main/updater/lifecycle/updater-setup.ts
+index b93d981e136..da84173affc 100644
+--- a/src/main/updater/lifecycle/updater-setup.ts
++++ b/src/main/updater/lifecycle/updater-setup.ts
+@@ -1,8 +1,7 @@
+ import { app } from 'electron'
+ import type { BrowserWindow } from 'electron'
+-import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
++import type { ReleaseChannel } from '../../../shared/updater/release-channel'
+ import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
+-import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
+ import {
+   managesUpdates,
+   requiredMinimumVersion,
+@@ -11,8 +10,7 @@ import {
+ } from '../releases/updater-release-policy'
+ import type {
+   LinuxPackageInstallInstructions,
+-  UpdateCheckOptions,
+-  UpdateStatus
++  UpdateCheckOptions
+ } from '../../../shared/updater/update-status-types'
+ import type {
+   RemoteServerUpdateInstallOptions,
+@@ -25,17 +23,14 @@ import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-in
+ import { registerAutoUpdaterHandlers } from '../updater-events'
+ import { getServeUpdateHandoffFailure } from '../serve-update-handoff'
+ import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
+-import { UpdaterDownloadInstall } from './updater-download-install'
++import { UpdaterForkPreviewGuard } from './updater-fork-preview-guard'
++import { isForkMacUpdateBuild } from '../releases/updater-fork-release-feed'
+ import type { TeamRestartOptions } from './updater-required-restart'
+ import { sameTeamUpdateRestartScope } from './team-update-restart-record'
+ import { configureMacShipItScheduling } from '../mac-install/macos-shipit-scheduling'
+ import { handleElectronUpdaterProxyLogin } from './electron-updater-proxy-session'
+ import { resolveWindowsUpdateInstallDirectory } from './windows-update-install-directory'
+-import type {
+-  PreQuitCleanupFailureMode,
+-  UpdateInstallMode,
+-  UpdateInstallTrigger
+-} from './updater-state'
++import type { PreQuitCleanupFailureMode, UpdateInstallMode } from './updater-state'
+ import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
+ 
+ export type UpdaterSetupOptions = {
+@@ -58,19 +53,7 @@ export type UpdaterSetupOptions = {
+   onBeforeQuitFailure?: PreQuitCleanupFailureMode
+ }
+ 
+-export class UpdaterSetup extends UpdaterDownloadInstall {
+-  checkForUpdates(): void {
+-    this.checkForUpdatesInBackground()
+-  }
+-
+-  checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
+-    super.checkForUpdatesFromMenu(options)
+-  }
+-
+-  downloadUpdate(automatic = false): void {
+-    super.downloadUpdate(automatic)
+-  }
+-
++export class UpdaterSetup extends UpdaterForkPreviewGuard {
+   applyAutomaticUpdatesSetting(): void {
+     if (!this.areBackgroundUpdateChecksEnabled()) {
+       this.clearAutomaticUpdateTimers()
+@@ -79,7 +62,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
+     if (this.autoUpdaterInitialized) {
+       this.armAutomaticUpdateSchedules()
+     }
+-    if (!this.isAutomaticDownloadAndInstallEnabled()) {
++    if (this.usesForkPreviewDownload() || !this.isAutomaticDownloadAndInstallEnabled()) {
+       return
+     }
+     if (this.currentStatus.state === 'downloaded' && !this.currentStatus.installing) {
+@@ -89,21 +72,10 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
+     }
+   }
+ 
+-  override quitAndInstall(
+-    trigger: UpdateInstallTrigger,
+-    isCurrentTeamRestart?: () => boolean
+-  ): void {
+-    super.quitAndInstall(trigger, isCurrentTeamRestart)
+-  }
+-
+   isQuittingForUpdate(): boolean {
+     return super.isQuittingForUpdate()
+   }
+ 
+-  getUpdateStatus(): UpdateStatus {
+-    return super.getUpdateStatus()
+-  }
+-
+   getRemoteServerUpdateSupport(): RemoteServerUpdateSupport {
+     return super.getRemoteServerUpdateSupport()
+   }
+@@ -142,13 +114,6 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
+     return super.showLinuxPackage()
+   }
+ 
+-  async listAvailableReleaseBuilds(
+-    channel: ReleaseChannel,
+-    options?: ReleaseBuildListOptions
+-  ): Promise<ReleaseBuild[]> {
+-    return super.listAvailableReleaseBuilds(channel, options)
+-  }
+-
+   dismissNudge(): void {
+     super.dismissNudge()
+   }
+@@ -197,6 +162,23 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
+       return
+     }
+ 
++    if (this.usesForkPreviewDownload()) {
++      if (!this.autoUpdaterInitialized) {
++        this.autoUpdaterInitialized = true
++        const policy = this.trackTeamUpdatePolicy(opts?.onTeamUpdatePolicyChanged)
++        this.startAutomaticUpdateMonitors({
++          lastUpdateCheckAt: opts?.getLastUpdateCheckAt?.() ?? null,
++          forceImmediate: Boolean(
++            policy?.forceUpdates || requiredMinimumVersion(policy, app.getVersion())
++          )
++        })
++      }
++      return
++    }
++    if (this.rejectForkPreviewUpdate()) {
++      return
++    }
++
+     const autoUpdater = this.getAutoUpdater()
+     configureMacShipItScheduling()
+     // Start automatic downloads after Orca publishes the offer and finishes release checks.
+@@ -224,7 +206,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
+     }
+ 
+     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
+-    if (this.activeUpdateSource === 'release') {
++    if (!isForkMacUpdateBuild() && this.activeUpdateSource === 'release') {
+       autoUpdater.setFeedURL(
+         getGenericUpdateFeedOptions('https://github.com/stablyai/orca/releases/latest/download')
+       )
+@@ -235,22 +217,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
+     this.autoUpdaterInitialized = true
+     autoUpdater.on('login', handleElectronUpdaterProxyLogin)
+ 
+-    let previousPolicy = this.getTeamUpdatePolicy?.()
+-    let previousScope = this.teamRestartOptions?.scope()
+-    opts?.onTeamUpdatePolicyChanged?.(() => {
+-      const next = this.getTeamUpdatePolicy?.()
+-      const nextScope = this.teamRestartOptions?.scope()
+-      const checkNeeded =
+-        (managesUpdates(previousPolicy) || managesUpdates(next)) &&
+-        (!sameTeamUpdatePolicy(previousPolicy, next) ||
+-          !sameTeamUpdateRestartScope(previousScope, nextScope))
+-      previousPolicy = next
+-      previousScope = nextScope
+-      if (!checkNeeded || this.invalidateTeamRestart()) {
+-        return
+-      }
+-      this.applyTeamPolicyUpdateChange(next)
+-    })
++    const previousPolicy = this.trackTeamUpdatePolicy(opts?.onTeamUpdatePolicyChanged)
+ 
+     registerAutoUpdaterHandlers({
+       autoUpdater,
+@@ -324,4 +291,24 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
+       )
+     })
+   }
++
++  private trackTeamUpdatePolicy(register: UpdaterSetupOptions['onTeamUpdatePolicyChanged']) {
++    let previousPolicy = this.getTeamUpdatePolicy?.()
++    let previousScope = this.teamRestartOptions?.scope()
++    register?.(() => {
++      const next = this.getTeamUpdatePolicy?.()
++      const nextScope = this.teamRestartOptions?.scope()
++      const checkNeeded =
++        (managesUpdates(previousPolicy) || managesUpdates(next)) &&
++        (!sameTeamUpdatePolicy(previousPolicy, next) ||
++          !sameTeamUpdateRestartScope(previousScope, nextScope))
++      previousPolicy = next
++      previousScope = nextScope
++      if (!checkNeeded || this.invalidateTeamRestart()) {
++        return
++      }
++      this.applyTeamPolicyUpdateChange(next)
++    })
++    return previousPolicy
++  }
+ }
+diff --git a/src/main/updater/releases/updater-fallback.ts b/src/main/updater/releases/updater-fallback.ts
+index 69fe2b4c34..44bec4fa71 100644
+--- a/src/main/updater/releases/updater-fallback.ts
++++ b/src/main/updater/releases/updater-fallback.ts
+@@ -55,6 +55,7 @@ export function statusesEqual(left: UpdateStatus, right: UpdateStatus): boolean
+         left.version === right.version &&
+         left.activeNudgeId === right.activeNudgeId &&
+         left.releaseUrl === right.releaseUrl &&
++        left.manualDownloadUrl === right.manualDownloadUrl &&
+         // Changelog objects are recreated per check; dedupe by presence rather than reference.
+         Boolean(left.changelog) === Boolean(right.changelog)
+       )
+diff --git a/src/main/updater/releases/updater-fork-release-feed.test.ts b/src/main/updater/releases/updater-fork-release-feed.test.ts
+new file mode 100644
+index 0000000000..3cd494b244
+--- /dev/null
++++ b/src/main/updater/releases/updater-fork-release-feed.test.ts
+@@ -0,0 +1,62 @@
++import { describe, expect, it, vi } from 'vitest'
++import { fetchForkMacReleases, parseForkMacReleases } from './updater-fork-release-feed'
++
++const fetch = vi.hoisted(() => vi.fn())
++vi.mock('electron', () => ({ app: {}, net: { fetch } }))
++
++const installed = '1.4.275-local.forkpreview.102.abcdef123456'
++const timestamp = '2026-11-25T00:00:00.000Z'
++
++function release(tag: string, version: string, { manifest = true, draft = false } = {}) {
++  return {
++    tag_name: tag,
++    draft,
++    prerelease: true,
++    published_at: timestamp,
++    assets: [`Orca-${version}-arm64-mac.zip`, ...(manifest ? ['latest-mac.yml'] : [])].map(
++      (name) => ({
++        name,
++        state: 'uploaded',
++        browser_download_url: `https://github.com/gentslava/orca/releases/download/${tag}/${name}`
++      })
++    )
++  }
++}
++
++describe('fork macOS update feed', () => {
++  it('selects only published newer fork releases with a manifest and matching ARM64 ZIP', () => {
++    const newer = '1.4.275-signed.local.forkpreview.103.abcdef123456'
++    const newest = '1.4.276-signed.local.forkpreview.104.abcdef123456'
++    const foreign = release('personal-1235-1', newest)
++    foreign.assets[0].browser_download_url = foreign.assets[0].browser_download_url.replace(
++      'gentslava',
++      'stablyai'
++    )
++    expect(
++      parseForkMacReleases(
++        [
++          release('personal-1233-1', installed),
++          release('personal-1234-1', newest, { manifest: false }),
++          foreign,
++          release('personal-1236-1', newest, { draft: true }),
++          release('v1.4.276', newest),
++          release('personal-1237-1', newer),
++          release('personal-1238-1', newest)
++        ],
++        installed
++      )
++    ).toEqual([
++      { tag: 'personal-1238-1', version: newest, releasedAt: Date.parse(timestamp) },
++      { tag: 'personal-1237-1', version: newer, releasedAt: Date.parse(timestamp) }
++    ])
++  })
++
++  it('uses the fork only and handles GitHub failures without falling back to upstream', async () => {
++    fetch.mockResolvedValueOnce({ ok: false, status: 503 })
++    await expect(fetchForkMacReleases(installed)).rejects.toThrow('HTTP 503')
++    expect(fetch).toHaveBeenCalledExactlyOnceWith(
++      'https://api.github.com/repos/gentslava/orca/releases?per_page=100',
++      expect.objectContaining({ redirect: 'error' })
++    )
++  })
++})
+diff --git a/src/main/updater/releases/updater-fork-release-feed.ts b/src/main/updater/releases/updater-fork-release-feed.ts
+new file mode 100644
+index 0000000000..ca89f586b4
+--- /dev/null
++++ b/src/main/updater/releases/updater-fork-release-feed.ts
+@@ -0,0 +1,112 @@
++import { app, net } from 'electron'
++import { compareVersions, isValidVersion } from './updater-fallback'
++import { FETCH_TIMEOUT_MS } from './updater-release-readiness'
++import type { DatedReleaseTag } from './updater-release-delay'
++
++const releasesUrl = 'https://github.com/gentslava/orca/releases'
++const forkVersionSuffix = /[.-]local\.forkpreview\.\d+\.[0-9a-f]{1,12}$/
++const signedForkVersionSuffix = /[.-]signed\.local\.forkpreview\.\d+\.[0-9a-f]{1,12}$/
++const tagPattern = /^personal-[1-9]\d*-[1-9]\d*$/
++const zipPattern = /^Orca-(.+)-arm64-mac\.zip$/
++
++export function isPersonalForkBuild(): boolean {
++  return forkVersionSuffix.test(app.getVersion())
++}
++
++export function isForkMacBuild(): boolean {
++  return (
++    app.isPackaged &&
++    process.platform === 'darwin' &&
++    process.arch === 'arm64' &&
++    isPersonalForkBuild()
++  )
++}
++
++export function isForkMacUpdateBuild(): boolean {
++  return isForkMacBuild() && signedForkVersionSuffix.test(app.getVersion())
++}
++
++export function forkReleasePage(tag: string): string {
++  return `${releasesUrl}/tag/${tag}`
++}
++
++export function forkReleaseDownloadUrl(tag: string): string {
++  return `${releasesUrl}/download/${tag}`
++}
++
++function isObject(value: unknown): value is Record<string, unknown> {
++  return typeof value === 'object' && value !== null
++}
++
++export const forkMacDmg = 'orca-macos-arm64.dmg'
++
++export function parseForkMacReleases(
++  data: unknown,
++  currentVersion: string,
++  requireSigned = true
++): DatedReleaseTag[] {
++  if (!Array.isArray(data)) {
++    throw new Error('Invalid GitHub fork release list')
++  }
++  const updates: DatedReleaseTag[] = []
++  for (const entry of data) {
++    if (
++      !isObject(entry) ||
++      entry.draft !== false ||
++      typeof entry.tag_name !== 'string' ||
++      !tagPattern.test(entry.tag_name) ||
++      typeof entry.published_at !== 'string' ||
++      !Array.isArray(entry.assets)
++    ) {
++      continue
++    }
++    const tag = entry.tag_name
++    const releasedAt = Date.parse(entry.published_at)
++    const assetBase = forkReleaseDownloadUrl(tag)
++    const assets = entry.assets.flatMap((asset: unknown) => {
++      if (
++        !isObject(asset) ||
++        typeof asset.name !== 'string' ||
++        asset.state !== 'uploaded' ||
++        asset.browser_download_url !== `${assetBase}/${asset.name}`
++      ) {
++        return []
++      }
++      return [asset.name]
++    })
++    const versions = assets.flatMap((name) => {
++      const version = zipPattern.exec(name)?.[1]
++      return version && forkVersionSuffix.test(version) && isValidVersion(version) ? [version] : []
++    })
++    if (
++      !Number.isFinite(releasedAt) ||
++      !assets.includes(requireSigned ? 'latest-mac.yml' : forkMacDmg) ||
++      (requireSigned && !signedForkVersionSuffix.test(versions[0] ?? '')) ||
++      (!requireSigned && !assets.includes('release-verification.json')) ||
++      versions.length !== 1 ||
++      compareVersions(versions[0], currentVersion) <= 0
++    ) {
++      continue
++    }
++    updates.push({ tag, version: versions[0], releasedAt })
++  }
++  return updates.sort((left, right) => compareVersions(right.version, left.version))
++}
++
++export async function fetchForkMacReleases(
++  currentVersion: string,
++  requireSigned = true
++): Promise<DatedReleaseTag[]> {
++  const response = await net.fetch(
++    'https://api.github.com/repos/gentslava/orca/releases?per_page=100',
++    {
++      headers: { Accept: 'application/vnd.github+json' },
++      redirect: 'error',
++      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
++    }
++  )
++  if (!response.ok) {
++    throw new Error(`Fork release list returned HTTP ${response.status}`)
++  }
++  return parseForkMacReleases(await response.json(), currentVersion, requireSigned)
++}
+diff --git a/src/main/updater/updater-events.ts b/src/main/updater/updater-events.ts
+index 502bb2f94f3288b73324405e16c8fd9e870ecd11..1dfbcf6490e1b94282ac956c30702128afaea853 100644
+--- a/src/main/updater/updater-events.ts
++++ b/src/main/updater/updater-events.ts
+@@ -6,6 +6,7 @@
+ } from './mac-install/updater-mac-install'
+ import { compareVersions } from './releases/updater-fallback'
+ import { updateInfoDaemonProtocolError } from './releases/updater-daemon-protocol-hold'
++import { isForkMacUpdateBuild } from './releases/updater-fork-release-feed'
+ import { fetchChangelog } from './releases/updater-changelog'
+ import { getUnsupportedSystemUpdate } from './releases/updater-system-requirement'
+ import type { UpdaterHandlerContext } from './updater-handler-context'
+@@ -145,8 +146,9 @@
+     markUpdateAvailableEventPending(attemptId)
+     void (async () => {
+       try {
++        const forkReleaseUrl = isForkMacUpdateBuild() ? getKnownReleaseUrl() : undefined
+         const changelog =
+-          isLocalBuildCheck() || isPinnedBuildCheck()
++          forkReleaseUrl || isLocalBuildCheck() || isPinnedBuildCheck()
+             ? null
+             : await fetchChangelog(info.version, app.getVersion()).catch(() => null)
+ 
+@@ -159,7 +161,7 @@
+ 
+         // A concurrent error during the fetch must not leave stale available state.
+         setAvailableVersion(info.version)
+-        setAvailableReleaseUrl(null)
++        setAvailableReleaseUrl(forkReleaseUrl ?? null)
+         // Dev jumps must not suppress real background checks by persisting lastUpdateCheckAt.
+         if (!isLocalBuildCheck() && !isPinnedBuildCheck()) {
+           if (missingManifestFallback || publishingWindowLastGoodCheck) {
+@@ -178,6 +180,7 @@
+             state: 'available',
+             version: info.version,
+             changelog,
++            ...(forkReleaseUrl ? { releaseUrl: forkReleaseUrl } : {}),
+             // Tell clients this host cannot self-update before offering a download.
+             ...(isExternallyManagedLinuxInstall() ? { externallyManaged: true } : {})
+           },
+diff --git a/src/renderer/src/components/maintenance/update-card/UpdateAvailableCardContent.tsx b/src/renderer/src/components/maintenance/update-card/UpdateAvailableCardContent.tsx
+index 756757e0fc..03806fa629 100644
+--- a/src/renderer/src/components/maintenance/update-card/UpdateAvailableCardContent.tsx
++++ b/src/renderer/src/components/maintenance/update-card/UpdateAvailableCardContent.tsx
+@@ -122,12 +122,14 @@
+ export function UpdateAvailableSimpleContent({
+   version,
+   releaseUrl,
++  manualInstall = false,
+   onUpdate,
+   onClose,
+   externallyManaged = false
+ }: {
+   version: string
+   releaseUrl?: string
++  manualInstall?: boolean
+   onUpdate: () => void
+   onClose: () => void
+   externallyManaged?: boolean
+@@ -159,12 +161,14 @@
+       {externallyManaged ? (
+         <ExternallyManagedNote />
+       ) : (
+-        reassuranceSeen && (
++        (manualInstall || reassuranceSeen) && (
+           <p className="text-xs leading-relaxed text-muted-foreground">
+-            {t(
+-              'auto.components.UpdateCard.b1d867f4fb',
+-              "Your terminal sessions won't be interrupted during the update."
+-            )}
++            {manualInstall
++              ? t('updates.forkPreview.manualInstall', 'Install the downloaded update manually.')
++              : t(
++                  'auto.components.UpdateCard.b1d867f4fb',
++                  "Your terminal sessions won't be interrupted during the update."
++                )}
+           </p>
+         )
+       )}
+@@ -184,7 +188,9 @@
+           onClick={onUpdate}
+           className="mt-0.5 w-full cursor-pointer"
+         >
+-          {t('auto.components.UpdateCard.ec8fe71cfc', 'Update')}
++          {manualInstall
++            ? t('updates.forkPreview.downloadUpdate', 'Download update')
++            : t('auto.components.UpdateCard.ec8fe71cfc', 'Update')}
+         </Button>
+       )}
+     </div>
+diff --git a/src/renderer/src/components/maintenance/update-card/UpdateCard.tsx b/src/renderer/src/components/maintenance/update-card/UpdateCard.tsx
+index 903c9d255c..380c77ff10 100644
+--- a/src/renderer/src/components/maintenance/update-card/UpdateCard.tsx
++++ b/src/renderer/src/components/maintenance/update-card/UpdateCard.tsx
+@@ -141,9 +141,11 @@ export function UpdateCard(): React.JSX.Element | null {
+   }
+ 
+   const handleUpdate = (): void => {
+-    hasStartedDownload.current = true
+-    if (!reassuranceSeen) {
+-      markReassuranceSeen()
++    if (status.state !== 'available' || !status.manualDownloadUrl) {
++      hasStartedDownload.current = true
++      if (!reassuranceSeen) {
++        markReassuranceSeen()
++      }
+     }
+     void window.api.updater.download()
+   }
+diff --git a/src/renderer/src/components/maintenance/update-card/UpdateCardStateContent.tsx b/src/renderer/src/components/maintenance/update-card/UpdateCardStateContent.tsx
+index e132f0d1c4..a2c80548bf 100644
+--- a/src/renderer/src/components/maintenance/update-card/UpdateCardStateContent.tsx
++++ b/src/renderer/src/components/maintenance/update-card/UpdateCardStateContent.tsx
+@@ -178,6 +178,7 @@ export function UpdateCardStateContent({
+     <UpdateAvailableSimpleContent
+       version={status.version}
+       releaseUrl={releaseUrl}
++      manualInstall={Boolean(status.manualDownloadUrl)}
+       onUpdate={onUpdate}
+       onClose={onDismiss}
+       externallyManaged={status.externallyManaged}
+diff --git a/src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx b/src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx
+index 4c41da401dc..1d9ffd9cac8 100644
+--- a/src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx
++++ b/src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx
+@@ -152,6 +152,11 @@ export function GeneralUpdateSettingsSection({
+           onDownload={handleDownload}
+           onRestart={handleRestartToUpdate}
+         />
++        {updateStatus.state === 'available' && updateStatus.manualDownloadUrl && (
++          <p className="px-5 pb-3 text-settings-detail text-muted-foreground">
++            {t('updates.forkPreview.manualInstall', 'Install the downloaded update manually.')}
++          </p>
++        )}
+       </SearchableSetting>
+       {isWebClientLocation() ? null : <AutomaticUpdatesSetting />}
+       {showUpdateDelay ? <UpdateDelaySetting /> : null}
+diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
+index 89cecf697e..445157a88a 100644
+--- a/src/renderer/src/i18n/locales/en.json
++++ b/src/renderer/src/i18n/locales/en.json
+@@ -26541,6 +26541,10 @@
+     }
+   },
+   "updates": {
++    "forkPreview": {
++      "downloadUpdate": "Download update",
++      "manualInstall": "Install the downloaded update manually."
++    },
+     "installOnQuit": {
+       "title": "Update ready to install",
+       "summary": "Quit Orca. Reopen after installation.",
+diff --git a/src/shared/updater/update-status-types.ts b/src/shared/updater/update-status-types.ts
+index ae2a8ba8ed..4602f20447 100644
+--- a/src/shared/updater/update-status-types.ts
++++ b/src/shared/updater/update-status-types.ts
+@@ -98,6 +98,8 @@ export type UpdateStatus = (
+       /** Linux only: a package manager owns this install, so Orca cannot apply the update itself.
+        *  Additive and optional — older clients simply keep offering their own download. */
+       externallyManaged?: boolean
++      /** Verified fork release asset that downloads for manual installation. */
++      manualDownloadUrl?: string
+     }
+   | {
+       state: 'not-available'
+diff --git a/src/main/updater/mac-install/updater-mac-install.test.ts b/src/main/updater/mac-install/updater-mac-install.test.ts
+index 6c1127ebc7..fa25d327cf 100644
+--- a/src/main/updater/mac-install/updater-mac-install.test.ts
++++ b/src/main/updater/mac-install/updater-mac-install.test.ts
+@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events'
+ import { afterEach, expect, it, vi } from 'vitest'
+ import { app, autoUpdater, powerMonitor } from 'electron'
+ import { UpdaterSetup } from '../lifecycle/updater-setup'
++import * as forkReleaseFeed from '../releases/updater-fork-release-feed'
+ import { MAC_DEFERRED_STAGING_TIMEOUT_MS } from '../lifecycle/updater-state'
+ import { beginMacUpdateDownload, isMacInstallerReady } from './updater-mac-install'
+ 
+@@ -20,6 +21,16 @@ vi.mock('../releases/updater-prerelease-feed', () => ({
+   fetchNewerReleaseTagsWithReadiness: async () => ({ state: 'ready', tags: [`v${version}`] })
+ }))
+ vi.mock('../releases/updater-changelog', () => ({ fetchChangelog: async () => null }))
++vi.mock('../releases/updater-fork-release-feed', async (importOriginal) => {
++  const feed = await importOriginal<typeof forkReleaseFeed>()
++  return {
++    ...feed,
++    fetchForkMacReleases: vi.fn(),
++    isForkMacBuild: vi.fn(() => false),
++    isForkMacUpdateBuild: () => false,
++    isPersonalForkBuild: vi.fn(() => false)
++  }
++})
+ 
+ const version = '1.4.273'
+ const jsUpdater = Object.assign(new EventEmitter(), {
+@@ -38,6 +49,10 @@ afterEach(() => {
+   app.removeAllListeners()
+   powerMonitor.removeAllListeners()
+   jsUpdater.removeAllListeners()
++  vi.mocked(forkReleaseFeed.isForkMacBuild).mockReturnValue(false)
++  vi.mocked(forkReleaseFeed.isPersonalForkBuild).mockReturnValue(false)
++  vi.mocked(forkReleaseFeed.fetchForkMacReleases).mockReset()
++  vi.restoreAllMocks()
+   beginMacUpdateDownload()
+ })
+ 
+@@ -82,3 +97,50 @@ it.runIf(process.platform === 'darwin')(
+     })
+   }
+ )
++
++it('keeps fork preview updates manual and obeys the automatic check setting', async () => {
++  vi.useFakeTimers({ now: 0 })
++  vi.mocked(forkReleaseFeed.isForkMacBuild).mockReturnValue(true)
++  vi.mocked(forkReleaseFeed.isPersonalForkBuild).mockReturnValue(true)
++  vi.mocked(forkReleaseFeed.fetchForkMacReleases).mockResolvedValue([
++    { tag: 'personal-12345-1', version, releasedAt: 1 }
++  ])
++  const nativeDownload = vi.spyOn(jsUpdater, 'downloadUpdate')
++  const updater = new UpdaterSetup()
++  let mode: 'off' | 'auto' = 'off'
++  updater.setupAutoUpdater(null, { getAutomaticUpdateMode: () => mode })
++
++  powerMonitor.emit('resume')
++  await vi.advanceTimersByTimeAsync(0)
++  expect(forkReleaseFeed.fetchForkMacReleases).not.toHaveBeenCalled()
++
++  updater.checkForUpdatesFromMenu()
++  await vi.advanceTimersByTimeAsync(0)
++  expect(updater.getUpdateStatus()).toMatchObject({
++    state: 'available',
++    manualDownloadUrl:
++      'https://github.com/gentslava/orca/releases/download/personal-12345-1/orca-macos-arm64.dmg'
++  })
++
++  mode = 'auto'
++  updater.applyAutomaticUpdatesSetting()
++  updater.downloadUpdate(true)
++  expect(nativeDownload).not.toHaveBeenCalled()
++})
++
++it('blocks a manual fork preview check when the team disables updates', () => {
++  vi.useFakeTimers({ now: 0 })
++  vi.mocked(forkReleaseFeed.isForkMacBuild).mockReturnValue(true)
++  vi.mocked(forkReleaseFeed.isPersonalForkBuild).mockReturnValue(true)
++  const updater = new UpdaterSetup()
++  updater.setupAutoUpdater(null, {
++    getTeamUpdatePolicy: () => ({ orgIds: ['org_a'], disableUpdates: true })
++  })
++
++  updater.checkForUpdatesFromMenu()
++  expect(updater.getUpdateStatus()).toMatchObject({
++    state: 'error',
++    messageCode: 'teamUpdatePolicy'
++  })
++  expect(forkReleaseFeed.fetchForkMacReleases).not.toHaveBeenCalled()
++})
