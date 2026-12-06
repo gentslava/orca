@@ -2,8 +2,9 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 import { MoreHorizontal, Plus } from 'lucide-react-native'
 import { MobileRepoIcon } from '../components/icons/MobileRepoIcon'
 import { readMobileRepoIcon } from './host-screen-reply-schema'
-import { colors } from '../theme/mobile-theme'
-import { conversationStyles as styles } from './conversation-styles'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
+import { conversationStylesSheet } from './conversation-styles'
+import { useThemedStyles } from '../theme/themed-styles'
 import { conversationCopy } from './conversation-copy'
 import type { ConversationProject } from './project-conversations'
 
@@ -20,6 +21,8 @@ export function ConversationProjectHeader({
   onPrepare: () => void
   onOptions: () => void
 }) {
+  const styles = useThemedStyles(conversationStylesSheet)
+  const colors = useMobileColors()
   const copy = conversationCopy()
   const canStart =
     connected && !project.hostHealthLabel && busy === null && project.workspaces.length > 0
