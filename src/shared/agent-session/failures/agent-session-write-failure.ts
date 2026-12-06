@@ -28,6 +28,7 @@ export type AgentSessionWriteKind =
   | 'stop'
   | 'stop-task'
   | 'stop-tasks'
+  | 'background-task'
   | 'answer'
   | 'option'
   | 'command'
@@ -48,6 +49,9 @@ export function agentSessionWriteKindForMethod(
     fingerprintMethod === 'agentSession.queuedMessageSend'
   ) {
     return 'send'
+  }
+  if (fingerprintMethod === 'agentSession.backgroundTask') {
+    return 'background-task'
   }
   if (fingerprintMethod === 'agentSession.cancel') {
     // A background-task stop never asked the agent to stop.
@@ -152,6 +156,20 @@ export function agentSessionRefusalNamesTooOldCli(
     agentSessionRefusalAgentInstallation(refusal) ??
     (refusal?.code === 'agent_session_operation_invalid' && refusal.details?.codexInstallation)
   )
+}
+
+/** refused: refused or not sent; goalsDisabled: the agent's own config turns goals off. */
+export type AgentSessionThreadGoalOutcome = 'accepted' | 'refused' | 'goalsDisabled'
+
+/** goalsDisabled stays until the agent's config changes; any other failure is a plain refusal. */
+export function agentSessionThreadGoalFailureOutcome(
+  failure: AgentSessionWriteFailure
+): Exclude<AgentSessionThreadGoalOutcome, 'accepted'> {
+  return failure.kind === 'refused' &&
+    failure.code === 'agent_session_operation_invalid' &&
+    failure.details?.reason === 'goalsDisabled'
+    ? 'goalsDisabled'
+    : 'refused'
 }
 
 /** Read saved details against code; drop newer reasons/verdicts and retain code wording. */
