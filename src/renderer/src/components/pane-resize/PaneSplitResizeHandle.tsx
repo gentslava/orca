@@ -1,17 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { acquireWebviewsDragPassthrough } from '../browser-pane/host-guest/drag/webview-drag-passthrough'
+import { getDraggedSplitRatio, measureSplitRatio, readSplitRatio } from './pane-split-drag-ratio'
 
-const MIN_RATIO = 0.15
-
-const MAX_RATIO = 0.85
+/** Shared hover/drag indicator (10px tinted band and 2px accent line) for split gutters and panel dividers. */
+export function PanelDragHandleBand(): React.JSX.Element {
+  return <span className="panel-drag-handle-band" aria-hidden="true" />
+}
 
 export function ResizeHandle({
   direction,
+  gutter = false,
   onResizeStart,
   onResizeEnd,
   onRatioChange
 }: {
   direction: 'horizontal' | 'vertical'
+  /** Fills a card gutter: transparent at rest, the whole gutter is the grab area. */
+  gutter?: boolean
   onResizeStart: () => void
   onResizeEnd?: () => void
   onRatioChange: (ratio: number) => void
@@ -49,13 +54,35 @@ export function ResizeHandle({
       handle.setPointerCapture(event.pointerId)
       // Why: a guest page under the first move takes the gesture before capture activates; keep guests click-through.
       const releaseWebviewDragPassthrough = acquireWebviewsDragPassthrough()
-      // Why: measure outside pointermove so pane writes never force a readback.
-      let rect = container.getBoundingClientRect()
-      const resizeObserver = new ResizeObserver(() => {
-        rect = container.getBoundingClientRect()
-      })
-      resizeObserver.observe(container)
+      const startRect = container.getBoundingClientRect()
+      const handleRect = handle.getBoundingClientRect()
+      const handleSize = isHorizontal ? handleRect.width : handleRect.height
+      const startPos = isHorizontal ? event.clientX : event.clientY
+      const startRatio =
+        readSplitRatio(firstPane, secondPane) ??
+        measureSplitRatio(firstPane, secondPane, isHorizontal)
       let draggedRatio: number | null = null
+
+      const followPointer = (pointerEvent: PointerEvent): void => {
+        // Why: read the container each event so a mid-drag move or resize (sidebar, window, dock) keeps the seam under the pointer.
+        const rect = container.getBoundingClientRect()
+        const clamped = getDraggedSplitRatio({
+          startRatio,
+          startPos,
+          pos: isHorizontal ? pointerEvent.clientX : pointerEvent.clientY,
+          startContainerPos: isHorizontal ? startRect.left : startRect.top,
+          containerPos: isHorizontal ? rect.left : rect.top,
+          startAvailablePx: (isHorizontal ? startRect.width : startRect.height) - handleSize,
+          availablePx: (isHorizontal ? rect.width : rect.height) - handleSize
+        })
+        if (clamped === null) {
+          return
+        }
+        draggedRatio = clamped
+        // Write pane styles during drag to avoid 60–120 global store updates per second; commit once on release.
+        firstPane.style.flex = `${clamped} 1 0%`
+        secondPane.style.flex = `${1 - clamped} 1 0%`
+      }
 
       const onPointerMove = (moveEvent: PointerEvent): void => {
         // Why: Linux Chromium delivers pointermove while hasPointerCapture() reports false; own by pointerId only.
@@ -67,14 +94,7 @@ export function ResizeHandle({
           cleanup()
           return
         }
-        const ratio = isHorizontal
-          ? (moveEvent.clientX - rect.left) / rect.width
-          : (moveEvent.clientY - rect.top) / rect.height
-        const clamped = Math.min(MAX_RATIO, Math.max(MIN_RATIO, ratio))
-        draggedRatio = clamped
-        // Write pane styles during drag to avoid 60–120 global store updates per second; commit once on release.
-        firstPane.style.flex = `${clamped} 1 0%`
-        secondPane.style.flex = `${1 - clamped} 1 0%`
+        followPointer(moveEvent)
       }
 
       let cleaned = false
@@ -83,7 +103,6 @@ export function ResizeHandle({
           return
         }
         cleaned = true
-        resizeObserver.disconnect()
         releaseWebviewDragPassthrough()
         onResizeEnd?.()
         if (draggedRatio !== null) {
@@ -112,9 +131,14 @@ export function ResizeHandle({
       }
 
       const onPointerUp = (upEvent: PointerEvent): void => {
-        if (upEvent.pointerId === event.pointerId) {
-          cleanup()
+        if (upEvent.pointerId !== event.pointerId) {
+          return
         }
+        // Why: the layout may have shifted since the last move; commit where the pointer actually released.
+        if (draggedRatio !== null) {
+          followPointer(upEvent)
+        }
+        cleanup()
       }
 
       const onPointerCancel = (cancelEvent: PointerEvent): void => {
@@ -159,8 +183,15 @@ export function ResizeHandle({
     <div
       className={`tab-group-split-resize-handle ${
         isHorizontal ? 'is-vertical' : 'is-horizontal'
-      }${dragging ? ' is-dragging' : ''}`}
+      }${gutter ? ' is-gutter panel-drag-handle' : ''}${dragging ? ' is-dragging' : ''}`}
       onPointerDown={onPointerDown}
-    />
+    >
+      {gutter ? (
+        <>
+          <div className="tab-group-split-grab" />
+          <PanelDragHandleBand />
+        </>
+      ) : null}
+    </div>
   )
 }
