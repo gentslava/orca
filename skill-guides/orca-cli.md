@@ -65,6 +65,8 @@ ORCA orchestration send --to <terminal handle or orca_session_id:<chat id>> --su
 
 ## Starting agents
 
+`agent launch` and `worktree create --agent` start independent sessions. Their completion does not automatically report back to the caller. If you expect a result back, run `ORCA skills get orchestration` and use `ORCA orchestration worker-start` before launching work. An independent launch receipt with `prompt.outcome: journaled` proves prompt delivery, not a return channel.
+
 `worktree create --agent` (new checkout) and `agent launch` (existing worktree) are how to start an agent. They go through Orca's agent launch, the same one the app's new-agent tab uses: the user's Chat | CLI choice for that agent decides whether it opens as a chat or a terminal, and the result reports which (`outcome.kind`) and why (`receipt.detail`). When a chat is not possible, such as for an agent without chat support, the launch starts a terminal and the receipt says so. `--surface chat|terminal` picks one for that launch instead of the setting; pass it only when the user asked for a chat or a terminal. `--surface chat` is refused when Orca can establish before starting anything that the agent cannot open as a chat. If support cannot be checked, the launch can fall back to a terminal. If chat becomes unavailable only after a new workspace is created, Orca keeps that workspace, its setup and default tabs, then opens a terminal; the receipt explains the fallback. `terminal create` makes a terminal for shells and commands.
 
 To see which agents can start here, run `ORCA agent installed --json`: each `agents[].id` is a valid `--agent` value, and `default: true` marks the user's default agent. When the user names no agent, use the default. Pass `--worktree <selector>` to check where that workspace runs agents, such as its SSH host or WSL distro. It lists installed agent CLIs, not running agents; for those, use `agent list` below.
@@ -297,6 +299,7 @@ Terminal rules:
 - Use workspace Sleep, not close, when the terminals and agent sessions should resume later. `terminal stop` is legacy compatibility plumbing and should not be used in new agent workflows.
 - `terminal list --json` omits `visualLayouts` to keep the common agent payload bounded. Add `--include-visual-layouts` only when tab and pane topology is required.
 - A chat tab has no terminal handle, so `terminal rename` cannot rename it. Use `ORCA chat rename --session <sessionId> --name "New Name" --json` with the `sessionId` `agent launch` printed; inside a chat, omit `--session` to rename that chat.
+- `terminal close` cannot close a chat either. Use `ORCA chat close --session <sessionId> --json`; it stops the chat's agent and removes its tab, and the conversation stays in Session History. `--session` is always required.
 - `terminal create --title` and `terminal rename` set the tab title, which `terminal list` reports under `visualLayouts`. `terminal set-pane-title` sets one pane's title, reported as `terminals[].paneTitle`. `terminals[].title` may be the tab title or the running program's own title, which agents repaint constantly, so never match on it to re-find a terminal.
 - `terminals[].agentIdentity`, when present, is only the agent type (e.g. `codex`), not a session identity, so two Codex panes share it. To find a specific agent's terminal, join `worktree ps --json` `agents[].paneKey` (`<tabId>:<leafId>`) to the `tabId` and `leafId` of a `terminal list` row to get its handle.
 - `terminal switch` asks an Orca window to show a terminal, so run it only when the user asked to switch. Commands that act on one terminal take `--terminal <handle>`, so they never need a switch.
@@ -313,7 +316,7 @@ Terminal rules:
 - An older host reports a legacy `old-host` fallback for an ordinary send and refuses `--wait-submit` or `--retry-request` before input, because it cannot provide durable replay.
 - For structured coordination, invoke the `orchestration` skill; it uses `orca orchestration ...` commands for messages, task DAGs, dispatches, inbox/reply flows, and coordinator loops. A receiving agent can run `orca orchestration check --peek --format --json` to render its unread mail in agent-readable form; this checks the caller's inbox and does not remotely deliver input to another terminal.
 - Start a fresh agent with `agent launch` in the current worktree, or `worktree create --agent` for a separate checkout (see Starting agents).
-- Use `terminal wait --for tui-idle` for agent CLIs such as Claude Code, Codex, Antigravity, OMP, Pi, and Grok; always pass `--timeout-ms`.
+- Use `terminal wait --for tui-idle` for agent CLIs such as Claude Code, Codex, Gemini, Antigravity, OMP, Pi, and Grok; always pass `--timeout-ms`.
 - For long output, use cursor reads. After a limited tail preview, page from `oldestCursor`; after a cursor read, continue with `nextCursor` while `limited` is true and `nextCursor !== latestCursor`.
 - `--direction vertical` splits left/right. `--direction horizontal` splits top/bottom.
 
@@ -407,6 +410,7 @@ This guide covers worktrees, terminals, and handoffs on its own. At a gate below
 | Driving Orca's embedded browser: navigation, snapshots, refs, tabs, concurrent pages, or `browser_*` recoveries              | `references/browser.md`          |
 | Creating, editing, running, or inspecting scheduled automations                                                              | `references/automations.md`      |
 | Running as a bot: which command reaches Slack, Linear or GitHub, finds a place, starts an automation or hands over a webhook | `references/bots.md`             |
+| Using a card when a chart, structured table or visual comparison clarifies a Slack reply                                     | `references/slack-cards.md`      |
 | Running as a bot that uses or sets up an app through Composio, or starts on its events                                       | `references/composio.md`         |
 | Running as a bot that is setting up Google for its owner: paths, step checks, misses, recovery                               | `references/google-setup.md`     |
 | Running as a bot made to take over a bot from another app (OpenClaw, Hermes, OpenBot, an export): what to read, the plan     | `references/bot-import.md`       |
