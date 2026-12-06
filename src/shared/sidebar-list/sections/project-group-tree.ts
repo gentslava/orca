@@ -9,7 +9,7 @@ import {
   getEffectiveProjectGroupManualRank
 } from '../../project/groups/project-groups'
 import {
-  compareRecentRank,
+  compareProjectEntries,
   createRecentRankLookup,
   withRepoSectionDisplayLabels,
   type ActivityItem
@@ -34,12 +34,20 @@ export function walkProjectGroupTree<V extends GroupedProjectEntry>(
     projectGroups: readonly ProjectGroup[]
     /** Folder workspaces per group; they count toward its header. */
     folderCountByGroupId: ReadonlyMap<string, number>
+    hideEmptyGroups?: boolean
     projectOrderBy: ProjectOrderBy
     repoOrder: ReadonlyMap<string, number> | undefined
   },
   visit: ProjectGroupTreeVisitor<V>
 ): void {
-  const { entries, projectGroups, folderCountByGroupId, projectOrderBy, repoOrder } = args
+  const {
+    entries,
+    projectGroups,
+    folderCountByGroupId,
+    hideEmptyGroups,
+    projectOrderBy,
+    repoOrder
+  } = args
 
   const groupByProjectGroupId = new Map<string | null, [string, V][]>()
   for (const entry of entries) {
@@ -49,22 +57,17 @@ export function walkProjectGroupTree<V extends GroupedProjectEntry>(
     groupByProjectGroupId.set(projectGroupId, list)
   }
 
+  const rankForEntry = createRecentRankLookup<[string, V]>()
   const sortRepoEntriesWithinGroup = (list: [string, V][]): [string, V][] => {
-    if (projectOrderBy === 'recent') {
-      if (list.length < 2) {
-        return [...list]
-      }
-      const getRecentRank = createRecentRankLookup<[string, V]>()
-      return [...list].sort((left, right) =>
-        compareRecentRank(getRecentRank(left), getRecentRank(right))
+    return withRepoSectionDisplayLabels(list).sort((left, right) =>
+      compareProjectEntries(
+        left,
+        right,
+        projectOrderBy,
+        (entry) => getEffectiveProjectGroupManualRank(entry[1].repo, repoOrder),
+        rankForEntry
       )
-    }
-    // Use projectGroupOrder with repoOrder fallback so drag midpoint ranks match rendered order.
-    return [...list].sort((left, right) => {
-      const leftRank = getEffectiveProjectGroupManualRank(left[1].repo, repoOrder)
-      const rightRank = getEffectiveProjectGroupManualRank(right[1].repo, repoOrder)
-      return leftRank - rightRank
-    })
+    )
   }
 
   const projectGroupsById = new Map(projectGroups.map((group) => [group.id, group]))
@@ -98,8 +101,12 @@ export function walkProjectGroupTree<V extends GroupedProjectEntry>(
   }
 
   const walkProjectGroup = (projectGroup: ProjectGroup, depth: number): void => {
+    const count = getProjectGroupSubtreeCount(projectGroup.id)
+    if (hideEmptyGroups && count === 0) {
+      return
+    }
     const repoEntries = sortRepoEntriesWithinGroup(groupByProjectGroupId.get(projectGroup.id) ?? [])
-    if (visit.group(projectGroup, depth, getProjectGroupSubtreeCount(projectGroup.id))) {
+    if (visit.group(projectGroup, depth, count)) {
       visit.projects(withRepoSectionDisplayLabels(repoEntries), depth + 1)
       for (const childGroup of childGroupsByParentId.get(projectGroup.id) ?? []) {
         walkProjectGroup(childGroup, depth + 1)
