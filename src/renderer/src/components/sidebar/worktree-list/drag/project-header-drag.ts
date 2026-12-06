@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-
+import { computeProjectPinTierDropPreview } from './project-header-drag-pin-tier'
 import {
-  computeProjectHeaderDropPreview,
-  measureProjectHeaderDragRects
-} from './project-header-drop'
+  requestVirtualizedScrollAnchorRecord,
+  supersedeVirtualizedScrollAnchorRestore
+} from '@/lib/list-interaction/virtualized-scrolling/requestVirtualizedScrollAnchorRecord'
+import { measureRootProjectHeaderDragRects } from './root-project-header-drop'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+
+import { measureProjectHeaderDragRects } from './project-header-drop'
 import { commitProjectHeaderDragDrop } from './project-header-drag-commit'
 import {
   INITIAL_REPO_DRAG_STATE,
@@ -17,18 +20,20 @@ import { createProjectHeaderDragSession } from './project-header-drag-start'
 import { getWorktreeSidebarDragAutoscroll } from './worktree-sidebar-drag-autoscroll'
 import { hasPointerBeenReleased } from './header-drag-pointer-release'
 import { swallowNextClickOnDragHandle } from './header-drag-click-swallow'
-import type { Repo } from '../../../../../../shared/repo-types'
+import type { Repo } from '../../../../../../shared/repository/repo-types'
 
 // Virtualized rows can unmount during drag; pointer events and cached header geometry avoid stale drop targets.
 
 export function useRepoHeaderDrag({
   orderedRepoIds,
   sidebarRepoHeaderIdsByBucket,
-  repoById,
+  sidebarRepoHeaderRowsByBucket,
   getLiveRepos,
   usesProjectGroupOrdering,
   onCommitRepoOrder,
   onCommitProjectGroupOrder,
+  rootProjectHeaderKeys,
+  onCommitRootProjectOrder,
   getScrollContainer
 }: UseRepoHeaderDragArgs): RepoHeaderDragController {
   const [state, setState] = useState<RepoDragState>(INITIAL_REPO_DRAG_STATE)
@@ -39,8 +44,8 @@ export function useRepoHeaderDrag({
   orderedIdsRef.current = orderedRepoIds
   const sidebarRepoHeaderIdsByBucketRef = useRef(sidebarRepoHeaderIdsByBucket)
   sidebarRepoHeaderIdsByBucketRef.current = sidebarRepoHeaderIdsByBucket
-  const repoByIdRef = useRef(repoById)
-  repoByIdRef.current = repoById
+  const sidebarRepoHeaderRowsByBucketRef = useRef(sidebarRepoHeaderRowsByBucket)
+  sidebarRepoHeaderRowsByBucketRef.current = sidebarRepoHeaderRowsByBucket
   const usesProjectGroupOrderingRef = useRef(usesProjectGroupOrdering)
   usesProjectGroupOrderingRef.current = usesProjectGroupOrdering
   const onCommitRepoOrderRef = useRef(onCommitRepoOrder)
@@ -49,6 +54,10 @@ export function useRepoHeaderDrag({
   const getLiveReposRef = useRef(getLiveRepos)
   const onCommitProjectGroupOrderRef = useRef(onCommitProjectGroupOrder)
   onCommitProjectGroupOrderRef.current = onCommitProjectGroupOrder
+  const rootDragRef = useRef({ rootProjectHeaderKeys, onCommitRootProjectOrder })
+  useLayoutEffect(() => {
+    rootDragRef.current = { rootProjectHeaderKeys, onCommitRootProjectOrder }
+  }, [rootProjectHeaderKeys, onCommitRootProjectOrder])
   const getContainerRef = useRef(getScrollContainer)
   getContainerRef.current = getScrollContainer
   const autoscrollLastFrameTimeRef = useRef<number | null>(null)
@@ -63,7 +72,13 @@ export function useRepoHeaderDrag({
     if (!container || !session) {
       return []
     }
-    const rects = measureProjectHeaderDragRects(container, session.bucketKey)
+    const rects = session.rootProjectHeaderKeys
+      ? measureRootProjectHeaderDragRects(
+          container,
+          session.rootProjectHeaderKeys,
+          session.rootProjectHeaderHostId
+        ).map((rect) => ({ ...rect, repoId: rect.key }))
+      : measureProjectHeaderDragRects(container, session.bucketKey)
     session.headerRects = rects
     return rects
   }, [])
@@ -75,14 +90,7 @@ export function useRepoHeaderDrag({
       if (!session || !container) {
         return null
       }
-      return computeProjectHeaderDropPreview({
-        pointerY,
-        containerTop: container.getBoundingClientRect().top,
-        scrollTop: container.scrollTop,
-        rects: session.headerRects,
-        sidebarRepoHeaderIds: session.sidebarRepoHeaderIds,
-        contentBottom: container.scrollHeight
-      })
+      return computeProjectPinTierDropPreview(session, pointerY, container)
     },
     []
   )
@@ -143,9 +151,11 @@ export function useRepoHeaderDrag({
       commitProjectHeaderDragDrop({
         session,
         sidebarDropIndex,
+        onCommitRootProjectOrder: rootDragRef.current.onCommitRootProjectOrder,
         orderedRepoIds: orderedIdsRef.current,
-        repoById: repoByIdRef.current,
+        currentRepoHeaderRowsByBucket: sidebarRepoHeaderRowsByBucketRef.current,
         liveRepos: getLiveReposRef.current(),
+        currentBuckets: sidebarRepoHeaderIdsByBucketRef.current,
         usesProjectGroupOrdering: usesProjectGroupOrderingRef.current,
         onCommitRepoOrder: onCommitRepoOrderRef.current,
         onCommitProjectGroupOrder: onCommitProjectGroupOrderRef.current
@@ -155,7 +165,7 @@ export function useRepoHeaderDrag({
   )
 
   const runAutoscrollFrame = useCallback(
-    (frameTime: number) => {
+    function runFrame(frameTime: number) {
       autoscrollFrameIdRef.current = null
       const session = dragSessionRef.current
       const container = getContainerRef.current()
@@ -175,13 +185,15 @@ export function useRepoHeaderDrag({
         elapsedMs: frameTime - previousFrameTime
       })
       if (autoscroll) {
+        supersedeVirtualizedScrollAnchorRestore(container, autoscroll.scrollTop)
         container.scrollTop = autoscroll.scrollTop
+        requestVirtualizedScrollAnchorRecord(container)
         refreshHeaderRects()
       }
 
       applyDrop(session.repo.id, computeDrop(session.latestPointerY))
 
-      autoscrollFrameIdRef.current = window.requestAnimationFrame(runAutoscrollFrame)
+      autoscrollFrameIdRef.current = window.requestAnimationFrame(runFrame)
     },
     [applyDrop, cancelAutoscroll, computeDrop, refreshHeaderRects]
   )
@@ -231,19 +243,11 @@ export function useRepoHeaderDrag({
       applyDrop(session.repo.id, computeDrop(e.clientY))
       ensureAutoscroll()
     }
-    const onPointerUp = (e: PointerEvent): void => {
+    const onPointerEnd = (e: PointerEvent): void => {
       const session = dragSessionRef.current
-      if (!session || e.pointerId !== session.pointerId) {
-        return
+      if (session && e.pointerId === session.pointerId) {
+        endDrag(e.type === 'pointerup')
       }
-      endDrag(true)
-    }
-    const onPointerCancel = (e: PointerEvent): void => {
-      const session = dragSessionRef.current
-      if (!session || e.pointerId !== session.pointerId) {
-        return
-      }
-      endDrag(false)
     }
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
@@ -253,14 +257,14 @@ export function useRepoHeaderDrag({
     const onBlur = (): void => endDrag(false)
 
     window.addEventListener('pointermove', onPointerMove)
-    window.addEventListener('pointerup', onPointerUp)
-    window.addEventListener('pointercancel', onPointerCancel)
+    window.addEventListener('pointerup', onPointerEnd)
+    window.addEventListener('pointercancel', onPointerEnd)
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('blur', onBlur)
     return () => {
       window.removeEventListener('pointermove', onPointerMove)
-      window.removeEventListener('pointerup', onPointerUp)
-      window.removeEventListener('pointercancel', onPointerCancel)
+      window.removeEventListener('pointerup', onPointerEnd)
+      window.removeEventListener('pointercancel', onPointerEnd)
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('blur', onBlur)
       cancelAutoscroll()
@@ -284,8 +288,7 @@ export function useRepoHeaderDrag({
       return
     }
     const body = document.body
-    const prevCursor = body.style.cursor
-    const prevUserSelect = body.style.userSelect
+    const { cursor: prevCursor, userSelect: prevUserSelect } = body.style
     body.style.cursor = 'grabbing'
     body.style.userSelect = 'none'
     return () => {
@@ -298,6 +301,7 @@ export function useRepoHeaderDrag({
     const session = createProjectHeaderDragSession({
       event,
       repo,
+      rootProjectHeaderKeys: rootDragRef.current.rootProjectHeaderKeys,
       sidebarRepoHeaderIdsByBucket: sidebarRepoHeaderIdsByBucketRef.current,
       getScrollContainer: getContainerRef.current
     })
