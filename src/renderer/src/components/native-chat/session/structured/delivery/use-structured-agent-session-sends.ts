@@ -46,7 +46,10 @@ export function useStructuredAgentSessionSends(args: {
   /** The chat reads Stopping: a send made now is drawn after the turn being stopped. */
   stopping?: boolean
   /** The composer's model and effort each send carries; undefined to a host that takes none. */
-  sendSelection?: () => Pick<StructuredAgentSessionSendControl, 'options' | 'selection'> | undefined
+  sendSelection?: () => Pick<
+    StructuredAgentSessionSendControl,
+    'options' | 'selection' | 'optionsAgent'
+  > | undefined
   sendOptions?: () => Readonly<Record<string, string>> | undefined
 }) {
   const {
@@ -131,6 +134,7 @@ export function useStructuredAgentSessionSends(args: {
         request?.delivery === 'immediate'
           ? undefined
           : (request?.delivery ?? structuredAgentSessionQueueRequest(queue, request?.alternate))
+      const sendsTargetSelection = Boolean(request?.targetSelection && (!isWorking || delivery))
       const steers =
         request?.delivery === 'immediate' ||
         (!delivery && isWorking && steerCapability === 'supported')
@@ -147,10 +151,12 @@ export function useStructuredAgentSessionSends(args: {
         ...(request?.prepareAttachments ? { prepareAttachments: request.prepareAttachments } : {}),
         ...(steers ? { steer: true as const } : {}),
         ...(request?.callerKeepsText ? { callerKeepsText: request.callerKeepsText } : {}),
+        ...(request?.replyCustody ? { replyCustody: request.replyCustody } : {}),
         ...(request?.usageLimitContinuationOfTurnItemId
           ? { usageLimitContinuationOfTurnItemId: request.usageLimitContinuationOfTurnItemId }
           : {}),
         ...(delivery ? { delivery } : {}),
+        ...(sendsTargetSelection ? { targetSelection: request?.targetSelection } : {}),
         ...captured,
         ...(takesSkills && request?.skills?.length ? { skills: request.skills } : {}),
         ...(stopping ? { sentWhileStopping: true as const } : {})
