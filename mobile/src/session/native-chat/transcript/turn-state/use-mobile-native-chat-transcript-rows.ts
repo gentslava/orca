@@ -141,6 +141,7 @@ export function useMobileNativeChatTranscriptRows({
   /** Activity rows that touch another, past rows this projection hides. */
   activityJoins: ReadonlyMap<number, NativeChatActivityJoin>
 } {
+  const botAnswers = quiet !== null
   const committedFold = useRef<NativeChatTurnFoldHistory | null>(null)
   const historyFold = useMemo(
     () =>
@@ -150,17 +151,18 @@ export function useMobileNativeChatTranscriptRows({
             historyHead,
             messages: rows,
             rows: rows.map((message, index) =>
-              nativeChatTurnFoldRow(message, turnKeys[index], receipts?.get(message.id))
+              nativeChatTurnFoldRow(message, turnKeys[index], receipts?.get(message.id), botAnswers)
             ),
             settledTurnKeys: new Set(
               Object.entries(completedByTurn).flatMap(([key, status]) =>
                 status.workedSeconds != null ? [key] : []
               )
             ),
-            expandedTurnKeys
+            expandedTurnKeys,
+            botAnswers
           })
         : null,
-    [enabled, scopeKey, historyHead, rows, turnKeys, receipts, completedByTurn, expandedTurnKeys]
+    [botAnswers, enabled, scopeKey, historyHead, rows, turnKeys, receipts, completedByTurn, expandedTurnKeys]
   )
   useLayoutEffect(() => {
     committedFold.current = historyFold
