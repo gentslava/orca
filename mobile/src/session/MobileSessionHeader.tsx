@@ -34,13 +34,11 @@ import { useKeyboardPersistingTaps } from '../platform/keyboard/keyboard-persist
 /** One 52 pt bar: back, the open tab (the workspace under it), ⋯ (a bot's Items), and the tab count that opens the sidebar. */
 export function MobileSessionHeader({
   controller,
-  homeChatId,
   summaries,
   sidebar,
   connectionIssue
 }: {
   controller: MobileSessionController
-  homeChatId: string | null
   summaries: MobileSessionTabSummaryChannel
   sidebar: MobileSessionSidebar
   /** Something is wrong with the connection, so the subtitle says what instead of the workspace. */
@@ -54,6 +52,7 @@ export function MobileSessionHeader({
     worktreeId,
     forceReconnectHost,
     worktreeName,
+    worktreeProjectName,
     setHeaderMoreActionsTarget,
     requestLeaveSession,
     showConnectionRetry,
@@ -96,7 +95,7 @@ export function MobileSessionHeader({
   const keepsKeyboard = useKeyboardPersistingTaps('handled')
   // The clock only re-reads agent states; with no tabs there is nothing to age.
   const now = useNow(60_000, controller.visibleTabs.length > 0)
-  const tabs = useMobileSessionTabSummaries(controller, homeChatId, now)
+  const tabs = useMobileSessionTabSummaries(controller, routeBot?.bot ?? null, now)
   usePublishTabSummaries(summaries, tabs)
   const active = tabs.find((row) => row.tab.id === activeSessionTabId)
   const swipe = useMobileSessionTabSwipe(tabs, activeSessionTabId, controller.switchSessionTab)
@@ -108,9 +107,16 @@ export function MobileSessionHeader({
   }
   const workspace = routeBot
     ? routeBot.bot.name
-    : worktreeName || t('session.header.terminalTitle', 'Terminal')
-  // A bot's place line says how it's doing (Paused, Working…), as its header always has.
-  const place = routeBot && botStatus ? `${routeBot.bot.name} · ${botStatus.line}` : workspace
+    : worktreeProjectName || worktreeName || t('session.header.terminalTitle', 'Terminal')
+  const workspacePlace =
+    worktreeName && worktreeProjectName && worktreeName !== worktreeProjectName
+      ? `${worktreeProjectName} · ${worktreeName}`
+      : workspace
+  const place = routeBot
+    ? botStatus
+      ? `${routeBot.bot.name} · ${botStatus.line}`
+      : workspace
+    : workspacePlace
   const leading = (
     <>
       {revealSidebar ? (
@@ -212,6 +218,7 @@ export function MobileSessionHeader({
             edges={topChrome.space ? [] : ['top']}
           >
             <NavBar
+              reserveTwoButtonSides
               leading={leading}
               center={title}
               trailing={trailing}
