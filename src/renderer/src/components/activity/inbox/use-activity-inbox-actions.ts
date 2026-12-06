@@ -6,7 +6,8 @@ import type { ActivityInboxEntry } from './activity-inbox-entries'
 import {
   isActivityInboxEntryClearable,
   isActivityInboxEntryNews,
-  isActivityInboxEntryUnread
+  isActivityInboxEntryUnread,
+  keptListedOnOpen
 } from './activity-inbox-entry-state'
 import { clearActivityInboxEntries } from './activity-inbox-clear'
 import {
@@ -102,8 +103,9 @@ export function useActivityInboxActions(inputs: Inputs) {
       if (entry.kind !== 'item') {
         setPopoverItem(null)
       }
+      // Read or not: an item answered in its popover must not leave the list and take the popover with it.
+      keepListed(keptListedOnOpen(entry))
       if (entry.kind === 'agent') {
-        keepListed([entry.key])
         threadActions.markThreadsRead([entry.thread])
       } else if (entry.kind === 'item') {
         markRead([entry])
@@ -120,7 +122,12 @@ export function useActivityInboxActions(inputs: Inputs) {
 
   const markAllRead = useCallback(() => {
     const { threadActions, unreadItemRows, itemsByBot, entries, keepListed } = ref.current
-    keepListed(entries.filter(isActivityInboxEntryUnread).map((entry) => entry.key))
+    // Only rows this reads: a gone row or a to-do would come back under Unreads still unread.
+    keepListed(
+      entries
+        .filter((entry) => isActivityInboxEntryNews(entry) && isActivityInboxEntryUnread(entry))
+        .map((entry) => entry.key)
+    )
     threadActions.markAllThreadsRead()
     markBotItemEntriesRead(unreadItemRows, itemsByBot)
   }, [])
