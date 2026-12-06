@@ -1,4 +1,4 @@
-import type { AgentSessionModelOption } from '../../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionModelOption } from '../../../../shared/agent-session/options/model-catalog/agent-session-model-option'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
 
 // Bound config reads so a slow app-server cannot hold the model listing.
@@ -9,6 +9,7 @@ type CodexConfiguredLaunchDefaults = {
   effort: string | null
   personality?: string
   serviceTier?: string
+  authCredentialStore?: string
 }
 
 function configuredText(value: unknown): string | null {
@@ -43,9 +44,14 @@ export async function readCodexConfiguredLaunchDefaults(
     }
     const personality = 'personality' in config ? configuredText(config.personality) : null
     const serviceTier = 'service_tier' in config ? configuredText(config.service_tier) : null
+    const authCredentialStore =
+      'cli_auth_credentials_store' in config
+        ? configuredText(config.cli_auth_credentials_store)
+        : null
     return {
       ...(personality ? { personality } : {}),
       ...(serviceTier ? { serviceTier } : {}),
+      ...(authCredentialStore ? { authCredentialStore } : {}),
       model: 'model' in config ? configuredText(config.model) : null,
       effort:
         'model_reasoning_effort' in config ? configuredText(config.model_reasoning_effort) : null

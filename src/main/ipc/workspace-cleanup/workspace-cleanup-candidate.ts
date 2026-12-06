@@ -1,7 +1,7 @@
-import { isFolderRepo } from '../../../shared/repo-kind'
-import type { Repo } from '../../../shared/repo-types'
+import { isFolderRepo } from '../../../shared/repository/repo-kind'
+import type { Repo } from '../../../shared/repository/repo-types'
 import type { Worktree } from '../../../shared/worktree/types'
-import { getWorktreeExecutionHostId } from '../../../shared/execution-host'
+import { getWorktreeExecutionHostId } from '../../../shared/execution-host/execution-host'
 import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
 import type { PRCacheView } from '../../../shared/sidebar-list/feed-facts/workspace-review-facts'
 import {
@@ -29,6 +29,7 @@ import type { WorkspaceCleanupGitRoute } from './workspace-cleanup-git-route'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { WorkspaceCleanupReleasedWorker } from './workspace-cleanup-orchestration-workers'
 import type { WorkspaceCleanupRepoRefs } from './workspace-cleanup-merge-evidence'
+import type { WorkspaceCleanupRepoEvidenceReuse } from './workspace-cleanup-git-evidence-reuse'
 
 export async function buildWorkspaceCleanupCandidate(args: {
   repo: Repo
@@ -42,6 +43,8 @@ export async function buildWorkspaceCleanupCandidate(args: {
   releasedWorker?: WorkspaceCleanupReleasedWorker
   signal?: AbortSignal
   repoRefs: WorkspaceCleanupRepoRefs
+  /** Background runner only: reuses a kept row's unchanged evidence. */
+  gitEvidenceReuse?: WorkspaceCleanupRepoEvidenceReuse
 }): Promise<WorkspaceCleanupCandidate> {
   const {
     repo,
@@ -78,6 +81,8 @@ export async function buildWorkspaceCleanupCandidate(args: {
     forceGitCheck
   })
 
+  const coordinatorBranch = releasedWorker?.coordinatorBranch
+  const reuse = args.gitEvidenceReuse
   const gitEvidence = !shouldReadGit
     ? createEmptyWorkspaceCleanupGitEvidence()
     : await readWorkspaceCleanupGitEvidence(
@@ -87,7 +92,8 @@ export async function buildWorkspaceCleanupCandidate(args: {
         prCache,
         repoRefs,
         signal,
-        releasedWorker?.coordinatorBranch
+        coordinatorBranch,
+        reuse ? (parts) => reuse.read(worktree, coordinatorBranch, parts) : undefined
       )
   appendWorkspaceCleanupItems(blockers, gitEvidence.blockers)
   appendWorkspaceCleanupItems(reasons, getWorkspaceCleanupMergeReasons(gitEvidence.merge))
@@ -115,6 +121,9 @@ export async function buildWorkspaceCleanupCandidate(args: {
       upstreamAhead: gitEvidence.upstreamAhead,
       upstreamBehind: gitEvidence.upstreamBehind,
       checkedAt: gitEvidence.checkedAt,
+      ...(gitEvidence.dirtyFileCount !== undefined
+        ? { dirtyFileCount: gitEvidence.dirtyFileCount }
+        : {}),
       ...(gitEvidence.merge ? { merge: gitEvidence.merge } : {}),
       atRiskLocalFiles: gitEvidence.atRiskLocalFiles
     },
@@ -178,8 +187,7 @@ export function buildWorkspaceCleanupLocalContext(
     cleanEditorTabCount: 0,
     browserTabCount: 0,
     diffCommentCount: worktree.diffComments?.length ?? 0,
-    newestDiffCommentAt: getNewestWorkspaceCleanupDiffCommentAt(worktree.diffComments),
-    retainedDoneAgentCount: 0
+    newestDiffCommentAt: getNewestWorkspaceCleanupDiffCommentAt(worktree.diffComments)
   }
 }
 
@@ -197,12 +205,17 @@ export function getWorkspaceCleanupInactivityReasonsForWorkspace(
   return getWorkspaceCleanupInactivityReasons(workspace, scannedAt)
 }
 
-/** One run snapshot per scan; a store that keeps no automations finds no runs. */
+/** One lazy run snapshot per scan; worktrees without automation provenance skip listing run history. */
 export function createWorkspaceCleanupAutomationRunLookup(
   store: Pick<RuntimeStore, 'listAutomationRuns'>
 ): WorkspaceCleanupAutomationRunLookup {
-  const runsById = new Map((store.listAutomationRuns?.() ?? []).map((run) => [run.id, run]))
-  return (runId) => runsById.get(runId)
+  let runsById: Map<string, ReturnType<WorkspaceCleanupAutomationRunLookup> & object> | null = null
+  return (runId) => {
+    if (!runsById) {
+      runsById = new Map((store.listAutomationRuns?.() ?? []).map((run) => [run.id, run]))
+    }
+    return runsById.get(runId)
+  }
 }
 
 function getWorkspaceCleanupWorkspaceReasons(

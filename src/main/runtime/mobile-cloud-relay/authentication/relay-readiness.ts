@@ -1,6 +1,6 @@
 import { RelayHttpError } from '../director/relay-http-client'
 import { RelayHostProofClockSkewError } from '../control-channel/relay-host-proof'
-import { waitForPromiseWithSignal } from '../../../../shared/abort-signal-reason'
+import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
 
 // Lowercase reason tokens must form valid relay_<reason> mint-failure codes.
 export type RelayUnavailableReason =
@@ -77,6 +77,21 @@ export function relayUnavailableReasonFor(error: unknown): RelayUnavailableReaso
     return 'rate_limited'
   }
   return message ? `control_${message[1].slice('control_'.length)}` : 'network'
+}
+
+// An entitled account read disproves these; connection failures stand until their retry settles.
+const ACCOUNT_UNAVAILABLE_REASONS: readonly RelayUnavailableReason[] = [
+  'signed_out',
+  'not_entitled',
+  'identity_changed'
+]
+
+export function relayUnavailableAfterEntitledRead(
+  unavailable: Omit<RelayUnavailable, 'retryAt'>
+): Omit<RelayUnavailable, 'retryAt'> {
+  return ACCOUNT_UNAVAILABLE_REASONS.includes(unavailable.reason)
+    ? { reason: 'control_not_active' }
+    : unavailable
 }
 
 export function relayUnavailableFor(error: unknown): Omit<RelayUnavailable, 'retryAt'> {

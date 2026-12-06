@@ -79,17 +79,27 @@ export function structuredAgentSessionOptionStamp(
   summary:
     | Pick<
         AgentSessionStatusSummary,
-        'model' | 'permissionMode' | 'effort' | 'fastMode' | 'serviceTier' | 'interactionMode'
+        | 'model'
+        | 'reportedModel'
+        | 'fallbackModel'
+        | 'permissionMode'
+        | 'effort'
+        | 'fastMode'
+        | 'serviceTier'
+        | 'interactionMode'
+        | 'modelDefault'
       >
     | undefined
 ): string {
   return [
     summary?.model,
+    summary?.fallbackModel,
     summary?.permissionMode,
     summary?.effort,
     summary?.fastMode,
     summary?.serviceTier,
-    summary?.interactionMode
+    summary?.interactionMode,
+    summary?.modelDefault === true
   ]
     .map((value) => value ?? '')
     .join('|')

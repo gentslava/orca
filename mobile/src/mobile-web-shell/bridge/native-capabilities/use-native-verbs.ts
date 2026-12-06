@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { NativeVerbError, NATIVE_VERB_REASONS, type NativeVerbReason } from '../native-verb-error'
 import * as z from 'zod'
 import { usePageBridgeClient } from '../../../transport/connection/client-context.web'
 import {
@@ -21,6 +22,10 @@ import {
   a11yAnnounceResultSchema,
   clipboardWriteResultSchema,
   pdfViewResultSchema,
+  documentViewResultSchema,
+  fileShareResultSchema,
+  type BridgeDocumentOpenParams,
+  type BridgeFileShareParams,
   type BridgeClipboardMime,
   type BridgeNativeVerb,
   type BridgePdfOpenParams
@@ -38,6 +43,9 @@ import {
   type BridgeSpeechStartResult,
   type BridgeSpeechStatusResult
 } from './bridge-speech-verbs'
+
+export { NativeVerbError, NATIVE_VERB_REASONS } from '../native-verb-error'
+export type { NativeVerbReason } from '../native-verb-error'
 
 // Use ordinary request frames/caps, served only on-device. Refuse ungranted verbs before posting and parse results because the installed shell can differ from this page build.
 export type NativeVerbs = {
@@ -61,6 +69,12 @@ export type NativeVerbs = {
   canOpenPdf: boolean
   openPdf: (params: BridgePdfOpenParams) => Promise<void>
   cancelPdf: () => Promise<void>
+  canOpenDocuments: boolean
+  openDocument: (params: BridgeDocumentOpenParams) => Promise<void>
+  cancelDocument: () => Promise<void>
+  canShareFiles: boolean
+  shareFile: (params: BridgeFileShareParams) => Promise<void>
+  cancelFileShare: () => Promise<void>
   canActOnImages: boolean
   stageImage: (offset: number, base64: string) => Promise<void>
   runImageAction: (params: BridgeImageRunParams) => Promise<void>
@@ -77,47 +91,8 @@ export type NativeVerbs = {
   announce: (message: string) => Promise<boolean>
 }
 
-// Expose stable reason codes, including local ungranted and frame refusals. Unknown newer-shell codes floor to unreported so caller switches remain exhaustive.
-// Messages are display copy, never a contract, and handler-private text never crosses.
-export class NativeVerbError extends Error {
-  readonly reason: NativeVerbReason
-
-  constructor(reason: NativeVerbReason, message: string) {
-    super(message)
-    this.name = 'NativeVerbError'
-    this.reason = reason
-  }
-}
-
 // Parse arbitrary rejection code into its checked shape; Error itself declares no code property.
 const shellCodedErrorSchema = z.object({ code: z.string() })
-
-export const NATIVE_VERB_REASONS = [
-  'ungranted',
-  'native_verb_unknown',
-  'native_verb_ungranted',
-  'native_verb_params',
-  'native_verb_result',
-  'native_verb_out_of_scope',
-  'native_verb_failed',
-  'native_media_handle_unknown',
-  'native_media_range',
-  'native_media_handle_cap',
-  'native_media_too_large',
-  'native_media_permission_denied',
-  'native_verb_not_a_stream',
-  'native_audio_not_capturing',
-  'native_pdf_no_viewer',
-  'native_pdf_host_outdated',
-  'native_image_permission_denied',
-  'native_verb_not_a_verb',
-  'bridge_cap_exceeded',
-  'bridge_host_disposed',
-  'reply-too-large',
-  'unreported'
-] as const
-
-export type NativeVerbReason = (typeof NATIVE_VERB_REASONS)[number]
 
 const reasonSchema = z.enum(NATIVE_VERB_REASONS)
 
@@ -192,6 +167,20 @@ export function useNativeVerbs(): NativeVerbs {
       },
       cancelPdf: async () => {
         await call('native.pdf.view', { action: 'cancel' }, pdfViewResultSchema)
+      },
+      canOpenDocuments: has('native.document.view'),
+      openDocument: async (params) => {
+        await call('native.document.view', { action: 'open', ...params }, documentViewResultSchema)
+      },
+      cancelDocument: async () => {
+        await call('native.document.view', { action: 'cancel' }, documentViewResultSchema)
+      },
+      canShareFiles: has('native.file.share'),
+      shareFile: async (params) => {
+        await call('native.file.share', { action: 'open', ...params }, fileShareResultSchema)
+      },
+      cancelFileShare: async () => {
+        await call('native.file.share', { action: 'cancel' }, fileShareResultSchema)
       },
       canActOnImages: has('native.image.act'),
       stageImage: async (offset, base64) => {

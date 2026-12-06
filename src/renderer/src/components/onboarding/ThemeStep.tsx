@@ -15,8 +15,8 @@ import { terminalConfigImportSettingsUpdate } from '../../../../shared/terminal/
 import type { TerminalConfigImportPreview } from '../../../../shared/terminal/appearance/terminal-config-import-preview'
 import { getSystemPrefersDark } from '@/lib/terminal/appearance/terminal-theme'
 import { useSystemPrefersDark } from '@/hooks/theme/use-system-prefers-dark'
-import type { GlobalSettings } from '../../../../shared/global-settings-types'
-import type { DiscoveryStatusEmitted } from '../../../../shared/onboarding-state-types'
+import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import type { DiscoveryStatusEmitted } from '../../../../shared/onboarding/onboarding-state-types'
 import type { ThemeLook, ThemeLookBase } from './onboarding-theme-looks'
 
 type ThemeStepProps = {
@@ -306,10 +306,6 @@ function humanFields(diff: Partial<GlobalSettings>): string[] {
     {
       label: translate('auto.components.onboarding.ThemeStep.b3a99a2d29', 'Window'),
       keys: ['terminalBackgroundOpacity', 'windowMaterial', 'terminalInactivePaneOpacity']
-    },
-    {
-      label: translate('auto.components.onboarding.ThemeStep.8ca01945f2', 'Dividers'),
-      keys: ['terminalDividerColorDark', 'terminalDividerColorLight']
     },
     {
       label: translate('auto.components.onboarding.ThemeStep.6c51398942', 'Mouse'),

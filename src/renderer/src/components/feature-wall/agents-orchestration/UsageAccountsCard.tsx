@@ -8,10 +8,11 @@ import { ClaudeIcon, OpenAIIcon } from '@/components/status-bar/accounts/provide
 import { cn } from '@/lib/class-names'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { useMountedRef } from '@/hooks/useMountedRef'
+import { getClaudeOnboardingSignInErrorDescription } from '@/lib/provider-accounts/provider-account-action-errors'
 import type {
   ClaudeRateLimitAccountsState,
   CodexRateLimitAccountsState
-} from '../../../../../shared/managed-account-types'
+} from '../../../../../shared/agent-accounts/managed-account-types'
 import { getFeatureWallUsageProviderConnection } from '../completion/feature-wall-usage-tracking'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -179,7 +180,7 @@ export function UsageAccountsCard(props: {
             'Claude sign-in failed.'
           ),
           {
-            description: readIpcErrorMessage(error)
+            description: getClaudeOnboardingSignInErrorDescription(error)
           }
         )
       }

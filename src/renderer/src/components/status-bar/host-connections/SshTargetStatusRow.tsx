@@ -1,3 +1,4 @@
+import { runWithFinally } from '@/lib/run-with-finally'
 import { useCallback, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -16,7 +17,7 @@ import {
   isSshConnectInFlight,
   useSshConnectInFlight
 } from '@/ssh/ssh-connect-in-flight'
-import type { SshConnectionStatus } from '../../../../../shared/ssh-types'
+import type { SshConnectionStatus } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 
 export async function connectSshTargetFromStatusMenu(targetId: string): Promise<void> {
   if (isSshConnectInFlight(targetId)) {
@@ -55,13 +56,14 @@ export function SshTargetStatusRow({
 
   const handleConnect = useCallback(async () => {
     setBusy(true)
-    try {
-      await connectSshTargetFromStatusMenu(targetId)
-    } finally {
-      if (mountedRef.current) {
-        setBusy(false)
+    await runWithFinally(
+      () => connectSshTargetFromStatusMenu(targetId),
+      () => {
+        if (mountedRef.current) {
+          setBusy(false)
+        }
       }
-    }
+    )
   }, [mountedRef, targetId])
 
   const handleDisconnect = useCallback(async () => {
@@ -75,10 +77,9 @@ export function SshTargetStatusRow({
           ? formatSshUserFacingError(err.message)
           : translate('auto.components.status.bar.SshStatusSegment.bf07aee59e', 'Disconnect failed')
       )
-    } finally {
-      if (mountedRef.current) {
-        setBusy(false)
-      }
+    }
+    if (mountedRef.current) {
+      setBusy(false)
     }
   }, [mountedRef, recordFeatureInteraction, targetId])
 
