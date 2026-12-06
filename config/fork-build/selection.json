@@ -714,7 +714,7 @@
     },
     "58353": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec06-missing-error-boundary",
+      "ref": "refs/heads/integration/dec06-reviewed-cleanup-type-pr-58353",
       "integrationBase": "27a6dcf4b850bff8216f6fc236fdb907b86b5d2d"
     }
   },
