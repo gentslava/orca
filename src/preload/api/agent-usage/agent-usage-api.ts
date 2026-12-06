@@ -1,22 +1,32 @@
+import type { AccountUsageUpdate } from '../../../shared/agent-usage/rate-limits/rate-limit-usage-updates'
 import type {
   BackendConnectionListener,
   BackendConnectionPurpose
-} from '../../../shared/backend-service-contract'
+} from '../../../shared/backend/backend-service-contract'
 import type {
   ClaudeUsageBreakdownKind,
   ClaudeUsageSnapshot
-} from '../../../shared/claude-usage-types'
-import type { CodexUsageBreakdownKind, CodexUsageSnapshot } from '../../../shared/codex-usage-types'
+} from '../../../shared/agent-usage/analytics/claude-usage-types'
+import type {
+  CodexUsageBreakdownKind,
+  CodexUsageSnapshot
+} from '../../../shared/agent-usage/analytics/codex-usage-types'
 import type {
   OpenCodeUsageBreakdownKind,
   OpenCodeUsageSnapshot
-} from '../../../shared/opencode-usage-types'
-import type { MuseUsageBreakdownKind, MuseUsageSnapshot } from '../../../shared/muse-usage-types'
+} from '../../../shared/agent-usage/analytics/opencode-usage-types'
 import type {
+  MuseUsageBreakdownKind,
+  MuseUsageSnapshot
+} from '../../../shared/agent-usage/analytics/muse-usage-types'
+import type {
+  AntigravityTargetUsageRead,
   CodexRateLimitResetResult,
   RateLimitRuntimeTarget,
-  RateLimitState
-} from '../../../shared/rate-limit-types'
+  RateLimitState,
+  RuntimeTargetUsageProvider,
+  RuntimeTargetUsageRead
+} from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 
 export type UsageProviderSnapshot = {
   scanState: unknown
@@ -37,7 +47,7 @@ export type UsageProviderApi<Snapshot extends UsageProviderSnapshot, BreakdownKi
   setEnabled: (args: { enabled: boolean }) => Promise<Snapshot['scanState']>
   refresh: (args?: { force?: boolean }) => Promise<Snapshot['scanState']>
   getSnapshot: (
-    args: UsageQueryArgs<Snapshot> & { limit?: number },
+    args: UsageQueryArgs<Snapshot> & { limit?: number; includeHistory?: boolean },
     purpose?: BackendConnectionPurpose
   ) => Promise<Snapshot>
   getSummary: (args: UsageQueryArgs<Snapshot>) => Promise<Snapshot['summary']>
@@ -60,12 +70,31 @@ export type MuseUsageApi = UsageProviderApi<MuseUsageSnapshot, MuseUsageBreakdow
 
 export type RateLimitsApi = {
   get: () => Promise<RateLimitState>
-  refresh: () => Promise<RateLimitState>
+  refresh: (displayedAccounts?: readonly RuntimeTargetUsageProvider[]) => Promise<RateLimitState>
+  refreshOnOwnerReturn: () => Promise<void>
   refreshCodexForTarget: (target: RateLimitRuntimeTarget) => Promise<RateLimitState>
   consumeCodexResetCredit: () => Promise<CodexRateLimitResetResult>
   refreshClaudeForTarget: (target: RateLimitRuntimeTarget) => Promise<RateLimitState>
-  fetchInactiveClaudeAccounts: () => Promise<void>
+  fetchInactiveClaudeAccounts: (nativeChatPreview?: boolean) => Promise<void>
   fetchInactiveCodexAccounts: () => Promise<void>
   refreshGrok: () => Promise<RateLimitState>
+  refreshCursor: () => Promise<RateLimitState>
+  refreshCopilot: () => Promise<RateLimitState>
+  refreshOpenCodeGo: () => Promise<RateLimitState>
+  refreshZcode: () => Promise<RateLimitState>
+  refreshDeepSeek: () => Promise<RateLimitState>
+  refreshAntigravity: () => Promise<RateLimitState>
+  /** Null when this client cannot read another runtime's accounts (web). */
+  readUsageForRuntimeTarget: (
+    target: RateLimitRuntimeTarget,
+    providers: RuntimeTargetUsageProvider[],
+    explicit?: boolean
+  ) => Promise<RuntimeTargetUsageRead | null>
+  /** Null when this client cannot read another runtime's Antigravity CLI (web). */
+  readAntigravityUsageForTarget: (
+    target: RateLimitRuntimeTarget,
+    explicit?: boolean
+  ) => Promise<AntigravityTargetUsageRead | null>
   onUpdate: (callback: (state: RateLimitState) => void) => () => void
+  onUsageUpdate?: (callback: (updates: AccountUsageUpdate[]) => void) => () => void
 }

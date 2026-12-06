@@ -1,5 +1,9 @@
 import { isAgentSessionInteractionMode } from '../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
-import { structuredAgentSessionRuntimePermission } from '../options/structured-agent-session-ran-options'
+import {
+  structuredAgentSessionRuntimeFallbackModel,
+  structuredAgentSessionRuntimePermission,
+  structuredAgentSessionRuntimeModel
+} from '../options/structured-agent-session-ran-options'
 import type { AgentSessionConversationView } from '../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import {
@@ -21,6 +25,9 @@ import type {
 } from './structured-agent-session-status-feed-deps'
 import { structuredStatusSummariesEqual } from './structured-agent-session-status-summary-equality'
 import { structuredAgentRuntimeMetadata } from '../../../runtime/agent-session/installation/structured-agent-runtime-metadata'
+import { structuredAgentSessionAwaitsAnswer } from '../../../../shared/agent-session/view/structured-agent-session-async-questions'
+import { pendingProviderSwitchSummary } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import { effectiveAgentSessionOptions } from '../../../runtime/agent-session/records/agent-session-record-options'
 
 export function structuredAgentSessionStatusSummary({
   sessionId,
@@ -31,6 +38,7 @@ export function structuredAgentSessionStatusSummary({
   stopping,
   starting,
   usageLimitContinue,
+  runningPermissionMode,
   childWork,
   namingFailure,
   now
@@ -49,27 +57,37 @@ export function structuredAgentSessionStatusSummary({
   state: StructuredAgentSessionStatusState
   starting?: boolean
   usageLimitContinue?: AgentSessionStatusSummary['usageLimitContinue']
+  runningPermissionMode?: string
   stopping: boolean
   childWork: Pick<AgentSessionStatusSummary, 'children' | 'backgroundTasks'>
   namingFailure: StructuredChatNamingFailure | undefined
   now: () => number
 }): AgentSessionStatusSummary {
-  const projected = state.summary
+  const { openAsyncQuestion, ...projected } = state.summary
+  const skippedThrough = record?.asyncQuestionsSkippedThrough
   const providerSession = structuredAgentSessionProviderSessionMetadata(record)
   // Acknowledged record options remain authoritative across model switches.
-  const model = normalizeOptionalField(record?.options?.model, AGENT_MODEL_MAX_LENGTH)
+  const model = normalizeOptionalField(
+    record && effectiveAgentSessionOptions(record)?.model,
+    AGENT_MODEL_MAX_LENGTH
+  )
   const permissionMode = record?.permissionMode
   // Published so another device's pick moves the client's option stamp.
   const effort = record?.options?.effort
   const fastMode = record?.options?.fastMode
   const serviceTier = record?.options?.serviceTier
   const interactionMode = record?.options?.interactionMode
+  const fallbackModel = session.child
+    ? structuredAgentSessionRuntimeFallbackModel(session.child)
+    : undefined
   const launchDirectory = record ? agentSessionPinnedLaunchDirectory(record) : undefined
+  const pendingProviderSwitch = pendingProviderSwitchSummary(record?.pendingProviderSwitch)
   return {
     sessionId,
     ...(usageLimitContinue ? { usageLimitContinue } : {}),
     workspaceId: session.params.location.workspaceId,
     agent: session.params.provider,
+    ...(pendingProviderSwitch ? { pendingProviderSwitch } : {}),
     ...(session.child || starting
       ? {
           hostExecutionOwned: true as const,
@@ -78,6 +96,10 @@ export function structuredAgentSessionStatusSummary({
       : {}),
     ...(session.restartResume ? { restartResume: { phase: session.restartResume.phase } } : {}),
     ...projected,
+    ...(structuredAgentSessionAwaitsAnswer(openAsyncQuestion, skippedThrough)
+      ? { awaitsAnswer: true as const, awaitsQuestion: openAsyncQuestion }
+      : {}),
+    ...(skippedThrough ? { asyncQuestionsSkippedThrough: skippedThrough } : {}),
     runtimePermission: structuredAgentSessionRuntimePermission(session.child ?? undefined),
     // Only a working session is still being stopped; any other status already ended that work.
     ...(stopping && projected.status === 'working' ? { stopping: true as const } : {}),
@@ -85,7 +107,20 @@ export function structuredAgentSessionStatusSummary({
       ? { rewindBlockedReason: 'outcome-unknown' as const }
       : {}),
     ...(model ? { model } : {}),
+    ...(record?.defaultModelOptions !== undefined ? { modelDefault: true } : {}),
+    ...(record?.defaultModelOptions !== undefined &&
+    session.params.provider === 'claude' &&
+    session.child
+      ? { reportedModel: structuredAgentSessionRuntimeModel(session.child) }
+      : {}),
+    ...(fallbackModel ? { fallbackModel } : {}),
     ...(isAgentChatPermissionMode(permissionMode) ? { permissionMode } : {}),
+    ...(session.child?.permissionMode
+      ? {
+          launchPermissionMode: session.child.permissionMode,
+          runningPermissionMode: runningPermissionMode ?? session.child.permissionMode
+        }
+      : {}),
     ...(effort ? { effort } : {}),
     ...(fastMode ? { fastMode } : {}),
     ...(serviceTier ? { serviceTier } : {}),
@@ -102,14 +137,19 @@ export function structuredAgentSessionStatusSummary({
 
 /** Marks chats whose pinned account runs a host program, which need no managed install. */
 export function structuredSummaryHostProgram(
-  record: Pick<AgentSessionConversationView, 'provider' | 'accountHome'> | null
-): Pick<AgentSessionStatusSummary, 'hostProgram'> {
-  return record &&
-    structuredAgentRuntimeMetadata(record.provider)?.definition.runsHostProgram?.(
-      record.accountHome
-    )
-    ? { hostProgram: true }
-    : {}
+  record: Pick<
+    AgentSessionConversationView,
+    'provider' | 'accountHome' | 'providerHandleChain'
+  > | null
+): Pick<AgentSessionStatusSummary, 'hostProgram' | 'ownLogin'> {
+  const definition = record && structuredAgentRuntimeMetadata(record.provider)?.definition
+  if (!record || !definition?.runsHostProgram?.(record.accountHome)) {
+    return {}
+  }
+  // Before its first conversation a chat follows the saved method, so it keeps no login yet.
+  return record.providerHandleChain.length > 0 && definition.usesOwnLogin?.(record.accountHome)
+    ? { hostProgram: true, ownLogin: true }
+    : { hostProgram: true }
 }
 
 type StructuredSummaryNaming = Pick<
@@ -192,6 +232,7 @@ export function releasedStructuredStatusSummary(
     stopping: _stopping,
     restartResume: _restartResume,
     reportedModel: _reportedModel,
+    fallbackModel: _fallbackModel,
     ...retained
   } = previous
   return { ...retained, runtimePermission: null }
