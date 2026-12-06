@@ -1,5 +1,6 @@
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
 import type { WorkspaceChatHistorySettings } from './workspace-chat-history-settings'
+import type { WorkerRoleSettings } from '../orchestration-worker-roles'
 import type { AntigravityChatAuthSettings } from '../agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { EmulatorOpeningSettings } from '../emulator/emulator-opening-preferences'
 import type { BrowserExtensionGlobalSettings } from '../browser/extensions/browser-extension-settings'
@@ -79,6 +80,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   AutomaticAccountSwitchSettings &
   AgentPermissionGlobalSettings &
   BrowserLinkOpeningSettings &
+  WorkerRoleSettings &
   BrowserExtensionGlobalSettings &
   PluginAppearanceSettings &
   EditorTypographySettings &
