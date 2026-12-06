@@ -2,15 +2,16 @@ import { useQueuedMessageEditTransport } from '../../queue/editing/use-queued-me
 import { useNativeChatViewGuardRef } from '../../pane/ownership/native-chat-view-memory'
 import type { StructuredAgentSessionViewArgs } from './structured-agent-session-view-contract'
 import { useStructuredAgentSessionCommandMenu } from '../../composer/pickers/structured-agent-session-command-refresh'
+import { useQueuedMessageIds } from '../../queue/use-structured-agent-session-queue-actions'
 import { useMemo } from 'react'
-import { useStructuredAgentSessionSendOptions } from './delivery/use-structured-agent-session-send-options'
+import {
+  useStructuredAgentSessionModelWritePending,
+  useStructuredAgentSessionSendOptions
+} from './delivery/use-structured-agent-session-send-options'
 import { useStructuredAgentSessionSends } from './delivery/use-structured-agent-session-sends'
 import { useStructuredAgentSessionCommandWrite } from './writes/use-structured-agent-session-command-write'
-import { structuredAgentSessionSendQueues } from '../../queue/structured-agent-session-queue-request'
-import {
-  nativeChatQueueFollowUps,
-  nativeChatSendFollowUp
-} from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
+import { structuredAgentSessionQueueControls } from '../../queue/structured-agent-session-queue-request'
+import { nativeChatQueueFollowUps } from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { useStructuredLegacyLaunchStop } from '@/lib/agent-session/launch/structured-agent-session-legacy-launch-stop'
 import {
@@ -19,19 +20,13 @@ import {
 } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { structuredAgentSessionStopControl } from '../../../../../../shared/agent-session/view/structured-agent-session-stop-control'
 import type { AgentSessionPromptResponse } from '../../../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
-import {
-  respondToStructuredAgentSessionPrompt,
-  cancelStructuredAgentSessionPrompt
-} from '../../prompts/structured-agent-session-prompt-response'
+import * as promptResponse from '../../prompts/structured-agent-session-prompt-response'
 import {
   pendingStructuredSessionPrompts,
   type StructuredPromptItem
 } from '../../../../../../shared/agent-session/view/structured-agent-session-message-projection'
 import { useStructuredAgentSessionTransportState } from './use-structured-agent-session-transport-state'
-import {
-  stopStructuredAgentSessionBackgroundTask,
-  useStructuredAgentSessionStop
-} from './writes/use-structured-agent-session-stop'
+import { useStructuredAgentSessionStop } from './writes/use-structured-agent-session-stop'
 import { useStructuredAgentSessionTransport } from './use-structured-agent-session-transport'
 import { useStructuredAgentSessionOptions } from '../options/structured/use-structured-agent-session-options'
 import { useStructuredAgentSessionThreadGoal } from '../goals/use-structured-agent-session-thread-goal'
@@ -39,10 +34,11 @@ import { useStructuredAgentSessionContextUsage } from '../../usage/use-structure
 import { useStructuredAgentSessionRailOutline } from '../../viewport/rail/use-structured-agent-session-rail-outline'
 import { useStructuredAgentSessionQueuedMessages } from '../../queue/use-structured-agent-session-queued-messages'
 import { structuredConversationCommandRunner } from './writes/structured-conversation-command-send'
+import { useSharedBotHeldMessages } from './delivery/shared-bot-held-messages'
 import { hostStatesTurnScopes } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-membership'
 import { useStructuredAgentSessionRewind } from '../../messages/actions/use-structured-agent-session-rewind'
-import { useStructuredAgentSessionTranscriptPending } from './delivery/use-structured-agent-session-transcript-pending'
 import { useStructuredAgentSessionTranscript } from './use-structured-agent-session-transcript'
+import { structuredAgentSessionTaskActions } from '../../structured-agent-session-task-actions'
 
 export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) {
   const {
@@ -55,6 +51,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     target,
     transportEnabled = true
   } = args
+  const held = useSharedBotHeldMessages(target, sessionId)
   const {
     state,
     stateRef,
@@ -69,25 +66,23 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     write,
     admit,
     capturePresentation,
-    providerVisible
+    providerVisible,
+    readVisible
   } = useStructuredAgentSessionTransport({
     sessionId,
     target,
     isVisible: args.isVisible,
     enabled: transportEnabled,
+    readable: held.readable,
     agentName: structuredAgentLabel(agent)
   })
-  const commandMenu = useStructuredAgentSessionCommandMenu(
-    target,
-    sessionId,
-    transportEnabled && args.isVisible !== false
-  )
+  const commandMenu = useStructuredAgentSessionCommandMenu(target, sessionId, readVisible)
   // Kept with the tab: a command still in flight from a released view refuses a second one here.
   // Kept with the chat tab for this conversation and deleted when it settles, so replacements never pile up.
   const commandPending = useNativeChatViewGuardRef('command-pending', false)
   const legacyLaunchStop = useStructuredLegacyLaunchStop(sessionId)
   const transportState = useStructuredAgentSessionTransportState(state, transportEnabled)
-  const journalItems = transportState.journalItems
+  const taskActions = useMemo(() => structuredAgentSessionTaskActions(mutate), [mutate])
   const {
     conversationCommands,
     compactInstructions,
@@ -111,6 +106,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     isVisible: args.isVisible,
     providerVisible,
     providerStarting,
+    isWorking: transportState.isWorking,
     ...(args.providerRunning ? { providerRunning: true } : {}),
     ...(args.hostOptionStamp ? { hostOptionStamp: args.hostOptionStamp } : {}),
     fence: state.fence,
@@ -122,12 +118,10 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     ...(launch ? { launch } : {})
   })
   const sendOptions = useStructuredAgentSessionSendOptions(args, sendSource)
+  const isModelWritePending = useStructuredAgentSessionModelWritePending(sendSource)
   // Only a capable host may see `delivery`; a card any host publishes shows, with its actions.
   const queueCapability = useStructuredAgentSessionHostQueuesMessagesState(target)
-  const queuedMessageIds = useMemo(
-    () => (transportState.queuedMessages ?? []).map((message) => message.messageId),
-    [transportState.queuedMessages]
-  )
+  const queuedMessageIds = useQueuedMessageIds(transportState.queuedMessages)
   const stopControlInput = { sessionId, target, transportState, hostStopping, mutate }
   const stopControl = useStructuredAgentSessionStop(stopControlInput)
   const prompts = pendingStructuredSessionPrompts(transportState)
@@ -151,9 +145,10 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     queuedMessageIds,
     queue,
     historyLoaded: transportEnabled && state.status === 'ready',
-    isWorking: transportState.isWorking,
+    isWorking,
     stopping: stopControl.stopping,
-    sendSelection: sendOptions
+    sendSelection: sendOptions,
+    isModelWritePending
   })
 
   const usage = useStructuredAgentSessionContextUsage(transportState, usageSupport, state.epoch)
@@ -190,9 +185,10 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     epoch: state.epoch,
     agentName,
     live: {
-      items: journalItems,
-      submissions: transportState.submissions,
-      pending: useStructuredAgentSessionTranscriptPending(transportState, sends.pending, isWorking),
+      chat: transportState,
+      sends: sends.pending,
+      isWorking,
+      held: held.messages,
       hasOlder: transportEnabled && state.hasOlder,
       loadingOlder: transportEnabled && loadingOlder,
       olderHistoryGeneration,
@@ -201,11 +197,11 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
   })
   const send = (...input: Parameters<typeof sends.send>) =>
     // Legacy: an older host refuses sends while a command runs; removable once those hosts age out.
-    (!commandPending.current || hostStatesTurnScopes(journalItems)) &&
+    (!commandPending.current || hostStatesTurnScopes(transportState.journalItems)) &&
     rewind.admitsSend() &&
     sends.send(...input)
   const threadGoal = useStructuredAgentSessionThreadGoal({
-    journalItems,
+    journalItems: transportState.journalItems,
     journalEpoch: state.epoch,
     support: threadGoalSupport,
     reported: reportedThreadGoal,
@@ -217,6 +213,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
   const queuedController = useStructuredAgentSessionQueuedMessages({
     ...transportState,
     enabled: queueCapability === 'supported' && transportState.fence !== null,
+    batchCurrent: readCurrent && !conversationBusy,
     hasPendingPrompt: prompts.length > 0,
     isWorking,
     steerInterrupts: sessionSupport.steerInterrupts,
@@ -256,7 +253,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     }),
     journalItems: transcript.transcriptItems,
     /** The live tail's rows, while an older window may show instead. */
-    liveJournalItems: journalItems,
+    liveJournalItems: transportState.journalItems,
     /** The host's latest `/clear`, which may sit past the loaded rows. */
     contextFloor,
     /** The options read's word on whether this chat's agent forks; absent until it answers. */
@@ -280,6 +277,10 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     trimHistory,
     prompts,
     pending: sends.pending,
+    /** A shared agent's held messages' lines, under the rows `messages` draws for them. */
+    heldNotices: held.notices,
+    /** False for a new chat's placeholder: nothing of it is read from its host. */
+    readable: held.readable,
     /** A send is out, or a /clear holds sends; the chat takes none until it settles. */
     sendOut: sending || sends.held,
     /** The journal's rows for sent messages, which carry a rejected message's whole fact. */
@@ -304,16 +305,12 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     stopPressed: stopControl.pressed,
     queuedMessages: queuedController,
     capturePresentation,
-    /** A plain send would queue: the host takes it, the setting or a waiting command asks, and no unanswerable prompt blocks it. */
-    sendsQueue: structuredAgentSessionSendQueues(queue),
-    /** What a plain send does now, and whether its alternate would send any differently. */
-    sendFollowUp: nativeChatSendFollowUp((alt) => structuredAgentSessionSendQueues(queue, alt)),
+    ...structuredAgentSessionQueueControls(queue, sends.steerCapability),
     cancel: (turnId: string | undefined, prompt?: { itemId: string; expectedRevision: number }) =>
-      cancelStructuredAgentSessionPrompt(admit(), turnId, prompt),
-    stopBackgroundTask: (taskId?: string) =>
-      stopStructuredAgentSessionBackgroundTask(mutate, taskId),
+      promptResponse.cancelStructuredAgentSessionPrompt(admit(), turnId, prompt),
+    ...taskActions,
     respond: (item: StructuredPromptItem, response: AgentSessionPromptResponse) =>
-      respondToStructuredAgentSessionPrompt({ item, response, action: admit() }),
+      promptResponse.respondToStructuredAgentSessionPrompt({ item, response, action: admit() }),
     optionSnapshot,
     optionSurface,
     sessionCommands: transportEnabled ? (state.commands ?? undefined) : undefined,
