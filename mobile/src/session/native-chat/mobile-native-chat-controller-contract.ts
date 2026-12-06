@@ -1,3 +1,8 @@
+import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
+import type { ConnectionState } from '../../transport/connection/connection-state'
+import type { MobileNativeChatTab } from './conversation/mobile-native-chat-eligibility'
+import type { StructuredAgentSessionHostSupport } from './agent-session/mobile-structured-agent-session-host-support'
+import type { useMobileNativeChatSessionLane } from './conversation/use-mobile-native-chat-session-lane'
 import type { WorkerDockEntry } from '../../../../src/shared/orchestration/dock/worker-dock'
 import type { NativeChatSkillDiscoverySnapshot } from '../../../../src/shared/native-chat/input/composer/native-chat-picker-items'
 import type { AgentSessionRewindSurface } from '../../../../src/shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
@@ -7,6 +12,7 @@ import type { MobileSessionView } from '../../storage/session-view-preferences'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import type {
   AskAnswerSelection,
+  NativeChatAnswerSendHooks,
   NativeChatAnswerSource
 } from '../../../../src/shared/native-chat/input/questions/native-chat-ask-answer'
 import type { AskPrompt } from '../../../../src/shared/native-chat/input/questions/native-chat-ask-types'
@@ -86,6 +92,7 @@ export type MobileNativeChatController = {
   nativeChatPromptKey: string | null
   /** Only a structured chat's journal question; a terminal chat's questions are asks. */
   nativeChatQuestion: MobileChatQuestion | null
+  nativeChatQuestionAttachTo: { client: RpcClient; sessionId: string } | null
   // Keep dismissal above chat-view unmounts so toggling views cannot resurrect an answered ask.
   nativeChatAsk: AskPrompt | null
   nativeChatAskSendSource?: NativeChatAnswerSource
@@ -95,7 +102,7 @@ export type MobileNativeChatController = {
   handleNativeChatAnswerAsk: (
     prompt: AskPrompt,
     selections: AskAnswerSelection[],
-    onCreated?: (id: string) => void
+    hooks?: NativeChatAnswerSendHooks
   ) => Promise<boolean>
   handleNativeChatCancelAsk: () => Promise<boolean>
   // Collapse writes nothing to the terminal and frees Send.
@@ -106,7 +113,7 @@ export type MobileNativeChatController = {
     itemId: string
     expectedRevision: number
   }) => Promise<boolean>
-  handleNativeChatRespondPermission: (text: string) => Promise<boolean>
+  handleNativeChatRespondPermission: (text: string, words?: string) => Promise<boolean>
   handleNativeChatStop: () => void
   nativeChatQueued: MobileStructuredQueuedMessageControls
   nativeChatBackgroundTasks: MobileStructuredBackgroundTasks | null
@@ -147,4 +154,26 @@ export type MobileNativeChatController = {
   nativeChatUsageLimit: MobileNativeChatUsageLimit | null
   /** Rows whose failure no later successful turn resolved. */
   nativeChatUnresolvedFailureRows: ReadonlySet<string>
+}
+
+export type MobileNativeChatControllerArgs = {
+  itemLink?: Parameters<typeof useMobileNativeChatSessionLane>[0]['itemLink']
+  client: RpcClient | null
+  /** The route's paired host; differs from `client` only when a server executes the workspace. */
+  pairedHostClient: RpcClient | null
+  hostId: string
+  worktreeId: string
+  activeSessionTab: MobileNativeChatTab | null
+  activeSessionTabId: string | null
+  activeHandleRef: MutableRefObject<string | null>
+  deviceTokenRef: MutableRefObject<string | null>
+  nativeChatTranscriptIsLocalReadable: boolean
+  nativeChatInputLeaseReady: boolean
+  /** Live socket state; the lease collapses on disconnect but one render later. */
+  connState: ConnectionState
+  agentSessionHostSupport?: StructuredAgentSessionHostSupport | null
+  onSendError: Parameters<typeof useMobileNativeChatSessionLane>[0]['onSendError']
+  // Any accepted chat write clears the held failure banner, including answers and permission replies.
+  onQueuedEditNotice?: (message: string) => void
+  onSendResolved: () => void
 }

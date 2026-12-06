@@ -10,6 +10,8 @@ export const ORCHESTRATION_WORKER_STOP_HELPERS_RUNTIME_CAPABILITY =
   'orchestration.worker-stop-helpers.v1' as const
 export const ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY =
   'orchestration.worker-launch-preferences.v1' as const
+export const ORCHESTRATION_WORKER_ROLE_ROUTING_RUNTIME_CAPABILITY =
+  'orchestration.worker-role-routing.v1' as const
 export const ORCHESTRATION_FEDERATION_STRUCTURED_READ_RUNTIME_CAPABILITY =
   'orchestration.federation-structured-read.v1' as const
 export const ORCHESTRATION_FEDERATION_FLEET_SNAPSHOT_RUNTIME_CAPABILITY =
@@ -75,6 +77,10 @@ export const ORCHESTRATION_CHAT_LINEAGE_RUNTIME_CAPABILITY =
  *  (`send --on-client`); replies come back by `peerMailReturn`. */
 export const ORCHESTRATION_CLIENT_AGENT_ASKS_RUNTIME_CAPABILITY =
   'orchestration.client-agent-asks.v1' as const
+/** A teammate's Orca may send, pull and return peer mail over the share of an agent shared with them,
+ *  for that agent; an older host refuses every peer-mail call from a teammate. */
+export const ORCHESTRATION_TEAMMATE_PEER_MAIL_RUNTIME_CAPABILITY =
+  'orchestration.teammate-peer-mail.v1' as const
 /** `orchestration.taskUpdate` accepts worker-only passive `--note` updates on `dispatch_contexts`. */
 export const ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY =
   'orchestration.task-update-note.v1' as const
@@ -82,7 +88,13 @@ export const ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY =
 export const ORCHESTRATION_SEND_INTERRUPT_RUNTIME_CAPABILITY =
   'orchestration.send-interrupt.v1' as const
 
+/** Interrupt mail works for any Dispatch and the receipt reports its stop outcome. */
+export const ORCHESTRATION_BEST_EFFORT_SEND_INTERRUPT_RUNTIME_CAPABILITY =
+  'orchestration.send-interrupt.v2' as const
+
 export const ORCHESTRATION_RUNTIME_CAPABILITIES = [
+  ORCHESTRATION_TEAMMATE_PEER_MAIL_RUNTIME_CAPABILITY,
+  ORCHESTRATION_BEST_EFFORT_SEND_INTERRUPT_RUNTIME_CAPABILITY,
   ORCHESTRATION_SEND_INTERRUPT_RUNTIME_CAPABILITY,
   ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY,
   ORCHESTRATION_CLIENT_AGENT_ASKS_RUNTIME_CAPABILITY,
@@ -92,6 +104,7 @@ export const ORCHESTRATION_RUNTIME_CAPABILITIES = [
   ORCHESTRATION_WORKER_STOP_VERDICT_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_STOP_HELPERS_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY,
+  ORCHESTRATION_WORKER_ROLE_ROUTING_RUNTIME_CAPABILITY,
   ORCHESTRATION_FEDERATION_STRUCTURED_READ_RUNTIME_CAPABILITY,
   ORCHESTRATION_FEDERATION_FLEET_SNAPSHOT_RUNTIME_CAPABILITY,
   ORCHESTRATION_FEDERATION_RELEASE_ARCHIVE_RUNTIME_CAPABILITY,
