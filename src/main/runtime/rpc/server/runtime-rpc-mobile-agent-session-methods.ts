@@ -8,6 +8,7 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   'agentSession.reveal',
   'agentSession.send',
   'agentSession.cancel',
+  'agentSession.backgroundTask',
   // Continue a turn Orca's own stop cut off; phones gate on agent-session.continue-interrupted.phone.v1.
   'agentSession.continueInterrupted',
   'agentSession.queuedMessageSend',
@@ -16,6 +17,7 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   'agentSession.queuedMessageUpdate',
   'agentSession.queuedMessageEditHold',
   'agentSession.queuedMessagesResume',
+  'agentSession.queuedMessagesSendAll',
   'agentSession.close',
   // Delete chat in an agent's Chats; phones gate on agent-session.delete.phone.v1.
   'agentSession.delete',
@@ -36,6 +38,7 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   // `/usage` in a Codex chat; phones offer it where the host advertises agent-session.account-usage.phone.v1.
   'agentSession.accountUsage',
   'agentSession.history',
+  'agentSession.continuationContext',
   'agentSession.currentRequests',
   'agentSession.subscribe',
   'agentSession.unsubscribe',
@@ -45,6 +48,8 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   'agentSession.subscribeStatus',
   // One visual from the chat's own scratch folder, for the transcript's `::orca-visual` lines.
   'agentSession.readVisual',
+  // An image that visual names by path, inlined by the phone.
+  'agentSession.readVisualImage',
   // One item whole, for "Show full output" and "Show full message".
   'agentSession.item',
   // Whether the host recorded a send, for one the phone lost track of; gated on agent-session.send-recorded.v1.
@@ -53,6 +58,8 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   'agentSession.earlierOperations',
   // "Rewind to here"; phones offer it only where AGENT_SESSION_PHONE_REWIND_RUNTIME_CAPABILITY says so.
   'agentSession.rewind',
+  // File-checkpoint availability for "Rewind files too"; gated on AGENT_SESSION_REWIND_FILES_RUNTIME_CAPABILITY.
+  'agentSession.rewindCheckpoint',
   // History's interrupted-chats banner and its Resume all; phones gate on agent-session.restart-resume.phone.v1.
   'agentSession.restartResumable',
   'agentSession.restartContinue',

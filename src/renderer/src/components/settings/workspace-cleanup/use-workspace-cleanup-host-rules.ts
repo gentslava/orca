@@ -21,6 +21,7 @@ export type WorkspaceCleanupHostRules =
       state: 'ready'
       rules: WorkspaceCleanupRules
       supportsBotWorkspaces: boolean
+      supportsHiddenExternalWorktrees: boolean
       supportsDiscardLocalChanges: boolean
     }
 
@@ -32,13 +33,15 @@ const HOST_SETTINGS_TIMEOUT_MS = 15_000
 export function serializeWorkspaceCleanupRulesForHost(
   rules: WorkspaceCleanupRules,
   supportsBotWorkspaces: boolean,
+  supportsHiddenExternalWorktrees: boolean,
   supportsDiscardLocalChanges = false
 ): WorkspaceCleanupRulesInput {
-  const { botWorkspaces, ...legacyRules } = rules
+  const { botWorkspaces, includeHiddenExternalWorktrees, ...legacyRules } = rules
   const { discardLocalChanges: _discard, ...legacyInactive } = rules.inactive
   return {
     ...legacyRules,
     ...(supportsBotWorkspaces ? { botWorkspaces } : {}),
+    ...(supportsHiddenExternalWorktrees ? { includeHiddenExternalWorktrees } : {}),
     inactive: supportsDiscardLocalChanges ? rules.inactive : legacyInactive
   }
 }
@@ -56,6 +59,10 @@ function readHostRules(settings: Partial<GlobalSettings>): WorkspaceCleanupHostR
       ? normalized
       : { ...normalized, botWorkspaces: { enabled: false } },
     supportsBotWorkspaces,
+    supportsHiddenExternalWorktrees: Object.hasOwn(
+      settings.workspaceCleanupPolicy,
+      'includeHiddenExternalWorktrees'
+    ),
     supportsDiscardLocalChanges: Object.hasOwn(
       settings.workspaceCleanupPolicy.inactive ?? {},
       'discardLocalChanges'
@@ -135,6 +142,7 @@ export function useWorkspaceCleanupHostRules(
             state: 'ready',
             rules: localRules,
             supportsBotWorkspaces: true,
+            supportsHiddenExternalWorktrees: true,
             supportsDiscardLocalChanges: true
           }
         : { state: 'loading' },
@@ -155,6 +163,8 @@ export function useWorkspaceCleanupHostRules(
   const currentRemote = remote?.environmentId === environmentId ? remote.hostRules : null
   const supportsBotWorkspaces =
     currentRemote?.state === 'ready' ? currentRemote.supportsBotWorkspaces : true
+  const supportsHiddenExternalWorktrees =
+    currentRemote?.state === 'ready' && currentRemote.supportsHiddenExternalWorktrees
   const supportsDiscardLocalChanges =
     currentRemote?.state === 'ready' && currentRemote.supportsDiscardLocalChanges
   return {
@@ -176,6 +186,7 @@ export function useWorkspaceCleanupHostRules(
             workspaceCleanupPolicy: serializeWorkspaceCleanupRulesForHost(
               rules,
               supportsBotWorkspaces,
+              supportsHiddenExternalWorktrees,
               supportsDiscardLocalChanges
             )
           },

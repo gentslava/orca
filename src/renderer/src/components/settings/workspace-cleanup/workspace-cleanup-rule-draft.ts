@@ -12,6 +12,11 @@ export function mergeWorkspaceCleanupRuleDraft(
 ): WorkspaceCleanupRules {
   return {
     ...latest,
+    includeHiddenExternalWorktrees: edited(
+      before.includeHiddenExternalWorktrees,
+      draft.includeHiddenExternalWorktrees,
+      latest.includeHiddenExternalWorktrees
+    ),
     botWorkspaces: {
       enabled: edited(
         before.botWorkspaces.enabled,
