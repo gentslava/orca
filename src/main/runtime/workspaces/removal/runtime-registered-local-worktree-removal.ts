@@ -27,6 +27,8 @@ import { normalizeLocalBranchRef } from '../../../git/worktrees/worktree-operati
 import { finishAlreadyRemovedLocalWorktree } from '../../../workspaces/removal/already-removed-local-worktree'
 import { runSerializedWorktreeRemovalAcceptance } from '../../../workspaces/removal/worktree-removal-acceptance-queue'
 import { finishRuntimeLocalWorktreeRemoval } from './runtime-local-worktree-removal-finish'
+import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { assertStoredWorktreeCompanionsClean } from '../task-folder/project-worktree-companion-cleanup'
 
 /** Runs after the previous same-repo removal was accepted; see runSerializedWorktreeRemovalAcceptance. */
 export function removeRuntimeRegisteredLocalWorktree(
@@ -67,6 +69,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
   stopPtys: () => Promise<void>
   /** Runs after every refusal and the teardown, before any checkout file is deleted. */
   beforeCheckoutDelete?: (worktree: GitWorktreeInfo) => Promise<void>
+  verifyCleanupDiscard?: (worktree: GitWorktreeInfo) => Promise<void>
   closeWatchers: (path: string) => Promise<void>
   preserveBranchHead: RuntimePreservedBranchCleanup['preserveHead']
   finishRemoval: (
@@ -109,6 +112,13 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
     console.warn(`[hooks] ${warning}`)
   }
 
+  await assertStoredWorktreeCompanionsClean(
+    args.store,
+    args.target.id,
+    canonicalPath,
+    args.force,
+    getRepoExecutionHostId(repo)
+  )
   const linkedPaths = getWorktreeSharedLinkPaths(repo)
   const prepared = await prepareRegisteredLocalWorktreeRemoval({
     repo,
@@ -159,11 +169,13 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
     const gate = await args.acquireWatcherRemoval(canonicalPath)
     let accepted = false
     try {
+      await args.verifyCleanupDiscard?.(refreshed)
       await args.stopPtys()
       if (args.beforeCheckoutDelete) {
         await guard.verify()
       }
       await args.beforeCheckoutDelete?.(refreshed)
+      await args.verifyCleanupDiscard?.(refreshed)
       await removeLinkedPaths()
       accepted = true
     } finally {
@@ -177,7 +189,10 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
         refreshed,
         gate,
         stopSignal,
-        guard.verify,
+        async () => {
+          await guard.verify()
+          await args.verifyCleanupDiscard?.(refreshed)
+        },
         guard.markerOptions
       )
     if (!background) {
@@ -194,7 +209,8 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
         worktree: refreshed,
         gitdir: guard.gitdir,
         deleteBranch: args.deleteBranch,
-        force: args.force
+        force: args.force,
+        ...(args.verifyCleanupDiscard ? { cleanupDiscard: true as const } : {})
       },
       run: async (stopSignal) => {
         const { result, notifyRemoved } = await runFinish(stopSignal)

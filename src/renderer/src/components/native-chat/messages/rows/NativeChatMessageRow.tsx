@@ -73,6 +73,7 @@ export type NativeChatDeliveryNotice =
 export type MessageRowProps = {
   message: NativeChatMessage
   agentName?: string
+  hostAgentName?: string
   previousTodoWrite?: NativeChatToolCallBlock
   previousUpdatePlan?: NativeChatToolCallBlock
   revealedDiff?: NativeChatDiffReveal
@@ -89,8 +90,6 @@ export type MessageRowProps = {
   /** In a turn: whether this row holds the response's actions (its last words, else its last images). */
   endsResponse?: boolean
   latestResponse?: boolean
-  /** Response controls may hang into the gap below; otherwise they keep their own height. */
-  actionsHang?: boolean
   /** Align this message's top to the top of the scroll viewport. */
   onScrollMessageToTop: (el: HTMLElement) => void
   deliveryNotice?: NativeChatDeliveryNotice
@@ -132,6 +131,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
   const {
     message,
     agentName,
+    hostAgentName,
     activeTurnIsWorking,
     onScrollMessageToTop,
     deliveryNotice,
@@ -322,7 +322,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
       </div>
     )
   }
-  if (notice) {
+  if (notice && run === undefined) {
     return (
       <div ref={rowRef}>
         {/* A subagent's last word, shown in its sheet. */}
@@ -334,6 +334,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
             messageId={message.id}
             timestamp={message.timestamp}
             agentName={agentName}
+            hostAgentName={hostAgentName}
             suppressUsageLimitRow={blocks.length === 1}
           />
         )}
@@ -341,7 +342,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
     )
   }
 
-  if (providerFrame) {
+  if (providerFrame && run === undefined) {
     return (
       <div ref={rowRef}>
         <ProviderFrameRow block={providerFrame} />

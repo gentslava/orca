@@ -673,11 +673,10 @@
       "applying": "Application en cours…",
       "onAttach": "S'applique quand le chat se connecte",
       "heldPickRefused": "{{picked}} n'est pas disponible dans ce chat. {{kept}} est conservé.",
-      "searchModels": "Rechercher des modèles",
-      "noModelsMatch": "Aucun modèle ne correspond à « {{query}} »",
       "permissionsLabel": "Autorisations, {{value}}",
       "settingsLocked": "Les paramètres du modèle seront déverrouillés à la fin de ce tour.",
-      "workingAnnouncement": "L'agent travaille. Les paramètres du modèle seront déverrouillés à la fin de ce tour.",
+      "searchModels": "Rechercher des modèles",
+      "noModelsMatch": "Aucun modèle ne correspond à « {{query}} »",
       "title": "Options du chat"
     },
     "sessionOptionRows": {
@@ -849,7 +848,15 @@
       "workedFor": "A travaillé pendant {{value0}}",
       "working": "Traitement…",
       "workingFor": "En cours depuis {{value0}}",
-      "compacting": "Compaction du contexte…"
+      "compacting": "Compaction du contexte…",
+      "rateLimitedRetryingInAttempts": "Limite de débit atteinte · nouvelle tentative dans {{duration}} ({{attempt}}/{{maxAttempts}})",
+      "rateLimitedRetryingIn": "Limite de débit atteinte · nouvelle tentative dans {{duration}}",
+      "rateLimitedRetryingAttempts": "Limite de débit atteinte · nouvelle tentative ({{attempt}}/{{maxAttempts}})",
+      "rateLimitedRetrying": "Limite de débit atteinte · nouvelle tentative",
+      "serverBusyRetryingInAttempts": "Serveur occupé · nouvelle tentative dans {{duration}} ({{attempt}}/{{maxAttempts}})",
+      "serverBusyRetryingIn": "Serveur occupé · nouvelle tentative dans {{duration}}",
+      "serverBusyRetryingAttempts": "Serveur occupé · nouvelle tentative ({{attempt}}/{{maxAttempts}})",
+      "serverBusyRetrying": "Serveur occupé · nouvelle tentative"
     },
     "usageLimit": {
       "reached": "{{agent}} a atteint sa limite d’utilisation.",
@@ -2594,6 +2601,10 @@
       "minutes": "{{minutes}} min",
       "prsCreated": "PRs créées"
     },
+    "tabBar": {
+      "usage": "Usage",
+      "automations": "Autom."
+    },
     "tabs": {
       "automations": "Automatisations",
       "feed": "Activité",
@@ -2853,7 +2864,6 @@
       "prMrLink": "Lien PR/MR",
       "project": "Projet",
       "recent": "Récents",
-      "recentProjectOrderDescription": "Activité d'espace de travail la plus récente",
       "searchProjects": "Rechercher des projets",
       "searchProjectsPlaceholder": "Rechercher des projets…",
       "selectedCount": "{{count}} sur {{total}}",

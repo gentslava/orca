@@ -147,13 +147,14 @@ export function MobileNativeChatView({
   onRespondPermission,
   composerTray: { content: trayContent, composerInputRef: inputRef, ...tray } = NO_COMPOSER_TRAY,
   onOpenFile,
-  keyboardInset = 0
+  keyboardInset = 0,
+  covered = false
 }: Props): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const insets = useSafeAreaInsets()
   const bottomPad = keyboardInset > 0 ? keyboardInset + insets.bottom : insets.bottom
-  const rootStyle = [styles.root, { paddingBottom: bottomPad }]
+  const root = [styles.root, { paddingBottom: bottomPad }]
   const { fontScale, pinchGesture } = useMobileNativeChatPinchGesture()
   const { font, lineSpacing } = useNativeChatTextSettings()
 
@@ -191,18 +192,19 @@ export function MobileNativeChatView({
       : (ask ?? permission ?? question ?? collapsedPrompt ?? awaitingInput) != null,
     send: onSend
   })
+  const sendQueued = offlineQueue.send
   const handleSend = useCallback(
     async (...send: Parameters<typeof onSend>): Promise<boolean> => {
       // Retire the previous notice before this action can report a new one.
       onClearSendError?.()
-      const accepted = await offlineQueue.send(...send)
+      const accepted = await sendQueued(...send)
       if (!accepted) {
         return false
       }
       jumpToTail()
       return true
     },
-    [offlineQueue.send, onClearSendError, jumpToTail]
+    [sendQueued, onClearSendError, jumpToTail]
   )
 
   // A bot card's answer: a card answer on hosts that take one, else typed.
@@ -248,6 +250,7 @@ export function MobileNativeChatView({
     turnJournal,
     thinking: turnIndicator?.thinking === true,
     activityText: turnIndicator?.activityText ?? null,
+    retry: turnIndicator?.retry ?? null,
     stopping: turnIndicator?.stopping === true,
     lineYields: ask != null || permission != null || question != null,
     receipts,
@@ -267,7 +270,7 @@ export function MobileNativeChatView({
     loadEarlier,
     tail
   })
-  const disclosures = useMobileNativeChatDisclosures(sendSurfaceId)
+  const disclosures = useMobileNativeChatDisclosures(sendSurfaceId, tail.releaseFollow)
   const taskListPredecessors = useMemo(() => nativeChatTaskListPredecessors(data), [data])
   const renderItem = useMobileNativeChatRowRenderer({
     scope: sendSurfaceId,
@@ -359,12 +362,12 @@ export function MobileNativeChatView({
   )
 
   if (readFailedFinally && emptyStateView) {
-    return <View style={rootStyle}>{emptyStateView}</View>
+    return <View style={root}>{emptyStateView}</View>
   }
 
   return (
     <MobileNativeChatOpenFileContext value={onOpenFile}>
-      <MobileNativeChatComposerMenuHost testID="native-chat-view" style={rootStyle}>
+      <MobileNativeChatComposerMenuHost testID="native-chat-view" style={root} ariaHidden={covered}>
         {status === 'loading' && messages.length === 0 ? (
           <MobileStateView
             loading
@@ -393,7 +396,7 @@ export function MobileNativeChatView({
                           onScroll,
                           layoutKey
                         }}
-                        {...{ header, hasHeader: hasMore === true, onNearTop: loadEarlierNearTop }}
+                        {...{ header, onNearTop: loadEarlierNearTop }}
                         rows={turns.listMessages}
                         runs={turns.presentation.workRuns.heads}
                         roots={disclosures.roots}

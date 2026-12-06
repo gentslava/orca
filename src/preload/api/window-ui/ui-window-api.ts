@@ -9,8 +9,11 @@ import type {
   RichMarkdownContextMenuCommandPayload,
   RichMarkdownContextMenuTableTarget
 } from '../../../shared/editor/markdown/rich-markdown-context-menu'
+import type { HoldQuitNotice } from '../../../shared/mac-hold-quit'
 
 export type UiWindowApi = {
+  onHoldQuitNotice?: (callback: (notice: HoldQuitNotice) => void) => () => void
+  setHoldQuitActivity?: (busy: boolean) => void
   readClipboardText: (options?: ReadClipboardTextOptions) => Promise<string>
   /** One clipboard read for a whole paste: text, copied files, link HTML and image presence. */
   readClipboardPasteContent: (
@@ -27,6 +30,8 @@ export type UiWindowApi = {
     forStructuredChat?: boolean
     /** Web client only: the paste event's picture, since insecure origins have no async clipboard. */
     eventImage?: Blob
+    /** Desktop only: the paste event's picture as bytes (IPC cannot clone a Blob), after the native read found none. */
+    eventImageBytes?: Uint8Array
   }) => Promise<string | null>
   /** Saves paste text on the execution host so the agent can read it. */
   savePastedTextAsFile: (args: {
