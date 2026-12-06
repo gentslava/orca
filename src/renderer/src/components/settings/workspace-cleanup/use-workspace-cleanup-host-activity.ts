@@ -43,6 +43,7 @@ export function useWorkspaceCleanupHostActivity(
   preview: WorkspaceCleanupPreview | null
   cleaningUp: boolean
   cleanUpNow: () => Promise<void>
+  refreshReport: () => void
   previewRules: (rules: WorkspaceCleanupRules) => Promise<WorkspaceCleanupPreview>
   /** Makes a preview of rules that were just saved the page's matches, instead of scanning them again. */
   adoptPreview: (rules: WorkspaceCleanupRules, preview: WorkspaceCleanupPreview) => void
@@ -65,6 +66,7 @@ export function useWorkspaceCleanupHostActivity(
   } | null>(null)
   const [cleaningUp, setCleaningUp] = useState(false)
   const [revision, setRevision] = useState(0)
+  const [reportRevision, setReportRevision] = useState(0)
 
   useEffect(
     () =>
@@ -106,7 +108,7 @@ export function useWorkspaceCleanupHostActivity(
       current = false
     }
     // A rule change reschedules the next run, so the report is read again with the rules.
-  }, [environmentId, ownerKey, rulesKey, revision])
+  }, [environmentId, ownerKey, rulesKey, revision, reportRevision])
 
   const previewIsCurrent =
     previewState?.ownerKey === ownerKey &&
@@ -142,14 +144,43 @@ export function useWorkspaceCleanupHostActivity(
   const cleanUpNow = useCallback(async () => {
     setCleaningUp(true)
     try {
-      await callRuntimeRpc(
-        owner,
-        'workspaceCleanup.runNow',
-        { trigger: 'run-now' },
-        {
-          timeoutMs: EVALUATE_TIMEOUT_MS
+      try {
+        const started = await callRuntimeRpc<{ id: string; running: true }>(
+          owner,
+          'workspaceCleanup.start',
+          { trigger: 'run-now' },
+          { timeoutMs: REPORT_TIMEOUT_MS }
+        )
+        setReportState((previous) => {
+          if (previous?.ownerKey !== ownerKey || previous.hostReport.state !== 'ready') {
+            return previous
+          }
+          const { report } = previous.hostReport
+          if (report.runs.some((run) => run.id === started.id)) {
+            return previous
+          }
+          return {
+            ownerKey,
+            hostReport: {
+              state: 'ready',
+              readAt: Date.now(),
+              report: { ...report, running: true, currentRunId: started.id }
+            }
+          }
+        })
+      } catch (error) {
+        if (!hasRuntimeRpcErrorCode(error, 'method_not_found')) {
+          throw error
         }
-      )
+        await callRuntimeRpc(
+          owner,
+          'workspaceCleanup.runNow',
+          { trigger: 'run-now' },
+          {
+            timeoutMs: EVALUATE_TIMEOUT_MS
+          }
+        )
+      }
     } catch (error) {
       toast.error(t('components.settings.workspaceCleanup.runFailed', "Couldn't run cleanup."), {
         description: errorMessage(error)
@@ -157,7 +188,7 @@ export function useWorkspaceCleanupHostActivity(
     }
     // The host's finished-run event refreshes the report and the matches.
     setCleaningUp(false)
-  }, [owner, t])
+  }, [owner, ownerKey, t])
 
   const previewRules = useCallback(
     (nextRules: WorkspaceCleanupRules): Promise<WorkspaceCleanupPreview> =>
@@ -184,6 +215,7 @@ export function useWorkspaceCleanupHostActivity(
         : null,
     cleaningUp,
     cleanUpNow,
+    refreshReport: () => setReportRevision((value) => value + 1),
     previewRules,
     adoptPreview: (savedRules, preview) =>
       setPreviewState({ ownerKey, rulesKey: JSON.stringify(savedRules), revision, preview })
