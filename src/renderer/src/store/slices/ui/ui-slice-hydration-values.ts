@@ -1,27 +1,18 @@
+import { readPaneKeyTimestampRecord } from '../../../../../shared/agent-session/view/pane-key-timestamp-record'
+import type { AppState } from '../../types'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
-import type {
-  TaskResumeState,
-  TaskViewPresetId
-} from '../../../../../shared/ui-chrome/ui-chrome-types'
+import type { TaskResumeState } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import type { FeatureInteractionState } from '../../../../../shared/feature-education/interactions/feature-interactions'
 import type { ContextualTourId } from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
 import { normalizeFeatureInteractions } from '../../../../../shared/feature-education/interactions/feature-interactions'
 import { normalizeContextualTourIds } from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
 import type { UISlice } from './ui-slice-contract'
-import {
-  sanitizeAcknowledgedAgentsByPaneKey,
-  sanitizeActivityClearedAtByPaneKey,
-  sanitizePaneKeyTimestampRecord
-} from './ui-slice-hydration-sanitizers'
+import { isTaskViewPresetId } from '../../../../../shared/work-items/task-preset-query'
+import { sanitizePersistedSidebarWidth } from './ui-slice-hydration-sanitizers'
 
-const VALID_TASK_PRESETS = new Set<TaskViewPresetId>([
-  'all',
-  'issues',
-  'review',
-  'my-issues',
-  'my-prs',
-  'prs'
-])
+const MAX_LEFT_SIDEBAR_WIDTH = 500
+const MAX_RIGHT_SIDEBAR_WIDTH = 4000
+
 const VALID_LINEAR_PRESETS = new Set<NonNullable<TaskResumeState['linearPreset']>>([
   'assigned',
   'created',
@@ -52,11 +43,8 @@ export function sanitizeTaskResumeState(value: unknown): TaskResumeState | undef
   }
   if (input.githubItemsPreset === null) {
     next.githubItemsPreset = null
-  } else if (
-    typeof input.githubItemsPreset === 'string' &&
-    VALID_TASK_PRESETS.has(input.githubItemsPreset as TaskViewPresetId)
-  ) {
-    next.githubItemsPreset = input.githubItemsPreset as TaskViewPresetId
+  } else if (isTaskViewPresetId(input.githubItemsPreset)) {
+    next.githubItemsPreset = input.githubItemsPreset
   }
   if (typeof input.githubItemsQuery === 'string') {
     next.githubItemsQuery = input.githubItemsQuery
@@ -142,27 +130,32 @@ export function mergeContextualTourSeenIds(
   return [...merged]
 }
 
-/** One-shot notices set when shown: only an explicit true counts as seen. */
+/** One-shot notices: only an explicit true counts as seen or dismissed. */
 export function hydrateOneShotNoticesSeen(
   ui: PersistedUIState
 ): Pick<
   UISlice,
+  | 'usageEmptyStateDismissed'
   | 'codexTerminalServerIsolationNoticeSeen'
   | 'codexSharedSettingsNoticeSeen'
-  | 'worktreeCardsUpdateNoticeSeen'
   | 'worktreeCardsIntroNoticeSeen'
+  | 'worktreeCardsV2IntroNoticeSeen'
+  | 'worktreeCardsMinimalDisplayIntroSeen'
   | 'claudeDiffPanelNoticeSeen'
 > {
   return {
+    // Default false so existing users still see the usage CTA.
+    usageEmptyStateDismissed: ui.usageEmptyStateDismissed === true,
     codexTerminalServerIsolationNoticeSeen: ui.codexTerminalServerIsolationNoticeSeen === true,
     codexSharedSettingsNoticeSeen: ui.codexSharedSettingsNoticeSeen === true,
-    worktreeCardsUpdateNoticeSeen: ui.worktreeCardsUpdateNoticeSeen === true,
     worktreeCardsIntroNoticeSeen: ui.worktreeCardsIntroNoticeSeen === true,
+    worktreeCardsV2IntroNoticeSeen: ui.worktreeCardsV2IntroNoticeSeen === true,
+    worktreeCardsMinimalDisplayIntroSeen: ui.worktreeCardsMinimalDisplayIntroSeen === true,
     claudeDiffPanelNoticeSeen: ui.claudeDiffPanelNoticeSeen === true
   }
 }
 
-/** Stale acks/marks are inert (paneKey reuse beats them via stateStartedAt); the sanitizers only bound growth past HYDRATE_MAX_AGE_MS. */
+// Keep all valid input until verified aliases have had a chance to move.
 export function hydrateAgentReadState(
   ui: PersistedUIState
 ): Pick<
@@ -170,10 +163,26 @@ export function hydrateAgentReadState(
   'acknowledgedAgentsByPaneKey' | 'activityClearedAtByPaneKey' | 'manuallyUnreadTurnsByPaneKey'
 > {
   return {
-    acknowledgedAgentsByPaneKey: sanitizeAcknowledgedAgentsByPaneKey(
-      ui.acknowledgedAgentsByPaneKey
+    acknowledgedAgentsByPaneKey: readPaneKeyTimestampRecord(ui.acknowledgedAgentsByPaneKey),
+    activityClearedAtByPaneKey: readPaneKeyTimestampRecord(ui.activityClearedAtByPaneKey),
+    manuallyUnreadTurnsByPaneKey: readPaneKeyTimestampRecord(ui.manuallyUnreadTurnsByPaneKey)
+  }
+}
+
+export function hydrateSidebarWidths(
+  ui: Pick<PersistedUIState, 'sidebarWidth' | 'rightSidebarWidth'>,
+  current: Pick<AppState, 'sidebarWidth' | 'rightSidebarWidth'>
+): Pick<AppState, 'sidebarWidth' | 'rightSidebarWidth'> {
+  return {
+    sidebarWidth: sanitizePersistedSidebarWidth(
+      ui.sidebarWidth,
+      current.sidebarWidth,
+      MAX_LEFT_SIDEBAR_WIDTH
     ),
-    activityClearedAtByPaneKey: sanitizeActivityClearedAtByPaneKey(ui.activityClearedAtByPaneKey),
-    manuallyUnreadTurnsByPaneKey: sanitizePaneKeyTimestampRecord(ui.manuallyUnreadTurnsByPaneKey)
+    rightSidebarWidth: sanitizePersistedSidebarWidth(
+      ui.rightSidebarWidth,
+      current.rightSidebarWidth,
+      MAX_RIGHT_SIDEBAR_WIDTH
+    )
   }
 }

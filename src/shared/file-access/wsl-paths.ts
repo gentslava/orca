@@ -10,12 +10,13 @@ function isPathSeparatorCharCode(charCode: number): boolean {
   return charCode === SLASH_CHAR_CODE || charCode === BACKSLASH_CHAR_CODE
 }
 
+function startsWithTwoPathSeparators(path: string): boolean {
+  return isPathSeparatorCharCode(path.charCodeAt(0)) && isPathSeparatorCharCode(path.charCodeAt(1))
+}
+
 export function parseWslUncPath(path: string): WslUncPathInfo | null {
   // Skip normalization/regex for non-UNC paths on the FS-event hot path.
-  if (
-    !isPathSeparatorCharCode(path.charCodeAt(0)) ||
-    !isPathSeparatorCharCode(path.charCodeAt(1))
-  ) {
+  if (!startsWithTwoPathSeparators(path)) {
     return null
   }
   const normalized = path.includes('\\') ? path.replace(/\\/g, '/') : path
@@ -130,6 +131,15 @@ export function isDrvfsLinuxPath(linuxPath: string): boolean {
   return DRVFS_LINUX_PATH.test(linuxPath)
 }
 
+// Rule D7: a repo on a Windows drive reached through the distro stays a Windows project.
+const WINDOWS_DRIVE_MOUNT = /^\/mnt\/[a-z](\/|$)/i
+
+/** The distro a `\\wsl.localhost` folder could move to a WSL host of; null for a Windows drive. */
+export function wslHostMovableDistroOfPath(path: string): string | null {
+  const parsed = parseWslUncPath(path)
+  return parsed && !WINDOWS_DRIVE_MOUNT.test(parsed.linuxPath) ? parsed.distro : null
+}
+
 /** Drvfs bytes belong to a Windows drive regardless of which distro mounted it. */
 export function toWindowsWslDrivePath(linuxPath: string): string | null {
   // Dot excludes line terminators, preventing stray CR/output lines from becoming drive paths.
@@ -158,7 +168,11 @@ export function getWslFilesystemBoundaryDistro(args: {
 
 /** Queue dead-share subdirectories by host. Local disks need no lane because they do not block comparably. */
 export function uncRouteKey(cwd: string): string | null {
-  if (!cwd.startsWith('\\\\')) {
+  // Windows git lists UNC worktrees as //host/share; on POSIX //x is a local path.
+  if (
+    !startsWithTwoPathSeparators(cwd) ||
+    (process.platform !== 'win32' && !cwd.startsWith('\\\\'))
+  ) {
     return null
   }
   const wslInfo = parseWslUncPath(cwd)

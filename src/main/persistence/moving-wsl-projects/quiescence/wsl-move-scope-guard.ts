@@ -2,7 +2,7 @@
 import { resolve } from 'node:path'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
+import { mayBeInWsl } from './wsl-move-unread-journal-folders'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
@@ -43,6 +43,7 @@ type ProjectStore = {
 type FenceView = { readable: true; state: WslMoveFenceState } | { readable: false }
 
 let loaded: { userDataKey: string; view: FenceView } | null = null
+let fenceVersion = 0
 
 // app.setName can change casing without changing the Windows directory.
 export function userDataKey(userDataPath: string): string {
@@ -54,10 +55,12 @@ let stopFollowing: (() => void) | null = null
 /** Load before registering handlers or allowing moves. */
 export function loadWslMoveFence(userDataPath: string): void {
   loaded = { userDataKey: userDataKey(userDataPath), view: readFence(userDataPath) }
+  fenceVersion += 1
   if (!stopFollowing) {
     const follow = (changedPath: string): void => {
       if (loaded?.userDataKey === userDataKey(changedPath)) {
         loaded.view = readFence(changedPath)
+        fenceVersion += 1
       }
     }
     const stops = [onWslMoveJournalChange(follow), onWslDriveUncConversionJournalChange(follow)]
@@ -69,10 +72,9 @@ export function isWslMoveFenceLoaded(): boolean {
   return loaded !== null
 }
 
-export function resetWslMoveFenceForTests(): void {
-  stopFollowing?.()
-  stopFollowing = null
-  loaded = null
+/** Monotonic version incremented on every WSL move fence load or journal change. */
+export function wslMoveFenceVersion(): number {
+  return fenceVersion
 }
 
 function readFence(userDataPath: string): FenceView {
@@ -142,7 +144,7 @@ function matchesFence(
   if (fence.readable) {
     return inScope(fence.state.fenced, ref) || (includeHidden && inScope(fence.state.hidden, ref))
   }
-  return !store || isWslUncPath(projectPath(store, ref) ?? '')
+  return !store || mayBeInWsl(projectPath(store, ref) ?? '')
 }
 
 export function assertWslMoveProjectWritable(
@@ -256,16 +258,19 @@ export function isWslMoveWorkspaceBlocked(
 
 /**
  * Whether a new terminal's folder is one a move is taking, whatever workspace it names. A
- * Linux-spelled folder names no distro, so it matches any moving distro. An unreadable journal lets
- * no move reach commit, so it fences nothing here.
+ * Linux-spelled folder names no distro, so it matches any moving distro. An unreadable journal may
+ * hide a committed move, so it fences every Windows-spelled folder that may be in WSL.
  */
 export function isWslMoveCwdFenced(cwd: string): boolean {
   const fence = loaded?.view
-  if (!fence?.readable) {
+  if (!fence) {
     return false
   }
-  return fence.state.fencedRoots.some(({ distro, roots }) => {
-    const path = comparableWslPath(cwd, distro)
+  if (!fence.readable) {
+    return mayBeInWsl(cwd)
+  }
+  return fence.state.fencedRoots.some(({ distro, roots, mappedDrives }) => {
+    const path = comparableWslPath(cwd, distro, mappedDrives)
     return path !== null && roots.some((root) => isAtOrUnder(path, root))
   })
 }

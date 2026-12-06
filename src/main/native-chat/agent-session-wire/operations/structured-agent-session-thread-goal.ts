@@ -13,7 +13,7 @@ import type { AgentSessionOptionsResult } from '../../../../shared/agent-session
 import type {
   AgentSessionThreadGoalChange,
   AgentSessionThreadGoalResult
-} from '../../../../shared/agent-session/agent-session-thread-goal-wire'
+} from '../../../../shared/agent-session/thread-goals/agent-session-thread-goal-wire'
 import type { StructuredAgentSessionAdapter } from '../providers/structured-agent-session-adapter'
 import type { StructuredAgentRegistry } from '../providers/structured-agent-registry'
 import type { MutationPlan } from './structured-agent-session-mutation-plans'
@@ -128,7 +128,7 @@ export async function performThreadGoalChange(
     })
     if (!result.ok) {
       await withdrawObjective()
-      return refused('providerRejected', result.rejected)
+      return refused(result.goalsDisabled ? 'goalsDisabled' : 'providerRejected', result.rejected)
     }
     return { ok: true, value: { change: change.kind } }
   } finally {

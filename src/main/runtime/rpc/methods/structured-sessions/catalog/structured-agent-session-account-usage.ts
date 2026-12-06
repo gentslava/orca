@@ -1,7 +1,7 @@
 import {
   supportsSessionAccountUsage,
   type AgentSessionAccountUsage
-} from '../../../../../../shared/agent-session/agent-session-account-usage'
+} from '../../../../../../shared/agent-session/lifecycle/accounts/agent-session-account-usage'
 import type { AgentSessionRecord } from '../../../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import { requireLegacyAgentSessionAccountHome } from '../../../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
@@ -84,6 +84,7 @@ export const STRUCTURED_AGENT_SESSION_ACCOUNT_USAGE_METHODS = [
   defineMethod({
     name: 'agentSession.accountUsage',
     permission: 'workspace',
+    share: 'not-shared',
     params: OptionsParams,
     handler: async ({ sessionId }, ctx): Promise<AgentSessionAccountUsage> => {
       const host = await requireInstalledStructuredHost(ctx, sessionId)
@@ -116,7 +117,7 @@ export const STRUCTURED_AGENT_SESSION_ACCOUNT_USAGE_METHODS = [
         const offer = sessionAccountUsageOffer(
           record,
           ctx.runtime.requireStore().getSettings(),
-          ctx.runtime.getUsageRateLimits()?.getState()
+          await ctx.runtime.getUsageRateLimits()?.getState()
         )
         return {
           status: 'ok',

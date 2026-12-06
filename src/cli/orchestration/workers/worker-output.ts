@@ -9,6 +9,16 @@ export type LegacyWorkerReadResult = {
 
 export type WorkerStartReceipt = {
   mode?: { detail: string }
+  launch?: {
+    role?: string
+    effective: {
+      agent: string | null
+      model: string | null
+      effort: string | null
+      fastMode?: boolean
+      serviceTier?: string
+    } | null
+  }
   run?: { id: string; objective: string; created: boolean }
   taskId: string
   dispatchId: string
@@ -19,10 +29,23 @@ export type WorkerStartReceipt = {
   effects?: unknown[]
   residualResources?: unknown[]
   nextCommands?: string[]
+  /** `--item`: the item the worker was linked to. */
+  linkedItem?: LinkedItem
+}
+
+type LinkedItem = { number: number; title: string; chatTitle: string | null }
+
+/** Printed on every link so a wrong `--item` number is seen at once. */
+export function formatLinkedItem(item: LinkedItem): string {
+  const chat = item.chatTitle ? ` (owned by chat ${JSON.stringify(item.chatTitle)})` : ''
+  return `Linked to item ${item.number} ${JSON.stringify(item.title)}${chat}`
 }
 
 export function formatWorkerStart(value: WorkerStartReceipt): string {
   const lines = [`Worker ${value.dispatchId} [${value.state}] for ${value.taskId}`]
+  if (value.linkedItem) {
+    lines.push(formatLinkedItem(value.linkedItem))
+  }
   if (value.run) {
     lines.push(
       `${value.run.created ? 'Created and bound Run' : 'In Run'} ${value.run.id}: ${value.run.objective}`
@@ -31,6 +54,17 @@ export function formatWorkerStart(value: WorkerStartReceipt): string {
   // Show the mode that actually ran so a fallback from the user's default is visible.
   if (value.mode) {
     lines.push(value.mode.detail)
+  }
+  if (value.launch?.role) {
+    lines.push(`Role: ${value.launch.role}`)
+  }
+  if (value.launch) {
+    const selection = value.launch.effective
+    lines.push(
+      selection
+        ? `Launch configuration: agent=${selection.agent ?? 'unobserved'} model=${selection.model ?? 'agent-default'} effort=${selection.effort ?? 'agent-default'}${selection.fastMode === undefined ? '' : ` Fast=${selection.fastMode ? 'on' : 'off'}`}${selection.serviceTier ? ` serviceTier=${selection.serviceTier}` : ''}`
+        : 'Launch configuration: unverified'
+    )
   }
   const workspace = createdWorkspaceName(value.effects)
   if (workspace) {
