@@ -2,12 +2,14 @@ import {
   computerUseClickModifiersValidationMessage,
   computerUseHotkeyValidationMessage,
   computerUsePressKeyValidationMessage
-} from '../../shared/computer-use-key-spec'
+} from '../../shared/computer/computer-use-key-spec'
 import {
+  getOptionalImageFormatFlag,
   getOptionalNonNegativeIntegerFlag,
   getOptionalNumberFlag,
   getOptionalPositiveIntegerFlag,
   getOptionalStringFlag,
+  getOptionalStringFlagAllowingEmpty,
   getRequiredStringFlag
 } from '../arguments/flags'
 import { getFlagOrStdinPayload } from '../arguments/flag-or-stdin-payload'
@@ -35,24 +37,42 @@ export function getComputerWindowTargetFlags(flags: Map<string, string | boolean
 
 export function getComputerObserveFlags(flags: Map<string, string | boolean>): {
   noScreenshot?: boolean
+  screenshotFormat?: 'png' | 'jpeg'
+  screenshotScale?: number
+  screenshotMaxEdge?: number
   restoreWindow?: boolean
   windowId?: number
   windowIndex?: number
 } {
   return {
     noScreenshot: flags.has('no-screenshot') ? true : undefined,
+    ...getComputerScreenshotFlags(flags),
     ...(flags.has('restore-window') ? { restoreWindow: true } : {}),
     ...getComputerWindowTargetFlags(flags)
   }
 }
 
-export function getComputerActionObserveFlags(flags: Map<string, string | boolean>): {
-  noScreenshot?: boolean
-  restoreWindow?: boolean
-  treeDiff?: boolean
-  windowId?: number
-  windowIndex?: number
+function getComputerScreenshotFlags(flags: Map<string, string | boolean>): {
+  screenshotFormat?: 'png' | 'jpeg'
+  screenshotScale?: number
+  screenshotMaxEdge?: number
 } {
+  const format = getOptionalImageFormatFlag(flags, 'screenshot-format')
+  const scale = getOptionalNumberFlag(flags, 'screenshot-scale')
+  if (scale !== undefined && !(scale > 0)) {
+    throw new RuntimeClientError('invalid_argument', '--screenshot-scale must be greater than 0')
+  }
+  const maxEdge = getOptionalPositiveIntegerFlag(flags, 'screenshot-max-edge')
+  return {
+    ...(format !== undefined ? { screenshotFormat: format } : {}),
+    ...(scale !== undefined ? { screenshotScale: scale } : {}),
+    ...(maxEdge !== undefined ? { screenshotMaxEdge: maxEdge } : {})
+  }
+}
+
+export function getComputerActionObserveFlags(
+  flags: Map<string, string | boolean>
+): ReturnType<typeof getComputerObserveFlags> & { treeDiff?: boolean } {
   return {
     ...getComputerObserveFlags(flags),
     ...(flags.has('full-tree') ? {} : { treeDiff: true })
@@ -67,8 +87,7 @@ export function getComputerClickActionFlags(flags: Map<string, string | boolean>
   mouseButton?: string
   modifiers?: string
 } {
-  const rawModifiers = flags.get('modifiers')
-  const modifiers = typeof rawModifiers === 'string' ? rawModifiers : undefined
+  const modifiers = getOptionalStringFlagAllowingEmpty(flags, 'modifiers')
   const result = {
     elementIndex: getOptionalNonNegativeIntegerFlag(flags, 'element-index'),
     x: getOptionalNumberFlag(flags, 'x'),

@@ -1,3 +1,4 @@
+import { reportBrowserGuestVisibility } from '../browser-guest-activity'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import { refreshBrowserGuestMetadata } from '../metadata/browser-guest-metadata-cache'
 import { redactKagiSessionToken } from '../../../../../../shared/browser/navigation/browser-url'
@@ -18,10 +19,11 @@ import {
   type BrowserPageGuestRecovery
 } from '../recovery/browser-page-guest-recovery'
 import {
+  isBrowserGuestDiscardPending,
   registeredWebContentsIds,
-  replacePersistentWebview,
   webviewRegistry
 } from '../webview-registry'
+import { replacePersistentWebview } from '../browser-webview-disposal'
 import { browserPageExists } from '../../describe-page/browser-page-load-error'
 import {
   setBrowserPageAgentViewportSize,
@@ -31,6 +33,7 @@ import type {
   BrowserPageRecoveryNavigationValidation,
   BrowserTabPageState
 } from '../../describe-page/browser-page-types'
+import { isBrowserPageAttachWaiting } from './browser-page-deferred-attach'
 
 export type BrowserPageWebviewGuestSessionArgs = {
   webview: Electron.WebviewTag
@@ -118,6 +121,7 @@ export function createBrowserPageWebviewGuestSession({
         }
         if (registered) {
           registeredWebContentsIds.set(browserTabId, webContentsId)
+          reportBrowserGuestVisibility(browserTabId)
           publishActiveBrowserPageIfCurrent(browserTabId)
           return true
         }
@@ -146,7 +150,8 @@ export function createBrowserPageWebviewGuestSession({
   const guestRecovery = createBrowserPageGuestRecovery({
     webview,
     browserPageExists: () => browserPageExists(browserTabId),
-    shouldValidate: () => isPaintableRef.current,
+    // A page still waiting for its profile's extensions has no guest yet; that is not a crash.
+    shouldValidate: () => isPaintableRef.current && !isBrowserPageAttachWaiting(webview),
     isCurrentWebview: () => webviewRef.current === webview,
     isPending: () => guestRecoveryPendingRef.current,
     setPending: (pending) => {
@@ -184,6 +189,9 @@ export function createBrowserPageWebviewGuestSession({
         sessionProfileId,
         webContentsId
       })
+      if (repaired && ownsGuest(webContentsId)) {
+        reportBrowserGuestVisibility(browserTabId)
+      }
       return ownsGuest(webContentsId) ? repaired : null
     },
     replaceGuest: () => replacePersistentWebview(browserTabId),
@@ -279,7 +287,7 @@ export function createBrowserPageWebviewGuestSession({
 
   const handleGuestDestroyed = (): void => {
     // Guest close or detach races can destroy without render-process-gone; recover only while still connected, excluding intentional teardown.
-    if (webview.isConnected) {
+    if (webview.isConnected && !isBrowserGuestDiscardPending(webview)) {
       guestRecovery.recoverRenderer()
     }
   }

@@ -8,7 +8,7 @@ import type {
   ComputerListAppsResult,
   ComputerListWindowsResult,
   ComputerSnapshotResult
-} from '../../shared/computer-use-runtime-types'
+} from '../../shared/computer/computer-use-runtime-types'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 
 export function formatGetAppState(result: ComputerSnapshotResult): string {
@@ -70,7 +70,7 @@ export function prepareComputerCliJsonResult<TResult>(
       COMPUTER_SCREENSHOT_TEMP_DIR,
       response.id,
       screenshot.data,
-      screenshot.format === 'png' ? 'png' : 'img'
+      screenshot.format === 'jpeg' ? 'jpg' : screenshot.format === 'png' ? 'png' : 'img'
     )
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the screenshot field is rewritten; every other TResult field is spread through unchanged.
     return {
@@ -104,7 +104,8 @@ export function formatListApps(result: ComputerListAppsResult): string {
   return result.apps
     .map((app) => {
       const bundle = app.bundleId ? `  ${app.bundleId}` : ''
-      return `${app.name}  pid:${app.pid}${bundle}`
+      const accessory = app.accessory ? '  (no Dock icon)' : ''
+      return `${app.name}  pid:${app.pid}${bundle}${accessory}`
     })
     .join('\n')
 }
@@ -161,7 +162,7 @@ export function formatComputerAction(
   const inspectTail = unverified
     ? 'Inspect with the command above or use the --json result before assuming it worked.'
     : 'Use the --json result or rerun state before choosing the next element index.'
-  return `${formatActionVerb(verb)} ${outcome}${path}${verification}; ${result.snapshot.elementCount} visible elements in current window.${screenshotFailure} Use \`${followUpCommand}\` to inspect. ${inspectTail}${result.snapshot.treeText ? `\n\n${result.snapshot.treeText}` : ''}`
+  return `${formatActionVerb(verb)} ${outcome}${path}${verification}; ${result.snapshot.elementCount} visible ${result.snapshot.elementCount === 1 ? 'element' : 'elements'} in current window.${screenshotFailure} Use \`${followUpCommand}\` to inspect. ${inspectTail}${result.snapshot.treeText ? `\n\n${result.snapshot.treeText}` : ''}`
 }
 
 function formatComputerFollowUpCommand(

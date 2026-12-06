@@ -1,6 +1,10 @@
 import { legacyEditorTabs } from './legacy-editor-tab-hydration'
 import { structuredLaunchSlotIds } from '@/lib/agent-session/launch/structured-agent-session-launch-persistence'
-import type { Tab, TabGroup, TabGroupLayoutNode } from '../../../../../shared/tab-types'
+import type {
+  Tab,
+  TabGroup,
+  TabGroupLayoutNode
+} from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import { isValidTerminalTabId } from '../../../../../shared/workspace-layout/terminal-surfaces/terminal-tab-id'
 import { resolveTabGroupOwners } from '../../../../../shared/workspace-layout/tab-groups/tab-group-owners'
@@ -71,7 +75,9 @@ export function buildHydratedTabState(
   validWorktreeIds: Set<string>,
   /** A diff, conflict or check tab a frame build keeps: its frame carries the tab's view. */
   keepsTransientTab: (worktreeId: string, entityId: string) => boolean = () => false,
-  chatOnlyWorktreeIds: ReadonlySet<string> = new Set()
+  chatOnlyWorktreeIds: ReadonlySet<string> = new Set(),
+  /** A frame build draws main's empty split groups; a saved session never holds one. */
+  keepsEmptyGroups = false
 ): HydratedTabState {
   const tabsByWorktree: Record<string, Tab[]> = {}
   const groupsByWorktree: Record<string, TabGroup[]> = {}
@@ -193,6 +199,9 @@ export function buildHydratedTabState(
       if (group.tabOrder.length > 0) {
         return true
       }
+      if (keepsEmptyGroups && !hadTabsBeforeHydration) {
+        return true
+      }
       if (hadTabsBeforeHydration) {
         return false
       }
@@ -208,7 +217,8 @@ export function buildHydratedTabState(
     groupsByWorktree[worktreeId] = hydratedGroups
     const activeGroupId = selectHydratedActiveGroupId(
       hydratedGroups,
-      session.activeGroupIdByWorktree?.[worktreeId]
+      session.activeGroupIdByWorktree?.[worktreeId],
+      keepsEmptyGroups
     )
     if (activeGroupId) {
       activeGroupIdByWorktree[worktreeId] = activeGroupId
