@@ -21,3 +21,8 @@ export function openProviderAccountsStream(
         callbacks
       )
 }
+
+export function getProviderAccountsOwnerKey(target: RuntimeClientTarget): string {
+  // Prefix target kinds because user-chosen remote IDs such as local can collide with desktop pending reads.
+  return target.kind === 'local' ? 'local' : `environment:${target.environmentId}`
+}

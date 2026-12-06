@@ -39,6 +39,11 @@ export abstract class RateLimitServiceTargetUsageRead extends RateLimitServiceAc
     return this.getState()
   }
 
+  async refreshDeepSeek(): Promise<RateLimitState> {
+    await this.fetchDeepSeekOnly({ force: true })
+    return this.getState()
+  }
+
   /** A WSL distro's selected-account readings; never switches this desktop's fetch target or publishes state (#42644). */
   async readUsageForRuntimeTarget(
     target: RateLimitRuntimeTarget,

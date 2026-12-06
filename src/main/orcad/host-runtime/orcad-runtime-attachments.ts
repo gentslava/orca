@@ -63,6 +63,8 @@ export async function attachOrcadRuntimeServices(args: {
     await import('../../skills/runtime-transfer/skill-client-mediated-transfer')
   const appEnv = getAppEnvironment()
   const userDataPath = appEnv.getPath('userData')
+  const { startOrcadUsageHistory } = await import('../orcad-usage-history')
+  startOrcadUsageHistory(userDataPath, store, runtime.usageHistory, registerCleanup)
   const isPackaged = appEnv.isPackaged()
   runtime.setBotShareClient(BotShareClient.forProfile(userDataPath), {
     temporaryRoot: join(userDataPath, 'bot-share-downloads'),

@@ -6139,26 +6139,7 @@
           "trackingSince": "Seguimiento desde {{value0}}"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "Proveedores",
-          "70f36452d4": "Porcentaje de caché",
-          "327603fe8b": "Días activos",
-          "0eaf937335": "Est. costo",
-          "3887b94ce5": "Tokens totales",
-          "2d13e57f72": "Habilitar OpenCode",
-          "2f1ee2878b": "Habilitar Codex",
-          "0ea0cae435": "Habilitar Claude",
-          "6c00c46815": "Habilita un proveedor para escanear registros locales de agentes y crear el historial combinado de tokens.",
-          "49405ccc8d": "Empezar a rastrear tokens",
-          "ca6bc5fded": "Actualizar",
-          "e06d1baf5c": "Actualizar resumen de uso",
-          "c760c481c5": "Resumen de uso",
-          "55c910f4f1": "- algunos precios de modelos no están disponibles",
-          "enableMuse": "Activar Muse",
-          "noLocalUsageYet": "Aún no se encontró uso local de Claude, Codex, OpenCode ni Muse. El resumen se completará después de que la próxima sesión de agente escriba registros de tokens.",
-          "providersEnabledWithData": "Habilitados: {{enabled}} - con datos: {{withData}}",
-          "sessionCount_one": "{{formatted}} sesión",
-          "sessionCount_other": "{{formatted}} sesiones",
-          "sessionCount_many": "{{formatted}} sesiones"
+          "3887b94ce5": "Tokens totales"
         },
         "share": {
           "card": {
@@ -22998,7 +22979,6 @@
           "unknown": "Host desconocido"
         },
         "relativeTime": {
-          "never": "Nunca",
           "justNow": "Ahora mismo",
           "minutesAgo": "hace {{value0}} min",
           "hoursAgo": "hace {{value0}} h",
@@ -23021,8 +23001,8 @@
         },
         "confirm": {
           "title_one": "¿Eliminar {{count}} espacio de trabajo?",
-          "title_other": "¿Eliminar {{count}} espacios de trabajo?",
           "title_many": "¿Eliminar {{count}} espacios de trabajo?",
+          "title_other": "¿Eliminar {{count}} espacios de trabajo?",
           "localFilesSection": "Se perderán los archivos locales",
           "back": "Atrás",
           "deletePermanently": "Eliminar permanentemente",
@@ -23045,9 +23025,8 @@
           "unreachable": "No se puede conectar con {{host}}. Vuelve a conectarte para eliminarlo o quítalo de Orca.",
           "mainCheckout": "No se puede eliminar el checkout principal del proyecto.",
           "uncommittedFiles_one": "{{count}} archivo sin confirmar",
-          "uncommittedFiles_other": "{{count}} archivos sin confirmar",
           "uncommittedFiles_many": "{{count}} archivos sin confirmar",
-          "couldntCheck": "No se pudieron comprobar los cambios"
+          "uncommittedFiles_other": "{{count}} archivos sin confirmar"
         },
         "group": {
           "empty": "No hay espacios de trabajo aquí.",
@@ -23059,8 +23038,8 @@
         },
         "footer": {
           "delete_one": "Eliminar {{count}} espacio de trabajo",
-          "delete_other": "Eliminar {{count}} espacios de trabajo",
           "delete_many": "Eliminar {{count}} espacios de trabajo",
+          "delete_other": "Eliminar {{count}} espacios de trabajo",
           "selected": "{{count}} seleccionados",
           "waitForDelete": "Espera a que termine la eliminación actual."
         },
@@ -23076,16 +23055,16 @@
         },
         "done": {
           "failedLine_one": "No se pudo eliminar {{count}}.",
-          "failedLine_other": "No se pudieron eliminar {{count}}.",
           "failedLine_many": "No se pudieron eliminar {{count}}.",
+          "failedLine_other": "No se pudieron eliminar {{count}}.",
           "title": "{{deleted}} de {{total}} espacios de trabajo eliminados",
           "singleTitle": "{{deleted}} de {{total}} espacio de trabajo eliminado",
           "button": "Listo"
         },
         "deleting": {
           "title_one": "Eliminando {{count}} espacio de trabajo",
-          "title_other": "Eliminando {{count}} espacios de trabajo",
           "title_many": "Eliminando {{count}} espacios de trabajo",
+          "title_other": "Eliminando {{count}} espacios de trabajo",
           "runInBackground": "Ejecutar en segundo plano",
           "progress": "{{done}} de {{total}} eliminados",
           "statusDeleted": "Eliminado",
@@ -23520,7 +23499,6 @@
         "title": "Limpieza de espacios de trabajo",
         "description": "Elimina los espacios de trabajo con los que ya terminaste. Antes de eliminar nada, Orca vuelve a comprobar si hay trabajo sin guardar.",
         "unsupportedHost": "Este host ejecuta una versión de Orca sin limpieza automática. Actualiza Orca en él para usar estos ajustes.",
-        "previewFailed": "No se pudo comprobar con qué espacios de trabajo coincide este cambio.",
         "pinFailed": "No se pudo conservar {{name}}.",
         "rules": {
           "recommended": "Recomendado",
@@ -23556,8 +23534,7 @@
           "title": "Protección",
           "keepIgnoredFiles": "Conservar espacios de trabajo con archivos ignorados",
           "keepIgnoredFilesDescription": "Los archivos como .env y la configuración local no se pueden recuperar. node_modules y la salida de compilación no cuentan.",
-          "alwaysKeptLabel": "Siempre se conservan",
-          "alwaysKeptList": "Espacios de trabajo fijados, agentes o terminales en ejecución, cambios sin guardar en el editor, cambios sin confirmar y confirmaciones sin enviar."
+          "alwaysKeptLabel": "Siempre se conservan"
         },
         "activity": {
           "loadFailed": "No se pudo cargar la actividad: {{error}}",
@@ -23663,9 +23640,6 @@
         "status": {
           "lastRunFailed": "La última ejecución ({{when}}) no pudo terminar: {{error}}",
           "lastRunNothing": "La última ejecución ({{when}}) no quitó nada.",
-          "lastRunFreed_one": "La última ejecución ({{when}}) quitó 1 espacio de trabajo y liberó {{size}}.",
-          "lastRunFreed_other": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo y liberó {{size}}.",
-          "lastRunFreed_many": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo y liberó {{size}}.",
           "lastRunRemoved_one": "La última ejecución ({{when}}) quitó 1 espacio de trabajo.",
           "lastRunRemoved_other": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo.",
           "lastRunRemoved_many": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo.",
@@ -23698,9 +23672,6 @@
         "disableIgnoredFiles": {
           "title": "¿Desactivar la protección de archivos ignorados?",
           "description": "En los proyectos que usan estas reglas de limpieza, los archivos ignorados ya no impedirán la limpieza automática. Los archivos como .env y la configuración local pueden eliminarse y no se pueden recuperar.",
-          "matches_one": "Si no lo fijas, {{count}} espacio de trabajo más se eliminará unos segundos después de desactivar la protección.",
-          "matches_other": "Si no los fijas, {{count}} espacios de trabajo más se eliminarán unos segundos después de desactivar la protección.",
-          "matches_many": "Si no los fijas, {{count}} espacios de trabajo más se eliminarán unos segundos después de desactivar la protección.",
           "noMatches": "Ahora mismo no coincide ningún espacio de trabajo más. Este ajuste afecta a las limpiezas futuras de los proyectos que usan estas reglas.",
           "turnOff": "Desactivar la protección"
         },
@@ -26868,6 +26839,12 @@
         "provisionFailed": "La VM no se creó o su creación se interrumpió. Abre Ajustes para destruirla o quitarla."
       },
       "suspendFailed": "No se pudo suspender el espacio de trabajo de la VM"
+    },
+    "start": {
+      "title": "¿Qué quieres abrir?",
+      "description": "Elige un agente o una herramienta para este proyecto.",
+      "agents": "Agentes",
+      "manageAgents": "Gestionar agentes"
     }
   },
   "tabHoverCard": {
