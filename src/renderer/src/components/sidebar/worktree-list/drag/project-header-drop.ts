@@ -1,10 +1,15 @@
-import { getEffectiveProjectGroupManualRank } from '../../../../../../shared/project-groups'
+import { measureSidebarHeaderDragRect } from './sidebar-header-drag-geometry'
+import { getEffectiveProjectGroupManualRank } from '../../../../../../shared/project/groups/project-groups'
 import {
   computeWorktreeSidebarHeaderDropPreview,
   type WorktreeSidebarHeaderDropPreview
 } from './worktree-sidebar-header-drop-preview'
-import { getHeaderDragRepo, type Row } from '../../../../../../shared/sidebar-list/row-types'
-import type { Repo } from '../../../../../../shared/repo-types'
+import {
+  getHeaderDragRepo,
+  type GroupHeaderRow,
+  type Row
+} from '../../../../../../shared/sidebar-list/row-types'
+import type { Repo } from '../../../../../../shared/repository/repo-types'
 
 export type ProjectHeaderDragBucketKey = string
 
@@ -26,21 +31,62 @@ export function getProjectHeaderDragBucketKey(
   return repo.projectGroupId ? `group:${repo.projectGroupId}` : 'ungrouped'
 }
 
-export function getSidebarOrderedRepoHeaderIdsByBucket(
+export type RepoHeaderRow = GroupHeaderRow & { repo: Repo }
+
+export function getSidebarOrderedRepoHeaderRowsByBucket(
   rows: readonly Row[]
-): Map<ProjectHeaderDragBucketKey, string[]> {
-  const buckets = new Map<ProjectHeaderDragBucketKey, string[]>()
-  for (const row of rows) {
+): Map<ProjectHeaderDragBucketKey, RepoHeaderRow[]> {
+  const headers: RepoHeaderRow[] = rows.flatMap((row) => {
     const repo = row.type === 'header' ? getHeaderDragRepo(row) : undefined
-    if (!repo) {
-      continue
-    }
-    const bucketKey = getProjectHeaderDragBucketKey(repo)
+    return row.type === 'header' && repo ? [{ ...row, repo }] : []
+  })
+  const buckets = new Map<ProjectHeaderDragBucketKey, RepoHeaderRow[]>()
+  const pinnedBuckets = new Set(
+    headers.filter((row) => row.projectPinned).map((row) => getProjectHeaderDragBucketKey(row.repo))
+  )
+  for (const row of headers) {
+    const baseBucket = getProjectHeaderDragBucketKey(row.repo)
+    const bucketKey = pinnedBuckets.has(baseBucket)
+      ? JSON.stringify([baseBucket, row.projectPinned === true])
+      : baseBucket
     const list = buckets.get(bucketKey) ?? []
-    list.push(repo.id)
+    list.push(row)
     buckets.set(bucketKey, list)
   }
   return buckets
+}
+
+export function indexSidebarProjectHeaders(
+  rowsByBucket: ReadonlyMap<ProjectHeaderDragBucketKey, readonly RepoHeaderRow[]>
+) {
+  const repoIdsByBucket = new Map<string, string[]>()
+  const keysByBucket = new Map<string, string[]>()
+  const bucketByRowKey = new Map<string, string>()
+  const indexByRowKey = new Map<string, number>()
+  for (const [bucket, rows] of rowsByBucket) {
+    const ids: string[] = []
+    const keys: string[] = []
+    for (const [index, row] of rows.entries()) {
+      ids.push(row.repo.id)
+      keys.push(row.key)
+      bucketByRowKey.set(row.key, bucket)
+      indexByRowKey.set(row.key, index)
+    }
+    repoIdsByBucket.set(bucket, ids)
+    keysByBucket.set(bucket, keys)
+  }
+  return { repoIdsByBucket, keysByBucket, bucketByRowKey, indexByRowKey }
+}
+
+export function getSidebarOrderedRepoHeaderIdsByBucket(
+  rows: readonly Row[]
+): Map<ProjectHeaderDragBucketKey, string[]> {
+  return new Map(
+    [...getSidebarOrderedRepoHeaderRowsByBucket(rows)].map(([bucket, headers]) => [
+      bucket,
+      headers.map((row) => row.repo.id)
+    ])
+  )
 }
 
 export function getProjectGroupOrderForSidebarDrop(args: {
@@ -89,27 +135,6 @@ export function mapSidebarProjectHeaderDropIndexToSiblingInsertIndex(args: {
   return Math.max(0, Math.min(args.siblingCount, adjustedDropIndex))
 }
 
-function getVirtualRowStart(virtualRow: HTMLElement | null): number | null {
-  if (!virtualRow) {
-    return null
-  }
-  const rawStart = virtualRow.getAttribute('data-worktree-virtual-row-start')
-  if (rawStart === null) {
-    return null
-  }
-  const start = Number(rawStart)
-  return Number.isFinite(start) ? start : null
-}
-
-function getOptionalNumberAttribute(element: HTMLElement, attribute: string): number | undefined {
-  const rawValue = element.getAttribute(attribute)
-  if (rawValue === null) {
-    return undefined
-  }
-  const value = Number(rawValue)
-  return Number.isFinite(value) ? value : undefined
-}
-
 export function measureProjectHeaderDragRects(
   container: HTMLElement,
   bucketKey?: ProjectHeaderDragBucketKey
@@ -127,20 +152,16 @@ export function measureProjectHeaderDragRects(
     if (bucketKey !== undefined && elementBucketKey !== bucketKey) {
       return
     }
-    const rect = element.getBoundingClientRect()
-    const virtualRow = element.closest<HTMLElement>('[data-worktree-virtual-row]')
-    const virtualRowStart = getVirtualRowStart(virtualRow)
-    const top =
-      virtualRow && virtualRowStart !== null
-        ? virtualRowStart + rect.top - virtualRow.getBoundingClientRect().top
-        : rect.top - containerRect.top + container.scrollTop
     rects.push({
       repoId,
       bucketKey: elementBucketKey,
       headerIndex,
-      top,
-      bottom: top + rect.height,
-      sectionBottom: getOptionalNumberAttribute(element, 'data-repo-header-section-end')
+      ...measureSidebarHeaderDragRect(
+        element,
+        container,
+        containerRect,
+        'data-repo-header-section-end'
+      )
     })
   })
   rects.sort((left, right) => left.top - right.top)

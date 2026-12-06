@@ -1,5 +1,5 @@
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/constants'
-import { parseExecutionHostId } from '../../../../../shared/execution-host'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
+import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type {
   PtyListedSession,
   PtySessionListScope
@@ -11,7 +11,7 @@ import { resolveIndexedWorktreeOwner } from '../ownership/worktree-runtime-owner
 import {
   resolveWorktreeOperationRouteResult,
   type WorktreeOperationRouteState
-} from '../../worktree-operation-route'
+} from '../ownership/worktree-operation-route'
 
 /** Only a reachable execution-owner route can authorize activation from its inventory. */
 export function resolveActivationPtyListScope(
@@ -60,4 +60,12 @@ export async function listActivationPtySessions(
     throw new Error('Activation PTY inventory is unverifiable: no execution-owner route')
   }
   return window.api.pty.listSessions(scope)
+}
+
+export function canInspectAgentActivationInventory(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.api?.runtime?.call === 'function' &&
+    typeof window.api?.pty?.listSessions === 'function'
+  )
 }

@@ -1,99 +1,39 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  cancelPendingPaneSizeRefreshFrames,
-  createExpandCollapseActions
-} from './expanded-pane-layout'
+// @vitest-environment happy-dom
+import { expect, it } from 'vitest'
+import type { PaneManager } from '@/lib/pane-manager/pane-manager'
+import { applyExpandedLayoutTo, restoreExpandedLayoutFrom } from './expanded-pane-layout'
 
-type ExpandCollapseStateForTest = Parameters<typeof createExpandCollapseActions>[0]
+it('unzoom clears the root marker even after a reshape rewrapped the zoomed panes', () => {
+  const root = document.createElement('div')
+  const split = document.createElement('div')
+  const paneA = document.createElement('div')
+  const paneB = document.createElement('div')
+  split.append(paneA, paneB)
+  root.append(split)
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: applyExpandedLayoutTo reads only getPanes().id/.container.
+  const manager = {
+    getPanes: () => [
+      { id: 1, container: paneA },
+      { id: 2, container: paneB }
+    ]
+  } as unknown as PaneManager
+  const snapshots = new Map<HTMLElement, { display: string; flex: string }>()
 
-function ref<T>(current: T): React.MutableRefObject<T> {
-  return { current }
-}
-
-function createState(
-  overrides: Partial<ExpandCollapseStateForTest> = {}
-): ExpandCollapseStateForTest {
-  return {
-    expandedPaneIdRef: ref(null),
-    expandedStyleSnapshotRef: ref(new Map()),
-    containerRef: ref(null),
-    managerRef: ref(null),
-    pendingPaneSizeRefreshFrameIdsRef: ref([]),
-    setExpandedPaneId: vi.fn(),
-    setTabPaneExpanded: vi.fn(),
-    tabId: 'tab-1',
-    persistLayoutSnapshot: vi.fn(),
-    ...overrides
-  }
-}
-
-describe('createExpandCollapseActions', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-  })
-
-  it('cancels pending pane-size refresh frames', () => {
-    const cancelAnimationFrame = vi.fn()
-    vi.stubGlobal(
-      'requestAnimationFrame',
-      vi.fn(() => 42)
-    )
-    vi.stubGlobal('cancelAnimationFrame', cancelAnimationFrame)
-    const state = createState()
-
-    createExpandCollapseActions(state).refreshPaneSizes(true)
-
-    expect(state.pendingPaneSizeRefreshFrameIdsRef.current).toEqual([42])
-
-    cancelPendingPaneSizeRefreshFrames(state)
-
-    expect(cancelAnimationFrame).toHaveBeenCalledWith(42)
-    expect(state.pendingPaneSizeRefreshFrameIdsRef.current).toEqual([])
-  })
-
-  it('forgets completed pane-size refresh frames', () => {
-    const callbacks: FrameRequestCallback[] = []
-    vi.stubGlobal(
-      'requestAnimationFrame',
-      vi.fn((next: FrameRequestCallback) => {
-        callbacks.push(next)
-        return 7
-      })
-    )
-    vi.stubGlobal('cancelAnimationFrame', vi.fn())
-    const state = createState({
-      managerRef: ref({
-        getPanes: () => [],
-        getActivePane: () => null
-      } as never)
+  expect(
+    applyExpandedLayoutTo(1, {
+      managerRef: { current: manager },
+      containerRef: { current: root },
+      expandedStyleSnapshotRef: { current: snapshots }
     })
+  ).toBe(true)
+  expect(root.hasAttribute('data-pane-zoomed')).toBe(true)
 
-    createExpandCollapseActions(state).refreshPaneSizes(false)
+  // A layout update while zoomed replaces the split wrapper under the root.
+  const rewrapped = document.createElement('div')
+  rewrapped.append(paneA, paneB)
+  root.replaceChildren(rewrapped)
 
-    expect(state.pendingPaneSizeRefreshFrameIdsRef.current).toEqual([7])
-
-    const callback = callbacks[0]
-    if (!callback) {
-      throw new Error('expected pane-size refresh frame to be scheduled')
-    }
-    callback(16)
-
-    expect(state.pendingPaneSizeRefreshFrameIdsRef.current).toEqual([])
-  })
-
-  it('does not retain synchronously completed pane-size refresh frames', () => {
-    vi.stubGlobal(
-      'requestAnimationFrame',
-      vi.fn((callback: FrameRequestCallback) => {
-        callback(16)
-        return 9
-      })
-    )
-    vi.stubGlobal('cancelAnimationFrame', vi.fn())
-    const state = createState()
-
-    createExpandCollapseActions(state).refreshPaneSizes(false)
-
-    expect(state.pendingPaneSizeRefreshFrameIdsRef.current).toEqual([])
-  })
+  restoreExpandedLayoutFrom(snapshots)
+  expect(root.hasAttribute('data-pane-zoomed')).toBe(false)
+  expect(paneA.hasAttribute('data-pane-zoomed')).toBe(false)
 })

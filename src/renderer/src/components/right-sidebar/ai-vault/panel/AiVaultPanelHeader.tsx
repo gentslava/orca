@@ -1,19 +1,20 @@
-import { ImeInput } from '@/lib/ime-text-field'
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { ImeInput } from '@/lib/text-input/ime/ime-text-field'
+import type { KeyboardEvent, ReactNode, Ref } from 'react'
 import { LoaderCircle, RefreshCw, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type {
   AiVaultAgent,
   AiVaultGroup,
   AiVaultScope
 } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
-import type { ExecutionHostScope } from '../../../../../../shared/execution-host'
+import type { ExecutionHostScope } from '../../../../../../shared/execution-host/execution-host'
 import { VaultHostScopeMenu, VaultScopeSwitch, VaultViewMenu } from './AiVaultPanelControls'
 import type { AiVaultHostScopeOption } from '../scope/ai-vault-host-scope'
 import type { AiVaultSessionLimit } from '../session-list/ai-vault-session-limit'
 
 type AiVaultPanelHeaderProps = {
+  conversationNavigation?: boolean
   searching?: boolean
   query: string
   loading: boolean
@@ -28,8 +29,7 @@ type AiVaultPanelHeaderProps = {
   hideEmptySessions: boolean
   sessionLimit: AiVaultSessionLimit
   adjustmentCount: number
-  /** Bumped by a caller that sent the user here, e.g. Settings; focuses the search box once. */
-  focusSearchRequestId?: number
+  searchInputRef?: Ref<HTMLInputElement>
   headerAction?: ReactNode
   /** Sees search keys first; a handled key is default-prevented. */
   onSearchKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void
@@ -39,13 +39,15 @@ type AiVaultPanelHeaderProps = {
   onAgentEnabledChange: (agent: AiVaultAgent, enabled: boolean) => void
   onAllAgentsEnabledChange: (enabled: boolean) => void
   onGroupChange: (group: AiVaultGroup) => void
-  onHideEmptySessionsChange: (hideEmptySessions: boolean) => void
+  /** Omitted when the list ignores the empty-session setting. */
+  onHideEmptySessionsChange?: (hideEmptySessions: boolean) => void
   onSessionLimitChange: (limit: AiVaultSessionLimit) => void
   onReset: () => void
   onRefresh: () => void
 }
 
 export function AiVaultPanelHeader({
+  conversationNavigation = false,
   query,
   searching = false,
   loading,
@@ -60,7 +62,7 @@ export function AiVaultPanelHeader({
   hideEmptySessions,
   sessionLimit,
   adjustmentCount,
-  focusSearchRequestId = 0,
+  searchInputRef,
   headerAction,
   onSearchKeyDown,
   onQueryChange,
@@ -74,63 +76,69 @@ export function AiVaultPanelHeader({
   onReset,
   onRefresh
 }: AiVaultPanelHeaderProps): React.JSX.Element {
-  const searchInputRef = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    if (focusSearchRequestId > 0) {
-      searchInputRef.current?.focus()
-      searchInputRef.current?.select()
-    }
-  }, [focusSearchRequestId])
+  const t = useTranslate()
   return (
-    <div className="shrink-0 border-b border-sidebar-border px-2.5 py-2">
-      <div className="flex items-center gap-1.5">
-        <div className="min-w-0 flex-1">
+    <div
+      className={
+        conversationNavigation
+          ? 'flex shrink-0 items-center gap-1 border-b border-sidebar-border px-2.5 py-2'
+          : 'shrink-0 border-b border-sidebar-border px-2.5 py-2'
+      }
+    >
+      <div
+        className={
+          conversationNavigation ? 'order-2 flex items-center gap-1.5' : 'flex items-center gap-1.5'
+        }
+      >
+        <div className={conversationNavigation ? 'hidden' : 'min-w-0 flex-1'}>
           <div className="truncate text-xs font-semibold text-foreground">
             {/* Why: below 300px the header competes with fixed controls, so compact copy prevents overlap. */}
             <span className="@max-[300px]/ai-vault:hidden">
-              {translate(
+              {t(
                 'auto.components.right.sidebar.AiVaultPanel.sessionHistory',
                 'Agent Session History'
               )}
             </span>
             <span className="hidden @max-[300px]/ai-vault:inline">
-              {translate('auto.components.right.sidebar.AiVaultPanel.agents', 'Agents')}
+              {t('auto.components.right.sidebar.AiVaultPanel.agents', 'Agents')}
             </span>
           </div>
           <div className="truncate text-[11px] text-muted-foreground">
             {searching || hasScanResult
-              ? translate('sessionSearch.panel.indexedHistory', 'Indexed history')
-              : translate(
+              ? t('sessionSearch.panel.indexedHistory', 'Indexed history')
+              : t(
                   'auto.components.right.sidebar.AiVaultPanel.resumePastSessions',
                   'Resume past sessions'
                 )}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1 @max-[300px]/ai-vault:gap-0.5">
+        <div className="ml-auto flex shrink-0 items-center gap-1 @max-[300px]/ai-vault:gap-0.5">
           <VaultHostScopeMenu
             executionHostScope={executionHostScope}
             hostOptions={hostScopeOptions}
             onExecutionHostScopeChange={onExecutionHostScopeChange}
           />
-          <VaultViewMenu
-            searching={searching}
-            agents={agents}
-            group={group}
-            hideEmptySessions={hideEmptySessions}
-            sessionLimit={sessionLimit}
-            adjustmentCount={adjustmentCount}
-            onAgentEnabledChange={onAgentEnabledChange}
-            onAllAgentsEnabledChange={onAllAgentsEnabledChange}
-            onGroupChange={onGroupChange}
-            onHideEmptySessionsChange={onHideEmptySessionsChange}
-            onSessionLimitChange={onSessionLimitChange}
-            onReset={onReset}
-          />
+          {!conversationNavigation ? (
+            <VaultViewMenu
+              searching={searching}
+              agents={agents}
+              group={group}
+              hideEmptySessions={hideEmptySessions}
+              sessionLimit={sessionLimit}
+              adjustmentCount={adjustmentCount}
+              onAgentEnabledChange={onAgentEnabledChange}
+              onAllAgentsEnabledChange={onAllAgentsEnabledChange}
+              onGroupChange={onGroupChange}
+              onHideEmptySessionsChange={onHideEmptySessionsChange}
+              onSessionLimitChange={onSessionLimitChange}
+              onReset={onReset}
+            />
+          ) : null}
           <Button
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label={translate(
+            aria-label={t(
               'auto.components.right.sidebar.AiVaultPanel.refreshSessionHistory',
               'Refresh Session History'
             )}
@@ -149,7 +157,7 @@ export function AiVaultPanelHeader({
         </div>
       </div>
 
-      <div className="mt-2">
+      <div className={conversationNavigation ? 'hidden' : 'mt-2'}>
         <VaultScopeSwitch
           scope={scope}
           workspaceAvailable={Boolean(activeWorktreePath)}
@@ -158,18 +166,21 @@ export function AiVaultPanelHeader({
         />
       </div>
 
-      <div className="mt-2 flex h-8 items-center gap-1.5 rounded-md border border-sidebar-border bg-input/50 px-2 focus-within:border-sidebar-ring focus-within:ring-[2px] focus-within:ring-sidebar-ring/30">
+      <div
+        className={`${conversationNavigation ? 'min-w-0 flex-1' : 'mt-2'} flex h-8 items-center gap-1.5 rounded-md border border-sidebar-border bg-input/50 px-2 focus-within:border-sidebar-ring focus-within:ring-[2px] focus-within:ring-sidebar-ring/30`}
+      >
         <Search className="size-3.5 shrink-0 text-muted-foreground" />
         <ImeInput
           ref={searchInputRef}
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
-          placeholder={translate(
-            'auto.components.right.sidebar.AiVaultPanel.searchSessions',
-            'Search sessions'
-          )}
+          placeholder={
+            conversationNavigation
+              ? t('projectConversations.search', 'Search chats')
+              : t('auto.components.right.sidebar.AiVaultPanel.searchSessions', 'Search sessions')
+          }
           className="min-w-0 flex-1 bg-transparent py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground"
-          aria-label={translate(
+          aria-label={t(
             'auto.components.right.sidebar.AiVaultPanel.searchSessions',
             'Search sessions'
           )}
@@ -191,10 +202,7 @@ export function AiVaultPanelHeader({
             size="icon-xs"
             className="size-5 rounded-sm text-muted-foreground hover:text-foreground"
             onClick={() => onQueryChange('')}
-            aria-label={translate(
-              'auto.components.right.sidebar.AiVaultPanel.clearSearch',
-              'Clear search'
-            )}
+            aria-label={t('auto.components.right.sidebar.AiVaultPanel.clearSearch', 'Clear search')}
           >
             <X className="size-3" />
           </Button>
