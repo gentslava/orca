@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import {
   nativeChatActivityRowJoins,
   type NativeChatActivityJoin
@@ -7,9 +7,10 @@ import type { NativeChatResolvedPrompt } from '../../../../../../src/shared/nati
 import { deriveNativeChatRowContent } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-row-content'
 import {
   NATIVE_CHAT_EMPTY_TURN_FOLD,
-  nativeChatTurnFold,
+  nativeChatHistoryTurnFold,
   nativeChatTurnFoldRow,
-  type NativeChatTurnFold
+  type NativeChatTurnFold,
+  type NativeChatTurnFoldHistory
 } from '../../../../../../src/shared/native-chat/transcript/folding/native-chat-turn-fold'
 import {
   nativeChatRowRendersProse,
@@ -33,40 +34,26 @@ export type MobileNativeChatWorkRuns = {
   joined: ReadonlySet<number>
 }
 
-function mobileNativeChatTurnFold({
-  rows,
-  turnKeys,
-  receipts,
-  settledTurnKeys,
-  expandedTurnKeys
-}: TranscriptRows & {
-  settledTurnKeys: ReadonlySet<string>
-  expandedTurnKeys: ReadonlySet<string>
-}): NativeChatTurnFold {
-  return nativeChatTurnFold({
-    rows: rows.map((message, index) =>
-      nativeChatTurnFoldRow(message, turnKeys[index], receipts?.get(message.id))
-    ),
-    settledTurnKeys,
-    expandedTurnKeys
-  })
-}
-
 // Invisible thoughts neither join nor split work runs; visible thoughts stay inside the run.
 function mobileNativeChatWorkRuns({
   rows,
   turnKeys,
   receipts,
+  undrawnRows,
   liveReasoningId
-}: TranscriptRows & { liveReasoningId: string | undefined }): MobileNativeChatWorkRuns {
+}: TranscriptRows & {
+  undrawnRows: ReadonlySet<number>
+  liveReasoningId: string | undefined
+}): MobileNativeChatWorkRuns {
   const spans = nativeChatWorkRunSpans(
     rows.map((message, index) => ({
       // At the top level the live line owns the open thought.
       member: nativeChatWorkRunMember(message, receipts?.has(message.id) === true, false),
       draws:
-        message.role !== 'reasoning' ||
-        (message.id !== liveReasoningId &&
-          deriveNativeChatRowContent(message.blocks).markdown.trim().length > 0),
+        message.role === 'reasoning'
+          ? message.id !== liveReasoningId &&
+            deriveNativeChatRowContent(message.blocks).markdown.trim().length > 0
+          : !undrawnRows.has(index),
       scope: turnKeys[index]
     }))
   )
@@ -121,9 +108,12 @@ const NO_WORK_RUNS: MobileNativeChatWorkRuns = { heads: new Map(), joined: new S
 // Fold/frontier/work-run projection applies only to structured turn rows.
 export function useMobileNativeChatTranscriptRows({
   enabled,
+  scopeKey,
+  historyHead,
   rows,
   turnKeys,
   receipts,
+  undrawnRows,
   completedByTurn,
   expandedTurnKeys,
   liveReasoningId,
@@ -131,6 +121,10 @@ export function useMobileNativeChatTranscriptRows({
   turnBars: { bars, quiet, active, activeTurnKey } = NO_TURN_BARS
 }: TranscriptRows & {
   enabled: boolean
+  scopeKey: string
+  historyHead?: string
+  /** Bot answers that are only the quiet marker, which the list leaves out. */
+  undrawnRows: ReadonlySet<number>
   /** Turn diffs by the row they draw under (undefined: its turn changed nothing); one ends an
    *  item-note cluster there. */
   turnDiffs: ReadonlyMap<string, unknown>
@@ -141,44 +135,61 @@ export function useMobileNativeChatTranscriptRows({
   turnBars?: MobileNativeChatTurnBars
 }): {
   fold: NativeChatTurnFold
+  expandedTurnKeys: ReadonlySet<string>
   trailingRunIndex: number
   workRuns: MobileNativeChatWorkRuns
   /** Activity rows that touch another, past rows this projection hides. */
   activityJoins: ReadonlyMap<number, NativeChatActivityJoin>
 } {
-  const fold = useMemo(
+  const botAnswers = quiet !== null
+  const committedFold = useRef<NativeChatTurnFoldHistory | null>(null)
+  const historyFold = useMemo(
     () =>
       enabled
-        ? mobileNativeChatTurnFold({
-            rows,
-            turnKeys,
-            receipts,
+        ? nativeChatHistoryTurnFold(committedFold.current, {
+            scope: scopeKey,
+            historyHead,
+            messages: rows,
+            rows: rows.map((message, index) =>
+              nativeChatTurnFoldRow(message, turnKeys[index], receipts?.get(message.id), botAnswers)
+            ),
             settledTurnKeys: new Set(
-              Object.entries(completedByTurn).flatMap(([turnKey, status]) =>
-                status.workedSeconds != null ? [turnKey] : []
+              Object.entries(completedByTurn).flatMap(([key, status]) =>
+                status.workedSeconds != null ? [key] : []
               )
             ),
-            expandedTurnKeys
+            expandedTurnKeys,
+            botAnswers
           })
-        : NATIVE_CHAT_EMPTY_TURN_FOLD,
-    [completedByTurn, enabled, expandedTurnKeys, receipts, rows, turnKeys]
+        : null,
+    [botAnswers, enabled, scopeKey, historyHead, rows, turnKeys, receipts, completedByTurn, expandedTurnKeys]
   )
+  useLayoutEffect(() => {
+    committedFold.current = historyFold
+  }, [historyFold])
+  const fold = historyFold?.fold ?? NATIVE_CHAT_EMPTY_TURN_FOLD
   // The turn owns liveness: its frontier stays live between calls, while earlier runs are settled.
   const trailingRunIndex = useMemo(
     () =>
       enabled
-        ? rows.findLastIndex((row) =>
-            nativeChatRowSpeaksOrActs(row, nativeChatRowRendersProse(row), receipts ?? NO_RECEIPTS)
+        ? rows.findLastIndex(
+            (row, index) =>
+              !undrawnRows.has(index) &&
+              nativeChatRowSpeaksOrActs(
+                row,
+                nativeChatRowRendersProse(row),
+                receipts ?? NO_RECEIPTS
+              )
           )
         : -1,
-    [enabled, receipts, rows]
+    [enabled, receipts, rows, undrawnRows]
   )
   const workRuns = useMemo(
     () =>
       enabled
-        ? mobileNativeChatWorkRuns({ rows, turnKeys, receipts, liveReasoningId })
+        ? mobileNativeChatWorkRuns({ rows, turnKeys, receipts, undrawnRows, liveReasoningId })
         : NO_WORK_RUNS,
-    [enabled, liveReasoningId, receipts, rows, turnKeys]
+    [enabled, liveReasoningId, receipts, rows, turnKeys, undrawnRows]
   )
   const activityJoins = useMemo(() => {
     const barSides = enabled
@@ -189,7 +200,8 @@ export function useMobileNativeChatTranscriptRows({
       (index) =>
         fold.foldedRows.has(index) ||
         workRuns.joined.has(index) ||
-        quiet?.ids.has(rows[index]!.id) === true,
+        quiet?.ids.has(rows[index]!.id) === true ||
+        undrawnRows.has(index),
       (index) => ({
         above: barSides.get(index) === 'above',
         below: barSides.get(index) === 'below' || turnDiffs.get(rows[index]!.id) !== undefined
@@ -205,7 +217,14 @@ export function useMobileNativeChatTranscriptRows({
     quiet,
     rows,
     turnDiffs,
+    undrawnRows,
     workRuns
   ])
-  return { fold, trailingRunIndex, workRuns, activityJoins }
+  return {
+    fold,
+    expandedTurnKeys: historyFold?.expandedTurnKeys ?? expandedTurnKeys,
+    trailingRunIndex,
+    workRuns,
+    activityJoins
+  }
 }

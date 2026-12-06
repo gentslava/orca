@@ -33,6 +33,7 @@ export function createClaudeSessionJournalTranslator(
         sink,
         delivery: attempt.delivery,
         account: () => attempt.launch?.account,
+        stopsOnFlaggedRequest: () => attempt.stopsOnFlaggedRequest === true,
         model: () => {
           const session = currentSession()
           return (
@@ -46,6 +47,7 @@ export function createClaudeSessionJournalTranslator(
         goalBackgroundWork: () =>
           currentSession()?.backgroundTasks.goalBackgroundWork ?? 'unverifiable',
         onBackgroundTaskJournalFailure: createClaudeJournalFailureHandler(failure),
+        handedOff: () => attempt.connection?.handedOff === true,
         bindPromptItemId: (itemId, promptKey) =>
           attempt.prompts.bindJournalItemId(itemId, promptKey),
         acceptStartupFailure,

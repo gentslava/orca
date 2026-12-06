@@ -70,10 +70,11 @@ export function useStructuredNativeChatSubmitReveal(
         ...queuedMessages,
         steer: async () => undefined,
         resume: async () => false,
-        steerHead: undefined
+        steerHead: undefined,
+        steerLast: undefined
       }
     }
-    const { steerHead } = queuedMessages
+    const { steerHead, steerLast } = queuedMessages
     return {
       ...queuedMessages,
       steer: (messageId) => {
@@ -89,11 +90,20 @@ export function useStructuredNativeChatSubmitReveal(
             revealLatest()
           }
           return steered
+        }),
+      steerLast:
+        steerLast &&
+        (() => {
+          const steered = steerLast()
+          if (steered) {
+            revealLatest()
+          }
+          return steered
         })
     }
   }, [capturePresentation, captureRevealLatest, queuedMessages, revealLatest, startsHeld])
-  const { steer, remove, pending, isWorking, stopping, agentMail, agentMailEditable, edit } =
-    queuedMessages
+  const { steer, remove, pending, isWorking, steerInterrupts, stopping } = queuedMessages
+  const { agentMail, agentMailEditable, edit } = queuedMessages
   const steerAgentMail = useCallback(
     async (messageId: string) => {
       if (!startsHeld) {
@@ -119,6 +129,7 @@ export function useStructuredNativeChatSubmitReveal(
       remove,
       pending,
       isWorking,
+      steerInterrupts,
       steerHeld: stopping || startsHeld,
       editable,
       edit: editMail,
@@ -129,6 +140,7 @@ export function useStructuredNativeChatSubmitReveal(
       remove,
       pending,
       isWorking,
+      steerInterrupts,
       stopping,
       startsHeld,
       editable,
