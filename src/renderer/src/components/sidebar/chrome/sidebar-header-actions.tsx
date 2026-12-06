@@ -93,11 +93,14 @@ function NewWorkspaceButton({
 export function SidebarHeaderActions({
   onWorkspaceBoardMenuOpenChange,
   agentsViewActive = false,
+  inboxShowing = false,
   conversationNavigation = false,
   activityOptionsTarget
 }: {
   onWorkspaceBoardMenuOpenChange: (open: boolean) => void
   agentsViewActive?: boolean
+  /** Rail on with Activity open: the header is Activity's alone, so the project controls leave. */
+  inboxShowing?: boolean
   conversationNavigation?: boolean
   activityOptionsTarget?: React.Ref<HTMLDivElement>
 }): React.JSX.Element {
@@ -115,7 +118,15 @@ export function SidebarHeaderActions({
   return (
     <div className="flex shrink-0 items-center gap-1" data-sidebar-header-actions="">
       {conversationNavigation ? null : (
-        <div ref={activityOptionsTarget} className="flex size-6 shrink-0 items-center">
+        <div
+          ref={activityOptionsTarget}
+          // The inbox adds Mark all read beside its options, so its slot grows with them.
+          className={
+            inboxShowing
+              ? 'flex h-6 shrink-0 items-center gap-1'
+              : 'flex size-6 shrink-0 items-center'
+          }
+        >
           {agentsViewActive ? null : (
             <SidebarWorkspaceOptionsMenu
               preserveWorkspaceBoardOpen
@@ -124,11 +135,15 @@ export function SidebarHeaderActions({
           )}
         </div>
       )}
-      <AddProjectButton
-        preserveWorkspaceBoardOpen
-        onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
-      />
-      {conversationNavigation ? null : <NewWorkspaceButton preserveWorkspaceBoardOpen />}
+      {inboxShowing ? null : (
+        <>
+          <AddProjectButton
+            preserveWorkspaceBoardOpen
+            onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
+          />
+          {conversationNavigation ? null : <NewWorkspaceButton preserveWorkspaceBoardOpen />}
+        </>
+      )}
     </div>
   )
 }
