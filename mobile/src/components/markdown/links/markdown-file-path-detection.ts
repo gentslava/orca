@@ -59,6 +59,27 @@ const FILE_EXTENSIONS = [
   'proto',
   'xml',
   'svg',
+  'png',
+  'jpg',
+  'jpeg',
+  'gif',
+  'webp',
+  'bmp',
+  'ico',
+  'avif',
+  'mp4',
+  'm4v',
+  'mov',
+  'webm',
+  'mp3',
+  'wav',
+  'm4a',
+  'aac',
+  'ogg',
+  'oga',
+  'flac',
+  'opus',
+  'pdf',
   'vue',
   'svelte',
   'astro',
@@ -92,12 +113,15 @@ function hasMidTokenAt(candidate: string): boolean {
 }
 
 // Split trailing numeric :line(:col); preserve Windows drive colon.
-export function splitFilePathLineSuffix(pathText: string): {
+export function splitFilePathLineSuffix(
+  pathText: string,
+  pathKind?: 'literal'
+): {
   path: string
   line: number | null
   column: number | null
 } {
-  const parsed = parseFileLinkLocation(pathText)
+  const parsed = pathKind === 'literal' ? null : parseFileLinkLocation(pathText)
   if (!parsed || (parsed.line === null && parsed.column === null)) {
     return { path: pathText, line: null, column: null }
   }
