@@ -53,6 +53,7 @@ import { StatsCollector } from '../stats/collector'
 import { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktree-history'
 import { feedAgentSessionStats } from '../stats/agent-session-stats-feed'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
+import type { UsageHistoryInvoker } from '../usage/usage-provider-facade'
 
 export type DesktopCorePaths = {
   userData: string
@@ -73,6 +74,7 @@ export type DesktopCoreNative = {
   startUsageBackend(history: UsageWorktreeHistory): {
     claudeUsage: AutomationUsageClient
     codexUsage: AutomationUsageClient
+    invokeUsage: UsageHistoryInvoker
   }
   getDesktopWindowStatus(): RuntimeDesktopWindowStatus
   sendTerminalSideEffects(batch: TerminalSideEffectBatch): void
@@ -140,6 +142,7 @@ function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreCo
   const usage = native.startUsageBackend(usageWorktrees)
   core.claudeUsage = usage.claudeUsage
   core.codexUsage = usage.codexUsage
+  core.invokeUsage = usage.invokeUsage
 }
 
 async function sweepOrphanedAgentBrowserSessionsIfPresent(
@@ -235,8 +238,8 @@ export async function composeDesktopCore(
     registerCleanup: deps.registerCleanup
   })
   if (!native.isServeMode()) {
-    // Its copy is swapped in only by the desktop quit.
-    runtime.allowOrchestrationDbCompaction()
+    // Converted only by the desktop quit.
+    runtime.allowOrchestrationDbConversion()
   }
   core.rendererCheckpoint = createRendererShutdownCheckpointService(
     store,
@@ -285,7 +288,7 @@ export async function composeDesktopCore(
       ])
     startCodexStateDbBackfillRecoveryInBackground(getOrcaManagedCodexHomePath())
   })
-  // Grok's, Cursor's and Droid's own MCP files follow the host list; off with the MCP servers switch.
+  // Grok's, Cursor's and Droid's own MCP files follow the host list.
   void providerMaintenanceReady.then(async () => {
     const { startMcpAgentFileSync } = await import('../mcp-servers/agent-files/mcp-agent-file-sync')
     deps.registerCleanup(startMcpAgentFileSync())
