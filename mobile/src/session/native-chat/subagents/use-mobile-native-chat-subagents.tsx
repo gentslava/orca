@@ -19,12 +19,12 @@ import {
 } from '../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-group-header'
 import { useBackClaim } from '../../../navigation/use-back-claim'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
-import { colors, pressedStyle, radii, spacing, typography } from '../../../theme/mobile-theme'
-import { themedStyleSheet } from '../../../theme/themed-styles'
-import { useMobileColorScheme } from '../../../theme/use-mobile-color-scheme'
+import { pressedStyle, radii, spacing, typography } from '../../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
+import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { MobileNativeChatMessage } from '../transcript/messages/MobileNativeChatMessage'
 import { SubagentElapsed, subagentStateDotStyle } from './MobileNativeChatSubagentStatus'
-import { sayMobileNativeChatSubagentGroup as say } from '../transcript/messages/native-chat-subagent-group-copy'
+import { mobileNativeChatSubagentGroupSay } from '../transcript/messages/native-chat-subagent-group-copy'
 import { Prose } from '../transcript/message-content/MobileNativeChatProse'
 import {
   nativeChatFontScale,
@@ -103,8 +103,10 @@ function SubagentScreen({
   agent,
   source
 }: Scope & { agentId: string; backLabel: string; onBack: () => void }): React.JSX.Element {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
+  const say = mobileNativeChatSubagentGroupSay(t)
   const insets = useSafeAreaInsets()
   const fontScale = nativeChatFontScale(useNativeChatTextSettings().size)
   useBackClaim(() => {
@@ -148,7 +150,7 @@ function SubagentScreen({
           </Text>
         </Pressable>
         <View style={styles.titleRow}>
-          <View style={[styles.dot, subagentStateDotStyle(state)]} />
+          <View style={[styles.dot, subagentStateDotStyle(state, colors)]} />
           <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
             {entry?.label ?? t('chat.subagentView.unnamed', 'Subagent')}
           </Text>
@@ -216,7 +218,7 @@ function SubagentScreen({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   screen: {
     ...StyleSheet.absoluteFill,
     backgroundColor: colors.bgBase
