@@ -405,16 +405,36 @@
             "expireGitOptIn": "Включить временные копии Git без активности семь дней. Их исходники и история Git будут удалены безвозвратно."
           }
         },
-        "reason": {
-          "missingCheckout": "Каталог рабочей копии отсутствует"
-        },
+        "reason": {},
         "status": {
           "lastRunRemovedData_one": "Последняя очистка {{when}}: удалено {{count}} рабочее пространство, объём удалённых данных — примерно {{size}}."
         },
         "draft": {
           "reviewDescription_one": "Сейчас этим правилам соответствует {{count}} рабочее пространство. Перед удалением при следующей очистке компьютер заново проверит защиту."
         },
-        "reviewUpdateHost": "Обновите Orca на этом компьютере, чтобы безопасно применить изменения правил очистки."
+        "reviewUpdateHost": "Обновите Orca на этом компьютере, чтобы безопасно применить изменения правил очистки.",
+        "keep": {
+          "checkoutMissing": "Рабочая копия отсутствует"
+        }
+      }
+    },
+    "workspace": {
+      "cleanup": {
+        "confirm": {
+          "removeRegistration": "Удалить запись (сохранить файлы и ветку)",
+          "removeRegistrationsTitle_one": "Удалить {{count}} запись об отсутствующей рабочей копии?",
+          "removeRegistrationsTitle_few": "Удалить {{count}} записи об отсутствующих рабочих копиях?",
+          "removeRegistrationsTitle_many": "Удалить {{count}} записей об отсутствующих рабочих копиях?",
+          "removeRegistrationsTitle_other": "Удалить {{count}} записей об отсутствующих рабочих копиях?",
+          "removeRegistrations_one": "Удалить запись",
+          "removeRegistrations_few": "Удалить записи",
+          "removeRegistrations_many": "Удалить записи",
+          "removeRegistrations_other": "Удалить записи",
+          "retryRegistrationDescription": "Рабочее пространство {{name}} и его регистрация в Git будут удалены. Файлы и ветка сохранятся."
+        },
+        "row": {
+          "checkoutMissing": "Рабочая копия отсутствует"
+        }
       }
     }
   },
@@ -437,6 +457,15 @@
           "rename": "Переименовать…"
         }
       }
+    },
+    "store": {
+      "slices": {
+        "workspace": {
+          "cleanup": {
+            "checkoutMissingUnconfirmed": "Orca не удалось подтвердить, что рабочая копия по-прежнему отсутствует, поэтому ничего не удалено. Обновите список для повторной проверки."
+          }
+        }
+      }
     }
   },
   "nativeChat": {
@@ -446,8 +475,6 @@
     }
   },
   "workspaceCleanup": {
-    "removal": {
-      "missingCheckoutHostUpdateRequired": "Обновите Orca на этом компьютере перед очисткой отсутствующих рабочих пространств."
-    }
+    "removal": {}
   }
 }

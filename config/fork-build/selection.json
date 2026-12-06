@@ -714,8 +714,8 @@
     },
     "58353": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec06-reviewed-cleanup-pr-58353",
-      "integrationBase": "de5f30d8976ec9aa4745c8d5e2030484df050d0e"
+      "ref": "refs/heads/integration/dec06-maintainer-missing-checkouts",
+      "integrationBase": "7504f3e8e8b3ced0a2bfc69b5e94454f07f17fbb"
     }
   },
   "foreignHeadSources": {
