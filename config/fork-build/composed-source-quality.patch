@@ -1,0 +1,2894 @@
+diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
+index ae4a9aa1d7cbc01d3397a993265b5c00c4f968f9..852a232f6b80fd7e1769d550df1fb24ce7077d2e 100644
+--- a/config/main-blocking-helper-baseline.txt
++++ b/config/main-blocking-helper-baseline.txt
+@@ -51,7 +51,7 @@
+ 1 src/main/ai-vault/scanners/hermes/session-scanner-hermes-sources.ts
+ 1 src/main/ai-vault/scanners/omp/omp-session-root.ts
+ 2 src/main/ai-vault/scanners/opencode/reader-transport/opencode-wsl-runtime-preparation.ts
+-5 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
++4 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
+ 2 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-wsl-client.ts
+ 1 src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-open.ts
+ 1 src/main/ai-vault/session-handoff-snapshot.ts
+diff --git a/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs b/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
+index acf47ff396e47c8ec77696ace970a7f3b46d55f2..8d87332f86bcf6946380be7b8a49d89fbd9e13ba 100644
+--- a/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
++++ b/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
+@@ -479,10 +479,8 @@ export async function readLocaleCatalogs(directory = localeCatalogDir) {
+   return Promise.all(
+     names.map(async (name) => {
+       // Minify: the host sends and the phone keeps the parsed object, not the source layout.
+-      const bytes = Buffer.from(
+-        JSON.stringify(JSON.parse(await readFile(join(directory, name), 'utf8'))),
+-        'utf8'
+-      )
++      const data = await readFile(join(directory, name), 'utf8')
++      const bytes = Buffer.from(JSON.stringify(JSON.parse(data)))
+       const sha256 = sha256Hex(bytes)
+       return {
+         locale: name.slice(0, -'.json'.length),
+diff --git a/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.mjs b/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.mjs
+index 0174074fbf0c7dff6c234f649d8547ebfe239fc8..3a30d9bad26a9c36c82c6f124c656507e33368a1 100644
+--- a/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.mjs
++++ b/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.mjs
+@@ -1,11 +1,17 @@
+ import { createRequire } from 'node:module'
+ import { basename } from 'node:path'
+ import { isScriptOutput } from './mobile-web-app-chunk-grouping.mjs'
++import { PAGE_GLOBALS_BANNER } from './page-globals-banner.mjs'
+ 
+ const requireMobile = createRequire(new URL('../../../../mobile/package.json', import.meta.url))
+ const LARGE_SCRIPT_BYTES = 256 * 1024
++const PAGE_GLOBALS_PREFIX = `${PAGE_GLOBALS_BANNER}\n`
+ 
+-export async function minifyLargeMobileWebScripts(outputFiles, catalogOutputs) {
++export async function minifyLargeMobileWebScripts(
++  outputFiles,
++  catalogOutputs,
++  minify = (source, options) => requireMobile('terser').minify(source, options)
++) {
+   const files = []
+   for (const output of outputFiles) {
+     if (
+@@ -16,14 +22,15 @@ export async function minifyLargeMobileWebScripts(outputFiles, catalogOutputs) {
+       files.push(output)
+       continue
+     }
+-    const { minify } = requireMobile('terser')
+-    const { code } = await minify(output.text, {
++    const source = output.text
++    const prefix = source.startsWith(PAGE_GLOBALS_PREFIX) ? PAGE_GLOBALS_PREFIX : ''
++    const { code } = await minify(source.slice(prefix.length), {
+       module: true,
+       ecma: 2022,
+       compress: { passes: 2 },
+       mangle: true
+     })
+-    const contents = Buffer.from(code)
++    const contents = Buffer.from(prefix + code)
+     files.push(contents.byteLength < output.contents.byteLength ? { ...output, contents } : output)
+   }
+   return files
+diff --git a/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.test.mjs b/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..46c4096ecf957e3abc3b202bd4335f18ec053a0e
+--- /dev/null
++++ b/config/scripts/build/mobile-web-app/minify-large-mobile-web-scripts.test.mjs
+@@ -0,0 +1,20 @@
++import { expect, it } from 'vitest'
++import { minifyLargeMobileWebScripts } from './minify-large-mobile-web-scripts.mjs'
++import { PAGE_GLOBALS_BANNER, bannerOnlyWhereScriptsRunFirst } from './page-globals-banner.mjs'
++
++it('preserves the page bootstrap until script ordering is validated', async () => {
++  const text = `${PAGE_GLOBALS_BANNER}\n/* ${'x'.repeat(262144)} */\nexport const value = 1;`
++  const source = { path: '/fixture/app.js', text, contents: Buffer.from(text) }
++  const [script] = await minifyLargeMobileWebScripts([source], new Set(), async (body, options) => {
++    expect(body).not.toContain(PAGE_GLOBALS_BANNER)
++    expect(options.module).toBe(true)
++    return { code: 'export const value=1;' }
++  })
++  expect(script.contents.length).toBeLessThan(source.contents.length)
++  expect(script.contents.toString()).toMatch(/^globalThis\.process/)
++  const [importingScript] = bannerOnlyWhereScriptsRunFirst(
++    { outputs: { '/fixture/app.js': { imports: [{ kind: 'import-statement' }] } } },
++    [script]
++  )
++  expect(importingScript.contents.toString()).toBe('export const value=1;')
++})
+diff --git a/config/scripts/ci/unit-selection/check-test-file-runners.mjs b/config/scripts/ci/unit-selection/check-test-file-runners.mjs
+index 95ddf219ee65d51dbf98aad7aa55f4a98e035c0d..a6c03664f6d8831c35d507732a5258efa8e7e3c0 100644
+--- a/config/scripts/ci/unit-selection/check-test-file-runners.mjs
++++ b/config/scripts/ci/unit-selection/check-test-file-runners.mjs
+@@ -261,8 +261,11 @@ function trackedCodeSources(root) {
+ 
+ function main(root) {
+   const drift = findRunnerDrift(TEST_RUNNERS, (file) => {
++    const controlRoot = process.env.ORCA_FORK_BUILD_CONTROL_ROOT
++    const runnerRoot =
++      controlRoot && file === '.github/workflows/personal-build.yml' ? controlRoot : root
+     try {
+-      return readFileSync(path.join(root, file), 'utf8')
++      return readFileSync(path.join(runnerRoot, file), 'utf8')
+     } catch {
+       return null
+     }
+diff --git a/config/scripts/mobile-web-app/mobile-web-app-project-conversations-render.test.mjs b/config/scripts/mobile-web-app/mobile-web-app-project-conversations-render.test.mjs
+index fccd8a5ca9f7936c323d4eeace4977326dbb14c6..b7edfc208ff7573ac2ab7f17c75f172810ca3236 100644
+--- a/config/scripts/mobile-web-app/mobile-web-app-project-conversations-render.test.mjs
++++ b/config/scripts/mobile-web-app/mobile-web-app-project-conversations-render.test.mjs
+@@ -5,13 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+ import { chromium } from 'playwright-core'
+ import { buildMobileWebAppBundle } from '../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
+ import { mobileWebAppDependenciesPresent } from './mobile-web-app-bundle-dependencies.mjs'
+-import {
+-  createBundleServer,
+-  installShellDouble,
+-  readBridgeFaultGrant,
+-  readBridgeProtocolVersion,
+-  readShellCsp
+-} from './preview/mobile-web-app-render-harness.mjs'
++import { createBundleServer, readShellCsp } from './preview/mobile-web-app-render-harness.mjs'
++import { installShellDouble, readBridgeContract } from './preview/project-conversations-shell.mjs'
+ 
+ const HOST = {
+   id: 'conversation-host',
+@@ -147,8 +142,9 @@ let scratch, server, browser, origin, version, faultGrant
+ const proofDir = process.env.ORCA_CONVERSATION_PROOF_DIR
+ 
+ beforeAll(async () => {
+-  version = await readBridgeProtocolVersion()
+-  faultGrant = await readBridgeFaultGrant()
++  const contract = await readBridgeContract()
++  version = contract.version
++  faultGrant = contract.faultGrant
+   scratch = await mkdtemp(join(tmpdir(), 'orca-mobile-conversations-'))
+   const built = await buildMobileWebAppBundle({ outDir: join(scratch, 'bundle') })
+   const served = await createBundleServer({ outDir: built.outDir, cspHeader: await readShellCsp() })
+diff --git a/config/scripts/mobile-web-app/preview/project-conversations-shell.mjs b/config/scripts/mobile-web-app/preview/project-conversations-shell.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8d546b24c6243af47ff3a2b4af9413b7c6b4e9e4
+--- /dev/null
++++ b/config/scripts/mobile-web-app/preview/project-conversations-shell.mjs
+@@ -0,0 +1,93 @@
++import { readFile } from 'node:fs/promises'
++
++export async function readBridgeContract() {
++  const source = await readFile(
++    new URL(
++      '../../../../mobile/src/mobile-web-shell/bridge/protocol/bridge-frame-fields.ts',
++      import.meta.url
++    ),
++    'utf8'
++  )
++  const version = /\bBRIDGE_PROTOCOL_VERSION = (\d+)/.exec(source)?.[1]
++  const faultGrant = /\bBRIDGE_FAULT_GRANT = .([a-zA-Z]+)./.exec(source)?.[1]
++  if (!version || !faultGrant) {
++    throw new Error('Could not read the mobile shell bridge contract')
++  }
++  return { version: Number(version), faultGrant }
++}
++
++// Playwright serializes this function into the page before loading the real mobile bundle.
++export function installShellDouble({
++  version,
++  sessionId,
++  buildId,
++  route,
++  host,
++  storage,
++  grants,
++  pageRoutes,
++  replies
++}) {
++  globalThis.__orcaRenderCheckNotifies = []
++  globalThis.__orcaRenderCheckRequests = []
++  const channel = {
++    onmessage: null,
++    postMessage(json) {
++      const frame = JSON.parse(json)
++      const answer = (message) => {
++        queueMicrotask(() =>
++          channel.onmessage?.({ data: JSON.stringify({ v: version, ...message }) })
++        )
++      }
++      if (frame.type === 'ready') {
++        answer({
++          type: 'init',
++          sessionId,
++          buildId,
++          connection: {
++            state: 'connected',
++            reconnectAttempt: 0,
++            lastConnectedAt: 1,
++            lastInboundAt: 1,
++            generation: 0
++          },
++          grants: {
++            rpc: { maxPendingRequests: 64, maxSubscriptions: 32 },
++            native: grants
++          },
++          pageRoutes,
++          route,
++          host,
++          storage
++        })
++      } else if (frame.type === 'notify') {
++        globalThis.__orcaRenderCheckNotifies.push(frame)
++      } else if (frame.type === 'request') {
++        globalThis.__orcaRenderCheckRequests.push({ method: frame.method, params: frame.params })
++        if (Object.hasOwn(replies, frame.method)) {
++          answer({
++            type: 'reply',
++            id: frame.id,
++            payload: { id: frame.id, ok: true, result: replies[frame.method] }
++          })
++          return
++        }
++        refuse(frame.id)
++      } else if (frame.type === 'subscribe') {
++        refuse(frame.id)
++      }
++      function refuse(id) {
++        answer({
++          type: 'error',
++          id,
++          error: {
++            category: 'RenderCheckShellDouble',
++            message: 'The project conversations fixture has no reply for this RPC',
++            isRpcDeliveryUnknown: false
++          }
++        })
++      }
++    }
++  }
++  globalThis.orcaBridge = channel
++}
+diff --git a/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs b/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs
+index 22b77994127a189a60bcf180d9f31b761682c8b5..aa9c3dba17b1e2655b785d780ef6772fa75d4b1a 100644
+--- a/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs
++++ b/config/scripts/mobile-web-app/session/mobile-web-app-native-chat-subagent-view-render.test.mjs
+@@ -149,7 +149,9 @@ async function openChat(hash = '') {
+   const failures = []
+   page.on('pageerror', (error) => failures.push(error.message))
+   page.on('console', (message) => {
+-    if (message.type() === 'error') failures.push(message.text())
++    if (message.type() === 'error') {
++      failures.push(message.text())
++    }
+   })
+   await page.goto(`${origin}/${hash}`)
+   try {
+diff --git a/mobile/src/host-screen/conversation-project-actions.test.tsx b/mobile/src/host-screen/conversation-project-actions.test.tsx
+index 7adc4c2e66b4a1b8fc29713e6a81eecd1a78e9c8..786e8ab61013e537fc3e13d96d68dc30f5d626f0 100644
+--- a/mobile/src/host-screen/conversation-project-actions.test.tsx
++++ b/mobile/src/host-screen/conversation-project-actions.test.tsx
+@@ -1,4 +1,4 @@
+-import { createElement, type ReactNode, type ReactElement } from 'react'
++import { Children, createElement, type ReactNode, type ReactElement } from 'react'
+ import { Pressable, Text } from 'react-native'
+ import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+ import { afterEach, expect, it, vi } from 'vitest'
+@@ -111,7 +111,9 @@ it('uses neutral hide and restore actions and exposes disabled state on older ho
+     accessibilityState: { disabled: true }
+   })
+   expect(
+-    tree.root.findAll((node) => node.type === Text).map((node) => node.props.children)
++    tree.root
++      .findAll((node) => node.type === Text)
++      .flatMap((node) => Children.toArray(node.props.children))
+   ).toContain(conversationCopy().keepFiles)
+   await act(async () =>
+     tree.update(
+diff --git a/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts b/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
+index 2f90ab1c5621e93dfad95863cccc5777a212e76c..63b14ccb8cacf57e8868f40e6e29638d8de2ff6b 100644
+--- a/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
++++ b/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
+@@ -1,7 +1,7 @@
+ import type { HostWorktreeActionsArgs } from '../host-worktree-actions-contract'
+ 
+ import {
+-  captureMobilePersonalOpening,
++  captureHostListPersonalOpening,
+   acknowledgeMobilePersonalOpening
+ } from '../../worktree/personal-project-opening'
+ import { useCallback } from 'react'
+@@ -260,15 +260,8 @@ export function useHostWorktreeActions(args: HostWorktreeActionsArgs) {
+       if (routeHost === null) {
+         return
+       }
+-      const capture = captureMobilePersonalOpening({
+-        client,
+-        hostId,
+-        capabilities: hostCapabilities,
+-        target: item,
+-        catalog: args.projectCatalog ?? state.servedProjectSections,
+-        rows: [...state.worktrees, ...serverWorkspaces.worktrees]
+-      })
+-      const personalOpening = capture && (await capture)
++      const capture = captureHostListPersonalOpening(args, item)
++      const personalOpening = capture ? await capture : null
+       // Use an empty missing hostId: the shell refuses /h//session, whereas the string undefined would name an accepted host.
+       const executionHost = routeHost ? `&executionHost=${encodeURIComponent(routeHost)}` : ''
+       const pane = paneKey ? `&paneKey=${encodeURIComponent(paneKey)}` : ''
+@@ -302,7 +295,7 @@ export function useHostWorktreeActions(args: HostWorktreeActionsArgs) {
+       navigateFromHostList,
+       serverWorkspaces,
+       state.servedProjectSections,
+-      args.projectCatalog,
++      args,
+       state.worktrees,
+       state.clientRef,
+       state.viewRef,
+diff --git a/mobile/src/session/native-chat/MobileNativeChatView.tsx b/mobile/src/session/native-chat/MobileNativeChatView.tsx
+index 95c5b79d2a3584e8961145df9771b37618679c14..9fdb3896294cecb4e147d992bbd28c128ee1b346 100644
+--- a/mobile/src/session/native-chat/MobileNativeChatView.tsx
++++ b/mobile/src/session/native-chat/MobileNativeChatView.tsx
+@@ -150,9 +150,8 @@ export function MobileNativeChatView({
+ }: Props): React.JSX.Element {
+   const styles = useThemedStyles(stylesSheet)
+   const t = useMobileTranslation()
+-  const insets = useSafeAreaInsets()
+-  const bottomPad = keyboardInset > 0 ? keyboardInset + insets.bottom : insets.bottom
+-  const root = [styles.root, { paddingBottom: bottomPad }]
++  const { bottom } = useSafeAreaInsets()
++  const root = [styles.root, { paddingBottom: bottom + Math.max(0, keyboardInset) }]
+   const { fontScale, pinchGesture } = useMobileNativeChatPinchGesture()
+   const { font, lineSpacing } = useNativeChatTextSettings()
+ 
+diff --git a/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session-queued.test-fixture.ts b/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session-queued.test-fixture.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..03221a2d5cf9fdee5d22773b8ee49e6260aacae0
+--- /dev/null
++++ b/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session-queued.test-fixture.ts
+@@ -0,0 +1,155 @@
++import type {
++  AgentJournalRenderItem,
++  AgentJournalSubmission
++} from '../../../../../src/shared/agent-session/journal/agent-session-journal-types'
++import type {
++  AgentSessionQueuedMessage,
++  AgentSessionQueuePause
++} from '../../../../../src/shared/agent-session/requests/agent-session-queued-message-wire'
++import type { AgentSessionSubscribeEvent } from '../../../../../src/shared/agent-session/agent-session-wire'
++import type { RpcResponse } from '../../../transport/rpc/rpc-wire-types'
++import type { StructuredAgentSessionHostSupport } from './mobile-structured-agent-session-host-support'
++
++export const SESSION_ID = 'session-1'
++
++export const CAPABLE: StructuredAgentSessionHostSupport = {
++  promptCancel: false,
++  questionAnswers: false,
++  queuedMessages: true,
++  queuedCommands: false,
++  queuedMessageEdit: true,
++  statusFeed: false,
++  quietRepeatedStop: false,
++  sendOptions: false,
++  conversationStop: false,
++  permissionModes: false,
++  itemDetail: false,
++  phoneAttachments: false,
++  usageLimitAutoContinue: false,
++  usageLimitContinueCancel: false,
++  sendUsageLimitContinuation: false
++}
++export const LEGACY: StructuredAgentSessionHostSupport = {
++  ...CAPABLE,
++  queuedMessages: false,
++  queuedMessageEdit: false
++}
++
++export function ok(result: unknown): RpcResponse {
++  return { id: 'request-1', ok: true, result, _meta: { runtimeId: 'runtime-1' } }
++}
++
++export function fieldsOf(value: unknown): Record<string, unknown> {
++  return typeof value === 'object' && value !== null
++    ? Object.fromEntries(Object.entries(value))
++    : {}
++}
++
++export function mutationOk(value: unknown) {
++  return ok({
++    ok: true,
++    replayed: false,
++    fence: 3,
++    cursor: { epoch: 'epoch-1', sequence: 1 },
++    value
++  })
++}
++
++export function acceptedSubmission(
++  clientMessageId: string,
++  queuedMessageId?: string
++): AgentJournalSubmission {
++  return {
++    clientMessageId,
++    ...(queuedMessageId ? { queuedMessageId } : {}),
++    fence: 3,
++    payloadFingerprint: 'fp',
++    dispatchState: 'accepted',
++    providerItemId: `item-${clientMessageId}`,
++    reason: null,
++    submittedAt: 10,
++    resolvedAt: 11
++  }
++}
++
++export function queuedDraft(
++  overrides: Partial<AgentSessionQueuedMessage> & { messageId: string }
++): AgentSessionQueuedMessage {
++  return {
++    position: 1,
++    body: {
++      kind: 'message',
++      role: 'user',
++      blocks: [{ type: 'text', text: `text of ${overrides.messageId}` }]
++    },
++    state: 'waiting',
++    ...overrides
++  }
++}
++
++export function snapshotEvent(input?: {
++  queuedMessages?: AgentSessionQueuedMessage[] | null
++  items?: AgentJournalRenderItem[]
++  fence?: number
++  runningTurn?: boolean
++  submissions?: AgentJournalSubmission[]
++}): Extract<AgentSessionSubscribeEvent, { type: 'snapshot' }> {
++  const items: AgentJournalRenderItem[] =
++    input?.items ??
++    (input?.runningTurn
++      ? [
++          {
++            itemId: 'turn-item-1',
++            revision: 1,
++            body: { kind: 'turn', turnId: 'turn-1', state: 'running' },
++            sequence: 1,
++            observedAt: 1
++          }
++        ]
++      : [])
++  const oldest = items[0]
++  const newest = items.at(-1)
++  const fence = input?.fence ?? 3
++  return {
++    type: 'snapshot',
++    sessionId: SESSION_ID,
++    fence,
++    page: {
++      sessionId: SESSION_ID,
++      epoch: 'epoch-1',
++      fence,
++      direction: 'tail',
++      items,
++      removedItemIds: [],
++      submissions: input?.submissions ?? [],
++      window: {
++        oldest: oldest ? { epoch: 'epoch-1', sequence: oldest.sequence } : null,
++        newest: newest ? { epoch: 'epoch-1', sequence: newest.sequence } : null,
++        nextCursor: { epoch: 'epoch-1', sequence: oldest?.sequence ?? 0 }
++      },
++      liveCursor: { epoch: 'epoch-1', sequence: newest?.sequence ?? 0 },
++      hasOlder: false,
++      hasNewer: false
++    },
++    ...(input?.queuedMessages !== undefined ? { queuedMessages: input.queuedMessages } : {})
++  }
++}
++
++export function batchEvent(
++  queuedMessages?: AgentSessionQueuedMessage[] | null,
++  submissions: AgentJournalSubmission[] = [],
++  queuePause?: AgentSessionQueuePause | null
++): AgentSessionSubscribeEvent {
++  return {
++    type: 'batch',
++    sessionId: SESSION_ID,
++    batch: {
++      cursor: { epoch: 'epoch-1', sequence: 2 },
++      items: [],
++      removedItemIds: [],
++      submissions
++    },
++    ...(queuedMessages !== undefined ? { queuedMessages } : {}),
++    ...(queuePause !== undefined ? { queuePause } : {})
++  }
++}
+diff --git a/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.chord.test.tsx b/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.chord.test.tsx
+index a822439589f2c1376847d0c4f8a6e9ba5179e693..6c725f0ef6efcab5d7b754eeb41c84c0a1ac0618 100644
+--- a/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.chord.test.tsx
++++ b/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.chord.test.tsx
+@@ -55,6 +55,9 @@ vi.mock('lucide-react-native', () => ({
+   X: 'X'
+ }))
+ 
++vi.mock('../../../../components/bottom-drawer/BottomDrawer', () => ({
++  BottomDrawer: 'BottomDrawer'
++}))
+ vi.mock('../../../../components/sheets/ActionSheetModal', () => ({
+   ActionSheetModal: 'ActionSheetModal'
+ }))
+@@ -65,6 +68,10 @@ vi.mock('../tasks/MobileNativeChatDockedTaskList', () => ({
+   MobileNativeChatDockedTaskList: 'DockedTaskList'
+ }))
+ 
++vi.mock('../tasks/MobileNativeChatWorkerDock', () => ({
++  MobileNativeChatWorkerDock: 'WorkerDock'
++}))
++
+ vi.mock('./MobileQueuedMessageComposer', () => ({
+   MobileQueuedMessageComposer: 'QueuedMessageComposer'
+ }))
+@@ -99,7 +106,9 @@ describe('the newest queued-message chord', () => {
+       tray = useMobileNativeChatComposerTray({
+         queued: props,
+         taskList: null,
+-        backgroundTasks: null
++        backgroundTasks: null,
++        workerDock: [],
++        workerApprovals: []
+       })
+       return createElement('View', null, tray.content)
+     }
+diff --git a/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx b/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx
+index b54f830445fe3b816120dc0ce60c95a58bb70dfb..715e3518c53ff8091d669a3964bab96101e349a9 100644
+--- a/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx
++++ b/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx
+@@ -58,6 +58,7 @@ vi.mock('lucide-react-native', () => ({
+   Play: 'Play',
+   Plug: 'Plug',
+   Search: 'Search',
++  Send: 'Send',
+   ShieldCheck: 'ShieldCheck',
+   ShieldMinus: 'ShieldMinus',
+   ShieldQuestion: 'ShieldQuestion',
+diff --git a/mobile/src/session/structured-agent-send-result.test-fixture.ts b/mobile/src/session/structured-agent-send-result.test-fixture.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e01d70af515e3bbbc6d6842b3a4a80df9d84eb0f
+--- /dev/null
++++ b/mobile/src/session/structured-agent-send-result.test-fixture.ts
+@@ -0,0 +1,23 @@
++// Include the durable submission and dispatchState: ok alone proves no message delivery.
++
++import type { AgentJournalDispatchState } from '../../../src/shared/agent-session/journal/agent-session-journal-types'
++import type { AgentSessionSendResult } from '../../../src/shared/agent-session/agent-session-wire'
++
++export function structuredSendResultFixture(
++  dispatchState: AgentJournalDispatchState,
++  reason: string | null = null
++): AgentSessionSendResult {
++  return {
++    clientMessageId: 'msg-1',
++    submission: {
++      clientMessageId: 'msg-1',
++      fence: 3,
++      payloadFingerprint: 'fingerprint',
++      dispatchState,
++      providerItemId: null,
++      reason,
++      submittedAt: 10,
++      resolvedAt: dispatchState === 'pending' ? null : 10
++    }
++  }
++}
+diff --git a/mobile/src/test-support/query-client-test-renderer.ts b/mobile/src/test-support/query-client-test-renderer.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7c7d2ae2c5e3559d162837437ef42feed305a2f
+--- /dev/null
++++ b/mobile/src/test-support/query-client-test-renderer.ts
+@@ -0,0 +1,25 @@
++import type { ReactElement } from 'react'
++import { notifyManager } from '@tanstack/react-query'
++import { create, type ReactTestRenderer, type TestRendererOptions } from 'react-test-renderer'
++import { documentQueryClient } from './rpc-recording/react-mounting/hook-mount'
++
++// TanStack tells observers on a zero-delay timer; a microtask lets act() and fake-timer tests see replies.
++notifyManager.setScheduler(queueMicrotask)
++
++/** react-test-renderer's create inside a query client that lives as long as the renderer, as a page document's does. */
++export function createWithQueryClient(
++  element: ReactElement,
++  options?: TestRendererOptions
++): ReactTestRenderer {
++  const document = documentQueryClient()
++  const renderer = create(document.wrap(element), options)
++  const update = renderer.update.bind(renderer)
++  const unmount = renderer.unmount.bind(renderer)
++  return Object.assign(renderer, {
++    update: (next: ReactElement) => update(document.wrap(next)),
++    unmount: () => {
++      unmount()
++      void document.end()
++    }
++  })
++}
+diff --git a/mobile/src/worktree/navigation/worktree-show-resolution.ts b/mobile/src/worktree/navigation/worktree-show-resolution.ts
+index 95876af78eeb180f529e4e1722f4a94ebfeca097..a5b1324a7bc963653846613f9534045f3f349351 100644
+--- a/mobile/src/worktree/navigation/worktree-show-resolution.ts
++++ b/mobile/src/worktree/navigation/worktree-show-resolution.ts
+@@ -30,3 +30,19 @@ export function classifyWorktreeShowResponse(response: RpcResponse): WorktreeSho
+   }
+   return endsWithNotFoundToken(response.error.message) ? 'missing' : 'unknown'
+ }
++
++export function confirmMissingWorktree<Client>(
++  resolution: WorktreeShowResolution,
++  key: { client: Client; worktreeId: string },
++  previous: { client: Client; worktreeId: string; count: number }
++): {
++  resolution: WorktreeShowResolution
++  streak: { client: Client; worktreeId: string; count: number }
++} {
++  const sameWorktree = previous.client === key.client && previous.worktreeId === key.worktreeId
++  const count = resolution === 'missing' ? (sameWorktree ? previous.count : 0) + 1 : 0
++  return {
++    resolution: resolution === 'missing' && count < 2 ? 'unknown' : resolution,
++    streak: { ...key, count }
++  }
++}
+diff --git a/mobile/src/worktree/personal-project-opening.ts b/mobile/src/worktree/personal-project-opening.ts
+index c490e60bf0540549cc0b7f04a932144bfde66983..baa84677360171d18fdd10c7755fcf889cd28e3b 100644
+--- a/mobile/src/worktree/personal-project-opening.ts
++++ b/mobile/src/worktree/personal-project-opening.ts
+@@ -1,4 +1,8 @@
+-import { isSameWorktreeRow } from './row-presentation/worktree-host-row-identity'
++import {
++  getWorktreeRowIdentity,
++  isSameWorktreeRow
++} from './row-presentation/worktree-host-row-identity'
++import type { HostWorktreeActionsArgs } from '../host-screen/host-worktree-actions-contract'
+ import type { RpcResponse } from '../transport/rpc/rpc-wire-types'
+ import type { MobileViewState } from './workspace-list/workspace-view-settings'
+ import { randomUUID } from 'expo-crypto'
+@@ -39,6 +43,29 @@ export function captureMobilePersonalOpening(
+     : null
+ }
+ 
++export function captureHostListPersonalOpening(
++  args: Pick<
++    HostWorktreeActionsArgs,
++    'client' | 'hostId' | 'hostCapabilities' | 'projectCatalog' | 'state'
++  >,
++  selected: Parameters<typeof getWorktreeRowIdentity>[0]
++): Promise<PersonalOpening | null> | null {
++  const { client, hostId, hostCapabilities, projectCatalog, state } = args
++  const rows = [...state.worktrees, ...state.serverWorkspaces.worktrees]
++  const identity = getWorktreeRowIdentity(selected)
++  const target = rows.find((row) => getWorktreeRowIdentity(row) === identity)
++  return target
++    ? captureMobilePersonalOpening({
++        client,
++        hostId,
++        capabilities: hostCapabilities,
++        catalog: projectCatalog ?? state.servedProjectSections,
++        rows,
++        target
++      })
++    : null
++}
++
+ async function capturePersonalOpening(args: PersonalOpeningArgs): Promise<PersonalOpening | null> {
+   const target =
+     'repoId' in args.target
+diff --git a/mobile/src/worktree/row-presentation/use-live-worktree-name.ts b/mobile/src/worktree/row-presentation/use-live-worktree-name.ts
+index 1124c96e6949dd637c70dc4caf834ac22ddd18f3..6afc1a9e1f22ebd1084b35db532527a72496cdf4 100644
+--- a/mobile/src/worktree/row-presentation/use-live-worktree-name.ts
++++ b/mobile/src/worktree/row-presentation/use-live-worktree-name.ts
+@@ -16,6 +16,7 @@ import {
+ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+ import {
+   classifyWorktreeShowResponse,
++  confirmMissingWorktree,
+   type WorktreeShowResolution
+ } from '../navigation/worktree-show-resolution'
+ 
+@@ -124,19 +125,13 @@ export function useLiveWorktreeName({
+             return
+           }
+           const classified = classifyWorktreeShowResponse(response)
+-          const streak = missingStreakRef.current
+-          missingStreakRef.current = {
+-            client,
+-            worktreeId,
+-            count:
+-              classified === 'missing'
+-                ? (streak.client === client && streak.worktreeId === worktreeId
+-                    ? streak.count
+-                    : 0) + 1
+-                : 0
+-          }
+-          const resolution =
+-            classified === 'missing' && missingStreakRef.current.count < 2 ? 'unknown' : classified
++          const key = { client, worktreeId }
++          const { streak, resolution } = confirmMissingWorktree(
++            classified,
++            key,
++            missingStreakRef.current
++          )
++          missingStreakRef.current = streak
+           setResolved((current) =>
+             current.client === client &&
+             current.worktreeId === worktreeId &&
+diff --git a/src/main/acp/discovery/acp-at-rest-commands.ts b/src/main/acp/discovery/acp-at-rest-commands.ts
+index ee472cdbb3455fa45a6305dd4ff70a920df0e152..9ad9dd2c60ecb4ed15133259a829bc918d41ad00 100644
+--- a/src/main/acp/discovery/acp-at-rest-commands.ts
++++ b/src/main/acp/discovery/acp-at-rest-commands.ts
+@@ -12,11 +12,7 @@ import type { ProviderProcessLaunch } from '../../provider-process/provider-proc
+ import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+ import { ORCA_AGENT_SESSION_CALLER_ENV_KEYS } from '../../ipc/pty/host-env/spawn-env-keys'
+ import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
+-import {
+-  LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
+-  NATIVE_CHAT_SCRATCH_DIR_ENV,
+-  NATIVE_CHAT_TEMP_DIR_ENV
+-} from '../../native-chat/conversation-files/native-chat-visuals-delivery'
++import { nativeChatVisualsInheritedEnvToDelete } from '../../native-chat/conversation-files/native-chat-visuals-delivery'
+ import { acpListingDependsOnRelease, acpModelListingForRelease } from './acp-model-discovery-policy'
+ import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
+ import {
+@@ -151,9 +147,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
+                 ...STRUCTURED_CHILD_ENV_TO_DELETE,
+                 ...ORCA_AGENT_SESSION_CALLER_ENV_KEYS,
+                 ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV,
+-                NATIVE_CHAT_SCRATCH_DIR_ENV,
+-                NATIVE_CHAT_TEMP_DIR_ENV,
+-                LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
++                ...nativeChatVisualsInheritedEnvToDelete(null)
+               ]
+             }
+             // A version reader owns work too; retain admission until it drains after cancellation.
+diff --git a/src/main/acp/discovery/acp-model-catalog-probe.ts b/src/main/acp/discovery/acp-model-catalog-probe.ts
+index f1f79a2f5d2228f470c8c1f04d1f9e3b8aae3cce..55f3ec11ef3ecc9fd82196a5275e07e0353d2346 100644
+--- a/src/main/acp/discovery/acp-model-catalog-probe.ts
++++ b/src/main/acp/discovery/acp-model-catalog-probe.ts
+@@ -109,7 +109,6 @@ export function createAcpModelCatalogProbe(
+         selectedModels?: readonly string[],
+         publish?: AgentModelCatalogProgress
+       ) => {
+-        const options = { signal, operation: runOperation, selectedModels }
+         const operation = runOperation
+         assertStructuredAgentResolutionCurrent(operation)
+         const release = await checkAcpLaunchVersion(
+@@ -126,7 +125,7 @@ export function createAcpModelCatalogProbe(
+         if (listing === null) {
+           throw new Error(`${spec.agent} at ${command} lists its models only through its chats`)
+         }
+-        const gate = await enterAcpListingGate(spec.launchGate, options.signal, accountHome)
++        const gate = await enterAcpListingGate(spec.launchGate, signal, accountHome)
+         let models: AgentSessionModelOption[]
+         let attemptedModels: string[] | undefined
+         try {
+@@ -148,7 +147,7 @@ export function createAcpModelCatalogProbe(
+           // OMP records every model switch as account usage; starting on the picked model records none.
+           const launchedModel =
+             spec.launchesWithModel && usesModelSpecificAcpEfforts(spec.agent)
+-              ? options?.selectedModels?.[0]
++              ? selectedModels?.[0]
+               : undefined
+           if (listing.kind === 'command') {
+             const stdout = await (deps.runListing ?? runAgentModelCatalogListing)(
+@@ -200,7 +199,7 @@ export function createAcpModelCatalogProbe(
+                       connection,
+                       sessionCwd,
+                       operation,
+-                      options?.selectedModels,
++                      selectedModels,
+                       model,
+                       spec.dialect.effortChangesModel ? ready : undefined,
+                       (result) =>
+diff --git a/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts b/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
+index debba514fcfdc4f0320f78f4c5689cdf552a3395..bffa47b5d51362a798cb814474346ac8da250da5 100644
+--- a/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
++++ b/src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
+@@ -228,11 +228,8 @@ export async function readNativeChatForHost(
+   request: Omit<OpenCodeNativeChatReadRequest, 'id'>,
+   signal?: AbortSignal
+ ) {
+-  const wsl = openCodeWslPath(request.dbPath)
+-  const client = wsl
+-    ? await openCodeWslClient(wsl.distro, request.dbPath, signal)
+-    : await getNativeOpenCodeSqliteClient()
+-  return client.readNativeChat({ ...request, dbPath: wsl?.linuxPath ?? request.dbPath }, signal)
++  const { client, readerDbPath } = await openCodeClientForDb(request.dbPath, signal)
++  return client.readNativeChat({ ...request, dbPath: readerDbPath }, signal)
+ }
+ 
+ export async function readOpenCodeTranscriptPageViaWorker(
+diff --git a/src/main/claude/structured/claude-structured-session-identity.test-fixture.ts b/src/main/claude/structured/claude-structured-session-identity.test-fixture.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..33ff3d2be15665d0083a08355d532b0d6524a5b4
+--- /dev/null
++++ b/src/main/claude/structured/claude-structured-session-identity.test-fixture.ts
+@@ -0,0 +1,14 @@
++import type { AgentSessionJournalIdentity } from '../../../shared/agent-session/journal/agent-session-journal-identity'
++import { claudeProviderHandle } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
++
++export const PROVIDER_SESSION_ID = '819cf9f8-e43c-4ad7-b50f-54aa158a726a'
++
++export function identityFor(sessionId = 'session-1'): AgentSessionJournalIdentity {
++  return {
++    sessionId,
++    workspaceId: 'workspace-1',
++    hostId: 'host-1',
++    agent: 'claude',
++    providerHandle: claudeProviderHandle(PROVIDER_SESSION_ID, null)
++  }
++}
+diff --git a/src/main/claude/structured/claude-structured-session-test-support.ts b/src/main/claude/structured/claude-structured-session-test-support.ts
+index accf186275be6bbdd914d339ac34ccdd4291e4b0..184a061dbbeb82011ab727d79219803aad28d03c 100644
+--- a/src/main/claude/structured/claude-structured-session-test-support.ts
++++ b/src/main/claude/structured/claude-structured-session-test-support.ts
+@@ -1,5 +1,4 @@
+ import type { AgentJournalMessageItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
+-import type { AgentSessionJournalIdentity } from '../../../shared/agent-session/journal/agent-session-journal-identity'
+ import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+ import type {
+   ClaudeStreamJsonConnection,
+@@ -12,14 +11,15 @@ import type { ClaudeStructuredLaunch } from './launch/claude-structured-launch-r
+ import type { ClaudeStructuredSessionAdapterDeps } from './claude-structured-session-state'
+ import type { ClaudeStructuredSessionEvent } from './lifecycle/claude-structured-session-event'
+ import type { StructuredAgentSessionEventSink } from '../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
+-import { claudeProviderHandle } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+ import {
+   type claudeInitialization,
+   claudeInitializationScope,
+   claudeStartupSettled
+ } from './startup/claude-structured-startup-settled-test-support'
+ 
+-export const PROVIDER_SESSION_ID = '819cf9f8-e43c-4ad7-b50f-54aa158a726a'
++import { identityFor, PROVIDER_SESSION_ID } from './claude-structured-session-identity.test-fixture'
++
++export { identityFor, PROVIDER_SESSION_ID } from './claude-structured-session-identity.test-fixture'
+ 
+ export const USER_MESSAGE: AgentJournalMessageItem = {
+   kind: 'message',
+@@ -27,16 +27,6 @@ export const USER_MESSAGE: AgentJournalMessageItem = {
+   blocks: [{ type: 'text', text: 'ship it' }]
+ }
+ 
+-export function identityFor(sessionId = 'session-1'): AgentSessionJournalIdentity {
+-  return {
+-    sessionId,
+-    workspaceId: 'workspace-1',
+-    hostId: 'host-1',
+-    agent: 'claude',
+-    providerHandle: claudeProviderHandle(PROVIDER_SESSION_ID, null)
+-  }
+-}
+-
+ type Route = (params: Record<string, unknown> | undefined) => unknown
+ 
+ export type FakeConnection = Omit<ClaudeStreamJsonConnection, 'closed' | 'exitVerdict'> & {
+@@ -69,7 +59,13 @@ export function fakeClaude(
+     replayUuids?: (string | null)[]
+     capabilities?: string[]
+     unprovenCloseVerdict?: ClaudeStreamJsonConnection['exitVerdict']
+-    routes?: Record<string, Route>
++    routes?: Record<string, Route> & {
++      interrupt?: (
++        params: Record<string, unknown> | undefined
++      ) =>
++        | ReturnType<ClaudeStreamJsonConnection['interrupt']>
++        | Awaited<ReturnType<ClaudeStreamJsonConnection['interrupt']>>
++    }
+   } = {}
+ ) {
+   const connections: FakeConnection[] = []
+@@ -159,7 +155,8 @@ export function fakeClaude(
+       },
+       supportedModels: async () => {
+         connection.calls.push({ subtype: 'list_models' })
+-        return (routed('list_models') as unknown[] | undefined) ?? []
++        const reply = await routed('list_models')
++        return Array.isArray(reply) ? reply : []
+       },
+       setModel: async (model) => {
+         connection.calls.push({ subtype: 'set_model', params: { model } })
+@@ -178,9 +175,7 @@ export function fakeClaude(
+           subtype: 'interrupt',
+           params: interruptOptions?.cancelQueued ? { cancelQueued: true } : {}
+         })
+-        return routed('interrupt', interruptOptions) as
+-          | Awaited<ReturnType<ClaudeStreamJsonConnection['interrupt']>>
+-          | undefined
++        return routes.interrupt?.(interruptOptions)
+       },
+       cancelAsyncMessage: async (uuid) => {
+         connection.calls.push({ subtype: 'cancel_async_message', params: { uuid } })
+diff --git a/src/main/codex/structured/journal/codex-structured-journal-items.ts b/src/main/codex/structured/journal/codex-structured-journal-items.ts
+index 6485397b36728a28e426ac4d93ab721de487910e..acfb0b04995c13666e2895494ff9d5c544213d2f 100644
+--- a/src/main/codex/structured/journal/codex-structured-journal-items.ts
++++ b/src/main/codex/structured/journal/codex-structured-journal-items.ts
+@@ -187,27 +187,22 @@ export class CodexJournalItems {
+     if (!translated.body) {
+       return CODEX_JOURNAL_ADMITTED
+     }
++    const { sink } = this.deps
+     if (method === 'item/completed') {
+-      const admission = appendCodexLifecycleItem(
+-        this.deps.sink,
+-        identity,
+-        translated.body,
+-        attribution
+-      )
+-      return admission.accepted ? publishCodexLifecycle(this.deps.sink) : admission
++      const admission = appendCodexLifecycleItem(sink, identity, translated.body, attribution)
++      return admission.accepted ? publishCodexLifecycle(sink) : admission
+     }
+     const options = requiresTerminalSettlement(translated.body) ? { lifecycle: true } : {}
+     const appendOptions = { ...options, ...attribution }
+-    const admission = this.deps.sink.tryAppendItem
+-      ? this.deps.sink.tryAppendItem(identity, translated.body, appendOptions)
+-      : (this.deps.sink.appendItem(identity, translated.body, appendOptions),
+-        CODEX_JOURNAL_ADMITTED)
++    const admission = sink.tryAppendItem
++      ? sink.tryAppendItem(identity, translated.body, appendOptions)
++      : (sink.appendItem(identity, translated.body, appendOptions), CODEX_JOURNAL_ADMITTED)
+     if (!admission.accepted) {
+       return admission
+     }
+-    return this.deps.sink.tryPublish
+-      ? this.deps.sink.tryPublish(options)
+-      : (this.deps.sink.publish(options), CODEX_JOURNAL_ADMITTED)
++    return sink.tryPublish
++      ? sink.tryPublish(options)
++      : (sink.publish(options), CODEX_JOURNAL_ADMITTED)
+   }
+ 
+   /** A kept agent's running command: later output streams onto its row with its saved fields. */
+@@ -280,30 +275,28 @@ export class CodexJournalItems {
+     while (this.activeItems.size - this.streams.persistentCount > room) {
+       const oldest = [...this.activeItems].find(
+         ([, active]) => !codexCommandOutlivesTurn(active.item)
+-      )?.[0]
+-      if (typeof oldest !== 'string') {
++      )
++      if (!oldest) {
+         break
+       }
+-      const evicted = this.activeItems.get(oldest)
+-      if (evicted) {
+-        const body = interruptedCodexItemBody(evicted, this.streams)
+-        if (body) {
+-          const admission = appendCodexLifecycleItem(this.deps.sink, evicted.identity, body, {
+-            ...this.deps.attributionFor(evicted.threadId, evicted.turnId),
+-            ...(evicted.startedAt === undefined ? {} : { observedAt: evicted.startedAt })
+-          })
+-          if (!admission.accepted) {
+-            return admission
+-          }
+-          const published = publishCodexLifecycle(this.deps.sink)
+-          if (!published.accepted) {
+-            return published
+-          }
++      const [key, evicted] = oldest
++      const body = interruptedCodexItemBody(evicted, this.streams)
++      if (body) {
++        const admission = appendCodexLifecycleItem(this.deps.sink, evicted.identity, body, {
++          ...this.deps.attributionFor(evicted.threadId, evicted.turnId),
++          ...(evicted.startedAt === undefined ? {} : { observedAt: evicted.startedAt })
++        })
++        if (!admission.accepted) {
++          return admission
++        }
++        const published = publishCodexLifecycle(this.deps.sink)
++        if (!published.accepted) {
++          return published
+         }
+-        this.streams.forget(evicted.threadId, evicted.item.id)
+-        this.suppress(evicted.threadId, evicted.turnId ?? 'outside-turn')
+       }
+-      this.activeItems.delete(oldest)
++      this.streams.forget(evicted.threadId, evicted.item.id)
++      this.suppress(evicted.threadId, evicted.turnId ?? 'outside-turn')
++      this.activeItems.delete(key)
+     }
+     return CODEX_JOURNAL_ADMITTED
+   }
+diff --git a/src/main/daemon/shell-readiness/testing/bash-prompt-command-composition.test.ts b/src/main/daemon/shell-readiness/testing/bash-prompt-command-composition.test.ts
+index 6daa3b973a90c413d74ef6bbd621fe15b2b678ed..f5533c2a068ade637e26e570c59679f985c01c91 100644
+--- a/src/main/daemon/shell-readiness/testing/bash-prompt-command-composition.test.ts
++++ b/src/main/daemon/shell-readiness/testing/bash-prompt-command-composition.test.ts
+@@ -29,7 +29,13 @@ function runInteractiveBash(
+ ): string {
+   const rcfile = join(tempHome, 'rcfile')
+   writeFileSync(join(tempHome, '.bash_profile'), profile)
+-  writeFileSync(rcfile, rcfileContent)
++  writeFileSync(
++    rcfile,
++    rcfileContent.replace(
++      '[[ -f /etc/profile ]] && source /etc/profile',
++      'unset PROMPT_COMMAND; trap - DEBUG'
++    )
++  )
+   const result = spawnSync(
+     bash,
+     ['-lc', '"$BASH" --noprofile --rcfile "$1" -i 2>&1', 'bash', rcfile],
+diff --git a/src/main/ipc/ai-vault/ai-vault-startup-catalog.test.ts b/src/main/ipc/ai-vault/ai-vault-startup-catalog.test.ts
+index 18a6e5411b8eed90433e4a9d2cbb31ce67ef12da..11dba8fb3738d77c828da81f2d755859276a7946 100644
+--- a/src/main/ipc/ai-vault/ai-vault-startup-catalog.test.ts
++++ b/src/main/ipc/ai-vault/ai-vault-startup-catalog.test.ts
+@@ -16,9 +16,9 @@ vi.mock('electron', () => ({
+   ipcMain: { handle: mocks.ipcHandle, on: vi.fn() },
+   BrowserWindow: { getAllWindows: () => [] }
+ }))
+-vi.mock('../../ai-vault/scan-service/session-scanner-service-spawn', async (importOriginal) => ({
++vi.mock('../../ai-vault/scan-service/session-scanner-background', async (importOriginal) => ({
+   ...(await importOriginal<object>()),
+-  scanAiVaultSessionsInService: mocks.scanAiVaultSessionsInService
++  scanAiVaultSessionsInBackground: mocks.scanAiVaultSessionsInService
+ }))
+ vi.mock('../../wsl/discovery/distro-catalog', () => ({
+   listRunningWslHomeDirsAsync: vi.fn().mockResolvedValue([]),
+@@ -75,7 +75,12 @@ it('serves saved chats while provider history is still waiting, then enriches th
+     )
+   const history = list(false, 'history')
+   try {
+-    await began.promise
++    await Promise.race([
++      began.promise,
++      Promise.resolve(history).then(() => {
++        throw new Error('The full list completed without reaching the provider scan')
++      })
++    ])
+     await expect(list(true, 'catalog')).resolves.toMatchObject({
+       includesStructuredSessions: true,
+       sessions: [{ source: 'structured-record', title: 'Saved catalog chat' }]
+diff --git a/src/main/native-chat/agent-model-catalog/agent-model-catalog-input-stamp.ts b/src/main/native-chat/agent-model-catalog/agent-model-catalog-input-stamp.ts
+index bec20603412049571610f0ca915644a80f048066..8bcf2e7195d155a7bbf716ac29208283c9372e81 100644
+--- a/src/main/native-chat/agent-model-catalog/agent-model-catalog-input-stamp.ts
++++ b/src/main/native-chat/agent-model-catalog/agent-model-catalog-input-stamp.ts
+@@ -68,3 +68,14 @@ export async function agentModelCatalogInputStamp(input: {
+     await Promise.all((input.configFiles ?? []).map((file) => fileStamp(file, true)))
+   ])
+ }
++
++export async function agentModelCatalogDirectoryStamps(
++  input: Parameters<typeof agentModelCatalogInputStamp>[0],
++  workspace?: string
++): Promise<string> {
++  const directories = new Set(workspace ? [input.cwd, workspace] : [input.cwd])
++  const stamps = await Promise.all(
++    [...directories].map((cwd) => agentModelCatalogInputStamp({ ...input, cwd }))
++  )
++  return JSON.stringify(stamps)
++}
+diff --git a/src/main/native-chat/agent-model-catalog/agent-model-catalog-refresh.ts b/src/main/native-chat/agent-model-catalog/agent-model-catalog-refresh.ts
+index 42ce38751df731b28ae6578fb479259b72fd6022..1afc63d82b966d86b7da820003229a8f3a42bf67 100644
+--- a/src/main/native-chat/agent-model-catalog/agent-model-catalog-refresh.ts
++++ b/src/main/native-chat/agent-model-catalog/agent-model-catalog-refresh.ts
+@@ -244,7 +244,6 @@ export function createAgentModelCatalogRefreshes(context: {
+         await bounded(seeded)
+       }
+     }
+-    const end = (): void => ended.abort()
+     const held: Held = {
+       current: () => current() && refreshes.get(key) === held,
+       hold: (reader) => {
+@@ -282,7 +281,7 @@ export function createAgentModelCatalogRefreshes(context: {
+         }
+       },
+       workspaceId: launch.records.record?.location.workspaceId,
+-      end
++      end: () => ended.abort()
+     }
+     refreshes.set(key, held)
+     held.done = run()
+diff --git a/src/main/native-chat/agent-session-wire/options/structured-agent-session-configured-default-model.test.ts b/src/main/native-chat/agent-session-wire/options/structured-agent-session-configured-default-model.test.ts
+index 2e80c3e577f7f2317edf59780dc9952f43aa0f7d..649ca75129ea66fbc420453a03bb03b3ba918ebf 100644
+--- a/src/main/native-chat/agent-session-wire/options/structured-agent-session-configured-default-model.test.ts
++++ b/src/main/native-chat/agent-session-wire/options/structured-agent-session-configured-default-model.test.ts
+@@ -180,13 +180,20 @@ it.each([true, false])(
+   'keeps the saved Default baseline when host configuration later changes (readsWithoutModel=%s)',
+   async (readsWithoutModel) => {
+     const read = catalog(true)
+-    const sessionId = await unstartedChat('preview-saved-default')
+-    await pick('model', null, sessionId)
++    const first = await rig.workingSend({ model: 'picked-model' })
++    await rig.settleAccepted(first, 'first')
++    await openRigTurnFor(rig, first)
++    expect(await pick('model', null)).toMatchObject({ ok: true })
++    expect(rig.store.getRecord(SESSION)?.defaultModelOptions?.model).toBe('configured-model')
++    rig.host.deps.adapter.readOptions = async () => ({
++      models: [],
++      current: { model: 'configured-model' }
++    })
+     read.mockResolvedValue({
+       ...(await read()),
+       defaultModelOptions: { model: 'changed-configured-model', effort: 'medium' }
+     })
+-    const options = await rig.host.readOptions(sessionId, { readsWithoutModel })
++    const options = await rig.host.readOptions(SESSION, { readsWithoutModel })
+     expect(options.current.model).toBe('configured-model')
+     expect(options).toHaveProperty('defaultModel', { id: 'configured-model', label: 'Configured' })
+   }
+diff --git a/src/main/native-chat/agent-session-wire/options/structured-agent-session-model-default.test.ts b/src/main/native-chat/agent-session-wire/options/structured-agent-session-model-default.test.ts
+index aa22f134f4aa22140c6a389e18d7bf66447ef69e..e53bc60ab7b6e2098033cca0c21f1e52271a0ba9 100644
+--- a/src/main/native-chat/agent-session-wire/options/structured-agent-session-model-default.test.ts
++++ b/src/main/native-chat/agent-session-wire/options/structured-agent-session-model-default.test.ts
+@@ -32,7 +32,7 @@ async function openRigTurnFor(
+     throw new Error('Expected the test conversation to be open')
+   }
+   const turnId = `turn-of-${id}`
+-  const now = Date.now()
++  const now = 1_700_000_000_000
+   await journal.appendItem(
+     { provider: 'codex', threadId: THREAD, turnId, ordinal: 0 },
+     {
+diff --git a/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts b/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
+index 70134eeb67c7c5a6c5ddf3e9ce061d5039b252cf..cb78c869694f1dbcd627b2204465ea01fad8a206 100644
+--- a/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
++++ b/src/main/native-chat/agent-session-wire/structured-agent-session-background-task-channel.test.ts
+@@ -41,14 +41,13 @@ function channelOver(
+       adapter: { backgroundTaskStops: stops }
+     } as unknown as StructuredAgentSessionHostDeps,
+     sessions,
+-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: publish sends through `republishBackgroundTasks` only.
+-    { republishBackgroundTasks: republished } as unknown as AgentSessionSubscribers,
++    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the channel installs its read hook and publishes through this spy.
++    { hooks: {}, republishBackgroundTasks: republished } as unknown as AgentSessionSubscribers,
+     async () => {
+       throw new Error('not opened here')
+     },
+     async () => null,
+-    children,
+-    incomplete
++    { readChildWork: children, childWorkIncomplete: incomplete }
+   )
+   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the map reads only the journal's commit observer and the session's provider.
+   const session = {
+diff --git a/src/main/persistence/applying-settings/settings-update.ts b/src/main/persistence/applying-settings/settings-update.ts
+index b4661cc1d7a889fc5a303c1f3c416a86513a0e62..115e9e0a6c59b536635c23a433b5bf4caffbcb48 100644
+--- a/src/main/persistence/applying-settings/settings-update.ts
++++ b/src/main/persistence/applying-settings/settings-update.ts
+@@ -261,44 +261,41 @@ export function updateSettings(
+       )
+     }
+   }
+-  const historyWithPreviousLayout = buildWorkspaceDirHistoryForUpdate(
+-    operations.state.settings,
+-    sanitizedUpdates
+-  )
+-  if (historyWithPreviousLayout) {
+-    sanitizedUpdates.workspaceDirHistory = historyWithPreviousLayout
++  const previousSettings = operations.state.settings
++  const workspaceDirHistory = buildWorkspaceDirHistoryForUpdate(previousSettings, sanitizedUpdates)
++  if (workspaceDirHistory) {
++    sanitizedUpdates.workspaceDirHistory = workspaceDirHistory
+   }
+   // Partial telemetry updates must preserve siblings such as installId.
+   const mergedTelemetry =
+     sanitizedUpdates.telemetry !== undefined
+-      ? { ...operations.state.settings.telemetry, ...sanitizedUpdates.telemetry }
+-      : operations.state.settings.telemetry
++      ? { ...previousSettings.telemetry, ...sanitizedUpdates.telemetry }
++      : previousSettings.telemetry
+   if ('sourceControlAi' in sanitizedUpdates) {
+     sanitizedUpdates.sourceControlAi = retireLegacyInstructionsForClearedTextActionRecipes(
+       sanitizedUpdates.sourceControlAi,
+-      operations.state.settings
++      previousSettings
+     )
+     const normalizedSourceControlAi = normalizeSourceControlAiSettings(
+       sanitizedUpdates.sourceControlAi,
+-      operations.state.settings.commitMessageAi
++      previousSettings.commitMessageAi
+     )
+     sanitizedUpdates.sourceControlAi = normalizedSourceControlAi
+     sanitizedUpdates.commitMessageAi = projectSourceControlAiToLegacyCommitMessageAi(
+       normalizedSourceControlAi,
+-      operations.state.settings.commitMessageAi
++      previousSettings.commitMessageAi
+     )
+   } else if ('commitMessageAi' in sanitizedUpdates) {
+     sanitizedUpdates.sourceControlAi = mergeLegacyCommitMessageAiIntoSourceControlAi(
+-      operations.state.settings.sourceControlAi,
++      previousSettings.sourceControlAi,
+       sanitizedUpdates.commitMessageAi
+     )
+   }
+-  const previousSettings = operations.state.settings
+   operations.state.settings = {
+-    ...operations.state.settings,
++    ...previousSettings,
+     ...sanitizedUpdates,
+     notifications: normalizeNotificationSettings({
+-      ...operations.state.settings.notifications,
++      ...previousSettings.notifications,
+       ...sanitizedUpdates.notifications
+     }),
+     ...(mergedTelemetry !== undefined ? { telemetry: mergedTelemetry } : {})
+diff --git a/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts b/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts
+index fc42d493baaae3e1a47011c365fc55377ed5661b..e55c6e9dac2e63e831baae08ad40f1d6a77f1837 100644
+--- a/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts
++++ b/src/main/runtime/agent-session/lifecycle/structured-agent-session-close-method.test.ts
+@@ -1,3 +1,9 @@
++// @orca-isolated-worker -- This suite owns a real journal worker bundle and profile slot.
++import type { WorkerEntryLayout } from '../../../worker-threads/worker-thread-entry-path'
++import {
++  journalSqlReaderPath,
++  journalSqlWorkerPath
++} from '../../../native-chat/agent-session-journal/journal-sql-worker-bundle.test-fixture'
+ import '../../rpc/dispatch/testing/unused-default-rpc-methods.test-fixture'
+ import { expect, it, vi } from 'vitest'
+ import { createStructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
+@@ -20,6 +26,22 @@ import {
+   root
+ } from './structured-agent-session-tab-authority.test-support'
+ 
++vi.mock(import('../../../worker-threads/worker-thread-entry-path'), async (importOriginal) => {
++  const original = await importOriginal()
++  return {
++    ...original,
++    resolveWorkerThreadEntryPath(layout: WorkerEntryLayout, entry: string) {
++      if (entry === 'journal-sql-worker-entry.js') {
++        return journalSqlWorkerPath()
++      }
++      if (entry === 'journal-sql-reader-entry.js') {
++        return journalSqlReaderPath()
++      }
++      return original.resolveWorkerThreadEntryPath(layout, entry)
++    }
++  }
++})
++
+ vi.mock('../../../claude/cli-capabilities/claude-cli-flag-prewarm', () => ({
+   prewarmClaudeCliFlags: async () => undefined
+ }))
+@@ -43,7 +65,9 @@ const PAIRED_CLI = {
+ }
+ 
+ async function closeRig() {
+-  const rig = await openAuthorityRuntime(await authorityProfile([B], { records: [B], visible: [B] }))
++  const rig = await openAuthorityRuntime(
++    await authorityProfile([B], { records: [B], visible: [B] })
++  )
+   await rig.runtime.restoreStructuredAgentSessionTabs()
+   const rpc = new RpcDispatcher({
+     runtime: rig.runtime,
+diff --git a/src/main/runtime/agent-session/lifecycle/structured-agent-session-tab-authority.test-support.ts b/src/main/runtime/agent-session/lifecycle/structured-agent-session-tab-authority.test-support.ts
+index 5d1ff5e43c632b59466af4c28147a5e383780fa8..a82348312ab7611b86f6b09dc2be1cd02ea6fb02 100644
+--- a/src/main/runtime/agent-session/lifecycle/structured-agent-session-tab-authority.test-support.ts
++++ b/src/main/runtime/agent-session/lifecycle/structured-agent-session-tab-authority.test-support.ts
+@@ -50,7 +50,7 @@ afterEach(async () => {
+   await closeTestStores()
+   await closeTestJournalHostDatabases()
+   vi.restoreAllMocks()
+-  await rm(root, { recursive: true, force: true })
++  await rm(root, { recursive: true, force: true, maxRetries: 3 })
+ })
+ 
+ export class AuthorityRuntime extends OrcaRuntimeService {
+diff --git a/src/main/runtime/orchestration/mailbox/routing/mailbox-terminal-identity.ts b/src/main/runtime/orchestration/mailbox/routing/mailbox-terminal-identity.ts
+index 6cdcd51234050ff3abe2c05ca3c2cbb7fb9af5e5..138cca7689272c20de486f1cb3ff7e374d46cfe7 100644
+--- a/src/main/runtime/orchestration/mailbox/routing/mailbox-terminal-identity.ts
++++ b/src/main/runtime/orchestration/mailbox/routing/mailbox-terminal-identity.ts
+@@ -1,3 +1,5 @@
++import { resolveStructuredWorkerAuthority } from '../../terminal-authority/structured-sessions/structured-worker-authority'
++import { resolveTerminalIdentityFromProbes } from '../../../terminal/identity/terminal-identity-probe'
+ import { OrcaRuntimeWithGetPtyRecordForPaneKey } from './terminal-pane-mail-routing'
+ import type { OrchestrationMailboxTerminal } from './mailbox-owner'
+ import type { RuntimePtyWorktreeRecord } from '../../../terminal/records/runtime-terminal-state-records'
+@@ -6,6 +8,18 @@ import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layou
+ 
+ /** Which live terminal orchestration types mail into, and the handle it is known by. */
+ export abstract class OrcaRuntimeWithMailboxTerminalIdentity extends OrcaRuntimeWithGetPtyRecordForPaneKey {
++  /** Read-only live-agent identity in either lane, without terminal.show's writable-looking pane payload. */
++  resolveTerminalIdentity(handle: string) {
++    return resolveTerminalIdentityFromProbes(handle, {
++      isLiveStructuredWorker: () =>
++        Boolean(resolveStructuredWorkerAuthority(handle, this._orchestrationDb)),
++      hasLivePty: () => Boolean(this.getLivePtyForHandle(handle)),
++      assertLiveLeaf: () => {
++        this.getLiveLeafForHandle(handle)
++      }
++    })
++  }
++
+   protected getMailboxTerminalForPaneKey(paneKey: string): OrchestrationMailboxTerminal | null {
+     const pty = this.getPtyRecordForPaneKey(paneKey)
+     return pty ? this.getOrchestrationMailboxTerminal(pty.ptyId) : null
+diff --git a/src/main/runtime/orchestration/mailbox/routing/terminal-pane-mail-routing.ts b/src/main/runtime/orchestration/mailbox/routing/terminal-pane-mail-routing.ts
+index b3e21302a7bb93b65b35d659d84e2f779203404d..5597261409a04d1622b8840b1e52bf27ae25e510 100644
+--- a/src/main/runtime/orchestration/mailbox/routing/terminal-pane-mail-routing.ts
++++ b/src/main/runtime/orchestration/mailbox/routing/terminal-pane-mail-routing.ts
+@@ -20,7 +20,6 @@ import {
+   GENERIC_PROCESS_NAME_AGENTS,
+   recognizeAgentProcess
+ } from '../../../../../shared/agent-status/process/agent-process-recognition'
+-import { resolveStructuredWorkerAuthority } from '../../terminal-authority/structured-sessions/structured-worker-authority'
+ import type { StructuredPointerTarget } from '../structured-pointer/structured-mailbox-pointer-delivery'
+ import type { OrchestrationDb } from '../../db/orchestration-db'
+ import {
+@@ -35,7 +34,6 @@ import {
+ } from './structured-session-mail-target'
+ import { closedChatWorkersForSession } from '../../workers/lifecycle/chat-assignee'
+ import { OPERATOR_CLOSE_EXIT_CAUSE } from '../../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
+-import { resolveTerminalIdentityFromProbes } from '../../../terminal/identity/terminal-identity-probe'
+ import { observeChatWorkerWorking } from '../../workers/turn-stops/chat-worker-turn-stops'
+ import { ChatWorkerModelWait } from '../../workers/turn-stops/chat-worker-model-wait'
+ 
+@@ -171,18 +169,6 @@ export abstract class OrcaRuntimeWithGetPtyRecordForPaneKey extends RuntimeSlept
+     }
+   }
+ 
+-  /** Read-only live-agent identity in either lane, without terminal.show's writable-looking pane payload. */
+-  resolveTerminalIdentity(handle: string) {
+-    return resolveTerminalIdentityFromProbes(handle, {
+-      isLiveStructuredWorker: () =>
+-        Boolean(resolveStructuredWorkerAuthority(handle, this._orchestrationDb)),
+-      hasLivePty: () => Boolean(this.getLivePtyForHandle(handle)),
+-      assertLiveLeaf: () => {
+-        this.getLiveLeafForHandle(handle)
+-      }
+-    })
+-  }
+-
+   deliverPendingMessagesForHandle(handle: string, reservedTypes?: ReadonlySet<string>): void {
+     this.orchestrationMailboxNotifications.deliverForHandle(handle, reservedTypes)
+   }
+diff --git a/src/main/runtime/orchestration/session-links/session-link-store.ts b/src/main/runtime/orchestration/session-links/session-link-store.ts
+index d5f8ff82b567cbf1647f4f8676fde7095e1c278b..0cd62dc66aa91ec5c44979b4a914ee4a3566313c 100644
+--- a/src/main/runtime/orchestration/session-links/session-link-store.ts
++++ b/src/main/runtime/orchestration/session-links/session-link-store.ts
+@@ -2,6 +2,7 @@ import { appendSessionLinkMessage, type SessionLinkAppend } from './session-link
+ import { mintAgentSessionOperationId } from '../mailbox/structured-pointer/structured-pointer-operation-id'
+ import { randomUUID } from 'node:crypto'
+ import { z } from 'zod'
++import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+ import {
+   SessionLink,
+   SessionLinkEvent,
+@@ -11,8 +12,8 @@ import type Database from '../../../sqlite/sync-database'
+ import type { MessageInsert } from '../db/messages/message-insert'
+ import { runLifecycleWriteTransaction } from '../db/lifecycle-write-transaction-runner'
+ 
+-const storedDocument = z.object({ document: z.string() })
+-const storedId = z.object({ link_id: z.string() })
++const storedDocument = lazyZodSchema(() => z.object({ document: z.string() }))
++const storedId = lazyZodSchema(() => z.object({ link_id: z.string() }))
+ 
+ /** The orchestration database connection the store runs on: the worker's own, or a test's. */
+ export type SessionLinkDatabase = {
+diff --git a/src/main/runtime/orchestration/structured-session-child-metadata.ts b/src/main/runtime/orchestration/structured-session-child-metadata.ts
+index 467e9216c02ea31c5d9cfd398cf222e8c454d80e..0ce5f65d58c75acbb0ca36152f655795a83be89d 100644
+--- a/src/main/runtime/orchestration/structured-session-child-metadata.ts
++++ b/src/main/runtime/orchestration/structured-session-child-metadata.ts
+@@ -1,4 +1,5 @@
+ import type { AgentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
++import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+ import { isStructuredAgentId } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+ import { parseRoutableExecutionHostId } from '../../../shared/execution-host/execution-host'
+ import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
+@@ -18,7 +19,7 @@ import type {
+ } from './db/orchestration-records'
+ import type { WorkerTerminalResourceRow } from './terminal-authority/release/worker-terminal-ownership'
+ 
+-const launchAgent = FederationAttachStartParams.pick({ agent: true })
++const launchAgent = lazyZodSchema(() => FederationAttachStartParams.pick({ agent: true }))
+ 
+ export function structuredSessionChildMetadata(args: {
+   dispatch: DispatchContextRow
+diff --git a/src/main/runtime/orchestration/structured-session-child-workers.ts b/src/main/runtime/orchestration/structured-session-child-workers.ts
+index b2ddc670de9ad7031aee359dc5bb8b29dbc86ba0..6e021624f3e1547761b6ad7944af20a007d69fc6 100644
+--- a/src/main/runtime/orchestration/structured-session-child-workers.ts
++++ b/src/main/runtime/orchestration/structured-session-child-workers.ts
+@@ -1,4 +1,5 @@
+ import { z } from 'zod'
++import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+ import type { OrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address'
+ import type {
+   OrchestrationChildConversation,
+@@ -22,8 +23,8 @@ import {
+ import { readWorkerTerminalHostScope } from '../../../shared/orchestration/workers/worker-terminal-host-scope'
+ import { structuredSessionChildMetadata } from './structured-session-child-metadata'
+ 
+-const dispatchIds = z.array(
+-  z.object({ id: z.string(), startedAt: z.number(), settledAt: z.number().nullable() })
++const dispatchIds = lazyZodSchema(() =>
++  z.array(z.object({ id: z.string(), startedAt: z.number(), settledAt: z.number().nullable() }))
+ )
+ const PAGE_SIZE = 100
+ 
+diff --git a/src/main/runtime/rpc/methods/history/ai-vault-history-recovery.test.ts b/src/main/runtime/rpc/methods/history/ai-vault-history-recovery.test.ts
+index b798f1a6e5953e50492387dab519c20541a2a591..45e0525ec485968f1f827cbab078bb5ca7255d5d 100644
+--- a/src/main/runtime/rpc/methods/history/ai-vault-history-recovery.test.ts
++++ b/src/main/runtime/rpc/methods/history/ai-vault-history-recovery.test.ts
+@@ -284,25 +284,35 @@ describe('aiVault.listSessions handler + shared cache', () => {
+       scannedAt: SCANNED_AT
+     })
+     const dispatcher = makeDispatcher()
+-    const localResponse = (await dispatcher.dispatch(
++    const localResponse = await dispatcher.dispatch(
+       makeRequest('aiVault.listSessions', { limit: 500 })
+-    )) as { ok: boolean; result: AiVaultListResult }
+-    const runtimeResponse = (await dispatcher.dispatch(
++    )
++    const runtimeResponse = await dispatcher.dispatch(
+       makeRequest('aiVault.listSessions', {
+         limit: 500,
+         executionHostId: 'runtime:remote-server'
+       })
+-    )) as { ok: boolean; result: AiVaultListResult }
+-
+-    // Host identity changes response stamps, never host-local scan/cache identity.
+-
+-    expect(localResponse.result.sessions[0]?.executionHostId).toBe('local')
+-    expect(localResponse.result.scanId).toEqual(expect.any(String))
+-    expect(runtimeResponse.result).not.toHaveProperty('scanId')
+-    expect(runtimeResponse.result.sessions[0]?.executionHostId).toBe('runtime:remote-server')
+-    expect(runtimeResponse.result.sessions[0]?.id).toBe(
+-      'runtime:remote-server:claude:sess-1:/tmp/t.jsonl'
+     )
+-    expect(runtimeResponse.result.issues[0]?.executionHostId).toBe('runtime:remote-server')
++
++    expect(localResponse).toMatchObject({
++      ok: true,
++      result: {
++        sessions: [{ executionHostId: 'local' }],
++        scanId: expect.any(String)
++      }
++    })
++    expect(runtimeResponse).toMatchObject({
++      ok: true,
++      result: {
++        sessions: [
++          {
++            executionHostId: 'runtime:remote-server',
++            id: 'runtime:remote-server:claude:sess-1:/tmp/t.jsonl'
++          }
++        ],
++        issues: [{ executionHostId: 'runtime:remote-server' }]
++      }
++    })
++    expect(runtimeResponse).not.toHaveProperty('result.scanId')
+   })
+ })
+diff --git a/src/main/runtime/rpc/methods/orchestration/federation/paired-server-asks.test.ts b/src/main/runtime/rpc/methods/orchestration/federation/paired-server-asks.test.ts
+index c7bb0382f97b0b67a1404487784692bd233b9764..09adfce03c08c689b628a9c1de474c1773548d07 100644
+--- a/src/main/runtime/rpc/methods/orchestration/federation/paired-server-asks.test.ts
++++ b/src/main/runtime/rpc/methods/orchestration/federation/paired-server-asks.test.ts
+@@ -1,3 +1,4 @@
++import { inProcessSessionLinks } from '../../../../orchestration/session-links/worker/session-link-worker.test-fixture'
+ import { mkdtempSync, rmSync } from 'node:fs'
+ import { tmpdir } from 'node:os'
+ import { join } from 'node:path'
+@@ -123,6 +124,7 @@ describe('agents on a paired server messaging an agent on this computer', () =>
+     transport?: OrchestrationEnvironmentTransport
+   ): Side {
+     const db = new OrchestrationDb(join(dir, `${name}.db`))
++    inProcessSessionLinks(db)
+     const runtime = new OrcaRuntimeService(null, undefined, {
+       orchestrationEnvironmentTransport: transport
+     })
+diff --git a/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts b/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts
+index e735ac6661118e3b079965d0df44c168bb5bd2dd..2f0b1ae3d9ae0b8837bace2541d1668be1eed225 100644
+--- a/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts
++++ b/src/main/runtime/rpc/methods/orchestration/messaging/send-group.ts
+@@ -30,7 +30,6 @@ import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '
+ import type { z } from 'zod'
+ 
+ type SendParamsInput = z.infer<typeof SendParams>
+-type SendReceipt = <T extends object>(receipt: T) => T & { warnings?: SendRecipientWarning[] }
+ 
+ type GroupAgentSnapshot = OrchestrationAddressableAgent & { tabId?: string; leafId?: string }
+ 
+@@ -117,7 +116,6 @@ export async function sendGroupMessage(args: {
+   legacyCoordinatorRunId: string | undefined
+   revalidateLegacyCoordinator: (() => string) | undefined
+   recordMutationReceipt: ((receipt: unknown) => void) | undefined
+-  withSendWarnings: SendReceipt
+ }): Promise<unknown> {
+   const {
+     params,
+@@ -243,9 +241,7 @@ export async function sendGroupMessage(args: {
+           legacyAdoptedMailboxOwner
+         })
+   })
+-  const deliverableRecipients = resolvedRecipients.filter(
+-    (recipient): recipient is BareRecipientResolution & { ok: true } => recipient.ok
+-  )
++  const deliverableRecipients = resolvedRecipients.filter((recipient) => recipient.ok)
+   const senderRecipient = resolveBareOrchestrationRecipient({
+     runtime,
+     db,
+diff --git a/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts b/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
+index 26448c5b0ae12c63cb32f4a951c797ab3a2c3985..9ebc61bea4ec73de6e201953c0013339c76b2d77 100644
+--- a/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
++++ b/src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
+@@ -301,8 +301,7 @@ export const ORCHESTRATION_SEND_METHODS = [
+         explicitRunId: params.run,
+         legacyCoordinatorRunId: context.legacyCoordinatorRunId,
+         revalidateLegacyCoordinator,
+-        recordMutationReceipt,
+-        withSendWarnings
++        recordMutationReceipt
+       })
+     })
+   })
+diff --git a/src/main/runtime/rpc/methods/orchestration/worker/worker-start-launch-preflight.ts b/src/main/runtime/rpc/methods/orchestration/worker/worker-start-launch-preflight.ts
+index 1933bd85b5fb6394f630b98b1bd96eefba499f27..4c5fa3b17768eb08616485dca9d1a552900d8182 100644
+--- a/src/main/runtime/rpc/methods/orchestration/worker/worker-start-launch-preflight.ts
++++ b/src/main/runtime/rpc/methods/orchestration/worker/worker-start-launch-preflight.ts
+@@ -1,3 +1,4 @@
++import { resolveWorkerRoleParams } from '../../../../../../shared/orchestration-worker-roles'
+ import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+ import type { OrcaRuntimeService } from '../../../../orca-runtime'
+ import { OrchestrationError } from '../../../../orchestration/orchestration-error'
+@@ -127,3 +128,21 @@ export async function preflightWorkerLaunchPreferencesOnHost(
+     )
+   }
+ }
++
++export function applyWorkerStartRole(runtime: OrcaRuntimeService, params: WorkerStartInput) {
++  if (!params.role) {
++    return params
++  }
++  try {
++    return resolveWorkerRoleParams(
++      params,
++      runtime.requireStore().getSettings().orchestrationWorkerRoles
++    )
++  } catch (error) {
++    throw new OrchestrationError(
++      'invalid_argument',
++      error instanceof Error ? error.message : 'Invalid worker role profile.',
++      { effectsApplied: false }
++    )
++  }
++}
+diff --git a/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts b/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts
+index 17713bc325ca9704179aa7033c74ceaa00eac296..7c7e4c5a2112338ef0f3212e62ebbd1a35494ee1 100644
+--- a/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts
++++ b/src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts
+@@ -15,7 +15,7 @@ import {
+ } from './start/admission/worker-start-authority'
+ import { parseTaskDeps } from './start/admission/task-deps-argument'
+ import { WorkerStartParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
+-import { resolveWorkerRoleParams } from '../../../../../../shared/orchestration-worker-roles'
++import { applyWorkerStartRole } from './worker-start-launch-preflight'
+ import {
+   isWorkerStartTimeoutWithinTimerLimit,
+   resolveWorkerStartReadinessTimeoutMs
+@@ -151,20 +151,7 @@ export async function prepareWorkerStart(
+   }: Omit<WorkerStartContext, 'orchestrationMutation'>,
+   followUp?: WorkerFollowUp
+ ) {
+-  if (params.role) {
+-    try {
+-      params = resolveWorkerRoleParams(
+-        params,
+-        runtime.requireStore().getSettings().orchestrationWorkerRoles
+-      )
+-    } catch (error) {
+-      throw new OrchestrationError(
+-        'invalid_argument',
+-        error instanceof Error ? error.message : 'Invalid worker role profile.',
+-        { effectsApplied: false }
+-      )
+-    }
+-  }
++  params = applyWorkerStartRole(runtime, params)
+   if (!isWorkerStartTimeoutWithinTimerLimit(params.timeoutMs)) {
+     throw new OrchestrationError(
+       'invalid_argument',
+@@ -265,11 +252,7 @@ export async function prepareWorkerStart(
+     )
+   }
+   if (helperCreator && !followUp) {
+-    assertHelperStartScope(db, helperCreator, {
+-      task: existingTask,
+-      params,
+-      ...(followUp ? { followUp } : {})
+-    })
++    assertHelperStartScope(db, helperCreator, { task: existingTask, params })
+   }
+   if (existingTask) {
+     await assertWorkerStartTaskSpecWithinPromptBudget(existingTask.spec)
+diff --git a/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts b/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
+index 7bb239c0f16f400ad8bca4df0b1719bc575fbc37..de131ec5c45c3fcac21b3bcda97a03effc2ee5d2 100644
+--- a/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
++++ b/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
+@@ -7,6 +7,8 @@ import { createMobileRpcSurfaceRuntime } from './runtime-rpc-mobile-method-allow
+ import { connectPhone } from '../../mobile-desktop-relay/mobile-desktop-relay-phone.test-fixture'
+ 
+ it('lets a paired phone read the project name on its workspace host', async () => {
++  // Keep the cold RPC module import outside the phone's reply wait.
++  await import('../methods/projects/repo')
+   const path = mkdtempSync(join(tmpdir(), 'orca-mobile-project-name-'))
+   const { runtime } = createMobileRpcSurfaceRuntime()
+   Object.assign(runtime, {
+diff --git a/src/main/usage/usage-account-attribution.test.ts b/src/main/usage/usage-account-attribution.test.ts
+index 68f9024177334128748b7f39f52d2d0492021c66..64f598f6b6e90343c6984e54eb2176bd13140dca 100644
+--- a/src/main/usage/usage-account-attribution.test.ts
++++ b/src/main/usage/usage-account-attribution.test.ts
+@@ -83,6 +83,7 @@ describe('account provenance on the original collectors', () => {
+       [],
+       loaded.sources,
+       undefined,
++      undefined,
+       loaded.reuseProjections,
+       loaded.accountAttributionAvailable
+     )
+@@ -257,6 +258,7 @@ describe('account provenance on the original collectors', () => {
+       ],
+       loaded.sources,
+       undefined,
++      undefined,
+       loaded.reuseProjections
+     )
+     expect(tokensByAccount(projectEventUsageHistory('codex', second.dailyAggregates))).toEqual({
+@@ -284,6 +286,7 @@ describe('account provenance on the original collectors', () => {
+       undefined,
+       sources.map((source) => source.path),
+       undefined,
++      undefined,
+       sources
+     )
+     expect(tokensByAccount(projectClaudeUsageHistory(first.dailyAggregates))).toEqual({
+@@ -297,6 +300,7 @@ describe('account provenance on the original collectors', () => {
+       undefined,
+       sources.map((source) => source.path),
+       undefined,
++      undefined,
+       sources
+     )
+     expect(second.dailyAggregates).toEqual(first.dailyAggregates)
+@@ -307,6 +311,7 @@ describe('account provenance on the original collectors', () => {
+       undefined,
+       sources.map((source) => source.path),
+       undefined,
++      undefined,
+       sources
+     )
+     expect(tokensByAccount(projectClaudeUsageHistory(reclaimed.dailyAggregates))).toEqual({
+@@ -357,6 +362,7 @@ describe('account provenance on the original collectors', () => {
+       undefined,
+       [source.path],
+       loaded.verifiedSources,
++      undefined,
+       [source],
+       loaded.reuseProjections
+     )
+@@ -386,7 +392,7 @@ describe('account provenance on the original collectors', () => {
+       )
+     ).toBeNull()
+     const { scanClaudeUsageFiles } = await import('../claude-usage/scanner')
+-    const claude = await scanClaudeUsageFiles([], [], undefined, [linked], undefined, [
++    const claude = await scanClaudeUsageFiles([], [], undefined, [linked], undefined, undefined, [
+       { path: linked, accountId: 'wrong' }
+     ])
+     expect(tokensByAccount(projectClaudeUsageHistory(claude.dailyAggregates))).toEqual({
+diff --git a/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx b/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
+index 20ec9591d735a5b9c533fa77b596d265bd0616d6..87bd2a16e4b3b2b53c4b2519636dfdd05acb0dea 100644
+--- a/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
++++ b/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
+@@ -132,6 +132,7 @@ export function NativeChatChildTranscriptFrame({
+               <NativeChatMessageList
+                 ref={messageListRef}
+                 session={session}
++                usageLimitInTranscript
+                 subagentRoster={roster}
+                 journalItems={journal?.items}
+                 journalSubmissions={journal?.submissions}
+diff --git a/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx b/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
+index f1699b509313a044c9686ca77080fd8259673988..19fd275fe31c0e7ff3eded30f6e518e1fe118853 100644
+--- a/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
++++ b/src/renderer/src/components/native-chat/NativeChatStructuredTranscript.tsx
+@@ -4,7 +4,7 @@ import {
+ } from './worker-approvals/NativeChatWorkerApprovals'
+ import { NativeChatSessionChildren } from './NativeChatSessionChildren'
+ import type { NativeChatStructuredViewProps } from './native-chat-view-types'
+-import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
++import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
+ import type { ComponentProps, ReactNode, Ref } from 'react'
+ import { NativeChatAntigravityAuthProvider } from './antigravity-auth/native-chat-antigravity-auth'
+ import { NativeChatSlackMirrorContext } from './slack-mirror/native-chat-slack-mirror'
+@@ -22,7 +22,6 @@ import type { NativeChatMessageListHandle } from './messages/actions/use-native-
+ 
+ export function NativeChatStructuredTranscript({
+   pane,
+-  directory,
+   controller,
+   chat,
+   continuation,
+@@ -41,14 +40,14 @@ export function NativeChatStructuredTranscript({
+   | 'subagentRoster'
+   | 'railOutline'
+   | 'isWorking'
++  | 'runningTurnId'
+   | 'expandSignal'
+   | 'workingStartedAt'
+   | 'settledTurns'
+   | 'turnActivity'
+   | 'timedRows'
+ > & {
+-  pane: ComponentProps<typeof NativeChatUsageLimitActionsProvider>['pane']
+-  directory: ComponentProps<typeof NativeChatUsageLimitActionsProvider>['directory']
++  pane: Omit<NativeChatStructuredViewProps, 'mode'>
+   controller: ReturnType<typeof useStructuredAgentSession>
+   chat: ComponentProps<typeof NativeChatRowActionsProvider>['chat']
+   continuation: ReturnType<typeof useNativeChatInterruptedContinuation>['view']
+@@ -59,13 +58,7 @@ export function NativeChatStructuredTranscript({
+ }): React.JSX.Element {
+   return (
+     <NativeChatRowActionsProvider pane={pane} chat={chat} forks={forks}>
+-      <NativeChatUsageLimitActionsProvider
+-        recovery={controller}
+-        pane={pane}
+-        directory={directory}
+-        messages={controller.messages}
+-        view={continuation}
+-      >
++      <NativeChatOrcaStopContext.Provider value={continuation}>
+         <NativeChatHostSetupContext.Provider value={setup}>
+           <NativeChatWorkerApprovalTimeline
+             party={nativeChatWorkerApprovalParty(pane)}
+@@ -85,6 +78,7 @@ export function NativeChatStructuredTranscript({
+                 subagentRoster={controller.subagentRoster}
+                 railOutline={controller.railOutline}
+                 isWorking={controller.isWorking}
++                runningTurnId={controller.turnId}
+                 expandSignal={false}
+                 workingStartedAt={controller.workingStartedAt}
+                 settledTurns={controller.settledTurns}
+@@ -93,7 +87,7 @@ export function NativeChatStructuredTranscript({
+             )}
+           </NativeChatWorkerApprovalTimeline>
+         </NativeChatHostSetupContext.Provider>
+-      </NativeChatUsageLimitActionsProvider>
++      </NativeChatOrcaStopContext.Provider>
+     </NativeChatRowActionsProvider>
+   )
+ }
+diff --git a/src/renderer/src/components/native-chat/composer/editor/native-chat-prompt-editor.test-support.ts b/src/renderer/src/components/native-chat/composer/editor/native-chat-prompt-editor.test-support.ts
+index ac74aeaf7d7e4df8167c162aed6824a6722c18f5..678624b8bc39173621fb914eb2783a48656941fd 100644
+--- a/src/renderer/src/components/native-chat/composer/editor/native-chat-prompt-editor.test-support.ts
++++ b/src/renderer/src/components/native-chat/composer/editor/native-chat-prompt-editor.test-support.ts
+@@ -1,10 +1,13 @@
+ import { act } from '@testing-library/react'
+-import type { Editor } from '@tiptap/react'
++import { Editor } from '@tiptap/react'
+ import { promptText } from './native-chat-prompt-document'
+ import { promptTextContent } from './native-chat-prompt-document-text'
+ 
+ export function promptEditor(element: HTMLElement): Editor {
+-  return (element as HTMLElement & { editor: Editor }).editor
++  if (!('editor' in element) || !(element.editor instanceof Editor)) {
++    throw new Error('The prompt element has no attached Tiptap editor')
++  }
++  return element.editor
+ }
+ 
+ export function promptValue(element: HTMLElement): string {
+diff --git a/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx b/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
+index 30d5a58882c75600ca8d7a52fa37fe944784c027..f87c713fa4230025ad9bb605addc5fbea99d2b09 100644
+--- a/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
++++ b/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
+@@ -132,13 +132,13 @@ function transcript(
+   const { result } = renderHook(
+     () =>
+       useNativeChatTranscriptSlots({
++        scopeKey: 'usage-limit-notice-test',
+         messages,
+         turnKeys: messages.map(() => undefined),
+         liveTurnKey: undefined,
+         receipts: new Map(),
+         turnStatuses: { active: null, completedByTurn: {} },
+         turnDiffs: new Map(),
+-        expandedTurnKeys: new Set(),
+         isWorking: false,
+         lifecycleWorking: false,
+         line: { tailRow: null, thinking: false }
+diff --git a/src/renderer/src/components/native-chat/native-chat-message-list-props.ts b/src/renderer/src/components/native-chat/native-chat-message-list-props.ts
+index d9762b2d219f8f4e60053618d50f1d6a92fd301d..d920b4786249757808c9e3c8ba762743de0f39bd 100644
+--- a/src/renderer/src/components/native-chat/native-chat-message-list-props.ts
++++ b/src/renderer/src/components/native-chat/native-chat-message-list-props.ts
+@@ -25,6 +25,7 @@ export type NativeChatMessageListProps = {
+   botHome?: NativeChatBotKickoffView
+   ref?: Parameters<typeof useNativeChatMessageListHandle>[0]
+   session: NativeChatLiveSession
++  usageLimitInTranscript?: boolean
+   structuredAttachments?: boolean
+   journalItems?: readonly AgentJournalRenderItem[]
+   /** With the items, what places each row in its turn (structured lane). */
+diff --git a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-options.ts b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-options.ts
+index af0dd9831e0d82c5d4f849ab8a7e00af06eca80f..db4ddb9de99aac25427207385aa801a083de04f7 100644
+--- a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-options.ts
++++ b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-options.ts
+@@ -232,21 +232,18 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
+   const cliUpdateRunPhase = cliUpdate?.run?.phase ?? 'idle'
+   // Waiting for an update slot reads as updating here.
+   const cliUpdatePhase = cliUpdateRunPhase === 'queued' ? 'running' : cliUpdateRunPhase
+-  const startCliUpdate = cliUpdate?.start
+-  const openCliUpdateFailure = cliUpdate?.openFailure
++  const { start: startCliUpdate, openFailure: openCliUpdateFailure } = cliUpdate ?? {}
+   const optionSurface = useMemo<SessionOptionsSurface>(
+     () => ({
+-      ...(offersDefault
+-        ? {
+-            resetOption: async (id: string) => {
+-              // A busy host that takes no per-message options would apply it to the running turn.
+-              if (id === 'model' && acceptsTurnPicks) {
+-                await resetModel()
+-              }
+-              return { snapshot: optionSnapshot }
++      resetOption: offersDefault
++        ? async (id: string) => {
++            // A busy host without per-message options would apply the reset to its running turn.
++            if (id === 'model' && acceptsTurnPicks) {
++              await resetModel()
+             }
++            return { snapshot: optionSnapshot }
+           }
+-        : {}),
++        : undefined,
+       getSnapshot: () => optionSnapshot,
+       demandModelCatalog,
+       ...(cliUpdateAgent && cliUpdateModels && startCliUpdate && openCliUpdateFailure
+diff --git a/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts b/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
+index f15141dace15305cfac776bc2e3653bf541cc8bc..89e8f29c08278435d5dd328d3fd08d4179242ba5 100644
+--- a/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
++++ b/src/renderer/src/components/native-chat/subagents/native-chat-subagent-handoff.test.ts
+@@ -1,6 +1,6 @@
+ import { expect, it } from 'vitest'
+ import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+-import { nativeChatSubagentHandoff } from './native-chat-subagent-handoff'
++import { nativeChatSubagentHandoff } from '../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-handoff'
+ 
+ const childRow = (
+   itemId: string,
+diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.test.ts b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.test.ts
+index 4cd0c95bd591d3c44d58d208cb22111e8378fc20..02225f448667f3d822644552321edc09045567df 100644
+--- a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.test.ts
++++ b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.test.ts
+@@ -248,6 +248,7 @@ describe('buildAiVaultProjectContext', () => {
+     const session = makeSession({
+       id: 'claude:runtime-ambiguous',
+       cwd: '/srv/orca/src',
++      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: An older wire record can omit the host; this fixture checks that legacy input.
+       executionHostId: undefined as unknown as AiVaultSession['executionHostId']
+     })
+ 
+diff --git a/src/renderer/src/components/sidebar/SidebarSectionDragOverlay.tsx b/src/renderer/src/components/sidebar/SidebarSectionDragOverlay.tsx
+index a6ec7ff438d68605aa24b2816f46a2600ae64870..68eabb29ba87ec0a2e08984b48f5497e25c7ce00 100644
+--- a/src/renderer/src/components/sidebar/SidebarSectionDragOverlay.tsx
++++ b/src/renderer/src/components/sidebar/SidebarSectionDragOverlay.tsx
+@@ -1,11 +1,26 @@
+ import { useCallback, type CSSProperties } from 'react'
+ import { createPortal } from 'react-dom'
+-import { DragOverlay, useDndContext } from '@dnd-kit/core'
++import { DragOverlay, useDndContext, type Modifier } from '@dnd-kit/core'
+ import { ArrowDownUp } from 'lucide-react'
+ import { cloneSidebarDragSource } from './worktree-list/drag/worktree-sidebar-pointer-drag-dom'
+ 
+ const HEADER_PREVIEW_Z_INDEX = 999
+ 
++export const sidebarSectionDragModifiers: Modifier[] = [
++  ({ draggingNodeRect, scrollableAncestorRects: [viewport], transform }) => ({
++    ...transform,
++    x: 0,
++    // Keep the preview within the sidebar viewport when the pointer leaves it.
++    y:
++      draggingNodeRect && viewport
++        ? Math.max(
++            viewport.top - draggingNodeRect.top,
++            Math.min(transform.y, viewport.bottom - draggingNodeRect.bottom)
++          )
++        : transform.y
++  })
++]
++
+ export function SidebarSectionDragOverlay({
+   sidebarStyle
+ }: {
+diff --git a/src/renderer/src/components/sidebar/index.tsx b/src/renderer/src/components/sidebar/index.tsx
+index dda961b7543616fe6fe5dd63f9ef256c20a1c19b..4ef7bca25fe08a4fa582db38a6a4a96aba8c3452 100644
+--- a/src/renderer/src/components/sidebar/index.tsx
++++ b/src/renderer/src/components/sidebar/index.tsx
+@@ -5,8 +5,7 @@ import {
+   TouchSensor,
+   pointerWithin,
+   useSensor,
+-  useSensors,
+-  type Modifier
++  useSensors
+ } from '@dnd-kit/core'
+ import { useAppStore } from '@/store/index'
+ import { TooltipProvider } from '@/components/ui/tooltip'
+@@ -41,7 +40,7 @@ export {
+   WORKTREE_SIDEBAR_RESIZE_HANDLE_CLASS_NAME,
+   WORKTREE_SIDEBAR_RESIZE_HANDLE_LINE_CLASS_NAME
+ } from './chrome/SidebarResizeSeam'
+-import { SidebarSectionDragOverlay } from './SidebarSectionDragOverlay'
++import { SidebarSectionDragOverlay, sidebarSectionDragModifiers } from './SidebarSectionDragOverlay'
+ import { PROJECTS_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
+ import { useBotsEnabled } from '@/lib/bot-catalog'
+ import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
+@@ -69,20 +68,6 @@ const AgentDashboardSidebarHost = lazyWithRetry(
+ 
+ const MIN_WIDTH = 220
+ const MAX_WIDTH = 500
+-const sidebarSectionDragModifiers: Modifier[] = [
+-  ({ draggingNodeRect, scrollableAncestorRects: [viewport], transform }) => ({
+-    ...transform,
+-    x: 0,
+-    // Keep the preview within the sidebar viewport when the pointer leaves it.
+-    y:
+-      draggingNodeRect && viewport
+-        ? Math.max(
+-            viewport.top - draggingNodeRect.top,
+-            Math.min(transform.y, viewport.bottom - draggingNodeRect.bottom)
+-          )
+-        : transform.y
+-  })
+-]
+ 
+ type SidebarProps = {
+   worktreeScrollOffsetRef: React.MutableRefObject<number>
+diff --git a/src/shared/agent-session/agent-session-foreground-task.ts b/src/shared/agent-session/agent-session-foreground-task.ts
+index 21c607f9dabd5537c24165337f0cbd5bfcc57d32..a620e5a9aa78b06835b1b9dd53241c5dbb2516a4 100644
+--- a/src/shared/agent-session/agent-session-foreground-task.ts
++++ b/src/shared/agent-session/agent-session-foreground-task.ts
+@@ -1,14 +1,17 @@
+ import * as z from 'zod'
++import { lazyZodSchema } from '../schema/lazy-zod-schema'
+ import { Identifier } from '../rpc-contract/structured-agent-session/structured-agent-session-identifiers'
+ 
+-export const AgentSessionForegroundTaskSchema = z
+-  .object({
+-    toolUseId: Identifier('Invalid tool call id'),
+-    turnId: Identifier('Invalid turn id'),
+-    generation: Identifier('Invalid acquisition generation'),
+-    taskId: Identifier('Invalid task id').optional()
+-  })
+-  .strict()
++export const AgentSessionForegroundTaskSchema = lazyZodSchema(() =>
++  z
++    .object({
++      toolUseId: Identifier('Invalid tool call id'),
++      turnId: Identifier('Invalid turn id'),
++      generation: Identifier('Invalid acquisition generation'),
++      taskId: Identifier('Invalid task id').optional()
++    })
++    .strict()
++)
+ 
+ /** Captured by the executing host; a later process or turn cannot inherit this action. */
+ export type AgentSessionForegroundTask = z.infer<typeof AgentSessionForegroundTaskSchema>
+diff --git a/src/shared/agent-session/lifecycle/agent-session-record.ts b/src/shared/agent-session/lifecycle/agent-session-record.ts
+index ca57c3809b35b3b83735de96ed1b1e2bb08b0048..20984310185f65f1346b384cea715414f4f63ee2 100644
+--- a/src/shared/agent-session/lifecycle/agent-session-record.ts
++++ b/src/shared/agent-session/lifecycle/agent-session-record.ts
+@@ -307,13 +307,10 @@ function isPersistedAgentSessionObservationLease(
+ 
+ /** Stored identity is independent of registrations; availability is checked only at start. */
+ export function isPersistedAgentSessionObservationRecord(
+-  value: unknown
+-): value is PersistedAgentSessionObservationRecord {
+-  if (!isStoredRecordObject(value)) {
+-    return false
+-  }
+-  const record = value
++  record: unknown
++): record is PersistedAgentSessionObservationRecord {
+   if (
++    !isStoredRecordObject(record) ||
+     !(
+       record.schemaVersion === AGENT_SESSION_RECORD_SCHEMA_VERSION &&
+       isAgentSessionId(record.sessionId) &&
+diff --git a/src/shared/conversation-navigation-preferences.ts b/src/shared/conversation-navigation-preferences.ts
+index 6dc3637913ada47e8473760932710eb842ec3ed6..bb44fefdb4d2d9f1d5a730d5bdcb7aa2102a6ba0 100644
+--- a/src/shared/conversation-navigation-preferences.ts
++++ b/src/shared/conversation-navigation-preferences.ts
+@@ -1,37 +1,45 @@
+ import * as z from 'zod'
++import { lazyZodSchema } from './schema/lazy-zod-schema'
+ import type { AiVaultSession } from './ai-vault/contracts/ai-vault-types'
+ import { sessionFileExecutionNamespace } from './ai-vault/scanning/ai-vault-scope-cwd-match'
+ import { antigravitySessionOrigin } from './agent-session/lifecycle/provider-handles/antigravity-session-origin'
+ 
+ export const CONVERSATION_NAVIGATION_CAPABILITY = 'ui.conversationPreferences.v1'
+ export const CONVERSATION_PROJECT_VISIBILITY_CAPABILITY = 'ui.conversationProjectVisibility.v1'
+-const Preference = z.object({ pinned: z.boolean().optional(), archived: z.boolean().optional() })
+-export const ConversationPreferencesSchema = z.object({
+-  revision: z.number().int().nonnegative().catch(0),
+-  entries: z.record(z.string().max(2048), Preference.catch({})).catch({}),
+-  hiddenProjects: z.record(z.string().max(2048), z.string().max(1024)).optional().catch(undefined)
+-})
++const Preference = lazyZodSchema(() =>
++  z.object({ pinned: z.boolean().optional(), archived: z.boolean().optional() })
++)
++export const ConversationPreferencesSchema = lazyZodSchema(() =>
++  z.object({
++    revision: z.number().int().nonnegative().catch(0),
++    entries: z.record(z.string().max(2048), Preference.catch({})).catch({}),
++    hiddenProjects: z.record(z.string().max(2048), z.string().max(1024)).optional().catch(undefined)
++  })
++)
+ export type ConversationPreferences = z.infer<typeof ConversationPreferencesSchema>
+ export type ConversationPreference = z.infer<typeof Preference>
+-const SetChatPreferenceParams = z
+-  .object({
+-    key: z.string().min(1).max(2048),
+-    pinned: z.boolean().optional(),
+-    archived: z.boolean().optional()
+-  })
+-  .strict()
+-  .refine((value) => value.pinned !== undefined || value.archived !== undefined)
+-export const SetConversationProjectVisibilityParams = z
+-  .object({
+-    projectKey: z.string().min(1).max(2048),
+-    label: z.string().min(1).max(1024),
+-    hidden: z.boolean()
+-  })
+-  .strict()
+-export const SetConversationPreferenceParams = z.union([
+-  SetChatPreferenceParams,
+-  SetConversationProjectVisibilityParams
+-])
++const SetChatPreferenceParams = lazyZodSchema(() =>
++  z
++    .object({
++      key: z.string().min(1).max(2048),
++      pinned: z.boolean().optional(),
++      archived: z.boolean().optional()
++    })
++    .strict()
++    .refine((value) => value.pinned !== undefined || value.archived !== undefined)
++)
++export const SetConversationProjectVisibilityParams = lazyZodSchema(() =>
++  z
++    .object({
++      projectKey: z.string().min(1).max(2048),
++      label: z.string().min(1).max(1024),
++      hidden: z.boolean()
++    })
++    .strict()
++)
++export const SetConversationPreferenceParams = lazyZodSchema(() =>
++  z.union([SetChatPreferenceParams, SetConversationProjectVisibilityParams])
++)
+ 
+ export function conversationProjectVisibilityKey(host: string, projectKey: string): string {
+   return JSON.stringify([host, projectKey])
+diff --git a/src/shared/orchestration-worker-roles.ts b/src/shared/orchestration-worker-roles.ts
+index 090399d34431a0193686e4718003ffb07f0f3124..59a7bdc3fb23e8b8a842c0a030b6dde5c0b596d1 100644
+--- a/src/shared/orchestration-worker-roles.ts
++++ b/src/shared/orchestration-worker-roles.ts
+@@ -1,33 +1,45 @@
+ import { z } from 'zod'
++import { lazyZodSchema } from './schema/lazy-zod-schema'
+ 
+ export const INITIAL_WORKER_ROLE_NAMES = ['research', 'implementation', 'review'] as const
+ 
+-export const WorkerRoleName = z
+-  .string()
+-  .regex(/^[a-z][a-z0-9-]{0,47}$/, 'Invalid worker role name')
+-  .refine(
+-    (name) => !['constructor', 'prototype', '__proto__'].includes(name),
+-    'Invalid worker role name'
+-  )
++export const WorkerRoleName = lazyZodSchema(() =>
++  z
++    .string()
++    .regex(/^[a-z][a-z0-9-]{0,47}$/, 'Invalid worker role name')
++    .refine(
++      (name) => !['constructor', 'prototype', '__proto__'].includes(name),
++      'Invalid worker role name'
++    )
++)
+ 
+-const ProfileString = z
+-  .string()
+-  .min(1)
+-  .max(512)
+-  .refine((value) => value === value.trim(), 'Surrounding whitespace is invalid')
++const ProfileString = lazyZodSchema(() =>
++  z
++    .string()
++    .min(1)
++    .max(512)
++    .refine((value) => value === value.trim(), 'Surrounding whitespace is invalid')
++)
+ 
+-export const WorkerRoleProfileSchema = z
+-  .object({
+-    agent: ProfileString,
+-    model: ProfileString.optional(),
+-    effort: ProfileString.optional(),
+-    fastMode: z.boolean().optional()
+-  })
+-  .strict()
++export const WorkerRoleProfileSchema = lazyZodSchema(() =>
++  z
++    .object({
++      agent: ProfileString,
++      model: ProfileString.optional(),
++      effort: ProfileString.optional(),
++      fastMode: z.boolean().optional()
++    })
++    .strict()
++)
+ 
+-const WorkerRoleProfilesSchema = z
+-  .record(WorkerRoleName, WorkerRoleProfileSchema)
+-  .refine((profiles) => Object.keys(profiles).length <= 24, 'At most 24 worker roles are supported')
++const WorkerRoleProfilesSchema = lazyZodSchema(() =>
++  z
++    .record(WorkerRoleName, WorkerRoleProfileSchema)
++    .refine(
++      (profiles) => Object.keys(profiles).length <= 24,
++      'At most 24 worker roles are supported'
++    )
++)
+ 
+ export type WorkerRoleProfile = z.infer<typeof WorkerRoleProfileSchema>
+ export type WorkerRoleProfiles = Record<string, WorkerRoleProfile>
+diff --git a/src/shared/personal-project-order.ts b/src/shared/personal-project-order.ts
+index ac2bc6032cec9be23094328b023532ba9261ea73..a4b37fab17384669b364ddb917c1aae3c88324d9 100644
+--- a/src/shared/personal-project-order.ts
++++ b/src/shared/personal-project-order.ts
+@@ -1,23 +1,28 @@
+ import * as z from 'zod'
++import { lazyZodSchema } from './schema/lazy-zod-schema'
+ 
+ export const PERSONAL_PROJECT_ORDER_CAPABILITY = 'ui.personalProjectOrder.v1'
+ 
+-const safeInteger = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
+-export const ProjectPreferenceSchema = z.object({
+-  pinned: z.boolean().optional().catch(undefined),
+-  lastOpenedAt: safeInteger.optional().catch(undefined),
+-  openCount: safeInteger.optional().catch(undefined)
+-})
++const safeInteger = lazyZodSchema(() => z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER))
++export const ProjectPreferenceSchema = lazyZodSchema(() =>
++  z.object({
++    pinned: z.boolean().optional().catch(undefined),
++    lastOpenedAt: safeInteger.optional().catch(undefined),
++    openCount: safeInteger.optional().catch(undefined)
++  })
++)
+ export type ProjectPreference = z.infer<typeof ProjectPreferenceSchema>
+ 
+-export const PersonalProjectOrderSchema = z.object({
+-  revision: safeInteger.optional().catch(undefined),
+-  projects: z.record(z.string(), ProjectPreferenceSchema.catch({})).catch({}),
+-  settledOperations: z
+-    .array(z.string())
+-    .catch([])
+-    .transform((operations) => operations.slice(-4096))
+-})
++export const PersonalProjectOrderSchema = lazyZodSchema(() =>
++  z.object({
++    revision: safeInteger.optional().catch(undefined),
++    projects: z.record(z.string(), ProjectPreferenceSchema.catch({})).catch({}),
++    settledOperations: z
++      .array(z.string())
++      .catch([])
++      .transform((operations) => operations.slice(-4096))
++  })
++)
+ export type PersonalProjectOrder = z.infer<typeof PersonalProjectOrderSchema>
+ 
+ export function normalizePersonalProjectOrder(value: unknown): PersonalProjectOrder {
+diff --git a/src/shared/rpc-contract/client-ui/client-ui-browser-fields-params.ts b/src/shared/rpc-contract/client-ui/client-ui-browser-fields-params.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd59d9d10107024164921a74fb756d0962ed6a94
+--- /dev/null
++++ b/src/shared/rpc-contract/client-ui/client-ui-browser-fields-params.ts
+@@ -0,0 +1,21 @@
++import * as z from 'zod'
++
++export function clientUiBrowserFields() {
++  return {
++    browserDefaultUrl: z.string().nullable().optional(),
++    browserDefaultSearchEngine: z
++      .enum(['google', 'duckduckgo', 'bing', 'kagi'])
++      .nullable()
++      .optional(),
++    browserDefaultZoomLevel: z.number().finite().optional(),
++    browserKagiSessionLink: z.string().nullable().optional(),
++    browserDevToolsDock: z
++      .object({
++        side: z.enum(['bottom', 'right']),
++        bottomFraction: z.number().finite(),
++        rightFraction: z.number().finite()
++      })
++      .optional(),
++    browserExtensionSidePanelWidth: z.number().finite().optional()
++  }
++}
+diff --git a/src/shared/rpc-contract/client-ui/client-ui-params.ts b/src/shared/rpc-contract/client-ui/client-ui-params.ts
+index c028f47d41149d5852b143d5edd3106a75d5116c..04b17c5900c3ccf1b2e38911baacffceac7df95a 100644
+--- a/src/shared/rpc-contract/client-ui/client-ui-params.ts
++++ b/src/shared/rpc-contract/client-ui/client-ui-params.ts
+@@ -1,3 +1,4 @@
++import { clientUiBrowserFields } from './client-ui-browser-fields-params'
+ import { GitHistoryRefName } from '../source-control/git-params'
+ import * as z from 'zod'
+ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+@@ -251,21 +252,7 @@ export const UiUpdateFields = lazyZodSchema(() =>
+       acknowledgedAgentsByPaneKey: z.record(z.string(), z.number().finite()).optional(),
+       activityClearedAtByPaneKey: z.record(z.string(), z.number().finite()).optional(),
+       manuallyUnreadTurnsByPaneKey: z.record(z.string(), z.number().finite()).optional(),
+-      browserDefaultUrl: NullableString.optional(),
+-      browserDefaultSearchEngine: z
+-        .enum(['google', 'duckduckgo', 'bing', 'kagi'])
+-        .nullable()
+-        .optional(),
+-      browserDefaultZoomLevel: z.number().finite().optional(),
+-      browserKagiSessionLink: NullableString.optional(),
+-      browserDevToolsDock: z
+-        .object({
+-          side: z.enum(['bottom', 'right']),
+-          bottomFraction: z.number().finite(),
+-          rightFraction: z.number().finite()
+-        })
+-        .optional(),
+-      browserExtensionSidePanelWidth: z.number().finite().optional(),
++      ...clientUiBrowserFields(),
+       windowBounds: z
+         .object({
+           x: z.number().finite(),
+diff --git a/src/shared/rpc-contract/personal-project-order-params.ts b/src/shared/rpc-contract/personal-project-order-params.ts
+index 1053f30945090179f3465d696fe242d8c2f8c949..015262c19a224ba87694a767b3305b8855a4d253 100644
+--- a/src/shared/rpc-contract/personal-project-order-params.ts
++++ b/src/shared/rpc-contract/personal-project-order-params.ts
+@@ -1,27 +1,34 @@
+ import { z } from 'zod'
++import { lazyZodSchema } from '../schema/lazy-zod-schema'
+ 
+-const ProjectKey = z.string().min(1).max(2048)
+-const OperationId = z
+-  .object({
+-    writer: z.string().min(1).max(128),
+-    seq: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
+-  })
+-  .strict()
++const ProjectKey = lazyZodSchema(() => z.string().min(1).max(2048))
++const OperationId = lazyZodSchema(() =>
++  z
++    .object({
++      writer: z.string().min(1).max(128),
++      seq: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
++    })
++    .strict()
++)
+ 
+-export const RecordProjectOpenParams = z
+-  .object({
+-    projectKey: ProjectKey,
+-    previousProjectKey: ProjectKey.nullable(),
+-    opId: OperationId
+-  })
+-  .strict()
+-export const SetProjectPinnedParams = z
+-  .object({
+-    projectKey: ProjectKey,
+-    pinned: z.boolean(),
+-    opId: OperationId
+-  })
+-  .strict()
++export const RecordProjectOpenParams = lazyZodSchema(() =>
++  z
++    .object({
++      projectKey: ProjectKey,
++      previousProjectKey: ProjectKey.nullable(),
++      opId: OperationId
++    })
++    .strict()
++)
++export const SetProjectPinnedParams = lazyZodSchema(() =>
++  z
++    .object({
++      projectKey: ProjectKey,
++      pinned: z.boolean(),
++      opId: OperationId
++    })
++    .strict()
++)
+ 
+ export type RecordProjectOpenRequest = z.infer<typeof RecordProjectOpenParams>
+ export type SetProjectPinnedRequest = z.infer<typeof SetProjectPinnedParams>
+diff --git a/src/shared/rpc-contract/structured-agent-session-background-params.ts b/src/shared/rpc-contract/structured-agent-session-background-params.ts
+index c28ef740fdc60ef05eb335bd8165c6db3664f91e..870157d225c05ed35f67586ccf05a51b0e0dd73d 100644
+--- a/src/shared/rpc-contract/structured-agent-session-background-params.ts
++++ b/src/shared/rpc-contract/structured-agent-session-background-params.ts
+@@ -1,10 +1,13 @@
+ import { z } from 'zod'
++import { lazyZodSchema } from '../schema/lazy-zod-schema'
+ import { MutationEnvelope } from './structured-agent-session/structured-agent-session-mutation-envelope'
+ import { AgentSessionForegroundTaskSchema } from '../agent-session/agent-session-foreground-task'
+ 
+-export const BackgroundTaskParams = z
+-  .object({
+-    envelope: MutationEnvelope,
+-    target: AgentSessionForegroundTaskSchema
+-  })
+-  .strict()
++export const BackgroundTaskParams = lazyZodSchema(() =>
++  z
++    .object({
++      envelope: MutationEnvelope,
++      target: AgentSessionForegroundTaskSchema
++    })
++    .strict()
++)
+diff --git a/src/shared/rpc-contract/usage-history-params.ts b/src/shared/rpc-contract/usage-history-params.ts
+index 225f3990c3a3237e3e623897697a13dbba729b0e..58646bf68ccb9207c775691fb45a43f9d51a6ddc 100644
+--- a/src/shared/rpc-contract/usage-history-params.ts
++++ b/src/shared/rpc-contract/usage-history-params.ts
+@@ -1,21 +1,28 @@
+ import { z } from 'zod'
++import { lazyZodSchema } from '../schema/lazy-zod-schema'
+ 
+-const UsageProvider = z.enum(['claude', 'codex', 'opencode', 'muse'])
++const UsageProvider = lazyZodSchema(() => z.enum(['claude', 'codex', 'opencode', 'muse']))
+ 
+-export const UsageSnapshotParams = z.strictObject({
+-  provider: UsageProvider,
+-  scope: z.enum(['orca', 'all']),
+-  range: z.enum(['7d', '30d', '90d', 'all']),
+-  limit: z.number().int().min(0).max(1000).optional(),
+-  includeHistory: z.boolean().optional()
+-})
++export const UsageSnapshotParams = lazyZodSchema(() =>
++  z.strictObject({
++    provider: UsageProvider,
++    scope: z.enum(['orca', 'all']),
++    range: z.enum(['7d', '30d', '90d', 'all']),
++    limit: z.number().int().min(0).max(1000).optional(),
++    includeHistory: z.boolean().optional()
++  })
++)
+ 
+-export const UsageRefreshParams = z.strictObject({
+-  provider: UsageProvider,
+-  force: z.boolean().optional()
+-})
++export const UsageRefreshParams = lazyZodSchema(() =>
++  z.strictObject({
++    provider: UsageProvider,
++    force: z.boolean().optional()
++  })
++)
+ 
+-export const UsageSetEnabledParams = z.strictObject({
+-  provider: UsageProvider,
+-  enabled: z.boolean()
+-})
++export const UsageSetEnabledParams = lazyZodSchema(() =>
++  z.strictObject({
++    provider: UsageProvider,
++    enabled: z.boolean()
++  })
++)
+diff --git a/src/shared/session-link.ts b/src/shared/session-link.ts
+index 2fd5d2997ce24e94e53d3436e554524c8c75d4c9..a1351a37a7546ebc32587306c0c5019fb4761c01 100644
+--- a/src/shared/session-link.ts
++++ b/src/shared/session-link.ts
+@@ -1,4 +1,5 @@
+ import { z } from 'zod'
++import { lazyZodSchema } from './schema/lazy-zod-schema'
+ import { isOrcaSessionId, type OrcaSessionId } from './agent-session/identity/orca-session-address'
+ import { isStructuredAgentId } from './agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+ 
+@@ -11,209 +12,239 @@ export {
+ } from './orchestration/orchestration-runtime-capabilities'
+ export const SESSION_LINK_TURN_LIMIT = 6
+ export const SESSION_LINK_DEFAULT_TURN_LIMIT = 20
+-export const SessionLinkPolicy = z
+-  .object({ turnLimit: z.number().int().min(1).max(10000).nullable() })
+-  .strict()
++export const SessionLinkPolicy = lazyZodSchema(() =>
++  z.object({ turnLimit: z.number().int().min(1).max(10000).nullable() }).strict()
++)
+ export type SessionLinkPolicy = z.infer<typeof SessionLinkPolicy>
+ export const SESSION_LINK_MESSAGE_LIMIT = 12
+ export const SESSION_LINK_MESSAGE_BYTES = 8 * 1024
+ 
+-const identifier = z.string().min(1).max(128)
+-const sessionId = identifier.pipe(
+-  z.custom<OrcaSessionId>((value) => typeof value === 'string' && isOrcaSessionId(value))
+-)
+-export const SessionLinkRole = z.enum(['reviewer', 'implementer'])
+-export const SessionLinkParticipant = z.object({
+-  sessionId,
+-  conversationId: sessionId,
+-  name: z.string().min(1).max(256),
+-  agent: z.string().refine(isStructuredAgentId),
+-  workspaceId: z.string().min(1).max(4096),
+-  directory: z.string().min(1).max(4096),
+-  branch: z.string().max(512),
+-  task: z.string().max(2048),
+-  context: z.string().max(256),
+-  role: SessionLinkRole
+-})
+-export type SessionLinkParticipant = z.infer<typeof SessionLinkParticipant>
+-export const SessionLink = z.object({
+-  id: identifier,
+-  story: z.string().trim().min(1).max(8192),
+-  policy: SessionLinkPolicy.optional(),
+-  initialParticipantSessionIds: z.array(sessionId).min(2).optional(),
+-  participants: z
+-    .array(SessionLinkParticipant)
+-    .min(2)
+-    .refine(
+-      (items) =>
+-        new Set(items.map((p) => p.conversationId)).size === items.length &&
+-        new Set(items.map((p) => p.sessionId)).size === items.length,
+-      'Choose distinct conversations.'
+-    ),
+-  state: z.enum(['active', 'paused', 'ended']),
+-  reason: z.string().max(512),
+-  version: z.number().int().positive(),
+-  turns: z.number().int().nonnegative(),
+-  messages: z.number().int().nonnegative(),
+-  createdAt: z.number(),
+-  updatedAt: z.number()
+-})
+-export type SessionLink = z.infer<typeof SessionLink>
+-export const SessionLinkMessageKind = z.enum([
+-  'introduction',
+-  'message',
+-  'question',
+-  'checkpoint',
+-  'reply',
+-  'owner-request',
+-  'owner-note'
+-])
+-export type SessionLinkMessageKind = z.infer<typeof SessionLinkMessageKind>
+-export const SessionLinkOwnerChoices = z
+-  .array(
+-    z
+-      .object({
+-        label: z.string().trim().min(1).max(80),
+-        description: z.string().trim().max(200).optional()
+-      })
+-      .strict()
+-  )
+-  .min(2)
+-  .max(4)
+-  .refine(
+-    (choices) => new Set(choices.map((choice) => choice.label)).size === choices.length,
+-    'Owner choices must have distinct labels.'
+-  )
+-export const SessionLinkOwnerQuestionOptions = z
+-  .object({
+-    choices: SessionLinkOwnerChoices.optional(),
+-    allowOther: z.boolean().optional()
+-  })
+-  .refine(
+-    (value) => value.allowOther !== false || value.choices !== undefined,
+-    'A question without choices must allow a free-text answer.'
++const identifier = lazyZodSchema(() => z.string().min(1).max(128))
++const sessionId = lazyZodSchema(() =>
++  identifier.pipe(
++    z.custom<OrcaSessionId>((value) => typeof value === 'string' && isOrcaSessionId(value))
+   )
+-export type SessionLinkOwnerQuestionOptions = z.infer<typeof SessionLinkOwnerQuestionOptions>
+-export const SessionLinkEvent = z.object({
+-  choices: SessionLinkOwnerChoices.optional(),
+-  allowOther: z.boolean().optional(),
+-  id: identifier,
+-  linkId: identifier,
+-  actor: z.string(),
+-  recipient: sessionId.nullable(),
+-  kind: z.enum(['control', ...SessionLinkMessageKind.options]),
+-  messageId: identifier.nullable(),
+-  replyTo: identifier.nullable(),
+-  state: z.enum(['recorded', 'queued', 'dispatching', 'accepted', 'blocked', 'cancelled']),
+-  operationId: z.string(),
+-  requestId: identifier.optional(),
+-  participantSessionIds: z.array(sessionId).optional(),
+-  policy: SessionLinkPolicy.optional(),
+-  retryable: z.boolean().optional(),
+-  targetTurnId: identifier.optional(),
+-  createdAt: z.number(),
+-  detail: z.string(),
+-  body: z.string()
+-})
+-export type SessionLinkEvent = z.infer<typeof SessionLinkEvent>
+-export const SessionLinkSnapshot = z.object({
+-  link: SessionLink,
+-  events: z.array(SessionLinkEvent)
+-})
+-export type SessionLinkSnapshot = z.infer<typeof SessionLinkSnapshot>
+-
+-const groupSupport = z.literal(true).optional()
+-export const LinkListParams = z.object({ sessionId, groupSupport }).strict()
+-export const LinkShowParams = z.object({ id: identifier, groupSupport }).strict()
+-export const LinkCreateParams = z
+-  .object({
+-    id: identifier,
++)
++export const SessionLinkRole = lazyZodSchema(() => z.enum(['reviewer', 'implementer']))
++export const SessionLinkParticipant = lazyZodSchema(() =>
++  z.object({
+     sessionId,
+-    partnerSessionId: sessionId.optional(),
+-    partnerSessionIds: z.array(sessionId).min(1).optional(),
+-    groupSupport,
+-    policy: SessionLinkPolicy.optional(),
+-    story: z.string().trim().min(1).max(8192),
++    conversationId: sessionId,
++    name: z.string().min(1).max(256),
++    agent: z.string().refine(isStructuredAgentId),
++    workspaceId: z.string().min(1).max(4096),
++    directory: z.string().min(1).max(4096),
++    branch: z.string().max(512),
++    task: z.string().max(2048),
++    context: z.string().max(256),
+     role: SessionLinkRole
+   })
+-  .strict()
+-  .refine(
+-    (p) => Boolean(p.partnerSessionId) !== Boolean(p.partnerSessionIds),
+-    'Choose the partner chats.'
+-  )
+-export const LinkAddParticipantsParams = z
+-  .object({
++)
++export type SessionLinkParticipant = z.infer<typeof SessionLinkParticipant>
++export const SessionLink = lazyZodSchema(() =>
++  z.object({
+     id: identifier,
+-    operationId: identifier,
++    story: z.string().trim().min(1).max(8192),
++    policy: SessionLinkPolicy.optional(),
++    initialParticipantSessionIds: z.array(sessionId).min(2).optional(),
++    participants: z
++      .array(SessionLinkParticipant)
++      .min(2)
++      .refine(
++        (items) =>
++          new Set(items.map((p) => p.conversationId)).size === items.length &&
++          new Set(items.map((p) => p.sessionId)).size === items.length,
++        'Choose distinct conversations.'
++      ),
++    state: z.enum(['active', 'paused', 'ended']),
++    reason: z.string().max(512),
+     version: z.number().int().positive(),
+-    sessionIds: z.array(sessionId).min(1),
+-    groupSupport: z.literal(true)
++    turns: z.number().int().nonnegative(),
++    messages: z.number().int().nonnegative(),
++    createdAt: z.number(),
++    updatedAt: z.number()
+   })
+-  .strict()
+-export const LinkControlParams = z
+-  .object({
+-    id: identifier,
+-    operationId: identifier,
+-    groupSupport,
+-    action: z.enum(['pause', 'resume', 'stop', 'end']),
+-    callerOperationId: identifier.optional(),
+-    ownerMessage: z.string().trim().min(1).max(8192).optional(),
+-    summary: z.string().trim().min(1).max(2048).optional(),
+-    version: z.number().int().positive()
+-  })
+-  .strict()
+-  .refine(
+-    (value) => !value.ownerMessage || value.action === 'resume',
+-    'Owner answers require resume.'
+-  )
+-  .refine((value) => !value.summary || value.action === 'end', 'A closing summary requires end.')
+-export const LinkSetPolicyParams = z
+-  .object({
++)
++export type SessionLink = z.infer<typeof SessionLink>
++export const SessionLinkMessageKind = lazyZodSchema(() =>
++  z.enum([
++    'introduction',
++    'message',
++    'question',
++    'checkpoint',
++    'reply',
++    'owner-request',
++    'owner-note'
++  ])
++)
++export type SessionLinkMessageKind = z.infer<typeof SessionLinkMessageKind>
++export const SessionLinkOwnerChoices = lazyZodSchema(() =>
++  z
++    .array(
++      z
++        .object({
++          label: z.string().trim().min(1).max(80),
++          description: z.string().trim().max(200).optional()
++        })
++        .strict()
++    )
++    .min(2)
++    .max(4)
++    .refine(
++      (choices) => new Set(choices.map((choice) => choice.label)).size === choices.length,
++      'Owner choices must have distinct labels.'
++    )
++)
++export const SessionLinkOwnerQuestionOptions = lazyZodSchema(() =>
++  z
++    .object({
++      choices: SessionLinkOwnerChoices.optional(),
++      allowOther: z.boolean().optional()
++    })
++    .refine(
++      (value) => value.allowOther !== false || value.choices !== undefined,
++      'A question without choices must allow a free-text answer.'
++    )
++)
++export type SessionLinkOwnerQuestionOptions = z.infer<typeof SessionLinkOwnerQuestionOptions>
++export const SessionLinkEvent = lazyZodSchema(() =>
++  z.object({
++    choices: SessionLinkOwnerChoices.optional(),
++    allowOther: z.boolean().optional(),
+     id: identifier,
+-    operationId: identifier,
+-    groupSupport,
+-    version: z.number().int().positive(),
+-    policy: SessionLinkPolicy,
+-    resume: z.boolean().default(false)
++    linkId: identifier,
++    actor: z.string(),
++    recipient: sessionId.nullable(),
++    kind: z.enum(['control', ...SessionLinkMessageKind.options]),
++    messageId: identifier.nullable(),
++    replyTo: identifier.nullable(),
++    state: z.enum(['recorded', 'queued', 'dispatching', 'accepted', 'blocked', 'cancelled']),
++    operationId: z.string(),
++    requestId: identifier.optional(),
++    participantSessionIds: z.array(sessionId).optional(),
++    policy: SessionLinkPolicy.optional(),
++    retryable: z.boolean().optional(),
++    targetTurnId: identifier.optional(),
++    createdAt: z.number(),
++    detail: z.string(),
++    body: z.string()
+   })
+-  .strict()
+-export const LinkResolveParams = z
+-  .object({
+-    id: identifier,
+-    eventId: identifier,
+-    operationId: identifier,
+-    groupSupport,
+-    version: z.number().int().positive()
++)
++export type SessionLinkEvent = z.infer<typeof SessionLinkEvent>
++export const SessionLinkSnapshot = lazyZodSchema(() =>
++  z.object({
++    link: SessionLink,
++    events: z.array(SessionLinkEvent)
+   })
+-  .strict()
++)
++export type SessionLinkSnapshot = z.infer<typeof SessionLinkSnapshot>
++
++const groupSupport = lazyZodSchema(() => z.literal(true).optional())
++export const LinkListParams = lazyZodSchema(() => z.object({ sessionId, groupSupport }).strict())
++export const LinkShowParams = lazyZodSchema(() =>
++  z.object({ id: identifier, groupSupport }).strict()
++)
++export const LinkCreateParams = lazyZodSchema(() =>
++  z
++    .object({
++      id: identifier,
++      sessionId,
++      partnerSessionId: sessionId.optional(),
++      partnerSessionIds: z.array(sessionId).min(1).optional(),
++      groupSupport,
++      policy: SessionLinkPolicy.optional(),
++      story: z.string().trim().min(1).max(8192),
++      role: SessionLinkRole
++    })
++    .strict()
++    .refine(
++      (p) => Boolean(p.partnerSessionId) !== Boolean(p.partnerSessionIds),
++      'Choose the partner chats.'
++    )
++)
++export const LinkAddParticipantsParams = lazyZodSchema(() =>
++  z
++    .object({
++      id: identifier,
++      operationId: identifier,
++      version: z.number().int().positive(),
++      sessionIds: z.array(sessionId).min(1),
++      groupSupport: z.literal(true)
++    })
++    .strict()
++)
++export const LinkControlParams = lazyZodSchema(() =>
++  z
++    .object({
++      id: identifier,
++      operationId: identifier,
++      groupSupport,
++      action: z.enum(['pause', 'resume', 'stop', 'end']),
++      callerOperationId: identifier.optional(),
++      ownerMessage: z.string().trim().min(1).max(8192).optional(),
++      summary: z.string().trim().min(1).max(2048).optional(),
++      version: z.number().int().positive()
++    })
++    .strict()
++    .refine(
++      (value) => !value.ownerMessage || value.action === 'resume',
++      'Owner answers require resume.'
++    )
++    .refine((value) => !value.summary || value.action === 'end', 'A closing summary requires end.')
++)
++export const LinkSetPolicyParams = lazyZodSchema(() =>
++  z
++    .object({
++      id: identifier,
++      operationId: identifier,
++      groupSupport,
++      version: z.number().int().positive(),
++      policy: SessionLinkPolicy,
++      resume: z.boolean().default(false)
++    })
++    .strict()
++)
++export const LinkResolveParams = lazyZodSchema(() =>
++  z
++    .object({
++      id: identifier,
++      eventId: identifier,
++      operationId: identifier,
++      groupSupport,
++      version: z.number().int().positive()
++    })
++    .strict()
++)
+ export type SessionLinkDeliveryResolution = z.infer<typeof LinkResolveParams>
+ 
+-export const LinkSendParams = z
+-  .object({
+-    id: identifier,
+-    operationId: identifier,
+-    groupSupport,
+-    to: sessionId.optional(),
+-    body: z.string().trim().min(1).max(8192),
+-    kind: SessionLinkMessageKind.exclude(['introduction']),
+-    replyTo: identifier.optional(),
+-    ...SessionLinkOwnerQuestionOptions.shape
+-  })
+-  .strict()
+-  .refine(
+-    (value) => value.kind !== 'reply' || value.replyTo !== undefined,
+-    'A reply must identify the partner message.'
+-  )
+-  .refine(
+-    (value) =>
+-      value.kind === 'owner-request' ||
+-      (value.choices === undefined && value.allowOther === undefined),
+-    'Choices are only supported for owner requests.'
+-  )
+-  .refine(
+-    (value) => value.allowOther !== false || value.choices !== undefined,
+-    'A question without choices must allow a free-text answer.'
+-  )
++export const LinkSendParams = lazyZodSchema(() =>
++  z
++    .object({
++      id: identifier,
++      operationId: identifier,
++      groupSupport,
++      to: sessionId.optional(),
++      body: z.string().trim().min(1).max(8192),
++      kind: SessionLinkMessageKind.exclude(['introduction']),
++      replyTo: identifier.optional(),
++      ...SessionLinkOwnerQuestionOptions.shape
++    })
++    .strict()
++    .refine(
++      (value) => value.kind !== 'reply' || value.replyTo !== undefined,
++      'A reply must identify the partner message.'
++    )
++    .refine(
++      (value) =>
++        value.kind === 'owner-request' ||
++        (value.choices === undefined && value.allowOther === undefined),
++      'Choices are only supported for owner requests.'
++    )
++    .refine(
++      (value) => value.allowOther !== false || value.choices !== undefined,
++      'A question without choices must allow a free-text answer.'
++    )
++)
+ 
+ export function sessionLinkPeers(link: SessionLink, id: string): SessionLinkParticipant[] {
+   const own = link.participants.find((p) => p.sessionId === id)
+diff --git a/src/shared/settings/default-global-settings.ts b/src/shared/settings/default-global-settings.ts
+--- a/src/shared/settings/default-global-settings.ts
++++ b/src/shared/settings/default-global-settings.ts
+@@ -1,3 +1,4 @@
++import { DEFAULT_PROVIDER_QUOTA_SETTINGS } from './default-provider-quota-settings'
+ import type { GlobalSettings } from './global-settings-types'
+ import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
+ import type { NotificationSettings } from '../notifications/notification-settings-types'
+@@ -259,13 +260,7 @@
+     visibleTaskProvidersDefaultedForJira: true,
+     defaultRepoSelection: null,
+     defaultLinearTeamSelection: null,
+-    opencodeSessionCookie: '',
+-    opencodeWorkspaceId: '',
+-    minimaxGroupId: '',
+-    minimaxUsageModels: 'general',
+-    minimaxEndpoint: 'overseas',
+-    zcodePlanSite: 'zai',
+-    claudeOAuthUsageEnabled: true,
++    ...DEFAULT_PROVIDER_QUOTA_SETTINGS,
+     agentCmdOverrides: {},
+     // Arguments hold only the user's own text; the permission flag comes from the choice below.
+     agentDefaultArgs: {},
+diff --git a/src/shared/settings/default-provider-quota-settings.ts b/src/shared/settings/default-provider-quota-settings.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..bc448826e07c4b294d98c92f755cac2b650ec411
+--- /dev/null
++++ b/src/shared/settings/default-provider-quota-settings.ts
+@@ -0,0 +1,20 @@
++import type { GlobalSettings } from './global-settings-types'
++
++export const DEFAULT_PROVIDER_QUOTA_SETTINGS = {
++  opencodeSessionCookie: '',
++  opencodeWorkspaceId: '',
++  minimaxGroupId: '',
++  minimaxUsageModels: 'general',
++  minimaxEndpoint: 'overseas',
++  zcodePlanSite: 'zai',
++  claudeOAuthUsageEnabled: true
++} satisfies Pick<
++  GlobalSettings,
++  | 'opencodeSessionCookie'
++  | 'opencodeWorkspaceId'
++  | 'minimaxGroupId'
++  | 'minimaxUsageModels'
++  | 'minimaxEndpoint'
++  | 'zcodePlanSite'
++  | 'claudeOAuthUsageEnabled'
++>
+diff --git a/src/shared/settings/global-settings-base.ts b/src/shared/settings/global-settings-base.ts
+index d7ec8e2a1b978759de10516973750eba95a4ebca..a46601ed738b8e100f213b71db70d4ebafe89a4e 100644
+--- a/src/shared/settings/global-settings-base.ts
++++ b/src/shared/settings/global-settings-base.ts
+@@ -1,3 +1,4 @@
++import type { ZcodePlanSite } from '../agent-accounts/usage-credentials/zcode-plan-sites'
+ import type { WorkspaceChatHistorySettings } from './workspace-chat-history-settings'
+ import type { WorkerRoleSettings } from '../orchestration-worker-roles'
+ import type { AntigravityChatAuthSettings } from '../agent-accounts/antigravity/antigravity-chat-auth-config'
+@@ -95,4 +96,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
+   NewTabMenuSettings &
+   UiLanguageSettings &
+   ChatDeleteSettings &
+-  FloatingWorkspaceRolloutSettings
++  FloatingWorkspaceRolloutSettings & {
++    /** GLM Coding Plan site whose API key is saved in AI Provider Accounts; defaults to the international Z.AI console. */
++    zcodePlanSite?: ZcodePlanSite
++  }
+diff --git a/src/shared/settings/global-settings-types.ts b/src/shared/settings/global-settings-types.ts
+index 544c8214841e2e9a4e1dbd9bbb21c4cb50a506d5..874276c05f01a38f3e6c99b36237a554e165676c 100644
+--- a/src/shared/settings/global-settings-types.ts
++++ b/src/shared/settings/global-settings-types.ts
+@@ -29,7 +29,6 @@ import type { NotificationSettings } from '../notifications/notification-setting
+ import type { CtrlTabOrderMode } from '../workspace-layout/tab-groups/tab-types'
+ import type { TerminalQuickCommand } from '../terminal/quick-commands/terminal-quick-command-types'
+ import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
+-import type { ZcodePlanSite } from '../agent-accounts/usage-credentials/zcode-plan-sites'
+ import type {
+   AgentDashboardMode,
+   BranchPrefixStrategy,
+@@ -366,8 +365,6 @@ export type GlobalSettings = GlobalSettingsBase & {
+   minimaxUsageModels: string
+   /** MiniMax account region; defaults to overseas for existing users. */
+   minimaxEndpoint: MiniMaxEndpoint
+-  /** GLM Coding Plan site whose API key is saved in AI Provider Accounts; defaults to the international Z.AI console. */
+-  zcodePlanSite?: ZcodePlanSite
+   /** Poll Claude usage with existing CLI credentials. Off uses live terminal readings only. */
+   claudeOAuthUsageEnabled: boolean
+   /** Opt-in background Antigravity usage checks via `agy -p /usage`; off by default per Antigravity team's guidance. */
