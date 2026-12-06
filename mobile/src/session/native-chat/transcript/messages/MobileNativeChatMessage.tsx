@@ -24,6 +24,8 @@ import { mobileNativeChatBotCardRow } from '../bot-cards/mobile-native-chat-bot-
 import { useMobileFoldedIntoBotRequest } from '../bot-cards/mobile-bot-request-folded-mail'
 import { MobileNativeChatTookOverRow } from '../MobileNativeChatBotRowNotes'
 import { MobileNativeChatPullRequestEventLine } from './MobileNativeChatPullRequestEventLine'
+import { MobileNativeChatBrowserCompletionRow } from './MobileNativeChatBrowserCompletionRow'
+import { CODEX_BROWSER_COMPLETION_PRESENTATION } from '../../../../../../src/shared/agent-session/journal/codex-browser-completion'
 import { mobileNativeChatBotItemRow } from './MobileNativeChatBotItemNoteRow'
 import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../../../../src/shared/native-chat/transcript/notices/native-chat-pull-request-event'
 import { MobileNativeChatRowOverlaysContext } from '../message-actions/mobile-native-chat-row-overlays'
@@ -110,19 +112,23 @@ function MobileNativeChatMessageImpl({
   )
   // Task rows replace their plain-text twins, which the host writes for readers without task blocks.
   const { backgroundTasks } = deriveNativeChatRowContent(message.blocks)
-  const drawnProse = isReasoning
-    ? []
-    : withoutSubagentGroupTwins(
-        backgroundTasks.length > 0 ? withoutBackgroundTaskRows(prose) : prose
-      )
   const isSystem = message.role === 'system'
+  const ownProse = backgroundTasks.length > 0 ? withoutBackgroundTaskRows(prose) : prose
+  const drawnProse = isReasoning || (isSystem && workRun) ? [] : withoutSubagentGroupTwins(ownProse)
+  const [firstProse] = ownProse
+  const browserCompletion =
+    isSystem &&
+    firstProse?.type === 'text' &&
+    firstProse.presentation === CODEX_BROWSER_COMPLETION_PRESENTATION
+      ? firstProse
+      : undefined
   const pullRequestEvent = isSystem
     ? drawnProse.find(
         (block): block is Chat.NativeChatTextBlock =>
           Chat.isTextBlock(block) && block.presentation === PULL_REQUEST_EVENT_PRESENTATION
       )
     : undefined
-  const showToolRun = tools.length > 0
+  const showToolRun = tools.length > 0 || workRun !== undefined
   const askPending = structuredActivityUi
     ? selectActiveToolCall(unansweredAsks, { activeTurnIsWorking }) !== null
     : unansweredAsks.length > 0
@@ -155,6 +161,7 @@ function MobileNativeChatMessageImpl({
       workedSeconds={turnStatus.workedSeconds}
       verdict={turnStatus.verdict}
       expanded={turnExpanded ?? false}
+      fontScale={fontScale}
       onToggleExpanded={turnKey && onToggleTurn ? () => onToggleTurn(turnKey) : undefined}
     />
   ) : null
@@ -293,7 +300,13 @@ function MobileNativeChatMessageImpl({
                   fontScale={fontScale}
                   onLongPress={onLongPress}
                 />
-              ) : isSystem ? (
+              ) : browserCompletion ? (
+                <MobileNativeChatBrowserCompletionRow
+                  title={browserCompletion.text}
+                  timestamp={message.timestamp}
+                  fontScale={fontScale}
+                />
+              ) : isSystem && !workRun ? (
                 <MobileNativeChatNoticeRow
                   blocks={drawnProse}
                   fontScale={fontScale}
@@ -303,19 +316,17 @@ function MobileNativeChatMessageImpl({
                 />
               ) : null}
               {isUser ? (
-                <>
-                  {proseRows(drawnProse.filter(Chat.isImageRefBlock))}
-                  <MobileNativeChatUserMessageFold
-                    text={deriveNativeChatRowContent(message.blocks).markdown}
-                    fontScale={fontScale}
-                    open={userMessageOpen === true}
-                    onToggle={() => onToggleUserMessage?.(message.id)}
-                    recovery={recovery}
-                    status={showFull}
-                  >
-                    {proseRows(drawnProse.filter((block) => !Chat.isImageRefBlock(block)))}
-                  </MobileNativeChatUserMessageFold>
-                </>
+                <MobileNativeChatUserMessageFold
+                  attachments={proseRows(drawnProse.filter(Chat.isImageRefBlock))}
+                  text={deriveNativeChatRowContent(message.blocks).markdown}
+                  fontScale={fontScale}
+                  open={userMessageOpen === true}
+                  onToggle={() => onToggleUserMessage?.(message.id)}
+                  recovery={recovery}
+                  status={showFull}
+                >
+                  {proseRows(drawnProse.filter((block) => !Chat.isImageRefBlock(block)))}
+                </MobileNativeChatUserMessageFold>
               ) : (
                 <MobileNativeChatAnswerProse
                   rowKey={message.id}
