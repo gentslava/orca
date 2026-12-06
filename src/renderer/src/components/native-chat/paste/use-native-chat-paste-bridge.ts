@@ -26,7 +26,7 @@ function canPasteIntoAnswerInput(input: HTMLInputElement | HTMLTextAreaElement):
   return input.isConnected && !input.disabled && !input.closest('[hidden], [inert]')
 }
 
-/** Text-only on purpose: an answer input takes no image attachments. */
+/** Text only: the menu paste of a focused answer goes native instead, so its files attach there. */
 function pasteClipboardTextInto(
   input: HTMLInputElement | HTMLTextAreaElement,
   stillTarget: () => boolean
@@ -165,10 +165,16 @@ export function useNativeChatPasteBridge({
         return
       }
       const answerInput = questionAnswerInputRef?.current
-      // A focused answer owns paste even while a queued-message editor is open.
+      // A focused answer owns paste even while a queued-message editor is open; native, so it takes files.
       if (answerInput && activeElement === answerInput) {
         event.preventDefault()
-        pasteClipboardTextInto(answerInput, () => questionAnswerInputRef?.current === answerInput)
+        if (isWebClientLocation()) {
+          pasteClipboardTextInto(answerInput, () => questionAnswerInputRef?.current === answerInput)
+        } else {
+          window.api.ui.performNativePaste({
+            mode: event.detail === 'paste-and-match-style' ? 'paste-and-match-style' : 'paste'
+          })
+        }
         return
       }
       if (
