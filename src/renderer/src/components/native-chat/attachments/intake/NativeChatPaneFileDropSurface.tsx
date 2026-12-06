@@ -10,7 +10,10 @@ import {
 import { Paperclip } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { toast } from 'sonner'
-import { createOsFileDropSequence, useOsFileDropOwner } from '@/hooks/use-os-file-drop-owner'
+import {
+  createOsFileDropSequence,
+  useOsFileDropOwner
+} from '@/lib/files/drop/use-os-file-drop-owner'
 import { getNativeFileDropRejectionMessage } from '@/lib/files/drop/native-file-drop-rejection-message'
 import {
   makeNativeChatPaneFileDropHandlers,
@@ -30,10 +33,26 @@ type RegisterPaneDropClaim = ((registration: NativeChatPaneDropRegistration) => 
 }
 
 const NativeChatPaneFileDropContext = createContext<RegisterPaneDropClaim | null>(null)
+const NativeChatPaneFileDropEnabledContext = createContext(true)
+
+export function NativeChatPaneFileDropScope({
+  enabled,
+  children,
+  ...props
+}: React.ComponentProps<'div'> & {
+  enabled: boolean
+}): React.JSX.Element {
+  return (
+    <NativeChatPaneFileDropEnabledContext.Provider value={enabled}>
+      <div {...props}>{children}</div>
+    </NativeChatPaneFileDropEnabledContext.Provider>
+  )
+}
 
 /** Publish the composer’s claim so the whole pane accepts its file drops. */
 export function useNativeChatPaneFileDropClaim(claim: NativeChatPaneDropClaim): void {
   const register = useContext(NativeChatPaneFileDropContext)
+  const enabled = useContext(NativeChatPaneFileDropEnabledContext)
   const claimRef = useRef(claim)
   useLayoutEffect(() => {
     claimRef.current = claim
@@ -49,7 +68,10 @@ export function useNativeChatPaneFileDropClaim(claim: NativeChatPaneDropClaim): 
     [destinationKey, focusScopeKey]
   )
   // A guard transition ends the current hover before the next paint.
-  useLayoutEffect(() => register?.(registration), [register, registration])
+  useLayoutEffect(
+    () => (enabled ? register?.(registration) : undefined),
+    [enabled, register, registration]
+  )
 }
 
 export function NativeChatPaneFileDropSurface({
@@ -95,6 +117,8 @@ export function NativeChatPaneFileDropSurface({
       return Boolean(claim && !claim.disabled)
     },
     captureDestination: (event) => claimForTarget(event.target)?.captureExternalDrop(),
+    // An accepted drop belongs to the composer captured at drop time, which settles or reports it even if this pane is gone.
+    isDestinationLive: ({ destination }) => destination !== undefined,
     onDrop: async (prepared, { destination }) => {
       setIsDragActive(false)
       for (const failure of prepared.failures) {

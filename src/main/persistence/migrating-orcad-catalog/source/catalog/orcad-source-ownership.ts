@@ -1,12 +1,15 @@
 // Export and subtraction must share repo/folder host attribution or migrated rows can remain behind.
-import { getRepoExecutionHostId, parseExecutionHostId } from '../../../../../shared/execution-host'
+import {
+  getRepoExecutionHostId,
+  parseExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
 import {
   resolveFolderWorkspaceHost,
   type FolderWorkspaceHostState
 } from '../../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
-import type { ProjectGroup } from '../../../../../shared/project-group-types'
-import type { Repo } from '../../../../../shared/repo-types'
+import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
+import type { Repo } from '../../../../../shared/repository/repo-types'
 
 export function repoBelongsToOrcadSource(repo: Repo, targetId: string): boolean {
   if (repo.connectionId === targetId) {
@@ -25,6 +28,19 @@ export function projectGroupBelongsToOrcadSource(
   }
   const host = parseExecutionHostId(group.executionHostId)
   return host?.kind === 'ssh' && host.targetId === targetId
+}
+
+/** One row's possible source owners (the predicate `orcadSourceFolderWorkspaceIds` applies per target). */
+export function orcadSourceTargetIdsForFolder(
+  state: FolderWorkspaceHostState,
+  workspace: FolderWorkspace,
+  groupConnection: string | null | undefined
+): (string | null)[] {
+  const host = resolveFolderWorkspaceHost(state, workspace.id)
+  return [
+    workspace.connectionId ?? groupConnection ?? null,
+    host.kind === 'ssh' ? host.targetId : null
+  ]
 }
 
 /** Resolve inferred folder ownership before removing repos. */

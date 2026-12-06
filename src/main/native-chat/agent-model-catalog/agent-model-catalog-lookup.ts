@@ -38,6 +38,7 @@ export function createAgentModelCatalogLookup(
         inSessionWorkspace: params.inSessionWorkspace,
         legacy: params.legacy,
         passive,
+        requireConfiguredDefault: params.requireConfiguredDefault,
         bindingKey,
         identity
       }
@@ -54,6 +55,9 @@ export function createAgentModelCatalogLookup(
         return undefined
       }
       const refresh = refreshes.join(found.key, found.launch)
+      if (params.relist && !params.savedOnly) {
+        refresh.relist()
+      }
       refresh.hold(operation)
       refresh.want(
         usesModelSpecificAcpEfforts(params.agent)

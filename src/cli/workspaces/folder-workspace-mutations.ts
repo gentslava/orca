@@ -1,27 +1,31 @@
-import type { RuntimeStatus } from '../../shared/runtime-session-contracts'
+import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type {
   RuntimeWorktreeRecord,
   RuntimeWorktreeRemoveResult,
   RuntimeWorktreeSetResult
-} from '../../shared/runtime-worktree-contracts'
+} from '../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { FolderWorkspace } from '../../shared/folder-workspaces/folder-workspace-types'
 import {
   FOLDER_WORKSPACE_UNIQUE_ID_MUTATION_RUNTIME_CAPABILITY,
   PROJECT_GROUP_FOLDER_ARCHIVE_RUNTIME_CAPABILITY
-} from '../../shared/worktree-runtime-capabilities'
+} from '../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import {
   worktreeRemovalReplyTimeoutMs,
   type ArchiveHookOverride
 } from '../../shared/worktree/removal/archive-hook-removal-gate'
-import { folderIdOfSelector, folderWorkspaceKey } from '../../shared/workspace-scope'
+import {
+  folderIdOfSelector,
+  folderWorkspaceKey
+} from '../../shared/workspace/identity/workspace-scope'
 import { formatWorktreeShow } from './workspace-format'
 import { printHookWarning } from './worktree-removal-warnings'
 import { printResult } from '../output/command-result-output'
 import { getOptionalStringFlag, getOptionalStringFlagAllowingEmpty } from '../arguments/flags'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
-import type { RuntimeRpcSuccess } from '../../shared/runtime-rpc-envelope'
+import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { getWorktreeReadFlags } from './worktree-unread-flag'
+import { refuseRemovalFromOwnTerminal } from './worktree-removal-caller-terminal-refusal'
 
 type Flags = Map<string, string | boolean>
 
@@ -98,7 +102,14 @@ async function setFolderWorkspace(
       `does not apply to a folder workspace. Link it with orca reference add <url> --worktree ${key}.`
     ])
   ])
-  const displayName = getOptionalStringFlag(flags, 'display-name')
+  const displayName = getOptionalStringFlagAllowingEmpty(flags, 'display-name')
+  // A folder workspace has no automatic name, so a blank name would be a silent no-op.
+  if (displayName !== undefined && displayName.trim() === '') {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      '--display-name cannot be blank for a folder workspace: it has no automatic name to return to. Pass the name to show.'
+    )
+  }
   const comment = getOptionalStringFlagAllowingEmpty(flags, 'comment')
   const workspaceStatus = getOptionalStringFlag(flags, 'workspace-status')
   const { isUnread } = getWorktreeReadFlags(flags)
@@ -166,6 +177,7 @@ async function removeFolderWorkspace(
       )
     }
   }
+  await refuseRemovalFromOwnTerminal(client, { id: folderWorkspaceKey(folderId) })
   const removal = await client.call<{
     deleted: boolean
     archiveHookOverride?: ArchiveHookOverride
