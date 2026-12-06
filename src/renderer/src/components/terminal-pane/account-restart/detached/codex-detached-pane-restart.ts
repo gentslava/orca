@@ -1,16 +1,12 @@
 /** Execute accepted Codex/Claude account restarts for unmounted local panes so input cannot stay blocked until reveal. */
-import {
-  isTerminalLeafId,
-  makePaneKey
-} from '../../../../../../shared/workspace-layout/stable-pane-id'
+import { isTerminalLeafId } from '../../../../../../shared/workspace-layout/stable-pane-id'
 import { useAppStore } from '@/store/index'
 import { singlePaneLayoutSnapshot } from '@/store/terminals/layout/terminal-single-pane-layout'
 import { hasRegisteredRuntimeTerminalTab } from '@/runtime/hosted-terminals/mounted-surfaces/mounted-terminal-tab-registry'
 import {
-  buildCodexAccountRestartStartup,
+  buildFreshAccountRestartStartup,
   buildPaneAccountRestartStartup
 } from '@/lib/agent-session/accounts/agent-account-restart-startup'
-import { isClaudePaneMidTurn } from '@/lib/agent-session/accounts/claude/claude-session-account-move'
 import { isForeignMachineCodexPtyId } from '@/lib/agent-session/accounts/codex-pane-selection-lane'
 import { getLocalProjectExecutionRuntimeContext } from '@/runtime/hosts/preflight/local-preflight-context'
 import {
@@ -22,11 +18,8 @@ import { ptyDataHandlers } from '../../pty-transport/shutdown/pty-shutdown-data-
 import { collectLeafIds } from '../../../../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
 import { buildPaneIdentityEnv, getWorkspacePath } from './detached-pane-restart-spawn-context'
 import { restartPaneOwner } from '../pane-ownership/codex-restart-main-pane'
-import {
-  hasFreeDetachedRestartSlot,
-  holdDetachedRestartSlot,
-  resetDetachedRestartSlotsForTests
-} from './detached-pane-restart-slots'
+import { hasFreeDetachedRestartSlot, holdDetachedRestartSlot } from './detached-pane-restart-slots'
+import { restartsDetachedPaneInMain } from './detached-pane-restart-through-main'
 import {
   killReplacedCodexPanePty,
   reapUnboundCodexPty,
@@ -36,13 +29,9 @@ import type { TerminalLayoutSnapshot } from '../../../../../../shared/workspace-
 import type { LocatedCodexPane } from './located-codex-pane'
 import type { AppState } from '@/store/types'
 import type { AccountRestartAgent } from '@/store/terminals/terminal-contracts'
+import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 
 const inFlightPtyIds = new Set<string>()
-
-export function resetDetachedCodexPaneRestartClaimsForTests(): void {
-  inFlightPtyIds.clear()
-  resetDetachedRestartSlotsForTests()
-}
 
 export async function sweepUnclaimedCodexPaneRestarts(onSettled?: () => void): Promise<void> {
   const restarts: Promise<void>[] = []
@@ -82,14 +71,6 @@ async function restartUnclaimedPane(ptyId: string, onSettled?: () => void): Prom
     if (hasRegisteredRuntimeTerminalTab(located.tab.id, located.worktreeId)) {
       return
     }
-    // Why: a Claude restart waits out the turn; the scheduler re-sweeps on status changes.
-    if (
-      state.pendingPaneAccountRestarts[ptyId] === 'claude' &&
-      located.leafId &&
-      isClaudePaneMidTurn(state, makePaneKey(located.tab.id, located.leafId))
-    ) {
-      return
-    }
     const agent = useAppStore.getState().consumePendingPaneAccountRestart(ptyId)
     if (!agent) {
       return
@@ -121,7 +102,7 @@ async function restartUnclaimedPane(ptyId: string, onSettled?: () => void): Prom
 }
 
 function locateCodexPane(state: AppState, ptyId: string): LocatedCodexPane | null {
-  for (const [worktreeId, tabs] of Object.entries(state.tabsByWorktree)) {
+  for (const [worktreeId, tabs] of ownWorkspaceEntries(state.tabsByWorktree)) {
     for (const tab of tabs) {
       if (tab.ptyId !== ptyId && !(state.ptyIdsByTabId[tab.id] ?? []).includes(ptyId)) {
         continue
@@ -149,8 +130,8 @@ async function executeDetachedCodexPaneRestart(
 ): Promise<void> {
   const state = useAppStore.getState()
   if (!located.leafId) {
-    // Why: Claude cannot resume without a leaf's session, and a fresh Claude would lose the conversation.
-    if (agent === 'claude') {
+    // Why: Claude and agy cannot resume without a leaf's session, and a fresh one would lose the conversation.
+    if (agent !== 'codex') {
       return
     }
     // Without a usable layout leaf, stop the old PTY and let the next mount run Codex startup.
@@ -158,7 +139,7 @@ async function executeDetachedCodexPaneRestart(
       reopenCurrentCodexRestartPrompt(located, ptyId)
       return
     }
-    const startup = buildCodexAccountRestartStartup({
+    const startup = buildFreshAccountRestartStartup('codex', {
       worktreeId: located.worktreeId,
       shellOverride: located.tab.shellOverride
     })
@@ -206,6 +187,14 @@ async function executeDetachedCodexPaneRestart(
   if (paneOwner === 'missing') {
     // A pane main's layout lacks has no tab to start into; a graft would invent one (L197).
     reopenCurrentCodexRestartPrompt(located, ptyId)
+    return
+  }
+  // A pane main starts restarts in main, as its mounted Restart does; the window spawns none.
+  const reopen = () => reopenCurrentCodexRestartPrompt(located, ptyId)
+  if (
+    paneOwner === 'held' &&
+    (await restartsDetachedPaneInMain(currentState, tab, leafId, ptyId, reopen))
+  ) {
     return
   }
 

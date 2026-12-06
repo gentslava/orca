@@ -7,7 +7,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '../../../store/index'
-import { normalizeUsagePercentageDisplay } from '../../../../../shared/usage-percentage-display'
+import { normalizeUsagePercentageDisplay } from '../../../../../shared/agent-usage/display/usage-percentage-display'
 
 export function AccountSwitchList({
   heading,
@@ -26,13 +26,10 @@ export function AccountSwitchList({
         <span className="flex items-center gap-2">
           <span className="min-w-0 flex-1 truncate">{heading}</span>
           <span className="flex shrink-0 items-end gap-1 text-right">
-            <span className="min-w-8 whitespace-nowrap">
+            <span className="min-w-9 whitespace-nowrap">
               {display === 'used'
                 ? t('auto.components.status.bar.AccountSwitchList.used', 'Used')
                 : t('auto.components.status.bar.AccountSwitchList.left', 'Left')}
-            </span>
-            <span className="w-11 shrink-0 whitespace-normal break-all">
-              {t('auto.components.status.bar.AccountSwitchList.reset', 'Reset')}
             </span>
           </span>
         </span>
