@@ -109,7 +109,8 @@ const orchestration = lazyZodSchema(() =>
           })
         )
         .nullable()
-        .optional()
+        .optional(),
+      itemOwner: z.object({ botId: salvaged, name: salvaged }).nullable().optional()
     }),
     z.object({
       message: z.literal('task'),
@@ -121,6 +122,7 @@ const orchestration = lazyZodSchema(() =>
 )
 const messageSource = lazyZodSchema(() =>
   z.object({
+    link: z.object({ id: salvaged, title: salvaged, eventId: salvaged }).nullable().optional(),
     kind: salvaged,
     senders: z.array(sender.nullable()).nullable().optional(),
     orchestration: orchestration.nullable().optional()
@@ -143,6 +145,7 @@ const block = lazyZodSchema(() =>
         .object({ operationId: z.string(), afterFence: z.number(), clearedAt: z.number() })
         .optional(),
       failure: storedFailureFact.optional(),
+      liveRetryShown: z.literal(true).optional(),
       orcaStop: z.object({ cause: z.string(), turnItemId: text }).optional(),
       usageLimitTurnItemId: text,
       ...storedBotStatusNotes,
@@ -152,6 +155,20 @@ const block = lazyZodSchema(() =>
           sessionId: z.string(),
           sourceForked: z.literal(true).optional(),
           sourceMissing: z.literal(true).optional()
+        })
+        .optional(),
+      harnessSwitch: z
+        .object({
+          fromAgent: z.string(),
+          toAgent: z.string(),
+          toModel: z.string().optional()
+        })
+        .optional(),
+      compaction: z
+        .object({
+          tokensBefore: z.number().optional(),
+          tokensAfter: z.number().optional(),
+          idle: z.literal(true).optional()
         })
         .optional()
     }),
@@ -225,7 +242,8 @@ export const storedMessageBody = lazyZodSchema(() =>
     triggeredBy: z
       .object({ source: z.string(), event: text, actor: text, actorId: text, place: text })
       .optional(),
-    automationRun: storedAutomationRun.optional()
+    automationRun: storedAutomationRun.optional(),
+    itemOwner: z.object({ botId: salvaged, name: salvaged }).nullable().optional()
   })
 )
 

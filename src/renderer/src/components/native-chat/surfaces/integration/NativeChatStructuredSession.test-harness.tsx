@@ -230,6 +230,7 @@ export function createStructuredSessionMocks() {
               pending: () => null,
               queuePending: null,
               steerHead: mocks.queuedSteerHead,
+              steerLast: () => false,
               isWorking: mocks.isWorking
             },
             threadGoal: mocks.threadGoal,
@@ -305,7 +306,8 @@ export function createStructuredSessionMocks() {
       useNativeChatTabOwnerWorktreeId: () => mocks.ownerWorktreeId
     }),
     useNativeChatFileLinkClick: () => ({
-      useNativeChatFileLinkClick: (context: unknown) => (context ? mocks.fileLinkClick : undefined)
+      useNativeChatFileLinkClick: (context: unknown) => (context ? mocks.fileLinkClick : undefined),
+      useNativeChatExplicitFileOpener: () => undefined
     }),
     nativeChatMessageList: () => ({
       NativeChatMessageList: (props: typeof mocks.messageListProps) => {
@@ -315,6 +317,7 @@ export function createStructuredSessionMocks() {
           revealLatest: mocks.revealLatest,
           readerAtEnd: () => true,
           revealFindMatch: () => {},
+          revealFindRow: () => {},
           messageCopyText: () => null
         }))
         return <DeliveryNoticesMock notices={props?.deliveryNotices} />

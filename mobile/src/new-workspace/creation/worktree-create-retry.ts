@@ -1,8 +1,9 @@
 import type { SetupTrustMismatch } from '../../../../src/shared/worktree/create-types'
 import { readSetupTrustMismatch } from './created-worktree-setup-review'
 import { EMPTY_ORCA_HOOK_CONTENT_HASH } from '../../../../src/shared/hashing/orca-hook-content-hash'
-import { translate, type Translate } from '../../i18n/mobile-i18n'
+import { translate } from '../../i18n/mobile-i18n'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
+import type { AgentLaunchPrompt } from '../../../../src/shared/agent-launch/contracts/agent-launch-intent'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { RpcResponse } from '../../transport/rpc/rpc-wire-types'
 import {
@@ -24,6 +25,7 @@ import {
 } from '../../session/agent-launch/agent-launch-request'
 import { isAgentLaunchReplayUnsupportedRefusal } from '../../../../src/shared/agent-launch/contracts/agent-launch-replay-refusal'
 import { structuredSessionOperationId } from '../../session/native-chat/agent-session/structured-session-operation-id'
+import { hostCreateCapacityMessage } from './runtime/new-workspace-create-copy'
 import { WORKTREE_CREATE_TIMEOUT_MS } from './workspace-create-timeout'
 import type { WorkspaceCreateParams } from './workspace-create-params'
 import type {
@@ -35,21 +37,19 @@ import {
   type AmbiguousDeliveryReplay
 } from './replay-on-ambiguous-delivery'
 
-// Branches and remote PRs outlive worktrees and escape local preflight dedupe; retry host collision errors with numeric suffixes.
-function branchChoiceHostOutdatedMessage(t: Translate = translate): string {
-  return t(
-    'workspace.branchChoice.hostUpdateRequired',
-    'Update Orca on the workspace host to reuse a branch or explicitly create a separate branch.'
-  )
-}
+/** The create's error when the workspace's host can't take a branch choice: a code, which the form shows as the update notice. */
+export const BRANCH_CHOICE_NEEDS_NEWER_HOST = 'branch_choice_needs_newer_host'
 
-/** The create was refused because the workspace's host can't take a branch choice; the form shows the update notice. */
-export function branchChoiceNeedsNewerHost(message: string, t: Translate): boolean {
-  return message === branchChoiceHostOutdatedMessage(t)
-}
+// Branches and remote PRs outlive worktrees and escape local preflight dedupe; retry host collision errors with numeric suffixes.
 
 export type WorktreeCreateResult =
-  | { worktreeId: string; name: string; warning?: string; setupTrustMismatch?: SetupTrustMismatch }
+  | {
+      worktreeId: string
+      name: string
+      structuredTabId?: string
+      warning?: string
+      setupTrustMismatch?: SetupTrustMismatch
+    }
   /** `replayed`: the refusal answered a resend after a lost reply, so the first send may have created it. */
   | { error: string; replayed?: true }
 
@@ -99,7 +99,7 @@ export async function createWorktreeWithNameRetry(
     if (attempt === 0 && candidateParams.branchIntent) {
       if ((await args.branchIntentSupported) !== true) {
         return {
-          error: branchChoiceHostOutdatedMessage()
+          error: BRANCH_CHOICE_NEEDS_NEWER_HOST
         }
       }
     }
@@ -111,6 +111,7 @@ export async function createWorktreeWithNameRetry(
     const sent = await sendWorktreeCreateResilient(
       client,
       launch?.agent ?? null,
+      launch?.prompt,
       launchOperationId,
       params,
       worktreeCreateIdempotency
@@ -130,6 +131,7 @@ export async function createWorktreeWithNameRetry(
       const fallback = await sendWorktreeCreateResilient(
         client,
         null,
+        undefined,
         null,
         params,
         worktreeCreateIdempotency
@@ -141,9 +143,14 @@ export async function createWorktreeWithNameRetry(
     if (response.ok) {
       const created = readCreateResult(response, launch)
       if (created) {
+        const fallbackName =
+          typeof candidateParams.displayName === 'string' && candidateParams.displayName.trim()
+            ? candidateParams.displayName
+            : candidateName
         return {
           worktreeId: created.worktreeId,
-          name: created.displayName?.trim() ? created.displayName : candidateName,
+          name: created.displayName?.trim() ? created.displayName : fallbackName,
+          ...(created.structuredTabId ? { structuredTabId: created.structuredTabId } : {}),
           ...(created.warning ? { warning: created.warning } : {}),
           ...(created.setupTrustMismatch ? { setupTrustMismatch: created.setupTrustMismatch } : {})
         }
@@ -153,6 +160,11 @@ export async function createWorktreeWithNameRetry(
     }
     lastError = response.error.message
     lastReplayed = replayed
+    // The host's capacity text is English-only; replayed still marks an earlier send as uncertain.
+    if (response.error.code === 'mutation_ledger_full') {
+      lastError = hostCreateCapacityMessage()
+      break
+    }
     // A replayed refusal may follow a create whose reply was lost; another name could be a second worktree.
     if (
       replayed ||
@@ -174,22 +186,28 @@ export async function createWorktreeWithNameRetry(
 async function resolveAgentLaunchRoute(
   launch: WorktreeCreateAgentLaunch | undefined,
   approvedSetupHash: string | undefined
-): Promise<{ agent: TuiAgent; replay: boolean } | null> {
+): Promise<{ agent: TuiAgent; replay: boolean; prompt?: AgentLaunchPrompt } | null> {
   if (!launch) {
     return null
   }
   const support = await launch.supported
   // A host whose launch receipt can't report skipped setup would drop approved setup silently; worktree.create reports it.
   // An empty pin can only skip setup nobody saw, so it keeps agent.launch.
+  // Older hosts without draft-prompt support drop unsent drafts on terminal outcomes, so retain worktree.create there.
   if (
     !support ||
+    (launch.prompt?.delivery === 'draft' && !support.supportsDraftPrompt) ||
     (approvedSetupHash &&
       approvedSetupHash !== EMPTY_ORCA_HOOK_CONTENT_HASH &&
       !support.reportsSetupTrustMismatch)
   ) {
     return null
   }
-  return { agent: launch.agent, replay: support.replay }
+  return {
+    agent: launch.agent,
+    replay: support.replay,
+    ...(launch.prompt ? { prompt: launch.prompt } : {})
+  }
 }
 
 // Launch lacks display name; use the candidate until the host resolves it, preserving warnings from either route.
@@ -199,6 +217,7 @@ function readCreateResult(
 ): {
   worktreeId: string
   displayName?: string
+  structuredTabId?: string
   warning?: string
   setupTrustMismatch?: SetupTrustMismatch
 } | null {
@@ -231,6 +250,7 @@ function readCreateResult(
 function sendWorktreeCreateResilient(
   client: RpcClient,
   launchAgent: TuiAgent | null,
+  launchPrompt: AgentLaunchPrompt | undefined,
   launchOperationId: string | null,
   params: WorkspaceCreateParams,
   worktreeCreateIdempotency: WorktreeCreateIdempotencySupport | false
@@ -251,14 +271,14 @@ function sendWorktreeCreateResilient(
           ? agentLaunchReplayRun.request(
               client,
               {
-                ...agentLaunchCreateParams(launchAgent, params),
+                ...agentLaunchCreateParams(launchAgent, params, null, launchPrompt),
                 operationId: launchOperationId
               },
               { timeoutMs: WORKTREE_CREATE_TIMEOUT_MS }
             )
           : agentLaunchRun.request(
               client,
-              agentLaunchCreateParams(launchAgent, params, launchOperationId),
+              agentLaunchCreateParams(launchAgent, params, launchOperationId, launchPrompt),
               { timeoutMs: WORKTREE_CREATE_TIMEOUT_MS }
             )
         : worktreeCreateRun.request(client, params, {
