@@ -61,6 +61,7 @@ function uiForCaller(
 export const CLIENT_UI_METHODS = [
   defineMethod({
     name: 'ui.recordProjectOpen',
+    share: 'not-shared',
     permission: 'workspace',
     params: RecordProjectOpenParams,
     handler: (params, context) => {
@@ -70,6 +71,7 @@ export const CLIENT_UI_METHODS = [
   }),
   defineMethod({
     name: 'ui.setProjectPinned',
+    share: 'not-shared',
     permission: 'workspace',
     params: SetProjectPinnedParams,
     handler: (params, context) => {
@@ -79,6 +81,7 @@ export const CLIENT_UI_METHODS = [
   }),
   defineMethod({
     name: 'ui.setConversationPreference',
+    share: 'not-shared',
     permission: 'workspace',
     params: SetConversationPreferenceParams,
     handler: (params, { runtime }) => ({
