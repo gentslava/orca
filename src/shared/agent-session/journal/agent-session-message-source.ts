@@ -13,6 +13,7 @@ import {
   salvagingArray
 } from '../../validation/zod-salvage'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import { botItemOwnerSchema, type BotItemOwner } from '../../bots/bot-item-owner'
 
 /** Resolve senders through the storing host's orchestration mailbox address (dispatch:<id> for federation), never a pane key. */
 export type AgentMessageSender = Readonly<{
@@ -55,6 +56,8 @@ export type OrchestrationMailNotice = Readonly<{
   mailbox: string
   dispatchId: string | null
   messages: readonly OrchestrationMailMessage[]
+  /** Owning bot of Orca-authored item mail, distinct from transport `senders`. */
+  itemOwner?: BotItemOwner
 }>
 
 /** A Dispatch's task, sent as the assignee's turn: the records it joins back to while they exist. */
@@ -70,6 +73,7 @@ export type OrchestrationAgentMessage = OrchestrationMailNotice | OrchestrationT
 
 export type AgentMessageSource = Readonly<{
   kind: 'agent'
+  link?: Readonly<{ id: string; title: string; eventId: string }>
   /** Every distinct sender of the messages it carries, in mail order. */
   senders: readonly AgentMessageSender[]
   /** Null when this build cannot read the kind a newer one wrote; the senders still stand. */
@@ -125,7 +129,8 @@ const mailNoticeSchema = lazyZodSchema(() =>
         from: z.string(),
         content: salvagedOptional('content', mailContentSchema)
       })
-    )
+    ),
+    itemOwner: salvagedOptional('itemOwner', botItemOwnerSchema)
   })
 )
 
@@ -159,6 +164,14 @@ const senderSchema = lazyZodSchema(() =>
 // Parse separately so malformed senders or newer orchestration kinds never turn an agent message into a human message.
 const sourceSchema = lazyZodSchema(() =>
   z.object({
+    link: salvagedOptional(
+      'link',
+      z.object({
+        id: z.string().min(1).max(128),
+        title: z.string().max(160),
+        eventId: z.string().min(1).max(128)
+      })
+    ),
     kind: openEnum(['agent'], 'agent'),
     senders: salvagedField('senders', salvagingArray(senderSchema), () => []),
     orchestration: salvagedOptional(

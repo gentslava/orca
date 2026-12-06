@@ -8,6 +8,8 @@ import {
   renameFileWithWindowsRetry,
   renameFileWithWindowsRetryAsync
 } from '../../shared/file-write/windows-retry-file-operations'
+import { syncDirectory } from '../../shared/file-write/sync-directory'
+export { syncDirectory } from '../../shared/file-write/sync-directory'
 import { enterSyncCall, exitSyncCall } from '../diagnostics/main-sync-calls'
 
 export type DurableFilePayload =
@@ -16,23 +18,10 @@ export type DurableFilePayload =
   | Iterable<string | Uint8Array>
   | AsyncIterable<string | Uint8Array>
 
-/** Persist directory changes where supported; Windows and some filesystems reject directory fsync. */
-export async function syncDirectory(directory: string): Promise<void> {
-  let handle: Awaited<ReturnType<typeof open>> | null = null
-  try {
-    handle = await open(directory, 'r')
-    await handle.sync()
-  } catch {
-    // Expected on Windows and on filesystems without directory fsync.
-  } finally {
-    await handle?.close().catch(() => {})
-  }
-}
-
 /** Best-effort directory fsync after synchronous publication. */
 export function syncDirectoryDurablySync(directory: string): void {
   let fd: number | null = null
-  const call = enterSyncCall()
+  const call = enterSyncCall('fsync', directory)
   try {
     fd = openSync(directory, 'r')
     fsyncSync(fd)
@@ -173,7 +162,7 @@ export function writeFileDurableSync(
 ): void {
   let renamed = false
   try {
-    const call = enterSyncCall()
+    const call = enterSyncCall('fsync', finalPath)
     try {
       writeFileSync(tmpPath, payload, mode === undefined ? undefined : { mode })
       const fd = openSync(tmpPath, 'r+')
