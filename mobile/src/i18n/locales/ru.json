@@ -502,7 +502,12 @@
       "triedList": "Попытка получить список",
       "triedRead": "Попытка чтения",
       "triedSearch": "Попытка поиска",
-      "triedSearchWeb": "Попытка поиска в интернете"
+      "triedSearchWeb": "Попытка поиска в интернете",
+      "input": "Входные данные",
+      "output": "Результат",
+      "copyInput": "Копировать входные данные",
+      "showFullInput": "Показать входные данные целиком",
+      "inputUnavailable": "В этой переписке входные данные недоступны."
     },
     "nativeChatUserMessageFold": {
       "loadFailed": "Загрузить сообщение повторно",
@@ -650,6 +655,8 @@
       "ultra": "Предельный",
       "xhigh": "Очень высокий",
       "xhighShort": "Очень выс.",
+      "defaultModel": "По умолчанию",
+      "futureOptionsRequireUpdate": "Обновите Orca на этом компьютере, чтобы выбирать параметры следующих сообщений.",
       "ultracode": "Ultracode",
       "permissionAppliesNextMessage": "{{saved}} применится к следующему сообщению; сейчас действует {{active}}",
       "permissionAppliesNextMessageCompact": "{{saved}} · следующее сообщение",
@@ -658,12 +665,15 @@
       "signInForModels": "Войдите, чтобы увидеть доступные вам модели."
     },
     "sessionOptionPickers": {
+      "optionsSection": "Параметры",
       "dispatchUnconfirmed": "Отправлено агенту — получение не подтверждено",
       "modelFullAccessLabel": "Модель: {{value}}, полный доступ",
       "modelLabel": "Модель: {{value}}",
       "permissions": "Разрешения",
       "permissionsLabel": "Разрешения: {{value}}",
       "settingsLocked": "Настройки модели станут доступны после завершения текущего ответа.",
+      "futureMessages": "Настройки применятся к следующим сообщениям.",
+      "workingWithDescription": "Агент работает. {{description}}",
       "workingAnnouncement": "Агент работает. Настройки модели станут доступны после завершения текущего ответа.",
       "title": "Параметры чата",
       "applying": "Применяется…",
@@ -2915,7 +2925,6 @@
       "prMrLink": "Ссылка на PR/MR",
       "project": "Проект",
       "recent": "Недавние",
-      "recentProjectOrderDescription": "Недавняя активность рабочих пространств",
       "searchProjects": "Поиск проектов",
       "searchProjectsPlaceholder": "Поиск проектов…",
       "selectedCount": "{{count}} из {{total}}",
