@@ -230,6 +230,7 @@ export function createStructuredSessionMocks() {
               pending: () => null,
               queuePending: null,
               steerHead: mocks.queuedSteerHead,
+              steerLast: () => false,
               isWorking: mocks.isWorking
             },
             threadGoal: mocks.threadGoal,
@@ -316,6 +317,7 @@ export function createStructuredSessionMocks() {
           revealLatest: mocks.revealLatest,
           readerAtEnd: () => true,
           revealFindMatch: () => {},
+          revealFindRow: () => {},
           messageCopyText: () => null
         }))
         return <DeliveryNoticesMock notices={props?.deliveryNotices} />
