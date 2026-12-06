@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react'
+import { memo, useContext, useMemo, useState } from 'react'
 import {
   Dimensions,
   type LayoutChangeEvent,
@@ -12,6 +12,7 @@ import {
   Activity,
   Bot,
   ChevronDown,
+  ChevronRight,
   CircleHelp,
   SquareTerminal,
   Workflow
@@ -34,7 +35,7 @@ import {
   buildBackgroundTaskGroups,
   buildBackgroundTaskGroupsFromViews
 } from '../../../../../../src/shared/agent-status/presentation/background-tasks/background-task-roster'
-import { AGENT_WORKING_COLOR, AgentStateDot } from '../../../../agents/presentation/AgentStateDot'
+import { AgentStateDot } from '../../../../agents/presentation/AgentStateDot'
 import { useNow } from '../../../../hooks/use-now'
 import { radii, spacing, typography, type MobilePalette } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
@@ -48,7 +49,9 @@ import {
   mobileAgentChildRowName,
   mobileAgentChildRowText
 } from '../../../../worktree/agent-lineage/mobile-agent-child-row-text'
-import { trayStripStylesSheet } from './mobile-native-chat-tray-strip-styles'
+import { trayStripStylesSheet, useTrayStripListStyle } from './mobile-native-chat-tray-strip-styles'
+import { MobileNativeChatForegroundTaskAction } from '../MobileNativeChatForegroundTaskAction'
+import { MobileNativeChatRowOverlaysContext } from '../../transcript/message-actions/mobile-native-chat-row-overlays'
 
 type TaskKind = AgentSessionBackgroundTask['kind']
 
@@ -82,7 +85,7 @@ export function BackgroundTaskKindIcon({
 const NARROW_STRIP_WIDTH = NARROW_BACKGROUND_TASKS_STRIP_REM * 16
 
 function kindIconColor(colors: MobilePalette, kind: TaskKind): string {
-  return kind === 'monitor' ? AGENT_WORKING_COLOR : colors.textMuted
+  return kind === 'monitor' ? colors.agentWorking : colors.textMuted
 }
 
 function TaskRow({
@@ -106,6 +109,9 @@ function TaskRow({
   const t = useMobileTranslation()
   const say = mobileBackgroundTaskSay(t)
   const { lead, trail } = mobileAgentChildRowText(row, now, t)
+  const strip = useThemedStyles(trayStripStylesSheet)
+  const { openSubagent } = useContext(MobileNativeChatRowOverlaysContext)
+  const shownId = row.kind === 'agent' && openSubagent ? row.providerId : undefined
   const meta = backgroundTaskRowMeta(row, hostNow)
   const stopId = backgroundTaskRowStopId(row, supportsTaskStop)
   const busy = stopId !== null && stopping.taskIds.has(stopId)
@@ -114,10 +120,27 @@ function TaskRow({
       <View testID="background-task-row" style={styles.row}>
         <BackgroundTaskKindIcon kind={row.kind} size={14} />
         <AgentStateDot state={row.displayState} />
-        <Text style={styles.rowText} numberOfLines={1} ellipsizeMode="tail">
-          <Text style={styles.lead}>{lead}</Text>
-          {trail ? <Text style={styles.trail}>{` · ${trail}`}</Text> : null}
-        </Text>
+        <Pressable
+          disabled={shownId === undefined}
+          accessibilityRole={shownId === undefined ? undefined : 'button'}
+          accessibilityLabel={
+            shownId === undefined
+              ? undefined
+              : t('session.backgroundTask.openAgent', 'Open {{value0}}', {
+                  value0: mobileAgentChildRowName(row, t)
+                })
+          }
+          style={({ pressed }) => [styles.opens, pressed && strip.pressed]}
+          onPress={() => shownId !== undefined && openSubagent?.(shownId)}
+        >
+          <Text style={styles.rowText} numberOfLines={1} ellipsizeMode="tail">
+            <Text style={styles.lead}>{lead}</Text>
+            {trail ? <Text style={styles.trail}>{` · ${trail}`}</Text> : null}
+          </Text>
+          {shownId !== undefined ? (
+            <ChevronRight size={12} color={colors.textMuted} strokeWidth={2} />
+          ) : null}
+        </Pressable>
         {meta ? (
           // Reticks every second; screen readers hear the row's state, not its clock.
           <Text style={styles.meta} importantForAccessibility="no" accessibilityElementsHidden>
@@ -137,6 +160,7 @@ function TaskRow({
             onPress={() => onStop(stopId)}
           />
         ) : null}
+        <MobileNativeChatForegroundTaskAction taskId={row.providerId} />
       </View>
       {row.owned.length > 0 ? (
         // Work a child owns (its shell, a nested agent) reads beneath it, not in its kind's group.
@@ -165,6 +189,7 @@ function MobileNativeChatBackgroundTasksImpl({
   tasks: MobileStructuredBackgroundTasks
 }): React.JSX.Element | null {
   const strip = useThemedStyles(trayStripStylesSheet)
+  const stripList = useTrayStripListStyle()
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
@@ -197,7 +222,7 @@ function MobileNativeChatBackgroundTasksImpl({
   }
 
   return (
-    <View style={strip.list} onLayout={onLayout} testID="background-tasks-strip">
+    <View style={stripList} onLayout={onLayout} testID="background-tasks-strip">
       <View style={strip.box}>
         <Pressable
           accessibilityRole="button"
@@ -335,6 +360,15 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   owned: {
     marginLeft: spacing.lg
+  },
+  // The row's height, so a name is a full tap target where it opens its agent.
+  opens: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 32,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs
   },
   rowText: {
     flex: 1,

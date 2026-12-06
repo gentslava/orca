@@ -4,9 +4,13 @@ import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
 import type { AgentJournalFreeTextInput } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AskAnswerSelection } from '../../../../../shared/native-chat/input/questions/native-chat-ask-answer'
 import type { AskPrompt } from '../../../../../shared/native-chat/input/questions/native-chat-ask-types'
+import type { NativeChatQuestionAttachments } from './use-native-chat-question-attachments'
 
 /** Another surface's own look for the question card. */
 export type NativeChatQuestionCardLook = {
+  heading?: string
+  context?: React.ReactNode
+  submitLabel?: string
   /** The outer frame, where the surface's fill and gutter differ from chat's. */
   frameClassName?: string
   /** Emphasis on the bordered body. */
@@ -27,6 +31,7 @@ export type NativeChatQuestionCardDraft = {
 
 export type NativeChatQuestionCardProps = {
   prompt: AskPrompt
+  disabled?: boolean
   /** Whether the snapshotted answer is still being delivered to the agent. */
   isSubmitting?: boolean
   isCancelling?: boolean
@@ -50,6 +55,9 @@ export type NativeChatQuestionCardProps = {
   draft?: NativeChatQuestionCardDraft
   /** The prompt's identity in its chat, so a half-made answer survives the chat view being released. */
   memoryKey?: string
+  /** A card drawn flush on top (the dock's usage-limit card); the card squares its top corners under it. */
+  joinedAbove?: React.ReactNode
+  attachments?: NativeChatQuestionAttachments
 }
 
 /** Reports the card's picks and words to its draft as they change. */
