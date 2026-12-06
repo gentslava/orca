@@ -2,6 +2,7 @@ import type { StructuredAgentSessionAtRestCommands } from '../options/structured
 import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { AgentSessionJournalIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import { structuredSessionTaskControlRoutes } from '../structured-agent-session-task-control-router'
 import type { StructuredAgentSessionAdapter as Adapter } from './structured-agent-session-adapter'
 import type { StructuredAgentSessionAcquisitionReceipt } from '../startup/structured-agent-session-startup-attempt-contract'
 import type {
@@ -29,10 +30,8 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
     private readonly closeAdapters: () => Promise<void>
   ) {}
 
-  supportsCreate = (location: AgentSessionExecutionLocation, agent: string): boolean => {
-    const adapter = this.agents.registration(agent)?.adapter
-    return adapter ? (adapter.supportsLocation?.(location) ?? false) : false
-  }
+  supportsCreate = (location: AgentSessionExecutionLocation, agent: string): boolean =>
+    this.agents.registration(agent)?.adapter.supportsLocation?.(location) ?? false
 
   supportsLocation = (location: AgentSessionExecutionLocation): boolean =>
     this.adapters().some((adapter) => adapter.supportsLocation?.(location) ?? false)
@@ -73,6 +72,9 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
   runningPermissionMode: NonNullable<Adapter['runningPermissionMode']> = (sessionId) =>
     this.liveOwnerOrNull(sessionId)?.runningPermissionMode?.(sessionId)
 
+  permissionModeRefusedByPolicy: NonNullable<Adapter['permissionModeRefusedByPolicy']> = (id, m) =>
+    this.liveOwnerOrNull(id)?.permissionModeRefusedByPolicy?.(id, m)
+
   settlePermissionTransition: NonNullable<Adapter['settlePermissionTransition']> = (input) =>
     this.liveOwnerOrNull(input.sessionId)?.settlePermissionTransition?.(input) ??
     Promise.resolve(true)
@@ -80,10 +82,11 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
   /** Session support may narrow the owner’s declared rewind, never widen it. */
   rewindSupport: NonNullable<Adapter['rewindSupport']> = (sessionId, agent) => {
     const owner = this.capabilityOwner(sessionId, agent)
-    if (!owner?.definition.capabilities.rewind) {
-      return { supported: false, reason: 'unsupported' }
-    }
-    return owner.adapter.rewindSupport?.(sessionId) ?? { supported: true }
+    return !owner?.definition.capabilities.rewind
+      ? { supported: false, reason: 'unsupported' }
+      : owner.definition.capabilities.portableRewind
+        ? { supported: true, portable: true }
+        : (owner.adapter.rewindSupport?.(sessionId) ?? { supported: true })
   }
 
   prepareRewind: NonNullable<Adapter['prepareRewind']> = (input) =>
@@ -144,12 +147,14 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
     this.owner(input.sessionId).changeThreadGoal?.(input) ??
     Promise.resolve({ ok: false, rejected: 'Goals are unavailable for this provider.' })
 
-  stopBackgroundTasks: NonNullable<Adapter['stopBackgroundTasks']> = (input) =>
-    this.owner(input.sessionId).stopBackgroundTasks?.(input) ??
-    Promise.resolve({ cancelled: false })
-
-  backgroundTaskStops: NonNullable<Adapter['backgroundTaskStops']> = (sessionId) =>
-    this.liveOwnerOrNull(sessionId)?.backgroundTaskStops?.(sessionId)
+  private readonly taskControls = structuredSessionTaskControlRoutes(
+    (id) => this.owner(id),
+    (id) => this.liveOwnerOrNull(id)
+  )
+  stopBackgroundTasks = this.taskControls.stopBackgroundTasks
+  backgroundTaskStops = this.taskControls.backgroundTaskStops
+  foregroundTasks = this.taskControls.foregroundTasks
+  backgroundTask = this.taskControls.backgroundTask
 
   holdsDispatch = (sessionId: string): boolean =>
     this.liveOwnerOrNull(sessionId)?.holdsDispatch?.(sessionId) ?? false
@@ -160,6 +165,8 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
     this.liveOwnerOrNull(id)?.relayOpenWork?.(id, rootTurnRunning) ?? null
 
   liveTurnId = (id: string) => this.liveOwnerOrNull(id)?.liveTurnId?.(id)
+
+  promptCacheClock = (id: string) => this.liveOwnerOrNull(id)?.promptCacheClock?.(id) ?? null
 
   keptLaunchOutgrown = (id: string, toolsOutdated: boolean, owesWork: () => Promise<boolean>) =>
     this.liveOwnerOrNull(id)?.keptLaunchOutgrown?.(id, toolsOutdated, owesWork)
@@ -303,9 +310,7 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
     )
   }
 
-  stoppedAcquisition = (
-    sessionId: string
-  ): StructuredAgentSessionAcquisitionReceipt | undefined => {
+  stoppedAcquisition = (sessionId: string) => {
     const route = this.routes.get(sessionId)
     return route?.state === 'stopped' || route?.state === 'kill-delivered'
       ? route.acquisition

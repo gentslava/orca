@@ -9,7 +9,8 @@ import type {
   StructuredAgentSessionAdapter
 } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import * as controlActions from './turns/claude-structured-control-actions'
-import { claudeHeldSends, claudeHoldsDispatch } from './turns/claude-command-lifecycle'
+import { claudeHoldsDispatch } from './turns/claude-command-lifecycle'
+import * as liveChild from './lifecycle/claude-live-child-reads'
 import * as acquisitionRelease from './lifecycle/claude-structured-acquisition-release'
 import { acquireClaudeSession } from './lifecycle/claude-structured-session-acquisition'
 import { supportsClaudeStructuredLocation } from './launch/claude-structured-location-support'
@@ -39,6 +40,7 @@ import { claudeForkForRewind } from '../transcripts/claude-rewind-fork'
 import { copyClaudeConversation } from '../transcripts/claude-conversation-copy'
 import { catchUpClaudeGoneRun } from '../transcripts/claude-gone-run-catch-up'
 import { ClaudeConversationNaming } from '../conversation-naming/claude-conversation-naming'
+import { claudeForegroundTasks, backgroundClaudeTask } from './claude-structured-background-task'
 import { syncClaudePromptSuggestionPause } from './claude-prompt-suggestion-pause'
 import * as keptPermission from '../relay/claude-kept-permission'
 
@@ -48,6 +50,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
   private readonly exits = new Map<string, ClaudeSessionExit>()
   private readonly settledExitErrors = new Map<string, Error>()
   private readonly endings = new AgentSessionStartEndings()
+  private readonly pendingBackgroundWrites = new Set<Promise<void>>()
   private readonly exitLifecycle: claudeExit.ClaudeExitLifecycle
   private readonly naming: ClaudeConversationNaming | undefined
   /** Sessions a reader shows prompt suggestions for; a process for any other is paused. */
@@ -65,6 +68,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
       settledExitErrors: this.settledExitErrors,
       endings: this.endings,
       deps,
+      trackBackgroundWrite: this.trackBackgroundWrite,
       emit: (session, event) => this.emit(session, event)
     }
   }
@@ -99,15 +103,13 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
         handleExit: (sessionId, attempt, error) =>
           claudeExit.observeClaudeSessionExit(this.exitLifecycle, sessionId, attempt, error),
         finishClose: (sessionId, attempt) =>
-          claudeExit.finishClaudeCloseAfterExit({
-            sessions: this.sessions,
-            exits: this.exits,
-            closeExit: (sessionId) => this.releaseProviderSession({ sessionId }),
+          claudeExit.finishClaudeCloseAfterExit(this.exitLifecycle, {
+            closeExit: (id) => this.releaseProviderSession({ sessionId: id }),
             sessionId,
             connection: attempt.connection,
-            deps: { ...this.deps, settledExitErrors: this.settledExitErrors },
             afterClose: (close) => this.afterClose(sessionId, close)
           }),
+        trackBackgroundWrite: this.trackBackgroundWrite,
         settleExit: (sessionId, exit) =>
           claudeExit.settleClaudeUnexpectedExit(this.exitLifecycle, sessionId, exit)
       }
@@ -132,22 +134,18 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
 
   /** Await exit publication after cleanup/cursor writes; unproven exits stay indexed for retry. */
   drainObservedExits = (): Promise<void> => claudeExit.drainClaudeObservedExits(this.exits)
+  drainPendingWrites = () =>
+    claudeExit.drainClaudePendingWrites(this.pendingBackgroundWrites, this.exits)
+  private trackBackgroundWrite = (write: Promise<void>) =>
+    claudeExit.trackClaudeBackgroundWrite(this.pendingBackgroundWrites, write)
 
   private emit(session: ClaudeSession | null, event: ClaudeStructuredSessionEvent): void {
     eventDelivery.emitClaudeStructuredSessionEvent({
       session,
       event,
       deps: this.deps,
-      publishChildWork: (id, child, message) => this.publishChildWork(id, child, message)
+      publishChildWork: (id, child, message) => this.childWork.publish(id, child, message)
     })
-  }
-
-  private publishChildWork(
-    sessionId: string,
-    session: ClaudeSession | null | undefined = this.sessions.get(sessionId),
-    message: Record<string, unknown> | null = null
-  ): void {
-    this.childWork.publish(sessionId, session, message)
   }
 
   bindPromptItemId = (sessionId: string, journalItemId: string, promptKey: string): void =>
@@ -159,6 +157,9 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
   }
 
   forkForRewind = claudeForkForRewind
+  foregroundTasks = (sessionId: string) => claudeForegroundTasks(this.sessions.get(sessionId))
+  backgroundTask: NonNullable<StructuredAgentSessionAdapter['backgroundTask']> = (input) =>
+    backgroundClaudeTask(this.sessions, input, this.deps.requestTimeoutMs)
   copyConversation = copyClaudeConversation
   catchUpGoneRun = catchUpClaudeGoneRun
   stopProviderNaming = (): void => this.naming?.stop()
@@ -184,7 +185,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
   private asker = <R extends { sessionId: string }>(request: R) => ({
     request,
     sessions: this.sessions,
-    free: () => this.publishChildWork(request.sessionId)
+    free: () => this.childWork.publish(request.sessionId)
   })
   stopBackgroundTasks: NonNullable<StructuredAgentSessionAdapter['stopBackgroundTasks']> = async (
     input
@@ -208,20 +209,11 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
   applyPermissionMode = keptPermission.applyLive(this.sessions, () => this.deps.requestTimeoutMs)
   permissionPickedWhileStarting = keptPermission.pickedWhileStarting(this.sessions)
   runningPermissionMode = keptPermission.runningMode(this.sessions)
+  permissionModeRefusedByPolicy = keptPermission.refusedByPolicy(this.sessions)
   liveTurnId = (id: string) => this.sessions.get(id)?.translator?.currentTurnId
-  heldSends = (sessionId: string): ReadonlySet<string> | undefined => {
-    const session = this.sessions.get(sessionId) ?? this.exits.get(sessionId)?.session
-    const held = session && claudeHeldSends(session)
-    return held ?? (this.settledExitErrors.has(sessionId) ? new Set() : undefined)
-  }
-  holdsLiveProviderProcess = (sessionId: string, acquisitionGeneration: string): boolean => {
-    const session = this.sessions.get(sessionId)
-    return (
-      session?.acquisitionGeneration === acquisitionGeneration &&
-      session.connection.pid !== undefined &&
-      session.connection.exitVerdict.root === 'live'
-    )
-  }
+  promptCacheClock = (id: string) => this.sessions.get(id)?.translator?.promptCache.current ?? null
+  heldSends = liveChild.claudeHeldSendsOf(this.sessions, this.exits, this.settledExitErrors)
+  holdsLiveProviderProcess = liveChild.claudeHoldsLiveProviderProcess(this.sessions)
   answerPrompt: StructuredAgentSessionAdapter['answerPrompt'] = (request) =>
     settleClaudePromptFreeingChild(this.asker(request), answerClaudeStructuredPrompt)
   setOption: StructuredAgentSessionAdapter['setOption'] = (input) =>
@@ -239,7 +231,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
       deps: this.deps,
       emit: (session, event) => this.emit(session, event),
       promptSuggestionsWanted: (sessionId) => this.suggestionReaders.has(sessionId),
-      publishChildWork: this.publishChildWork.bind(this)
+      publishChildWork: this.childWork.publish.bind(this.childWork)
     })
   noteModelPick = (input: { sessionId: string; fence: number }) =>
     claudeOptions.noteClaudeModelPick(this.sessions, input, this.emit.bind(this))
@@ -270,7 +262,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
       }
       return closed
     } finally {
-      this.publishChildWork(sessionId, session)
+      this.childWork.publish(sessionId, session)
     }
   }
 
@@ -283,6 +275,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
       acquisitions: this.acquisitions,
       exits: this.exits,
       settledExitErrors: this.settledExitErrors,
+      trackBackgroundWrite: this.trackBackgroundWrite,
       onExitProven: (sessionId, exit) =>
         claudeExit.settleClaudeUnexpectedExit(this.exitLifecycle, sessionId, exit),
       ...this.deps
@@ -311,7 +304,5 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
     })
   }
 
-  private session(sessionId: string): ClaudeSession {
-    return claudeExit.liveClaudeSession(this.exitLifecycle, sessionId)
-  }
+  private session = (id: string) => claudeExit.liveClaudeSession(this.exitLifecycle, id)
 }
