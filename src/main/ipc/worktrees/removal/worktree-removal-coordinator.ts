@@ -11,6 +11,7 @@ export function getWorktreeRemovalOptionsKey(
   args: Pick<
     RemoveWorktreeArgs,
     | 'force'
+    | 'registrationOnly'
     | 'allowUnverifiedPtyStop'
     | 'skipArchive'
     | 'allowFailedArchiveHook'
@@ -29,7 +30,7 @@ export function getWorktreeRemovalOptionsKey(
     args.approvedNestedWorktrees || args.expectedCheckout
       ? `:${JSON.stringify([args.approvedNestedWorktrees, args.expectedCheckout])}`
       : ''
-  return `${forceKey}:${archiveKey}:${ptyKey}:${archiveFailureKey}${checkoutKey}`
+  return `${forceKey}:${archiveKey}:${ptyKey}:${archiveFailureKey}:${args.registrationOnly ? 'registration-only' : 'checkout'}${checkoutKey}`
 }
 
 export function getWorktreeRemovalInFlightKey(

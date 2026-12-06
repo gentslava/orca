@@ -10,6 +10,7 @@ export const WORKSPACE_CLEANUP_RULE_GRACE_MS = 60 * 60 * 1000
 
 /** The rule that would remove a workspace. */
 export type WorkspaceCleanupRuleReason =
+  | 'missing-checkout'
   | 'bot-workspace'
   | 'merged'
   | 'unchanged'
@@ -201,11 +202,18 @@ export function evaluateWorkspaceCleanup(
   if (input.blockers.includes('pinned')) {
     return { action: 'keep', cause: 'pinned' }
   }
+  if (input.git.missingCheckout === true) {
+    const cause = protectionCause(input, policy, 'missing-checkout', false, false)
+    return cause
+      ? { action: 'keep', cause, reason: 'missing-checkout' }
+      : { action: 'delete', reason: 'missing-checkout' }
+  }
   const hasKnownActivity = Number.isFinite(input.lastActivityAt) && input.lastActivityAt > 0
   if (!hasKnownActivity) {
     return { action: 'keep', cause: 'activity-unknown' }
   }
   const elapsedMs = hasKnownActivity ? now - input.lastActivityAt : 0
+
   const matches = matchRules(input, policy, elapsedMs)
   const archiveBranch =
     !matches.some((match) => 'reason' in match && match.reason === 'bot-workspace') &&

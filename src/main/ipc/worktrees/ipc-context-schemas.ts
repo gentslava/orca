@@ -21,6 +21,8 @@ export type RemoveWorktreeArgs = {
   worktreeId: string
   hostId?: ExecutionHostId
   force?: boolean
+  /** Remove only a missing checkout's registration, refusing any existing path. */
+  registrationOnly?: boolean
   approvedNestedWorktrees?: NestedWorktreeRemovalApproval[]
   expectedCheckout?: NestedWorktreeRemovalApproval
   /** Explicit Force Delete only — `force` alone is set by the ordinary confirmation (#11960). */

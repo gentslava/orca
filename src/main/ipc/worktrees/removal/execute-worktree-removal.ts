@@ -53,6 +53,9 @@ export async function executeWorktreeRemoval(
 ): Promise<RemoveWorktreeResult> {
   const { mainWindow, store, runtime } = context
   if (isFolderRepo(repo)) {
+    if (args.registrationOnly) {
+      throw new Error('Registration-only cleanup requires a registered Git worktree.')
+    }
     return removeFolderWorkspace(context, args, repo, repoId, removalHostId)
   }
   assertRemovalHostMatchesRepoRow(repo, repoId, removalHostId)
@@ -77,6 +80,9 @@ export async function executeWorktreeRemoval(
     assertNestedWorktreeRemovalApproval(registeredWorktree ? [registeredWorktree] : [], [
       args.expectedCheckout
     ])
+  }
+  if (args.registrationOnly && !registeredWorktree) {
+    throw new Error('Registration-only cleanup requires a registered linked checkout.')
   }
   if (
     await retryFailedRemovalUnlessRegistered(
@@ -114,7 +120,7 @@ export async function executeWorktreeRemoval(
   }
   const canonicalWorktreePath = registeredWorktree.path
 
-  const deleteBranch = removedMeta?.preserveBranchOnDelete !== true
+  const deleteBranch = !args.registrationOnly && removedMeta?.preserveBranchOnDelete !== true
 
   try {
     assertWorktreeUnlockedForRemoval(registeredWorktree)
@@ -124,13 +130,15 @@ export async function executeWorktreeRemoval(
 
   // Stale registrations have no checkout to archive; missing cwd must not block metadata cleanup.
   if (
-    !usesNativeWindowsRemoval(canonicalWorktreePath, localWorktreeGitOptions) &&
-    ((await isPrunableGitFileWorktree(registeredWorktree, localWorktreeGitOptions)) ||
-      (args.force === true &&
-        process.platform === 'win32' &&
-        (isWindowsAbsolutePathLike(canonicalWorktreePath) || !!localWorktreeGitOptions.wslDistro) &&
-        removedMeta &&
-        (await isAlreadyRemovedWorktreePath(canonicalWorktreePath, localWorktreeGitOptions))))
+    args.registrationOnly ||
+    (!usesNativeWindowsRemoval(canonicalWorktreePath, localWorktreeGitOptions) &&
+      ((await isPrunableGitFileWorktree(registeredWorktree, localWorktreeGitOptions)) ||
+        (args.force === true &&
+          process.platform === 'win32' &&
+          (isWindowsAbsolutePathLike(canonicalWorktreePath) ||
+            !!localWorktreeGitOptions.wslDistro) &&
+          removedMeta &&
+          (await isAlreadyRemovedWorktreePath(canonicalWorktreePath, localWorktreeGitOptions)))))
   ) {
     const removalResult = await removeStaleLocalWorktreeRegistration({
       canonicalWorktreePath,
@@ -155,11 +163,13 @@ export async function executeWorktreeRemoval(
     )
     runtime.clearOptimisticReconcileToken(args.worktreeId)
     clearFailedWorktreeRemovalRecord(args.worktreeId)
-    await cleanupStoredWorktreeCompanions(store, args.worktreeId, canonicalWorktreePath, {
-      force: args.force,
-      deleteBranch,
-      hostId: removalHostId
-    })
+    if (!args.registrationOnly) {
+      await cleanupStoredWorktreeCompanions(store, args.worktreeId, canonicalWorktreePath, {
+        force: args.force,
+        deleteBranch,
+        hostId: removalHostId
+      })
+    }
     await removeDeletedCheckoutMetadataAndTransientState(
       { store, runtime },
       args.worktreeId,

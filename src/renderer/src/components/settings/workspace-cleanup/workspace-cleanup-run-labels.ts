@@ -17,6 +17,8 @@ export function formatCleanupRuleReasonBadge(
   t: Translate = translate
 ): string {
   switch (reason) {
+    case 'missing-checkout':
+      return t('components.settings.workspaceCleanup.reason.missingCheckout', 'Checkout missing')
     case 'bot-workspace':
       return t('components.settings.workspaceCleanup.reason.botWorkspace', 'Bot workspace')
     case 'merged':
