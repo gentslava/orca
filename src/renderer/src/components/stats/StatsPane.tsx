@@ -8,6 +8,7 @@ import { GrokUsagePane } from './GrokUsagePane'
 import { OpenCodeUsagePane } from './OpenCodeUsagePane'
 import { MuseUsagePane } from './MuseUsagePane'
 import { UsageOverviewPane } from './UsageOverviewPane'
+import { StatsAccountQuotas } from './StatsAccountQuotas'
 import type { SettingsHostScope } from '../settings/host-scope/settings-host-scope'
 import { SettingsHostScopeUnavailableNotice } from '../settings/host-scope/SettingsHostScopePicker'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
@@ -163,6 +164,7 @@ function OwnedStatsPane({ hostScope }: { hostScope?: SettingsHostScope }): React
 
   return (
     <div className="@container space-y-5">
+      {hostScope ? <StatsAccountQuotas hostScope={hostScope} /> : null}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-sm font-semibold text-foreground">
