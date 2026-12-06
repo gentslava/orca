@@ -1,23 +1,26 @@
 import '../../rpc/dispatch/testing/unused-default-rpc-methods.test-fixture'
 import { expect, it, vi } from 'vitest'
+import { createStructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
+import { openTestAgentSessionRecordStoreSlot } from '../records/agent-session-record-store-test-harness'
 import { RpcDispatcher } from '../../rpc/dispatcher'
 import { STRUCTURED_AGENT_SESSION_REVEAL_METHODS } from '../../rpc/methods/structured-sessions/conversation/structured-agent-session-reveal'
 import { STRUCTURED_AGENT_SESSION_CLOSE_METHOD } from '../../rpc/methods/structured-sessions/conversation/structured-agent-session-close-method'
-import { STRUCTURED_AGENT_SESSION_RUNTIME_CAPABILITY } from '../../../../shared/agent-session/agent-session-runtime-capabilities'
+import { STRUCTURED_AGENT_SESSION_RUNTIME_CAPABILITY } from '../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import { AGENT_LAUNCH_RUNTIME_CAPABILITY } from '../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import {
   AGENT_SESSION_CLOSE_ONLY_CLIENT_CAPABILITY,
   AGENT_SESSION_RENAME_ONLY_CLIENT_CAPABILITY
-} from '../../../../shared/agent-session/structured-agent-session-surface-capabilities'
+} from '../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import {
   AuthorityRuntime,
   B,
   G,
   authorityProfile,
-  openAuthorityRuntime
+  openAuthorityRuntime,
+  root
 } from './structured-agent-session-tab-authority.test-support'
 
-vi.mock('../../../claude/claude-cli-flag-prewarm', () => ({
+vi.mock('../../../claude/cli-capabilities/claude-cli-flag-prewarm', () => ({
   prewarmClaudeCliFlags: async () => undefined
 }))
 
@@ -83,6 +86,11 @@ it.each([
   ['the paired CLI', PAIRED_CLI]
 ])('lets %s close a chat at rest before the host is built', async (_caller, cli) => {
   const { profile } = await authorityProfile([B], { records: [B], visible: [B] })
+  await openTestAgentSessionRecordStoreSlot({
+    stateDirectory: root,
+    hostId: 'local',
+    logger: createStructuredAgentSessionLogger()
+  })
   const rpc = new RpcDispatcher({
     runtime: new AuthorityRuntime(profile),
     methods: [STRUCTURED_AGENT_SESSION_CLOSE_METHOD]

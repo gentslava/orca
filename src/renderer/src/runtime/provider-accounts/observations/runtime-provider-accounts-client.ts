@@ -1,26 +1,29 @@
 import type {
   ClaudeRateLimitAccountsState,
-  CodexRateLimitAccountsState
-} from '../../../../../shared/managed-account-types'
-import type { RateLimitState } from '../../../../../shared/rate-limit-types'
+  CodexRateLimitAccountsState,
+  ManagedDataAccountsState
+} from '../../../../../shared/agent-accounts/managed-account-types'
+import type { RateLimitState } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import {
+  applyAccountUsageUpdates,
+  readAccountUsageDelta,
+  readAccountsRosterRevision
+} from '../../../../../shared/agent-usage/rate-limits/rate-limit-usage-updates'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
+import { openProviderAccountsStream } from './provider-accounts-subscription-stream'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { translate } from '@/i18n/i18n'
 
 // Mirrors OrcaRuntime.getAccountsSnapshot() / the accounts.subscribe payload.
 export type ProviderAccountsSnapshot = {
+  opencode?: ManagedDataAccountsState
   claude: ClaudeRateLimitAccountsState
   codex: CodexRateLimitAccountsState
   rateLimits: RateLimitState | null
   // Partial local failures substitute empty state; that half is not an authoritative roster.
   failedProviders?: ('claude' | 'codex')[]
-}
-
-type ProviderAccountSelection = {
-  accountId: string | null
-  runtime: 'host' | 'wsl'
-  wslDistro?: string | null
 }
 
 type ProviderAccountsSubscriptionMessage = {
@@ -30,7 +33,7 @@ type ProviderAccountsSubscriptionMessage = {
 
 const REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS = 15_000
 // Selection applies before slow usage refreshes; allow time so broken auth does not report an already-applied switch as failed.
-const REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS = 30_000
+export const REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS = 30_000
 const pendingProviderAccountsSnapshots = new Map<string, Promise<ProviderAccountsSnapshot>>()
 
 export function getProviderAccountsOwnerKey(target: RuntimeClientTarget): string {
@@ -55,17 +58,18 @@ function providerAccountsLoadError(provider: 'Claude' | 'Codex', cause: unknown)
   return new Error(`Could not load ${provider} accounts: ${message}`)
 }
 
-// Local services use one-shot reads/refetch after mutations. Remote accounts.subscribe supplies immediate snapshot and later usage; avoid accounts.list, which can block minutes behind broken-auth usage refresh.
+// Account pickers use local one-shot reads; usage views need the coherent roster and quota stream.
 export function watchProviderAccounts(
   target: RuntimeClientTarget,
   handlers: {
     onSnapshot: (snapshot: ProviderAccountsSnapshot) => void
     onError: (error: unknown) => void
-    /** Remote only: the stream ended after its first snapshot, so later usage is unverifiable. */
+    /** The stream ended after its first snapshot, so later usage is unverifiable. */
     onClosedAfterSnapshot?: () => void
-  }
+  },
+  options: { liveLocalUsage?: boolean } = {}
 ): ProviderAccountsWatcher {
-  if (target.kind === 'local') {
+  if (target.kind === 'local' && !options.liveLocalUsage) {
     let closed = false
     void Promise.allSettled([
       window.api.claudeAccounts.list(),
@@ -120,53 +124,68 @@ export function watchProviderAccounts(
   let closed = false
   let unsubscribe: (() => void) | null = null
   let receivedSnapshot = false
+  let latest: ProviderAccountsSnapshot | undefined
+  let rosterRevision: number | undefined
   // Missing first snapshot otherwise looks perpetually loading; surface an error.
   const firstSnapshotTimer = window.setTimeout(() => {
     if (!closed && !receivedSnapshot) {
-      handlers.onError(new Error('Timed out waiting for remote provider accounts.'))
+      handlers.onError(new Error('Timed out waiting for provider accounts.'))
     }
   }, REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS)
 
-  void window.api.runtimeEnvironments
-    .subscribe(
-      {
-        selector: target.environmentId,
-        method: 'accounts.subscribe',
-        timeoutMs: REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS
-      },
-      {
-        onResponse: (response) => {
-          if (closed) {
-            return
-          }
-          const typed = response as RuntimeRpcResponse<ProviderAccountsSubscriptionMessage>
-          if (typed.ok === false) {
-            handlers.onError(new RuntimeRpcCallError(typed))
-            return
-          }
-          const message = typed.result
-          if ((message.type === 'ready' || message.type === 'snapshot') && message.snapshot) {
-            receivedSnapshot = true
-            handlers.onSnapshot(message.snapshot)
-          }
-        },
-        onError: (error) => {
-          if (!closed) {
-            handlers.onError(new Error(error.message))
-          }
-        },
-        onClose: () => {
-          if (closed) {
-            return
-          }
-          if (!receivedSnapshot) {
-            handlers.onError(new Error('Remote provider account subscription closed.'))
-          } else {
-            handlers.onClosedAfterSnapshot?.()
-          }
+  const onClose = (): void => {
+    if (closed) {
+      return
+    }
+    if (!receivedSnapshot) {
+      handlers.onError(new Error('Provider account subscription closed.'))
+    } else {
+      handlers.onClosedAfterSnapshot?.()
+    }
+  }
+  const onResponse = (response: RuntimeRpcResponse<unknown>): void => {
+    if (closed) {
+      return
+    }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: accounts.subscribe owns this payload on both transports.
+    const typed = response as RuntimeRpcResponse<ProviderAccountsSubscriptionMessage>
+    if (typed.ok === false) {
+      handlers.onError(new RuntimeRpcCallError(typed))
+      return
+    }
+    const message = typed.result
+    const delta = readAccountUsageDelta(message)
+    if (delta) {
+      if (latest?.rateLimits && delta.rosterRevision === rosterRevision) {
+        latest = {
+          ...latest,
+          rateLimits: applyAccountUsageUpdates(latest.rateLimits, delta.updates)
         }
+        handlers.onSnapshot(latest)
+      } else {
+        handlers.onError(new Error('Provider account usage lost its snapshot.'))
       }
-    )
+      return
+    }
+    if ((message.type === 'ready' || message.type === 'snapshot') && message.snapshot) {
+      receivedSnapshot = true
+      window.clearTimeout(firstSnapshotTimer)
+      latest = message.snapshot
+      rosterRevision = readAccountsRosterRevision(message)
+      handlers.onSnapshot(latest)
+    } else if (message.type === 'end') {
+      onClose()
+    }
+  }
+  void openProviderAccountsStream(target, REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS, {
+    onResponse,
+    onError: (error) => {
+      if (!closed) {
+        handlers.onError(new Error(error.message))
+      }
+    },
+    onClose
+  })
     .then((handle) => {
       unsubscribe = handle.unsubscribe
       if (closed) {
@@ -221,36 +240,6 @@ export function fetchProviderAccountsSnapshot(
   return request
 }
 
-export async function selectClaudeProviderAccount(
-  target: RuntimeClientTarget,
-  selection: ProviderAccountSelection
-): Promise<ClaudeRateLimitAccountsState> {
-  if (target.kind === 'environment') {
-    return callRuntimeRpc<ClaudeRateLimitAccountsState>(
-      target,
-      'accounts.selectClaude',
-      { accountId: selection.accountId },
-      { timeoutMs: REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS }
-    )
-  }
-  return window.api.claudeAccounts.select(selection)
-}
-
-export async function selectCodexProviderAccount(
-  target: RuntimeClientTarget,
-  selection: ProviderAccountSelection
-): Promise<CodexRateLimitAccountsState> {
-  if (target.kind === 'environment') {
-    return callRuntimeRpc<CodexRateLimitAccountsState>(
-      target,
-      'accounts.selectCodex',
-      { accountId: selection.accountId },
-      { timeoutMs: REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS }
-    )
-  }
-  return window.api.codexAccounts.select(selection)
-}
-
 export async function removeClaudeProviderAccount(
   target: RuntimeClientTarget,
   accountId: string
@@ -279,4 +268,54 @@ export async function removeCodexProviderAccount(
     )
   }
   return window.api.codexAccounts.remove({ accountId })
+}
+
+type ProviderAccountRename = { accountId: string; displayName: string | null }
+
+async function renameOnHost<T>(
+  target: Extract<RuntimeClientTarget, { kind: 'environment' }>,
+  method: 'accounts.renameClaude' | 'accounts.renameCodex',
+  rename: ProviderAccountRename,
+  hostLabel: string
+): Promise<T> {
+  try {
+    return await callRuntimeRpc<T>(target, method, rename, {
+      timeoutMs: REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS
+    })
+  } catch (error) {
+    throw renameUnsupportedOnOldHost(error, hostLabel)
+  }
+}
+
+/** Hosts older than account names lack the rename methods; say what to do instead of the raw RPC error. */
+export function renameUnsupportedOnOldHost(error: unknown, hostLabel: string): unknown {
+  return error instanceof RuntimeRpcCallError && error.code === 'method_not_found'
+    ? new Error(
+        translate(
+          'accounts.rename.unsupportedHost',
+          'Update Orca on {{host}} to change this setting there.',
+          { host: hostLabel }
+        )
+      )
+    : error
+}
+
+export function renameClaudeProviderAccount(
+  target: RuntimeClientTarget,
+  rename: ProviderAccountRename,
+  hostLabel: string
+): Promise<ClaudeRateLimitAccountsState> {
+  return target.kind === 'environment'
+    ? renameOnHost(target, 'accounts.renameClaude', rename, hostLabel)
+    : window.api.claudeAccounts.rename(rename)
+}
+
+export function renameCodexProviderAccount(
+  target: RuntimeClientTarget,
+  rename: ProviderAccountRename,
+  hostLabel: string
+): Promise<CodexRateLimitAccountsState> {
+  return target.kind === 'environment'
+    ? renameOnHost(target, 'accounts.renameCodex', rename, hostLabel)
+    : window.api.codexAccounts.rename(rename)
 }
