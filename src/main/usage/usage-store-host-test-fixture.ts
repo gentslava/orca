@@ -15,6 +15,7 @@ export function createTestUsageStoreHost(options: {
     signal: options.signal ?? new AbortController().signal,
     readCatalog: async () => options.catalog ?? { repoIds: [], worktreesByRepo: [] },
     claudeProfileDirs: async () => options.profileDirs ?? [],
+    openCodeAccountDataDirs: async () => [],
     accountRoots: async (provider) => options.accountRoots?.[provider] ?? [],
     telemetry: {
       isEnabled: async () => options.telemetryEnabled ?? false,

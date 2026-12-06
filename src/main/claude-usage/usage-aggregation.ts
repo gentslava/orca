@@ -7,6 +7,21 @@ import type {
 import { addLongContext } from './claude-billable-tokens'
 import { longContextTurnTokens } from './claude-model-pricing'
 
+function cloneClaudeLocationBreakdown(
+  location: ClaudeUsageLocationBreakdown
+): ClaudeUsageLocationBreakdown {
+  return location.longContext
+    ? { ...location, longContext: { ...location.longContext } }
+    : { ...location }
+}
+
+function cloneClaudeSession(session: ClaudeUsageSession): ClaudeUsageSession {
+  return {
+    ...session,
+    locationBreakdown: session.locationBreakdown.map(cloneClaudeLocationBreakdown)
+  }
+}
+
 export function mergeClaudeSessions(
   target: Map<string, ClaudeUsageSession>,
   sessions: ClaudeUsageSession[]
@@ -14,7 +29,7 @@ export function mergeClaudeSessions(
   for (const session of sessions) {
     const existing = target.get(session.sessionId)
     if (!existing) {
-      target.set(session.sessionId, structuredClone(session))
+      target.set(session.sessionId, cloneClaudeSession(session))
       continue
     }
 
@@ -47,7 +62,7 @@ export function mergeClaudeSessions(
         existingLocation.cacheWrite1hTokens += location.cacheWrite1hTokens
         addLongContext(existingLocation, location.longContext)
       } else {
-        existing.locationBreakdown.push({ ...location })
+        existing.locationBreakdown.push(cloneClaudeLocationBreakdown(location))
       }
     }
   }
@@ -67,7 +82,12 @@ export function mergeClaudeDailyAggregates(
     ].join('::')
     const existing = target.get(key)
     if (!existing) {
-      target.set(key, { ...aggregate })
+      target.set(
+        key,
+        aggregate.longContext
+          ? { ...aggregate, longContext: { ...aggregate.longContext } }
+          : { ...aggregate }
+      )
       continue
     }
     existing.turnCount += aggregate.turnCount
