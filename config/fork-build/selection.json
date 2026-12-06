@@ -51,7 +51,11 @@
     45437,
     46107,
     46187,
-    46190
+    46190,
+    49829,
+    57996,
+    58233,
+    58235
   ],
   "include": [
     {
@@ -316,7 +320,7 @@
     },
     {
       "number": 53621,
-      "reason": "Retain the reviewed PR 53621 behavior on the current upstream through a fork integration source; keep the contribution atomic."
+      "reason": "Use separate opt-ins for expiring free resets and reset at 3% remaining; retain durable per-window idempotency, final consent checks and desktop/mobile settings."
     },
     {
       "number": 54178,
@@ -365,6 +369,22 @@
     {
       "number": 57662,
       "reason": "Share and save open mobile documents, publish explicit Markdown/HTML artifact links, and keep binary-file transfer preparation, cancellation and errors visible."
+    },
+    {
+      "number": 49829,
+      "reason": "Continue stopped chats after a proven early renewal of the same account quota window; reviewed original contribution and targeted recovery checks."
+    },
+    {
+      "number": 57996,
+      "reason": "Preserve inherited Approve for me until the worker agent rejects Auto; retain first-start fallback and restrictive user choices."
+    },
+    {
+      "number": 58233,
+      "reason": "Show the native Antigravity automatic review decision or explicitly unavailable reason on existing approval cards."
+    },
+    {
+      "number": 58235,
+      "reason": "Apply Auto live to a shared ACP session after the server strips its process-wide Full-access grant flag."
     }
   ],
   "exclude": {
@@ -674,11 +694,6 @@
       "ref": "refs/heads/integration/dec05-reviewed-pr-52621",
       "integrationBase": "5ef9438a4b4d84e4456350079f178f2dded37e4a"
     },
-    "53621": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec05-reviewed-pr-53621",
-      "integrationBase": "f1e7275166efc13581378355b9f3759953f6254f"
-    },
     "54178": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec05-reviewed-pr-54178",
@@ -784,6 +799,16 @@
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec05-reviewed-pr-55139",
       "integrationBase": "87f65e260f66828c67c8b389c04bd63e18e71b17"
+    },
+    "49829": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-renewed-limit-window",
+      "integrationBase": "9ebdba089ef87349bc539619aafb95e75e440b6d"
+    },
+    "57996": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-worker-inherited-auto",
+      "integrationBase": "9ebdba089ef87349bc539619aafb95e75e440b6d"
     }
   },
   "forkFeatures": {
