@@ -12,15 +12,17 @@ import {
 import { isRuntimeEnvironmentRemovalBlocked } from './runtime-environment-host-details'
 import {
   RuntimeEnvironmentRemoveDialog,
+  RuntimeEnvironmentRenameDialog,
   RuntimeEnvironmentSwitchDialog
 } from './runtime-environment-dialogs'
 import { RuntimeAddServerDialog } from '../pairing/runtime-add-server-dialog'
-import { RuntimeDefaultHostRow } from './runtime-default-host-row'
+import { RuntimeDefaultHostFallback } from './runtime-default-host-fallback'
 import { RuntimeInstallServerDialog } from '../managed-servers/runtime-install-server-dialog'
 import { RuntimeServerList } from '../server-rows/runtime-server-list'
 import { RuntimeServerListHeader } from '../server-rows/runtime-server-list-header'
 import { RuntimeShareComputerSection } from '../pairing/runtime-share-computer-section'
 import { useRuntimeServersPage } from '../runtime-servers-page-context'
+import { openRemoteServerUpdateDialog } from '../updates/RemoteServerUpdateDialog'
 import { WslHostsSection } from '../../wsl/hosts/WslHostsSection'
 import { useManagedServerCatalog } from '../managed-servers/use-managed-server-catalog'
 import { useRuntimeEnvironmentCatalog } from './use-runtime-environment-catalog'
@@ -44,15 +46,14 @@ export function RuntimeEnvironmentsPane({
   addServerIntentSignal
 }: RuntimeEnvironmentsPaneProps): React.JSX.Element {
   const t = useTranslate()
-  const { dialog, setDialog, restoreAddFocus } = useRuntimeServersPage()
+  const { dialog, setDialog, restoreAddFocus, addButtonRef } = useRuntimeServersPage()
   const [pendingSwitchValue, setPendingSwitchValue] = useState<string | null>(null)
+  const switchTriggerRef = useRef<HTMLButtonElement | null>(null)
   const [pendingRemove, setPendingRemove] = useState<PublicKnownRuntimeEnvironment | null>(null)
+  const [pendingRename, setPendingRename] = useState<PublicKnownRuntimeEnvironment | null>(null)
   const remoteServerUpdates = useAppStore((state) => state.remoteServerUpdates)
   const remoteServerUpdatesRunning = useAppStore((state) => state.remoteServerUpdatesRunning)
   const refreshRemoteServerUpdates = useAppStore((state) => state.refreshRemoteServerUpdates)
-  const setRemoteServerUpdateDialogOpen = useAppStore(
-    (state) => state.setRemoteServerUpdateDialogOpen
-  )
   const consumedAddServerIntentSignalRef = useRef(0)
   const {
     environments,
@@ -98,6 +99,9 @@ export function RuntimeEnvironmentsPane({
     removingId,
     removeError,
     setRemoveError,
+    renamingId,
+    renameError,
+    setRenameError,
     name,
     setName,
     pairingCode,
@@ -106,7 +110,8 @@ export function RuntimeEnvironmentsPane({
     setAddServerFailure,
     closeAddServerForm,
     addEnvironment,
-    removeEnvironment
+    removeEnvironment,
+    renameEnvironment
   } = useRuntimeEnvironmentMutationActions({
     settings,
     allowLocalRuntime,
@@ -147,6 +152,7 @@ export function RuntimeEnvironmentsPane({
     connectingId !== null ||
     switchingValue !== null ||
     removingId !== null ||
+    renamingId !== null ||
     disconnectingId !== null
   const removingActiveServer = pendingRemove
     ? isRuntimeEnvironmentRemovalBlocked(settings.activeRuntimeEnvironmentId, pendingRemove.id)
@@ -170,7 +176,8 @@ export function RuntimeEnvironmentsPane({
       }
     })
   }
-  const requestSwitch = (value: string): void => {
+  const requestSwitch = (value: string, trigger: HTMLButtonElement | null): void => {
+    switchTriggerRef.current = trigger
     setSwitchError(null)
     setPendingSwitchValue(value)
   }
@@ -185,6 +192,17 @@ export function RuntimeEnvironmentsPane({
       }
     })
   }
+  const confirmRename = (name: string): void => {
+    const environment = pendingRename
+    if (!environment) {
+      return
+    }
+    void renameEnvironment(environment, name).then((renamed) => {
+      if (renamed && mountedRef.current) {
+        setPendingRename(null)
+      }
+    })
+  }
 
   return (
     <SearchableSetting
@@ -193,15 +211,10 @@ export function RuntimeEnvironmentsPane({
       keywords={searchEntry.keywords}
       className="max-w-none space-y-6"
     >
-      <RuntimeDefaultHostRow
-        allowLocalRuntime={allowLocalRuntime}
-        activeValue={activeValue}
-        environments={environments}
-        isBusy={isBusy}
-        onValueChange={requestSwitch}
-      />
+      {canGeneratePairingUrl ? <RuntimeShareComputerSection /> : null}
 
-      <div className="space-y-2">
+      {/* Default-host deep links land on the list, where each row's menu changes the default. */}
+      <div data-settings-section="default-runtime" className="scroll-mt-8 space-y-2">
         <RuntimeServerListHeader />
         <RuntimeServerList
           environments={environments}
@@ -215,22 +228,36 @@ export function RuntimeEnvironmentsPane({
           removingId={removingId}
           isBusy={isBusy}
           managedCatalog={managedCatalog}
-          onOpenUpdate={() => setRemoteServerUpdateDialogOpen(true)}
           onConnect={(environment) => void connectEnvironment(environment)}
           onDisconnect={(environment) => void disconnectEnvironment(environment)}
           onRemove={(environment) => {
             setRemoveError(null)
             setPendingRemove(environment)
           }}
-          onMakeDefault={(environment) => requestSwitch(environment.id)}
-          onCheckForUpdates={(options) => {
-            setRemoteServerUpdateDialogOpen(true)
+          onRename={(environment) => {
+            setRenameError(null)
+            setPendingRename(environment)
+          }}
+          onMakeDefault={(environment, trigger) => requestSwitch(environment.id, trigger)}
+          onMakeLocalDefault={
+            allowLocalRuntime ? (trigger) => requestSwitch(LOCAL_RUNTIME_VALUE, trigger) : undefined
+          }
+          onCheckForUpdates={(options, trigger) => {
+            openRemoteServerUpdateDialog(() =>
+              trigger?.isConnected ? trigger : addButtonRef.current
+            )
             void refreshRemoteServerUpdates(options)
           }}
           onRecheck={() => void loadEnvironments()}
           rechecking={isLoading}
           onChanged={reloadAll}
-          onPasteAccessLink={(trigger) => setDialog('add', trigger)}
+        />
+        <RuntimeDefaultHostFallback
+          allowLocalRuntime={allowLocalRuntime}
+          activeValue={activeValue}
+          environments={environments}
+          isBusy={isBusy}
+          onUseThisComputer={(trigger) => requestSwitch(LOCAL_RUNTIME_VALUE, trigger)}
         />
       </div>
 
@@ -242,8 +269,6 @@ export function RuntimeEnvironmentsPane({
           )}
         </p>
       ) : null}
-
-      {canGeneratePairingUrl ? <RuntimeShareComputerSection /> : null}
 
       {/* Why gated on the managed API: WSL hosts, like managed servers, need the desktop. */}
       {managedCatalog.api ? <WslHostsSection onChanged={reloadAll} /> : null}
@@ -285,6 +310,15 @@ export function RuntimeEnvironmentsPane({
         switchingValue={switchingValue}
         switchError={switchError}
         getEnvironmentLabel={getEnvironmentLabel}
+        onCloseAutoFocus={(event) => {
+          const trigger = switchTriggerRef.current
+          switchTriggerRef.current = null
+          const target = trigger?.isConnected ? trigger : addButtonRef.current
+          if (target?.isConnected) {
+            event.preventDefault()
+            target.focus()
+          }
+        }}
         onOpenChange={(open) => {
           if (!open && switchingValue === null) {
             setSwitchError(null)
@@ -296,6 +330,23 @@ export function RuntimeEnvironmentsPane({
           setPendingSwitchValue(null)
         }}
         onConfirm={confirmSwitch}
+      />
+
+      <RuntimeEnvironmentRenameDialog
+        pendingRename={pendingRename}
+        renamingId={renamingId}
+        renameError={renameError}
+        onOpenChange={(open) => {
+          if (!open && renamingId === null) {
+            setRenameError(null)
+            setPendingRename(null)
+          }
+        }}
+        onCancel={() => {
+          setRenameError(null)
+          setPendingRename(null)
+        }}
+        onSubmit={confirmRename}
       />
 
       <RuntimeEnvironmentRemoveDialog
