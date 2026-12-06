@@ -30,16 +30,23 @@ import type { UISliceCore } from './ui-slice-contract-core'
 import type { BotSidebarView } from '../../../../../shared/bots/bot-sidebar-view'
 import type { BotChatFold } from '../../../../../shared/bots/bot-chat-tree'
 import type { BotItemActivityMark } from '../../../../../shared/bots/bot-item-activity-marks'
+import type { SidebarBody, SidebarView } from '../../../../../shared/ui-chrome/sidebar-body'
 
 export type UISlicePreferences = {
   gitGraphFiltersByWorktree?: PersistedUIState['gitGraphFiltersByWorktree']
   /** Which list the sidebar body shows. Navigator-only; does not change the active view. */
-  sidebarBody: 'workspaces' | 'agents'
-  setSidebarBody: (body: UISlicePreferences['sidebarBody']) => void
+  sidebarBody: SidebarBody
+  /** Transient switch, e.g. Activity or revealing a workspace; the chosen view stays as it was. */
+  setSidebarBody: (body: SidebarBody) => void
+  /** The view picked in the sidebar title menu or Settings → Appearance, restored at startup. */
+  sidebarView: SidebarView
+  /** Shows and remembers the user's pick. */
+  chooseSidebarView: (view: SidebarView) => void
   groupBy: 'none' | 'workspace-status' | 'repo' | 'pr-status'
   setGroupBy: (g: UISlicePreferences['groupBy']) => void
   sortBy: 'name' | 'smart' | 'recent' | 'repo' | 'manual'
   setSortBy: (s: UISlicePreferences['sortBy']) => void
+  personalProjectOrder?: PersistedUIState['personalProjectOrder']
   projectOrderBy: ProjectOrderBy
   setProjectOrderBy: (p: ProjectOrderBy) => void
   showActiveOnly: boolean
@@ -66,6 +73,9 @@ export type UISlicePreferences = {
   setHideBotCreatedWorkspaces: (v: boolean) => void
   botSidebarView: BotSidebarView
   setBotSidebarView: (patch: Partial<BotSidebarView>) => void
+  /** The Bots section's host filter, this client's own; null lists every host's bots. */
+  botsVisibleHostIds: VisibleWorkspaceHostIds
+  setBotsVisibleHostIds: (ids: VisibleWorkspaceHostIds) => void
   botChatFolds: Record<string, BotChatFold>
   /** A chat's manual fold, shared by Activity and the sidebar; undefined while it folds by default. */
   botChatFold: (hostId: string, botId: string, chatId: string) => BotChatFold | undefined
@@ -200,6 +210,9 @@ export type UISliceSurfaces = {
   /** Whether the floating workspace overlay is open; on screen only while the feature is enabled too. */
   floatingWorkspacePanelOpen: boolean
   setFloatingWorkspacePanelOpen: (open: boolean) => void
+  floatingWorkspaceEnabledForWindow: boolean
+  openFloatingWorkspaceForWindow: () => void
+  hideFloatingWorkspaceForWindow: () => void
 }
 
 export type UISlicePersistence = {
