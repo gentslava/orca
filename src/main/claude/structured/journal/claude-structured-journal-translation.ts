@@ -7,7 +7,7 @@ import {
   claudeStreamingMessageBody,
   type ClaudeToolUse
 } from './claude-structured-item-translation'
-import { publishClaudeTurnActivity } from '../turns/claude-turn-activity'
+import { createClaudeTurnActivityPublisher } from '../turns/claude-turn-activity'
 import {
   claudeProviderFrameKind,
   createClaudeProviderFrameFallback,
@@ -65,6 +65,7 @@ export function createClaudeJournalTranslator(
     onContextUsagePersisted: () => context.clearLiveIfIdle()
   })
   const context = new ClaudeContextFacts(turn, deps.sink)
+  const turnActivity = createClaudeTurnActivityPublisher(turn, deps.sink)
   const promptCache = new ClaudePromptCacheClock()
   const fallbackId = deps.fallbackIdPrefix ?? 'acquisition'
   const providerFallback = createClaudeProviderFrameFallback(deps.sink, fallbackId, turnScope)
@@ -133,7 +134,7 @@ export function createClaudeJournalTranslator(
     providerFallback,
     corrections,
     turn,
-    assistantFailures: new ClaudeAssistantFailures(deps.account, deps.model),
+    assistantFailures: new ClaudeAssistantFailures(deps),
     usageLimits: new ClaudeUsageLimits(),
     threadGoal: new ClaudeThreadGoal(() => deps.sink.journalSnapshot?.()?.threadGoal)
   }
@@ -155,6 +156,7 @@ export function createClaudeJournalTranslator(
     flush()
     corrections.abandon()
     backgroundTasks.settleSession()
+    turnActivity.reset()
     pluginInput.settleClaudeInterruptedTurn(turn, observedAt, failed, stopCheck)
   }
   const handle = withClaudeConversationContent((event) => {
@@ -178,6 +180,7 @@ export function createClaudeJournalTranslator(
       event.type === 'message' &&
       journalClaudeStream(messageContext, event.message, event.observedAt ?? Date.now())
     ) {
+      turnActivity.publish(event)
       return
     }
     // Observe announcements before flushing so buffered rows receive their resolved producer stamp.
@@ -202,36 +205,36 @@ export function createClaudeJournalTranslator(
       backgroundTasks.observe(event.message, event.observedAt ?? Date.now())
       messageContext.usageLimits.observe(event.message, turn.command?.rejections)
       messageContext.assistantFailures.authRetry(event.message, turn.command ? null : turn.id)
-      if (
-        !journalClaudeMessage(
-          messageContext,
-          event.message,
-          event.startsTurn === true,
-          event.observedAt ?? Date.now(),
-          event.requestedAt,
-          event.clientMessageId
-        )
-      ) {
+      const journaled = journalClaudeMessage(
+        messageContext,
+        event.message,
+        event.startsTurn === true,
+        event.observedAt ?? Date.now(),
+        event.requestedAt,
+        event.clientMessageId
+      )
+      if (!journaled && !messageContext.assistantFailures.foldsNoFallbackNotice(event.message)) {
         providerFallback.append(
           claudeProviderFrameKind(event.message),
           event.message,
           undefined,
           undefined,
-          undefined,
+          event.startedSend ? { liveRetryShown: true } : undefined,
           corrections.stampFor(claudeFrameParentRef(event.message))
         )
       }
       context.observeResponse(event.message, event.observedAt ?? Date.now())
-      publishClaudeTurnActivity(turn, deps.sink, event)
+      turnActivity.publish(event)
       // Idle also closes faults without a result; the live cause decides failed reopening.
       if (claudeSessionStateEndsTurn(event.message)) {
         corrections.abandon()
+        turnActivity.reset()
         // No verdict: the CLI said the turn is over, not how it ended.
         turn.settle({ state: 'completed', completedAt: event.observedAt ?? Date.now() })
       }
     } else if (event.type === 'provider-frame') {
       providerFallback.append(event.kind, event.payload)
-      publishClaudeTurnActivity(turn, deps.sink, event)
+      turnActivity.publish(event)
     }
   })
   const handleTurnFrames = withClaudePromptSuggestions(turn, deps.sink, handle)
@@ -255,8 +258,7 @@ export function createClaudeJournalTranslator(
     flush,
     taskInvocations,
     childTaskParent: subagents.parentOf,
-    childToolOwner: childQueries.childToolOwner,
-    childActivity: childQueries.childActivity,
+    ...childQueries,
     retryPendingTaskRows: () => backgroundTasks.retryPendingWrites(),
     retryPendingCancellations: () => prompts.retryPendingCancellations(),
     get pendingStreamedBlocks() {

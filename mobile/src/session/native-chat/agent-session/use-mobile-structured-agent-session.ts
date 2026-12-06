@@ -10,10 +10,7 @@ import {
   structuredAgentSessionQueueSendsNext
 } from '../../../../../src/shared/agent-session/view/structured-agent-session-live-turn'
 import { mobileStructuredLinkedPrompts } from '../input/prompts/mobile-structured-linked-prompts'
-import {
-  projectStructuredPermission,
-  projectStructuredQuestion
-} from '../input/prompts/mobile-structured-agent-prompts'
+import * as promptProjection from '../input/prompts/mobile-structured-agent-prompts'
 import type {
   MobileStructuredAgentSessionArgs,
   StructuredMobileSession
@@ -106,11 +103,10 @@ export function useMobileStructuredAgentSession(
   const { contextUsageSupport, accountUsageReported, ...optionFields } = options
 
   const { status, epoch } = state
-  const linked = useMemo(
+  const { approvalPrompt, questionPrompt, navigation, promptIdentity } = useMemo(
     () => mobileStructuredLinkedPrompts(state, args.itemLink, sessionId),
     [state, args.itemLink, sessionId]
   )
-  const { approvalPrompt, questionPrompt } = linked
 
   const sends = useMobileStructuredSends({
     ...stateArgs,
@@ -126,16 +122,11 @@ export function useMobileStructuredAgentSession(
   const isWorking = mobileStructuredAgentSessionWorking(state)
   const queueSendsNext = structuredAgentSessionQueueSendsNext(state.nextQueuedMessageId, isWorking)
   const backgroundTasks = useMobileStructuredBackgroundTasks({
-    sessionKey,
+    ...stateArgs,
     state,
     turnId,
-    connected,
-    mutate
-  })
-  const hostStopping = useMobileStructuredSessionHostStopping({
-    client,
-    sessionId,
-    enabled: enabled && connected && hostSupport?.statusFeed === true
+    mutate,
+    onSendError
   })
   const stopPress = useMobileStructuredStopPress(sessionKey)
   const { canStop, sendsOut } = useMobileStructuredStopOffer({
@@ -149,7 +140,11 @@ export function useMobileStructuredAgentSession(
     turnId,
     isWorking,
     canStop,
-    hostStopping,
+    hostStopping: useMobileStructuredSessionHostStopping({
+      client,
+      sessionId,
+      enabled: enabled && connected && hostSupport?.statusFeed === true
+    }),
     stopPressed: stopPress.pressed,
     queueCapable,
     queueFollowUps,
@@ -172,6 +167,7 @@ export function useMobileStructuredAgentSession(
     enabled,
     queueCapable,
     queueFollowUps,
+    steerCapable: hostSupport?.steerDraft === true,
     commandsWait: queueCapable && hostSupport?.queuedCommands === true,
     stateRef,
     stopping: turnIndicator.stopping,
@@ -182,6 +178,7 @@ export function useMobileStructuredAgentSession(
     controller: mcp.commands,
     sessionCommands: args.sessionCommands,
     onSendError,
+    isModelWritePending: options.isModelWritePending,
     queueSendsNext,
     sendSelection: options.sendSelection,
     hostSupport
@@ -258,13 +255,14 @@ export function useMobileStructuredAgentSession(
   return {
     ...optionFields,
     journal: { items: state.items, submissions: state.submissions },
+    continuationEpoch: savedAt === null ? (epoch ?? undefined) : undefined,
     contextUsage: useMobileStructuredContextUsage(state, contextUsageSupport),
     visualSource: useMobileNativeChatVisualSource(client, sessionId),
     ...useMobileStructuredAsyncQuestions(args, epoch),
     imagePreviewsByMessageId: sends.imagePreviewsByMessageId,
     submissions: state.submissions,
     session: {
-      itemNavigation: savedAt === null ? linked.navigation : null,
+      itemNavigation: savedAt === null ? navigation : null,
       messages,
       status,
       // A stored copy can't answer "is this ask still open?" until a live frame confirms it.
@@ -277,6 +275,7 @@ export function useMobileStructuredAgentSession(
       loadEarlier,
       savedAt
     },
+    subagentSource: { journalItems: state.items, roster: state.subagentRoster },
     isWorking: isWorking || queueSendsNext,
     canStop,
     sendFollowUp: turnIndicator.sendFollowUp ?? null,
@@ -287,7 +286,7 @@ export function useMobileStructuredAgentSession(
     holdUnconfirmed: sends.holdUnconfirmed,
     cancel: () => void stopPress.track(() => requestCancel()),
     cancelPrompt: (prompt?: { itemId: string; expectedRevision: number }) =>
-      requestCancel(prompt ?? linked.promptIdentity),
+      requestCancel(prompt ?? promptIdentity),
     receipts,
     actionablePromptIds: state.actionablePromptIds,
     permission: projectStructuredPermission(approvalPrompt, args.appendComposerText && agent),

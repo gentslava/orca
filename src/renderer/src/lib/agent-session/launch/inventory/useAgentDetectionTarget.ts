@@ -5,9 +5,14 @@ import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktre
 import { runtimeEnvironmentIdForWorkspaceOwner } from '@/lib/workspace/ownership/resolve-owner'
 import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
-import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import {
+  parseExecutionHostId,
+  type ExecutionHostId
+} from '../../../../../../shared/execution-host/execution-host'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import type { AgentDetectionTarget } from './useDetectedAgents'
+import type { AppState } from '@/store/types'
+import { getLocalDetectionContextKey } from './local-detection-context-key'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../../shared/workspace/identity/floating-workspace-id'
 
 export const AGENT_DETECTION_LOCAL_TARGET_KEY = 'local'
@@ -29,8 +34,24 @@ export type AgentDetectionOwnerState = Parameters<typeof getConnectionIdFromStat
 /** Resolve the workspace’s proven local/SSH/runtime owner, remaining undefined through hydration. Return a primitive selector key to avoid allocating targets on every store write. */
 export function getAgentDetectionTargetKeyForWorktree(
   state: AgentDetectionOwnerState,
-  worktreeId: string | null
+  worktreeId: string | null,
+  executionHostId?: ExecutionHostId
 ): string | undefined {
+  if (executionHostId && worktreeId) {
+    if (
+      getResolvedExecutionHostIdForWorktree(state, worktreeId, executionHostId) !== executionHostId
+    ) {
+      return undefined
+    }
+    const host = parseExecutionHostId(executionHostId)
+    if (host?.kind === 'runtime') {
+      return getRuntimeAgentDetectionTargetKey(host.environmentId, worktreeId)
+    }
+    if (host?.kind === 'ssh') {
+      return `ssh:${host.targetId}`
+    }
+    return getLocalAgentDetectionTargetKey(worktreeId)
+  }
   if (worktreeId === null) {
     return AGENT_DETECTION_LOCAL_TARGET_KEY
   }
@@ -104,9 +125,44 @@ export function parseAgentDetectionTargetKey(
   return { kind: 'local' }
 }
 
-export function useAgentDetectionTargetForWorktree(
+/**
+ * The target key with a local workspace's own runtime context: a WSL-runtime and a native
+ * workspace both resolve to `local`, and the shared list holds whichever context detected last.
+ */
+export function getContextualAgentDetectionTargetKeyForWorktree(
+  state: AppState,
+  worktreeId: string | null,
+  executionHostId?: ExecutionHostId
+): string | undefined {
+  return withLocalDetectionContext(
+    getAgentDetectionTargetKeyForWorktree(state, worktreeId, executionHostId),
+    state,
+    worktreeId
+  )
+}
+
+/** Qualify a bare local key with the workspace's runtime context; other keys pass through. */
+export function withLocalDetectionContext(
+  key: string | undefined,
+  state: AppState,
   worktreeId: string | null
+): string | undefined {
+  if (key !== AGENT_DETECTION_LOCAL_TARGET_KEY || worktreeId === null) {
+    return key
+  }
+  const contextKey = getLocalDetectionContextKey(state, worktreeId)
+  return contextKey === null
+    ? key
+    : `${AGENT_DETECTION_LOCAL_TARGET_KEY}:${encodeURIComponent(worktreeId)}:${encodeURIComponent(contextKey)}`
+}
+
+export function useAgentDetectionTargetForWorktree(
+  worktreeId: string | null,
+  executionHostId?: ExecutionHostId
 ): AgentDetectionTarget | undefined {
-  const key = useAppStateValue((s) => getAgentDetectionTargetKeyForWorktree(s, worktreeId))
+  // A primitive key: the menu re-renders only when the workspace's target or context changes.
+  const key = useAppStateValue((s) =>
+    getContextualAgentDetectionTargetKeyForWorktree(s, worktreeId, executionHostId)
+  )
   return useMemo(() => parseAgentDetectionTargetKey(key), [key])
 }

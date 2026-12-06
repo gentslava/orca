@@ -28,8 +28,7 @@ import type { resolveCliCommand } from '../../../shared/shell/command-resolution
 import type { AgentCliVersionReader } from '../../agent-launch/preflight/agent-cli-version-probe'
 import type { StructuredAgentLaunchPartResolver } from '../../runtime/agent-session/launch/structured-agent-launch-composition'
 import {
-  LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
-  NATIVE_CHAT_SCRATCH_DIR_ENV,
+  nativeChatVisualsInheritedEnvToDelete,
   withNativeChatVisualsEnv
 } from '../../native-chat/conversation-files/native-chat-visuals-delivery'
 import type { AcpKeptLaunch, AcpLaunchSpec, AcpPreparedAccount } from './acp-launch-contract'
@@ -283,7 +282,10 @@ export function acpStructuredLaunchPart(
     const ownRead = !spec.ownMcpServers || (launchedVersion ?? null) !== null
     const { mcpServers, toolsKey } = await acpLaunchServers(tools, ownServers, toolsOff, ownRead, {
       agent: spec.agent,
-      dataDirectory: deps.dataDirectory
+      dataDirectory: deps.dataDirectory,
+      absoluteCommandsIn: spec.absoluteMcpCommands
+        ? { env: childEnvironmentView(launched.env, inherited, launched.envToDelete), cwd }
+        : undefined
     })
     const head = agentSessionProviderHandleChainHead(record.providerHandleChain)
     // A load restores the conversation's own model, and a stale role there would stop the agent
@@ -325,9 +327,7 @@ export function acpStructuredLaunchPart(
       env: withNativeChatVisualsEnv(withSessionMcpToolsEnv(launched.env, tools), visualsLoaded),
       inheritedEnvToDelete: [
         ...launched.envToDelete,
-        // An inherited scratch directory belongs to a different chat.
-        ...(visualsLoaded ? [] : [NATIVE_CHAT_SCRATCH_DIR_ENV]),
-        LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
+        ...nativeChatVisualsInheritedEnvToDelete(visualsLoaded)
       ]
     }
   })

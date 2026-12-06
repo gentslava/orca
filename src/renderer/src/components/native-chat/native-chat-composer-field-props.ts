@@ -39,13 +39,15 @@ export type NativeChatComposerFieldProps = {
   activeSuggestion: number
   notices: readonly NativeChatComposerNotice[]
   imageAttachments: readonly NativeChatComposerImageAttachment[]
-  /** A structured chat numbers its images, as its chips in the prompt read. */
+  /** Ordered image labels match the provider attachment order. */
   numberImages?: boolean
   /** The paired server a structured chat runs on, which reads back files stored there. */
   attachmentEnvironmentId?: string
   sendButtonDisabled: boolean
   /** Why the send button is disabled, when the user can do something about it. */
   sendBlockedReason?: string | null
+  /** Send was taken and is still going out: the button shows it working. */
+  sendPending?: boolean
   isWorking: boolean
   /** The draft holds text or images, so Send takes Stop's place while the agent works. */
   hasDraft?: boolean
