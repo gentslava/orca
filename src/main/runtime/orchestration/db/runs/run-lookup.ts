@@ -118,16 +118,18 @@ export function listRuns(
     ORCHESTRATION_RUN_PAGE_LIMIT
   )
   const cursor = params.cursor ? decodeRunListCursor(params.cursor) : undefined
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SELECT * FROM runs is exactly the RunRow shape.
   const rows = (
     cursor
       ? this.db
           .prepare(
+            // A row value seeks the (created_at, id) index; the OR form scans every Run.
             `SELECT * FROM runs
-           WHERE created_at < ? OR (created_at = ? AND id < ?)
+           WHERE (created_at, id) < (?, ?)
            ORDER BY created_at DESC, id DESC
            LIMIT ?`
           )
-          .all(cursor.createdAt, cursor.createdAt, cursor.id, limit + 1)
+          .all(cursor.createdAt, cursor.id, limit + 1)
       : this.db
           .prepare('SELECT * FROM runs ORDER BY created_at DESC, id DESC LIMIT ?')
           .all(limit + 1)
@@ -191,7 +193,7 @@ export function runIdsWithPointerWorkBoundToPane(this: OrchestrationDb, paneKey:
     .map((run) => run.id)
 }
 
-export function getRunRaw(this: OrchestrationDb, id: string): RunRow | undefined {
+export function getRunRaw(this: Pick<OrchestrationDb, 'db'>, id: string): RunRow | undefined {
   return this.db.prepare(RUN_BY_ID_SQL).get(id) as RunRow | undefined
 }
 
@@ -257,7 +259,10 @@ export function unbindOtherRunsForCoordinator(
   return changed
 }
 
-export function requireRun(this: OrchestrationDb, runId: string): void {
+export function requireRun(
+  this: { getRunRaw(id: string): RunRow | undefined },
+  runId: string
+): void {
   if (!this.getRunRaw(runId)) {
     throw new Error(`Run not found: ${runId}`)
   }
