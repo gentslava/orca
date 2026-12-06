@@ -1,0 +1,742 @@
+{
+  "schemaVersion": 1,
+  "upstream": "stablyai/orca",
+  "base": "main",
+  "authors": ["gentslava"],
+  "seed": [
+    33360, 33361, 33362, 33363, 33365, 33369, 33371, 33375, 33383, 33395, 33403, 33417, 33502,
+    33512, 33576, 34338, 34365, 34471, 34480, 34866, 34895, 34899, 36548, 36558, 36569, 36572,
+    36574, 36593, 36606, 36607, 36858, 36892, 37279, 37717, 40728, 40816, 44450, 44451, 44452,
+    44655, 44768, 45385, 45437, 46107, 46187, 46190, 49829, 57996, 58233, 58235
+  ],
+  "include": [
+    {
+      "number": 50956,
+      "reason": "Supplied by upstream successor 55293 for issue 50953: native Antigravity Auto, confirmed ACP permission mode and retryable refusal when Auto is unavailable. Do not reapply the closed foreign PR or its integration branch."
+    },
+    {
+      "number": 54053,
+      "reason": "Publish the complete Linux keyboard termination fixture PID before the test reads it, preserving the existing native test gate."
+    },
+    {
+      "number": 53523,
+      "reason": "Upstream supplies opt-in Antigravity quota display with background polling on desktop and mobile. Keep the fork's host discovery and account-change refresh safeguards with that integration."
+    },
+    {
+      "number": 53416,
+      "reason": "Restore the existing lint gate by moving Claude tool sign-in folder preparation into its own module. The existing main-process I/O ratchets follow the unchanged operations."
+    },
+    {
+      "number": 53154,
+      "reason": "Supplied by upstream successor 54960 for issue 53146: reopen a moved Git root as the same folder workspace, preserve chats and linked layouts, restore files and terminals, and retain damaged Git registrations. Retire the duplicated fork implementation."
+    },
+    {
+      "number": 52979,
+      "reason": "Keep the original Claude subagent assignment visible after a resume while the current run supplies its reply."
+    },
+    {
+      "number": 52575,
+      "reason": "Keep each Codex viewed image stable when filenames are reused. Apply the temporary-storage compatibility patch alongside the scratch separation from 42410."
+    },
+    {
+      "number": 51857,
+      "reason": "Restore the Expo Babel preset resolution before bundling the Android APK with an isolated pnpm install."
+    },
+    {
+      "number": 33512,
+      "reason": "Keep macOS hold-to-quit with the current worker role settings and the Antigravity quota settings."
+    },
+    {
+      "number": 33417,
+      "reason": "Retain unsent drafts and queued edits with the current editor and the new tab lifecycle."
+    },
+    {
+      "number": 37744,
+      "reason": "Preserve owner-approved linked chat delivery with current journal storage, queued mail and worker identity checks."
+    },
+    {
+      "number": 33371,
+      "reason": "Keep host-owned usage history and original account attribution while adopting upstream resumable provider scans."
+    },
+    {
+      "number": 33383,
+      "reason": "Keep live conversation evidence, host-specific list fingerprints and retries on the current AI Vault contracts."
+    },
+    {
+      "number": 33362,
+      "reason": "Preserve queued draft editing and future-turn choices while a turn is active across the current desktop, mobile, and host RPC contracts."
+    },
+    {
+      "number": 44451,
+      "reason": "Keep the desktop Default model choice while preserving account-specific listing and compatibility for older clients."
+    },
+    {
+      "number": 33395,
+      "reason": "Keep provider Default on desktop and mobile and serialize its reset before message dispatch."
+    },
+    {
+      "number": 33361,
+      "reason": "Keep conversation recovery and project navigation scoped to the verified execution host, including independent local and remote folder histories."
+    },
+    {
+      "number": 33369,
+      "reason": "Keep worker role and Fast routing, including capability checks on the actual execution host before creating a workspace or dispatch."
+    },
+    {
+      "number": 34895,
+      "reason": "Keep retained child-agent transcripts reachable from the parent while preserving host-specific media, paste routing, and the current chat sheet layer."
+    },
+    {
+      "number": 45437,
+      "reason": "Keep the Claude flagged-request fallback setting and its quiet failure notice alongside upstream provider authentication and retry handling."
+    },
+    {
+      "number": 34338,
+      "reason": "Preserve validated image import and cancellation across the Settings picker and the sidebar project icon controls."
+    },
+    {
+      "number": 53932,
+      "reason": "The merged upstream fix holds the opening transcript window for a parked reader and re-anchors after a stored row key disappears. Its regression tests replace the older mobile-web fixture from 44450."
+    },
+    {
+      "number": 33576,
+      "reason": "Keep older transcript pages, reading position and folded turns across desktop and mobile lifecycle changes while retaining upstream streaming optimizations."
+    },
+    {
+      "number": 38963,
+      "reason": "Keep the Claude foreground task controls and background routing across desktop, mobile and the host lifecycle."
+    },
+    {
+      "number": 44452,
+      "reason": "Keep the mobile subagent transcript overlay and desktop shared view contract with the upstream composer menu host."
+    },
+    {
+      "number": 36593,
+      "reason": "Keep expanded command details and the original disclosure behavior alongside upstream scroll tracking."
+    },
+    {
+      "number": 33363,
+      "reason": "Keep quiet review activity in the fold while preserving current streamed-text updates and notice timestamps."
+    },
+    {
+      "number": 33502,
+      "reason": "Keep personal project pins and opening order on desktop and mobile, with separate ownership for projects that share a repository ID on different hosts."
+    },
+    {
+      "number": 46107,
+      "reason": "Use the original Russian translation PR directly. Its current catalog and upstream preserve every translated key from the older fork adaptation with matching English source."
+    },
+    {
+      "number": 34899,
+      "reason": "Preserve the selected host's quota roster with upstream WSL usage and authentication scoping."
+    },
+    {
+      "number": 36945,
+      "reason": "Keep the retained mobile project heading and upstream connection status on the new base."
+    },
+    {
+      "number": 42410,
+      "reason": "Separate persistent chat artifacts from disposable builds and preserve AppImage environment isolation with Windows environment matching."
+    },
+    {
+      "number": 43124,
+      "reason": "Keep per-turn file changes collapsible and use the current session transcript slot height estimator."
+    },
+    {
+      "number": 49959,
+      "reason": "Keep finished Claude workers settled after a false resume. Upstream 51765 supplies the bounded monotonic wake lease, guarded running confirmations, and preserved completion details."
+    },
+    {
+      "number": 48762,
+      "reason": "Use the command and agent icons on the upstream redesigned worker tray."
+    },
+    {
+      "number": 49658,
+      "reason": "Render Codex document citations using native file links on the current upstream Markdown pipeline."
+    },
+    {
+      "number": 47337,
+      "reason": "Preserve queued mode, model, effort and safe delivery when a bot replaces its chat. Upstream PR CI passed and its same-provider/cross-provider regression tests cover the behavior."
+    },
+    {
+      "number": 39918,
+      "reason": "Close CLI-launched agent chats through the existing host lifecycle, with explicit session IDs, unknown-session errors and narrowly scoped paired-client capability."
+    },
+    {
+      "number": 40175,
+      "reason": "Retain unified native Settings, launch and composer model-menu policy with host-owned catalogs while preserving upstream CLI discovery for terminal agents and the separately selected host agy model-catalog support."
+    },
+    {
+      "number": 36530,
+      "reason": "scrcpy input latency fixes requested for the Android emulator"
+    },
+    {
+      "number": 36905,
+      "reason": "Opaque-scroller improvement supplied upstream; physical handset testing still requires native magnifier protection, now tracked by replacement PR 38022."
+    },
+    {
+      "number": 37968,
+      "reason": "Merged compact orchestration cards on desktop and mobile; PR 33403 now retains only human-authored chat navigation."
+    },
+    {
+      "number": 40297,
+      "reason": "Merged fix for owner issue 40202: wrap long artifact Update labels while preserving idle/busy button height."
+    },
+    {
+      "number": 40298,
+      "reason": "Owner-requested saved remote-server rename; issue 40221 was closed as duplicate, with matching earlier request 40165 and open implementation 40298. Include until upstream ships it."
+    },
+    {
+      "number": 41099,
+      "reason": "Require a deliberate second Escape within two seconds before stopping a working chat; protect long-running turns from accidental key presses while keeping the Stop button immediate."
+    },
+    {
+      "number": 41114,
+      "reason": "Merged localized account-menu heading repair; retain full-width account identities and one-line reset countdowns through account-usage-row-layout.patch."
+    },
+    {
+      "number": 41166,
+      "reason": "Reuse the existing shared start-failure defaults in mobile to reduce the verified web payload while preserving all translation keys and exact fallback text."
+    },
+    {
+      "number": 41381,
+      "reason": "Use upstream searchable model catalogues from PRs 48491 and 49257. Retain the discrete effort slider and keep options alongside the model catalogue with touch, keyboard, and remote pending behavior."
+    },
+    {
+      "number": 41540,
+      "reason": "Require owner-fenced remote account rosters and quota values from the same accounts stream, including older-host failure visibility; retain this owner-requested fix across upstream lifecycle changes."
+    },
+    {
+      "number": 41578,
+      "reason": "Restore phone transcript touch panning while preserving horizontal code scrolling and text-size pinch. Backport only the upstream four-file feature to the frozen source; retain original head ancestry in the fork integration without unrelated later-main changes."
+    },
+    {
+      "number": 48773,
+      "reason": "Persist manually collapsed project sections across relaunches in the desktop Sessions sidebar and Session History."
+    },
+    {
+      "number": 34480,
+      "reason": "Keep mobile chat attachments compact and preserve workspace-scoped image retries."
+    },
+    {
+      "number": 50365,
+      "reason": "Keep the Settings switch for reset countdowns in compact usage chips."
+    },
+    {
+      "number": 55495,
+      "reason": "Retain the cleanup browser snapshot, selected workspaces and reading position across reopen; label unknown activity explicitly."
+    },
+    {
+      "number": 55499,
+      "reason": "Configure host-owned cleanup timing and optional desktop idle, and start the existing runner in the background."
+    },
+    {
+      "number": 55500,
+      "reason": "Explicitly opt in to deleting abandoned local files after the inactivity deadline, with fresh deletion guards, branch retention and restart protection."
+    },
+    {
+      "number": 55503,
+      "reason": "Recover exact Codex subagent initial assignments from verified provider records, including existing completed helpers, and retain the canonical row in history."
+    },
+    {
+      "number": 55679,
+      "reason": "Route the DevTools menu to the visible invoking Orca UI instead of a hidden browser guest; keep focused real DevTools closing behavior."
+    },
+    {
+      "number": 55739,
+      "reason": "Remove nested vertical scrolling from mobile tool groups, expanded commands, output and diffs; keep conversation reading position and explicit full-output loading."
+    },
+    {
+      "number": 34365,
+      "reason": "Retain the reviewed PR 34365 behavior on the current upstream through a fork integration source; keep the contribution atomic."
+    },
+    {
+      "number": 34866,
+      "reason": "Retain the reviewed PR 34866 behavior on the current upstream through a fork integration source; keep the contribution atomic."
+    },
+    {
+      "number": 36634,
+      "reason": "Retain the reviewed PR 36634 behavior on the current upstream through a fork integration source; keep the contribution atomic."
+    },
+    {
+      "number": 38848,
+      "reason": "Retain the reviewed PR 38848 behavior on the current upstream through a fork integration source; keep the contribution atomic."
+    },
+    {
+      "number": 39882,
+      "reason": "Retain the reviewed PR 39882 behavior on the current upstream through a fork integration source; keep the contribution atomic."
+    },
+    {
+      "number": 52621,
+      "reason": "Retain the reviewed PR 52621 behavior on the current upstream through a fork integration source; keep the contribution atomic."
+    },
+    {
+      "number": 53621,
+      "reason": "Use separate opt-ins for expiring free resets and reset at 3% remaining; retain durable per-window idempotency, final consent checks and desktop/mobile settings."
+    },
+    {
+      "number": 54178,
+      "reason": "Retain the reviewed PR 54178 behavior on the current upstream through a fork integration source; keep the contribution atomic."
+    },
+    {
+      "number": 54870,
+      "reason": "Retain the reviewed PR 54870 behavior on the current upstream through a fork integration source; keep the contribution atomic."
+    },
+    {
+      "number": 33365,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 33375,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 34471,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 40638,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 41354,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 54134,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 54136,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 54208,
+      "reason": "Reviewed continuation on December 5 upstream; preserve the original contribution ancestry while applying its isolated delta after required preceding selections."
+    },
+    {
+      "number": 55139,
+      "reason": "Share host-granted chat-linked files outside a workspace through the existing contributor's native artifact handoff; preserve newer Office viewing, attachment reads, cache validation and cancellation."
+    },
+    {
+      "number": 57662,
+      "reason": "Share and save open mobile documents, publish explicit Markdown/HTML artifact links, and keep binary-file transfer preparation, cancellation and errors visible."
+    },
+    {
+      "number": 49829,
+      "reason": "Continue stopped chats after a proven early renewal of the same account quota window; reviewed original contribution and targeted recovery checks."
+    },
+    {
+      "number": 57996,
+      "reason": "Preserve inherited Approve for me until the worker agent rejects Auto; retain first-start fallback and restrictive user choices."
+    },
+    {
+      "number": 58233,
+      "reason": "Show the native Antigravity automatic review decision or explicitly unavailable reason on existing approval cards."
+    },
+    {
+      "number": 58235,
+      "reason": "Apply Auto live to a shared ACP session after the server strips its process-wide Full-access grant flag."
+    }
+  ],
+  "exclude": {
+    "36572": "Retired: shipped iOS and Android shells install their native channel per document; the injected live-document replacement is not a supported production lifecycle.",
+    "36980": "Retired: Mobile Home redesigned and bottom quick-actions bar removed in upstream PR 38206; original layout request obsolete per owner decision.",
+    "40831": "Obsolete test-only seed-read repair: upstream 41350 at e902c9a65b69 retired the entire legacy-leaf E2E after failing pristine-main/branch controls; no replacement coverage or resolution of separate tab-restoration issues40841/40842 is claimed. PR closed, source branch retained.",
+    "40980": "Upstream 48304, 48305 and 49165 discover the actual account-scoped agy session models, refresh the catalog on sign-in and avoid background listing. That replaces the older agy models probe.",
+    "34866": "Upstream 56325, 57101 and 57547 ship the compact stepped effort control, passive level, commit-on-release and unknown-level handling on all desktop pickers; merge ancestry and source reviewed on df4a56124b158626cd95a89754e2863bc2dfc57b."
+  },
+  "replacements": {
+    "33360": 45985,
+    "36569": 36922,
+    "36574": 36922,
+    "36606": 36928,
+    "36607": 36928,
+    "36736": 40148,
+    "36858": 37211,
+    "36892": 38022,
+    "37279": 37276,
+    "37717": 37711,
+    "37861": 37958,
+    "39022": 39727,
+    "40293": 40673,
+    "40499": 40496,
+    "40728": 43959,
+    "40816": 41430,
+    "40870": 41203,
+    "40955": 40951,
+    "41859": 42954,
+    "44450": 53932,
+    "44655": 45027,
+    "44768": 44991,
+    "46187": 48573,
+    "49959": 51765,
+    "50956": 55293,
+    "53154": 54960
+  },
+  "reviewedUpstreamMerges": {
+    "39727": {
+      "head": "6fabb219837547f8fdf43c45b8d4eb4f1e963ef1",
+      "merge": "c00f8448d5f4f2e3116babc29983c1c5e18c8513",
+      "mergedAt": "2026-11-08T04:44:39Z",
+      "reason": "When GitHub returned HTTP 404, the verified release plan and surviving Git head established the replacement merge for PR 39022. The upstream API now confirms the same completed merge. The relocated automation and queue readers still import directly from the owning modules."
+    },
+    "40496": {
+      "head": "187126b03eb4ec0eaaaf6f223a607db464bcb7ce",
+      "merge": "1500ba41539685843f30af38248b57737b341147",
+      "mergedAt": "2026-11-09T22:18:36Z",
+      "reason": "The merged ACP subagent restart digest fix replaces PR 40499. The verified release plan and surviving upstream Git ref supply the exact identities after the PR API became unavailable."
+    }
+  },
+  "dependencies": {
+    "33383": [33361],
+    "33395": [33362, 44451],
+    "33502": [33361, 33383],
+    "33576": [53932],
+    "34899": [33371],
+    "36593": [36634],
+    "37744": [34895],
+    "38848": [34895],
+    "38963": [34895, 36593],
+    "41381": [33395],
+    "44452": [38963],
+    "45437": [33363, 41166],
+    "46190": [48573],
+    "48773": [33361]
+  },
+  "outputs": [
+    "macos-arm64-dmg",
+    "macos-arm64-zip",
+    "windows-x64-installer",
+    "windows-x64-zip",
+    "android-apk",
+    "linux-x64-appimage",
+    "linux-x64-deb",
+    "linux-x64-rpm",
+    "linux-arm64-appimage",
+    "linux-arm64-deb",
+    "linux-arm64-rpm"
+  ],
+  "statusIssue": 12,
+  "compatibilityPatches": ["reviewed-dec06-upstream-compatibility.patch"],
+  "retainClosed": {
+    "34365": "Owner retains bounded photo-picker refusal diagnostics; upstream issue 34351 was closed as not reproducible.",
+    "36634": "Owner retains full tool invocation details in expanded chat rows; upstream issue 36633 was closed as not planned and the maintainer alternative 36958 was closed unmerged.",
+    "36945": "Owner retains the project name in the mobile session header; upstream issue 36942 was closed as not planned after the session bar redesign in 41345.",
+    "38848": "Owner preference: empty Cmd/Ctrl+Enter sends the newest queued message; upstream intentionally sends the first.",
+    "41381": "Upstream closed the PR after shipping searchable model catalogues in 48491 and 49257. The reviewed fork delta keeps the discrete effort slider and the pinned options alongside those catalogues."
+  },
+  "retainedHeadSources": {
+    "34365": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-34365",
+      "originalRef": "refs/heads/gentslava/android-picker-refusal-diagnostics",
+      "integrationBase": "f6ef23f919cff7317cbb7f39239a535d62f1e4cb"
+    },
+    "36634": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-36634",
+      "originalRef": "refs/heads/fix/native-chat-tool-invocation-details",
+      "integrationBase": "dbe5d04067320fd6b4bf06d5fc28722478ef36e1"
+    },
+    "38848": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-38848",
+      "integrationBase": "5ea23dc5db398bd5157aa8a9009c844cc21f0d05",
+      "originalRef": "refs/heads/fix/queue-last-message-shortcut-20261106"
+    }
+  },
+  "forkHeadSources": {
+    "33361": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-33361",
+      "integrationBase": "e65ad3ce5f23ae7063a12931f9bc8f4d5e6963f9"
+    },
+    "33362": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-33362",
+      "integrationBase": "dc8c42b4c27f2b0b9338656179cf587b9ccccf26"
+    },
+    "33363": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-33363",
+      "integrationBase": "553ba707e2ff22fad8a6c798e401d2c5e42a4303"
+    },
+    "33369": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-33369",
+      "integrationBase": "339e72b7d3eeb423e61838de4428c0710a75085f"
+    },
+    "33371": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-33371",
+      "integrationBase": "39782e10dc165bae6f865950a67c4c75a92e667a"
+    },
+    "33383": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-33383",
+      "integrationBase": "0a6b60760e7d6db35c0e543ce460a137b3409b54"
+    },
+    "33395": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-33395",
+      "integrationBase": "34ccccdfb65fe84d31f2f84a98ffa40a1fafb1f7"
+    },
+    "33417": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-33417",
+      "integrationBase": "3d28e4dca1f0fb83da22c09196298f2b7711dd65"
+    },
+    "33502": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-33502",
+      "integrationBase": "c3d7850985252f52ef16743a85294783b3aca169"
+    },
+    "33512": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-33512",
+      "integrationBase": "080079c4ff156ec895bf705da6e7caf2c2cff850"
+    },
+    "33576": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-33576",
+      "integrationBase": "480c80e02f87474171c6a9cc15d6cc525b5427db"
+    },
+    "34338": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-34338",
+      "integrationBase": "08d0e428a5d6e567f9a4164d290eb4f7ec3e6179"
+    },
+    "34480": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-34480",
+      "integrationBase": "647396eccbf1d45c08bc319de4f5b387e340b0f3"
+    },
+    "34895": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-34895",
+      "integrationBase": "fed647ab2a702015dc101480484a352e33c75ce0"
+    },
+    "34899": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-34899",
+      "integrationBase": "5777529f9e43d8da5c16058f5802bffd9bb1ee1d"
+    },
+    "36593": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-36593",
+      "integrationBase": "976dfba8c41e7dcc0ef5e12d1819cd96c5116d51"
+    },
+    "36945": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-36945",
+      "integrationBase": "b8b0e79816613e5f848f39445ab3ba9a6942c885"
+    },
+    "37744": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-37744",
+      "integrationBase": "a4ed464abc1de5fc3b2265de18dede1ca2dfe8d6"
+    },
+    "38963": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-38963",
+      "integrationBase": "4958fce61cc1297fc1bc6ae8ba689181fe4eae7a"
+    },
+    "41166": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-41166",
+      "integrationBase": "1f3dafd4ba8b262f602cf52ac7c71327bfadfd88"
+    },
+    "41381": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-41381",
+      "integrationBase": "70c99ce37fc67f227196f59677995c6125621762"
+    },
+    "42410": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-42410",
+      "integrationBase": "60e47190884fbc6a16eeca21fe503f6e2cb17384"
+    },
+    "43124": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-43124",
+      "integrationBase": "b08ecd09c9a64e61f3f942985e39a27f46b37ed3"
+    },
+    "44451": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-44451",
+      "integrationBase": "bf969170a3d856814ad8659251bc5131db9a1127"
+    },
+    "44452": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-44452",
+      "integrationBase": "64f4e20a6a2adc3250f2baa53e531d7fb7716b3c"
+    },
+    "45437": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-45437",
+      "integrationBase": "c4f80a4dc15215350b44587b30b9b1323e036c8d"
+    },
+    "48762": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-48762",
+      "integrationBase": "1a814f231c4e11b9fcc8c787151f7a8724c85b26"
+    },
+    "50365": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-50365",
+      "integrationBase": "366240ce62a0221286916c77903a507712a65421"
+    },
+    "39882": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-39882",
+      "integrationBase": "a2a991efad376460b3988a7e391a9f6cb63c5ad7"
+    },
+    "41099": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-41099",
+      "integrationBase": "f403c2cf2f40b56f00d2996e8426ec5334ee2792"
+    },
+    "48773": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-48773",
+      "integrationBase": "f6fdc9272284d8f6b32d11a9afea9caf953c5174"
+    },
+    "49658": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-49658",
+      "integrationBase": "342f433741b9789dd948d68a9ce07c16f77de292"
+    },
+    "52621": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-52621",
+      "integrationBase": "7082a43045dfccc49cacd76db0d66d9db33f7417"
+    },
+    "54178": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-54178",
+      "integrationBase": "e67d4b05dd1ee925ee5eb2be754082562878ed0b"
+    },
+    "54870": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-54870",
+      "integrationBase": "734c73d6b88c136157e25102d0c8a7213e4977f0"
+    },
+    "55499": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-55499",
+      "integrationBase": "84851051b0c0ac5102983e42b1ddb6edecf9212b"
+    },
+    "55500": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-55500",
+      "integrationBase": "7c88d226c3a5a90dd39eb4c8e9c5169b573a434b"
+    },
+    "55503": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-55503",
+      "integrationBase": "612289aef3562ab84f58e45ee0f41826a127b9a0"
+    },
+    "55739": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-55739",
+      "integrationBase": "f4bdd61bdb87dee69fe1d578ff76f51e439fcff3"
+    },
+    "33365": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-33365",
+      "integrationBase": "eb2a08a600950958948201593f46f4e549cff28b"
+    },
+    "33375": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-33375",
+      "integrationBase": "e9a96198c7dc7d62f760a8ccec59975dbc10c619"
+    },
+    "34471": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-34471",
+      "integrationBase": "5e866315cb254a6100f4cfe2d7630f08faa8718f"
+    },
+    "40638": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-40638",
+      "integrationBase": "5d36983993790e2fe929e20c211f7738b66ef4be"
+    },
+    "41354": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-41354",
+      "integrationBase": "bb20e04790974a1f86a2c05f57bd3ed40ee9df44"
+    },
+    "52575": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-52575",
+      "integrationBase": "32c1f80cc944b4c02fbd1313689c0edacfa89eba"
+    },
+    "54134": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-54134",
+      "integrationBase": "6fe8624cb1ceb6a063b23b5622848656cb84a7d7"
+    },
+    "54136": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-54136",
+      "integrationBase": "1db1cb30ce6085e91311a87708cf7c07b6429593"
+    },
+    "54208": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-54208",
+      "integrationBase": "de6e250e0c1813a85f41a139cf93a27963310dde"
+    },
+    "55495": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-55495",
+      "integrationBase": "29a152f1611a231619abae09e9722490dbe9b2c5"
+    },
+    "57662": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-57662",
+      "integrationBase": "4d6e5e9a803cb071de7532c0aeb68ae146d8a569"
+    }
+  },
+  "foreignHeadSources": {
+    "39918": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-39918",
+      "integrationBase": "19a6563779cca93fa7b1e806d18999e8dd8b565b"
+    },
+    "41578": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/mobile-chat-touch-scroll-41578"
+    },
+    "40298": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-40298",
+      "integrationBase": "b550ddccac97d8bf52858879fa67950248158e4e"
+    },
+    "55139": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-current-pr-55139",
+      "integrationBase": "02c17394b143fec406ec78df8d0683bd826348d5"
+    },
+    "49829": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-renewed-limit-window",
+      "integrationBase": "9ebdba089ef87349bc539619aafb95e75e440b6d"
+    },
+    "57996": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec06-worker-inherited-auto",
+      "integrationBase": "9ebdba089ef87349bc539619aafb95e75e440b6d"
+    }
+  },
+  "forkFeatures": {
+    "activity-row-project-only": {
+      "ref": "refs/heads/fix/activity-row-project-only",
+      "reason": "Activity rows name only the project; upstream 45027 keeps the workspace name."
+    },
+    "android-fork-update-channel": {
+      "ref": "refs/heads/integration/fork-android-update-c475",
+      "reason": "Personal Android APKs use verified downloads from this fork and compare their packaged build identity."
+    }
+  }
+}
