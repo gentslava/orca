@@ -4,7 +4,7 @@ import {
   toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
+import { getFixedWorkspaceOperationRoute } from './fixed-workspace-operation-route'
 import {
   folderWorkspaceKey,
   parseWorkspaceKey
@@ -21,12 +21,14 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 
 function getResolvedFolderHost(
   state: WorktreeRuntimeOwnerState,
-  folderWorkspaceId: string
+  folderWorkspaceId: string,
+  executionHostId?: ExecutionHostId
 ): ExecutionHostId | null {
   const preferredHostId =
-    state.activeWorktreeId === folderWorkspaceKey(folderWorkspaceId)
+    executionHostId ??
+    (state.activeWorktreeId === folderWorkspaceKey(folderWorkspaceId)
       ? (state.activeWorkspaceExecutionHostId ?? undefined)
-      : undefined
+      : undefined)
   const folder = findIndexedFolderWorkspaceOwner(
     state.folderWorkspaces,
     folderWorkspaceId,
@@ -46,7 +48,10 @@ function getResolvedFolderHost(
   const restoredHost = parseExecutionHostId(
     state.restoredRuntimeHostIdByWorkspaceSessionKey?.[folderWorkspaceKey(folderWorkspaceId)]
   )
-  if (restoredHost?.kind === 'runtime') {
+  if (
+    restoredHost?.kind === 'runtime' &&
+    (!executionHostId || restoredHost.id === executionHostId)
+  ) {
     return restoredHost.id
   }
   return folder && (group || preferredHostId) ? (preferredHostId ?? LOCAL_EXECUTION_HOST_ID) : null
@@ -55,22 +60,26 @@ function getResolvedFolderHost(
 /** Require hydrated ownership: restored SSH worktrees can collide with local repo rows while catalogs load. */
 export function getResolvedExecutionHostIdForWorktree(
   state: WorktreeRuntimeOwnerState,
-  worktreeId: string | null | undefined
+  worktreeId: string | null | undefined,
+  executionHostId?: ExecutionHostId
 ): ExecutionHostId | null {
   if (!worktreeId) {
     return null
   }
-  if (worktreeId === FLOATING_TERMINAL_WORKTREE_ID) {
-    return LOCAL_EXECUTION_HOST_ID
+  // Fixed by its key (floating, a viewed teammate's): nothing to hydrate.
+  const fixedRoute = getFixedWorkspaceOperationRoute(worktreeId)
+  if (fixedRoute) {
+    return fixedRoute.executionHostId
   }
   const scope = parseWorkspaceKey(worktreeId)
   if (scope?.type === 'folder') {
-    return getResolvedFolderHost(state, scope.folderWorkspaceId)
+    return getResolvedFolderHost(state, scope.folderWorkspaceId, executionHostId)
   }
   const preferredHostId =
-    state.activeWorktreeId === worktreeId
+    executionHostId ??
+    (state.activeWorktreeId === worktreeId
       ? (state.activeWorkspaceExecutionHostId ?? undefined)
-      : undefined
+      : undefined)
   return (
     resolveQualifiedWorktreeExecutionOwner(
       selectWorktreesByRepo(state),

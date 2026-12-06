@@ -23,6 +23,10 @@ import {
 import { agentHookServer } from '../agent-hooks/server/agent-hook-server'
 import { initTelemetry, track } from '../telemetry/client'
 import { setCodexTrustGrantTelemetry } from '../codex/trust/grants/codex-trust-grant-telemetry'
+import {
+  setCodexServerLaunchTelemetry,
+  type CodexServerMode
+} from '../codex/app-server/codex-server-launch-telemetry'
 import { initObservability } from '../observability/index'
 import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { reportPreviousHangDetection } from '../hang-watchdog/previous-hang-detection'
@@ -30,6 +34,7 @@ import type { NativeHangTelemetry } from '../hang-watchdog/previous-native-hang-
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import { mainProcessState as state } from './main-process-state'
 import { runAfterFirstWindowShown } from './main-window/first-window-deferral'
+import type { UsageHistoryInvoker } from '../usage/usage-provider-facade'
 
 const TELEMETRY_CLIENT_START_FALLBACK_MS = 15_000
 
@@ -73,6 +78,15 @@ export function initializeMainProcessObservers(store: Store): void {
       }
     }
   })
+  if (process.platform === 'linux') {
+    // Chromium 156 lazily sends ext_idle_notifier_v1.get_idle_notification(5000) without calling
+    // connection_->Flush(); warming up before window creation lets first-window Wayland traffic flush it.
+    try {
+      powerMonitor.getSystemIdleTime()
+    } catch {
+      // Best-effort warmup must never fail startup.
+    }
+  }
   state.agentAwakeService = new AgentAwakeService()
   state.agentAwakeService.setBlockedByTeam(isKeepAwakeBlockedByTeam())
   state.agentAwakeService.setMode(
@@ -116,6 +130,12 @@ export function initializeMainProcessObservers(store: Store): void {
   initTelemetry(store, (start) =>
     runAfterFirstWindowShown(start, TELEMETRY_CLIENT_START_FALLBACK_MS)
   )
+  const codexModesTracked = new Set<CodexServerMode>()
+  setCodexServerLaunchTelemetry((mode) => {
+    if (!codexModesTracked.has(mode) && track('codex_server_launched', { mode })) {
+      codexModesTracked.add(mode)
+    }
+  })
   const profileStateStartup = state.profileStateStartup
   if (profileStateStartup) {
     track('profile_state_authority_selected', {
@@ -193,13 +213,15 @@ export function initializeMainProcessObservers(store: Store): void {
 export function startUsageBackend(usageWorktrees: UsageWorktreeHistory): {
   claudeUsage: AutomationUsageClient
   codexUsage: AutomationUsageClient
+  invokeUsage: UsageHistoryInvoker
 } {
   const backend = new BackendSupervisor(usageWorktrees)
   state.backend = backend
   // Paired clients get a renderer's usage privileges, never the automation-only methods.
-  provideHostUsageAnalytics((call) => backend.callControl(BACKEND_PUBLIC_USAGE_METHOD, call))
+  provideHostUsageAnalytics((call) => backend.invokeUsage(BACKEND_PUBLIC_USAGE_METHOD, call))
   return {
     claudeUsage: backend.automationClient('claudeUsage'),
-    codexUsage: backend.automationClient('codexUsage')
+    codexUsage: backend.automationClient('codexUsage'),
+    invokeUsage: (method, params, purpose) => backend.invokeUsage(method, params, purpose)
   }
 }
