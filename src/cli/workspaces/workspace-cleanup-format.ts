@@ -61,9 +61,14 @@ function formatKeepWhy(
 }
 
 function formatWhy(evaluation: WorkspaceCleanupEvaluation): string {
-  return evaluation.action === 'keep'
-    ? formatKeepWhy(evaluation.cause, evaluation.reason, evaluation.waiting)
-    : formatWorkspaceCleanupRuleReason(evaluation.reason)
+  if (evaluation.action === 'keep') {
+    return formatKeepWhy(evaluation.cause, evaluation.reason, evaluation.waiting)
+  }
+  const reason = formatWorkspaceCleanupRuleReason(evaluation.reason)
+  const local = evaluation.localBranch
+  return local
+    ? `${reason}; keep ${local.ref.slice('refs/heads/'.length)} at ${local.head.slice(0, 12)}`
+    : reason
 }
 
 function formatRunRowWhy(row: WorkspaceCleanupRunRow): string {
@@ -79,7 +84,9 @@ function formatRunRowWhy(row: WorkspaceCleanupRunRow): string {
     parts.push('found on re-check')
   }
   if (row.branchKept) {
-    parts.push(`branch ${row.branchKept} kept`)
+    parts.push(
+      `branch ${row.branchKept} kept${row.branchHeadKept ? ` at ${row.branchHeadKept.slice(0, 12)}` : ''}`
+    )
   }
   return parts.join('; ')
 }
@@ -112,7 +119,7 @@ function formatRunSummary(run: WorkspaceCleanupRun): string {
   const chats = run.chatHistory
   const chatLine =
     chats && (chats.deleted > 0 || chats.failed > 0)
-      ? ` Deleted ${chats.deleted} chats from deleted workspaces${
+      ? ` Deleted ${chats.deleted === 1 ? '1 chat from a deleted workspace' : `${chats.deleted} chats from deleted workspaces`}${
           chats.freedBytes > 0 ? ` (${formatBytes(chats.freedBytes)})` : ''
         }${chats.failed > 0 ? `, ${chats.failed} failed` : ''}.`
       : ''
