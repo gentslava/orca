@@ -1,6 +1,8 @@
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { projectGroupHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { ArchiveHookOverride } from '../../../shared/worktree/removal/archive-hook-removal-gate'
+import { UNSAVED_DRAFTS_REMOVAL_REFUSAL } from '../../../shared/worktree/removal/removal'
+import { botHomeFolder } from '../../bots/bot-home'
 import { gateFolderWorkspaceRemovalOnArchiveHook } from '../../workspaces/removal/folder-workspace-archive-hook'
 import {
   assertWslMoveProjectWritable,
@@ -15,8 +17,10 @@ import type { RuntimeProjectGroupDependencies } from './runtime-project-group-co
 export type FolderWorkspaceDeleteOptions = FolderWorkspaceMutationOptions & {
   runHooks?: boolean
   allowFailedArchiveHook?: boolean
-  /** Bot homes are torn down by the bot's own delete, after parts of it are already gone. */
+  /** Bot homes are torn down by the bot's own delete, which checks for unsaved drafts only before it starts. */
   discardUnsavedDrafts?: boolean
+  /** Internal-only: bot and bot-group teardown may remove their own home folder workspace. */
+  allowBotHome?: boolean
 }
 
 function hasUnsavedDraft(
@@ -28,6 +32,17 @@ function hasUnsavedDraft(
       .getWorkspaceSession?.(hostId)
       ?.openFilesByWorktree?.[ownerKey]?.some((file) => file.dirtyDraftContent !== undefined)
   )
+}
+
+/** For the bot delete, before it starts: refuses when its listed home's session holds unsaved editor text. */
+export function refuseUnsavedFolderDrafts(
+  store: NonNullable<ReturnType<RuntimeProjectGroupDependencies['getStore']>>,
+  folderWorkspaceId: string
+): void {
+  const listed = store.getFolderWorkspaces?.().some((entry) => entry.id === folderWorkspaceId)
+  if (listed && hasUnsavedDraft(store, folderWorkspaceKey(folderWorkspaceId))) {
+    throw new Error(UNSAVED_DRAFTS_REMOVAL_REFUSAL)
+  }
 }
 
 export async function deleteFolderWorkspaceRow(
@@ -44,7 +59,25 @@ export async function deleteFolderWorkspaceRow(
   if (options.requireUniqueId && !workspace) {
     return { deleted: false }
   }
-  if (workspace && isLocalWslMoveRow(workspace)) {
+  const local = workspace && isLocalWslMoveRow(workspace)
+  if (workspace && !options.allowBotHome) {
+    const bots = store.getBotsIncludingPending?.() ?? store.getBots?.()
+    if (
+      bots?.some(
+        (bot) =>
+          bot.folderWorkspaceId === folderWorkspaceId ||
+          (local && bot.folderWorkspaceId === bot.id && botHomeFolder(bot) === workspace.folderPath)
+      )
+    ) {
+      throw new Error('Cannot delete a bot home folder workspace directly. Delete the bot instead.')
+    }
+    if (await deps.isBotGroupHome?.(folderWorkspaceId)) {
+      throw new Error(
+        'Cannot delete a bot group home folder workspace directly. Delete the bot group instead.'
+      )
+    }
+  }
+  if (local) {
     assertWslMoveProjectWritable(store, { folderWorkspaceId })
   }
   // The purge drops the session's unsaved editor text, which lives nowhere else; desktop blocks first.
@@ -55,7 +88,7 @@ export async function deleteFolderWorkspaceRow(
       !options.discardUnsavedDrafts &&
       hasUnsavedDraft(store, folderWorkspaceKey(folderWorkspaceId))
     ) {
-      throw new Error('Unsaved editor changes. Save or close them in Orca, then delete again.')
+      throw new Error(UNSAVED_DRAFTS_REMOVAL_REFUSAL)
     }
   }
   refuseUnsavedDrafts()
