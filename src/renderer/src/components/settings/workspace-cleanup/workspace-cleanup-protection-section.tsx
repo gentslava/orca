@@ -1,3 +1,4 @@
+import { Checkbox } from '../../ui/checkbox'
 import { useTranslate } from '@/i18n/use-translate'
 import { SettingsRow, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -8,11 +9,23 @@ import { getWorkspaceCleanupSettingsSearchParts } from './workspace-cleanup-sett
 export function WorkspaceCleanupProtectionSection({
   keepIgnoredFiles,
   disabled,
-  onToggleKeepIgnoredFiles
+  onToggleKeepIgnoredFiles,
+  includeHiddenExternalWorktrees = false,
+  supportsHiddenExternal = false,
+  onToggleHiddenExternal,
+  discardLocalChanges = false,
+  supportsDiscardLocalChanges = false,
+  onToggleDiscardLocalChanges
 }: {
   keepIgnoredFiles: boolean
   disabled: boolean
   onToggleKeepIgnoredFiles: () => void
+  includeHiddenExternalWorktrees?: boolean
+  supportsHiddenExternal?: boolean
+  onToggleHiddenExternal: () => void
+  discardLocalChanges?: boolean
+  supportsDiscardLocalChanges?: boolean
+  onToggleDiscardLocalChanges?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const search = getWorkspaceCleanupSettingsSearchParts()
@@ -21,8 +34,8 @@ export function WorkspaceCleanupProtectionSection({
       <SettingsRow
         label={t('components.settings.workspaceCleanup.protection.alwaysKeptLabel', 'Always kept')}
         description={t(
-          'components.settings.workspaceCleanup.protection.alwaysKeptList',
-          'Pinned workspaces, running agents or terminals, unsaved editor changes, uncommitted changes, unpushed commits.'
+          'components.settings.workspaceCleanup.protection.alwaysKeptCore',
+          'Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled.'
         )}
         control={null}
       />
@@ -35,6 +48,33 @@ export function WorkspaceCleanupProtectionSection({
           onChange={onToggleKeepIgnoredFiles}
         />
       </SearchableSetting>
+      {supportsHiddenExternal ? (
+        <SearchableSetting {...search.includeHiddenWorktrees}>
+          <SettingsSwitchRow
+            label={search.includeHiddenWorktrees.title}
+            description={search.includeHiddenWorktrees.description}
+            checked={includeHiddenExternalWorktrees}
+            disabled={disabled}
+            onChange={onToggleHiddenExternal}
+          />
+        </SearchableSetting>
+      ) : null}
+      {supportsDiscardLocalChanges ? (
+        <SearchableSetting {...search.discardLocalChanges}>
+          <SettingsRow
+            label={search.discardLocalChanges.title}
+            description={search.discardLocalChanges.description}
+            control={
+              <Checkbox
+                aria-label={search.discardLocalChanges.title}
+                checked={discardLocalChanges}
+                disabled={disabled}
+                onCheckedChange={onToggleDiscardLocalChanges}
+              />
+            }
+          />
+        </SearchableSetting>
+      ) : null}
     </SettingsGroup>
   )
 }
