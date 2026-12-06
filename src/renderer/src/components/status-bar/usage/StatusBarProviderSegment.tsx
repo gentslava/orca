@@ -16,6 +16,8 @@ import {
 import type { StatusBarUsageMode } from '../../../../../shared/status-bar/status-bar-usage-mode'
 import { formatCurrencyAmount } from '../../../../../shared/agent-usage/display/currency-format'
 import { formatCreditCount } from '../../../../../shared/agent-usage/display/credit-count-format'
+import { formatPrepaidBalanceSummary } from '../../../../../shared/agent-usage/display/prepaid-balance-format'
+import { hasUsageData } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import { ProviderIcon } from './provider-usage-panel'
 import { USAGE_WARNING_PERCENT } from './usage-health-tone'
 import { UsageBar } from './usage-meter'
@@ -28,6 +30,7 @@ import {
 import { getTightestUsageSection, getUsageHeadlineSection } from './usage-headline-sections'
 import { formatBareUsagePercentage } from './usage-percentage-label'
 import { formatUsageChipTitle } from './usage-chip-title'
+import { formatLocalizedResetDuration } from './usage-reset-caption'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, useIntlLocale, type Translate } from '@/i18n/use-translate'
 import { getStatusBarUsageSections } from '../composition/status-bar-usage-sections'
@@ -111,7 +114,7 @@ function WindowLabel({
 
 // Share badge markup and data detection between the roster trigger and provider details.
 export function ProviderLetterBadge({ p }: { p: ProviderRateLimits }): React.JSX.Element {
-  const hasData = Boolean(p.session || p.weekly || p.fableWeekly || p.monthly || p.buckets?.length)
+  const hasData = hasUsageData(p)
   return (
     <span className="inline-flex items-center gap-1 text-muted-foreground">
       <span
@@ -135,6 +138,8 @@ function getProviderLetter(provider: ProviderRateLimits['provider']): string {
   switch (provider) {
     case 'claude':
       return 'C'
+    case 'gemini':
+      return 'G'
     case 'opencode-go':
       return 'O'
     case 'kimi':
@@ -147,10 +152,14 @@ function getProviderLetter(provider: ProviderRateLimits['provider']): string {
       return 'R'
     case 'cursor':
       return 'U'
+    case 'copilot':
+      return 'P'
     case 'zcode':
       return 'Z'
     case 'muse':
       return 'S'
+    case 'deepseek':
+      return 'D'
     case 'codex':
       return 'X'
   }
@@ -252,6 +261,7 @@ export function ProviderSegment({
   measuring = false
 }: ProviderSegmentProps): React.JSX.Element {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
   const provider = p?.provider ?? 'claude'
   const usageFormat = useAppStore((state) => state.statusBarUsageFormat)
   const template = resolveStatusBarUsageTemplate(usageFormat, provider)
@@ -267,6 +277,11 @@ export function ProviderSegment({
   const sections = getStatusBarUsageSections(p, mode, t)
   const groupedBuckets = sections.map((section) => section.window).filter(isGroupedUsagePool)
   const showLabels = mode === 'verbose' || !compact
+  const compactBar = barMode === 'compact'
+  const compactResetAt =
+    compactBar && mode === 'compact' && !compact && !template && usageFormat?.compactResetCountdown
+      ? sections[0]?.window.resetsAt
+      : undefined
   // Why: gate only the clock, never the label, so visibility can't change width and re-trigger itself.
   const now = useResetCountdownClock(
     !countdownActive
@@ -277,13 +292,14 @@ export function ProviderSegment({
           ? groupedBuckets
               .filter((bucket) => clampUsedPercent(bucket.usedPercent) >= USAGE_WARNING_PERCENT)
               .map((bucket) => bucket.resetsAt)
-          : []
+          : [compactResetAt]
   )
+  const resetCountdown = formatLocalizedResetDuration(compactResetAt, now, intlLocale)
 
-  const compactBar = barMode === 'compact'
+  const hasData = p ? hasUsageData(p) : false
 
   // Why static: unfocused windows never poll, so a pending chip's pulse would redraw the compositor indefinitely.
-  if (!p || p.status === 'idle' || (p.status === 'fetching' && !tightest)) {
+  if (!p || p.status === 'idle' || (p.status === 'fetching' && !hasData)) {
     return (
       <span className="inline-flex items-center gap-1 text-muted-foreground">
         <ProviderIcon provider={provider} size={12} />
@@ -320,7 +336,7 @@ export function ProviderSegment({
   }
 
   // Why text: only a calm CLI wait reaches here, and it is not a problem to flag.
-  if (p.status === 'error' && !tightest) {
+  if (p.status === 'error' && !hasData) {
     return (
       <span className="inline-flex items-center gap-1 text-muted-foreground">
         <ProviderIcon provider={provider} size={12} />
@@ -345,7 +361,7 @@ export function ProviderSegment({
 
   // Why the form, not barMode: a narrow Detailed chip is a bare percent too, so it needs the name.
   const compactTitle =
-    mode === 'compact' && tightest && !measuring
+    mode === 'compact' && (tightest || p.prepaidBalance) && !measuring
       ? [formatUsageChipTitle(p, sections[0], display, t), hostLabel].filter(Boolean).join('\n')
       : undefined
 
@@ -369,6 +385,10 @@ export function ProviderSegment({
           display={display}
           now={now}
         />
+      ) : sections.length === 0 && p.prepaidBalance ? (
+        <span className={compactBar ? 'tabular-nums text-foreground' : 'tabular-nums'}>
+          {formatPrepaidBalanceSummary(p.prepaidBalance)}
+        </span>
       ) : (
         sections.map((section, index) => (
           <React.Fragment key={section.key}>
@@ -385,6 +405,9 @@ export function ProviderSegment({
               labelFirst={section.labelFirst}
               compact={compactBar}
             />
+            {resetCountdown ? (
+              <span className="tabular-nums text-muted-foreground">{resetCountdown}</span>
+            ) : null}
           </React.Fragment>
         ))
       )}
