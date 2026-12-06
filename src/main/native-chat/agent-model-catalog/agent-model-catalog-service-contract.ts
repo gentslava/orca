@@ -77,11 +77,15 @@ export type AgentModelCatalogReadParams = {
   workspacePath?: string | null
   /** Answer for the folder the named session runs in, as its new-chat read did. */
   inSessionWorkspace?: true
+  /** Explicit default reset re-reads configured choices within the operation budget. */
+  requireConfiguredDefault?: true
   /** With no entry yet, answer from the listing this read starts or joins instead of `unknown`;
    *  with a held reason past its TTL, from the probe re-checking it. */
   waitForListing?: boolean
   /** Answer only from the saved entry and held reason; start, join or re-check no listing. */
   savedOnly?: boolean
+  /** A user's Refresh: the catalog this read resolves to lists again first. */
+  relist?: true
   verifiedOnly?: boolean
   legacy?: boolean
   /** Old options readers need account-default presentation, never launch or admission proof. */
