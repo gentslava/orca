@@ -1,7 +1,6 @@
 // @protected-copy: rule names here are reused in delete confirmations and must not be reworded by a language pack.
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
-import { WORKSPACE_ARCHIVE_SUPPORTED } from '../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 
@@ -97,16 +96,10 @@ export const getWorkspaceCleanupSettingsSearchParts = createLocalizedCatalog(
         keywords: cleanupKeywords()
       },
       inactive: {
-        // Until archiving exists the rule deletes, so it says so.
-        title: WORKSPACE_ARCHIVE_SUPPORTED
-          ? translate(
-              'components.settings.workspaceCleanup.rules.inactiveCleanUp',
-              'Clean up inactive workspaces'
-            )
-          : translate(
-              'components.settings.workspaceCleanup.rules.inactive',
-              'Delete inactive workspaces'
-            ),
+        title: translate(
+          'components.settings.workspaceCleanup.rules.inactiveCleanUp',
+          'Clean up inactive workspaces'
+        ),
         description: translate(
           'components.settings.workspaceCleanup.search.inactiveDescription',
           'No activity for a number of days.'
@@ -149,6 +142,17 @@ export const getWorkspaceCleanupSettingsSearchParts = createLocalizedCatalog(
           )
         ]
       },
+      includeHiddenWorktrees: {
+        title: translate(
+          'components.settings.workspaceCleanup.protection.includeHiddenWorktrees',
+          'Include hidden external worktrees'
+        ),
+        description: translate(
+          'components.settings.workspaceCleanup.protection.includeHiddenWorktreesDescription',
+          'Apply automatic cleanup rules to registered worktrees hidden from the sidebar.'
+        ),
+        keywords: cleanupKeywords()
+      },
       keepIgnoredFiles: {
         title: translate(
           'components.settings.workspaceCleanup.protection.keepIgnoredFiles',
@@ -167,6 +171,17 @@ export const getWorkspaceCleanupSettingsSearchParts = createLocalizedCatalog(
             englishOnly: true
           })
         ]
+      },
+      discardLocalChanges: {
+        title: translate(
+          'components.settings.workspaceCleanup.protection.discardLocalChanges',
+          'Discard local changes in abandoned workspaces'
+        ),
+        description: translate(
+          'components.settings.workspaceCleanup.protection.discardLocalChangesDescription',
+          'After the inactive period, permanently delete uncommitted and untracked files when removing the checkout. Local branches are retained.'
+        ),
+        keywords: cleanupKeywords()
       },
       activity: {
         title: translate('components.settings.workspaceCleanup.activity.title', 'Activity'),
