@@ -1,6 +1,11 @@
 import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import type { RuntimeWorktreePsSummary } from '../../../../src/shared/worktree/catalog/runtime-worktree-contracts'
-import type { ProjectSectionRepo } from '../../../../src/shared/sidebar-list/sections/project-section-grouping'
+import type { ProjectGroup } from '../../../../src/shared/project/groups/project-group-types'
+import type {
+  ProjectSectionModel,
+  ProjectSectionRepo
+} from '../../../../src/shared/sidebar-list/sections/project-section-grouping'
+import type { ProjectOrderBy } from '../../../../src/shared/ui-chrome/ui-chrome-types'
 import type { WorkspaceRowFilters } from '../../../../src/shared/workspace-view/workspace-row-filters'
 import type { WorktreeStatus } from '../../../../src/shared/worktree/row-display/worktree-status-rollup'
 import type {
@@ -66,10 +71,10 @@ export type WorktreeRowView = WorktreeHostContextView & {
   botDivider?: true
   /** A bot's chat row in the Bots list, drawn over its bot's home row. */
   botChat?: MobileBotChatRowFacts
-  /** A chat's worker paging row ("Show 8 more workers · Show fewer"), drawn over its bot's home row. */
+  /** A chat's worker paging row ("Show N more workers · Show fewer"), drawn over its bot's home row. */
   botChatPaging?: MobileBotChatPagingFacts
-  /** Holds a bot's place until its first chats read lands, so its rows don't swap under you. */
-  botChatLoading?: true
+  /** The Bots list's "Show {n} more" row after its first bots, drawn over the first bot's home row. */
+  botsShowMore?: { hidden: number }
   /** A bot worker's workspace under its chat, drawn as one line. */
   botChatLine?: MobileBotChatLineFacts
   /** Drawn faded, as a paused bot and its workspaces are. */
@@ -116,14 +121,29 @@ export type Section = {
   botCount?: number
   /** Quiet lines after a Bots list's last row, e.g. a computer too old to list its bots. */
   endLines?: BotsListEndLine[]
+  /** Each listed bot's state, which the folded header sums up. */
   botPreview?: {
-    id: string
-    name: string
-    avatar: MobileBotRowFacts['avatar']
     status: WorktreeStatus
     unread: boolean
     paused: boolean
     attention?: boolean
+    needs: {
+      line: Pick<MobileBotRowFacts['line'], 'workers' | 'itemsNeedingYou'>
+      agents: NonNullable<Worktree['agents']>
+    }
   }[]
   data: WorkspaceListItem[]
+}
+
+export type ProjectSectionCatalog = {
+  /** Catalog repos of the hosts the list shows; each without rows gets an empty section. */
+  repos: readonly SectionRepo[]
+  /** Null until the desktop's catalog answers; rows then group by repo, as the desktop's would. */
+  grouping: ProjectSectionModel | null
+  /** The desktop's project groups on the shown hosts; projects nest under them as in its sidebar. */
+  projectGroups: readonly ProjectGroup[]
+  /** Manual header rank; undefined keeps first-row order. */
+  repoOrder: ReadonlyMap<string, number> | undefined
+  projectOrderBy: ProjectOrderBy
+  unlistedHostIds?: readonly string[]
 }
