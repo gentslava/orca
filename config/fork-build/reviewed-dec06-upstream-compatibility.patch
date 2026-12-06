@@ -74,10 +74,10 @@ index c0cddc285b8..794f5dc6b12 100644
 +  nativeEvent: { selection: { start: number; end: number }; text?: string }
 +}
 diff --git a/config/electron-builder.config.cjs b/config/electron-builder.config.cjs
-index 195c0d8eb50..2ec650df32d 100644
+index 19d9c6336ee..2e245ae90e3 100644
 --- a/config/electron-builder.config.cjs
 +++ b/config/electron-builder.config.cjs
-@@ -138,9 +138,22 @@ const isWinHourly = process.env.ORCA_WIN_HOURLY === '1'
+@@ -141,9 +141,22 @@ const isWinHourly = process.env.ORCA_WIN_HOURLY === '1'
  const isWinAdhoc = process.env.ORCA_WIN_ADHOC === '1'
  const isWinDevChannel = isWinHourly || isWinAdhoc
  const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
@@ -101,7 +101,7 @@ index 195c0d8eb50..2ec650df32d 100644
  const isHourlyChannel = isMacHourly || isWinHourly
  const isAdhocChannel = isMacAdhoc || isWinAdhoc
  const devChannelBuildVersion = isHourlyChannel
-@@ -304,7 +317,7 @@ const macUsageDescriptions = {
+@@ -307,7 +320,7 @@ const macUsageDescriptions = {
    ...MACOS_FOLDER_USAGE_DESCRIPTIONS
  }
  // Developer ID team that signs every release-channel mac build.
@@ -110,7 +110,7 @@ index 195c0d8eb50..2ec650df32d 100644
  
  /** @type {import('electron-builder').Configuration} */
  module.exports = {
-@@ -591,6 +604,12 @@ module.exports = {
+@@ -594,6 +607,12 @@ module.exports = {
          context.packager.appInfo.id
        )
        const architecture = macSliceArch(context.arch, 'local-build compatibility')
@@ -123,7 +123,7 @@ index 195c0d8eb50..2ec650df32d 100644
        const schedulingAddon = buildMacShipItScheduling(resourcesDir, architecture)
        await signMacStandaloneHelper(schedulingAddon, 'ShipIt scheduling', context.packager)
        const menuDeadKeyAddon = buildMacNativeAddon(
-@@ -1054,14 +1073,19 @@ module.exports = {
+@@ -1058,14 +1077,19 @@ module.exports = {
    // Dual-arch builds need target node-pty rebuilds or Intel Macs get arm64 binaries and posix_spawnp failure.
    // beforeBuild performs targeted rebuild then returns false to skip optional cpu-features.
    npmRebuild: true,
@@ -856,7 +856,7 @@ index 00000000000..8dd2b902797
 +  }
 +}
 diff --git a/mobile/src/accounts/accounts-snapshot.ts b/mobile/src/accounts/accounts-snapshot.ts
-index 399424eaa1a..73dba14e640 100644
+index d99fb9a4088..2b69b08225b 100644
 --- a/mobile/src/accounts/accounts-snapshot.ts
 +++ b/mobile/src/accounts/accounts-snapshot.ts
 @@ -1,6 +1,7 @@
@@ -868,7 +868,7 @@ index 399424eaa1a..73dba14e640 100644
  
  export const TimestampSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
  export const AccountIdSchema = z.string().min(1)
-@@ -310,18 +311,6 @@ export type CodexAccountSummary = z.infer<typeof CodexAccountSummarySchema>
+@@ -311,18 +312,6 @@ export type CodexAccountSummary = z.infer<typeof CodexAccountSummarySchema>
  export type ManagedDataAccountsState = z.infer<typeof ManagedDataAccountsStateSchema>
  export type AccountsSnapshot = z.infer<typeof AccountsSnapshotSchema>
  
@@ -9576,6 +9576,206 @@ index d57f5ac87ab..2aada2c9993 100644
    clearCapable: true,
    editCapable: false,
    editor: undefined,
+diff --git a/src/renderer/src/components/native-chat/NativeChatResolvedView.tsx b/src/renderer/src/components/native-chat/NativeChatResolvedView.tsx
+index 71c9496d13a..57dd4b717ce 100644
+--- a/src/renderer/src/components/native-chat/NativeChatResolvedView.tsx
++++ b/src/renderer/src/components/native-chat/NativeChatResolvedView.tsx
+@@ -246,96 +246,103 @@ export function NativeChatResolvedView({
+ 
+   return (
+     <NativeChatChildNavigationContext.Provider value={childNavigator.navigation}>
+-    <NativeChatSurface surface={surface} working={isWorking} className="relative">
++      <NativeChatSurface surface={surface} working={isWorking} className="relative">
+         <NativeChatPaneFileDropScope
+           enabled={childNavigator.child === null}
+           hidden={childNavigator.child !== null}
+           inert={childNavigator.child !== null}
+           className={childNavigator.child ? 'hidden' : 'flex min-h-0 flex-1 flex-col'}
+         >
+-      <NativeChatSubagentSheetLayer paneKey={paneKey} sessionKey={`${agent}:${sessionId ?? ''}`}>
+-        <NativeChatDockTranscript>
+-          <NativeChatSurfaceFindBar surface={surface} isVisible={parentShown} />
+-          {viewState.kind === 'loading' ? (
+-            <NativeChatEmptyState kind="loading" />
+-          ) : viewState.kind === 'error' ? (
+-            <NativeChatEmptyState kind="error" message={viewState.message} />
+-          ) : viewState.kind === 'empty' ? (
+-            <NativeChatEmptyState kind="empty" agent={agent} />
+-          ) : (
+-            <NativeChatSubagentTranscripts
+-              find={surface.find}
+-              paneKey={paneKey}
+-              ref={messageListRef}
+-              session={sessionWithPending}
+-              isVisible={parentShown}
+-              isWorking={turnActive}
+-              expandSignal={false}
+-              {...turnTiming}
+-              awaitingInput={awaitingInput}
+-              deliveryNotices={deliveryNotices}
+-              runtimeContext={imageRuntimeContext}
+-            />
+-          )}
+-        </NativeChatDockTranscript>
+-        <NativeChatDock active={parentShown}>
+-          {/* A collapsed card stays mounted but hidden, so a partly answered question survives. */}
+-          {mountedPromptCard ? (
+-            <div
+-              data-native-chat-dock-contents
+-              hidden={collapsedCard !== null}
+-              inert={collapsedCard !== null}
+-              className="contents"
+-            >
+-              <NativeChatInteractiveCard
+-                key={actionKey}
+-                card={mountedPromptCard}
+-                send={interactiveSend}
+-                requiresTerminal={nativeChatAskRequiresTerminal(agent)}
+-                onAnswerInTerminal={onSwitchToTerminal}
+-                onDismiss={promptCardPresentation.dismiss}
+-                onCollapse={
+-                  mountedPromptCard?.kind === 'approval' && mountedPromptCard.approval.startupDialog
+-                    ? undefined
+-                    : promptCardPresentation.collapse
+-                }
+-                shouldFocus={shownPromptCard !== null && parentShown && isFocusedGroup}
+-                answerInputRef={questionAnswerInputRef}
+-              />
+-            </div>
+-          ) : null}
+-          {collapsedCard ? (
+-            <NativeChatPromptStrip card={collapsedCard} onExpand={promptCardPresentation.expand} />
+-          ) : null}
+-          {/* Honor mobile PTY ownership; retain the hidden composer’s state but detach its ref from typing, paste and focus routes. */}
+-          <div
+-            data-native-chat-dock-contents
+-            hidden={shownPromptCard !== null}
+-            className="contents"
++          <NativeChatSubagentSheetLayer
++            paneKey={paneKey}
++            sessionKey={`${agent}:${sessionId ?? ''}`}
+           >
+-            <NativeChatComposer
+-              ref={shownPromptCard ? undefined : composerRef}
+-              inputOwnedByCard={shownPromptCard !== null}
+-              terminalTabId={terminalTabId}
+-              paneKey={paneKey}
+-              targetPtyId={targetPtyId}
+-              agent={agent}
+-              canSend={canSend}
+-              isWorking={isWorking}
+-              onStop={stopAgent}
+-              onOptimisticSend={onOptimisticSend}
+-              onOptimisticSendCanceled={delivery.cancel}
+-              optimisticSendOutcome={delivery}
+-              onSlashCommand={onSlashCommand}
+-              onSubmitted={revealLatest}
+-              answerCommandLocally={answerLocally}
+-              onSwitchToTerminal={onSwitchToTerminal}
+-              launchSeed={{ ...launchDraftSignal, ownsTabWideLaunchDraft, readTerminalDraft }}
+-              recallSource={{ messages: sessionWithPending.messages, commands: commandMarkers }}
+-            />
+-          </div>
+-        </NativeChatDock>
+-      </NativeChatSubagentSheetLayer>
++            <NativeChatDockTranscript>
++              <NativeChatSurfaceFindBar surface={surface} isVisible={parentShown} />
++              {viewState.kind === 'loading' ? (
++                <NativeChatEmptyState kind="loading" />
++              ) : viewState.kind === 'error' ? (
++                <NativeChatEmptyState kind="error" message={viewState.message} />
++              ) : viewState.kind === 'empty' ? (
++                <NativeChatEmptyState kind="empty" agent={agent} />
++              ) : (
++                <NativeChatSubagentTranscripts
++                  find={surface.find}
++                  paneKey={paneKey}
++                  ref={messageListRef}
++                  session={sessionWithPending}
++                  isVisible={parentShown}
++                  isWorking={turnActive}
++                  expandSignal={false}
++                  {...turnTiming}
++                  awaitingInput={awaitingInput}
++                  deliveryNotices={deliveryNotices}
++                  runtimeContext={imageRuntimeContext}
++                />
++              )}
++            </NativeChatDockTranscript>
++            <NativeChatDock active={parentShown}>
++              {/* A collapsed card stays mounted but hidden, so a partly answered question survives. */}
++              {mountedPromptCard ? (
++                <div
++                  data-native-chat-dock-contents
++                  hidden={collapsedCard !== null}
++                  inert={collapsedCard !== null}
++                  className="contents"
++                >
++                  <NativeChatInteractiveCard
++                    key={actionKey}
++                    card={mountedPromptCard}
++                    send={interactiveSend}
++                    requiresTerminal={nativeChatAskRequiresTerminal(agent)}
++                    onAnswerInTerminal={onSwitchToTerminal}
++                    onDismiss={promptCardPresentation.dismiss}
++                    onCollapse={
++                      mountedPromptCard?.kind === 'approval' &&
++                      mountedPromptCard.approval.startupDialog
++                        ? undefined
++                        : promptCardPresentation.collapse
++                    }
++                    shouldFocus={shownPromptCard !== null && parentShown && isFocusedGroup}
++                    answerInputRef={questionAnswerInputRef}
++                  />
++                </div>
++              ) : null}
++              {collapsedCard ? (
++                <NativeChatPromptStrip
++                  card={collapsedCard}
++                  onExpand={promptCardPresentation.expand}
++                />
++              ) : null}
++              {/* Honor mobile PTY ownership; retain the hidden composer’s state but detach its ref from typing, paste and focus routes. */}
++              <div
++                data-native-chat-dock-contents
++                hidden={shownPromptCard !== null}
++                className="contents"
++              >
++                <NativeChatComposer
++                  ref={shownPromptCard ? undefined : composerRef}
++                  inputOwnedByCard={shownPromptCard !== null}
++                  terminalTabId={terminalTabId}
++                  paneKey={paneKey}
++                  targetPtyId={targetPtyId}
++                  agent={agent}
++                  canSend={canSend}
++                  isWorking={isWorking}
++                  onStop={stopAgent}
++                  onOptimisticSend={onOptimisticSend}
++                  onOptimisticSendCanceled={delivery.cancel}
++                  optimisticSendOutcome={delivery}
++                  onSlashCommand={onSlashCommand}
++                  onSubmitted={revealLatest}
++                  answerCommandLocally={answerLocally}
++                  onSwitchToTerminal={onSwitchToTerminal}
++                  launchSeed={{ ...launchDraftSignal, ownsTabWideLaunchDraft, readTerminalDraft }}
++                  recallSource={{ messages: sessionWithPending.messages, commands: commandMarkers }}
++                />
++              </div>
++            </NativeChatDock>
++          </NativeChatSubagentSheetLayer>
+         </NativeChatPaneFileDropScope>
+         {childNavigator.child ? (
+           <NativeChatChildTranscriptStack
+@@ -348,7 +355,7 @@ export function NativeChatResolvedView({
+             runtimeContext={imageRuntimeContext}
+           />
+         ) : null}
+-    </NativeChatSurface>
++      </NativeChatSurface>
+     </NativeChatChildNavigationContext.Provider>
+   )
+ }
 diff --git a/src/renderer/src/components/native-chat/NativeChatSessionOptionPickers.mid-turn.test.tsx b/src/renderer/src/components/native-chat/NativeChatSessionOptionPickers.mid-turn.test.tsx
 new file mode 100644
 index 00000000000..649f2d83373
@@ -15350,10 +15550,10 @@ index ad19912b893..e99e67bed5d 100644
        {action ? <div className="shrink-0">{action}</div> : null}
      </div>
 diff --git a/src/renderer/src/components/status-bar/accounts/AntigravitySwitcherMenu.fixture.tsx b/src/renderer/src/components/status-bar/accounts/AntigravitySwitcherMenu.fixture.tsx
-index c5e52885759..b62479ba3ae 100644
+index 928f1559dcb..3640a06e4b9 100644
 --- a/src/renderer/src/components/status-bar/accounts/AntigravitySwitcherMenu.fixture.tsx
 +++ b/src/renderer/src/components/status-bar/accounts/AntigravitySwitcherMenu.fixture.tsx
-@@ -138,6 +138,7 @@ function buildFixture({
+@@ -141,6 +141,7 @@ function buildFixture({
      owner: { target: { kind: 'local' }, wslHostDistro: null },
      rateLimits,
      accounts: null,
@@ -18629,10 +18829,10 @@ index 886a90c9183..1df7b604300 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
-index 7eb9f0acb86..5a15eb69324 100644
+index 6e8a53dc723..0eea84e9a95 100644
 --- a/src/renderer/src/i18n/locales/en.json
 +++ b/src/renderer/src/i18n/locales/en.json
-@@ -24637,7 +24637,6 @@
+@@ -24623,7 +24623,6 @@
            "pairedScanStreamClosed": "Workspace cleanup scan stream closed"
          },
          "relativeTime": {
@@ -18640,7 +18840,7 @@ index 7eb9f0acb86..5a15eb69324 100644
            "justNow": "Just now",
            "minutesAgo": "{{value0}}m ago",
            "hoursAgo": "{{value0}}h ago",
-@@ -24694,7 +24693,6 @@
+@@ -24680,7 +24679,6 @@
            "mainCheckout": "Can't delete the project's main checkout.",
            "uncommittedFiles_one": "{{count}} uncommitted file",
            "uncommittedFiles_other": "{{count}} uncommitted files",
@@ -18648,7 +18848,7 @@ index 7eb9f0acb86..5a15eb69324 100644
            "changesNotChecked": "Changes not checked"
          },
          "group": {
-@@ -25192,7 +25190,6 @@
+@@ -25178,7 +25176,6 @@
          "title": "Workspace Cleanup",
          "description": "Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work.",
          "unsupportedHost": "This host runs an Orca version without automatic cleanup. Update Orca on it to use these settings.",
@@ -18656,7 +18856,7 @@ index 7eb9f0acb86..5a15eb69324 100644
          "pinFailed": "Couldn't keep {{name}}.",
          "rules": {
            "retainedBranchNote": "Ordinary deletion removes merged branches and keeps unmerged ones. Archiving a checkout keeps its local branch.",
-@@ -25234,7 +25231,6 @@
+@@ -25220,7 +25217,6 @@
            "keepIgnoredFiles": "Keep workspaces with ignored files",
            "keepIgnoredFilesDescription": "Files like .env and local config can't be recovered. node_modules and build output don't count.",
            "alwaysKeptLabel": "Always kept",
@@ -18664,7 +18864,7 @@ index 7eb9f0acb86..5a15eb69324 100644
            "discardLocalChanges": "Discard local changes in abandoned workspaces",
            "discardLocalChangesDescription": "After the inactive period, permanently delete uncommitted and untracked files when removing the checkout. Local branches are retained.",
            "alwaysKeptCore": "Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled."
-@@ -25313,7 +25309,8 @@
+@@ -25299,7 +25295,8 @@
            "botWorkActive": "Bot work still active",
            "botWorkspaceShared": "Still needed by a bot",
            "botStorageUnverified": "Couldn't verify bot state",
@@ -18674,7 +18874,7 @@ index 7eb9f0acb86..5a15eb69324 100644
          },
          "trigger": {
            "startup": "On startup",
-@@ -25348,8 +25345,6 @@
+@@ -25334,8 +25331,6 @@
          "status": {
            "lastRunFailed": "Last run {{when}} couldn't finish: {{error}}",
            "lastRunNothing": "Last run {{when}} removed nothing.",
@@ -18683,7 +18883,7 @@ index 7eb9f0acb86..5a15eb69324 100644
            "lastRunRemoved_one": "Last run {{when}} removed 1 workspace.",
            "lastRunRemoved_other": "Last run {{when}} removed {{count}} workspaces.",
            "nextRun": "Next run {{when}}.",
-@@ -25358,7 +25353,8 @@
+@@ -25344,7 +25339,8 @@
            "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
            "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
            "lastRunRemovedData": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
@@ -18693,7 +18893,7 @@ index 7eb9f0acb86..5a15eb69324 100644
          },
          "change": {
            "title": "Change {{rule}}?",
-@@ -25382,8 +25378,6 @@
+@@ -25368,8 +25364,6 @@
          "disableIgnoredFiles": {
            "title": "Turn off ignored-file protection?",
            "description": "For projects using these cleanup rules, ignored files will no longer prevent automatic cleanup. Files such as .env and local config may be deleted and cannot be recovered.",
@@ -18702,7 +18902,7 @@ index 7eb9f0acb86..5a15eb69324 100644
            "noMatches": "No additional workspaces match right now. This setting affects future cleanup in projects using these rules.",
            "turnOff": "Turn off protection"
          },
-@@ -25488,7 +25482,8 @@
+@@ -25474,7 +25468,8 @@
            "applyFailed": "Couldn't apply the cleanup changes.",
            "reviewTitle": "Apply cleanup rules?",
            "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
@@ -18712,7 +18912,7 @@ index 7eb9f0acb86..5a15eb69324 100644
          },
          "discard": {
            "title": "Allow discarding abandoned local changes?",
-@@ -27780,6 +27775,12 @@
+@@ -27758,6 +27753,12 @@
        "checksPassing": "{{review}} checks: Passing",
        "open": "{{review}}: Open"
      },
@@ -18725,7 +18925,7 @@ index 7eb9f0acb86..5a15eb69324 100644
      "vm": {
        "menu": {
          "waking": "Waking VM…",
-@@ -27829,8 +27830,9 @@
+@@ -27807,8 +27808,9 @@
      }
    },
    "updates": {
@@ -18737,7 +18937,7 @@ index 7eb9f0acb86..5a15eb69324 100644
      },
      "installOnQuit": {
        "title": "Update ready to install",
-@@ -27924,7 +27926,10 @@
+@@ -27902,7 +27904,10 @@
        "deadline": "Restart by {{deadline}}. Orca saves your sessions before restarting.",
        "download": "Open downloads"
      },
@@ -18749,7 +18949,7 @@ index 7eb9f0acb86..5a15eb69324 100644
    },
    "jira": {
      "connect": {
-@@ -29075,7 +29080,7 @@
+@@ -29053,7 +29058,7 @@
          "title": "Current account quotas",
          "scope": "{{host}} · Account-wide subscription windows. History filters do not change these limits.",
          "refresh": "Refresh account quotas",
@@ -21827,10 +22027,10 @@ index 1053f309450..015262c19a2 100644
  export type RecordProjectOpenRequest = z.infer<typeof RecordProjectOpenParams>
  export type SetProjectPinnedRequest = z.infer<typeof SetProjectPinnedParams>
 diff --git a/src/shared/rpc-contract/rpc-params-catalog.generated.ts b/src/shared/rpc-contract/rpc-params-catalog.generated.ts
-index d484217d491..d09e47eb065 100644
+index 3fe02d7c2f2..ce6212f786d 100644
 --- a/src/shared/rpc-contract/rpc-params-catalog.generated.ts
 +++ b/src/shared/rpc-contract/rpc-params-catalog.generated.ts
-@@ -1035,11 +1035,11 @@ import {
+@@ -1036,11 +1036,11 @@ import {
    QueuedMessagesResumeParams,
    QueuedMessagesSendAllParams,
    RespondParams,
