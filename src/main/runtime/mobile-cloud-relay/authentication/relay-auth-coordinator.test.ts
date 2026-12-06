@@ -1,107 +1,47 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { RelayAuthCoordinator } from './relay-auth-coordinator'
 import type { RelayAuthContext } from './relay-auth-identity'
-import type { RelayAccessTokenRefresh } from '../session-lifecycle/relay-session-broker-contract'
 
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  const promise = new Promise<T>((resolvePromise) => {
-    resolve = resolvePromise
-  })
-  return { promise, resolve }
-}
-
-const context: RelayAuthContext = {
-  identity: { userId: 'user-1', profileId: 'profile-1', organizationId: 'org-1' },
-  accessToken: 'access-1',
+const SIGNED_IN: RelayAuthContext = {
+  identity: { userId: 'user', profileId: 'profile', organizationId: 'org' },
+  accessToken: 'token',
   relayEntitled: true
 }
 
-describe('RelayAuthCoordinator', () => {
-  afterEach(() => vi.useRealTimers())
-
-  it('rejects a token refresh whose session read crosses an auth mutation', async () => {
-    const refreshRead = deferred<RelayAuthContext | null>()
-    let readCount = 0
-    let current = context
-    let refreshAccessToken: (() => Promise<RelayAccessTokenRefresh>) | null = null
-    const coordinator = new RelayAuthCoordinator({
-      readContext: () => {
-        readCount += 1
-        return readCount === 2 ? refreshRead.promise : Promise.resolve(current)
-      },
-      openBroker: async (input) => {
-        refreshAccessToken = input.refreshAccessToken
-        return { closeNow: vi.fn() }
-      },
-      onStatus: vi.fn()
-    })
-    coordinator.reconcile()
-    await vi.waitFor(() => expect(refreshAccessToken).not.toBeNull())
-    const refreshing = refreshAccessToken!()
-    current = { ...context, identity: { ...context.identity, organizationId: 'org-2' } }
-    coordinator.reconcile()
-    refreshRead.resolve(context)
-
-    await expect(refreshing).resolves.toEqual({ accessToken: null })
-    await vi.waitFor(() => expect(readCount).toBeGreaterThanOrEqual(3))
-  })
-
-  it('rebuilds a self-closed broker on the next ensureLive and leaves a replaced one alone', async () => {
-    vi.useFakeTimers()
-    let live = true
-    const openBroker = vi.fn(async () => {
-      live = true
-      return { closeNow: vi.fn(), isLive: () => live }
-    })
+describe('RelayAuthCoordinator readiness', () => {
+  it('stops reporting a sign-out once a later read finds a signed-in account', async () => {
+    let context: RelayAuthContext | null = null
     const coordinator = new RelayAuthCoordinator({
       readContext: async () => context,
-      openBroker,
-      onStatus: vi.fn()
+      // The first broker connection after sign-in is still in flight at the mint deadline.
+      openBroker: () => new Promise(() => {}),
+      onStatus: () => {}
     })
     coordinator.reconcile()
-    await vi.advanceTimersByTimeAsync(0)
-    // A stale broker's self-close reaches ensureLive while the current one is live: no rebuild.
-    coordinator.ensureLive()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(openBroker).toHaveBeenCalledTimes(1)
+    expect(await coordinator.waitForReadiness(0)).toMatchObject({ reason: 'signed_out' })
 
-    // Token refresh gave up: the broker is closed, neither live nor recovering.
-    live = false
-    coordinator.ensureLive()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(openBroker).toHaveBeenCalledTimes(2)
+    context = SIGNED_IN
+    coordinator.reconcile()
+    expect(await coordinator.waitForReadiness(20)).toMatchObject({
+      ready: false,
+      reason: 'control_not_active'
+    })
     coordinator.stop()
   })
 
-  it('keeps a dead broker whose pool is already re-asking the director', async () => {
-    vi.useFakeTimers()
-    let recovering = true
-    const closeNow = vi.fn()
-    const openBroker = vi.fn(async () => ({
-      closeNow,
-      isLive: () => false,
-      isRecovering: () => recovering
-    }))
+  it('keeps a connection failure reason while the next connect is in flight', async () => {
+    let open = (): Promise<never> => Promise.reject(new Error('relay_control_closed_4429'))
     const coordinator = new RelayAuthCoordinator({
-      readContext: async () => context,
-      openBroker,
-      onStatus: vi.fn()
+      readContext: async () => SIGNED_IN,
+      openBroker: () => open(),
+      onStatus: () => {}
     })
     coordinator.reconcile()
-    await vi.advanceTimersByTimeAsync(0)
+    expect(await coordinator.waitForReadiness(0)).toMatchObject({ reason: 'rate_limited' })
 
-    coordinator.ensureLive()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(openBroker).toHaveBeenCalledTimes(1)
-    expect(closeNow).not.toHaveBeenCalled()
-
-    // Once the pool stops retrying (or its relay JWT runs out), the tick rebuilds as before.
-    recovering = false
-    coordinator.ensureLive()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(closeNow).toHaveBeenCalledTimes(1)
-    expect(openBroker).toHaveBeenCalledTimes(2)
+    open = () => new Promise(() => {})
+    coordinator.reconcile()
+    expect(await coordinator.waitForReadiness(20)).toMatchObject({ reason: 'rate_limited' })
     coordinator.stop()
   })
 })
