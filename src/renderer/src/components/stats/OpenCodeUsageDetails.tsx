@@ -3,7 +3,7 @@ import type {
   OpenCodeUsageDailyPoint,
   OpenCodeUsageSessionRow,
   OpenCodeUsageSummary
-} from '../../../../shared/opencode-usage-types'
+} from '../../../../shared/agent-usage/analytics/opencode-usage-types'
 import { CodexUsageDailyChart } from './CodexUsageDailyChart'
 import { UsageBreakdownSection } from './UsageBreakdownSection'
 import { UsageRecentSessionsTable } from './UsageRecentSessionsTable'
@@ -27,7 +27,7 @@ export function OpenCodeUsageDetails({
   const t = useTranslate()
   return (
     <>
-      <CodexUsageDailyChart daily={daily} />
+      <CodexUsageDailyChart daily={daily} reasoningIncludedInOutput={false} />
 
       <div className="grid gap-4 xl:grid-cols-2">
         <UsageBreakdownSection
