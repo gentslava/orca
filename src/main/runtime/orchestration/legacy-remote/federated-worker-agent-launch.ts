@@ -1,7 +1,7 @@
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 /** Execute terminalOnly on the receiving host with federation's agent-first worktree/background-terminal factories. The dispatch brief is delivered later. */
 
-import type { AgentLaunchPreferences } from '../../../../shared/agent-session/agent-session-host-authority'
+import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { executeAgentLaunch } from '../../../agent-launch/agent-launch-executor'
 import type { OrcaRuntimeService } from '../../orca-runtime'
@@ -58,6 +58,7 @@ export async function launchFederatedWorkerAgent(args: {
       target: args.worktree
         ? { kind: 'existing', worktree: args.worktree.id }
         : { kind: 'create-worktree', create: {} },
+      ...(args.launchPreferences ? { sessionOptions: args.launchPreferences } : {}),
       launchSource: 'orchestration'
     },
     terminalOnly: true,

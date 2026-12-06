@@ -6,7 +6,7 @@ import {
   PET_SIZE_MAX,
   PET_SIZE_MIN,
   type CustomPet
-} from '../../../../../shared/pet-types'
+} from '../../../../../shared/pets/pet-types'
 import { clampPetSize } from './ui-slice-hydration-sanitizers'
 import { readPersistedFloatingTerminalPanelViewState } from '../../../components/floating-terminal/state/floating-terminal-panel-view-state'
 
@@ -149,12 +149,13 @@ export function createUiSurfaceActions(set: UISliceSet, _get: UISliceGet): Parti
 
     pendingRevealWorktree: null,
     pendingRevealSidebarRow: null,
-    // Activity view unmounts workspaces; incidental activation must not switch bodies or queue a surprise reveal.
+    // Incidental activation must not leave the reader's conversation or activity view.
     revealWorktreeInSidebar: (worktreeId, options) =>
       set((state) =>
-        state.sidebarBody === 'agents'
+        state.sidebarBody !== 'workspaces' && !options?.beginRename
           ? state
           : {
+              ...(options?.beginRename ? { sidebarBody: 'workspaces' as const } : {}),
               pendingRevealSidebarRow: null,
               pendingRevealWorktree: {
                 worktreeId,
@@ -168,7 +169,7 @@ export function createUiSurfaceActions(set: UISliceSet, _get: UISliceGet): Parti
       ),
     revealSidebarRow: (rowKey, options) =>
       set((state) =>
-        state.sidebarBody === 'agents'
+        state.sidebarBody !== 'workspaces'
           ? state
           : {
               pendingRevealWorktree: null,
@@ -205,6 +206,11 @@ export function createUiSurfaceActions(set: UISliceSet, _get: UISliceGet): Parti
     setFloatingWorkspacePanelOpen: (open) =>
       set((state) =>
         state.floatingWorkspacePanelOpen === open ? state : { floatingWorkspacePanelOpen: open }
-      )
+      ),
+    floatingWorkspaceEnabledForWindow: false,
+    openFloatingWorkspaceForWindow: () =>
+      set({ floatingWorkspaceEnabledForWindow: true, floatingWorkspacePanelOpen: true }),
+    hideFloatingWorkspaceForWindow: () =>
+      set({ floatingWorkspaceEnabledForWindow: false, floatingWorkspacePanelOpen: false })
   }
 }

@@ -1,19 +1,21 @@
 import { SettingsHeader } from '../navigation/SettingsHeader'
 import { getGeneralSubPageTitle } from '../general/general-sub-pages'
+import { getProjectSubPageTitle } from '../repository/project/ProjectSettingsHub'
 import { ActiveSettingsSectionProvider } from '../section-layout/SettingsSection'
 import { SettingsContentScrollElementProvider } from './settings-content-scroll-element'
 import { SettingsSidebar } from '../navigation/SettingsSidebar'
-import { PluginInstallTrustDialogHost } from '../../plugins/dialogs/PluginInstallTrustDialog'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsInteractionController } from './use-settings-interaction-controller'
-import type { SettingsRenderContext } from './settings-render-context'
+import { getSettingsHostServerName, type SettingsRenderContext } from './settings-render-context'
+import { PickedSettingsHostProvider } from '../host-scope/setting-scope-label'
 import {
   renderAccountsSettingsSection,
   renderAgentsSettingsSection,
   renderDesktopCapabilitySettingsSections,
   renderLinearSettingsSection,
+  renderMcpServersSettingsSection,
   renderOrchestrationSettingsSection
 } from './settings-capability-section-renderers'
 import {
@@ -26,6 +28,7 @@ import {
   renderOrcaAccountSettingsSection,
   renderSetupGuideSettingsSection,
   renderShareSkillsSettingsSection,
+  renderSharedLinksSettingsSection,
   renderWorkspaceCleanupSettingsSection
 } from './settings-setup-workflow-section-renderers'
 import {
@@ -60,6 +63,8 @@ import {
   renderPluginsSettingsSection
 } from './settings-advanced-section-renderers'
 import { renderProjectSettingsSections } from './settings-project-section-renderer'
+import { renderBotsSettingsSections } from '../bots/settings-bots-section-renderer'
+import { botIdFromSettingsSectionId, isBotsSettingsSection } from '../bots/bot-settings-section-ids'
 import {
   SettingsHostScopePicker,
   shouldShowSettingsHostScopePicker
@@ -105,23 +110,47 @@ export function renderSettingsPage(
         onOpenSearchResult={(result) => void actions.openSettingsSearchResult(result)}
       />
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div data-settings-card="" className="flex min-h-0 min-w-0 flex-1 flex-col">
         <SettingsHeader
-          title={
-            navigation.navSections.find((section) => section.id === model.activeSectionId)?.title ??
-            t('settings.breadcrumb.settings', 'Settings')
-          }
-          subPageTitle={
-            model.activeSectionId === 'general' &&
-            !model.settingsSearchQuery.trim() &&
-            model.generalSubPage
-              ? getGeneralSubPageTitle(model.generalSubPage, t)
+          groupTitle={
+            model.activeSectionId.startsWith('repo-') || model.activeSectionId.startsWith('group-')
+              ? t('settings.breadcrumb.projectSettings', 'Project Settings')
               : undefined
           }
-          onGeneral={() => void actions.scrollToSection('general')}
+          title={
+            // A bot's page is under Bots; its view draws its own crumb below.
+            (botIdFromSettingsSectionId(model.activeSectionId) !== null
+              ? t('settings.bots.title', 'Bots')
+              : navigation.navSections.find((section) => section.id === model.activeSectionId)
+                  ?.title) ?? t('settings.breadcrumb.settings', 'Settings')
+          }
+          subPageTitle={
+            model.settingsSearchQuery.trim()
+              ? undefined
+              : model.activeSectionId === 'general' && model.generalSubPage
+                ? getGeneralSubPageTitle(model.generalSubPage, t)
+                : model.activeSectionId === 'mcp-servers' && model.mcpServerSubPage
+                  ? model.mcpServerSubPage.title
+                  : model.activeSectionId.startsWith('repo-') && model.projectSubPage
+                    ? getProjectSubPageTitle(model.projectSubPage, t)
+                    : undefined
+          }
+          onRoot={
+            model.activeSectionId !== 'general' || model.generalSubPage !== null
+              ? () => void actions.scrollToSection('general')
+              : undefined
+          }
+          onParent={() =>
+            model.activeSectionId === 'mcp-servers'
+              ? model.setMcpServerSubPage(null)
+              : model.activeSectionId.startsWith('repo-')
+                ? model.setProjectSubPage(null)
+                : void actions.scrollToSection('general')
+          }
           onClose={interactions.closeSettingsPageWithPromptGuard}
           hostPicker={
             !model.isWebClient &&
+            !isBotsSettingsSection(model.activeSectionId) &&
             shouldShowSettingsHostScopePicker(
               model.settingsHostScope,
               model.runtimeEnvironments
@@ -162,51 +191,56 @@ export function renderSettingsPage(
             ) : (
               <SettingsContentScrollElementProvider value={interactions.contentScrollElement}>
                 <ActiveSettingsSectionProvider value={model.activeSectionId}>
-                  {renderAgentsSettingsSection(context, t)}
-                  {renderAccountsSettingsSection(context, t)}
-                  {renderOrchestrationSettingsSection(context, t)}
-                  {renderLinearSettingsSection(context, t)}
-                  {renderDesktopCapabilitySettingsSections(context, t)}
-                  {renderOrcaAccountSettingsSection(context, t)}
-                  {renderSetupGuideSettingsSection(context, t)}
-                  {renderGeneralSettingsSection(context, t)}
-                  {renderWorkspaceCleanupSettingsSection(context, t)}
-                  {renderIntegrationsSettingsSection(context, t)}
-                  {renderMobileSettingsSection(context, t)}
-                  {renderAutomationsSettingsSection(context, t)}
-                  {renderArtifactsSettingsSection(context, t)}
-                  {renderShareSkillsSettingsSection(context, t)}
-                  {renderSessionHistorySettingsSection(context, t)}
-                  {renderGitSettingsSection(context, t)}
-                  {renderTasksSettingsSection(context, t)}
-                  {renderTerminalSettingsSection(context, t)}
-                  {renderQuickCommandsSettingsSection(context, t)}
-                  {renderBrowserSettingsSection(context, t)}
-                  {renderMobileEmulatorSettingsSection(context, t)}
-                  {renderFloatingWorkspaceSettingsSection(context, t)}
-                  {renderAppearanceSettingsSection(context, t)}
-                  {renderChatSettingsSection(context)}
-                  {renderInputSettingsSection(context, t)}
-                  {renderNotificationsSettingsSection(context, t)}
-                  {renderShortcutsSettingsSection(context, t)}
-                  {renderStatsSettingsSection(context, t)}
-                  {renderServersSettingsSection(context, t)}
-                  {renderSshSettingsSection(context, t)}
-                  {renderDeveloperPermissionsSettingsSection(context, t)}
-                  {renderPrivacySettingsSection(context, t)}
-                  {renderAdvancedSettingsSection(context, t)}
-                  {renderDevSettingsSection(context, t)}
-                  {renderExperimentalSettingsSection(context, t)}
-                  {renderPluginsSettingsSection(context)}
-                  {renderProjectSettingsSections(context, t)}
+                  <PickedSettingsHostProvider
+                    value={model.isWebClient ? null : getSettingsHostServerName(model, t)}
+                  >
+                    {renderAgentsSettingsSection(context, t)}
+                    {renderMcpServersSettingsSection(context, t)}
+                    {renderAccountsSettingsSection(context, t)}
+                    {renderOrchestrationSettingsSection(context, t)}
+                    {renderLinearSettingsSection(context, t)}
+                    {renderDesktopCapabilitySettingsSections(context, t)}
+                    {renderOrcaAccountSettingsSection(context, t)}
+                    {renderSetupGuideSettingsSection(context, t)}
+                    {renderGeneralSettingsSection(context, t)}
+                    {renderWorkspaceCleanupSettingsSection(context, t)}
+                    {renderIntegrationsSettingsSection(context, t)}
+                    {renderBotsSettingsSections(context)}
+                    {renderMobileSettingsSection(context, t)}
+                    {renderAutomationsSettingsSection(context, t)}
+                    {renderArtifactsSettingsSection(context, t)}
+                    {renderShareSkillsSettingsSection(context, t)}
+                    {renderSharedLinksSettingsSection(context, t)}
+                    {renderSessionHistorySettingsSection(context, t)}
+                    {renderGitSettingsSection(context, t)}
+                    {renderTasksSettingsSection(context, t)}
+                    {renderTerminalSettingsSection(context, t)}
+                    {renderQuickCommandsSettingsSection(context, t)}
+                    {renderBrowserSettingsSection(context, t)}
+                    {renderMobileEmulatorSettingsSection(context, t)}
+                    {renderFloatingWorkspaceSettingsSection(context, t)}
+                    {renderAppearanceSettingsSection(context, t)}
+                    {renderChatSettingsSection(context)}
+                    {renderInputSettingsSection(context, t)}
+                    {renderNotificationsSettingsSection(context, t)}
+                    {renderShortcutsSettingsSection(context, t)}
+                    {renderStatsSettingsSection(context, t)}
+                    {renderServersSettingsSection(context, t)}
+                    {renderSshSettingsSection(context, t)}
+                    {renderDeveloperPermissionsSettingsSection(context, t)}
+                    {renderPrivacySettingsSection(context, t)}
+                    {renderAdvancedSettingsSection(context, t)}
+                    {renderDevSettingsSection(context, t)}
+                    {renderExperimentalSettingsSection(context, t)}
+                    {renderPluginsSettingsSection(context)}
+                    {renderProjectSettingsSections(context, t)}
+                  </PickedSettingsHostProvider>
                 </ActiveSettingsSectionProvider>
               </SettingsContentScrollElementProvider>
             )}
           </div>
         </div>
       </div>
-      {/* Why page level: Plugins and the Appearance theme pickers both install through it. */}
-      <PluginInstallTrustDialogHost />
     </div>
   )
 }

@@ -3,15 +3,18 @@
 import type {
   AgentSessionBackgroundTask,
   AgentSessionBackgroundTaskState
-} from '../agent-session-background-task-wire'
-import { agentChildWorkLiveness } from '../../agent-status/child-work/agent-status-child-work-liveness'
+} from '../background-tasks/agent-session-background-task-wire'
+import { isLiveChildWork } from '../../agent-status/child-work/agent-status-child-work-liveness'
 import type { AgentChildWorkView } from '../../agent-status/child-work/agent-status-child-work-view'
+import type { AgentSessionForegroundTask } from '../agent-session-foreground-task'
 
 export type StructuredSessionBackgroundTasksView = {
+  foregroundTasks?: AgentSessionForegroundTask[]
   /** Background rows remain visible during a foreground turn. */
   show: boolean
   /** Idle-only monitoring/command gate; a running turn owns the indicator, but background rows remain visible. */
   isMonitoring: boolean
+  workerDock?: AgentSessionBackgroundTaskState['workerDock']
   tasks: AgentSessionBackgroundTask[]
   settledTasks: AgentSessionBackgroundTask[]
   /** The host's child records, when it publishes them; the rows then read these. */
@@ -52,31 +55,41 @@ export function structuredSessionBackgroundTasksView(
     foregroundCommands,
     (task) => task.id
   )
-  // Older rosters with only finished rows cannot hold the strip open.
-  const onlyFinished = !children && !tasks.length && Boolean(backgroundTasks?.settledTasks?.length)
+  const settledTasks = backgroundTasks?.settledTasks ?? NO_TASKS
   const onlyForeground =
     foregroundCommands.size > 0 &&
     !children?.length &&
     !tasks.length &&
+    !settledTasks.length &&
     Boolean(backgroundTasks?.children?.length || backgroundTasks?.tasks?.length)
   const incomplete = monitoring && backgroundTasks.incomplete === true
-  const show = monitoring && (incomplete || (!onlyFinished && !onlyForeground))
+  const onlyEarlyCalls =
+    Boolean(backgroundTasks?.foregroundTasks?.length) &&
+    children?.length === 0 &&
+    !tasks.length &&
+    !settledTasks.length
+  const show = monitoring && (incomplete || (!onlyForeground && !onlyEarlyCalls))
   // Commands and rewind follow the listed records, as the host's own admission does.
-  const liveWork = children ? agentChildWorkLiveness(children) !== null : show
+  const liveWork = children
+    ? children.some((child) => child.membership === 'live' && isLiveChildWork(child))
+    : tasks.length > 0 || (show && !settledTasks.length)
   const supportsStop = backgroundTasks?.supportsTaskStop === true
   return {
     show,
+    ...(backgroundTasks?.foregroundTasks
+      ? { foregroundTasks: backgroundTasks.foregroundTasks }
+      : {}),
     isMonitoring: turnId === null && liveWork,
     tasks,
-    // Running work only, from any host: an older host's finished rows are not shown either.
-    settledTasks: NO_TASKS,
+    settledTasks,
     ...(children ? { children } : {}),
     supportsStop,
     // Missing supportsStopAll is legacy support; only explicit false means no untargeted Stop.
     offersStopAll:
-      (!supportsStop && backgroundTasks?.supportsStopAll !== false) ||
+      ((liveWork || incomplete) && !supportsStop && backgroundTasks?.supportsStopAll !== false) ||
       (incomplete && turnId === null),
-    incomplete
+    incomplete,
+    ...(backgroundTasks?.workerDock ? { workerDock: backgroundTasks.workerDock } : {})
   }
 }
 

@@ -1,6 +1,6 @@
 import type { SessionOptionValue } from '../../../../shared/native-chat/input/native-chat-session-options'
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
-import type { AgentLaunchPreferences } from '../../../../shared/agent-session/agent-session-host-authority'
+import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { CreateWorktreeArgs } from '../../../../shared/worktree/create-types'
 import type {
   AutomationWorkspaceProvenance,
@@ -11,7 +11,7 @@ import type {
   Worktree
 } from '../../../../shared/worktree/types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
-import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../../shared/workspace-source'
+import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../../shared/workspace/creation/workspace-source'
 import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
 import type {
   CrossStoreInferredSource,
@@ -23,6 +23,8 @@ import type { RuntimeNavigationTarget } from '../../../../shared/remote-runtime/
 import type { RuntimeRepoSelector } from '../catalog/runtime-repo-selector'
 
 export type RuntimeManagedWorktreeCreateArgs = {
+  /** Its caller gave up: no startup agent spawns and no startup prompt is sent after this aborts. */
+  signal?: AbortSignal
   /** A create someone asked for (UI, CLI, agent or paired client): its terminals may start a stopped WSL distro. */
   wslUserAct?: true
   repoSelector: RuntimeRepoSelector
@@ -30,6 +32,7 @@ export type RuntimeManagedWorktreeCreateArgs = {
   nameWasGenerated?: boolean
   navigation?: RuntimeNavigationTarget
   baseBranch?: string
+  memberBaseBranches?: Record<string, string>
   compareBaseRef?: string
   branchNameOverride?: string
   branchIntent?: CreateWorktreeArgs['branchIntent']
@@ -80,6 +83,8 @@ export type RuntimeManagedWorktreeCreateArgs = {
   startupPrompt?: string
   /** Main-only: caller delivers any uncarried startupPrompt through a compatible typed line and receives delivery status. */
   onStartupPromptCarry?: (carried: boolean) => void
+  /** Main-only: keep startupPrompt on the full launch line at any size; onStartupPromptCarry still reports one the plan cannot carry. */
+  startupPromptCarry?: 'force-line'
   /** Main-only completed startup creation; never projected onto the worktree RPC result. */
   onStartupTerminalCreated?: (terminal: RuntimeTerminalCreate) => void
   /** Per-launch inputs used when `startupAgent` is the created terminal surface. */
@@ -121,6 +126,8 @@ export type RuntimeManagedWorktreeCreateArgs = {
     cwdParentAmbiguous?: true
     noParent?: boolean
     callerTerminalHandle?: string
+    /** The creating agent session's Orca id; only the host that runs it can resolve it. */
+    callerAgentSessionId?: string
     comment?: string
     orchestrationContext?: {
       parentWorktreeId?: string
@@ -129,4 +136,14 @@ export type RuntimeManagedWorktreeCreateArgs = {
       coordinatorHandle?: string
     }
   }
+}
+
+export type RuntimeLocalWorktreeCreateCandidate = {
+  effectiveRequestedName: string
+  requestedDisplayName?: string
+  displayNameKind: CreateWorktreeArgs['displayNameKind']
+  effectiveSanitizedName: string
+  branchName: string
+  checkoutExistingBranch: boolean
+  worktreePath: string
 }
