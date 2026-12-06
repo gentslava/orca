@@ -1,3 +1,4 @@
+import { newerPersonalProjectOrder } from '../../../../../shared/personal-project-order'
 import { normalizeStatusBarUsageFormat } from '../../../../../shared/status-bar/status-bar-usage-format'
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import type { AppState } from '../../types'
@@ -44,10 +45,9 @@ import {
 import {
   hydrateTrustedOrcaHooks,
   hydrateUnexpectedSignoutDismissal,
-  sanitizeHydratedActiveView,
+  hydrateStartupViews,
   sanitizePersistedRepoIds,
   sanitizeWorkspaceCleanupDismissals,
-  sanitizePersistedSidebarWidth,
   keepUnchangedHydratedFields,
   hydratedFieldsAreState,
   clampPetSize
@@ -57,6 +57,7 @@ import {
   hydrateReadAndBotState,
   sanitizeTaskResumeState
 } from './ui-slice-bot-sidebar-hydration'
+import { hydrateSidebarWidths } from './ui-slice-hydration-values'
 import { hydrateWslMovedSection } from './ui-slice-wsl-moved-section-actions'
 import { hydrateBrowserPaneLayout } from './browser-pane-layout-hydration'
 import { hydrateStatusBarItems } from './ui-slice-hydration-status-bar-items'
@@ -64,9 +65,8 @@ import { sanitizeActivityBarArrangement } from './ui-slice-hydration-activity-ba
 import { hydrateWorkspaceFilters } from './ui-slice-hydration-workspace-filters'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { hydrateChatReadMarks } from './hydrate-chat-read-marks'
+import { rebaseWebReadMarks, rebaseWindowActivityMarks } from './activity-mark-write-rebase'
 
-const MAX_LEFT_SIDEBAR_WIDTH = 500
-const MAX_RIGHT_SIDEBAR_WIDTH = 4000
 /** Builds hydration actions that reconcile authoritative UI state without discarding pending local edits. */
 export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Partial<UISlice> {
   return {
@@ -97,16 +97,7 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
         const web = isWebClientLocation()
         const hydrated = {
           // Why: persisted widths may be stale/corrupt/hand-edited; clamp during hydration so invalid values can't break layout.
-          sidebarWidth: sanitizePersistedSidebarWidth(
-            ui.sidebarWidth,
-            s.sidebarWidth,
-            MAX_LEFT_SIDEBAR_WIDTH
-          ),
-          rightSidebarWidth: sanitizePersistedSidebarWidth(
-            ui.rightSidebarWidth,
-            s.rightSidebarWidth,
-            MAX_RIGHT_SIDEBAR_WIDTH
-          ),
+          ...hydrateSidebarWidths(ui, s),
           markdownTocPanelWidth: clampMarkdownTocPanelWidth(
             ui.markdownTocPanelWidth,
             undefined,
@@ -119,12 +110,16 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
           ),
           sidebarOpen: typeof ui.sidebarOpen === 'boolean' ? ui.sidebarOpen : true,
           rightSidebarOpen: typeof ui.rightSidebarOpen === 'boolean' ? ui.rightSidebarOpen : true,
-          ...normalizeRightSidebarRoute(ui.rightSidebarTab, ui.rightSidebarExplorerView),
+          ...normalizeRightSidebarRoute(ui.rightSidebarTab),
           ...sanitizeActivityBarArrangement(ui, s),
           groupBy: (ui.groupBy as UISlice['groupBy'] | 'parent') === 'parent' ? 'repo' : ui.groupBy,
           sortBy,
           // Why: main-process getUI() already normalized this (defaulting to 'manual'); read it through without migrating.
           projectOrderBy: ui.projectOrderBy,
+          personalProjectOrder: newerPersonalProjectOrder(
+            s.personalProjectOrder,
+            ui.personalProjectOrder
+          ),
           // Why: Active-only was retired; force the old flag off so an old profile can't invisibly narrow the workspace list.
           showActiveOnly: false,
           ...hydrateWorkspaceFilters(
@@ -140,7 +135,7 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
           editorFontZoomLevel: ui.editorFontZoomLevel ?? 0,
           worktreeCardProperties: normalizeWorktreeCardProperties(ui.worktreeCardProperties),
           _worktreeCardModeDefaulted: ui._worktreeCardModeDefaulted === true,
-          showAgentModels: ui.showAgentModels !== false,
+          showAgentModels: ui.showAgentModels === true,
           agentActivityDisplayMode: normalizeAgentActivityDisplayMode(ui.agentActivityDisplayMode),
           workspaceStatuses: normalizeWorkspaceStatuses(ui.workspaceStatuses),
           workspaceBoardOpacity: clampWorkspaceBoardOpacity(ui.workspaceBoardOpacity),
@@ -222,7 +217,7 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
           statusBarCompactChangeNoticeDismissed: ui.statusBarCompactChangeNoticeDismissed !== false,
           ...hydrateOneShotNoticesSeen(ui),
           ...hydrateWslMovedSection(ui),
-          ...hydrateReadAndBotState(ui),
+          ...hydrateReadAndBotState(ui, s.botItemActivityMarks, s.activityMarkSeeds),
           workspaceCleanupDismissals: sanitizeWorkspaceCleanupDismissals(
             ui.workspaceCleanup?.dismissals
           ),
@@ -232,7 +227,7 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
               ? normalizeWorkspaceCleanupBrowseState(ui.workspaceCleanup?.browse)
               : s.workspaceCleanupBrowse,
           // Why: restore only on startup; on 'sync' broadcasts it would clobber the window's current per-window view.
-          activeView: source === 'sync' ? s.activeView : sanitizeHydratedActiveView(ui.activeView),
+          ...hydrateStartupViews(ui, source === 'startup', s),
           persistedUIReady: true
         }
         keepUnchangedHydratedFields(s, hydrated as Partial<UISlice>)
@@ -257,6 +252,16 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
           if (s.persistedUIWriteInFlightCounts[field]) {
             Object.assign(hydrated, { [field]: s[field] })
           }
+        }
+        if (!web && previousBaseline) {
+          // Per key, not whole: a kept local record would resend what the host evicted and drop other devices' marks.
+          Object.assign(hydrated, rebaseWindowActivityMarks(s, previousBaseline, nextWriteBaseline))
+        } else if (previousBaseline) {
+          hydrated.acknowledgedAgentsByPaneKey = rebaseWebReadMarks(
+            s.acknowledgedAgentsByPaneKey,
+            previousBaseline.acknowledgedAgentsByPaneKey,
+            nextWriteBaseline.acknowledgedAgentsByPaneKey
+          )
         }
         // Identical hydration preserves root identity; advance only baseline keys on baseline movement so acks cannot erase remote edits or spur redundant resends.
         const writeBaselineMoved =

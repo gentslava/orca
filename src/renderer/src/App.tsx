@@ -48,6 +48,8 @@ import { AddToChatPointMenuHost } from './components/native-chat/selection-quote
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
 import { isManagedAuthBlocked } from '../../shared/orca-profiles/orca-managed-auth-gate'
 import { ManagedSignInGate } from './components/orca-profiles/ManagedSignInGate'
+import { useHoldQuitActivity } from './app-shell/use-hold-quit-activity'
+import { HoldQuitNotice } from './components/HoldQuitNotice'
 import { useAppStore } from './store'
 
 // Only the macOS desktop app has a Dock badge.
@@ -58,7 +60,11 @@ function App(): React.JSX.Element {
   const tilingWindowMode = useAppStore(
     (s) => supportsLinuxTilingWindowMode && s.settings?.linuxTilingWindowMode === true
   )
-  const managedAuthBlocked = useAppStore((s) => isManagedAuthBlocked(s.orcaProfileAuthStatus))
+  const managedAuthBlocked = useAppStore(
+    (s) =>
+      isManagedAuthBlocked(s.orcaProfileAuthStatus) ||
+      (window.api.orcaProfiles?.initialManagedDevice === true && s.orcaProfileAuthStatus === null)
+  )
   const windowControlsWidth = tilingWindowMode ? '46px' : WINDOW_CONTROLS_WIDTH
   const compactWorkspaceChrome = tilingWindowMode && layout.workspaceChromeActive
   const windowControlsHeight = compactWorkspaceChrome
@@ -72,6 +78,7 @@ function App(): React.JSX.Element {
   const onboardingGate = useOnboardingAndFeatureTips()
 
   useAppShellServices()
+  useHoldQuitActivity()
   // Load drafts before the startup chain so no failed step can skip them.
   useEffect(startNativeChatDraftLoad, [])
   // Committed WSL moves only: the list is empty otherwise, and always with the internal gate closed.
@@ -147,6 +154,7 @@ function App(): React.JSX.Element {
           document.body
         )}
       </TooltipProvider>
+      <HoldQuitNotice />
       {!managedAuthBlocked && (
         <>
           <SkillFreshnessNudge />
