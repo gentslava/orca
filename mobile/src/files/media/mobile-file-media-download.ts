@@ -66,7 +66,9 @@ export type MobileMediaDownloadTarget =
   | Pick<MobileWorktreeFileMedia, 'worktreeId' | 'relativePath'>
   | { source: 'terminalArtifact'; artifact: MobileTerminalArtifactPreviewSource }
 
-export type MobileHostFileAddress = MobileMediaDownloadTarget | Pick<MobileTerminalArtifactPreviewSource, 'worktreeId' | 'absolutePath' | 'grantId'>
+export type MobileHostFileAddress =
+  | Pick<MobileWorktreeFileMedia, 'worktreeId' | 'relativePath'>
+  | Pick<MobileTerminalArtifactPreviewSource, 'worktreeId' | 'absolutePath' | 'grantId'>
 
 export type MobileMediaSink = {
   append(bytes: Uint8Array): void
@@ -120,7 +122,7 @@ export type MobileMediaDownloadOptions = {
 
 export async function downloadMobileFileMedia(
   client: MobileFilePreviewRpcSender,
-  media: MobileHostFileAddress,
+  media: MobileMediaDownloadTarget | MobileHostFileAddress,
   sink: MobileMediaSink | (() => MobileMediaSink),
   signal: AbortSignal,
   onProgress: (bytes: number, total: number) => void,
@@ -128,8 +130,11 @@ export async function downloadMobileFileMedia(
 ): Promise<string> {
   const options = { failWhenDisconnected: true, timeoutMs: 30_000, signal }
   let activeArtifact: MobileTerminalArtifactPreviewSource | null =
-    'grantId' in media ? { source: 'terminalArtifact', ...media } :
-    'source' in media && media.source === 'terminalArtifact' ? media.artifact : null
+    'grantId' in media
+      ? { source: 'terminalArtifact', ...media }
+      : 'source' in media && media.source === 'terminalArtifact'
+        ? media.artifact
+        : null
   const worktreeParams =
     activeArtifact === null && 'relativePath' in media
       ? { worktree: `id:${media.worktreeId}`, relativePath: media.relativePath }

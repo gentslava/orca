@@ -1,4 +1,10 @@
-import { linkWrite, snapshot, verifyResumeParticipants } from './session-link-rpc-state'
+import { notShared } from '../../core'
+import {
+  linkWrite,
+  snapshot,
+  verifyResumeParticipants,
+  SESSION_LINK_SHOW_METHOD
+} from './session-link-rpc-state'
 import {
   isSessionLinkOwner,
   requireSessionLinkOwner,
@@ -15,8 +21,7 @@ import {
   LinkControlParams,
   LinkResolveParams,
   LinkSendParams,
-  LinkListParams,
-  LinkShowParams
+  LinkListParams
 } from '../../../../../shared/session-link'
 import { sessionLinks } from '../../../orchestration/session-links/worker/session-link-worker-client'
 import { sessionLinkCandidates } from '../../../orchestration/session-links/session-link-participants'
@@ -34,7 +39,7 @@ export const SESSION_LINK_METHODS = [
   defineOrchestrationMethod({
     name: 'orchestration.linkSetPolicy',
     access: { kind: 'writes', targets: { id: 'sessionLink' } },
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: LinkSetPolicyParams,
     handler: async (params, context) => {
       requireSessionLinkOwner(context)
@@ -57,7 +62,7 @@ export const SESSION_LINK_METHODS = [
   defineOrchestrationMethod({
     name: 'orchestration.linkCandidates',
     access: { kind: 'reads', targets: { sessionId: 'session' }, collection: true },
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: LinkListParams,
     handler: async ({ sessionId, groupSupport }, context) => {
       requireSessionLinkOwner(context)
@@ -97,7 +102,7 @@ export const SESSION_LINK_METHODS = [
   defineOrchestrationMethod({
     name: 'orchestration.linkAddParticipants',
     access: { kind: 'writes', targets: { id: 'sessionLink', sessionIds: 'session' } },
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: LinkAddParticipantsParams,
     handler: async (params, context) => {
       requireSessionLinkOwner(context)
@@ -125,7 +130,7 @@ export const SESSION_LINK_METHODS = [
         partnerSessionIds: 'session'
       }
     },
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: LinkCreateParams,
     handler: async (params, context) => {
       requireSessionLinkOwner(context)
@@ -193,7 +198,7 @@ export const SESSION_LINK_METHODS = [
   defineOrchestrationMethod({
     name: 'orchestration.linkCurrent',
     access: { kind: 'reads', targets: { sessionId: 'session' } },
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: LinkListParams,
     handler: async ({ sessionId, groupSupport }, context) => {
       const root = canonicalOrcaSessionId(sessionId)
@@ -206,17 +211,11 @@ export const SESSION_LINK_METHODS = [
       return link ? snapshot(context, link.id, groupSupport) : null
     }
   }),
-  defineOrchestrationMethod({
-    name: 'orchestration.linkShow',
-    access: { kind: 'reads', targets: { id: 'sessionLink' } },
-    permission: 'workspace',
-    params: LinkShowParams,
-    handler: ({ id, groupSupport }, context) => snapshot(context, id, groupSupport)
-  }),
+  SESSION_LINK_SHOW_METHOD,
   defineOrchestrationMethod({
     name: 'orchestration.linkSend',
     access: { kind: 'writes', targets: { id: 'sessionLink', to: 'session' } },
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: LinkSendParams,
     handler: async (params, context) => {
       const db = context.runtime.getOrchestrationDb()
@@ -257,7 +256,7 @@ export const SESSION_LINK_METHODS = [
   defineOrchestrationMethod({
     name: 'orchestration.linkResolve',
     access: { kind: 'writes', targets: { id: 'sessionLink' } },
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: LinkResolveParams,
     handler: async (params, context) => {
       requireSessionLinkOwner(context)
@@ -272,7 +271,7 @@ export const SESSION_LINK_METHODS = [
   defineOrchestrationMethod({
     name: 'orchestration.linkControl',
     access: { kind: 'writes', targets: { id: 'sessionLink' } },
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: LinkControlParams,
     handler: async (params, context) => {
       const db = context.runtime.getOrchestrationDb()
