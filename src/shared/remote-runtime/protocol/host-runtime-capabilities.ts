@@ -14,6 +14,7 @@ import {
 import { SSH_TARGET_MANAGEMENT_RUNTIME_CAPABILITY } from '../ssh/ssh-target-management'
 import { ENVIRONMENT_DOCTOR_RUNTIME_CAPABILITY } from '../../workspace-setup/environment-doctor/environment-doctor-runtime'
 import { RUNTIME_BINARY_CHANNELS_CAPABILITY } from './runtime-binary-channel'
+import { WORKSPACE_CLEANUP_REVIEWED_SETTINGS_CAPABILITY } from '../../workspace-cleanup/workspace-cleanup-reviewed-settings'
 
 import {
   WORKSPACE_CLEANUP_SCHEDULE_CAPABILITY,
@@ -67,6 +68,7 @@ export const HOST_RUNTIME_CAPABILITIES = [
 
   'workspace-cleanup.discard-inactive-local-changes.v1',
 
+  WORKSPACE_CLEANUP_REVIEWED_SETTINGS_CAPABILITY,
   HOST_NOTIFICATION_SETTINGS_RUNTIME_CAPABILITY,
   RUNTIME_BINARY_CHANNELS_CAPABILITY
 ] as const

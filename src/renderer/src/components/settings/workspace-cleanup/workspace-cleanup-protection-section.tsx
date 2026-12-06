@@ -55,7 +55,7 @@ export function WorkspaceCleanupProtectionSection({
             description={search.includeHiddenWorktrees.description}
             checked={includeHiddenExternalWorktrees}
             disabled={disabled}
-            onChange={onToggleIncludeHiddenExternalWorktrees}
+            onChange={() => onToggleIncludeHiddenExternalWorktrees?.()}
           />
         </SearchableSetting>
       ) : null}
