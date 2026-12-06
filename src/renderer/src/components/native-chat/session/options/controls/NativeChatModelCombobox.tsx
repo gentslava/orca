@@ -1,24 +1,26 @@
-import { useRef, useState } from 'react'
-import { Check } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
 import {
   Command,
   CommandEmpty,
   CommandGroup,
   CommandInput,
-  CommandItem,
   CommandList
 } from '@/components/ui/command'
-import { nativeChatModelDescription } from './native-chat-model-description'
 import { useTranslate } from '@/i18n/use-translate'
 import type {
   SessionOptionsCliUpdate,
   SessionOptionSelectChoice
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import { nativeChatSessionChoiceLabel } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
+import { nativeChatModelDuplicateNameDetails } from '../../../../../../../shared/native-chat/input/session-options/native-chat-model-duplicate-names'
+import {
+  nativeChatModelSearchIndex,
+  nativeChatModelSearchMatcher,
+  nativeChatModelSearchText
+} from '../../../../../../../shared/native-chat/input/session-options/native-chat-model-search'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
-import { NativeChatSessionOptionChoiceBody } from './NativeChatSessionOptionChoiceBody'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
-import { nativeChatModelSearchScore } from '../../../../../../../shared/native-chat/input/native-chat-model-search'
+import { AgentPickerModelRow } from '../../../../agent/AgentPickerModelRow'
 import { AgentPickerLegacyModelsToggle } from '../../../../agent/AgentPickerLegacyModelsToggle'
 import { useLegacyModelsExpanded } from '../../../../agent/use-legacy-models-expanded'
 import { NativeChatModelNeedsCliUpdateRow } from './NativeChatModelNeedsCliUpdateRow'
@@ -33,9 +35,16 @@ type NativeChatModelComboboxProps = {
   busy: boolean
   /** Called for a model other than the current one; the list stays as it is. */
   onSelect: (value: string) => void
+  /** Offered where the host can return the chat to the agent's own model. */
+  defaultChoice?: { selected: boolean; modelLabel: string | undefined; onSelect: () => void }
   /** The chat host's own CLI, too old for models on Orca's list. */
   cliUpdate?: SessionOptionsCliUpdate
+  /** Override search placeholder, e.g. "Search Claude models…" inside the many-harness switcher. */
+  placeholder?: string
 }
+
+// Keep keyboard selection of Default separate from the advertised model IDs.
+const DEFAULT_MODEL_ROW = 'orca:agent-default-model'
 
 export function NativeChatModelCombobox({
   choices,
@@ -44,16 +53,34 @@ export function NativeChatModelCombobox({
   readOnlyReason,
   busy,
   onSelect,
-  cliUpdate
+  defaultChoice,
+  cliUpdate,
+  placeholder
 }: NativeChatModelComboboxProps): React.JSX.Element {
   const t = useTranslate()
-  const searchLabel = t('components.native-chat.composer.searchModels', 'Search models…')
+  const searchLabel =
+    placeholder ?? t('components.native-chat.composer.searchModels', 'Search models…')
   const search = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [legacyExpanded, toggleLegacy] = useLegacyModelsExpanded(
     choices.some((choice) => choice.value === currentValue && choice.legacy)
   )
-  const searching = Boolean(query.trim())
+  const matcher = useMemo(() => nativeChatModelSearchMatcher(query), [query])
+  // A query of only "/" or "-" filters nothing, so it browses rather than revealing search-only rows.
+  const searching = matcher !== null
+  // Built on a list's first search and reused after; cmdk asks for every row on every keystroke.
+  const searchTexts = searching
+    ? nativeChatModelSearchIndex(choices, (choice) => nativeChatSessionChoiceLabel(choice, say))
+    : null
+  // Why not cmdk's scorer: it matches scattered letters and reorders the host's list.
+  const modelChoiceFilter = (value: string, search: string, keywords?: string[]): number => {
+    const matches = search === query ? matcher : nativeChatModelSearchMatcher(search)
+    if (!matches) {
+      return 1
+    }
+    const text = searchTexts?.get(value) ?? nativeChatModelSearchText([value, ...(keywords ?? [])])
+    return matches(text) ? 1 : 0
+  }
   // Membership ignores the selection, so picking a model never moves rows in the open list.
   const folded = (choice: SessionOptionSelectChoice) => !searching && Boolean(choice.legacy)
   // The current value stays listed even while a pending pick still carries its hidden flag.
@@ -61,45 +88,45 @@ export function NativeChatModelCombobox({
     (choice) => searching || !choice.hidden || choice.value === currentValue
   )
   const legacyChoices = listed.filter(folded)
+  const defaultLabel = t('components.native-chat.composer.defaultModel', 'Default')
+  const defaultDescription =
+    defaultChoice?.modelLabel ??
+    t('components.native-chat.composer.defaultModelDescription', "Use the agent's configured model")
   // A model the CLI already lists is pickable, whatever the list says it needs.
   const needsUpdate = cliUpdate
     ? cliUpdate.models.filter((model) => !choices.some((choice) => choice.value === model.id))
     : []
+  const duplicateDetails = nativeChatModelDuplicateNameDetails(listed, (choice) =>
+    nativeChatSessionChoiceLabel(choice, say)
+  )
   const renderChoice = (choice: SessionOptionSelectChoice) => {
     const label = nativeChatSessionChoiceLabel(choice, say)
-    const current = choice.value === currentValue
+    const current = !defaultChoice?.selected && choice.value === currentValue
     return (
-      <CommandItem
+      <AgentPickerModelRow
         key={choice.value}
         value={choice.value}
-        keywords={[label, choice.description ?? '']}
-        selection="palette"
+        label={label}
+        detail={duplicateDetails.get(choice.value)}
+        current={current}
         disabled={readOnly}
-        aria-current={current || undefined}
         onSelect={() => {
           if (!current) {
             onSelect(choice.value)
           }
         }}
-      >
-        <NativeChatSessionOptionChoiceBody
-          label={label}
-          description={nativeChatModelDescription(choice.value, choice.description, t)}
-        />
-        {/* Reserve the check slot so selecting a model cannot rewrap its label. */}
-        <span className="ml-auto flex size-3.5 shrink-0 items-center justify-center">
-          {current ? <Check className="size-3.5 text-muted-foreground" /> : null}
-        </span>
-      </CommandItem>
+      />
     )
   }
   return (
     <Command
       surface="inline"
-      density="menu"
+      density="model"
+      // The agent picker's flat surface, so this list matches every other agent's.
+      data-agent-launch-setup=""
       label={searchLabel}
-      filter={nativeChatModelSearchScore}
-      defaultValue={currentValue}
+      filter={modelChoiceFilter}
+      defaultValue={defaultChoice?.selected ? DEFAULT_MODEL_ROW : currentValue}
     >
       <CommandInput ref={search} placeholder={searchLabel} value={query} onValueChange={setQuery} />
       {readOnly && readOnlyReason ? (
@@ -121,6 +148,27 @@ export function NativeChatModelCombobox({
         </CommandEmpty>
         <NativeChatSessionOptionWriteGroup busy={busy}>
           <CommandGroup>
+            {defaultChoice ? (
+              <CommandItem
+                value={DEFAULT_MODEL_ROW}
+                keywords={[defaultLabel, defaultDescription]}
+                selection="palette"
+                disabled={readOnly}
+                aria-current={defaultChoice.selected || undefined}
+                onSelect={() => {
+                  if (!defaultChoice.selected) {
+                    defaultChoice.onSelect()
+                  }
+                }}
+              >
+                <NativeChatSessionOptionChoiceBody label={defaultLabel} description={defaultDescription} />
+                <span className="ml-auto flex size-3.5 shrink-0 items-center justify-center">
+                  {defaultChoice.selected ? (
+                    <Check className="size-3.5 text-muted-foreground" />
+                  ) : null}
+                </span>
+              </CommandItem>
+            ) : null}
             {/* One keyed array, so a row moving between sections keeps its highlight. */}
             {[
               ...(cliUpdate
@@ -148,3 +196,4 @@ export function NativeChatModelCombobox({
     </Command>
   )
 }
+
