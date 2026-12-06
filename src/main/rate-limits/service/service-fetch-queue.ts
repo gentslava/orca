@@ -268,4 +268,24 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplici
     }
     return null
   }
+  protected shouldRefreshAntigravityNow(now: number): boolean {
+    if (!this.isProviderActiveForPolling('antigravity')) {
+      return false
+    }
+    const limits = this.state.antigravity
+    if (!limits || limits.status === 'idle' || limits.status === 'fetching') {
+      return true
+    }
+    if (limits.status === 'ok' || limits.status === 'unavailable') {
+      if (this.shouldSkipAutomatedFetch('antigravity', limits)) {
+        return false
+      }
+      const checkedAt = this.providerCheckedAt('antigravity', limits)
+      return checkedAt === null || now < checkedAt || now - checkedAt >= MIN_REFETCH_MS
+    }
+    if (limits.status === 'error') {
+      return !this.isRetryAfterActive(limits) && this.failureRetryDue('antigravity', now)
+    }
+    return false
+  }
 }

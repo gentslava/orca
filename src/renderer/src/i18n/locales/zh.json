@@ -22460,7 +22460,6 @@
           "githubPullRequestNumber": "PR #{{value0}}"
         },
         "relativeTime": {
-          "never": "从未",
           "justNow": "刚刚",
           "minutesAgo": "{{value0}} 分钟前",
           "hoursAgo": "{{value0}} 小时前",
@@ -22509,8 +22508,7 @@
           "notGit": "不是 Git 工作区。请改为从 Orca 中移除该项目",
           "unreachable": "无法连接 {{host}}。重新连接后即可删除，或将其从 Orca 中移除",
           "mainCheckout": "无法删除项目的主工作树",
-          "uncommittedFiles_other": "{{count}} 个未提交的文件",
-          "couldntCheck": "无法检查更改"
+          "uncommittedFiles_other": "{{count}} 个未提交的文件"
         },
         "group": {
           "empty": "这里没有工作区",
@@ -23112,7 +23110,6 @@
         "title": "工作区清理",
         "description": "移除你已不再需要的工作区。在移除任何内容之前，Orca 会再次检查是否有未保存的工作",
         "unsupportedHost": "此主机上的 Orca 版本不支持自动清理，请更新该主机上的 Orca 以使用这些设置",
-        "previewFailed": "无法检查此更改会匹配哪些工作区",
         "pinFailed": "无法保留 {{name}}",
         "rules": {
           "recommended": "推荐",
@@ -23144,8 +23141,7 @@
           "title": "保护",
           "keepIgnoredFiles": "保留含有被忽略文件的工作区",
           "keepIgnoredFilesDescription": ".env 和本地配置这类文件无法恢复，node_modules 和构建产物不算在内",
-          "alwaysKeptLabel": "始终保留",
-          "alwaysKeptList": "已固定的工作区、正在运行的智能体或终端、编辑器中未保存的更改、未提交的更改、未推送的提交"
+          "alwaysKeptLabel": "始终保留"
         },
         "activity": {
           "loadFailed": "无法加载活动记录：{{error}}",
@@ -23241,7 +23237,6 @@
         "status": {
           "lastRunFailed": "上次运行（{{when}}）未能完成：{{error}}",
           "lastRunNothing": "上次运行（{{when}}）没有移除任何工作区",
-          "lastRunFreed_other": "上次运行（{{when}}）移除了 {{count}} 个工作区，释放了 {{size}}",
           "lastRunRemoved_other": "上次运行（{{when}}）移除了 {{count}} 个工作区",
           "nextRun": "下次运行：{{when}}",
           "justNow": "刚刚",
@@ -23268,7 +23263,6 @@
         "disableIgnoredFiles": {
           "title": "关闭被忽略文件保护？",
           "description": "对于使用这些清理规则的项目，被忽略的文件将不再阻止自动清理。.env 和本地配置这类文件可能会被删除，且无法恢复",
-          "matches_other": "如果不固定，关闭保护几秒后将额外删除 {{count}} 个工作区",
           "noMatches": "当前没有额外匹配的工作区，此设置会影响使用这些规则的项目今后的清理",
           "turnOff": "关闭保护"
         },
@@ -26113,6 +26107,12 @@
       "draft": "{{review}}：草稿",
       "merged": "{{review}}：已合并",
       "open": "{{review}}：开放"
+    },
+    "start": {
+      "title": "要打开什么？",
+      "description": "为此项目选择代理或工具。",
+      "agents": "代理",
+      "manageAgents": "管理代理"
     },
     "vm": {
       "menu": {
