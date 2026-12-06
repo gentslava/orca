@@ -24317,28 +24317,29 @@
             }
           },
           "selectionVanishedCount_one": "{{count}} выбранное рабочее пространство больше не существует.",
-          "selectionVanishedCount_other": "{{count}} выбранного рабочего пространства больше не существует.",
           "selectionVanishedCount_few": "{{count}} выбранного рабочего пространства больше не существует.",
           "selectionVanishedCount_many": "{{count}} выбранного рабочего пространства больше не существует.",
+          "selectionVanishedCount_other": "{{count}} выбранного рабочего пространства больше не существует.",
           "selectionWithheldCount_one": "{{count}} выбранное рабочее пространство скрыто текущими фильтрами, поэтому выбор снят.",
-          "selectionWithheldCount_other": "{{count}} выбранного рабочего пространства скрыто текущими фильтрами, поэтому выбор снят.",
           "selectionWithheldCount_few": "{{count}} выбранного рабочего пространства скрыто текущими фильтрами, поэтому выбор снят.",
           "selectionWithheldCount_many": "{{count}} выбранного рабочего пространства скрыто текущими фильтрами, поэтому выбор снят.",
+          "selectionWithheldCount_other": "{{count}} выбранного рабочего пространства скрыто текущими фильтрами, поэтому выбор снят.",
           "lastActive": "Последняя активность: {{value0}}",
           "projectNamed": "Проект: {{value0}}",
           "pathLabel": "Путь",
           "copyPath": "Копировать путь",
           "gitNotChecked": "Не проверено",
           "workspaceCount_one": "{{count}} рабочее пространство",
-          "workspaceCount_other": "{{count}} рабочих пространства",
           "workspaceCount_few": "{{count}} рабочих пространства",
           "workspaceCount_many": "{{count}} рабочих пространства",
+          "workspaceCount_other": "{{count}} рабочих пространства",
           "restoreFailed": "Не удалось перестать игнорировать {{value0}}",
           "ignoreTooltip": "Игнорировать: пропускать при массовом удалении",
           "stopIgnoring": "Перестать игнорировать",
           "stopIgnoringNamed": "Перестать игнорировать {{value0}}",
           "sortAscending": "по возрастанию",
-          "sortDescending": "по убыванию"
+          "sortDescending": "по убыванию",
+          "activityUnknownDetail": "Orca не записала активность этого рабочего пространства. Возможность очистки проверяется отдельно."
         },
         "scan": {
           "progress": "Сканирование рабочих пространств ({{value0}}/{{value1}})",
@@ -24366,7 +24367,8 @@
           "justNow": "Только что",
           "minutesAgo": "{{value0}} мин назад",
           "hoursAgo": "{{value0}} ч назад",
-          "daysAgo": "{{value0}} дн. назад"
+          "daysAgo": "{{value0}} дн. назад",
+          "unknown": "Нет данных об активности"
         },
         "host": {
           "label": "Компьютер: {{value0}}",
@@ -24415,10 +24417,11 @@
           "unreachable": "Нет связи с {{host}}. Переподключитесь, чтобы удалить, или удалите из Orca.",
           "mainCheckout": "Нельзя удалить основной checkout проекта.",
           "uncommittedFiles_one": "{{count}} незакоммиченный файл",
-          "uncommittedFiles_other": "{{count}} незакоммиченных файла",
           "uncommittedFiles_few": "{{count}} незакоммиченных файла",
           "uncommittedFiles_many": "{{count}} незакоммиченных файла",
-          "couldntCheck": "Не удалось проверить изменения"
+          "uncommittedFiles_other": "{{count}} незакоммиченных файла",
+          "couldntCheck": "Не удалось проверить изменения",
+          "changesNotChecked": "Изменения ещё не проверены"
         },
         "group": {
           "empty": "Здесь нет рабочих пространств.",
