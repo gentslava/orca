@@ -15,11 +15,13 @@ import { SettingsSegmentedControl, SettingsSwitchRow } from '../form-controls/Se
 import { useTranslate } from '@/i18n/use-translate'
 import { RichMarkdownSpellcheckSetting } from './RichMarkdownSpellcheckSetting'
 import { MarkdownDefaultViewSetting } from './MarkdownDefaultViewSetting'
+import { DiffFileEncodingSettings } from './DiffFileEncodingSettings'
 import { DiffShowWhitespaceSetting } from './DiffShowWhitespaceSetting'
 import { EditorWordWrapSetting } from './EditorWordWrapSetting'
 import { EditorFontFamilySetting } from './EditorFontFamilySetting'
 import { EditorFormatOnSaveSetting } from './EditorFormatOnSaveSetting'
 import { EditorInsertFinalNewlineSetting } from './EditorInsertFinalNewlineSetting'
+import { EditorEndOfLineSetting } from './EditorEndOfLineSetting'
 import { EditorTypographySettings } from './EditorTypographySettings'
 import {
   createAutoSaveDelayDraftState,
@@ -96,6 +98,7 @@ export function GeneralEditorSettingsSection({
       <SettingsGroup title={t('settings.general.editorGroups.saving', 'Saving')}>
         <EditorFormatOnSaveSetting settings={settings} updateSettings={updateSettings} />
         <EditorInsertFinalNewlineSetting settings={settings} updateSettings={updateSettings} />
+        <EditorEndOfLineSetting settings={settings} updateSettings={updateSettings} />
         <SearchableSetting
           id={GENERAL_SETTING_ANCHORS.autoSaveDelay}
           title={t(
@@ -181,6 +184,25 @@ export function GeneralEditorSettingsSection({
             }
           />
         </SearchableSetting>
+        <SearchableSetting
+          id={GENERAL_SETTING_ANCHORS.inlineBlame}
+          title={t('settings.general.inlineBlameTitle', 'Inline git blame')}
+          description={t(
+            'settings.general.inlineBlameDescription',
+            'Show who last changed the cursor line, and when, at the end of the line.'
+          )}
+          keywords={['blame', 'git', 'author', 'annotation']}
+        >
+          <SettingsSwitchRow
+            label={t('settings.general.inlineBlameTitle', 'Inline git blame')}
+            description={t(
+              'settings.general.inlineBlameDescription',
+              'Show who last changed the cursor line, and when, at the end of the line.'
+            )}
+            checked={settings.editorInlineBlame}
+            onChange={() => updateSettings({ editorInlineBlame: !settings.editorInlineBlame })}
+          />
+        </SearchableSetting>
       </SettingsGroup>
       <SettingsGroup title={t('settings.general.editorGroups.diffs', 'Diffs')}>
         <SearchableSetting
@@ -235,6 +257,7 @@ export function GeneralEditorSettingsSection({
             ]}
           />
         </SearchableSetting>
+        <DiffFileEncodingSettings settings={settings} updateSettings={updateSettings} />
         <DiffShowWhitespaceSetting settings={settings} updateSettings={updateSettings} />
         <CollapseUnchangedRegionsSetting settings={settings} updateSettings={updateSettings} />
         <SearchableSetting

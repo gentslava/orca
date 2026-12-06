@@ -13,7 +13,6 @@ import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { isNativeChatLongPaste } from '../../../../../shared/native-chat/input/composer/native-chat-long-paste'
 import { structuredAgentSessionBlocksTooLarge } from '../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
 import { structuredAgentSessionSendBody } from '../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
-import { imageReferencesToPromptMarkers } from '../../../../../shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import {
   nativeChatAttachFailedNotice,
   nativeChatAttachmentOwnerChangedNotice
@@ -23,11 +22,16 @@ import type { NativeChatAttachmentOwner } from '../attachments/uploads/native-ch
 import { nativeChatAttachmentOwnerUnchanged } from '../attachments/uploads/native-chat-resolved-path-ownership'
 import type { NativeChatComposerInput } from '../composer/editor/native-chat-composer-input'
 import { readNativeChatComposerDraft } from '../drafts/native-chat-composer-draft-store'
-import { nativeChatImageRowIds } from '../composer/editor/native-chat-composer-image-references'
 import {
   resolveNativeChatPastedText,
   settleNativeChatPastedText
 } from './native-chat-composer-pasted-text-references'
+import { reportNativeChatHiddenCharacters } from '../composer/controls/native-chat-hidden-characters'
+import {
+  mayHideCharacters,
+  stripHiddenPromptCharacters,
+  textAround
+} from '../../../../../shared/text/prompt-hidden-characters'
 
 function pastedTextTooLargeNotice(): string {
   return translate(
@@ -37,10 +41,7 @@ function pastedTextTooLargeNotice(): string {
 }
 
 function nativeChatDraftTooLarge(scopeKey: string, text: string): boolean {
-  const prompt = imageReferencesToPromptMarkers(
-    resolveNativeChatPastedText(scopeKey, text),
-    nativeChatImageRowIds(scopeKey)
-  )
+  const prompt = resolveNativeChatPastedText(scopeKey, text)
   const images = readNativeChatComposerDraft(scopeKey).images
   const body = structuredAgentSessionSendBody(
     prompt,
@@ -56,26 +57,48 @@ export function useNativeChatPastedTextFile(args: {
   resolveAttachmentOwner: () => NativeChatAttachmentOwner
   insertTypedText: (text: string) => boolean
   setNotice: (notice: string | null, errorText?: string) => void
+  longPasteThreshold?: number
 }): (text: string) => boolean {
-  const { scopeKey, scopeEditor, resolveAttachmentOwner, insertTypedText, setNotice } = args
+  const {
+    scopeKey,
+    scopeEditor,
+    resolveAttachmentOwner,
+    insertTypedText,
+    setNotice,
+    longPasteThreshold
+  } = args
   return useCallback(
-    (text: string): boolean => {
+    (pasted: string): boolean => {
       const input = scopeEditor?.()
+      const { text, removed } = stripHiddenPromptCharacters(
+        pasted,
+        // The draft is read for context only when the paste has something to judge.
+        input && mayHideCharacters(pasted)
+          ? textAround(input.value, input.selectionStart ?? 0, input.selectionEnd ?? 0)
+          : undefined
+      )
+      // Said only once the text is in, so a refused paste that falls back elsewhere never counts twice.
+      const landed = (inserted: boolean): boolean => {
+        if (inserted) {
+          reportNativeChatHiddenCharacters(scopeKey, removed)
+        }
+        return inserted
+      }
       if (!scopeEditor || !input?.stagePastedText || input.disabled) {
-        return insertTypedText(text)
+        return landed(insertTypedText(text))
       }
       const { value, selectionStart, selectionEnd } = input
       const tooLarge = nativeChatDraftTooLarge(
         scopeKey,
         `${value.slice(0, selectionStart ?? 0)}${text}${value.slice(selectionEnd ?? 0)}`
       )
-      const long = isNativeChatLongPaste(text)
+      const long = isNativeChatLongPaste(text, longPasteThreshold)
       const owner = resolveAttachmentOwner()
       const target =
         owner.kind === 'runtime-session' ? cachedNativeChatPasteUploadTarget(owner) : null
       const canAttach = owner.kind === 'local' || target !== null
       if (!tooLarge && (!long || !canAttach)) {
-        return insertTypedText(text)
+        return landed(insertTypedText(text))
       }
       if (!canAttach) {
         setNotice(pastedTextTooLargeNotice())
@@ -85,6 +108,7 @@ export function useNativeChatPastedTextFile(args: {
       const id = createUuidV4()
       nativeChatPastedTextOperations.set(id, { scopeKey, text })
       input.stagePastedText(nativeChatPastedTextToken(id))
+      landed(true)
       const fail = (notice: string) => {
         if (settleNativeChatPastedText(id)) {
           setNotice(notice)
@@ -124,6 +148,6 @@ export function useNativeChatPastedTextFile(args: {
         )
       return true
     },
-    [insertTypedText, resolveAttachmentOwner, scopeEditor, scopeKey, setNotice]
+    [insertTypedText, longPasteThreshold, resolveAttachmentOwner, scopeEditor, scopeKey, setNotice]
   )
 }

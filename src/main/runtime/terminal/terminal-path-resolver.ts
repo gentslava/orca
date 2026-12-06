@@ -1,4 +1,4 @@
-import type { RuntimeNativeChatFileContext } from '../../../shared/native-chat/native-chat-file-context'
+import type { RuntimeNativeChatFileContext } from '../../../shared/native-chat/file-access/native-chat-file-context'
 import type { RuntimeTerminalPathResolution } from '../../../shared/terminal/runtime-terminal-file-path'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import {
@@ -97,6 +97,9 @@ export class RuntimeTerminalPathResolver {
       connectionId,
       terminalFileUriHostname
     })
+    if (!absolutePath) {
+      return empty
+    }
     const relativePath = relativePathInsideRoot(worktree.path, absolutePath)
     // Cross-workspace retargeting is opt-in; older clients reuse their original workspace in files.open.
     const knownWorkspaceTarget =

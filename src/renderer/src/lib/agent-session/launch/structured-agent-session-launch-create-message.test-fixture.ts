@@ -1,4 +1,4 @@
-import { acceptedAgentStatuses } from '@/store/slices/agent-status/accepted-agent-statuses'
+import { acceptedAgentStatuses } from '@/store/slices/agent-status/status-ownership/accepted-agent-statuses'
 // @vitest-environment happy-dom
 import { vi, type Mock } from 'vitest'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -272,7 +272,7 @@ export function legacyAction(
     }
     if (method === 'agentSession.setOption') {
       const { key, value } = SetOptionParams.parse(params)
-      return write(key, value)
+      return value === null ? Promise.reject(new Error('Launches never reset')) : write(key, value)
     }
     if (method === 'agentSession.history') {
       return { ok: true, page: { ...created().value.page, fence: 2 } }

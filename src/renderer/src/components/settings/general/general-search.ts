@@ -1,3 +1,5 @@
+import { getAutomaticUpdatesSettingCopy } from '../updates/automatic-updates-copy'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { getGeneralConfirmationSearchEntries } from './general-confirmations-search'
 import { getGeneralSubPageTitle } from './general-sub-pages'
 import { GENERAL_SETTING_ANCHORS, generalSetting } from './general-setting-anchors'
@@ -8,6 +10,8 @@ import { searchKeywords, translateSearchKeyword } from '../search/settings-searc
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getGeneralProjectRuntimeSearchEntries } from './project-runtime/general-project-runtime-search'
 import { getGeneralSupportSearchEntries } from './general-support-search'
+import { getHoldQuitEntries } from './general-hold-quit-search'
+export { getHoldQuitEntries } from './general-hold-quit-search'
 import { getUpdateDelayDescription, getUpdateDelayTitle } from '../updates/update-delay-copy'
 
 export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() => [
@@ -93,7 +97,7 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
   })
 ])
 
-export const getGeneralNavigationSearchEntries = createLocalizedCatalog(() => [
+const getGeneralNavigationEntryCatalog = createLocalizedCatalog(() => [
   {
     title: translate('auto.components.settings.general.search.b180c1041b', 'Tab order'),
     description: translate(
@@ -136,6 +140,12 @@ export const getGeneralNavigationSearchEntries = createLocalizedCatalog(() => [
     ]
   }
 ])
+
+export function getGeneralNavigationSearchEntries(
+  options: { showHoldQuit?: boolean } = {}
+): SettingsSearchEntry[] {
+  return [...getGeneralNavigationEntryCatalog(), ...getHoldQuitEntries(options)]
+}
 
 export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
   {
@@ -182,6 +192,7 @@ export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
 ])
 
 export const getGeneralUpdateSearchEntries = createLocalizedCatalog(() => [
+  ...(isWebClientLocation() ? [] : [getAutomaticUpdatesSettingCopy()]),
   {
     title: translate('auto.components.settings.general.search.0504f69ba0', 'Check for updates'),
     description: translate(
@@ -212,6 +223,7 @@ export const getGeneralUpdateSearchEntries = createLocalizedCatalog(() => [
 
 type GeneralPaneSearchOptions = {
   includeProjectRuntime?: boolean
+  showHoldQuit?: boolean
 }
 
 export function getGeneralPaneSearchEntries(
@@ -219,7 +231,8 @@ export function getGeneralPaneSearchEntries(
 ): SettingsSearchEntry[] {
   return [
     ...getGeneralWorkspaceSearchEntries(),
-    ...getGeneralNavigationSearchEntries(),
+    ...getGeneralNavigationSearchEntries({ showHoldQuit: false }),
+    ...getHoldQuitEntries(options),
     ...Object.values(getGeneralConfirmationSearchEntries()),
     ...getGeneralDestinationSearchEntries(),
     ...(options.includeProjectRuntime === false ? [] : getGeneralProjectRuntimeSearchEntries()),
@@ -238,12 +251,26 @@ export const getGeneralDestinationSearchEntries = createLocalizedCatalog(() => [
   ...(['folder', 'worktrees', 'open-in', 'editor'] as const).map((page) => ({
     title: getGeneralSubPageTitle(page, translate)
   })),
+  ...getGeneralUpdatesHeadingSearchEntries()
+])
+
+export const getGeneralUpdatesHeadingSearchEntries = createLocalizedCatalog(() => [
   {
-    title: translate('settings.general.about.title', 'About'),
+    title: translate('settings.general.about.title', 'Orca Updates'),
     keywords: [
+      ...translateSearchKeyword('settings.general.search.keywords.about', 'about'),
+      ...translateSearchKeyword('settings.general.search.keywords.aboutTitle', 'About'),
       ...translateSearchKeyword('settings.general.search.keywords.update', 'update'),
       ...translateSearchKeyword('settings.general.search.keywords.version', 'version'),
       ...translateSearchKeyword('settings.general.search.keywords.star', 'star')
     ]
   }
 ])
+
+export function getGeneralUpdatesCardSearchEntries(): SettingsSearchEntry[] {
+  return [
+    ...getGeneralUpdatesHeadingSearchEntries(),
+    ...getGeneralUpdateSearchEntries(),
+    ...getGeneralSupportSearchEntries()
+  ]
+}
