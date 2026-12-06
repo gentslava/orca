@@ -158,11 +158,20 @@ export function useMobileNativeChatTranscriptRows({
                 status.workedSeconds != null ? [key] : []
               )
             ),
-            expandedTurnKeys,
-            botAnswers
+            expandedTurnKeys
           })
         : null,
-    [botAnswers, enabled, scopeKey, historyHead, rows, turnKeys, receipts, completedByTurn, expandedTurnKeys]
+    [
+      botAnswers,
+      enabled,
+      scopeKey,
+      historyHead,
+      rows,
+      turnKeys,
+      receipts,
+      completedByTurn,
+      expandedTurnKeys
+    ]
   )
   useLayoutEffect(() => {
     committedFold.current = historyFold

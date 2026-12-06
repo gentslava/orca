@@ -13,10 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { AgentType } from '../../../../../src/shared/agent-status/contracts/agent-status-types'
 import type { NativeChatMessage } from '../../../../../src/shared/native-chat/native-chat-types'
 import { normalizeSubagentState } from '../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-summary'
-import {
-  formatSubagentTokens,
-  subagentStateLabel
-} from '../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-group-header'
+import { formatContextTokenCount } from '../../../../../src/shared/native-chat/native-chat-context-usage-summary'
+import { subagentStateLabel } from '../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-group-header'
 import { useBackClaim } from '../../../navigation/use-back-claim'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { pressedStyle, radii, spacing, typography } from '../../../theme/mobile-theme'
@@ -122,9 +120,9 @@ function SubagentScreen({
         messages,
         folded,
         agent,
-        source: journalItems ? { journalItems, roster } : undefined
+        source: journalItems ? { journalItems, roster } : undefined,
+        t
       }),
-    // `t` changes with the language its ending notice is written in.
     [agentId, messages, folded, agent, journalItems, roster, t]
   )
   const state = normalizeSubagentState(entry?.state ?? 'working')
@@ -168,7 +166,7 @@ function SubagentScreen({
             </>
           ) : null}
           {typeof entry?.tokens === 'number'
-            ? ` · ${say('tokens', { value0: formatSubagentTokens(entry.tokens) })}`
+            ? ` · ${say('tokens', { value0: formatContextTokenCount(entry.tokens) })}`
             : null}
         </Text>
       </View>
