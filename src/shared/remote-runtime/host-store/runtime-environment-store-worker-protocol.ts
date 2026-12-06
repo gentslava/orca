@@ -20,6 +20,7 @@ export type EnvironmentStoreCommand =
     }
   | { operation: 'parseRemotePairingCode'; args: Parameters<typeof core0.parseRemotePairingCode> }
   | { operation: 'removeEnvironment'; args: Parameters<typeof core0.removeEnvironment> }
+  | { operation: 'renameEnvironment'; args: Parameters<typeof core0.renameEnvironment> }
   | {
       operation: 'updateEnvironmentFromPairingCode'
       args: Parameters<typeof core0.updateEnvironmentFromPairingCode>
@@ -83,6 +84,10 @@ export type EnvironmentStoreCommand =
     }
   | { operation: 'setWslHostPendingStop'; args: Parameters<typeof core3.setWslHostPendingStop> }
   | {
+      operation: 'setWslHostConnectOnLaunch'
+      args: Parameters<typeof core3.setWslHostConnectOnLaunch>
+    }
+  | {
       operation: 'removeWslHostEnvironment'
       args: Parameters<typeof core3.removeWslHostEnvironment>
     }
@@ -107,6 +112,7 @@ export type EnvironmentStoreSuccess =
     }
   | { operation: 'parseRemotePairingCode'; value: ReturnType<typeof core0.parseRemotePairingCode> }
   | { operation: 'removeEnvironment'; value: ReturnType<typeof core0.removeEnvironment> }
+  | { operation: 'renameEnvironment'; value: ReturnType<typeof core0.renameEnvironment> }
   | {
       operation: 'updateEnvironmentFromPairingCode'
       value: ReturnType<typeof core0.updateEnvironmentFromPairingCode>
@@ -169,6 +175,10 @@ export type EnvironmentStoreSuccess =
       value: ReturnType<typeof core3.reconcileWslHostBridgePorts>
     }
   | { operation: 'setWslHostPendingStop'; value: ReturnType<typeof core3.setWslHostPendingStop> }
+  | {
+      operation: 'setWslHostConnectOnLaunch'
+      value: ReturnType<typeof core3.setWslHostConnectOnLaunch>
+    }
   | {
       operation: 'removeWslHostEnvironment'
       value: ReturnType<typeof core3.removeWslHostEnvironment>

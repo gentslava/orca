@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { ChevronRight } from 'lucide-react-native'
 import {
   NATIVE_CHAT_TURN_DIFF_FILE_LIMIT,
@@ -9,11 +9,13 @@ import {
 import { MobileNativeChatDiffCard } from './MobileNativeChatDiffCard'
 import { useMobileNativeChatDisclosure } from '../viewport/mobile-native-chat-disclosure-store'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
-import { useMobileColorScheme } from '../../../../theme/use-mobile-color-scheme'
-import { colors, pressedStyle, radii, spacing } from '../../../../theme/mobile-theme'
-import { themedStyleSheet } from '../../../../theme/themed-styles'
-import { toolType } from './mobile-native-chat-tool-styles'
+import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
+import { pressedStyle, spacing } from '../../../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
+import { TOOL_ROW_HEIGHT, toolType } from './mobile-native-chat-tool-styles'
+import { turnLineHit } from '../messages/mobile-native-chat-message-styles'
 import { nativeChatEditFileBaseName } from '../../../../../../src/shared/native-chat/tools/native-chat-edit-model'
+import { visibleWithOverflow } from '../../../../../../src/shared/list-overflow'
 
 function FileRow({
   file,
@@ -22,6 +24,8 @@ function FileRow({
   file: NativeChatTurnDiffFile
   fontScale: number
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const [open, setOpen] = useMobileNativeChatDisclosure(
     `turn-diff:${file.edits[0]?.target.messageId}:${file.path}`,
     false
@@ -37,11 +41,6 @@ function FileRow({
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(!open)}
       >
-        <ChevronRight
-          size={14 * fontScale}
-          color={colors.textMuted}
-          style={open ? styles.open : undefined}
-        />
         <Text style={[styles.path, type.meta]} numberOfLines={1}>
           {name}
         </Text>
@@ -50,6 +49,11 @@ function FileRow({
         </Text>
         <Text style={[styles.added, type.meta]}>+{file.added}</Text>
         <Text style={[styles.removed, type.meta]}>-{file.removed}</Text>
+        <ChevronRight
+          size={14 * fontScale}
+          color={colors.textMuted}
+          style={open ? styles.open : undefined}
+        />
       </Pressable>
       {open
         ? file.edits.map((edit) => {
@@ -71,6 +75,7 @@ function FileRow({
   )
 }
 
+/** A turn's file changes as one quiet line, "Changed 3 files +12 −4 ›", which opens to the files. */
 export function MobileNativeChatTurnDiffRollup({
   diff,
   fontScale
@@ -78,42 +83,41 @@ export function MobileNativeChatTurnDiffRollup({
   diff: NativeChatTurnDiff
   fontScale: number
 }): React.JSX.Element {
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
-  const [open, setOpen] = useMobileNativeChatDisclosure(`turn-diff-summary:${diff.turnKey}`, false)
-  const [showAll, setShowAll] = useMobileNativeChatDisclosure(
-    `turn-diff-files:${diff.turnKey}`,
-    false
+  const turnKey = diff.turnKey
+  const [open, setOpen] = useMobileNativeChatDisclosure(`turn-diff-open:${turnKey}`, false)
+  const [showAll, setShowAll] = useMobileNativeChatDisclosure(`turn-diff-files:${turnKey}`, false)
+  const { visible: files, hiddenCount: remaining } = visibleWithOverflow(
+    diff.files,
+    showAll ? diff.files.length : NATIVE_CHAT_TURN_DIFF_FILE_LIMIT
   )
-  const files = showAll ? diff.files : diff.files.slice(0, NATIVE_CHAT_TURN_DIFF_FILE_LIMIT)
-  const remaining = diff.files.length - files.length
   const type = toolType(fontScale)
   return (
-    <View style={styles.card}>
+    <View style={styles.rollup}>
       <Pressable
-        style={({ pressed }) => [styles.header, pressed && pressedStyle]}
+        style={({ pressed }) => [styles.summary, pressed && pressedStyle]}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(!open)}
       >
-        <ChevronRight
-          size={14 * fontScale}
-          color={colors.textMuted}
-          style={open ? styles.open : undefined}
-        />
-        <Text style={[styles.label, type.meta]} numberOfLines={1}>
-          {t('components.native-chat.turnDiff.changedFiles', '{{count}} changed files', {
+        <Text style={[styles.label, type.row]} numberOfLines={1}>
+          {t('components.native-chat.turnDiff.changed', 'Changed {{count}} files', {
             count: diff.files.length,
-            defaultValue_one: '{{count}} changed file'
+            defaultValue_one: 'Changed {{count}} file'
           })}
         </Text>
         <Text style={[styles.added, type.meta]}>+{diff.added}</Text>
-        <Text style={[styles.removed, type.meta]}>-{diff.removed}</Text>
+        <Text style={[styles.removed, type.meta]}>−{diff.removed}</Text>
         {diff.truncated ? (
-          <Text style={[styles.label, type.meta]}>
+          <Text style={[styles.label, type.meta]} numberOfLines={1}>
             {t('components.native-chat.turnDiff.partial', 'Partial diff')}
           </Text>
         ) : null}
+        <View style={[styles.caret, open && styles.open]}>
+          <ChevronRight size={14 * fontScale} color={colors.textMuted} strokeWidth={2} />
+        </View>
       </Pressable>
       {open ? (
         <>
@@ -139,33 +143,34 @@ export function MobileNativeChatTurnDiffRollup({
   )
 }
 
-const styles = themedStyleSheet(() => ({
-  card: {
-    borderWidth: 1,
+const stylesSheet = themedStyleSheet((colors) => ({
+  rollup: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,
-    borderRadius: radii.surface,
-    padding: spacing.sm,
     marginBottom: spacing.md,
-    marginHorizontal: spacing.lg,
-    gap: spacing.xs
+    marginHorizontal: spacing.lg
   },
-  header: {
+  // The 44 pt target reaches down only: a turn's status line can sit right above it.
+  summary: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm
+    gap: spacing.xsm,
+    minHeight: turnLineHit.minHeight - spacing.xsm,
+    marginBottom: turnLineHit.marginVertical,
+    paddingBottom: turnLineHit.paddingVertical
   },
+  caret: { marginLeft: 'auto' },
   file: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingVertical: spacing.sm
+    minHeight: TOOL_ROW_HEIGHT
   },
   path: { maxWidth: '65%', flexShrink: 1, color: colors.textPrimary },
   directory: { flex: 1, color: colors.textMuted },
-  label: { color: colors.textMuted },
-  added: { color: colors.gitDecorationAdded },
-  removed: { color: colors.gitDecorationDeleted },
+  label: { flexShrink: 1, color: colors.textMuted },
+  added: { color: colors.gitDecorationAdded, fontVariant: ['tabular-nums'] },
+  removed: { color: colors.gitDecorationDeleted, fontVariant: ['tabular-nums'] },
   open: { transform: [{ rotate: '90deg' }] }
 }))

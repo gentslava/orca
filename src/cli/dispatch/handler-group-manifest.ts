@@ -1,4 +1,6 @@
+import { ORCHESTRATION_HANDLER_GROUP } from './orchestration-handler-group'
 import type { CommandHandler } from './dispatch'
+import { AGENT_HANDLER_GROUPS } from '../agents/agent-handler-groups'
 import { AUTH_HANDLER_GROUP } from '../accounts/auth-handler-group'
 import { BOT_HANDLER_GROUPS } from '../bots/bot-handler-groups'
 import { BROWSER_HANDLER_GROUPS } from '../browser/browser-handler-groups'
@@ -66,6 +68,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'automations remove',
       'automations run',
       'automations runs',
+      'automations cancel-run',
       'automations trigger-options'
     ],
     load: async () => (await import('../automations/automations.js')).AUTOMATION_HANDLERS
@@ -122,46 +125,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('../terminals/terminal.js')).TERMINAL_HANDLERS
   },
   ...BROWSER_HANDLER_GROUPS,
-  {
-    name: 'orchestration',
-    keys: [
-      'orchestration run-create',
-      'orchestration run-use',
-      'orchestration run-current',
-      'orchestration run-list',
-      'orchestration run-show',
-      'orchestration send',
-      'orchestration check',
-      'orchestration reply',
-      'orchestration inbox',
-      'orchestration task-create',
-      'orchestration task-list',
-      'orchestration task-update',
-      'orchestration worker-start',
-      'orchestration worker-show',
-      'orchestration worker-read',
-      'orchestration worker-stop',
-      'orchestration approve',
-      'orchestration deny',
-      'orchestration worker-abandon',
-      'orchestration worker-release',
-      'orchestration worker-keep-open',
-      'orchestration worker-retain',
-      'orchestration worker-list',
-      'orchestration dispatch',
-      'orchestration ask',
-      'orchestration dispatch-show',
-      'orchestration coordinator-start',
-      'orchestration coordinator-stop',
-      'orchestration request-show',
-      'orchestration gate-create',
-      'orchestration gate-resolve',
-      'orchestration gate-list',
-      'orchestration reset'
-    ],
-    load: async () =>
-      (await import('../orchestration/orchestration-handlers.js')).ORCHESTRATION_HANDLERS
-  },
+  ORCHESTRATION_HANDLER_GROUP,
   {
     name: 'emulator',
     keys: [
@@ -207,30 +171,21 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('../computer/computer.js')).COMPUTER_HANDLERS
   },
   {
-    name: 'agent-hooks',
-    keys: ['agent hooks prepare-codex', 'agent hooks status', 'agent hooks off', 'agent hooks on'],
-    load: async () => (await import('../agents/agent-hooks.js')).AGENT_HOOK_HANDLERS
+    name: 'mcp-list',
+    keys: ['mcp list'],
+    load: async () => (await import('../mcp/mcp-list.js')).MCP_LIST_HANDLERS
   },
   {
-    name: 'agent-launch',
-    keys: ['agent launch'],
-    load: async () => (await import('../agents/agent-launch.js')).AGENT_LAUNCH_HANDLERS
+    name: 'mcp',
+    keys: ['mcp connect'],
+    load: async () => (await import('../mcp/mcp-connect.js')).MCP_HANDLERS
   },
   {
-    name: 'installed-agents',
-    keys: ['agent installed'],
-    load: async () => (await import('../agents/installed-agents.js')).INSTALLED_AGENT_HANDLERS
+    name: 'mcp-exec',
+    keys: ['mcp exec', 'mcp env'],
+    load: async () => (await import('../mcp/mcp-exec.js')).MCP_EXEC_HANDLERS
   },
-  {
-    name: 'agent-conversations',
-    keys: ['agent list', 'agent show', 'agent read'],
-    load: async () => (await import('../agents/agent-conversations.js')).AGENT_CONVERSATION_HANDLERS
-  },
-  {
-    name: 'chat',
-    keys: ['chat rename'],
-    load: async () => (await import('../agents/chat.js')).CHAT_HANDLERS
-  },
+  ...AGENT_HANDLER_GROUPS,
   ...BOT_HANDLER_GROUPS,
   {
     name: 'profile-state',
