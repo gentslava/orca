@@ -1,3 +1,4 @@
+import { assertSessionLinkMailBoundary } from '../../../../orchestration/session-links/session-link-mail-boundary'
 import {
   planSemanticWorkerFollowUp,
   workerFollowUpArguments
@@ -29,7 +30,6 @@ import {
   chooseWorkerFollowUpPlacement,
   type WorkerFollowUpDelivery
 } from '../worker/follow-up/worker-follow-up-choice'
-import { assertInterruptDispatchSupported } from './worker-turn-interrupt'
 
 export type WorkerFollowUpPlan =
   | { kind: 'steer'; dispatchId: string }
@@ -54,12 +54,9 @@ export type FollowUpContext = Pick<
 export function planWorkerFollowUp(
   db: OrchestrationDb,
   dispatchId: string,
-  params: { type?: MessageType; interrupt?: boolean } | MessageType
+  params: { type?: MessageType; interrupt?: boolean } | MessageType = 'status'
 ): WorkerFollowUpPlan | undefined {
   const type = typeof params === 'string' ? params : (params.type ?? 'status')
-  if (typeof params !== 'string' && params.interrupt) {
-    assertInterruptDispatchSupported(db, dispatchId)
-  }
   return planSemanticWorkerFollowUp(
     dispatchId,
     db.getDispatchContextById(dispatchId),
@@ -172,9 +169,16 @@ export async function startWorkerFollowUp(args: {
   takesMailOf?: string
   /** `send --item <n>`: the follow-up is for that item, kept on its Dispatch as `worker-start --item`. */
   forItem?: string
+  /** `send --for <message id>`: the question this follow-up is started to answer. */
+  forQuestion?: string
 }): Promise<WorkerFollowUpOutcome> {
   const { ctx, db } = args
   const { latest, resource } = args.plan
+  await assertSessionLinkMailBoundary(
+    db,
+    ctx.orchestrationCaller?.orcaSessionId,
+    `dispatch:${latest.id}`
+  )
   if (args.forItem !== undefined) {
     await assertSameItem(ctx, db, args.plan, args.forItem)
   }
@@ -193,7 +197,8 @@ export async function startWorkerFollowUp(args: {
         taskTitle: subject,
         ...(args.forItem !== undefined
           ? { origin: `${BOT_ITEM_ORIGIN_PREFIX}${args.forItem}` }
-          : {})
+          : {}),
+        ...(args.forQuestion !== undefined ? { forQuestion: args.forQuestion } : {})
       },
       // The send's own receipt is already pending; the follow-up only names what it accepted.
       { ...ctx, orchestrationMutation: undefined },
