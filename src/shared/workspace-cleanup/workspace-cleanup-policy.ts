@@ -175,7 +175,6 @@ export function mergeWorkspaceCleanupRulesInput(
 ): WorkspaceCleanupRules {
   const normalized = normalizeWorkspaceCleanupRules(incoming)
   if (existing === undefined || !isRecord(incoming)) {
-
     return normalized
   }
   return {
@@ -193,7 +192,6 @@ export function mergeWorkspaceCleanupRulesInput(
           ? existing.inactive.discardLocalChanges === true
           : normalized.inactive.discardLocalChanges
     }
-
   }
 }
 
