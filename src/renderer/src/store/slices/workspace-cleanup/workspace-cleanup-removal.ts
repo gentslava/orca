@@ -5,7 +5,8 @@ import {
   type WorkspaceCleanupCandidate,
   type WorkspaceCleanupDismissal,
   type WorkspaceCleanupUnverifiedRemovalConsent,
-  shouldForceWorkspaceCleanupRemoval
+  shouldForceWorkspaceCleanupRemoval,
+  requiresRegistrationOnlyWorkspaceCleanupRemoval
 } from '../../../../../shared/workspace-cleanup/workspace-cleanup'
 import {
   getWorkspaceCleanupCandidateIdentity,
@@ -134,6 +135,9 @@ export async function removeWorkspaceCleanupCandidates(
       // preserved-branch warnings would stack one toast per removed row.
       {
         suppressPreservedBranchToast: true,
+        ...(requiresRegistrationOnlyWorkspaceCleanupRemoval(candidate, target.approvedCandidate)
+          ? { registrationOnly: true }
+          : {}),
         assertBeforeDispatch: () =>
           assertWorkspaceCleanupAgentStopApproved(get(), candidate, target.approvedCandidate),
         ...(sameIdSurvivingHostId ? { sameIdSurvivingHostId } : {}),

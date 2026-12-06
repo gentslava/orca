@@ -115,6 +115,9 @@ export type WorkspaceCleanupCandidate = {
     detachedHead?: string
     /** Fresh metadata of dirty paths; null or absent never authorizes discarding local files. */
     localChangesLastActivityAt?: number | null
+    /** The owning host verified a prunable registration whose checkout path is absent. */
+    missingCheckout?: true
+
     clean: boolean | null
     upstreamAhead: number | null
     upstreamBehind: number | null
@@ -207,6 +210,14 @@ export function canQueueWorkspaceCleanupCandidate(
   candidate: Pick<WorkspaceCleanupCandidate, 'blockers'>
 ): boolean {
   return !candidate.blockers.some((blocker) => WORKSPACE_CLEANUP_QUEUE_BLOCKERS.has(blocker))
+}
+
+/** Once admitted as metadata-only, a refreshed checkout cannot widen the removal to its files. */
+export function requiresRegistrationOnlyWorkspaceCleanupRemoval(
+  current: Pick<WorkspaceCleanupCandidate, 'git'>,
+  approved?: Pick<WorkspaceCleanupCandidate, 'git'>
+): boolean {
+  return current.git.missingCheckout === true || approved?.git.missingCheckout === true
 }
 
 export function shouldForceWorkspaceCleanupRemoval(

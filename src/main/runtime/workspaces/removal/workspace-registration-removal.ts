@@ -51,6 +51,7 @@ export async function removeOrphanOrFolderWorktree({
   removalHostId,
   repo,
   force = false,
+  registrationOnly,
   archive
 }: {
   runtime: WorkspaceRegistrationRemovalRuntime
@@ -60,9 +61,13 @@ export async function removeOrphanOrFolderWorktree({
   removalHostId?: ExecutionHostId
   repo?: Repo
   force?: boolean
+  registrationOnly?: boolean
   /** Same opt-in as worktree removal: archive runs only when the caller asked for hooks. */
   archive: { runHooks: boolean; allowFailedArchiveHook: boolean }
 }): Promise<(RemoveWorktreeResult & { warning?: string }) | undefined> {
+  if (registrationOnly && (!repo || isFolderRepo(repo))) {
+    throw new Error('Registration-only cleanup requires a registered Git worktree.')
+  }
   if (!repo) {
     const orphanHost = parseExecutionHostId(store.getWorktreeMeta(removalTarget.id)?.hostId)
     if (cleanupHostId && orphanHost?.id !== cleanupHostId) {

@@ -4,6 +4,7 @@ import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import type { GitStatusResult } from '../../../shared/git/status/git-status-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { Worktree } from '../../../shared/worktree/types'
+import { isMissingWorkspaceCleanupCheckout } from './workspace-cleanup-missing-checkout'
 import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
 import type { PRCacheView } from '../../../shared/sidebar-list/feed-facts/workspace-review-facts'
 import {
@@ -33,6 +34,7 @@ import {
 } from './workspace-cleanup-git-route'
 
 export type WorkspaceCleanupGitEvidence = {
+  missingCheckout?: true
   clean: boolean | null
   upstreamAhead: number | null
   upstreamBehind: number | null
@@ -133,6 +135,18 @@ async function readGitEvidence(
   // An unreachable remote host is an error, never a licence to read this machine's checkout.
   if (route.kind === 'ssh') {
     return gitStatusErrorEvidence()
+  }
+  if (await isMissingWorkspaceCleanupCheckout(worktree, signal)) {
+    return {
+      missingCheckout: true,
+      clean: true,
+      upstreamAhead: null,
+      upstreamBehind: null,
+      checkedAt: Date.now(),
+      dirtyFileCount: 0,
+      atRiskLocalFiles: { count: 0, samplePaths: [], complete: true },
+      blockers: []
+    }
   }
   const halves = await readHalves({
     readLocal: () => readLocalGitEvidence(worktree, repo, signal),
