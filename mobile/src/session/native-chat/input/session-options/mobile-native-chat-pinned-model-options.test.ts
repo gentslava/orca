@@ -1,5 +1,7 @@
 import { createElement, useState, type ReactNode } from 'react'
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer'
+import { ListRow } from '../../../../components/list/ListGroup'
+import type { SessionOptionSelectChoice } from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
 import { documentQueryClient } from '../../../../test-support/rpc-recording/react-mounting/hook-mount'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AccessibilityInfo, Platform } from 'react-native'
@@ -15,6 +17,13 @@ vi.mock('../../../../components/controls/MobileSwitch', () => ({ MobileSwitch: '
 vi.mock('react-native', () => ({
   AccessibilityInfo: { announceForAccessibilityWithOptions: vi.fn() },
   ActivityIndicator: 'ActivityIndicator',
+  FlatList: ({
+    data,
+    renderItem
+  }: {
+    data: SessionOptionSelectChoice[]
+    renderItem: (item: { item: SessionOptionSelectChoice }) => ReactNode
+  }) => data.map((item) => renderItem({ item })),
   Keyboard: { dismiss: vi.fn() },
   Platform: { OS: 'ios' },
   Pressable: 'Pressable',
@@ -28,6 +37,7 @@ vi.mock('react-native', () => ({
 }))
 vi.mock('lucide-react-native', () => ({
   Check: 'Check',
+  Clock: 'Clock',
   ChevronDown: 'ChevronDown',
   ChevronLeft: 'ChevronLeft',
   ChevronRight: 'ChevronRight',
@@ -46,10 +56,6 @@ vi.mock('../../../../components/bottom-drawer/BottomDrawer', async () => {
       visible ? React.createElement('BottomDrawer', { visible }, children) : null
   }
 })
-
-function findAllByHostType(root: ReactTestInstance, type: string) {
-  return root.findAll((node) => node.type === type)
-}
 
 function findByHostType(root: ReactTestInstance, type: string) {
   return root.find((node) => node.type === type)
@@ -111,20 +117,13 @@ describe('MobileNativeChatSessionOptionPickers', () => {
   }
 
   const rowByText = (text: string) => {
-    const label = findAllByHostType(findByHostType(renderer!.root, 'BottomDrawer'), 'Text').find(
-      (node) => node.props.children === text
-    )
-    if (!label) {
+    const row = findByHostType(renderer!.root, 'BottomDrawer')
+      .findAllByType(ListRow)
+      .find((node) => node.props.title === text)
+    if (!row) {
       throw new Error(`No row labeled ${text}`)
     }
-    let parent = label.parent
-    while (parent && String(parent.type) !== 'Pressable') {
-      parent = parent.parent
-    }
-    if (!parent) {
-      throw new Error(`No pressable row for ${text}`)
-    }
-    return parent
+    return row
   }
 
   beforeEach(() => {
@@ -158,7 +157,11 @@ describe('MobileNativeChatSessionOptionPickers', () => {
                 label: 'Opus latest',
                 description: 'Complex work',
                 legacy: true
-              }
+              },
+              ...Array.from({ length: 9 }, (_, index) => ({
+                value: `test-model-${index}`,
+                label: `Test model ${index}`
+              }))
             ]
           }
         },
