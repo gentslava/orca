@@ -1,3 +1,12 @@
+import { ORCHESTRATION_SESSION_CHILDREN_CAPABILITY } from '../orchestration-session-children'
+
+export const SESSION_LINK_PAIRED_DESKTOP_CAPABILITY =
+  'orchestration.session-links-paired-desktop.v1' as const
+export const SESSION_LINK_OWNER_CHOICES_CAPABILITY =
+  'orchestration.session-link-owner-choices.v1' as const
+export const SESSION_LINK_POLICY_CAPABILITY = 'orchestration.session-link-policy.v1' as const
+export const SESSION_LINK_CAPABILITY = 'orchestration.session-links.v1' as const
+export const SESSION_LINK_GROUP_CAPABILITY = 'orchestration.session-link-groups.v1' as const
 export const ORCHESTRATION_FEDERATION_RUNTIME_CAPABILITY = 'orchestration.federation.v1' as const
 export const ORCHESTRATION_FEDERATION_CONTROL_MAIL_RUNTIME_CAPABILITY =
   'orchestration.federation-control-mail.v1' as const
@@ -10,6 +19,8 @@ export const ORCHESTRATION_WORKER_STOP_HELPERS_RUNTIME_CAPABILITY =
   'orchestration.worker-stop-helpers.v1' as const
 export const ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY =
   'orchestration.worker-launch-preferences.v1' as const
+export const ORCHESTRATION_WORKER_ROLE_ROUTING_RUNTIME_CAPABILITY =
+  'orchestration.worker-role-routing.v1' as const
 export const ORCHESTRATION_FEDERATION_STRUCTURED_READ_RUNTIME_CAPABILITY =
   'orchestration.federation-structured-read.v1' as const
 export const ORCHESTRATION_FEDERATION_FLEET_SNAPSHOT_RUNTIME_CAPABILITY =
@@ -46,6 +57,13 @@ export const ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY =
 export const ORCHESTRATION_FEDERATION_CONTROL_MAIL_PROTOCOL_VERSION = 2 as const
 export const ORCHESTRATION_FEDERATION_LIFECYCLE_SETTLEMENT_PROTOCOL_VERSION = 3 as const
 export const ORCHESTRATION_CONTRACT_VERSION = 1 as const
+/** Contract 1 admitted only as a replay or join of an existing receipt, for a worker_done retry after
+ *  a timeout that may have been delivered. Reserved: a future contract must not reuse this number. */
+export const ORCHESTRATION_REPLAY_ONLY_CONTRACT_VERSION = 2 as const
+/** This runtime enforces the replay-only contract. Releases without the contract fence ignore the
+ *  version and would run the retry anew, so a client sends one only to a runtime that advertises this. */
+export const ORCHESTRATION_REPLAY_ONLY_RETRY_RUNTIME_CAPABILITY =
+  'orchestration.replay-only-retry.v1' as const
 export const ORCHESTRATION_CONTRACT_RUNTIME_CAPABILITY = 'orchestration.contract.v1' as const
 /** Receives agent mail a paired Orca carries for its agents, and queues replies for it to pull. */
 export const ORCHESTRATION_PEER_MAIL_RUNTIME_CAPABILITY = 'orchestration.peer-mail.v1' as const
@@ -68,8 +86,32 @@ export const ORCHESTRATION_CHAT_LINEAGE_RUNTIME_CAPABILITY =
  *  (`send --on-client`); replies come back by `peerMailReturn`. */
 export const ORCHESTRATION_CLIENT_AGENT_ASKS_RUNTIME_CAPABILITY =
   'orchestration.client-agent-asks.v1' as const
+/** A teammate's Orca may send, pull and return peer mail over the share of an agent shared with them,
+ *  for that agent; an older host refuses every peer-mail call from a teammate. */
+export const ORCHESTRATION_TEAMMATE_PEER_MAIL_RUNTIME_CAPABILITY =
+  'orchestration.teammate-peer-mail.v1' as const
+/** `orchestration.taskUpdate` accepts worker-only passive `--note` updates on `dispatch_contexts`. */
+export const ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY =
+  'orchestration.task-update-note.v1' as const
+/** `orchestration.send` accepts `--interrupt` to stop a busy chat worker's current turn before waking it. */
+export const ORCHESTRATION_SEND_INTERRUPT_RUNTIME_CAPABILITY =
+  'orchestration.send-interrupt.v1' as const
+
+/** Interrupt mail works for any Dispatch and the receipt reports its stop outcome. */
+export const ORCHESTRATION_BEST_EFFORT_SEND_INTERRUPT_RUNTIME_CAPABILITY =
+  'orchestration.send-interrupt.v2' as const
 
 export const ORCHESTRATION_RUNTIME_CAPABILITIES = [
+  ORCHESTRATION_TEAMMATE_PEER_MAIL_RUNTIME_CAPABILITY,
+  ORCHESTRATION_BEST_EFFORT_SEND_INTERRUPT_RUNTIME_CAPABILITY,
+  ORCHESTRATION_SEND_INTERRUPT_RUNTIME_CAPABILITY,
+  ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY,
+  ORCHESTRATION_SESSION_CHILDREN_CAPABILITY,
+  SESSION_LINK_CAPABILITY,
+  SESSION_LINK_GROUP_CAPABILITY,
+  SESSION_LINK_PAIRED_DESKTOP_CAPABILITY,
+  SESSION_LINK_POLICY_CAPABILITY,
+  SESSION_LINK_OWNER_CHOICES_CAPABILITY,
   ORCHESTRATION_CLIENT_AGENT_ASKS_RUNTIME_CAPABILITY,
   ORCHESTRATION_FEDERATION_RUNTIME_CAPABILITY,
   ORCHESTRATION_FEDERATION_CONTROL_MAIL_RUNTIME_CAPABILITY,
@@ -77,6 +119,7 @@ export const ORCHESTRATION_RUNTIME_CAPABILITIES = [
   ORCHESTRATION_WORKER_STOP_VERDICT_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_STOP_HELPERS_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY,
+  ORCHESTRATION_WORKER_ROLE_ROUTING_RUNTIME_CAPABILITY,
   ORCHESTRATION_FEDERATION_STRUCTURED_READ_RUNTIME_CAPABILITY,
   ORCHESTRATION_FEDERATION_FLEET_SNAPSHOT_RUNTIME_CAPABILITY,
   ORCHESTRATION_FEDERATION_RELEASE_ARCHIVE_RUNTIME_CAPABILITY,
@@ -89,6 +132,7 @@ export const ORCHESTRATION_RUNTIME_CAPABILITIES = [
   ORCHESTRATION_PAIRED_WORKER_APPROVALS_RUNTIME_CAPABILITY,
   ORCHESTRATION_PAIRED_WORKER_DOCK_OWNER_RUNTIME_CAPABILITY,
   ORCHESTRATION_CONTRACT_RUNTIME_CAPABILITY,
+  ORCHESTRATION_REPLAY_ONLY_RETRY_RUNTIME_CAPABILITY,
   ORCHESTRATION_PEER_MAIL_RUNTIME_CAPABILITY,
   ORCHESTRATION_PEER_MAIL_TYPES_RUNTIME_CAPABILITY,
   ORCHESTRATION_PEER_BOT_MAIL_RUNTIME_CAPABILITY,
