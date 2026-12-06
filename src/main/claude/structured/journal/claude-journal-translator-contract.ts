@@ -22,6 +22,7 @@ import type { ClaudeToolUse } from './claude-structured-item-translation'
 
 import type { AgentSessionDeltaCoalescerDeps } from '../../../native-chat/agent-session-wire/publication/subscribers/agent-session-delta-coalescer'
 import type { ClaudeGoalBackgroundWork } from '../../background-tasks/claude-background-task-tracker'
+import type { ClaudePromptCacheClock } from '../../context-usage/claude-prompt-cache-clock'
 import type { AgentSessionAccountKind } from '../../../../shared/agent-session/failures/agent-session-availability'
 
 export type ClaudeJournalTranslatorDeps = {
@@ -34,6 +35,8 @@ export type ClaudeJournalTranslatorDeps = {
   onBackgroundTaskJournalFailure?: (error: Error) => void
   account?: () => AgentSessionAccountKind | undefined
   model?: () => string | undefined
+  /** True when the child runs with Claude's switch to another model for flagged requests off. */
+  stopsOnFlaggedRequest?: () => boolean
   goalBackgroundWork?: () => ClaudeGoalBackgroundWork
   /** The agent was handed to the terminal host at quit: its open tasks aren't settled. */
   handedOff?: () => boolean
@@ -68,6 +71,7 @@ export type ClaudeJournalTranslator = {
   childTaskParent?: (taskId: string, run?: string) => string | undefined
   childToolOwner?: ClaudeChildToolQueries['childToolOwner']
   childActivity?: ClaudeChildToolQueries['childActivity']
+  foregroundToolIds?: ClaudeChildToolQueries['foregroundToolIds']
   retryPendingTaskRows?: () => StructuredAgentSessionSinkAdmission
   retryPendingCancellations?: () => StructuredAgentSessionSinkAdmission
   /** Streamed blocks awaiting final frames; settlement clears them. */
@@ -84,6 +88,7 @@ export type ClaudeJournalTranslator = {
     report: AgentSessionContextReport,
     askedAt: number
   ) => void
+  readonly promptCache: ClaudePromptCacheClock
   /** Defer context estimates until a model change yields a new window. */
   modelMayHaveChanged: () => void
   /** Size interim estimates with the applied model until its window is measured. */

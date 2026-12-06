@@ -26,7 +26,12 @@ export type BackendDocumentAdmission = z.infer<typeof BackendDocumentAdmissionSc
 export type BackendDocumentBinding = z.infer<typeof BackendDocumentAdmissionSchema>['document'] & {
   incarnation: string
 }
-export type BackendPortDelivery = { token: string; incarnation: string }
+export type BackendPortDelivery = {
+  token: string
+  incarnation?: string
+  error?: string
+  fatal?: boolean
+}
 export type BackendConnectionStatus = { connected: boolean; unavailable?: boolean }
 export type BackendConnectionDetail = { initial?: boolean; unavailable?: boolean }
 export type BackendConnectionListener = (
@@ -92,6 +97,7 @@ export const BACKEND_CAPABILITIES = [
   'usage.catalog',
   'usage.claudeProfileDirs',
   'usage.openCodeAccountDataDirs',
+  'usage.accountRoots',
   'usage.telemetry'
 ] as const
 
@@ -108,6 +114,8 @@ export const BackendRequestSchema = lazyZodSchema(() =>
 export type AutomationUsageInput = {
   worktreeId: string | null
   terminalSessionId: string | null
+  /** The chat's provider-native session id (Claude's session id), when the run has a structured chat. */
+  providerSessionId?: string | null
   startedAt: number | null
   completedAt: number | null
 }
