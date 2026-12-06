@@ -12,13 +12,15 @@ const rangeSchema = lazyZodSchema(() =>
   z.object({
     scope: z.string().max(4096),
     range: z.string().max(128),
-    limit: z.number().int().nonnegative().optional()
+    limit: z.number().int().nonnegative().optional(),
+    includeHistory: z.boolean().optional()
   })
 )
 const automationSchema = lazyZodSchema(() =>
   z.object({
     worktreeId: z.string().nullable(),
     terminalSessionId: z.string().nullable(),
+    providerSessionId: z.string().nullable().optional(),
     startedAt: z.number().nullable(),
     completedAt: z.number().nullable()
   })
@@ -30,7 +32,7 @@ type QueryStore<Scope, Range, Kind> = {
   getScanState(): unknown
   setEnabled(enabled: boolean): unknown
   refresh(force?: boolean): unknown
-  getSnapshot(scope: Scope, range: Range, limit?: number): unknown
+  getSnapshot(scope: Scope, range: Range, limit?: number, includeHistory?: boolean): unknown
   getSummary(scope: Scope, range: Range): unknown
   getDaily(scope: Scope, range: Range): unknown
   getBreakdown(scope: Scope, range: Range, kind: Kind): unknown
@@ -43,13 +45,18 @@ function registerUsageQueries<Scope extends string, Range extends string, Kind e
   store: QueryStore<Scope, Range, Kind>
 ): void {
   const query =
-    (fn: (scope: Scope, range: Range, limit?: number) => unknown): Handler =>
+    (
+      fn: (scope: Scope, range: Range, limit?: number, includeHistory?: boolean) => unknown
+    ): Handler =>
     (raw) => {
       const args = rangeSchema.parse(raw)
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Each registered provider uses the same public scope/range contract; the generic preserves its query signature.
-      return fn(args.scope as Scope, args.range as Range, args.limit)
+      return fn(args.scope as Scope, args.range as Range, args.limit, args.includeHistory)
     }
-  handlers.set(`${prefix}:getScanState`, () => store.getScanState())
+  handlers.set(`${prefix}:getScanState`, async () => {
+    await store.whenLoaded()
+    return store.getScanState()
+  })
   handlers.set(`${prefix}:setEnabled`, (raw) =>
     store.setEnabled(z.object({ enabled: z.boolean() }).parse(raw).enabled)
   )
@@ -58,7 +65,10 @@ function registerUsageQueries<Scope extends string, Range extends string, Kind e
   )
   handlers.set(
     `${prefix}:getSnapshot`,
-    query((scope, range, limit) => store.getSnapshot(scope, range, limit))
+    query(async (scope, range, limit, includeHistory) => {
+      await store.whenLoaded()
+      return store.getSnapshot(scope, range, limit, includeHistory)
+    })
   )
   handlers.set(
     `${prefix}:getSummary`,
@@ -104,8 +114,9 @@ export function createUsageService(host: UsageStoreHost) {
     await Promise.allSettled(active)
     await Promise.all(all.map((store) => store.settleScansForShutdown()))
     await Promise.all(all.map((store) => store.flush()))
+    await stopUsageScanWorker()
   }
-  const ready = Promise.all(all.map((store) => store.whenLoaded())).then(() => {})
+  const ready = Promise.resolve()
   const dispatch = async (
     method: string,
     params: unknown,
