@@ -58,9 +58,8 @@ export function automaticAccountSwitchAfter(
     finiteTimestamp(settings.automaticAccountSwitchFloors?.[provider])
   )
 }
-function finiteTimestamp(value: unknown): number {
-  return typeof value === 'number' && Number.isFinite(value) ? value : 0
-}
+const finiteTimestamp = (value: unknown): number =>
+  typeof value === 'number' && Number.isFinite(value) ? value : 0
 /** A person decided what the host runs: quota stops that ended by `now` no longer move it. */
 export function dismissAutomaticAccountSwitchCuts(
   settings: Pick<AutomaticAccountSwitchSettings, 'automaticAccountSwitchFloors'>,
