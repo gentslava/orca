@@ -21,6 +21,7 @@ import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostSc
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { useWorkspaceCleanupHostRules } from './use-workspace-cleanup-host-rules'
 import { useWorkspaceCleanupHostActivity } from './use-workspace-cleanup-host-activity'
+import { WorkspaceCleanupStorageSection } from './workspace-cleanup-storage-section'
 import { WorkspaceCleanupAutomaticSection } from './workspace-cleanup-automatic-section'
 import { WorkspaceCleanupManualSection } from './workspace-cleanup-manual-section'
 import { WorkspaceCleanupActivitySection } from './workspace-cleanup-activity-section'
@@ -420,7 +421,10 @@ export function WorkspaceCleanupSettingsPane({
           }}
         />
       ) : null}
-      {showActivity ? <WorkspaceCleanupActivitySection hostReport={hostReport} /> : null}
+      <WorkspaceCleanupStorageSection owner={owner} />
+      {showActivity ? (
+        <WorkspaceCleanupActivitySection hostReport={hostReport} owner={owner} />
+      ) : null}
       {changeDialog}
     </>
   )

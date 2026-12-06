@@ -36,7 +36,11 @@ export function promptLeafString(
   if (type === BOT_MENTION_NODE) {
     const chatId = typeof attrs?.chatId === 'string' && attrs.chatId ? attrs.chatId : undefined
     const server = typeof attrs?.server === 'string' && attrs.server ? attrs.server : undefined
-    return botMentionToken({ id: String(attrs?.id), name: String(attrs?.name) }, chatId, server)
+    const bot = { id: String(attrs?.id), name: String(attrs?.name) }
+    if (typeof attrs?.client === 'string' && attrs.client) {
+      return botClientMentionToken(bot, attrs.client)
+    }
+    return botMentionToken(bot, chatId, server)
   }
   return type === 'hardBreak' ? '\n' : (text ?? String(attrs?.token ?? ''))
 }
@@ -46,18 +50,16 @@ function botMentionContent(text: string): JSONContent[] {
   return splitBotMentions(text).map((part) =>
     typeof part === 'string'
       ? { type: 'text', text: part }
-      : part.client
-        ? // The editor has no pill for a paired computer's bot yet, so its token stays as typed.
-          { type: 'text', text: botClientMentionToken(part, part.client) }
-        : {
-            type: BOT_MENTION_NODE,
-            attrs: {
-              id: part.id,
-              name: part.name,
-              chatId: part.chatId ?? '',
-              server: part.server ?? ''
-            }
+      : {
+          type: BOT_MENTION_NODE,
+          attrs: {
+            id: part.id,
+            name: part.name,
+            chatId: part.chatId ?? '',
+            server: part.server ?? '',
+            client: part.client ?? ''
           }
+        }
   )
 }
 
@@ -91,33 +93,44 @@ export function restorePromptBotMentions(document: JSONContent): JSONContent {
   return changed ? { ...document, content } : document
 }
 
-/** All text-to-document paths must reconstruct image chips, bot mentions and pending-paste pills. */
 /** The editor's opening content: an adopted draft's document with bot pills restored, else its text. */
-export function openingPromptContent(document: JSONContent | undefined, text: string): JSONContent {
+export function openingPromptContent(
+  document: JSONContent | undefined,
+  text: string,
+  imageChips = false
+): JSONContent {
   return document
-    ? restorePromptBotMentions(promptParagraphLines(document))
-    : promptTextContent(text)
+    ? restorePromptBotMentions(
+        promptParagraphLines(imageChips ? document : withoutImageReferenceNodes(document))
+      )
+    : promptTextContent(text, imageChips)
 }
 
-export function promptTextContent(text: string): JSONContent {
+/** Image tokens become chips only for an editor that holds them; otherwise they stay literal text. */
+export function promptTextContent(text: string, imageChips = false): JSONContent {
   return {
     type: 'doc',
-    content: text.split('\n').map((line) => ({
-      type: 'paragraph',
-      content: splitImageReferences(line).flatMap((part) =>
-        typeof part === 'string'
-          ? part
-              .split(NATIVE_CHAT_PASTED_TEXT_TOKEN)
-              .flatMap((piece, index): JSONContent[] =>
-                piece === ''
-                  ? []
-                  : index % 2 === 1
-                    ? [{ type: FILE_REFERENCE_NODE, attrs: { token: piece, path: '' } }]
-                    : botMentionContent(piece)
-              )
-          : [{ type: IMAGE_REFERENCE_NODE, attrs: { attachmentId: part.attachmentId } }]
-      )
-    }))
+    content: text.split('\n').map((line) => {
+      const parts: ReturnType<typeof splitImageReferences> = imageChips
+        ? splitImageReferences(line)
+        : [line]
+      return {
+        type: 'paragraph',
+        content: parts.flatMap((part) =>
+          typeof part === 'string'
+            ? part
+                .split(NATIVE_CHAT_PASTED_TEXT_TOKEN)
+                .flatMap((piece, index): JSONContent[] =>
+                  piece === ''
+                    ? []
+                    : index % 2 === 1
+                      ? [{ type: FILE_REFERENCE_NODE, attrs: { token: piece, path: '' } }]
+                      : botMentionContent(piece)
+                )
+            : [{ type: IMAGE_REFERENCE_NODE, attrs: { attachmentId: part.attachmentId } }]
+        )
+      }
+    })
   }
 }
 
@@ -189,10 +202,11 @@ export function seedPromptSkillReferences(
 /** The document side of withoutImageReference: each chip goes with one space after it. */
 export function withoutImageReferenceNodes(
   document: JSONContent,
-  attachmentId: string
+  attachmentId?: string
 ): JSONContent {
   const isChip = (node: JSONContent | undefined): boolean =>
-    node?.type === IMAGE_REFERENCE_NODE && node.attrs?.attachmentId === attachmentId
+    node?.type === IMAGE_REFERENCE_NODE &&
+    (attachmentId === undefined || node.attrs?.attachmentId === attachmentId)
   return document.content
     ? {
         ...document,
