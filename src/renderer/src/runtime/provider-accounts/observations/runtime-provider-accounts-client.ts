@@ -1,30 +1,29 @@
 import type {
-  ClaudeAccountSelectResult,
   ClaudeRateLimitAccountsState,
-  CodexRateLimitAccountsState
+  CodexRateLimitAccountsState,
+  ManagedDataAccountsState
 } from '../../../../../shared/agent-accounts/managed-account-types'
 import type { RateLimitState } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import {
+  applyAccountUsageUpdates,
+  readAccountUsageDelta,
+  readAccountsRosterRevision
+} from '../../../../../shared/agent-usage/rate-limits/rate-limit-usage-updates'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import { openProviderAccountsStream } from './provider-accounts-subscription-stream'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { translate } from '@/i18n/i18n'
-import { readClaudeRunningSessionsPolicy } from '@/lib/provider-accounts/claude-account-switch-sessions'
 
 // Mirrors OrcaRuntime.getAccountsSnapshot() / the accounts.subscribe payload.
 export type ProviderAccountsSnapshot = {
+  opencode?: ManagedDataAccountsState
   claude: ClaudeRateLimitAccountsState
   codex: CodexRateLimitAccountsState
   rateLimits: RateLimitState | null
   // Partial local failures substitute empty state; that half is not an authoritative roster.
   failedProviders?: ('claude' | 'codex')[]
-}
-
-type ProviderAccountSelection = {
-  accountId: string | null
-  runtime: 'host' | 'wsl'
-  wslDistro?: string | null
 }
 
 type ProviderAccountsSubscriptionMessage = {
@@ -34,7 +33,7 @@ type ProviderAccountsSubscriptionMessage = {
 
 const REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS = 15_000
 // Selection applies before slow usage refreshes; allow time so broken auth does not report an already-applied switch as failed.
-const REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS = 30_000
+export const REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS = 30_000
 const pendingProviderAccountsSnapshots = new Map<string, Promise<ProviderAccountsSnapshot>>()
 
 export function getProviderAccountsOwnerKey(target: RuntimeClientTarget): string {
@@ -125,6 +124,8 @@ export function watchProviderAccounts(
   let closed = false
   let unsubscribe: (() => void) | null = null
   let receivedSnapshot = false
+  let latest: ProviderAccountsSnapshot | undefined
+  let rosterRevision: number | undefined
   // Missing first snapshot otherwise looks perpetually loading; surface an error.
   const firstSnapshotTimer = window.setTimeout(() => {
     if (!closed && !receivedSnapshot) {
@@ -153,10 +154,25 @@ export function watchProviderAccounts(
       return
     }
     const message = typed.result
+    const delta = readAccountUsageDelta(message)
+    if (delta) {
+      if (latest?.rateLimits && delta.rosterRevision === rosterRevision) {
+        latest = {
+          ...latest,
+          rateLimits: applyAccountUsageUpdates(latest.rateLimits, delta.updates)
+        }
+        handlers.onSnapshot(latest)
+      } else {
+        handlers.onError(new Error('Provider account usage lost its snapshot.'))
+      }
+      return
+    }
     if ((message.type === 'ready' || message.type === 'snapshot') && message.snapshot) {
       receivedSnapshot = true
       window.clearTimeout(firstSnapshotTimer)
-      handlers.onSnapshot(message.snapshot)
+      latest = message.snapshot
+      rosterRevision = readAccountsRosterRevision(message)
+      handlers.onSnapshot(latest)
     } else if (message.type === 'end') {
       onClose()
     }
@@ -222,37 +238,6 @@ export function fetchProviderAccountsSnapshot(
   // Share simultaneous switcher reads, never completed results or different owners’ requests.
   void request.then(clearPending, clearPending)
   return request
-}
-
-export async function selectClaudeProviderAccount(
-  target: RuntimeClientTarget,
-  selection: ProviderAccountSelection
-): Promise<ClaudeAccountSelectResult> {
-  if (target.kind === 'environment') {
-    return callRuntimeRpc<ClaudeAccountSelectResult>(
-      target,
-      'accounts.selectClaude',
-      // Why the policy: the server's own setting is not the one this app's Settings edits.
-      { accountId: selection.accountId, runningSessions: readClaudeRunningSessionsPolicy() },
-      { timeoutMs: REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS }
-    )
-  }
-  return window.api.claudeAccounts.select(selection)
-}
-
-export async function selectCodexProviderAccount(
-  target: RuntimeClientTarget,
-  selection: ProviderAccountSelection
-): Promise<CodexRateLimitAccountsState> {
-  if (target.kind === 'environment') {
-    return callRuntimeRpc<CodexRateLimitAccountsState>(
-      target,
-      'accounts.selectCodex',
-      { accountId: selection.accountId },
-      { timeoutMs: REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS }
-    )
-  }
-  return window.api.codexAccounts.select(selection)
 }
 
 export async function removeClaudeProviderAccount(
