@@ -664,11 +664,10 @@
       "applying": "適用中…",
       "onAttach": "チャットの接続時に適用されます",
       "heldPickRefused": "このチャットでは {{picked}} を利用できません。{{kept}} のままにしました。",
-      "searchModels": "モデルを検索",
-      "noModelsMatch": "「{{query}}」に一致するモデルはありません",
       "permissionsLabel": "権限、{{value}}",
       "settingsLocked": "このターンが完了すると、モデル設定を変更できます。",
-      "workingAnnouncement": "Agent が作業中です。このターンが完了すると、モデル設定を変更できます。",
+      "searchModels": "モデルを検索",
+      "noModelsMatch": "「{{query}}」に一致するモデルはありません",
       "title": "チャットオプション"
     },
     "sessionOptionRows": {
@@ -2534,6 +2533,10 @@
       "minutes": "{{minutes}}分",
       "prsCreated": "作成された PR"
     },
+    "tabBar": {
+      "usage": "使用量",
+      "automations": "自動化"
+    },
     "tabs": {
       "automations": "自動化",
       "feed": "フィード",
@@ -2782,7 +2785,6 @@
       "prMrLink": "PR/MR リンク",
       "project": "プロジェクト",
       "recent": "最近",
-      "recentProjectOrderDescription": "最新のワークスペースアクティビティ",
       "searchProjects": "プロジェクトを検索する",
       "searchProjectsPlaceholder": "プロジェクトを検索…",
       "selectedCount": "{{total}} 件中 {{count}} 件",
