@@ -29,6 +29,9 @@ export function hostWorktreeActionMountAdapters(
         'mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts'
       ).useHostWorktreeActions
       const state = observableModel(context, {
+        clientRef: { current: context.client },
+        viewRef: { current: {} },
+        servedProjectSections: null,
         pinnedIds: new Set<string>(),
         worktrees: [ROW],
         lastKnownWorktrees: [ROW],
@@ -72,7 +75,7 @@ export function hostWorktreeActionMountAdapters(
             return performHookAction(() => actions.handleDeleteWorktree(ROW))
           }
           if (name === 'approve-archive-trust') {
-            return performHookAction(() => actions.approveArchiveTrust(false))
+            return performHookAction(() => actions.approveArchiveTrust(true))
           }
           if (name === 'delete-anyway') {
             return performHookAction(() => actions.deleteDespiteArchiveHookFailure())
@@ -84,7 +87,11 @@ export function hostWorktreeActionMountAdapters(
         },
         state: () =>
           projectObservable({
-            ...Object.fromEntries(Object.entries(state).filter(([key]) => !key.endsWith('Ref'))),
+            ...Object.fromEntries(
+              Object.entries(state).filter(
+                ([key]) => !key.endsWith('Ref') && key !== 'servedProjectSections'
+              )
+            ),
             archiveTrustPrompt: actions?.archiveTrustRequest?.prompt ?? null,
             archiveHookFailure: actions?.archiveHookFailure?.message ?? null
           }),

@@ -1,7 +1,13 @@
 import * as z from 'zod'
-import type { PersistedUIState } from '../../../src/shared/persisted-ui-state-types'
-import type { RepoIcon } from '../../../src/shared/repo-icon'
-import { hostUnionArms, salvagedOptional, salvagingArray } from '../../../src/shared/zod-salvage'
+import { ConversationPreferencesSchema } from '../../../src/shared/conversation-navigation-preferences'
+import { PersonalProjectOrderSchema } from '../../../src/shared/personal-project-order'
+import type { PersistedUIState } from '../../../src/shared/orca-profiles/persisted-ui-state-types'
+import type { RepoIcon } from '../../../src/shared/repository/appearance/repo-icon'
+import {
+  hostUnionArms,
+  salvagedOptional,
+  salvagingArray
+} from '../../../src/shared/validation/zod-salvage'
 import { NODE_PLATFORM_NAMES } from '../transport/connection/mobile-runtime-host-platform'
 
 export const WORKSPACE_GROUP_BY_ARMS = hostUnionArms<PersistedUIState['groupBy']>({
@@ -20,7 +26,9 @@ export const WORKSPACE_SORT_BY_ARMS = hostUnionArms<PersistedUIState['sortBy']>(
 
 const WORKSPACE_PROJECT_ORDER_ARMS = hostUnionArms<PersistedUIState['projectOrderBy']>({
   manual: true,
-  recent: true
+  recent: true,
+  frequent: true,
+  name: true
 })
 const WORKSPACE_AGENT_ACTIVITY_LAYOUT_ARMS = hostUnionArms<
   NonNullable<PersistedUIState['agentActivityDisplayMode']>
@@ -29,6 +37,7 @@ const WORKSPACE_AGENT_ACTIVITY_LAYOUT_ARMS = hostUnionArms<
 const repoIconBranches = {
   lucide: z.looseObject({ type: z.literal('lucide'), name: z.string() }),
   emoji: z.looseObject({ type: z.literal('emoji'), emoji: z.string() }),
+  letters: z.looseObject({ type: z.literal('letters'), text: z.string() }),
   image: z.looseObject({
     type: z.literal('image'),
     src: z.string(),
@@ -38,6 +47,7 @@ const repoIconBranches = {
 const mobileRepoIconSchema = z.union([
   repoIconBranches.lucide,
   repoIconBranches.emoji,
+  repoIconBranches.letters,
   repoIconBranches.image
 ])
 
@@ -65,6 +75,9 @@ export const hostRepoCatalogSchema = z
   .looseObject({ repos: hostRepoCatalogRepos })
   .transform((reply) => reply.repos)
 
+/** Image icons' ids by `hostId|repoId` (repoIconFeedKey); older hosts send none. */
+export const hostRepoIconIdsSchema = z.record(z.string(), z.string())
+
 // Snapshot reads: `unchanged` names the catalog the caller holds; older hosts always answer repos.
 export const hostRepoCatalogSnapshotSchema = z.union([
   z
@@ -73,12 +86,14 @@ export const hostRepoCatalogSnapshotSchema = z.union([
   z
     .looseObject({
       repos: hostRepoCatalogRepos,
-      snapshotId: salvagedOptional('snapshotId', z.string().min(1).max(128))
+      snapshotId: salvagedOptional('snapshotId', z.string().min(1).max(128)),
+      repoIconIds: salvagedOptional('repoIconIds', hostRepoIconIdsSchema)
     })
-    .transform(({ repos, snapshotId }) => ({
+    .transform(({ repos, snapshotId, repoIconIds }) => ({
       kind: 'catalog' as const,
       repos,
-      snapshotId: snapshotId ?? null
+      snapshotId: snapshotId ?? null,
+      repoIconIds: repoIconIds ?? {}
     }))
 ])
 
@@ -125,6 +140,11 @@ export const hostViewSettingsSchema = z
         'hideWorkspacesFromOtherDevices',
         z.boolean()
       ),
+      conversationPreferences: salvagedOptional(
+        'conversationPreferences',
+        ConversationPreferencesSchema
+      ),
+      personalProjectOrder: salvagedOptional('personalProjectOrder', PersonalProjectOrderSchema),
       projectOrderBy: salvagedOptional('projectOrderBy', z.enum(WORKSPACE_PROJECT_ORDER_ARMS)),
       // Kept as strings: a property a newer desktop adds is carried back unchanged on write.
       worktreeCardProperties: salvagedOptional('worktreeCardProperties', z.array(z.string())),
@@ -160,7 +180,14 @@ export const worktreeArchiveHookTrustSchema = z
   .looseObject({
     archiveTrust: salvagedOptional(
       'archiveTrust',
-      z.looseObject({ contentHash: z.string().min(1), scriptContent: z.string() }).nullable()
+      z
+        .looseObject({
+          contentHash: z.string().min(1),
+          scriptContent: z.string(),
+          // The folder every workspace shares, where a folder owner's archive runs; older hosts omit it.
+          sharedFolder: z.string().optional()
+        })
+        .nullable()
     )
   })
   .transform((reply) => reply.archiveTrust)

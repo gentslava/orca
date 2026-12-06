@@ -1,11 +1,12 @@
 import { useCallback, useRef, useState } from 'react'
+import { AppState } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { getRepoIdFromWorktreeId } from '../../../../src/shared/worktree/id'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { subscribeSharedClientEvents } from '../../transport/connection/shared-client-events'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import { sessionWorktreeRecordRead } from '../catalog/session-worktree-record-operations'
-import { parseRoutableExecutionHostId } from '../../../../src/shared/execution-host'
+import { parseRoutableExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { sessionProjectNameRead } from '../session-project-name-operations'
 import { getLiveWorktreeDisplayName } from './worktree-display-name'
 import {
@@ -44,7 +45,7 @@ export function useLiveWorktreeName({
   routeName,
   worktreeId
 }: Params): LiveWorktreeName {
-  useMobileTranslation()
+  const t = useMobileTranslation()
   // Floating workspaces have no worktree record; probing would keep fallback polling forever.
   const isFloatingWorkspace = isFloatingWorkspaceWorktreeId(worktreeId)
   const routeNameHint = routeName?.trim() ?? ''
@@ -97,7 +98,8 @@ export function useLiveWorktreeName({
       let eventStreamReady = false
       let hasSuccessfulRefresh = false
       let fallbackInterval: ReturnType<typeof setInterval> | null = null
-      let refreshGeneration = 0
+      let refreshInFlight = false
+      let refreshSuperseded = false
       let refreshProjectName = true
       let projectGeneration = 0
       let projectRetryTimer: ReturnType<typeof setTimeout> | null = null
@@ -110,13 +112,15 @@ export function useLiveWorktreeName({
         }
       }
       const refreshWorktreeName = async (): Promise<void> => {
-        // Only the newest request may publish or stop polling; events can overtake slow fallback reads.
-        const generation = ++refreshGeneration
+        if (stale || refreshInFlight) {
+          return
+        }
+        refreshInFlight = true
         try {
           const response = await sessionWorktreeRecordRead.request(client, {
             worktree: `id:${worktreeId}`
           })
-          if (stale || generation !== refreshGeneration) {
+          if (stale || refreshSuperseded) {
             return
           }
           const classified = classifyWorktreeShowResponse(response)
@@ -176,10 +180,8 @@ export function useLiveWorktreeName({
             if (refreshProjectName && (!hostId || projectHost)) {
               refreshProjectName = false
               let projectRetries = 0
-              if (projectRetryTimer !== null) {
-                clearTimeout(projectRetryTimer)
-                projectRetryTimer = null
-              }
+              clearTimeout(projectRetryTimer ?? undefined)
+              projectRetryTimer = null
               const readProjectName = (): void => {
                 const projectRequest = ++projectGeneration
                 void sessionProjectNameRead
@@ -223,6 +225,12 @@ export function useLiveWorktreeName({
           }
         } catch {
           // Non-fatal: the route param remains a usable label until the next refresh.
+        } finally {
+          refreshInFlight = false
+          if (refreshSuperseded) {
+            refreshSuperseded = false
+            void refreshWorktreeName()
+          }
         }
       }
 
@@ -230,14 +238,21 @@ export function useLiveWorktreeName({
         if (stale || fallbackInterval !== null) {
           return
         }
-        fallbackInterval = setInterval(
-          () => void refreshWorktreeName(),
-          WORKTREE_NAME_FALLBACK_POLL_MS
-        )
+        fallbackInterval = setInterval(() => {
+          // Skip fallback polling while backgrounded so inactive phones don't wake the radio every 3s.
+          if (AppState.currentState === 'active') {
+            void refreshWorktreeName()
+          }
+        }, WORKTREE_NAME_FALLBACK_POLL_MS)
       }
       const invalidateAndRefresh = (): void => {
         hasSuccessfulRefresh = false
         startFallbackPoll()
+        if (refreshInFlight) {
+          // A host event can make the current reply stale. Poll ticks only wait for it.
+          refreshSuperseded = true
+          return
+        }
         void refreshWorktreeName()
       }
 
@@ -278,9 +293,7 @@ export function useLiveWorktreeName({
       return () => {
         stale = true
         stopFallbackPoll()
-        if (projectRetryTimer !== null) {
-          clearTimeout(projectRetryTimer)
-        }
+        clearTimeout(projectRetryTimer ?? undefined)
         unsubscribe()
       }
     }, [client, connState, worktreeId, isFloatingWorkspace])
@@ -288,7 +301,7 @@ export function useLiveWorktreeName({
 
   if (isFloatingWorkspace) {
     return {
-      name: getFloatingWorkspaceTitle(),
+      name: getFloatingWorkspaceTitle(t),
       projectName: null,
       path: null,
       hostId: 'local',
