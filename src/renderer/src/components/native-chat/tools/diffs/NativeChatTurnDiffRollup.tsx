@@ -1,9 +1,11 @@
 import { ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { useTranslate } from '@/i18n/use-translate'
 import { NATIVE_CHAT_TURN_DIFF_SETTING_SECTION_ID } from '../../../settings/chat/native-chat-turn-diff-setting-target'
 import { DiffLineCounts } from '../../../right-sidebar/source-control/listing/diff-line-counts'
 import { NativeChatDiffCard } from './NativeChatDiffCard'
+import { warmNativeChatDiffHighlighter } from './native-chat-diff-worker-pool'
 import { NativeChatFileCard, nativeChatFileType } from '../../files/NativeChatFileCard'
 import { useNativeChatChangedFileOpen } from '../../files/use-native-chat-changed-file-open'
 import { useNativeChatFileOpen } from '../../links/actions/native-chat-link-click-context'
@@ -53,18 +55,6 @@ function TurnDiffFileRow({ file }: { file: NativeChatTurnDiffFile }): React.JSX.
   return (
     <div>
       <div className="flex min-w-0 items-center gap-0.5">
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          className="shrink-0"
-          aria-expanded={open}
-          aria-label={t('components.native-chat.turnDiff.showDiff', 'Show diff: {{path}}', {
-            path: file.path
-          })}
-          onClick={() => setOpen(!open)}
-        >
-          <ChevronRight aria-hidden className={open ? 'size-3.5 rotate-90' : 'size-3.5'} />
-        </Button>
         <NativeChatFileCard
           variant="row"
           path={file.path}
@@ -84,6 +74,21 @@ function TurnDiffFileRow({ file }: { file: NativeChatTurnDiffFile }): React.JSX.
           // Deleted by this turn: nothing to open, though the chevron still shows what it removed.
           action={file.deleted ? null : openAction}
         />
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          className="shrink-0"
+          aria-expanded={open}
+          aria-label={t('components.native-chat.turnDiff.showDiff', 'Show diff: {{path}}', {
+            path: file.path
+          })}
+          onClick={() => setOpen(!open)}
+          // Its patches open with the row, before a card of theirs could load the grammar.
+          onPointerEnter={() => warmNativeChatDiffHighlighter(file.path)}
+          onFocus={() => warmNativeChatDiffHighlighter(file.path)}
+        >
+          <ChevronRight aria-hidden className={open ? 'size-3.5 rotate-90' : 'size-3.5'} />
+        </Button>
       </div>
       <NativeChatExpandable open={open}>
         <TurnDiffFilePatches file={file} />
@@ -98,8 +103,9 @@ export function NativeChatTurnDiffRollup({
   diff: NativeChatTurnDiff
 }): React.JSX.Element {
   const t = useTranslate()
+  const { open, setOpen } = useNativeChatDisclosure(`turn-diff-summary:${diff.turnKey}`, false)
   const { open: showAll, setOpen: setShowAll } = useNativeChatDisclosure(
-    `turn-diff-files:${diff.files[0]?.edits[0]?.target.messageId}`,
+    `turn-diff-files:${diff.turnKey}`,
     false
   )
   const { visible: files, hiddenCount: remaining } = visibleWithOverflow(
@@ -107,20 +113,27 @@ export function NativeChatTurnDiffRollup({
     showAll ? diff.files.length : NATIVE_CHAT_TURN_DIFF_FILE_LIMIT
   )
   return (
-    <div
+    <Collapsible
+      open={open}
+      onOpenChange={setOpen}
       className={`${NATIVE_CHAT_HIDEABLE_CARD_CLASS} rounded-lg border border-chat-code-border p-2 text-xs text-chat-foreground-faint`}
     >
-      <div className="flex min-w-0 items-center gap-1.5 px-1 pb-1">
-        <span className="min-w-0 truncate">
-          {t('components.native-chat.turnDiff.changedFiles', '{{count}} changed files', {
-            count: diff.files.length,
-            defaultValue_one: '{{count}} changed file'
-          })}
-        </span>
-        <DiffLineCounts added={diff.added} removed={diff.removed} />
-        {diff.truncated ? (
-          <span>{t('components.native-chat.turnDiff.partial', 'Partial diff')}</span>
-        ) : null}
+      <div className="flex min-w-0 items-center gap-1.5">
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost" size="xs" className="min-w-0 flex-1 justify-start">
+            <ChevronRight aria-hidden className={open ? 'size-3.5 rotate-90' : 'size-3.5'} />
+            <span className="min-w-0 truncate">
+              {t('components.native-chat.turnDiff.changedFiles', '{{count}} changed files', {
+                count: diff.files.length,
+                defaultValue_one: '{{count}} changed file'
+              })}
+            </span>
+            <DiffLineCounts added={diff.added} removed={diff.removed} />
+            {diff.truncated ? (
+              <span>{t('components.native-chat.turnDiff.partial', 'Partial diff')}</span>
+            ) : null}
+          </Button>
+        </CollapsibleTrigger>
         <NativeChatCardHideButton
           updates={{ nativeChatTurnDiffSummary: false }}
           settingSectionId={NATIVE_CHAT_TURN_DIFF_SETTING_SECTION_ID}
@@ -130,18 +143,20 @@ export function NativeChatTurnDiffRollup({
           )}
         />
       </div>
-      <div className="space-y-0.5">
-        {files.map((file) => (
-          <TurnDiffFileRow key={file.path} file={file} />
-        ))}
-        {remaining > 0 ? (
-          <Button variant="ghost" size="xs" onClick={() => setShowAll(true)}>
-            {t('components.native-chat.turnDiff.showMoreFiles', 'Show {{count}} more', {
-              count: remaining
-            })}
-          </Button>
-        ) : null}
-      </div>
-    </div>
+      <CollapsibleContent animation="height" data-native-chat-member-detail>
+        <div className="space-y-0.5 pt-1">
+          {files.map((file) => (
+            <TurnDiffFileRow key={file.path} file={file} />
+          ))}
+          {remaining > 0 ? (
+            <Button variant="ghost" size="xs" onClick={() => setShowAll(true)}>
+              {t('components.native-chat.turnDiff.showMoreFiles', 'Show {{count}} more', {
+                count: remaining
+              })}
+            </Button>
+          ) : null}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
   )
 }
