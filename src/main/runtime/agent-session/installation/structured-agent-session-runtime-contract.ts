@@ -55,6 +55,10 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
   nativeChatVisuals?: {
     /** Read this host's preference when a chat starts a provider process. */
     isEnabled: () => boolean
+    canRemoveTemporarySession?: (
+      sessionKey: string,
+      currentPath?: string
+    ) => boolean | null | Promise<boolean | null>
   }
   /** Whether Pi chats refresh Orca's managed extensions in their agent dir. */
   piManagedExtensionsEnabled?: () => boolean
@@ -77,6 +81,8 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
   resolveAgentFullAccess?: (agent: string) => boolean
   /** The user's per-agent environment overlay from settings, laid over every agent's base env. */
   resolveAgentLaunchEnv?: (agent: string) => Record<string, string>
+  /** Optional per-session env defaults (e.g. Project envVars & granted secrets for a Bot). */
+  resolveSessionEnv?: (record: AgentSessionRecord) => Promise<Record<string, string>>
   /** The settings a per-agent Command override is read from, for the same agents. */
   resolveAgentCommandSettings?: () => StructuredAgentCommandSettings
   /** See `StructuredAgentLaunchSources.resolveInstructions`. */

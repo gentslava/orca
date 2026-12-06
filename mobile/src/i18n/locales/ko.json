@@ -1002,11 +1002,10 @@
       "applying": "적용 중…",
       "onAttach": "채팅이 연결될 때 적용됩니다",
       "heldPickRefused": "이 채팅에서는 {{picked}}을(를) 사용할 수 없습니다. {{kept}}을(를) 유지했습니다.",
-      "searchModels": "모델 검색",
-      "noModelsMatch": "“{{query}}”과(와) 일치하는 모델 없음",
       "permissionsLabel": "권한, {{value}}",
       "settingsLocked": "이번 턴이 끝나면 모델 설정을 변경할 수 있습니다.",
-      "workingAnnouncement": "에이전트가 작업 중입니다. 이번 턴이 끝나면 모델 설정을 변경할 수 있습니다.",
+      "searchModels": "모델 검색",
+      "noModelsMatch": "“{{query}}”과(와) 일치하는 모델 없음",
       "title": "채팅 옵션"
     },
     "sessionOptionRows": {
@@ -1143,7 +1142,15 @@
       "workedFor": "{{value0}} 작업 완료",
       "working": "작업 중…",
       "workingFor": "{{value0}} 작업 중",
-      "compacting": "컨텍스트 압축 중…"
+      "compacting": "컨텍스트 압축 중…",
+      "rateLimitedRetryingInAttempts": "요청 한도 초과 · {{duration}} 후 재시도 ({{attempt}}/{{maxAttempts}})",
+      "rateLimitedRetryingIn": "요청 한도 초과 · {{duration}} 후 재시도",
+      "rateLimitedRetryingAttempts": "요청 한도 초과 · 재시도 중 ({{attempt}}/{{maxAttempts}})",
+      "rateLimitedRetrying": "요청 한도 초과 · 재시도 중",
+      "serverBusyRetryingInAttempts": "서버 혼잡 · {{duration}} 후 재시도 ({{attempt}}/{{maxAttempts}})",
+      "serverBusyRetryingIn": "서버 혼잡 · {{duration}} 후 재시도",
+      "serverBusyRetryingAttempts": "서버 혼잡 · 재시도 중 ({{attempt}}/{{maxAttempts}})",
+      "serverBusyRetrying": "서버 혼잡 · 재시도 중"
     },
     "usageLimit": {
       "reached": "{{agent}}이(가) 사용 한도에 도달했습니다.",
@@ -2557,6 +2564,10 @@
       "minutes": "{{minutes}}분",
       "prsCreated": "생성된 PR"
     },
+    "tabBar": {
+      "usage": "사용량",
+      "automations": "자동화"
+    },
     "tabs": {
       "bots": "Bots",
       "automations": "자동화",
@@ -2792,7 +2803,6 @@
       "prMrLink": "PR/MR 링크",
       "project": "프로젝트",
       "recent": "최근",
-      "recentProjectOrderDescription": "가장 최근의 워크스페이스 활동",
       "searchProjects": "프로젝트 검색",
       "searchProjectsPlaceholder": "프로젝트 검색…",
       "selectedCount": "{{total}}개 중 {{count}}개",

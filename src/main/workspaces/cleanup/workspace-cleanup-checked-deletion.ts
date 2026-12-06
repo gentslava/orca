@@ -23,6 +23,7 @@ import {
 } from './workspace-cleanup-bot-orchestration'
 import type { WorkspaceCleanupWorkspace } from './workspace-cleanup-run-evidence'
 import type { BotAutomationIndex } from './workspace-cleanup-bot-holds'
+import type { GitWorktreeInfo } from '../../../shared/worktree/types'
 
 export function describeRemovalError(error: unknown): string {
   return errorMessage(error).split(/\r?\n/)[0] || 'Removal failed.'
@@ -30,7 +31,14 @@ export function describeRemovalError(error: unknown): string {
 
 export type RemovalOutcome = Pick<
   WorkspaceCleanupRunRow,
-  'outcome' | 'reason' | 'keepCause' | 'waiting' | 'keptOnRecheck' | 'branchKept' | 'error'
+  | 'outcome'
+  | 'reason'
+  | 'keepCause'
+  | 'waiting'
+  | 'keptOnRecheck'
+  | 'branchKept'
+  | 'branchHeadKept'
+  | 'error'
 >
 
 class WorkspaceCleanupHold extends Error {
@@ -52,6 +60,7 @@ export async function deleteCheckedWorkspace(args: {
   recheck: Extract<WorkspaceCleanupEvaluation, { action: 'delete' | 'archive' }>
   readAutomationIndex: () => BotAutomationIndex
   signal?: AbortSignal
+  verifyDiscard?: (worktree: GitWorktreeInfo) => Promise<void>
 }): Promise<RemovalOutcome> {
   const { runtime, store, workspace, recheck, readAutomationIndex, signal } = args
   const { worktreeId, repoId, path, executionHostId } = workspace.ref
@@ -125,13 +134,34 @@ export async function deleteCheckedWorkspace(args: {
       throw new WorkspaceCleanupHold('bot-workspace-shared')
     }
     if (recheck.action === 'archive') {
-      const archived = await runtime.archiveManagedWorktree(selector, { hostId })
-      return { outcome: 'archived', reason: recheck.reason, branchKept: archived.branch }
+      const archived = await runtime.archiveManagedWorktree(selector, {
+        hostId,
+        ...(recheck.localBranch ? { expectedLocalBranch: recheck.localBranch } : {})
+      })
+      return {
+        outcome: 'archived',
+        reason: recheck.reason,
+        branchKept: archived.branch,
+        ...(recheck.localBranch ? { branchHeadKept: recheck.localBranch.head } : {})
+      }
     }
-    // Never forced: Git's own dirty-checkout refusal stays the last guard.
+    const discarding = recheck.discardLocalChanges === true
+    if (discarding && !args.verifyDiscard) {
+      throw new Error('Automatic discard requires a fresh inactivity and checkout check.')
+    }
     const result = await runtime.removeManagedWorktree(selector, {
       hostId,
-      waitForBackgroundRemoval: true
+      waitForBackgroundRemoval: true,
+      ...(discarding && args.verifyDiscard
+        ? {
+            force: true,
+            deleteBranch: false,
+            cleanupDiscardGuard: {
+              key: `${workspace.identity}:${workspace.input.git.localBranch?.head}`,
+              check: args.verifyDiscard
+            }
+          }
+        : {})
     })
     if (result.replacementCheckoutAtPath) {
       const error =

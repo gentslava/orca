@@ -3,10 +3,11 @@ import { useEffect, useLayoutEffect, type KeyboardEvent, type RefObject } from '
 import { ChevronUp } from 'lucide-react'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import { cn } from '@/lib/class-names'
-import { WorkerDockGlyph } from './WorkerDockGlyph'
+import { WorkerDockGlyph, WorkerDockKindIcon } from './WorkerDockGlyph'
 import { workerChipAnchor } from './worker-chip-slot'
 import type { WorkerDockGlyph as Glyph } from './worker-dock-card-order'
-import { botChatOpenQuestionCountLabel } from '../../../bot-items/bot-chat-open-questions'
+import type { WorkerDockEntry } from '../../../../../../../shared/orchestration/dock/worker-dock'
+import { workerDockKindLabel, workerDockSpokenTitle } from './worker-dock-labels'
 
 // Where Jump to latest rests: above the chip, or 8px above the open panel.
 const JUMP_LIFT = '--native-chat-worker-jump-lift'
@@ -60,16 +61,11 @@ function WorkerDockChipLabel({ label }: { label: string }) {
   )
 }
 
-export type WorkerDockPillQuestions = {
-  count: number
-  text: string
-  hasWorkers: boolean
-}
-
-/** The worker chip ("3 running"), or integrated with open questions when present. It stays put while the panel opens above it. */
+/** The worker chip ("3 running"). It stays put while the panel opens above it. */
 export function WorkerDockPill({
   pill,
   glyph,
+  kind,
   label,
   spokenLabel = label,
   ariaLabel,
@@ -79,11 +75,11 @@ export function WorkerDockPill({
   expanded,
   listId,
   onToggle,
-  onEnterList,
-  questions
+  onEnterList
 }: {
   pill: RefObject<HTMLButtonElement | null>
   glyph: Glyph | false
+  kind?: WorkerDockEntry['kind']
   /** The chip's text: how many run or need you, or what is known. */
   label: string
   /** The chip's count for assistive technology, both groups in full. */
@@ -101,30 +97,12 @@ export function WorkerDockPill({
   onToggle: (by: 'pointer' | 'key') => void
   /** Moves focus into the open panel's first row. */
   onEnterList: () => void
-  /** Present only while live items have open, unanswered questions. */
-  questions?: WorkerDockPillQuestions
 }) {
   const t = useTranslate()
-  const questionAriaLabel = questions
-    ? questions.hasWorkers
-      ? t(
-          'components.native-chat.workerDock.questionsAndWorkersLabel',
-          '{{count}} open questions: {{question}}, {{workers}}',
-          {
-            count: questions.count,
-            question: questions.text,
-            workers: spokenLabel
-          }
-        )
-      : t(
-          'components.native-chat.workerDock.questionsLabel',
-          '{{count}} open questions: {{question}}',
-          {
-            count: questions.count,
-            question: questions.text
-          }
-        )
-    : undefined
+  const accessibleTitle =
+    kind && !commandsOnly
+      ? workerDockSpokenTitle(kind, `${workerDockKindLabel(t, kind)} · ${latest}`)
+      : latest
   return (
     <button
       ref={pill}
@@ -134,19 +112,16 @@ export function WorkerDockPill({
       aria-controls={expanded ? listId : undefined}
       // The visible text leads the name; the latest worker's title follows it.
       aria-label={
-        questionAriaLabel ??
         ariaLabel ??
         (total === 0 || label === latest
           ? undefined
           : t('components.native-chat.workerDock.chipLabel', '{{label}}, latest: {{title}}', {
               label: spokenLabel,
-              title: latest
+              title: accessibleTitle
             }))
       }
       className={cn(
-        questions
-          ? 'flex h-7 w-full min-w-0 items-center justify-start gap-[7px] rounded-[inherit] pr-2.5 pl-2 text-xs whitespace-nowrap hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'
-          : 'flex h-6 w-full min-w-0 items-center justify-start gap-2 rounded-[inherit] pr-2.5 pl-3 text-xs whitespace-nowrap hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+        'flex h-6 w-full min-w-0 items-center justify-start gap-2 rounded-[inherit] pr-2.5 pl-3 text-xs whitespace-nowrap hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
         expanded && 'bg-accent'
       )}
       onClick={(event) => onToggle(event.detail === 0 ? 'key' : 'pointer')}
@@ -158,41 +133,11 @@ export function WorkerDockPill({
         }
       }}
     >
-      {questions ? (
-        <>
-          <span
-            data-bot-question-pill-count=""
-            className={cn(
-              'inline-flex h-[17px] min-w-[17px] shrink-0 items-center justify-center rounded-full bg-agent-question text-2xs leading-none font-semibold tabular-nums text-primary-foreground',
-              questions.count >= 10 ? 'px-1.5' : 'px-1'
-            )}
-          >
-            {botChatOpenQuestionCountLabel(questions.count)}
-          </span>
-          <span
-            data-bot-question-pill-text=""
-            className="min-w-0 max-w-[340px] truncate font-medium text-foreground"
-          >
-            {questions.text}
-          </span>
-          {questions.hasWorkers ? (
-            <>
-              <span aria-hidden="true" className="shrink-0 text-muted-foreground/65">
-                ·
-              </span>
-              <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
-                <WorkerDockChipDot glyph={glyph} terminal={commandsOnly} />
-                <WorkerDockChipLabel label={label} />
-              </span>
-            </>
-          ) : null}
-        </>
-      ) : (
-        <>
-          <WorkerDockChipDot glyph={glyph} terminal={commandsOnly} />
-          <WorkerDockChipLabel label={label} />
-        </>
-      )}
+      <WorkerDockChipDot glyph={glyph} terminal={commandsOnly} />
+      {kind && !(commandsOnly && kind === 'command' && glyph === 'running') ? (
+        <WorkerDockKindIcon kind={kind} />
+      ) : null}
+      <WorkerDockChipLabel label={label} />
       <ChevronUp
         aria-hidden="true"
         className={cn(

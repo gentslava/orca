@@ -372,6 +372,7 @@ function MobileFilePreviewDocument({ route }: Props) {
       <MobileFilePreviewBody
         preview={preview}
         sharing={sharing}
+        source={previewSource}
         shareDisabled={hasUnsavedDraft}
         client={client}
         worktreeId={previewSource?.source === 'worktree' ? previewSource.worktreeId : undefined}
@@ -385,6 +386,10 @@ function MobileFilePreviewDocument({ route }: Props) {
         onDraftChange={setDraftContent}
         onImageError={() => setPreview(previewError(''))}
         onRetry={retry}
+        onTerminalArtifactSourceRefreshed={(source) => {
+          previewSourceRef.current = source
+          setPreviewSource(source)
+        }}
         linkParams={previewParams}
       />
       <MobileFilePreviewEditDraft
