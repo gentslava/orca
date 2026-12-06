@@ -8,7 +8,8 @@ import { normalizeOpenCodeUsagePersistedDatabases } from '../../opencode-usage/p
 import {
   readClaudeUsageSourceCache,
   splitClaudeUsageCacheFile,
-  persistClaudeUsageSourceCache
+  persistClaudeUsageSourceCache,
+  writeClaudeUsageSourceCache
 } from '../../claude-usage/persisted-source-cache'
 import type { CodexUsagePersistedFile } from '../../codex-usage/types'
 import type { OpenCodeUsagePersistedDatabase } from '../../opencode-usage/types'
@@ -22,6 +23,7 @@ import type {
 } from './usage-scan-worker-protocol'
 import {
   readUsageSourceCache,
+  readUsageSourceCacheForScan,
   splitUsageCacheFile,
   writeUsageSourceCache,
   type UsageSourceCacheRef
@@ -78,13 +80,17 @@ async function runScan(
   // The switch narrows each provider's cache type without assertions.
   switch (request.providerId) {
     case 'claude': {
-      const previous = await readClaudeUsageSourceCache(request.sourceCache)
+      const previous = await readClaudeUsageSourceCache(request.sourceCache, true)
       const result = await scanClaudeUsageFiles(
         request.worktrees,
         previous.sources,
         onFilesScanned,
         request.profileDirs,
-        previous.verifiedSources
+        previous.verifiedSources,
+        previous.accountAttributionAvailable === false ? [] : request.accountRoots,
+        previous.reuseProjections ?? false,
+        (files) =>
+          checkpointSourceCache(() => writeClaudeUsageSourceCache(request.sourceCache, files))
       )
       try {
         await persistClaudeUsageSourceCache(request.sourceCache, result.processedFiles, previous)
@@ -99,10 +105,16 @@ async function runScan(
       }
     }
     case 'codex': {
+      const previous = await readUsageSourceCacheForScan<CodexUsagePersistedFile>(
+        request.sourceCache
+      )
       const result = await scanCodexUsageFiles(
         request.worktrees,
-        await readUsageSourceCache<CodexUsagePersistedFile>(request.sourceCache),
-        onFilesScanned
+        previous.sources,
+        onFilesScanned,
+        previous.reuseProjections,
+        previous.accountAttributionAvailable,
+        (files) => checkpointSourceCache(() => writeUsageSourceCache(request.sourceCache, files))
       )
       await persistSourceCache(request.sourceCache, result.processedFiles)
       return {
@@ -113,12 +125,16 @@ async function runScan(
       }
     }
     case 'opencode': {
+      const previous = await readUsageSourceCacheForScan<OpenCodeUsagePersistedDatabase>(
+        request.sourceCache
+      )
       const result = await scanOpenCodeUsageDatabases(
         request.worktrees,
-        normalizeOpenCodeUsagePersistedDatabases(
-          await readUsageSourceCache<OpenCodeUsagePersistedDatabase>(request.sourceCache)
-        ),
-        onFilesScanned
+        normalizeOpenCodeUsagePersistedDatabases(previous.sources),
+        onFilesScanned,
+        request.accountSources,
+        previous.reuseProjections,
+        previous.accountAttributionAvailable
       )
       await persistSourceCache(request.sourceCache, result.processedDatabases)
       return {
@@ -144,6 +160,15 @@ async function runScan(
         dailyAggregates: result.dailyAggregates
       }
     }
+  }
+}
+
+// A failed checkpoint only costs resume progress; the scan keeps going.
+async function checkpointSourceCache(write: () => Promise<void>): Promise<void> {
+  try {
+    await write()
+  } catch (error) {
+    console.warn('[usage-scan] Could not checkpoint the per-source usage cache:', error)
   }
 }
 
