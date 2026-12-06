@@ -8,6 +8,7 @@ import type {
   AgentSessionFastModeSupport
 } from '../../agent-session-wire'
 import type { AgentSessionModelOption } from '../model-catalog/agent-session-model-option'
+import type { AgentSessionCapabilities } from '../../capabilities/agent-session-capabilities'
 
 export type AgentSessionAcceptedInputSources = Partial<
   Record<
@@ -21,6 +22,9 @@ export type AgentSessionAcceptedInputSources = Partial<
 export type AgentSessionOptionsResult = {
   /** This host verified that account selection moves this chat with its history intact. */
   canSwitchAccount?: boolean
+  /** Picking another of this host's saved Antigravity accounts moves this usage-limited chat to it.
+   *  Separate from canSwitchAccount, which older phones offer for any agent. */
+  canSwitchAntigravityAccount?: boolean
   accountUsage?: true
   /** Fresh host observation; absent means an older host or unknown conversation. */
   sessionNeverStarted?: boolean
@@ -40,7 +44,11 @@ export type AgentSessionOptionsResult = {
   contextUsage?: { current: AgentSessionContextUsage; contextFloor?: AgentJournalCursor }
   /** This session takes image attachments. Absent = unknown (an older host). */
   acceptsImages?: boolean
+  /** Under `queue`, a mid-turn send cancels the running turn first. Absent = unknown (an older host). */
+  steering?: AgentSessionCapabilities['steering']
   models: AgentSessionModelOption[]
+  /** Original host/workspace configuration, or the saved Default baseline; never a recommendation. */
+  defaultModel?: { id: string; label: string; description?: string }
   /** False means inventory is unknown; retain existing rows. Absent keeps older hosts' authoritative-list behavior. */
   modelsKnown?: false
   /** The `models` ids the agent's own finished listing names, excluding host-added rows and
@@ -52,6 +60,8 @@ export type AgentSessionOptionsResult = {
     /** Accepted input origins; an empty map excludes all display-only observations. */
     acceptedInputSources?: AgentSessionAcceptedInputSources
     model?: string
+    /** The chat follows the agent's default model, which `model` names once known. Absent from older hosts. */
+    modelDefault?: boolean
     /** Legacy hosts may include an answer model; clients ignore it when presenting selection. */
     reportedModel?: string
     /** The current child runs this provider fallback in place of `model`; display only, never sent. */
