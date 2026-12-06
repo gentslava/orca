@@ -82,14 +82,14 @@ export function formatCommandHelp(spec: CommandSpec): string {
 export function formatGroupHelp(specs: CommandSpec[], groupPath: string[]): string {
   const group = groupPath.join(' ')
   const lines = [`orca ${group}`, '', `Usage: orca ${group} <command> [options]`, '', 'Commands:']
-  for (const spec of specs) {
-    if (
-      spec.hidden === true ||
-      spec.path.length <= groupPath.length ||
-      !matches(spec.path.slice(0, groupPath.length), groupPath)
-    ) {
-      continue
-    }
+  const members = specs.filter(
+    (spec) =>
+      spec.path.length > groupPath.length &&
+      matches(spec.path.slice(0, groupPath.length), groupPath)
+  )
+  const visible = members.filter((spec) => spec.hidden !== true)
+  // A group of only hidden commands was typed by name, so it lists them.
+  for (const spec of visible.length > 0 ? visible : members) {
     lines.push(`  ${spec.path.slice(groupPath.length).join(' ').padEnd(18)} ${spec.summary}`)
   }
   lines.push('', `Run \`orca ${group} <command> --help\` for command-specific usage.`)
@@ -204,11 +204,17 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
   if (command === 'account add' && flag === 'agent') {
     return '--agent <id>           Account provider: claude, codex, opencode, or devin (default claude)'
   }
+  if (command === 'agent models' && flag === 'agent') {
+    return '--agent <id>           Agent ID from orca agent installed'
+  }
   if (command.startsWith('account ') && flag === 'agent') {
     return '--agent <id>           Account provider: claude, codex, opencode, devin, or antigravity'
   }
   if (command === 'chat rename' && flag === 'session') {
     return '--session <id>        Chat session id (defaults to the chat this runs in)'
+  }
+  if (command === 'chat close' && flag === 'session') {
+    return '--session <id>        Chat session id to close'
   }
   if (command === 'chat rename' && flag === 'name') {
     return '--name <text>         New name for the chat'
