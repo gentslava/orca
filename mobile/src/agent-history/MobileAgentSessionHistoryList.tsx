@@ -1,7 +1,7 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { RefreshControl, SectionList, View } from 'react-native'
-import { colors, spacing } from '../theme/mobile-theme'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { spacing } from '../theme/mobile-theme'
+import { useMobileColorScheme, useMobileColors } from '../theme/use-mobile-color-scheme'
 import { SectionHeader } from '../components/list/ListGroup'
 import type { AiVaultSession } from '../../../src/shared/ai-vault/contracts/ai-vault-types'
 import type { MobileAgentHistorySection } from './agent-history-sections'
@@ -10,7 +10,8 @@ import type {
   MobileAgentHistoryResumeActionState
 } from './agent-history-session-card'
 import { AgentHistorySessionRow } from './AgentHistorySessionRow'
-import { styles } from './agent-history-styles'
+import { stylesSheet } from './agent-history-styles'
+import { useThemedStyles } from '../theme/themed-styles'
 
 type Props = {
   sections: MobileAgentHistorySection[]
@@ -22,6 +23,7 @@ type Props = {
   primaryAction?: 'resume' | 'handoff'
   onLongPress?: (session: AiVaultSession) => void
   onRefresh: () => void
+  hideSectionHeaders?: boolean
   /** Clears the bottom search bar floating over the list. */
   bottomPadding?: number
 }
@@ -36,38 +38,31 @@ export function MobileAgentSessionHistoryList({
   primaryAction,
   onLongPress,
   onRefresh,
-  bottomPadding = 0
+  bottomPadding = 0,
+  hideSectionHeaders = false
 }: Props) {
+  const colors = useMobileColors()
   const colorScheme = useMobileColorScheme()
-  const [expandedId, setExpandedId] = useState<string | null>(null)
-
-  const toggleExpanded = useCallback((id: string) => {
-    setExpandedId((prev) => (prev === id ? null : id))
-  }, [])
 
   const renderItem = useCallback(
     ({ item }: { item: MobileAgentHistoryCard }) => (
       <AgentHistorySessionRow
         card={item}
-        expanded={expandedId === item.id}
         session={sessionsById.get(item.id) ?? null}
         showCurrentWorktreeBadge={showCurrentWorktreeBadges}
         resumeActionState={resumeActionStateBySessionId?.get(item.id)}
         onResume={onResume}
         primaryAction={primaryAction}
-        onPress={() => toggleExpanded(item.id)}
         onLongPress={onLongPress}
       />
     ),
     [
-      expandedId,
       onLongPress,
       primaryAction,
       onResume,
       resumeActionStateBySessionId,
       sessionsById,
-      showCurrentWorktreeBadges,
-      toggleExpanded
+      showCurrentWorktreeBadges
     ]
   )
 
@@ -85,13 +80,15 @@ export function MobileAgentSessionHistoryList({
           tintColor={colors.textSecondary}
         />
       }
-      renderSectionHeader={({ section }) => (
-        <SectionHeader
-          title={section.label}
-          trailing={String(section.data.length)}
-          first={section === sections[0]}
-        />
-      )}
+      renderSectionHeader={({ section }) =>
+        hideSectionHeaders ? null : (
+          <SectionHeader
+            title={section.label}
+            trailing={String(section.data.length)}
+            first={section === sections[0]}
+          />
+        )
+      }
       renderItem={renderItem}
       ItemSeparatorComponent={RowSeparator}
       keyboardDismissMode="on-drag"
@@ -101,5 +98,6 @@ export function MobileAgentSessionHistoryList({
 }
 
 function RowSeparator() {
+  const styles = useThemedStyles(stylesSheet)
   return <View style={styles.separator} />
 }
