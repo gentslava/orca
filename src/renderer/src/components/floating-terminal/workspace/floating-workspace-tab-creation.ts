@@ -1,19 +1,14 @@
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/constants'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import { createUntitledMarkdownFileWithTemplateSelection } from '../../../lib/editor/file-operations/create-untitled-markdown'
 import { getConnectionId } from '../../../lib/workspace/ownership/connection-context'
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
 import { focusTerminalTabSurface } from '../../terminal-pane/input/focus/focus-terminal-tab-surface'
-import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/non-secure-context-uuid'
+import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { translate } from '@/i18n/i18n'
 import { assertClientCreationActionAvailable } from '../../../lib/workspace/creation/surface-policy/client-creation-action-policy'
 import type { AppState } from '@/store/types'
 
 type FloatingWorkspaceTerminalStore = Pick<AppState, 'activeGroupIdByWorktree' | 'createTab'>
-
-type FloatingWorkspaceBrowserStore = Pick<
-  AppState,
-  'activeGroupIdByWorktree' | 'browserDefaultUrl' | 'createBrowserTab'
->
 
 type FloatingWorkspaceMarkdownStore = Pick<AppState, 'activeGroupIdByWorktree' | 'openFile'>
 
@@ -31,14 +26,8 @@ export async function createFloatingWorkspaceTerminalTab(
   focusTerminalTabSurface(tabId)
 }
 
-export async function createFloatingWorkspaceBrowserTab(
-  store: FloatingWorkspaceBrowserStore
-): Promise<void> {
-  assertClientCreationActionAvailable(
-    store as AppState,
-    FLOATING_TERMINAL_WORKTREE_ID,
-    'managed-browser'
-  )
+export async function createFloatingWorkspaceBrowserTab(store: AppState): Promise<void> {
+  assertClientCreationActionAvailable(store, FLOATING_TERMINAL_WORKTREE_ID, 'managed-browser')
   const targetGroupId = store.activeGroupIdByWorktree[FLOATING_TERMINAL_WORKTREE_ID]
   const url = store.browserDefaultUrl ?? 'about:blank'
 
