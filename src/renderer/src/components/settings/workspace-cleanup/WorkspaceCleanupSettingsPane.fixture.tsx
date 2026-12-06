@@ -1,6 +1,5 @@
 import type { WorkspaceCleanupScheduleStatus } from '../../../../../shared/workspace-cleanup/workspace-cleanup-schedule'
 import type { WorkspaceCleanupProfileStorageStatus } from '../../../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
-import { setRendererUiLanguage } from '@/i18n/i18n'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
 import { getDefaultWorkspaceCleanupRules } from '../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
@@ -22,7 +21,6 @@ const settings = {
       discardLocalChanges: false
     }
   }
-
 }
 
 const startedAt = Date.parse('2026-11-16T09:00:00.000Z')
@@ -94,10 +92,15 @@ function setup(): void {
           id: 'fixture',
           ok: true,
           result:
-            method === 'workspaceCleanup.schedule' ? scheduleStatus : method === 'workspaceCleanup.profileStorage.status' ? measuredStorageStatus() : method === 'workspaceCleanup.report' ? report : { evaluatedAt: Date.now(), rows: [] }
+            method === 'workspaceCleanup.schedule'
+              ? scheduleStatus
+              : method === 'workspaceCleanup.profileStorage.status'
+                ? measuredStorageStatus()
+                : method === 'workspaceCleanup.report'
+                  ? report
+                  : { evaluatedAt: Date.now(), rows: [] }
         }
       }
-
     }
   })
 }
@@ -132,12 +135,11 @@ async function settle(): Promise<void> {
 
 function ProofPane(): React.JSX.Element {
   return (
-    <div className="h-[840px] space-y-6 overflow-y-auto">
+    <div className="h-[840px] space-y-6 overflow-y-auto scrollbar-sleek">
       <Pane />
     </div>
   )
 }
-
 
 async function english(): Promise<void> {
   await setRendererUiLanguage('en')
@@ -270,5 +272,4 @@ export const staleDiscardConfirmation = defineFixture({
       ?.click()
     await settle()
   }
-
 })

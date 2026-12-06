@@ -72,7 +72,7 @@
 1 src/main/automations/launch/automation-run-setup-skip.ts
 1 src/main/avatar-generation/avatar-generation-ipc.ts # per Generate click: the agent env prep commit-message generation shares; its sync read is a shell rc lookup for GROK_HOME only when it is unset
 5 src/main/backend/backend-entry.ts
-11 src/main/backend/core-runtime-activation.ts
+10 src/main/backend/core-runtime-activation.ts
 2 src/main/backend/core-runtime.ts
 1 src/main/bots/bot-access-request-watch.ts
 1 src/main/bots/bot-group-store-tables.ts # indexRemoteAsks at store open (one-shot startup); its SQL is in main-blocking-sqlite-baseline
@@ -483,7 +483,6 @@
 7 src/main/filesystem/owner-only-durable-file-write.ts # Windows only: the addon load (realpathSync, once per process) and a sync DACL read per staged file, plus a second after a failed check; I/O is async
 4 src/main/filesystem/rolling-file-backup.ts # stageRollingFileBackup + commit (same sync copy and rename); the staged-copy rmSync moved into removeFileWithWindowsRetry so Windows AV locks are retried
 1 src/main/foreign-sqlite-readers/foreign-sqlite-reader-entry-path.ts
-6 src/main/foreign-sqlite-readers/foreign-sqlite-reader-spawn.ts # +1: readOpenCodeGoCredential moves the OpenCode Go credential SQLite reads off main (opencode-go-api-key-source.ts was 4 sync SQLite uses); its only sync step is the entry stat at worker spawn
 6 src/main/gemini/hook-service.ts
 1 src/main/git/command-runner/git-exec-file-sync.ts
 4 src/main/git/command-runner/host-routing/git-command-resolution.ts
@@ -831,7 +830,6 @@
 3 src/main/orca-profiles/storage/profile-legacy-state-import.ts
 4 src/main/orcad/account-launch/orcad-account-services.ts
 4 src/main/orcad/account-launch/orcad-codex-account-homes.ts
-4 src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts
 2 src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts
 3 src/main/orcad/artifact-slots/orcad-artifact-cache-retention.ts
 1 src/main/orcad/artifact-slots/orcad-artifact-identity.ts
@@ -1074,7 +1072,7 @@
 1 src/main/ripgrep/bundled-ripgrep-text-search.ts
 2 src/main/runtime/agent-session/environment/structured-session-child-env.ts
 1 src/main/runtime/agent-session/installation/runtime-structured-agent-host.ts # startLocalAgentSessionRecordStoreOpen moved here from runtime-identity-state (one-shot startup open)
-3 src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts # claudeStructuredLaunchPart now names claudeOwnServerNames (one config lookup per launch with host servers)
+2 src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts # claudeStructuredLaunchPart now names claudeOwnServerNames (one config lookup per launch with host servers)
 1 src/main/runtime/agent-session/installation/structured-agent-session-host-assembly.ts
 1 src/main/runtime/agent-session/installation/structured-agent-session-runtime.ts
 1 src/main/runtime/agent-session/model-catalog/structured-agent-model-catalog-discovery.ts
@@ -1511,7 +1509,7 @@
 4 src/shared/remote-runtime/host-store/runtime-environment-store-command.ts
 2 src/shared/remote-runtime/host-store/runtime-environment-store-file.ts
 6 src/shared/remote-runtime/host-store/runtime-environment-store-observation.ts
-10 src/shared/remote-runtime/host-store/runtime-environment-store-operations.ts # renameEnvironment persists through the same worker-served writeEnvironmentStore as the other store ops; its sync call reaches the event loop only on the inline CLI/worker-down fallback
+9 src/shared/remote-runtime/host-store/runtime-environment-store-operations.ts # renameEnvironment persists through the same worker-served writeEnvironmentStore as the other store ops; its sync call reaches the event loop only on the inline CLI/worker-down fallback
 1 src/shared/remote-runtime/host-store/runtime-environment-store-read-cache.ts
 2 src/shared/remote-runtime/host-store/runtime-environment-store-records.ts
 1 src/shared/remote-runtime/host-store/runtime-environment-store-worker-entry.ts

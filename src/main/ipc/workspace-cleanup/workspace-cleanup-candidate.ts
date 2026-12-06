@@ -133,8 +133,7 @@ export async function buildWorkspaceCleanupCandidate(args: {
       ...(checkoutRef && worktree.head
         ? { localBranch: { ref: checkoutRef, head: worktree.head } }
         : {}),
-      ...(checkoutRef === null &&
-      /^[0-9a-f]{40}$/.test(worktree.head)
+      ...(checkoutRef === null && /^[0-9a-f]{40}$/.test(worktree.head)
         ? { detachedHead: worktree.head }
         : {}),
 

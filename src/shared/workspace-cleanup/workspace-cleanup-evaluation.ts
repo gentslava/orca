@@ -55,7 +55,6 @@ export type WorkspaceCleanupEvaluation =
       reason: WorkspaceCleanupRuleReason
       localBranch?: NonNullable<WorkspaceCleanupCandidate['git']['localBranch']>
       discardLocalChanges?: boolean
-
     }
   | {
       action: 'keep'

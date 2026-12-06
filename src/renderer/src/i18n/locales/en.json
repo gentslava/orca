@@ -1,18 +1,4 @@
 {
-  "queueBatch": {
-    "changed": "The queue changed. Check the latest messages and try again.",
-    "stopping": "Wait for the agent to stop before sending the queue.",
-    "working": "Wait for the agent to finish before sending the queue.",
-    "unavailable": "Wait for the conversation to be ready before sending the queue.",
-    "prompt": "Answer the pending request before sending the queue.",
-    "editing": "Finish editing the queued message before sending the queue.",
-    "held": "A queued message is held and must be sent on its own.",
-    "command": "Queued slash commands must be sent on their own.",
-    "separate": "A queued message must be delivered separately.",
-    "settings": "Queued messages use different settings.",
-    "limits": "The queued messages exceed the limits for one message.",
-    "incomplete": "The full queue must be loaded to send all messages."
-  },
   "agentLaunch": {
     "connectSsh": "Connect to this workspace’s SSH host, then try again.",
     "sshUnavailable": "Terminal launch is unavailable on this SSH host. Open a terminal in the workspace and start the agent there.",
@@ -24679,7 +24665,6 @@
           "pairedScanStreamClosed": "Workspace cleanup scan stream closed"
         },
         "relativeTime": {
-          "never": "Never",
           "justNow": "Just now",
           "minutesAgo": "{{value0}}m ago",
           "hoursAgo": "{{value0}}h ago",
@@ -24736,7 +24721,6 @@
           "mainCheckout": "Can't delete the project's main checkout.",
           "uncommittedFiles_one": "{{count}} uncommitted file",
           "uncommittedFiles_other": "{{count}} uncommitted files",
-          "couldntCheck": "Couldn't check for changes",
           "changesNotChecked": "Changes not checked"
         },
         "group": {
@@ -25234,7 +25218,6 @@
         "title": "Workspace Cleanup",
         "description": "Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work.",
         "unsupportedHost": "This host runs an Orca version without automatic cleanup. Update Orca on it to use these settings.",
-        "previewFailed": "Couldn't check which workspaces this change matches.",
         "pinFailed": "Couldn't keep {{name}}.",
         "rules": {
           "retainedBranchNote": "Ordinary deletion removes merged branches and keeps unmerged ones. Archiving a checkout keeps its local branch.",
@@ -25271,15 +25254,14 @@
         },
         "protection": {
           "title": "Protection",
+          "includeHiddenWorktrees": "Include hidden external worktrees",
+          "includeHiddenWorktreesDescription": "Apply automatic cleanup rules to registered worktrees hidden from the sidebar.",
           "keepIgnoredFiles": "Keep workspaces with ignored files",
           "keepIgnoredFilesDescription": "Files like .env and local config can't be recovered. node_modules and build output don't count.",
           "alwaysKeptLabel": "Always kept",
-          "alwaysKeptList": "Pinned workspaces, running agents or terminals, unsaved editor changes, uncommitted changes, unpushed commits.",
-          "discardLocalChangesDescription": "After the inactive period, permanently delete uncommitted and untracked files when removing the checkout. Local branches are retained.",
-          "alwaysKeptCore": "Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled.",
           "discardLocalChanges": "Discard local changes in abandoned workspaces",
-          "includeHiddenWorktrees": "Include hidden external worktrees",
-          "includeHiddenWorktreesDescription": "Apply automatic cleanup rules to registered worktrees hidden from the sidebar."
+          "discardLocalChangesDescription": "After the inactive period, permanently delete uncommitted and untracked files when removing the checkout. Local branches are retained.",
+          "alwaysKeptCore": "Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled."
         },
         "activity": {
           "retainedCommit": "Keep {{branch}} at {{commit}}",
@@ -25356,7 +25338,8 @@
           "botWorkActive": "Bot work still active",
           "botWorkspaceShared": "Still needed by a bot",
           "botStorageUnverified": "Couldn't verify bot state",
-          "openPr": "Pull request still open"
+          "openPr": "Pull request still open",
+          "activityUnknown": "Activity could not be verified"
         },
         "trigger": {
           "startup": "On startup",
@@ -25391,8 +25374,6 @@
         "status": {
           "lastRunFailed": "Last run {{when}} couldn't finish: {{error}}",
           "lastRunNothing": "Last run {{when}} removed nothing.",
-          "lastRunFreed_one": "Last run {{when}} removed 1 workspace and freed {{size}}.",
-          "lastRunFreed_other": "Last run {{when}} removed {{count}} workspaces and freed {{size}}.",
           "lastRunRemoved_one": "Last run {{when}} removed 1 workspace.",
           "lastRunRemoved_other": "Last run {{when}} removed {{count}} workspaces.",
           "nextRun": "Next run {{when}}.",
@@ -25426,8 +25407,6 @@
         "disableIgnoredFiles": {
           "title": "Turn off ignored-file protection?",
           "description": "For projects using these cleanup rules, ignored files will no longer prevent automatic cleanup. Files such as .env and local config may be deleted and cannot be recovered.",
-          "matches_one": "Without pinning, {{count}} additional workspace will be deleted a few seconds after you turn off protection.",
-          "matches_other": "Without pinning, {{count}} additional workspaces will be deleted a few seconds after you turn off protection.",
           "noMatches": "No additional workspaces match right now. This setting affects future cleanup in projects using these rules.",
           "turnOff": "Turn off protection"
         },
@@ -25454,10 +25433,25 @@
           "runningButton": "Running…",
           "runNow": "Run rules now"
         },
-        "discard": {
-          "title": "Allow discarding abandoned local changes?",
-          "description": "After {{days}} days of inactivity, cleanup may permanently discard uncommitted and untracked files. Local branches are retained, but these files cannot be recovered. This also applies to future cleanup runs.",
-          "confirm": "Allow discarding local changes"
+        "schedule": {
+          "readFailed": "Couldn't read the cleanup schedule.",
+          "saveFailed": "Couldn't save the cleanup schedule.",
+          "title": "Schedule",
+          "hostTime": "Runs on the selected computer, using its local time. Missed daily runs resume once the computer is available.",
+          "unsupported": "Update this computer to configure its cleanup schedule.",
+          "loading": "Loading schedule…",
+          "frequency": "Run cleanup",
+          "hourly": "Hourly",
+          "daily": "Daily",
+          "startup": "On startup",
+          "time": "Local time",
+          "idle": "Only when this computer is idle",
+          "idleUnsupported": "This host cannot observe desktop idle time. Time-based cleanup is still available.",
+          "idleDescription": "Wait for inactivity before scheduled cleanup. Clean up now can still run immediately.",
+          "idleMinutes": "Idle for",
+          "minutes": "minutes",
+          "waitingIdle": "Waiting for this computer to become idle.",
+          "waitingUnavailable": "Waiting: this host's idle state is unavailable."
         },
         "storage": {
           "reclaim": {
@@ -25510,26 +25504,6 @@
           "fallback": "This filesystem does not report all allocated blocks. File sizes are used where allocation is unavailable.",
           "allocation": "Sizes count allocated file blocks and deduplicate hard links within each top-level directory. APFS clones and snapshots can share blocks, so these estimates do not equal space that deleting files would free. Measuring storage does not delete files."
         },
-        "schedule": {
-          "readFailed": "Couldn't read the cleanup schedule.",
-          "saveFailed": "Couldn't save the cleanup schedule.",
-          "title": "Schedule",
-          "hostTime": "Runs on the selected computer, using its local time. Missed daily runs resume once the computer is available.",
-          "unsupported": "Update this computer to configure its cleanup schedule.",
-          "loading": "Loading schedule…",
-          "frequency": "Run cleanup",
-          "hourly": "Hourly",
-          "daily": "Daily",
-          "startup": "On startup",
-          "time": "Local time",
-          "idle": "Only when this computer is idle",
-          "idleUnsupported": "This host cannot observe desktop idle time. Time-based cleanup is still available.",
-          "idleDescription": "Wait for inactivity before scheduled cleanup. Clean up now can still run immediately.",
-          "idleMinutes": "Idle for",
-          "minutes": "minutes",
-          "waitingIdle": "Waiting for this computer to become idle.",
-          "waitingUnavailable": "Waiting: this host's idle state is unavailable."
-        },
         "draft": {
           "unsaved": "Changes have not been applied. Rules keep their saved values until you apply them.",
           "reset": "Reset changes",
@@ -25541,6 +25515,11 @@
           "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
           "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run.",
           "reviewDescription_other": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run."
+        },
+        "discard": {
+          "title": "Allow discarding abandoned local changes?",
+          "description": "After {{days}} days of inactivity, cleanup may permanently discard uncommitted and untracked files. Local branches are retained, but these files cannot be recovered. This also applies to future cleanup runs.",
+          "confirm": "Allow discarding local changes"
         }
       },
       "repository": {
@@ -26422,14 +26401,6 @@
       "title": "Pull request unlinked",
       "description": "PR #{{number}} is hidden for this workspace. Link it again to restore checks and review details.",
       "relink": "Link PR #{{number}}"
-    }
-  },
-  "newWorkspace": {
-    "memberBaseBranches": {
-      "title": "Member base branches ({{count}})",
-      "overrideCount": "{{count}} overridden",
-      "usingDefaults": "Project defaults",
-      "memberInputAria": "Base branch for {{name}}"
     }
   },
   "sourceControl": {
@@ -27827,6 +27798,12 @@
       "checksPassing": "{{review}} checks: Passing",
       "open": "{{review}}: Open"
     },
+    "start": {
+      "title": "What would you like to open?",
+      "description": "Choose an agent or a tool for this project.",
+      "agents": "Agents",
+      "manageAgents": "Manage agents"
+    },
     "vm": {
       "menu": {
         "waking": "Waking VM…",
@@ -27876,8 +27853,9 @@
     }
   },
   "updates": {
-    "releaseNotReady": {
-      "title": "No update yet"
+    "forkPreview": {
+      "downloadUpdate": "Download update",
+      "manualInstall": "Install the downloaded update manually."
     },
     "installOnQuit": {
       "title": "Update ready to install",
@@ -27971,7 +27949,10 @@
       "deadline": "Restart by {{deadline}}. Orca saves your sessions before restarting.",
       "download": "Open downloads"
     },
-    "remoteUpdateBusy": "This server is already updating. Check again once it finishes."
+    "remoteUpdateBusy": "This server is already updating. Check again once it finishes.",
+    "releaseNotReady": {
+      "title": "No update yet"
+    }
   },
   "jira": {
     "connect": {
@@ -28997,19 +28978,7 @@
       "turns_other": "{{count}} turns"
     },
     "usage": {
-      "account": {
-        "multiple": "Multiple accounts",
-        "coverage": "{{tokens}} tokens across {{rows}} rows have unknown account ownership and are excluded from named-account totals. Shared history and older records cannot be assigned from the current login.",
-        "unknown": "Unknown account",
-        "recorded": "Recorded account {{id}}"
-      },
-      "estimate": {
-        "partial": "Partial API-equivalent estimate",
-        "title": "API-equivalent estimate",
-        "calculation": "How these figures are calculated",
-        "explanation": "Dollar amounts are API-equivalent estimates from token logs, not subscription charges or billed spend. Unavailable model prices are excluded; OpenCode cost telemetry and Muse pricing are not treated as billing sources.",
-        "unpriced": "{{tokens}} tokens have no API price estimate."
-      },
+      "localHost": "This device",
       "history": {
         "detail": "History detail",
         "providerDetails": "Original provider view",
@@ -29017,6 +28986,7 @@
         "title": "Historical usage",
         "owner": "{{host}} · Recorded agent logs",
         "refresh": "Refresh historical usage",
+        "refreshing": "Updating historical usage… Recorded totals stay visible while logs are scanned.",
         "ownerUnavailable": "Historical usage is unavailable from {{host}}. Check the host connection and update it if it does not support historical usage.",
         "empty": "No recorded usage matches this selection. Enable a provider, refresh its scan, or change the filters."
       },
@@ -29024,70 +28994,32 @@
         "title": "Local Orca activity · since first launch",
         "scope": "Local Orca events only. These counters use a different source and lifetime period from the historical log scan."
       },
+      "refresh": "Refresh",
+      "breakdown": {
+        "total": "Share of {{total}} selected tokens"
+      },
       "daily": {
         "title": "Daily usage",
         "metric": "Chart metric",
         "cost": "API estimate",
         "description": "Select a day to inspect its usage. Days without recorded usage are shown at zero.",
+        "updating": "Showing the last completed scan. Recent days may be incomplete while logs update.",
         "partialCost": "Some usage has no recorded price. The chart shows the priced portion; * marks a partial estimate. This is not a billing statement.",
         "inspect": "{{day}}: {{tokens}} tokens",
         "inspectCost": "{{day}}: {{cost}} API-equivalent estimate",
         "providers": "Provider series",
         "unpriced": "Price unavailable"
       },
-      "projects": {
-        "title": "By project · tokens / API estimate"
-      },
-      "coverage": {
-        "counts": "Recorded coverage: {{providers}} providers · {{models}} models · {{projects}} projects · {{days}} days.",
-        "partial": "Coverage is incomplete. Disabled, unavailable or failed sources do not mean zero usage; totals include recorded rows only."
+      "tokens": "Tokens",
+      "unknown": "Unknown",
+      "accounts": {
+        "title": "By account · tokens / API estimate"
       },
       "models": {
         "title": "By model · tokens / API estimate"
       },
-      "quota": {
-        "used": "{{percent}}% used",
-        "resetsAt": "Resets {{time}}",
-        "resetUnavailable": "Reset time unavailable",
-        "unavailable": "Quota data unavailable",
-        "refreshing": "Refreshing quota…",
-        "updatedAt": "Quota checked {{time}}",
-        "neverUpdated": "Quota has not been checked",
-        "lastKnown": "Last known quota; the latest check failed.",
-        "title": "Current account quotas",
-        "scope": "{{host}} · Account-wide subscription windows. History filters do not change these limits.",
-        "refresh": "Refresh account quotas",
-        "reportedAccountCoverage": "Claude, Codex and Antigravity show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.",
-        "partialAccounts": "The account list is unavailable or incomplete. Only reported accounts and current provider quota snapshots are shown.",
-        "noSources": "No account quota source is available. Manage provider accounts to check your subscription.",
-        "manage": "Manage accounts",
-        "ownerUnverifiable": "The account host cannot be verified.",
-        "defaultWsl": "WSL default",
-        "currentAccount": "Current account · identity unavailable"
-      },
-      "format": {
-        "notAvailable": "n/a"
-      },
-      "period": {
-        "7d": "7 days",
-        "30d": "30 days",
-        "90d": "90 days",
-        "all": "All time"
-      },
-      "source": {
-        "ownerUnsupported": "History unavailable on this host",
-        "loading": "Loading scan state…",
-        "failed": "Historical source unavailable",
-        "disabled": "Tracking disabled",
-        "scanning": "Scanning logs…",
-        "neverScanned": "Not scanned yet",
-        "updated": "Scanned {{time}}",
-        "needsRescan": "Saved totals need a new scan before they can be included. Refresh to rebuild history from available logs.",
-        "enable": "Enable {{provider}}"
-      },
-      "cache": {
-        "title": "Cache read share of input",
-        "explanation": "Cache share = cache read / (new input + cache read + cache write). Cached input is included once; reasoning is already included in output."
+      "projects": {
+        "title": "By project · tokens / API estimate"
       },
       "session": {
         "unavailable": "Session attribution unavailable",
@@ -29104,8 +29036,11 @@
         "legacy": "Some cached rows have no session attribution. Their tokens remain in the ledger; a new scan rebuilds session detail from available logs.",
         "lifetime": "Some session rows show lifetime totals because period attribution is unavailable. Refresh the scan to rebuild their detail."
       },
-      "accounts": {
-        "title": "By account · tokens / API estimate"
+      "account": {
+        "multiple": "Multiple accounts",
+        "coverage": "{{tokens}} tokens across {{rows}} rows have unknown account ownership and are excluded from named-account totals. Shared history and older records cannot be assigned from the current login.",
+        "unknown": "Unknown account",
+        "recorded": "Recorded account {{id}}"
       },
       "filter": {
         "project": "Project",
@@ -29124,14 +29059,62 @@
         "orca": "Orca projects and folders",
         "clearDay": "{{day}} · Clear day filter"
       },
-      "breakdown": {
-        "total": "Share of {{total}} selected tokens"
+      "period": {
+        "7d": "7 days",
+        "30d": "30 days",
+        "90d": "90 days",
+        "all": "All time"
       },
-      "localHost": "This device",
-      "refresh": "Refresh",
-      "tokens": "Tokens",
-      "unknown": "Unknown",
-      "days": "Recorded days"
+      "estimate": {
+        "partial": "Partial API-equivalent estimate",
+        "title": "API-equivalent estimate",
+        "calculation": "How these figures are calculated",
+        "explanation": "Dollar amounts are API-equivalent estimates from token logs, not subscription charges or billed spend. Unavailable model prices are excluded; OpenCode cost telemetry and Muse pricing are not treated as billing sources.",
+        "unpriced": "{{tokens}} tokens have no API price estimate."
+      },
+      "days": "Recorded days",
+      "cache": {
+        "title": "Cache read share of input",
+        "explanation": "Cache share = cache read / (new input + cache read + cache write). Cached input is included once; reasoning is already included in output."
+      },
+      "format": {
+        "notAvailable": "n/a"
+      },
+      "coverage": {
+        "counts": "Recorded coverage: {{providers}} providers · {{models}} models · {{projects}} projects · {{days}} days.",
+        "partial": "Coverage is incomplete. Disabled, unavailable or failed sources do not mean zero usage; totals include recorded rows only."
+      },
+      "source": {
+        "ownerUnsupported": "History unavailable on this host",
+        "loading": "Loading scan state…",
+        "failed": "Historical source unavailable",
+        "disabled": "Tracking disabled",
+        "scanning": "Scanning logs…",
+        "neverScanned": "Not scanned yet",
+        "updated": "Scanned {{time}}",
+        "needsRescan": "Saved totals need a new scan before they can be included. Refresh to rebuild history from available logs.",
+        "enable": "Enable {{provider}}"
+      },
+      "quota": {
+        "used": "{{percent}}% used",
+        "resetsAt": "Resets {{time}}",
+        "resetUnavailable": "Reset time unavailable",
+        "unavailable": "Quota data unavailable",
+        "refreshing": "Refreshing quota…",
+        "updatedAt": "Quota checked {{time}}",
+        "neverUpdated": "Quota has not been checked",
+        "lastKnown": "Last known quota; the latest check failed.",
+        "title": "Current account quotas",
+        "scope": "{{host}} · Account-wide subscription windows. History filters do not change these limits.",
+        "refresh": "Refresh account quotas",
+        "reportedAccountCoverage": "Claude and Codex show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.",
+        "partialAccounts": "The account list is unavailable or incomplete. Only reported accounts and current provider quota snapshots are shown.",
+        "noSources": "No account quota source is available. Manage provider accounts to check your subscription.",
+        "manage": "Manage accounts",
+        "ownerUnverifiable": "The account host cannot be verified.",
+        "defaultWsl": "WSL default",
+        "currentAccount": "Current account · identity unavailable"
+      }
     }
   },
   "github": {
@@ -33401,6 +33384,12 @@
     "browseOnline": "Browse",
     "browseOnlineLabel": "Browse community translations on orca.dev (opens in your browser)"
   },
+  "files": {
+    "changedFile": {
+      "openInOrcaBrowserToSide": "Open in Orca Browser to the Side",
+      "openMarkdownPreviewToSide": "Open Markdown Preview to the Side"
+    }
+  },
   "agentCliUpdate": {
     "updating": "Updating…",
     "tryAgain": "Try again",
@@ -33588,12 +33577,6 @@
     "rowCount_one": "{{count}} item",
     "rowCount_other": "{{count}} items"
   },
-  "orchestration": {
-    "progressNote": {
-      "earlierSuffix": "(earlier note)",
-      "fromSuffix": "(note from {{clock}})"
-    }
-  },
   "statusBar": {
     "attention": {
       "agents": "Agents",
@@ -33631,10 +33614,10 @@
       "busyOn": "Busy: {{names}}"
     }
   },
-  "files": {
-    "changedFile": {
-      "openInOrcaBrowserToSide": "Open in Orca Browser to the Side",
-      "openMarkdownPreviewToSide": "Open Markdown Preview to the Side"
+  "orchestration": {
+    "progressNote": {
+      "earlierSuffix": "(earlier note)",
+      "fromSuffix": "(note from {{clock}})"
     }
   },
   "workspaceCleanup": {
@@ -33643,25 +33626,6 @@
       "replacementCheckoutKept": "A new checkout now uses this folder, so it was kept",
       "missingCheckoutHostUpdateRequired": "Update Orca on this computer before cleaning missing workspaces."
     }
-  },
-  "hosts": {
-    "relayedWsl": {
-      "label": "{{distro}} on {{machine}}",
-      "needsUpdate": "Update Orca on {{distro}} to open its projects here"
-    }
-  },
-  "shell": {
-    "uncConfirm": {
-      "title": "Open file on network share \\\\{{host}}?",
-      "detail": "Windows may send your sign-in credentials to {{host}}. Only continue if you trust this server.",
-      "open": "Open",
-      "alwaysAllow": "Always allow {{host}}",
-      "cancel": "Cancel"
-    }
-  },
-  "holdQuit": {
-    "hint": "Agents are still working. Hold ⌘Q to quit.",
-    "unavailable": "Hold-to-quit is unavailable. Use the application menu to quit."
   },
   "projectConversations": {
     "defaultGroupName": "{{project}} group",
@@ -33691,5 +33655,46 @@
     "showMore": "Show more",
     "newChatInProject": "New chat in {{project}}",
     "saveFailed": "Could not save chat preferences. Update Orca or try again."
+  },
+  "holdQuit": {
+    "hint": "Agents are still working. Hold ⌘Q to quit.",
+    "unavailable": "Hold-to-quit is unavailable. Use the application menu to quit."
+  },
+  "queueBatch": {
+    "changed": "The queue changed. Check the latest messages and try again.",
+    "stopping": "Wait for the agent to stop before sending the queue.",
+    "working": "Wait for the agent to finish before sending the queue.",
+    "unavailable": "Wait for the conversation to be ready before sending the queue.",
+    "prompt": "Answer the pending request before sending the queue.",
+    "editing": "Finish editing the queued message before sending the queue.",
+    "held": "A queued message is held and must be sent on its own.",
+    "command": "Queued slash commands must be sent on their own.",
+    "separate": "A queued message must be delivered separately.",
+    "settings": "Queued messages use different settings.",
+    "limits": "The queued messages exceed the limits for one message.",
+    "incomplete": "The full queue must be loaded to send all messages."
+  },
+  "hosts": {
+    "relayedWsl": {
+      "label": "{{distro}} on {{machine}}",
+      "needsUpdate": "Update Orca on {{distro}} to open its projects here"
+    }
+  },
+  "newWorkspace": {
+    "memberBaseBranches": {
+      "title": "Member base branches ({{count}})",
+      "overrideCount": "{{count}} overridden",
+      "usingDefaults": "Project defaults",
+      "memberInputAria": "Base branch for {{name}}"
+    }
+  },
+  "shell": {
+    "uncConfirm": {
+      "title": "Open file on network share \\\\{{host}}?",
+      "detail": "Windows may send your sign-in credentials to {{host}}. Only continue if you trust this server.",
+      "open": "Open",
+      "alwaysAllow": "Always allow {{host}}",
+      "cancel": "Cancel"
+    }
   }
 }

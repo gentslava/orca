@@ -1,4 +1,10 @@
 {
+  "nativeChat": {
+    "approval": {
+      "antigravityAutoReviewUnavailable": "Результат автоматической проверки и причина запроса разрешения Antigravity недоступны.",
+      "antigravityAutoReviewSummary": "Автоматическая проверка Antigravity: {{decision}} ({{mode}})."
+    }
+  },
   "accounts": {
     "screen": {
       "agentLogin": "Использовать учётную запись самого агента",

@@ -24,7 +24,6 @@ export type WorkspaceCleanupHostRules =
       supportsBotWorkspaces: boolean
       supportsHiddenExternalWorktrees: boolean
       supportsDiscardLocalChanges: boolean
-
     }
 
 type HostSettings = { settings: Partial<GlobalSettings> }
@@ -45,7 +44,6 @@ export function serializeWorkspaceCleanupRulesForHost(
     ...(supportsBotWorkspaces ? { botWorkspaces } : {}),
     ...(supportsHiddenExternalWorktrees ? { includeHiddenExternalWorktrees } : {}),
     inactive: supportsDiscardLocalChanges ? rules.inactive : legacyInactive
-
   }
 }
 
@@ -64,11 +62,11 @@ function readHostRules(settings: Partial<GlobalSettings>): WorkspaceCleanupHostR
     supportsBotWorkspaces,
     supportsHiddenExternalWorktrees: Object.hasOwn(
       settings.workspaceCleanupPolicy,
-      'includeHiddenExternalWorktrees'),
+      'includeHiddenExternalWorktrees'
+    ),
     supportsDiscardLocalChanges: Object.hasOwn(
       settings.workspaceCleanupPolicy.inactive ?? {},
       'discardLocalChanges'
-
     )
   }
 }
@@ -147,7 +145,6 @@ export function useWorkspaceCleanupHostRules(
             supportsBotWorkspaces: true,
             supportsHiddenExternalWorktrees: true,
             supportsDiscardLocalChanges: true
-
           }
         : { state: 'loading' },
       // Read the host immediately; the renderer's last settings projection may be stale.
@@ -207,7 +204,6 @@ export function useWorkspaceCleanupHostRules(
               supportsDiscardLocalChanges
             ),
             ...(expected ? { expectedWorkspaceCleanupPolicy: expected } : {})
-
           },
           { timeoutMs: HOST_SETTINGS_TIMEOUT_MS }
         )

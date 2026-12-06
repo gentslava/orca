@@ -6,7 +6,6 @@ export async function retainCleanupDetachedHead(
   options: GitExecOptions
 ): Promise<string> {
   if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(head)) {
-
     throw new Error('Could not retain an unverified detached cleanup commit.')
   }
   const ref = `refs/orca/cleanup/detached/${head}`
@@ -14,7 +13,6 @@ export async function retainCleanupDetachedHead(
     gitExecFileAsync(['update-ref', '--no-deref', ref, head, oldHead], options)
   try {
     await update('0'.repeat(head.length))
-
   } catch {
     options.signal?.throwIfAborted()
     await update(head)

@@ -33,6 +33,7 @@ it('finds a recent edit inside an old checkout and refuses to age an untracked n
   )
   const old = new Date('2026-01-01T00:00:00Z')
   const fresh = new Date(Date.now() + 86_400_000)
+
   await writeFile(join(root, 'tracked.txt'), 'fresh local edit')
   await utimes(join(root, 'tracked.txt'), fresh, fresh)
   await utimes(root, old, old)
@@ -46,6 +47,7 @@ it('finds a recent edit inside an old checkout and refuses to age an untracked n
   expect(await readWorkspaceCleanupLocalFileActivity(root, noIgnoredFiles)).toBeLessThan(
     fresh.getTime()
   )
+
   expect(
     await readWorkspaceCleanupLocalFileActivity(root, {
       count: 1,
