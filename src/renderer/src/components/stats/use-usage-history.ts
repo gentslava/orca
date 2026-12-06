@@ -1,8 +1,7 @@
 import type { BackendConnectionPurpose } from '../../../../shared/backend/backend-service-contract'
-import type { UsageFailure } from '../../store/slices/usage/usage-provider-types'
 import { mergeUsageFailure } from '../../store/slices/usage/usage-provider-slice-state'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { UsageHistoryProvider, UsageHistoryRow } from '../../../../shared/usage-history-types'
+import type { UsageHistoryProvider } from '../../../../shared/usage-history-types'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { ProviderAccountsSnapshot } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
 import {
@@ -11,34 +10,17 @@ import {
   usageHistoryApi,
   usageHistoryAccounts
 } from './usage-history-client'
+import {
+  observeUsageHistoryScans,
+  type UsageHistoryScanObservation
+} from './usage-history-scan-observation'
 
-export type UsageHistorySource = {
-  provider: UsageHistoryProvider
-  status: 'loading' | 'ready' | 'unsupported' | 'error'
-  enabled: boolean
-  isScanning: boolean
-  lastScanCompletedAt: number | null
-  error: string | null
-  failure?: UsageFailure | null
-  historyToday?: string
-  needsRescan?: boolean
-  rows: UsageHistoryRow[]
-}
-
-const PROVIDERS: readonly UsageHistoryProvider[] = ['claude', 'codex', 'opencode', 'muse']
-
-function initialSources(): UsageHistorySource[] {
-  return PROVIDERS.map((provider) => ({
-    provider,
-    status: 'loading',
-    enabled: false,
-    isScanning: false,
-    lastScanCompletedAt: null,
-    error: null,
-    failure: null,
-    rows: []
-  }))
-}
+import {
+  createInitialUsageHistorySources as initialSources,
+  USAGE_HISTORY_PROVIDERS as PROVIDERS,
+  type UsageHistorySource
+} from './usage-history-source-state'
+export type { UsageHistorySource } from './usage-history-source-state'
 
 const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
 
@@ -57,6 +39,10 @@ export function useUsageHistory(target: RuntimeClientTarget = LOCAL_TARGET) {
     accounts: null
   }))
   const [isRefreshing, setRefreshing] = useState(false)
+  const latest = useRef(owned)
+  latest.current = owned
+  const observation = useRef<UsageHistoryScanObservation | null>(null)
+  const scanPoller = useRef<ReturnType<typeof observeUsageHistoryScans> | null>(null)
   const generation = useRef(0)
   const pendingCommands = useRef<Map<UsageHistoryProvider, 'refresh' | 'setting'> | null>(null)
 
@@ -67,8 +53,10 @@ export function useUsageHistory(target: RuntimeClientTarget = LOCAL_TARGET) {
       purpose?: BackendConnectionPurpose
     ) => {
       const request = ++generation.current
+      observation.current = null
       const commands = new Map<UsageHistoryProvider, 'refresh' | 'setting'>()
       pendingCommands.current = commands
+      scanPoller.current?.replan()
       let owner: RuntimeClientTarget =
         environmentId === null ? LOCAL_TARGET : { kind: 'environment', environmentId }
       setRefreshing(true)
@@ -149,6 +137,8 @@ export function useUsageHistory(target: RuntimeClientTarget = LOCAL_TARGET) {
         finish()
         return
       }
+      const observed: UsageHistoryScanObservation = { isCurrent, providers: new Map() }
+      observation.current = observed
       await Promise.all(
         PROVIDERS.map(async (provider) => {
           const settled = (action: 'refresh' | 'setting'): void => {
@@ -188,6 +178,7 @@ export function useUsageHistory(target: RuntimeClientTarget = LOCAL_TARGET) {
                 historyToday: snapshot.historyToday,
                 enabled: snapshot.scanState.enabled,
                 isScanning: snapshot.scanState.isScanning,
+                lastScanStartedAt: snapshot.scanState.lastScanStartedAt,
                 lastScanCompletedAt: snapshot.scanState.lastScanCompletedAt,
                 error: snapshot.scanState.lastScanError,
                 needsRescan: snapshot.historyNeedsRescan === true,
@@ -198,6 +189,11 @@ export function useUsageHistory(target: RuntimeClientTarget = LOCAL_TARGET) {
               }))
               return snapshot
             }
+            observed.providers.set(provider, {
+              api,
+              read,
+              update: (patch) => update(provider, patch)
+            })
             if (mode === 'stale') {
               const cached = await read()
               if (!isCurrent() || !cached?.scanState.enabled || cached.history === undefined) {
@@ -237,6 +233,7 @@ export function useUsageHistory(target: RuntimeClientTarget = LOCAL_TARGET) {
   const invalidate = useCallback(() => {
     generation.current++
     pendingCommands.current = null
+    observation.current = null
   }, [])
   useEffect(() => {
     let active = true
@@ -274,9 +271,20 @@ export function useUsageHistory(target: RuntimeClientTarget = LOCAL_TARGET) {
       )
     })
     void load('stale', undefined, 'recovery')
+    const stopObserving = observeUsageHistoryScans({
+      current: () => observation.current,
+      sources: () => (latest.current.ownerKey === ownerKey ? latest.current.sources : []),
+      hasCommand: () => pendingCommands.current !== null,
+      refreshStale: () => {
+        void load('stale', undefined, 'recovery')
+      }
+    })
+    scanPoller.current = stopObserving
     return () => {
       active = false
       unsubscribe?.()
+      stopObserving()
+      scanPoller.current = null
       invalidate()
     }
   }, [environmentId, ownerKey, load, invalidate])
@@ -284,7 +292,10 @@ export function useUsageHistory(target: RuntimeClientTarget = LOCAL_TARGET) {
   return {
     sources: owned.ownerKey === ownerKey ? owned.sources : initialSources(),
     accounts: owned.ownerKey === ownerKey ? owned.accounts : null,
-    isRefreshing: owned.ownerKey !== ownerKey || isRefreshing,
+    isRefreshing:
+      owned.ownerKey !== ownerKey ||
+      isRefreshing ||
+      owned.sources.some((source) => source.isScanning),
     refresh: () => load('force'),
     enable: (provider: UsageHistoryProvider) => load('force', provider)
   }
