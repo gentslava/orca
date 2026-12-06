@@ -1,4 +1,7 @@
-import { claudeTokenSessions } from '../usage/reporting/token-usage/agent-token-usage'
+import { localUsageDay } from '../../shared/usage-history-range'
+import { filterUsageDaily } from '../usage/reporting/range-query/usage-scope-filters'
+import { projectClaudeUsageHistory } from '../usage/usage-history-projection'
+import { claudeTokenDays } from '../usage/reporting/token-usage/agent-token-usage'
 import { join } from 'node:path'
 import type {
   ClaudeUsageBreakdownKind,
@@ -11,6 +14,7 @@ import type {
   ClaudeUsageSummary
 } from '../../shared/agent-usage/analytics/claude-usage-types'
 import type { AutomationRunUsage } from '../../shared/automations/history/automation-run'
+import type { AutomationUsageInput } from '../../shared/backend/backend-service-contract'
 import type { UsageStoreHost } from '../usage/usage-store-host'
 import type { ClaudeUsagePersistedState } from './types'
 import {
@@ -20,7 +24,6 @@ import {
 import { UsageProviderStoreLifecycle } from '../usage/provider-lifecycle/usage-provider-store-lifecycle'
 import { buildBreakdown, buildDaily, buildSummary } from './claude-usage-report-aggregation'
 import { buildRecentSessions } from './claude-usage-session-rows'
-import type { AutomationUsageLookupInput } from './claude-usage-automation-attribution'
 import { resolveAutomationRunUsage } from './claude-usage-automation-attribution'
 import {
   parseClaudeUsageReport,
@@ -72,7 +75,7 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
     super(host, {
       tokenUsage: {
         provider: 'claude',
-        selectSessions: (state) => claudeTokenSessions(state.sessions)
+        selectDays: (state) => claudeTokenDays(state.dailyAggregates)
       },
       logTag: '[claude-usage]',
       resolveCacheFile: () => join(host.userDataPath, 'orca-claude-usage.json'),
@@ -85,9 +88,12 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
       sourceKey: 'processedFiles',
       dataPresenceKey: 'hasAnyClaudeData',
       scan: async (worktrees, sourceCache) => {
-        const profileDirs = await host.claudeProfileDirs()
+        const [profileDirs, accountRoots] = await Promise.all([
+          host.claudeProfileDirs(),
+          host.accountRoots?.('claude')
+        ])
         host.signal.throwIfAborted()
-        return scanClaudeUsageFilesViaWorker(worktrees, sourceCache, profileDirs)
+        return scanClaudeUsageFilesViaWorker(worktrees, sourceCache, profileDirs, accountRoots)
       },
       splitCacheFile: splitUsageCacheFileViaWorker
     })
@@ -96,10 +102,20 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
   getSnapshot(
     scope: ClaudeUsageScope,
     range: ClaudeUsageRange,
-    recentSessionLimit = 10
+    recentSessionLimit = 10,
+    includeHistory = false
   ): ClaudeUsageSnapshot {
     return {
       scanState: this.getScanState(),
+      ...(includeHistory
+        ? {
+            historyToday: localUsageDay(new Date()),
+            historyNeedsRescan: this.state.schemaVersion === 6,
+            history: projectClaudeUsageHistory(
+              filterUsageDaily(this.state.dailyAggregates, scope, range)
+            )
+          }
+        : {}),
       summary: buildSummary(this.state, scope, range),
       daily: buildDaily(this.state, scope, range),
       modelBreakdown: buildBreakdown(this.state, scope, range, 'model'),
@@ -139,7 +155,7 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
     return buildRecentSessions(this.state, scope, range, limit)
   }
 
-  async getAutomationRunUsage(input: AutomationUsageLookupInput): Promise<AutomationRunUsage> {
+  async getAutomationRunUsage(input: AutomationUsageInput): Promise<AutomationRunUsage> {
     await this.whenLoaded()
     return resolveAutomationRunUsage(input, {
       getState: () => this.state,
