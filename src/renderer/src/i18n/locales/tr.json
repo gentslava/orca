@@ -1455,7 +1455,8 @@
         "modified": "Değiştirilenler",
         "conflicts": "Çakışmalar"
       },
-      "conflict": "{{binding}} kısayolu {{titles}} ile çakışıyor."
+      "conflict": "{{binding}} kısayolu {{titles}} ile çakışıyor.",
+      "dashboardOff": "Pano kapalı"
     },
     "ssh": {
       "status": {
@@ -6818,7 +6819,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "Kullanım analizi sağlayıcısı: {{value0}}",
-          "c79f073d4c": "Kullanım Analizleri",
           "a58aba506f": "Oluşturulan PR'lar",
           "1c96f433e2": "Ajanların çalıştığı süre",
           "9dbec9e675": "Başlatılan ajanlar",
@@ -6831,25 +6831,7 @@
           "trackingSince": "{{value0}} tarihinden beri takip ediliyor"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "Sağlayıcılar",
-          "70f36452d4": "Önbellek payı",
-          "327603fe8b": "Etkin gün",
-          "0eaf937335": "Tahmini maliyet",
-          "3887b94ce5": "Toplam token",
-          "2d13e57f72": "OpenCode'u etkinleştir",
-          "2f1ee2878b": "Codex'i etkinleştir",
-          "0ea0cae435": "Claude'u etkinleştir",
-          "6c00c46815": "Yerel ajan günlüklerini taramak ve birleşik token defterini oluşturmak için bir sağlayıcı etkinleştirin.",
-          "49405ccc8d": "Token takibini başlat",
-          "ca6bc5fded": "Yenile",
-          "e06d1baf5c": "Kullanım genel bakışını yenile",
-          "c760c481c5": "Kullanım Genel Bakışı",
-          "55c910f4f1": "- bazı model fiyatları kullanılamıyor",
-          "enableMuse": "Muse'u etkinleştir",
-          "noLocalUsageYet": "Henüz yerel Claude, Codex, OpenCode veya Muse kullanımı bulunamadı. Bir sonraki ajan oturumu token günlüklerini yazdığında genel görünüm doldurulacak.",
-          "providersEnabledWithData": "{{enabled}} etkin - {{withData}} tanesinde veri var",
-          "sessionCount_other": "{{formatted}} oturum",
-          "sessionCount_one": "{{formatted}} oturum"
+          "3887b94ce5": "Toplam token"
         },
         "share": {
           "card": {
@@ -9603,9 +9585,6 @@
           "515baa0f5c": "Ekran Kaydı"
         },
         "ExperimentalPane": {
-          "a20d5ea365": "Terminal zili veya ajan tamamlama olaylarından sonra siz o bölmeyle etkileşime geçene kadar bölme düzeyinde bir vurguyu görünür tutar. Sinyali ayarlarken deneysel.",
-          "ec897e8d89": "Terminal dikkati",
-          "88b7613afb": "Terminal zili ve ajan tamamlama olayları için kalıcı bölme vurgusu.",
           "agentHibernation": {
             "copy": "Yapılandırılmış boşta kalma süresinden sonra boşta olan arka plan ajan terminallerini durdurur ve siz onları tekrar açtığınızda desteklenen oturumları devam ettirir. Ajan uykusu, Orca tarafından başlatılan ajanlar için başlatma seçeneklerini korur. Manuel olarak başlatılan ajanlar mevcut Orca varsayılanlarınızla devam edebilir. Güvenlik modelini ayarlarken deneysel.",
             "description": "Yapılandırılmış boşta kalma süresinden sonra boşta olan arka plan ajan terminallerini durdurur ve siz onları tekrar açtığınızda desteklenen oturumları devam ettirir.",
@@ -10292,10 +10271,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "{{value0}} reposunun rengini kullan",
           "useRepoIcon": "{{value0}} repo simgesini kullan",
-          "fde066a63b": "PNG yüklemeleri 256KB veya daha küçük olmalıdır.",
+          "fde066a63b": "PNG, JPEG, SVG, WebP, GIF, BMP, ICO veya AVIF. En fazla 10 MB ve 32 megapiksel.",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "PNG Yükle",
+          "381b4844fd": "Görsel yükle",
           "7da623abcc": "Varsayılan olarak kullanılır - sahibi özel bir görsel ayarlamamış olsa bile GitHub her zaman bir tane sağlar.",
           "c490787d24": "Emoji",
           "b2d7fd2116": "Simge",
@@ -10882,7 +10861,9 @@
           "bb4ac88514": "Yazı Tipi Kalınlığı",
           "5ae74b7796": "Terminal Tipografisi",
           "a157b95a08": "Yazı Tipi Ailesi",
-          "kitty_import": "Kitty’den içe aktar"
+          "kitty_import": "Kitty’den içe aktar",
+          "a14a427ae4": "Bölme ayırıcı çizgisinin kalınlığı.",
+          "835aad4f9d": "Ayırıcı Kalınlığı"
         },
         "TerminalAdvancedTypographyControls": {
           "0e0d1ee15a": "Yazı Tipi Kalınlığı'ndan bağımsız olarak ayarlayın. Bazı yazı tipleri birkaç değeri tek bir yüze eşler; bu yüzden kalın görünüm değişmiyorsa Yazı Tipi Kalınlığı'nı düşürün veya başka bir yazı tipi seçin.",
@@ -11017,7 +10998,12 @@
           "44a006ab99": "Koyu Tema",
           "deleted_imported_theme": "“{{value0}}” silindi",
           "undo": "Geri al",
-          "match_dark_mode_theme_description": "Koyu terminal temasını açık modda da paylaşın."
+          "5e0c24b5c8": "Açık modda bölmeler arasındaki ayırıcı çizgiyi kontrol eder.",
+          "cbe56a0f79": "Koyu modda bölmeler arasındaki ayırıcı çizgiyi kontrol eder.",
+          "match_dark_mode_description": "Koyu terminal temasını ve ayırıcı rengini açık modda da paylaşın.",
+          "match_dark_mode_theme_description": "Koyu terminal temasını açık modda da paylaşın.",
+          "43afde3df7": "Açık Ayırıcı Rengi",
+          "3a05b51211": "Koyu Ayırıcı Rengi"
         },
         "TerminalWindowSection": {
           "1705318506": "ANSI eflatun rengi",
@@ -11781,17 +11767,6 @@
         "experimental": {
           "search": {
             "0d24759f14": "deneysel",
-            "7b79081695": "okunmamış",
-            "f10d307468": "tamamlanma",
-            "5f067ba0f9": "ajan",
-            "7695fd30e9": "bildirim",
-            "8facf10138": "zil",
-            "edc49480a1": "bölme",
-            "268e99d957": "vurgulama",
-            "01567f19ca": "dikkat",
-            "9bb3bd5098": "terminal",
-            "11877246fc": "Terminal zili ve ajan tamamlanma olayları için kalıcı bölme vurgusu.",
-            "9e4ddf776d": "Terminal uyarıları",
             "agentHibernation": {
               "agent": "ajan",
               "agents": "ajanlar",
@@ -12885,7 +12860,15 @@
             "651c993c32": "Yazı Tipi Ailesi",
             "64f6b4fdf6": "Odak Fareyi İzler",
             "kitty_import": "Kitty’den içe aktar",
-            "kitty_import_description": "Desteklenen ayarları kitty.conf dosyasından bir kez içe aktarır."
+            "kitty_import_description": "Desteklenen ayarları kitty.conf dosyasından bir kez içe aktarır.",
+            "781f49d942": "ayırıcı",
+            "77d9f9cd55": "Açık modda bölmeler arasındaki bölme ayırıcı çizgisini kontrol eder.",
+            "9c32726f47": "Koyu modda bölmeler arasındaki bölme ayırıcı çizgisini kontrol eder.",
+            "f637a7dee9": "kalınlık",
+            "e58d4040d0": "Bölme ayırıcı çizgisinin kalınlığı.",
+            "9ae234eae2": "Ayırıcı Kalınlığı",
+            "88f3d1cec0": "Koyu Mod Ayırıcı Rengi",
+            "18a9f63aff": "Açık Mod Ayırıcı Rengi"
           },
           "windows": {
             "search": {
@@ -14921,7 +14904,6 @@
           "noOtherAccess": "Başka erişim yok",
           "replacesShortcut": "{{value0}} ({{value1}}), {{value2}} için kısayolunuzun yerini alır.",
           "updatesKeepApproval": "Güncellemeler yalnızca yeni erişim için yeniden sorar",
-          "fullAccessUpdates": "Güncellemeler kodu sormadan değiştirebilir",
           "editsFileTypes": "Orca’da {{value0}} dosyalarını açar ve düzenler. Açtığı dosyaları okuyabilir.",
           "install": "Yükle ve etkinleştir",
           "keepOff": "Kapalı tut",
@@ -16899,7 +16881,6 @@
           "githubAvatar": "GitHub avatarı",
           "websiteIcon": "Web sitesi simgesi",
           "fetchIcon": "Getir",
-          "uploadTooLarge": "256 KB'tan büyük",
           "options": "Seçenekler"
         }
       },
@@ -17012,7 +16993,8 @@
           "16a9f0446a": "İçe aktarılacak Ghostty ayarı bulunamadı",
           "ad19e5c916": "İçe aktarılıyor…",
           "906c4373fe": "ayarlar",
-          "moreTerminalOptions": "Yazı tipi, imleç ve palet dahil daha fazla terminal seçeneği <settings>Ayarlar → Terminal</settings> bölümünde"
+          "moreTerminalOptions": "Yazı tipi, imleç ve palet dahil daha fazla terminal seçeneği <settings>Ayarlar → Terminal</settings> bölümünde",
+          "8ca01945f2": "Ayırıcılar"
         },
         "use": {
           "onboarding": {
@@ -22364,7 +22346,8 @@
         "loading": "Görsel yükleniyor…",
         "loadFailed": "{{name}} yüklenemedi",
         "closedImageChanged": "Bir görsel değiştiği için önizleme kapatıldı. Güncel görselleri görmek için bir küçük resim açın.",
-        "closedChatChanged": "Sohbet değiştiği için önizleme kapatıldı. Güncel görselleri görmek için bir küçük resim açın."
+        "closedChatChanged": "Sohbet değiştiği için önizleme kapatıldı. Güncel görselleri görmek için bir küçük resim açın.",
+        "annotateUnavailable": "Bu görsel artık ekranda değil. Not eklemek için önizlemeyi kapatıp yeniden aç."
       },
       "goalControl": {
         "settingsRejected": "Seçilen model ve akıl yürütme düzeyi Codex tarafından uygulanamadı. Bu hedef değişikliği gönderilmedi. Seçimi kontrol edin ve yeniden deneyin.",
@@ -22587,10 +22570,13 @@
       "settings": "Sohbet ayarları",
       "textAttachmentPreview": {
         "copiedContents": "İçerik kopyalandı",
-        "textAttachment": "Metin eki",
-        "byteSize": "{{size}} bayt",
         "copyContents": "İçeriği kopyala",
         "saveFile": "Dosyayı kaydet",
+        "tooLargeToCopy": "Kopyalamak için çok büyük",
+        "moreActions": "Diğer işlemler",
+        "openInOrcaBrowser": "Orca Tarayıcıda aç",
+        "openInSystemBrowser": "Sistem tarayıcısında aç",
+        "openInEditor": "Düzenleyicide aç",
         "copyTooLarge": "Bu dosya kopyalanamayacak kadar büyük. Bunun yerine kaydedin.",
         "exportError": "Ek dışa aktarılamıyor. Tekrar deneyin.",
         "unreadableReply": "Ek yanıtı okunamıyor. Tekrar deneyin.",
@@ -22983,7 +22969,10 @@
         "gcloudProject": "Proje: {{project}}",
         "otherWaysMenu": "Diğer oturum açma yolları…",
         "useGcloudLogin": "gcloud oturumunuzu kullanın",
-        "otherWaysLabel": "Diğer oturum açma yolları"
+        "otherWaysLabel": "Diğer oturum açma yolları",
+        "useGateway": "Yapılandırılmış ağ geçidini kullan",
+        "gatewayFound": "Bu ana bilgisayarda Antigravity için yapılandırıldı",
+        "askGateway": "Bunun yerine yapılandırılmış Antigravity ağ geçidi kullanılsın mı?"
       },
       "pairedServerAsk": {
         "always": "{{server}} için her zaman izin ver",
@@ -23241,6 +23230,64 @@
         "cancelled": "Yanıt iptal edildi",
         "replyingToYouLabel": "Kendi mesajınıza yanıt veriliyor",
         "replyingToYouName": "<name>Kendi mesajınıza</name> yanıt veriliyor"
+      },
+      "notes": {
+        "add": "Ekle",
+        "addNote": "Notu ekle",
+        "annotate": "Not al",
+        "annotateUnavailable": "Bu görsele not çizilemez.",
+        "atTime": "{{time}} anında",
+        "clear": "Temizle",
+        "close": "Kapat",
+        "closeEditor": "Düzenleyiciyi kapat",
+        "copied": "PNG olarak kopyalandı",
+        "copy": "Görseli kopyala",
+        "discard": "Sil",
+        "discardNew": "{{number}} numaralı notu sil",
+        "done": "Bitti",
+        "download": "İndir",
+        "editNote": "{{number}} numaralı notu düzenle: {{text}}",
+        "emptyBox": "Bir alanı çerçevelemek için sürükleyin",
+        "emptyPin": "Bir noktayı işaretlemek için tıklayın",
+        "fit": "Sığdır",
+        "frameLimit": "Mesaj başına en fazla 8 video karesi. Önce kapatarak bu notları ekleyin ya da bu notu zaten not bulunan bir ana ekleyin.",
+        "hide": "Notları gizle",
+        "hint": "İşaret için tıklayın, çerçeve için sürükleyin",
+        "imageIndex": "{{index}} / {{total}}",
+        "keepEditing": "Düzenlemeye devam et",
+        "markLabel": "Not {{number}}: {{text}}",
+        "markUnadded": "Not {{number}}, henüz eklenmedi",
+        "mediaLabel": "Medya. Bir noktayı işaretlemek için tıklayın ya da bir alanı çerçevelemek için sürükleyin; Enter ortaya işaret koyar.",
+        "newNote": "Yeni not",
+        "notAdded": "{{number}} numaralı not henüz eklenmedi.",
+        "notSaved": "{{number}} numaralı nottaki değişikliğiniz kaydedilmedi.",
+        "noteNumber": "Not {{number}}",
+        "placeholder": "Bir not ekleyin",
+        "remove": "Kaldır",
+        "removeNote": "{{number}} numaralı notu kaldır",
+        "removed_one": "{{count}} kaldırıldı",
+        "removed_other": "{{count}} kaldırıldı",
+        "save": "Kaydet",
+        "showNotes_one": "Notları göster ({{count}})",
+        "showNotes_other": "Notları göster ({{count}})",
+        "stepBlocked": "Görseller arasında geçmek için notları kapatın ya da temizleyin",
+        "title": "Notlar",
+        "undo": "Geri al",
+        "zoom": "Yakınlaştırma",
+        "zoomIn": "Yakınlaştır",
+        "zoomOut": "Uzaklaştır",
+        "annotateTooLarge": "Bu görsel not çizmek için çok büyük (33 megapikselden fazla).",
+        "imageNotReady": "Görsel henüz hazır değil.",
+        "closeNoMessageBox": "Not eklenecek mesaj kutusu yok.",
+        "closeNoImages": "Bu sohbet görsel kabul etmez.",
+        "closeEditingQueued": "Önce sıradaki düzenlemeyi bitirin.",
+        "closeGoal": "Hedef görsel kabul etmez.",
+        "closeCommand": "Mesaj kutusunda bir komut var.",
+        "closeFailed": "İşaretli görsel eklenemedi.",
+        "closeTooLarge": "Not çizmek için çok büyük.",
+        "goneNotAdded": "{{name}} için notlar eklenmedi.",
+        "closeAdds": "Kapattığınızda mesajınıza eklenir",
+        "closeAndAdd": "Kapat ve notları mesaja ekle"
       }
     },
     "tab": {
@@ -25829,7 +25876,9 @@
       "openSwitcherAria": "Antigravity ayrıntılarını ve hesap değiştiriciyi aç",
       "lastReadAgo": "Son okuma {{time}}",
       "notReadYet": "Henüz okunmadı",
-      "notReadYetHint": "Bu hesap etkinken güncellenir"
+      "notReadYetHint": "Bu hesap etkinken güncellenir",
+      "gateway": "Yapılandırılmış ağ geçidi",
+      "gatewayOption": "Yapılandırılmış Antigravity ağ geçidiniz"
     },
     "claude": {
       "added": "Hesap eklendi. Başlatacağınız bir sonraki Claude'da kullanmak için bu hesabı seçin.",

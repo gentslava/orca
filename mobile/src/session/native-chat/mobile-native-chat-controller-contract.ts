@@ -1,4 +1,8 @@
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
+import type { ConnectionState } from '../../transport/connection/connection-state'
+import type { MobileNativeChatTab } from './conversation/mobile-native-chat-eligibility'
+import type { StructuredAgentSessionHostSupport } from './agent-session/mobile-structured-agent-session-host-support'
+import type { useMobileNativeChatSessionLane } from './conversation/use-mobile-native-chat-session-lane'
 import type { WorkerDockEntry } from '../../../../src/shared/orchestration/dock/worker-dock'
 import type { NativeChatSkillDiscoverySnapshot } from '../../../../src/shared/native-chat/input/composer/native-chat-picker-items'
 import type { AgentSessionRewindSurface } from '../../../../src/shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
@@ -32,6 +36,7 @@ import type { MobileNativeChatCommandRefusalCauses } from './composer/delivery/u
 import type { MobileStructuredQueuedMessageControls } from './input/queued-messages/use-mobile-structured-queued-message-controls'
 import type { MobileStructuredThreadGoal } from './input/tasks/use-mobile-structured-thread-goal'
 import type { MobileStructuredBackgroundTasks } from './input/tasks/use-mobile-structured-background-tasks'
+import type { MobileNativeChatSubagentSource } from './subagents/mobile-native-chat-subagent-view'
 import type { MobileStructuredInterruptedContinue } from './composer/delivery/use-mobile-structured-interrupted-continue'
 import type { MobileNativeChatPendingMessage } from './transcript/sending/mobile-native-chat-pending-echo'
 import type { useMobileNativeChatSession } from './conversation/use-mobile-native-chat-session'
@@ -72,6 +77,8 @@ export type MobileNativeChatController = {
   nativeChatWorkingStartedAt: number | null
   nativeChatSettledTurns: NativeChatSettledTurns | null
   nativeChatTurnJournal: NativeChatTurnJournal | null
+  /** A structured chat's journal and named subagents; absent for a terminal chat. */
+  nativeChatSubagents?: MobileNativeChatSubagentSource
   nativeChatReceipts: ReadonlyMap<string, NativeChatResolvedPrompt> | null
   nativeChatActionablePromptIds: readonly string[] | undefined
   nativeChatCommandRefusalCauses: MobileNativeChatCommandRefusalCauses
@@ -150,4 +157,26 @@ export type MobileNativeChatController = {
   nativeChatUsageLimit: MobileNativeChatUsageLimit | null
   /** Rows whose failure no later successful turn resolved. */
   nativeChatUnresolvedFailureRows: ReadonlySet<string>
+}
+
+export type MobileNativeChatControllerArgs = {
+  itemLink?: Parameters<typeof useMobileNativeChatSessionLane>[0]['itemLink']
+  client: RpcClient | null
+  /** The route's paired host; differs from `client` only when a server executes the workspace. */
+  pairedHostClient: RpcClient | null
+  hostId: string
+  worktreeId: string
+  activeSessionTab: MobileNativeChatTab | null
+  activeSessionTabId: string | null
+  activeHandleRef: MutableRefObject<string | null>
+  deviceTokenRef: MutableRefObject<string | null>
+  nativeChatTranscriptIsLocalReadable: boolean
+  nativeChatInputLeaseReady: boolean
+  /** Live socket state; the lease collapses on disconnect but one render later. */
+  connState: ConnectionState
+  agentSessionHostSupport?: StructuredAgentSessionHostSupport | null
+  onSendError: Parameters<typeof useMobileNativeChatSessionLane>[0]['onSendError']
+  // Any accepted chat write clears the held failure banner, including answers and permission replies.
+  onQueuedEditNotice?: (message: string) => void
+  onSendResolved: () => void
 }

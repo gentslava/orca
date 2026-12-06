@@ -20,6 +20,7 @@ import { copyChatMathSelection } from './chat-markdown-math-selection'
 import rehypeRaw from 'rehype-raw'
 import rehypeSanitize, { type Options as SanitizeSchema } from 'rehype-sanitize'
 import remend from 'remend'
+import { protectCodexFileCitations } from '../../../../shared/native-chat/file-access/codex-file-citation'
 import { cn } from '@/lib/class-names'
 import {
   selectCommentMarkdownComponents,
@@ -186,10 +187,23 @@ const CommentMarkdown = React.memo(
       () => (extension ? { ...baseComponents, ...extension.components } : baseComponents),
       [baseComponents, extension]
     )
-    const fadingComponents = React.useMemo(
-      () => ({ ...components, span: CommentMarkdownWords }),
-      [components]
-    )
+    const fadingComponents = React.useMemo<Components>(() => {
+      const Span = components.span
+      if (Span === undefined || typeof Span === 'string') {
+        return { ...components, span: CommentMarkdownWords }
+      }
+      return {
+        ...components,
+        // Fade draws only its own word groups; an extension's span renderer draws every other span.
+        span: function FadingSpan(props) {
+          return typeof props.node?.properties.dataFadeFrom === 'number' ? (
+            CommentMarkdownWords(props)
+          ) : (
+            <Span {...props} />
+          )
+        }
+      }
+    }, [components])
     const trackCodeFences = renderCodeBlock !== undefined && variant === 'document'
     const activeRehypePlugins = React.useMemo<MarkdownPlugins>(
       () =>
@@ -296,10 +310,12 @@ const CommentMarkdown = React.memo(
                       }
                     >
                       {growing && index === blocks.length - 1 && !block.literalMath
-                        ? remend(authored, {
-                            linkMode: 'text-only',
-                            ...(math ? { katex: false, inlineKatex: false } : {})
-                          })
+                        ? protectCodexFileCitations(authored, (source) =>
+                            remend(source, {
+                              linkMode: 'text-only',
+                              ...(math ? { katex: false, inlineKatex: false } : {})
+                            })
+                          )
                         : authored}
                     </MemoizedMarkdown>
                   </CommentMarkdownBlockLineContext.Provider>
