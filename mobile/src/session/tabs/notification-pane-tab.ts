@@ -6,7 +6,11 @@ import { chatPaneKey } from '../../../../src/shared/agent-session/view/structure
 export function notificationPaneTab(tabs: readonly MobileSessionTab[], paneKey: string) {
   const pane = parsePaneKey(paneKey)
   if (!pane) {
-    return undefined
+    return tabs.find(
+      (tab) =>
+        tab.type === 'terminal' &&
+        (tab.terminal === paneKey || tab.id === paneKey || tab.agentStatus?.paneKey === paneKey)
+    )
   }
   return tabs.find((tab) =>
     tab.type === 'terminal'
