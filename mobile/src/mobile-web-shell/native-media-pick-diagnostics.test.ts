@@ -1,18 +1,21 @@
 import { createElement, useLayoutEffect } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { BRIDGE_NATIVE_VERB_NAMES, type BridgeNativeVerb } from './bridge/bridge-native-verbs'
-import { bridgeId, clientFrame, createFakeRpcClient } from './bridge-host-test-fakes'
-import type { FakeRpcClient } from './bridge-host-test-fakes'
-import { CACHED } from './mobile-web-shell-session-test-fixtures'
+import {
+  BRIDGE_NATIVE_VERB_NAMES,
+  type BridgeNativeVerb
+} from './bridge/native-capabilities/bridge-native-verbs'
+import { bridgeId, clientFrame, createFakeRpcClient } from './test-support/bridge-host-test-fakes'
+import type { FakeRpcClient } from './test-support/bridge-host-test-fakes'
 import {
   useMobileWebShellBridge,
   type MobileWebShellBridgeView
-} from './use-mobile-web-shell-bridge'
-import { connectionLogStore } from '../transport/persisted-connection-log-store'
+} from './page-document/use-mobile-web-shell-bridge'
+import { connectionLogStore } from '../diagnostics/connection/persisted-connection-log-store'
 
 const doubles = vi.hoisted((): { client: FakeRpcClient | null } => ({ client: null }))
-vi.mock('../transport/host-client-hooks', () => ({
+vi.mock('./page-document/use-page-app-presence', () => ({ usePageAppPresence: () => {} }))
+vi.mock('../transport/connection/host-client-hooks', () => ({
   useHostClient: () => ({ client: doubles.client })
 }))
 
@@ -30,7 +33,12 @@ function Screen(): null {
       buildId: 'build-a',
       totalBytes: 4096,
       elapsedMs: 1,
-      compat: CACHED.compat
+      compat: {
+        schemaVersion: 1,
+        runtimeProtocolVersion: 5,
+        minCompatibleRuntimeProtocolVersion: 2,
+        pageVersion: 1
+      }
     },
     sessionEstablished: true,
     route: { pathname: '/h/host-1' },
@@ -55,6 +63,7 @@ function Screen(): null {
     onPageReady: () => {},
     onPagePainted: () => {},
     onPageBackClaim: () => {},
+    onPageSwapSafe: () => {},
     onPageLocation: () => {},
     onTerminalKeyRailClaim: () => {},
     onRouteParamClear: () => {},

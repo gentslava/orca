@@ -1,5 +1,7 @@
-import { bindDeferredRpcOperation, defineRpcOperation } from '../transport/rpc-operation'
-import { rpcResultVariant } from '../transport/rpc-operation-result-reader'
+import * as z from 'zod'
+import { ConversationPreferencesSchema } from '../../../src/shared/conversation-navigation-preferences'
+import { bindDeferredRpcOperation, defineRpcOperation } from '../transport/rpc/rpc-operation'
+import { rpcResultVariant } from '../transport/rpc/rpc-operation-result-reader'
 import {
   hostPlatformSchema,
   hostRepoCatalogSnapshotSchema,
@@ -129,6 +131,17 @@ export const worktreeRemove = bindDeferredRpcOperation(
   })
 )
 
+// A folder row's delete; desktops from before phones could remove folder workspaces refuse it.
+export const folderWorkspaceRemove = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'folder-workspace.remove-or-skip',
+    method: 'folderWorkspace.delete',
+    acceptance: 'success-result-or-skip',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('folder-workspace-removed', hostScreenUnreadReplySchema)
+  })
+)
+
 // Navigation never waits for activation. The host list ignores its reply; session startup inspects accepted headless replies for advice and treats refusal as no advice.
 export const worktreeActivate = bindDeferredRpcOperation(
   defineRpcOperation({
@@ -137,5 +150,37 @@ export const worktreeActivate = bindDeferredRpcOperation(
     acceptance: 'success-result-or-skip',
     barrier: 'after-caller-barrier',
     read: rpcResultVariant('worktree-activated', hostScreenUnreadReplySchema)
+  })
+)
+
+export const conversationPreferenceWrite = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'ui.set-conversation-preference',
+    method: 'ui.setConversationPreference',
+    acceptance: 'success-result-or-skip',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant(
+      'conversation-preference-written',
+      z.object({ preferences: ConversationPreferencesSchema })
+    )
+  })
+)
+
+export const projectOpenWrite = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'ui.record-personal-project-open',
+    method: 'ui.recordProjectOpen',
+    acceptance: 'success-result-or-skip',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('project-open-recorded', hostViewSettingsSchema)
+  })
+)
+export const projectPinWrite = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'ui.set-project-pinned',
+    method: 'ui.setProjectPinned',
+    acceptance: 'success-result-or-skip',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('project-pin-written', hostViewSettingsSchema)
   })
 )

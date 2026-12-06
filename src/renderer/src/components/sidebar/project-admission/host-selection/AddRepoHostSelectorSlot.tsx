@@ -6,17 +6,19 @@ import {
   type AddRemoteHostMode
 } from '../../host-admission/ssh/AddRemoteHostDialog'
 import {
-  openWslHostsExperimentalSetting,
+  openWslHostsSetting,
   useWslHostsAcceptNewWork,
   useWslHostsPaused
-} from '../../use-wsl-hosts-enabled'
-import { getWslHostsPausedShortLabel } from '../../wsl-host-row-status'
+} from '../../../../runtime/hosts/wsl/use-wsl-hosts-enabled'
+import { getWslHostsPausedShortLabel } from '../../host-admission/wsl/wsl-host-row-status'
+import { useTranslate } from '../../../../i18n/use-translate'
 
 export function AddRepoHostSelectorSlot({
   hostSelection
 }: {
   hostSelection: ReturnType<typeof useAddRepoHostSelection>
 }) {
+  const t = useTranslate()
   const [addRemoteHostMode, setAddRemoteHostMode] = useState<AddRemoteHostMode | null>(null)
   const wslHostsAcceptNewWork = useWslHostsAcceptNewWork()
   const wslHostsPaused = useWslHostsPaused()
@@ -33,8 +35,8 @@ export function AddRepoHostSelectorSlot({
         onAddSshHost={() => setAddRemoteHostMode('ssh')}
         onAddRemoteServer={() => setAddRemoteHostMode('server')}
         onAddWslHost={wslHostsAcceptNewWork ? () => setAddRemoteHostMode('wsl') : undefined}
-        wslHostsPausedNote={wslHostsPaused ? getWslHostsPausedShortLabel() : undefined}
-        onOpenWslHostsSetting={openWslHostsExperimentalSetting}
+        wslHostsPausedNote={wslHostsPaused ? getWslHostsPausedShortLabel(t) : undefined}
+        onOpenWslHostsSetting={openWslHostsSetting}
       />
       <AddRemoteHostDialog mode={addRemoteHostMode} onOpenChange={setAddRemoteHostMode} />
     </>
