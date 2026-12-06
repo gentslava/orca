@@ -950,15 +950,19 @@ index 2eae45c37cb8..19144d0a3e56 100644
      activeArtifact === null && 'relativePath' in media
        ? { worktree: `id:${media.worktreeId}`, relativePath: media.relativePath }
 diff --git a/mobile/src/files/preview/mobile-file-preview-source.ts b/mobile/src/files/preview/mobile-file-preview-source.ts
-index 96acc263b5aa..746dc7203756 100644
+index 96acc263b5aa..321380c4ccd1 100644
 --- a/mobile/src/files/preview/mobile-file-preview-source.ts
 +++ b/mobile/src/files/preview/mobile-file-preview-source.ts
-@@ -1,3 +1,4 @@
-+import type { MobileFilePreviewRouteState } from './mobile-file-preview-route'
- import type { MobileFilePreviewRouteParams } from './mobile-file-preview-route'
+@@ -1,4 +1,7 @@
+-import type { MobileFilePreviewRouteParams } from './mobile-file-preview-route'
++import type {
++  MobileFilePreviewRouteParams,
++  MobileFilePreviewRouteState
++} from './mobile-file-preview-route'
  import type { MobileFilePreviewSource } from './mobile-file-preview-request'
  
-@@ -48,3 +49,18 @@ export function sourceKeyForPreview(source: MobileFilePreviewSource | null): str
+ export function previewSourceFromRoute(
+@@ -48,3 +51,18 @@ export function sourceKeyForPreview(source: MobileFilePreviewSource | null): str
    }
    return JSON.stringify(key)
  }
@@ -21654,7 +21658,7 @@ index 200ad7beadd9..0e871b22a198 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
-index cebb73107dd8..4aabf9bb53c8 100644
+index cc97bf7a88e6..87e611baea1c 100644
 --- a/src/renderer/src/i18n/locales/en.json
 +++ b/src/renderer/src/i18n/locales/en.json
 @@ -1,18 +1,4 @@
@@ -21676,7 +21680,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
    "agentLaunch": {
      "connectSsh": "Connect to this workspace’s SSH host, then try again.",
      "sshUnavailable": "Terminal launch is unavailable on this SSH host. Open a terminal in the workspace and start the agent there.",
-@@ -24683,7 +24669,6 @@
+@@ -24684,7 +24670,6 @@
            "pairedScanStreamClosed": "Workspace cleanup scan stream closed"
          },
          "relativeTime": {
@@ -21684,7 +21688,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
            "justNow": "Just now",
            "minutesAgo": "{{value0}}m ago",
            "hoursAgo": "{{value0}}h ago",
-@@ -25245,7 +25230,6 @@
+@@ -25246,7 +25231,6 @@
          "title": "Workspace Cleanup",
          "description": "Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work.",
          "unsupportedHost": "This host runs an Orca version without automatic cleanup. Update Orca on it to use these settings.",
@@ -21692,7 +21696,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
          "pinFailed": "Couldn't keep {{name}}.",
          "rules": {
            "retainedBranchNote": "Ordinary deletion removes merged branches and keeps unmerged ones. Archiving a checkout keeps its local branch.",
-@@ -25282,15 +25266,14 @@
+@@ -25283,15 +25267,14 @@
          },
          "protection": {
            "title": "Protection",
@@ -21712,7 +21716,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
          },
          "activity": {
            "retainedCommit": "Keep {{branch}} at {{commit}}",
-@@ -25323,6 +25306,7 @@
+@@ -25324,6 +25307,7 @@
            "chatsFailed_other": "{{count}} chats couldn't be deleted"
          },
          "runFailed": "Couldn't run cleanup.",
@@ -21720,7 +21724,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
          "updateFailed": "Couldn't save the cleanup rules.",
          "enable": {
            "title": "Turn on {{rule}}?",
-@@ -25367,7 +25351,8 @@
+@@ -25368,7 +25352,8 @@
            "botWorkspaceShared": "Still needed by a bot",
            "botStorageUnverified": "Couldn't verify bot state",
            "openPr": "Pull request still open",
@@ -21730,7 +21734,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
          },
          "trigger": {
            "startup": "On startup",
-@@ -25402,8 +25387,6 @@
+@@ -25403,8 +25388,6 @@
          "status": {
            "lastRunFailed": "Last run {{when}} couldn't finish: {{error}}",
            "lastRunNothing": "Last run {{when}} removed nothing.",
@@ -21739,7 +21743,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
            "lastRunRemoved_one": "Last run {{when}} removed 1 workspace.",
            "lastRunRemoved_other": "Last run {{when}} removed {{count}} workspaces.",
            "nextRun": "Next run {{when}}.",
-@@ -25437,8 +25420,6 @@
+@@ -25438,8 +25421,6 @@
          "disableIgnoredFiles": {
            "title": "Turn off ignored-file protection?",
            "description": "For projects using these cleanup rules, ignored files will no longer prevent automatic cleanup. Files such as .env and local config may be deleted and cannot be recovered.",
@@ -21748,7 +21752,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
            "noMatches": "No additional workspaces match right now. This setting affects future cleanup in projects using these rules.",
            "turnOff": "Turn off protection"
          },
-@@ -25465,10 +25446,25 @@
+@@ -25466,10 +25447,25 @@
            "runningButton": "Running…",
            "runNow": "Run rules now"
          },
@@ -21778,7 +21782,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
          },
          "storage": {
            "reclaim": {
-@@ -25521,26 +25517,6 @@
+@@ -25522,26 +25518,6 @@
            "fallback": "This filesystem does not report all allocated blocks. File sizes are used where allocation is unavailable.",
            "allocation": "Sizes count allocated file blocks and deduplicate hard links within each top-level directory. APFS clones and snapshots can share blocks, so these estimates do not equal space that deleting files would free. Measuring storage does not delete files."
          },
@@ -21805,7 +21809,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
          "draft": {
            "unsaved": "Changes have not been applied. Rules keep their saved values until you apply them.",
            "reset": "Reset changes",
-@@ -25552,6 +25528,11 @@
+@@ -25553,6 +25529,11 @@
            "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
            "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run.",
            "reviewDescription_other": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run."
@@ -21817,7 +21821,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
          }
        },
        "repository": {
-@@ -26435,14 +26416,6 @@
+@@ -26436,14 +26417,6 @@
        "relink": "Link PR #{{number}}"
      }
    },
@@ -21832,7 +21836,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
    "sourceControl": {
      "sectionAgentStarted": "Started in {{value0}}",
      "actionSaveFailed": "Could not save this action. Try saving it again in Settings.",
-@@ -27838,6 +27811,12 @@
+@@ -27839,6 +27812,12 @@
        "checksPassing": "{{review}} checks: Passing",
        "open": "{{review}}: Open"
      },
@@ -21845,7 +21849,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
      "vm": {
        "menu": {
          "waking": "Waking VM…",
-@@ -27887,8 +27866,9 @@
+@@ -27888,8 +27867,9 @@
      }
    },
    "updates": {
@@ -21857,7 +21861,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
      },
      "installOnQuit": {
        "title": "Update ready to install",
-@@ -27982,7 +27962,10 @@
+@@ -27983,7 +27963,10 @@
        "deadline": "Restart by {{deadline}}. Orca saves your sessions before restarting.",
        "download": "Open downloads"
      },
@@ -21869,7 +21873,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
    },
    "jira": {
      "connect": {
-@@ -29008,19 +28991,7 @@
+@@ -29009,19 +28992,7 @@
        "turns_other": "{{count}} turns"
      },
      "usage": {
@@ -21890,7 +21894,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
        "history": {
          "detail": "History detail",
          "providerDetails": "Original provider view",
-@@ -29028,6 +28999,7 @@
+@@ -29029,6 +29000,7 @@
          "title": "Historical usage",
          "owner": "{{host}} · Recorded agent logs",
          "refresh": "Refresh historical usage",
@@ -21898,7 +21902,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
          "ownerUnavailable": "Historical usage is unavailable from {{host}}. Check the host connection and update it if it does not support historical usage.",
          "empty": "No recorded usage matches this selection. Enable a provider, refresh its scan, or change the filters."
        },
-@@ -29035,70 +29007,32 @@
+@@ -29036,70 +29008,32 @@
          "title": "Local Orca activity · since first launch",
          "scope": "Local Orca events only. These counters use a different source and lifetime period from the historical log scan."
        },
@@ -21980,7 +21984,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
        },
        "session": {
          "unavailable": "Session attribution unavailable",
-@@ -29115,8 +29049,11 @@
+@@ -29116,8 +29050,11 @@
          "legacy": "Some cached rows have no session attribution. Their tokens remain in the ledger; a new scan rebuilds session detail from available logs.",
          "lifetime": "Some session rows show lifetime totals because period attribution is unavailable. Refresh the scan to rebuild their detail."
        },
@@ -21994,7 +21998,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
        },
        "filter": {
          "project": "Project",
-@@ -29135,14 +29072,62 @@
+@@ -29136,14 +29073,62 @@
          "orca": "Orca projects and folders",
          "clearDay": "{{day}} · Clear day filter"
        },
@@ -22064,7 +22068,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
      }
    },
    "github": {
-@@ -33412,6 +33397,12 @@
+@@ -33413,6 +33398,12 @@
      "browseOnline": "Browse",
      "browseOnlineLabel": "Browse community translations on orca.dev (opens in your browser)"
    },
@@ -22077,7 +22081,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
    "agentCliUpdate": {
      "updating": "Updating…",
      "tryAgain": "Try again",
-@@ -33599,12 +33590,6 @@
+@@ -33600,12 +33591,6 @@
      "rowCount_one": "{{count}} item",
      "rowCount_other": "{{count}} items"
    },
@@ -22090,7 +22094,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
    "statusBar": {
      "attention": {
        "agents": "Agents",
-@@ -33642,10 +33627,10 @@
+@@ -33643,10 +33628,10 @@
        "busyOn": "Busy: {{names}}"
      }
    },
@@ -22105,7 +22109,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
      }
    },
    "workspaceCleanup": {
-@@ -33654,25 +33639,6 @@
+@@ -33655,25 +33640,6 @@
        "replacementCheckoutKept": "A new checkout now uses this folder, so it was kept"
      }
    },
@@ -22131,7 +22135,7 @@ index cebb73107dd8..4aabf9bb53c8 100644
    "projectConversations": {
      "defaultGroupName": "{{project}} group",
      "hideProject": "Hide project from list",
-@@ -33701,5 +33667,46 @@
+@@ -33702,5 +33668,46 @@
      "showMore": "Show more",
      "newChatInProject": "New chat in {{project}}",
      "saveFailed": "Could not save chat preferences. Update Orca or try again."
