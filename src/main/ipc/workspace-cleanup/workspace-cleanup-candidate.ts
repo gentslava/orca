@@ -29,6 +29,7 @@ import type { WorkspaceCleanupGitRoute } from './workspace-cleanup-git-route'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { WorkspaceCleanupReleasedWorker } from './workspace-cleanup-orchestration-workers'
 import type { WorkspaceCleanupRepoRefs } from './workspace-cleanup-merge-evidence'
+import type { WorkspaceCleanupRepoEvidenceReuse } from './workspace-cleanup-git-evidence-reuse'
 
 export async function buildWorkspaceCleanupCandidate(args: {
   repo: Repo
@@ -42,6 +43,8 @@ export async function buildWorkspaceCleanupCandidate(args: {
   releasedWorker?: WorkspaceCleanupReleasedWorker
   signal?: AbortSignal
   repoRefs: WorkspaceCleanupRepoRefs
+  /** Background runner only: reuses a kept row's unchanged evidence. */
+  gitEvidenceReuse?: WorkspaceCleanupRepoEvidenceReuse
 }): Promise<WorkspaceCleanupCandidate> {
   const {
     repo,
@@ -78,6 +81,8 @@ export async function buildWorkspaceCleanupCandidate(args: {
     forceGitCheck
   })
 
+  const coordinatorBranch = releasedWorker?.coordinatorBranch
+  const reuse = args.gitEvidenceReuse
   const gitEvidence = !shouldReadGit
     ? createEmptyWorkspaceCleanupGitEvidence()
     : await readWorkspaceCleanupGitEvidence(
@@ -87,7 +92,8 @@ export async function buildWorkspaceCleanupCandidate(args: {
         prCache,
         repoRefs,
         signal,
-        releasedWorker?.coordinatorBranch
+        coordinatorBranch,
+        reuse ? (parts) => reuse.read(worktree, coordinatorBranch, parts) : undefined
       )
   appendWorkspaceCleanupItems(blockers, gitEvidence.blockers)
   appendWorkspaceCleanupItems(reasons, getWorkspaceCleanupMergeReasons(gitEvidence.merge))
@@ -115,6 +121,9 @@ export async function buildWorkspaceCleanupCandidate(args: {
       upstreamAhead: gitEvidence.upstreamAhead,
       upstreamBehind: gitEvidence.upstreamBehind,
       checkedAt: gitEvidence.checkedAt,
+      ...(worktree.branch.startsWith('refs/heads/') && worktree.head
+        ? { localBranch: { ref: worktree.branch, head: worktree.head } }
+        : {}),
       ...(gitEvidence.dirtyFileCount !== undefined
         ? { dirtyFileCount: gitEvidence.dirtyFileCount }
         : {}),

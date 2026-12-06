@@ -1,6 +1,10 @@
 import type { ChatAccountSignIn } from '../../accounts/sign-in/use-chat-account-sign-in'
 import { slackPeopleOf } from '../../../../src/shared/connectors/slack-mention-tokens'
-import { MobileQueuedMessageComposerContext } from './input/queued-messages/mobile-queued-message-composer-context'
+import { MobileNativeChatForegroundTasksProvider } from './input/MobileNativeChatForegroundTaskAction'
+import {
+  MobileQueuedMessageComposerContext,
+  useMobileQueuedMessageComposer
+} from './input/queued-messages/mobile-queued-message-composer-context'
 import { MobileMarkdownSlackPeopleContext } from '../../components/markdown/parsing/mobile-markdown-mentions'
 import { useCallback, useContext, useLayoutEffect, useMemo, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
@@ -36,6 +40,7 @@ import type { MobileNativeChatHostOutage } from './status/mobile-native-chat-hos
 import { MobileMarkdownLinksContext } from '../../components/markdown/links/mobile-markdown-links-context'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+import { useMobileNativeChatSubagents } from './subagents/use-mobile-native-chat-subagents'
 
 export type MobileNativeChatOverlayProps = {
   controller: MobileNativeChatController
@@ -46,7 +51,7 @@ export type MobileNativeChatOverlayProps = {
   connState: ConnectionState
   activeSessionTabId?: string | null
   /** `cwd` is the folder the chat runs in when its host pinned a workspace sub-folder. */
-  onOpenFile: (pathText: string, cwd?: string) => void
+  onOpenFile: (pathText: string, cwd?: string, pathKind?: 'literal') => void
   images: MobileNativeChatImageAttachments
   structuredComposer?: MobileNativeChatStructuredComposer | null
   onMicPress: (() => void) | undefined
@@ -141,6 +146,7 @@ export function MobileNativeChatOverlayContent({
     queued: {
       cards: queued.cards,
       onSend: queued.send,
+      sendAll: queued.sendAll,
       onDelete: queued.delete,
       onClearAll: queued.clear,
       clearIds: queued.clearIds,
@@ -152,7 +158,8 @@ export function MobileNativeChatOverlayContent({
       sessionKey: queued.sessionKey,
       // Hold steering while Stop ends the turn; use the session’s single display-status decision.
       steerHeld: controller.nativeChatTurnIndicator?.stopping === true,
-      agentWorking: controller.nativeChatTurnActive
+      agentWorking: controller.nativeChatTurnActive,
+      steerInterrupts: controller.nativeChatSteerInterrupts
     },
     taskList,
     backgroundTasks: controller.nativeChatBackgroundTasks,
@@ -171,42 +178,18 @@ export function MobileNativeChatOverlayContent({
     connState,
     onOpenFile
   })
-  const queuedComposerContext = useMemo(
-    () => ({
-      agent,
-      structured: structuredComposer ?? null,
-      interactionModeSupported: controller.nativeChatSessionOptions?.controller.snapshot.some(
-        (entry) => entry.id === 'interactionMode'
-      ),
-      skillDiscovery: controller.nativeChatSkills,
-      onNeedSkills: controller.loadNativeChatSkills,
-      ...mentionFiles,
-      onError: (message: string) => controller.reportQueuedEditError?.(message),
-      onMicPress,
-      micActive,
-      micStarting,
-      micProcessing,
-      dictationMode,
-      onMicPressIn,
-      onMicPressOut
-    }),
-    [
-      agent,
-      structuredComposer,
-      controller.nativeChatSessionOptions,
-      controller.nativeChatSkills,
-      controller.loadNativeChatSkills,
-      mentionFiles,
-      controller.reportQueuedEditError,
-      onMicPress,
-      micActive,
-      micStarting,
-      micProcessing,
-      dictationMode,
-      onMicPressIn,
-      onMicPressOut
-    ]
-  )
+  const queuedComposerContext = useMobileQueuedMessageComposer(controller, {
+    agent,
+    structured: structuredComposer ?? null,
+    ...mentionFiles,
+    onMicPress,
+    micActive,
+    micStarting,
+    micProcessing,
+    dictationMode,
+    onMicPressIn,
+    onMicPressOut
+  })
   // Why a ref: rows read this through context, and the route's callback changes every render.
   const runInTerminalRef = useRef(onRunInTerminal)
   useLayoutEffect(() => {
@@ -259,6 +242,13 @@ export function MobileNativeChatOverlayContent({
     ]
   )
   const continueFailed = sendErrorMessage === null && continuation?.failed === true
+  const subagents = useMobileNativeChatSubagents({
+    scopeKey: `${sendSurfaceId}\0${sessionId}`,
+    messages: fullContent.messages,
+    folded,
+    agent,
+    source: controller.nativeChatSubagents
+  })
   const chat = (
     <MobileNativeChatRowOverlaysHost
       conversation={{ surfaceId: sendSurfaceId, sessionId }}
@@ -266,6 +256,7 @@ export function MobileNativeChatOverlayContent({
       onOpenUrlInOrca={onOpenUrlInOrca}
       linkOpenMode={linkOpenMode}
       rewind={controller.nativeChatRewind}
+      openSubagent={subagents.open}
     >
       <MobileMarkdownLinksContext.Provider value={markdownLinks}>
         <MobileQueuedMessageComposerContext.Provider value={queuedComposerContext}>
@@ -274,6 +265,7 @@ export function MobileNativeChatOverlayContent({
               <MobileNativeChatRootItemSourceContext.Provider value={detailSource}>
                 <MobileNativeChatReplyRevealsContext.Provider value={replyReveals}>
                   <MobileNativeChatNoticeContext.Provider value={noticeView}>
+                    <MobileNativeChatForegroundTasksProvider key={sendSurfaceId} tasks={controller.nativeChatBackgroundTasks}>
                     <MobileNativeChatView
                       itemNavigation={session.itemNavigation}
                       messages={session.messages}
@@ -320,6 +312,7 @@ export function MobileNativeChatOverlayContent({
                       collapsedPrompt={controller.nativeChatCollapsedPrompt}
                       question={controller.nativeChatQuestion}
                       onAnswerQuestion={controller.handleNativeChatQuestionAnswer}
+                      questionAttachTo={controller.nativeChatQuestionAttachTo}
                       permission={controller.nativeChatPermission}
                       workerApprovals={controller.nativeChatWorkerApprovals}
                       onRespondPermission={controller.handleNativeChatRespondPermission}
@@ -377,7 +370,10 @@ export function MobileNativeChatOverlayContent({
                       contextUsage={controller.nativeChatContextUsage}
                       structuredComposer={structuredComposer}
                       keyboardInset={keyboardInset}
+                      covered={subagents.screen !== null}
                     />
+                    </MobileNativeChatForegroundTasksProvider>
+                    {subagents.screen}
                   </MobileNativeChatNoticeContext.Provider>
                 </MobileNativeChatReplyRevealsContext.Provider>
               </MobileNativeChatRootItemSourceContext.Provider>
