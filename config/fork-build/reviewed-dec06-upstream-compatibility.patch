@@ -1781,7 +1781,7 @@ index 3fffb7deb62..a2a7427dc7c 100644
        "reviewNotes_one": "{{count}} review note",
        "reviewNotes_other": "{{count}} review notes"
 diff --git a/mobile/src/i18n/locales/en.json b/mobile/src/i18n/locales/en.json
-index a9a626acac3..79f13bbaec2 100644
+index dd243cc2849..12bf4f502c1 100644
 --- a/mobile/src/i18n/locales/en.json
 +++ b/mobile/src/i18n/locales/en.json
 @@ -569,7 +569,8 @@
@@ -1804,7 +1804,7 @@ index a9a626acac3..79f13bbaec2 100644
      },
      "deleteConfirm": {
        "changes_one": "{{count}} uncommitted change",
-@@ -4725,6 +4727,9 @@
+@@ -4728,6 +4730,9 @@
      "tool": {
        "activity": "Activity"
      },
@@ -5450,7 +5450,7 @@ index 514b2001e3c..9d00e39423a 100644
 +  } satisfies StructuredAgentSessionLifetimeContext
 +}
 diff --git a/src/main/native-chat/agent-session-wire/host/structured-agent-session-host-types.ts b/src/main/native-chat/agent-session-wire/host/structured-agent-session-host-types.ts
-index 9f03671f2fc..dd69aba0d48 100644
+index d049b138ab1..01cf37b80f9 100644
 --- a/src/main/native-chat/agent-session-wire/host/structured-agent-session-host-types.ts
 +++ b/src/main/native-chat/agent-session-wire/host/structured-agent-session-host-types.ts
 @@ -1,5 +1,6 @@
@@ -15827,7 +15827,7 @@ index 00000000000..85659053b2a
 +  }
 +)
 diff --git a/src/renderer/src/components/tab-group/TabGroupPanel.tsx b/src/renderer/src/components/tab-group/TabGroupPanel.tsx
-index bff1eea1add..93ca37975dc 100644
+index d37f320ada3..5c7a5b3d64c 100644
 --- a/src/renderer/src/components/tab-group/TabGroupPanel.tsx
 +++ b/src/renderer/src/components/tab-group/TabGroupPanel.tsx
 @@ -4,6 +4,10 @@ import { useAppStore } from '../../store/index'
@@ -15881,7 +15881,7 @@ index bff1eea1add..93ca37975dc 100644
      }
      return last
    }
-@@ -137,7 +150,8 @@ export default function TabGroupPanel({
+@@ -139,7 +152,8 @@ export default function TabGroupPanel({
      activeTabEntityId,
      activeTabContentType,
      activeTabIsStructured,
@@ -15891,7 +15891,7 @@ index bff1eea1add..93ca37975dc 100644
    } = useAppStore((state) => selectBodyState(state, worktreeId, groupId))
    // Keep the strip mounted only while visible or while its quick-command dialog is open.
    const quickCommandEditorOpen = useIsQuickCommandEditorOpen(worktreeId)
-@@ -240,13 +254,9 @@ export default function TabGroupPanel({
+@@ -246,13 +260,9 @@ export default function TabGroupPanel({
          className="relative flex-1 min-h-0 overflow-hidden"
          style={bodyAnchorStyle}
        >
@@ -17547,7 +17547,7 @@ index 00000000000..d9ddbd62a4d
 +  })
 +})
 diff --git a/src/renderer/src/i18n/en-runtime-required.json b/src/renderer/src/i18n/en-runtime-required.json
-index d13afe67c70..60585826878 100644
+index 5b00f3a4003..df97d348ba8 100644
 --- a/src/renderer/src/i18n/en-runtime-required.json
 +++ b/src/renderer/src/i18n/en-runtime-required.json
 @@ -21,13 +21,6 @@
@@ -17623,7 +17623,7 @@ index d13afe67c70..60585826878 100644
          }
        },
        "github": {
-@@ -1533,78 +1490,15 @@
+@@ -1537,78 +1494,15 @@
        }
      },
      "extraAgentArgs": {
@@ -17702,7 +17702,7 @@ index d13afe67c70..60585826878 100644
        "controlBrief": "They can act as you here.",
        "controlBriefIfAdded": "Anyone you add can act as you here.",
        "controlBriefIfAddedOnHost": "Anyone you add can act as you on {{computer}}.",
-@@ -1632,7 +1526,6 @@
+@@ -1636,7 +1530,6 @@
        "here": "here",
        "newBot": "New bot…",
        "permissionFellBack": "{{agent}} has no {{mode}} mode, so {{name}} uses Ask for approval.",
@@ -17710,7 +17710,7 @@ index d13afe67c70..60585826878 100644
        "reachComputer": "Your files, commands and accounts on {{computer}}",
        "reachComputerDetail": "As you, as far as the permission below allows.",
        "reachGitHub": "Comment, review and push on GitHub as you",
-@@ -1646,8 +1539,6 @@
+@@ -1650,8 +1543,6 @@
        "reachLinear": "Comment on, update and create Linear issues as you",
        "reachPermission": "New conversations start in {{mode}}",
        "reachPermissionUnknown": "New conversations start from your chat permission setting",
@@ -17719,7 +17719,7 @@ index d13afe67c70..60585826878 100644
        "separateBot": "A separate bot for the team gets its own permission, Google switch and tools. It still runs on {{computer}} as you.",
        "summaryMany": "You and {{count}} other people can ask {{name}}.",
        "summaryOne": "You and {{person}} can ask {{name}}.",
-@@ -1656,25 +1547,10 @@
+@@ -1660,25 +1551,10 @@
        "there": "there",
        "thisComputer": "this computer",
        "thisServer": "this server",
@@ -17745,7 +17745,7 @@ index d13afe67c70..60585826878 100644
      "apps": {
        "composioLine": {
          "airtable": "Bases, tables and records",
-@@ -2395,10 +2271,6 @@
+@@ -2399,10 +2275,6 @@
        "newSuggestions_other": "{{count}} new suggestions · click to see"
      },
      "webhooks": {
@@ -17756,7 +17756,7 @@ index d13afe67c70..60585826878 100644
        "hookCount": "{{count}} hooks",
        "hookCount_one": "{{count}} hook",
        "hookCount_other": "{{count}} hooks",
-@@ -2406,14 +2278,6 @@
+@@ -2410,14 +2282,6 @@
          "stopCancels": "For a leaked key. {{count}} waiting calls it let in are cancelled.",
          "stopCancels_one": "For a leaked key. {{count}} waiting call it let in is cancelled.",
          "stopCancels_other": "For a leaked key. {{count}} waiting calls it let in are cancelled."
@@ -17771,7 +17771,7 @@ index d13afe67c70..60585826878 100644
        }
      },
      "workspaces": {
-@@ -2425,33 +2289,8 @@
+@@ -2429,33 +2293,8 @@
    "browser": {
      "cookieImport": {
        "errors": {
@@ -17806,7 +17806,7 @@ index d13afe67c70..60585826878 100644
        },
        "notice": {
          "importedCount_one": "Imported {{countLabel}} cookie",
-@@ -2465,27 +2304,6 @@
+@@ -2469,27 +2308,6 @@
        "cutElements_other": "Cut {{count}} elements",
        "selectedElements_one": "1 element selected",
        "selectedElements_other": "{{count}} elements selected"
@@ -17834,7 +17834,7 @@ index d13afe67c70..60585826878 100644
      }
    },
    "browserExtensions": {
-@@ -2495,13 +2313,6 @@
+@@ -2499,13 +2317,6 @@
      }
    },
    "codeHost": {
@@ -17848,7 +17848,7 @@ index d13afe67c70..60585826878 100644
      "errors": {
        "github": {
          "autoMergeAlreadyMergeable": "This pull request can already be merged. Use Merge instead of auto-merge.",
-@@ -2540,17 +2351,9 @@
+@@ -2544,17 +2355,9 @@
          "rateLimited": "GitLab rate limit hit. Try again in a few minutes.",
          "readyTitleConflict": "Cannot update the title while marking a merge request ready",
          "unexpectedResponse": "Unexpected response from GitLab"
@@ -17867,7 +17867,7 @@ index d13afe67c70..60585826878 100644
        "github": {
          "forkHeadUnresolved": "Could not resolve fork PR #{{number}} head after fetch.",
          "headShaEmpty": "Empty SHA resolving PR #{{number}} head.",
-@@ -2562,9 +2365,7 @@
+@@ -2566,9 +2369,7 @@
          "mrNotFound": "MR !{{number}} not found.",
          "mrSourceBranchMissing": "MR !{{number}} has no source branch.",
          "projectNotFound": "No GitLab project found for this repository."
@@ -17878,7 +17878,7 @@ index d13afe67c70..60585826878 100644
      }
    },
    "components": {
-@@ -2578,40 +2379,11 @@
+@@ -2582,40 +2383,11 @@
          "foldedCount_one": "{{count}} messages",
          "foldedCount_other": "{{count}} messages"
        },
@@ -17919,7 +17919,7 @@ index d13afe67c70..60585826878 100644
        "automationRun": {
          "accessibleName": "Automation run. {{label}}: {{name}}. {{reason}}.",
          "accessibleNameAt": "Automation run. {{label}}: {{name}}. {{reason}}. {{time}}.",
-@@ -2789,10 +2561,6 @@
+@@ -2793,10 +2565,6 @@
          "task": "Background task",
          "workflow": "Background workflow"
        },
@@ -17930,7 +17930,7 @@ index d13afe67c70..60585826878 100644
        "botCreateOffer": {
          "agentUnavailable": "Asks for {{agent}} · {{reason}}. Edit to pick an agent.",
          "askedMany": "Asked to take over {{count}} workspaces",
-@@ -2828,10 +2596,8 @@
+@@ -2832,10 +2600,8 @@
          "willPropose": "Will propose"
        },
        "botRequest": {
@@ -17941,7 +17941,7 @@ index d13afe67c70..60585826878 100644
          "notSentTo": "Not sent to",
          "paused": "{{bot}} is paused."
        },
-@@ -2842,170 +2608,19 @@
+@@ -2846,170 +2612,19 @@
          "fileCount_other": "{{count}} files",
          "placeholder": "Ask anything, @ to mention files, / for commands"
        },
@@ -18113,7 +18113,7 @@ index d13afe67c70..60585826878 100644
        "lookAround": {
          "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
          "turnedOff_other": "Look around turned off: the last {{count}} looks failed. Turn it back on in Settings."
-@@ -3020,13 +2635,6 @@
+@@ -3024,13 +2639,6 @@
            "needsAuth_other": "{{count}} need sign-in"
          }
        },
@@ -18127,7 +18127,7 @@ index d13afe67c70..60585826878 100644
        "notes": {
          "removed_one": "{{count}} removed",
          "removed_other": "{{count}} removed",
-@@ -3037,27 +2645,13 @@
+@@ -3041,27 +2649,13 @@
          "accountNotMoved": "Couldn't move this chat to {{to}}: {{reason}}",
          "accountSwitch": "Finishing this turn on {{from}}. Your next message uses {{to}}.",
          "antigravityOutdated": "Your Antigravity CLI is older than 1.5.15. A background subagent can be stopped when this chat goes idle, and a finished background command may not show until your next message. Run \"agy update\", then start a new chat.",
@@ -18155,7 +18155,7 @@ index d13afe67c70..60585826878 100644
          "restartContinueRefused": "Orca couldn't continue this chat after the restart. Send a message to continue it.",
          "restartContinueUnconfirmed": "Orca asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message.",
          "restartContinued": "Orca asked this agent to continue after a restart. Your own prompt was not re-sent.",
-@@ -3073,37 +2667,12 @@
+@@ -3077,37 +2671,12 @@
          "byteCount_other": "{{count}} bytes"
        },
        "queuedMessages": {
@@ -18193,7 +18193,7 @@ index d13afe67c70..60585826878 100644
        "slackMirror": {
          "channel": "Also posts to {{channel}} thread",
          "detailChannel": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them. Tool calls and workers stay in Orca.",
-@@ -3153,16 +2722,6 @@
+@@ -3157,16 +2726,6 @@
            "title": "No conversation here"
          }
        },
@@ -18210,7 +18210,7 @@ index d13afe67c70..60585826878 100644
        "subagents": {
          "ran_one": "Ran {{count}} subagent",
          "ran_other": "Ran {{count}} subagents",
-@@ -3209,12 +2768,6 @@
+@@ -3213,12 +2772,6 @@
        "tool": {
          "callCount_one": "{{count}} tool call",
          "callCount_other": "{{count}} tool calls",
@@ -18223,7 +18223,7 @@ index d13afe67c70..60585826878 100644
          "runAgent_one": "Ran {{count}} agent",
          "runAgent_other": "Ran {{count}} agents",
          "runBrowser_one": "Used the browser {{count}} time",
-@@ -3290,89 +2843,14 @@
+@@ -3294,89 +2847,14 @@
          "workerCount_other": "{{count}} workers"
        },
        "writeNotice": {
@@ -18314,7 +18314,7 @@ index d13afe67c70..60585826878 100644
        }
      },
      "notes": {
-@@ -3415,9 +2893,10 @@
+@@ -3419,9 +2897,10 @@
            "description_one": "This change makes 1 more workspace match right now. It'll be deleted a few seconds after you apply it.",
            "description_other": "This change makes {{count}} more workspaces match right now. They'll be deleted a few seconds after you apply it."
          },
@@ -18328,7 +18328,7 @@ index d13afe67c70..60585826878 100644
          },
          "enable": {
            "description_one": "1 workspace matches right now. It'll be deleted a few seconds after you turn this on.",
-@@ -3434,8 +2913,9 @@
+@@ -3438,8 +2917,9 @@
          "status": {
            "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
            "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
@@ -18340,7 +18340,7 @@ index d13afe67c70..60585826878 100644
            "lastRunRemoved_one": "Last run {{when}} removed 1 workspace.",
            "lastRunRemoved_other": "Last run {{when}} removed {{count}} workspaces."
          }
-@@ -3444,8 +2924,6 @@
+@@ -3448,8 +2928,6 @@
      "tab": {
        "bar": {
          "bulkClose": {
@@ -18349,7 +18349,7 @@ index d13afe67c70..60585826878 100644
            "editors": "Close all editor tabs?",
            "left": "Close tabs to the left?",
            "others": "Close other tabs?",
-@@ -3524,74 +3002,6 @@
+@@ -3528,74 +3006,6 @@
        "subagents_other": "{{count}} subagents"
      }
    },
@@ -18424,7 +18424,7 @@ index d13afe67c70..60585826878 100644
    "fileExplorer": {
      "combinedSearch": {
        "fileOptionCollapsedWithFolder_one": "{{name}}, {{folder}}, {{count}} match, collapsed",
-@@ -3648,34 +3058,6 @@
+@@ -3652,34 +3062,6 @@
      "defaultLabels": {
        "bundle": "Pet bundle",
        "image": "Custom pet"
@@ -18459,7 +18459,7 @@ index d13afe67c70..60585826878 100644
      }
    },
    "plugins": {
-@@ -3712,29 +3094,6 @@
+@@ -3716,29 +3098,6 @@
      "terminalsWithNoTab_one": "{{count}} terminal with no tab",
      "terminalsWithNoTab_other": "{{count}} terminals with no tab"
    },
@@ -18489,7 +18489,7 @@ index d13afe67c70..60585826878 100644
    "runtimeRpc": {
      "startupFailure": {
        "guidance": {
-@@ -3851,18 +3210,6 @@
+@@ -3855,18 +3214,6 @@
          "unknownOutcomeDetail": "Check again before retrying. Questions: <mail>help@stably.ai</mail>."
        }
      },
@@ -18508,7 +18508,7 @@ index d13afe67c70..60585826878 100644
      "mcp": {
        "serverCount_one": "{{count}} server",
        "serverCount_other": "{{count}} servers"
-@@ -3937,14 +3284,6 @@
+@@ -3941,14 +3288,6 @@
          "staleTerminals_other": "{{count}} agent terminals use an older MCP setup"
        }
      },
@@ -18523,7 +18523,7 @@ index d13afe67c70..60585826878 100644
      "project": {
        "header": {
          "folderCount_one": "{{count}} folder",
-@@ -3963,29 +3302,12 @@
+@@ -3967,29 +3306,12 @@
          "refreshAdded_other": "Added {{count}} repositories from folder"
        }
      },
@@ -18553,7 +18553,7 @@ index d13afe67c70..60585826878 100644
        "groups": {
          "agents": "Agents",
          "bots": "Bots",
-@@ -4002,18 +3324,10 @@
+@@ -4006,18 +3328,10 @@
        },
        "validation": {
          "digitIndex": "Pick a number key 1–9 with a modifier, like Cmd+1 or Ctrl+1.",
@@ -18573,7 +18573,7 @@ index d13afe67c70..60585826878 100644
        }
      },
      "ssh": {
-@@ -4097,48 +3411,14 @@
+@@ -4101,48 +3415,14 @@
          "working_other": "{{count}} working"
        }
      },
@@ -18623,7 +18623,7 @@ index d13afe67c70..60585826878 100644
        }
      }
    },
-@@ -4147,26 +3427,6 @@
+@@ -4151,26 +3431,6 @@
        "dirty_one": "Commit or discard {{count}} changed file before switching branches.",
        "dirty_other": "Commit or discard {{count}} changed files before switching branches."
      },
@@ -18650,7 +18650,7 @@ index d13afe67c70..60585826878 100644
      "discard": {
        "deleteUntrackedFilesDescription_one": "This will permanently delete {{count}} untracked file. This cannot be undone.",
        "deleteUntrackedFilesDescription_other": "This will permanently delete these {{count}} untracked files. This cannot be undone.",
-@@ -4183,9 +3443,6 @@
+@@ -4187,9 +3447,6 @@
          "agentCouldNotStart": "{{label}} could not be started. Check the agent command in Settings and try again.",
          "agentFailedToStart": "{{label}} failed to start. Check the agent command in Settings and try again.",
          "agentReportedError": "{{label}} reported an error.",
@@ -18660,7 +18660,7 @@ index d13afe67c70..60585826878 100644
          "chatNameAgentUnsupported": "Choose a supported chat name agent for this action in Settings -> Chat -> Chat names. Supported agents: {{agents}}, or Custom command.",
          "chatNameCustomCommandEmpty": "Custom command is empty. Add one in Settings -> Chat -> Chat names.",
          "cliFailed": "{{label}} CLI command failed with code {{exitCode}}.",
-@@ -4207,38 +3464,9 @@
+@@ -4211,38 +3468,9 @@
          "jiraDescriptionRequired": "Description is required.",
          "jiraSummaryBusyInOtherDraft": "A Jira title is already being generated in another draft.",
          "jiraSummaryEmptyAfterSanitization": "Generated summary was empty after sanitization.",
@@ -18699,7 +18699,7 @@ index d13afe67c70..60585826878 100644
          "outputTooLarge": "{{label}} CLI command produced too much output. Check the agent CLI configuration and try again.",
          "planAgentUnsupported": "Agent \"{{agent}}\" does not support AI commit messages.",
          "planCustomCommandEmpty": "Custom command is empty. Add one in Settings → Git → AI Commit Messages.",
-@@ -4284,17 +3512,6 @@
+@@ -4288,17 +3516,6 @@
        "wslUpdatesDeferred_other": "{{count}} updates deferred"
      }
    },
@@ -18717,7 +18717,7 @@ index d13afe67c70..60585826878 100644
    "taskProviders": {
      "linear": {
        "truncated": {
-@@ -4331,38 +3548,10 @@
+@@ -4335,38 +3552,10 @@
    },
    "updates": {
      "failure": {
@@ -18758,10 +18758,10 @@ index d13afe67c70..60585826878 100644
    },
    "workspace": {
 diff --git a/src/renderer/src/i18n/locales/de.json b/src/renderer/src/i18n/locales/de.json
-index 886a90c9183..1df7b604300 100644
+index c2a851a919e..06feda890ed 100644
 --- a/src/renderer/src/i18n/locales/de.json
 +++ b/src/renderer/src/i18n/locales/de.json
-@@ -23508,7 +23508,6 @@
+@@ -23523,7 +23523,6 @@
            "pairedScanStreamClosed": "Stream der Suche nach zu bereinigenden Arbeitsbereichen geschlossen"
          },
          "relativeTime": {
@@ -18769,7 +18769,7 @@ index 886a90c9183..1df7b604300 100644
            "justNow": "Gerade eben",
            "minutesAgo": "vor {{value0}} Min.",
            "hoursAgo": "vor {{value0}} Std.",
-@@ -23559,8 +23558,7 @@
+@@ -23574,8 +23573,7 @@
            "unreachable": "{{host}} ist nicht erreichbar. Verbinde dich erneut, um zu löschen, oder entferne ihn aus Orca.",
            "mainCheckout": "Der Haupt-Checkout des Projekts kann nicht gelöscht werden.",
            "uncommittedFiles_one": "{{count}} nicht committete Datei",
@@ -18779,7 +18779,7 @@ index 886a90c9183..1df7b604300 100644
          },
          "group": {
            "empty": "Keine Arbeitsbereiche.",
-@@ -24036,7 +24034,6 @@
+@@ -24051,7 +24049,6 @@
          "title": "Bereinigung von Arbeitsbereichen",
          "description": "Entferne Arbeitsbereiche, mit denen du fertig bist. Bevor etwas entfernt wird, prüft Orca erneut auf ungespeicherte Arbeit.",
          "unsupportedHost": "Auf diesem Host läuft eine Orca-Version ohne automatische Bereinigung. Aktualisiere Orca dort, um diese Einstellungen zu verwenden.",
@@ -18787,7 +18787,7 @@ index 886a90c9183..1df7b604300 100644
          "pinFailed": "{{name}} konnte nicht behalten werden.",
          "rules": {
            "recommended": "Empfohlen",
-@@ -24070,8 +24067,7 @@
+@@ -24085,8 +24082,7 @@
            "title": "Schutz",
            "keepIgnoredFiles": "Arbeitsbereiche mit ignorierten Dateien behalten",
            "keepIgnoredFilesDescription": "Dateien wie .env und lokale Konfiguration lassen sich nicht wiederherstellen. node_modules und Build-Ausgaben zählen nicht.",
@@ -18797,7 +18797,7 @@ index 886a90c9183..1df7b604300 100644
          },
          "activity": {
            "loadFailed": "Aktivität konnte nicht geladen werden: {{error}}",
-@@ -24172,8 +24168,6 @@
+@@ -24187,8 +24183,6 @@
          "status": {
            "lastRunFailed": "Die letzte Ausführung {{when}} konnte nicht abgeschlossen werden: {{error}}",
            "lastRunNothing": "Die letzte Ausführung {{when}} hat nichts entfernt.",
@@ -18806,7 +18806,7 @@ index 886a90c9183..1df7b604300 100644
            "lastRunRemoved_one": "Die letzte Ausführung {{when}} hat 1 Arbeitsbereich entfernt.",
            "lastRunRemoved_other": "Die letzte Ausführung {{when}} hat {{count}} Arbeitsbereiche entfernt.",
            "nextRun": "Nächste Ausführung {{when}}.",
-@@ -24203,8 +24197,6 @@
+@@ -24218,8 +24212,6 @@
          "disableIgnoredFiles": {
            "title": "Schutz für ignorierte Dateien deaktivieren?",
            "description": "Bei Projekten mit diesen Bereinigungsregeln verhindern ignorierte Dateien die automatische Bereinigung nicht mehr. Dateien wie .env und lokale Konfiguration können gelöscht werden und lassen sich nicht wiederherstellen.",
@@ -18815,7 +18815,7 @@ index 886a90c9183..1df7b604300 100644
            "noMatches": "Ohne diesen Schutz würden derzeit keine weiteren Arbeitsbereiche bereinigt. Diese Einstellung wirkt sich auf künftige Bereinigungen in Projekten mit diesen Regeln aus.",
            "turnOff": "Schutz deaktivieren"
          },
-@@ -26332,6 +26324,12 @@
+@@ -26347,6 +26339,12 @@
          "provisionFailed": "Die VM wurde nicht erstellt, oder die Erstellung wurde unterbrochen. Öffne die Einstellungen, um sie zu löschen oder zu entfernen."
        },
        "suspendFailed": "VM-Arbeitsbereich konnte nicht angehalten werden"
@@ -18829,10 +18829,10 @@ index 886a90c9183..1df7b604300 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
-index 6e8a53dc723..0eea84e9a95 100644
+index d96eafb4a05..74d9928e459 100644
 --- a/src/renderer/src/i18n/locales/en.json
 +++ b/src/renderer/src/i18n/locales/en.json
-@@ -24623,7 +24623,6 @@
+@@ -24659,7 +24659,6 @@
            "pairedScanStreamClosed": "Workspace cleanup scan stream closed"
          },
          "relativeTime": {
@@ -18840,7 +18840,7 @@ index 6e8a53dc723..0eea84e9a95 100644
            "justNow": "Just now",
            "minutesAgo": "{{value0}}m ago",
            "hoursAgo": "{{value0}}h ago",
-@@ -24680,7 +24679,6 @@
+@@ -24716,7 +24715,6 @@
            "mainCheckout": "Can't delete the project's main checkout.",
            "uncommittedFiles_one": "{{count}} uncommitted file",
            "uncommittedFiles_other": "{{count}} uncommitted files",
@@ -18848,7 +18848,7 @@ index 6e8a53dc723..0eea84e9a95 100644
            "changesNotChecked": "Changes not checked"
          },
          "group": {
-@@ -25178,7 +25176,6 @@
+@@ -25214,7 +25212,6 @@
          "title": "Workspace Cleanup",
          "description": "Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work.",
          "unsupportedHost": "This host runs an Orca version without automatic cleanup. Update Orca on it to use these settings.",
@@ -18856,7 +18856,7 @@ index 6e8a53dc723..0eea84e9a95 100644
          "pinFailed": "Couldn't keep {{name}}.",
          "rules": {
            "retainedBranchNote": "Ordinary deletion removes merged branches and keeps unmerged ones. Archiving a checkout keeps its local branch.",
-@@ -25220,7 +25217,6 @@
+@@ -25256,7 +25253,6 @@
            "keepIgnoredFiles": "Keep workspaces with ignored files",
            "keepIgnoredFilesDescription": "Files like .env and local config can't be recovered. node_modules and build output don't count.",
            "alwaysKeptLabel": "Always kept",
@@ -18864,7 +18864,7 @@ index 6e8a53dc723..0eea84e9a95 100644
            "discardLocalChanges": "Discard local changes in abandoned workspaces",
            "discardLocalChangesDescription": "After the inactive period, permanently delete uncommitted and untracked files when removing the checkout. Local branches are retained.",
            "alwaysKeptCore": "Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled."
-@@ -25299,7 +25295,8 @@
+@@ -25335,7 +25331,8 @@
            "botWorkActive": "Bot work still active",
            "botWorkspaceShared": "Still needed by a bot",
            "botStorageUnverified": "Couldn't verify bot state",
@@ -18874,7 +18874,7 @@ index 6e8a53dc723..0eea84e9a95 100644
          },
          "trigger": {
            "startup": "On startup",
-@@ -25334,8 +25331,6 @@
+@@ -25370,8 +25367,6 @@
          "status": {
            "lastRunFailed": "Last run {{when}} couldn't finish: {{error}}",
            "lastRunNothing": "Last run {{when}} removed nothing.",
@@ -18883,7 +18883,7 @@ index 6e8a53dc723..0eea84e9a95 100644
            "lastRunRemoved_one": "Last run {{when}} removed 1 workspace.",
            "lastRunRemoved_other": "Last run {{when}} removed {{count}} workspaces.",
            "nextRun": "Next run {{when}}.",
-@@ -25344,7 +25339,8 @@
+@@ -25380,7 +25375,8 @@
            "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
            "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
            "lastRunRemovedData": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
@@ -18893,7 +18893,7 @@ index 6e8a53dc723..0eea84e9a95 100644
          },
          "change": {
            "title": "Change {{rule}}?",
-@@ -25368,8 +25364,6 @@
+@@ -25404,8 +25400,6 @@
          "disableIgnoredFiles": {
            "title": "Turn off ignored-file protection?",
            "description": "For projects using these cleanup rules, ignored files will no longer prevent automatic cleanup. Files such as .env and local config may be deleted and cannot be recovered.",
@@ -18902,7 +18902,7 @@ index 6e8a53dc723..0eea84e9a95 100644
            "noMatches": "No additional workspaces match right now. This setting affects future cleanup in projects using these rules.",
            "turnOff": "Turn off protection"
          },
-@@ -25474,7 +25468,8 @@
+@@ -25510,7 +25504,8 @@
            "applyFailed": "Couldn't apply the cleanup changes.",
            "reviewTitle": "Apply cleanup rules?",
            "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
@@ -18912,7 +18912,7 @@ index 6e8a53dc723..0eea84e9a95 100644
          },
          "discard": {
            "title": "Allow discarding abandoned local changes?",
-@@ -27758,6 +27753,12 @@
+@@ -27794,6 +27789,12 @@
        "checksPassing": "{{review}} checks: Passing",
        "open": "{{review}}: Open"
      },
@@ -18925,7 +18925,7 @@ index 6e8a53dc723..0eea84e9a95 100644
      "vm": {
        "menu": {
          "waking": "Waking VM…",
-@@ -27807,8 +27808,9 @@
+@@ -27843,8 +27844,9 @@
      }
    },
    "updates": {
@@ -18937,7 +18937,7 @@ index 6e8a53dc723..0eea84e9a95 100644
      },
      "installOnQuit": {
        "title": "Update ready to install",
-@@ -27902,7 +27904,10 @@
+@@ -27938,7 +27940,10 @@
        "deadline": "Restart by {{deadline}}. Orca saves your sessions before restarting.",
        "download": "Open downloads"
      },
@@ -18949,7 +18949,7 @@ index 6e8a53dc723..0eea84e9a95 100644
    },
    "jira": {
      "connect": {
-@@ -29053,7 +29058,7 @@
+@@ -29091,7 +29096,7 @@
          "title": "Current account quotas",
          "scope": "{{host}} · Account-wide subscription windows. History filters do not change these limits.",
          "refresh": "Refresh account quotas",
@@ -18959,7 +18959,7 @@ index 6e8a53dc723..0eea84e9a95 100644
          "noSources": "No account quota source is available. Manage provider accounts to check your subscription.",
          "manage": "Manage accounts",
 diff --git a/src/renderer/src/i18n/locales/es.json b/src/renderer/src/i18n/locales/es.json
-index 8347b6e99ab..ca067636ac5 100644
+index 9f127622fee..cfe0bd572f9 100644
 --- a/src/renderer/src/i18n/locales/es.json
 +++ b/src/renderer/src/i18n/locales/es.json
 @@ -6139,26 +6139,7 @@
@@ -18990,7 +18990,7 @@ index 8347b6e99ab..ca067636ac5 100644
          },
          "share": {
            "card": {
-@@ -22998,7 +22979,6 @@
+@@ -23013,7 +22994,6 @@
            "unknown": "Host desconocido"
          },
          "relativeTime": {
@@ -18998,7 +18998,7 @@ index 8347b6e99ab..ca067636ac5 100644
            "justNow": "Ahora mismo",
            "minutesAgo": "hace {{value0}} min",
            "hoursAgo": "hace {{value0}} h",
-@@ -23021,8 +23001,8 @@
+@@ -23036,8 +23016,8 @@
          },
          "confirm": {
            "title_one": "¿Eliminar {{count}} espacio de trabajo?",
@@ -19008,7 +19008,7 @@ index 8347b6e99ab..ca067636ac5 100644
            "localFilesSection": "Se perderán los archivos locales",
            "back": "Atrás",
            "deletePermanently": "Eliminar permanentemente",
-@@ -23045,9 +23025,8 @@
+@@ -23060,9 +23040,8 @@
            "unreachable": "No se puede conectar con {{host}}. Vuelve a conectarte para eliminarlo o quítalo de Orca.",
            "mainCheckout": "No se puede eliminar el checkout principal del proyecto.",
            "uncommittedFiles_one": "{{count}} archivo sin confirmar",
@@ -19019,7 +19019,7 @@ index 8347b6e99ab..ca067636ac5 100644
          },
          "group": {
            "empty": "No hay espacios de trabajo aquí.",
-@@ -23059,8 +23038,8 @@
+@@ -23074,8 +23053,8 @@
          },
          "footer": {
            "delete_one": "Eliminar {{count}} espacio de trabajo",
@@ -19029,7 +19029,7 @@ index 8347b6e99ab..ca067636ac5 100644
            "selected": "{{count}} seleccionados",
            "waitForDelete": "Espera a que termine la eliminación actual."
          },
-@@ -23076,16 +23055,16 @@
+@@ -23091,16 +23070,16 @@
          },
          "done": {
            "failedLine_one": "No se pudo eliminar {{count}}.",
@@ -19048,7 +19048,7 @@ index 8347b6e99ab..ca067636ac5 100644
            "runInBackground": "Ejecutar en segundo plano",
            "progress": "{{done}} de {{total}} eliminados",
            "statusDeleted": "Eliminado",
-@@ -23520,7 +23499,6 @@
+@@ -23535,7 +23514,6 @@
          "title": "Limpieza de espacios de trabajo",
          "description": "Elimina los espacios de trabajo con los que ya terminaste. Antes de eliminar nada, Orca vuelve a comprobar si hay trabajo sin guardar.",
          "unsupportedHost": "Este host ejecuta una versión de Orca sin limpieza automática. Actualiza Orca en él para usar estos ajustes.",
@@ -19056,7 +19056,7 @@ index 8347b6e99ab..ca067636ac5 100644
          "pinFailed": "No se pudo conservar {{name}}.",
          "rules": {
            "recommended": "Recomendado",
-@@ -23556,8 +23534,7 @@
+@@ -23571,8 +23549,7 @@
            "title": "Protección",
            "keepIgnoredFiles": "Conservar espacios de trabajo con archivos ignorados",
            "keepIgnoredFilesDescription": "Los archivos como .env y la configuración local no se pueden recuperar. node_modules y la salida de compilación no cuentan.",
@@ -19066,7 +19066,7 @@ index 8347b6e99ab..ca067636ac5 100644
          },
          "activity": {
            "loadFailed": "No se pudo cargar la actividad: {{error}}",
-@@ -23663,9 +23640,6 @@
+@@ -23678,9 +23655,6 @@
          "status": {
            "lastRunFailed": "La última ejecución ({{when}}) no pudo terminar: {{error}}",
            "lastRunNothing": "La última ejecución ({{when}}) no quitó nada.",
@@ -19076,7 +19076,7 @@ index 8347b6e99ab..ca067636ac5 100644
            "lastRunRemoved_one": "La última ejecución ({{when}}) quitó 1 espacio de trabajo.",
            "lastRunRemoved_other": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo.",
            "lastRunRemoved_many": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo.",
-@@ -23698,9 +23672,6 @@
+@@ -23713,9 +23687,6 @@
          "disableIgnoredFiles": {
            "title": "¿Desactivar la protección de archivos ignorados?",
            "description": "En los proyectos que usan estas reglas de limpieza, los archivos ignorados ya no impedirán la limpieza automática. Los archivos como .env y la configuración local pueden eliminarse y no se pueden recuperar.",
@@ -19086,7 +19086,7 @@ index 8347b6e99ab..ca067636ac5 100644
            "noMatches": "Ahora mismo no coincide ningún espacio de trabajo más. Este ajuste afecta a las limpiezas futuras de los proyectos que usan estas reglas.",
            "turnOff": "Desactivar la protección"
          },
-@@ -26868,6 +26839,12 @@
+@@ -26883,6 +26854,12 @@
          "provisionFailed": "La VM no se creó o su creación se interrumpió. Abre Ajustes para destruirla o quitarla."
        },
        "suspendFailed": "No se pudo suspender el espacio de trabajo de la VM"
@@ -19100,10 +19100,10 @@ index 8347b6e99ab..ca067636ac5 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/fr.json b/src/renderer/src/i18n/locales/fr.json
-index af9de697b64..f8f5643a0f0 100644
+index 55815bc431c..72e554a7252 100644
 --- a/src/renderer/src/i18n/locales/fr.json
 +++ b/src/renderer/src/i18n/locales/fr.json
-@@ -23376,7 +23376,6 @@
+@@ -23391,7 +23391,6 @@
            "pairedScanStreamClosed": "Le flux du scan de nettoyage des espaces de travail est fermé"
          },
          "relativeTime": {
@@ -19111,7 +19111,7 @@ index af9de697b64..f8f5643a0f0 100644
            "justNow": "À l'instant",
            "minutesAgo": "il y a {{value0}} min",
            "hoursAgo": "il y a {{value0}} h",
-@@ -23404,8 +23403,8 @@
+@@ -23419,8 +23418,8 @@
          },
          "confirm": {
            "title_one": "Supprimer {{count}} espace de travail ?",
@@ -19121,7 +19121,7 @@ index af9de697b64..f8f5643a0f0 100644
            "localFilesSection": "Les fichiers locaux seront perdus",
            "back": "Retour",
            "deletePermanently": "Supprimer définitivement",
-@@ -23428,9 +23427,8 @@
+@@ -23443,9 +23442,8 @@
            "unreachable": "Impossible de joindre {{host}}. Reconnectez-vous pour supprimer, ou retirez-le d’Orca.",
            "mainCheckout": "Impossible de supprimer le checkout principal du projet.",
            "uncommittedFiles_one": "{{count}} fichier non commité",
@@ -19132,7 +19132,7 @@ index af9de697b64..f8f5643a0f0 100644
          },
          "group": {
            "empty": "Aucun espace de travail ici.",
-@@ -23442,8 +23440,8 @@
+@@ -23457,8 +23455,8 @@
          },
          "footer": {
            "delete_one": "Supprimer {{count}} espace de travail",
@@ -19142,7 +19142,7 @@ index af9de697b64..f8f5643a0f0 100644
            "selected": "{{count}} sélectionné(s)",
            "waitForDelete": "Attendez la fin de la suppression en cours."
          },
-@@ -23459,16 +23457,16 @@
+@@ -23474,16 +23472,16 @@
          },
          "done": {
            "failedLine_one": "{{count}} n'a pas pu être supprimé.",
@@ -19161,7 +19161,7 @@ index af9de697b64..f8f5643a0f0 100644
            "runInBackground": "Exécuter en arrière-plan",
            "progress": "{{done}} sur {{total}} supprimé(s)",
            "statusDeleted": "Supprimé",
-@@ -24044,7 +24042,6 @@
+@@ -24059,7 +24057,6 @@
          "title": "Nettoyage des espaces de travail",
          "description": "Supprimez les espaces de travail dont vous n'avez plus besoin. Avant toute suppression, Orca vérifie à nouveau qu'il n'y a pas de travail non enregistré.",
          "unsupportedHost": "Cet hôte exécute une version d'Orca sans nettoyage automatique. Mettez-y Orca à jour pour utiliser ces paramètres.",
@@ -19169,7 +19169,7 @@ index af9de697b64..f8f5643a0f0 100644
          "pinFailed": "Impossible de conserver {{name}}.",
          "rules": {
            "recommended": "Recommandé",
-@@ -24080,8 +24077,7 @@
+@@ -24095,8 +24092,7 @@
            "title": "Protection",
            "keepIgnoredFiles": "Conserver les espaces de travail contenant des fichiers ignorés",
            "keepIgnoredFilesDescription": "Les fichiers comme .env et la configuration locale ne peuvent pas être récupérés. node_modules et les sorties de build ne comptent pas.",
@@ -19179,7 +19179,7 @@ index af9de697b64..f8f5643a0f0 100644
          },
          "activity": {
            "loadFailed": "Impossible de charger l'activité : {{error}}",
-@@ -24187,9 +24183,6 @@
+@@ -24202,9 +24198,6 @@
          "status": {
            "lastRunFailed": "La dernière exécution ({{when}}) n'a pas pu se terminer : {{error}}",
            "lastRunNothing": "La dernière exécution ({{when}}) n'a rien supprimé.",
@@ -19189,7 +19189,7 @@ index af9de697b64..f8f5643a0f0 100644
            "lastRunRemoved_one": "La dernière exécution ({{when}}) a supprimé {{count}} espace de travail.",
            "lastRunRemoved_other": "La dernière exécution ({{when}}) a supprimé {{count}} espaces de travail.",
            "lastRunRemoved_many": "La dernière exécution ({{when}}) a supprimé {{count}} espaces de travail.",
-@@ -24222,9 +24215,6 @@
+@@ -24237,9 +24230,6 @@
          "disableIgnoredFiles": {
            "title": "Désactiver la protection des fichiers ignorés ?",
            "description": "Pour les projets qui utilisent ces règles de nettoyage, les fichiers ignorés n'empêcheront plus le nettoyage automatique. Des fichiers comme .env et la configuration locale pourront être supprimés et ne pourront pas être récupérés.",
@@ -19199,7 +19199,7 @@ index af9de697b64..f8f5643a0f0 100644
            "noMatches": "Aucun espace de travail supplémentaire ne correspond en ce moment. Ce paramètre affecte les nettoyages futurs dans les projets qui utilisent ces règles.",
            "turnOff": "Désactiver la protection"
          },
-@@ -26839,6 +26829,12 @@
+@@ -26854,6 +26844,12 @@
          "provisionFailed": "La VM n'a pas été créée, ou sa création a été interrompue. Ouvrez les Paramètres pour la détruire ou la retirer."
        },
        "suspendFailed": "Impossible de suspendre l'espace de travail VM"
@@ -19213,10 +19213,10 @@ index af9de697b64..f8f5643a0f0 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/ja.json b/src/renderer/src/i18n/locales/ja.json
-index b200f0db737..79bd722d7ef 100644
+index 303daf4830b..e78723609ae 100644
 --- a/src/renderer/src/i18n/locales/ja.json
 +++ b/src/renderer/src/i18n/locales/ja.json
-@@ -22445,7 +22445,6 @@
+@@ -22460,7 +22460,6 @@
            "pairedScanStreamClosed": "ワークスペースのクリーンアップスキャンのストリームが閉じられました"
          },
          "relativeTime": {
@@ -19224,7 +19224,7 @@ index b200f0db737..79bd722d7ef 100644
            "justNow": "ちょうど今",
            "minutesAgo": "{{value0}}分前",
            "hoursAgo": "{{value0}}時間前",
-@@ -22494,8 +22493,7 @@
+@@ -22509,8 +22508,7 @@
            "notGit": "Git ワークスペースではありません。代わりにプロジェクトを Orca から削除してください。",
            "unreachable": "{{host}} に接続できません。削除するには再接続するか、Orca から削除してください。",
            "mainCheckout": "プロジェクトのメインチェックアウトは削除できません。",
@@ -19234,7 +19234,7 @@ index b200f0db737..79bd722d7ef 100644
          },
          "group": {
            "empty": "ここにワークスペースはありません。",
-@@ -23052,7 +23050,6 @@
+@@ -23067,7 +23065,6 @@
          "title": "ワークスペースのクリーンアップ",
          "description": "使い終わったワークスペースを削除します。削除する前に、Orca は未保存の作業がないか再度確認します。",
          "unsupportedHost": "このホストでは自動クリーンアップのない Orca バージョンが動作しています。これらの設定を使用するには、このホストの Orca を更新してください。",
@@ -19242,7 +19242,7 @@ index b200f0db737..79bd722d7ef 100644
          "pinFailed": "{{name}} を保持できませんでした。",
          "rules": {
            "recommended": "推奨",
-@@ -23084,8 +23081,7 @@
+@@ -23099,8 +23096,7 @@
            "title": "保護",
            "keepIgnoredFiles": "Git の無視対象ファイルがあるワークスペースを保持",
            "keepIgnoredFilesDescription": ".env やローカル設定などのファイルは復元できません。node_modules やビルド出力は対象外です。",
@@ -19252,7 +19252,7 @@ index b200f0db737..79bd722d7ef 100644
          },
          "keep": {
            "folderWorkspaceSibling": "このワークスペースの別のリポジトリが使用中",
-@@ -23142,7 +23138,6 @@
+@@ -23157,7 +23153,6 @@
          "status": {
            "lastRunFailed": "前回の実行（{{when}}）を完了できませんでした: {{error}}",
            "lastRunNothing": "前回の実行（{{when}}）では何も削除されませんでした。",
@@ -19260,7 +19260,7 @@ index b200f0db737..79bd722d7ef 100644
            "lastRunRemoved_other": "前回の実行（{{when}}）で {{count}} 個のワークスペースを削除しました。",
            "nextRun": "次回の実行: {{when}}。",
            "justNow": "たった今",
-@@ -23169,7 +23164,6 @@
+@@ -23184,7 +23179,6 @@
          "disableIgnoredFiles": {
            "title": "Git の無視対象ファイルの保護をオフにしますか？",
            "description": "これらのクリーンアップのルールを使用するプロジェクトでは、Git の無視対象ファイルがあっても自動クリーンアップが止まらなくなります。.env やローカル設定などのファイルが削除される可能性があり、復元できません。",
@@ -19268,7 +19268,7 @@ index b200f0db737..79bd722d7ef 100644
            "noMatches": "現在、追加で一致するワークスペースはありません。この設定は、これらのルールを使用するプロジェクトの今後のクリーンアップに影響します。",
            "turnOff": "保護をオフにする"
          },
-@@ -25944,6 +25938,12 @@
+@@ -25959,6 +25953,12 @@
        "merged": "{{review}}: マージ済み",
        "open": "{{review}}: オープン"
      },
@@ -19282,7 +19282,7 @@ index b200f0db737..79bd722d7ef 100644
        "menu": {
          "waking": "VM を復帰中…",
 diff --git a/src/renderer/src/i18n/locales/ko.json b/src/renderer/src/i18n/locales/ko.json
-index 846fc16a040..073d0644c90 100644
+index bb319db8d2b..2a91fe7d8e8 100644
 --- a/src/renderer/src/i18n/locales/ko.json
 +++ b/src/renderer/src/i18n/locales/ko.json
 @@ -6034,25 +6034,7 @@
@@ -19312,7 +19312,7 @@ index 846fc16a040..073d0644c90 100644
          },
          "share": {
            "card": {
-@@ -22740,7 +22722,6 @@
+@@ -22755,7 +22737,6 @@
            "githubPullRequestNumber": "PR #{{value0}}"
          },
          "relativeTime": {
@@ -19320,7 +19320,7 @@ index 846fc16a040..073d0644c90 100644
            "justNow": "방금",
            "minutesAgo": "{{value0}}분 전",
            "hoursAgo": "{{value0}}시간 전",
-@@ -22791,8 +22772,7 @@
+@@ -22806,8 +22787,7 @@
            "unreachable": "{{host}}에 연결할 수 없습니다. 다시 연결해 삭제하거나 Orca에서 제거하세요.",
            "mainCheckout": "프로젝트의 기본 체크아웃은 삭제할 수 없습니다.",
            "uncommittedFiles_one": "커밋되지 않은 파일 {{count}}개",
@@ -19330,7 +19330,7 @@ index 846fc16a040..073d0644c90 100644
          },
          "group": {
            "empty": "여기에 워크스페이스가 없습니다.",
-@@ -23274,7 +23254,6 @@
+@@ -23289,7 +23269,6 @@
          "title": "워크스페이스 정리",
          "description": "다 쓴 워크스페이스를 제거합니다. 제거하기 전에 Orca가 저장하지 않은 작업이 있는지 다시 확인합니다.",
          "unsupportedHost": "이 호스트의 Orca 버전은 자동 정리를 지원하지 않습니다. 이 설정을 쓰려면 해당 호스트의 Orca를 업데이트하세요.",
@@ -19338,7 +19338,7 @@ index 846fc16a040..073d0644c90 100644
          "pinFailed": "{{name}}을(를) 유지할 수 없습니다.",
          "rules": {
            "recommended": "권장",
-@@ -23308,8 +23287,7 @@
+@@ -23323,8 +23302,7 @@
            "title": "보호",
            "keepIgnoredFiles": "무시된 파일이 있는 워크스페이스 유지",
            "keepIgnoredFilesDescription": ".env, 로컬 설정 같은 파일은 복구할 수 없습니다. node_modules와 빌드 결과물은 포함하지 않습니다.",
@@ -19348,7 +19348,7 @@ index 846fc16a040..073d0644c90 100644
          },
          "activity": {
            "loadFailed": "활동을 불러올 수 없습니다: {{error}}",
-@@ -23410,8 +23388,6 @@
+@@ -23425,8 +23403,6 @@
          "status": {
            "lastRunFailed": "{{when}}의 마지막 실행을 완료하지 못했습니다: {{error}}",
            "lastRunNothing": "{{when}}의 마지막 실행에서 제거한 항목이 없습니다.",
@@ -19357,7 +19357,7 @@ index 846fc16a040..073d0644c90 100644
            "lastRunRemoved_one": "{{when}}의 마지막 실행에서 워크스페이스 1개를 제거했습니다.",
            "lastRunRemoved_other": "{{when}}의 마지막 실행에서 워크스페이스 {{count}}개를 제거했습니다.",
            "nextRun": "다음 실행: {{when}}.",
-@@ -23441,8 +23417,6 @@
+@@ -23456,8 +23432,6 @@
          "disableIgnoredFiles": {
            "title": "무시된 파일 보호를 끌까요?",
            "description": "이 정리 규칙을 사용하는 프로젝트에서는 무시된 파일이 있어도 자동 정리가 진행됩니다. .env, 로컬 설정 같은 파일이 삭제될 수 있으며 복구할 수 없습니다.",
@@ -19366,7 +19366,7 @@ index 846fc16a040..073d0644c90 100644
            "noMatches": "지금 추가로 조건에 맞는 워크스페이스는 없습니다. 이 설정은 이 규칙을 사용하는 프로젝트의 이후 정리에 영향을 줍니다.",
            "turnOff": "보호 끄기"
          },
-@@ -26322,6 +26296,12 @@
+@@ -26337,6 +26311,12 @@
          "provisionFailed": "VM이 만들어지지 않았거나 생성이 중단되었습니다. 설정을 열어 삭제하거나 제거하세요."
        },
        "suspendFailed": "VM 워크스페이스를 일시 중지하지 못했습니다"
@@ -19380,10 +19380,10 @@ index 846fc16a040..073d0644c90 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/pt.json b/src/renderer/src/i18n/locales/pt.json
-index b9ffed05ae0..38d44975598 100644
+index ed8be47ff06..b515afbff7c 100644
 --- a/src/renderer/src/i18n/locales/pt.json
 +++ b/src/renderer/src/i18n/locales/pt.json
-@@ -24625,11 +24625,11 @@
+@@ -24640,11 +24640,11 @@
            "gitNotChecked": "Não verificado",
            "workspaceCount_one": "{{count}} espaço de trabalho",
            "workspaceCount_other": "{{count}} espaços de trabalho",
@@ -19396,7 +19396,7 @@ index b9ffed05ae0..38d44975598 100644
            "sortAscending": "crescente",
            "sortDescending": "decrescente"
          },
-@@ -24652,7 +24652,6 @@
+@@ -24667,7 +24667,6 @@
            "pairedScanStreamClosed": "O fluxo da varredura de limpeza de espaços de trabalho foi fechado"
          },
          "relativeTime": {
@@ -19404,7 +19404,7 @@ index b9ffed05ae0..38d44975598 100644
            "justNow": "Agora mesmo",
            "minutesAgo": "há {{value0}}m",
            "hoursAgo": "há {{value0}}h",
-@@ -24680,8 +24679,8 @@
+@@ -24695,8 +24694,8 @@
          },
          "confirm": {
            "title_one": "Excluir {{count}} espaço de trabalho?",
@@ -19414,7 +19414,7 @@ index b9ffed05ae0..38d44975598 100644
            "localFilesSection": "Os arquivos locais serão perdidos",
            "back": "Voltar",
            "deletePermanently": "Excluir permanentemente",
-@@ -24704,9 +24703,8 @@
+@@ -24719,9 +24718,8 @@
            "unreachable": "Não foi possível acessar {{host}}. Reconecte para excluir ou remova do Orca.",
            "mainCheckout": "Não é possível excluir o checkout principal do projeto.",
            "uncommittedFiles_one": "{{count}} arquivo não confirmado",
@@ -19425,7 +19425,7 @@ index b9ffed05ae0..38d44975598 100644
          },
          "group": {
            "empty": "Nenhum espaço de trabalho aqui.",
-@@ -24718,8 +24716,8 @@
+@@ -24733,8 +24731,8 @@
          },
          "footer": {
            "delete_one": "Excluir {{count}} espaço de trabalho",
@@ -19435,7 +19435,7 @@ index b9ffed05ae0..38d44975598 100644
            "selected": "{{count}} selecionados",
            "waitForDelete": "Aguarde a exclusão atual terminar."
          },
-@@ -24735,16 +24733,16 @@
+@@ -24750,16 +24748,16 @@
          },
          "done": {
            "failedLine_one": "Não foi possível excluir {{count}}.",
@@ -19454,7 +19454,7 @@ index b9ffed05ae0..38d44975598 100644
            "runInBackground": "Executar em segundo plano",
            "progress": "{{done}} de {{total}} excluídos",
            "statusDeleted": "Excluído",
-@@ -25191,7 +25189,6 @@
+@@ -25206,7 +25204,6 @@
          "title": "Limpeza de Espaços de Trabalho",
          "description": "Remova os espaços de trabalho com os quais você já terminou. Antes de remover qualquer coisa, o Orca verifica novamente se há trabalho não salvo.",
          "unsupportedHost": "Este host executa uma versão do Orca sem limpeza automática. Atualize o Orca nele para usar estas configurações.",
@@ -19462,7 +19462,7 @@ index b9ffed05ae0..38d44975598 100644
          "pinFailed": "Não foi possível manter {{name}}.",
          "rules": {
            "recommended": "Recomendado",
-@@ -25227,8 +25224,7 @@
+@@ -25242,8 +25239,7 @@
            "title": "Proteção",
            "keepIgnoredFiles": "Manter espaços de trabalho com arquivos ignorados",
            "keepIgnoredFilesDescription": "Arquivos como .env e configurações locais não podem ser recuperados. node_modules e saídas de build não contam.",
@@ -19472,7 +19472,7 @@ index b9ffed05ae0..38d44975598 100644
          },
          "activity": {
            "loadFailed": "Não foi possível carregar a atividade: {{error}}",
-@@ -25334,9 +25330,6 @@
+@@ -25349,9 +25345,6 @@
          "status": {
            "lastRunFailed": "A última execução {{when}} não pôde ser concluída: {{error}}",
            "lastRunNothing": "A última execução {{when}} não removeu nada.",
@@ -19482,7 +19482,7 @@ index b9ffed05ae0..38d44975598 100644
            "lastRunRemoved_one": "A última execução {{when}} removeu {{count}} espaço de trabalho.",
            "lastRunRemoved_other": "A última execução {{when}} removeu {{count}} espaços de trabalho.",
            "lastRunRemoved_many": "A última execução {{when}} removeu {{count}} espaços de trabalho.",
-@@ -25369,9 +25362,6 @@
+@@ -25384,9 +25377,6 @@
          "disableIgnoredFiles": {
            "title": "Desativar a proteção de arquivos ignorados?",
            "description": "Nos projetos que usam estas regras de limpeza, os arquivos ignorados deixarão de impedir a limpeza automática. Arquivos como .env e configurações locais podem ser excluídos e não poderão ser recuperados.",
@@ -19492,7 +19492,7 @@ index b9ffed05ae0..38d44975598 100644
            "noMatches": "Nenhum espaço de trabalho adicional corresponde agora. Esta configuração afeta limpezas futuras nos projetos que usam estas regras.",
            "turnOff": "Desativar proteção"
          },
-@@ -26782,6 +26772,12 @@
+@@ -26797,6 +26787,12 @@
          "provisionFailed": "A VM não foi criada ou a criação foi interrompida. Abra as Configurações para destruí-la ou removê-la."
        },
        "suspendFailed": "Falha ao suspender o espaço de trabalho da VM"
@@ -19506,10 +19506,10 @@ index b9ffed05ae0..38d44975598 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/tr.json b/src/renderer/src/i18n/locales/tr.json
-index 571ac7f3fd6..1cbde64e7a5 100644
+index 24f05675e32..3cf7c3f651f 100644
 --- a/src/renderer/src/i18n/locales/tr.json
 +++ b/src/renderer/src/i18n/locales/tr.json
-@@ -23517,7 +23517,6 @@
+@@ -23532,7 +23532,6 @@
            "pairedScanStreamClosed": "Çalışma alanı temizlik taramasının veri akışı kapatıldı"
          },
          "relativeTime": {
@@ -19517,7 +19517,7 @@ index 571ac7f3fd6..1cbde64e7a5 100644
            "justNow": "Az önce",
            "minutesAgo": "{{value0}}dk önce",
            "hoursAgo": "{{value0}}sa önce",
-@@ -23568,8 +23567,7 @@
+@@ -23583,8 +23582,7 @@
            "unreachable": "{{host}} ile bağlantı kurulamıyor. Silmek için yeniden bağlanın veya Orca’dan kaldırın.",
            "mainCheckout": "Projenin ana checkout’u silinemez.",
            "uncommittedFiles_one": "{{count}} commit edilmemiş dosya",
@@ -19527,7 +19527,7 @@ index 571ac7f3fd6..1cbde64e7a5 100644
          },
          "group": {
            "empty": "Burada çalışma alanı yok.",
-@@ -24068,7 +24066,6 @@
+@@ -24083,7 +24081,6 @@
          "title": "Çalışma Alanı Temizliği",
          "description": "İşinizin bittiği çalışma alanlarını kaldırın. Orca herhangi bir şeyi kaldırmadan önce kaydedilmemiş çalışma olup olmadığını yeniden denetler.",
          "unsupportedHost": "Bu bilgisayardaki Orca sürümü otomatik temizlemeyi desteklemiyor. Bu ayarları kullanmak için o bilgisayarda Orca’yı güncelleyin.",
@@ -19535,7 +19535,7 @@ index 571ac7f3fd6..1cbde64e7a5 100644
          "pinFailed": "{{name}} korunamadı.",
          "rules": {
            "recommended": "Önerilen",
-@@ -24102,8 +24099,7 @@
+@@ -24117,8 +24114,7 @@
            "title": "Koruma",
            "keepIgnoredFiles": "Yok sayılan dosyalar içeren çalışma alanlarını koru",
            "keepIgnoredFilesDescription": ".env ve yerel yapılandırma dosyaları silinirse kurtarılamaz. node_modules ve derleme çıktıları bu korumanın kapsamına girmez.",
@@ -19545,7 +19545,7 @@ index 571ac7f3fd6..1cbde64e7a5 100644
          },
          "activity": {
            "loadFailed": "Etkinlik yüklenemedi: {{error}}",
-@@ -24204,8 +24200,6 @@
+@@ -24219,8 +24215,6 @@
          "status": {
            "lastRunFailed": "Son temizleme ({{when}}) tamamlanamadı: {{error}}",
            "lastRunNothing": "Son temizlemede ({{when}}) hiçbir şey kaldırılmadı.",
@@ -19554,7 +19554,7 @@ index 571ac7f3fd6..1cbde64e7a5 100644
            "lastRunRemoved_one": "Son temizlemede ({{when}}) 1 çalışma alanı kaldırıldı.",
            "lastRunRemoved_other": "Son temizlemede ({{when}}) {{count}} çalışma alanı kaldırıldı.",
            "nextRun": "Sonraki temizleme: {{when}}.",
-@@ -24235,8 +24229,6 @@
+@@ -24250,8 +24244,6 @@
          "disableIgnoredFiles": {
            "title": "Yok sayılan dosyaların korunması kapatılsın mı?",
            "description": "Bu kuralları kullanan projelerde, yok sayılan dosyaların bulunması artık otomatik temizlemeyi engellemeyecek. .env ve yerel yapılandırma dosyaları gibi dosyalar silinebilir. Silinen dosyalar kurtarılamaz.",
@@ -19563,7 +19563,7 @@ index 571ac7f3fd6..1cbde64e7a5 100644
            "noMatches": "Şu anda eşleşen başka çalışma alanı yok. Bu ayar, bu kuralları kullanan projelerde bundan sonraki temizlemeleri etkiler.",
            "turnOff": "Korumayı kapat"
          },
-@@ -26341,6 +26333,12 @@
+@@ -26356,6 +26348,12 @@
          "provisionFailed": "Sanal makine oluşturulamadı veya oluşturma işlemi yarıda kesildi. Makineyi yok etmek veya kaydını kaldırmak için Ayarlar’ı açın."
        },
        "suspendFailed": "Sanal makinedeki çalışma alanı askıya alınamadı"
@@ -19577,10 +19577,10 @@ index 571ac7f3fd6..1cbde64e7a5 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/zh-Hant.json b/src/renderer/src/i18n/locales/zh-Hant.json
-index 106bbffb82d..115ded5fa01 100644
+index 0c4e0ac3cea..79259b44d80 100644
 --- a/src/renderer/src/i18n/locales/zh-Hant.json
 +++ b/src/renderer/src/i18n/locales/zh-Hant.json
-@@ -23185,7 +23185,6 @@
+@@ -23200,7 +23200,6 @@
            "pairedScanStreamClosed": "工作區清理掃描串流已關閉"
          },
          "relativeTime": {
@@ -19588,7 +19588,7 @@ index 106bbffb82d..115ded5fa01 100644
            "justNow": "剛剛",
            "minutesAgo": "{{value0}} 分鐘前",
            "hoursAgo": "{{value0}} 小時前",
-@@ -23234,8 +23233,7 @@
+@@ -23249,8 +23248,7 @@
            "notGit": "不是 Git 工作區。請改為從 Orca 中移除該專案。",
            "unreachable": "無法連線 {{host}}。重新連線後即可刪除，或將其從 Orca 中移除。",
            "mainCheckout": "無法刪除專案的主要簽出。",
@@ -19598,7 +19598,7 @@ index 106bbffb82d..115ded5fa01 100644
          },
          "group": {
            "empty": "這裡沒有工作區。",
-@@ -23699,7 +23697,6 @@
+@@ -23714,7 +23712,6 @@
          "title": "工作區清理",
          "description": "移除你已用完的工作區。移除任何內容之前，Orca 會再次檢查是否有未儲存的工作。",
          "unsupportedHost": "此主機執行的 Orca 版本不支援自動清理。請更新該主機上的 Orca 以使用這些設定。",
@@ -19606,7 +19606,7 @@ index 106bbffb82d..115ded5fa01 100644
          "pinFailed": "無法保留 {{name}}。",
          "rules": {
            "recommended": "推薦",
-@@ -23731,8 +23728,7 @@
+@@ -23746,8 +23743,7 @@
            "title": "保護",
            "keepIgnoredFiles": "有 Git 忽略的檔案時保留工作區",
            "keepIgnoredFilesDescription": ".env 和本機設定之類的檔案無法復原。node_modules 和建置輸出不算在內。",
@@ -19616,7 +19616,7 @@ index 106bbffb82d..115ded5fa01 100644
          },
          "activity": {
            "loadFailed": "無法載入活動記錄：{{error}}",
-@@ -23828,7 +23824,6 @@
+@@ -23843,7 +23839,6 @@
          "status": {
            "lastRunFailed": "上次執行（{{when}}）未能完成：{{error}}",
            "lastRunNothing": "上次執行（{{when}}）沒有移除任何工作區。",
@@ -19624,7 +19624,7 @@ index 106bbffb82d..115ded5fa01 100644
            "lastRunRemoved_other": "上次執行（{{when}}）移除了 {{count}} 個工作區。",
            "nextRun": "下次執行：{{when}}。",
            "justNow": "剛剛",
-@@ -23855,7 +23850,6 @@
+@@ -23870,7 +23865,6 @@
          "disableIgnoredFiles": {
            "title": "不再保護 Git 忽略的檔案？",
            "description": "使用這些清理規則的專案中，Git 忽略的檔案將不再阻止自動清理。.env 和本機設定之類的檔案可能會被刪除，且無法復原。",
@@ -19632,7 +19632,7 @@ index 106bbffb82d..115ded5fa01 100644
            "noMatches": "目前沒有額外符合的工作區。此設定會影響使用這些規則的專案日後的清理。",
            "turnOff": "關閉保護"
          },
-@@ -25964,6 +25958,12 @@
+@@ -25979,6 +25973,12 @@
          "provisionFailed": "虛擬機器未建立，或建立過程中斷。請開啟「設定」將其銷毀或移除。"
        },
        "suspendFailed": "無法暫停虛擬機器工作區"
@@ -19646,10 +19646,10 @@ index 106bbffb82d..115ded5fa01 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/zh.json b/src/renderer/src/i18n/locales/zh.json
-index bec25925a59..00065d07ea1 100644
+index 598861966b9..b24fc72b8b8 100644
 --- a/src/renderer/src/i18n/locales/zh.json
 +++ b/src/renderer/src/i18n/locales/zh.json
-@@ -22460,7 +22460,6 @@
+@@ -22475,7 +22475,6 @@
            "githubPullRequestNumber": "PR #{{value0}}"
          },
          "relativeTime": {
@@ -19657,7 +19657,7 @@ index bec25925a59..00065d07ea1 100644
            "justNow": "刚刚",
            "minutesAgo": "{{value0}} 分钟前",
            "hoursAgo": "{{value0}} 小时前",
-@@ -22509,8 +22508,7 @@
+@@ -22524,8 +22523,7 @@
            "notGit": "不是 Git 工作区。请改为从 Orca 中移除该项目",
            "unreachable": "无法连接 {{host}}。重新连接后即可删除，或将其从 Orca 中移除",
            "mainCheckout": "无法删除项目的主工作树",
@@ -19667,7 +19667,7 @@ index bec25925a59..00065d07ea1 100644
          },
          "group": {
            "empty": "这里没有工作区",
-@@ -23112,7 +23110,6 @@
+@@ -23127,7 +23125,6 @@
          "title": "工作区清理",
          "description": "移除你已不再需要的工作区。在移除任何内容之前，Orca 会再次检查是否有未保存的工作",
          "unsupportedHost": "此主机上的 Orca 版本不支持自动清理，请更新该主机上的 Orca 以使用这些设置",
@@ -19675,7 +19675,7 @@ index bec25925a59..00065d07ea1 100644
          "pinFailed": "无法保留 {{name}}",
          "rules": {
            "recommended": "推荐",
-@@ -23144,8 +23141,7 @@
+@@ -23159,8 +23156,7 @@
            "title": "保护",
            "keepIgnoredFiles": "保留含有被忽略文件的工作区",
            "keepIgnoredFilesDescription": ".env 和本地配置这类文件无法恢复，node_modules 和构建产物不算在内",
@@ -19685,7 +19685,7 @@ index bec25925a59..00065d07ea1 100644
          },
          "activity": {
            "loadFailed": "无法加载活动记录：{{error}}",
-@@ -23241,7 +23237,6 @@
+@@ -23256,7 +23252,6 @@
          "status": {
            "lastRunFailed": "上次运行（{{when}}）未能完成：{{error}}",
            "lastRunNothing": "上次运行（{{when}}）没有移除任何工作区",
@@ -19693,7 +19693,7 @@ index bec25925a59..00065d07ea1 100644
            "lastRunRemoved_other": "上次运行（{{when}}）移除了 {{count}} 个工作区",
            "nextRun": "下次运行：{{when}}",
            "justNow": "刚刚",
-@@ -23268,7 +23263,6 @@
+@@ -23283,7 +23278,6 @@
          "disableIgnoredFiles": {
            "title": "关闭被忽略文件保护？",
            "description": "对于使用这些清理规则的项目，被忽略的文件将不再阻止自动清理。.env 和本地配置这类文件可能会被删除，且无法恢复",
@@ -19701,7 +19701,7 @@ index bec25925a59..00065d07ea1 100644
            "noMatches": "当前没有额外匹配的工作区，此设置会影响使用这些规则的项目今后的清理",
            "turnOff": "关闭保护"
          },
-@@ -26114,6 +26108,12 @@
+@@ -26129,6 +26123,12 @@
        "merged": "{{review}}：已合并",
        "open": "{{review}}：开放"
      },
@@ -21764,10 +21764,10 @@ index ac2bc6032ce..a4b37fab173 100644
  
  export function normalizePersonalProjectOrder(value: unknown): PersonalProjectOrder {
 diff --git a/src/shared/plugins/languages/protected-copy-keys.json b/src/shared/plugins/languages/protected-copy-keys.json
-index a314688dd9c..8f2fb63a2fc 100644
+index 2ba0974a14e..f8dc7ddc949 100644
 --- a/src/shared/plugins/languages/protected-copy-keys.json
 +++ b/src/shared/plugins/languages/protected-copy-keys.json
-@@ -1565,10 +1565,14 @@
+@@ -1578,10 +1578,14 @@
      "components.settings.workspaceCleanup.change.description",
      "components.settings.workspaceCleanup.change.title",
      "components.settings.workspaceCleanup.disableIgnoredFiles.description",
@@ -21783,7 +21783,7 @@ index a314688dd9c..8f2fb63a2fc 100644
      "components.settings.workspaceCleanup.enable.cancel",
      "components.settings.workspaceCleanup.enable.description",
      "components.settings.workspaceCleanup.enable.summary",
-@@ -1579,6 +1583,8 @@
+@@ -1592,6 +1596,8 @@
      "components.settings.workspaceCleanup.pinAndKeep.description",
      "components.settings.workspaceCleanup.pinAndKeep.label",
      "components.settings.workspaceCleanup.pinAndKeep.named",
@@ -21792,7 +21792,7 @@ index a314688dd9c..8f2fb63a2fc 100644
      "components.settings.workspaceCleanup.protection.includeHiddenWorktrees",
      "components.settings.workspaceCleanup.protection.includeHiddenWorktreesDescription",
      "components.settings.workspaceCleanup.protection.keepIgnoredFiles",
-@@ -1616,6 +1622,29 @@
+@@ -1629,6 +1635,29 @@
      "components.settings.workspaceCleanup.search.runs",
      "components.settings.workspaceCleanup.search.schedule",
      "components.settings.workspaceCleanup.search.stale",
@@ -21822,7 +21822,7 @@ index a314688dd9c..8f2fb63a2fc 100644
      "components.shared.useDaemonActions.killAllSessionsDescription",
      "components.shared.useDaemonActions.restartFailed",
      "components.shared.useDaemonActions.someSessionsUnchecked",
-@@ -1654,7 +1683,7 @@
+@@ -1667,7 +1696,7 @@
      "components.workspace.cleanup.relativeTime.hoursAgo",
      "components.workspace.cleanup.relativeTime.justNow",
      "components.workspace.cleanup.relativeTime.minutesAgo",
@@ -22661,7 +22661,7 @@ index 2fd5d2997ce..a1351a37a75 100644
  export function sessionLinkPeers(link: SessionLink, id: string): SessionLinkParticipant[] {
    const own = link.participants.find((p) => p.sessionId === id)
 diff --git a/src/shared/settings/default-global-settings.ts b/src/shared/settings/default-global-settings.ts
-index b6164c4a713..adfe60d1e6a 100644
+index 715d9a4e366..342b2e87705 100644
 --- a/src/shared/settings/default-global-settings.ts
 +++ b/src/shared/settings/default-global-settings.ts
 @@ -1,3 +1,4 @@
@@ -22669,7 +22669,7 @@ index b6164c4a713..adfe60d1e6a 100644
  import type { GlobalSettings } from './global-settings-types'
  import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
  import type { NotificationSettings } from '../notifications/notification-settings-types'
-@@ -263,14 +264,7 @@ export function buildDefaultSettings(args: {
+@@ -266,14 +267,7 @@ export function buildDefaultSettings(args: {
      visibleTaskProvidersDefaultedForJira: true,
      defaultRepoSelection: null,
      defaultLinearTeamSelection: null,
