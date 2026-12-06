@@ -6,6 +6,7 @@ import type { AssertNoMissingKeys, AssertNoMissingValues } from './ui-state-sche
 
 // Main-only UI fields never arrive from clients; parity checks enforce their deliberate omission from the strict schema.
 type MainOwnedUIState =
+  | 'conversationPreferences'
   | 'jiraSavedFilterState'
   | 'jiraQuickFilterState'
   | '_explorerDisplayRootMigrated'
@@ -26,6 +27,8 @@ type MainOwnedUIState =
   // The moved-to-WSL list exists only on the desktop that moved the projects.
   | 'wslMovedSectionCollapsed'
   | 'hiddenWslMovedProjectKeys'
+  // Teammates' own Activity marks: written only through agentActivity.mark on the host.
+  | 'teammateActivityMarks'
 const _uiUpdateParity: AssertNoMissingKeys<
   Omit<PersistedUIState, MainOwnedUIState>,
   z.infer<UiUpdateFieldsSchema>

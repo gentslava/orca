@@ -1,8 +1,13 @@
+import { AGENT_ACTIVITY_MARKS_RUNTIME_CAPABILITY } from './activity-marks-runtime-capabilities'
 import {
   PROJECT_GROUP_UPDATE_MANY_RUNTIME_CAPABILITY,
   PROJECT_ROOT_ORDER_RUNTIME_CAPABILITY
 } from '../../project/groups/project-group-order-capability'
 import { EMULATOR_RUNTIME_CAPABILITIES } from './emulator-runtime-capabilities'
+import {
+  CONVERSATION_NAVIGATION_CAPABILITY,
+  CONVERSATION_PROJECT_VISIBILITY_CAPABILITY
+} from '../../conversation-navigation-preferences'
 import { ACCOUNT_RUNTIME_CAPABILITIES } from './account-runtime-capabilities'
 import * as agentLaunchCapabilities from '../../agent-launch/contracts/agent-launch-runtime-capability'
 import {
@@ -15,9 +20,11 @@ import {
   AUTOMATION_RUNTIME_CLIENT_CAPABILITIES
 } from '../../automations/automation-runtime-capabilities'
 import { BOT_RUNTIME_CAPABILITIES } from '../../bot-runtime-capabilities'
+import { MCP_SERVERS_RUNTIME_CAPABILITY } from '../../mcp-servers/mcp-servers-capability'
 import { BROWSER_RUNTIME_CAPABILITIES } from '../../browser/runtime/browser-runtime-capabilities'
 import {
   DEVICE_KEY_RUNTIME_CAPABILITIES,
+  E2EE_V2_AES256GCM_RUNTIME_CAPABILITY,
   E2EE_V2_TOKEN_CAPABILITIES_RUNTIME_CAPABILITY
 } from '../pairing/device-key-capability'
 import { PAIRING_TICKET_EXCHANGE_RUNTIME_CAPABILITIES } from '../pairing/ticket-exchange-capability'
@@ -76,9 +83,12 @@ export const RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
   [
     ...EMULATOR_RUNTIME_CAPABILITIES,
     SAVED_RESUME_ORIGIN_RUNTIME_CAPABILITY,
+    CONVERSATION_NAVIGATION_CAPABILITY,
+    CONVERSATION_PROJECT_VISIBILITY_CAPABILITY,
     ...HOST_RUNTIME_CAPABILITIES,
     ...DEVICE_KEY_RUNTIME_CAPABILITIES,
     E2EE_V2_TOKEN_CAPABILITIES_RUNTIME_CAPABILITY,
+    E2EE_V2_AES256GCM_RUNTIME_CAPABILITY,
     ...PAIRING_TICKET_EXCHANGE_RUNTIME_CAPABILITIES,
     PAIRING_OFFER_CREATOR_RUNTIME_CAPABILITY,
     ...MOBILE_RUNTIME_CAPABILITIES,
@@ -90,6 +100,7 @@ export const RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
     ...SKILL_RUNTIME_CAPABILITIES,
     ...AUTOMATION_RUNTIME_CAPABILITIES,
     ...WORKTREE_RUNTIME_CAPABILITIES,
+    AGENT_ACTIVITY_MARKS_RUNTIME_CAPABILITY,
     PROJECT_ROOT_ORDER_RUNTIME_CAPABILITY,
     PROJECT_GROUP_UPDATE_MANY_RUNTIME_CAPABILITY,
     ...PREFLIGHT_RUNTIME_CAPABILITIES,
@@ -101,7 +112,8 @@ export const RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
     ...SOURCE_CONTROL_RUNTIME_CAPABILITIES,
     ...TASK_SOURCE_RUNTIME_CAPABILITIES,
     ...AI_VAULT_RUNTIME_CAPABILITIES,
-    ...BOT_RUNTIME_CAPABILITIES
+    ...BOT_RUNTIME_CAPABILITIES,
+    MCP_SERVERS_RUNTIME_CAPABILITY
   ] as const)()
 
 export type RuntimeCapability = (typeof RUNTIME_CAPABILITIES)[number] | (string & {})
