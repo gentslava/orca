@@ -24,13 +24,14 @@ import {
 } from './backend-desktop-capabilities'
 import { BackendDocumentPortBroker } from './backend-document-port-broker'
 import type { UsageWorktreeSource } from '../usage/worktree-attribution/usage-worktree-metadata'
-import { UsageBackgroundRefresh } from '../usage/usage-background-refresh'
 
 export { captureBackendBootstrap } from './backend-bootstrap'
 import { capturedBootstrap, sendBackendBootstrap } from './backend-bootstrap'
 
-export { BACKEND_RPC_STALL_TIMEOUT_MS } from './backend-desktop-capabilities'
-export type { BackendSupervisorOptions } from './backend-desktop-capabilities'
+export {
+  BACKEND_RPC_STALL_TIMEOUT_MS,
+  type BackendSupervisorOptions
+} from './backend-desktop-capabilities'
 
 export class BackendSupervisor {
   private child: ReturnType<typeof utilityProcess.fork> | null = null
@@ -47,7 +48,6 @@ export class BackendSupervisor {
   private readonly idleRetired = new WeakSet<ReturnType<typeof utilityProcess.fork>>()
   private activeControlCalls = 0
   private stopping?: Promise<void>
-  private readonly usageRefresh: UsageBackgroundRefresh
 
   private readonly retireRenderer = (_event: unknown, contents: WebContents): void =>
     this.documents.retireContents(contents.id)
@@ -59,10 +59,6 @@ export class BackendSupervisor {
     if (!capturedBootstrap) {
       throw new Error('Backend paths were not captured during preflight.')
     }
-    this.usageRefresh = new UsageBackgroundRefresh(
-      capturedBootstrap.paths.userData,
-      (method, params) => this.invokeUsage(method, params)
-    )
     this.documents = new BackendDocumentPortBroker({
       isDesiredRunning: () => this.desiredRunning,
       onActivity: () => this.idleStop.clear(),
@@ -81,6 +77,8 @@ export class BackendSupervisor {
     ipcMain.handle(BACKEND_PORT_REQUEST, (event, token: unknown, purpose: unknown = 'demand') =>
       this.documents.handlePortRequest(event, token, purpose)
     )
+    // Start the usage utility process on first demand (BACKEND_PORT_REQUEST or callControl)
+    // rather than eagerly at launch, saving ~28 MiB physical footprint when Usage is unused.
   }
 
   automationClient(provider: 'claudeUsage' | 'codexUsage'): AutomationUsageClient {
@@ -155,7 +153,6 @@ export class BackendSupervisor {
   stop(): Promise<void> {
     this.stopping ??= (async () => {
       this.desiredRunning = false
-      this.usageRefresh.stop()
       this.idleStop.clear()
       app.off('render-process-gone', this.retireRenderer)
       clearTimeout(this.restartTimer)

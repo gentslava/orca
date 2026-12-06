@@ -137,14 +137,13 @@ function OwnedStatsPane({ hostScope }: { hostScope?: SettingsHostScope }): React
       : hostScope?.target
   const { remoteOwner } = useOwnerUsageRateLimits(localRateLimits)
   const historyTarget = selectedHost ?? getUsageOwnerHostScope(remoteOwner)
-  const historyEnvironmentId =
-    historyTarget?.kind === 'environment' ? historyTarget.environmentId : null
-  const remoteHistory = historyEnvironmentId !== null || isWebClientLocation()
+  const remoteHistory = historyTarget.kind === 'environment' || isWebClientLocation()
   const historyOwnerLabel =
-    historyEnvironmentId !== null
-      ? (environments?.find((environment) => environment.id === historyEnvironmentId)?.name ??
+    historyTarget.kind === 'environment'
+      ? (environments?.find((environment) => environment.id === historyTarget.environmentId)
+          ?.name ??
         remoteOwner?.label ??
-        historyEnvironmentId)
+        historyTarget.environmentId)
       : t('stats.usage.localHost', 'This device')
   const [activeUsageTab, setActiveUsageTab] = useState<UsageTab>('overview')
   // Grok credits come from this computer's status bar, so a remote host has no Grok tab.
@@ -161,10 +160,6 @@ function OwnedStatsPane({ hostScope }: { hostScope?: SettingsHostScope }): React
   useEffect(() => {
     void fetchStatsSummary()
   }, [fetchStatsSummary])
-
-  if (!historyTarget) {
-    return <SettingsHostScopeUnavailableNotice />
-  }
 
   return (
     <div className="@container space-y-5">
