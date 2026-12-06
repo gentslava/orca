@@ -139,7 +139,6 @@ export function queuedEditHandOffTyping(
     ? ''
     : stripSentImagePromptMarkers(draft.text, draft.kept.length)
 }
-
 function queuedEditImagesChanged(
   body: AgentJournalMessageItem,
   draft: QueuedMessageEditDraft
@@ -184,7 +183,7 @@ export function queuedEditInput(
     image.pending ? [] : [{ type: 'image-ref' as const, path: image.path }]
   )
   return {
-    text: queuedEditTextWithAddedImages(draft),
+    text: draft.text,
     images: [...draft.kept.map(({ block }) => block), ...added]
   }
 }
@@ -224,6 +223,7 @@ export function queuedMessageWithEdit(
     origin: _delivered,
     asker: _asker,
     connectorConversation: _conversation,
+    leaveEligible: _leaveEligible,
     memorySource: _run,
     triggeredBy: _trigger,
     ...withoutSkills
