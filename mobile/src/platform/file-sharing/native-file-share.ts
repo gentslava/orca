@@ -6,10 +6,7 @@ import {
   type BridgeFileShareParams
 } from '../../mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import {
-  createNativeHostFileHandoff,
-  useNativeHostFileHandoff
-} from '../host-file-handoff/native-host-file-handoff'
+import { createNativeHostFileHandoff } from '../host-file-handoff/native-host-file-handoff'
 
 // Android's share intent needs a type; iOS reads it from the file's extension.
 const UNKNOWN_FILE_MIME = 'application/octet-stream'
@@ -49,8 +46,4 @@ export function createNativeFileSharer(
     serveArtifact: (params: unknown) => run(artifactShareParamsSchema.parse(params)),
     dispose: handoff.cancel
   }
-}
-
-export function useNativeFileSharer(hostId: string, sessionId: string | null) {
-  return useNativeHostFileHandoff(hostId, sessionId, createNativeFileSharer)
 }

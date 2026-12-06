@@ -93,6 +93,8 @@ export type AgentLaunchPreferences = {
   model?: string
   effort?: string
   mode?: string
+  fastMode?: boolean
+  serviceTier?: string
 }
 
 export type AgentPromptDelivery = 'auto-submit' | 'draft'
@@ -167,6 +169,8 @@ export type RuntimeAgentSessionRpcCaller = {
   clientId?: string
   clientKind?: 'mobile' | 'runtime'
   signal?: AbortSignal
+  /** A teammate's own tab list in their agent's Home: the terminal is listed there. */
+  holder?: `teammate:${string}`
 }
 
 export function isAgentSessionExecutionClaim(value: unknown): value is AgentSessionExecutionClaim {
