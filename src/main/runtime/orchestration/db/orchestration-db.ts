@@ -81,7 +81,11 @@ class OrchestrationDbCore {
   /** In-memory listeners woken when `orchestration.brief` stamps `brief_fetched_at`. */
   readonly briefFetchedListeners = new Map<string, Set<(fetchedAt: string) => void>>()
 
+  /** The file this database opened; the session link worker joins it on its own connection. */
+  readonly path: (string & {}) | ':memory:'
+
   constructor(dbPath: (string & {}) | ':memory:') {
+    this.path = dbPath
     this.db = new Database(dbPath)
     // First, so opening beside another connection's checkpoint waits rather than failing.
     // auto_vacuum before WAL and any table so a new file returns free pages in bounded steps.
@@ -213,6 +217,11 @@ class OrchestrationDbCore {
         ON worker_dispatches(dispatch_id, worktree_id);
       CREATE INDEX IF NOT EXISTS idx_worker_terminal_resources_owner_worktree
         ON worker_terminal_resources(owner_dispatch_id, worktree_id);
+      -- Named by INDEXED BY in listUnreadBotRequests, so they must exist however the file was made.
+      CREATE INDEX IF NOT EXISTS idx_bot_requests_to_bot
+        ON bot_requests(to_bot_id, message_id);
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_messages_unread_id
+        ON messages(id) WHERE read = 0;
       ${RETIRE_ALLOW_REASON_MAIL_TRIGGER_SQL}
     `)
     installUnreadWorkerReportDispatchesSchema(this.db)

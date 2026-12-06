@@ -110,10 +110,16 @@ export type WorkspaceCleanupCandidate = {
     retainedDoneAgentCount?: number
   }
   git: {
+    /** A named local ref makes keeping unpushed history possible when the checkout is removed. */
+    localBranch?: { ref: string; head: string }
+    detachedHead?: string
+    /** Fresh metadata of dirty paths; null or absent never authorizes discarding local files. */
+    localChangesLastActivityAt?: number | null
     clean: boolean | null
     upstreamAhead: number | null
     upstreamBehind: number | null
     checkedAt: number | null
+    localBranch?: { ref: string; head: string }
     /** Changed/untracked entries in `git status`; absent from older hosts. */
     dirtyFileCount?: number | null
     /** Absent when Git was not read or the base ref could not be resolved. */

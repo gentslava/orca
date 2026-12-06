@@ -732,7 +732,8 @@
         "modified": "Modificados",
         "conflicts": "Conflictos"
       },
-      "conflict": "{{binding}} entra en conflicto con {{titles}}."
+      "conflict": "{{binding}} entra en conflicto con {{titles}}.",
+      "dashboardOff": "Panel desactivado"
     },
     "network": {
       "proxyUrlErrors": {
@@ -6126,7 +6127,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "Proveedor de análisis de uso: {{value0}}",
-          "c79f073d4c": "Análisis de uso",
           "a58aba506f": "PRs creados",
           "1c96f433e2": "Tiempo trabajado por agentes",
           "9dbec9e675": "Agents iniciados",
@@ -8982,9 +8982,6 @@
           "515baa0f5c": "Grabación de pantalla"
         },
         "ExperimentalPane": {
-          "a20d5ea365": "Mantiene visible un resaltado a nivel de panel después de una campana del terminal o eventos de finalización de agente hasta que interactúes con ese panel. Experimental mientras ajustamos la señal.",
-          "ec897e8d89": "Atención del terminal",
-          "88b7613afb": "Resaltado persistente del panel para campanas del terminal y eventos de finalización de agentes.",
           "ca2219fe5e": "Muestra una pequeña mascota animada fijada en la esquina inferior derecha. Elige un personaje (Claudino, OpenCode, Gremlin) o carga tu propio PNG, APNG, GIF, WebP, JPG o SVG desde el menú de mascota de la barra de estado. Ocúltala cuando quieras desde el mismo menú sin desactivar este ajuste.",
           "dd6f0a1d45": "Mascota",
           "0e89a574ae": "Mascota animada flotante en la esquina inferior derecha.",
@@ -9628,10 +9625,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "Usar {{value0}} como color del repositorio",
           "useRepoIcon": "Usar {{value0}} como icono del repositorio",
-          "fde066a63b": "Las cargas PNG deben tener un tamaño de 256 KB o menos.",
+          "fde066a63b": "PNG, JPEG, SVG, WebP, GIF, BMP, ICO o AVIF. Hasta 10 MB y 32 megapíxeles.",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "Subir PNG",
+          "381b4844fd": "Subir imagen",
           "7da623abcc": "Se usa de forma predeterminada: GitHub siempre proporciona uno, incluso cuando el propietario no configuró una imagen personalizada.",
           "c490787d24": "Emoji",
           "b2d7fd2116": "Icono",
@@ -9656,6 +9653,7 @@
           "emojiDescription": "Emoji {{emoji}}",
           "lucideDescription": "Icono {{label}} con el color del repositorio",
           "defaultIcon": "Predeterminado",
+          "imageTooLarge": "La imagen supera el límite de 10 MB o 32 megapíxeles.",
           "autoColor": "Color automático (distinto del de otros proyectos)",
           "lettersDescription": "Letras «{{text}}»"
         },
@@ -10218,7 +10216,9 @@
           "bb4ac88514": "Peso de fuente",
           "5ae74b7796": "Tipografía del terminal",
           "a157b95a08": "Familia de fuentes",
-          "kitty_import": "Importar desde Kitty"
+          "kitty_import": "Importar desde Kitty",
+          "a14a427ae4": "Grosor de la línea divisoria del panel.",
+          "835aad4f9d": "Grosor del divisor"
         },
         "TerminalFontSizeSetting": {
           "9b5252c85a": "px",
@@ -10349,7 +10349,12 @@
           "44a006ab99": "Tema oscuro",
           "deleted_imported_theme": "Se eliminó «{{value0}}»",
           "undo": "Deshacer",
-          "match_dark_mode_theme_description": "Comparte el tema de terminal oscuro en modo claro."
+          "5e0c24b5c8": "Controla la línea divisoria entre paneles en modo claro.",
+          "cbe56a0f79": "Controla la línea divisoria entre paneles en modo oscuro.",
+          "match_dark_mode_description": "Comparte el tema de terminal oscuro y el color del divisor en modo claro.",
+          "match_dark_mode_theme_description": "Comparte el tema de terminal oscuro en modo claro.",
+          "43afde3df7": "Color del divisor claro",
+          "3a05b51211": "Color del divisor oscuro"
         },
         "TerminalWindowSection": {
           "1705318506": "Color magenta ANSI",
@@ -11113,17 +11118,6 @@
         "experimental": {
           "search": {
             "0d24759f14": "experimental",
-            "7b79081695": "no leído",
-            "f10d307468": "finalización",
-            "5f067ba0f9": "agent",
-            "7695fd30e9": "notificación",
-            "8facf10138": "campana",
-            "edc49480a1": "panel",
-            "268e99d957": "resaltado",
-            "01567f19ca": "atención",
-            "9bb3bd5098": "terminal",
-            "11877246fc": "Resaltado persistente del panel para eventos de timbre de terminal y finalización de agentes.",
-            "9e4ddf776d": "Atención de terminal",
             "9af7a518db": "personaje",
             "791fefc0b0": "esquina",
             "65df471ab2": "animado",
@@ -12221,7 +12215,15 @@
             "651c993c32": "Familia de fuentes",
             "64f6b4fdf6": "El foco sigue al mouse",
             "kitty_import": "Importar desde Kitty",
-            "kitty_import_description": "Importación única de los ajustes compatibles de kitty.conf."
+            "kitty_import_description": "Importación única de los ajustes compatibles de kitty.conf.",
+            "781f49d942": "divisor",
+            "77d9f9cd55": "Controla la línea divisoria entre paneles en modo claro.",
+            "9c32726f47": "Controla la línea divisoria entre paneles en modo oscuro.",
+            "f637a7dee9": "grosor",
+            "e58d4040d0": "Grosor de la línea divisoria del panel.",
+            "9ae234eae2": "Grosor del divisor",
+            "88f3d1cec0": "Color del divisor oscuro",
+            "18a9f63aff": "Color del divisor claro"
           },
           "windows": {
             "search": {
@@ -14394,7 +14396,6 @@
           "noOtherAccess": "Ningún otro acceso",
           "replacesShortcut": "{{value0}} ({{value1}}) reemplaza tu atajo para {{value2}}.",
           "updatesKeepApproval": "Las actualizaciones solo vuelven a preguntar por accesos nuevos",
-          "fullAccessUpdates": "Las actualizaciones pueden cambiar su código sin preguntar",
           "editsFileTypes": "Abre y edita archivos {{value0}} en Orca. Puede leer los archivos que abre.",
           "install": "Instalar y activar",
           "keepOff": "Mantener desactivado",
@@ -16348,7 +16349,6 @@
           "githubAvatar": "Avatar de GitHub",
           "websiteIcon": "Icono del sitio web",
           "fetchIcon": "Obtener",
-          "uploadTooLarge": "Más de 256 KB",
           "options": "Opciones"
         }
       },
@@ -16462,7 +16462,8 @@
           "16a9f0446a": "No se encontraron configuraciones de Ghostty para importar",
           "ad19e5c916": "Importando…",
           "906c4373fe": "ajustes",
-          "moreTerminalOptions": "Más opciones del terminal, como fuente, cursor y paleta, en <settings>Ajustes → Terminal</settings>"
+          "moreTerminalOptions": "Más opciones del terminal, como fuente, cursor y paleta, en <settings>Ajustes → Terminal</settings>",
+          "8ca01945f2": "Divisores"
         },
         "use": {
           "onboarding": {
@@ -20679,7 +20680,8 @@
         "loading": "Cargando imagen…",
         "loadFailed": "No se pudo cargar {{name}}",
         "closedImageChanged": "La vista previa se cerró porque cambió una imagen. Abre una miniatura para capturar el conjunto actual.",
-        "closedChatChanged": "La vista previa se cerró porque cambió el chat. Abre una miniatura para capturar el conjunto actual."
+        "closedChatChanged": "La vista previa se cerró porque cambió el chat. Abre una miniatura para capturar el conjunto actual.",
+        "annotateUnavailable": "Esta imagen ya no está en pantalla. Cierra la vista previa y ábrela de nuevo para anotarla."
       },
       "install": {
         "checking": "Comprobando si {{agent}} está listo en este host…",
@@ -22052,10 +22054,13 @@
       "settings": "Configuración del chat",
       "textAttachmentPreview": {
         "copiedContents": "Contenido copiado",
-        "textAttachment": "Archivo de texto adjunto",
-        "byteSize": "{{size}} bytes",
         "copyContents": "Copiar contenido",
         "saveFile": "Guardar archivo",
+        "tooLargeToCopy": "Demasiado grande para copiar",
+        "moreActions": "Más acciones",
+        "openInOrcaBrowser": "Abrir en el navegador Orca",
+        "openInSystemBrowser": "Abrir en el navegador del sistema",
+        "openInEditor": "Abrir en el editor",
         "copyTooLarge": "Este archivo es demasiado grande para copiarlo. Guárdalo en su lugar.",
         "exportError": "No se pudo exportar el archivo adjunto. Inténtalo de nuevo.",
         "unreadableReply": "No se pudo leer la respuesta del archivo adjunto. Inténtalo de nuevo.",
@@ -22452,7 +22457,10 @@
         "gcloudProject": "Proyecto {{project}}",
         "otherWaysMenu": "Otras formas de iniciar sesión…",
         "useGcloudLogin": "Usar tu inicio de sesión de gcloud",
-        "otherWaysLabel": "Otras formas de iniciar sesión"
+        "otherWaysLabel": "Otras formas de iniciar sesión",
+        "useGateway": "Usar la puerta de enlace configurada",
+        "gatewayFound": "Configurada para Antigravity en este host",
+        "askGateway": "¿Usar la puerta de enlace de Antigravity configurada en su lugar?"
       },
       "pairedServerAsk": {
         "always": "Permitir siempre {{server}}",
@@ -22690,6 +22698,66 @@
         "cancelled": "Respuesta cancelada",
         "replyingToYouLabel": "Respondiendo a tu mensaje",
         "replyingToYouName": "Respondiendo a <name>tu mensaje</name>"
+      },
+      "notes": {
+        "add": "Añadir",
+        "addNote": "Añadir nota",
+        "annotate": "Anotar",
+        "annotateUnavailable": "No se pueden dibujar notas en esta imagen.",
+        "atTime": "en {{time}}",
+        "clear": "Borrar",
+        "close": "Cerrar",
+        "closeEditor": "Cerrar editor",
+        "copied": "Copiado como PNG",
+        "copy": "Copiar imagen",
+        "discard": "Descartar",
+        "discardNew": "Descartar nota {{number}}",
+        "done": "Listo",
+        "download": "Descargar",
+        "editNote": "Editar nota {{number}}: {{text}}",
+        "emptyBox": "Arrastra para enmarcar un área",
+        "emptyPin": "Haz clic para marcar un punto",
+        "fit": "Ajustar",
+        "frameLimit": "Hasta 8 fotogramas de vídeo por mensaje. Cierra primero para añadir estas notas o añade esta nota en un momento que ya tenga notas.",
+        "hide": "Ocultar notas",
+        "hint": "Clic para marcar, arrastra para enmarcar",
+        "imageIndex": "{{index}} / {{total}}",
+        "keepEditing": "Seguir editando",
+        "markLabel": "Nota {{number}}: {{text}}",
+        "markUnadded": "Nota {{number}}, aún no añadida",
+        "mediaLabel": "Contenido. Haz clic para marcar un punto o arrastra para enmarcar un área; Intro marca el centro.",
+        "newNote": "Nota nueva",
+        "notAdded": "La nota {{number}} aún no está añadida.",
+        "notSaved": "Tu cambio en la nota {{number}} no está guardado.",
+        "noteNumber": "Nota {{number}}",
+        "placeholder": "Añade una nota",
+        "remove": "Quitar",
+        "removeNote": "Quitar nota {{number}}",
+        "removed_many": "{{count}} quitadas",
+        "removed_one": "{{count}} quitada",
+        "removed_other": "{{count}} quitadas",
+        "save": "Guardar",
+        "showNotes_many": "Mostrar notas ({{count}})",
+        "showNotes_one": "Mostrar notas ({{count}})",
+        "showNotes_other": "Mostrar notas ({{count}})",
+        "stepBlocked": "Cierra o borra las notas para cambiar de imagen",
+        "title": "Notas",
+        "undo": "Deshacer",
+        "zoom": "Zoom",
+        "zoomIn": "Acercar",
+        "zoomOut": "Alejar",
+        "annotateTooLarge": "Esta imagen es demasiado grande para dibujar notas (más de 33 megapíxeles).",
+        "imageNotReady": "La imagen aún no está lista.",
+        "closeNoMessageBox": "No hay cuadro de mensaje.",
+        "closeNoImages": "Este chat no admite imágenes.",
+        "closeEditingQueued": "Termina la edición en cola.",
+        "closeGoal": "Un objetivo no usa imágenes.",
+        "closeCommand": "El mensaje tiene un comando.",
+        "closeFailed": "No se pudo añadir la imagen.",
+        "closeTooLarge": "Demasiado grande para notas.",
+        "goneNotAdded": "Las notas sobre {{name}} no se añadieron.",
+        "closeAdds": "Se añaden a tu mensaje al cerrar",
+        "closeAndAdd": "Cerrar y añadir las notas al mensaje"
       }
     },
     "tab": {
@@ -23470,16 +23538,13 @@
         "previewFailed": "No se pudo comprobar con qué espacios de trabajo coincide este cambio.",
         "pinFailed": "No se pudo conservar {{name}}.",
         "rules": {
-          "branchNote": "Las ramas fusionadas se eliminan con su espacio de trabajo. Las ramas sin fusionar se conservan.",
           "recommended": "Recomendado",
           "inactiveDescription": "Sin actividad durante {{count}} días.",
           "advancedDescription": "Espacios de trabajo de automatizaciones y de trabajadores de orquestación",
           "inactiveFor": "Inactivo durante",
           "days": "días",
           "then": "Luego",
-          "archiveDescription": "Archivar libera espacio en disco y mantiene el espacio de trabajo en la barra lateral.",
           "deleteDescription": "Eliminar quita el espacio de trabajo y su carpeta.",
-          "archive": "Archivar",
           "delete": "Eliminar",
           "matchesCount": "Coincide ahora con {{count}} espacios de trabajo",
           "hideMatches": "Ocultar",
@@ -23489,7 +23554,6 @@
           "unchanged": "Eliminar espacios de trabajo sin cambios",
           "unchangedDescription": "Sin confirmaciones más allá de la rama predeterminada y sin ediciones.",
           "inactiveCleanUp": "Limpiar espacios de trabajo inactivos",
-          "inactive": "Eliminar espacios de trabajo inactivos",
           "automationRuns": "Eliminar espacios de trabajo de automatizaciones terminadas",
           "automationRunsDescription": "Espacios de trabajo que creó una ejecución de automatización, una vez terminada la ejecución.",
           "orchestrationWorkers": "Eliminar espacios de trabajo de trabajadores de orquestación liberados",
@@ -25328,7 +25392,9 @@
       "openSwitcherAria": "Abrir detalles de Antigravity y selector de cuentas",
       "lastReadAgo": "Última lectura {{time}}",
       "notReadYet": "Aún sin leer",
-      "notReadYetHint": "Se actualiza cuando esta cuenta está activa"
+      "notReadYetHint": "Se actualiza cuando esta cuenta está activa",
+      "gateway": "Puerta de enlace configurada",
+      "gatewayOption": "Tu puerta de enlace de Antigravity configurada"
     },
     "claude": {
       "added": "Cuenta agregada. Selecciónala para usarla en el próximo Claude que inicies.",

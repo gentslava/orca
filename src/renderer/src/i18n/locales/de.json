@@ -1591,7 +1591,8 @@
         "modified": "Geändert",
         "conflicts": "Konflikte"
       },
-      "conflict": "{{binding}} steht in Konflikt mit {{titles}}."
+      "conflict": "{{binding}} steht in Konflikt mit {{titles}}.",
+      "dashboardOff": "Dashboard ist aus"
     },
     "ssh": {
       "status": {
@@ -6809,7 +6810,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "Anbieter der Nutzungsanalyse: {{value0}}",
-          "c79f073d4c": "Nutzungsanalyse",
           "a58aba506f": "Erstellte PRs",
           "1c96f433e2": "Arbeitszeit der Agenten",
           "9dbec9e675": "Gestartete Agenten",
@@ -6822,25 +6822,7 @@
           "trackingSince": "Erfassung seit {{value0}}"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "Anbieter",
-          "70f36452d4": "Cache-Anteil",
-          "327603fe8b": "Aktive Tage",
-          "0eaf937335": "Geschätzte Kosten",
-          "3887b94ce5": "Token insgesamt",
-          "2d13e57f72": "OpenCode aktivieren",
-          "2f1ee2878b": "Codex aktivieren",
-          "0ea0cae435": "Claude aktivieren",
-          "6c00c46815": "Einen Anbieter aktivieren, um lokale Agentenprotokolle zu durchsuchen und eine gemeinsame Token-Übersicht zu erstellen.",
-          "49405ccc8d": "Token-Erfassung starten",
-          "ca6bc5fded": "Aktualisieren",
-          "e06d1baf5c": "Nutzungsübersicht aktualisieren",
-          "c760c481c5": "Nutzungsübersicht",
-          "55c910f4f1": "- einige Modellpreise sind nicht verfügbar",
-          "enableMuse": "Muse aktivieren",
-          "noLocalUsageYet": "Bisher wurde keine lokale Nutzung von Claude, Codex, OpenCode oder Muse gefunden. Die Übersicht wird gefüllt, sobald die nächste Agentensitzung Token-Protokolle schreibt.",
-          "providersEnabledWithData": "{{enabled}} aktiviert - {{withData}} mit Daten",
-          "sessionCount_one": "{{formatted}} Sitzung",
-          "sessionCount_other": "{{formatted}} Sitzungen"
+          "3887b94ce5": "Token insgesamt"
         },
         "share": {
           "card": {
@@ -9591,9 +9573,6 @@
           "515baa0f5c": "Bildschirmaufnahme"
         },
         "ExperimentalPane": {
-          "a20d5ea365": "Die Hervorhebung eines Bereichs bleibt nach einem Terminal-Signalton oder dem Abschluss eines Agenten bis zur nächsten Interaktion mit diesem Bereich sichtbar. Experimentell, während das Signal abgestimmt wird.",
-          "ec897e8d89": "Terminal-Hervorhebung",
-          "88b7613afb": "Dauerhafte Bereichshervorhebung bei Terminal-Signaltönen und beim Abschluss von Agentenaufgaben.",
           "agentHibernation": {
             "copy": "Stoppt inaktive Agenten-Terminals im Hintergrund nach der festgelegten Inaktivitätsdauer und setzt unterstützte Sitzungen beim erneuten Öffnen fort. Der Agenten-Ruhezustand bewahrt die Startoptionen von Agenten, die durch Orca gestartet wurden. Manuell gestartete Agenten werden möglicherweise mit den aktuellen Orca-Standardeinstellungen fortgesetzt. Experimentell, während das Sicherheitsmodell abgestimmt wird.",
             "description": "Stoppt inaktive Agenten-Terminals im Hintergrund nach der festgelegten Inaktivitätsdauer und setzt unterstützte Sitzungen beim erneuten Öffnen fort.",
@@ -10280,10 +10259,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "Repository-Farbe {{value0}} verwenden",
           "useRepoIcon": "Repository-Symbol {{value0}} verwenden",
-          "fde066a63b": "PNG-Uploads dürfen höchstens 256 KB groß sein.",
+          "fde066a63b": "PNG, JPEG, SVG, WebP, GIF, BMP, ICO oder AVIF. Bis zu 10 MB und 32 Megapixel.",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "PNG hochladen",
+          "381b4844fd": "Bild hochladen",
           "7da623abcc": "Wird standardmäßig verwendet – GitHub stellt immer eines bereit, auch wenn kein eigenes Bild vom Eigentümer festgelegt wurde.",
           "c490787d24": "Emoji",
           "b2d7fd2116": "Symbol",
@@ -10870,7 +10849,9 @@
           "bb4ac88514": "Schriftstärke",
           "5ae74b7796": "Terminaltypografie",
           "a157b95a08": "Schriftfamilie",
-          "kitty_import": "Aus Kitty importieren"
+          "kitty_import": "Aus Kitty importieren",
+          "a14a427ae4": "Stärke der Trennlinie zwischen Bereichen.",
+          "835aad4f9d": "Trennlinienstärke"
         },
         "TerminalAdvancedTypographyControls": {
           "0e0d1ee15a": "Unabhängig von der Schriftstärke anpassen. Einige Schriftarten ordnen mehrere Werte demselben Schriftschnitt zu. Falls Fettschrift unverändert aussieht, die Schriftstärke verringern oder eine andere Schriftart auswählen.",
@@ -11005,7 +10986,12 @@
           "44a006ab99": "Dunkles Design",
           "deleted_imported_theme": "„{{value0}}“ gelöscht",
           "undo": "Rückgängig",
-          "match_dark_mode_theme_description": "Terminal-Design des dunklen Modus auch im hellen Modus verwenden."
+          "5e0c24b5c8": "Legt die Trennlinie zwischen Bereichen im hellen Modus fest.",
+          "cbe56a0f79": "Legt die Trennlinie zwischen Bereichen im dunklen Modus fest.",
+          "match_dark_mode_description": "Terminal-Design und Trennlinienfarbe des dunklen Modus auch im hellen Modus verwenden.",
+          "match_dark_mode_theme_description": "Terminal-Design des dunklen Modus auch im hellen Modus verwenden.",
+          "43afde3df7": "Trennlinienfarbe im hellen Modus",
+          "3a05b51211": "Trennlinienfarbe im dunklen Modus"
         },
         "TerminalWindowSection": {
           "1705318506": "ANSI-Farbe Magenta",
@@ -11769,17 +11755,6 @@
         "experimental": {
           "search": {
             "0d24759f14": "experimentell",
-            "7b79081695": "ungelesen",
-            "f10d307468": "Abschluss",
-            "5f067ba0f9": "Agent",
-            "7695fd30e9": "Benachrichtigung",
-            "8facf10138": "Glocke",
-            "edc49480a1": "Bereich",
-            "268e99d957": "Hervorhebung",
-            "01567f19ca": "Aufmerksamkeit",
-            "9bb3bd5098": "Terminal",
-            "11877246fc": "Dauerhafte Bereichshervorhebung bei Terminal-Signaltönen und beim Abschluss von Agentenaufgaben.",
-            "9e4ddf776d": "Terminal-Hervorhebung",
             "agentHibernation": {
               "agent": "Agent",
               "agents": "Agenten",
@@ -12873,7 +12848,15 @@
             "651c993c32": "Schriftfamilie",
             "64f6b4fdf6": "Fokus folgt der Maus",
             "kitty_import": "Aus Kitty importieren",
-            "kitty_import_description": "Einmaliger Import unterstützter Einstellungen aus kitty.conf."
+            "kitty_import_description": "Einmaliger Import unterstützter Einstellungen aus kitty.conf.",
+            "781f49d942": "Trennlinie",
+            "77d9f9cd55": "Legt die Trennlinie zwischen Bereichen im hellen Modus fest.",
+            "9c32726f47": "Legt die Trennlinie zwischen Bereichen im dunklen Modus fest.",
+            "f637a7dee9": "Stärke",
+            "e58d4040d0": "Stärke der Trennlinie zwischen Bereichen.",
+            "9ae234eae2": "Trennlinienstärke",
+            "88f3d1cec0": "Trennlinienfarbe im dunklen Modus",
+            "18a9f63aff": "Trennlinienfarbe im hellen Modus"
           },
           "windows": {
             "search": {
@@ -14909,7 +14892,6 @@
           "noOtherAccess": "Kein weiterer Zugriff",
           "replacesShortcut": "{{value0}} ({{value1}}) ersetzt dein Tastenkürzel für {{value2}}.",
           "updatesKeepApproval": "Updates fragen nur bei neuem Zugriff erneut",
-          "fullAccessUpdates": "Updates können den Code ohne Nachfrage ändern",
           "editsFileTypes": "Öffnet und bearbeitet {{value0}}-Dateien in Orca. Es kann die geöffneten Dateien lesen.",
           "install": "Installieren und aktivieren",
           "keepOff": "Ausgeschaltet lassen",
@@ -16890,7 +16872,6 @@
           "githubAvatar": "GitHub-Avatar",
           "websiteIcon": "Website-Symbol",
           "fetchIcon": "Abrufen",
-          "uploadTooLarge": "Über 256 KB",
           "options": "Optionen"
         }
       },
@@ -17003,7 +16984,8 @@
           "16a9f0446a": "Keine Ghostty-Einstellungen zum Importieren gefunden",
           "ad19e5c916": "Wird importiert…",
           "906c4373fe": "Einstellungen",
-          "moreTerminalOptions": "Weitere Terminaloptionen für Schriftart, Cursor und Farbpalette unter <settings>Einstellungen → Terminal</settings>"
+          "moreTerminalOptions": "Weitere Terminaloptionen für Schriftart, Cursor und Farbpalette unter <settings>Einstellungen → Terminal</settings>",
+          "8ca01945f2": "Trennlinien"
         },
         "use": {
           "onboarding": {
@@ -22365,7 +22347,8 @@
         "loading": "Bild wird geladen…",
         "loadFailed": "{{name}} konnte nicht geladen werden",
         "closedImageChanged": "Die Vorschau wurde geschlossen, weil sich ein Bild geändert hat. Eine Miniatur öffnen, um den aktuellen Satz zu erfassen.",
-        "closedChatChanged": "Die Vorschau wurde geschlossen, weil sich der Chat geändert hat. Eine Miniatur öffnen, um den aktuellen Satz zu erfassen."
+        "closedChatChanged": "Die Vorschau wurde geschlossen, weil sich der Chat geändert hat. Eine Miniatur öffnen, um den aktuellen Satz zu erfassen.",
+        "annotateUnavailable": "Dieses Bild ist nicht mehr auf dem Bildschirm. Schließe die Vorschau und öffne sie erneut, um es zu kommentieren."
       },
       "goalControl": {
         "settingsRejected": "Codex konnte das ausgewählte Modell und den Denkaufwand nicht anwenden. Diese Zieländerung wurde nicht gesendet. Die Auswahl prüfen und erneut versuchen.",
@@ -22551,10 +22534,13 @@
       "settings": "Chat-Einstellungen",
       "textAttachmentPreview": {
         "copiedContents": "Kopierter Inhalt",
-        "textAttachment": "Textanhang",
-        "byteSize": "{{size}} Bytes",
         "copyContents": "Inhalt kopieren",
         "saveFile": "Datei speichern",
+        "tooLargeToCopy": "Zu groß zum Kopieren",
+        "moreActions": "Weitere Aktionen",
+        "openInOrcaBrowser": "Im Orca-Browser öffnen",
+        "openInSystemBrowser": "Im System-Browser öffnen",
+        "openInEditor": "Im Editor öffnen",
         "copyTooLarge": "Diese Datei ist zu groß zum Kopieren. Speichere sie stattdessen.",
         "exportError": "Anhang konnte nicht exportiert werden. Versuche es erneut.",
         "unreadableReply": "Antwort zum Anhang ist nicht lesbar. Versuche es erneut.",
@@ -22948,7 +22934,10 @@
         "gcloudProject": "Projekt {{project}}",
         "otherWaysMenu": "Andere Anmeldemöglichkeiten…",
         "useGcloudLogin": "Deine gcloud-Anmeldung verwenden",
-        "otherWaysLabel": "Andere Anmeldemöglichkeiten"
+        "otherWaysLabel": "Andere Anmeldemöglichkeiten",
+        "useGateway": "Konfiguriertes Gateway verwenden",
+        "gatewayFound": "Für Antigravity auf diesem Host konfiguriert",
+        "askGateway": "Stattdessen das konfigurierte Antigravity-Gateway verwenden?"
       },
       "pairedServerAsk": {
         "always": "{{server}} immer zulassen",
@@ -23232,6 +23221,64 @@
         "cancelled": "Antwort abgebrochen",
         "replyingToYouLabel": "Antwort auf deine Nachricht",
         "replyingToYouName": "Antwort auf <name>deine Nachricht</name>"
+      },
+      "notes": {
+        "add": "Hinzufügen",
+        "addNote": "Notiz hinzufügen",
+        "annotate": "Kommentieren",
+        "annotateUnavailable": "Auf diesem Bild können keine Notizen gezeichnet werden.",
+        "atTime": "bei {{time}}",
+        "clear": "Leeren",
+        "close": "Schließen",
+        "closeEditor": "Editor schließen",
+        "copied": "Als PNG kopiert",
+        "copy": "Bild kopieren",
+        "discard": "Verwerfen",
+        "discardNew": "Notiz {{number}} verwerfen",
+        "done": "Fertig",
+        "download": "Herunterladen",
+        "editNote": "Notiz {{number}} bearbeiten: {{text}}",
+        "emptyBox": "Ziehen, um einen Bereich zu markieren",
+        "emptyPin": "Klicken, um eine Stelle zu markieren",
+        "fit": "Einpassen",
+        "frameLimit": "Höchstens 8 Videobilder pro Nachricht. Schließe zuerst, um diese Notizen hinzuzufügen, oder füge die Notiz zu einem Zeitpunkt hinzu, der schon Notizen hat.",
+        "hide": "Notizen ausblenden",
+        "hint": "Klicken für eine Markierung, ziehen für einen Rahmen",
+        "imageIndex": "{{index}} / {{total}}",
+        "keepEditing": "Weiter bearbeiten",
+        "markLabel": "Notiz {{number}}: {{text}}",
+        "markUnadded": "Notiz {{number}}, noch nicht hinzugefügt",
+        "mediaLabel": "Medium. Klicke, um eine Stelle zu markieren, oder ziehe, um einen Bereich zu umrahmen; Eingabe markiert die Mitte.",
+        "newNote": "Neue Notiz",
+        "notAdded": "Notiz {{number}} ist noch nicht hinzugefügt.",
+        "notSaved": "Deine Änderung an Notiz {{number}} ist nicht gespeichert.",
+        "noteNumber": "Notiz {{number}}",
+        "placeholder": "Notiz hinzufügen",
+        "remove": "Entfernen",
+        "removeNote": "Notiz {{number}} entfernen",
+        "removed_one": "{{count}} entfernt",
+        "removed_other": "{{count}} entfernt",
+        "save": "Speichern",
+        "showNotes_one": "Notizen anzeigen ({{count}})",
+        "showNotes_other": "Notizen anzeigen ({{count}})",
+        "stepBlocked": "Schließe oder leere die Notizen, um zwischen Bildern zu wechseln",
+        "title": "Notizen",
+        "undo": "Rückgängig",
+        "zoom": "Zoom",
+        "zoomIn": "Vergrößern",
+        "zoomOut": "Verkleinern",
+        "annotateTooLarge": "Dieses Bild ist zu groß, um Notizen darauf zu zeichnen (über 33 Megapixel).",
+        "imageNotReady": "Das Bild ist noch nicht bereit.",
+        "closeNoMessageBox": "Kein Nachrichtenfeld.",
+        "closeNoImages": "Chat nimmt keine Bilder an.",
+        "closeEditingQueued": "Beende zuerst die Bearbeitung.",
+        "closeGoal": "Ein Ziel nimmt keine Bilder an.",
+        "closeCommand": "Befehl im Nachrichtenfeld.",
+        "closeFailed": "Bild nicht hinzugefügt.",
+        "closeTooLarge": "Zu groß für Notizen.",
+        "goneNotAdded": "Die Notizen zu {{name}} wurden nicht hinzugefügt.",
+        "closeAdds": "Wird beim Schließen zu deiner Nachricht hinzugefügt",
+        "closeAndAdd": "Schließen und Notizen zur Nachricht hinzufügen"
       }
     },
     "tab": {
@@ -24007,16 +24054,13 @@
         "previewFailed": "Es konnte nicht geprüft werden, auf welche Arbeitsbereiche diese Änderung zutrifft.",
         "pinFailed": "{{name}} konnte nicht behalten werden.",
         "rules": {
-          "branchNote": "Gemergte Branches werden mit ihrem Arbeitsbereich gelöscht. Nicht gemergte Branches bleiben erhalten.",
           "recommended": "Empfohlen",
           "inactiveDescription": "Seit {{count}} Tagen keine Aktivität.",
           "advancedDescription": "Arbeitsbereiche von Automatisierungen und Orchestrierungs-Workern",
           "inactiveFor": "Inaktiv seit",
           "days": "Tag(en)",
           "then": "Dann",
-          "archiveDescription": "„Archivieren“ gibt Speicherplatz frei und behält den Arbeitsbereich in der Seitenleiste.",
           "deleteDescription": "„Löschen“ entfernt den Arbeitsbereich und seinen Ordner.",
-          "archive": "Archivieren",
           "delete": "Löschen",
           "matchesCount": "Trifft derzeit auf {{count}} Arbeitsbereiche zu",
           "hideMatches": "Ausblenden",
@@ -24026,7 +24070,6 @@
           "unchanged": "Unveränderte Arbeitsbereiche löschen",
           "unchangedDescription": "Keine Commits über den Standard-Branch hinaus und keine Bearbeitungen.",
           "inactiveCleanUp": "Inaktive Arbeitsbereiche bereinigen",
-          "inactive": "Inaktive Arbeitsbereiche löschen",
           "automationRuns": "Abgeschlossene Automatisierungs-Arbeitsbereiche löschen",
           "automationRunsDescription": "Löscht nach Abschluss eines Automatisierungslaufs die von ihm erstellten Arbeitsbereiche.",
           "orchestrationWorkers": "Arbeitsbereiche freigegebener Orchestrierungs-Worker löschen",
@@ -25820,7 +25863,9 @@
       "openSwitcherAria": "Antigravity-Details und Kontowechsler öffnen",
       "lastReadAgo": "Zuletzt gelesen {{time}}",
       "notReadYet": "Noch nicht gelesen",
-      "notReadYetHint": "Wird aktualisiert, wenn dieses Konto aktiv ist"
+      "notReadYetHint": "Wird aktualisiert, wenn dieses Konto aktiv ist",
+      "gateway": "Konfiguriertes Gateway",
+      "gatewayOption": "Dein konfiguriertes Antigravity-Gateway"
     },
     "claude": {
       "added": "Konto hinzugefügt. Das Konto auswählen, um es beim nächsten Start von Claude zu verwenden.",
