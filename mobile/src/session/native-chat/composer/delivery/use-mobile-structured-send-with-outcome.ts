@@ -1,4 +1,6 @@
 import { agentSessionInteractionCommand } from '../../../../../../src/shared/agent-session/options/permissions/agent-session-interaction-mode'
+import type { StructuredAgentSessionHostSupport } from '../../agent-session/mobile-structured-agent-session-host-support'
+import { useHostUpdateToast } from '../../../../host-update-notice/HostUpdateNotice'
 import { selectAgentSessionCurrentRequests } from '../../../../../../src/shared/agent-session/requests/agent-session-current-requests'
 import { useCallback } from 'react'
 import { runningStructuredAgentSessionTurnId } from '../../../../../../src/shared/agent-session/view/structured-agent-session-live-turn'
@@ -27,6 +29,7 @@ import type {
   MobileNativeChatSendOutcome
 } from './mobile-native-chat-send'
 import { dispatchMobileStructuredCommand } from '../commands/mobile-structured-composer-command'
+import type { MobileStructuredGoalCommands } from '../../input/tasks/use-mobile-structured-thread-goal'
 import type { MobileNativeChatSendErrorReporter } from './use-mobile-native-chat-send-error'
 import { sendMobileStructuredAgentSessionMessage } from '../../agent-session/mobile-structured-agent-session-send'
 import type { MobileStructuredSends } from './use-mobile-structured-sends'
@@ -50,6 +53,7 @@ export function useMobileStructuredSendWithOutcome(args: {
   sessionId: string | null
   enabled: boolean
   queueCapable: boolean
+  steerCapable?: boolean
   queueFollowUps: boolean
   commandsWait: boolean
   stateRef: { readonly current: StructuredAgentSessionState }
@@ -73,15 +77,17 @@ export function useMobileStructuredSendWithOutcome(args: {
     | 'compactInstructions'
     | 'changeThreadGoal'
     | 'openMcpPanel'
-  >
+  > &
+    Pick<MobileStructuredGoalCommands, 'setGoalObjective'>
   sessionCommands?: readonly AgentSessionSlashCommand[]
   onSendError: MobileNativeChatSendErrorReporter
   // Older hosts accept neither per-chat model nor effort.
   /** The chat's own model and effort each send carries; absent for an older host, which takes neither. */
   sendSelection?: () => Pick<StructuredAgentSessionSendControl, 'options' | 'selection'>
   sendOptions?: () => Readonly<Record<string, string>> | undefined
+  isModelWritePending?: () => boolean
   // An older host refuses a send body carrying `skills`; there the `$name` text stands alone.
-  takesSkills?: boolean
+  hostSupport?: Pick<StructuredAgentSessionHostSupport, 'sendSkills' | 'sendsWithoutFence'> | null
 }): (
   text: string,
   images?: string[],
@@ -101,9 +107,11 @@ export function useMobileStructuredSendWithOutcome(args: {
     enabled,
     onClearSent,
     reject,
+    isModelWritePending,
     holdUnconfirmed,
     onSendError,
     queueCapable,
+    steerCapable = false,
     queueFollowUps,
     queueSendsNext,
     sendOptions,
@@ -113,8 +121,12 @@ export function useMobileStructuredSendWithOutcome(args: {
     sessionId,
     stateRef,
     stopping,
-    takesSkills
+    hostSupport
   } = args
+  const takesSkills = hostSupport?.sendSkills === true
+  const fenceless = hostSupport?.sendsWithoutFence === true
+  // A refusal only a newer Orca fixes names the chat's computer.
+  const hostUpdate = useHostUpdateToast().message
   return useCallback(
     async (
       text: string,
@@ -125,17 +137,18 @@ export function useMobileStructuredSendWithOutcome(args: {
       intent?: MobileNativeChatSendIntent
     ): Promise<MobileNativeChatSendOutcome> => {
       const currentFence = stateRef.current.fence
-      if (!client || !sessionId || !enabled || currentFence === null) {
+      if (!client || !sessionId || !enabled || (currentFence === null && !fenceless)) {
         onSendError('Message not sent (disconnected)')
         return 'rejected'
       }
       const timeoutMs = timeoutForDeadline(deadline)
-      if (timeoutMs === null) {
+      if (timeoutMs === null || (attachments === undefined && (images?.length ?? 0) > 0)) {
         onSendError('Message not sent')
         return 'rejected'
       }
-      if (attachments === undefined && images !== undefined && images.length > 0) {
-        onSendError('Message not sent')
+      const immediate = intent?.delivery === 'immediate'
+      if (immediate && queueCapable && !steerCapable) {
+        onSendError('Update Orca on this host to answer while the agent works.')
         return 'rejected'
       }
       const captured = sendSelection?.() ?? { options: sendOptions?.() }
@@ -152,53 +165,62 @@ export function useMobileStructuredSendWithOutcome(args: {
         )
         return 'rejected'
       }
-      if (objective !== null && controller.changeThreadGoal) {
-        return (await controller.changeThreadGoal({ kind: 'set', objective }))
-          ? 'accepted'
-          : 'rejected'
+      if (objective !== null && controller.setGoalObjective) {
+        const goalOutcome = await controller.setGoalObjective(objective)
+        if (goalOutcome === 'goalsDisabled') {
+          intent?.onGoalsDisabled?.()
+        }
+        return goalOutcome === 'accepted' ? 'accepted' : 'rejected'
       }
       const messageText = objective === null ? text : `/goal ${objective}`
       const pickedModeSkill =
         agentSessionInteractionCommand(agent ?? '', messageText) !== null &&
         pickedSkills?.some((skill) => messageText.trimEnd() === `/${skill.name}`)
-      const commandOutcome = pickedModeSkill
-        ? null
-        : await dispatchMobileStructuredCommand({
-            text: messageText,
-            hasAttachments,
-            client,
-            sessionId,
-            fence: currentFence,
-            pending: commandPending,
-            controller: { agent: agent ?? undefined, ...controller, sessionCommands },
-            agentName: agent ? (tuiAgentDisplayName(agent) ?? agent) : undefined,
-            holds: () => {
-              const state = stateRef.current
-              const turnId = runningStructuredAgentSessionTurnId(state)
-              const tasks = structuredSessionBackgroundTasksView(state.backgroundTasks, turnId)
-              return {
-                working: mobileStructuredAgentSessionWorking(state) || queueSendsNext,
-                prompt: Boolean(
-                  actionableStructuredApproval(state) || actionableStructuredQuestion(state)
+      // A command needs the chat's fence; without one (its host away) the words go as a message.
+      const commandOutcome =
+        pickedModeSkill || intent?.message || currentFence === null
+          ? null
+          : await dispatchMobileStructuredCommand({
+              text: messageText,
+              hasAttachments,
+              client,
+              sessionId,
+              fence: currentFence,
+              pending: commandPending,
+              controller: { agent: agent ?? undefined, ...controller, sessionCommands },
+              agentName: agent ? (tuiAgentDisplayName(agent) ?? agent) : undefined,
+              holds: () => {
+                const state = stateRef.current
+                const turnId = runningStructuredAgentSessionTurnId(state)
+                const tasks = structuredSessionBackgroundTasksView(state.backgroundTasks, turnId)
+                return {
+                  working: mobileStructuredAgentSessionWorking(state) || queueSendsNext,
+                  prompt: Boolean(
+                    actionableStructuredApproval(state) || actionableStructuredQuestion(state)
+                  ),
+                  background: tasks.show || tasks.isMonitoring,
+                  backgroundTasksRunning: tasks.isMonitoring,
+                  sending: sendsOut.sending()
+                }
+              },
+              startFailures: () => agentSessionVisibleFailureFacts(stateRef.current.items),
+              waitsInLine: (command) =>
+                command === 'compact' &&
+                commandsWait &&
+                !pendingPromptsAllUnanswerableHere(
+                  selectAgentSessionCurrentRequests(stateRef.current)
                 ),
-                background: tasks.show || tasks.isMonitoring,
-                backgroundTasksRunning: tasks.isMonitoring,
-                sending: sendsOut.sending()
-              }
-            },
-            startFailures: () => agentSessionVisibleFailureFacts(stateRef.current.items),
-            waitsInLine: (command) =>
-              command === 'compact' &&
-              commandsWait &&
-              !pendingPromptsAllUnanswerableHere(
-                selectAgentSessionCurrentRequests(stateRef.current)
-              ),
-            onError: onSendError,
-            onClearSent,
-            timeoutMs
-          })
+              onError: onSendError,
+              onClearSent,
+              timeoutMs,
+              hostUpdate
+            })
       if (commandOutcome !== null) {
         return commandOutcome
+      }
+      if (isModelWritePending?.()) {
+        onSendError('Message not sent (model selection is still updating)')
+        return 'rejected'
       }
       const imageAttachments: StructuredAgentSessionAttachment[] = []
       const files: { path: string }[] = []
@@ -239,12 +261,15 @@ export function useMobileStructuredSendWithOutcome(args: {
       const outcome = await sendsOut.trackSend(sendMobileStructuredAgentSessionMessage)({
         client,
         sessionId,
-        expectedRuntimeFence: currentFence,
+        // As the desktop's: a shared agent's host takes every send with no fence.
+        expectedRuntimeFence: fenceless ? null : currentFence,
         text: wireText,
         attachments: imageAttachments,
+        ...(immediate && steerCapable ? { steer: true as const } : {}),
         skills,
         // Resolved from the chat as it is now: a hold-menu choice made mid-turn may land after it.
-        ...(mobileStructuredSendQueues(queueCapable, queueFollowUps, stateRef.current, {
+        ...(!immediate &&
+        mobileStructuredSendQueues(queueCapable, queueFollowUps, stateRef.current, {
           alternate: intent?.alternate,
           isWorking: mobileStructuredAgentSessionWorking(stateRef.current) || queueSendsNext,
           stopping
@@ -258,7 +283,8 @@ export function useMobileStructuredSendWithOutcome(args: {
         deadline,
         clientMessageId: send.clientMessageId,
         onAccepted: (cursor) => acknowledge(send.clientMessageId, cursor),
-        onError: onSendError
+        onError: onSendError,
+        hostUpdate
       })
       if (outcome === 'rejected' || outcome === 'queued') {
         reject(send.clientMessageId)
@@ -277,11 +303,14 @@ export function useMobileStructuredSendWithOutcome(args: {
       commandsWait,
       controller,
       enabled,
+      hostUpdate,
       onClearSent,
       reject,
+      isModelWritePending,
       holdUnconfirmed,
       onSendError,
       queueCapable,
+      steerCapable,
       queueFollowUps,
       queueSendsNext,
       sendOptions,
@@ -291,7 +320,8 @@ export function useMobileStructuredSendWithOutcome(args: {
       sessionId,
       stateRef,
       stopping,
-      takesSkills
+      takesSkills,
+      fenceless
     ]
   )
 }
