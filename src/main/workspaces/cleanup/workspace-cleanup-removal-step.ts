@@ -1,6 +1,6 @@
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import { getEffectiveHooks } from '../../workspace-hooks/hooks'
+import { getEffectiveHooksAsync } from '../../workspace-hooks/hooks'
 import {
   evaluateWorkspaceCleanup,
   keepFolderWorkspaceSiblings,
@@ -24,6 +24,7 @@ import {
 } from './workspace-cleanup-paired-folder-children'
 import { readWorkspaceCleanupTerminalActivity } from './workspace-cleanup-terminal-activity'
 import { keptRunOutcome } from './workspace-cleanup-run-summary'
+import { createWorkspaceCleanupDiscardGuard } from './workspace-cleanup-discard-guard'
 import {
   createBotUsageLimitHoldChecker,
   type BotUsageLimitHoldChecker
@@ -51,8 +52,8 @@ async function decideWorkspaceCleanup(
   // An unattended run never runs repo scripts nobody approved, and never skips the teardown they do.
   // The checkout's own orca.yaml can add one the repo root lacks.
   if (
-    getEffectiveHooks(workspace.repo)?.scripts.archive ||
-    getEffectiveHooks(workspace.repo, workspace.ref.path)?.scripts.archive
+    (await getEffectiveHooksAsync(workspace.repo))?.scripts.archive ||
+    (await getEffectiveHooksAsync(workspace.repo, workspace.ref.path))?.scripts.archive
   ) {
     return { action: 'keep', cause: 'archive-script', reason }
   }
@@ -268,7 +269,31 @@ export async function removeWorkspacesForCleanup<TRef>(args: {
         workspace: entry.workspace,
         recheck: entry.evaluation,
         readAutomationIndex,
-        signal
+        signal,
+        verifyDiscard: createWorkspaceCleanupDiscardGuard({
+          workspace: entry.workspace,
+          now: args.now,
+          signal,
+          readCurrent: () =>
+            collectWorkspaceCleanupWorkspaces({
+              store,
+              runtime,
+              globalRules: args.globalRules(),
+              now: args.now(),
+              reviewNow: args.now,
+              worktreeId: workspace.ref.worktreeId,
+              withFolderSiblings: true,
+              readPairedFolderChildren: () => readPairedFolderChildren(runtime),
+              readAutomationIndex,
+              signal
+            }),
+          decide: (current) =>
+            decideWorkspaceCleanups(runtime, current, args.now(), {
+              store,
+              signal,
+              usageLimitChecker
+            })
+        })
       })
       results.push({ ref, reason, outcome })
     }

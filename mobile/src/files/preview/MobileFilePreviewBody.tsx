@@ -2,6 +2,7 @@ import { MobileFileMediaPreview } from '../media/MobileFileMediaPreview'
 import type { MobileFilePreviewRpcSender } from './mobile-file-preview-operations'
 import { Alert, Text, View } from 'react-native'
 import { CircleAlert, FileText } from 'lucide-react-native'
+import type { MobileFilePreviewSource } from './mobile-file-preview-request'
 import type { useMobileFileExplorerShare } from '../explorer/use-mobile-file-explorer-share'
 import type { MobileFilePreviewResult } from './mobile-file-preview-response'
 import { MobileFileMarkdownPreview } from '../markdown/MobileFileMarkdownPreview'
@@ -24,9 +25,14 @@ import { useCallback } from 'react'
 import { useWorkspaceRouteHandoff } from '../../navigation/workspace-route-handoff'
 import { useMobileMarkdownFileLinkOpener } from '../markdown/use-mobile-markdown-file-link-opener'
 import type { MobileFilePreviewRouteParams } from './mobile-file-preview-route'
+import {
+  refreshTerminalArtifactSourceAfterGrantFailure,
+  type MobileTerminalArtifactPreviewSource
+} from '../terminal-artifacts/mobile-terminal-artifact-grant-refresh'
 
 type Props = {
   preview: MobileFilePreviewResult
+  source: MobileFilePreviewSource | null
   sharing: ReturnType<typeof useMobileFileExplorerShare>
   shareDisabled: boolean
   client?: MobileFilePreviewRpcSender | null
@@ -45,6 +51,7 @@ type Props = {
   linkParams: MobileFilePreviewRouteParams | null
   /** Null where the only retry is a re-dial this document cannot make. */
   onRetry: (() => void) | null
+  onTerminalArtifactSourceRefreshed?: (source: MobileTerminalArtifactPreviewSource) => void
 }
 
 export function MobileFilePreviewBody({ preview, linkParams, ...options }: Props) {
@@ -63,12 +70,19 @@ export function MobileFilePreviewBody({ preview, linkParams, ...options }: Props
     pushPreviewRoute: router.push,
     onOpenFailed: onOpenFileFailed
   })
+  const source = options.source
   const shareFile =
-    options.sharing && options.worktreeId && !options.shareDisabled
+    options.sharing &&
+    source &&
+    (source.source === 'worktree' || options.sharing.canShareGrantedFiles) &&
+    !options.shareDisabled
       ? () =>
           options.sharing?.share(
             { name: options.title, relativePath: options.relativePath },
-            () => {}
+            () => {},
+            source.source === 'terminalArtifact'
+              ? { absolutePath: source.absolutePath, grantId: source.grantId }
+              : undefined
           )
       : null
   if (options.sharing?.sharing) {
@@ -133,11 +147,28 @@ export function MobileFilePreviewBody({ preview, linkParams, ...options }: Props
     )
   }
   if (preview.kind === 'media') {
+    const activeClient = options.client ?? null
     return (
       <MobileFileMediaPreview
         media={preview.media}
-        client={options.client ?? null}
+        client={activeClient}
         title={options.title}
+        refreshTerminalArtifactSource={
+          activeClient
+            ? async (source, refusal) => {
+                const refreshed = await refreshTerminalArtifactSourceAfterGrantFailure(
+                  activeClient,
+                  source,
+                  refusal,
+                  { refreshGrant: true }
+                )
+                if (refreshed) {
+                  options.onTerminalArtifactSourceRefreshed?.(refreshed)
+                }
+                return refreshed
+              }
+            : undefined
+        }
       />
     )
   }

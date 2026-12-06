@@ -1,7 +1,10 @@
 import { useMemo } from 'react'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { i18n } from '../../../../i18n/i18n'
-import { agentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
+import {
+  agentSessionFailureFact,
+  providerDiagnostic
+} from '../../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../../../shared/agent-session/failures/agent-session-failure-words'
 import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import { NativeChatNoticeRow } from './NativeChatNoticeRow'
@@ -18,6 +21,10 @@ import {
   agentAccountSwitchText,
   type AgentAccountSwitchNotice
 } from '../../../../../../shared/native-chat/transcript/notices/agent-account-switch-notice'
+import {
+  AGENT_PERMISSION_NEXT_MESSAGE_FRAME_KIND,
+  agentPermissionNextMessageText
+} from '../../../../../../shared/native-chat/transcript/notices/agent-permission-next-message-notice'
 
 export const codexFailures = defineFixture({
   width: 440,
@@ -202,6 +209,31 @@ export const accountNotMoved = defineFixture({
   )
 })
 
+// A Claude chat where Full access was picked during a running reply that can't take it live.
+export const permissionNextMessage = defineFixture({
+  width: 600,
+  render: () => {
+    const notice = { mode: 'full-access' as const, agent: 'claude' }
+    const head = JSON.stringify(notice)
+    const block: NativeChatTextBlock = {
+      type: 'text',
+      text: agentPermissionNextMessageText(notice),
+      tone: 'notice',
+      presentation: AGENT_SESSION_TURN_NOTICE_PRESENTATION,
+      providerFrame: {
+        provider: 'orca',
+        kind: AGENT_PERMISSION_NEXT_MESSAGE_FRAME_KIND,
+        payload: { head, byteLength: head.length, digest: 'synthetic', truncated: false }
+      }
+    }
+    return (
+      <div className="native-chat-appearance bg-chat-pane p-4">
+        <NativeChatNoticeRow block={block} agentName="Claude" />
+      </div>
+    )
+  }
+})
+
 function OutdatedAgyNotice({
   phase = 'idle',
   updated = false
@@ -261,4 +293,35 @@ export const antigravityOutdatedFailed = defineFixture({
 export const antigravityOutdatedUpdated = defineFixture({
   width: 600,
   render: () => <OutdatedAgyNotice updated />
+})
+
+// The row a flagged Claude request ends its turn with when switching models is off.
+const claudeFlaggedRequest: NativeChatTextBlock = {
+  type: 'text',
+  tone: 'error',
+  ...agentSessionFailureWords(
+    agentSessionFailureFact('flaggedRequestNotSwitched', {
+      detail: providerDiagnostic(
+        "API Error: Claude Opus 5.5's safeguards flagged this message. Request ID: req_fixture",
+        'log'
+      )
+    }),
+    { agentName: 'Claude', provider: 'claude', surface: 'row' }
+  )
+}
+
+export const claudeFlaggedRequestStopped = defineFixture({
+  width: 600,
+  render: () => (
+    <div className="bg-chat-pane p-4">
+      <NativeChatNoticeRow agentName="Claude" block={claudeFlaggedRequest} />
+    </div>
+  )
+})
+
+export const claudeFlaggedRequestStoppedRussian = defineFixture({
+  ...claudeFlaggedRequestStopped,
+  interact: async () => {
+    await i18n.changeLanguage('ru')
+  }
 })

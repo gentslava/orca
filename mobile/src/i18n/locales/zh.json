@@ -658,11 +658,10 @@
       "applying": "正在应用…",
       "onAttach": "聊天连接后生效",
       "heldPickRefused": "{{picked}} 在此聊天中不可用，已保留 {{kept}}",
-      "searchModels": "搜索模型",
-      "noModelsMatch": "没有与“{{query}}”匹配的模型",
       "permissionsLabel": "权限，{{value}}",
       "settingsLocked": "本轮结束后将解锁模型设置",
-      "workingAnnouncement": "智能体正在工作。本轮结束后将解锁模型设置",
+      "searchModels": "搜索模型",
+      "noModelsMatch": "没有与“{{query}}”匹配的模型",
       "title": "聊天选项"
     },
     "sessionOptionRows": {
@@ -799,7 +798,15 @@
       "workedFor": "工作了 {{value0}}",
       "working": "处理中…",
       "workingFor": "已工作 {{value0}}",
-      "compacting": "正在压缩上下文…"
+      "compacting": "正在压缩上下文…",
+      "rateLimitedRetryingInAttempts": "已达到速率限制 · {{duration}}后重试 ({{attempt}}/{{maxAttempts}})",
+      "rateLimitedRetryingIn": "已达到速率限制 · {{duration}}后重试",
+      "rateLimitedRetryingAttempts": "已达到速率限制 · 正在重试 ({{attempt}}/{{maxAttempts}})",
+      "rateLimitedRetrying": "已达到速率限制 · 正在重试",
+      "serverBusyRetryingInAttempts": "服务器繁忙 · {{duration}}后重试 ({{attempt}}/{{maxAttempts}})",
+      "serverBusyRetryingIn": "服务器繁忙 · {{duration}}后重试",
+      "serverBusyRetryingAttempts": "服务器繁忙 · 正在重试 ({{attempt}}/{{maxAttempts}})",
+      "serverBusyRetrying": "服务器繁忙 · 正在重试"
     },
     "usageLimit": {
       "reached": "{{agent}} 已达到使用上限",
@@ -2514,6 +2521,10 @@
       "minutes": "{{minutes}} 分钟",
       "prsCreated": "已创建 PR"
     },
+    "tabBar": {
+      "usage": "用量",
+      "automations": "自动化"
+    },
     "tabs": {
       "automations": "自动化",
       "feed": "动态",
@@ -2760,7 +2771,6 @@
       "prMrLink": "PR/MR链接",
       "project": "项目",
       "recent": "最近",
-      "recentProjectOrderDescription": "最近的工作区活动",
       "searchProjects": "搜索项目",
       "searchProjectsPlaceholder": "搜索项目…",
       "selectedCount": "{{count}} / {{total}}",
@@ -2804,18 +2814,18 @@
     "identity": {
       "hostNotFound": "未找到主机"
     },
+    "workspaceRenameSheet": {
+      "title": "重命名工作区",
+      "emptyUsesBranch": "留空以使用分支名称",
+      "emptyUsesFolder": "留空以使用文件夹名称",
+      "failed": "无法重命名工作区。{{reason}}"
+    },
     "serverOwnPairing": {
       "updateDesktop": "请更新 {{desktop}} 上的 Orca，以保持 {{server}} 可连接",
       "failed": "无法连接 {{server}}。请在 {{desktop}} 唤醒时重试",
       "thisServer": "此服务器",
       "keepReachable": "保持 {{server}} 可连接",
       "evenWhenAsleep": "即使 {{desktop}} 休眠"
-    },
-    "workspaceRenameSheet": {
-      "title": "重命名工作区",
-      "emptyUsesBranch": "留空以使用分支名称",
-      "emptyUsesFolder": "留空以使用文件夹名称",
-      "failed": "无法重命名工作区。{{reason}}"
     }
   },
   "navigation": {

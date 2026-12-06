@@ -1,4 +1,5 @@
 import type { ExecutionHostId } from '../execution-host/execution-host'
+import type { WorkspaceCleanupScheduleStatus } from './workspace-cleanup-schedule'
 import type {
   WorkspaceCleanupEvaluation,
   WorkspaceCleanupKeepCause,
@@ -52,6 +53,9 @@ export type WorkspaceCleanupRunRow = WorkspaceCleanupWorkspaceRef &
     keptOnRecheck?: true
     /** The unmerged branch Git kept after the checkout was removed. */
     branchKept?: string
+    /** Commit retained by a recovery ref when a detached checkout was discarded. */
+
+    branchHeadKept?: string
     /** Last measured checkout size; absent when Orca never measured it. */
     sizeBytes?: number
     /** Plain-words failure for 'failed' rows. */
@@ -78,6 +82,8 @@ export type WorkspaceCleanupReport = {
   /** Newest first, at most WORKSPACE_CLEANUP_REPORT_RUN_LIMIT. */
   runs: WorkspaceCleanupRun[]
   running: boolean
+  currentRunId?: string
+  automaticSchedule?: WorkspaceCleanupScheduleStatus
   /** Null when no rule is on, so no scheduled run would do anything. */
   nextRunAt: number | null
 }

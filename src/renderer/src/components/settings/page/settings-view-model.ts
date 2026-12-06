@@ -25,6 +25,7 @@ export function useSettingsNavigationActions(
     | 'generalSubPage'
     | 'setGeneralSubPage'
     | 'setMcpServerSubPage'
+    | 'setProjectSubPage'
     | 'activeSectionId'
     | 'setActiveSectionId'
     | 'settingsProjectList'
@@ -42,6 +43,7 @@ export function useSettingsNavigationActions(
     setHighlightedSettingsTarget,
     setGeneralSubPage,
     setMcpServerSubPage,
+    setProjectSubPage,
     setActiveSectionId,
     settingsNavigationTarget,
     settingsProjectList,
@@ -104,6 +106,7 @@ export function useSettingsNavigationActions(
       setHighlightedSettingsTarget(null)
       setGeneralSubPage(null)
       setMcpServerSubPage(null)
+      setProjectSubPage(null)
       releaseNativeAccounts()
       if (checkout) {
         setSettingsProjectHostSelection(checkout.selectionKey, checkout.hostId, checkout.setupId)
@@ -124,6 +127,7 @@ export function useSettingsNavigationActions(
       setSettingsProjectHostSelection,
       setGeneralSubPage,
       setMcpServerSubPage,
+      setProjectSubPage,
       setHighlightedSettingsTarget,
       setSettingsSearchQuery,
       settingsSearchQuery
@@ -247,18 +251,12 @@ export function buildSettingsViewModel(
     navigation.neededSectionIds.has(sectionId)
   const isFocusedShortcutsPane =
     model.activeSectionId === 'shortcuts' && model.settingsSearchQuery.trim() === ''
-  const isFocusedSetupGuidePane =
-    model.activeSectionId === 'setup-guide' && model.settingsSearchQuery.trim() === ''
-  // Why no query check: search still shows only the active section.
-  const isWidePluginsPane = model.activeSectionId === 'plugins'
 
   return {
     generalNavGroups,
     repoNavSections,
     isSectionMounted,
-    isFocusedShortcutsPane,
-    isFocusedSetupGuidePane,
-    isWidePluginsPane
+    isFocusedShortcutsPane
   }
 }
 
