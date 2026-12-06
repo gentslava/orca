@@ -1,4 +1,5 @@
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { BOT_REQUEST_UNREAD_NOTE_PAIRED } from '../../../../../bots/bot-request-pending-view'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -10,9 +11,13 @@ import {
 } from '../../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { RuntimeRpcResponse } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { PeerMailSender } from '../../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
-import { botChat, DANA_ASKER, DANA_OPENER, runningTurnReads } from './sending-bot-turn.test-fixture'
+import {
+  botChat,
+  DANA_ASKER,
+  DANA_OPENER,
+  receiveBotHomeMail
+} from './sending-bot-turn.test-fixture'
 import { turnActsForOwner } from '../../../../../bots/bot-request-asker'
-import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { OrcaRuntimeService } from '../../../../orca-runtime'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
@@ -23,6 +28,7 @@ import type { RpcContext } from '../../../core'
 import { ORCHESTRATION_METHODS } from '../orchestration'
 import { ORCHESTRATION_REPLY_METHOD } from '../messaging/reply-method'
 import { notifyPeerMailQueued } from '../../../../orchestration/federation/peer-mail/peer-mail-waiters'
+import { inProcessSessionLinks } from '../../../../orchestration/session-links/worker/session-link-worker.test-fixture'
 import { structuredMailMessage } from '../../../../orchestration/mailbox/structured-mail/structured-mail-source'
 import { OrcaRuntimeRpcServer } from '../../../server/runtime-rpc'
 import { STATUS_METHODS } from '../../host-management/status'
@@ -108,6 +114,7 @@ describe('agent mail between paired Orca servers', () => {
     )
     vi.spyOn(runtime, 'getTerminalPaneKey').mockImplementation((handle) => panes[handle] ?? null)
     runtime.setOrchestrationDb(db)
+    inProcessSessionLinks(db)
     return {
       db,
       runtime,
@@ -209,41 +216,21 @@ describe('agent mail between paired Orca servers', () => {
 
   /** `sending`: a bot on A whose chat's running turn opened with this message. */
   function receivingBotHome(held = false, sending?: { opener: unknown }): string[] {
-    const sessionId = CHAT_ON_B.slice('orca_session_id:'.length)
-    const { bot, record } = botChat('Docs', sessionId)
-    const senderId = CHAT_ON_A.slice('orca_session_id:'.length)
-    const sender = botChat('Scout', senderId)
-    const notes: string[] = []
-    const host = {
-      deps: {
-        store: {
-          getConversation: (id: string) =>
-            id === sessionId ? record : sending && id === senderId ? sender.record : null,
-          listConversations: () => [record]
-        }
-      },
-      journalReads: runningTurnReads(sending?.opener),
-      conversation: async () => ({
-        journal: { queuedMessages: { failureHolds: async () => held } }
-      }),
-      captureAgentStartDestination: async (id: string) => id,
-      appendAgentStart: async (_destination: string, line: { body: { text: string } }) => {
-        notes.push(line.body.text)
-      }
-    }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture implements the native host calls Home admission and journal notes use.
-    setStructuredAgentSessionHost(host as unknown as StructuredAgentSessionHost)
-    vi.spyOn(b.runtime.bots, 'list').mockReturnValue([bot])
-    vi.spyOn(b.runtime.bots, 'enabled').mockReturnValue(true)
-    vi.spyOn(b.runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
-    vi.spyOn(b.runtime, 'publishStructuredAgentSessionTab').mockResolvedValue()
-    vi.spyOn(b.runtime, 'notifyMessageArrived').mockImplementation(() => {})
+    const sender = botChat('Scout', CHAT_ON_A.slice('orca_session_id:'.length))
+    const notes = receiveBotHomeMail(
+      b.runtime,
+      botChat('Docs', CHAT_ON_B.slice('orca_session_id:'.length)),
+      { held, opener: sending?.opener, others: sending ? [sender.record] : [] }
+    )
     if (sending) {
       vi.spyOn(a.runtime.bots, 'list').mockReturnValue([sender.bot])
       vi.spyOn(a.runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
     }
     return notes
   }
+
+  /** The sender's receipt from the last botAsksAcross. */
+  let lastReceipt: unknown = null
 
   async function botAsksAcross(opener: unknown, to = 'bot:Docs') {
     receivingBotHome(false, { opener })
@@ -259,7 +246,7 @@ describe('agent mail between paired Orca servers', () => {
         paneKey: null
       }
     }
-    await send.handler(
+    lastReceipt = await send.handler(
       { from: CHAT_ON_A, on: 'devB', to, subject: 'Review it', type: 'question' },
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
       context as unknown as RpcContext
@@ -330,6 +317,11 @@ describe('agent mail between paired Orca servers', () => {
     await vi.waitFor(() =>
       expect(mailFor(a, CHAT_ON_A)).toMatchObject([{ body: 'Looks good.', to_handle: CHAT_ON_A }])
     )
+  })
+
+  it("receipts a question to another computer's bot as delivered, not read", async () => {
+    await botAsksAcross(DANA_OPENER)
+    expect(JSON.stringify(lastReceipt)).toContain(BOT_REQUEST_UNREAD_NOTE_PAIRED)
   })
 
   it.each(['bot:Docs', CHAT_ON_B, CHAT_ON_B.slice('orca_session_id:'.length)])(
