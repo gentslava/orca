@@ -201,6 +201,7 @@ export function conversationCommandPlan(params: {
   envelope: AgentSessionMutationEnvelope
   instructions?: string
   delivery?: 'queue-if-active'
+  idle?: true
   priorRecord: () => AgentSessionConversationCommandResult | null
 }): MutationPlan<ConversationCommandAcceptance> {
   const clientMessageId = params.envelope.clientOperationId
@@ -214,10 +215,9 @@ export function conversationCommandPlan(params: {
     run: async (ctx) => {
       const sent = await performSend(ctx, {
         clientMessageId,
-        origin: 'client',
-        source: USER_MESSAGE_SOURCE,
+        ...(params.idle ? { origin: 'host' } : { origin: 'client', source: USER_MESSAGE_SOURCE }),
         payloadFingerprint: params.envelope.payloadFingerprint,
-        body: structuredAgentSessionCompactBody(params.instructions)
+        body: structuredAgentSessionCompactBody(params.instructions, params.idle)
       })
       return sent.ok ? { ok: true, value: { clientMessageId } } : sent
     },
