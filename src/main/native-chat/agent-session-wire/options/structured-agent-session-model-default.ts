@@ -43,14 +43,13 @@ export async function resetStructuredAgentSessionModel(
   hasProviderChild: boolean
 ): Promise<TurnOutcome<AgentSessionOptionResult>> {
   const record = deps.store.getRecord(ctx.sessionId)
-  const configured = record ? await configuredDefaultModel(deps, record) : undefined
   // A provider thread may keep its own model, so only a chat with none launches on the default.
   const unstarted =
-    !configured &&
     !hasProviderChild &&
     record?.providerHandleChain.length === 0 &&
     (await ctx.journal.reads.savedContent()) === 'empty'
-  if (!record || (!configured && !unstarted)) {
+  const configured = record && !unstarted ? await configuredDefaultModel(deps, record) : undefined
+  if (!record || (!unstarted && !configured)) {
     return {
       ok: false,
       refusal: refuse(

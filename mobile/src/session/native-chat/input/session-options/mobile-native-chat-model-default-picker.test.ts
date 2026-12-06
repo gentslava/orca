@@ -114,7 +114,7 @@ describe('MobileNativeChatSessionOptionPickers', () => {
 
   const rowByText = (text: string) => {
     const label = findAllByHostType(findByHostType(renderer!.root, 'BottomDrawer'), 'Text').find(
-      (node) => node.props.children === text
+      (node) => node.children.includes(text)
     )
     if (!label) {
       throw new Error(`No row labeled ${text}`)
@@ -164,8 +164,8 @@ describe('MobileNativeChatSessionOptionPickers', () => {
     await act(async () => rowByText('Default').props.onPress())
     expect(resetOption).toHaveBeenCalledExactlyOnceWith('model')
     expect(
-      findAllByHostType(renderer!.root, 'Text').some(
-        (node) => node.props.children === 'Default model not reported'
+      findAllByHostType(renderer!.root, 'Text').some((node) =>
+        node.children.includes('Default model not reported')
       )
     ).toBe(true)
   })

@@ -1,3 +1,4 @@
+import type { MobileNativeChatContext } from '../composer/commands/MobileNativeChatContextUsage'
 import type { MobileNativeChatSessionOptionsController } from './session-options/use-mobile-native-chat-session-options'
 
 export type MobileNativeChatPickerPresentation = { page: string | null; refocus: boolean }
@@ -11,6 +12,8 @@ export type MobileNativeChatSessionOptionPickersProps = {
 }
 
 export type PresentationProps = {
+  title?: string
+  context?: MobileNativeChatContext
   presentation: MobileNativeChatPickerPresentation | null
   onNavigate: (page: string | null) => void
   onDrawerOpen: (page: string) => void
