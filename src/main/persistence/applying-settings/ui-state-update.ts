@@ -1,4 +1,6 @@
 import { normalizeGitGraphFilters } from '../../../shared/git/history/git-graph-filters'
+import { normalizePersonalProjectOrder } from '../../../shared/personal-project-order'
+import { normalizeConversationPreferences } from '../../../shared/conversation-navigation-preferences'
 import { normalizeExplorerDisplayRootByWorktree } from '../../../shared/file-listing/file-explorer-display-root'
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
 import { getDefaultUIState } from '../../../shared/orca-profiles/constants'
@@ -135,6 +137,12 @@ export function updatePersistedUI(
     sortBy: durableUpdates.sortBy
       ? normalizeSortBy(durableUpdates.sortBy)
       : normalizeSortBy(operations.state.ui?.sortBy),
+    personalProjectOrder: normalizePersonalProjectOrder(
+      durableUpdates.personalProjectOrder ?? currentUI.personalProjectOrder
+    ),
+    conversationPreferences: normalizeConversationPreferences(
+      durableUpdates.conversationPreferences ?? currentUI.conversationPreferences
+    ),
     projectOrderBy: sanitizedUpdates.projectOrderBy
       ? normalizeProjectOrderBy(sanitizedUpdates.projectOrderBy)
       : normalizeProjectOrderBy(operations.state.ui?.projectOrderBy),
@@ -202,6 +210,10 @@ export function updatePersistedUI(
       sanitizedUpdates.agentsVisibleHostIds !== undefined
         ? normalizeVisibleExecutionHostIds(sanitizedUpdates.agentsVisibleHostIds)
         : normalizeVisibleExecutionHostIds(operations.state.ui?.agentsVisibleHostIds),
+    botsVisibleHostIds:
+      sanitizedUpdates.botsVisibleHostIds !== undefined
+        ? normalizeVisibleExecutionHostIds(sanitizedUpdates.botsVisibleHostIds)
+        : normalizeVisibleExecutionHostIds(operations.state.ui?.botsVisibleHostIds),
     workspaceHostOrder:
       sanitizedUpdates.workspaceHostOrder !== undefined
         ? normalizeExecutionHostOrder(sanitizedUpdates.workspaceHostOrder)

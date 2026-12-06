@@ -5,6 +5,9 @@ import { useThemedStyles } from '../theme/themed-styles'
 import type { MobileSessionController } from './use-mobile-session-controller'
 import { MobileSessionContentRow } from './MobileSessionContentRow'
 import { MobileSessionHeader } from './MobileSessionHeader'
+import { useMobileChatHandoff } from './native-chat/history/use-mobile-chat-handoff'
+import { AgentHistoryHandoffDrawer } from '../agent-history/AgentHistoryHandoffSheet'
+import { AgentHistoryHandoffNotice } from '../agent-history/AgentHistoryNotices'
 import { MobileSessionSheets } from './MobileSessionSheets'
 import { MobileWorkerAutoCloseStrip } from './tabs/MobileWorkerAutoCloseStrip'
 import { BotChatOpenContext, BotItemOpenContext, BotPanelOpenContext } from '../bots/bot-item-open'
@@ -14,13 +17,17 @@ import { MobileSessionSidebar } from './tabs/MobileSessionSidebar'
 import { MobileSessionSidebarStage } from './tabs/MobileSessionSidebarStage'
 import { useMobileSessionSidebar } from './tabs/use-mobile-session-sidebar'
 import { SidebarPageDragContext } from './tabs/sidebar-page-drag'
-import { useMobileSessionTabSummaryChannel } from './tabs/use-mobile-session-tab-summaries'
+import {
+  MobileSessionTabSummariesContext,
+  useMobileSessionTabSummaryChannel
+} from './tabs/use-mobile-session-tab-summaries'
 import { useSessionRouteRequest } from './use-session-route-request'
 
 export function MobileSessionSurface({ controller }: { controller: MobileSessionController }) {
   const styles = useThemedStyles(stylesSheet)
   const { setMobileSessionRootRef } = controller
   const layout = useResponsiveLayout()
+  const handoff = useMobileChatHandoff(controller)
   const { itemsOnPhone, openBotPanel, openNativeSession, worktreeId, sessionTabs } = controller
   const { switchSessionTab, activeSessionTabId, routeBot } = controller
   const homeChatId = routeBot?.bot.chatSessionId
@@ -92,18 +99,22 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
         <View style={styles.kavInner}>
           <MobileSessionHeader
             controller={controller}
-            homeChatId={homeChatId ?? null}
             summaries={summaries}
             sidebar={sidebar}
             connectionIssue={connectionIssue}
+            handoff={handoff}
           />
+          <AgentHistoryHandoffNotice notice={handoff.notice} onDismiss={handoff.dismissNotice} />
           <MobileWorkerAutoCloseStrip controller={controller} />
           {/* A chat's item chips open the item's page in the bot panel. */}
           <BotItemOpenContext.Provider value={openItem}>
             <BotChatOpenContext.Provider value={openChat}>
               <BotPanelOpenContext.Provider value={panelOpener}>
                 <SidebarPageDragContext.Provider value={sidebar.pageDrag}>
-                  <MobileSessionContentRow controller={controller} />
+                  {/* Split pane headings read their agent marks from the bar's summaries. */}
+                  <MobileSessionTabSummariesContext.Provider value={summaries}>
+                    <MobileSessionContentRow controller={controller} />
+                  </MobileSessionTabSummariesContext.Provider>
                 </SidebarPageDragContext.Provider>
               </BotPanelOpenContext.Provider>
             </BotChatOpenContext.Provider>
@@ -111,6 +122,7 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
         </View>
       </MobileSessionSidebarStage>
       <MobileSessionSheets controller={controller} />
+      {handoff.drawer ? <AgentHistoryHandoffDrawer {...handoff.drawer} /> : null}
     </View>
   )
 }
