@@ -3,293 +3,292 @@ import type {
   AgentSessionFailureCopyId,
   AgentSessionFailureCopyValues
 } from '../../../../../src/shared/agent-session/failures/agent-session-failure-copy'
-import { translate } from '../../../i18n/mobile-i18n'
+import type { Translate } from '../../../i18n/mobile-i18n'
 
-export const START_FAILURE_COPY = {
-  savedConversationMissing: (values) =>
-    translate(
-      'session.failure.savedConversationMissing',
-      "{{agent}} couldn't find this chat's saved conversation.",
-      values
-    ),
-  theAgent: (values) => translate('session.failure.theAgent', 'The agent', values),
-  providerStartFailed: (values) =>
-    translate(
-      'session.failure.providerStartFailed',
-      '{{agent}} stopped before it finished starting.',
-      values
-    ),
-  runCommandAgain: (values) =>
-    translate('session.failure.runCommandAgain', 'Run /{{command}} again.', values),
-  sendToTryAgain: (values) =>
-    translate('session.failure.sendToTryAgain', 'Send your message to try again.', values),
-  sendAgainToTryOnceMore: (values) =>
-    translate(
-      'session.failure.sendAgainToTryOnceMore',
-      'Send your message again to try once more.',
-      values
-    ),
-  couldNotStart: (values) =>
-    translate('session.failure.couldNotStart', "{{agent}} couldn't start.", values),
-  couldNotRestart: (values) =>
-    translate('session.failure.couldNotRestart', "{{agent}} couldn't restart.", values),
-  cliTooOld: (values) =>
-    translate(
-      'session.failure.cliTooOld',
-      '{{agent}} {{installedVersion}} is too old for chats. Update to {{minimumVersion}} or newer.',
-      values
-    ),
-  startTimedOut: (values) =>
-    translate(
-      'session.failure.startTimedOut',
-      '{{agent}} took too long to start (no response to {{method}} after {{seconds}}s).',
-      values
-    ),
-  startTimedOutKeepsHappening: (values) =>
-    translate(
-      'session.failure.startTimedOutKeepsHappening',
-      'If this keeps happening, the computer running this chat may be overloaded.',
-      values
-    ),
-  argumentsUnsupportedOption: (values) =>
-    translate(
-      'session.failure.argumentsUnsupportedOption',
-      'Saved Arguments contain an unsupported option ({{option}}).',
-      values
-    ),
-  argumentsMissingValue: (values) =>
-    translate(
-      'session.failure.argumentsMissingValue',
-      'Saved Arguments need a value for {{option}}.',
-      values
-    ),
-  argumentsMultipleValues: (values) =>
-    translate(
-      'session.failure.argumentsMultipleValues',
-      'Saved Arguments give {{option}} more than one value.',
-      values
-    ),
-  argumentsPositionalPrompt: (values) =>
-    translate(
-      'session.failure.argumentsPositionalPrompt',
-      'Saved Arguments include a prompt.',
-      values
-    ),
-  editSavedArguments: (values) =>
-    translate(
-      'session.failure.editSavedArguments',
-      'Edit them in Settings > Agents > Arguments.',
-      values
-    ),
-  terminalAgentHoldsChat: (values) =>
-    translate(
-      'session.failure.terminalAgentHoldsChat',
-      'This chat is still open in a terminal agent.',
-      values
-    ),
-  quitTerminalAgent: (values) =>
-    translate(
-      'session.failure.quitTerminalAgent',
-      'Quit that agent to continue the chat here.',
-      values
-    ),
-  startNewChat: (values) =>
-    translate('session.failure.startNewChat', 'Start a new chat to continue.', values),
-  notSignedIn: (values) =>
-    translate('session.failure.notSignedIn', '{{agent}} is not signed in.', values),
-  claudeSystemNotSignedIn: (values) =>
-    translate(
-      'session.failure.claudeSystemNotSignedIn',
-      "Claude isn't signed in. Run `{{loginCommand}}`, or choose an account in Claude Accounts settings.",
-      values
-    ),
-  claudeManagedNotSignedIn: (values) =>
-    translate(
-      'session.failure.claudeManagedNotSignedIn',
-      "This Claude account isn't signed in. Sign in again in Claude Accounts settings.",
-      values
-    ),
-  codexSystemNotSignedIn: (values) =>
-    translate(
-      'session.failure.codexSystemNotSignedIn',
-      "Codex isn't signed in. Run `{{loginCommand}}`.",
-      values
-    ),
-  codexManagedNotSignedIn: (values) =>
-    translate(
-      'session.failure.codexManagedNotSignedIn',
-      "This Codex account isn't signed in. Sign in again in Codex Accounts settings.",
-      values
-    ),
-  antigravityNotSignedIn: (values) =>
-    translate(
-      'session.failure.antigravityNotSignedIn',
-      "Antigravity isn't signed in. Sign in under Settings → Accounts → Antigravity. Then send your message again.",
-      values
-    ),
-  antigravitySystemNotSignedIn: (values) =>
-    translate(
-      'session.failure.antigravitySystemNotSignedIn',
-      "Antigravity isn't signed in. Sign in by running `agy` on the computer running this chat, then send your message again.",
-      values
-    ),
-  agentCommandNotSignedIn: (values) =>
-    translate(
-      'session.failure.agentCommandNotSignedIn',
-      'Sign in to {{agent}} with `{{loginCommand}}` on the computer running this chat.',
-      values
-    ),
-  interactiveAgentNotSignedIn: (values) =>
-    translate(
-      'session.failure.interactiveAgentNotSignedIn',
-      'Sign in to {{agent}} by running `{{loginCommand}}` and using `{{slashCommand}}` on the computer running this chat.',
-      values
-    ),
-  agentNotSignedIn: (values) =>
-    translate('session.failure.agentNotSignedIn', 'Sign in to {{agent}}.', values),
-  cliMissing: (values) =>
-    translate(
-      'session.failure.cliMissing',
-      "{{agent}} wasn't found on the computer running this chat. Install it, or check its Command in Settings → Agents.",
-      values
-    ),
-  cliMissingInWslDistro: (values) =>
-    translate(
-      'session.failure.cliMissingInWslDistro',
-      "{{agent}} isn't installed in the WSL distro {{distro}}. Install it inside {{distro}}, or check its Command in Settings → Agents.",
-      values
-    ),
-  signInFirst: (values) => translate('session.failure.signInFirst', 'Sign in first.', values),
-  signInThenRunCommand: (values) =>
-    translate(
-      'session.failure.signInThenRunCommand',
-      'Sign in, then run /{{command}} again.',
-      values
-    ),
-  signInThenSend: (values) =>
-    translate('session.failure.signInThenSend', 'Sign in, then send your message again.', values),
-  thenSendAgain: (values) =>
-    translate('session.failure.thenSendAgain', 'Then send your message again.', values),
-  historyTooLarge: (values) =>
-    translate(
-      'session.failure.historyTooLarge',
-      "This conversation's history is too large to restore here.",
-      values
-    ),
-  managedAccountEnvOverride: (values) =>
-    translate(
-      'session.failure.managedAccountEnvOverride',
-      'This Claude launch sets its own Anthropic sign-in variables. Remove them to use a managed Claude account.',
-      values
-    ),
-  accountSwitchInProgress: (values) =>
-    translate(
-      'session.failure.accountSwitchInProgress',
-      "{{agent}}'s setup is changing on this host. Try again after it finishes.",
-      values
-    ),
-  managedAccountUnsupported: (values) =>
-    translate(
-      'session.failure.managedAccountUnsupported',
-      'While a Claude account is added in WSL, Claude chats need a Windows Claude account.',
-      values
-    ),
-  launchFolderMissing: (values) =>
-    translate(
-      'session.failure.launchFolderMissing',
-      'The folder this chat ran in no longer exists. Restore it to continue this chat.',
-      values
-    ),
-  historyInOtherAccount: (values) =>
-    translate(
-      'session.failure.historyInOtherAccount',
-      "This chat's history is in another Claude account. Switch back to that account to continue it.",
-      values
-    ),
-  claudeAccountFolderMissing: (values) =>
-    translate(
-      'session.failure.claudeAccountFolderMissing',
-      "The selected Claude account's folder is missing. Sign in to it again or choose another account.",
-      values
-    ),
-  claudeAccountSetupFailed: (values) =>
-    translate(
-      'session.failure.claudeAccountSetupFailed',
-      'The selected Claude account could not be set up. Try again or choose another account.',
-      values
-    ),
-  agentCommandNotRunnable: (values) =>
-    translate(
-      'session.failure.agentCommandNotRunnable',
-      "{{agent}}'s Command in Settings → Agents must be a program path or name Orca can find, with no arguments or variables. Change it or reset it.",
-      values
-    ),
-  agentCommandFailed: (values) =>
-    translate(
-      'session.failure.agentCommandFailed',
-      "{{agent}}'s Command in Settings → Agents didn't start {{agent}}: {{detail}}. Change it or reset it.",
-      values
-    ),
-  runtimeNotInstalled: (values) =>
-    translate(
-      'session.failure.runtimeNotInstalled',
-      "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",
-      values
-    ),
-  fullAccessAsRoot: (values) =>
-    translate(
-      'session.failure.fullAccessAsRoot',
-      "{{agent}} won't use Full access while it runs as root. Choose another permission for {{agent}} in Settings → Agents for the computer running this chat, then start a new chat.",
-      values
-    ),
-  botToolsNeedStatusHooks: (values) =>
-    translate(
-      'session.failure.botToolsNeedStatusHooks',
-      AGENT_SESSION_FAILURE_COPY.botToolsNeedStatusHooks,
-      values
-    ),
-  botToolsGatewayOutdated: (values) =>
-    translate(
-      'session.failure.botToolsGatewayOutdated',
-      AGENT_SESSION_FAILURE_COPY.botToolsGatewayOutdated,
-      values
-    ),
-  launchPreparationFailed: (values) =>
-    translate(
-      'session.failure.launchPreparationFailed',
-      "Orca couldn't prepare {{agent}} to start on the computer running this chat.",
-      values
-    ),
-  conversationOpenElsewhere: (values) =>
-    translate(
-      'session.failure.conversationOpenElsewhere',
-      'Codex is still holding this conversation open. Try again in a moment, or close other Codex terminals.',
-      values
-    ),
-  conversationOpenInTerminal: (values) =>
-    translate(
-      'session.failure.conversationOpenInTerminal',
-      '{{agent}} is already running this conversation in another terminal. Quit {{agent}} there or close that terminal to continue here.',
-      values
-    ),
-  chooseClaudeAccount: (values) =>
-    translate(
-      'session.failure.chooseClaudeAccount',
-      'Choose or add one in Claude Accounts settings.',
-      values
-    ),
-  chooseClaudeAccountThenRunCommand: (values) =>
-    translate(
-      'session.failure.chooseClaudeAccountThenRunCommand',
-      'Choose or add one in Claude Accounts settings, then run /{{command}} again.',
-      values
-    ),
-  chooseClaudeAccountThenSend: (values) =>
-    translate(
-      'session.failure.chooseClaudeAccountThenSend',
-      'Choose or add one in Claude Accounts settings, then send your message again.',
-      values
-    )
-} satisfies Partial<
-  Record<AgentSessionFailureCopyId, (values: AgentSessionFailureCopyValues) => string>
->
+export function startFailureCopy(t: Translate) {
+  return {
+    savedConversationMissing: (values) =>
+      t(
+        'session.failure.savedConversationMissing',
+        AGENT_SESSION_FAILURE_COPY.savedConversationMissing,
+        values
+      ),
+    theAgent: (values) => t('session.failure.theAgent', AGENT_SESSION_FAILURE_COPY.theAgent, values),
+    claudeBackgroundSessionOwned: () =>
+      t(
+        'session.failure.claudeBackgroundSessionOwned',
+        AGENT_SESSION_FAILURE_COPY.claudeBackgroundSessionOwned
+      ),
+    providerStartFailed: (values) =>
+      t(
+        'session.failure.providerStartFailed',
+        AGENT_SESSION_FAILURE_COPY.providerStartFailed,
+        values
+      ),
+    runCommandAgain: (values) =>
+      t('session.failure.runCommandAgain', AGENT_SESSION_FAILURE_COPY.runCommandAgain, values),
+    sendToTryAgain: (values) =>
+      t('session.failure.sendToTryAgain', AGENT_SESSION_FAILURE_COPY.sendToTryAgain, values),
+    sendAgainToTryOnceMore: (values) =>
+      t(
+        'session.failure.sendAgainToTryOnceMore',
+        AGENT_SESSION_FAILURE_COPY.sendAgainToTryOnceMore,
+        values
+      ),
+    couldNotStart: (values) =>
+      t('session.failure.couldNotStart', AGENT_SESSION_FAILURE_COPY.couldNotStart, values),
+    couldNotRestart: (values) =>
+      t('session.failure.couldNotRestart', AGENT_SESSION_FAILURE_COPY.couldNotRestart, values),
+    cliTooOld: (values) =>
+      t(
+        'session.failure.cliTooOld',
+        '{{agent}} {{installedVersion}} is too old for chats. Update to {{minimumVersion}} or newer.',
+        values
+      ),
+    startTimedOut: (values) =>
+      t('session.failure.startTimedOut', AGENT_SESSION_FAILURE_COPY.startTimedOut, values),
+    startTimedOutKeepsHappening: (values) =>
+      t(
+        'session.failure.startTimedOutKeepsHappening',
+        AGENT_SESSION_FAILURE_COPY.startTimedOutKeepsHappening,
+        values
+      ),
+    argumentsUnsupportedOption: (values) =>
+      t(
+        'session.failure.argumentsUnsupportedOption',
+        AGENT_SESSION_FAILURE_COPY.argumentsUnsupportedOption,
+        values
+      ),
+    argumentsMissingValue: (values) =>
+      t(
+        'session.failure.argumentsMissingValue',
+        AGENT_SESSION_FAILURE_COPY.argumentsMissingValue,
+        values
+      ),
+    argumentsMultipleValues: (values) =>
+      t(
+        'session.failure.argumentsMultipleValues',
+        AGENT_SESSION_FAILURE_COPY.argumentsMultipleValues,
+        values
+      ),
+    argumentsPositionalPrompt: (values) =>
+      t(
+        'session.failure.argumentsPositionalPrompt',
+        AGENT_SESSION_FAILURE_COPY.argumentsPositionalPrompt,
+        values
+      ),
+    editSavedArguments: (values) =>
+      t(
+        'session.failure.editSavedArguments',
+        AGENT_SESSION_FAILURE_COPY.editSavedArguments,
+        values
+      ),
+    terminalAgentHoldsChat: (values) =>
+      t(
+        'session.failure.terminalAgentHoldsChat',
+        'This chat is still open in a terminal agent.',
+        values
+      ),
+    quitTerminalAgent: (values) =>
+      t('session.failure.quitTerminalAgent', 'Quit that agent to continue the chat here.', values),
+    startNewChat: (values) =>
+      t('session.failure.startNewChat', 'Start a new chat to continue.', values),
+    notSignedIn: (values) =>
+      t('session.failure.notSignedIn', AGENT_SESSION_FAILURE_COPY.notSignedIn, values),
+    claudeSystemNotSignedIn: (values) =>
+      t(
+        'session.failure.claudeSystemNotSignedIn',
+        AGENT_SESSION_FAILURE_COPY.claudeSystemNotSignedIn,
+        values
+      ),
+    claudeManagedNotSignedIn: (values) =>
+      t(
+        'session.failure.claudeManagedNotSignedIn',
+        AGENT_SESSION_FAILURE_COPY.claudeManagedNotSignedIn,
+        values
+      ),
+    codexSystemNotSignedIn: (values) =>
+      t(
+        'session.failure.codexSystemNotSignedIn',
+        AGENT_SESSION_FAILURE_COPY.codexSystemNotSignedIn,
+        values
+      ),
+    codexManagedNotSignedIn: (values) =>
+      t(
+        'session.failure.codexManagedNotSignedIn',
+        AGENT_SESSION_FAILURE_COPY.codexManagedNotSignedIn,
+        values
+      ),
+    antigravityNotSignedIn: (values) =>
+      t(
+        'session.failure.antigravityNotSignedIn',
+        AGENT_SESSION_FAILURE_COPY.antigravityNotSignedIn,
+        values
+      ),
+    antigravitySystemNotSignedIn: (values) =>
+      t(
+        'session.failure.antigravitySystemNotSignedIn',
+        AGENT_SESSION_FAILURE_COPY.antigravitySystemNotSignedIn,
+        values
+      ),
+    agentCommandNotSignedIn: (values) =>
+      t(
+        'session.failure.agentCommandNotSignedIn',
+        AGENT_SESSION_FAILURE_COPY.agentCommandNotSignedIn,
+        values
+      ),
+    interactiveAgentNotSignedIn: (values) =>
+      t(
+        'session.failure.interactiveAgentNotSignedIn',
+        AGENT_SESSION_FAILURE_COPY.interactiveAgentNotSignedIn,
+        values
+      ),
+    agentNotSignedIn: (values) =>
+      t('session.failure.agentNotSignedIn', AGENT_SESSION_FAILURE_COPY.agentNotSignedIn, values),
+    cliMissing: (values) =>
+      t('session.failure.cliMissing', AGENT_SESSION_FAILURE_COPY.cliMissing, values),
+    cliMissingInWslDistro: (values) =>
+      t(
+        'session.failure.cliMissingInWslDistro',
+        AGENT_SESSION_FAILURE_COPY.cliMissingInWslDistro,
+        values
+      ),
+    signInFirst: (values) =>
+      t('session.failure.signInFirst', AGENT_SESSION_FAILURE_COPY.signInFirst, values),
+    signInThenRunCommand: (values) =>
+      t(
+        'session.failure.signInThenRunCommand',
+        AGENT_SESSION_FAILURE_COPY.signInThenRunCommand,
+        values
+      ),
+    signInThenSend: (values) =>
+      t('session.failure.signInThenSend', AGENT_SESSION_FAILURE_COPY.signInThenSend, values),
+    thenSendAgain: (values) =>
+      t('session.failure.thenSendAgain', AGENT_SESSION_FAILURE_COPY.thenSendAgain, values),
+    historyTooLarge: (values) =>
+      t('session.failure.historyTooLarge', AGENT_SESSION_FAILURE_COPY.historyTooLarge, values),
+    managedAccountEnvOverride: (values) =>
+      t(
+        'session.failure.managedAccountEnvOverride',
+        AGENT_SESSION_FAILURE_COPY.managedAccountEnvOverride,
+        values
+      ),
+    accountSwitchInProgress: (values) =>
+      t(
+        'session.failure.accountSwitchInProgress',
+        AGENT_SESSION_FAILURE_COPY.accountSwitchInProgress,
+        values
+      ),
+    managedAccountUnsupported: (values) =>
+      t(
+        'session.failure.managedAccountUnsupported',
+        AGENT_SESSION_FAILURE_COPY.managedAccountUnsupported,
+        values
+      ),
+    launchFolderMissing: (values) =>
+      t(
+        'session.failure.launchFolderMissing',
+        AGENT_SESSION_FAILURE_COPY.launchFolderMissing,
+        values
+      ),
+    historyInOtherAccount: (values) =>
+      t(
+        'session.failure.historyInOtherAccount',
+        AGENT_SESSION_FAILURE_COPY.historyInOtherAccount,
+        values
+      ),
+    claudeAccountFolderMissing: (values) =>
+      t(
+        'session.failure.claudeAccountFolderMissing',
+        "The selected Claude account's folder is missing. Sign in to it again or choose another account.",
+        values
+      ),
+    claudeAccountSetupFailed: (values) =>
+      t(
+        'session.failure.claudeAccountSetupFailed',
+        'The selected Claude account could not be set up. Try again or choose another account.',
+        values
+      ),
+    codexSystemHomeMissing: () =>
+      t(
+        'session.failure.codexSystemHomeMissing',
+        AGENT_SESSION_FAILURE_COPY.codexSystemHomeMissing
+      ),
+    agentCommandNotRunnable: (values) =>
+      t(
+        'session.failure.agentCommandNotRunnable',
+        "{{agent}}'s Command in Settings → Agents must be a program path or name Orca can find, with no arguments or variables. Change it or reset it.",
+        values
+      ),
+    agentCommandFailed: (values) =>
+      t(
+        'session.failure.agentCommandFailed',
+        "{{agent}}'s Command in Settings → Agents didn't start {{agent}}: {{detail}}. Change it or reset it.",
+        values
+      ),
+    runtimeNotInstalled: (values) =>
+      t(
+        'session.failure.runtimeNotInstalled',
+        AGENT_SESSION_FAILURE_COPY.runtimeNotInstalled,
+        values
+      ),
+    autoPermissionUnavailable: (values) =>
+      t(
+        'session.failure.autoPermissionUnavailable',
+        AGENT_SESSION_FAILURE_COPY.autoPermissionUnavailable,
+        values
+      ),
+    fullAccessAsRoot: (values) =>
+      t('session.failure.fullAccessAsRoot', AGENT_SESSION_FAILURE_COPY.fullAccessAsRoot, values),
+    botToolsNeedStatusHooks: (values) =>
+      t(
+        'session.failure.botToolsNeedStatusHooks',
+        AGENT_SESSION_FAILURE_COPY.botToolsNeedStatusHooks,
+        values
+      ),
+    botToolsGatewayOutdated: (values) =>
+      t(
+        'session.failure.botToolsGatewayOutdated',
+        AGENT_SESSION_FAILURE_COPY.botToolsGatewayOutdated,
+        values
+      ),
+    launchPreparationFailed: (values) =>
+      t(
+        'session.failure.launchPreparationFailed',
+        AGENT_SESSION_FAILURE_COPY.launchPreparationFailed,
+        values
+      ),
+    conversationOpenElsewhere: (values) =>
+      t(
+        'session.failure.conversationOpenElsewhere',
+        AGENT_SESSION_FAILURE_COPY.conversationOpenElsewhere,
+        values
+      ),
+    conversationOpenInTerminal: (values) =>
+      t(
+        'session.failure.conversationOpenInTerminal',
+        AGENT_SESSION_FAILURE_COPY.conversationOpenInTerminal,
+        values
+      ),
+    chooseClaudeAccount: (values) =>
+      t(
+        'session.failure.chooseClaudeAccount',
+        AGENT_SESSION_FAILURE_COPY.chooseClaudeAccount,
+        values
+      ),
+    chooseClaudeAccountThenRunCommand: (values) =>
+      t(
+        'session.failure.chooseClaudeAccountThenRunCommand',
+        AGENT_SESSION_FAILURE_COPY.chooseClaudeAccountThenRunCommand,
+        values
+      ),
+    chooseClaudeAccountThenSend: (values) =>
+      t(
+        'session.failure.chooseClaudeAccountThenSend',
+        AGENT_SESSION_FAILURE_COPY.chooseClaudeAccountThenSend,
+        values
+      )
+  } satisfies Partial<
+    Record<AgentSessionFailureCopyId, (values: AgentSessionFailureCopyValues) => string>
+  >
+}
