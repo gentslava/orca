@@ -2,9 +2,12 @@ import type { ViewStyle } from 'react-native'
 import { formatNativeChatDuration } from '../../../../../src/shared/native-chat/transcript/turns/native-chat-turn-status'
 import type { NativeChatSubagentState } from '../../../../../src/shared/native-chat/native-chat-types'
 import { useNow } from '../../../hooks/use-now'
-import { colors } from '../../../theme/mobile-theme'
+import type { MobilePalette } from '../../../theme/mobile-theme'
 
-export function subagentStateDotStyle(state: NativeChatSubagentState): ViewStyle {
+export function subagentStateDotStyle(
+  state: NativeChatSubagentState,
+  colors: MobilePalette
+): ViewStyle {
   switch (state) {
     case 'working':
       return { backgroundColor: colors.textPrimary }
