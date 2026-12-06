@@ -1,17 +1,15 @@
+export { agentModelCatalogReleasedOwner } from './agent-model-catalog-read-scope'
 import {
   agentModelCatalogReadRecords,
+  agentModelCatalogReleasedOwner,
   agentModelCatalogScopedRecord
 } from './agent-model-catalog-read-scope'
 import { agentModelCatalogFingerprintForRecord } from './agent-model-catalog-fingerprint'
 import { agentSessionPinnedLaunchDirectory } from '../../runtime/agent-session/records/agent-session-record-launch-directory'
-import type { AgentSessionConversationView } from '../../../shared/agent-session/lifecycle/agent-session-conversation-view'
 import type { AgentSessionModelCatalogResult } from '../../../shared/agent-session/agent-session-wire'
 import { agentModelCatalogResultFromEntry } from './agent-model-catalog-entry'
 import { agentModelCatalogDefaultFollowsAccount } from './agent-model-catalog-workspace'
-import {
-  independentAgentModelCatalog,
-  usesModelSpecificAcpEfforts
-} from '../../../shared/agent-session/options/agent-model-catalog-ownership'
+import { independentAgentModelCatalog } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import type {
   AgentModelCatalogReadParams,
   AgentModelCatalogServiceDeps
@@ -64,14 +62,6 @@ export function bindAgentModelCatalogScope(
   }
 }
 
-export function agentModelCatalogReleasedOwner(
-  record: AgentSessionConversationView | undefined
-): boolean {
-  return (
-    record?.ownerObservation.claimStatus === 'released' && !!record.ownerObservation.deathEvidence
-  )
-}
-
 export function agentModelCatalogRequestKey(
   deps: AgentModelCatalogServiceDeps,
   params: AgentModelCatalogReadParams
@@ -98,7 +88,8 @@ export function agentModelCatalogRequestKey(
     workspacePath: params.workspacePath,
     inSessionWorkspace:
       inWorkspace && record ? [record.location.workspaceId, record.launchDirectory] : undefined,
-    legacy: params.legacy
+    legacy: params.legacy,
+    requireConfiguredDefault: params.requireConfiguredDefault
   })
 }
 
@@ -206,8 +197,11 @@ export function projectAgentModelCatalogSnapshot(
   const listed = deps.store.observation(bound.fingerprint)
   const independent = independentAgentModelCatalog(params.agent)
   if (
-    params.verifiedOnly &&
-    (!listed || (independent && (!bound.exact || !deps.store.verified(listed))))
+    (params.verifiedOnly || params.requireConfiguredDefault) &&
+    (!listed ||
+      (independent && !bound.exact) ||
+      ((independent || params.requireConfiguredDefault) &&
+        !deps.store.verified(listed, params.requireConfiguredDefault)))
   ) {
     return { origin: 'unknown' }
   }
@@ -233,14 +227,21 @@ export function projectAgentModelCatalogSnapshot(
     deps.agentReadsProjectModelConfig?.(params.agent) === false
       ? { defaultHoldsInEveryWorkspace: true as const }
       : {}),
-    ...(result && ((independent && !params.legacy) || bound.folder !== undefined || bound.exact)
+    ...(result &&
+    ((independent && !params.legacy) ||
+      deps.listsInChatFolder?.has(params.agent) ||
+      bound.folder !== undefined ||
+      bound.exact)
       ? { modelsDifferByWorkspace: true as const }
       : {}),
     ...(!params.savedOnly &&
     !params.verifiedOnly &&
     (deps.store.isListing(bound.fingerprint) ||
-      (resolving && deps.store.probeDue(bound.fingerprint))) &&
-    (independent || !listed || usesModelSpecificAcpEfforts(params.agent))
+      (resolving && bound.projecting !== undefined) ||
+      (resolving &&
+        (deps.store.probeDue(bound.fingerprint) ||
+          // The picked model's menu is listed by the refresh this read just asked for.
+          deps.store.efforts.due(bound.fingerprint, params.selectedModel))))
       ? { listingInProgress: true as const }
       : {}),
     ...(deps.store.failure(bound.fingerprint)?.unavailable
