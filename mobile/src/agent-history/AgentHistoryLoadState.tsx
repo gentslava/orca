@@ -6,6 +6,7 @@ import {
   MobileOfflineState,
   MobileStateView
 } from '../components/feedback/MobileStateView'
+import { HostUpdateNotice } from '../host-update-notice/HostUpdateNotice'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { AgentHistoryScreenState } from './mobile-agent-history-screen-state'
 
@@ -28,13 +29,9 @@ export function AgentHistoryLoadState({
   }
   if (state.kind === 'unsupported') {
     return (
-      <MobileStateView
-        icon={History}
-        title={t('agentHistory.panel.unavailable', 'Agent Session History Unavailable')}
-        message={t(
-          'agentHistory.panel.updateHost',
-          'Update Orca on this host to browse agent session history.'
-        )}
+      <HostUpdateNotice
+        variant="screen"
+        feature={t('agentHistory.panel.needsNewerOrca', 'Agent history needs a newer version.')}
       />
     )
   }
