@@ -13,12 +13,11 @@ function listReportsGestures(): boolean {
   return Platform.OS !== 'web'
 }
 
-/** Holds the first visible row in place when rows above it change. The header is not a row. */
-const ANCHOR_BELOW_HEADER = { minIndexForVisible: 1 } as const
+// VirtualizedList adds its header offset; this index addresses message data only.
 const ANCHOR_AT_FIRST_ROW = { minIndexForVisible: 0 } as const
 
-export function mobileNativeChatRowAnchor(hasHeader: boolean): { minIndexForVisible: number } {
-  return hasHeader ? ANCHOR_BELOW_HEADER : ANCHOR_AT_FIRST_ROW
+export function mobileNativeChatRowAnchor(): { minIndexForVisible: number } {
+  return ANCHOR_AT_FIRST_ROW
 }
 
 /** The scroll metrics the tail reads; a native scroll event carries them. */
@@ -43,8 +42,6 @@ export function isAtTail(event: MobileScrollTailMetrics): boolean {
 export type MobileNativeChatListHandle = {
   scrollToOffset: (params: { animated: boolean; offset: number }) => void
   scrollToEnd: (params: { animated: boolean }) => void
-  /** Puts the drawn row `key`'s start at the top of the view; only the page list draws row keys. */
-  scrollRowToTop?: (key: string) => void
 }
 
 export type MobileNativeChatTailFollow = {
@@ -60,7 +57,6 @@ export type MobileNativeChatTailFollow = {
   pinToTailAfterContentResize: (_width: number, height: number) => void
   jumpToTail: () => void
   releaseFollow: () => void
-  scrollRowToTop: (key: string) => void
   beginUserScroll: () => void
   endUserDrag: (event: MobileScrollTailEvent) => void
   beginMomentum: () => void
@@ -183,15 +179,6 @@ export function useMobileNativeChatTailFollow(args: {
     setFollowing(false)
   }, [clearUserScrollSettle, setFollowing])
 
-  // Release the follow first, as desktop's scrollMessageToTop does, so streaming cannot pull the row away.
-  const scrollRowToTop = useCallback(
-    (key: string) => {
-      releaseFollow()
-      listRef.current?.scrollRowToTop?.(key)
-    },
-    [releaseFollow]
-  )
-
   const beginUserScroll = useCallback(() => {
     clearUserScrollSettle()
     userScrollActiveRef.current = true
@@ -283,7 +270,6 @@ export function useMobileNativeChatTailFollow(args: {
     pinToTailAfterContentResize,
     jumpToTail,
     releaseFollow,
-    scrollRowToTop,
     beginUserScroll,
     endUserDrag,
     beginMomentum,

@@ -12,7 +12,11 @@ import { CombinedSearchStrip } from './CombinedSearchStrip'
 import { CombinedSearchResults } from './CombinedSearchResults'
 import { useCombinedSearch } from './useCombinedSearch'
 import { getInitialSearchDraft } from './use-search-draft-lifecycle'
-import type { NameMatch, NameMatchResults } from './name-match-results'
+import {
+  NAME_MATCH_PREVIEW_LIMIT,
+  type NameMatch,
+  type NameMatchResults
+} from './name-match-results'
 import type { NameMatchRowActions } from './use-name-match-row-actions'
 
 export type FileExplorerSearchControl = { clear: () => void }
@@ -63,13 +67,17 @@ export const FileExplorerSearchPane = React.memo(function FileExplorerSearchPane
   const [query, setQuery] = useState(initial.text)
   const hasQuery = query.trim().length > 0
 
-  const { nameFilterFiles, nameMatches, showAllNameMatches } = useFileExplorerNameFilter({
-    query,
-    activeWorktreeId,
-    worktreePath,
-    displayRootPath,
-    showDotfiles
-  })
+  const { nameFilterFiles, nameMatches, nameQuerySkipped, showingAllNames, showAllNameMatches } =
+    useFileExplorerNameFilter({
+      query,
+      activeWorktreeId,
+      worktreePath,
+      displayRootPath,
+      showDotfiles,
+      // Why: legacy hosts still return ignored files; rank deeper so hiding them leaves five rows.
+      remotePreviewLimit:
+        !showGitIgnoredFiles && activeRepoSupportsGit ? IGNORE_CHECK_WINDOW : undefined
+    })
   const operationOwner = nameFilterFiles.operationOwner
 
   // Check-ignore runs over the rendered rows only, never the whole match set.
@@ -102,10 +110,17 @@ export const FileExplorerSearchPane = React.memo(function FileExplorerSearchPane
     const shown = showGitIgnoredFiles ? matches : matches.filter((match) => !match.ignored)
     return {
       total: nameMatches.total - (matches.length - shown.length),
-      matches: shown,
+      matches: showingAllNames ? shown : shown.slice(0, NAME_MATCH_PREVIEW_LIMIT),
       truncated: nameFilterFiles.truncated === true
     }
-  }, [ignoredPaths, nameFilterFiles.truncated, nameMatches, showGitIgnoredFiles, worktreePath])
+  }, [
+    ignoredPaths,
+    nameFilterFiles.truncated,
+    nameMatches,
+    showGitIgnoredFiles,
+    showingAllNames,
+    worktreePath
+  ])
 
   const { open } = rowActions
   const handleOpenName = useCallback(
@@ -127,13 +142,14 @@ export const FileExplorerSearchPane = React.memo(function FileExplorerSearchPane
     query,
     setQuery,
     nameMatches: visibleNameMatches,
+    nameQuerySkipped,
     namesLoading: nameFilterFiles.loading,
     namesError: nameFilterFiles.loadError,
     onOpenName: handleOpenName,
     onShowAllNames: showAllNameMatches,
     initial
   })
-  const { clearQuery, inputRef } = search
+  const { clearQuery, retireLatch, inputRef } = search
   // The row menu keeps focus where it was (the tree relies on that), so hand it back to the field.
   const restoreFieldFocus = useCallback(() => {
     requestAnimationFrame(() => {
@@ -143,7 +159,7 @@ export const FileExplorerSearchPane = React.memo(function FileExplorerSearchPane
     })
   }, [inputRef])
   useImperativeHandle(controlRef, () => ({ clear: clearQuery }), [clearQuery])
-  useClearNameFilterForReveal({ activeWorktreeId, hasQuery, clearQuery })
+  useClearNameFilterForReveal({ activeWorktreeId, hasQuery, clearQuery, retireLatch })
 
   return (
     <>
@@ -151,10 +167,12 @@ export const FileExplorerSearchPane = React.memo(function FileExplorerSearchPane
         inputRef={search.inputRef}
         field={search.field}
         filters={search.filters}
-        scopeLabel={scopeLabel}
+        worktreeId={activeWorktreeId}
       />
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        {tree}
+        <div className="h-full" inert={hasQuery}>
+          {tree}
+        </div>
         {hasQuery ? (
           <div
             className="absolute inset-0 flex min-h-0 flex-col bg-sidebar"
@@ -163,6 +181,7 @@ export const FileExplorerSearchPane = React.memo(function FileExplorerSearchPane
             <CombinedSearchResults
               {...search.results}
               scopeLabel={scopeLabel}
+              query={query}
               rowActions={rowActions}
               toNode={toNode}
               workspaceId={activeWorktreeId}
