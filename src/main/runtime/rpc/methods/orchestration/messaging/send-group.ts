@@ -3,6 +3,7 @@ import type {
   MessageType
 } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
+import { sessionLinkMailBoundary } from '../../../../orchestration/session-links/session-link-mail-boundary'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { resolveGroupAddress } from '../../../../orchestration/addressing/groups/group-addressing'
@@ -19,6 +20,10 @@ import {
 import { legacyWorkerDeliveryContract } from '../routing'
 import { exposeMessages } from './mailbox-message-receipt'
 import { recordReceiptBeforeNudge } from './mutation-replay-nudge'
+import {
+  isLegacyAttachmentRefusal,
+  legacyAttachmentError
+} from './legacy-attachment-recipient-refusal'
 
 import type { SendParams } from './send-params'
 import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
@@ -261,13 +266,27 @@ export async function sendGroupMessage(args: {
     return true
   })
   if (uniqueRecipients.length === 0) {
+    // A member another Orca's Task holds names where its mail goes; say that instead of no recipient.
+    const legacy = resolvedRecipients.flatMap((resolution) =>
+      !resolution.ok && isLegacyAttachmentRefusal(resolution) ? [resolution] : []
+    )
+    if (legacy.length > 0) {
+      const message = legacy.map((resolution) => resolution.message).join(' ')
+      throw legacyAttachmentError({ code: legacy[0].code, message }, 'Nothing was sent.')
+    }
     throw new OrchestrationError(
       'terminal_not_found',
       `No recipient of ${groupAddress} resolved to a live terminal or durable Run/Dispatch mailbox.`
     )
   }
 
+  const linkBoundary = await sessionLinkMailBoundary(db, sender.orcaSessionId)
+  for (const recipient of uniqueRecipients) {
+    linkBoundary.assert(recipient.to)
+  }
+
   const threadId = params.threadId ?? `thread_${Date.now()}`
+  const senderDispatchId = db.getActiveDispatchForIdentity(from, senderPaneKey)?.id
   const messages = db.insertMessages(
     uniqueRecipients.map((resolution) => ({
       from,
@@ -279,12 +298,15 @@ export async function sendGroupMessage(args: {
       threadId,
       payload: params.payload,
       senderPaneKey,
+      senderDispatchId,
       runId: resolution.runId,
       deliveryContract: legacyWorkerDeliveryContract(
         runtime,
         resolution.runId ?? legacyCoordinatorRunId,
         resolution.to
-      )
+      ),
+      // A group send reaches many mailboxes at once; it hands work to no one chat.
+      delegation: false
     }))
   )
   groupWarnings.push(
