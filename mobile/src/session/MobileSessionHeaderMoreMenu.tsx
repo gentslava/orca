@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react'
 import { useHostUpdateToast } from '../host-update-notice/HostUpdateNotice'
+import { useMobileSessionDocumentSharing } from '../files/session-documents/use-mobile-session-document-sharing'
 import type { HostInstance } from 'react-native'
 import {
   Columns2,
@@ -15,6 +16,7 @@ import type { ActionSheetAction } from '../components/sheets/ActionSheetModal'
 import { PullDownMenu } from '../components/nav-bar/PullDownMenu'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
+import type { useMobileChatHandoff } from './native-chat/history/use-mobile-chat-handoff'
 import type { MobileSessionController } from './use-mobile-session-controller'
 import { getMobileNativeChatCliForkActions } from './native-chat/history/mobile-native-chat-cli-fork'
 import {
@@ -38,10 +40,11 @@ type Props = {
   controller: MobileSessionController
   anchorRef: RefObject<HostInstance | null>
   align?: 'end' | 'center'
+  handoff: ReturnType<typeof useMobileChatHandoff>
 }
 
 /** The header's one menu, from ⋯ or the title: this tab's actions, the workspace's, then Close. */
-export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Props) {
+export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align, handoff }: Props) {
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const hostUpdateLine = useHostUpdateToast().message
@@ -81,6 +84,7 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
     setRenderedTab(menu.tab)
   }
   const menuTab = menu.visible ? menu.tab : renderedTab
+  const documentSharing = useMobileSessionDocumentSharing(controller, menuTab)
   const workspaceOnPairedHost = useWorkspaceOnPairedHost()
   // Hosts that can't take a phone's rename leave the row out.
   const renamesChats = useRouteCapability(AGENT_SESSION_PHONE_RENAME_RUNTIME_CAPABILITY)
@@ -140,6 +144,7 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
     }
     // Continue in terminal for a chat, in chat for a terminal: [] for any other tab.
     const continueIn: ActionSheetAction[] = [
+      ...handoff.actionsForTab(tab, tabActionsDisabled),
       ...getMobileNativeChatCliForkActions({
         controller,
         tab: tab.type === 'agent-session' ? tab : null,
@@ -198,6 +203,7 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
         const doc = tab.type === 'markdown' ? controller.markdownDocs.get(tab.id) : undefined
         const path = tab.filePath || tab.relativePath
         return [
+          ...documentSharing.actions,
           // Copies what the phone shows, edits included, and leaves the draft in place.
           ...(doc?.status === 'ready'
             ? [
@@ -253,17 +259,20 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
     }
   }
   return (
-    <PullDownMenu
-      visible={menu.visible}
-      anchorRef={anchorRef}
-      align={align}
-      // A builder, so a closed menu scans no tabs on the header's renders.
-      groups={() => [
-        [...tabRows(), ...workerActions],
-        workspace,
-        menuTab ? controller.closeWithBulkActions(menuTab) : []
-      ]}
-      onClose={() => setHeaderMoreActionsTarget(null)}
-    />
+    <>
+      <PullDownMenu
+        visible={menu.visible}
+        anchorRef={anchorRef}
+        align={align}
+        // A builder, so a closed menu scans no tabs on the header's renders.
+        groups={() => [
+          [...tabRows(), ...workerActions],
+          workspace,
+          menuTab ? controller.closeWithBulkActions(menuTab) : []
+        ]}
+        onClose={() => setHeaderMoreActionsTarget(null)}
+      />
+      {documentSharing.sheet}
+    </>
   )
 }

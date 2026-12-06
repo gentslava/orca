@@ -9,6 +9,7 @@ import {
 } from '../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import { AGENT_SESSION_BACKGROUND_TASK_CHILD_VIEWS_CAPABILITY } from '../../../../../../shared/agent-session/background-tasks/agent-session-background-task-child-views-capability'
 import type { RpcContext } from '../../../core'
+import { AGENT_SESSION_FOREGROUND_TASK_CAPABILITY } from '../../../../../../shared/agent-session/agent-session-foreground-task-capability'
 
 type BackgroundTaskReader = Pick<RpcContext, 'clientKind' | 'clientCapabilities'>
 
@@ -37,8 +38,17 @@ function readsChildViews(ctx: BackgroundTaskReader): boolean {
  *  Exact-command availability names child views, so it goes with them. */
 function withoutChildViews(
   state: AgentSessionBackgroundTaskState
-): AgentSessionBackgroundTaskState {
-  const { children: _children, commandDetailsAvailable: _available, ...legacy } = state
+): AgentSessionBackgroundTaskState | null {
+  const { children, commandDetailsAvailable: _available, ...legacy } = state
+  if (
+    !state.incomplete &&
+    !state.tasks?.length &&
+    !state.settledTasks?.length &&
+    children?.length &&
+    children.every((child) => child.membership === 'settled')
+  ) {
+    return null
+  }
   return legacy
 }
 
@@ -78,13 +88,21 @@ function withoutUnstoppableRows(
     return state
   }
   const tasks = state.tasks.filter((task) => task.stoppable !== false)
-  return tasks.length > 0 ? { ...state, tasks } : null
+  return tasks.length > 0 || state.settledTasks?.length ? { ...state, tasks } : null
 }
 
 function projectState(
   state: AgentSessionBackgroundTaskState | null | undefined,
   ctx: BackgroundTaskReader
 ): AgentSessionBackgroundTaskState | null | undefined {
+  if (
+    state?.foregroundTasks !== undefined &&
+    ctx.clientKind !== undefined &&
+    !ctx.clientCapabilities?.includes(AGENT_SESSION_FOREGROUND_TASK_CAPABILITY)
+  ) {
+    const { foregroundTasks: _targets, ...legacy } = state
+    state = !legacy.incomplete && !legacy.tasks?.length && !legacy.children?.length ? null : legacy
+  }
   const views = !state
     ? state
     : !readsChildViews(ctx)

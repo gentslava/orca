@@ -32,7 +32,7 @@ for (const objectFormat of ['sha1', 'sha256'] as const) {
     try {
       await mkdir(repoPath)
       try {
-        await git(['init', '-q', `--object-format=${objectFormat}`])
+        await git(['init', '-q', ...(objectFormat === 'sha256' ? ['--object-format=sha256'] : [])])
       } catch (error) {
         if (
           objectFormat === 'sha256' &&

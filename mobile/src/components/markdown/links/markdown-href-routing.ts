@@ -3,7 +3,7 @@ import { routeNativeChatHref } from '../../../../../src/shared/native-chat/file-
 
 export type MarkdownHrefRoute =
   | { kind: 'web'; url: string }
-  | { kind: 'file'; pathText: string }
+  | { kind: 'file'; pathText: string; pathKind?: 'literal' }
   | { kind: 'none' }
 
 export function routeMarkdownHref(href: string): MarkdownHrefRoute {
@@ -11,5 +11,9 @@ export function routeMarkdownHref(href: string): MarkdownHrefRoute {
   if (route.kind !== 'file') {
     return route
   }
-  return { kind: 'file', pathText: formatFileLinkLocation(route) }
+  return {
+    kind: 'file',
+    pathText: formatFileLinkLocation(route),
+    ...(route.pathKind ? { pathKind: route.pathKind } : {})
+  }
 }

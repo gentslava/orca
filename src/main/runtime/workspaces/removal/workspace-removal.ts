@@ -175,6 +175,9 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
           Boolean(removedMeta)
         )
         if (!registeredWorktree) {
+          if (options.cleanupDiscardGuard) {
+            throw new Error('Automatic discard requires a registered linked checkout.')
+          }
           return mods.removeRuntimeUnregisteredWorktree({
             repo: repo!,
             target: removalTarget,
@@ -251,6 +254,7 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
           allowUnverifiedPtyStop,
           deleteBranch,
           isArchive: Boolean(options.archive),
+          verifyCleanupDiscard: options.cleanupDiscardGuard?.check,
           requestedDeleteBranch: options.deleteBranch,
           acquireWatcherRemoval: this.acquireFileWatcherRemoval,
           stopPtys: () =>
