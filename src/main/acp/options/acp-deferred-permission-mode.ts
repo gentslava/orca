@@ -1,3 +1,8 @@
+import {
+  failedModes,
+  unavailableAutoFailure,
+  permissionFailureConverged
+} from './acp-failed-permission-mode'
 import type {
   AgentChatPermissionChoice,
   AgentChatPermissionMode
@@ -32,14 +37,7 @@ export {
   type AcpDeferredPermissionHooks
 } from './acp-live-permission-mode'
 
-type FailedPermission = {
-  mode: AgentChatPermissionMode
-  version: number
-  error: unknown
-}
-
 const deferredModes = new WeakMap<object, DeferredPermissionState>()
-const failedModes = new WeakMap<object, FailedPermission>()
 
 const isActiveDeferred = (
   session: LivePermissionSession,
@@ -79,6 +77,9 @@ export function acpPermissionModeRequiresAcquisition(
   session: LivePermissionSession & { turns: { readonly running: boolean } },
   mode: AgentChatPermissionChoice
 ): boolean {
+  if (unavailableAutoFailure(session, mode, acpPermissionPickVersion(session))) {
+    return true
+  }
   return (
     !(
       !session.turns.running &&
@@ -209,7 +210,7 @@ export async function flushDeferredAcpPermissionMode(
     }
     const failed = failedModes.get(session)
     if (failed) {
-      if (failed.version !== version || acpRunningPermission(session) === failed.mode) {
+      if (permissionFailureConverged(failed, version, acpRunningPermission(session))) {
         failedModes.delete(session)
         continue
       }

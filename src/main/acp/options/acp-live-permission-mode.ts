@@ -1,4 +1,8 @@
 import {
+  assertLiveAutoPermissionOffered,
+  sharedPermissionModesForPick
+} from './acp-live-permission-contract'
+import {
   isAgentChatPermissionMode,
   type AgentChatPermissionChoice,
   type AgentChatPermissionMode
@@ -7,10 +11,6 @@ import {
   assertAutoPermissionOffered,
   reconcileAcpHandshakePermissionChild
 } from '../launch/acp-launch-permission-modes'
-import {
-  ACP_OPTION_WRITE_TIMEOUT_MS,
-  type AcpStructuredSessionAdapterDeps
-} from '../session/acp-structured-session-adapter-deps'
 import type { AcpStructuredSession } from '../session/acp-structured-session-contract'
 import { AcpAgentError } from '../transport/acp-errors'
 import type { AcpStructuredTurns } from '../turns/acp-structured-turns'
@@ -28,49 +28,7 @@ export type AcpDeferredPermissionHooks = {
   onFailed?: (mode: AgentChatPermissionMode, error: unknown) => void
 }
 
-/** Shared lifecycle hooks for deferred mode retries on a ready ACP child. */
-export function acpDeferredPermissionHooks(
-  session: Pick<
-    AcpStructuredSession,
-    | 'sessionId'
-    | 'fence'
-    | 'acquisitionGeneration'
-    | 'ended'
-    | 'closeRequested'
-    | 'journalClosed'
-    | 'connection'
-    | 'options'
-    | 'permissionModes'
-  > & { turns: Pick<AcpStructuredTurns, 'running' | 'whenIdle'> | null },
-  deps: Pick<AcpStructuredSessionAdapterDeps, 'optionWriteTimeoutMs' | 'onEvent' | 'logger'>
-): AcpDeferredPermissionHooks {
-  return {
-    timeoutMs: deps.optionWriteTimeoutMs ?? ACP_OPTION_WRITE_TIMEOUT_MS,
-    ...(session.turns ? { turns: session.turns } : {}),
-    isLive: () =>
-      !session.ended &&
-      !session.closeRequested &&
-      session.journalClosed === null &&
-      !session.connection.closed &&
-      !session.connection.exited,
-    onApplied: () =>
-      deps.onEvent?.({
-        type: 'options-reported',
-        sessionId: session.sessionId,
-        fence: session.fence,
-        acquisitionGeneration: session.acquisitionGeneration,
-        reportedOptions: session.options.observedCurrent(session.permissionModes),
-        catalogListing: { models: session.options.read().models }
-      }),
-    onFailed: (mode, error) =>
-      deps.logger?.warn('applying deferred permission mode failed', {
-        scope: 'deferred-permission',
-        sessionId: session.sessionId,
-        mode,
-        error
-      })
-  }
-}
+export { acpDeferredPermissionHooks } from './acp-deferred-permission-hooks'
 
 // Mode writes per running chat, in pick order, so an earlier pick never lands after a later one.
 const modeWrites = new WeakMap<LivePermissionSession, Promise<void>>()
@@ -100,9 +58,8 @@ export function nextAcpPermissionPickVersion(
   return next
 }
 
-export function acpPermissionPickVersion(session: LivePermissionSession): number {
-  return pickVersions.get(session) ?? 0
-}
+export const acpPermissionPickVersion = (session: LivePermissionSession): number =>
+  pickVersions.get(session) ?? 0
 
 /** Whether `error` is a temporary mid-turn busy refusal for this agent's permission-mode write. */
 export function isAcpPermissionModeBusy(
@@ -224,14 +181,16 @@ export function acpModeTakesLive(
   mode: AgentChatPermissionChoice
 ): boolean {
   const { kept } = session.connection
+  const sharedModes = sharedPermissionModesForPick(session, mode)
   const liveCapable =
+    sharedModes !== undefined ||
     (kept != null && !kept.agentExited) ||
     session.spec.permissionModeConfig?.reopenReportsEnforcedMode === true
   if (!liveCapable || mode === 'own' || unansweredModes.has(session) || refusedModes.has(session)) {
     return false
   }
   return session.spec.permissionModeConfig
-    ? session.permissionModes?.[mode] !== undefined
+    ? (sharedModes ?? session.permissionModes)?.[mode] !== undefined
     : !session.launchArgsGrantFullAccess && mode !== 'auto'
 }
 
@@ -294,11 +253,13 @@ async function writeAcpSessionMode(
   timeoutMs: number,
   expectedVersion?: number
 ): Promise<void> {
+  session.permissionModes = sharedPermissionModesForPick(session, mode) ?? session.permissionModes
   // Own has no session mode to set, and a launch-granted mode has none either.
   const value = mode === 'own' ? undefined : session.permissionModes?.[mode]
   if (value === undefined) {
     return
   }
+  assertLiveAutoPermissionOffered(session, mode, value)
   if (acpRunningPermission(session) === mode) {
     applyConfirmedCommandPermission(session, mode, expectedVersion)
     return

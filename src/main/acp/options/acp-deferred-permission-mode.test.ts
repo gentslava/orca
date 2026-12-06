@@ -2,6 +2,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HERMES_LAUNCH_SPEC } from '../../hermes/hermes-acp-launch-spec'
+import { ANTIGRAVITY_LAUNCH_SPEC } from '../../antigravity/antigravity-acp-launch-spec'
+import { acpLaunchPermission } from '../launch/acp-launch-permission-modes'
 import { computeAgentSessionPayloadFingerprint } from '../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
 import type { StructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import {
@@ -23,13 +25,18 @@ import { AcpStructuredSessionAdapter } from '../session/acp-structured-session-a
 import { AcpAgentError } from '../transport/acp-errors'
 import {
   applyAcpPermissionModeWithDeferral,
+  acpPermissionModeRequiresAcquisition,
   deferAcpPermissionMode,
   disposeAcpPermissionMode,
   flushDeferredAcpPermissionMode,
   hasDeferredAcpPermissionMode,
   noteAcpDeferredPermissionActivity
 } from './acp-deferred-permission-mode'
-import { acpRunningPermission, type LivePermissionSession } from './acp-live-permission-mode'
+import {
+  acpModeTakesLive,
+  acpRunningPermission,
+  type LivePermissionSession
+} from './acp-live-permission-mode'
 import { settleAcpPermissionTransition } from '../turns/acp-structured-stop'
 import type { AcpStructuredSession } from '../session/acp-structured-session-contract'
 import { AcpStructuredOptions } from './acp-structured-options'
@@ -37,7 +44,7 @@ import { AcpStructuredOptions } from './acp-structured-options'
 const BUSY = 'Mode changes apply when the session is idle; try again after this turn.'
 const SESSION = 'hermes-native-1'
 
-function modeConfigOptions(currentValue: string) {
+function modeConfigOptions(currentValue: string, offerAuto = false) {
   return [
     {
       id: 'edit_approval_policy',
@@ -48,13 +55,14 @@ function modeConfigOptions(currentValue: string) {
       options: [
         { value: 'ask', name: 'Ask' },
         { value: 'workspace_session', name: 'Accept edits' },
-        { value: 'session', name: 'Full access' }
+        { value: 'session', name: 'Full access' },
+        ...(offerAuto ? [{ value: 'auto', name: 'Auto' }] : [])
       ]
     }
   ]
 }
 
-function makeFakeSession(initialNativeMode: string) {
+function makeFakeSession(initialNativeMode: string, offerAuto = false) {
   let busy = true
   let failWith: Error | null = null
   let handler:
@@ -62,7 +70,7 @@ function makeFakeSession(initialNativeMode: string) {
     | null = null
   const writes: string[] = []
   const options = new AcpStructuredOptions(HERMES_LAUNCH_SPEC.dialect)
-  options.adoptSession({ configOptions: modeConfigOptions(initialNativeMode) }, 'loaded')
+  options.adoptSession({ configOptions: modeConfigOptions(initialNativeMode, offerAuto) }, 'loaded')
   const connection = {
     closed: false,
     exited: false,
@@ -79,7 +87,7 @@ function makeFakeSession(initialNativeMode: string) {
       if (busy) {
         throw new AcpAgentError(-32603, BUSY)
       }
-      return { configOptions: modeConfigOptions(next) }
+      return { configOptions: modeConfigOptions(next, offerAuto) }
     }
   }
   const session: LivePermissionSession = {
@@ -116,6 +124,52 @@ function makeFakeSession(initialNativeMode: string) {
 describe('deferred ACP permission mode lifecycle', () => {
   afterEach(() => {
     vi.useRealTimers()
+  })
+
+  it('confirms Auto on a shared Antigravity session whose process-wide full-access flag was stripped', async () => {
+    const fake = makeFakeSession('default', true)
+    fake.session.spec = ANTIGRAVITY_LAUNCH_SPEC
+    Object.assign(fake.session, acpLaunchPermission(ANTIGRAVITY_LAUNCH_SPEC, true, 'full-access'))
+    Object.assign(fake.session.connection, { shared: true })
+    fake.setBusy(false)
+    expect(acpRunningPermission(fake.session)).toBe('full-access')
+    expect(acpModeTakesLive(fake.session, 'auto')).toBe(true)
+    await applyAcpPermissionModeWithDeferral(fake.session, 'auto', { timeoutMs: 5000 })
+    expect(fake.writes).toEqual(['auto'])
+    expect(acpRunningPermission(fake.session)).toBe('auto')
+    expect(fake.session.permission).toBe('auto')
+    await applyAcpPermissionModeWithDeferral(fake.session, 'full-access', { timeoutMs: 5000 })
+    expect(fake.writes).toEqual(['auto', 'default'])
+    expect(acpRunningPermission(fake.session)).toBe('full-access')
+    Object.assign(fake.session.connection, { shared: undefined })
+    expect(acpModeTakesLive(fake.session, 'auto')).toBe(false)
+  })
+
+  it('refuses shared Auto when the selector omits it, including a matching cached value', async () => {
+    for (const initialMode of ['default', 'auto']) {
+      const fake = makeFakeSession(initialMode)
+      fake.session.spec = ANTIGRAVITY_LAUNCH_SPEC
+      Object.assign(fake.session, acpLaunchPermission(ANTIGRAVITY_LAUNCH_SPEC, true, 'full-access'))
+      Object.assign(fake.session.connection, { shared: true })
+      fake.setBusy(false)
+      await expect(
+        applyAcpPermissionModeWithDeferral(fake.session, 'auto', { timeoutMs: 5000 })
+      ).rejects.toThrow('did not offer auto')
+      expect(fake.writes).toEqual([])
+      await expect(
+        flushDeferredAcpPermissionMode(fake.session, { timeoutMs: 5000 })
+      ).rejects.toThrow('did not offer auto')
+      expect(
+        acpPermissionModeRequiresAcquisition(
+          Object.assign(fake.session, { turns: { running: false } }),
+          'auto'
+        )
+      ).toBe(true)
+      await applyAcpPermissionModeWithDeferral(fake.session, 'ask', { timeoutMs: 5000 })
+      await expect(
+        flushDeferredAcpPermissionMode(fake.session, { timeoutMs: 5000 })
+      ).resolves.toBeUndefined()
+    }
   })
 
   it('applies a deferred mode when idle via usage_update, bounded backoff, or prompt turn end', async () => {
