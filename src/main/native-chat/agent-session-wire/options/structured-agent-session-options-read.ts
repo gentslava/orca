@@ -163,7 +163,9 @@ export async function readStructuredAgentSessionOptions(
           (row) => row.isDefault
         )?.id
       : undefined
-  const saved = (record && effectiveAgentSessionOptions(record)) ?? {}
+  const stored = (record && effectiveAgentSessionOptions(record)) ?? {}
+  const saved =
+    agents.definition(agent)?.restingOptions.listedSelection?.(stored, options.models) ?? stored
   const model = saved.model ?? (options.current.model || selected.current.model || displayDefault)
   const projected = live?.projectCurrent?.({ ...saved, ...(model ? { model } : {}) })
   const reportedEffort = projected?.confirmed?.includes('effort') ? projected.effort : undefined
@@ -246,7 +248,9 @@ export async function readStructuredAgentSessionOptions(
     ...options,
     ...recovery,
     forkSupport:
-      capabilities?.fork === 'checkpoint'
+      capabilities?.fork === 'checkpoint' ||
+      capabilities?.fork === 'portable' ||
+      capabilities?.portableFork
         ? 'supported'
         : capabilities?.fork === 'tip'
           ? (live?.forkSupport ?? readAcpForkSupport(agent))
@@ -288,6 +292,11 @@ export async function readStructuredAgentSessionOptions(
       : {}),
     // Live children may narrow declared capabilities, never expand them.
     acceptsImages: capabilities?.imagePrompts === true && options.acceptsImages !== false,
+    steering: capabilities
+      ? capabilities.steering === 'inject' && options.steering !== 'queue'
+        ? 'inject'
+        : 'queue'
+      : undefined,
     ...structuredAgentSessionThreadGoalReport(
       capabilities?.threadGoal === true,
       goalSource.goal,
