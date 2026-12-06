@@ -13,6 +13,8 @@ import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostSc
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { useWorkspaceCleanupHostRules } from './use-workspace-cleanup-host-rules'
 import { useWorkspaceCleanupHostActivity } from './use-workspace-cleanup-host-activity'
+import { WorkspaceCleanupStorageSection } from './workspace-cleanup-storage-section'
+import { WorkspaceCleanupScheduleSection } from './workspace-cleanup-schedule-section'
 import { WorkspaceCleanupAutomaticSection } from './workspace-cleanup-automatic-section'
 import { WorkspaceCleanupManualSection } from './workspace-cleanup-manual-section'
 import { WorkspaceCleanupActivitySection } from './workspace-cleanup-activity-section'
@@ -47,12 +49,15 @@ export function WorkspaceCleanupSettingsPane({
   )
   const rules = hostRules.state === 'ready' ? hostRules.rules : null
   const supportsBotWorkspaces = hostRules.state === 'ready' ? hostRules.supportsBotWorkspaces : true
+  const supportsHiddenExternal =
+    hostRules.state === 'ready' && hostRules.supportsHiddenExternalWorktrees
   const supportsDiscardLocalChanges =
     hostRules.state === 'ready' && hostRules.supportsDiscardLocalChanges
   const activity = useWorkspaceCleanupHostActivity(
     owner,
     botRuleOnly ? null : rules,
     supportsBotWorkspaces,
+    supportsHiddenExternal,
     supportsDiscardLocalChanges
   )
   const { hostReport, preview, cleaningUp, cleanUpNow, previewRules, adoptPreview } = activity
@@ -148,6 +153,7 @@ export function WorkspaceCleanupSettingsPane({
   ])
   const showProtection = matchesSettingsSearch(query, [
     search.keepIgnoredFiles,
+    ...(supportsHiddenExternal ? [search.includeHiddenWorktrees] : []),
     ...(supportsDiscardLocalChanges ? [search.discardLocalChanges] : [])
   ])
   const showActivity = matchesSettingsSearch(query, [search.activity])
@@ -211,6 +217,14 @@ export function WorkspaceCleanupSettingsPane({
               keepWhen: current.keepWhen === 'any-local-files' ? 'uncommitted' : 'any-local-files'
             }))
           }
+          includeHiddenExternalWorktrees={currentRules.includeHiddenExternalWorktrees === true}
+          supportsHiddenExternal={supportsHiddenExternal}
+          onToggleHiddenExternal={() =>
+            draft.edit((current) => ({
+              ...current,
+              includeHiddenExternalWorktrees: current.includeHiddenExternalWorktrees !== true
+            }))
+          }
           discardLocalChanges={currentRules.inactive.discardLocalChanges === true}
           supportsDiscardLocalChanges={supportsDiscardLocalChanges}
           onToggleDiscardLocalChanges={() =>
@@ -225,7 +239,11 @@ export function WorkspaceCleanupSettingsPane({
         />
       ) : null}
       {applyChanges}
-      {showActivity ? <WorkspaceCleanupActivitySection hostReport={hostReport} /> : null}
+      <WorkspaceCleanupScheduleSection owner={owner} onChanged={activity.refreshReport} />
+      <WorkspaceCleanupStorageSection owner={owner} />
+      {showActivity ? (
+        <WorkspaceCleanupActivitySection hostReport={hostReport} owner={owner} />
+      ) : null}
       {changeDialog}
     </>
   )
