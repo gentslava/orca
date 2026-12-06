@@ -10,7 +10,7 @@ import {
   AGENT_MESSAGE_SOURCE,
   USER_MESSAGE_SOURCE,
   type AgentSessionMessageSource
-} from '../../../../shared/agent-session/agent-session-message-source'
+} from '../../../../shared/agent-session/journal/agent-session-message-source'
 import type { AgentSessionOperationOutcome } from '../../../../shared/agent-session/lifecycle/operations/agent-session-operation-ledger'
 import type {
   AgentSessionCancelResult,
@@ -22,7 +22,7 @@ import type {
 import {
   agentSessionConversationCommandFields,
   type AgentSessionConversationCommandResult
-} from '../../../../shared/agent-session/agent-session-conversation-command'
+} from '../../../../shared/agent-session/conversation-context/agent-session-conversation-command'
 import '../../agent-session-journal/projection/journal-dispatch-doubt-reasons'
 import { STRUCTURED_AGENT_SESSION_SUBMISSION_MISSING as DISPATCH_DOUBT_SUBMISSION_MISSING } from '../../../../shared/agent-session/requests/structured-agent-session-send-evidence'
 import type { StructuredAgentSessionBackgroundStopInput } from '../termination/structured-agent-session-background-stop'
@@ -150,6 +150,7 @@ export function sendPlan(
         origin: params.userSend ? 'client' : 'host',
         ...(source ? { source } : {}),
         clientMessageId,
+        ...(params.steer ? { steer: params.steer } : {}),
         ...(params.options ? { options: params.options } : {}),
         ...(params.selection !== undefined ? { selection: params.selection } : {}),
         // Body-only, so the reducer's echo aliasing never sees control fields or the sender.
@@ -200,6 +201,7 @@ export function conversationCommandPlan(params: {
   envelope: AgentSessionMutationEnvelope
   instructions?: string
   delivery?: 'queue-if-active'
+  idle?: true
   priorRecord: () => AgentSessionConversationCommandResult | null
 }): MutationPlan<ConversationCommandAcceptance> {
   const clientMessageId = params.envelope.clientOperationId
@@ -213,10 +215,9 @@ export function conversationCommandPlan(params: {
     run: async (ctx) => {
       const sent = await performSend(ctx, {
         clientMessageId,
-        origin: 'client',
-        source: USER_MESSAGE_SOURCE,
+        ...(params.idle ? { origin: 'host' } : { origin: 'client', source: USER_MESSAGE_SOURCE }),
         payloadFingerprint: params.envelope.payloadFingerprint,
-        body: structuredAgentSessionCompactBody(params.instructions)
+        body: structuredAgentSessionCompactBody(params.instructions, params.idle)
       })
       return sent.ok ? { ok: true, value: { clientMessageId } } : sent
     },
@@ -268,27 +269,29 @@ export function cancelPlan(params: {
   }
 }
 
-export function setOptionPlan(params: { key: string; value: string }) {
+/** A null value is the model's return to the agent default. */
+export function setOptionPlan({ key, value }: { key: string; value: string | null }) {
   return {
     method: 'agentSession.setOption',
-    fields: { key: params.key, value: params.value },
+    fields: { key, value },
     run: async (ctx) => {
-      const options = { ...ctx.persistedOptions, [params.key]: params.value }
+      const options = { ...ctx.persistedOptions, ...(value === null ? {} : { [key]: value }) }
       await ctx.persistOptions(options)
       ctx.publish()
-      return { ok: true, value: { ...params, options } }
+      return { ok: true, value: { key, value, options } }
     },
     // Reapply unsettled picks; only a settled success can be replayed directly.
     replay: (ctx, outcome) => {
       if (outcome.status !== 'succeeded') {
         return null
       }
-      if (Object.hasOwn(outcome, 'optionResult')) {
-        return readNoChoiceOptionResult(outcome.optionResult, params)
+      if (value !== null && Object.hasOwn(outcome, 'optionResult')) {
+        return readNoChoiceOptionResult(outcome.optionResult, { key, value })
       }
       return {
-        key: params.key,
-        value: params.value,
+        key,
+        value,
+        ...(value === null ? { modelDefault: ctx.modelDefault === true } : {}),
         ...(ctx.persistedOptions ? { options: { ...ctx.persistedOptions } } : {})
       }
     }
