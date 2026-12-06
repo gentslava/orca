@@ -10,6 +10,7 @@ import { AgentCacheTimerSection } from './behavior/AgentCacheTimerSection'
 import { AgentRuntimeSetting } from './runtime/AgentRuntimeSetting'
 import { CodexTerminalServerIsolationSetting } from './runtime/CodexTerminalServerIsolationSetting'
 import { CodexHistorySharingSetting } from './behavior/CodexHistorySharingSetting'
+import { ClaudeFlaggedRequestSetting } from './behavior/ClaudeFlaggedRequestSetting'
 import { DeleteAgentHistoryWithWorkspaceSetting } from './behavior/DeleteAgentHistoryWithWorkspaceSetting'
 import {
   getAgentGeneratedTabTitlesDescription,
@@ -34,7 +35,6 @@ import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentWorkspaceTrustSetting } from './behavior/AgentWorkspaceTrustSetting'
-import { AgentHookConsentRows, HostAgentHookConsentRows } from './behavior/AgentHookConsentRows'
 
 type AgentSettingProps = {
   settings: GlobalSettings
@@ -72,6 +72,11 @@ export function AgentsPane({
         renderPermissions={renderAgentPermissions}
       />
       <SettingsGroup>
+        <ClaudeFlaggedRequestSetting
+          settings={settings}
+          updateSettings={updateSettings}
+          hostScope={hostScope}
+        />
         <CodexHistorySharingSetting
           settings={settings}
           updateSettings={updateSettings}
@@ -81,9 +86,6 @@ export function AgentsPane({
           <DeleteAgentHistoryWithWorkspaceSetting settings={settings} hostScope={hostScope} />
         ) : null}
       </SettingsGroup>
-      {hostScope.target.kind === 'environment' && hostScope.available ? (
-        <HostAgentHookConsentRows environmentId={hostScope.target.environmentId} />
-      ) : null}
       <SettingsGroup title={translateLocalExecutionHostLabel()}>
         <AgentRuntimeSetting
           settings={settings}
@@ -138,17 +140,13 @@ function AgentStatusHooksSetting({ settings, updateSettings }: AgentSettingProps
   const t = useTranslate()
   const enabled = settings.agentStatusHooksEnabled !== false
   return (
-    <>
-      <SettingsSwitchRow
-        label={getAgentStatusHooksTitle(t)}
-        description={getAgentStatusHooksDescription(t)}
-        checked={enabled}
-        onChange={() => updateSettings({ agentStatusHooksEnabled: !enabled })}
-        ariaLabel={getAgentStatusHooksTitle(t)}
-      />
-      {/* Install and Remove act on this computer's agent configs, which a paired browser can't reach. */}
-      {enabled && !isPairedWebClientWindow() ? <AgentHookConsentRows /> : null}
-    </>
+    <SettingsSwitchRow
+      label={getAgentStatusHooksTitle(t)}
+      description={getAgentStatusHooksDescription(t)}
+      checked={enabled}
+      onChange={() => updateSettings({ agentStatusHooksEnabled: !enabled })}
+      ariaLabel={getAgentStatusHooksTitle(t)}
+    />
   )
 }
 
