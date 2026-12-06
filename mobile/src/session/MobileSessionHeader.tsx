@@ -7,12 +7,14 @@ import { MobileBotAvatar } from '../bots/MobileBotAvatar'
 import { NavBar, NavBarRefreshLine } from '../components/nav-bar/NavBar'
 import { useRefreshHint } from '../query/refresh-hint'
 import { NavBarButton } from '../components/nav-bar/NavBarButton'
+import type { useMobileChatHandoff } from './native-chat/history/use-mobile-chat-handoff'
 import { MobileSessionHeaderMoreMenu } from './MobileSessionHeaderMoreMenu'
 import { mobileSessionHeaderMenuScopeKey } from './mobile-header-menu-target'
 import { MobileSessionTitleBlock } from './MobileSessionTitleBlock'
 import { MobileSessionTabMark } from './tabs/MobileSessionTabMark'
 import { MobileSessionTabsButton } from './tabs/MobileSessionTabsButton'
 import { isForkedChatTab } from './tabs/mobile-session-tab-rows'
+import { useMobileSessionTabSwipe } from './tabs/use-mobile-session-tab-swipe'
 import {
   useMobileSessionTabSummaries,
   usePublishTabSummaries,
@@ -33,17 +35,17 @@ import { useKeyboardPersistingTaps } from '../platform/keyboard/keyboard-persist
 /** One 52 pt bar: back, the open tab (the workspace under it), ⋯ (a bot's Items), and the tab count that opens the sidebar. */
 export function MobileSessionHeader({
   controller,
-  homeChatId,
   summaries,
   sidebar,
-  connectionIssue
+  connectionIssue,
+  handoff
 }: {
   controller: MobileSessionController
-  homeChatId: string | null
   summaries: MobileSessionTabSummaryChannel
   sidebar: MobileSessionSidebar
   /** Something is wrong with the connection, so the subtitle says what instead of the workspace. */
   connectionIssue: boolean
+  handoff: ReturnType<typeof useMobileChatHandoff>
 }) {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
@@ -53,6 +55,7 @@ export function MobileSessionHeader({
     worktreeId,
     forceReconnectHost,
     worktreeName,
+    worktreeProjectName,
     setHeaderMoreActionsTarget,
     requestLeaveSession,
     showConnectionRetry,
@@ -95,27 +98,35 @@ export function MobileSessionHeader({
   const keepsKeyboard = useKeyboardPersistingTaps('handled')
   // The clock only re-reads agent states; with no tabs there is nothing to age.
   const now = useNow(60_000, controller.visibleTabs.length > 0)
-  const tabs = useMobileSessionTabSummaries(controller, homeChatId, now)
+  const tabs = useMobileSessionTabSummaries(controller, routeBot?.bot ?? null, now)
   usePublishTabSummaries(summaries, tabs)
   const active = tabs.find((row) => row.tab.id === activeSessionTabId)
+  const swipe = useMobileSessionTabSwipe(tabs, activeSessionTabId, controller.switchSessionTab)
   // On the web a drag's release also clicks the bar control it ended over; that click is the drag's.
   const press = (action: () => void) => () => {
-    if (!sidebar.tapIsDragEnd()) {
+    if (!swipe.tapIsDragEnd()) {
       action()
     }
   }
   const workspace = routeBot
     ? routeBot.bot.name
-    : worktreeName || t('session.header.terminalTitle', 'Terminal')
-  // A bot's place line says how it's doing (Paused, Working…), as its header always has.
-  const place = routeBot && botStatus ? `${routeBot.bot.name} · ${botStatus.line}` : workspace
+    : worktreeProjectName || worktreeName || t('session.header.terminalTitle', 'Terminal')
+  const workspacePlace =
+    worktreeName && worktreeProjectName && worktreeName !== worktreeProjectName
+      ? `${worktreeProjectName} · ${worktreeName}`
+      : workspace
+  const place = routeBot
+    ? botStatus
+      ? `${routeBot.bot.name} · ${botStatus.line}`
+      : workspace
+    : workspacePlace
   const leading = (
     <>
       {revealSidebar ? (
         <NavBarButton
           accessibilityLabel={t('session.header.showSidebar', 'Show sidebar')}
           icon={PanelLeftOpen}
-          onPress={revealSidebar}
+          onPress={press(revealSidebar)}
         />
       ) : null}
       <NavBarButton
@@ -139,7 +150,8 @@ export function MobileSessionHeader({
       }
       onPress={press(openMenu)}
       showConnectionRetry={showConnectionRetry}
-      onRetry={retry}
+      onRetry={press(retry)}
+      swipe={swipe}
     />
   ) : (
     <MobileSessionTitleBlock
@@ -149,7 +161,7 @@ export function MobileSessionHeader({
       status={connectionIssue ? statusDot : null}
       accessibilityLabel={workspace}
       showConnectionRetry={showConnectionRetry}
-      onRetry={retry}
+      onRetry={press(retry)}
     />
   )
   function retry() {
@@ -194,8 +206,7 @@ export function MobileSessionHeader({
   )
   return (
     <View ref={topChrome.ref} onLayout={topChrome.onLayout}>
-      {/* Dragging the bar left opens the sidebar; nothing else in it moves sideways. */}
-      <GestureDetector gesture={sidebar.barDrag} touchAction="pan-y">
+      <GestureDetector gesture={swipe.gesture} touchAction="pan-y">
         <View ref={keepsKeyboard}>
           <SafeAreaView
             style={[
@@ -210,6 +221,7 @@ export function MobileSessionHeader({
             edges={topChrome.space ? [] : ['top']}
           >
             <NavBar
+              reserveTwoButtonSides
               leading={leading}
               center={title}
               trailing={trailing}
@@ -223,6 +235,7 @@ export function MobileSessionHeader({
         controller={controller}
         anchorRef={botItems ? titleRef : moreRef}
         align={botItems ? 'center' : 'end'}
+        handoff={handoff}
       />
     </View>
   )

@@ -1,3 +1,4 @@
+import { readJournalDomainConversationPreview } from './journal-domain-conversation-preview'
 import { planJournalDomainRewindCut } from './journal-domain-rewind-cut'
 import { readJournalDomainMailObservation } from './journal-domain-mail-observation'
 import { readJournalDomainOutline } from './journal-domain-outline'
@@ -76,6 +77,11 @@ function read(
           operation.inheritedAnchor,
           operation.compareSubmissions
         )
+      }
+    case 'conversation-preview':
+      return {
+        kind: operation.kind,
+        preview: readJournalDomainConversationPreview(scope, operation.workspaceId)
       }
     case 'saved-content':
       return { kind: operation.kind, content: readJournalDomainSavedContent(scope) }
@@ -187,6 +193,7 @@ function read(
     case 'named-turn':
     case 'message-options':
     case 'continuation-context':
+    case 'continuation-excerpts':
     case 'continuation-spill':
     case 'restart-cut':
     case 'history-items':
