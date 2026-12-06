@@ -12,7 +12,7 @@ type Tagged = {
   getAttribute: (name: string) => string | null
   querySelectorAll: (selector: string) => ArrayLike<Tagged>
 }
-type Sibling = Tagged & { nextElementSibling: Sibling | null }
+type Sibling = Tagged & { children?: ArrayLike<Sibling>; nextElementSibling: Sibling | null }
 type RowBox = Sibling & { children: ArrayLike<Sibling> }
 export type MobileNativeChatScrollNode = Tagged & {
   scrollTop: number
@@ -37,6 +37,7 @@ export const DRAW_AHEAD_SCREENS = 3
 const ROW = 'chat-row:'
 const MEMBER = 'chat-member:'
 const ROWS = 'data-chat-rows'
+const PAGE_ROW = 'data-native-chat-page-row'
 
 // Lets the reading place index rows instead of searching the page.
 export const mobileNativeChatRowBoxProps = { [ROWS]: '' }
@@ -102,7 +103,9 @@ function drawnRows(scroller: MobileNativeChatScrollNode): Sibling[] {
   if (!box) {
     return []
   }
-  const rows = Array.from(box.children)
+  const rows = Array.from(box.children).flatMap((row) =>
+    row.getAttribute(PAGE_ROW) !== null ? Array.from(row.children ?? []) : [row]
+  )
   for (let next = box.nextElementSibling; next; next = next.nextElementSibling) {
     if (rowIdOf(next) !== undefined) {
       rows.push(next)
@@ -139,15 +142,6 @@ function nearestRow(
     }
   }
   return undefined
-}
-
-/** How far the drawn row `key` starts below the view's top; undefined when it is not drawn. */
-export function mobileNativeChatRowOffset(
-  scroller: MobileNativeChatScrollNode,
-  key: string
-): number | undefined {
-  const row = drawnRows(scroller).find((node) => rowIdOf(node) === key)
-  return row && row.getBoundingClientRect().top - scroller.getBoundingClientRect().top
 }
 
 // The nearest row wholly more than `distance` above the view; it ends at or above that line.
@@ -224,4 +218,29 @@ export function mobileNativeChatReadingDrift(
     }
   }
   return undefined
+}
+
+export function measureMobileNativeChatPageRows(
+  scroller: MobileNativeChatScrollNode,
+  heights: Map<string, number>
+): void {
+  for (const row of Array.from(scroller.querySelectorAll(`[${PAGE_ROW}]`))) {
+    const key = row.getAttribute(PAGE_ROW)
+    if (key !== null) {
+      const box = row.getBoundingClientRect()
+      heights.set(key, box.bottom - box.top)
+    }
+  }
+}
+
+export function mobileNativeChatUndrawnHeight(
+  keys: readonly string[],
+  first: number,
+  heights: ReadonlyMap<string, number>
+): number {
+  let height = 0
+  for (let index = 0; index < first; index += 1) {
+    height += heights.get(keys[index]!) ?? 0
+  }
+  return height
 }
