@@ -84,7 +84,12 @@ export async function listAiVaultSessions(
   const cachedList =
     args?.force === true ? undefined : servingCachedList([key, fullKey], depth, args, now)
   if (cachedList) {
-    return truncateAiVaultListResult(cachedList.result, depth, args?.scopePaths)
+    return truncateAiVaultListResult(
+      cachedList.result,
+      depth,
+      args?.scopePaths,
+      args?.selectedSessionId
+    )
   }
   // Capture before the coordinator's start microtask so intervening invalidation still rejects the result.
   const startGeneration = cacheGeneration
@@ -107,10 +112,14 @@ export async function listAiVaultSessions(
         throw new Error('Local scan progress was not created.')
       }
       const scope = await resolveAiVaultScopeRealPaths(args?.scopePaths ?? [])
-      const { roots, wslConfirmed } = await resolveLocalAiVaultScanRoots()
+      const { roots, wslConfirmed } = await resolveLocalAiVaultScanRoots({
+        includeAntigravitySummaryReaders: true,
+        includeAntigravityIdeSessions: args?.includeAntigravityIdeSessions === true
+      })
       const scanned = await scanAiVaultSessionsInBackground(
         {
           includeAntigravityIdeSessions: args?.includeAntigravityIdeSessions,
+          selectedSessionId: args?.selectedSessionId,
           limit: args?.limit,
           unlimited: args?.unlimited,
           scopePaths: args?.scopePaths ? scope.scanScopePaths : undefined,
@@ -128,6 +137,9 @@ export async function listAiVaultSessions(
         wslConfirmed
       )
       // Return pre-invalidation results to their caller, but never repopulate the cache with them.
+      const preparingWslReader =
+        result.wslReaderPreparing === true ||
+        result.issues.some((issue) => issue.messageCode === 'openCodeWslReaderPreparing')
       if (
         !scanSignal.aborted &&
         startGeneration === cacheGeneration &&
@@ -146,12 +158,14 @@ export async function listAiVaultSessions(
             forgetAllCachedLists()
             forcedRefreshEpoch++
           }
-          rememberCachedList({
-            key,
-            depth,
-            result,
-            expiresAt: Date.now() + AI_VAULT_CACHE_TTL_MS
-          })
+          if (!preparingWslReader) {
+            rememberCachedList({
+              key,
+              depth,
+              result,
+              expiresAt: Date.now() + AI_VAULT_CACHE_TTL_MS
+            })
+          }
         }
       }
       return result

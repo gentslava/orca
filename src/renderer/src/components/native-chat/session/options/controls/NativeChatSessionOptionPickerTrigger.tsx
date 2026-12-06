@@ -11,12 +11,14 @@ export function NativeChatSessionOptionPickerTrigger({
   ...props
 }: {
   agentIcon?: string | null
+  agentLabel?: string | null
   modelLabel: string
   /** The options' values, shown after the model; empty when there are none to show. */
   optionsLabel: string
   accessibleName: string
   tooltipLabel: string
   pendingSwitchHint?: string | null
+  forFutureTurn?: boolean
   disabled: boolean
   disabledReason: string | null
   dispatched: boolean
@@ -24,6 +26,7 @@ export function NativeChatSessionOptionPickerTrigger({
   onKeyDown: React.KeyboardEventHandler<HTMLButtonElement>
 }): React.JSX.Element {
   const t = useTranslate()
+  const showAgentSuffix = Boolean(props.agentLabel && props.agentLabel !== props.modelLabel)
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -33,7 +36,15 @@ export function NativeChatSessionOptionPickerTrigger({
             type="button"
             variant="ghost"
             size="xs"
-            aria-label={props.accessibleName}
+            aria-label={
+              props.forFutureTurn
+                ? t(
+                    'components.native-chat.composer.nextTurnOptionsLabel',
+                    'Next turn: {{options}}',
+                    { options: props.accessibleName }
+                  )
+                : props.accessibleName
+            }
             aria-disabled={props.disabled || undefined}
             className={props.agentIcon ? 'max-w-72' : 'max-w-64'}
             onClick={(event) => {
@@ -58,7 +69,12 @@ export function NativeChatSessionOptionPickerTrigger({
                 </span>
               ) : null}
               <span className="truncate text-chat-foreground">{props.modelLabel}</span>
-              {props.optionsLabel ? <span className="shrink-0">{props.optionsLabel}</span> : null}
+              {showAgentSuffix ? <span className="shrink-0">· {props.agentLabel}</span> : null}
+              {props.optionsLabel ? (
+                <span className="shrink-0">
+                  {props.agentLabel ? `· ${props.optionsLabel}` : props.optionsLabel}
+                </span>
+              ) : null}
               <ChevronDown className="size-3 shrink-0" />
             </span>
             <SlidersHorizontal data-composer-compact-icon className="hidden size-3.5" />

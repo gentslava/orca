@@ -1,4 +1,5 @@
 import { getAppearancePaneSearchEntries } from '@/components/settings/appearance/appearance-search'
+import { getWorktreeCardStyleEntry } from '@/components/settings/appearance/appearance-worktree-card-style-search'
 import { getChatAppearanceSearchEntries } from '@/components/settings/appearance/chat/chat-appearance-search'
 import { getChatBehaviorSearchEntries } from '@/components/settings/chat/chat-behavior-search'
 import { getChatTurnActivitySearchEntries } from '@/components/settings/chat/chat-turn-activity-search'
@@ -21,12 +22,13 @@ export function buildInterfaceSettingsSections(
     isMac,
     isWindows,
     isWebClient,
-    hostQueuesMessages,
     typedChatPermissions,
     managedBrowserCreationEnabled,
     mobileEmulatorCreationEnabled,
     showWorkspaceCardLayout,
-    floatingWorkspaceShortcutsActive
+    worktreeCardStyleInSettings,
+    floatingWorkspaceShortcutsActive,
+    workspaceBoardAvailable = true
   }: SettingsNavigationBuildOptions,
   t: Translate = translate
 ): SettingsNavSection[] {
@@ -40,13 +42,16 @@ export function buildInterfaceSettingsSections(
         'Theme, zoom, app and terminal appearance, sidebars, and status bar.'
       ),
       icon: Palette,
-      searchEntries: getAppearancePaneSearchEntries({
-        showDesktopThemeImports: showDesktopOnlySettings,
-        showSystemTray: showDesktopOnlySettings && isWindows,
-        showMenuBarIcon: showDesktopOnlySettings && isMac,
-        showTilingWindowMode: showDesktopOnlySettings && !isMac && !isWindows,
-        showWorkspaceCardLayout
-      }),
+      searchEntries: [
+        ...getAppearancePaneSearchEntries({
+          showDesktopThemeImports: showDesktopOnlySettings,
+          showSystemTray: showDesktopOnlySettings && isWindows,
+          showMenuBarIcon: showDesktopOnlySettings && isMac,
+          showTilingWindowMode: showDesktopOnlySettings && !isMac && !isWindows,
+          showWorkspaceCardLayout
+        }),
+        ...(worktreeCardStyleInSettings ? [getWorktreeCardStyleEntry()] : [])
+      ],
       group: 'interface'
     },
     {
@@ -59,9 +64,7 @@ export function buildInterfaceSettingsSections(
         getChatPermissionSearchEntry(typedChatPermissions),
         ...getChatAppearanceSearchEntries(t),
         ...getChatTurnActivitySearchEntries(t),
-        ...getChatBehaviorSearchEntries(t).filter(
-          (entry) => hostQueuesMessages || entry.targetSectionId !== 'chat-queue-follow-ups'
-        ),
+        ...getChatBehaviorSearchEntries(t),
         ...(showDesktopOnlySettings
           ? [getChatNamingSearchEntry(), getChatInlineVisualsSearchEntry()]
           : [])
@@ -105,7 +108,8 @@ export function buildInterfaceSettingsSections(
       searchEntries: getShortcutsPaneSearchEntries({
         includeManagedBrowser: managedBrowserCreationEnabled,
         includeMobileEmulator: mobileEmulatorCreationEnabled,
-        includeFloatingWorkspace: floatingWorkspaceShortcutsActive
+        includeFloatingWorkspace: floatingWorkspaceShortcutsActive,
+        includeWorkspaceBoard: workspaceBoardAvailable
       }),
       group: 'interface'
     },
