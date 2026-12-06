@@ -5,12 +5,17 @@ import { isRootAgentJournalItem } from '../../../agent-session/journal/agent-ses
 import { readAgentSessionFailureFact } from '../../../agent-session/failures/agent-session-failure'
 import type { AgentJournalRenderItem } from '../../../agent-session/journal/agent-session-journal-types'
 import type { AgentJournalCardSubmission } from '../../../agent-session/requests/agent-session-queued-submission'
-import type { AgentSessionUsageLimit } from '../../../agent-session/failures/agent-session-usage-limit'
+import type {
+  AgentSessionUsageLimit,
+  AgentSessionUsageLimitWindow
+} from '../../../agent-session/failures/agent-session-usage-limit'
 import type { UsageLimitContinueIdentity } from '../../../agent-session/lifecycle/stopping/agent-session-usage-limit-continue'
 import { findInNativeChatTurn, latestNativeChatTurnSinceRequest } from './native-chat-orca-stop-cut'
 
-/** What the agent is sent when the person continues a turn its usage limit ended. */
-export const NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE = 'Continue where you left off.'
+/** What the agent is sent when a turn its usage limit ended is continued. It asks for the same
+ *  models, or agents read the old limit line as one model's quota and switch models or stop. */
+export const NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE =
+  'Continue where you left off. Retry with the same models you were using, including for subagents.'
 
 /** The limit a row reports, when it is a usage-limit row. */
 export function nativeChatUsageLimitOfRow(
@@ -27,6 +32,8 @@ export type NativeChatUsageLimitCut = {
   turnItemId: string
   resetsAt?: number
   turnEndedAt?: number
+  /** The limit the provider named, when it named one. */
+  window?: AgentSessionUsageLimitWindow
 }
 
 /** How long after its reset a cut can still be continued automatically; older cuts stay manual. */
