@@ -1,31 +1,34 @@
 import { agentSessionInteractionCommand } from '../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 import type { AgentJournalSkillRef } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { structuredAgentSessionBlocksTooLarge } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
-import { structuredAgentSessionSendBody } from '../../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+import {
+  structuredAgentSessionSendBody,
+  structuredAgentSessionStoredText
+} from '../../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { AGENT_SESSION_MESSAGE_TOO_LARGE_PARTS } from '../../../../../../shared/agent-session/failures/agent-session-refusal-notice'
 import { agentSessionWriteNoticeText } from '../../messages/notices/agent-session-write-notice-text'
-import { imageReferencesToPromptMarkers } from '../../../../../../shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import type { StructuredAgentSessionCommandOutcome } from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
 import type { NativeChatStructuredComposerTransport } from './native-chat-structured-composer-transport'
 import type { NativeChatComposerImageAttachment } from '../../attachments/chips/native-chat-image-attachment'
 import type { StructuredAgentSessionSendRequest } from '../../session/structured/delivery/structured-agent-session-send-slot'
+
+/** The words that prompt is stored as, and read back by Rewind and a queued edit. */
+export function nativeChatStructuredStoredPrompt(
+  draftText: string,
+  _attachments: readonly Pick<NativeChatComposerImageAttachment, 'id'>[]
+): string {
+  return structuredAgentSessionStoredText(draftText)
+}
 
 export async function dispatchNativeChatStructuredComposerText(
   transport: NativeChatStructuredComposerTransport,
   draftText: string,
   attachments: readonly NativeChatComposerImageAttachment[] = [],
   skills: readonly AgentJournalSkillRef[] = [],
-  intent: Pick<
-    StructuredAgentSessionSendRequest,
-    'alternate' | 'prepareAttachments' | 'onSettled'
-  > = {},
+  request?: StructuredAgentSessionSendRequest,
   onPending?: () => void
 ): Promise<Omit<StructuredAgentSessionCommandOutcome, 'handled'> & { revealsTranscript: boolean }> {
-  // Number image chips by their attachment order in this message.
-  const prompt = imageReferencesToPromptMarkers(
-    draftText,
-    attachments.map((attachment) => attachment.id)
-  )
+  const prompt = draftText
   const pickedModeSkill =
     agentSessionInteractionCommand('codex', prompt) !== null &&
     skills.some((skill) => prompt.trimEnd() === `/${skill.name}`)
@@ -49,10 +52,10 @@ export async function dispatchNativeChatStructuredComposerText(
       revealsTranscript: false
     }
   }
-  const request = { ...(skills.length > 0 ? { skills } : {}), ...intent }
+  const sendRequest = { ...request, ...(skills.length > 0 ? { skills } : {}) }
   const admission =
-    Object.keys(request).length > 0
-      ? transport.send(prompt, attachments, request)
+    Object.keys(sendRequest).length > 0
+      ? transport.send(prompt, attachments, sendRequest)
       : transport.send(prompt, attachments)
   if (admission instanceof Promise) {
     onPending?.()
