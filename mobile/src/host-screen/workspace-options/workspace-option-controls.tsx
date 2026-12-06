@@ -280,14 +280,15 @@ function filterSwitch(
     framed: true,
     Row: function FilterSwitch({ controller, label }: WorkspaceOptionProps) {
       const value = controller.state.view.filters[key]
-      // The exemption's absence means on (#8873), so only an explicit false reads as off.
-      const on = isExemption ? value !== false : value === true
+      // The exemption's absence means on (#8873), so only an explicit false reads as off. The hide
+      // filters read as what they show: on unless that kind is hidden.
+      const on = isExemption ? value !== false : value !== true
       return (
         <SwitchRow
           label={label}
           value={on}
           indent={isExemption}
-          onChange={(next) => controller.settings.setFilter(key, next)}
+          onChange={(next) => controller.settings.setFilter(key, isExemption ? next : !next)}
         />
       )
     }
@@ -297,34 +298,47 @@ function filterSwitch(
 export const WORKSPACE_OPTION_CONTROLS: Record<WorkspaceViewOptionKey, WorkspaceOptionControl> = {
   hosts: { kind: 'page', value: hostsValue, Page: HostsPage },
   projects: { kind: 'page', value: projectsValue, Page: ProjectsPage },
-  groupBy: {
-    kind: 'inline',
-    framed: false,
-    Row: function GroupByRow({ controller }) {
-      const styles = useThemedStyles(hostScreenStylesSheet)
-      const t = useMobileTranslation()
-      return (
-        <MobileSegmentedControl
-          segments={groupByChoices(t).map(({ id, label }) => ({ value: id, label }))}
-          selected={controller.state.view.groupBy}
-          onSelect={controller.settings.handleGroupChange}
-          fill
-          onSheet
-          style={styles.optionSegmented}
-        />
-      )
-    }
-  },
+  groupBy: choicePage(
+    groupByChoices,
+    (controller) => controller.state.view.groupBy,
+    (controller) => controller.settings.handleGroupChange
+  ),
   sortBy: choicePage(
     sortByChoices,
     (controller) => controller.state.view.sortBy,
     (controller) => controller.settings.handleSortChange
   ),
-  projectOrderBy: choicePage(
-    projectOrderChoices,
-    (controller) => controller.projectOrderBy,
-    (controller) => controller.settings.setProjectOrderBy
-  ),
+  projectOrderBy: {
+    kind: 'page',
+    value: ({ controller }, t) => choiceLabel(projectOrderChoices(t), controller.projectOrderBy),
+    Page: function ProjectOrderPage({ controller }) {
+      const t = useMobileTranslation()
+      return (
+        <ListGroup>
+          {projectOrderChoices(t).map((choice) => (
+            <CheckRow
+              key={choice.id}
+              label={choice.label}
+              radio
+              checked={controller.projectOrderBy === choice.id}
+              detail={
+                !controller.settings.supportsPersonalProjectOrder && choice.id === 'recent'
+                  ? t('workspaceOptions.recentActivity', 'Most recent workspace activity')
+                  : choice.description
+              }
+              disabled={
+                !controller.settings.supportsPersonalProjectOrder &&
+                (choice.id === 'name' || choice.id === 'frequent')
+              }
+              onPress={() => {
+                void controller.settings.setProjectOrderBy(choice.id)
+              }}
+            />
+          ))}
+        </ListGroup>
+      )
+    }
+  },
   cardLayout: choicePage(
     cardLayoutChoices,
     (controller) => (controller.state.view.compactWorktreeCards ? 'compact' : 'detailed'),

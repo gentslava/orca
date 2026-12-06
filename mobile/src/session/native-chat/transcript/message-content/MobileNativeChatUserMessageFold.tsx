@@ -4,7 +4,7 @@ import {
   NATIVE_CHAT_USER_MESSAGE_MAX_UNFOLDED_LINES,
   nativeChatUserMessageFolds
 } from '../../../../../../src/shared/native-chat/transcript/folding/native-chat-user-message-fold'
-import { stylesSheet } from '../../../../components/markdown/mobile-markdown-styles'
+import { chatStylesSheet } from '../../../../components/markdown/mobile-markdown-chat-ramp'
 import { spacing, typography, pressedStyle } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useNativeChatProseText } from '../../preferences/native-chat-text-settings'
@@ -18,6 +18,7 @@ export function MobileNativeChatUserMessageFold({
   onToggle,
   recovery,
   status,
+  attachments,
   children
 }: {
   text: string
@@ -27,9 +28,11 @@ export function MobileNativeChatUserMessageFold({
   onToggle: () => void
   recovery?: ReturnType<typeof useMobileNativeChatFullMessage>['recovery']
   status?: React.ReactNode
+  /** Image attachments, drawn above the text and never folded with it. */
+  attachments?: React.ReactNode[]
   children: React.ReactNode
 }): React.JSX.Element {
-  const markdownStyles = useThemedStyles(stylesSheet)
+  const markdownStyles = useThemedStyles(chatStylesSheet)
   const styles = useThemedStyles(stylesThemedSheet)
   const t = useMobileTranslation()
   const longText = useMemo(() => nativeChatUserMessageFolds(text), [text])
@@ -44,6 +47,7 @@ export function MobileNativeChatUserMessageFold({
   const folds = longText && (height === null || height >= clip - 1)
   return (
     <>
+      {attachments?.length ? <View style={styles.attachments}>{attachments}</View> : null}
       {longText ? (
         <View style={folds && !open ? { maxHeight: clip, overflow: 'hidden' } : undefined}>
           <View onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>{children}</View>
@@ -79,6 +83,11 @@ export function MobileNativeChatUserMessageFold({
 }
 
 const stylesThemedSheet = themedStyleSheet((colors) => ({
+  attachments: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm
+  },
   toggle: {
     alignSelf: 'flex-end',
     paddingTop: spacing.xs
