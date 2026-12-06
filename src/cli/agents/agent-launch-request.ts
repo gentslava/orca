@@ -16,13 +16,15 @@ import {
   AGENT_LAUNCH_LOCAL_PRESENTATION_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_REPLAY_REQUIRED_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_SURFACE_RUNTIME_CAPABILITY,
-  AGENT_LAUNCH_PI_MODEL_RUNTIME_CAPABILITY
+  AGENT_LAUNCH_PI_MODEL_RUNTIME_CAPABILITY,
+  AGENT_LAUNCH_DSH_MODEL_RUNTIME_CAPABILITY
 } from '../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import { createStructuredAgentSessionOperationId } from '../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import { parseAgentSessionOperationTimestamp } from '../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
+import type { SessionOptionValue } from '../../shared/native-chat/input/native-chat-session-options'
 import {
   getOptionalStringFlag,
   getRequiredStringFlag,
@@ -44,7 +46,7 @@ export type CliAgentLaunchTarget =
 export type CliAgentLaunch = {
   agent: TuiAgent
   prompt?: AgentLaunchPrompt
-  sessionOptions?: Record<string, string>
+  sessionOptions?: Record<string, SessionOptionValue>
   operationId?: string
   surface?: AgentLaunchSurface
 }
@@ -73,8 +75,10 @@ export function readCliAgentLaunch(
   agent: TuiAgent,
   target: { createsWorktree: boolean }
 ): CliAgentLaunch {
+  const surface = readSurfaceFlag(flags)
   const checked = checkAgentLaunchModelPreferences({
     agent,
+    surface,
     model: getOptionalStringFlag(flags, 'model'),
     effort: getOptionalStringFlag(flags, 'effort'),
     createsWorktree: target.createsWorktree,
@@ -92,7 +96,6 @@ export function readCliAgentLaunch(
   if (operationId !== undefined && parseAgentSessionOperationTimestamp(operationId) === null) {
     throw new RuntimeClientError('invalid_argument', 'Malformed --retry-launch operation ID')
   }
-  const surface = readSurfaceFlag(flags)
   return {
     agent,
     ...(surface ? { surface } : {}),
@@ -151,6 +154,16 @@ export async function callAgentLaunch(
     throw new RuntimeClientError(
       'incompatible_runtime',
       'This Orca host cannot start Pi on a chosen model. Update Orca on the execution host, or omit --model.'
+    )
+  }
+  if (
+    launch.agent === 'dsh' &&
+    launch.sessionOptions &&
+    !capabilities.includes(AGENT_LAUNCH_DSH_MODEL_RUNTIME_CAPABILITY)
+  ) {
+    throw new RuntimeClientError(
+      'incompatible_runtime',
+      'This Orca host cannot start DeepSeek Harness on a chosen model. Update Orca on the execution host, or omit --model.'
     )
   }
   if (!capabilities.includes(AGENT_LAUNCH_LOCAL_PRESENTATION_RUNTIME_CAPABILITY)) {
