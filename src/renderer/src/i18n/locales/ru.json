@@ -25158,6 +25158,26 @@
           "runningButton": "Выполняется…",
           "runNow": "Применить правила сейчас"
         },
+        "schedule": {
+          "readFailed": "Не удалось прочитать расписание очистки.",
+          "saveFailed": "Не удалось сохранить расписание очистки.",
+          "title": "Расписание",
+          "hostTime": "Запускается на выбранном компьютере по его местному времени. Пропущенная ежедневная очистка выполняется, когда компьютер становится доступен.",
+          "unsupported": "Обновите Orca на этом компьютере, чтобы настроить расписание очистки.",
+          "loading": "Загрузка расписания…",
+          "frequency": "Запускать очистку",
+          "hourly": "Каждый час",
+          "daily": "Ежедневно",
+          "startup": "При запуске",
+          "time": "Местное время",
+          "idle": "Только во время простоя компьютера",
+          "idleUnsupported": "Этот хост не может определить простой рабочего стола. Очистка по времени доступна.",
+          "idleDescription": "Плановая очистка дождётся простоя. Кнопка «Применить правила сейчас» запускает её сразу.",
+          "idleMinutes": "Простой в течение",
+          "minutes": "мин.",
+          "waitingIdle": "Ожидание простоя компьютера.",
+          "waitingUnavailable": "Ожидание: не удалось определить простой этого хоста."
+        },
         "storage": {
           "temporary": "Временные файлы чатов",
           "scratch": "Отчёты и рабочие файлы чатов",
@@ -25439,12 +25459,30 @@
       "stepUnpack": "Распаковать",
       "stepCheck": "Проверить"
     },
+    "orchestrationCrew": {
+      "openFailed": "{{name}}: {{detail}}",
+      "terminalExited": "Этот терминал завершил работу.",
+      "openOnHost": "Откройте этого агента на {{host}}.",
+      "cannotLocate": "Этот сервер не может найти этого агента. Повторите попытку."
+    },
     "linearWorkspacePicker": {
       "search": "Поиск рабочих пространств Linear",
       "empty": "Рабочие пространства не найдены.",
       "label": "Рабочее пространство Linear",
       "all": "Все рабочие пространства Linear",
       "unavailable": "Недоступное рабочее пространство Linear"
+    },
+    "RepositoryBrowserProfileSection": {
+      "title": "Профиль браузера",
+      "description": "Новые вкладки браузера в этом проекте, включая открытые агентами, используют этот профиль. Укажите один профиль для нескольких проектов, чтобы у них был общий вход.",
+      "keywordProfile": "профиль браузера",
+      "keywordCookies": "файлы cookie",
+      "keywordSignIn": "вход",
+      "selectLabel": "Профиль для новых вкладок",
+      "inherit": "Настройка браузера ({{scope}})",
+      "deletedOption": "Удалённый профиль",
+      "deleted": "Профиль, выбранный для этого проекта, удалён, поэтому новые вкладки следуют настройке браузера.",
+      "saveFailed": "Не удалось сохранить профиль браузера. Возможно, Orca на сервере этого проекта нужно обновить."
     },
     "orchestration": {
       "workerAutoClose": {
@@ -25455,6 +25493,14 @@
         "boundRunning": "Закроется вместе с: {{worker}}",
         "boundFinished": "{{worker}} завершён · Закроется через {{countdown}}",
         "boundFallbackName": "воркер"
+      }
+    },
+    "bots": {
+      "toolSignIn": {
+        "pasteHint": "Вошли на другом компьютере? Вставьте адрес, на котором остановился его браузер.",
+        "address": "Адрес",
+        "finish": "Завершить",
+        "pasteLanded": "После входа вставьте адрес страницы, на которую вы попали."
       }
     },
     "wslHostMark": {
@@ -25515,6 +25561,43 @@
           "teammateBody": "Удалённые вкладки браузера теперь отображаются на этом устройстве. Страницы localhost идут через общий компьютер; остальные сайты загружаются через вашу сеть."
         }
       }
+    },
+    "toastFallbacks": {
+      "filesDropFailed": "Не удалось перетащить файлы.",
+      "filesUploadFailed": "Не удалось загрузить файлы.",
+      "filesResolveDroppedFailed": "Не удалось определить перетащенные файлы.",
+      "markdownCreateFailed": "Не удалось создать безымянный файл Markdown.",
+      "markdownOpenFailed": "Не удалось открыть файл Markdown.",
+      "fileDuplicateFailed": "Не удалось дублировать «{{name}}».",
+      "fileCreateFailed": "Не удалось создать «{{name}}».",
+      "fileMoveFailed": "Не удалось переместить «{{name}}».",
+      "fileRenameFailed": "Не удалось переименовать «{{name}}».",
+      "worktreeCreateFailed": "Не удалось создать рабочее дерево.",
+      "missingBaseBranchHelp": "Создайте начальный коммит (например, в main) или выберите существующую ветку в поле «Создать из», затем повторите попытку.",
+      "baseBranchLookupFailedTitle": "Не удалось найти базовую ветку",
+      "baseBranchLookupFailedMessage": "Git завершился с ошибкой или по тайм-ауту при поиске базовой ветки по умолчанию для этого репозитория.",
+      "baseBranchLookupFailedHelp": "Повторите попытку или выберите базовую ветку в поле «Создать из».",
+      "dropTooManyPaths": "Перетащено слишком много путей.",
+      "dropPathsTooLarge": "Список перетащенных путей слишком велик.",
+      "fileOwnerResolveFailed": "Не удалось определить владельца файла."
+    },
+    "agentNotes": {
+      "targetSelected": "выбранный",
+      "targetActive": "активный",
+      "empty": "Нет заметок для отправки.",
+      "selectedTerminalUnavailable": "Выбранный терминал больше недоступен.",
+      "activeTerminalUnavailable": "Откройте терминал агента в этом рабочем дереве, затем отправьте заметки снова.",
+      "notAgentSession": "Orca не распознаёт {{target}} терминал как сессию агента.",
+      "selectedAgentNeedsPermission": "Выбранному агенту нужно разрешение.",
+      "activeAgentNeedsPermission": "Активному агенту нужно разрешение.",
+      "statusUnverified": "Не удалось проверить, в каком состоянии {{target}} агент.",
+      "approvalUnseen": "Возможно, {{target}} агент ожидает одобрения. Отправьте заметки, когда его ход завершится.",
+      "hostUpdateRequired": "Обновите Orca на сервере, где работает {{target}} агент, чтобы отправлять ему заметки.",
+      "notReady": "Не удалось отправить: {{target}} агент ещё не был готов к вводу.",
+      "notWritable": "Заметки не доставлены: {{target}} агент их не принял.",
+      "selectedSubmitFailed": "Возможно, заметки уже вставлены в выбранный терминал, но Orca не удалось их отправить.",
+      "activeSubmitFailed": "Возможно, заметки уже вставлены в активный терминал, но Orca не удалось их отправить.",
+      "notWritableSelection": "Выделенный фрагмент не доставлен: {{target}} агент его не принял."
     },
     "dictation": {
       "stoppedAfterSilenceSeconds": "Остановлено после {{seconds}} с тишины",
@@ -25581,69 +25664,6 @@
         "cancel": "Отмена",
         "tryAgain": "Повторить"
       }
-    },
-    "orchestrationCrew": {
-      "openFailed": "{{name}}: {{detail}}",
-      "terminalExited": "Этот терминал завершил работу.",
-      "openOnHost": "Откройте этого агента на {{host}}.",
-      "cannotLocate": "Этот сервер не может найти этого агента. Повторите попытку."
-    },
-    "RepositoryBrowserProfileSection": {
-      "title": "Профиль браузера",
-      "description": "Новые вкладки браузера в этом проекте, включая открытые агентами, используют этот профиль. Укажите один профиль для нескольких проектов, чтобы у них был общий вход.",
-      "keywordProfile": "профиль браузера",
-      "keywordCookies": "файлы cookie",
-      "keywordSignIn": "вход",
-      "selectLabel": "Профиль для новых вкладок",
-      "inherit": "Настройка браузера ({{scope}})",
-      "deletedOption": "Удалённый профиль",
-      "deleted": "Профиль, выбранный для этого проекта, удалён, поэтому новые вкладки следуют настройке браузера.",
-      "saveFailed": "Не удалось сохранить профиль браузера. Возможно, Orca на сервере этого проекта нужно обновить."
-    },
-    "bots": {
-      "toolSignIn": {
-        "pasteHint": "Вошли на другом компьютере? Вставьте адрес, на котором остановился его браузер.",
-        "address": "Адрес",
-        "finish": "Завершить",
-        "pasteLanded": "После входа вставьте адрес страницы, на которую вы попали."
-      }
-    },
-    "toastFallbacks": {
-      "filesDropFailed": "Не удалось перетащить файлы.",
-      "filesUploadFailed": "Не удалось загрузить файлы.",
-      "filesResolveDroppedFailed": "Не удалось определить перетащенные файлы.",
-      "markdownCreateFailed": "Не удалось создать безымянный файл Markdown.",
-      "markdownOpenFailed": "Не удалось открыть файл Markdown.",
-      "fileDuplicateFailed": "Не удалось дублировать «{{name}}».",
-      "fileCreateFailed": "Не удалось создать «{{name}}».",
-      "fileMoveFailed": "Не удалось переместить «{{name}}».",
-      "fileRenameFailed": "Не удалось переименовать «{{name}}».",
-      "worktreeCreateFailed": "Не удалось создать рабочее дерево.",
-      "missingBaseBranchHelp": "Создайте начальный коммит (например, в main) или выберите существующую ветку в поле «Создать из», затем повторите попытку.",
-      "baseBranchLookupFailedTitle": "Не удалось найти базовую ветку",
-      "baseBranchLookupFailedMessage": "Git завершился с ошибкой или по тайм-ауту при поиске базовой ветки по умолчанию для этого репозитория.",
-      "baseBranchLookupFailedHelp": "Повторите попытку или выберите базовую ветку в поле «Создать из».",
-      "dropTooManyPaths": "Перетащено слишком много путей.",
-      "dropPathsTooLarge": "Список перетащенных путей слишком велик.",
-      "fileOwnerResolveFailed": "Не удалось определить владельца файла."
-    },
-    "agentNotes": {
-      "targetSelected": "выбранный",
-      "targetActive": "активный",
-      "empty": "Нет заметок для отправки.",
-      "selectedTerminalUnavailable": "Выбранный терминал больше недоступен.",
-      "activeTerminalUnavailable": "Откройте терминал агента в этом рабочем дереве, затем отправьте заметки снова.",
-      "notAgentSession": "Orca не распознаёт {{target}} терминал как сессию агента.",
-      "selectedAgentNeedsPermission": "Выбранному агенту нужно разрешение.",
-      "activeAgentNeedsPermission": "Активному агенту нужно разрешение.",
-      "statusUnverified": "Не удалось проверить, в каком состоянии {{target}} агент.",
-      "approvalUnseen": "Возможно, {{target}} агент ожидает одобрения. Отправьте заметки, когда его ход завершится.",
-      "hostUpdateRequired": "Обновите Orca на сервере, где работает {{target}} агент, чтобы отправлять ему заметки.",
-      "notReady": "Не удалось отправить: {{target}} агент ещё не был готов к вводу.",
-      "notWritable": "Заметки не доставлены: {{target}} агент их не принял.",
-      "selectedSubmitFailed": "Возможно, заметки уже вставлены в выбранный терминал, но Orca не удалось их отправить.",
-      "activeSubmitFailed": "Возможно, заметки уже вставлены в активный терминал, но Orca не удалось их отправить.",
-      "notWritableSelection": "Выделенный фрагмент не доставлен: {{target}} агент его не принял."
     },
     "notes": {
       "sendButton": {
@@ -28108,6 +28128,49 @@
   "startupFailure": {
     "title": "Не удалось запустить Orca",
     "finishFailed": "Orca не удалось завершить запуск: {{detail}}"
+  },
+  "wslDriveProject": {
+    "label": "Git",
+    "converted": "Orca запускает Git в Windows для этого проекта. Терминалы и агенты по-прежнему работают в {{distro}}.",
+    "checkFailed": "Orca не удалось проверить этот проект.",
+    "convertFailed": "Orca не удалось переключить Git.",
+    "description": "Этот проект находится на диске Windows, где Git в WSL работает медленно и пропускает изменения, сделанные в Windows. Используйте вместо него Git для Windows; терминалы и агенты останутся в {{distro}}.",
+    "useWindowsGit": "Использовать Git для Windows",
+    "review": "Для этого проекта в Orca ничего не изменится: его вкладки, терминалы, чаты и рабочие пространства останутся как есть. Запущенные терминалы продолжат работать.",
+    "lineEndings": "Также задать core.autocrlf в этом репозитории, чтобы git в терминалах WSL перестал показывать каждый файл изменённым.",
+    "cancel": "Отмена",
+    "confirm": "Использовать Git для Windows",
+    "blocker": {
+      "notWsl": "Этот проект уже использует Git в Windows.",
+      "repair": "Сначала исправьте среду выполнения WSL этого проекта: её дистрибутив отсутствует или WSL недоступна.",
+      "notWindowsDrive": "Одна из папок этого проекта находится не на диске Windows.",
+      "gitMissing": "Git для Windows не установлен. Установите его с git-scm.com, затем повторите попытку.",
+      "wslWorktrees": "Эти рабочие пространства создал Git в WSL, и Git для Windows не может их прочитать: {{paths}}. Удалите их или оставьте этот проект на Git в WSL.",
+      "worktreeFolder": "Новые рабочие пространства этого проекта настроены на размещение внутри WSL. Сначала выберите папку на диске Windows в настройках этого проекта."
+    }
+  },
+  "wslDriveUnc": {
+    "label": "Расположение",
+    "description": "Orca открывает этот проект через WSL. Откройте его по пути {{drivePath}}: Git будет работать в Windows, что здесь намного быстрее, а терминалы и агенты останутся в {{distro}}.",
+    "convert": "Открыть по пути {{drivePath}}",
+    "review": "Orca приостановит терминалы этого проекта, перезапустится и снова откроет его по пути {{drivePath}}. Вкладки, терминалы с их историей, чаты и настройки перенесутся, а приостановленные терминалы продолжат с того же места.",
+    "cancel": "Отмена",
+    "confirm": "Перезапустить и преобразовать",
+    "failed": "Orca не удалось преобразовать этот проект.",
+    "restarting": "Перезапуск Orca для преобразования этого проекта…",
+    "terminalsBusy": "Некоторые терминалы этого проекта заняты. Дождитесь их завершения или закройте их, затем повторите попытку.",
+    "pauseFailed": "Orca не удалось приостановить терминалы этого проекта, поэтому ничего не изменилось.",
+    "blocker": {
+      "pending": "Orca уже преобразует проект. Это завершится при перезапуске Orca.",
+      "state": "Orca нашла сохранённое состояние этого проекта, которое не может безопасно преобразовать, поэтому ничего не изменилось.",
+      "duplicate": "{{drivePath}} уже является проектом в Orca.",
+      "mixed": "Некоторые папки этого проекта находятся внутри WSL, а не на диске Windows.",
+      "overlap": "У этого проекта общие папки с проектом, который Orca не может преобразовать, поэтому они разделились бы.",
+      "notDriveMount": "В этом дистрибутиве папке не соответствует путь «{{drivePath}}»: папка не смонтирована с этого диска Windows.",
+      "notConvertible": "Этот проект находится не на диске Windows этого компьютера.",
+      "differingState": "Orca сохранила разные сведения об этой папке под её путём WSL и под {{drivePath}}, поэтому ничего не изменилось.",
+      "projectSplit": "Этот проект также содержит репозиторий, который не преобразуется, поэтому ничего не изменилось."
+    }
   },
   "native": {
     "about": {
@@ -31945,6 +32008,52 @@
       "alreadyUpToDate": "Ссылка уже актуальна"
     }
   },
+  "plugins": {
+    "blockedByTeam": "Заблокировано вашей командой.",
+    "requiredFailures": {
+      "toast": "Не удалось установить обязательный плагин",
+      "open": "Открыть плагины",
+      "label": "Требуется вашей командой",
+      "body": "Orca не удалось установить {{plugin}}."
+    },
+    "frameSaveAs": {
+      "title": "Сохранить файл",
+      "allFiles": "Все файлы"
+    },
+    "frameOpenExternal": {
+      "open": "Открыть",
+      "cancel": "Отмена",
+      "message": "{{plugin}} хочет открыть {{host}}",
+      "alwaysAllow": "Всегда разрешать {{host}} для этого плагина"
+    },
+    "actionConfirmation": {
+      "cancel": "Отмена",
+      "deleteAutomation": "{{plugin}} хочет удалить автоматизацию «{{automation}}»",
+      "deleteAutomationDetail": "Эта автоматизация создана не этим плагином. Её запуски по расписанию прекратятся, и она будет удалена из раздела «Автоматизации».",
+      "delete": "Удалить",
+      "changeAutomation": "{{plugin}} хочет изменить автоматизацию «{{automation}}»",
+      "changeAutomationDetail": "Эта автоматизация создана не этим плагином. При подтверждении плагин изменит: {{fields}}.",
+      "change": "Изменить",
+      "changeElevatedAutomationDetail": "Агент этой автоматизации запускается с выбранными вами дополнительными настройками (аргументами, режимом разрешений или командой предварительной проверки). При подтверждении плагин изменит: {{fields}}.",
+      "newPrompt": "Новый запрос: «{{prompt}}»",
+      "unknownProject": "неизвестен",
+      "automationNewWorkspaces": "Автоматизация {{id}}: проект: {{project}}; новое рабочее пространство при каждом запуске; расписание: {{schedule}}.",
+      "automationInWorkspace": "Автоматизация {{id}}: проект: {{project}}; рабочее пространство: {{workspace}}; расписание: {{schedule}}."
+    },
+    "catalog": {
+      "managedByTeam": "Управляется вашей командой",
+      "managedByNamedTeams": "Управляется: {{teams}}",
+      "teamPublisher": "Ваша команда"
+    },
+    "displayText": {
+      "tb0b38488": "Темы GitHub для Orca",
+      "tb8aa98fc": "Стандартные темы VS Code для Orca",
+      "tfc425a57": "Рецепты виртуальных машин Multipass",
+      "t0f9f5503": "Собственные темы GitHub для VS Code: Light Default, Dark Default, Dark Dimmed и высококонтрастные варианты.",
+      "t0b4f7e19": "Неофициальные порты стандартных цветовых тем VS Code: Dark Modern, Light Modern, Dark+ и Light+.",
+      "tc86eed7d": "Проверенный стартовый жизненный цикл для одноразовых рабочих пространств Multipass."
+    }
+  },
   "agentPicker": {
     "refreshModels": "Обновить модели",
     "catalogUnsupportedLaunch": "Модели {{agent}} недоступны на этом сервере. Текущий выбор по-прежнему применяется.",
@@ -31985,6 +32094,10 @@
     "effortDefault": "По умолчанию",
     "chatChoicesNote": "Выбор модели или уровня усилий {{agent}} без флага CLI применяется к чатам.",
     "composedChoicesNote": "Выбранные уровень усилий и скорость {{agent}} включаются в аргумент модели."
+  },
+  "checks": {
+    "gitlabAllowedFailure": "Допускается сбой",
+    "rerunUnsuccessful": "Перезапустить неудачные"
   },
   "remoteHostBrowserControl": {
     "title": "{{host}} управляет вкладкой браузера",
@@ -32095,6 +32208,30 @@
       "cancelDownload": "Отменить загрузку"
     }
   },
+  "renderer": {
+    "lib": {
+      "filePreview": {
+        "remoteFileUnsupported": "Открытие в браузере Orca доступно только для локальных файлов.",
+        "twinFileUnsupported": "Этот проект находится на нескольких серверах, поэтому Orca не может определить, какую копию открыть."
+      }
+    }
+  },
+  "nestedImport": {
+    "error": {
+      "notInScan": "Репозиторий не найден в результатах сканирования вложенных репозиториев",
+      "notGitRepository": "Недействительный Git-репозиторий",
+      "importFailed": "Не удалось импортировать репозиторий"
+    }
+  },
+  "usage": {
+    "failure": {
+      "unavailable": "Данные об использовании недоступны. Нажмите «Обновить», чтобы восстановить подключение.",
+      "setting": "Не удалось подтвердить изменение отслеживания. Попробуйте изменить настройку ещё раз.",
+      "refresh": "Не удалось завершить предыдущее обновление. Нажмите «Обновить» ещё раз.",
+      "read": "Не удалось загрузить данные об использовании. Нажмите «Обновить» ещё раз.",
+      "retry": "Обновить"
+    }
+  },
   "crashReport": {
     "freeze": {
       "attachmentsOmitted": "Сохранённый отчёт о зависании и диагностические журналы не приложены: {{value0}}",
@@ -32114,209 +32251,6 @@
     "dontSend": "Не отправлять",
     "sending": "Отправка…",
     "sendReport": "Отправить отчёт"
-  },
-  "plugins": {
-    "blockedByTeam": "Заблокировано вашей командой.",
-    "requiredFailures": {
-      "toast": "Не удалось установить обязательный плагин",
-      "open": "Открыть плагины",
-      "label": "Требуется вашей командой",
-      "body": "Orca не удалось установить {{plugin}}."
-    },
-    "frameSaveAs": {
-      "title": "Сохранить файл",
-      "allFiles": "Все файлы"
-    },
-    "frameOpenExternal": {
-      "open": "Открыть",
-      "cancel": "Отмена",
-      "message": "{{plugin}} хочет открыть {{host}}",
-      "alwaysAllow": "Всегда разрешать {{host}} для этого плагина"
-    },
-    "actionConfirmation": {
-      "cancel": "Отмена",
-      "deleteAutomation": "{{plugin}} хочет удалить автоматизацию «{{automation}}»",
-      "deleteAutomationDetail": "Эта автоматизация создана не этим плагином. Её запуски по расписанию прекратятся, и она будет удалена из раздела «Автоматизации».",
-      "delete": "Удалить",
-      "changeAutomation": "{{plugin}} хочет изменить автоматизацию «{{automation}}»",
-      "changeAutomationDetail": "Эта автоматизация создана не этим плагином. При подтверждении плагин изменит: {{fields}}.",
-      "change": "Изменить",
-      "changeElevatedAutomationDetail": "Агент этой автоматизации запускается с выбранными вами дополнительными настройками (аргументами, режимом разрешений или командой предварительной проверки). При подтверждении плагин изменит: {{fields}}.",
-      "newPrompt": "Новый запрос: «{{prompt}}»",
-      "unknownProject": "неизвестен",
-      "automationNewWorkspaces": "Автоматизация {{id}}: проект: {{project}}; новое рабочее пространство при каждом запуске; расписание: {{schedule}}.",
-      "automationInWorkspace": "Автоматизация {{id}}: проект: {{project}}; рабочее пространство: {{workspace}}; расписание: {{schedule}}."
-    },
-    "catalog": {
-      "managedByTeam": "Управляется вашей командой",
-      "managedByNamedTeams": "Управляется: {{teams}}",
-      "teamPublisher": "Ваша команда"
-    },
-    "displayText": {
-      "tb0b38488": "Темы GitHub для Orca",
-      "tb8aa98fc": "Стандартные темы VS Code для Orca",
-      "tfc425a57": "Рецепты виртуальных машин Multipass",
-      "t0f9f5503": "Собственные темы GitHub для VS Code: Light Default, Dark Default, Dark Dimmed и высококонтрастные варианты.",
-      "t0b4f7e19": "Неофициальные порты стандартных цветовых тем VS Code: Dark Modern, Light Modern, Dark+ и Light+.",
-      "tc86eed7d": "Проверенный стартовый жизненный цикл для одноразовых рабочих пространств Multipass."
-    }
-  },
-  "usage": {
-    "failure": {
-      "unavailable": "Данные об использовании недоступны. Нажмите «Обновить», чтобы восстановить подключение.",
-      "setting": "Не удалось подтвердить изменение отслеживания. Попробуйте изменить настройку ещё раз.",
-      "refresh": "Не удалось завершить предыдущее обновление. Нажмите «Обновить» ещё раз.",
-      "read": "Не удалось загрузить данные об использовании. Нажмите «Обновить» ещё раз.",
-      "retry": "Обновить"
-    }
-  },
-  "agentCliUpdate": {
-    "updating": "Обновление…",
-    "tryAgain": "Повторить попытку",
-    "update": "Обновить",
-    "versions": "{{installed}} → {{latest}}",
-    "modelRequiresClaude": "Требуется Claude Code CLI {{version}}",
-    "modelRequiresCodex": "Требуется Codex CLI {{version}}",
-    "modelRequires": "Требуется {{product}} {{version}}",
-    "claudeProduct": "Claude Code",
-    "codexProduct": "Codex CLI",
-    "grokProduct": "Grok Build",
-    "opencodeProduct": "OpenCode",
-    "opencode2Product": "OpenCode 2",
-    "ompProduct": "OMP",
-    "copilotProduct": "GitHub Copilot CLI",
-    "copilotShortProduct": "Copilot CLI",
-    "kimiProduct": "Kimi Code",
-    "cursorProduct": "Cursor CLI",
-    "hermesProduct": "Hermes Agent",
-    "gooseProduct": "Goose CLI",
-    "auggieProduct": "Auggie",
-    "kiloProduct": "Kilo CLI",
-    "mimoCodeProduct": "MiMo Code",
-    "qwenCodeProduct": "Qwen Code",
-    "devinProduct": "Devin CLI",
-    "codebuddyProduct": "CodeBuddy Code",
-    "antigravityProduct": "Antigravity CLI",
-    "dshProduct": "DeepSeek Harness",
-    "commandCopied": "Команда скопирована",
-    "commandNotCopied": "Не удалось скопировать команду",
-    "copyCommand": "Копировать",
-    "manualHint": "Выполните в терминале:",
-    "noOutput": "Команда ничего не вывела.",
-    "updateAll": "Обновить все",
-    "thisComputer": "Этот компьютер",
-    "statusUpdating": "Обновление CLI",
-    "statusCount_one": "{{count}} обновление CLI",
-    "statusCount_other": "{{count}} обновления CLI",
-    "statusCount_few": "{{count}} обновления CLI",
-    "statusCount_many": "{{count}} обновления CLI",
-    "failedButton": "Ошибка обновления",
-    "failedChip": "ошибка обновления",
-    "failedChipLabel": "Ошибка обновления: показать ошибку",
-    "failedChipTooltip": "Ошибка обновления. Нажмите, чтобы увидеть подробности.",
-    "failedTitle": "Не удалось обновить {{product}}",
-    "failedDescription": "Orca выполнила <code>{{command}}</code> на <strong>{{host}}</strong>, чтобы обновить {{product}} с <strong>{{installedVersion}}</strong> до <strong>{{latestVersion}}</strong>, но команда завершилась с ошибкой.",
-    "failedDescriptionNoCommand": "Orca не удалось обновить {{product}} на <strong>{{host}}</strong>.",
-    "cardLabel": "Обновления CLI агентов",
-    "cardLater": "Позже",
-    "toastUpdating_one": "Обновление {{current}} из {{count}} CLI",
-    "toastUpdating_other": "Обновление {{current}} из {{count}} CLI",
-    "toastUpdating_few": "Обновление {{current}} из {{count}} CLI",
-    "toastUpdating_many": "Обновление {{current}} из {{count}} CLI",
-    "toastDone_one": "Обновлено CLI: {{count}}",
-    "toastDone_other": "Обновлено CLI: {{count}}",
-    "toastDone_few": "Обновлено CLI: {{count}}",
-    "toastDone_many": "Обновлено CLI: {{count}}",
-    "hideList": "Скрыть список",
-    "showList": "Показать список",
-    "toastUpdate": "Обновить {{total}}",
-    "toastRetry": "Повторить {{failed}}",
-    "copied": "Скопировано",
-    "manualSection": "Вручную",
-    "toastFailedCount_one": "Неудачных обновлений: {{count}}",
-    "toastFailedCount_other": "Неудачных обновлений: {{count}}",
-    "toastFailedCount_few": "Неудачных обновлений: {{count}}",
-    "toastFailedCount_many": "Неудачных обновлений: {{count}}",
-    "toastClose": "Закрыть",
-    "queued": "В очереди",
-    "unreadAfterUpdate": "После обновления Orca не удалось прочитать версию из {{location}}.",
-    "readsVersion": "Orca видит {{agent}} {{version}} в {{location}}.",
-    "readsBehindLatest": "Orca видит {{agent}} {{version}} в {{location}}; последняя версия — {{latest}}."
-  },
-  "activityBar": {
-    "moveUp": "Переместить вверх",
-    "moveDown": "Переместить вниз",
-    "hide": "Скрыть",
-    "show": "Показать {{name}}",
-    "dragStart": "Выбрано для перемещения: {{name}}",
-    "dragOver": "{{name}} над {{target}}",
-    "dragEnd": "Отпущено: {{name}}",
-    "dragCancel": "Перемещение отменено: {{name}}",
-    "moveLeft": "Переместить влево",
-    "moveRight": "Переместить вправо",
-    "reset": "Сбросить порядок вкладок"
-  },
-  "wslDriveProject": {
-    "label": "Git",
-    "converted": "Orca запускает Git в Windows для этого проекта. Терминалы и агенты по-прежнему работают в {{distro}}.",
-    "checkFailed": "Orca не удалось проверить этот проект.",
-    "convertFailed": "Orca не удалось переключить Git.",
-    "description": "Этот проект находится на диске Windows, где Git в WSL работает медленно и пропускает изменения, сделанные в Windows. Используйте вместо него Git для Windows; терминалы и агенты останутся в {{distro}}.",
-    "useWindowsGit": "Использовать Git для Windows",
-    "review": "Для этого проекта в Orca ничего не изменится: его вкладки, терминалы, чаты и рабочие пространства останутся как есть. Запущенные терминалы продолжат работать.",
-    "lineEndings": "Также задать core.autocrlf в этом репозитории, чтобы git в терминалах WSL перестал показывать каждый файл изменённым.",
-    "cancel": "Отмена",
-    "confirm": "Использовать Git для Windows",
-    "blocker": {
-      "notWsl": "Этот проект уже использует Git в Windows.",
-      "repair": "Сначала исправьте среду выполнения WSL этого проекта: её дистрибутив отсутствует или WSL недоступна.",
-      "notWindowsDrive": "Одна из папок этого проекта находится не на диске Windows.",
-      "gitMissing": "Git для Windows не установлен. Установите его с git-scm.com, затем повторите попытку.",
-      "wslWorktrees": "Эти рабочие пространства создал Git в WSL, и Git для Windows не может их прочитать: {{paths}}. Удалите их или оставьте этот проект на Git в WSL.",
-      "worktreeFolder": "Новые рабочие пространства этого проекта настроены на размещение внутри WSL. Сначала выберите папку на диске Windows в настройках этого проекта."
-    }
-  },
-  "wslDriveUnc": {
-    "label": "Расположение",
-    "description": "Orca открывает этот проект через WSL. Откройте его по пути {{drivePath}}: Git будет работать в Windows, что здесь намного быстрее, а терминалы и агенты останутся в {{distro}}.",
-    "convert": "Открыть по пути {{drivePath}}",
-    "review": "Orca приостановит терминалы этого проекта, перезапустится и снова откроет его по пути {{drivePath}}. Вкладки, терминалы с их историей, чаты и настройки перенесутся, а приостановленные терминалы продолжат с того же места.",
-    "cancel": "Отмена",
-    "confirm": "Перезапустить и преобразовать",
-    "failed": "Orca не удалось преобразовать этот проект.",
-    "restarting": "Перезапуск Orca для преобразования этого проекта…",
-    "terminalsBusy": "Некоторые терминалы этого проекта заняты. Дождитесь их завершения или закройте их, затем повторите попытку.",
-    "pauseFailed": "Orca не удалось приостановить терминалы этого проекта, поэтому ничего не изменилось.",
-    "blocker": {
-      "pending": "Orca уже преобразует проект. Это завершится при перезапуске Orca.",
-      "state": "Orca нашла сохранённое состояние этого проекта, которое не может безопасно преобразовать, поэтому ничего не изменилось.",
-      "duplicate": "{{drivePath}} уже является проектом в Orca.",
-      "mixed": "Некоторые папки этого проекта находятся внутри WSL, а не на диске Windows.",
-      "overlap": "У этого проекта общие папки с проектом, который Orca не может преобразовать, поэтому они разделились бы.",
-      "notDriveMount": "В этом дистрибутиве папке не соответствует путь «{{drivePath}}»: папка не смонтирована с этого диска Windows.",
-      "notConvertible": "Этот проект находится не на диске Windows этого компьютера.",
-      "differingState": "Orca сохранила разные сведения об этой папке под её путём WSL и под {{drivePath}}, поэтому ничего не изменилось.",
-      "projectSplit": "Этот проект также содержит репозиторий, который не преобразуется, поэтому ничего не изменилось."
-    }
-  },
-  "checks": {
-    "gitlabAllowedFailure": "Допускается сбой",
-    "rerunUnsuccessful": "Перезапустить неудачные"
-  },
-  "renderer": {
-    "lib": {
-      "filePreview": {
-        "remoteFileUnsupported": "Открытие в браузере Orca доступно только для локальных файлов.",
-        "twinFileUnsupported": "Этот проект находится на нескольких серверах, поэтому Orca не может определить, какую копию открыть."
-      }
-    }
-  },
-  "nestedImport": {
-    "error": {
-      "notInScan": "Репозиторий не найден в результатах сканирования вложенных репозиториев",
-      "notGitRepository": "Недействительный Git-репозиторий",
-      "importFailed": "Не удалось импортировать репозиторий"
-    }
   },
   "tabBar": {
     "createRow": {
@@ -32403,6 +32337,79 @@
     "browseOnline": "Обзор",
     "browseOnlineLabel": "Просмотреть переводы сообщества на orca.dev (откроется в браузере)"
   },
+  "agentCliUpdate": {
+    "updating": "Обновление…",
+    "tryAgain": "Повторить попытку",
+    "update": "Обновить",
+    "versions": "{{installed}} → {{latest}}",
+    "modelRequiresClaude": "Требуется Claude Code CLI {{version}}",
+    "modelRequiresCodex": "Требуется Codex CLI {{version}}",
+    "modelRequires": "Требуется {{product}} {{version}}",
+    "claudeProduct": "Claude Code",
+    "codexProduct": "Codex CLI",
+    "grokProduct": "Grok Build",
+    "opencodeProduct": "OpenCode",
+    "opencode2Product": "OpenCode 2",
+    "ompProduct": "OMP",
+    "copilotProduct": "GitHub Copilot CLI",
+    "copilotShortProduct": "Copilot CLI",
+    "kimiProduct": "Kimi Code",
+    "cursorProduct": "Cursor CLI",
+    "hermesProduct": "Hermes Agent",
+    "gooseProduct": "Goose CLI",
+    "auggieProduct": "Auggie",
+    "kiloProduct": "Kilo CLI",
+    "mimoCodeProduct": "MiMo Code",
+    "qwenCodeProduct": "Qwen Code",
+    "devinProduct": "Devin CLI",
+    "codebuddyProduct": "CodeBuddy Code",
+    "antigravityProduct": "Antigravity CLI",
+    "dshProduct": "DeepSeek Harness",
+    "commandCopied": "Команда скопирована",
+    "commandNotCopied": "Не удалось скопировать команду",
+    "copyCommand": "Копировать",
+    "manualHint": "Выполните в терминале:",
+    "noOutput": "Команда ничего не вывела.",
+    "updateAll": "Обновить все",
+    "thisComputer": "Этот компьютер",
+    "statusUpdating": "Обновление CLI",
+    "statusCount_one": "{{count}} обновление CLI",
+    "statusCount_other": "{{count}} обновления CLI",
+    "statusCount_few": "{{count}} обновления CLI",
+    "statusCount_many": "{{count}} обновления CLI",
+    "failedButton": "Ошибка обновления",
+    "failedChip": "ошибка обновления",
+    "failedChipLabel": "Ошибка обновления: показать ошибку",
+    "failedChipTooltip": "Ошибка обновления. Нажмите, чтобы увидеть подробности.",
+    "failedTitle": "Не удалось обновить {{product}}",
+    "failedDescription": "Orca выполнила <code>{{command}}</code> на <strong>{{host}}</strong>, чтобы обновить {{product}} с <strong>{{installedVersion}}</strong> до <strong>{{latestVersion}}</strong>, но команда завершилась с ошибкой.",
+    "failedDescriptionNoCommand": "Orca не удалось обновить {{product}} на <strong>{{host}}</strong>.",
+    "cardLabel": "Обновления CLI агентов",
+    "cardLater": "Позже",
+    "toastUpdating_one": "Обновление {{current}} из {{count}} CLI",
+    "toastUpdating_other": "Обновление {{current}} из {{count}} CLI",
+    "toastUpdating_few": "Обновление {{current}} из {{count}} CLI",
+    "toastUpdating_many": "Обновление {{current}} из {{count}} CLI",
+    "toastDone_one": "Обновлено CLI: {{count}}",
+    "toastDone_other": "Обновлено CLI: {{count}}",
+    "toastDone_few": "Обновлено CLI: {{count}}",
+    "toastDone_many": "Обновлено CLI: {{count}}",
+    "hideList": "Скрыть список",
+    "showList": "Показать список",
+    "toastUpdate": "Обновить {{total}}",
+    "toastRetry": "Повторить {{failed}}",
+    "copied": "Скопировано",
+    "manualSection": "Вручную",
+    "toastFailedCount_one": "Неудачных обновлений: {{count}}",
+    "toastFailedCount_other": "Неудачных обновлений: {{count}}",
+    "toastFailedCount_few": "Неудачных обновлений: {{count}}",
+    "toastFailedCount_many": "Неудачных обновлений: {{count}}",
+    "toastClose": "Закрыть",
+    "queued": "В очереди",
+    "unreadAfterUpdate": "После обновления Orca не удалось прочитать версию из {{location}}.",
+    "readsVersion": "Orca видит {{agent}} {{version}} в {{location}}.",
+    "readsBehindLatest": "Orca видит {{agent}} {{version}} в {{location}}; последняя версия — {{latest}}."
+  },
   "backgroundWorkerPaused": {
     "title": "Часть фоновой работы приостановлена после повторяющихся сбоев",
     "description": "Восстановление чатов Claude выключено, пока вы не повторите попытку. Копирование, перемотка и сканирование Space возобновятся, когда вы снова их запустите.",
@@ -32458,6 +32465,19 @@
       "workerOwed": "Оркестрация всё ещё ожидает этот чат",
       "home": "Главный чат управляемого агента нельзя удалить"
     }
+  },
+  "activityBar": {
+    "moveUp": "Переместить вверх",
+    "moveDown": "Переместить вниз",
+    "hide": "Скрыть",
+    "show": "Показать {{name}}",
+    "dragStart": "Выбрано для перемещения: {{name}}",
+    "dragOver": "{{name}} над {{target}}",
+    "dragEnd": "Отпущено: {{name}}",
+    "dragCancel": "Перемещение отменено: {{name}}",
+    "moveLeft": "Переместить влево",
+    "moveRight": "Переместить вправо",
+    "reset": "Сбросить порядок вкладок"
   },
   "mcpServers": {
     "paste": {
