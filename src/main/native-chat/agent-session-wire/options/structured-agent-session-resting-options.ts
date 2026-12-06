@@ -13,6 +13,7 @@ import {
   structuredAgentSessionOptionModels,
   type StructuredAgentSessionRestingOptions as RestingOptions
 } from './structured-agent-session-option-models'
+import { effectiveAgentSessionOptions } from '../../../runtime/agent-session/records/agent-session-record-options'
 
 /** What the asking client takes: whether it reads an answer that names no model. */
 export type StructuredAgentSessionOptionsReader = { readsWithoutModel: boolean; deadline?: number }
@@ -68,7 +69,7 @@ export async function readStructuredAgentSessionOptionsAtRest(
       legacyOptionsDisplay: true
     })
   }
-  const saved = record.options ?? {}
+  const stored = effectiveAgentSessionOptions(record) ?? {}
   // The chat's own folder decides its default, as its first frame did.
   const scoped = await readCatalog(true)
   const folderDefault =
@@ -77,7 +78,7 @@ export async function readStructuredAgentSessionOptionsAtRest(
   // Claude and Codex already read the account's listing here; naming none means the project's
   // settings pick the model, so the account's default would name the wrong one.
   const catalog =
-    saved.model === undefined &&
+    stored.model === undefined &&
     !folderDefault &&
     scoped.origin !== 'unknown' &&
     !reader.readsWithoutModel &&
@@ -93,6 +94,7 @@ export async function readStructuredAgentSessionOptionsAtRest(
       : scoped
   // With no catalog for the account, the list a running child of this agent falls back to.
   const listed = catalog.origin === 'unknown' ? (rules?.fallbackModels() ?? null) : catalog.models
+  const saved = rules?.listedSelection?.(stored, listed ?? []) ?? stored
   const models =
     catalog.origin === 'unknown' && saved.model === undefined
       ? (listed ?? []).map((row) => ({ ...row, isDefault: false }))
@@ -131,7 +133,9 @@ export async function readStructuredAgentSessionOptionsAtRest(
   return {
     inventory: catalog,
     fallback: catalog.origin === 'unknown' ? models : [],
-    models: listed ? structuredAgentSessionOptionModels(models, model, (row) => row) : [],
+    models: listed
+      ? structuredAgentSessionOptionModels(record.provider, models, model, (row) => row)
+      : [],
     ...(catalog.origin !== 'unknown' && catalog.fastModeSupport
       ? { fastModeSupport: catalog.fastModeSupport }
       : {}),
