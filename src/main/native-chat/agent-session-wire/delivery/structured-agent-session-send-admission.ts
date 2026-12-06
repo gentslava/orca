@@ -19,7 +19,10 @@ import {
   type TurnOutcome,
   agentSessionAdmissionWriteRefusal
 } from '../operations/structured-agent-session-turns'
-import { captureStructuredExecutionOptions } from '../options/structured-agent-session-execution-options'
+import {
+  captureStructuredExecutionOptions,
+  captureStructuredSteerOptions
+} from '../options/structured-agent-session-execution-options'
 import {
   filterSupportedSwitchOptions,
   queuedPickApprovalRefusal
@@ -31,6 +34,7 @@ export type StructuredSendAdmissionParams = {
   envelope: { clientOperationId: string; expectedRuntimeFence?: number | null }
   body: AgentJournalMessageItem
   delivery?: 'queue-if-active'
+  steer?: true
   queuedImageCards?: boolean
   options?: Readonly<Record<string, string>>
   selection?: Readonly<Record<string, string>>
@@ -66,6 +70,7 @@ type SendContext = Pick<
   | 'agent'
   | 'persistedOptions'
   | 'currentWork'
+  | 'readWork'
 >
 
 /** Capture only live host authority; the writer decides and persists queue or immediate admission. */
@@ -148,6 +153,8 @@ export async function admitStructuredAgentSessionSend(
   const captured =
     pendingSwitch || staleOptionsAgent || staleSwitchFence
       ? { options: undefined }
+      : params.steer && params.delivery !== 'queue-if-active'
+        ? await captureStructuredSteerOptions(ctx, params.options, params.selection)
       : captureStructuredExecutionOptions(ctx, params.options, params.selection)
   if ('refusal' in captured) {
     return { ok: false as const, refusal: captured.refusal }
