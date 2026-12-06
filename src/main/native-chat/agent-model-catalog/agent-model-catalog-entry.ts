@@ -2,7 +2,18 @@ import {
   configuredDeclarationModels,
   mergedAgentModelCatalogModels
 } from './agent-model-catalog-models'
-import { configuredCatalogChoice } from './agent-model-catalog-configured-row'
+import {
+  configuredCatalogChoice,
+  configuredDefaultFacts,
+  type AgentModelCatalogConfiguredChoice,
+  type AgentModelCatalogConfiguredDefault
+} from './agent-model-catalog-configured-row'
+export {
+  unpickedSessionConfiguredChoice,
+  type AgentModelCatalogConfiguredChoice,
+  type AgentModelCatalogConfiguredDefault
+} from './agent-model-catalog-configured-row'
+import { withSeenRows, type SeenAgentModelRows } from './agent-model-catalog-seen-rows'
 import * as modelCatalogOwnership from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import { fillUnknownModelEfforts } from '../../../shared/agent-session/options/model-catalog/agent-session-model-efforts'
 import type { AgentSessionUnavailable } from '../../../shared/agent-session/failures/agent-session-availability'
@@ -22,6 +33,8 @@ export type AgentModelCatalogSuccess = {
   fastModeSupport?: AgentSessionFastModeSupport
   origin: 'live-session' | 'probe'
   complete?: boolean
+  accountKnown?: boolean
+  canPersistVerification?: false
   configured?: { model?: string; effort?: string }
   /** Launch-injected rows require independent account-catalog membership. */
   launchOnlyModelId?: string
@@ -46,23 +59,6 @@ export type AgentModelCatalogLiveListing = {
   /** null invalidates a stale default; absent means the session cannot resolve one. */
   configuredDefault?: AgentModelCatalogConfiguredChoice | null
 }
-
-/** null effort means config sets none; absent means a session pick obscured config. */
-export type AgentModelCatalogConfiguredChoice = {
-  modelId: string
-  sameModelIds?: string[]
-  effort?: string | null
-}
-
-/** CLI-resolved account default from a workspace without project overrides. */
-export type AgentModelCatalogConfiguredDefault = {
-  modelId: string
-  sameModelIds?: string[]
-  effort?: string
-  at: number
-}
-
-export { unpickedSessionConfiguredChoice } from './agent-model-catalog-models'
 
 export function withLiveCatalogListing<
   T extends Pick<AgentModelCatalogLiveListing, 'models' | 'fastModeSupport'>
@@ -90,6 +86,13 @@ export type AgentModelCatalogEntry = {
   fastModeSupport?: AgentSessionFastModeSupport
   origin: 'live-session' | 'probe'
   fetchedAt: number
+  /** Launch/config stamp observed when this entry's discovery ran. */
+  inputStamp?: string
+  verifiedAt?: number
+  /** True when the last discovery reported the account/CLI unavailable despite listing models. */
+  unavailable?: true
+  /** In memory only: rows listed in this process that the listings may lack. */
+  seen?: SeenAgentModelRows
 }
 
 export function agentModelCatalogResultFromEntry(
@@ -123,7 +126,10 @@ export function agentModelCatalogEntry(
   fingerprint: string,
   discovered: AgentModelCatalogListing | null,
   live: AgentModelCatalogListing | null,
-  configured: AgentModelCatalogConfiguredDefault | null
+  configured: AgentModelCatalogConfiguredDefault | null,
+  inputStamp?: string,
+  unavailable?: true,
+  verifiedAt?: number
 ): AgentModelCatalogEntry | null {
   const newer = live && (!discovered || live.at >= discovered.at) ? live : discovered
   if (!newer) {
@@ -149,18 +155,47 @@ export function agentModelCatalogEntry(
     ),
     ...(fastModeSupport ? { fastModeSupport } : {}),
     origin: newer.origin,
-    fetchedAt: newer.at
+    fetchedAt: newer.at,
+    ...(inputStamp !== undefined ? { inputStamp } : {}),
+    ...(verifiedAt !== undefined ? { verifiedAt } : {}),
+    ...(unavailable ? { unavailable } : {})
   }
 }
 
-export function retainedAgentModelCatalogModels(
-  _previous: Pick<AgentModelCatalogEntry, 'models'> | null | undefined,
-  listing: AgentModelCatalogLiveListing
-): AgentSessionModelOption[] {
-  return listing.models
+export function agentModelCatalogEntryWithSuccess(
+  previous: AgentModelCatalogEntry | undefined,
+  identity: { agent: string; fingerprint: string },
+  success: AgentModelCatalogSuccess,
+  source: AgentModelCatalogSource,
+  at: number,
+  accountKnown = true
+): AgentModelCatalogEntry | null {
+  const unavailable =
+    source === 'discovery'
+      ? success.unavailable
+        ? true
+        : accountKnown
+          ? undefined
+          : previous?.unavailable
+      : previous?.unavailable
+  const entry = buildEntryWithSuccess(previous, identity, success, source, at)
+  if (!entry) {
+    return null
+  }
+  if (entry === previous) {
+    if ((previous.unavailable ?? undefined) === unavailable) {
+      return previous
+    }
+    const { unavailable: _previousUnavailable, ...rest } = previous
+    return { ...rest, ...(unavailable ? { unavailable } : {}) }
+  }
+  return {
+    ...entry,
+    ...(unavailable ? { unavailable } : {})
+  }
 }
 
-export function agentModelCatalogEntryWithSuccess(
+function buildEntryWithSuccess(
   previous: AgentModelCatalogEntry | undefined,
   identity: { agent: string; fingerprint: string },
   success: AgentModelCatalogSuccess,
@@ -201,13 +236,12 @@ export function agentModelCatalogEntryWithSuccess(
         : null
     )
   }
-  const incoming = retainedAgentModelCatalogModels(previous, success)
   // A later listing must not forget a menu a chat confirmed; probes stay model-specific-only.
   const models =
     modelCatalogOwnership.usesModelSpecificAcpEfforts(identity.agent) ||
     modelCatalogOwnership.confirmsListedEffortAtSend(identity.agent)
-      ? fillUnknownModelEfforts(incoming, previous?.models ?? [])
-      : incoming
+      ? fillUnknownModelEfforts(success.models, previous?.models ?? [])
+      : success.models
   if (models.length === 0) {
     return null
   }
@@ -221,7 +255,8 @@ export function agentModelCatalogEntryWithSuccess(
     ),
     ...(success.fastModeSupport ? { fastModeSupport: success.fastModeSupport } : {}),
     origin: success.origin,
-    at
+    at,
+    ...(typeof success.complete === 'boolean' ? { complete: success.complete } : {})
   }
   let configured = previous?.configured ?? null
   if (agent === 'pi' && source === 'discovery') {
@@ -235,27 +270,6 @@ export function agentModelCatalogEntryWithSuccess(
   return source === 'discovery'
     ? agentModelCatalogEntry(agent, fingerprint, listing, previous?.live ?? null, configured)
     : agentModelCatalogEntry(agent, fingerprint, previous?.discovered ?? null, listing, configured)
-}
-
-/** Preserve effort for the same model when a session pick obscures its configured value. */
-function configuredDefaultFacts(
-  choice: AgentModelCatalogConfiguredChoice | null,
-  previous: AgentModelCatalogConfiguredDefault | null = null
-): Omit<AgentModelCatalogConfiguredDefault, 'at'> | null {
-  if (!choice) {
-    return null
-  }
-  const effort =
-    choice.effort === undefined
-      ? previous?.modelId === choice.modelId
-        ? previous.effort
-        : undefined
-      : (choice.effort ?? undefined)
-  return {
-    modelId: choice.modelId,
-    ...(choice.sameModelIds?.length ? { sameModelIds: [...choice.sameModelIds] } : {}),
-    ...(effort ? { effort } : {})
-  }
 }
 
 export function entryWithConfiguredDefault(
@@ -276,13 +290,17 @@ export function entryWithConfiguredDefault(
   if (samePolicy && models === live?.models) {
     return null
   }
-  return agentModelCatalogEntry(
+  const rebuilt = agentModelCatalogEntry(
     agent,
     fingerprint,
     discovered,
     live && models && models !== live.models ? { ...live, models } : live,
-    samePolicy ? entry.configured : next && { ...next, at }
+    samePolicy ? entry.configured : next && { ...next, at },
+    entry.inputStamp,
+    entry.unavailable,
+    entry.verifiedAt
   )
+  return withSeenRows(rebuilt, entry.seen)
 }
 
 /** Display observations share listing lifetime but are never durable facts. */
