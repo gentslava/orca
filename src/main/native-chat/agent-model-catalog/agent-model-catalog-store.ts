@@ -3,22 +3,27 @@ import { createAgentModelEffortDiscovery } from './agent-model-catalog-effort-di
 import { createAgentModelCatalogFences } from './agent-model-catalog-fences'
 import {
   evictAgentModelCatalogEntries,
-  createAgentModelCatalogEntryFactory,
+  invalidateAgentModelCatalogVerification,
+  recordAgentModelCatalogConfiguredDefault,
+  recordAgentModelCatalogProbeFailure,
   createAgentModelCatalogSuccessWriter,
   retireAgentModelCatalogObservations,
   agentModelCatalogLaunchAgents,
-  agentModelCatalogEntryIsStale
+  agentModelCatalogEntryIsStale,
+  agentModelCatalogDefaultVerified
 } from './agent-model-catalog-entry-lifetime'
+import {
+  AGENT_MODEL_CATALOG_PERSISTENCE_TTL_MS,
+  hydratePersistedAgentModelCatalogEntries
+} from './agent-model-catalog-hydration'
 import { independentAgentModelCatalog } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 export type { AgentModelCatalogProbe } from './agent-model-catalog-discovery'
 import type { AgentModelCatalogPersistence } from './agent-model-catalog-persistence'
-import {
-  agentModelCatalogListingKey,
-  entryWithConfiguredDefault,
-  type AgentModelCatalogConfiguredChoice,
-  type AgentModelCatalogEntry,
-  type AgentModelCatalogSource,
-  type AgentModelCatalogSuccess
+import type {
+  AgentModelCatalogConfiguredChoice,
+  AgentModelCatalogEntry,
+  AgentModelCatalogSource,
+  AgentModelCatalogSuccess
 } from './agent-model-catalog-entry'
 
 export type {
@@ -30,17 +35,17 @@ export type {
 } from './agent-model-catalog-entry'
 export { withLiveCatalogListing } from './agent-model-catalog-entry'
 import {
-  AGENT_MODEL_CATALOG_FAILURE_TTL_MS,
   AgentModelCatalogFailures,
   type AgentModelCatalogFailure
 } from './agent-model-catalog-failures'
-import {
-  AGENT_MODEL_CATALOG_PICKER_WAIT_MS,
-  AgentModelCatalogListingWaiters
-} from './agent-model-catalog-listing-waiters'
+import { AgentModelCatalogListingWaiters } from './agent-model-catalog-listing-waiters'
 
-export { AGENT_MODEL_CATALOG_FAILURE_TTL_MS, AGENT_MODEL_CATALOG_PICKER_WAIT_MS }
+export { AGENT_MODEL_CATALOG_FAILURE_TTL_MS } from './agent-model-catalog-failures'
+export { AGENT_MODEL_CATALOG_PICKER_WAIT_MS } from './agent-model-catalog-listing-waiters'
+export { AGENT_MODEL_CATALOG_PERSISTENCE_TTL_MS }
 export type { AgentModelCatalogFailure }
+
+// Persist successful display catalogs; launch proof requires fresh in-process discovery.
 
 export const AGENT_MODEL_CATALOG_MAX_ENTRIES = 256
 
@@ -72,9 +77,11 @@ export class AgentModelCatalogStore {
   private persistence: AgentModelCatalogPersistence | null = null
   readonly efforts: ReturnType<typeof createAgentModelEffortDiscovery>
   private readonly now: () => number
+  private readonly persistenceTtlMs: number
 
-  constructor(options?: { now?: () => number }) {
+  constructor(options?: { now?: () => number; persistenceTtlMs?: number }) {
     this.now = options?.now ?? Date.now
+    this.persistenceTtlMs = options?.persistenceTtlMs ?? AGENT_MODEL_CATALOG_PERSISTENCE_TTL_MS
     this.failures = new AgentModelCatalogFailures(this.now)
     this.inputs = new AgentModelCatalogInputs({
       entries: this.entries,
@@ -85,6 +92,8 @@ export class AgentModelCatalogStore {
       listingWaiters: this.listingWaiters,
       agents: () => agentModelCatalogLaunchAgents(this.retirementRevisions, this.entries),
       retireAgent: (agent) => this.expireFailures(agent),
+      invalidateVerification: (fingerprint) =>
+        invalidateAgentModelCatalogVerification(this.lifetimeState(), fingerprint),
       cap: AGENT_MODEL_CATALOG_MAX_ENTRIES
     })
     this.efforts = createAgentModelEffortDiscovery({
@@ -100,13 +109,13 @@ export class AgentModelCatalogStore {
   /** In-process listings take precedence over hydrated entries. */
   async attachPersistence(persistence: AgentModelCatalogPersistence): Promise<void> {
     this.persistence = persistence
-    for (const entry of await persistence.load()) {
-      if (!this.entries.has(entry.fingerprint)) {
-        this.entries.set(entry.fingerprint, entry)
-        this.dueEntries.add(entry.fingerprint)
-      }
+    const loaded = await persistence.load()
+    if (
+      this.persistence === persistence &&
+      hydratePersistedAgentModelCatalogEntries(this.lifetimeState(), loaded)
+    ) {
+      persistence.save(() => [...this.entries.values()])
     }
-    this.evictOverCap()
   }
 
   flushPersistence(): Promise<void> {
@@ -145,7 +154,7 @@ export class AgentModelCatalogStore {
   failure = (fingerprint: string): AgentModelCatalogFailure | null => this.failures.get(fingerprint)
 
   probeFailed: AgentModelCatalogFailures['probeFailed'] = (...failure) =>
-    this.failures.probeFailed(...failure)
+    recordAgentModelCatalogProbeFailure(this.lifetimeState(), ...failure)
 
   retirementRevision(agent: string): number {
     const revision = this.retirementRevisions.get(agent) ?? 0
@@ -176,17 +185,12 @@ export class AgentModelCatalogStore {
     this.failures.expireAgent(agent)
   }
 
-  observeInputs(fingerprint: string, stamp: string): void {
+  observeInputs = (fingerprint: string, stamp: string | undefined): void =>
     this.inputs.observeInputs(fingerprint, stamp)
-  }
 
-  refreshInputs(userInitiated: boolean): void {
-    this.inputs.refreshInputs(userInitiated)
-  }
+  refreshInputs = (userInitiated: boolean): void => this.inputs.refreshInputs(userInitiated)
 
-  expireScopes(agent?: string): void {
-    this.inputs.expireScopes(agent)
-  }
+  expireScopes = (agent?: string): void => this.inputs.expireScopes(agent)
 
   /** A user's Refresh of one catalog: a listing already running for it stands, else its next read
    *  lists again past any failure hold. Its agent's other catalogs and chats are untouched. */
@@ -199,9 +203,10 @@ export class AgentModelCatalogStore {
   /** The listings running now, for a later forgetSeenRows to tell from newer ones. */
   runningListings = (): ReadonlySet<InFlightListing> => new Set(this.refreshes.values())
 
-  expireFailure(fingerprint: string): void {
-    this.failures.expire(fingerprint)
-  }
+  expireFailure = (fingerprint: string): void => this.failures.expire(fingerprint)
+
+  clearAgentUnavailable: AgentModelCatalogFailures['clearAgentUnavailable'] = (...args) =>
+    this.failures.clearAgentUnavailable(...args)
 
   expireAgent(agent: string): void {
     this.retireListings(agent)
@@ -226,11 +231,21 @@ export class AgentModelCatalogStore {
     return entry
   }
 
-  private readonly entryFromSuccess = createAgentModelCatalogEntryFactory(
-    this.entries,
-    this.retiredObservations,
-    () => this.now()
-  )
+  private readonly lifetimeState = () => ({
+    entries: this.entries,
+    retiredObservations: this.retiredObservations,
+    dueEntries: this.dueEntries,
+    failures: this.failures,
+    efforts: this.efforts,
+    now: this.now,
+    persistenceTtlMs: this.persistenceTtlMs,
+    inputStampFor: (fingerprint: string) => this.inputs.stampFor(fingerprint),
+    hydrateStamp: (fingerprint: string, stamp: string) =>
+      this.inputs.hydrateStamp(fingerprint, stamp),
+    persistence: this.persistence,
+    evict: () => this.evictOverCap(),
+    notify: (fingerprint: string) => this.listingWaiters.notify(fingerprint)
+  })
 
   /** Learn defaults only for existing catalogs; null clears facts the next chat no longer resolves. */
   recordConfiguredDefault(
@@ -238,28 +253,10 @@ export class AgentModelCatalogStore {
     choice: AgentModelCatalogConfiguredChoice | null,
     source?: AgentModelCatalogEntry['live']
   ): void {
-    const previous = this.entries.get(fingerprint)
-    const entry = previous && entryWithConfiguredDefault(previous, choice, this.now(), source)
-    if (!previous || !entry) {
-      return
-    }
-    this.entries.set(fingerprint, entry)
-    if (agentModelCatalogListingKey(previous) !== agentModelCatalogListingKey(entry)) {
-      this.persistence?.save(() => [...this.entries.values()])
-    }
-    this.listingWaiters.notify(fingerprint)
+    recordAgentModelCatalogConfiguredDefault(this.lifetimeState(), fingerprint, choice, source)
   }
 
-  private readonly writeSuccess = createAgentModelCatalogSuccessWriter(() => ({
-    entries: this.entries,
-    retiredObservations: this.retiredObservations,
-    dueEntries: this.dueEntries,
-    failures: this.failures,
-    efforts: this.efforts,
-    entryFromSuccess: this.entryFromSuccess,
-    persistence: this.persistence,
-    evict: () => this.evictOverCap()
-  }))
+  private readonly writeSuccess = createAgentModelCatalogSuccessWriter(this.lifetimeState)
 
   refresh(
     fingerprint: string,
@@ -279,13 +276,13 @@ export class AgentModelCatalogStore {
       targetAttempted: (model) => this.efforts.attempted(fingerprint, agent, model),
       budget,
       refreshes: this.refreshes,
-      failures: this.failures,
       listingWaiters: this.listingWaiters,
-      failed: () => {
+      failed: (error) => {
         if (this.entries.has(fingerprint)) {
           this.dueEntries.add(fingerprint)
         }
         this.partialAttempts.delete(fingerprint)
+        this.probeFailed(fingerprint, agent, error)
       },
       writeSuccess: (...args) => this.writeSuccess(...args)
     })
@@ -305,12 +302,14 @@ export class AgentModelCatalogStore {
     this.partialAttempts.clear()
   }
 
-  verified(entry: AgentModelCatalogEntry): boolean {
+  verified(entry: AgentModelCatalogEntry, requireConfiguredDefault = false): boolean {
     return (
       !this.isStale(entry) &&
+      !entry.unavailable &&
       (!independentAgentModelCatalog(entry.agent) || entry.discovered?.complete === true) &&
       !this.hasActiveFailure(entry.fingerprint) &&
-      !this.failure(entry.fingerprint)?.unavailable
+      !this.failure(entry.fingerprint)?.unavailable &&
+      agentModelCatalogDefaultVerified(entry, this.partialAttempts, requireConfiguredDefault)
     )
   }
 
@@ -342,8 +341,8 @@ export class AgentModelCatalogStore {
     )
   }
 
-  private evictOverCap(): void {
-    evictAgentModelCatalogEntries(
+  private evictOverCap(): boolean {
+    return evictAgentModelCatalogEntries(
       this.entries,
       this.dueEntries,
       this.partialAttempts,
