@@ -65,8 +65,10 @@ export function MobileNativeChatRowOverlaysHost({
           image,
           ...(imageSource ? { imageOwner: imageSource } : {})
         }),
-      openActions: (actionsFor: NativeChatMessage) => {
-        triggerMediumImpact()
+      openActions: (actionsFor: NativeChatMessage, via: 'longPress' | 'press' = 'longPress') => {
+        if (via === 'longPress') {
+          triggerMediumImpact()
+        }
         setShown({ actionsFor })
       },
       openRewind
