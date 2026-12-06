@@ -1,3 +1,4 @@
+import type { ClaudeStatusLineRateLimits } from '../../../shared/agent-usage/rate-limits/claude-statusline-rate-limits'
 import type { StructuredAgentSessionChildWorkProducer } from '../../native-chat/agent-session-wire/observations/structured-agent-session-subagent-rows'
 import type { ClaudeStartupOutcome } from './startup/claude-structured-startup-outcome'
 import type {
@@ -47,12 +48,24 @@ export type ClaudeAutoUnsettled =
   | { kind: 'time'; retryAt: number }
   | { kind: 'model'; model: string | undefined }
   | { kind: 'fast-mode'; fastMode: string | undefined }
+
+type ClaudeResumeHandle = {
+  sessionId: string
+  providerSessionId: string
+  leafUuid: string | null
+  fence: number
+}
+
 export type ClaudeStructuredSessionAdapterDeps = {
   namingInputs?: (record: AgentSessionRecord) => Promise<ClaudeNamingInputs>
   namingRecord?: (sessionId: string) => AgentSessionRecord | null | undefined
   atRestCommands?: ClaudeAtRestCommandCatalog
   resolveLaunch: (input: StructuredLaunchRequest) => Promise<ClaudeStructuredLaunch>
   onEvent?: (event: ClaudeStructuredSessionEvent) => void
+  bindAccountRateLimits?: (
+    home: string,
+    accountId: string
+  ) => ((event: ClaudeStatusLineRateLimits) => void) | undefined
   /** The user renamed the session with Claude's own command; delivered after the frame's journaling. */
   onUserRenamed?: (sessionId: string, name: string) => void
   /** Direct settlement path for provider-proven late dispatch outcomes. */
@@ -63,26 +76,17 @@ export type ClaudeStructuredSessionAdapterDeps = {
     evidence: AgentChildWorkEvidence[],
     producer?: StructuredAgentSessionChildWorkProducer
   ) => void
+  onForegroundTasksChanged?: (sessionId: string) => void
   openConnection?: typeof openClaudeStreamJsonConnection
   readProcessStartTime?: (pid: number) => Promise<number | null>
   mintLinkId?: () => string
   mintAcquisitionGeneration?: () => string
   now?: () => number
   requestTimeoutMs?: number
-  persistHandle?: (input: {
-    sessionId: string
-    providerSessionId: string
-    leafUuid: string | null
-    fence: number
-  }) => Promise<void>
+  persistHandle?: (input: ClaudeResumeHandle) => Promise<void>
   logger?: StructuredAgentSessionLogger
   /** Advance the durable resume point in place at a turn end; bookkeeping, never a turn failure. */
-  persistResumePoint?: (input: {
-    sessionId: string
-    providerSessionId: string
-    leafUuid: string
-    fence: number
-  }) => Promise<void>
+  persistResumePoint?: (input: ClaudeResumeHandle & { leafUuid: string }) => Promise<void>
 }
 
 export type ClaudeSession = {
@@ -177,6 +181,8 @@ export type ClaudeSession = {
   optionMutationSequence: number
   /** Latest resume point written at a turn end; close and exit persist after it settles. */
   resumePointWrite?: { leafUuid: string; settled: Promise<void> }
+  /** Last `{ providerSessionId, leafUuid }` durably saved for this session. */
+  persistedHandle?: { providerSessionId: string; leafUuid: string | null }
   /** Shared durable-close write; a failed write clears this for a retry. */
   closePersistence?: Promise<void>
   /** Shared full close/finalization operation; a failed operation clears this for a retry. */
@@ -234,15 +240,14 @@ export type ClaudeAcquisitionAttempt = {
     ClaudeStructuredLaunch,
     'account' | 'pathToClaudeCodeExecutable' | 'configuredProgram' | 'prefixArgs'
   >
+  /** The resolved launch turned off Claude's switch to another model for flagged requests. */
+  stopsOnFlaggedRequest?: boolean
 }
 
 export function createClaudeAcquisitionAttempt(
   prompts: ClaudePromptRegistry
 ): ClaudeAcquisitionAttempt {
-  let finish = (): void => {}
-  const finished = new Promise<void>((resolve) => {
-    finish = resolve
-  })
+  const { promise: finished, resolve: finish } = Promise.withResolvers<void>()
   const attempt: ClaudeAcquisitionAttempt = {
     connection: null,
     prompts,
@@ -349,5 +354,6 @@ export type ClaudeAcquireCallbacks = {
   handleExit: (sessionId: string, attempt: ClaudeAcquisitionAttempt, error: Error) => void
   /** The root exited during a close Orca began: finishes that close for this exact child. */
   finishClose: (sessionId: string, attempt: ClaudeAcquisitionAttempt) => void
+  trackBackgroundWrite?: (write: Promise<void>) => void
   settleExit: (sessionId: string, exit: ClaudeSessionExit) => Promise<void>
 }
