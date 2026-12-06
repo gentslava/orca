@@ -1,5 +1,3 @@
-import { formatTimeAgo } from '../worktree/agent-lineage/agent-row-display'
-
 const english = {
   conversations: 'Conversations',
   projects: 'Projects',
@@ -128,20 +126,4 @@ const russian: typeof english = {
 
 export function conversationCopy(locale = Intl.DateTimeFormat().resolvedOptions().locale) {
   return locale.toLowerCase().startsWith('ru') ? russian : english
-}
-
-export function conversationTimeAgo(
-  at: number,
-  now: number,
-  locale = Intl.DateTimeFormat().resolvedOptions().locale
-) {
-  const label = formatTimeAgo(at, now)
-  if (!locale.toLowerCase().startsWith('ru')) {
-    return label
-  }
-  return label
-    .replace('just now', 'сейчас')
-    .replace(/m$/, ' мин')
-    .replace(/h$/, ' ч')
-    .replace(/d$/, ' дн')
 }
