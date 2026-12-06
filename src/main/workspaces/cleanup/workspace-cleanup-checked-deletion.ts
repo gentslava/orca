@@ -9,6 +9,7 @@ import {
 } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-commands'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
+import { keptCheckoutCertainty } from '../../../shared/worktree/create-types'
 import type { WorkspaceCleanupEvaluation } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
 import type { WorkspaceCleanupRunRow } from '../../../shared/workspace-cleanup/workspace-cleanup-run'
 import {
@@ -30,7 +31,14 @@ export function describeRemovalError(error: unknown): string {
 
 export type RemovalOutcome = Pick<
   WorkspaceCleanupRunRow,
-  'outcome' | 'reason' | 'keepCause' | 'waiting' | 'keptOnRecheck' | 'branchKept' | 'error'
+  | 'outcome'
+  | 'reason'
+  | 'keepCause'
+  | 'waiting'
+  | 'keptOnRecheck'
+  | 'branchKept'
+  | 'branchHeadKept'
+  | 'error'
 >
 
 class WorkspaceCleanupHold extends Error {
@@ -126,8 +134,16 @@ export async function deleteCheckedWorkspace(args: {
       throw new WorkspaceCleanupHold('bot-workspace-shared')
     }
     if (recheck.action === 'archive') {
-      const archived = await runtime.archiveManagedWorktree(selector, { hostId })
-      return { outcome: 'archived', reason: recheck.reason, branchKept: archived.branch }
+      const archived = await runtime.archiveManagedWorktree(selector, {
+        hostId,
+        ...(recheck.localBranch ? { expectedLocalBranch: recheck.localBranch } : {})
+      })
+      return {
+        outcome: 'archived',
+        reason: recheck.reason,
+        branchKept: archived.branch,
+        ...(recheck.localBranch ? { branchHeadKept: recheck.localBranch.head } : {})
+      }
     }
     const discarding = recheck.discardLocalChanges === true
     if (discarding && !args.verifyDiscard) {
@@ -148,7 +164,10 @@ export async function deleteCheckedWorkspace(args: {
         : {})
     })
     if (result.replacementCheckoutAtPath) {
-      const error = 'A replacement checkout appeared at this path, so the workspace was kept.'
+      const error =
+        keptCheckoutCertainty(result) === 'unconfirmed'
+          ? "Couldn't check with Git, so cleanup didn't finish."
+          : 'A replacement checkout appeared at this path, so the workspace was kept.'
       return { outcome: 'failed', reason: recheck.reason, error }
     }
     return {
