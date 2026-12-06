@@ -2,15 +2,21 @@ import StarterKit from '@tiptap/starter-kit'
 import type { Extensions } from '@tiptap/react'
 import { translate } from '@/i18n/i18n'
 import { NativeChatAgentReference } from './native-chat-agent-reference'
-import { nativeChatPromptPills } from './native-chat-prompt-document'
+import { nativeChatPromptPillsFor } from './native-chat-prompt-document'
 import { NativeChatSideChat } from './native-chat-side-chat-node'
 import { NativeChatUnkernedRunDecorations } from './native-chat-unkerned-run-decorations'
 import { NativeChatHardBreakParagraphs } from './native-chat-hard-break-paragraphs'
+import { NativeChatComposerMarkdown } from './markdown/native-chat-composer-markdown'
+import { NativeChatComposerUndoGroups } from './markdown/native-chat-composer-undo-groups'
 
-/** The composer's plain-text schema: paragraphs, hard breaks and the pills only Orca inserts. */
-export function nativeChatPromptExtensions(): Extensions {
+/** The composer's plain-text schema: paragraphs, hard breaks and the pills only Orca inserts;
+ *  Markdown is styled over it, never parsed into it. */
+export function nativeChatPromptExtensions(imageChips: boolean): Extensions {
   return [
     StarterKit.configure({
+      paragraph: {
+        HTMLAttributes: { dir: 'auto' }
+      },
       blockquote: false,
       bold: false,
       bulletList: false,
@@ -29,12 +35,14 @@ export function nativeChatPromptExtensions(): Extensions {
       trailingNode: false
     }),
     NativeChatAgentReference,
-    ...nativeChatPromptPills,
+    ...nativeChatPromptPillsFor(imageChips),
     NativeChatSideChat.configure({
       placeholder: () =>
         translate('components.native-chat.sideChat.placeholder', 'Ask a side question')
     }),
     NativeChatUnkernedRunDecorations,
-    NativeChatHardBreakParagraphs
+    NativeChatHardBreakParagraphs,
+    NativeChatComposerMarkdown,
+    NativeChatComposerUndoGroups
   ]
 }
