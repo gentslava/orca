@@ -21,7 +21,12 @@ test('reviewed translation replacements preserve unrelated keys and refuse upstr
         mkdirSync(join(source, path), { recursive: true })
         writeFileSync(
           join(source, path, 'en.json'),
-          JSON.stringify({ width: 'Width', keep: 'Keep', count_other: '{{count}} changes' })
+          JSON.stringify({
+            width: 'Width',
+            keep: 'Keep',
+            count_one: '1 change',
+            count_other: '{{count}} changes'
+          })
         )
         writeFileSync(
           join(source, path, 'ru.json'),
@@ -33,6 +38,7 @@ test('reviewed translation replacements preserve unrelated keys and refuse upstr
             name === 'desktop' && current !== 'missing replacement'
               ? {
                   width: 'replacement',
+                  count_one: '{{count}} изменение',
                   count_few: '{{count}} изменения',
                   count_many: '{{count}} изменений'
                 }
@@ -58,6 +64,7 @@ test('reviewed translation replacements preserve unrelated keys and refuse upstr
           {
             width: 'replacement',
             keep: 'untouched',
+            count_one: '{{count}} изменение',
             count_few: '{{count}} изменения',
             count_many: '{{count}} изменений'
           }

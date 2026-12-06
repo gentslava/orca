@@ -2,7 +2,10 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mergeTranslationCatalogs, parseCatalog } from './locale-merge.mjs'
-import { resolveLocaleSourceKey } from '../scripts/locale-catalog/locale-plural-forms.mjs'
+import {
+  interpolationVariablesMatch,
+  resolveLocaleSourceKey
+} from '../scripts/locale-catalog/locale-plural-forms.mjs'
 
 function leaves(catalog, prefix = '') {
   return Object.entries(catalog).flatMap(([key, value]) => {
@@ -62,7 +65,7 @@ export function applyForkLocalizations(source, controls, git, timestamp) {
       if (original === undefined) {
         throw new Error(`Fork translation lacks English source: ${key}`)
       }
-      if (JSON.stringify(placeholders(original)) !== JSON.stringify(placeholders(value))) {
+      if (!interpolationVariablesMatch(sourceKey, placeholders(original), placeholders(value))) {
         throw new Error(`Fork translation placeholders differ: ${key}`)
       }
     }
