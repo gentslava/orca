@@ -4,6 +4,8 @@ import { translate, type Translate } from '../../../../i18n/mobile-i18n'
 export function mobileNativeChatSessionOptionSay(t: Translate): NativeChatSessionOptionSay {
   return (id, values) => {
     switch (id) {
+      case 'defaultModel':
+        return t('chat.sessionOptionCopy.defaultModel', 'Default')
       case 'model':
         return t('chat.sessionOptionCopy.model', 'Model')
       case 'effort':
@@ -44,6 +46,10 @@ export function mobileNativeChatSessionOptionSay(t: Translate): NativeChatSessio
         return t('chat.sessionOptionCopy.xhighShort', 'XHigh')
       case 'fast':
         return t('chat.sessionOptionCopy.fast', 'Fast')
+      case 'noEffortLevels':
+        return t('chat.sessionOptionCopy.noEffortLevels', 'No effort levels')
+      case 'notSet':
+        return t('chat.sessionOptionCopy.notSet', 'Not set')
       case 'toggleOption':
         return t('chat.sessionOptionCopy.toggleOption', 'Toggle {{value0}}', values)
       case 'chooseInAgentPicker':
