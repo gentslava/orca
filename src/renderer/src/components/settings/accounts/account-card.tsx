@@ -39,16 +39,19 @@ export function AccountCardPlaceholder({
  *  string also tags the card with it. */
 export function AccountCard({
   title,
+  orderHandle,
   tags,
   active = false,
   attention,
   detail,
   tooltip,
   actions,
+  footer,
   onSelect,
   selectDisabled = false
 }: {
   title: React.ReactNode
+  orderHandle?: React.ReactNode
   /** Tags before Active, such as the account's runtime. */
   tags?: React.ReactNode
   active?: boolean
@@ -57,6 +60,7 @@ export function AccountCard({
   /** Optional tooltip for the card's primary area (e.g. last signed-in time), reachable even when disabled. */
   tooltip?: string
   actions?: React.ReactNode
+  footer?: React.ReactNode
   onSelect?: () => void
   selectDisabled?: boolean
 }): React.JSX.Element {
@@ -106,10 +110,35 @@ export function AccountCard({
   ) : (
     <div className="flex w-full min-w-0 flex-1 flex-col gap-0.5">{body}</div>
   )
+  const content = (
+    <div
+      className={cn(
+        'flex min-w-0 items-center justify-between gap-2.5 @max-[420px]:flex-col @max-[420px]:items-start',
+        orderHandle ? 'flex-1' : 'w-full'
+      )}
+    >
+      {tooltip ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{primaryContent}</TooltipTrigger>
+          <TooltipContent side="top" sideOffset={4}>
+            {tooltip}
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        primaryContent
+      )}
+      {actions ? (
+        <div className="relative flex shrink-0 items-center justify-end gap-0.5 @max-[420px]:w-full">
+          {actions}
+        </div>
+      ) : null}
+    </div>
+  )
   return (
     <div
       className={cn(
         '@container relative rounded-md border px-3 py-2.5 transition-colors',
+        orderHandle && 'pl-6',
         attention
           ? 'border-destructive/50 bg-destructive/5'
           : active
@@ -117,23 +146,15 @@ export function AccountCard({
             : cn('border-border/70', onSelect && 'hover:border-border hover:bg-accent/8')
       )}
     >
-      <div className="flex w-full min-w-0 items-center justify-between gap-2.5 @max-[420px]:flex-col @max-[420px]:items-start">
-        {tooltip ? (
-          <Tooltip>
-            <TooltipTrigger asChild>{primaryContent}</TooltipTrigger>
-            <TooltipContent side="top" sideOffset={4}>
-              {tooltip}
-            </TooltipContent>
-          </Tooltip>
-        ) : (
-          primaryContent
-        )}
-        {actions ? (
-          <div className="relative flex shrink-0 items-center justify-end gap-0.5 @max-[420px]:w-full">
-            {actions}
-          </div>
-        ) : null}
-      </div>
+      {orderHandle ? (
+        <div className="flex w-full min-w-0 items-start gap-1.5">
+          {orderHandle}
+          {content}
+        </div>
+      ) : (
+        content
+      )}
+      {footer ? <div className="relative mt-2 border-t border-border pt-2">{footer}</div> : null}
     </div>
   )
 }
