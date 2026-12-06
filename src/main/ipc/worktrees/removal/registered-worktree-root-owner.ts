@@ -1,7 +1,7 @@
 import { resolve } from 'node:path'
-import { getRepoExecutionHostId } from '../../../../shared/execution-host'
-import type { Repo } from '../../../../shared/repo-types'
-import { hasRemoteFilesystemOwner } from '../../remote-filesystem-owner'
+import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import type { Repo } from '../../../../shared/repository/repo-types'
+import { hasRemoteFilesystemOwner } from '../../filesystem/access/remote-filesystem-owner'
 
 export type RegisteredOwner = {
   repoId: string
@@ -24,6 +24,31 @@ export function createRegisteredOwner(repoId: string, revision: number): Registe
     revision,
     dirty: true
   }
+}
+
+/**
+ * Record a rebuild's listing; returns whether it recorded new roots. A deferred listing (stopped distro,
+ * failed Git scan) keeps the last roots but marks the owner dirty, even when a full rebuild relisted
+ * a clean owner, so the next authorization miss lists it again instead of revoking its worktrees.
+ */
+export function applyOwnerListing(
+  owner: RegisteredOwner,
+  listing: {
+    roots: Set<string>
+    wslDistro: string | undefined
+    recovered: Set<string>
+    deferred?: true
+  }
+): boolean {
+  if (listing.deferred) {
+    owner.dirty = true
+    return false
+  }
+  owner.listed = listing.roots
+  owner.listedWslDistro = listing.wslDistro
+  owner.dirty = false
+  owner.recovered = listing.recovered
+  return true
 }
 
 export function getWorktreeRootOwnerKey(repo: Repo): string {
