@@ -22,13 +22,13 @@ export function buildInterfaceSettingsSections(
     isMac,
     isWindows,
     isWebClient,
-    hostQueuesMessages,
     typedChatPermissions,
     managedBrowserCreationEnabled,
     mobileEmulatorCreationEnabled,
     showWorkspaceCardLayout,
     worktreeCardStyleInSettings,
-    floatingWorkspaceShortcutsActive
+    floatingWorkspaceShortcutsActive,
+    workspaceBoardAvailable = true
   }: SettingsNavigationBuildOptions,
   t: Translate = translate
 ): SettingsNavSection[] {
@@ -64,9 +64,7 @@ export function buildInterfaceSettingsSections(
         getChatPermissionSearchEntry(typedChatPermissions),
         ...getChatAppearanceSearchEntries(t),
         ...getChatTurnActivitySearchEntries(t),
-        ...getChatBehaviorSearchEntries(t).filter(
-          (entry) => hostQueuesMessages || entry.targetSectionId !== 'chat-queue-follow-ups'
-        ),
+        ...getChatBehaviorSearchEntries(t),
         ...(showDesktopOnlySettings
           ? [getChatNamingSearchEntry(), getChatInlineVisualsSearchEntry()]
           : [])
@@ -110,7 +108,8 @@ export function buildInterfaceSettingsSections(
       searchEntries: getShortcutsPaneSearchEntries({
         includeManagedBrowser: managedBrowserCreationEnabled,
         includeMobileEmulator: mobileEmulatorCreationEnabled,
-        includeFloatingWorkspace: floatingWorkspaceShortcutsActive
+        includeFloatingWorkspace: floatingWorkspaceShortcutsActive,
+        includeWorkspaceBoard: workspaceBoardAvailable
       }),
       group: 'interface'
     },

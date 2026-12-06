@@ -26,7 +26,10 @@ import { openCodexThread } from '../threads/codex-structured-thread-open'
 import { codexOpenCatchUps } from '../threads/codex-structured-thread-catch-up'
 import { withCodexSkillRootsThreadConfig } from '../launch/codex-structured-skill-roots'
 import { codexReadOnlyMcpOff } from '../prompts/codex-structured-read-only'
-import { NATIVE_CHAT_SCRATCH_DIR_ENV } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
+import {
+  withNativeChatVisualsEnv,
+  nativeChatVisualsWritableFolders
+} from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import {
   restoredCodexSessionOptions,
   reportedCodexSessionOptions
@@ -50,8 +53,9 @@ import {
   type CodexStructuredSessionAdapterDeps
 } from './codex-structured-session-state'
 import type { CodexStructuredSessionTeardown } from './codex-structured-session-teardown'
+import { createCodexSessionSubagentAssignments } from './codex-session-subagent-assignments'
 
-type CodexOpenContext = {
+export type CodexOpenContext = {
   input: StructuredAgentSessionAcquireInput
   deps: CodexStructuredSessionAdapterDeps
   launch: CodexStructuredLaunch
@@ -115,10 +119,7 @@ export async function openCodexStructuredSession(
     openInput.signal
   )
   current()
-  const commandEnv = {
-    ...launch.commandEnv,
-    ...(launch.visuals ? { [NATIVE_CHAT_SCRATCH_DIR_ENV]: launch.visuals.folder } : {})
-  }
+  const commandEnv = withNativeChatVisualsEnv({ ...launch.commandEnv }, launch.visuals ?? null)
   const opened = await waitForPromiseWithSignal(
     openCodexThread(
       connection,
@@ -233,7 +234,9 @@ export async function openCodexStructuredSession(
       ...(opened.sandbox ? { acquiredSandbox: opened.sandbox } : {}),
       launchSandboxIntact: true,
       cwd: launch.cwd,
-      ...(launch.visuals ? { visualsFolder: launch.visuals.folder } : {})
+      ...(launch.visuals
+        ? { storageFolders: nativeChatVisualsWritableFolders(launch.visuals) }
+        : {})
     },
     // A kept turn still running is Stop's to interrupt, as when it started live.
     activeTurnIds: new Set(
@@ -262,7 +265,8 @@ export async function openCodexStructuredSession(
     backgroundTasks: new CodexBackgroundTaskTracker(
       opened.threadId,
       start.subagentExecutions,
-      codexChildWorkSink(sessionId, deps, input.events)
+      codexChildWorkSink(sessionId, deps, input.events),
+      createCodexSessionSubagentAssignments(start, opened.threadId)
     ),
     forceCloseUnexpected: (reason) =>
       start.forceCloseUnexpected(sessionId, input.fence, generation, reason),

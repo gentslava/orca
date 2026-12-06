@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { CLAUDE_FLAGGED_REQUEST_ACTIONS } from '../agent-launch/startup/claude-flagged-request-launch'
 import type { GlobalSettings } from './global-settings-types'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { HOST_OWNED_INTEGRATIONS, type HostOwnedIntegration } from './host-owned-integrations'
@@ -26,10 +27,13 @@ export type AccountCooldowns = Partial<
 export type AutomaticAccountSwitchHandledCuts = Partial<
   Record<AutomaticAccountSwitchProvider, string[]>
 >
+export type AutomaticAccountSwitchFloors = Partial<Record<AutomaticAccountSwitchProvider, number>>
 export type AutomaticAccountSwitchSettings = {
   automaticAccountSwitching?: AutomaticAccountSwitching
   accountCooldowns?: AccountCooldowns
   automaticAccountSwitchHandledCuts?: AutomaticAccountSwitchHandledCuts
+  // When a person last picked the host account or turned switching off; earlier quota stops never switch.
+  automaticAccountSwitchFloors?: AutomaticAccountSwitchFloors
   // Read-only upgrade floor from pre-cooldown settings.json; never written.
   automaticAccountSwitchHistory?: Partial<
     Record<AutomaticAccountSwitchProvider, { through?: unknown }>
@@ -46,10 +50,34 @@ export function automaticAccountSwitchAfter(
   if (settings.automaticAccountSwitching !== true) {
     return Infinity
   }
-  const legacyThrough = provider
-    ? settings.automaticAccountSwitchHistory?.[provider]?.through
-    : undefined
-  return typeof legacyThrough === 'number' && Number.isFinite(legacyThrough) ? legacyThrough : 0
+  if (!provider) {
+    return 0
+  }
+  return Math.max(
+    finiteTimestamp(settings.automaticAccountSwitchHistory?.[provider]?.through),
+    finiteTimestamp(settings.automaticAccountSwitchFloors?.[provider])
+  )
+}
+function finiteTimestamp(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0
+}
+/** A person decided what the host runs: quota stops that ended by `now` no longer move it. */
+export function dismissAutomaticAccountSwitchCuts(
+  settings: Pick<AutomaticAccountSwitchSettings, 'automaticAccountSwitchFloors'>,
+  providers: readonly AutomaticAccountSwitchProvider[],
+  now = Date.now()
+): Required<Pick<AutomaticAccountSwitchSettings, 'automaticAccountSwitchFloors'>> {
+  const floors: AutomaticAccountSwitchFloors = {}
+  for (const provider of AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS) {
+    const floor = Math.max(
+      finiteTimestamp(settings.automaticAccountSwitchFloors?.[provider]),
+      providers.includes(provider) ? now : 0
+    )
+    if (floor > 0) {
+      floors[provider] = floor
+    }
+  }
+  return { automaticAccountSwitchFloors: floors }
 }
 export function cutCooldownResetAt(
   cut: { resetsAt?: number; turnEndedAt: number },
@@ -143,6 +171,8 @@ const HostOwnedSettingsSchema = z.object({
   nativeChatShellEnvironmentVariables: z.array(z.string()),
   // Launches the host starts itself (CLI, orchestration workers); desktop launches send their own.
   agentDefaultSurface: z.enum(['chat', 'terminal']),
+  // Claude launches on this host read it, chats and terminals alike.
+  claudeFlaggedRequestAction: z.enum(CLAUDE_FLAGGED_REQUEST_ACTIONS),
   // Unbounded catalog check omitted so custom/plugin and newer-host theme IDs survive mixed versions.
   terminalThemeDark: z.string().max(TERMINAL_THEME_NAME_MAX_LENGTH),
   terminalThemeLight: z.string().max(TERMINAL_THEME_NAME_MAX_LENGTH),
@@ -182,6 +212,7 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   nativeChatInheritShellEnvironment: true,
   nativeChatShellEnvironmentVariables: [],
   agentDefaultSurface: 'terminal',
+  claudeFlaggedRequestAction: 'switch-model',
   terminalThemeDark: DEFAULT_TERMINAL_THEME_DARK,
   terminalThemeLight: DEFAULT_TERMINAL_THEME_LIGHT,
   terminalUseSeparateLightTheme: true,

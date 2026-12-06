@@ -23,12 +23,14 @@ export const WorkspaceCleanupRulesParam = lazyZodSchema(() =>
         .object({
           enabled: z.boolean(),
           afterDays: CleanupDays,
-          action: z.enum(WORKSPACE_CLEANUP_INACTIVE_ACTIONS)
+          action: z.enum(WORKSPACE_CLEANUP_INACTIVE_ACTIONS),
+          discardLocalChanges: z.boolean().optional()
         })
         .strict(),
       automationRuns: z.object({ enabled: z.boolean() }).strict(),
       orchestrationWorkers: z.object({ enabled: z.boolean() }).strict(),
-      keepWhen: z.enum(WORKSPACE_CLEANUP_KEEP_WHEN_VALUES)
+      keepWhen: z.enum(WORKSPACE_CLEANUP_KEEP_WHEN_VALUES),
+      includeHiddenExternalWorktrees: z.boolean().optional()
     })
     .strict()
 )
