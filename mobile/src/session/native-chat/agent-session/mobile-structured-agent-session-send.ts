@@ -21,13 +21,16 @@ import { translate } from '../../../i18n/mobile-i18n'
 export async function sendMobileStructuredAgentSessionMessage(input: {
   client: RpcClient
   sessionId: string
-  expectedRuntimeFence: number
+  /** Null only for a host that takes no fence (`sendsWithoutFence`). */
+  expectedRuntimeFence: number | null
   text: string
   attachments: readonly StructuredAgentSessionAttachment[]
   /** Sent only when the host advertises `agent-session.send-skills.v1`. */
   skills?: readonly AgentJournalSkillRef[]
   /** Sent only when the host advertises `agent-session.queued-messages.v2`. */
   delivery?: 'queue-if-active'
+  /** Sent only when the host advertises immediate steering. */
+  steer?: true
   /** Sent only when the host advertises `agent-session.send-selection.v1`. */
   selection?: Readonly<Record<string, string>>
   /** Sent only when the host advertises `agent-session.send-options.v1`. */
@@ -38,6 +41,8 @@ export async function sendMobileStructuredAgentSessionMessage(input: {
   clientMessageId: string
   onError: MobileNativeChatSendErrorReporter
   onAccepted?: (cursor: AgentJournalCursor | undefined) => void
+  /** The chat's computer's shared update line, for a refusal only an update fixes. */
+  hostUpdate?: string
 }): Promise<MobileNativeChatSendOutcome> {
   const timeoutMs = timeoutForDeadline(input.deadline)
   if (timeoutMs === null) {
@@ -62,6 +67,7 @@ export async function sendMobileStructuredAgentSessionMessage(input: {
     fields: {
       body,
       ...(input.delivery ? { delivery: input.delivery } : {}),
+      ...(input.steer ? { steer: input.steer } : {}),
       ...(input.options ? { options: input.options } : {}),
       ...(input.selection !== undefined ? { selection: input.selection } : {}),
       ...(input.usageLimitContinuationOfTurnItemId
@@ -69,7 +75,8 @@ export async function sendMobileStructuredAgentSessionMessage(input: {
         : {})
     },
     clientOperationId: input.clientMessageId,
-    timeoutMs
+    timeoutMs,
+    ...(input.hostUpdate ? { hostUpdate: input.hostUpdate } : {})
   })
   const outcome = mobileStructuredSendDelivery(result)
   if (outcome.error !== null) {
