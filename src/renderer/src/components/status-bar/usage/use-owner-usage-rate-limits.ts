@@ -62,6 +62,7 @@ export type OwnerUsageRateLimits = {
   owner: AccountOwner | null
   rateLimits: RateLimitState
   accounts: ProviderAccountsSnapshot | null
+  accountsUnverifiable: boolean
   /** Null when this device owns the shown usage. */
   remoteOwner: RemoteUsageOwner | null
   /** True when the remote owner cannot currently be reached. */
@@ -97,6 +98,7 @@ export function useOwnerUsageRateLimits(local: RateLimitState): OwnerUsageRateLi
 
 export type AccountOwnerUsageOptions = {
   includeAntigravity?: boolean
+  includeAccounts?: boolean
 }
 
 /** One owner's usage: this device's store, a host's accounts stream, or a WSL host's distro read; null shows unavailable. */
@@ -106,6 +108,7 @@ export function useAccountOwnerUsage(
   hostLabel: string | null = null,
   options?: AccountOwnerUsageOptions
 ): OwnerUsageRateLimits {
+  const includeAccounts = options?.includeAccounts ?? false
   const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
   const wslDistro = owner?.wslHostDistro ?? null
@@ -114,12 +117,16 @@ export function useAccountOwnerUsage(
   const ownerName = useAppStore(
     (s) => s.runtimeEnvironments.find((environment) => environment.id === ownerId)?.name ?? null
   )
+  const followed = ownerId !== null || (includeAccounts && !unavailable && !wslDistro)
   const subscribe = useCallback(
     (listener: () => void) =>
-      ownerId ? subscribeOwnerAccounts(ownerId, listener) : () => undefined,
-    [ownerId]
+      followed ? subscribeOwnerAccounts(ownerId, listener) : () => undefined,
+    [followed, ownerId]
   )
-  const read = useCallback(() => (ownerId ? readOwnerAccounts(ownerId) : null), [ownerId])
+  const read = useCallback(
+    () => (followed ? readOwnerAccounts(ownerId) : null),
+    [followed, ownerId]
+  )
   const owned = useSyncExternalStore(subscribe, read, read)
 
   const refreshRemote = useCallback(
@@ -162,14 +169,16 @@ export function useAccountOwnerUsage(
   )
   const wsl = useWslOwnerUsage(wslDistro, local, remoteOwner?.label ?? '', options)
 
+  const localOwnerLabel = t('stats.usage.localHost', 'This device')
   const ownerState = useMemo<OwnerUsageState>(() => {
-    if (!remoteOwner) {
+    if (!remoteOwner && !includeAccounts) {
       return { kind: 'local' }
     }
+    const ownerLabel = remoteOwner?.label ?? localOwnerLabel
     if (unavailable) {
       return {
         kind: 'remote-unverifiable',
-        ownerLabel: remoteOwner.label,
+        ownerLabel,
         reason: 'unsupported-owner',
         lastKnown: null
       }
@@ -183,15 +192,15 @@ export function useAccountOwnerUsage(
     if (owned.failure) {
       return {
         kind: 'remote-unverifiable',
-        ownerLabel: remoteOwner.label,
+        ownerLabel,
         reason: owned.failure,
         lastKnown: owned.snapshot?.rateLimits ?? null
       }
     }
     return owned.snapshot?.rateLimits
-      ? { kind: 'remote', ownerLabel: remoteOwner.label, rateLimits: owned.snapshot.rateLimits }
+      ? { kind: 'remote', ownerLabel, rateLimits: owned.snapshot.rateLimits }
       : { kind: 'remote-pending' }
-  }, [remoteOwner, owned, unavailable, wsl.state])
+  }, [remoteOwner, includeAccounts, owned, localOwnerLabel, unavailable, wsl.state])
 
   const rateLimits = useMemo(
     () => resolveOwnerUsageRateLimits(local, ownerState, t),
@@ -231,7 +240,9 @@ export function useAccountOwnerUsage(
   return {
     owner,
     rateLimits: scopedRateLimits,
-    accounts: ownerId ? (owned?.snapshot ?? null) : null,
+    accounts: owned?.snapshot ?? null,
+    accountsUnverifiable:
+      unavailable || (includeAccounts && wslDistro !== null) || Boolean(owned?.failure),
     remoteOwner,
     remoteUnreachable: unavailable || (ownerId !== null && owned?.failure === 'unreachable'),
     refreshRemote: wslDistro ? wsl.refresh : ownerId || unavailable ? refreshRemote : null
