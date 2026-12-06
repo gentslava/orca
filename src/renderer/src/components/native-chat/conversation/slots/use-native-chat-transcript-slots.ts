@@ -1,4 +1,4 @@
-import { useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useContext, useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { toggleNativeChatExpandedKey } from '../../messages/disclosure/native-chat-expanded-keys'
 import {
   nativeChatHistoryTurnFold,
@@ -10,6 +10,7 @@ import {
   nativeChatMarkdownImageSources,
   nativeChatVisualMarkdownImageSources
 } from '../../markdown/native-chat-markdown-image-sources'
+import type { AgentSessionTurnRetryActivity } from '../../../../../../shared/agent-session/agent-session-wire'
 import {
   nativeChatLiveLine,
   type NativeChatLiveLine
@@ -21,7 +22,12 @@ import type { NativeChatTranscriptSlotsInput } from './native-chat-transcript-in
 import { createNativeChatStreamedTranscript } from './native-chat-transcript-streamed-slots'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { useNativeChatWorkers } from '../../native-chat-workers-context'
-import { useNativeChatBotAnswers } from '../../messages/rows/native-chat-bot-answer-context'
+import { useBotRequestFoldedMail } from '../../bot-request-folded-mail'
+import { NativeChatToolRunWindowContext } from '../../tools/runs/native-chat-tool-run-window-context'
+import {
+  NativeChatBotAnswerContext,
+  useNativeChatInBotChat
+} from '../../messages/rows/native-chat-bot-answer-context'
 import { useNativeChatAntigravityAuth } from '../../antigravity-auth/native-chat-antigravity-auth'
 import { antigravityNoticeOffersAuthRecovery } from '../../antigravity-auth/NativeChatAntigravityAuthRecovery'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
@@ -67,10 +73,14 @@ export function useNativeChatTranscriptSlots({
     thinking: boolean
     stopping?: boolean
     activityText?: string | null
+    retry?: AgentSessionTurnRetryActivity | null
+    waitingFor?: string | null
   }
 }): {
   slots: NativeChatTranscriptSlot[]
   liveLine: NativeChatLiveLine | null
+  botChat: boolean
+  unfoldedForFind: boolean
   expandedTurnKeys: ReadonlySet<string>
   toggleExpandedTurn: (key: string) => void
   forkPoint: NativeChatSideChatForkPoint | null
@@ -145,7 +155,10 @@ export function useNativeChatTranscriptSlots({
     ]
   )
   const workers = useNativeChatWorkers()
-  const botAnswers = useNativeChatBotAnswers()
+  const botChat = useNativeChatInBotChat()
+  const botAnswers = useContext(NativeChatBotAnswerContext) || botChat
+  const { findActive } = useContext(NativeChatToolRunWindowContext)
+  const unfoldedForFind = useDeferredValue(botChat && findActive, false)
   const imageSources = visualOwner
     ? nativeChatVisualMarkdownImageSources
     : nativeChatMarkdownImageSources
@@ -162,7 +175,8 @@ export function useNativeChatTranscriptSlots({
     isWorking,
     lifecycleWorking,
     subagentHeads,
-    forkOffer
+    forkOffer,
+    timedRows
   } = input
   const [expandedTurnKeys, setExpandedTurnKeys] = useState<ReadonlySet<string>>(new Set())
   const structureRows = structureMessages?.length === messages.length ? structureMessages : messages
@@ -174,16 +188,17 @@ export function useNativeChatTranscriptSlots({
         historyHead,
         messages: structureRows,
         rows: structureRows.map((message, index) =>
-          nativeChatTurnFoldRow(message, turnKeys[index], receipts.get(message.id))
+          nativeChatTurnFoldRow(message, turnKeys[index], receipts.get(message.id), botAnswers)
         ),
         settledTurnKeys: new Set(
           Object.entries(turnStatuses.completedByTurn).flatMap(([key, status]) =>
             status.workedSeconds != null ? [key] : []
           )
         ),
-        expandedTurnKeys
+        expandedTurnKeys,
+        botAnswers
       }),
-    [scopeKey, historyHead, structureRows, turnKeys, receipts, turnStatuses, expandedTurnKeys]
+    [scopeKey, historyHead, structureRows, turnKeys, receipts, turnStatuses, expandedTurnKeys, botAnswers]
   )
   useLayoutEffect(() => {
     committedFold.current = historyFold
@@ -193,9 +208,11 @@ export function useNativeChatTranscriptSlots({
       setExpandedTurnKeys(toggleNativeChatExpandedKey(historyFold.expandedTurnKeys, key)),
     [historyFold.expandedTurnKeys]
   )
-  const { tailRow, thinking, stopping = false, activityText } = line
+  const { tailRow, thinking, stopping = false, activityText, retry = null, waitingFor } = line
+  const draws = tailRow === 'activity'
   const working = isWorking || lifecycleWorking
   // Which rows are in the live turn is structure: found once per save, not per streamed frame.
+  const foldedRequestMail = useBotRequestFoldedMail(botChat ? structureRows : undefined)
   const liveTurnHasRows = useMemo(
     () =>
       structureRows.some((message, index) =>
@@ -215,6 +232,8 @@ export function useNativeChatTranscriptSlots({
         thinking,
         stopping,
         activityText,
+        retry,
+        waitingFor,
         messages: liveTurnHasRows ? messages : NO_ROWS,
         inLiveWorkingTurn: (index) =>
           isNativeChatRowInLiveWorkingTurn(
@@ -226,7 +245,9 @@ export function useNativeChatTranscriptSlots({
       }),
     [
       activityText,
-      tailRow,
+      retry,
+      waitingFor,
+      draws,
       liveTurnHasRows,
       liveTurnKey,
       messages,
@@ -261,10 +282,20 @@ export function useNativeChatTranscriptSlots({
       workers,
       leavingTurnKeys,
       botAnswers,
-      usageLimitNoticeDraws
+      botChat,
+      usageLimitNoticeDraws,
+      unfoldBotUpdates: unfoldedForFind,
+      inSubagentSheet,
+      foldedRequestMail,
+      timedRows: botChat ? timedRows : undefined
     }),
     [
       botAnswers,
+      botChat,
+      unfoldedForFind,
+      inSubagentSheet,
+      foldedRequestMail,
+      timedRows,
       historyFold,
       leavingTurnKeys,
       usageLimitNoticeDraws,
@@ -301,6 +332,8 @@ export function useNativeChatTranscriptSlots({
     slots,
     forkPoint,
     liveLine,
+    botChat,
+    unfoldedForFind
     expandedTurnKeys: historyFold.expandedTurnKeys,
     toggleExpandedTurn
   }

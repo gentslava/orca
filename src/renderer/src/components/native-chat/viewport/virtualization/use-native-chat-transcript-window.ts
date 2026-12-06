@@ -13,12 +13,16 @@ import {
 import { nativeChatPinnedRowIndexes, nativeChatTranscriptRange } from './native-chat-pinned-rows'
 import { useNativeChatTranscriptRowKeys } from '../../use-native-chat-transcript-row-keys'
 import { useNativeChatRowMeasure } from './use-native-chat-row-measure'
+import { nativeChatSlotKey } from '../../conversation/slots/native-chat-transcript-slot-selection'
+import { useNativeChatRestoreFindAnchor } from '../find/NativeChatFindLayoutAnchor'
 import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
 import { useNativeChatViewportAlign } from './use-native-chat-viewport-align'
+import type { NativeChatTranscriptWindow } from './native-chat-transcript-window-types'
 import { UNSEEN_SCROLL_PX, useNativeChatScrollMargin } from './use-native-chat-scroll-margin'
 import { useNativeChatRetiredMeasurements } from './use-native-chat-retired-measurements'
 import {
   measureNativeChatRowElement,
+  mermaidDiagramCountChanged,
   syncVirtualizerKeptRowSizesOnSwap,
   useNativeChatKeptRowSizesEffects,
   useNativeChatKeptRowSizesState
@@ -40,6 +44,7 @@ export function useNativeChatTranscriptWindow({
   isVisible,
   revealIndex,
   newRowsMarkerIndex,
+  unfoldedForFind = false,
   typography = DEFAULT_ROW_TYPOGRAPHY,
   transcriptKey
 }: {
@@ -51,6 +56,7 @@ export function useNativeChatTranscriptWindow({
   revealIndex: number
   /** Slot drawing the "New" marker, or -1. */
   newRowsMarkerIndex?: number
+  unfoldedForFind?: boolean
   /** Chat text scale; gap scales with the text size. */
   typography?: NativeChatRowTypography
   /** Identifies the chat/transcript shown; changing it swaps kept heights and resets measurements. */
@@ -180,7 +186,7 @@ export function useNativeChatTranscriptWindow({
     endAlign
   })
 
-  // Compensate rows above the reader, excluding visible/first jump-target measurements, unseen scroll writes and backward-reader scrolling; preserve landed jumps.
+  // Compensate rows above the reader, excluding visible/first jump-target measurements, unseen scroll writes and backward-reader scrolling (except a diagram swapping with its source); preserve landed jumps.
   virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, _delta, instance) => {
     const offset = instance.scrollOffset ?? 0
     const written = scrollRef.current?.scrollTop ?? offset
@@ -195,7 +201,8 @@ export function useNativeChatTranscriptWindow({
       item.end <= offset &&
       (instance.scrollDirection !== 'backward' ||
         !instance.itemSizeCache.has(item.key) ||
-        isAlignHeld())
+        isAlignHeld() ||
+        mermaidDiagramCountChanged(instance, item.key))
     )
   }
 
@@ -292,6 +299,13 @@ export function useNativeChatTranscriptWindow({
       reconcileReaderScroll(true)
     }
   }, [isAlignHeld, reconcileReaderScroll])
+  const restoreFindAnchor = useNativeChatRestoreFindAnchor({
+    slots: keySlots,
+    scrollRef,
+    virtualizer,
+    alignToViewportTop,
+    restoreScrollOffset
+  })
 
   return {
     virtualItems,
@@ -307,6 +321,8 @@ export function useNativeChatTranscriptWindow({
     restoreScrollOffset,
     markProgrammaticScroll: programmaticScrollMarks.mark,
     consumeProgrammaticScroll,
-    reconcileReaderScroll
+    reconcileReaderScroll,
+    restoreFindAnchor,
+    unfoldedForFind
   }
 }
