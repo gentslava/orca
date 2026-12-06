@@ -1,15 +1,14 @@
 import {
   readAgentSessionExecutionOptions,
   type AgentSessionExecutionOptions
-} from '../../../../shared/agent-session/options/agent-session-execution-options'
+} from '../../../../shared/agent-session/options/protocol/agent-session-execution-options'
 import {
   refuse,
   type AgentSessionWireRefusal
 } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
+import { unpickedFastModeIsOff } from '../../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import type { AgentSessionTurnContext } from '../operations/structured-agent-session-turns'
-import './structured-agent-session-options-read'
 import { structuredAgentSessionOptionOverridesRefusal } from './structured-agent-session-option-intent'
-
 /** Capture send-specific choices or saved defaults once under the acceptance lane. */
 export function captureStructuredExecutionOptions(
   ctx: Pick<AgentSessionTurnContext, 'agents' | 'agent' | 'persistedOptions'>,
@@ -28,6 +27,7 @@ export function captureStructuredExecutionOptions(
   // A missing Fast pick has a definite baseline on hosts that offer it.
   if (
     candidate.fastMode === undefined &&
+    unpickedFastModeIsOff(ctx.agent) &&
     ctx.agents.definition(ctx.agent)?.restingOptions.acceptsKey('fastMode')
   ) {
     candidate.fastMode = 'false'
@@ -50,6 +50,33 @@ export function captureStructuredExecutionOptions(
     )
   )
   return refusal ? { refusal } : { options }
+}
+
+/** Steering reuses acceptance facts, never the next-message picker or a later provider report. */
+export async function captureStructuredSteerOptions(
+  ctx: Pick<
+    AgentSessionTurnContext,
+    'readWork' | 'fence' | 'agents' | 'agent' | 'persistedOptions'
+  >,
+  supplied?: Readonly<Record<string, string>>,
+  selection?: Readonly<Record<string, string>>
+): Promise<ReturnType<typeof captureStructuredExecutionOptions>> {
+  if (!ctx.readWork) {
+    throw new Error('current-work reader was not bound to this operation')
+  }
+  const active = await ctx.readWork({ kind: 'steer-options', fence: ctx.fence })
+  if (!active.working) {
+    return captureStructuredExecutionOptions(ctx, supplied, selection)
+  }
+  return active.options
+    ? { options: { ...active.options } }
+    : {
+        refusal: refuse(
+          'agent_session_operation_invalid',
+          { reason: 'turnActive' },
+          "The running turn's choices are unavailable. Queue this draft or send it after the turn finishes."
+        )
+      }
 }
 
 /** The model and effort the chat was created with, which its opening message runs on as a send's

@@ -1,9 +1,9 @@
-import type { WorktreeCatalogVersion } from './catalog-version'
-import type { ExecutionHostId } from '../execution-host'
-import type { ArchiveHookOverride } from './archive-hook-removal-gate'
-import type { WorkspaceSource } from '../workspace-source'
-import type { TaskSourceContext } from '../task-source-context'
-import type { WorkspaceKey } from '../workspace-scope'
+import type { WorktreeCatalogVersion } from './catalog/catalog-version'
+import type { ExecutionHostId } from '../execution-host/execution-host'
+import type { ArchiveHookOverride } from './removal/archive-hook-removal-gate'
+import type { WorkspaceSource } from '../workspace/creation/workspace-source'
+import type { TaskSourceContext } from '../work-items/task-source-context'
+import type { WorkspaceKey } from '../workspace/identity/workspace-scope'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import type {
   GitPushTarget,
@@ -24,25 +24,18 @@ import type {
   WorktreeDefaultTabsLaunch,
   WorktreeSetupLaunch,
   WorktreeStartupLaunch
-} from './launch-types'
+} from './creation/launch-types'
 import type {
   PreparedCheckoutMissReason,
   PreparedCheckoutOrigin,
   PreparedCheckoutReset,
   WorktreeCreateExecutionHost
-} from './create-timing-vocabulary'
+} from './creation/create-timing-vocabulary'
 import type {
   LocalBaseRefRefreshResult,
   LocalBaseRefUpdateSuggestion,
   WorktreeBaseStatusEvent
-} from './base-ref-drift-types'
-
-export type {
-  PreparedCheckoutMissReason,
-  PreparedCheckoutOrigin,
-  PreparedCheckoutReset,
-  WorktreeCreateExecutionHost
-}
+} from './base-refs/base-ref-drift-types'
 
 export type SetupDecision = 'inherit' | 'run' | 'skip'
 
@@ -110,12 +103,15 @@ export type CreateWorktreeArgs = {
   /** Distinguishes user labels from generated artifact titles at creation time. */
   displayNameKind?: 'generated' | 'user'
   baseBranch?: string
+  /** Optional per-member base branch overrides for multi-repo TaskFolders, keyed by ProjectMember.id. */
+  memberBaseBranches?: Record<string, string>
   /** Source Control compare target when it differs from the checkout start point. */
   compareBaseRef?: string
   /** Existing local branches may contain slashes that the filesystem-safe worktree name cannot. */
   branchNameOverride?: string
-  /** V1 open-existing retains legacy tip/collision policy; V2 pins explicit reuse regardless of remote divergence. */
-  branchIntent?: 'open-existing' | 'open-existing-v2' | 'create-new'
+  /** V1 open-existing retains legacy tip/collision policy; V2 pins explicit reuse regardless of remote divergence.
+   * create-exact makes only the unsuffixed new branch, or refuses before creating anything. */
+  branchIntent?: 'open-existing' | 'open-existing-v2' | 'create-new' | 'create-exact'
   setupDecision?: SetupDecision
   /** SHA-256 of the setup trust content the user approved; hosts run shared setup only if the created worktree's matches. Older clients omit it. */
   approvedSetupHash?: string
@@ -241,6 +237,34 @@ export type RemoveWorktreeResult = {
   archiveHookOverride?: ArchiveHookOverride
   /** Legacy clients receive acceptance before deletion finishes; capable clients wait for completion. */
   removing?: true
+  /** Git lists a registration at the vacated path (or one could not be ruled out), so host purge was skipped. */
+  replacementCheckoutAtPath?: true
+  /** Only with `replacementCheckoutAtPath`: Git could not be checked, so nothing is known about the path. */
+  replacementCheckoutUnconfirmed?: true
+}
+
+export type KeptForCheckoutAtPath = {
+  replacementCheckoutAtPath: true
+  replacementCheckoutUnconfirmed?: true
+}
+
+/** Forward a kept outcome: the qualifier is rebuilt as a literal only alongside the gate. */
+export function keptForCheckoutAtPath(
+  result: Pick<RemoveWorktreeResult, 'replacementCheckoutUnconfirmed'>
+): KeptForCheckoutAtPath {
+  return result.replacementCheckoutUnconfirmed === true
+    ? { replacementCheckoutAtPath: true, replacementCheckoutUnconfirmed: true }
+    : { replacementCheckoutAtPath: true }
+}
+
+/** Kept-path certainty. 'listed' is a compatibility category only, never proof that a new checkout exists. */
+export function keptCheckoutCertainty(
+  result: Pick<RemoveWorktreeResult, 'replacementCheckoutAtPath' | 'replacementCheckoutUnconfirmed'>
+): 'none' | 'unconfirmed' | 'listed' {
+  if (result.replacementCheckoutAtPath !== true) {
+    return 'none'
+  }
+  return result.replacementCheckoutUnconfirmed === true ? 'unconfirmed' : 'listed'
 }
 
 export type ForceDeleteWorktreeBranchResult = {
