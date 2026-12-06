@@ -16,13 +16,15 @@ import {
   AGENT_LAUNCH_LOCAL_PRESENTATION_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_REPLAY_REQUIRED_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_SURFACE_RUNTIME_CAPABILITY,
-  AGENT_LAUNCH_PI_MODEL_RUNTIME_CAPABILITY
+  AGENT_LAUNCH_PI_MODEL_RUNTIME_CAPABILITY,
+  AGENT_LAUNCH_DSH_MODEL_RUNTIME_CAPABILITY
 } from '../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import { createStructuredAgentSessionOperationId } from '../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import { parseAgentSessionOperationTimestamp } from '../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
+import type { SessionOptionValue } from '../../shared/native-chat/input/native-chat-session-options'
 import {
   getOptionalStringFlag,
   getRequiredStringFlag,
@@ -44,9 +46,14 @@ export type CliAgentLaunchTarget =
 export type CliAgentLaunch = {
   agent: TuiAgent
   prompt?: AgentLaunchPrompt
-  sessionOptions?: Record<string, string>
+  sessionOptions?: Record<string, SessionOptionValue>
   operationId?: string
   surface?: AgentLaunchSurface
+}
+
+export type CliAgentLaunchResult = AgentLaunchResult & {
+  operationId?: string
+  reporting: { automatic: false; guideCommand: string }
 }
 
 function readSurfaceFlag(flags: Flags): AgentLaunchSurface | undefined {
@@ -73,8 +80,10 @@ export function readCliAgentLaunch(
   agent: TuiAgent,
   target: { createsWorktree: boolean }
 ): CliAgentLaunch {
+  const surface = readSurfaceFlag(flags)
   const checked = checkAgentLaunchModelPreferences({
     agent,
+    surface,
     model: getOptionalStringFlag(flags, 'model'),
     effort: getOptionalStringFlag(flags, 'effort'),
     createsWorktree: target.createsWorktree,
@@ -92,7 +101,6 @@ export function readCliAgentLaunch(
   if (operationId !== undefined && parseAgentSessionOperationTimestamp(operationId) === null) {
     throw new RuntimeClientError('invalid_argument', 'Malformed --retry-launch operation ID')
   }
-  const surface = readSurfaceFlag(flags)
   return {
     agent,
     ...(surface ? { surface } : {}),
@@ -126,7 +134,7 @@ export async function callAgentLaunch(
   request: { target: CliAgentLaunchTarget; presentation?: 'focused' | 'background' },
   capabilities: readonly string[],
   rawArgs?: readonly string[]
-): Promise<RuntimeRpcSuccess<AgentLaunchResult & { operationId?: string }>> {
+): Promise<RuntimeRpcSuccess<CliAgentLaunchResult>> {
   const replaySupported = capabilities.includes(AGENT_LAUNCH_REPLAY_REQUIRED_RUNTIME_CAPABILITY)
   if (launch.operationId && !replaySupported) {
     throw new RuntimeClientError(
@@ -153,6 +161,16 @@ export async function callAgentLaunch(
       'This Orca host cannot start Pi on a chosen model. Update Orca on the execution host, or omit --model.'
     )
   }
+  if (
+    launch.agent === 'dsh' &&
+    launch.sessionOptions &&
+    !capabilities.includes(AGENT_LAUNCH_DSH_MODEL_RUNTIME_CAPABILITY)
+  ) {
+    throw new RuntimeClientError(
+      'incompatible_runtime',
+      'This Orca host cannot start DeepSeek Harness on a chosen model. Update Orca on the execution host, or omit --model.'
+    )
+  }
   if (!capabilities.includes(AGENT_LAUNCH_LOCAL_PRESENTATION_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
@@ -172,10 +190,17 @@ export async function callAgentLaunch(
     client.call<AgentLaunchResult>(operationId ? 'agent.launchReplay' : 'agent.launch', params),
     { operationId, replayed: launch.operationId !== undefined, rawArgs, params }
   )
-  return { ...result, result: { ...result.result, ...(operationId ? { operationId } : {}) } }
+  return {
+    ...result,
+    result: {
+      ...result.result,
+      ...(operationId ? { operationId } : {}),
+      reporting: { automatic: false, guideCommand: 'orca skills get orchestration' }
+    }
+  }
 }
 
-export function formatAgentLaunch(result: AgentLaunchResult & { operationId?: string }): string {
+export function formatAgentLaunch(result: CliAgentLaunchResult): string {
   const { outcome, receipt } = result
   return [
     `agent: ${outcome.kind === 'structured' ? 'chat session' : 'terminal'}`,
@@ -185,6 +210,7 @@ export function formatAgentLaunch(result: AgentLaunchResult & { operationId?: st
     ...(result.operationId ? [`operationId: ${result.operationId}`] : []),
     `why: ${receipt.detail}`,
     ...(result.prompt ? [`prompt: ${result.prompt.outcome}`] : []),
+    `reporting: independent launch; completion is not automatically reported to the caller. For report-back workers, run ${result.reporting.guideCommand}.`,
     ...(result.warning ? [`warning: ${result.warning}`] : [])
   ].join('\n')
 }
