@@ -1,4 +1,9 @@
+import { toWireWorkspaceId } from '../../session-tabs/person/person-workspace-target'
 import { BrowserError } from '../../../browser/browser-error'
+import {
+  sameRuntimeBrowserPlacement,
+  type RuntimeBrowserPlacement
+} from '../../../../shared/browser/client-hosting/runtime-browser-placement'
 import { closeRuntimeBrowserClientPage } from './runtime-browser-client-page-creation'
 import type { RuntimeBrowserClientPage } from './runtime-browser-page-registry'
 import type { RuntimeBrowserCommandHost } from '../commands/browser-command-contracts'
@@ -10,10 +15,22 @@ export type BrowserClientPageCloseHost = Pick<
   | 'getBrowserHostLeaseRegistry'
   | 'retireRuntimeOwnedBrowserSessionTab'
   | 'notifyHeadlessBrowserSessionTabsChanged'
+  | 'notifyBrowserPageList'
   | 'resolveBrowserWorkspace'
 >
 
 type PageCloseParams = { page?: string; worktree?: string }
+
+export async function retireFailedBrowserClientPagePublication(
+  host: BrowserClientPageCloseHost,
+  browserPageId: string,
+  placement: RuntimeBrowserPlacement
+): Promise<void> {
+  const page = host.getRuntimeBrowserPageRegistry().getPage(browserPageId)
+  if (page && sameRuntimeBrowserPlacement(page.placement, placement)) {
+    await retireRuntimeBrowserClientPage(host, page)
+  }
+}
 
 export async function retireRuntimeBrowserClientPage(
   host: BrowserClientPageCloseHost,
@@ -39,7 +56,7 @@ export async function retireRuntimeBrowserClientPage(
   if (host.retireRuntimeOwnedBrowserSessionTab) {
     host.retireRuntimeOwnedBrowserSessionTab(clientPage.workspaceId, clientPage.browserPageId)
   } else {
-    host.notifyHeadlessBrowserSessionTabsChanged?.(clientPage.workspaceId)
+    host.notifyBrowserPageList(clientPage)
   }
   return { closed: true }
 }
@@ -64,7 +81,8 @@ export async function resolveClientPageToClose(
     if (
       page &&
       params.worktree &&
-      (await host.resolveBrowserWorkspace(params.worktree)).id !== page.workspaceId
+      (await host.resolveBrowserWorkspace(params.worktree)).id !==
+        toWireWorkspaceId(page.workspaceId)
     ) {
       throw new BrowserError(
         'browser_tab_not_found',
@@ -76,7 +94,7 @@ export async function resolveClientPageToClose(
   const workspaceId = params.worktree
     ? (await host.resolveBrowserWorkspace(params.worktree)).id
     : undefined
-  if (pages.listPages(workspaceId).length === 0) {
+  if (pages.pagesOf(workspaceId).length === 0) {
     return undefined
   }
   const tab =
@@ -98,7 +116,8 @@ export async function closeRegisteredBrowserClientPage(
   }
   if (
     params.worktree &&
-    (await host.resolveBrowserWorkspace(params.worktree)).id !== clientPage.workspaceId
+    (await host.resolveBrowserWorkspace(params.worktree)).id !==
+      toWireWorkspaceId(clientPage.workspaceId)
   ) {
     throw new BrowserError(
       'browser_tab_not_found',

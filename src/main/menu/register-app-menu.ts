@@ -1,17 +1,15 @@
 import { BrowserWindow, Menu, app } from 'electron'
-import {
-  formatKeybindingList,
-  getEffectiveKeybindingsForAction,
-  type KeybindingActionId,
-  type KeybindingOverrides
-} from '../../shared/keybindings'
-import type { UpdateCheckOptions } from '../../shared/update-status-types'
+import { formatKeybindingList } from '../../shared/keybindings/formatting'
+import { getEffectiveKeybindingsForAction } from '../../shared/keybindings/effective'
+import type { KeybindingActionId, KeybindingOverrides } from '../../shared/keybindings/types'
+import type { UpdateCheckOptions } from '../../shared/updater/update-status-types'
 import { translateMain } from '../i18n/main-i18n'
 import { createAppMenuSelectionItem, resolveNativeEditTarget } from './app-menu-selection-item'
 import { createAppMenuQuitItems, type AppMenuQuitHandlers } from './app-menu-quit-item'
 import { createAppMenuReloadAndDevToolsItems } from './app-menu-reload-devtools-items'
 import { labeledAppMenuRole } from './labeled-app-menu-role'
 import { createAppWindowMenu } from './app-menu-window'
+import { createMacApplicationMenu } from './mac-application-menu'
 
 export type AppearanceMenuState = {
   showTasksButton: boolean
@@ -29,6 +27,7 @@ export function getNextDefaultOnAppearanceSettingValue(current: boolean | undefi
 
 type RegisterAppMenuOptions = AppMenuQuitHandlers & {
   onOpenSettings: () => void
+  onOpenWorktreePalette: (window?: Electron.BaseWindow | null) => void
   onOpenSetupGuide: (window?: Electron.BaseWindow | null) => void
   onOpenFeatureTour: (window?: Electron.BaseWindow | null) => void
   onOpenCrashReport: (window?: Electron.BaseWindow | null) => void
@@ -42,7 +41,10 @@ type RegisterAppMenuOptions = AppMenuQuitHandlers & {
   onToggleAppearance: (key: AppearanceMenuKey) => void
   getAppearanceState: () => AppearanceMenuState
   getKeybindings?: () => KeybindingOverrides | undefined
-  toggleFocusedPageDevTools?: (focused: Electron.WebContents) => boolean
+  toggleFocusedPageDevTools?: (
+    focused: Electron.WebContents,
+    window: Electron.BrowserWindow | null
+  ) => boolean
   // app.name stays stable for Keychain; menus use the per-branch development label.
   appMenuLabel?: string
 }
@@ -50,6 +52,7 @@ type RegisterAppMenuOptions = AppMenuQuitHandlers & {
 function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   const {
     onOpenSettings,
+    onOpenWorktreePalette,
     onOpenSetupGuide,
     onOpenFeatureTour,
     onOpenCrashReport,
@@ -127,22 +130,12 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     click: (_menuItem, window) => onOpenCrashReport(window)
   }
 
-  const macAppMenu: Electron.MenuItemConstructorOptions = {
+  const macAppMenu = createMacApplicationMenu({
     label: options.appMenuLabel ?? app.name,
-    submenu: [
-      labeledAppMenuRole('about', 'menu.about', 'About Orca'),
-      checkForUpdatesItem,
-      settingsItem,
-      { type: 'separator' },
-      labeledAppMenuRole('services', 'menu.services', 'Services'),
-      { type: 'separator' },
-      labeledAppMenuRole('hide', 'menu.hide', 'Hide Orca'),
-      labeledAppMenuRole('hideOthers', 'menu.hideOthers', 'Hide Others'),
-      labeledAppMenuRole('unhide', 'menu.unhide', 'Show All'),
-      { type: 'separator' },
-      ...createAppMenuQuitItems(options, options.appMenuLabel ?? app.name)
-    ]
-  }
+    checkForUpdates: checkForUpdatesItem,
+    settings: settingsItem,
+    quit: createAppMenuQuitItems(options, options.appMenuLabel ?? app.name)
+  })
 
   const fileMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.file', 'File'),
@@ -266,7 +259,8 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
       { type: 'separator' },
       {
         // Native accelerators would bypass the renderer's overlay mutual-exclusion handling.
-        label: `${translateMain('menu.openWorktreePalette', 'Open Worktree Palette')}\t${shortcutLabel('worktree.palette')}`
+        label: `${translateMain('menu.openWorktreePalette', 'Open Worktree Palette')}\t${shortcutLabel('worktree.palette')}`,
+        click: (_menuItem, window) => onOpenWorktreePalette(window)
       },
       { type: 'separator' },
       labeledAppMenuRole('togglefullscreen', 'menu.toggleFullScreen', 'Toggle Full Screen'),
