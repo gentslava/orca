@@ -10,6 +10,12 @@ import type { AiVaultResumeStartup } from '../../../../../../shared/ai-vault/res
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useLatestHandler } from '@/lib/use-latest-handler'
+import {
+  findListedAiVaultSession,
+  createAiVaultResumePicker,
+  type AiVaultPickOutcome,
+  type AiVaultPickPhase
+} from './ai-vault-resume-pick'
 import { measureVirtualRowRetainingHiddenSize } from '@/lib/list-interaction/virtualized-hidden-row-measurement'
 import { getActiveStickyHeaderIndexForScroll } from '../../../sidebar/worktree-list/viewport/virtual-rows'
 import { EmptyState, SessionLoadingState } from './AiVaultSessionListStates'
@@ -30,9 +36,13 @@ import {
 import type { AiVaultResumeInChatEligibility } from '../session-actions/ai-vault-session-resume-in-chat'
 import { AiVaultVirtualRow, type AiVaultListRow } from './AiVaultVirtualRow'
 import type { AiVaultSearchHit } from '../../../../../../shared/ai-vault/search/ai-vault-search-types'
-import type { AiVaultSessionRowChatActions } from '../session-actions/ai-vault-session-chat-action'
+import {
+  resolveAiVaultSessionRowChatActions,
+  type AiVaultSessionRowChatActions
+} from '../session-actions/ai-vault-session-chat-action'
 import { aiVaultSessionRowChat } from '../session-actions/ai-vault-session-row-chat'
 import {
+  aiVaultSessionContinuesHere,
   resumeAiVaultSessionHere,
   type AiVaultResumeHere
 } from '../session-actions/ai-vault-session-resume-here'
@@ -221,7 +231,7 @@ export function AiVaultSessionVirtualList({
     })
   }, [])
 
-  const { rowActions, openConversation } = aiVaultSessionRowChat({
+  const { openConversation } = aiVaultSessionRowChat({
     getOriginalPaneTarget,
     isStructuredSessionOpen,
     getSessionResumeState,
@@ -231,41 +241,48 @@ export function AiVaultSessionVirtualList({
     onJumpToOriginalPane,
     onResumeInNewChat
   })
-  // Keep a synchronous single-flight latch while resume opens its destination so repeated picks cannot start duplicate resumes.
-  const pickInFlight = useRef(false)
-  const pickHere = (session: AiVaultSession): boolean => {
-    if (!resumeHere) {
-      return false
+  const [pick] = useState(createAiVaultResumePicker)
+  const pickHere = (
+    picked: AiVaultSession,
+    tabId: string,
+    phase: AiVaultPickPhase
+  ): AiVaultPickOutcome => {
+    // A delayed pick resumes the row as currently listed; a row that has gone drops the pick.
+    const session = phase === 'initial' ? picked : findListedAiVaultSession(vaultRows, picked.id)
+    if (!session || !listScrollRef.current || resumeHere?.tabId !== tabId) {
+      return 'done'
     }
-    if (pickInFlight.current) {
-      return true
-    }
-    const actions = rowActions(session)
-    if (resumeHere.alongside) {
-      return pickAlongside(session, actions, resumeHere)
-    }
-    const picked = resumeAiVaultSessionHere({
+    const resumeInChat = getSessionResumeInChat(session)
+    const actions = resolveAiVaultSessionRowChatActions({
       session,
-      here: resumeHere,
-      actions,
-      jump: onJumpToOriginalPane
+      originalPaneTarget: getOriginalPaneTarget(session),
+      structuredSessionOpen: isStructuredSessionOpen(session),
+      resumeState: getSessionResumeState(session),
+      resumeInChat,
+      searchHit: searchHits?.get(session.id)
     })
-    if (!picked) {
-      return false
-    }
-    pickInFlight.current = true
-    const release = (): void => {
-      pickInFlight.current = false
-    }
-    void picked.then(release, release)
-    return true
+    const opening = resumeHere.alongside
+      ? pickAlongside(session, actions, resumeHere)
+      : resumeAiVaultSessionHere({
+          session,
+          here: resumeHere,
+          actions,
+          jump: onJumpToOriginalPane
+        }) || 'preview'
+    const waitingForHost =
+      opening === 'preview' &&
+      phase === 'initial' &&
+      !resumeInChat.available &&
+      (resumeHere.alongside || aiVaultSessionContinuesHere(resumeHere, session)) &&
+      resumeInChat.waitForHost?.()
+    return waitingForHost ? { waitingForHost } : opening
   }
-  // The row's own Resume and Resume in New Chat, so their eligibility and ownership checks hold.
+  // Reuse the row actions so alongside picks keep their normal ownership checks.
   const pickAlongside = (
     session: AiVaultSession,
     actions: AiVaultSessionRowChatActions,
     here: AiVaultResumeHere
-  ): boolean => {
+  ): 'done' | 'preview' => {
     if (actions.canJumpToOriginalPane) {
       onJumpToOriginalPane(session)
     } else if (session.structuredSession && actions.resumeWorktreeId) {
@@ -273,28 +290,39 @@ export function AiVaultSessionVirtualList({
     } else if (actions.resumeInNewChatWorkspaceId) {
       onResumeInNewChat(session, actions.resumeInNewChatWorkspaceId)
     } else {
-      return false
+      return 'preview'
     }
     here.dismiss()
-    return true
+    return 'done'
   }
 
+  const attemptPick = useLatestHandler(pickHere)
+  const pickOrPreview = (session: AiVaultSession, preview: (afterWait: boolean) => void): void => {
+    if (!resumeHere) {
+      return preview(false)
+    }
+    pick((phase) => attemptPick(session, resumeHere.tabId, phase), preview)
+  }
+  const expandSessionDetails = (sessionId: string): void =>
+    setExpandedSessionIds((current) => new Set(current).add(sessionId))
   // Enter resumes the row in the chat; a row that can't shows its details instead.
   const activateSession = (session: AiVaultSession, index: number): void => {
     if (stale || (conversationNavigation && openConversation(session))) {
       return
     }
-    if (!pickHere(session)) {
-      setExpandedSessionIds((current) => new Set(current).add(session.id))
-      virtualizer.scrollToIndex(index)
-    }
+    pickOrPreview(session, (afterWait) => {
+      expandSessionDetails(session.id)
+      if (!afterWait) {
+        virtualizer.scrollToIndex(index)
+      }
+    })
   }
   const selectRow = useLatestHandler(selection.select)
-  const pickSession = useLatestHandler((session: AiVaultSession) => {
-    if (!pickHere(session)) {
-      toggleSessionDetails(session.id)
-    }
-  })
+  const pickSession = useLatestHandler((session: AiVaultSession) =>
+    pickOrPreview(session, (afterWait) =>
+      afterWait ? expandSessionDetails(session.id) : toggleSessionDetails(session.id)
+    )
+  )
   const openConversationRow = useLatestHandler((session: AiVaultSession) => {
     if (!openConversation(session)) {
       toggleSessionDetails(session.id)

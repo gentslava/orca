@@ -7,7 +7,10 @@ import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-c
 import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
 import { useRepos } from '@/store/repos/use-repository-catalog'
 import { useAiVaultPanelSessions } from '../session-list/ai-vault-session-filters'
-import { countAiVaultViewAdjustments } from '../scope/ai-vault-view-defaults'
+import {
+  countAiVaultViewAdjustments,
+  DEFAULT_AI_VAULT_HIDE_EMPTY_SESSIONS
+} from '../scope/ai-vault-view-defaults'
 import { useAiVaultSessionLaunchActions } from '../session-actions/ai-vault-session-launch-actions'
 import { useAiVaultOriginalPaneActions } from '../session-actions/ai-vault-original-pane-actions'
 import {
@@ -137,7 +140,7 @@ export default function AiVaultPanel({
     activeWorktreePath,
     local: workspace !== undefined
   })
-  const [query, setQuery] = useAiVaultPanelQuery(initialQuery, {
+  const [query, setQuery, querySubmitted] = useAiVaultPanelQuery(initialQuery, {
     preferredScope,
     activeWorktreeId,
     activeProjectKey
@@ -164,7 +167,10 @@ export default function AiVaultPanel({
     scope !== 'all',
     conversationNavigation
   )
-  const search = useAiVaultPanelSearch(query, agents, searchWithin, executionHostScope, searchSort)
+  const search = useAiVaultPanelSearch(query, agents, searchWithin, executionHostScope, {
+    sort: searchSort,
+    submitted: querySubmitted
+  })
   const { searching, searchHits } = search
   const {
     listMode,
@@ -233,10 +239,14 @@ export default function AiVaultPanel({
     targetState: resumeTargetState,
     agentCmdOverrides
   })
+  // The Session History picker always hides empty sessions, so the sidebar's empty-session setting does not apply.
+  const alwaysHideEmptySessions = resumeHere !== undefined
   const viewAdjustmentCount = countAiVaultViewAdjustments({
     agents,
     group,
-    hideEmptySessions,
+    hideEmptySessions: alwaysHideEmptySessions
+      ? DEFAULT_AI_VAULT_HIDE_EMPTY_SESSIONS
+      : hideEmptySessions,
     sessionLimit
   })
 
@@ -245,7 +255,7 @@ export default function AiVaultPanel({
     sessions,
     listMode,
     conversationNavigation ? 'project' : group,
-    { ...filters, roomRows: useAiVaultGroupRoomRows() }
+    { ...filters, alwaysHideEmptySessions, searchHits, roomRows: useAiVaultGroupRoomRows() }
   )
   const searchHitHostLabels = useMemo(
     () => (searching ? aiVaultSearchHitHostLabels(filteredSessions, hostScopeOptions, t) : null),
@@ -306,7 +316,7 @@ export default function AiVaultPanel({
         onAgentEnabledChange={setAgentEnabled}
         onAllAgentsEnabledChange={setAllAgentsEnabled}
         onGroupChange={setGroup}
-        onHideEmptySessionsChange={setHideEmptySessions}
+        onHideEmptySessionsChange={alwaysHideEmptySessions ? undefined : setHideEmptySessions}
         onSessionLimitChange={setSessionLimit}
         onReset={resetViewOptions}
         onRefresh={() => (searching ? search.retry() : void refresh({ force: true }))}
@@ -387,7 +397,7 @@ export default function AiVaultPanel({
         )}
         {!searching && !conversationNavigation && (
           <AiVaultShowMoreSessionsRow
-            loaded={sessions.length}
+            loaded={sessions.length + (scanResult?.hiddenRowCount ?? 0)}
             loadedSessionLimit={loadedSessionLimit}
             loading={loading}
             sessionLimit={sessionLimit}
