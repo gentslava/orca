@@ -4,7 +4,6 @@ import {
   type AgentLaunchSupport
 } from '../../session/agent-launch/agent-launch-request'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import '../../transport/connection/stable-logical-rpc-client'
 import { isLogicalClientCutoverError } from '../../transport/connection/logical-client-cutover-error'
 import { readMobileRuntimeHostPlatform } from '../../transport/connection/mobile-runtime-host-platform'
 import { worktreeCreateCapabilityRead } from './mobile-workspace-create-operations'
@@ -12,7 +11,7 @@ import { MOBILE_TASKS_CAPABILITY } from '../../tasks/screen-state/mobile-tasks-c
 import {
   WORKTREE_OPEN_EXISTING_BRANCH_V2_RUNTIME_CAPABILITY,
   WORKTREE_OPEN_EXISTING_BRANCH_V2_REQUEST_RUNTIME_CAPABILITY
-} from '../../../../src/shared/worktree-runtime-capabilities'
+} from '../../../../src/shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import {
   WORKTREE_CREATE_DEDUPE_TTL_LEGACY_HOST_MS,
   resolveWorktreeCreateIdempotencySupport,
