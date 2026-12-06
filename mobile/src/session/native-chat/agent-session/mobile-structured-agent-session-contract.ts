@@ -1,3 +1,4 @@
+import type { MobileComposerWriter } from '../composer/drafts/mobile-native-chat-draft-store'
 import type { MobileSessionItemLink } from '../../mobile-session-item-target'
 import type { AgentSessionSlashCommand } from '../../../../../src/shared/agent-session/agent-session-wire'
 import type { NativeChatSendFollowUp } from '../../../../../src/shared/native-chat/input/composer/native-chat-follow-up-behavior'
@@ -36,6 +37,7 @@ import type { MobileNativeChatUsageLimit } from '../status/use-mobile-native-cha
 import type { MobileStructuredMcpPanel } from '../mcp/use-mobile-structured-mcp-panel'
 import type { MobileStructuredAccountUsage } from '../usage/use-mobile-structured-account-usage'
 import type { MobileStructuredAsyncQuestionSkip } from './use-mobile-structured-async-questions'
+import type { MobileNativeChatSubagentSource } from '../subagents/mobile-native-chat-subagent-view'
 
 export type StructuredMobileSession = Omit<
   ReturnType<typeof useMobileStructuredAgentOptions>,
@@ -43,6 +45,8 @@ export type StructuredMobileSession = Omit<
 > &
   ReturnType<typeof useMobileStructuredAgentTurnTiming> & {
     journal: Pick<AgentJournalSnapshot, 'items' | 'submissions'>
+    /** What a subagent's own view reads beyond the chat's rows. */
+    subagentSource: MobileNativeChatSubagentSource
     /** The composer ring's readout; null until the session reports usage. */
     contextUsage: NativeChatContextUsageSummary | null
     submissions: readonly AgentJournalSubmission[]
@@ -71,7 +75,7 @@ export type StructuredMobileSession = Omit<
     actionablePromptIds: readonly string[] | undefined
     permission: MobileChatPermission | null
     question: MobileChatQuestion | null
-    respondPermission: (optionId: string) => Promise<boolean>
+    respondPermission: (optionId: string, words?: string) => Promise<boolean>
     respondQuestion: (answer: string, prompt?: MobileChatQuestion['prompt']) => Promise<boolean>
     cancelPrompt: (prompt?: { itemId: string; expectedRevision: number }) => Promise<boolean>
     queued: MobileStructuredQueuedMessageControls
@@ -86,6 +90,7 @@ export type StructuredMobileSession = Omit<
     /** "Rewind to here" for the chat's own turn openers; absent where the chat cannot rewind. */
     rewind: AgentSessionRewindSurface | undefined
     visualSource: MobileNativeChatVisualSource | null
+    continuationEpoch?: string
     imagePreviewsByMessageId: Record<string, string[]>
     usageLimit: MobileNativeChatUsageLimit | null
     /** Rows whose failure no later successful turn resolved. */
@@ -112,7 +117,7 @@ export type MobileStructuredAgentSessionArgs = {
   onCommandsChanged?: () => void
   sessionCommands?: readonly AgentSessionSlashCommand[]
   composerScopeKey?: string | null
-  appendComposerText?: (text: string) => boolean
+  appendComposerText?: MobileComposerWriter
   onQueuedEditNotice?: (message: string) => void
   onSendError: MobileNativeChatSendErrorReporter
   // Accepted queued actions retire the route’s failure banner.

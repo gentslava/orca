@@ -1,3 +1,4 @@
+import { scheduledDelayAfterRun } from './workspace-cleanup-run-schedule'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 import {
   normalizeWorkspaceCleanupSchedule,
@@ -11,6 +12,7 @@ const HOUR_MS = 3_600_000
 type ScheduleDeps = {
   readSchedule: () => unknown
   readLastFinishedAt: () => Promise<number>
+  deferStartupRun?: (defer: (delayMs: number) => void) => Promise<void>
   hasWork: () => boolean
   hasWorkspaceRules: () => boolean
   chatHistoryDueAt: () => number
@@ -21,6 +23,8 @@ type ScheduleDeps = {
 export class WorkspaceCleanupScheduleClock {
   private readonly startupAt = Date.now()
   private startupComplete = false
+  private startupDelayMs = 120_000
+  private hourlyNotBefore = 0
   private lastFinishedAt = 0
   private lastCheckedAt = 0
   private timer: ReturnType<typeof setTimeout> | null = null
@@ -35,6 +39,9 @@ export class WorkspaceCleanupScheduleClock {
     this.started = true
     try {
       this.lastFinishedAt = Math.max(this.lastFinishedAt, await this.deps.readLastFinishedAt())
+      await this.deps.deferStartupRun?.((delay) => {
+        this.startupDelayMs = Math.max(this.startupDelayMs, delay)
+      })
     } catch (error) {
       console.warn('[workspace-cleanup] Could not read prior schedule run', error)
     }
@@ -65,7 +72,10 @@ export class WorkspaceCleanupScheduleClock {
     this.reconcile()
   }
 
-  finished(at: number): void {
+  finished(at: number, metrics?: { ranMs: number; backlog: boolean }): void {
+    if (metrics) {
+      this.hourlyNotBefore = at + scheduledDelayAfterRun(metrics.ranMs, metrics.backlog)
+    }
     this.lastFinishedAt = at
     this.startupComplete = true
     this.waitingFor = null
@@ -124,7 +134,9 @@ export class WorkspaceCleanupScheduleClock {
       this.schedule(
         Math.max(
           0,
-          (this.startupComplete ? next : Math.max(next, this.startupAt + 120_000)) - Date.now()
+          (this.startupComplete
+            ? Math.max(next, schedule.mode === 'hourly' ? this.hourlyNotBefore : 0)
+            : Math.max(next, this.startupAt + this.startupDelayMs)) - Date.now()
         ),
         schedule.mode === 'startup' || (schedule.mode === 'hourly' && !this.startupComplete)
           ? 'startup'

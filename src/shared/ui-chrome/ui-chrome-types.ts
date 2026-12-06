@@ -59,14 +59,17 @@ export type AgentActivityDisplayMode = 'compact' | 'full'
 export type StatusBarItem =
   | 'claude'
   | 'codex'
+  | 'gemini'
   | 'antigravity'
   | 'opencode-go'
   | 'kimi'
   | 'minimax'
   | 'grok'
   | 'cursor'
+  | 'copilot'
   | 'zcode'
   | 'muse'
+  | 'deepseek'
   | 'ssh'
   | 'resource-usage'
   | 'ports'
@@ -103,7 +106,8 @@ export const STATIC_RIGHT_SIDEBAR_TABS = [
   'bot-activity',
   'bot-automations',
   'bot-connectors',
-  'bot-chats'
+  'bot-chats',
+  'bot-people'
 ] as const
 export type StaticRightSidebarTab = (typeof STATIC_RIGHT_SIDEBAR_TABS)[number]
 export type RightSidebarTab =
@@ -114,7 +118,7 @@ export type ActiveRightSidebarTab = Exclude<RightSidebarTab, 'search'>
 export type RightSidebarExplorerView = 'files' | 'search'
 export type ActivityBarPosition = 'top' | 'side'
 
-export type ProjectOrderBy = 'manual' | 'recent'
+export type ProjectOrderBy = 'manual' | 'recent' | 'frequent' | 'name'
 export type WorkspaceHostScope = 'all' | 'local' | `ssh:${string}` | `runtime:${string}`
 export type VisibleWorkspaceHostIds = Exclude<WorkspaceHostScope, 'all'>[] | null
 export type WorkspaceHostOrder = Exclude<WorkspaceHostScope, 'all'>[]
