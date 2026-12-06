@@ -51,6 +51,11 @@ export function routeLocalGitOptions<T extends RoutableGitOptions>(options: T): 
   return wslDistro ? { ...options, wslDistro } : options
 }
 
+/** The distro a local folder's Git runs in under the router, or undefined for the host's Git. */
+export function localGitRuntimeDistro(cwd: string): string | undefined {
+  return routeLocalGitOptions<RoutableGitOptions>({ cwd }).wslDistro
+}
+
 export class WslGitSkippedError extends Error {
   constructor(
     readonly distro: string,
@@ -130,9 +135,4 @@ export function runAdmittedWslGit<T>(
     noteWslGitFailure(options, error)
     throw error
   })
-}
-
-export function resetWslGitAdmissionForTests(): void {
-  missingUntil.clear()
-  isDistroRunning = null
 }
