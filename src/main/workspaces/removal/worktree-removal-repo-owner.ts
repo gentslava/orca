@@ -1,5 +1,8 @@
-import { getRepoExecutionHostId, type ExecutionHostId } from '../../../shared/execution-host'
-import type { Repo } from '../../../shared/repo-types'
+import {
+  getRepoExecutionHostId,
+  type ExecutionHostId
+} from '../../../shared/execution-host/execution-host'
+import type { Repo } from '../../../shared/repository/repo-types'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 
 export type WorktreeRemovalRepoSource = {
@@ -47,11 +50,18 @@ export function hasWorktreeRemovalRepoOwnerOnOtherHost(
 export function resolveWorktreeRemovalMetadata(
   store: Pick<WorktreeRemovalRepoSource, 'getRepos'> & {
     getWorktreeMeta: (worktreeId: string) => WorktreeMeta | undefined
+    getWorktreeMetaForHost?: (
+      worktreeId: string,
+      executionHostId: ExecutionHostId
+    ) => WorktreeMeta | undefined
   },
   repoId: string,
   worktreeId: string,
   hostId: ExecutionHostId
 ): WorktreeMeta | undefined {
+  if (store.getWorktreeMetaForHost) {
+    return store.getWorktreeMetaForHost(worktreeId, hostId)
+  }
   const meta = store.getWorktreeMeta(worktreeId)
   if (!meta) {
     return undefined

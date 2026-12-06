@@ -1,14 +1,15 @@
-import type { ExecutionHostId } from '../execution-host'
+import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { WorktreeCatalogVersion } from './catalog/catalog-version'
 import type { AutomationExecutionTargetType } from '../automations/automation-definition'
 import type { TaskSourceContext } from '../work-items/task-source-context'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
-import type { DiffComment, MobileDiffReviewState } from '../diff-comment-types'
-import type { EphemeralVmCheckoutMode } from '../orca-yaml-hook-types'
-import type { BuiltInWorktreeVisibilitySourceId } from '../repo-types'
+import type { DiffComment, MobileDiffReviewState } from '../file-review/diff-comment-types'
+import type { EphemeralVmCheckoutMode } from '../workspace-setup/orca-yaml-hook-types'
+import type { BuiltInWorktreeVisibilitySourceId } from '../repository/repo-types'
 import type { WorktreeIdentity } from './identity'
-import type { WorktreeScanFailureKind } from '../worktree-scan-failure'
+import type { WorktreeScanFailureKind } from './catalog/worktree-scan-failure'
 import type { SmartTier } from '../sidebar-list/sorting/sort-stamps'
+import type { TaskFolderMemberCheckout } from '../project/task-folder/task-folder-types'
 
 export type WorkspaceAttachmentOrigin = {
   kind: 'observed'
@@ -167,6 +168,10 @@ export type Worktree = {
   mobileDiffReview?: MobileDiffReviewState
   automationProvenance?: AutomationWorkspaceProvenance
   cliProvenance?: CliWorkspaceProvenance
+  /** Multi-repo TaskFolder root directory when created from a multi-member Project. */
+  taskFolderId?: string
+  taskFolderRoot?: string
+  taskFolderMembers?: TaskFolderMemberCheckout[]
 } & GitWorktreeInfo
 
 /** Only CLI-created workspaces carry this; missing means not CLI-created, including older rows. */
@@ -249,6 +254,8 @@ export type DetectedWorktree = Worktree & {
 
 export type DetectedWorktreeListResult = {
   repoId: string
+  /** Kind served by the host. Folder catalogs cover only sessions rooted in that folder. */
+  repoKind?: 'git' | 'folder'
   authoritative: boolean
   source: DetectedWorktreeListSource
   worktrees: DetectedWorktree[]

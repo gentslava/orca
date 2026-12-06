@@ -2,8 +2,8 @@
 import {
   normalizeRuntimePathForComparison,
   normalizeRuntimePathSeparators
-} from '../../cross-platform-path'
-import { isClipboardTextByteLengthOverLimit } from '../../clipboard-text'
+} from '../../file-access/cross-platform-path'
+import { isClipboardTextByteLengthOverLimit } from '../../clipboard/clipboard-text'
 import { splitAiVaultSearchQuery } from '../search/ai-vault-search-query-operators'
 import {
   aiVaultSessionInScope,
@@ -20,8 +20,13 @@ import {
   isAiVaultSessionRecoverableEmpty,
   isAiVaultSessionResumableContent
 } from '../contracts/ai-vault-types'
-import type { ExecutionHostId } from '../../execution-host'
+import type { ExecutionHostId } from '../../execution-host/execution-host'
 import { sessionPreviewSearchText } from './ai-vault-session-display'
+
+// Truly empty only: preview-inferred turns and queued/subagent recovery content keep lost conversations visible.
+export function isAiVaultSessionEmpty(session: AiVaultSession): boolean {
+  return !isAiVaultSessionResumableContent(session) && !isAiVaultSessionRecoverableEmpty(session)
+}
 
 // Move the plain descriptor type without importing renderer project-attribution runtime.
 export type AiVaultSessionProject = {
@@ -43,6 +48,7 @@ export type AiVaultSessionFilterState = {
   sessionProjectById?: ReadonlyMap<string, AiVaultSessionProject>
   projectLabelByKey?: ReadonlyMap<string, string>
   hideEmptySessions: boolean
+  preserveStructuredSessions?: boolean
 }
 
 export type AiVaultSessionGroup = {
@@ -84,11 +90,10 @@ export function filterAiVaultSessions(
     if (!agentSet.has(session.agent)) {
       return false
     }
-    // Hide only truly empty sessions; retain preview-inferred turns and queued/subagent recovery content so lost conversations remain visible.
     if (
       filters.hideEmptySessions &&
-      !isAiVaultSessionResumableContent(session) &&
-      !isAiVaultSessionRecoverableEmpty(session)
+      !(filters.preserveStructuredSessions && session.structuredSession) &&
+      isAiVaultSessionEmpty(session)
     ) {
       return false
     }
@@ -236,6 +241,7 @@ function sessionSearchableText(session: AiVaultSession): string {
   if (searchable === undefined) {
     searchable = [
       session.title,
+      session.firstUserPrompt,
       session.sessionId,
       session.agent,
       session.branch,
