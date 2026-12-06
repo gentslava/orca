@@ -22,25 +22,30 @@ export type WorkspaceCleanupHostRules =
       state: 'ready'
       rules: WorkspaceCleanupRules
       supportsBotWorkspaces: boolean
+      supportsHiddenExternalWorktrees: boolean
       supportsDiscardLocalChanges: boolean
+
     }
 
 type HostSettings = { settings: Partial<GlobalSettings> }
 
 const HOST_SETTINGS_TIMEOUT_MS = 15_000
 
-/** Strict older hosts reject fields they do not advertise. */
+/** Omit fields rejected by the owning host's older strict schema. */
 export function serializeWorkspaceCleanupRulesForHost(
   rules: WorkspaceCleanupRules,
   supportsBotWorkspaces: boolean,
+  supportsHiddenExternalWorktrees = false,
   supportsDiscardLocalChanges = false
 ): WorkspaceCleanupRulesInput {
-  const { botWorkspaces, ...legacyRules } = rules
+  const { botWorkspaces, includeHiddenExternalWorktrees, ...legacyRules } = rules
   const { discardLocalChanges: _discard, ...legacyInactive } = rules.inactive
   return {
     ...legacyRules,
     ...(supportsBotWorkspaces ? { botWorkspaces } : {}),
+    ...(supportsHiddenExternalWorktrees ? { includeHiddenExternalWorktrees } : {}),
     inactive: supportsDiscardLocalChanges ? rules.inactive : legacyInactive
+
   }
 }
 
@@ -57,9 +62,13 @@ function readHostRules(settings: Partial<GlobalSettings>): WorkspaceCleanupHostR
       ? normalized
       : { ...normalized, botWorkspaces: { enabled: false } },
     supportsBotWorkspaces,
+    supportsHiddenExternalWorktrees: Object.hasOwn(
+      settings.workspaceCleanupPolicy,
+      'includeHiddenExternalWorktrees'),
     supportsDiscardLocalChanges: Object.hasOwn(
       settings.workspaceCleanupPolicy.inactive ?? {},
       'discardLocalChanges'
+
     )
   }
 }
@@ -136,7 +145,9 @@ export function useWorkspaceCleanupHostRules(
             state: 'ready',
             rules: localRules,
             supportsBotWorkspaces: true,
+            supportsHiddenExternalWorktrees: true,
             supportsDiscardLocalChanges: true
+
           }
         : { state: 'loading' },
       // Read the host immediately; the renderer's last settings projection may be stale.
@@ -168,8 +179,11 @@ export function useWorkspaceCleanupHostRules(
   const currentRemote = remote?.environmentId === environmentId ? remote.hostRules : null
   const supportsBotWorkspaces =
     currentRemote?.state === 'ready' ? currentRemote.supportsBotWorkspaces : true
+  const supportsHiddenExternalWorktrees =
+    currentRemote?.state === 'ready' && currentRemote.supportsHiddenExternalWorktrees
   const supportsDiscardLocalChanges =
     currentRemote?.state === 'ready' && currentRemote.supportsDiscardLocalChanges
+
   return {
     hostRules: currentRemote ?? { state: 'loading' },
     readLatest: async () => {
@@ -189,9 +203,11 @@ export function useWorkspaceCleanupHostRules(
             workspaceCleanupPolicy: serializeWorkspaceCleanupRulesForHost(
               rules,
               supportsBotWorkspaces,
+              supportsHiddenExternalWorktrees,
               supportsDiscardLocalChanges
             ),
             ...(expected ? { expectedWorkspaceCleanupPolicy: expected } : {})
+
           },
           { timeoutMs: HOST_SETTINGS_TIMEOUT_MS }
         )

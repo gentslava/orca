@@ -14,6 +14,7 @@ import {
   MOBILE_MEDIA_MAX_BYTES,
   MobileMediaHostOutdatedError,
   MobileMediaTooLargeError,
+  type MobileHostFileAddress,
   type MobileMediaSink,
   type MobileMediaStat
 } from '../../files/media/mobile-file-media-download'
@@ -34,12 +35,16 @@ import {
 } from './native-host-file-handoff-cache'
 
 export type HostFileRequest =
-  | { worktreeId: string; relativePath: string; executionHost?: `runtime:${string}` }
+  | (MobileHostFileAddress & { executionHost?: `runtime:${string}` })
   | { attachmentPath: string; executionHost?: `runtime:${string}` }
 
 /** The host-side name of the requested file: its workspace path or its attachment store path. */
 export function hostFileRequestPath(request: HostFileRequest): string {
-  return 'attachmentPath' in request ? request.attachmentPath : request.relativePath
+  return 'attachmentPath' in request
+    ? request.attachmentPath
+    : 'grantId' in request
+      ? request.absolutePath
+      : request.relativePath
 }
 
 // A chat attachment lives in the host's attachment store, read by range like the page's preview.
@@ -169,13 +174,16 @@ export function createNativeHostFileHandoff(options: {
         await options.present(uri, file)
         return
       }
-      const { worktreeId, relativePath } = request
-      const key = JSON.stringify([worktreeId, relativePath, executionHost ?? ''])
+      const key = JSON.stringify(
+        'grantId' in request
+          ? [request.worktreeId, request.absolutePath, executionHost ?? '', request.grantId]
+          : [request.worktreeId, request.relativePath, executionHost ?? '']
+      )
       let stagedFile: FsFile | null = null
       let newlyStagedStat: MobileMediaStat | null = null
       const uri = await downloadMobileFileMedia(
         scoped,
-        { worktreeId, relativePath },
+        request,
         () => {
           clearCachedHandoff(options.folder)
           stagedFile = new FsFile(freshCacheFolder(options.folder), basename)

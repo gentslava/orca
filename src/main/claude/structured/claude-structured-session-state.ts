@@ -48,6 +48,14 @@ export type ClaudeAutoUnsettled =
   | { kind: 'time'; retryAt: number }
   | { kind: 'model'; model: string | undefined }
   | { kind: 'fast-mode'; fastMode: string | undefined }
+
+type ClaudeResumeHandle = {
+  sessionId: string
+  providerSessionId: string
+  leafUuid: string | null
+  fence: number
+}
+
 export type ClaudeStructuredSessionAdapterDeps = {
   namingInputs?: (record: AgentSessionRecord) => Promise<ClaudeNamingInputs>
   namingRecord?: (sessionId: string) => AgentSessionRecord | null | undefined
@@ -68,26 +76,17 @@ export type ClaudeStructuredSessionAdapterDeps = {
     evidence: AgentChildWorkEvidence[],
     producer?: StructuredAgentSessionChildWorkProducer
   ) => void
+  onForegroundTasksChanged?: (sessionId: string) => void
   openConnection?: typeof openClaudeStreamJsonConnection
   readProcessStartTime?: (pid: number) => Promise<number | null>
   mintLinkId?: () => string
   mintAcquisitionGeneration?: () => string
   now?: () => number
   requestTimeoutMs?: number
-  persistHandle?: (input: {
-    sessionId: string
-    providerSessionId: string
-    leafUuid: string | null
-    fence: number
-  }) => Promise<void>
+  persistHandle?: (input: ClaudeResumeHandle) => Promise<void>
   logger?: StructuredAgentSessionLogger
   /** Advance the durable resume point in place at a turn end; bookkeeping, never a turn failure. */
-  persistResumePoint?: (input: {
-    sessionId: string
-    providerSessionId: string
-    leafUuid: string
-    fence: number
-  }) => Promise<void>
+  persistResumePoint?: (input: ClaudeResumeHandle & { leafUuid: string }) => Promise<void>
 }
 
 export type ClaudeSession = {
@@ -241,15 +240,14 @@ export type ClaudeAcquisitionAttempt = {
     ClaudeStructuredLaunch,
     'account' | 'pathToClaudeCodeExecutable' | 'configuredProgram' | 'prefixArgs'
   >
+  /** The resolved launch turned off Claude's switch to another model for flagged requests. */
+  stopsOnFlaggedRequest?: boolean
 }
 
 export function createClaudeAcquisitionAttempt(
   prompts: ClaudePromptRegistry
 ): ClaudeAcquisitionAttempt {
-  let finish = (): void => {}
-  const finished = new Promise<void>((resolve) => {
-    finish = resolve
-  })
+  const { promise: finished, resolve: finish } = Promise.withResolvers<void>()
   const attempt: ClaudeAcquisitionAttempt = {
     connection: null,
     prompts,

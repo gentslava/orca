@@ -24,6 +24,8 @@ import { WorkspaceCleanupRuleChangeDialog } from './workspace-cleanup-rule-chang
 import { getWorkspaceCleanupSettingsSearchParts } from './workspace-cleanup-settings-search'
 import { useWorkspaceCleanupRulesDraft } from './use-workspace-cleanup-rules-draft'
 import { WorkspaceCleanupApplyChanges } from './workspace-cleanup-apply-changes'
+import { WorkspaceCleanupScheduleSection } from './workspace-cleanup-schedule-section'
+import { WorkspaceCleanupStorageSection } from './workspace-cleanup-storage-section'
 
 export function WorkspaceCleanupSettingsPane({
   hostScope,
@@ -47,12 +49,15 @@ export function WorkspaceCleanupSettingsPane({
   )
   const rules = hostRules.state === 'ready' ? hostRules.rules : null
   const supportsBotWorkspaces = hostRules.state === 'ready' ? hostRules.supportsBotWorkspaces : true
+  const supportsHiddenExternal =
+    hostRules.state === 'ready' && hostRules.supportsHiddenExternalWorktrees
   const supportsDiscardLocalChanges =
     hostRules.state === 'ready' && hostRules.supportsDiscardLocalChanges
   const activity = useWorkspaceCleanupHostActivity(
     owner,
     botRuleOnly ? null : rules,
     supportsBotWorkspaces,
+    supportsHiddenExternal,
     supportsDiscardLocalChanges
   )
   const { hostReport, preview, cleaningUp, cleanUpNow, previewRules, adoptPreview } = activity
@@ -148,7 +153,8 @@ export function WorkspaceCleanupSettingsPane({
   ])
   const showProtection = matchesSettingsSearch(query, [
     search.keepIgnoredFiles,
-    ...(supportsDiscardLocalChanges ? [search.discardLocalChanges] : [])
+    ...(supportsDiscardLocalChanges ? [search.discardLocalChanges] : []),
+    ...(supportsHiddenExternal ? [search.includeHiddenWorktrees] : [])
   ])
   const showActivity = matchesSettingsSearch(query, [search.activity])
   const ruleRows = (
@@ -211,6 +217,14 @@ export function WorkspaceCleanupSettingsPane({
               keepWhen: current.keepWhen === 'any-local-files' ? 'uncommitted' : 'any-local-files'
             }))
           }
+          includeHiddenExternalWorktrees={currentRules.includeHiddenExternalWorktrees === true}
+          supportsHiddenExternal={supportsHiddenExternal}
+          onToggleIncludeHiddenExternalWorktrees={() =>
+            draft.edit((current) => ({
+              ...current,
+              includeHiddenExternalWorktrees: current.includeHiddenExternalWorktrees !== true
+            }))
+          }
           discardLocalChanges={currentRules.inactive.discardLocalChanges === true}
           supportsDiscardLocalChanges={supportsDiscardLocalChanges}
           onToggleDiscardLocalChanges={() =>
@@ -225,7 +239,9 @@ export function WorkspaceCleanupSettingsPane({
         />
       ) : null}
       {applyChanges}
-      {showActivity ? <WorkspaceCleanupActivitySection hostReport={hostReport} /> : null}
+      <WorkspaceCleanupScheduleSection owner={owner} onChanged={activity.refreshReport} />
+      <WorkspaceCleanupStorageSection owner={owner} />
+      {showActivity ? <WorkspaceCleanupActivitySection hostReport={hostReport} owner={owner} /> : null}
       {changeDialog}
     </>
   )

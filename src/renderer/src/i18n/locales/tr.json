@@ -6819,7 +6819,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "Kullanım analizi sağlayıcısı: {{value0}}",
-          "c79f073d4c": "Kullanım Analizleri",
           "a58aba506f": "Oluşturulan PR'lar",
           "1c96f433e2": "Ajanların çalıştığı süre",
           "9dbec9e675": "Başlatılan ajanlar",
@@ -6832,25 +6831,7 @@
           "trackingSince": "{{value0}} tarihinden beri takip ediliyor"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "Sağlayıcılar",
-          "70f36452d4": "Önbellek payı",
-          "327603fe8b": "Etkin gün",
-          "0eaf937335": "Tahmini maliyet",
-          "3887b94ce5": "Toplam token",
-          "2d13e57f72": "OpenCode'u etkinleştir",
-          "2f1ee2878b": "Codex'i etkinleştir",
-          "0ea0cae435": "Claude'u etkinleştir",
-          "6c00c46815": "Yerel ajan günlüklerini taramak ve birleşik token defterini oluşturmak için bir sağlayıcı etkinleştirin.",
-          "49405ccc8d": "Token takibini başlat",
-          "ca6bc5fded": "Yenile",
-          "e06d1baf5c": "Kullanım genel bakışını yenile",
-          "c760c481c5": "Kullanım Genel Bakışı",
-          "55c910f4f1": "- bazı model fiyatları kullanılamıyor",
-          "enableMuse": "Muse'u etkinleştir",
-          "noLocalUsageYet": "Henüz yerel Claude, Codex, OpenCode veya Muse kullanımı bulunamadı. Bir sonraki ajan oturumu token günlüklerini yazdığında genel görünüm doldurulacak.",
-          "providersEnabledWithData": "{{enabled}} etkin - {{withData}} tanesinde veri var",
-          "sessionCount_other": "{{formatted}} oturum",
-          "sessionCount_one": "{{formatted}} oturum"
+          "3887b94ce5": "Toplam token"
         },
         "share": {
           "card": {
@@ -10290,10 +10271,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "{{value0}} reposunun rengini kullan",
           "useRepoIcon": "{{value0}} repo simgesini kullan",
-          "fde066a63b": "PNG yüklemeleri 256KB veya daha küçük olmalıdır.",
+          "fde066a63b": "PNG, JPEG, SVG, WebP, GIF, BMP, ICO veya AVIF. En fazla 10 MB ve 32 megapiksel.",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "PNG Yükle",
+          "381b4844fd": "Görsel yükle",
           "7da623abcc": "Varsayılan olarak kullanılır - sahibi özel bir görsel ayarlamamış olsa bile GitHub her zaman bir tane sağlar.",
           "c490787d24": "Emoji",
           "b2d7fd2116": "Simge",
@@ -16900,7 +16881,6 @@
           "githubAvatar": "GitHub avatarı",
           "websiteIcon": "Web sitesi simgesi",
           "fetchIcon": "Getir",
-          "uploadTooLarge": "256 KB'tan büyük",
           "options": "Seçenekler"
         }
       },
@@ -24106,16 +24086,13 @@
         "previewFailed": "Bu değişiklikten hangi çalışma alanlarının etkileneceği denetlenemedi.",
         "pinFailed": "{{name}} korunamadı.",
         "rules": {
-          "branchNote": "Merge edilmiş branch'ler çalışma alanlarıyla birlikte silinir. Merge edilmemiş branch'ler korunur.",
           "recommended": "Önerilen",
           "inactiveDescription": "{{count}} gündür etkinlik yok.",
           "advancedDescription": "Otomasyonlara ve orkestrasyon alt ajanlarına ait çalışma alanları",
           "inactiveFor": "Etkin olmadığı süre",
           "days": "gün",
           "then": "Ardından",
-          "archiveDescription": "Arşivleme diskte yer açar; çalışma alanı kenar çubuğunda kalır.",
           "deleteDescription": "Silme işlemi hem çalışma alanını hem de klasörünü kaldırır.",
-          "archive": "Arşivle",
           "delete": "Sil",
           "matchesCount": "Şu anda {{count}} çalışma alanı eşleşiyor",
           "hideMatches": "Gizle",
@@ -24125,7 +24102,6 @@
           "unchanged": "Değişiklik yapılmamış çalışma alanlarını sil",
           "unchangedDescription": "Varsayılan branch'e göre ek commit veya dosya değişikliği yok.",
           "inactiveCleanUp": "Etkin olmayan çalışma alanlarını temizle",
-          "inactive": "Etkin olmayan çalışma alanlarını sil",
           "automationRuns": "Tamamlanmış otomasyonların çalışma alanlarını sil",
           "automationRunsDescription": "Otomasyonun oluşturduğu çalışma alanları, çalıştırma tamamlandıktan sonra silinir.",
           "orchestrationWorkers": "Görevi sona eren orkestrasyon alt ajanlarının çalışma alanlarını sil",
