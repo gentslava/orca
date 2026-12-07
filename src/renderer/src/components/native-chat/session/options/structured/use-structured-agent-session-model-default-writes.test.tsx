@@ -82,8 +82,7 @@ function renderSession(initial = { sessionId: 'session-1', fence: 1 }) {
         mutate
       })
       const sendOptions = useStructuredAgentSessionSendOptions(
-        sessionId,
-        undefined,
+        { sessionId, agent: 'claude', target: TARGET },
         options.sendSource
       )
       const isModelWritePending = useStructuredAgentSessionModelWritePending(options.sendSource)
