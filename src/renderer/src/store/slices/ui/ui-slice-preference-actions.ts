@@ -45,13 +45,19 @@ import { createUiBotPreferenceActions } from './ui-slice-bot-preference-actions'
 import { toggleCollapsedGroupSet } from './collapsed-group-toggle'
 import { getGroupByChoiceUpdate } from '../../../../../shared/workspace-view/workspace-view-options'
 import { scheduleRemoteAntigravityUsageToggleSync } from './remote-antigravity-usage-toggle-sync'
+import { DEFAULT_SIDEBAR_VIEW } from '../../../../../shared/ui-chrome/sidebar-body'
 
 /** Builds preference defaults and setters for the UI slice, leaving durable writes to the persistence layer. */
 export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
     gitGraphFiltersByWorktree: {},
-    sidebarBody: 'workspaces',
+    sidebarBody: DEFAULT_SIDEBAR_VIEW,
     setSidebarBody: (body) => set({ sidebarBody: body }),
+    sidebarView: DEFAULT_SIDEBAR_VIEW,
+    chooseSidebarView: (view) => {
+      set({ sidebarView: view, sidebarBody: view })
+      window.api.ui.set({ sidebarView: view }).catch(console.error)
+    },
 
     groupBy: 'repo',
     groupByHost: false,
