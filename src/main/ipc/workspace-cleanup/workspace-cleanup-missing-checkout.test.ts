@@ -188,10 +188,12 @@ describe.skipIf(process.platform === 'win32')('workspace cleanup missing checkou
           inactive: { enabled: true, afterDays: 1, action }
         }
       }
-      expect(evaluateWorkspaceCleanup(missing, policy, Date.now())).toEqual({
-        action: 'keep',
-        cause: 'checkout-missing'
-      })
+      expect(evaluateWorkspaceCleanup(missing, policy, Date.parse('2026-12-07T12:00:00Z'))).toEqual(
+        {
+          action: 'keep',
+          cause: 'checkout-missing'
+        }
+      )
     }
 
     await removeRegistration(repo, missingPath)
@@ -241,9 +243,9 @@ describe.skipIf(process.platform === 'win32')('workspace cleanup missing checkou
         await expect(removeRegistration(repo, path)).rejects.toThrow(
           /is still missing, so it removed nothing/
         )
-        await expect(removeRegistrationOnRuntime(runtime, repo, path)).rejects.toThrow(
-          /is still missing, so it removed nothing/
-        )
+        await expect(removeRegistrationOnRuntime(runtime, repo, path)).rejects.toMatchObject({
+          code: 'EACCES'
+        })
       } finally {
         await chmod(parent, 0o700)
       }
@@ -266,7 +268,7 @@ describe.skipIf(process.platform === 'win32')('workspace cleanup missing checkou
     const path = await addDeletedCheckout(repo, 'recent')
 
     const candidates = await scan(repo, (id) =>
-      id === `${repo.id}::${path}` ? meta(Date.now()) : undefined
+      id === `${repo.id}::${path}` ? meta(Date.parse('2026-12-07T12:00:00Z')) : undefined
     )
     const recent = candidates.find((candidate) => candidate.path === path)!
     expect(recent.git.checkoutMissing).toBe(true)

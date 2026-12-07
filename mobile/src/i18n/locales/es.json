@@ -76,7 +76,6 @@
       "refreshSessions": "Actualizar sesiones de agentes",
       "resumeFailed": "No se pudo reanudar la sesión.",
       "sessionQueued": "Sesión de agente en cola.",
-      "skipped_many": "{{count}} transcripciones omitidas",
       "skipped_one": "{{count}} transcripción omitida",
       "skipped_other": "{{count}} transcripciones omitidas",
       "title": "Historial de sesiones de agentes",
@@ -87,7 +86,8 @@
       "showDetails": "Mostrar detalles",
       "loading": "Cargando sesiones de agente…",
       "showAllAgents": "Mostrar todos los agentes",
-      "needsNewerOrca": "El historial de agentes necesita una versión más reciente."
+      "needsNewerOrca": "El historial de agentes necesita una versión más reciente.",
+      "skipped_many": "{{count}} transcripciones omitidas"
     },
     "resumeTarget": {
       "differentHost": "Esta sesión pertenece a un host diferente. Abre un espacio de trabajo en el mismo host para reanudarla.",
@@ -98,12 +98,12 @@
       "untitledSession": "Sesión sin título"
     },
     "sessionHistoryList": {
-      "messages_many": "{{count}} mensajes",
       "messages_one": "{{count}} mensaje",
       "messages_other": "{{count}} mensajes",
       "resumeSession": "Reanudar sesión de agente",
       "continueInCli": "Continuar en la CLI",
-      "thisWorkspace": "Este espacio de trabajo"
+      "thisWorkspace": "Este espacio de trabajo",
+      "messages_many": "{{count}} mensajes"
     },
     "useAgentHistoryState": {
       "hostUnreachable": "No se pudo contactar con el host",
@@ -119,13 +119,13 @@
     },
     "interrupted": {
       "failed": "No se pudieron reanudar los chats interrumpidos.",
-      "count_many": "{{count}} chats se interrumpieron",
       "count_one": "{{count}} chat se interrumpió",
       "count_other": "{{count}} chats se interrumpieron",
       "resumeAll": "Reanudar todos",
-      "failedCount_many": "{{count}} chats no se pudieron reanudar",
       "failedCount_one": "{{count}} chat no se pudo reanudar",
-      "failedCount_other": "{{count}} chats no se pudieron reanudar"
+      "failedCount_other": "{{count}} chats no se pudieron reanudar",
+      "count_many": "{{count}} chats se interrumpieron",
+      "failedCount_many": "{{count}} chats no se pudieron reanudar"
     },
     "viewControls": {
       "allAgents": "Todos los agentes",
@@ -199,13 +199,10 @@
     },
     "terminalSettings": {
       "leaveAppHeading": "Al salir de la aplicación",
-      "restoreAfterMinutes_many": "Después de {{count}} minutos",
       "restoreAfterMinutes_one": "Después de {{count}} minuto",
       "restoreAfterMinutes_other": "Después de {{count}} minutos",
-      "restoreAfterSeconds_many": "Después de {{count}}s",
       "restoreAfterSeconds_one": "Después de {{count}}s",
       "restoreAfterSeconds_other": "Después de {{count}}s",
-      "previewColumns_many": "{{count}} columnas",
       "previewColumns_one": "{{count}} columna",
       "previewColumns_other": "{{count}} columnas",
       "previewLabel": "Vista previa de la terminal",
@@ -235,7 +232,10 @@
       "pinchFooter": "Pellizca en una terminal para cambiar el tamaño.",
       "reorderKeys": "Reordenar teclas",
       "doneReordering": "Terminar de reordenar",
-      "title": "Terminal"
+      "title": "Terminal",
+      "restoreAfterMinutes_many": "Después de {{count}} minutos",
+      "restoreAfterSeconds_many": "Después de {{count}}s",
+      "previewColumns_many": "{{count}} columnas"
     },
     "pairing": {
       "connectTimedOut": "Tu equipo no respondió en {{seconds}} segundos.",
@@ -583,13 +583,13 @@
       "deleteMessage": "Eliminar mensaje",
       "queuedCount_one": "{{count}} mensaje en cola",
       "queuedCount_other": "{{count}} mensajes en cola",
-      "queuedCount_many": "{{count}} mensajes en cola",
       "foldNeedsAttention": "{{more}}, un mensaje requiere atención",
       "pausedState": "En pausa",
       "queuedState": "En cola",
       "resume": "Reanudar",
       "resumeSending": "Reanudar el envío de los mensajes en cola",
-      "sendAll": "Enviar todo"
+      "sendAll": "Enviar todo",
+      "queuedCount_many": "{{count}} mensajes en cola"
     },
     "offlineQueue": {
       "failed": "No se pudo enviar: toca Enviar para reintentar",
@@ -610,10 +610,10 @@
       "otherDevice": "otro dispositivo",
       "questionCancelled": "Pregunta cancelada",
       "youAnswered": "Respondiste: <answer>{{answer}}</answer>",
-      "answeredCount_many": "Respondiste <answer>{{count}} preguntas</answer>",
       "answeredCount_one": "Respondiste <answer>{{count}} pregunta</answer>",
       "answeredCount_other": "Respondiste <answer>{{count}} preguntas</answer>",
-      "answeredCount": "Respondiste <answer>{{count}} preguntas</answer>"
+      "answeredCount": "Respondiste <answer>{{count}} preguntas</answer>",
+      "answeredCount_many": "Respondiste <answer>{{count}} preguntas</answer>"
     },
     "sessionOptionCopy": {
       "none": "Ninguno",
@@ -682,34 +682,34 @@
       "streamFailed": "Falló la transmisión del historial del chat"
     },
     "subagentGroup": {
-      "ran_many": "Ejecutó {{count}} subagentes",
       "ran_one": "Ejecutó {{count}} subagente",
       "ran_other": "Ejecutó {{count}} subagentes",
-      "started_many": "Inició {{count}} subagentes",
       "started_one": "Inició {{count}} subagente",
       "started_other": "Inició {{count}} subagentes",
       "stateCompleted": "completado",
       "stateFailed": "falló",
-      "stateFailedCount_many": "{{count}} fallidos",
       "stateFailedCount_one": "{{count}} fallido",
       "stateFailedCount_other": "{{count}} fallidos",
       "stateIdle": "inactivo",
-      "stateIdleCount_many": "{{count}} inactivos",
       "stateIdleCount_one": "{{count}} inactivo",
       "stateIdleCount_other": "{{count}} inactivos",
       "stateStopped": "detenido",
-      "stateStoppedCount_many": "{{count}} detenidos",
       "stateStoppedCount_one": "{{count}} detenido",
       "stateStoppedCount_other": "{{count}} detenidos",
       "stateUnverifiable": "estado no disponible",
-      "stateUnverifiableCount_many": "{{count}} con estado no disponible",
       "stateUnverifiableCount_one": "{{count}} con estado no disponible",
       "stateUnverifiableCount_other": "{{count}} con estado no disponible",
       "stateWorking": "trabajando",
-      "stateWorkingCount_many": "{{count}} trabajando",
       "stateWorkingCount_one": "{{count}} trabajando",
       "stateWorkingCount_other": "{{count}} trabajando",
-      "tokens": "{{value0}} tokens"
+      "tokens": "{{value0}} tokens",
+      "ran_many": "Ejecutó {{count}} subagentes",
+      "started_many": "Inició {{count}} subagentes",
+      "stateFailedCount_many": "{{count}} fallidos",
+      "stateIdleCount_many": "{{count}} inactivos",
+      "stateStoppedCount_many": "{{count}} detenidos",
+      "stateUnverifiableCount_many": "{{count}} con estado no disponible",
+      "stateWorkingCount_many": "{{count}} trabajando"
     },
     "taskList": {
       "added": "Se añadió {{task}}",
@@ -729,7 +729,6 @@
       "updated": "Se actualizó {{task}}"
     },
     "toolActivity": {
-      "count_many": "{{count}} llamadas a herramientas",
       "count_one": "{{count}} llamada a herramienta",
       "count_other": "{{count}} llamadas a herramientas",
       "failedCallsLabel": "Llamadas a herramientas fallidas: {{value0}}",
@@ -741,82 +740,83 @@
       "runningCommand": "Ejecutando comando",
       "runningNamed": "Ejecutando {{toolName}}",
       "runningNamedPreview": "Ejecutando {{toolName}} {{preview}}",
-      "runningPreview": "Ejecutando {{preview}}"
+      "runningPreview": "Ejecutando {{preview}}",
+      "count_many": "{{count}} llamadas a herramientas"
     },
     "toolRun": {
       "list": "{{value0}} y {{value1}}",
       "liveBrowserOnce": "Usando el navegador",
-      "liveBrowserTimes_many": "Usando el navegador {{count}} veces",
-      "liveBrowserTimes_one": "Usando el navegador {{count}} vez",
       "liveBrowserTimes_other": "Usando el navegador {{count}} veces",
-      "liveFileChange_many": "Editando {{count}} archivos",
       "liveFileChange_one": "Editando {{count}} archivo",
       "liveFileChange_other": "Editando {{count}} archivos",
-      "liveListFiles_many": "Listando {{count}} directorios",
       "liveListFiles_one": "Listando {{count}} directorio",
       "liveListFiles_other": "Listando {{count}} directorios",
-      "liveMcpToolCall_many": "Usando {{count}} integraciones",
       "liveMcpToolCall_one": "Usando {{count}} integración",
       "liveMcpToolCall_other": "Usando {{count}} integraciones",
-      "liveOther_many": "Usando {{count}} herramientas",
       "liveOther_one": "Usando {{count}} herramienta",
       "liveOther_other": "Usando {{count}} herramientas",
-      "liveRead_many": "Leyendo {{count}} archivos",
       "liveRead_one": "Leyendo {{count}} archivo",
       "liveRead_other": "Leyendo {{count}} archivos",
-      "liveSearch_many": "Buscando {{count}} veces",
       "liveSearch_one": "Buscando {{count}} vez",
       "liveSearch_other": "Buscando {{count}} veces",
-      "liveSubAgentActivity_many": "Ejecutando {{count}} agentes",
       "liveSubAgentActivity_one": "Ejecutando {{count}} agente",
       "liveSubAgentActivity_other": "Ejecutando {{count}} agentes",
       "liveTodoListOnce": "Actualizando el plan",
-      "liveTodoListTimes_many": "Actualizando el plan {{count}} veces",
-      "liveTodoListTimes_one": "Actualizando el plan {{count}} vez",
       "liveTodoListTimes_other": "Actualizando el plan {{count}} veces",
-      "liveUnknown_many": "Ejecutando {{count}} comandos",
       "liveUnknown_one": "Ejecutando {{count}} comando",
       "liveUnknown_other": "Ejecutando {{count}} comandos",
-      "liveWebSearch_many": "Buscando en la web {{count}} veces",
       "liveWebSearch_one": "Buscando en la web {{count}} vez",
       "liveWebSearch_other": "Buscando en la web {{count}} veces",
       "pair": "{{value0}} y {{value1}}",
       "separator": ", ",
       "settledBrowserOnce": "Se usó el navegador",
-      "settledBrowserTimes_many": "Se usó el navegador {{count}} veces",
-      "settledBrowserTimes_one": "Se usó el navegador {{count}} vez",
       "settledBrowserTimes_other": "Se usó el navegador {{count}} veces",
-      "settledFileChange_many": "Se editaron {{count}} archivos",
       "settledFileChange_one": "Se editó {{count}} archivo",
       "settledFileChange_other": "Se editaron {{count}} archivos",
-      "settledListFiles_many": "Se listaron {{count}} directorios",
       "settledListFiles_one": "Se listó {{count}} directorio",
       "settledListFiles_other": "Se listaron {{count}} directorios",
-      "settledMcpToolCall_many": "Se usaron {{count}} integraciones",
       "settledMcpToolCall_one": "Se usó {{count}} integración",
       "settledMcpToolCall_other": "Se usaron {{count}} integraciones",
-      "settledOther_many": "Se usaron {{count}} herramientas",
       "settledOther_one": "Se usó {{count}} herramienta",
       "settledOther_other": "Se usaron {{count}} herramientas",
-      "settledRead_many": "Se leyeron {{count}} archivos",
       "settledRead_one": "Se leyó {{count}} archivo",
       "settledRead_other": "Se leyeron {{count}} archivos",
-      "settledSearch_many": "Se buscó {{count}} veces",
       "settledSearch_one": "Se buscó {{count}} vez",
       "settledSearch_other": "Se buscó {{count}} veces",
-      "settledSubAgentActivity_many": "Se ejecutaron {{count}} agentes",
       "settledSubAgentActivity_one": "Se ejecutó {{count}} agente",
       "settledSubAgentActivity_other": "Se ejecutaron {{count}} agentes",
       "settledTodoListOnce": "Se actualizó el plan",
-      "settledTodoListTimes_many": "Se actualizó el plan {{count}} veces",
-      "settledTodoListTimes_one": "Se actualizó el plan {{count}} vez",
       "settledTodoListTimes_other": "Se actualizó el plan {{count}} veces",
-      "settledUnknown_many": "Se ejecutaron {{count}} comandos",
       "settledUnknown_one": "Se ejecutó {{count}} comando",
       "settledUnknown_other": "Se ejecutaron {{count}} comandos",
-      "settledWebSearch_many": "Se buscó en la web {{count}} veces",
       "settledWebSearch_one": "Se buscó en la web {{count}} vez",
-      "settledWebSearch_other": "Se buscó en la web {{count}} veces"
+      "settledWebSearch_other": "Se buscó en la web {{count}} veces",
+      "liveBrowserTimes_many": "Usando el navegador {{count}} veces",
+      "liveFileChange_many": "Editando {{count}} archivos",
+      "liveListFiles_many": "Listando {{count}} directorios",
+      "liveMcpToolCall_many": "Usando {{count}} integraciones",
+      "liveOther_many": "Usando {{count}} herramientas",
+      "liveRead_many": "Leyendo {{count}} archivos",
+      "liveSearch_many": "Buscando {{count}} veces",
+      "liveSubAgentActivity_many": "Ejecutando {{count}} agentes",
+      "liveTodoListTimes_many": "Actualizando el plan {{count}} veces",
+      "liveUnknown_many": "Ejecutando {{count}} comandos",
+      "liveWebSearch_many": "Buscando en la web {{count}} veces",
+      "settledBrowserTimes_many": "Se usó el navegador {{count}} veces",
+      "settledFileChange_many": "Se editaron {{count}} archivos",
+      "settledListFiles_many": "Se listaron {{count}} directorios",
+      "settledMcpToolCall_many": "Se usaron {{count}} integraciones",
+      "settledOther_many": "Se usaron {{count}} herramientas",
+      "settledRead_many": "Se leyeron {{count}} archivos",
+      "settledSearch_many": "Se buscó {{count}} veces",
+      "settledSubAgentActivity_many": "Se ejecutaron {{count}} agentes",
+      "settledTodoListTimes_many": "Se actualizó el plan {{count}} veces",
+      "settledUnknown_many": "Se ejecutaron {{count}} comandos",
+      "settledWebSearch_many": "Se buscó en la web {{count}} veces",
+      "liveBrowserTimes_one": "Usando el navegador {{count}} vez",
+      "liveTodoListTimes_one": "Actualizando el plan {{count}} vez",
+      "settledBrowserTimes_one": "Se usó el navegador {{count}} vez",
+      "settledTodoListTimes_one": "Se actualizó el plan {{count}} vez"
     },
     "turnStatus": {
       "failedAfter": "Falló tras {{value0}}",
@@ -826,7 +826,6 @@
       "waitingFor": "Esperando a {{agent}}…",
       "queueAfterStop": "Pon en cola un mensaje para que se ejecute después de detenerse",
       "responding": "El agente está respondiendo",
-      "seconds_many": "{{count}} s",
       "seconds_one": "{{count}} s",
       "seconds_other": "{{count}} s",
       "sendAfterStop": "Envía un mensaje para que se ejecute después de detenerse",
@@ -844,7 +843,8 @@
       "serverBusyRetryingInAttempts": "Servidor ocupado · reintentando en {{duration}} ({{attempt}}/{{maxAttempts}})",
       "serverBusyRetryingIn": "Servidor ocupado · reintentando en {{duration}}",
       "serverBusyRetryingAttempts": "Servidor ocupado · reintentando ({{attempt}}/{{maxAttempts}})",
-      "serverBusyRetrying": "Servidor ocupado · reintentando"
+      "serverBusyRetrying": "Servidor ocupado · reintentando",
+      "seconds_many": "{{count}} s"
     },
     "usageLimit": {
       "reached": "{{agent}} alcanzó su límite de uso.",
@@ -912,10 +912,10 @@
       "attachmentsUnsupported": "Elimina los adjuntos antes de establecer un objetivo.",
       "pause": "Pausar",
       "resume": "Reanudar",
-      "checks_many": "{{count}} comprobaciones",
       "checks_one": "{{count}} comprobación",
       "checks_other": "{{count}} comprobaciones",
-      "last-check": "Última comprobación del objetivo"
+      "last-check": "Última comprobación del objetivo",
+      "checks_many": "{{count}} comprobaciones"
     },
     "rewind": {
       "title": "¿Rebobinar hasta aquí?",
@@ -1292,12 +1292,12 @@
         "needsAuthAfterSend": "Sesión requerida. Envía un mensaje para iniciar sesión aquí.",
         "disabled": "Desactivado",
         "pending": "Conectando…",
-        "tools_many": "{{count}} herramientas",
         "tools_one": "{{count}} herramienta",
         "tools_other": "{{count}} herramientas",
         "waitingForSignIn": "Esperando el inicio de sesión…",
         "orcaRemoved": "Eliminado: se reinicia con el próximo mensaje",
-        "orcaChanged": "Cambiado: se reinicia con el próximo mensaje"
+        "orcaChanged": "Cambiado: se reinicia con el próximo mensaje",
+        "tools_many": "{{count}} herramientas"
       },
       "source": {
         "project": "Proyecto",
@@ -1504,7 +1504,6 @@
     },
     "codexResetCredit": {
       "alreadyAppliedTitle": "Restablecimiento ya aplicado",
-      "available_many": "{{count}} restablecimientos disponibles",
       "available_one": "{{count}} restablecimiento disponible",
       "available_other": "{{count}} restablecimientos disponibles",
       "expiryDaysHoursMultiple": "El siguiente vence en {{days}} d {{hours}} h",
@@ -1525,7 +1524,8 @@
       "nothingToResetMessage": "No se ha agotado el límite de ningún período de uso de Codex que se pueda restablecer.",
       "nothingToResetTitle": "No hay nada que restablecer",
       "refresh": "Se ha actualizado el uso de Codex.",
-      "resetTitle": "Límites de uso restablecidos"
+      "resetTitle": "Límites de uso restablecidos",
+      "available_many": "{{count}} restablecimientos disponibles"
     },
     "codexResetCreditAction": {
       "activeAccountHint": "Usa un restablecimiento obtenido para la cuenta activa de Codex",
@@ -1585,11 +1585,11 @@
       "reviewUnavailable": "Revisión no disponible",
       "selectFile": "Selecciona un archivo para revisar.",
       "showUnchangedLines": "Mostrar líneas sin cambios ({{count}})",
-      "unchangedLines_many": "{{count}} líneas sin cambios",
       "unchangedLines_one": "{{count}} línea sin cambios",
       "unchangedLines_other": "{{count}} líneas sin cambios",
       "allStaged": "Todo está en el stage",
-      "tooLargeMessage": "Este diff es demasiado grande para la vista previa del móvil."
+      "tooLargeMessage": "Este diff es demasiado grande para la vista previa del móvil.",
+      "unchangedLines_many": "{{count}} líneas sin cambios"
     },
     "diffReviewDrawers": {
       "clearSentNotes": "Eliminar notas enviadas",
@@ -1606,10 +1606,8 @@
       "reviewNote": "Nota de revisión",
       "sendNotes": "Enviar notas",
       "sendNotesLabel": "Enviar notas al agente",
-      "viewedFiles_many": "{{count}} archivos vistos",
       "viewedFiles_one": "{{count}} archivo visto",
       "viewedFiles_other": "{{count}} archivos vistos",
-      "notes_many": "{{count}} notas",
       "notes_one": "{{count}} nota",
       "notes_other": "{{count}} notas",
       "allViewedTitle": "Todos los archivos vistos",
@@ -1629,9 +1627,11 @@
       "statusUnreadable": "No se pudo leer el estado de este host. Reintentando…",
       "terminal": "Terminal",
       "terminalLabel": "{{title}} ({{id}})",
-      "unsentNotes_many": "{{count}} notas sin enviar",
       "unsentNotes_one": "{{count}} nota sin enviar",
-      "unsentNotes_other": "{{count}} notas sin enviar"
+      "unsentNotes_other": "{{count}} notas sin enviar",
+      "viewedFiles_many": "{{count}} archivos vistos",
+      "notes_many": "{{count}} notas",
+      "unsentNotes_many": "{{count}} notas sin enviar"
     },
     "diffReviewFileSummary": {
       "changed": "Modificado",
@@ -1640,9 +1640,9 @@
       "untracked": "Sin seguimiento",
       "viewed": "Visto",
       "renamedFrom": "Renombrado desde {{oldPath}}",
-      "threadsWhenInSync_many": "Sus {{count}} comentarios de GitHub aparecerán aquí cuando esta rama coincida con la pull request.",
       "threadsWhenInSync_one": "Su comentario de GitHub aparecerá aquí cuando esta rama coincida con la pull request.",
-      "threadsWhenInSync_other": "Sus {{count}} comentarios de GitHub aparecerán aquí cuando esta rama coincida con la pull request."
+      "threadsWhenInSync_other": "Sus {{count}} comentarios de GitHub aparecerán aquí cuando esta rama coincida con la pull request.",
+      "threadsWhenInSync_many": "Sus {{count}} comentarios de GitHub aparecerán aquí cuando esta rama coincida con la pull request."
     },
     "diffReviewFooter": {
       "nextFile": "Archivo siguiente",
@@ -1678,7 +1678,6 @@
     },
     "hostCard": {
       "hostActions": "Acciones para {{title}}",
-      "needsYou_many": "{{count}} te necesitan",
       "needsYou_one": "{{count}} te necesita",
       "needsYou_other": "{{count}} te necesitan",
       "offlineSameWifiOnly": "Sin conexión · solo en la misma Wi-Fi",
@@ -1687,7 +1686,8 @@
       "pairingTemporarilyUnavailable": "Emparejamiento no disponible temporalmente",
       "unlockHint": "Desbloquea tu teléfono y toca para reintentar.",
       "worktreeAccessibilitySummary": "{{summary}}, activos: {{activeCount}}",
-      "tapToPairAgain": "Toca para volver a emparejar"
+      "tapToPairAgain": "Toca para volver a emparejar",
+      "needsYou_many": "{{count}} te necesitan"
     },
     "hostProtocolGate": {
       "checkingCompatibility": "Comprobando la compatibilidad del host"
@@ -1934,13 +1934,13 @@
     },
     "worktreeListRow": {
       "child": "Secundario",
-      "children_many": "{{count}} secundarios",
       "children_one": "{{count}} secundario",
       "children_other": "{{count}} secundarios",
       "unsavedName": "Nombre sin guardar: {{name}}",
       "folder": "Carpeta",
       "project": "Proyecto {{repo}}",
-      "remoteHost": "Host remoto"
+      "remoteHost": "Host remoto",
+      "children_many": "{{count}} secundarios"
     },
     "nativeScreenRecovery": {
       "title": "Algo salió mal",
@@ -1967,15 +1967,15 @@
       "label": "Diagrama de Mermaid"
     },
     "worktreeAgentList": {
-      "hideChildAgents_many": "Ocultar {{count}} agentes secundarios",
       "hideChildAgents_one": "Ocultar {{count}} agente secundario",
       "hideChildAgents_other": "Ocultar {{count}} agentes secundarios",
-      "showChildAgents_many": "Mostrar {{count}} agentes secundarios",
       "showChildAgents_one": "Mostrar {{count}} agente secundario",
       "showChildAgents_other": "Mostrar {{count}} agentes secundarios",
       "hideIdleChildren": "Ocultar agentes secundarios inactivos ({{count}})",
       "showIdleChildren": "Mostrar agentes secundarios inactivos ({{count}})",
-      "idleChildCount": "Inactivos: {{count}}"
+      "idleChildCount": "Inactivos: {{count}}",
+      "hideChildAgents_many": "Ocultar {{count}} agentes secundarios",
+      "showChildAgents_many": "Mostrar {{count}} agentes secundarios"
     },
     "diffReviewFilesSheet": {
       "title": "Archivos",
@@ -1985,11 +1985,11 @@
     },
     "native-chat": {
       "turnDiff": {
-        "changed_many": "{{count}} archivos modificados",
         "changed_one": "{{count}} archivo modificado",
         "changed_other": "{{count}} archivos modificados",
         "partial": "Diff parcial",
-        "showMoreFiles": "Mostrar {{count}} más"
+        "showMoreFiles": "Mostrar {{count}} más",
+        "changed_many": "{{count}} archivos modificados"
       },
       "composer": {
         "planMode": "Planificar",
@@ -2027,10 +2027,10 @@
         "label": "{{name}} en {{place}}",
         "open": "Abrir en {{source}}",
         "noAccess": "sin acceso",
-        "earlierMessages_many": "{{count}} mensajes anteriores en el hilo",
         "earlierMessages_one": "{{count}} mensaje anterior en el hilo",
         "earlierMessages_other": "{{count}} mensajes anteriores en el hilo",
-        "via": "{{name}} mediante {{bot}}"
+        "via": "{{name}} mediante {{bot}}",
+        "earlierMessages_many": "{{count}} mensajes anteriores en el hilo"
       },
       "slackMirror": {
         "retry": "Reintentar",
@@ -2069,17 +2069,17 @@
         "failed": "Fallido",
         "unexpected": "Se detuvo inesperadamente",
         "stopping": "Deteniendo…",
-        "workerCount_many": "{{count}} workers",
         "workerCount_one": "{{count}} worker",
         "workerCount_other": "{{count}} workers",
-        "taskCount_many": "{{count}} tareas",
         "taskCount_one": "{{count}} tarea",
         "taskCount_other": "{{count}} tareas",
         "failedCount": "{{count}} con error",
         "needsYouCount": "Por atender: {{count}}",
         "runningCount": "{{count}} en ejecución",
         "workersRegion": "Workers",
-        "stopOnComputer": "Detén o borra los workers en el equipo donde se ejecutan"
+        "stopOnComputer": "Detén o borra los workers en el equipo donde se ejecutan",
+        "workerCount_many": "{{count}} workers",
+        "taskCount_many": "{{count}} tareas"
       }
     },
     "hostOfflineBanner": {
@@ -2226,13 +2226,13 @@
     "troubleshootView": {
       "commonIssues": "Problemas comunes",
       "allGood": "Todo correcto",
-      "problems_many": "{{count}} problemas",
       "problems_one": "{{count}} problema",
       "problems_other": "{{count}} problemas",
       "runCheck": "Ejecutar verificación",
       "checkAgain": "Verificar de nuevo",
       "connectionLog": "Registro de conexión",
-      "title": "Solución de problemas"
+      "title": "Solución de problemas",
+      "problems_many": "{{count}} problemas"
     },
     "useTroubleshootDiagnostics": {
       "connected": "Conectado",
@@ -2325,13 +2325,13 @@
       "durationMinutesSeconds": "{{minutes}} {{seconds}}",
       "durationSeconds_one": "{{count}} segundo",
       "durationSeconds_other": "{{count}} segundos",
-      "durationSeconds_many": "{{count}} segundos",
       "durationMinutes_one": "{{count}} minuto",
       "durationMinutes_other": "{{count}} minutos",
-      "durationMinutes_many": "{{count}} minutos",
       "discard": "Descartar grabación",
       "retry": "Reintentar dictado",
-      "retryShort": "Reintentar"
+      "retryShort": "Reintentar",
+      "durationSeconds_many": "{{count}} segundos",
+      "durationMinutes_many": "{{count}} minutos"
     },
     "status": {
       "finishingOn": "Terminando en {{computer}}",
@@ -2441,13 +2441,10 @@
       "keepBothCopies": "Guarda cada uno como copia",
       "skip": "Omitir",
       "skipAll": "Omitir todos",
-      "uploaded_many": "Se subieron {{count}} archivos a {{folder}}",
       "uploaded_one": "Se subió {{count}} archivo a {{folder}}",
       "uploaded_other": "Se subieron {{count}} archivos a {{folder}}",
-      "clashTitleSeveral_many": "{{count}} archivos ya están en {{folder}}",
       "clashTitleSeveral_one": "{{count}} archivo ya está en {{folder}}",
       "clashTitleSeveral_other": "{{count}} archivos ya están en {{folder}}",
-      "lost_many": "{{count}} archivos no se subieron: el teléfono los descartó. Vuelve a elegirlos.",
       "lost_one": "{{count}} archivo no se subió: el teléfono lo descartó. Vuelve a elegirlo.",
       "lost_other": "{{count}} archivos no se subieron: el teléfono los descartó. Vuelve a elegirlos.",
       "nameTaken": "Nombre en uso · Toca para elegir",
@@ -2455,7 +2452,10 @@
       "lost": "{{count}} archivos no se subieron: el teléfono los descartó. Vuelve a elegirlos.",
       "uploaded": "Se subieron {{count}} archivos a {{folder}}",
       "clashTitleSeveral": "{{count}} archivos ya están en {{folder}}",
-      "unconfirmed": "No se pudo confirmar la subida. Revisa la carpeta."
+      "unconfirmed": "No se pudo confirmar la subida. Revisa la carpeta.",
+      "uploaded_many": "Se subieron {{count}} archivos a {{folder}}",
+      "clashTitleSeveral_many": "{{count}} archivos ya están en {{folder}}",
+      "lost_many": "{{count}} archivos no se subieron: el teléfono los descartó. Vuelve a elegirlos."
     },
     "fileMarkdownPreview": {
       "previewMode": "Vista previa",
@@ -2648,17 +2648,17 @@
       "offManyBody": "Para activarlos, abre Orca en cada equipo y ve a Ajustes › Bots › Activar bots.",
       "waits": {
         "questions_one": "{{count}} pregunta",
-        "questions_many": "{{count}} preguntas",
         "questions_other": "{{count}} preguntas",
         "access_one": "{{count}} solicitud de acceso",
-        "access_many": "{{count}} solicitudes de acceso",
         "access_other": "{{count}} solicitudes de acceso",
         "workers_one": "{{count}} worker",
-        "workers_many": "{{count}} workers",
         "workers_other": "{{count}} workers",
         "items_one": "{{count}} elemento",
-        "items_many": "{{count}} elementos",
-        "items_other": "{{count}} elementos"
+        "items_other": "{{count}} elementos",
+        "questions_many": "{{count}} preguntas",
+        "access_many": "{{count}} solicitudes de acceso",
+        "workers_many": "{{count}} workers",
+        "items_many": "{{count}} elementos"
       },
       "pairComputer": "Empareja un equipo para ver aquí sus bots.",
       "needsNewerOrca": "Los bots necesitan una versión más reciente.",
@@ -2754,7 +2754,6 @@
       "moreRestart": "{{number}} más",
       "sshTerminal": "Terminal SSH",
       "chat": "Chat",
-      "terminals_many": "{{count}} terminales",
       "terminals_one": "{{count}} terminal",
       "terminals_other": "{{count}} terminales",
       "upToDate": "Actualizado",
@@ -2765,7 +2764,8 @@
       "updateAnywayUncounted": "Orca no pudo contar los terminales de este host. La actualización solo continúa si no hay ningún daemon de terminal ejecutándose allí, y los terminales que ejecute el propio servidor de Orca se cerrarán.",
       "updateAnywayCounted": "Hay terminales en ejecución en este host. Seguirán ejecutándose durante la actualización y sus paneles se reconectarán cuando se reinicie el servidor de Orca.",
       "serverUpdatedTo": "{{server}} se actualizó a {{version}}",
-      "updateComputerFirst": "Actualiza primero {{computer}}"
+      "updateComputerFirst": "Actualiza primero {{computer}}",
+      "terminals_many": "{{count}} terminales"
     },
     "updateNotice": {
       "toast": "Requiere una versión más reciente de Orca en {{host}}",
@@ -2799,7 +2799,6 @@
       "mcpServers": "Servidores MCP"
     },
     "deleteConfirm": {
-      "changes_many": "{{count}} cambios sin confirmar",
       "changes_one": "{{count}} cambio sin confirmar",
       "changes_other": "{{count}} cambios sin confirmar",
       "changesAndIgnoredLost": "Se perderán {{what}} y los archivos ignorados",
@@ -2811,7 +2810,8 @@
       "ignoredNamesCount": "{{names}} +{{value0}}",
       "ignoredUnchecked": "No se pudieron comprobar todos los archivos ignorados",
       "removeTitle": "Quitar espacio de trabajo",
-      "removeFolderMessage": "¿Quitar \"{{name}}\" de Orca? La carpeta se conserva en el disco."
+      "removeFolderMessage": "¿Quitar \"{{name}}\" de Orca? La carpeta se conserva en el disco.",
+      "changes_many": "{{count}} cambios sin confirmar"
     },
     "hostScreenOverlays": {
       "deleteConfirmMessage": "¿Eliminar \"{{name}}\" ({{branch}})?",
@@ -2915,11 +2915,11 @@
     },
     "hostBottomBar": {
       "workspaceOptions": "Opciones de espacio de trabajo",
-      "activeFilters_many": "Opciones de espacio de trabajo ({{count}} filtros activos)",
       "activeFilters_one": "Opciones de espacio de trabajo ({{count}} filtro activo)",
       "activeFilters_other": "Opciones de espacio de trabajo ({{count}} filtros activos)",
       "search": "Buscar",
-      "newWorkspace": "Nuevo espacio de trabajo"
+      "newWorkspace": "Nuevo espacio de trabajo",
+      "activeFilters_many": "Opciones de espacio de trabajo ({{count}} filtros activos)"
     },
     "identity": {
       "hostNotFound": "Host no encontrado"
@@ -2971,8 +2971,8 @@
     "groupProjects_one": "Grupo · {{count}} proyecto",
     "groupProjects_other": "Grupo · {{count}} proyectos",
     "groupSetupSkipped": "La configuración no se ejecutó porque la de este grupo aún no está aprobada en ese equipo.",
-    "groupProjects_many": "Grupo · {{count}} proyectos",
-    "groupCreateUnconfirmed": "El equipo no indicó qué espacio de trabajo creó. Revisa tus espacios de trabajo antes de crear otro."
+    "groupCreateUnconfirmed": "El equipo no indicó qué espacio de trabajo creó. Revisa tus espacios de trabajo antes de crear otro.",
+    "groupProjects_many": "Grupo · {{count}} proyectos"
   },
   "notifications": {
     "desktopChannel": {
@@ -3019,27 +3019,27 @@
       "title": "Checks"
     },
     "commentCard": {
-      "daysAgo_many": "hace {{count}} días",
       "daysAgo_one": "hace {{count}} día",
       "daysAgo_other": "hace {{count}} días",
       "deleteConfirmMessage": "Esto elimina permanentemente el comentario en GitHub.",
       "editPlaceholder": "Edita el comentario…",
-      "hoursAgo_many": "hace {{count}} h",
       "hoursAgo_one": "hace {{count}} h",
       "hoursAgo_other": "hace {{count}} h",
       "justNow": "ahora mismo",
-      "minutesAgo_many": "hace {{count}} min",
       "minutesAgo_one": "hace {{count}} min",
       "minutesAgo_other": "hace {{count}} min",
-      "monthsAgo_many": "hace {{count}} meses",
       "monthsAgo_one": "hace {{count}} mes",
       "monthsAgo_other": "hace {{count}} meses",
       "reply": "Responder",
       "resolve": "Resolver",
       "unresolve": "Marcar como no resuelto",
-      "yearsAgo_many": "hace {{count}} años",
       "yearsAgo_one": "hace {{count}} año",
-      "yearsAgo_other": "hace {{count}} años"
+      "yearsAgo_other": "hace {{count}} años",
+      "daysAgo_many": "hace {{count}} días",
+      "hoursAgo_many": "hace {{count}} h",
+      "minutesAgo_many": "hace {{count}} min",
+      "monthsAgo_many": "hace {{count}} meses",
+      "yearsAgo_many": "hace {{count}} años"
     },
     "commentsSection": {
       "comment": "Comentar",
@@ -3101,7 +3101,6 @@
       "mergeStackMessage": "GitHub fusionará esta solicitud de extracción y todas las solicitudes de extracción que se encuentren debajo de ella en la pila.",
       "mergeStatusUnavailableHint": "El estado de merge no está disponible para este PR",
       "mergeStatusUnavailableLabel": "Merge",
-      "mergeThrough_many": "Hacer merge hasta #{{number}} · {{count}} PR",
       "mergeThrough_one": "Hacer merge hasta #{{number}} · {{count}} PR",
       "mergeThrough_other": "Hacer merge hasta #{{number}} · {{count}} PR",
       "mergeableChecksFailedHint": "GitHub dice que este PR se puede mergear, pero algunos checks fallaron",
@@ -3118,7 +3117,6 @@
       "methodRebase": "Rebase y merge",
       "methodSquash": "Squash y merge",
       "queueStackMessage": "GitHub agregará esta solicitud de extracción y todas las solicitudes de extracción debajo de ella a la cola de combinación.",
-      "queueThrough_many": "Encolar hasta #{{number}} · {{count}} PR",
       "queueThrough_one": "Encolar hasta #{{number}} · {{count}} PR",
       "queueThrough_other": "Encolar hasta #{{number}} · {{count}} PR",
       "reviewRequiredHint": "GitHub requiere aprobación de revisión antes de que este pull request pueda mergearse",
@@ -3129,7 +3127,9 @@
       "stackClosed": "#{{number}} está cerrado.",
       "stackConflicts": "#{{number}} tiene conflictos de merge.",
       "stackDraft": "#{{number}} sigue en borrador.",
-      "stackReviewRequired": "#{{number}} aún necesita la aprobación de un revisor."
+      "stackReviewRequired": "#{{number}} aún necesita la aprobación de un revisor.",
+      "mergeThrough_many": "Hacer merge hasta #{{number}} · {{count}} PR",
+      "queueThrough_many": "Encolar hasta #{{number}} · {{count}} PR"
     },
     "prCheckDetail": {
       "annotations": "Anotaciones",
@@ -3144,24 +3144,24 @@
       "unknown": "desconocido"
     },
     "prChecksPresentation": {
-      "failing_many": "{{count}} fallidos",
       "failing_one": "{{count}} fallido",
       "failing_other": "{{count}} fallidos",
-      "neutral_many": "{{count}} neutrales",
       "neutral_one": "{{count}} neutral",
       "neutral_other": "{{count}} neutrales",
       "noChecks": "Sin checks",
-      "passed_many": "{{count}} aprobados",
       "passed_one": "{{count}} aprobado",
       "passed_other": "{{count}} aprobados",
-      "pending_many": "{{count}} pendientes",
       "pending_one": "{{count}} pendiente",
       "pending_other": "{{count}} pendientes",
       "stateClosed": "Cerrado",
       "stateDraft": "Borrador",
       "stateMerged": "Fusionado",
       "stateOpen": "Abierto",
-      "unavailable": "Checks no disponibles"
+      "unavailable": "Checks no disponibles",
+      "failing_many": "{{count}} fallidos",
+      "neutral_many": "{{count}} neutrales",
+      "passed_many": "{{count}} aprobados",
+      "pending_many": "{{count}} pendientes"
     },
     "tab": {
       "updated": "actualizado {{time}}",
@@ -3176,15 +3176,15 @@
       "mergeWhenReady": "Hacer merge cuando sea posible",
       "viewedOf": "{{viewed}} de {{total}} vistos",
       "fileComments_one": "{{count}} comentario",
-      "fileComments_many": "{{count}} comentarios",
       "fileComments_other": "{{count}} comentarios",
-      "filesChanged_many": "{{count}} archivos modificados",
       "filesChanged_one": "{{count}} archivo modificado",
       "filesChanged_other": "{{count}} archivos modificados",
       "editDescription": "Editar descripción",
       "edit": "Editar",
       "showLess": "Mostrar menos",
-      "showMore": "Mostrar más"
+      "showMore": "Mostrar más",
+      "fileComments_many": "{{count}} comentarios",
+      "filesChanged_many": "{{count}} archivos modificados"
     },
     "menu": {
       "refresh": "Actualizar",
@@ -3264,7 +3264,6 @@
       "thread": "Hilo",
       "backToComments": "Volver a los comentarios",
       "threadGone": "Este hilo ya no está en la pull request.",
-      "threadSubtitle_many": "{{author}} · {{count}} mensajes",
       "threadSubtitle_one": "{{author}} · {{count}} mensaje",
       "threadSubtitle_other": "{{author}} · {{count}} mensajes",
       "replyPlaceholder": "Responder…",
@@ -3274,32 +3273,30 @@
       "live": "En directo",
       "askToFix": "Pedir a {{agent}} que lo corrija",
       "askAiToFix": "Pedir a la IA que lo corrija",
-      "rerunFailed": "Volver a ejecutar los checks fallidos"
+      "rerunFailed": "Volver a ejecutar los checks fallidos",
+      "threadSubtitle_many": "{{author}} · {{count}} mensajes"
     },
     "reviewersSheet": {
-      "approvals_many": "{{count}} aprobaciones",
       "approvals_one": "{{count}} aprobación",
       "approvals_other": "{{count}} aprobaciones",
-      "addReviewer": "Añadir un revisor"
+      "addReviewer": "Añadir un revisor",
+      "approvals_many": "{{count}} aprobaciones"
     },
     "emptyState": {
-      "commitsReady_many": "{{count}} commits de {{branch}} están listos para entrar en {{base}}.",
       "commitsReady_one": "{{count}} commit de {{branch}} está listo para entrar en {{base}}.",
       "commitsReady_other": "{{count}} commits de {{branch}} están listos para entrar en {{base}}.",
-      "title": "Aún no hay pull request"
+      "title": "Aún no hay pull request",
+      "commitsReady_many": "{{count}} commits de {{branch}} están listos para entrar en {{base}}."
     },
     "gates": {
       "checksUnavailable": "Checks no disponibles",
-      "checksFailing_many": "{{count}} checks fallidos",
       "checksFailing_one": "{{count}} check fallido",
       "checksFailing_other": "{{count}} checks fallidos",
-      "checksRunning_many": "{{count}} checks en ejecución",
       "checksRunning_one": "{{count}} check en ejecución",
       "checksRunning_other": "{{count}} checks en ejecución",
       "checksPassedSoFar": "Aprobados hasta ahora: {{count}}",
       "noChecks": "Sin checks",
       "checksFinished": "Checks finalizados",
-      "checksPassed_many": "{{count}} checks aprobados",
       "checksPassed_one": "{{count}} check aprobado",
       "checksPassed_other": "{{count}} checks aprobados",
       "checksNeutral": "Neutrales: {{count}}",
@@ -3308,10 +3305,8 @@
       "allThreadsResolved": "Todos los hilos resueltos",
       "noThreads": "Sin hilos de revisión",
       "threadAuthorOnFile": "{{author}} en {{file}}",
-      "fromBots_many": "{{count}} de bots",
       "fromBots_one": "{{count}} de un bot",
       "fromBots_other": "{{count}} de bots",
-      "unresolvedThreads_many": "{{count}} hilos sin resolver",
       "unresolvedThreads_one": "{{count}} hilo sin resolver",
       "unresolvedThreads_other": "{{count}} hilos sin resolver",
       "changesRequested": "Cambios solicitados",
@@ -3320,17 +3315,22 @@
       "reviewRequestedFrom": "Revisión solicitada a {{logins}}",
       "reviewRequired": "Se requiere revisión",
       "noApprovals": "Aún no hay aprobaciones",
-      "approvals_many": "{{count}} aprobaciones",
       "approvals_one": "{{count}} aprobación",
       "approvals_other": "{{count}} aprobaciones",
       "conflictsWithBase": "Conflictos con {{base}}",
       "conflicts": "Conflictos de merge",
-      "conflictFiles_many": "{{count}} archivos",
       "conflictFiles_one": "{{count}} archivo",
       "conflictFiles_other": "{{count}} archivos",
       "conflictsChecking": "Comprobando conflictos",
       "noConflictsWithBase": "Sin conflictos con {{base}}",
-      "noConflicts": "Sin conflictos"
+      "noConflicts": "Sin conflictos",
+      "checksFailing_many": "{{count}} checks fallidos",
+      "checksRunning_many": "{{count}} checks en ejecución",
+      "checksPassed_many": "{{count}} checks aprobados",
+      "fromBots_many": "{{count}} de bots",
+      "unresolvedThreads_many": "{{count}} hilos sin resolver",
+      "approvals_many": "{{count}} aprobaciones",
+      "conflictFiles_many": "{{count}} archivos"
     },
     "checkStatus": {
       "cancelled": "Cancelado"
@@ -3393,18 +3393,18 @@
     },
     "agentChildRow": {
       "agent": "Agente",
-      "days_many": "{{count}} d",
       "days_one": "{{count}} d",
       "days_other": "{{count}} d",
       "ended": "Finalizado",
-      "hours_many": "{{count}} h",
       "hours_one": "{{count}} h",
       "hours_other": "{{count}} h",
-      "minutes_many": "{{count}} min",
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
       "noRecentUpdate": "Sin actualizaciones recientes",
-      "noUpdate": "Sin actualizaciones desde hace {{value0}}"
+      "noUpdate": "Sin actualizaciones desde hace {{value0}}",
+      "days_many": "{{count}} d",
+      "hours_many": "{{count}} h",
+      "minutes_many": "{{count}} min"
     },
     "agentMessageAttribution": {
       "unnamedSender": "un agente",
@@ -3424,20 +3424,15 @@
     "backgroundTask": {
       "agent": "Agente en segundo plano",
       "command": "Comando en segundo plano",
-      "countAgents_many": "{{count}} agentes",
       "countAgents_one": "{{count}} agente",
       "countAgents_other": "{{count}} agentes",
-      "countMonitors_many": "{{count}} monitores",
       "countMonitors_one": "{{count}} monitor",
       "countMonitors_other": "{{count}} monitores",
       "countShellCommandOne": "1 comando de shell",
-      "countShell_many": "{{count}} shells",
       "countShell_one": "{{count}} shell",
       "countShell_other": "{{count}} shells",
-      "countTasks_many": "{{count}} tareas",
       "countTasks_one": "{{count}} tarea",
       "countTasks_other": "{{count}} tareas",
-      "countWorkflows_many": "{{count}} flujos de trabajo",
       "countWorkflows_one": "{{count}} flujo de trabajo",
       "countWorkflows_other": "{{count}} flujos de trabajo",
       "detailsUnavailable": "Los detalles de la tarea no están disponibles para esta sesión.",
@@ -3447,7 +3442,6 @@
       "groupShell": "Shell",
       "groupTasks": "Tareas",
       "groupWorkflows": "Flujos de trabajo",
-      "headerTotalCount_many": "{{count}} tareas en segundo plano",
       "headerTotalCount_one": "{{count}} tarea en segundo plano",
       "headerTotalCount_other": "{{count}} tareas en segundo plano",
       "monitor": "Monitor en segundo plano",
@@ -3455,38 +3449,44 @@
       "reasonBlocked": "con error",
       "reasonWaiting": "aprobación pendiente",
       "stateBlocked": "bloqueado",
-      "stateBlockedCount_many": "{{value0}} en estado bloqueado",
       "stateBlockedCount_one": "{{value0}} en estado bloqueado",
       "stateBlockedCount_other": "{{value0}} en estado bloqueado",
       "stateDone": "terminado",
-      "stateDoneCount_many": "{{value0}} en estado terminado",
       "stateDoneCount_one": "{{value0}} en estado terminado",
       "stateDoneCount_other": "{{value0}} en estado terminado",
       "stateIdle": "detenido",
-      "stateIdleCount_many": "{{value0}} en estado detenido",
       "stateIdleCount_one": "{{value0}} en estado detenido",
       "stateIdleCount_other": "{{value0}} en estado detenido",
       "stateMonitoring": "supervisando",
-      "stateMonitoringCount_many": "{{value0}} supervisando",
       "stateMonitoringCount_one": "{{value0}} supervisando",
       "stateMonitoringCount_other": "{{value0}} supervisando",
       "stateUnverifiable": "estado no disponible",
-      "stateUnverifiableCount_many": "{{value0}} con estado no disponible",
       "stateUnverifiableCount_one": "{{value0}} con estado no disponible",
       "stateUnverifiableCount_other": "{{value0}} con estado no disponible",
       "stateWaiting": "esperando",
-      "stateWaitingCount_many": "{{value0}} esperando",
       "stateWaitingCount_one": "{{value0}} esperando",
       "stateWaitingCount_other": "{{value0}} esperando",
       "stateWorking": "trabajando",
-      "stateWorkingCount_many": "{{value0}} trabajando",
       "stateWorkingCount_one": "{{value0}} trabajando",
       "stateWorkingCount_other": "{{value0}} trabajando",
       "stop": "Detener",
       "stopAll": "Detener tareas en segundo plano",
       "stopTask": "Detener {{value0}}",
       "task": "Tarea en segundo plano",
-      "workflow": "Flujo de trabajo en segundo plano"
+      "workflow": "Flujo de trabajo en segundo plano",
+      "countAgents_many": "{{count}} agentes",
+      "countMonitors_many": "{{count}} monitores",
+      "countShell_many": "{{count}} shells",
+      "countTasks_many": "{{count}} tareas",
+      "countWorkflows_many": "{{count}} flujos de trabajo",
+      "headerTotalCount_many": "{{count}} tareas en segundo plano",
+      "stateBlockedCount_many": "{{value0}} en estado bloqueado",
+      "stateDoneCount_many": "{{value0}} en estado terminado",
+      "stateIdleCount_many": "{{value0}} en estado detenido",
+      "stateMonitoringCount_many": "{{value0}} supervisando",
+      "stateUnverifiableCount_many": "{{value0}} con estado no disponible",
+      "stateWaitingCount_many": "{{value0}} esperando",
+      "stateWorkingCount_many": "{{value0}} trabajando"
     },
     "browserTabActionSheet": {
       "hardReload": "Forzar recarga"
@@ -3495,12 +3495,12 @@
       "closeOtherTabs": "Cerrar las otras pestañas"
     },
     "bulkTabClose": {
-      "titleOthers_many": "¿Cerrar las otras {{count}} pestañas?",
       "titleOthers_one": "¿Cerrar la otra pestaña ({{count}})?",
       "titleOthers_other": "¿Cerrar las otras {{count}} pestañas?",
-      "confirm_many": "Cerrar {{count}} pestañas",
       "confirm_one": "Cerrar {{count}} pestaña",
-      "confirm_other": "Cerrar {{count}} pestañas"
+      "confirm_other": "Cerrar {{count}} pestañas",
+      "titleOthers_many": "¿Cerrar las otras {{count}} pestañas?",
+      "confirm_many": "Cerrar {{count}} pestañas"
     },
     "commandDock": {
       "liveInputHint": "El texto que escribes se envía directamente a la terminal activa.",
@@ -3540,13 +3540,13 @@
       "branch": "Rama",
       "staged": "En el área de preparación",
       "unstaged": "Fuera del área de preparación",
-      "commitFiles_many": "{{count}} archivos",
       "commitFiles_one": "{{count}} archivo",
       "commitFiles_other": "{{count}} archivos",
-      "uncommittedFiles_many": "{{count}} sin confirmar",
       "uncommittedFiles_one": "{{count}} sin confirmar",
       "uncommittedFiles_other": "{{count}} sin confirmar",
-      "viewedOfCount": "{{viewedCount}} de {{count}} vistos"
+      "viewedOfCount": "{{viewedCount}} de {{count}} vistos",
+      "commitFiles_many": "{{count}} archivos",
+      "uncommittedFiles_many": "{{count}} sin confirmar"
     },
     "failure": {
       "accountSwitchInProgress": "La configuración de {{agent}} está cambiando en este host. Vuelva a intentarlo cuando termine.",
@@ -3697,12 +3697,12 @@
       "imageLabel": "Imagen de {{title}}",
       "noReviewNotes": "Sin notas de revisión",
       "previewLabel": "Vista previa de {{title}}",
-      "reviewNotes_many": "{{count}} notas de revisión",
       "reviewNotes_one": "{{count}} nota de revisión",
       "reviewNotes_other": "{{count}} notas de revisión",
       "send": "Enviar",
       "sendReviewNotes": "Enviar notas de revisión a la IA",
-      "loading": "Cargando archivo…"
+      "loading": "Cargando archivo…",
+      "reviewNotes_many": "{{count}} notas de revisión"
     },
     "floatingWorkspace": {
       "title": "Espacio de trabajo flotante"
@@ -3800,7 +3800,6 @@
       "showMoreHint": "Muestra el mensaje completo"
     },
     "queuedMessageCardRow": {
-      "images_many": "{{count}} imágenes",
       "images_one": "{{count}} imagen",
       "images_other": "{{count}} imágenes",
       "moreActions": "Más acciones",
@@ -3809,7 +3808,8 @@
       "steerHint": "Enviar sin interrumpir al modelo",
       "interrupt": "Interrumpir y enviar",
       "interruptHint": "Detener el turno actual del agente y enviar este mensaje ahora",
-      "sendNow": "Enviar ahora"
+      "sendNow": "Enviar ahora",
+      "images_many": "{{count}} imágenes"
     },
     "queuedMessageComposer": {
       "commandsNotAllowed": "No se pueden guardar comandos en un mensaje en cola.",
@@ -4257,7 +4257,6 @@
       "working": "En curso",
       "everythingElse": "Todo lo demás",
       "closeTab": "Cerrar {{title}}",
-      "panes_many": "{{count}} paneles",
       "panes_one": "{{count}} panel",
       "panes_other": "{{count}} paneles",
       "stopTitle": "¿Detener y cerrar?",
@@ -4265,12 +4264,13 @@
       "stopWorking": "{{title}} sigue trabajando. Al cerrar la pestaña, se detiene.",
       "stopConfirm": "Detener y cerrar",
       "olderCount": "Anteriores: {{count}}",
-      "closeFinished_many": "Cerrar {{count}} pestañas terminadas",
       "closeFinished_one": "Cerrar {{count}} pestaña terminada",
       "closeFinished_other": "Cerrar {{count}} pestañas terminadas",
-      "closeFinishedTitle_many": "¿Cerrar {{count}} pestañas terminadas?",
       "closeFinishedTitle_one": "¿Cerrar {{count}} pestaña terminada?",
-      "closeFinishedTitle_other": "¿Cerrar {{count}} pestañas terminadas?"
+      "closeFinishedTitle_other": "¿Cerrar {{count}} pestañas terminadas?",
+      "panes_many": "{{count}} paneles",
+      "closeFinished_many": "Cerrar {{count}} pestañas terminadas",
+      "closeFinishedTitle_many": "¿Cerrar {{count}} pestañas terminadas?"
     },
     "tabRows": {
       "asks": "Pregunta",
@@ -4286,9 +4286,9 @@
       "tabCount": "Pestañas: {{count}}",
       "actionsHint": "Muestra las acciones de esta pestaña",
       "hint": "Muestra todas las pestañas",
-      "needYou_many": "{{count}} te necesitan",
       "needYou_one": "{{count}} te necesita",
-      "needYou_other": "{{count}} te necesitan"
+      "needYou_other": "{{count}} te necesitan",
+      "needYou_many": "{{count}} te necesitan"
     },
     "contentState": {
       "connectingTo": "Conectando con {{host}}…",
@@ -4375,19 +4375,19 @@
       "checkUpdates": "Buscar actualizaciones",
       "checkUpdatesStatus": "Buscar actualizaciones, {{status}}",
       "checking": "Comprobando…",
-      "lastCheckedDays_many": "Última comprobación: hace {{count}} d",
       "lastCheckedDays_one": "Última comprobación: hace {{count}} d",
       "lastCheckedDays_other": "Última comprobación: hace {{count}} d",
-      "lastCheckedHours_many": "Última comprobación: hace {{count}} h",
       "lastCheckedHours_one": "Última comprobación: hace {{count}} h",
       "lastCheckedHours_other": "Última comprobación: hace {{count}} h",
       "lastCheckedJustNow": "Última comprobación: ahora mismo",
-      "lastCheckedMinutes_many": "Última comprobación: hace {{count}} min",
       "lastCheckedMinutes_one": "Última comprobación: hace {{count}} min",
       "lastCheckedMinutes_other": "Última comprobación: hace {{count}} min",
       "neverChecked": "Nunca",
       "upToDate": "Actualizado",
-      "updateToVersion": "Actualizar a Orca {{version}}"
+      "updateToVersion": "Actualizar a Orca {{version}}",
+      "lastCheckedDays_many": "Última comprobación: hace {{count}} d",
+      "lastCheckedHours_many": "Última comprobación: hace {{count}} h",
+      "lastCheckedMinutes_many": "Última comprobación: hace {{count}} min"
     },
     "appearance": {
       "language": {
@@ -4506,13 +4506,13 @@
       "title": "Notificaciones"
     },
     "pendingCredentialCleanupCard": {
-      "cleanupUnconfirmed_many": "No se pudo confirmar la eliminación de {{count}} credenciales en este dispositivo.",
       "cleanupUnconfirmed_one": "No se pudo confirmar la eliminación de {{count}} credencial en este dispositivo.",
       "cleanupUnconfirmed_other": "No se pudo confirmar la eliminación de {{count}} credenciales en este dispositivo.",
       "retryCleanup": "Reintentar la eliminación de credenciales de emparejamiento",
       "retryFailed": "Aún no se ha podido confirmar la eliminación. Vuelve a intentarlo más tarde.",
       "statusCheckFailed": "No se pudo comprobar el estado de la eliminación en este dispositivo. Vuelve a intentarlo para asegurarte.",
-      "title": "Eliminación de credenciales de emparejamiento"
+      "title": "Eliminación de credenciales de emparejamiento",
+      "cleanupUnconfirmed_many": "No se pudo confirmar la eliminación de {{count}} credenciales en este dispositivo."
     },
     "uiLanguageSettingsSection": {
       "pseudoLanguage": "Seudoidioma (en-XA)"
@@ -4605,11 +4605,9 @@
       "forcePushing": "Force push en curso.",
       "linkedReviewUnavailable": "La rama de la revisión vinculada no está disponible.",
       "publishToOrigin": "Publica esta rama en origin.",
-      "pullCommits_many": "Haz pull de {{count}} commits.",
       "pullCommits_one": "Haz pull de {{count}} commit.",
       "pullCommits_other": "Haz pull de {{count}} commits.",
       "pushAndCreatePr": "Push y crear PR",
-      "pushCommits_many": "Haz push de {{count}} commits.",
       "pushCommits_one": "Haz push de {{count}} commit.",
       "pushCommits_other": "Haz push de {{count}} commits.",
       "pushLinkedReview": "Haz push de las actualizaciones a la rama de la revisión vinculada.",
@@ -4622,7 +4620,9 @@
       "syncCounts": "Haz pull de {{behind}} y push de {{ahead}}.",
       "upToDate": "No hay nada para hacer commit. La rama está actualizada.",
       "openCommits": "Abrir commits",
-      "waitForRemoteOperation": "Vuelve a intentarlo cuando termine la operación remota."
+      "waitForRemoteOperation": "Vuelve a intentarlo cuando termine la operación remota.",
+      "pullCommits_many": "Haz pull de {{count}} commits.",
+      "pushCommits_many": "Haz push de {{count}} commits."
     },
     "branchBaseRef": {
       "resolveFailed": "No se pudo determinar la base de la rama"
@@ -4707,31 +4707,31 @@
       "statusUnavailable": "Estado de revisión no disponible"
     },
     "dropdownCounts": {
-      "fastForwardCount_many": "Hacer fast-forward de {{count}} commits",
       "fastForwardCount_one": "Hacer fast-forward de {{count}} commit",
       "fastForwardCount_other": "Hacer fast-forward de {{count}} commits",
-      "pullCount_many": "Hacer pull de {{count}} commits",
       "pullCount_one": "Hacer pull de {{count}} commit",
       "pullCount_other": "Hacer pull de {{count}} commits",
-      "pushCount_many": "Hacer push de {{count}} commits",
       "pushCount_one": "Hacer push de {{count}} commit",
       "pushCount_other": "Hacer push de {{count}} commits",
       "remoteBranchFallback": "la rama remota",
       "syncCounts": "Pull de {{behind}}, push de {{ahead}}",
       "titleForcePushOlderCopiesBranch": "El remoto solo tiene copias antiguas de commits locales. Haz force push con lease de esta rama para actualizar {{upstreamName}}.",
-      "titleForcePushOlderCopiesCount_many": "El remoto solo tiene copias antiguas de commits locales. Haz force push con lease de {{count}} commits de la rama para actualizar {{upstreamName}}.",
       "titleForcePushOlderCopiesCount_one": "El remoto solo tiene copias antiguas de commits locales. Haz force push con lease de {{count}} commit de la rama para actualizar {{upstreamName}}.",
       "titleForcePushOlderCopiesCount_other": "El remoto solo tiene copias antiguas de commits locales. Haz force push con lease de {{count}} commits de la rama para actualizar {{upstreamName}}.",
-      "titleManualForcePushReplaceRemote_many": "Haz force push con lease de {{count}} commits locales para actualizar {{upstreamName}} y reemplazar los commits que solo están en el remoto.",
       "titleManualForcePushReplaceRemote_one": "Haz force push con lease de {{count}} commit local para actualizar {{upstreamName}} y reemplazar los commits que solo están en el remoto.",
       "titleManualForcePushReplaceRemote_other": "Haz force push con lease de {{count}} commits locales para actualizar {{upstreamName}} y reemplazar los commits que solo están en el remoto.",
-      "titleManualForcePush_many": "Haz force push con lease de {{count}} commits locales para actualizar {{upstreamName}}.",
       "titleManualForcePush_one": "Haz force push con lease de {{count}} commit local para actualizar {{upstreamName}}.",
       "titleManualForcePush_other": "Haz force push con lease de {{count}} commits locales para actualizar {{upstreamName}}.",
       "titleUnpublishedForcePushBranch": "Haz force push con lease de esta rama y configura un upstream si es necesario.",
-      "titleUnpublishedForcePushCount_many": "Haz force push con lease de {{count}} commits de la rama y configura un upstream si es necesario.",
       "titleUnpublishedForcePushCount_one": "Haz force push con lease de {{count}} commit de la rama y configura un upstream si es necesario.",
-      "titleUnpublishedForcePushCount_other": "Haz force push con lease de {{count}} commits de la rama y configura un upstream si es necesario."
+      "titleUnpublishedForcePushCount_other": "Haz force push con lease de {{count}} commits de la rama y configura un upstream si es necesario.",
+      "fastForwardCount_many": "Hacer fast-forward de {{count}} commits",
+      "pullCount_many": "Hacer pull de {{count}} commits",
+      "pushCount_many": "Hacer push de {{count}} commits",
+      "titleForcePushOlderCopiesCount_many": "El remoto solo tiene copias antiguas de commits locales. Haz force push con lease de {{count}} commits de la rama para actualizar {{upstreamName}}.",
+      "titleManualForcePushReplaceRemote_many": "Haz force push con lease de {{count}} commits locales para actualizar {{upstreamName}} y reemplazar los commits que solo están en el remoto.",
+      "titleManualForcePush_many": "Haz force push con lease de {{count}} commits locales para actualizar {{upstreamName}}.",
+      "titleUnpublishedForcePushCount_many": "Haz force push con lease de {{count}} commits de la rama y configura un upstream si es necesario."
     },
     "fileRows": {
       "addedByThem": "Agregado por ellos",
@@ -4753,24 +4753,24 @@
       "unstageFile": "Quitar {{path}} del stage"
     },
     "gitHistory": {
-      "days_many": "{{count}} d",
       "days_one": "{{count}} d",
       "days_other": "{{count}} d",
-      "hours_many": "{{count}} h",
       "hours_one": "{{count}} h",
       "hours_other": "{{count}} h",
       "justNow": "ahora mismo",
       "loadFailed": "No se pudo cargar el historial de commits",
-      "minutes_many": "{{count}} min",
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
-      "months_many": "{{count}} meses",
       "months_one": "{{count}} mes",
       "months_other": "{{count}} meses",
       "noCommitMessage": "(sin mensaje de commit)",
-      "years_many": "{{count}} años",
       "years_one": "{{count}} año",
-      "years_other": "{{count}} años"
+      "years_other": "{{count}} años",
+      "days_many": "{{count}} d",
+      "hours_many": "{{count}} h",
+      "minutes_many": "{{count}} min",
+      "months_many": "{{count}} meses",
+      "years_many": "{{count}} años"
     },
     "gitHistoryList": {
       "loadFailed": "No se pudo cargar el historial",
@@ -4905,19 +4905,19 @@
       "forcePush": "Force Push",
       "forcePushFromDesktop": "Haz force push de la rama de esta pull request desde el escritorio",
       "publishBranch": "Publicar rama",
-      "commitFiles_many": "Hacer commit de {{count}} archivos",
       "commitFiles_one": "Hacer commit de {{count}} archivo",
       "commitFiles_other": "Hacer commit de {{count}} archivos",
-      "pushCommits_many": "Hacer push de {{count}} commits",
       "pushCommits_one": "Hacer push de {{count}} commit",
       "pushCommits_other": "Hacer push de {{count}} commits",
-      "pullCommits_many": "Hacer pull de {{count}} commits",
       "pullCommits_one": "Hacer pull de {{count}} commit",
       "pullCommits_other": "Hacer pull de {{count}} commits",
       "stageAll": "Agregar todo al stage",
       "pull": "Pull",
       "push": "Push",
-      "sync": "Sincronizar"
+      "sync": "Sincronizar",
+      "commitFiles_many": "Hacer commit de {{count}} archivos",
+      "pushCommits_many": "Hacer push de {{count}} commits",
+      "pullCommits_many": "Hacer pull de {{count}} commits"
     },
     "remoteDropdown": {
       "branchAlreadyPublished": "La rama ya está publicada",
@@ -5102,16 +5102,15 @@
       "status": "Estado",
       "onOrigin": "En origin",
       "notPushed": "Sin push",
-      "files_many": "{{count}} archivos",
       "files_one": "{{count}} archivo",
       "files_other": "{{count}} archivos",
       "filesHeader": "Archivos",
-      "authorWithCoAuthors": "{{author}}, con {{coAuthors}}"
+      "authorWithCoAuthors": "{{author}}, con {{coAuthors}}",
+      "files_many": "{{count}} archivos"
     },
     "commits": {
       "branchedFrom": "Creada desde {{baseRef}}",
       "baseUpToDate": "Actualizado",
-      "baseNewer_many": "{{count}} commits más recientes",
       "baseNewer_one": "1 commit más reciente",
       "baseNewer_other": "{{count}} commits más recientes",
       "updateBranch": "Actualizar rama",
@@ -5119,7 +5118,8 @@
       "title": "Commits",
       "loadMoreFailed": "Reintentar carga de commits",
       "notPushed": "Sin push {{count}}",
-      "onOrigin": "En origin {{count}}"
+      "onOrigin": "En origin {{count}}",
+      "baseNewer_many": "{{count}} commits más recientes"
     },
     "nextStep": {
       "willMergeWhenReady": "Merge automático pendiente",
@@ -5131,18 +5131,18 @@
       "resolveWithAgent": "Resolver con {{agent}}",
       "fixWithAgent": "Corregir con {{agent}}",
       "cantMergeYet": "Aún no se puede hacer merge:",
-      "checksFailing_many": "{{count}} checks fallidos",
       "checksFailing_one": "{{count}} check fallido",
       "checksFailing_other": "{{count}} checks fallidos",
       "mergeWhenReady": "Hacer merge cuando sea posible",
       "pushAndCreateReview": "Push y crear {{review}}",
       "createReview": "Crear {{review}}",
       "merge": "Merge",
-      "checksRunning_many": "{{count}} checks aún en ejecución",
       "checksRunning_one": "{{count}} check aún en ejecución",
       "checksRunning_other": "{{count}} checks aún en ejecución",
       "waitingOnReviewer": "Esperando la revisión de {{login}}",
-      "waitingOnReview": "Esperando revisión"
+      "waitingOnReview": "Esperando revisión",
+      "checksFailing_many": "{{count}} checks fallidos",
+      "checksRunning_many": "{{count}} checks aún en ejecución"
     },
     "prCreateDraft": {
       "generateFailed": "No se pudo escribir una descripción"
@@ -5156,12 +5156,12 @@
       "behind": "{{count}} por detrás",
       "upToDate": "Actualizado",
       "switchBranch": "Cambiar de rama desde {{branch}}",
-      "commits_many": "{{count}} commits",
       "commits_one": "{{count}} commit",
       "commits_other": "{{count}} commits",
       "conflictsMayRemain": "No se muestran todos los archivos, así que puede que queden conflictos. Compruébalo en tu equipo.",
       "pausedToResolve": "{{operation}} · {{count}} por resolver",
-      "continueOnComputerShort": "Continúa en tu equipo para terminar."
+      "continueOnComputerShort": "Continúa en tu equipo para terminar.",
+      "commits_many": "{{count}} commits"
     },
     "fileList": {
       "stageAll": "Agregar todo al stage",
@@ -5254,7 +5254,6 @@
     },
     "detailCommentRenderers": {
       "commentPlaceholder": "Agregar un comentario",
-      "comments_many": "{{count}} comentarios",
       "comments_one": "{{count}} comentario",
       "comments_other": "{{count}} comentarios",
       "reopenThread": "Reabrir hilo",
@@ -5263,7 +5262,8 @@
       "resolvedCommentBy": "Comentario de {{author}} resuelto",
       "resolvedThreadBy": "Hilo de {{author}} resuelto",
       "sendComment": "Enviar comentario",
-      "show": "Mostrar"
+      "show": "Mostrar",
+      "comments_many": "{{count}} comentarios"
     },
     "filterPickers": {
       "allTeams": "Todos los equipos",
@@ -5273,9 +5273,9 @@
       "loadingStates": "Cargando estados…",
       "noStates": "No hay estados disponibles",
       "switchWorkspaceFailed": "No se pudo cambiar de espacio de trabajo",
-      "teams_many": "{{count}} equipos",
       "teams_one": "{{count}} equipo",
-      "teams_other": "{{count}} equipos"
+      "teams_other": "{{count}} equipos",
+      "teams_many": "{{count}} equipos"
     },
     "githubProjectList": {
       "browseProjects": "Explorar proyectos",
@@ -5284,14 +5284,14 @@
       "issueSubtitle": "Issue · {{repository}}{{number}}",
       "itemSubtitle": "Elemento del proyecto · {{repository}}{{number}}",
       "items": "Elementos",
-      "moreFields_many": "+{{count}} campos",
       "moreFields_one": "+{{count}} campo",
       "moreFields_other": "+{{count}} campos",
       "loading": "Cargando proyecto…",
       "noMatches": "Ningún elemento del proyecto coincide.",
       "noItems": "No hay elementos en el proyecto",
       "pullRequestSubtitle": "Pull request · {{repository}}{{number}}",
-      "linkedPullRequestsOverflow": "+{{count}} más"
+      "linkedPullRequestsOverflow": "+{{count}} más",
+      "moreFields_many": "+{{count}} campos"
     },
     "githubProjectPickers": {
       "add": "Agregar",
@@ -5465,13 +5465,11 @@
       "currentlyAscending": "Ascendente · toca para cambiar a descendente",
       "currentlyDescending": "Descendente · toca para cambiar a ascendente",
       "fields": "Campos",
-      "repos_many": "{{count}} repositorios",
       "repos_one": "{{count}} repositorio",
       "repos_other": "{{count}} repositorios",
       "selectTarget": "Seleccionar destino",
       "selectedFields": "{{selected}}/{{total}} campos",
       "sortAscending": "Ordenar de forma ascendente",
-      "sources_many": "{{count}} orígenes",
       "sources_one": "{{count}} origen",
       "sources_other": "{{count}} orígenes",
       "unsupportedLayout": "Diseño no compatible en móviles",
@@ -5480,7 +5478,9 @@
       "usesFieldDescending": "Usa {{field}} en orden descendente",
       "usesGitHubRankOrder": "Usa el orden de clasificación de GitHub",
       "viewNumber": "Vista #{{number}}",
-      "viewOrder": "Orden de la vista"
+      "viewOrder": "Orden de la vista",
+      "repos_many": "{{count}} repositorios",
+      "sources_many": "{{count}} orígenes"
     },
     "prFileDiff": {
       "commentOnLine": "Comentar en la línea {{line}}",
@@ -5489,7 +5489,6 @@
       "showingDiffLines": "Se muestran las primeras {{limit}} de {{total}} líneas del diff."
     },
     "projectComments": {
-      "comments_many": "{{count}} comentarios",
       "comments_one": "{{count}} comentario",
       "comments_other": "{{count}} comentarios",
       "discussion": "Conversación",
@@ -5500,7 +5499,8 @@
       "resolveThread": "Resolver hilo",
       "resolvedCommentBy": "Comentario de {{author}} resuelto",
       "resolvedThreadBy": "Hilo de {{author}} resuelto",
-      "show": "Mostrar"
+      "show": "Mostrar",
+      "comments_many": "{{count}} comentarios"
     },
     "projectDetailDrawer": {
       "addRepositoryFromDesktop": "{{repository}} no se ha añadido a Orca. Añade este repositorio desde la aplicación de escritorio y luego actualiza Tareas en el móvil.",
@@ -5591,10 +5591,10 @@
       "openState": "Abierto",
       "projects": "Proyectos",
       "pullRequests": "PRs",
-      "teams_many": "{{count}} equipos",
       "teams_one": "{{count}} equipo",
       "teams_other": "{{count}} equipos",
-      "workspace": "Espacio de trabajo"
+      "workspace": "Espacio de trabajo",
+      "teams_many": "{{count}} equipos"
     },
     "reviewerLinear": {
       "issues": "Issues",
@@ -5699,7 +5699,6 @@
     "workspaceTrustDrawers": {
       "creating": "Creando…",
       "directoriesLabel": "Directorios",
-      "directories_many": "{{count}} directorios",
       "directories_one": "{{count}} directorio",
       "directories_other": "{{count}} directorios",
       "editSparsePreset": "Editar preajuste de checkout disperso",
@@ -5709,7 +5708,8 @@
       "setupSubtitle": "{{name}} requiere que decidas si ejecutar la configuración antes de crear este espacio de trabajo.",
       "setupTitle": "¿Ejecutar script de configuración?",
       "skipSetupAndCreate": "Crear sin configuración",
-      "trustFailed": "No se pudo marcar el script de configuración como de confianza."
+      "trustFailed": "No se pudo marcar el script de configuración como de confianza.",
+      "directories_many": "{{count}} directorios"
     },
     "worktreeCreateRetry": {
       "createFailed": "No se pudo crear el espacio de trabajo",
@@ -5832,19 +5832,16 @@
   "worktree": {
     "agentRowDisplay": {
       "blocked": "Bloqueado",
-      "days_many": "{{count}} d",
       "days_one": "{{count}} d",
       "days_other": "{{count}} d",
       "done": "Hecho",
       "permission": "Requiere atención",
       "failed": "Fallido",
-      "hours_many": "{{count}} h",
       "hours_one": "{{count}} h",
       "hours_other": "{{count}} h",
       "idle": "Inactivo",
       "interrupted": "Interrumpido",
       "justNow": "ahora mismo",
-      "minutes_many": "{{count}} min",
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
       "monitoring": "Supervisando tareas en segundo plano",
@@ -5852,7 +5849,10 @@
       "unconfirmed": "No se pudo confirmar",
       "unverifiable": "Sin actualizaciones recientes",
       "waiting": "Esperando entrada",
-      "working": "Trabajando"
+      "working": "Trabajando",
+      "days_many": "{{count}} d",
+      "hours_many": "{{count}} h",
+      "minutes_many": "{{count}} min"
     },
     "hostWorkspaceListStates": {
       "checkHost": "Comprueba que tu equipo no esté en reposo y que Orca esté en ejecución.",
@@ -6008,10 +6008,8 @@
       "advanced": "Avanzado",
       "none": "Ninguno",
       "catchUpNever": "Nunca",
-      "catchUpHours_many": "Hasta {{count}} horas después",
       "catchUpHours_one": "Hasta {{count}} hora después",
       "catchUpHours_other": "Hasta {{count}} horas después",
-      "catchUpMinutes_many": "Hasta {{count}} minutos después",
       "catchUpMinutes_one": "Hasta {{count}} minuto después",
       "catchUpMinutes_other": "Hasta {{count}} minutos después",
       "timeoutMinutes": "{{count}} min",
@@ -6045,7 +6043,9 @@
       "done": "Listo",
       "noMatchingRuns": "No hay ejecuciones coincidentes",
       "needsNewerOrca": "Necesario para ejecutar automatizaciones aquí",
-      "agentVerificationNeedsNewerOrca": "Comprobar los agentes de este proyecto requiere una versión más reciente."
+      "agentVerificationNeedsNewerOrca": "Comprobar los agentes de este proyecto requiere una versión más reciente.",
+      "catchUpHours_many": "Hasta {{count}} horas después",
+      "catchUpMinutes_many": "Hasta {{count}} minutos después"
     },
     "orphanIssues": {
       "hostReselection": "Edita esta automatización y vuelve a seleccionar su host antes de ejecutarla.",
@@ -6374,7 +6374,6 @@
       "offlineTitle": "{{desktop}} está sin conexión",
       "offlineMessage": "Vuelve a conectarlo para abrir este agente.",
       "actions": "Acciones para {{title}}",
-      "workers_many": "{{count}} workers",
       "workers_one": "{{count}} worker",
       "workers_other": "{{count}} workers",
       "noMatches": "Ningún agente coincide con «{{query}}»",
@@ -6386,7 +6385,8 @@
       "pairComputer": "Empareja un equipo para ver aquí sus agentes.",
       "noComputerTitle": "Ningún equipo conectado",
       "noComputerBody": "Los agentes aparecen aquí cuando se conecta un equipo.",
-      "loading": "Cargando agentes…"
+      "loading": "Cargando agentes…",
+      "workers_many": "{{count}} workers"
     },
     "actions": {
       "offlineHint": "Su escritorio está sin conexión.",
@@ -6537,7 +6537,6 @@
       "you": "Tú",
       "owner": "Propietario",
       "soulAndMemory": "Alma y memoria",
-      "memoryFiles_many": "{{count}} archivos",
       "memoryFiles_one": "{{count}} archivo",
       "memoryFiles_other": "{{count}} archivos",
       "none": "Ninguna",
@@ -6559,6 +6558,7 @@
       "deleteDetailNoPath": "Su carpeta se queda en {{host}}, con su alma y su memoria.",
       "backToAgent": "Volver a Agente y modelo",
       "useChatDefaults": "Usar los valores predeterminados del chat",
+      "memoryFiles_many": "{{count}} archivos",
       "requests_many": "{{count}} solicitudes"
     },
     "newHomeChat": {
@@ -6687,30 +6687,30 @@
       "pickOne": "Elige un bot",
       "stopCouldNotBeConfirmed": "No se pudo confirmar la detención.",
       "notStarted": "Sin iniciar",
-      "workingCount_many": "{{count}} trabajando",
       "workingCount_one": "{{count}} trabajando",
       "workingCount_other": "{{count}} trabajando",
       "workingCount": "{{count}} trabajando",
-      "memberCount_many": "{{count}} bots",
       "memberCount_one": "{{count}} bot",
       "memberCount_other": "{{count}} bots",
       "memberCount": "{{count}} bots",
       "memberAgents_one": "{{count}} agente",
       "memberAgents_other": "{{count}} agentes",
-      "memberAgents_many": "{{count}} agentes",
-      "moreCount_many": "{{count}} más",
       "moreCount_one": "{{count}} más",
       "moreCount_other": "{{count}} más",
       "moreCount": "{{count}} más",
       "andNames": "{{names}} y {{last}}",
-      "membersHere_many": "{{names}} están aquí.",
       "membersHere_one": "{{names}} está aquí.",
       "membersHere_other": "{{names}} están aquí.",
       "membersHere": "{{names}} están aquí.",
       "starting": "Iniciando…",
       "peerReadReplyFrom": "{{reader}} leyó la respuesta de {{peer}}",
       "stopValue": "Detener {{value0}}",
-      "peerNeedsNewerOrca": "Para añadir sus bots a un grupo se necesita una versión más reciente."
+      "peerNeedsNewerOrca": "Para añadir sus bots a un grupo se necesita una versión más reciente.",
+      "workingCount_many": "{{count}} trabajando",
+      "memberCount_many": "{{count}} bots",
+      "memberAgents_many": "{{count}} agentes",
+      "moreCount_many": "{{count}} más",
+      "membersHere_many": "{{names}} están aquí."
     },
     "templates": {
       "title": "Plantillas de bots",
@@ -6756,17 +6756,13 @@
       "tidying": "Limpiando…",
       "now": "Limpiar ahora",
       "merged_one": "{{count}} línea repetida fusionada",
-      "merged_many": "{{count}} líneas repetidas fusionadas",
       "merged_other": "{{count}} líneas repetidas fusionadas",
       "replaced": "Marcado como reemplazado: {{fact}}",
       "filed_one": "{{count}} línea archivada en memory/{{topic}}.md",
-      "filed_many": "{{count}} líneas archivadas en memory/{{topic}}.md",
       "filed_other": "{{count}} líneas archivadas en memory/{{topic}}.md",
       "moved_one": "{{count}} línea antigua movida al archivo histórico",
-      "moved_many": "{{count}} líneas antiguas movidas al archivo histórico",
       "moved_other": "{{count}} líneas antiguas movidas al archivo histórico",
       "readChats_one": "{{count}} chat leído",
-      "readChats_many": "{{count}} chats leídos",
       "readChats_other": "{{count}} chats leídos",
       "took": "tardó {{value}} min",
       "learned": "Aprendido de los chats",
@@ -6777,7 +6773,11 @@
       "undoStale": "Desde entonces se ejecutó una limpieza más reciente. Revísala antes de deshacer.",
       "backToTidyUp": "Volver a Mantenimiento de la memoria",
       "footerShort": "Solo cambia los archivos de memoria. Usa tu plan del agente.",
-      "undoNoteShort": "Devuelve MEMORY.md a como estaba antes de esta limpieza."
+      "undoNoteShort": "Devuelve MEMORY.md a como estaba antes de esta limpieza.",
+      "merged_many": "{{count}} líneas repetidas fusionadas",
+      "filed_many": "{{count}} líneas archivadas en memory/{{topic}}.md",
+      "moved_many": "{{count}} líneas antiguas movidas al archivo histórico",
+      "readChats_many": "{{count}} chats leídos"
     },
     "items": {
       "chat": {
@@ -6834,7 +6834,6 @@
         "done": "Hecho",
         "canceled": "Cancelado"
       },
-      "needYouCount_many": "{{count}} elementos te necesitan",
       "needYouCount_one": "{{count}} elemento te necesita",
       "needYouCount_other": "{{count}} elementos te necesitan",
       "homeChat": "Home Chat",
@@ -6947,9 +6946,9 @@
       "pill": {
         "moveTo": "Mover a",
         "clear": "Borrar selección",
-        "moveCount_many": "Mover {{count}} elementos a",
         "moveCount_one": "Mover {{count}} elemento a",
-        "moveCount_other": "Mover {{count}} elementos a"
+        "moveCount_other": "Mover {{count}} elementos a",
+        "moveCount_many": "Mover {{count}} elementos a"
       },
       "menu": {
         "select": "Seleccionar",
@@ -6959,12 +6958,12 @@
         "cancelShort": "Cancelar"
       },
       "stale": {
-        "confirm_many": "¿Cancelar {{count}} elementos inactivos?",
         "confirm_one": "¿Cancelar {{count}} elemento inactivo?",
         "confirm_other": "¿Cancelar {{count}} elementos inactivos?",
         "confirmWhy": "Motivo enviado al bot: «{{reason}}». No se elimina nada.",
         "reason": "Sin actividad durante {{count}} días.",
-        "cancelAll": "Cancelar todos"
+        "cancelAll": "Cancelar todos",
+        "confirm_many": "¿Cancelar {{count}} elementos inactivos?"
       },
       "cancel": {
         "keep": "Mantener",
@@ -7023,15 +7022,16 @@
         "movedOne": "Se movió {{title}} a «{{status}}»",
         "movedMany": "Se movieron {{count}} elementos a «{{status}}»",
         "doneFailed": "No se pudo marcar como hecho: {{why}}",
-        "moveFailed_many": "No se pudieron mover {{count}} elementos: {{why}}",
         "moveFailed_one": "No se pudo mover: {{why}}",
         "moveFailed_other": "No se pudieron mover {{count}} elementos: {{why}}",
         "snoozeFailed": "No se pudo posponer: {{why}}",
         "unsnoozedOne": "Se canceló el aplazamiento de {{title}}",
         "snoozedOne": "Se pospuso {{title}} hasta {{when}}",
         "unsnoozedMany": "Se canceló el aplazamiento de {{count}} elementos",
-        "snoozedMany": "Se pospusieron {{count}} elementos hasta {{when}}"
-      }
+        "snoozedMany": "Se pospusieron {{count}} elementos hasta {{when}}",
+        "moveFailed_many": "No se pudieron mover {{count}} elementos: {{why}}"
+      },
+      "needYouCount_many": "{{count}} elementos te necesitan"
     },
     "needs": {
       "permission": "Se necesita permiso",
@@ -7297,8 +7297,8 @@
       },
       "copiedKey": "Clave copiada",
       "back": "Volver a Webhooks",
-      "hookCount_many": "{{count}} hooks",
-      "needsNewerOrca": "Los webhooks requieren una versión más reciente."
+      "needsNewerOrca": "Los webhooks requieren una versión más reciente.",
+      "hookCount_many": "{{count}} hooks"
     },
     "errors": {
       "generic": "Algo salió mal. Vuelve a intentarlo."
@@ -7555,8 +7555,8 @@
       "nudgeMany": "Encontramos {{count}} bots en {{app}}.",
       "more": "Más acciones",
       "makeNew": "Crear un bot nuevo en su lugar",
-      "folderItems_many": "{{count}} elementos",
-      "needsNewerOrca": "Importar bots requiere una versión más reciente."
+      "needsNewerOrca": "Importar bots requiere una versión más reciente.",
+      "folderItems_many": "{{count}} elementos"
     },
     "saveFailed": "No se pudo guardar",
     "sheet": {
@@ -7644,10 +7644,8 @@
       "kindAutomation": "Ejecución de automatización",
       "kindSide": "Chat secundario",
       "replyingState": "Respondiendo",
-      "showMoreWorkers_many": "Mostrar {{count}} workers más",
       "showMoreWorkers_one": "Mostrar {{count}} worker más",
       "showMoreWorkers_other": "Mostrar {{count}} workers más",
-      "moreMatches_many": "{{count}} coincidencias más. Escribe más letras del nombre para acotar la búsqueda.",
       "moreMatches_one": "{{count}} coincidencia más. Escribe más letras del nombre para acotar la búsqueda.",
       "moreMatches_other": "{{count}} coincidencias más. Escribe más letras del nombre para acotar la búsqueda.",
       "readFailedTitle": "No se pudieron cargar los chats",
@@ -7655,17 +7653,19 @@
       "needsYouCount": "Esperando tu respuesta: {{count}}",
       "open": "Abrir",
       "delete": "Eliminar chat",
-      "noMessages": "Aún no hay mensajes"
+      "noMessages": "Aún no hay mensajes",
+      "showMoreWorkers_many": "Mostrar {{count}} workers más",
+      "moreMatches_many": "{{count}} coincidencias más. Escribe más letras del nombre para acotar la búsqueda."
     },
     "panel": {
-      "needYou_many": "{{count}} te necesitan",
       "needYou_one": "{{count}} te necesita",
       "needYou_other": "{{count}} te necesitan",
       "working": "{{count}} trabajando",
       "itemsNeedYou": "Elementos, por atender: {{count}}",
       "chats": "Chats",
       "files": "Archivos",
-      "backTo": "Volver a {{name}}"
+      "backTo": "Volver a {{name}}",
+      "needYou_many": "{{count}} te necesitan"
     },
     "failures": {
       "itemsReadOnly": "Esta versión de Orca es anterior a la que modificó tus elementos por última vez. Actualiza Orca para editarlos.",
@@ -8279,7 +8279,6 @@
       "cancel": "Cancelar",
       "save": "Guardar",
       "fact": "Memoria",
-      "topicLines_many": "{{count}} líneas",
       "topicLines_one": "{{count}} línea",
       "topicLines_other": "{{count}} líneas",
       "topicFiles": "Archivos de tema",
@@ -8290,7 +8289,8 @@
       "edit": "Editar",
       "forget": "Olvidar",
       "tabFacts": "Lo que sabe",
-      "tabHistory": "Historial"
+      "tabHistory": "Historial",
+      "topicLines_many": "{{count}} líneas"
     },
     "homeFile": {
       "offline": "{{file}} se abrirá cuando {{host}} vuelva.",
@@ -8306,7 +8306,6 @@
       "changeDraft": "Cambia tu SOUL.md para que "
     },
     "skills": {
-      "count_many": "{{count}} habilidades",
       "count_one": "{{count}} habilidad",
       "count_other": "{{count}} habilidades",
       "none": "Aún no hay habilidades en este proyecto",
@@ -8326,7 +8325,8 @@
       "remoteShort": "En otro equipo",
       "missingShort": "Ya no está en Orca",
       "remove": "Quitar",
-      "removeProject": "Quitar {{project}}"
+      "removeProject": "Quitar {{project}}",
+      "count_many": "{{count}} habilidades"
     },
     "linear": {
       "whoCanAsk": {
@@ -8557,14 +8557,14 @@
       "updateToSee": "Actualiza Orca en {{host}} para ver sus bots.",
       "showMore": "Mostrar {{count}} más",
       "showMoreBots_one": "Mostrar {{count}} bot más",
-      "showMoreBots_many": "Mostrar {{count}} bots más",
-      "showMoreBots_other": "Mostrar {{count}} bots más"
+      "showMoreBots_other": "Mostrar {{count}} bots más",
+      "showMoreBots_many": "Mostrar {{count}} bots más"
     },
     "search": {
-      "pausedMatches_many": "{{count}} coincidencias en pausa",
       "pausedMatches_one": "{{count}} coincidencia en pausa",
       "pausedMatches_other": "{{count}} coincidencias en pausa",
-      "showPausedAction": "Mostrar bots en pausa"
+      "showPausedAction": "Mostrar bots en pausa",
+      "pausedMatches_many": "{{count}} coincidencias en pausa"
     },
     "section": {
       "title": "Bots",
@@ -8628,21 +8628,16 @@
     "workspacesAddedLater": "Espacios de trabajo añadidos más adelante",
     "appliesBusy_one": "Se aplica a las sesiones nuevas · {{count}} sesión ocupada",
     "appliesBusy_other": "Se aplica a las sesiones nuevas · {{count}} sesiones ocupadas",
-    "appliesBusy_many": "Se aplica a las sesiones nuevas · {{count}} sesiones ocupadas",
     "appliesWithBusy": "Se aplica a las sesiones nuevas · Ocupadas: {{count}}",
     "restartSkippedOnly_one": "No se pudo reiniciar {{count}} sesión (ocupada o cerrada)",
     "restartSkippedOnly_other": "No se pudieron reiniciar {{count}} sesiones (ocupadas o cerradas)",
-    "restartSkippedOnly_many": "No se pudieron reiniciar {{count}} sesiones (ocupadas o cerradas)",
     "restartNoneLeft": "Ninguna sesión necesitaba reiniciarse",
     "restartedWithSkipped_one": "Se reinició {{count}} sesión · omitidas: {{skipped}}",
     "restartedWithSkipped_other": "Se reiniciaron {{count}} sesiones · omitidas: {{skipped}}",
-    "restartedWithSkipped_many": "Se reiniciaron {{count}} sesiones · omitidas: {{skipped}}",
     "restarted_one": "Se reinició {{count}} sesión",
     "restarted_other": "Se reiniciaron {{count}} sesiones",
-    "restarted_many": "Se reiniciaron {{count}} sesiones",
     "workspacesCount_one": "{{count}} espacio de trabajo",
     "workspacesCount_other": "{{count}} espacios de trabajo",
-    "workspacesCount_many": "{{count}} espacios de trabajo",
     "headerEmpty": "Vacío",
     "addHeader": "Añadir encabezado",
     "addButton": "Añadir",
@@ -8720,7 +8715,12 @@
     "commandFailed": "Comando no encontrado",
     "cantReach": "No se puede conectar con {{host}}",
     "credentials": "Credenciales",
-    "unreadableCommand": "No se pueden abrir los valores de entorno guardados. Vuelve a introducirlos abajo."
+    "unreadableCommand": "No se pueden abrir los valores de entorno guardados. Vuelve a introducirlos abajo.",
+    "appliesBusy_many": "Se aplica a las sesiones nuevas · {{count}} sesiones ocupadas",
+    "restartSkippedOnly_many": "No se pudieron reiniciar {{count}} sesiones (ocupadas o cerradas)",
+    "restartedWithSkipped_many": "Se reiniciaron {{count}} sesiones · omitidas: {{skipped}}",
+    "restarted_many": "Se reiniciaron {{count}} sesiones",
+    "workspacesCount_many": "{{count}} espacios de trabajo"
   },
   "hostFolders": {
     "chooseFolderTitle": "Elegir una carpeta",
