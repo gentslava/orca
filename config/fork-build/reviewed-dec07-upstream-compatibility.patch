@@ -15886,6 +15886,54 @@ index 0000000000000000000000000000000000000000..c6b33d267f2067abd20cdbd3d2ad868f
 +  )
 +  return buildRuntimeClientSettingsPatch(store.getSettings(), updates, platform)
 +}
+diff --git a/src/main/workspaces/cleanup/workspace-cleanup-run-evaluation.ts b/src/main/workspaces/cleanup/workspace-cleanup-run-evaluation.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c673302c2e5223a5ca5a1fac09c8828e4a99139
+--- /dev/null
++++ b/src/main/workspaces/cleanup/workspace-cleanup-run-evaluation.ts
+@@ -0,0 +1,42 @@
++import { runWithGitCause } from '../../observability/git-operation-cause'
++import type { WorkspaceCleanupRules } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
++import type { BotAutomationIndex } from './workspace-cleanup-bot-automation-index'
++import type { WorkspaceCleanupGitEvidencePass } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
++import {
++  evaluateWorkspaceCleanupPass,
++  type DecidedCleanupWorkspace
++} from './workspace-cleanup-enabled-rules'
++
++export const RUNNER_GIT_CAUSE = {
++  family: 'cleanup',
++  reason: 'cleanup-runner',
++  cache: 'uncached'
++} as const
++
++type CleanupRunContext = Pick<
++  Parameters<typeof evaluateWorkspaceCleanupPass>[0],
++  'store' | 'runtime' | 'historyDirectory'
++>
++
++export function createWorkspaceCleanupRunEvaluator(
++  readContext: () => CleanupRunContext,
++  signal: AbortSignal
++) {
++  return (
++    globalRules: WorkspaceCleanupRules,
++    now: number,
++    readAutomationIndex?: () => BotAutomationIndex,
++    gitEvidenceReuse?: WorkspaceCleanupGitEvidencePass
++  ): Promise<DecidedCleanupWorkspace[]> =>
++    runWithGitCause(RUNNER_GIT_CAUSE, undefined, () =>
++      evaluateWorkspaceCleanupPass({
++        ...readContext(),
++        globalRules,
++        now,
++        reviewNow: () => Date.now(),
++        readAutomationIndex,
++        gitEvidenceReuse,
++        signal
++      })
++    )
++}
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-run-schedule.ts b/src/main/workspaces/cleanup/workspace-cleanup-run-schedule.ts
 index 2a7a0b6e7159b69e91983b98f55b4442f098aacf..1a41229faaa659e1ab51d537a7ec2777df20a83b 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-run-schedule.ts
@@ -15903,7 +15951,7 @@ index 2a7a0b6e7159b69e91983b98f55b4442f098aacf..1a41229faaa659e1ab51d537a7ec2777
 +  return delay
 +}
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-runner.ts b/src/main/workspaces/cleanup/workspace-cleanup-runner.ts
-index 03e630fbc61906e182e2a963ca13e488f3b597d9..d901c70d4ec78f447ca2b7293797f440ac04936b 100644
+index 03e630fbc61906e182e2a963ca13e488f3b597d9..bc726d56ac020e5ee8f7d22ad5168d6f65ccc1b5 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-runner.ts
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-runner.ts
 @@ -1,3 +1,4 @@
@@ -15924,16 +15972,47 @@ index 03e630fbc61906e182e2a963ca13e488f3b597d9..d901c70d4ec78f447ca2b7293797f440
    WorkspaceCleanupReport,
    WorkspaceCleanupRun,
    WorkspaceCleanupRunRow,
-@@ -51,7 +50,7 @@ import {
-   type WorkspaceCleanupGitEvidencePass
- } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
+@@ -32,31 +31,26 @@ import {
+   readWorkspaceCleanupRunHistory
+ } from './workspace-cleanup-run-history'
  import {
+-  evaluateWorkspaceCleanupPass,
+   hasNewCleanupEntry,
+   isWorkspaceCleanupRulesChangeEvent,
+   listEnabledWorkspaceCleanupRules,
+   partitionDecidedWorkspaceCleanups,
+-  shouldRecordWorkspaceCleanupRun,
+-  type DecidedCleanupWorkspace
++  shouldRecordWorkspaceCleanupRun
+ } from './workspace-cleanup-enabled-rules'
+-import {
+-  createPassBotAutomationIndex,
+-  type BotAutomationIndex
+-} from './workspace-cleanup-bot-automation-index'
++import { createPassBotAutomationIndex } from './workspace-cleanup-bot-automation-index'
+ import { ChatHistorySweepSchedule } from './chat-history/chat-history-sweep-schedule'
+ import { runWithGitCause } from '../../observability/git-operation-cause'
++import { WorkspaceCleanupGitEvidenceReuse } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
+ import {
+-  WorkspaceCleanupGitEvidenceReuse,
+-  type WorkspaceCleanupGitEvidencePass
+-} from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
+-import {
 -  deferStartupRun,
 +  readWorkspaceCleanupStartupDelay,
    reusesEvidence,
    ScheduledCleanupPacer
  } from './workspace-cleanup-run-schedule'
-@@ -70,7 +69,6 @@ export class WorkspaceCleanupRunner {
+ 
+-const RUNNER_GIT_CAUSE = { family: 'cleanup', reason: 'cleanup-runner', cache: 'uncached' } as const
++import {
++  createWorkspaceCleanupRunEvaluator,
++  RUNNER_GIT_CAUSE
++} from './workspace-cleanup-run-evaluation'
+ 
+ export type WorkspaceCleanupRunnerDeps = {
+   runtime: OrcaRuntimeService
+@@ -70,7 +64,6 @@ export class WorkspaceCleanupRunner {
    private currentRunId: string | null = null
    private reportedRunning = false
    // Every caller asking for the same rules while one evaluation runs shares it: reopened pages, several clients.
@@ -15941,7 +16020,7 @@ index 03e630fbc61906e182e2a963ca13e488f3b597d9..d901c70d4ec78f447ca2b7293797f440
    private enabledRules = new Set<string>()
    private chatHistoryParts: ReadonlySet<string> = new Set()
    private unsubscribe: (() => void) | null = null
-@@ -85,11 +83,12 @@ export class WorkspaceCleanupRunner {
+@@ -85,11 +78,12 @@ export class WorkspaceCleanupRunner {
      this.chatHistory = new ChatHistorySweepSchedule(deps.store, this.abort.signal)
      this.scheduleClock = new WorkspaceCleanupScheduleClock({
        readSchedule: () => deps.store.getSettings().workspaceCleanupSchedule,
@@ -15955,7 +16034,7 @@ index 03e630fbc61906e182e2a963ca13e488f3b597d9..d901c70d4ec78f447ca2b7293797f440
        chatHistoryDueAt: () => this.chatHistory.hourlyDueAt(),
        run: (trigger) => this.runScheduled(trigger)
      })
-@@ -120,16 +119,18 @@ export class WorkspaceCleanupRunner {
+@@ -120,16 +114,18 @@ export class WorkspaceCleanupRunner {
      this.abort.abort()
    }
  
@@ -15979,7 +16058,7 @@ index 03e630fbc61906e182e2a963ca13e488f3b597d9..d901c70d4ec78f447ca2b7293797f440
      if (this.current) {
        return this.current
      }
-@@ -142,9 +143,7 @@ export class WorkspaceCleanupRunner {
+@@ -142,9 +138,7 @@ export class WorkspaceCleanupRunner {
      id: string
      running: true
    }> {
@@ -15990,7 +16069,7 @@ index 03e630fbc61906e182e2a963ca13e488f3b597d9..d901c70d4ec78f447ca2b7293797f440
      if (this.current && this.currentRunId) {
        return { id: this.currentRunId, running: true }
      }
-@@ -156,45 +155,18 @@ export class WorkspaceCleanupRunner {
+@@ -156,45 +150,18 @@ export class WorkspaceCleanupRunner {
      return { id, running: true }
    }
  
@@ -16042,7 +16121,7 @@ index 03e630fbc61906e182e2a963ca13e488f3b597d9..d901c70d4ec78f447ca2b7293797f440
  
    async report(): Promise<WorkspaceCleanupReport> {
      const runs = await readWorkspaceCleanupRunHistory(this.deps.historyDirectory)
-@@ -211,9 +183,8 @@ export class WorkspaceCleanupRunner {
+@@ -211,9 +178,8 @@ export class WorkspaceCleanupRunner {
      }
    }
  
@@ -16054,7 +16133,7 @@ index 03e630fbc61906e182e2a963ca13e488f3b597d9..d901c70d4ec78f447ca2b7293797f440
  
    private async runScheduled(trigger: WorkspaceCleanupRunTrigger): Promise<void> {
      const joined = this.current
-@@ -221,7 +192,10 @@ export class WorkspaceCleanupRunner {
+@@ -221,7 +187,10 @@ export class WorkspaceCleanupRunner {
      if (joined && trigger !== 'settings') {
        return
      }
@@ -16066,6 +16145,34 @@ index 03e630fbc61906e182e2a963ca13e488f3b597d9..d901c70d4ec78f447ca2b7293797f440
        return
      }
      let ranMs = 0
+@@ -272,26 +241,7 @@ export class WorkspaceCleanupRunner {
+     return run
+   }
+ 
+-  private evaluate(
+-    globalRules: WorkspaceCleanupRules,
+-    now: number,
+-    readAutomationIndex?: () => BotAutomationIndex,
+-    gitEvidenceReuse?: WorkspaceCleanupGitEvidencePass
+-  ): Promise<DecidedCleanupWorkspace[]> {
+-    return runWithGitCause(RUNNER_GIT_CAUSE, undefined, () =>
+-      evaluateWorkspaceCleanupPass({
+-        store: this.deps.store,
+-        runtime: this.deps.runtime,
+-        historyDirectory: this.deps.historyDirectory,
+-        globalRules,
+-        now,
+-        reviewNow: () => Date.now(),
+-        readAutomationIndex,
+-        gitEvidenceReuse,
+-        signal: this.abort.signal
+-      })
+-    )
+-  }
++  private evaluate = createWorkspaceCleanupRunEvaluator(() => this.deps, this.abort.signal)
+ 
+   private async execute(
+     trigger: WorkspaceCleanupRunTrigger,
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-schedule-clock.ts b/src/main/workspaces/cleanup/workspace-cleanup-schedule-clock.ts
 index 052e7fd0ed29bb5ab54c9412a35d7ec2a7637715..0374a94b6519574e11fa9532025474a633494bff 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-schedule-clock.ts
@@ -18464,7 +18571,7 @@ index 6bf7a2c3cc2f43fd5ce3c480f2be3b1e9668f3e5..2726f75bb23867f1bd55b7fc4e246197
    }
    const retryLaunch = vi.fn()
 diff --git a/src/renderer/src/components/native-chat/prompts/NativeChatQuestionCard.tsx b/src/renderer/src/components/native-chat/prompts/NativeChatQuestionCard.tsx
-index 1d81a50f894de1f6facdee0c65d517e961c6ab7e..8becd0d6aae3a6e754a26c4cb5e26b99b3c4a4e9 100644
+index 89c9a2135ca60f49b7e490f05b859801f18a088c..60497916541fd1b53abe66a859d793b5dcc3ccd4 100644
 --- a/src/renderer/src/components/native-chat/prompts/NativeChatQuestionCard.tsx
 +++ b/src/renderer/src/components/native-chat/prompts/NativeChatQuestionCard.tsx
 @@ -1,4 +1,5 @@
