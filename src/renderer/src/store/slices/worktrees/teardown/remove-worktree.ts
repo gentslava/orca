@@ -95,7 +95,7 @@ export function createRemoveWorktree(
         get,
         repoId,
         hostId,
-        policy.forgetLocalOnly,
+        policy.forgetLocalOnly || policy.options?.registrationOnly === true,
         removalRoute?.runtimeEnvironmentId
       )
 
