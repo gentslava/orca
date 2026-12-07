@@ -127,9 +127,7 @@ export async function removeRuntimeUnregisteredWorktree(args: {
     } finally {
       await gate.finish(finalized)
     }
-    return (await hasEffectiveArchiveScriptAsync(repo))
-      ? { archiveHookSkipped: { reason: 'checkout-missing' } }
-      : {}
+    return missingCheckoutRemovalResult(repo)
   }
   if (
     removedMeta &&
@@ -162,9 +160,7 @@ export async function removeRuntimeUnregisteredWorktree(args: {
     } finally {
       await gate.finish(completed)
     }
-    return (await hasEffectiveArchiveScriptAsync(repo))
-      ? { archiveHookSkipped: { reason: 'checkout-missing' } }
-      : {}
+    return missingCheckoutRemovalResult(repo)
   }
   throw new Error(`Refusing to delete unregistered worktree path: ${target.path}`)
 }
@@ -209,4 +205,13 @@ async function cleanupPushTarget(
     args.store,
     args.localOptions
   )
+}
+
+export async function missingCheckoutRemovalResult(
+  repo: Repo,
+  result: RemoveWorktreeResult = {}
+): Promise<RemoveWorktreeResult> {
+  return (await hasEffectiveArchiveScriptAsync(repo))
+    ? { ...result, archiveHookSkipped: { reason: 'checkout-missing' } }
+    : result
 }
