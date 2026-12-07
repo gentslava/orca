@@ -46,6 +46,12 @@ export function formatCleanupKeepCause(
       return t('components.settings.workspaceCleanup.keep.pinned', 'Pinned')
     case 'no-rule-matched':
       return t('components.settings.workspaceCleanup.keep.noRuleMatched', 'No rule matched')
+    case 'activity-unknown':
+    case 'local-activity-unknown':
+      return t(
+        'components.settings.workspaceCleanup.keep.activityUnknown',
+        'Activity could not be verified'
+      )
     case 'recently-active':
       return t('components.settings.workspaceCleanup.keep.recentlyActive', 'Used in the last hour')
     case 'active-workspace':

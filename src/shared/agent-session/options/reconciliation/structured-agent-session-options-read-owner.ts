@@ -1,3 +1,4 @@
+import { createStructuredAgentSessionOptionWrites } from './structured-agent-session-option-writes'
 import { applyKeepingIdentity } from '../structured-agent-session-option-state-identity'
 import type { AgentSessionOptionCatalog } from '../catalog-providers/agent-session-option-catalog-types'
 import type { AgentSessionModelCatalogResult } from '../../agent-session-wire'
@@ -62,7 +63,6 @@ export function createStructuredAgentSessionOptionsReadOwner(
     retryTimer = undefined
   }
   const optionPicks = { current: createStructuredOptionPickBook() }
-  const writes = { current: { count: 0, readback: false } }
   const listeners = new Set<() => void>()
   const notify = () => listeners.forEach((listener) => listener())
   const run = createCoalescingKeyedRunner<void>()
@@ -175,6 +175,17 @@ export function createStructuredAgentSessionOptionsReadOwner(
     dirty = true
     schedule()
   }
+  const { writes, beginOptionWrite } = createStructuredAgentSessionOptionWrites({
+    started() {
+      version++
+      dirty = true
+    },
+    settled(readback) {
+      if (readback || dirty) {
+        invalidate()
+      }
+    }
+  })
   return {
     getSnapshot: () => snapshot,
     supportFor: (owner: readonly unknown[]) =>
@@ -198,24 +209,7 @@ export function createStructuredAgentSessionOptionsReadOwner(
     updateOptionState,
     optionPicks,
     writes,
-    beginOptionWrite(_id: string) {
-      const pending = writes.current
-      pending.count += 1
-      version++
-      dirty = true
-      let finished = false
-      return (readback: boolean) => {
-        if (finished || writes.current !== pending) {
-          return
-        }
-        finished = true
-        pending.count -= 1
-        pending.readback ||= readback
-        if (pending.count === 0 && (pending.readback || dirty)) {
-          invalidate()
-        }
-      }
-    },
+    beginOptionWrite,
     invalidate,
     /** Its view moved to another chat: the answer stays to show on return, but the process may restart
      * and the options move meanwhile, so its reports and accepted inputs wait for the next answer. */
