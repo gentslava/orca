@@ -3,68 +3,58 @@ import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { GitWorktreeInfo } from '../../../../shared/worktree/types'
 import { RuntimeWorkspaceMetadata } from '../workspace-metadata'
 import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-types'
-import {
-  getRepoExecutionHostId,
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
+import * as executionHosts from '../../../../shared/execution-host/execution-host'
 import { preservedBranchCleanupScopeKey } from '../../../../shared/git/branches/preserved-branch-cleanup'
-import {
-  getRuntimeWorktreeRemovalOptionsKey,
-  worktreeRemovalTargetHost,
-  type RemoveManagedWorktreeOptions,
-  type RuntimeWorktreeRemovalTarget
-} from '../catalog/runtime-worktree-selection'
+import * as worktreeSelection from '../catalog/runtime-worktree-selection'
 import { withWorktreeSpan } from '../../../observability/instrumentation'
 import {
   assertWslMoveWorkspaceWritable,
   isWslMoveSourceHost
 } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { worktreeHostIdentity } from '../../../persistence/worktree-meta-host-identity'
-import { hasEffectiveArchiveScriptAsync } from '../../../workspace-hooks/archive-hook-config-lookup'
 import type { ResolveWorktreeRemovalTargetOptions } from './runtime-worktree-removal-target'
 
 export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorkspaceMetadata {
   abstract removeWorktreeMetadataAndHistory(
     store: RuntimeStore,
     worktreeId: string,
-    hostId?: ExecutionHostId
+    hostId?: executionHosts.ExecutionHostId
   ): Promise<void>
   abstract resolveWorktreeRemovalTarget(
     worktreeSelector: string,
-    requiredHostId?: ExecutionHostId,
+    requiredHostId?: executionHosts.ExecutionHostId,
     options?: ResolveWorktreeRemovalTargetOptions
-  ): Promise<RuntimeWorktreeRemovalTarget>
+  ): Promise<worktreeSelection.RuntimeWorktreeRemovalTarget>
   protected abstract joinPendingWorktreeRemoval(
     worktreeId: string,
-    options: RemoveManagedWorktreeOptions
+    options: worktreeSelection.RemoveManagedWorktreeOptions
   ): Promise<RemoveWorktreeResult> | undefined
   protected abstract purgeRemovedWorktree(
     store: RuntimeStore,
     worktreeId: string,
     repoId: string,
-    removalHostId?: ExecutionHostId
+    removalHostId?: executionHosts.ExecutionHostId
   ): Promise<void>
   protected abstract retryFailedRemoval(
     route: { kind: string },
     target: { id: string; path: string },
     registeredWorktrees: readonly GitWorktreeInfo[],
-    options: RemoveManagedWorktreeOptions,
+    options: worktreeSelection.RemoveManagedWorktreeOptions,
     localOptions: LocalProjectWorktreeGitOptions
   ): Promise<boolean>
 
   async removeManagedWorktree(
     worktreeSelector: string,
-    options: RemoveManagedWorktreeOptions = {}
+    options: worktreeSelection.RemoveManagedWorktreeOptions = {}
   ): Promise<RemoveWorktreeResult & { warning?: string }> {
     const { force = false, runHooks = false, allowUnverifiedPtyStop = false } = options
     const allowFailedArchiveHook = options.allowFailedArchiveHook ?? false
     const store = this.requireStore()
-    const cleanupHostId = parseExecutionHostId(options.hostId)?.id
+    const cleanupHostId = executionHosts.parseExecutionHostId(options.hostId)?.id
     const removalTarget =
       options.resolvedTarget ??
       (await this.resolveWorktreeRemovalTarget(worktreeSelector, cleanupHostId))
-    const targetHostId = worktreeRemovalTargetHost(removalTarget, cleanupHostId)
+    const targetHostId = worktreeSelection.worktreeRemovalTargetHost(removalTarget, cleanupHostId)
     const [mods, { removeOrphanOrFolderWorktree }, { removeRuntimeRegisteredLocalWorktree }] =
       await Promise.all([
         import('./workspace-removal-modules'),
@@ -76,7 +66,9 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
       removalTarget.owner ??
       mods.resolveWorktreeRemovalRepoOwner(store, removalTarget.repoId, targetHostId)
     const fenceHostId =
-      repoOwner.kind === 'resolved' ? getRepoExecutionHostId(repoOwner.repo) : targetHostId
+      repoOwner.kind === 'resolved'
+        ? executionHosts.getRepoExecutionHostId(repoOwner.repo)
+        : targetHostId
     if (isWslMoveSourceHost(fenceHostId)) {
       assertWslMoveWorkspaceWritable(store, removalTarget.id)
     }
@@ -98,7 +90,7 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
       worktreeId: removalTarget.id,
       hostId: cleanupHostId
     })
-    const optionsKey = getRuntimeWorktreeRemovalOptionsKey(options)
+    const optionsKey = worktreeSelection.getRuntimeWorktreeRemovalOptionsKey(options)
     const inFlightRemoval = this.removeManagedWorktreeInFlight.get(
       cleanupScopeKey,
       removalTarget.id,
@@ -118,7 +110,9 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
         }
         mods.assertRuntimeWorktreeRemovalRepoUnchanged(store, removalTarget)
         const repo = repoOwner.kind === 'resolved' ? repoOwner.repo : undefined
-        const removalHostId = repo ? (cleanupHostId ?? getRepoExecutionHostId(repo)) : cleanupHostId
+        const removalHostId = repo
+          ? (cleanupHostId ?? executionHosts.getRepoExecutionHostId(repo))
+          : cleanupHostId
         this.assertNoLiveChildWorker(removalTarget.id, removalHostId)
         const purgeRemovedWorktree = (): Promise<void> =>
           this.purgeRemovedWorktree(store, removalTarget.id, removalTarget.repoId, removalHostId)
@@ -243,9 +237,7 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
           assertCanRemoveRegistration?.()
           await purgeRemovedWorktree()
           this.notifyWorktreesChanged(repo!.id)
-          return (await hasEffectiveArchiveScriptAsync(repo!))
-            ? { ...removalResult, archiveHookSkipped: { reason: 'checkout-missing' as const } }
-            : (removalResult ?? {})
+          return mods.missingCheckoutRemovalResult(repo!, removalResult)
         }
         // Reuse the initial listing only when zero async I/O or Git mutations ran before acceptance.
         const canReusePrelisted =

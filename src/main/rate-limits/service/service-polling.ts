@@ -1,9 +1,7 @@
 import { RateLimitServicePollClock } from './service-poll-clock'
 import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
 import {
-  ACTIVE_FAILURE_REFETCH_MS,
   INDIVIDUALLY_REFRESHABLE_PROVIDERS,
-  MAX_ACTIVE_FAILURE_REFETCH_MS,
   MIN_REFETCH_MS,
   type ActiveProviderState,
   type ActiveRateLimitProvider,
@@ -52,27 +50,6 @@ export abstract class RateLimitServicePolling extends RateLimitServicePollClock 
         provider: provider as ActiveRateLimitProvider,
         limits
       }))
-  }
-
-  /** When a provider's reading was last checked; Claude counts its last completed check. */
-  protected providerCheckedAt(
-    provider: ActiveRateLimitProvider,
-    limits: ProviderRateLimits
-  ): number | null {
-    return provider === 'claude' ? this.lastClaudeCheckCompletedAt : limits.updatedAt
-  }
-
-  /** Whether a failing provider's backoff allows another automatic read now. */
-  protected failureRetryDue(provider: ActiveRateLimitProvider, now: number): boolean {
-    const throttleMs = INDIVIDUALLY_REFRESHABLE_PROVIDERS.has(provider)
-      ? Math.min(
-          ACTIVE_FAILURE_REFETCH_MS *
-            2 ** Math.max(0, this.activeFailureStreakByProvider[provider] - 1),
-          MAX_ACTIVE_FAILURE_REFETCH_MS
-        )
-      : MIN_REFETCH_MS
-    const elapsed = now - this.lastActiveFailureRetryAtByProvider[provider]
-    return elapsed < 0 || elapsed >= throttleMs
   }
 
   protected getActiveWindowRefreshPlan(now: number): ActiveWindowRefreshPlan {
@@ -239,27 +216,6 @@ export abstract class RateLimitServicePolling extends RateLimitServicePollClock 
       }
     }
     return { reEnabled, sharedReEnabled, antigravityReEnabled }
-  }
-
-  protected shouldRefreshAntigravityNow(now: number): boolean {
-    if (!this.isProviderActiveForPolling('antigravity')) {
-      return false
-    }
-    const limits = this.state.antigravity
-    if (!limits || limits.status === 'idle' || limits.status === 'fetching') {
-      return true
-    }
-    if (limits.status === 'ok' || limits.status === 'unavailable') {
-      if (this.shouldSkipAutomatedFetch('antigravity', limits)) {
-        return false
-      }
-      const checkedAt = this.providerCheckedAt('antigravity', limits)
-      return checkedAt === null || now < checkedAt || now - checkedAt >= MIN_REFETCH_MS
-    }
-    if (limits.status === 'error') {
-      return !this.isRetryAfterActive(limits) && this.failureRetryDue('antigravity', now)
-    }
-    return false
   }
 
   // Antigravity runs on its own lane; shared-lane fullFetchQueued drains runFetchAllCycle without it.
