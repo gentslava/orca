@@ -1,5 +1,5 @@
-import type { SidebarFeedView } from './sidebar-feed-view'
-export type { SidebarFeedView } from './sidebar-feed-view'
+import type { SidebarFeedView } from '../sidebar-feed-view'
+export type { SidebarFeedView } from '../sidebar-feed-view'
 import {
   normalizeExecutionHostOrder,
   parseExecutionHostId
@@ -214,7 +214,9 @@ export function planSidebarFeedRows(
     importedWorktreesByRepo: extras.importedWorktreesByRepo ?? new Map(),
     newExternalWorktreesInboxByRepo: extras.newExternalWorktreesInboxByRepo ?? new Map(),
     pendingCreations,
-    projectGrouping: catalog.projectGrouping,
+    projectGrouping: view.personalProjectOrder
+      ? { ...catalog.projectGrouping, personalProjectOrder: view.personalProjectOrder }
+      : catalog.projectGrouping,
     folderWorkspaces: visibleFolderWorkspaces,
     hostLabelById: new Map(hostOptions.map((host) => [host.id, host.label])),
     defaultHostId,
