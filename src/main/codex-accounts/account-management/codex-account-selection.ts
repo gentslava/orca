@@ -1,5 +1,6 @@
 import { CodexAutomaticResetSettings } from './codex-automatic-reset-settings'
 import type { CodexAutomaticResetKind } from '../../../shared/agent-accounts/codex/codex-automatic-reset-policy'
+import { adoptCodexManagedHomeIdentities } from './codex-account-identity-adoption'
 import { isDeepStrictEqual } from 'node:util'
 import type {
   CodexManagedAccount,
@@ -7,13 +8,11 @@ import type {
   CodexSystemDefaultIdentity
 } from '../../../shared/agent-accounts/managed-account-types'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import type { Store } from '../../persistence/loading-store/store'
 import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
 import type { CodexRuntimeHomeService } from '../runtime-home-service'
 import type { CodexConfigMirror } from '../managed-homes/codex-config-mirror'
 import type { CodexAuthIdentity as ResolvedCodexIdentity } from '../credentials/codex-auth-identity'
-import { codexAuthIdentityContradictsAccount } from '../credentials/codex-auth-identity'
 import { hasStoredCodexSubscription } from '../credentials/managed-codex-auth-readiness'
 import type { CodexAccountServiceLifecycle } from './codex-account-service-types'
 import { toCodexManagedAccountSummary } from './codex-account-service-types'
@@ -35,7 +34,7 @@ import {
 } from '../../../shared/agent-accounts/codex/codex-selection-lane'
 import { hostSystemDefaultUsageId } from '../../../shared/agent-accounts/host-system-default-usage'
 
-type CodexAccountSelectionDependencies = {
+export type CodexAccountSelectionDependencies = {
   store: Store
   rateLimits: RateLimitService
   runtimeHome: CodexRuntimeHomeService
@@ -258,40 +257,7 @@ export class CodexAccountSelection {
   }
 
   // A `codex login` run inside a managed home swaps its account; label the row with what actually runs (#22284).
-  private adoptManagedHomeIdentities(): void {
-    const settings = this.dependencies.store.getSettings()
-    let changed = false
-    const accounts = settings.codexManagedAccounts.map((account) => {
-      // WSL homes are read over UNC, which can block when the distro is stopped.
-      if (account.managedHomeRuntime === 'wsl' || parseWslUncPath(account.managedHomePath)) {
-        return account
-      }
-      let identity: ResolvedCodexIdentity
-      try {
-        identity = this.dependencies.readIdentityFromHostHome(account.managedHomePath, account.id)
-      } catch {
-        return account
-      }
-      if (!identity.email || !codexAuthIdentityContradictsAccount(identity, account)) {
-        return account
-      }
-      console.warn(
-        '[codex-accounts] Managed home holds a different Codex login; updating its label'
-      )
-      changed = true
-      return {
-        ...account,
-        email: identity.email,
-        providerAccountId: identity.providerAccountId,
-        workspaceLabel: identity.workspaceLabel,
-        workspaceAccountId: identity.workspaceAccountId,
-        updatedAt: Date.now()
-      }
-    })
-    if (changed) {
-      this.dependencies.store.updateSettings({ codexManagedAccounts: accounts })
-    }
-  }
+  private adoptManagedHomeIdentities = () => adoptCodexManagedHomeIdentities(this.dependencies)
 
   private normalizeActiveSelection(): void {
     const settings = this.dependencies.store.getSettings()

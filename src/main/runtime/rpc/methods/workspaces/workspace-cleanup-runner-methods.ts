@@ -58,6 +58,7 @@ async function readCodexHistoryDiskUsage(
 export const WORKSPACE_CLEANUP_RUNNER_METHODS = [
   defineMethod({
     name: 'workspaceCleanup.start',
+    share: 'not-shared',
     permission: 'workspace',
     params: WorkspaceCleanupRunNowParams,
     handler: async (params, { runtime }) =>
@@ -65,6 +66,7 @@ export const WORKSPACE_CLEANUP_RUNNER_METHODS = [
   }),
   defineMethod({
     name: 'workspaceCleanup.schedule',
+    share: 'not-shared',
     permission: 'workspace',
     params: WorkspaceCleanupScheduleParams,
     handler: async (params, { runtime }) => {
