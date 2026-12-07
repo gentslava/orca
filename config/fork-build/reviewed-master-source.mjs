@@ -40,7 +40,7 @@ export function readReviewedMasterSource(cwd, { configuration, commit, upstream,
   const maintainedFiles = git(cwd, ['diff', '--name-only', commit, configuration]).split('\n')
   if (
     maintainedFiles.some(
-      (path) => !controlPaths.some((entry) => path === entry || path.startsWith(entry + '/'))
+      (path) => !controlPaths.some((entry) => path === entry || path.startsWith(`${entry}/`))
     )
   ) {
     throw new Error('Reviewed master changes the application after the approved source commit')
@@ -135,7 +135,7 @@ function readLinearComposition(cwd, { commit, upstream, selections }) {
   return {
     upstream,
     commit,
-    tree: git(cwd, ['rev-parse', commit + '^{tree}']),
+    tree: git(cwd, ['rev-parse', `${commit}^{tree}`]),
     publishable: true,
     included: expected,
     unchangedSelections: [],
@@ -206,7 +206,8 @@ export function replayApprovedMaster(cwd, { configuration, upstream, selections,
         ],
         env
       )
-    } catch (error) {
+    } catch (caught) {
+      let error = caught
       while (existsSync(rebase)) {
         const resolved = resolveReplayCatalogs(cwd)
         if (!resolved) {
