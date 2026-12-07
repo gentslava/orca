@@ -67,6 +67,7 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   /** A safety classifier flagged the request and the launch turned off Claude's switch to another model. */
   'flaggedRequestNotSwitched',
   'providerResponseFailed',
+  'permissionCheckUnavailable',
   'contextFull',
   'pluginInputRequired',
   'modelUnavailable',
@@ -123,6 +124,7 @@ const STATUS_ROW_ONLY_FAILURE_KINDS = [
   'providerSafetyStopped',
   'flaggedRequestNotSwitched',
   'providerResponseFailed',
+  'permissionCheckUnavailable',
   'compactionFailed',
   'compactionUnconfirmed',
   'cancelUnconfirmed',
@@ -234,19 +236,7 @@ export function providerDiagnostic(
 
 export function agentSessionFailureFact<TKind extends AgentSessionFailureKind>(
   kind: TKind,
-  extra: {
-    account?: AgentSessionAccountKind
-    detail?: ProviderDiagnostic
-    refusal?: AgentSessionRefusalReference
-    attachment?: AgentSessionAttachmentProblem
-    retry?: AgentSessionProviderRetry
-    usageLimit?: AgentSessionUsageLimit
-    argumentProblem?: AgentSessionArgumentProblem
-    neverReachedAgent?: true
-    backgroundStop?: AgentSessionBackgroundStop
-    requestTimeout?: AgentSessionRequestTimeout
-    agentUpdate?: string
-  } = {}
+  extra: Omit<AgentSessionFailureFact, 'kind'> = {}
 ): AgentSessionFailureFact & { kind: TKind } {
   // Re-bounded here, so no writer can store more than the cap however it built the detail.
   const detail = extra.detail

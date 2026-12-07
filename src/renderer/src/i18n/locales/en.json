@@ -22311,6 +22311,7 @@
         "theAgent": "The agent",
         "providerStartFailed": "{{agent}} stopped before it finished starting.",
         "savedConversationMissing": "{{agent}} couldn't find this chat's saved conversation.",
+        "claudeBackgroundSessionOwned": "Claude is already running this conversation in a background session; to continue here, find it with `claude agents` and stop it, which interrupts its work.",
         "runCommandAgain": "Run /{{command}} again.",
         "sendToTryAgain": "Send your message to try again.",
         "sendAgainToTryOnceMore": "Send your message again to try once more.",
@@ -22437,8 +22438,8 @@
         "runCommandWhenDone": "Run /{{command}} when it's done.",
         "commandAfterAnswer": "Answer the agent's question or approval, then run /{{command}}.",
         "attachmentsExpired": "{{names}} expired.",
-        "flaggedRequestNotSwitched": "{{agent}} declined this request, and switching models on flagged requests is off. Rephrase it and send again, or change \"When Claude flags a request\" in Settings → Agents.",
-        "claudeBackgroundSessionOwned": "Claude is already running this conversation in a background session; to continue here, find it with `claude agents` and stop it, which interrupts its work."
+        "permissionCheckUnavailable": "{{agent}} couldn't check tool permissions. Some actions did not run. You can continue in this chat.",
+        "flaggedRequestNotSwitched": "{{agent}} declined this request, and switching models on flagged requests is off. Rephrase it and send again, or change \"When Claude flags a request\" in Settings → Agents."
       },
       "writeNotice": {
         "notDoneReadHistory": "This chat's history couldn't be loaded.",
@@ -22613,7 +22614,8 @@
         "harnessSwitched": "Switched from {{from}} to {{to}}",
         "compactionTokens": "{{before}} → {{after}} tokens",
         "compactionTokensBefore": "from {{before}} tokens",
-        "compactionTokensAfter": "now {{after}} tokens"
+        "compactionTokensAfter": "now {{after}} tokens",
+        "providerResultFailed": "{{agent}} reported a problem. View details."
       },
       "composer": {
         "confirmEscapeStop": "Press Esc again to stop",
@@ -23345,8 +23347,16 @@
         "showLess": "Show less"
       },
       "visualUnavailable": "Visualization unavailable",
+      "visualImageNotFound": "Image not found",
+      "visualImageNotAnImage": "Not an image file",
+      "visualImageTooLarge": "Image too large",
+      "visualImageUnavailable": "Image unavailable",
+      "visualShareImagesLeftOut": "Some images can’t go in the shared copy and will show as placeholders: {{names}}",
       "visualLoading": "Loading visualization",
       "visualOpenInNewTab": "Open in new tab",
+      "promptSuggestion": {
+        "accept": "Accept suggestion"
+      },
       "queuedMessages": {
         "steer": "Steer",
         "send": "Send",
@@ -23569,6 +23579,15 @@
         "renameSessionTerminal": "Rename the session in Terminal",
         "timelineTerminal": "Browse the session timeline in Terminal",
         "exportTerminal": "Export the session in Terminal"
+      },
+      "modelDescriptions": {
+        "grok_4_7": "xAI's latest frontier model",
+        "grok_4_6": "xAI's previous frontier model",
+        "grok_4_5": "An earlier xAI frontier model",
+        "fable": "Most capable for the hardest, longest-running tasks",
+        "opus": "Best for everyday, complex tasks",
+        "sonnet": "Efficient for routine tasks",
+        "haiku": "Fastest for quick answers"
       },
       "transcript": {
         "imageFallback": "Image"
@@ -23983,6 +24002,10 @@
         "turnedOff_one": "Tidy-up turned off: the last {{count}} tidy-up failed. {{error}}",
         "turnedOff_other": "Tidy-up turned off: the last {{count}} tidy-ups failed. {{error}}"
       },
+      "lookAround": {
+        "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
+        "turnedOff_other": "Look around turned off: the last {{count}} looks failed. Turn it back on in Settings."
+      },
       "tookOver": "Took over {{workspace}}",
       "memoryUpdated": {
         "added": "Added",
@@ -24333,58 +24356,6 @@
         "sampleNote": "Starts a real run",
         "send": "Send"
       },
-      "children": {
-        "metadata": {
-          "localHost": "Local execution host",
-          "environment": "Environment {{value0}}",
-          "wsl": "WSL · {{value0}}",
-          "ssh": "SSH · {{value0}}",
-          "unknown": "Unknown",
-          "agent": "Agent",
-          "host": "Execution host"
-        },
-        "back": "Back to conversation",
-        "started": "Started {{value0}}",
-        "finished": "Finished {{value0}}",
-        "loading": "Loading agent history…",
-        "unavailable": "This host has not supplied the agent’s conversation history.",
-        "loadEarlier": "Load earlier history",
-        "result": "Recorded result",
-        "starting": "Starting",
-        "unavailableState": "Unavailable",
-        "workersUnavailable": "This host’s worker history is unavailable.",
-        "identityUnavailable": "This worker’s conversation identity could not be verified.",
-        "terminalUnavailable": "This worker runs in a terminal. Its conversation history is unavailable here.",
-        "remoteUnavailable": "This worker’s execution host has not supplied an inspectable conversation.",
-        "retainedUnavailable": "The worker’s identity could not be verified. Showing retained history."
-      },
-      "attachment": {
-        "preview": "Preview attachment"
-      },
-      "harnessSwitch": {
-        "pendingNextTurn": "Switches to {{agent}} for your next message"
-      },
-      "modelDescriptions": {
-        "grok_4_7": "xAI's latest frontier model",
-        "grok_4_6": "xAI's previous frontier model",
-        "grok_4_5": "An earlier xAI frontier model",
-        "fable": "Most capable for the hardest, longest-running tasks",
-        "opus": "Best for everyday, complex tasks",
-        "sonnet": "Efficient for routine tasks",
-        "haiku": "Fastest for quick answers"
-      },
-      "visualImageNotFound": "Image not found",
-      "visualImageNotAnImage": "Not an image file",
-      "visualImageTooLarge": "Image too large",
-      "visualImageUnavailable": "Image unavailable",
-      "visualShareImagesLeftOut": "Some images can’t go in the shared copy and will show as placeholders: {{names}}",
-      "promptSuggestion": {
-        "accept": "Accept suggestion"
-      },
-      "lookAround": {
-        "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
-        "turnedOff_other": "Look around turned off: the last {{count}} looks failed. Turn it back on in Settings."
-      },
       "reply": {
         "showOriginal": "Show the original message",
         "originalUnavailable": "Message unavailable",
@@ -24399,11 +24370,21 @@
         "replyingToYouLabel": "Replying to your message",
         "replyingToYouName": "Replying to <name>your message</name>"
       },
+      "harnessSwitch": {
+        "pendingNextTurn": "Switches to {{agent}} for your next message"
+      },
       "sharedHeld": {
         "waiting": "Waiting for {{owner}}’s computer",
         "notSent": "Not sent",
         "sendAgain": "Send again",
         "notHeld": "Couldn’t send it again"
+      },
+      "attachment": {
+        "preview": "Preview attachment"
+      },
+      "needsYou": {
+        "tag": "Needs you",
+        "open": "Open"
       },
       "botFold": {
         "count": "{{count}} updates",
@@ -24420,10 +24401,6 @@
         "noPreview": "This file type can't be previewed here. Save it to open it in another app.",
         "loadingProgress": "{{loaded}} of {{total}}",
         "loading": "Loading attachment…"
-      },
-      "needsYou": {
-        "tag": "Needs you",
-        "open": "Open"
       },
       "notes": {
         "add": "Add",
@@ -24490,6 +24467,31 @@
         "copyRemoteImageUrl": "Copy image URL",
         "loadRemoteImage": "Load image",
         "openRemoteImageInBrowser": "Open in browser"
+      },
+      "children": {
+        "metadata": {
+          "localHost": "Local execution host",
+          "environment": "Environment {{value0}}",
+          "wsl": "WSL · {{value0}}",
+          "ssh": "SSH · {{value0}}",
+          "unknown": "Unknown",
+          "agent": "Agent",
+          "host": "Execution host"
+        },
+        "back": "Back to conversation",
+        "started": "Started {{value0}}",
+        "finished": "Finished {{value0}}",
+        "loading": "Loading agent history…",
+        "unavailable": "This host has not supplied the agent’s conversation history.",
+        "loadEarlier": "Load earlier history",
+        "result": "Recorded result",
+        "starting": "Starting",
+        "unavailableState": "Unavailable",
+        "workersUnavailable": "This host’s worker history is unavailable.",
+        "identityUnavailable": "This worker’s conversation identity could not be verified.",
+        "terminalUnavailable": "This worker runs in a terminal. Its conversation history is unavailable here.",
+        "remoteUnavailable": "This worker’s execution host has not supplied an inspectable conversation.",
+        "retainedUnavailable": "The worker’s identity could not be verified. Showing retained history."
       }
     },
     "tab": {
@@ -26064,6 +26066,19 @@
         "removeSentNotes": "Remove"
       }
     },
+    "integrations": {
+      "linear": {
+        "disconnectFailed": "Couldn't disconnect Linear.",
+        "updateHostToChange": "Update Orca on {{host}} to change its Linear access from here.",
+        "hostUnreachable": "Couldn't read Linear access from {{host}}. Nothing from this computer is shown in its place."
+      },
+      "jira": {
+        "disconnectFailed": "Couldn't disconnect Jira.",
+        "updateHostToChange": "Update Orca on {{host}} to change its Jira access from here.",
+        "hostUnreachable": "Couldn't read Jira access from {{host}}. Nothing from this computer is shown in its place."
+      },
+      "statusUnavailable": "Unavailable"
+    },
     "tab-bar": {},
     "sessionLink": {
       "agentAsksYou": "{{agent}} asks you",
@@ -26176,19 +26191,6 @@
       "availableEmpty": "No available chats on this host.",
       "participantsAdded": "Agents added by the owner",
       "reasonParticipants": "A chat closed or changed context. Verify the participant chats before continuing."
-    },
-    "integrations": {
-      "linear": {
-        "disconnectFailed": "Couldn't disconnect Linear.",
-        "updateHostToChange": "Update Orca on {{host}} to change its Linear access from here.",
-        "hostUnreachable": "Couldn't read Linear access from {{host}}. Nothing from this computer is shown in its place."
-      },
-      "jira": {
-        "disconnectFailed": "Couldn't disconnect Jira.",
-        "updateHostToChange": "Update Orca on {{host}} to change its Jira access from here.",
-        "hostUnreachable": "Couldn't read Jira access from {{host}}. Nothing from this computer is shown in its place."
-      },
-      "statusUnavailable": "Unavailable"
     }
   },
   "dashboardPopout": {

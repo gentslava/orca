@@ -22700,7 +22700,8 @@
         "claudeBackgroundSessionOwned": "Claude уже ведёт этот разговор в фоновой сессии. Чтобы продолжить здесь, найдите сессию командой `claude agents` и остановите её. Текущая работа прервётся.",
         "codexSystemHomeMissing": "При запуске чата папка Codex для варианта «Системная по умолчанию» отсутствовала. На компьютере, где работает чат, откройте терминал с тем же значением HOME и выполните `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server`, используя ту же поддерживаемую версию Codex. Когда Codex создаст ~/.codex, остановите команду и попробуйте снова открыть чат.",
         "sessionBackendChanged": "Вход в Antigravity изменился. Чат продолжится в новом разговоре, в который перенесены прежние сообщения.",
-        "sessionRestoredWithHistory": "Агент {{agent}} не смог снова открыть прежнюю сессию. Чат продолжится в новом разговоре с прежними сообщениями."
+        "sessionRestoredWithHistory": "Агент {{agent}} не смог снова открыть прежнюю сессию. Чат продолжится в новом разговоре с прежними сообщениями.",
+        "permissionCheckUnavailable": "{{agent}} не смог проверить разрешения для инструментов. Часть действий не выполнена. Чат можно продолжать."
       },
       "writeNotice": {
         "notDoneReadHistory": "Не удалось загрузить историю этого чата.",
@@ -22875,7 +22876,8 @@
         "compactionTokensBefore": "было {{before}} токенов",
         "compactionTokensAfter": "сейчас {{after}} токенов",
         "idleCompaction": "Контекст сжат в простое",
-        "harnessSwitched": "Сменился агент: {{from}} → {{to}}"
+        "harnessSwitched": "Сменился агент: {{from}} → {{to}}",
+        "providerResultFailed": "{{agent}} сообщил об ошибке. Подробнее."
       },
       "composer": {
         "confirmEscapeStop": "Нажмите Esc ещё раз, чтобы остановить",

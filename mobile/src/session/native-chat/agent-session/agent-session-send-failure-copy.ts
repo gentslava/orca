@@ -75,6 +75,12 @@ export function sendFailureCopy(t: Translate) {
         AGENT_SESSION_FAILURE_COPY.flaggedRequestNotSwitched,
         values
       ),
+    permissionCheckUnavailable: (values) =>
+      t(
+        'session.failure.permissionCheckUnavailable',
+        AGENT_SESSION_FAILURE_COPY.permissionCheckUnavailable,
+        values
+      ),
     providerResponseFailed: (values) =>
       t(
         'session.failure.providerResponseFailed',
