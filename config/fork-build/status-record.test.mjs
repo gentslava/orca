@@ -24,3 +24,52 @@ test('failed builds retain the last good release and all previously tracked PRs'
   assert.equal(synced.lastGood.promoted, true)
   assert.equal(nextRecord(published, plan, { runId: '10', publication: 'success' }), null)
 })
+
+test('a newer failed audit does not suppress a published release or rewind the ledger', () => {
+  const current = {
+    schemaVersion: 1,
+    runId: '12',
+    tracked: [1, 2],
+    lastGood: { tag: 'personal-9-1', fingerprint: 'old', commit: 'b'.repeat(40), promoted: true }
+  }
+  const plan = {
+    tracked: [2, 3],
+    releaseTag: 'personal-11-1',
+    fingerprint: 'fixed',
+    result: { commit: 'a'.repeat(40) }
+  }
+  const next = nextRecord(current, plan, {
+    runId: '11',
+    attempt: '3',
+    publication: 'success',
+    branchSync: 'success'
+  })
+  assert.deepEqual(next, {
+    schemaVersion: 1,
+    runId: '12',
+    tracked: [1, 2, 3],
+    lastGood: { tag: 'personal-11-1', fingerprint: 'fixed', commit: 'a'.repeat(40), promoted: true }
+  })
+  assert.equal(
+    nextRecord(next, plan, {
+      runId: '10',
+      attempt: '1',
+      publication: 'success',
+      branchSync: 'success'
+    }),
+    null
+  )
+  assert.equal(
+    nextRecord(
+      next,
+      { ...plan, releaseTag: 'personal-11-2' },
+      {
+        runId: '11',
+        attempt: '2',
+        publication: 'success',
+        branchSync: 'success'
+      }
+    ).lastGood.tag,
+    'personal-11-2'
+  )
+})
