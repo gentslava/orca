@@ -192,9 +192,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
                           aria-label={activityLabel}
                           aria-pressed={agentsViewActive}
                           aria-describedby={activityBadgeId}
-                          onClick={() =>
-                            setSidebarBody(agentsViewActive ? sidebarView : 'agents')
-                          }
+                          onClick={() => setSidebarBody(agentsViewActive ? sidebarView : 'agents')}
                         >
                           <Bell className="size-3.5" />
                           <span

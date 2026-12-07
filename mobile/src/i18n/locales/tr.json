@@ -742,7 +742,6 @@
     "toolRun": {
       "list": "{{value0}} ve {{value1}}",
       "liveBrowserOnce": "Tarayıcıyı kullanıyor",
-      "liveBrowserTimes_one": "Tarayıcı {{count}} kez kullanılıyor",
       "liveBrowserTimes_other": "Tarayıcı {{count}} kez kullanılıyor",
       "liveFileChange_one": "{{count}} dosya düzenleniyor",
       "liveFileChange_other": "{{count}} dosya düzenleniyor",
@@ -759,7 +758,6 @@
       "liveSubAgentActivity_one": "{{count}} ajan çalıştırılıyor",
       "liveSubAgentActivity_other": "{{count}} ajan çalıştırılıyor",
       "liveTodoListOnce": "Plan güncelleniyor",
-      "liveTodoListTimes_one": "Plan {{count}} kez güncelleniyor",
       "liveTodoListTimes_other": "Plan {{count}} kez güncelleniyor",
       "liveUnknown_one": "{{count}} komut çalıştırılıyor",
       "liveUnknown_other": "{{count}} komut çalıştırılıyor",
@@ -768,7 +766,6 @@
       "pair": "{{value0}} ve {{value1}}",
       "separator": ", ",
       "settledBrowserOnce": "Tarayıcıyı kullandı",
-      "settledBrowserTimes_one": "Tarayıcı {{count}} kez kullanıldı",
       "settledBrowserTimes_other": "Tarayıcı {{count}} kez kullanıldı",
       "settledFileChange_one": "{{count}} dosya düzenlendi",
       "settledFileChange_other": "{{count}} dosya düzenlendi",
@@ -785,12 +782,15 @@
       "settledSubAgentActivity_one": "{{count}} ajan çalıştırıldı",
       "settledSubAgentActivity_other": "{{count}} ajan çalıştırıldı",
       "settledTodoListOnce": "Plan güncellendi",
-      "settledTodoListTimes_one": "Plan {{count}} kez güncellendi",
       "settledTodoListTimes_other": "Plan {{count}} kez güncellendi",
       "settledUnknown_one": "{{count}} komut çalıştırıldı",
       "settledUnknown_other": "{{count}} komut çalıştırıldı",
       "settledWebSearch_one": "Web'de {{count}} kez arama yapıldı",
-      "settledWebSearch_other": "Web'de {{count}} kez arama yapıldı"
+      "settledWebSearch_other": "Web'de {{count}} kez arama yapıldı",
+      "liveBrowserTimes_one": "Tarayıcı {{count}} kez kullanılıyor",
+      "liveTodoListTimes_one": "Plan {{count}} kez güncelleniyor",
+      "settledBrowserTimes_one": "Tarayıcı {{count}} kez kullanıldı",
+      "settledTodoListTimes_one": "Plan {{count}} kez güncellendi"
     },
     "turnStatus": {
       "failedAfter": "{{value0}} sonra tamamlanamadı",
