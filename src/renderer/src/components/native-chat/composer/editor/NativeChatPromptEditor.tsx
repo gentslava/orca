@@ -74,7 +74,7 @@ export const NativeChatPromptEditor = memo(
 function NativePromptEditor({
   scopeKey,
   positionTarget,
-  imageRow = NO_IMAGES,
+  imageRow,
   inputRef,
   isComposing = NOT_COMPOSING,
   initialValue,
@@ -86,9 +86,11 @@ function NativePromptEditor({
   className,
   ...events
 }: NativeChatPromptEditorProps): React.JSX.Element {
+  const imageChips = imageRow !== undefined
   const { textPositions, snapshot, initialContent } = useNativeChatPromptOpeningState(
     scopeKey,
-    initialValue
+    initialValue,
+    imageChips
   )
   const adopted = useRef(snapshot)
   useLayoutEffect(() => {
@@ -105,7 +107,7 @@ function NativePromptEditor({
   const addedSlice = useMemo(() => nativeChatAddedSliceProps(scopeKey), [scopeKey])
   const { editor, historyPaths, selection } = useNativeChatComposerEditor(scopeKey ?? '', {
     extensions: [
-      ...nativeChatPromptExtensions(),
+      ...nativeChatPromptExtensions(imageChips),
       // A disabled box still says why it is disabled, as the plain text box's placeholder does.
       Placeholder.configure({
         placeholder: ({ editor }) => {
@@ -147,7 +149,7 @@ function NativePromptEditor({
         }
         addedSlice.settlePaste(false)
         const content = editor?.schema.nodeFromJSON(
-          promptTextContent(stripNativeChatAddedText(scopeKey, toLfPastedText(text)))
+          promptTextContent(stripNativeChatAddedText(scopeKey, toLfPastedText(text)), imageChips)
         )
         if (!content) {
           return false
@@ -268,7 +270,7 @@ function NativePromptEditor({
             insertAgentReferences: (references) => insertAgentReferences(editor, references),
             // Pastes and dictation come through here; each undoes on its own.
             insertText: (text) =>
-              pastePromptContent(editor.view, editor.schema.nodeFromJSON(promptTextContent(text))),
+              pastePromptContent(editor.view, editor.schema.nodeFromJSON(promptTextContent(text, imageChips))),
             get value() {
               return promptText(editor.state.doc)
             },
@@ -286,7 +288,9 @@ function NativePromptEditor({
               adopted.current = readNativeChatDraftSnapshot(scopeKey, value)
               const stored = adopted.current?.document
               if (stored || !value) {
-                editor.commands.setContent(openingPromptContent(stored, ''), { emitUpdate: false })
+                editor.commands.setContent(openingPromptContent(stored, '', imageChips), {
+                  emitUpdate: false
+                })
                 syncSideChatPill(editor, sideChatEnabled(editor))
                 applyPosition(previousRange)
                 return
@@ -309,7 +313,7 @@ function NativePromptEditor({
               start = promptTextOffset(doc, from)
               end = old.length - promptTextOffset(doc, to)
               const content = editor.schema.nodeFromJSON(
-                promptTextContent(value.slice(start, value.length - end))
+                promptTextContent(value.slice(start, value.length - end), imageChips)
               )
               editor.commands.command(({ tr }) => {
                 tr.replaceRange(from, to, new Slice(content.content, 1, 1))
@@ -397,7 +401,7 @@ function NativePromptEditor({
             }
           }
         : null,
-    [editor, scopeKey, applyPosition, textPositions]
+    [editor, scopeKey, applyPosition, imageChips, textPositions]
   )
   useNativeChatPromptEditorHandle(inputRef, editor, input)
   const languagePicker = useNativeChatComposerMarkdown(editor)
@@ -405,7 +409,7 @@ function NativePromptEditor({
 
   return (
     <NativeChatPastedTextScopeProvider value={scopeKey ?? ''}>
-      <NativeChatImageRowProvider value={imageRow}>
+      <NativeChatImageRowProvider value={imageRow ?? NO_IMAGES}>
         <NativeChatComposerEditorView editor={editor} />
         {languagePicker}
         <EditorContent
