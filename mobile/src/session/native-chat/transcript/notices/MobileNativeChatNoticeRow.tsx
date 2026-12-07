@@ -145,7 +145,10 @@ export function MobileNativeChatNoticeRow({
     t
   })
   const muted = resolved || signedIn
-  const reviewed = look.kind === 'settled-permission' || look.kind === 'auto-review-denied'
+  const reviewed =
+    look.kind === 'settled-permission' ||
+    look.kind === 'auto-review-denied' ||
+    look.kind === 'provider-result-failure'
   const diagnosticText = reviewed ? notice.text : detail
   const payload = notice.providerFrame?.payload
   const diagnosticBody = (
@@ -160,7 +163,9 @@ export function MobileNativeChatNoticeRow({
         style={[
           toolStyles.codeText,
           scaledType(MONO_SIZE, fontScale),
-          look.kind === 'settled-permission' && { color: toneColor(colors, look.tone) },
+          (look.kind === 'settled-permission' || look.kind === 'provider-result-failure') && {
+            color: toneColor(colors, look.tone)
+          },
           look.kind === 'auto-review-denied' && { color: toneColor(colors, 'warning') }
         ]}
       >
@@ -179,8 +184,15 @@ export function MobileNativeChatNoticeRow({
   )
   switch (look.kind) {
     case 'auto-review-denied':
-    case 'settled-permission': {
-      const summary = nativeChatReviewNoticeSummary(look, names.agentName ?? look.agent, t)
+    case 'settled-permission':
+    case 'provider-result-failure': {
+      const agent = names.agentName ?? look.agent
+      const summary =
+        look.kind === 'provider-result-failure'
+          ? t('chat.notice.providerResultFailed', '{{agent}} reported a problem. View details.', {
+              agent
+            })
+          : nativeChatReviewNoticeSummary(look, agent, t)
       return (
         <View>
           <MobileNativeChatNoticeDisclosure

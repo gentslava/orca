@@ -206,26 +206,32 @@ export function NativeChatNoticeRow({
       />
     )
   }
-  if (look.kind === 'settled-permission') {
+  if (look.kind === 'settled-permission' || look.kind === 'provider-result-failure') {
     const agent = agentName ?? look.agent
     const summary =
-      look.decision === 'approved'
+      look.kind === 'provider-result-failure'
         ? t(
-            'components.native-chat.notices.safetyReviewApproved',
-            '{{agent}} approved this action. View details.',
+            'components.native-chat.notices.providerResultFailed',
+            '{{agent}} reported a problem. View details.',
             { agent }
           )
-        : look.decision === 'denied'
+        : look.decision === 'approved'
           ? t(
-              'components.native-chat.notices.permissionDenied',
-              '{{agent}} denied permission. View details.',
+              'components.native-chat.notices.safetyReviewApproved',
+              '{{agent}} approved this action. View details.',
               { agent }
             )
-          : t(
-              'components.native-chat.notices.safetyReview',
-              '{{agent}} reported a safety review warning. View details.',
-              { agent }
-            )
+          : look.decision === 'denied'
+            ? t(
+                'components.native-chat.notices.permissionDenied',
+                '{{agent}} denied permission. View details.',
+                { agent }
+              )
+            : t(
+                'components.native-chat.notices.safetyReview',
+                '{{agent}} reported a safety review warning. View details.',
+                { agent }
+              )
     const payload = block.providerFrame?.payload
     return (
       <Details.NativeChatDetailsDisclosure summary={summary} bodyClassName={toneClass(look.tone)}>
