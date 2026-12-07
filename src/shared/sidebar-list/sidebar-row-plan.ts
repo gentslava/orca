@@ -41,16 +41,7 @@ import {
   getSidebarFolderOccurrences,
   isFolderLaneSectionKey
 } from './folders/folder-workspace-occurrences'
-import type {
-  ImportedWorktreesCardCandidate,
-  NewExternalWorktreesInboxCandidate,
-  PendingCreationRef,
-  PinnedWorktreeDisplayPolicy,
-  RepoOfWorktree,
-  Row,
-  SidebarPRGroupReader,
-  SectionGroupBy
-} from './row-types'
+import type * as SidebarRows from './row-types'
 import { appendImportedWorktreeLines } from './sections/imported-worktree-lines'
 import { withRepoSectionDisplayLabels } from './sections/project-section-order'
 import { buildSidebarOccurrenceSections } from './sections/sidebar-row-plan-sections'
@@ -58,14 +49,14 @@ import type { WorkspaceSortBy } from '../workspace-view/workspace-row-sort'
 
 /** Everything the row builder reads. Pure data: no store, clock or client-specific state. */
 export type SidebarRowPlanInputs = {
-  groupBy: SectionGroupBy
+  groupBy: SidebarRows.SectionGroupBy
   sortBy: WorkspaceSortBy
   /** Visible worktrees in the frozen sort order. */
   worktrees: Worktree[]
   repoMap: Map<string, Repo>
   /** Defaults to repoMap's registration for the row's repo id. */
-  repoOfWorktree?: RepoOfWorktree
-  prGroupOf: SidebarPRGroupReader
+  repoOfWorktree?: SidebarRows.RepoOfWorktree
+  prGroupOf: SidebarRows.SidebarPRGroupReader
   repoOrder?: Map<string, number>
   workspaceStatuses: readonly WorkspaceStatusDefinition[]
   projectOrderBy: ProjectOrderBy
@@ -76,14 +67,17 @@ export type SidebarRowPlanInputs = {
   nestLineage: boolean
   projectGroups: readonly ProjectGroup[]
   placeholderRepoIds: ReadonlySet<string>
-  importedWorktreesByRepo: ReadonlyMap<string, ImportedWorktreesCardCandidate>
-  newExternalWorktreesInboxByRepo: ReadonlyMap<string, NewExternalWorktreesInboxCandidate>
-  pendingCreations: readonly PendingCreationRef[]
+  importedWorktreesByRepo: ReadonlyMap<string, SidebarRows.ImportedWorktreesCardCandidate>
+  newExternalWorktreesInboxByRepo: ReadonlyMap<
+    string,
+    SidebarRows.NewExternalWorktreesInboxCandidate
+  >
+  pendingCreations: readonly SidebarRows.PendingCreationRef[]
   projectGrouping?: ProjectSectionModel
   folderWorkspaces: readonly FolderWorkspace[]
   hostLabelById?: ReadonlyMap<string, string>
   defaultHostId: ExecutionHostId
-  pinnedDisplayPolicy: PinnedWorktreeDisplayPolicy
+  pinnedDisplayPolicy: SidebarRows.PinnedWorktreeDisplayPolicy
   filterRepoIds: readonly string[]
   /** A hidden project's rows reach the plan only under a folder workspace; they never make its section. */
   hiddenProjects?: HiddenProjects
@@ -91,7 +85,7 @@ export type SidebarRowPlanInputs = {
   omitLaneHeaders?: boolean
 }
 
-const EMPTY_PENDING_BY_REPO = new Map<string, PendingCreationRef[]>()
+const EMPTY_PENDING_BY_REPO = new Map<string, SidebarRows.PendingCreationRef[]>()
 const EMPTY_LINEAGE_CHILDREN = new Map<string, Worktree[]>()
 
 /** Plans the sidebar's sections once; `render` emits rows for a collapse state. */
@@ -122,7 +116,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
   )
   let pendingByRepo = EMPTY_PENDING_BY_REPO
   if (pendingCreations.length > 0) {
-    pendingByRepo = new Map<string, PendingCreationRef[]>()
+    pendingByRepo = new Map<string, SidebarRows.PendingCreationRef[]>()
     for (const creation of pendingCreations) {
       const list = pendingByRepo.get(creation.repoId)
       if (list) {
@@ -194,8 +188,8 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
     folders.pairByIdentity,
     defaultHostId
   )
-  const render = (collapsedGroups: Set<string>): Row[] => {
-    const result: Row[] = []
+  const render = (collapsedGroups: Set<string>): SidebarRows.Row[] => {
+    const result: SidebarRows.Row[] = []
     if (groupBy !== 'repo') {
       for (const creation of pendingCreations) {
         result.push(buildPendingCreationRow(creation, repoMap))
@@ -227,7 +221,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
         hostLabelById
       )
     }
-    const withImportedLines = (rows: Row[]): Row[] =>
+    const withImportedLines = (rows: SidebarRows.Row[]): SidebarRows.Row[] =>
       appendImportedWorktreeLines(rows, { importedWorktreesByRepo, defaultHostId, hostLabelById })
     if (inputs.omitLaneHeaders) {
       hostSections.appendRows(result, collapsedGroups, mixedWorktreeHostContextLabels)
