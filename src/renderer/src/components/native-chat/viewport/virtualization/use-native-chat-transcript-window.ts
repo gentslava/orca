@@ -13,11 +13,9 @@ import {
 import { nativeChatPinnedRowIndexes, nativeChatTranscriptRange } from './native-chat-pinned-rows'
 import { useNativeChatTranscriptRowKeys } from '../../use-native-chat-transcript-row-keys'
 import { useNativeChatRowMeasure } from './use-native-chat-row-measure'
-import { nativeChatSlotKey } from '../../conversation/slots/native-chat-transcript-slot-selection'
 import { useNativeChatRestoreFindAnchor } from '../find/NativeChatFindLayoutAnchor'
 import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
 import { useNativeChatViewportAlign } from './use-native-chat-viewport-align'
-import type { NativeChatTranscriptWindow } from './native-chat-transcript-window-types'
 import { UNSEEN_SCROLL_PX, useNativeChatScrollMargin } from './use-native-chat-scroll-margin'
 import { useNativeChatRetiredMeasurements } from './use-native-chat-retired-measurements'
 import {
@@ -75,8 +73,9 @@ export function useNativeChatTranscriptWindow({
     () => nativeChatPinnedRowIndexes({ count: slots.length, revealIndex, newRowsMarkerIndex }),
     [slots.length, revealIndex, newRowsMarkerIndex]
   )
+  const keySlots = stageBesideStreamedText(slots)
   const { itemKeys, prepending } = useNativeChatTranscriptRowKeys(
-    stageBesideStreamedText(slots),
+    keySlots,
     messages && stageBesideStreamedText(messages)
   )
   const estimateSize = useCallback(

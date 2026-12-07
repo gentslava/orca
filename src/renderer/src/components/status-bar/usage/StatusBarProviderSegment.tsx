@@ -296,7 +296,6 @@ export function ProviderSegment({
   )
   const resetCountdown = formatLocalizedResetDuration(compactResetAt, now, intlLocale)
 
-  const compactBar = barMode === 'compact'
   const chipClass = compactBar
     ? 'inline-flex items-center gap-[5px]'
     : 'inline-flex items-center gap-1.5'
