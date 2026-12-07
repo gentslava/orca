@@ -214,6 +214,7 @@ function SessionOptionPopover(props: {
       ) : null}
       <NativeChatSessionOptionPickerTrigger
         agentIcon={shownAgent}
+        forFutureTurn={props.isWorking && model.transport === 'agent-session' && !pendingSwitch}
         modelLabel={modelLabel}
         optionsLabel={optionsLabel}
         tooltipLabel={baseTooltipLabel}
