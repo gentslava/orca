@@ -49,9 +49,10 @@ async function scanLocalHost(
   onProgress?: (progress: WorkspaceCleanupScanProgress) => void,
   onRemovalProof?: RemovalProofObserver
 ): Promise<WorkspaceCleanupScanResult> {
-  const scan = (batch: WorkspaceCleanupScanArgs) => onRemovalProof
-    ? scanRemovalPreflightOwner(batch, state, signal, onRemovalProof)
-    : window.api.workspaceCleanup.scan(batch, onProgress)
+  const scan = (batch: WorkspaceCleanupScanArgs) =>
+    onRemovalProof
+      ? scanRemovalPreflightOwner(batch, state, signal, onRemovalProof)
+      : window.api.workspaceCleanup.scan(batch, onProgress)
   if (
     args.worktreeId ||
     !args.worktreeIds ||
@@ -70,13 +71,11 @@ async function scanLocalHost(
     const batchIds = args.worktreeIds.slice(offset, offset + WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT)
     const batchSet = new Set(batchIds)
     const batchSkip = args.skipGitWorktreeIds?.filter((id) => batchSet.has(id))
-    const result = await scan(
-      {
-        ...args,
-        worktreeIds: batchIds,
-        ...(batchSkip !== undefined ? { skipGitWorktreeIds: batchSkip } : {})
-      }
-    )
+    const result = await scan({
+      ...args,
+      worktreeIds: batchIds,
+      ...(batchSkip !== undefined ? { skipGitWorktreeIds: batchSkip } : {})
+    })
     scannedAt = result.scannedAt
     candidates.push(...result.candidates)
     errors.push(...result.errors)
@@ -212,7 +211,9 @@ async function scanRemoteHost(
   const errors: WorkspaceCleanupScanResult['errors'] = []
   try {
     for (const worktreeIds of batches) {
-      if (signal.aborted) break
+      if (signal.aborted) {
+        break
+      }
       const batchSkipSet = worktreeIds ? new Set(worktreeIds) : null
       const skipGitWorktreeIds =
         skipGitByHost && batchSkipSet
@@ -235,14 +236,22 @@ async function scanRemoteHost(
         signal
       }
       const owned = onRemovalProof ? await scanOwnedWorkspaceCleanup(target, params, options) : null
-      const result = owned?.scan ??
-        (await callRuntimeRpc<WorkspaceCleanupScanResult>(target, 'workspaceCleanup.scan', params, options))
+      const result =
+        owned?.scan ??
+        (await callRuntimeRpc<WorkspaceCleanupScanResult>(
+          target,
+          'workspaceCleanup.scan',
+          params,
+          options
+        ))
       const batchCandidates = result.candidates.map((candidate) => ({
         ...candidate,
         executionHostId: host.hostId
       }))
       for (const candidate of batchCandidates) {
-        if (owned && candidate.git.checkoutMissing) onRemovalProof?.(candidate, owned.proof)
+        if (owned && candidate.git.checkoutMissing) {
+          onRemovalProof?.(candidate, owned.proof)
+        }
       }
       candidates.push(...batchCandidates)
       errors.push(...result.errors.map((error) => ({ ...error, executionHostId: host.hostId })))
