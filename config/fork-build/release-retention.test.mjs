@@ -105,23 +105,25 @@ function scenario() {
   return { input, ledger, releases, release, runs, removed, records }
 }
 
-test('keeps one verified release and removes older personal prereleases and abandoned drafts', () => {
+test('keeps the current and previous verified releases and removes older personal prereleases and abandoned drafts', () => {
   const { input, removed, records } = scenario()
   const candidates = [
     { id: 19, tag: 'personal-19-1' },
-    { id: 10, tag: 'personal-10-1' },
-    { id: 5, tag: 'personal-5-1' },
-    { id: 6, tag: 'personal-6-1' }
+    { id: 6, tag: 'personal-6-1' },
+    { id: 5, tag: 'personal-5-1' }
   ]
   assert.deepEqual(retainCurrentRelease(input), {
-    kept: [{ id: 20, tag: 'personal-20-1' }],
+    kept: [
+      { id: 20, tag: 'personal-20-1' },
+      { id: 10, tag: 'personal-10-1' }
+    ],
     candidates,
     deleted: candidates,
     deleteGitTags: false,
     preview: false
   })
-  assert.deepEqual(removed, [19, 10, 5, 6])
-  assert.equal(records.length, 5)
+  assert.deepEqual(removed, [19, 6, 5])
+  assert.equal(records.length, 4)
 })
 
 test('previews without deleting and accepts a plan reused on a workflow retry', () => {
@@ -132,7 +134,7 @@ test('previews without deleting and accepts a plan reused on a workflow retry', 
   assert.equal(receipt.preview, true)
   assert.deepEqual(
     receipt.candidates.map(({ id }) => id),
-    [19, 10, 5, 6]
+    [19, 6, 5]
   )
   assert.deepEqual(removed, [])
 })
@@ -151,7 +153,7 @@ test('preserves drafts from active, newer, unrelated or unverified workflow atte
     const { input, releases, runs, removed } = scenario()
     change({ run: runs.get(19), draft: releases.find(({ id }) => id === 19) })
     retainCurrentRelease(input)
-    assert.deepEqual(removed, [10, 5, 6])
+    assert.deepEqual(removed, [6, 5])
   }
 })
 
@@ -261,6 +263,27 @@ test('a stale release list cannot hide the verified release or cause its deletio
       : result
   }
   const result = retainCurrentRelease(input)
-  assert.deepEqual(result.kept, [{ id: 20, tag: 'personal-20-1' }])
-  assert.deepEqual(removed, [19, 10, 5, 6])
+  assert.deepEqual(result.kept, [
+    { id: 20, tag: 'personal-20-1' },
+    { id: 10, tag: 'personal-10-1' }
+  ])
+  assert.deepEqual(removed, [19, 6, 5])
+})
+
+test('finds the previous release by publication time even when a rollback was restored later', () => {
+  const { input, releases, removed } = scenario()
+  releases.find(({ id }) => id === 5).published_at = '2026-11-09T23:00:00Z'
+  releases.reverse()
+  assert.deepEqual(retainCurrentRelease(input).kept, [
+    { id: 20, tag: 'personal-20-1' },
+    { id: 5, tag: 'personal-5-1' }
+  ])
+  assert.deepEqual(removed, [19, 10, 6])
+})
+
+test('preserves every release when the previous release is incomplete', () => {
+  const { input, releases, removed } = scenario()
+  releases.find(({ id }) => id === 10).assets = []
+  assert.throws(() => retainCurrentRelease(input), /Previous release has incomplete assets/)
+  assert.deepEqual(removed, [])
 })

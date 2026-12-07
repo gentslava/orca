@@ -21263,28 +21263,29 @@ index 1969ae9dc1ffa0814d0144ea8ec621ceabe868ab..41378e6a711e557e579bbcc82db24b58
        <div className={cn(spacing, WORK_ROWS_CLASS)}>{standaloneRows}</div>
      ) : null
 diff --git a/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockGlyph.tsx b/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockGlyph.tsx
-index c1173bd95ca119ccec45da599ad5bccd0886ac69..0fd15e87f949cb0cf7ccb99a73463e4fcd3bf596 100644
+index c1173bd95ca119ccec45da599ad5bccd0886ac69..1f99a557d3746851d0619f941d1da1b340b734d3 100644
 --- a/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockGlyph.tsx
 +++ b/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockGlyph.tsx
 @@ -1,5 +1,5 @@
  import type { CSSProperties } from 'react'
 -import { SquareTerminal } from 'lucide-react'
-+import { Activity, Bot, CircleHelp, SquareTerminal, Workflow } from 'lucide-react'
++import { Activity, Bot, CircleHelp, SquareTerminal, Workflow, type LucideIcon } from 'lucide-react'
  import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
  import { AgentWorkingSpinner } from '@/components/agent/status/AgentWorkingSpinner'
  import { handleDotWaveAnimationStart } from '@/components/ui/shared-animation-clock'
-@@ -8,10 +8,16 @@ import { observeOffscreenAnimation } from '@/lib/window-activity/offscreen-anima
+@@ -8,10 +8,17 @@ import { observeOffscreenAnimation } from '@/lib/window-activity/offscreen-anima
  import type { WorkerDockGlyph as Glyph } from './worker-dock-card-order'
  
  import type { WorkerDockEntry } from '../../../../../../../shared/orchestration/dock/worker-dock'
 -import { KIND_ICONS } from '../background-task-kind-icons'
 +const DOCK_KIND_ICONS = {
 +  worker: Bot,
++  agent: Bot,
 +  command: SquareTerminal,
 +  monitor: Activity,
 +  workflow: Workflow,
 +  unknown: CircleHelp
-+} as const
++} as const satisfies Record<WorkerDockEntry['kind'], LucideIcon>
  
  export function WorkerDockKindIcon({ kind }: { kind: WorkerDockEntry['kind'] }) {
 -  const Icon = KIND_ICONS[kind === 'worker' ? 'agent' : kind]

@@ -159,15 +159,24 @@ export function retainCurrentRelease({ plan, environment, read, remove, record, 
   }
 
   const publishedAt = Date.parse(current.published_at)
-  const older = releases.filter((release) => release.draft === false && release.id !== current.id)
+  const older = releases
+    .filter((release) => release.draft === false && release.id !== current.id)
+    .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at) || b.id - a.id)
   if (older.some((release) => Date.parse(release.published_at) >= publishedAt)) {
     throw new Error('A newer or simultaneous personal release exists; refusing cleanup')
   }
   const entry = ({ id, tag_name }) => ({ id, tag: tag_name })
   receipt.kept.push(entry(current))
+  const previous = older[0]
+  if (previous) {
+    if (!hasVerifiedAssets(previous)) {
+      throw new Error('Previous release has incomplete assets; refusing cleanup')
+    }
+    receipt.kept.push(entry(previous))
+  }
 
   const abandoned = releases.filter((release) => isAbandonedDraft(release, publishedAt, read))
-  const candidates = [...abandoned, ...older]
+  const candidates = [...abandoned, ...older.slice(1)]
   receipt.candidates = candidates.map(entry)
   record(receipt)
   if (!apply) {
