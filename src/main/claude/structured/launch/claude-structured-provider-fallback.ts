@@ -23,6 +23,7 @@ import {
   type ClaudeMessageEnvelope
 } from '../journal/claude-structured-item-translation'
 import { claudeResultOutcome } from '../turns/claude-result-outcome'
+import { claudeResultPermissionFailure } from '../journal/claude-result-permission-failure'
 import { claudeStreamTurnSource, isRootClaudeFrame } from '../turns/claude-turn-opening'
 import { isUnmodeledClaudeSystemFrame } from '../../../native-chat/agent-session-wire/providers/provider-frame-disposition'
 import {
@@ -75,9 +76,13 @@ export function isSettledClaudeResultKind(kind: string): boolean {
 export function claudeResultFailure(
   message: Record<string, unknown>,
   leftToStop = false
-): { text: string | null } | null {
+): AgentSessionFailureRowWords | { text: string | null } | null {
   if (claudeResultOutcome(message, leftToStop) !== 'failure') {
     return null
+  }
+  const permissionFailure = claudeResultPermissionFailure(message)
+  if (permissionFailure) {
+    return permissionFailure
   }
   const result = claudeText(message.result)?.trim()
   if (result) {

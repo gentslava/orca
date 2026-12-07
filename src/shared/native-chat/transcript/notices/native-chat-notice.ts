@@ -75,6 +75,7 @@ export type NativeChatNoticeLook =
   | ({ kind: 'permission-next-message' } & AgentPermissionNextMessageNotice)
   /** Faint, as a system row with no notice of its own is. */
   | { kind: 'aside' }
+  | { kind: 'provider-result-failure'; agent: 'Claude'; tone: 'error' }
   | {
       kind: 'settled-permission'
       decision: 'approved' | 'safety-review' | 'denied'
@@ -193,6 +194,13 @@ export function nativeChatNoticeLook(block: NativeChatTextBlock): NativeChatNoti
     }
     if (frame?.provider === 'claude' && frame.kind === 'message:system:permission_denied') {
       return { kind: 'settled-permission', decision: 'denied', agent: 'Claude', tone: 'error' }
+    }
+    if (
+      frame?.provider === 'claude' &&
+      frame.kind === 'message:result:success' &&
+      block.tone === 'error'
+    ) {
+      return { kind: 'provider-result-failure', agent: 'Claude', tone: 'error' }
     }
   }
   const { tone } = block

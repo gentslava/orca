@@ -8,6 +8,7 @@ import {
 import { agentSessionFailureWords } from '../../../../../../shared/agent-session/failures/agent-session-failure-words'
 import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import { NativeChatNoticeRow } from './NativeChatNoticeRow'
+import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import {
   lookAroundOffNoteBody,
   tidyUpOffNoteBody,
@@ -64,6 +65,81 @@ export const codexFailures = defineFixture({
           }}
         />
       ))}
+    </div>
+  )
+})
+
+const completedReply = 'The release notes are ready. The draft is shown here; no file was changed.'
+
+const completedPermissionResult = JSON.stringify({
+  type: 'result',
+  subtype: 'success',
+  terminal_reason: 'completed',
+  stop_reason: 'end_turn',
+  is_error: true,
+  permission_denials: [{ tool_name: 'Bash', auto_mode_unchecked: 'no_verdict' }],
+  result: completedReply
+})
+
+export const claudeCompletedPermissionFailure = defineFixture({
+  width: 720,
+  interact: async () => {
+    await i18n.changeLanguage('en')
+  },
+  render: () => (
+    <div className="native-chat-appearance space-y-4 bg-chat-pane p-4">
+      <NativeChatMarkdown content={completedReply} />
+      <NativeChatNoticeRow
+        agentName="Claude"
+        block={{
+          type: 'text',
+          tone: 'error',
+          text: completedReply,
+          providerFrame: {
+            provider: 'claude',
+            kind: 'message:result:success',
+            payload: {
+              head: completedPermissionResult,
+              byteLength: completedPermissionResult.length,
+              digest: 'synthetic',
+              truncated: false
+            }
+          }
+        }}
+      />
+    </div>
+  )
+})
+
+export const claudePermissionCheckUnavailable = defineFixture({
+  width: 720,
+  interact: async () => {
+    await i18n.changeLanguage('en')
+  },
+  render: () => (
+    <div className="native-chat-appearance space-y-4 bg-chat-pane p-4">
+      <NativeChatMarkdown content={completedReply} />
+      <NativeChatNoticeRow
+        agentName="Claude"
+        block={{
+          type: 'text',
+          tone: 'error',
+          ...agentSessionFailureWords(agentSessionFailureFact('permissionCheckUnavailable'), {
+            agentName: 'Claude',
+            surface: 'row'
+          }),
+          providerFrame: {
+            provider: 'claude',
+            kind: 'message:result:success',
+            payload: {
+              head: completedPermissionResult,
+              byteLength: completedPermissionResult.length,
+              digest: 'synthetic',
+              truncated: false
+            }
+          }
+        }}
+      />
     </div>
   )
 })
