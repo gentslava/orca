@@ -205,6 +205,7 @@ const FAILURE_SENTENCES = {
   providerSafetyStopped: namingAgent('providerSafetyStopped'),
   flaggedRequestNotSwitched: namingAgent('flaggedRequestNotSwitched'),
   providerResponseFailed: quotingForAgent('providerResponseFailed', 'providerResponseFailedQuoted'),
+  permissionCheckUnavailable: namingAgent('permissionCheckUnavailable'),
   contextFull: quotingForAgent('providerResponseFailed', 'providerResponseFailedQuoted'),
   providerRejected: quotingForAgent('providerRejected', 'providerRejectedQuoted'),
   pluginInputRequired: (context, fact, _surface, say) =>
