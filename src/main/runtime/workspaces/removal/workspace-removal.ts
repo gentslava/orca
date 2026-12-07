@@ -131,8 +131,7 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
           cleanupHostId,
           removalHostId,
           repo,
-          force,
-          archive: { runHooks, allowFailedArchiveHook }
+          options
         })
         if (orphanOrFolderResult) {
           return orphanOrFolderResult
@@ -141,11 +140,11 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
         const route = mods.resolveWorktreeRemovalRoute(removalHostId!)
         const { localWorktreeGitOptions, registeredWorktrees } =
           await mods.listWorktreesOnRemovalRoute(route, repo!, this.requireStore())
-        const removedMeta = mods.resolveWorktreeRemovalMetadata(
+        const { removedMeta, assertCanRemoveRegistration } = mods.registrationRemovalMetadata(
           store,
-          removalTarget.repoId,
-          removalTarget.id,
+          removalTarget,
           removalHostId!,
+          options.registrationOnly,
           repoOwner.kind === 'resolved' ? repoOwner.ownerCount : undefined
         )
         const removedPushTarget = removedMeta?.pushTarget ?? removalTarget.pushTarget
@@ -158,6 +157,9 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
         )
         if (!registeredWorktree && !mods.failedWorktreeRemovals.get(removalTarget.id)?.trashPath) {
           await mods.assertRuntimeWorktreeRemovalTargetUnchanged(store, removalTarget)
+        }
+        if (options.registrationOnly) {
+          await mods.assertRegistrationOnlyTarget(registeredWorktree, localWorktreeGitOptions)
         }
         if (
           await this.retryFailedRemoval(
@@ -204,12 +206,13 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
         }
         const deleteBranch = options.deleteBranch ?? removedMeta?.preserveBranchOnDelete !== true
         if (
-          await mods.isStaleLocalWorktreeRegistration(
+          options.registrationOnly ||
+          (await mods.isStaleLocalWorktreeRegistration(
             registeredWorktree,
             force,
             removedMeta,
             localWorktreeGitOptions
-          )
+          ))
         ) {
           await mods.assertRuntimeWorktreeRemovalTargetUnchanged(store, removalTarget)
           const removalResult = await mods.removeStaleLocalWorktreeRegistration({
@@ -217,7 +220,10 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
             repoPath: repo!.path,
             localWorktreeGitOptions,
             registeredWorktree,
-            deleteBranch
+            deleteBranch: deleteBranch && !options.registrationOnly,
+            assertCanRemoveRegistration,
+            // Ordinary deletes of a missing checkout stop its sessions; unregistering must too.
+            stopPtys: options.registrationOnly ? () => stopPtys() : undefined
           })
           await mods.cleanupUnusedWorktreePushTargetRemote(
             repo!.path,
@@ -234,6 +240,7 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
             removedPushTarget
           )
           mods.clearFailedWorktreeRemovalRecord(removalTarget.id)
+          assertCanRemoveRegistration?.()
           await purgeRemovedWorktree()
           this.notifyWorktreesChanged(repo!.id)
           return (await hasEffectiveArchiveScriptAsync(repo!))
