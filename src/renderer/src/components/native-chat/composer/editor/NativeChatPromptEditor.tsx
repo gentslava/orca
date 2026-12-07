@@ -1,3 +1,4 @@
+import { removePromptImageReferences } from './native-chat-composer-image-references'
 import { nativeChatCaretOnVisualEdge } from './native-chat-prompt-caret-edge'
 import { insertAgentReferences } from './native-chat-agent-reference'
 import {
@@ -29,7 +30,6 @@ import {
   fileReferenceContent,
   insertPromptMention,
   NativeChatFileReference,
-  NativeChatImageReference,
   pastePromptContent,
   promptLeafText,
   promptText,
@@ -270,7 +270,10 @@ function NativePromptEditor({
             insertAgentReferences: (references) => insertAgentReferences(editor, references),
             // Pastes and dictation come through here; each undoes on its own.
             insertText: (text) =>
-              pastePromptContent(editor.view, editor.schema.nodeFromJSON(promptTextContent(text, imageChips))),
+              pastePromptContent(
+                editor.view,
+                editor.schema.nodeFromJSON(promptTextContent(text, imageChips))
+              ),
             get value() {
               return promptText(editor.state.doc)
             },
@@ -367,24 +370,8 @@ function NativePromptEditor({
                 editor.view.dispatch(closeHistory(tr))
               }
             },
-            removeImageReferences: (attachmentId) => {
-              const { tr } = editor.state
-              editor.state.doc.descendants((node, position) => {
-                if (
-                  node.type.name === NativeChatImageReference.name &&
-                  node.attrs.attachmentId === attachmentId
-                ) {
-                  // With the space inserted after it, so no gap is left where it sat.
-                  const from = tr.mapping.map(position)
-                  const to = from + node.nodeSize
-                  tr.delete(from, tr.doc.textBetween(to, to + 1) === ' ' ? to + 1 : to)
-                }
-              })
-              // Undo must not bring back a chip whose image is gone.
-              if (tr.docChanged) {
-                editor.view.dispatch(tr.setMeta('addToHistory', false))
-              }
-            },
+            removeImageReferences: (attachmentId) =>
+              removePromptImageReferences(editor, attachmentId),
             stagePastedText: (token) => {
               const pill = { type: NativeChatFileReference.name, attrs: { token } }
               editor.view.dispatch(closeHistory(editor.state.tr))

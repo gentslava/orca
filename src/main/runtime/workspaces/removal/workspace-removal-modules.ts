@@ -14,12 +14,18 @@ export {
 export { listWorktreesOnRemovalRoute } from './worktree-removal-route-listing'
 export { authorizeUnregisteredWindowsRemoval } from '../../../git/worktrees/removal/windows-worktree-removal'
 export { findRegisteredWorktreeReleasingDiedAddLock } from '../../../workspaces/removal/died-worktree-add-lock'
-export { removeRuntimeUnregisteredWorktree } from './runtime-unregistered-worktree-removal'
+export {
+  removeRuntimeUnregisteredWorktree,
+  missingCheckoutRemovalResult
+} from './runtime-unregistered-worktree-removal'
 export {
   assertRegistrationOnlyTarget,
   removeStaleLocalWorktreeRegistration
 } from '../../../workspaces/removal/local-worktree-removal-recovery'
-export { clearFailedWorktreeRemovalRecord, failedWorktreeRemovals } from '../../../workspaces/removal/worktree-removal-table'
+export {
+  clearFailedWorktreeRemovalRecord,
+  failedWorktreeRemovals
+} from '../../../workspaces/removal/worktree-removal-table'
 export { cleanupUnusedWorktreePushTargetRemote } from '../../../ipc/worktrees/worktree-remote'
 export { archiveMarkStep } from '../archive/workspace-archive-checkout'
 export {
