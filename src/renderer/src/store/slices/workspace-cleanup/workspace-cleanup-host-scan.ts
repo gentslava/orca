@@ -4,6 +4,7 @@ import type { Repo } from '../../../../../shared/repository/repo-types'
 import {
   getRepoExecutionHostId,
   parseRoutableExecutionHostId,
+  toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import {
@@ -24,6 +25,8 @@ import {
   worktreeHostMatchOptions,
   worktreeMatchesHost
 } from '../worktrees/listing/worktree-host-ownership'
+import { scanOwnedWorkspaceCleanup } from './workspace-cleanup-owned-scan'
+import type { WorktreeRegistrationRemovalProof } from '../worktrees/teardown/worktree-registration-removal-proof'
 
 // A host lists and stats every workspace before replying; per-repo Git reads have their own timeouts.
 // The deadline also closes the host's request, so a stalled scan stops there too.
@@ -41,15 +44,20 @@ const remoteScanControllers = new Map<string, AbortController>()
 
 async function scanLocalHost(
   args: WorkspaceCleanupScanArgs,
+  state: AppState,
   signal: AbortSignal,
-  onProgress?: (progress: WorkspaceCleanupScanProgress) => void
+  onProgress?: (progress: WorkspaceCleanupScanProgress) => void,
+  onRemovalProof?: RemovalProofObserver
 ): Promise<WorkspaceCleanupScanResult> {
+  const scan = (batch: WorkspaceCleanupScanArgs) => onRemovalProof
+    ? scanRemovalPreflightOwner(batch, state, signal, onRemovalProof)
+    : window.api.workspaceCleanup.scan(batch, onProgress)
   if (
     args.worktreeId ||
     !args.worktreeIds ||
     args.worktreeIds.length <= WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT
   ) {
-    return window.api.workspaceCleanup.scan(args, onProgress)
+    return scan(args)
   }
   const candidates: WorkspaceCleanupCandidate[] = []
   const errors: WorkspaceCleanupScanResult['errors'] = []
@@ -62,13 +70,12 @@ async function scanLocalHost(
     const batchIds = args.worktreeIds.slice(offset, offset + WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT)
     const batchSet = new Set(batchIds)
     const batchSkip = args.skipGitWorktreeIds?.filter((id) => batchSet.has(id))
-    const result = await window.api.workspaceCleanup.scan(
+    const result = await scan(
       {
         ...args,
         worktreeIds: batchIds,
         ...(batchSkip !== undefined ? { skipGitWorktreeIds: batchSkip } : {})
-      },
-      onProgress
+      }
     )
     scannedAt = result.scannedAt
     candidates.push(...result.candidates)
@@ -77,10 +84,16 @@ async function scanLocalHost(
   return { scannedAt, candidates, errors }
 }
 
+type RemovalProofObserver = (
+  candidate: WorkspaceCleanupCandidate,
+  proof: WorktreeRegistrationRemovalProof
+) => void
+
 export async function scanWorkspaceCleanupHosts(
   args: WorkspaceCleanupScanArgs,
   state: AppState,
-  onProgress?: (progress: WorkspaceCleanupScanProgress) => void
+  onProgress?: (progress: WorkspaceCleanupScanProgress) => void,
+  onRemovalProof?: RemovalProofObserver
 ): Promise<WorkspaceCleanupScanResult> {
   const controller = new AbortController()
   if (args.scanId) {
@@ -88,9 +101,9 @@ export async function scanWorkspaceCleanupHosts(
   }
   try {
     const [local, ...remote] = await Promise.all([
-      scanLocalHost(args, controller.signal, onProgress),
+      scanLocalHost(args, state, controller.signal, onProgress, onRemovalProof),
       ...listRemoteCleanupHosts(state).map((host) =>
-        scanRemoteHost(host, args, state, controller.signal)
+        scanRemoteHost(host, args, state, controller.signal, onRemovalProof)
       )
     ])
     return {
@@ -104,6 +117,34 @@ export async function scanWorkspaceCleanupHosts(
     if (args.scanId && remoteScanControllers.get(args.scanId) === controller) {
       remoteScanControllers.delete(args.scanId)
     }
+  }
+}
+
+async function scanRemovalPreflightOwner(
+  args: WorkspaceCleanupScanArgs,
+  state: AppState,
+  signal: AbortSignal,
+  onRemovalProof: RemovalProofObserver
+): Promise<WorkspaceCleanupScanResult> {
+  const environmentId = getPairedWebClientEnvironmentId(state)
+  const { scan, proof } = await scanOwnedWorkspaceCleanup(
+    environmentId ? { kind: 'environment', environmentId } : { kind: 'local' },
+    args,
+    { signal, timeoutMs: REMOTE_HOST_SCAN_TIMEOUT_MS }
+  )
+  const hostId = environmentId ? toRuntimeExecutionHostId(environmentId) : undefined
+  const candidates = scan.candidates.map((candidate) =>
+    hostId ? { ...candidate, executionHostId: hostId } : candidate
+  )
+  for (const candidate of candidates) {
+    if (candidate.git.checkoutMissing) {
+      onRemovalProof(candidate, proof)
+    }
+  }
+  return {
+    ...scan,
+    candidates,
+    errors: scan.errors.map((error) => (hostId ? { ...error, executionHostId: hostId } : error))
   }
 }
 
@@ -146,7 +187,8 @@ async function scanRemoteHost(
   host: RemoteCleanupHost,
   args: WorkspaceCleanupScanArgs,
   state: AppState,
-  signal: AbortSignal
+  signal: AbortSignal,
+  onRemovalProof?: RemovalProofObserver
 ): Promise<Pick<WorkspaceCleanupScanResult, 'candidates' | 'errors'>> {
   const ownsWorktree = (worktreeId: string): boolean =>
     host.reposById.has(getRepoIdFromWorktreeId(worktreeId))
@@ -170,34 +212,39 @@ async function scanRemoteHost(
   const errors: WorkspaceCleanupScanResult['errors'] = []
   try {
     for (const worktreeIds of batches) {
+      if (signal.aborted) break
       const batchSkipSet = worktreeIds ? new Set(worktreeIds) : null
       const skipGitWorktreeIds =
         skipGitByHost && batchSkipSet
           ? skipGitByHost.filter((id) => batchSkipSet.has(id))
           : skipGitByHost
-      const result = await callRuntimeRpc<WorkspaceCleanupScanResult>(
-        { kind: 'environment', environmentId: host.environmentId },
-        'workspaceCleanup.scan',
-        {
-          ...(worktreeIds ? { worktreeIds } : {}),
-          ...(skipGitWorktreeIds !== undefined ? { skipGitWorktreeIds } : {}),
-          ...(args.includeAllWorkspaces !== undefined
-            ? { includeAllWorkspaces: args.includeAllWorkspaces }
-            : {}),
-          // Main refreshes activity for a single target implicitly; the batch form needs it said.
-          ...(args.refreshActivity !== undefined || args.worktreeId
-            ? { refreshActivity: args.refreshActivity ?? true }
-            : {})
-        },
-        { timeoutMs: REMOTE_HOST_SCAN_TIMEOUT_MS, reuseRecentCompatibilityFailure: true, signal }
-      )
-      // The server answers in its own spelling (its repos are `local`); this window names it runtime:E.
-      candidates.push(
-        ...result.candidates.map((candidate) => ({
-          ...candidate,
-          executionHostId: host.hostId
-        }))
-      )
+      const params = {
+        ...(worktreeIds ? { worktreeIds } : {}),
+        ...(skipGitWorktreeIds !== undefined ? { skipGitWorktreeIds } : {}),
+        ...(args.includeAllWorkspaces !== undefined
+          ? { includeAllWorkspaces: args.includeAllWorkspaces }
+          : {}),
+        ...(args.refreshActivity !== undefined || args.worktreeId
+          ? { refreshActivity: args.refreshActivity ?? true }
+          : {})
+      }
+      const target = { kind: 'environment' as const, environmentId: host.environmentId }
+      const options = {
+        timeoutMs: REMOTE_HOST_SCAN_TIMEOUT_MS,
+        reuseRecentCompatibilityFailure: true,
+        signal
+      }
+      const owned = onRemovalProof ? await scanOwnedWorkspaceCleanup(target, params, options) : null
+      const result = owned?.scan ??
+        (await callRuntimeRpc<WorkspaceCleanupScanResult>(target, 'workspaceCleanup.scan', params, options))
+      const batchCandidates = result.candidates.map((candidate) => ({
+        ...candidate,
+        executionHostId: host.hostId
+      }))
+      for (const candidate of batchCandidates) {
+        if (owned && candidate.git.checkoutMissing) onRemovalProof?.(candidate, owned.proof)
+      }
+      candidates.push(...batchCandidates)
       errors.push(...result.errors.map((error) => ({ ...error, executionHostId: host.hostId })))
     }
     return { candidates, errors }
