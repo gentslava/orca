@@ -4,6 +4,10 @@ import { useAppStore } from '../../store/index'
 import type { AppState } from '../../store/types'
 import { TabGroupHeaderStrip } from './panel/TabGroupHeaderStrip'
 import { tabGroupPaneFrameAttributes } from './panel/tab-group-frame'
+import {
+  WorkspaceStartPageForGroup,
+  workspaceAgentTourAnchor
+} from '../workspace-start/WorkspaceStartPage'
 import { getTabPaneBodyDroppableId } from './drag/useTabDragSplit'
 import type { HoveredTabInsertion } from './drag/tab-insertion'
 import { tabGroupBodyAnchorName } from './retained-pane/tab-group-body-anchor'
@@ -39,6 +43,7 @@ type TabGroupBodyState = {
   activeTabContentType: TabContentType | null
   activeTabIsStructured: boolean
   showsSplitLanding: boolean
+  showsWorkspaceStart: boolean
 }
 
 /** Caches per-workspace bucket identities before searching so unchanged workspaces skip traversal. */
@@ -85,13 +90,20 @@ export function createTabGroupBodyStateSelector(): (
     const activeTabIsStructured =
       activeTab !== undefined && (isStructuredTab(activeTab) || activeTab.contentType === 'room')
     const showsSplitLanding = isSplitLandingGroup(state, worktreeId, group)
+    const showsWorkspaceStart = Boolean(
+      group &&
+      !showsSplitLanding &&
+      !activeTab &&
+      !unifiedTabs?.some((tab) => tab.groupId === groupId)
+    )
     if (
       last &&
       last.activeTabId === activeTabId &&
       last.activeTabEntityId === activeTabEntityId &&
       last.activeTabContentType === activeTabContentType &&
       last.activeTabIsStructured === activeTabIsStructured &&
-      last.showsSplitLanding === showsSplitLanding
+      last.showsSplitLanding === showsSplitLanding &&
+      last.showsWorkspaceStart === showsWorkspaceStart
     ) {
       return last
     }
@@ -100,7 +112,8 @@ export function createTabGroupBodyStateSelector(): (
       activeTabEntityId,
       activeTabContentType,
       activeTabIsStructured,
-      showsSplitLanding
+      showsSplitLanding,
+      showsWorkspaceStart
     }
     return last
   }
@@ -140,7 +153,8 @@ export default function TabGroupPanel({
     activeTabEntityId,
     activeTabContentType,
     activeTabIsStructured,
-    showsSplitLanding
+    showsSplitLanding,
+    showsWorkspaceStart
   } = useAppStore((state) => selectBodyState(state, worktreeId, groupId))
   // Keep the strip mounted only while visible or while its quick-command dialog is open.
   const quickCommandEditorOpen = useIsQuickCommandEditorOpen(worktreeId)
@@ -255,13 +269,9 @@ export default function TabGroupPanel({
         className="relative flex-1 min-h-0 overflow-hidden"
         style={bodyAnchorStyle}
       >
-        {/* Why: the empty anchor places the agent-sessions tip in terminal-area content. */}
-        {isFocused ? (
-          <div
-            className="pointer-events-none absolute inset-x-0 top-1/4 h-px"
-            data-contextual-tour-target="workspace-agent-terminal-tip"
-            data-active-content-type={activeTabContentType ?? undefined}
-          />
+        {workspaceAgentTourAnchor(isFocused, activeTabContentType ?? undefined)}
+        {isVisible && showsWorkspaceStart ? (
+          <WorkspaceStartPageForGroup worktreeId={worktreeId} groupId={groupId} />
         ) : null}
         {activeTabId &&
           activeTabEntityId &&

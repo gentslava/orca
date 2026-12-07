@@ -747,7 +747,6 @@
     "toolRun": {
       "list": "{{value0}} und {{value1}}",
       "liveBrowserOnce": "Browser wird verwendet",
-      "liveBrowserTimes_one": "Browser wird {{count}}-mal verwendet",
       "liveBrowserTimes_other": "Browser wird {{count}}-mal verwendet",
       "liveFileChange_one": "{{count}} Datei wird bearbeitet",
       "liveFileChange_other": "{{count}} Dateien werden bearbeitet",
@@ -764,7 +763,6 @@
       "liveSubAgentActivity_one": "{{count}} Agent wird ausgeführt",
       "liveSubAgentActivity_other": "{{count}} Agenten werden ausgeführt",
       "liveTodoListOnce": "Plan wird aktualisiert",
-      "liveTodoListTimes_one": "Plan wird {{count}}-mal aktualisiert",
       "liveTodoListTimes_other": "Plan wird {{count}}-mal aktualisiert",
       "liveUnknown_one": "{{count}} Befehl wird ausgeführt",
       "liveUnknown_other": "{{count}} Befehle werden ausgeführt",
@@ -773,7 +771,6 @@
       "pair": "{{value0}} und {{value1}}",
       "separator": ", ",
       "settledBrowserOnce": "Browser verwendet",
-      "settledBrowserTimes_one": "Browser {{count}}-mal verwendet",
       "settledBrowserTimes_other": "Browser {{count}}-mal verwendet",
       "settledFileChange_one": "{{count}} Datei bearbeitet",
       "settledFileChange_other": "{{count}} Dateien bearbeitet",
@@ -790,12 +787,15 @@
       "settledSubAgentActivity_one": "{{count}} Agent ausgeführt",
       "settledSubAgentActivity_other": "{{count}} Agenten ausgeführt",
       "settledTodoListOnce": "Plan aktualisiert",
-      "settledTodoListTimes_one": "Plan {{count}}-mal aktualisiert",
       "settledTodoListTimes_other": "Plan {{count}}-mal aktualisiert",
       "settledUnknown_one": "{{count}} Befehl ausgeführt",
       "settledUnknown_other": "{{count}} Befehle ausgeführt",
       "settledWebSearch_one": "{{count}}-mal im Web gesucht",
-      "settledWebSearch_other": "{{count}}-mal im Web gesucht"
+      "settledWebSearch_other": "{{count}}-mal im Web gesucht",
+      "liveBrowserTimes_one": "Browser wird {{count}}-mal verwendet",
+      "liveTodoListTimes_one": "Plan wird {{count}}-mal aktualisiert",
+      "settledBrowserTimes_one": "Browser {{count}}-mal verwendet",
+      "settledTodoListTimes_one": "Plan {{count}}-mal aktualisiert"
     },
     "turnStatus": {
       "failedAfter": "Nach {{value0}} fehlgeschlagen",
