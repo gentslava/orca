@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { CircleAlert } from 'lucide-react-native'
 import { MobileStateView } from '../components/feedback/MobileStateView'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -12,10 +12,15 @@ import { HostScreenOverlays } from './host-screen-overlays'
 import { HostWorkspaceList } from './workspace-list/host-workspace-list'
 import type { HostScreenController } from './use-host-screen-controller'
 import { useThemedStyles } from '../theme/themed-styles'
+import { HostConversations } from './HostConversations'
+import { conversationCopy } from './conversation-copy'
+import { conversationStylesSheet } from './conversation-styles'
 
 export function HostScreenView({ controller }: { controller: HostScreenController }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
+  const [advanced, setAdvanced] = useState(false)
+  const conversationStyles = useThemedStyles(conversationStylesSheet)
   const [bottomBarHeight, setBottomBarHeight] = useState(0)
   const listRef = controller.activeWorktreeScroll.sectionListRef
   const scrollTo = useCallback(
@@ -36,10 +41,29 @@ export function HostScreenView({ controller }: { controller: HostScreenControlle
     )
   }
 
+  const pairingRefused = controller.connectionVerdict.kind === 'auth-failed'
+  if (!advanced && !pairingRefused) {
+    return (
+      <View style={styles.container}>
+        <HostConversations controller={controller} onWorkspaces={() => setAdvanced(true)} />
+        <HostScreenOverlays controller={controller} />
+      </View>
+    )
+  }
+
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.topChromeSafeArea} edges={['top']}>
         <HostScreenHeader controller={controller} collapsingTitle={collapsingTitle} />
+        {pairingRefused ? null : (
+          <Pressable
+            onPress={() => setAdvanced(false)}
+            style={conversationStyles.agentButton}
+            accessibilityRole="button"
+          >
+            <Text style={conversationStyles.actionText}>{conversationCopy().back}</Text>
+          </Pressable>
+        )}
       </SafeAreaView>
       <HostWorkspaceList
         controller={controller}
