@@ -15,6 +15,7 @@ import {
 } from './antigravity-question-requests'
 import { acpReplyNoticeFailure } from './acp-reply-notice-failure'
 import { antigravityChildUpdate } from './antigravity-child-sessions'
+import { antigravityAutoReview } from './antigravity-auto-review'
 import {
   ANTIGRAVITY_POISONED_MODEL_MESSAGE,
   antigravityExecutorErrorWords,
@@ -212,6 +213,7 @@ export const ANTIGRAVITY_ACP_DIALECT: AcpDialect = {
   // Older releases end the turn while subagents run; before 1.5.10 results wait for a prompt (#52194).
   outdatedBelow: { version: '1.5.15', notice: 'antigravity-outdated' },
   normalizeToolUpdate,
+  permissionReview: antigravityAutoReview,
   promptErrorDetail,
   sessionLost: (error, sessionId) => {
     const detail = acpErrorDataWords(error.data)
