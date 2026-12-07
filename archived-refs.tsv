@@ -384,6 +384,7 @@
 8f7c1a443f057c4e0de8ee3118bdd934a067ba12	refs/heads/integration/dec06-final-pr-36945
 8f9fa63515da59d4f9ebf38265134cea8271bf71	refs/heads/integration/refresh-5d7416c-worker-kind-icons-48762
 905a3a82e1dd1f299075cee1b73b5b4b46a1f49f	refs/heads/integration/dec06-reviewed-pr-55495
+907a31c636c6f1b2db3e221dc1d93ea644a425c1	refs/heads/archive/integration/dec06-cleanup-pr-49658-907a31c636c6f1b2db3e221dc1d93ea644a425c1
 90d346c4e653c3ccae3f05581d0e09cf3b05691d	refs/heads/integration/dec06-recovery-pr-33369
 91b64aca18c7086f604bcd255fb3c7bdadc0087b	refs/heads/archive/main-91b64aca18c7086f604bcd255fb3c7bdadc0087b
 91f33451b954565bcc9178f38d783609df4a4c26	refs/heads/integration/refresh-fe0e302-send-newest-38848
@@ -483,6 +484,7 @@ addc5fb718c51c632cd0c7f047ee6284081edbf0	refs/heads/integration/dec05-reviewed-p
 ae515504f83ad1055c931cba946d977959655c12	refs/heads/integration/dec06-reviewed-pr-41354
 ae7701d6a20bf8a5ed37d80f63530387fd0ff5a2	refs/heads/integration/dec06-recovery-source
 ae83986e3a29132904d6a1e3771670a22c573f43	refs/heads/archive/main-ae83986e3a29132904d6a1e3771670a22c573f43
+ae8deae1086e6f2dcae64e8cda6dd6a959240ead	refs/heads/archive/maintenance/worker-dock-agent-crash-20261207-ae8deae1086e6f2dcae64e8cda6dd6a959240ead
 af21c357d008800cba31d0724cb92a04c1f83805	refs/heads/integration/dec06-reviewed-pr-33417
 af40f327b84a614187dd30101f8533e8b7067e3f	refs/heads/fix/include-antigravity-terminal-catalog
 b04f31a72694e09d7e048e42ee97388d7ba3a7d0	refs/heads/integration/dec06-reviewed-pr-48773
