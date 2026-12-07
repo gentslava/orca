@@ -134,27 +134,27 @@ export function SidebarHeaderActions({
   return (
     <div className="flex shrink-0 items-center gap-1" data-sidebar-header-actions="">
       {conversationNavigation ? null : (
-      <div
-        ref={activityOptionsTarget}
-        // The inbox adds Mark all read beside its options, so its slot grows with them.
-        className={
-          inboxShowing
-            ? 'flex h-6 shrink-0 items-center gap-1'
-            : cn(
-                'flex size-6 shrink-0 items-center',
-                revealOnHeaderHoverClass,
-                // The kept-cards hint points at this button, so it stays shown while the hint is up.
-                (optionsOpen || keptHintOpen) && 'can-hover:opacity-100'
-              )
-        }
-      >
-        {agentsViewActive ? null : (
-          <SidebarWorkspaceOptionsMenu
-            preserveWorkspaceBoardOpen
-            onMenuOpenChange={(open) => updateMenuOpen('options', open)}
-          />
-        )}
-      </div>
+        <div
+          ref={activityOptionsTarget}
+          // The inbox adds Mark all read beside its options, so its slot grows with them.
+          className={
+            inboxShowing
+              ? 'flex h-6 shrink-0 items-center gap-1'
+              : cn(
+                  'flex size-6 shrink-0 items-center',
+                  revealOnHeaderHoverClass,
+                  // The kept-cards hint points at this button, so it stays shown while the hint is up.
+                  (optionsOpen || keptHintOpen) && 'can-hover:opacity-100'
+                )
+          }
+        >
+          {agentsViewActive ? null : (
+            <SidebarWorkspaceOptionsMenu
+              preserveWorkspaceBoardOpen
+              onMenuOpenChange={(open) => updateMenuOpen('options', open)}
+            />
+          )}
+        </div>
       )}
       {inboxShowing ? null : (
         <>
