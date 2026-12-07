@@ -46,37 +46,20 @@ import {
   permissionChoiceLeading,
   permissionModeIcon
 } from './mobile-native-chat-permission-mode-icons'
-import type { MobileNativeChatSessionOptionsController } from './use-mobile-native-chat-session-options'
+import type {
+  MobileNativeChatSessionOptionPickersProps,
+  PresentationProps
+} from '../mobile-native-chat-session-option-picker-contract'
+export type {
+  MobileNativeChatPickerPresentation,
+  MobileNativeChatSessionOptionPickersProps
+} from '../mobile-native-chat-session-option-picker-contract'
 import { sessionOptionPickerStylesSheet as stylesSheet } from './mobile-native-chat-session-option-picker-styles'
-import {
-  MobileNativeChatContextSection,
-  type MobileNativeChatContext
-} from '../../composer/commands/MobileNativeChatContextUsage'
+import { MobileNativeChatContextSection } from '../../composer/commands/MobileNativeChatContextUsage'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useThemedStyles } from '../../../../theme/themed-styles'
 
-export type MobileNativeChatPickerPresentation = { page: string | null; refocus: boolean }
-
-/** The sheet's first page: every option at a glance. Other pages are a descriptor's id. */
 const SESSION_OPTIONS_HOME = '\u0000options'
-
-export type MobileNativeChatSessionOptionPickersProps = {
-  controller: MobileNativeChatSessionOptionsController
-  // Mid-turn terminal model commands would interleave with agent output.
-  isWorking: boolean
-  // Block applies during composer send: the host’s body/Enter delay could submit the setting as prompt text.
-  sendInFlight?: boolean
-}
-
-type PresentationProps = {
-  /** The sheet's title: the agent's name. */
-  title?: string
-  context?: MobileNativeChatContext
-  presentation: MobileNativeChatPickerPresentation | null
-  onNavigate: (page: string | null) => void
-  onDrawerOpen: (page: string) => void
-  onDrawerAfterClose?: () => void
-}
 
 export function MobileNativeChatSessionOptionPickers({
   controller,
@@ -157,6 +140,12 @@ export function MobileNativeChatSessionOptionPickers({
   const busy = pendingId !== null || sendInFlight
   const locked = (descriptor: SessionOptionDescriptor): boolean =>
     busy || (isWorking && locksMidTurn(descriptor))
+  const resetModel =
+    controller.optionSurface?.resetOption && activeDescriptor?.defaultChoice
+      ? () => {
+          void controller.optionSurface?.resetOption?.(activeDescriptor.id)
+        }
+      : undefined
   const reason = nativeChatSessionOptionDisabledReason(activeDescriptor?.disabledReason, say)
   // An Own chat looks like the mode its agent reports, as an explicit pick of that mode would.
   const permissionValue = mobileEffectivePermissionValue(permission)
@@ -282,6 +271,7 @@ export function MobileNativeChatSessionOptionPickers({
                     model={activeDescriptor}
                     disabled={locked(activeDescriptor)}
                     moreChoices={moreModels}
+                    onReset={resetModel}
                     onSetOption={(value) => applyOption(activeDescriptor, value)}
                   />
                 ) : (
@@ -292,6 +282,7 @@ export function MobileNativeChatSessionOptionPickers({
                         disabled: locked(activeDescriptor),
                         onSetOption: (value) => applyOption(activeDescriptor, value),
                         onInvokeAction: () => invokeAction(activeDescriptor),
+                        onReset: resetModel,
                         ...(activeDescriptor === model ? { moreChoices: moreModels } : {}),
                         ...(permissionView
                           ? {
