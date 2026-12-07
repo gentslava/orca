@@ -35882,3 +35882,15 @@ index 91524f6d31c..af85db22ce4 100644
    await waitForTerminalReady(page, timeoutMs)
  }
  
+diff --git a/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx b/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
+index b9f952db482..a2b64ae8140 100644
+--- a/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
++++ b/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
+@@ -55,7 +55,6 @@ export type NativeChatSessionOptionPickersProps = {
+ 
+ const NO_PENDING_PICKS: ReadonlyMap<string, PendingPick> = new Map()
+ 
+-
+ function SessionOptionPopover(props: {
+   demandModelCatalog?: () => void
+   cliUpdate?: SessionOptionsCliUpdate
