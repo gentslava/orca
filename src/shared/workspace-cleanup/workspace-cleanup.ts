@@ -115,11 +115,12 @@ export type WorkspaceCleanupCandidate = {
     detachedHead?: string
     /** Fresh metadata of dirty paths; null or absent never authorizes discarding local files. */
     localChangesLastActivityAt?: number | null
+    /** The owning host found the linked checkout's folder gone; only its Git registration is left. */
+    checkoutMissing?: true
     clean: boolean | null
     upstreamAhead: number | null
     upstreamBehind: number | null
     checkedAt: number | null
-    localBranch?: { ref: string; head: string }
     /** Changed/untracked entries in `git status`; absent from older hosts. */
     dirtyFileCount?: number | null
     /** Absent when Git was not read or the base ref could not be resolved. */
@@ -212,6 +213,10 @@ export function canQueueWorkspaceCleanupCandidate(
 export function shouldForceWorkspaceCleanupRemoval(
   candidate: Pick<WorkspaceCleanupCandidate, 'blockers' | 'git'>
 ): boolean {
+  // Only the registration goes, so nothing on disk needs force.
+  if (candidate.git.checkoutMissing) {
+    return false
+  }
   return (
     candidate.git.clean !== true ||
     candidate.git.checkedAt === null ||
@@ -224,7 +229,9 @@ export function needsWorkspaceCleanupRemovalApproval(
   candidate: Pick<WorkspaceCleanupCandidate, 'blockers' | 'git'>
 ): boolean {
   return (
-    shouldForceWorkspaceCleanupRemoval(candidate) || candidate.blockers.includes('ignored-files')
+    shouldForceWorkspaceCleanupRemoval(candidate) ||
+    candidate.blockers.includes('ignored-files') ||
+    candidate.git.checkoutMissing === true
   )
 }
 

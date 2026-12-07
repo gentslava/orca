@@ -2,10 +2,7 @@ import type { RuntimeStore } from '../../runtime/construction/runtime-store-cont
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
 import type { PRCacheView } from '../../../shared/sidebar-list/feed-facts/workspace-review-facts'
-import { readWorktreeMetaForHost } from '../../persistence/host-qualified-worktree-meta'
 import type { Repo } from '../../../shared/repository/repo-types'
-import type { GitWorktreeInfo } from '../../../shared/worktree/types'
-import { mergeWorktree } from '../worktrees/metadata/worktree-metadata-merge'
 import type {
   WorkspaceCleanupAutomationRunLookup,
   WorkspaceCleanupCandidate,
@@ -14,13 +11,14 @@ import type {
 } from '../../../shared/workspace-cleanup/workspace-cleanup'
 import {
   handleRepoWorktreeListError,
-  listCleanupGitWorktrees
+  listCleanupGitWorktrees,
+  mergeCleanupGitWorktrees
 } from './workspace-cleanup-worktree-listing'
-import type { WorkspaceCleanupGitRoute } from './workspace-cleanup-git-route'
 import {
   workspaceCleanupInactivityCheck,
   shouldScanBroadWorkspaceCleanupWorktree
 } from './workspace-cleanup-scan-eligibility'
+import { isWorkspaceCleanupCheckoutMissing } from './workspace-cleanup-missing-checkout'
 import {
   resolvePersistedWorkspaceCleanupActivityWorktree,
   resolveWorkspaceCleanupActivityWithTimeout,
@@ -49,7 +47,6 @@ import {
   getTargetWorktreeIdsByRepo,
   hasTargetedWorkspaceCleanupScan
 } from './workspace-cleanup-scan-targets'
-import { isWorktreeMetaOwnedByRepo } from '../../workspaces/catalog/worktree-metadata-ownership'
 import { runtimeVisibleRepos } from '../../runtime/workspaces/catalog/runtime-visible-catalog'
 import {
   createWorkspaceCleanupReleasedWorkerLookup,
@@ -176,13 +173,9 @@ async function scanRepoWorkspaces(
   const errors: WorkspaceCleanupScanResult['errors'] = []
   const repoIsFolder = isFolderRepo(repo)
   const isInactiveAtScan = workspaceCleanupInactivityCheck(store.getSettings(), repo, scannedAt)
-  let route: WorkspaceCleanupGitRoute
-  let gitWorktrees: GitWorktreeInfo[] = []
-
+  let discovered: Awaited<ReturnType<typeof listCleanupGitWorktrees>>
   try {
-    const discovered = await listCleanupGitWorktrees(store, repo, repoIsFolder, signal)
-    route = discovered.route
-    gitWorktrees = discovered.gitWorktrees
+    discovered = await listCleanupGitWorktrees(store, repo, repoIsFolder, signal)
   } catch (error) {
     if (error instanceof WorkspaceCleanupScanCancelledError) {
       throw error
@@ -195,6 +188,7 @@ async function scanRepoWorkspaces(
       onErrors
     })
   }
+  const { route, gitWorktrees, localGitOptions } = discovered
 
   if (route.kind === 'ssh') {
     // Full lists retain unreachable workspaces as blocked; legacy scans omit uninspectable hosts.
@@ -219,15 +213,7 @@ async function scanRepoWorkspaces(
   const mergedWorktrees =
     repoIsFolder && includeAllWorkspaces
       ? listWorkspaceCleanupFolderWorkspaces(store, repo, repoOwnerCount)
-      : gitWorktrees.map((gitWorktree) => {
-          const worktreeId = `${repo.id}::${gitWorktree.path}`
-          // Host-qualified first: the same repoId::path is a different checkout on each host.
-          const hostMeta = readWorktreeMetaForHost(store, worktreeId, route.hostId)
-          const meta = store.getWorktreeMeta(worktreeId)
-          const ownedMeta =
-            hostMeta ?? (isWorktreeMetaOwnedByRepo(repo, meta, repoOwnerCount) ? meta : undefined)
-          return mergeWorktree(repo.id, gitWorktree, ownedMeta, repo.displayName)
-        })
+      : mergeCleanupGitWorktrees(store, repo, route.hostId, repoOwnerCount, gitWorktrees)
   // Full-list views filter client-side; age thresholds here would hide workspaces from every view.
   const candidateWorktrees = targetWorktreeIds
     ? mergedWorktrees.filter((worktree) => targetWorktreeIds.has(worktree.id))
@@ -250,6 +236,11 @@ async function scanRepoWorkspaces(
   const fsActivityCache: WorkspaceCleanupFsActivityCache = new Map()
   const repoRefs = createWorkspaceCleanupRepoRefs(repo, signal)
   const gitEvidenceReuse = args.gitEvidenceReuse?.forRepo(repo, prCache, repoRefs, signal)
+  const onFilesystemStalled = (): void => {
+    activityStatsUnavailable = true
+    gitEvidenceReuse?.markFilesystemStalled()
+  }
+  const missingCheckoutArgs = { repo, route, localGitOptions, signal, onFilesystemStalled }
   const findReleasedWorker =
     args.findReleasedWorker ??
     createWorkspaceCleanupReleasedWorkerLookup(
@@ -265,20 +256,26 @@ async function scanRepoWorkspaces(
       // Filesystem activity protects external worktrees missing Orca stamps from deletion suggestions.
       const persistedActivityWorktree = resolvePersistedWorkspaceCleanupActivityWorktree(worktree)
       const persistedActivityIsRecent = !isInactiveAtScan(persistedActivityWorktree)
-      const worktreeWithActivity =
-        activityStatsUnavailable ||
-        (targetWorktreeIds ? !refreshTargetActivity : persistedActivityIsRecent)
-          ? persistedActivityWorktree
-          : await resolveWorkspaceCleanupActivityWithTimeout(
-              route,
-              worktree,
-              () => {
-                activityStatsUnavailable = true
-                gitEvidenceReuse?.markFilesystemStalled()
-              },
-              signal,
-              fsActivityCache
-            )
+      // Activity stats and Git status can only fail in a deleted checkout; one stat per prunable row replaces them.
+      // Broad scans drop recently active rows below, so those skip the stat.
+      const checkoutMissing =
+        (reportDiscoveredUpfront || !persistedActivityIsRecent) &&
+        !activityStatsUnavailable &&
+        (await isWorkspaceCleanupCheckoutMissing(worktree, missingCheckoutArgs))
+      // Read after the probe so a probe that hung on this mount also skips this row's activity stats.
+      const readsActivity =
+        !checkoutMissing &&
+        !activityStatsUnavailable &&
+        (targetWorktreeIds ? refreshTargetActivity : !persistedActivityIsRecent)
+      const worktreeWithActivity = readsActivity
+        ? await resolveWorkspaceCleanupActivityWithTimeout(
+            route,
+            worktree,
+            onFilesystemStalled,
+            signal,
+            fsActivityCache
+          )
+        : persistedActivityWorktree
       const isInactive = isInactiveAtScan(worktreeWithActivity)
       if (!targetWorktreeIds && !includeAllWorkspaces && !isInactive) {
         return null
@@ -295,6 +292,7 @@ async function scanRepoWorkspaces(
         // Defer Git for active rows during fleet scans; forced removal preflight reads fresh evidence.
         skipGit: skipGitWorktreeIds.has(worktreeWithActivity.id) || !isInactive,
         forceGitCheck: Boolean(targetWorktreeIds),
+        checkoutMissing,
         findAutomationRun,
         releasedWorker: await findReleasedWorker(worktreeWithActivity, mergedWorktrees),
         signal,
