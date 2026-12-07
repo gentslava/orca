@@ -246,18 +246,19 @@ export function queueWorkspaceDelete<T>(
   selector: string,
   hostId: string | undefined,
   requested: Partial<Record<RemovalFlag, boolean>> &
-    Pick<RemoveManagedWorktreeOptions, 'deleteBranch'> & {
+    Pick<RemoveManagedWorktreeOptions, 'deleteBranch' | 'registrationOnly'> & {
       approvedNestedWorktrees?: readonly NestedWorktreeRemovalApproval[]
     },
   resolve: () => Promise<RuntimeWorktreeRemovalTarget>,
   run: (
     target: RuntimeWorktreeRemovalTarget,
     removal: Record<RemovalFlag, boolean> &
-      Pick<RemoveManagedWorktreeOptions, 'hostId' | 'deleteBranch'>
+      Pick<RemoveManagedWorktreeOptions, 'hostId' | 'deleteBranch' | 'registrationOnly'>
   ) => Promise<T>
 ): Promise<T> {
   const removal = {
     ...(requested.deleteBranch !== undefined ? { deleteBranch: requested.deleteBranch } : {}),
+    ...(requested.registrationOnly === true ? { registrationOnly: true } : {}),
     force: requested.force === true,
     runHooks: requested.runHooks === true,
     allowUnverifiedPtyStop: requested.allowUnverifiedPtyStop === true,
