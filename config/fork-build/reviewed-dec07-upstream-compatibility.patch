@@ -35894,3 +35894,13 @@ index b9f952db482..a2b64ae8140 100644
  function SessionOptionPopover(props: {
    demandModelCatalog?: () => void
    cliUpdate?: SessionOptionsCliUpdate
+diff --git a/mobile/src/accounts/usage/codex-automatic-reset-fields.ts b/mobile/src/accounts/usage/codex-automatic-reset-fields.ts
+index fcac0ccbd4f..0c0b2b2604f 100644
+--- a/mobile/src/accounts/usage/codex-automatic-reset-fields.ts
++++ b/mobile/src/accounts/usage/codex-automatic-reset-fields.ts
+@@ -1,4 +1,4 @@
+-import { z } from 'zod'
++import * as z from 'zod'
+ 
+ const AutomaticResetStatusSchema = z
+   .enum(['reset', 'nothingToReset', 'noCredit', 'alreadyRedeemed', 'retrying', 'offerChanged'])
