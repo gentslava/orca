@@ -74,7 +74,7 @@ index c0cddc285b89cc6064b411773e8e579e28df9e21..794f5dc6b12ffcbf93c68261e6f12eca
 +  nativeEvent: { selection: { start: number; end: number }; text?: string }
 +}
 diff --git a/config/electron-builder.config.cjs b/config/electron-builder.config.cjs
-index 1128bcb10ad8da1bd2962e42e2558bce991f797e..ee7104b9c9dad7704a6e204095d6c5b0c01051a9 100644
+index f3c5da7273ab6fbf5da7786113898707d84ecf12..fc6b4122908556c195c7b7ab643e9c523c516dfa 100644
 --- a/config/electron-builder.config.cjs
 +++ b/config/electron-builder.config.cjs
 @@ -145,9 +145,22 @@ const isWinHourly = process.env.ORCA_WIN_HOURLY === '1'
@@ -123,7 +123,7 @@ index 1128bcb10ad8da1bd2962e42e2558bce991f797e..ee7104b9c9dad7704a6e204095d6c5b0
        const schedulingAddon = buildMacShipItScheduling(resourcesDir, architecture)
        await signMacStandaloneHelper(schedulingAddon, 'ShipIt scheduling', context.packager)
        const menuDeadKeyAddon = buildMacNativeAddon(
-@@ -1080,14 +1099,19 @@ module.exports = {
+@@ -1091,14 +1110,19 @@ module.exports = {
    // Dual-arch builds need target node-pty rebuilds or Intel Macs get arm64 binaries and posix_spawnp failure.
    // beforeBuild performs targeted rebuild then returns false to skip optional cpu-features.
    npmRebuild: true,
@@ -178,7 +178,7 @@ index 780be7ab569962d48edc50f0f503ef5ef0b13b0b..5e544a42c47d490ac9fa10aaa5ddddef
  11 src/renderer/src/components/task-page/TaskPage.tsx
  2 src/renderer/src/components/task-page/jira/creation/IssueAssigneeField.tsx
 diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
-index d4511ab6dda861cad49a0896e2b94805863aaa89..e48b7412b59a6b50f2a68feff924735b288ef4df 100644
+index 50aed8544296487536f49994fed603e8fd403616..1775641c63173d85e1ae4ab74680a5ca6abb31d4 100644
 --- a/config/main-blocking-helper-baseline.txt
 +++ b/config/main-blocking-helper-baseline.txt
 @@ -72,7 +72,7 @@
@@ -215,7 +215,7 @@ index d4511ab6dda861cad49a0896e2b94805863aaa89..e48b7412b59a6b50f2a68feff924735b
  1 src/main/runtime/agent-session/installation/structured-agent-session-host-assembly.ts
  1 src/main/runtime/agent-session/installation/structured-agent-session-runtime.ts
  1 src/main/runtime/agent-session/model-catalog/structured-agent-model-catalog-discovery.ts
-@@ -1512,7 +1510,7 @@
+@@ -1513,7 +1511,7 @@
  4 src/shared/remote-runtime/host-store/runtime-environment-store-command.ts
  2 src/shared/remote-runtime/host-store/runtime-environment-store-file.ts
  6 src/shared/remote-runtime/host-store/runtime-environment-store-observation.ts
@@ -876,7 +876,7 @@ index fcac0ccbd4febc397df97541bb052c4deeb7b848..0c0b2b2604f3b9b41baeaa375f230b42
  const AutomaticResetStatusSchema = z
    .enum(['reset', 'nothingToReset', 'noCredit', 'alreadyRedeemed', 'retrying', 'offerChanged'])
 diff --git a/mobile/src/files/MobileFilePreviewScreen.tsx b/mobile/src/files/MobileFilePreviewScreen.tsx
-index 951a57343afa4bad19034486c403be5cc6b0cd08..f9ad315a6d22e922bfdc4a739f3e9cd4b4d2fd86 100644
+index 7716ac04d03dcdb867c5d29cd64ff4d25b31f70c..c5802d30a7ac6b25868e053983b340b705f86442 100644
 --- a/mobile/src/files/MobileFilePreviewScreen.tsx
 +++ b/mobile/src/files/MobileFilePreviewScreen.tsx
 @@ -27,7 +27,11 @@ import {
@@ -947,6 +947,18 @@ index 2eae45c37cb853f22b9992be008d40a1548c8c99..19144d0a3e56c0fbf41839c5fb8e54fa
    const worktreeParams =
      activeArtifact === null && 'relativePath' in media
        ? { worktree: `id:${media.worktreeId}`, relativePath: media.relativePath }
+diff --git a/mobile/src/files/preview/MobileFilePreviewBody.tsx b/mobile/src/files/preview/MobileFilePreviewBody.tsx
+index 85059d490c08c014848f53a34ad852ea3bd8006f..c1d8e1a4ddf22bb596859d3e363a7f09710275a7 100644
+--- a/mobile/src/files/preview/MobileFilePreviewBody.tsx
++++ b/mobile/src/files/preview/MobileFilePreviewBody.tsx
+@@ -1,6 +1,6 @@
+ import { MobileFileMediaPreview } from '../media/MobileFileMediaPreview'
+ import type { MobileFilePreviewRpcSender } from './mobile-file-preview-operations'
+-import { Alert, Text, View } from 'react-native'
++import { Text, View } from 'react-native'
+ import { CircleAlert, FileText } from 'lucide-react-native'
+ import type { MobileFilePreviewSource } from './mobile-file-preview-request'
+ import type { useMobileFileExplorerShare } from '../explorer/use-mobile-file-explorer-share'
 diff --git a/mobile/src/files/preview/mobile-file-preview-source.ts b/mobile/src/files/preview/mobile-file-preview-source.ts
 index 96acc263b5aa93d0a0088100f425d41af55d8044..321380c4ccd18233b50f957864ac4e7aa0a48b29 100644
 --- a/mobile/src/files/preview/mobile-file-preview-source.ts
@@ -1531,7 +1543,7 @@ index 68aa3336b4f64f155d0b4f8546b3a3692714d947..f17cbfaf23ebfc3ba1dcf47bfc46b257
          running = false
          if (current()) {
 diff --git a/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts b/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
-index 2f90ab1c5621e93dfad95863cccc5777a212e76c..63b14ccb8cacf57e8868f40e6e29638d8de2ff6b 100644
+index e921f8bbcc42a5b2d145e3f24958b7afc3bea85f..25897d52a857f147d62248e783ed698d8954600e 100644
 --- a/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
 +++ b/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
 @@ -1,7 +1,7 @@
@@ -1592,7 +1604,7 @@ index 5556aa946194da1da8aa6a4ab422b58698011136..e187d85f7cc31bed01daa99c66cff052
            })
          : null,
 diff --git a/mobile/src/i18n/en-runtime-required.json b/mobile/src/i18n/en-runtime-required.json
-index afd572dfcb409035ce59bfefcad981cd1a5f2e45..e5f71533d581960d5b86d0774586be1f8c5d9104 100644
+index 7afac798d9be7f0bec09c3953f0dec1e3b8287d7..26e2853222a79619386ad14c3bdc92ff85870b47 100644
 --- a/mobile/src/i18n/en-runtime-required.json
 +++ b/mobile/src/i18n/en-runtime-required.json
 @@ -1,13 +1,4 @@
@@ -1736,7 +1748,7 @@ index afd572dfcb409035ce59bfefcad981cd1a5f2e45..e5f71533d581960d5b86d0774586be1f
      "goal": {
        "checks_one": "{{count}} check",
        "checks_other": "{{count}} checks"
-@@ -609,9 +487,6 @@
+@@ -610,9 +488,6 @@
        "refused": "Orca couldn't continue this chat after the restart. Send a message to continue it.",
        "unconfirmed": "Orca asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message."
      },
@@ -1746,7 +1758,7 @@ index afd572dfcb409035ce59bfefcad981cd1a5f2e45..e5f71533d581960d5b86d0774586be1f
      "subagentGroup": {
        "ran_one": "Ran {{count}} subagent",
        "ran_other": "Ran {{count}} subagents",
-@@ -930,26 +805,6 @@
+@@ -931,26 +806,6 @@
        "uncommittedFiles_one": "{{count}} uncommitted",
        "uncommittedFiles_other": "{{count}} uncommitted"
      },
@@ -1774,7 +1786,7 @@ index afd572dfcb409035ce59bfefcad981cd1a5f2e45..e5f71533d581960d5b86d0774586be1f
        "reviewNotes_one": "{{count}} review note",
        "reviewNotes_other": "{{count}} review notes"
 diff --git a/mobile/src/i18n/locales/de.json b/mobile/src/i18n/locales/de.json
-index 93fe81b6189a5aa07b42bc4274638f203c347528..8d4a6eac9cccb8c007e602c800b09fbac54fff14 100644
+index 50b0f0c6cb10271acda18e78c91cdeebd2022156..5c2a36e90a447505114772af562c19b237533345 100644
 --- a/mobile/src/i18n/locales/de.json
 +++ b/mobile/src/i18n/locales/de.json
 @@ -745,7 +745,6 @@
@@ -1820,10 +1832,10 @@ index 93fe81b6189a5aa07b42bc4274638f203c347528..8d4a6eac9cccb8c007e602c800b09fba
      "turnStatus": {
        "failedAfter": "Nach {{value0}} fehlgeschlagen",
 diff --git a/mobile/src/i18n/locales/en.json b/mobile/src/i18n/locales/en.json
-index 1b178a2f4fc3fc3f823751eb20a216a83a26d829..b5255afbb4b2f58c891cbaabf015ac4141becd91 100644
+index fa12940cc639e45cd3179aaca9653769464038a7..91332014e92cf50ec64a28861befd6ea1953e795 100644
 --- a/mobile/src/i18n/locales/en.json
 +++ b/mobile/src/i18n/locales/en.json
-@@ -570,7 +570,8 @@
+@@ -571,7 +571,8 @@
        "loading": "Loading agent sessions…",
        "showAllAgents": "Show all agents",
        "needsNewerOrca": "Agent history needs a newer version.",
@@ -1833,7 +1845,7 @@ index 1b178a2f4fc3fc3f823751eb20a216a83a26d829..b5255afbb4b2f58c891cbaabf015ac41
      },
      "resumeTarget": {
        "runtimeUnavailable": "Resume from history is not available in runtime-hosted workspaces.",
-@@ -988,7 +989,8 @@
+@@ -989,7 +990,8 @@
        "moreActions": "More actions",
        "automations": "Automations",
        "sharedLinks": "Shared links",
@@ -1843,7 +1855,7 @@ index 1b178a2f4fc3fc3f823751eb20a216a83a26d829..b5255afbb4b2f58c891cbaabf015ac41
      },
      "deleteConfirm": {
        "changes_one": "{{count}} uncommitted change",
-@@ -4733,6 +4735,9 @@
+@@ -4758,6 +4760,9 @@
      "tool": {
        "activity": "Activity"
      },
@@ -1854,7 +1866,7 @@ index 1b178a2f4fc3fc3f823751eb20a216a83a26d829..b5255afbb4b2f58c891cbaabf015ac41
        "memory": "Memory edited outside this chat",
        "soul": "Updated soul applied"
 diff --git a/mobile/src/i18n/locales/es.json b/mobile/src/i18n/locales/es.json
-index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6cf1370fd 100644
+index 2722f3259e254377651f977af945f012ed397723..0c544c90cbb8cc9e6fb8bf1438b8f771f2d9105f 100644
 --- a/mobile/src/i18n/locales/es.json
 +++ b/mobile/src/i18n/locales/es.json
 @@ -76,7 +76,6 @@
@@ -3319,7 +3331,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
        "requests_many": "{{count}} solicitudes"
      },
      "newHomeChat": {
-@@ -6687,30 +6687,30 @@
+@@ -6689,30 +6689,30 @@
        "pickOne": "Elige un bot",
        "stopCouldNotBeConfirmed": "No se pudo confirmar la detención.",
        "notStarted": "Sin iniciar",
@@ -3356,7 +3368,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
      },
      "templates": {
        "title": "Plantillas de bots",
-@@ -6756,17 +6756,13 @@
+@@ -6758,17 +6758,13 @@
        "tidying": "Limpiando…",
        "now": "Limpiar ahora",
        "merged_one": "{{count}} línea repetida fusionada",
@@ -3374,7 +3386,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
        "readChats_other": "{{count}} chats leídos",
        "took": "tardó {{value}} min",
        "learned": "Aprendido de los chats",
-@@ -6777,7 +6773,11 @@
+@@ -6779,7 +6775,11 @@
        "undoStale": "Desde entonces se ejecutó una limpieza más reciente. Revísala antes de deshacer.",
        "backToTidyUp": "Volver a Mantenimiento de la memoria",
        "footerShort": "Solo cambia los archivos de memoria. Usa tu plan del agente.",
@@ -3387,7 +3399,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
      },
      "items": {
        "chat": {
-@@ -6834,7 +6834,6 @@
+@@ -6836,7 +6836,6 @@
          "done": "Hecho",
          "canceled": "Cancelado"
        },
@@ -3395,7 +3407,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
        "needYouCount_one": "{{count}} elemento te necesita",
        "needYouCount_other": "{{count}} elementos te necesitan",
        "homeChat": "Home Chat",
-@@ -6947,9 +6946,9 @@
+@@ -6949,9 +6948,9 @@
        "pill": {
          "moveTo": "Mover a",
          "clear": "Borrar selección",
@@ -3407,7 +3419,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
        },
        "menu": {
          "select": "Seleccionar",
-@@ -6959,12 +6958,12 @@
+@@ -6961,12 +6960,12 @@
          "cancelShort": "Cancelar"
        },
        "stale": {
@@ -3422,7 +3434,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
        },
        "cancel": {
          "keep": "Mantener",
-@@ -7023,15 +7022,16 @@
+@@ -7025,15 +7024,16 @@
          "movedOne": "Se movió {{title}} a «{{status}}»",
          "movedMany": "Se movieron {{count}} elementos a «{{status}}»",
          "doneFailed": "No se pudo marcar como hecho: {{why}}",
@@ -3442,7 +3454,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
      },
      "needs": {
        "permission": "Se necesita permiso",
-@@ -7297,8 +7297,8 @@
+@@ -7299,8 +7299,8 @@
        },
        "copiedKey": "Clave copiada",
        "back": "Volver a Webhooks",
@@ -3453,7 +3465,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
      },
      "errors": {
        "generic": "Algo salió mal. Vuelve a intentarlo."
-@@ -7555,8 +7555,8 @@
+@@ -7557,8 +7557,8 @@
        "nudgeMany": "Encontramos {{count}} bots en {{app}}.",
        "more": "Más acciones",
        "makeNew": "Crear un bot nuevo en su lugar",
@@ -3464,7 +3476,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
      },
      "saveFailed": "No se pudo guardar",
      "sheet": {
-@@ -7644,10 +7644,8 @@
+@@ -7646,10 +7646,8 @@
        "kindAutomation": "Ejecución de automatización",
        "kindSide": "Chat secundario",
        "replyingState": "Respondiendo",
@@ -3475,7 +3487,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
        "moreMatches_one": "{{count}} coincidencia más. Escribe más letras del nombre para acotar la búsqueda.",
        "moreMatches_other": "{{count}} coincidencias más. Escribe más letras del nombre para acotar la búsqueda.",
        "readFailedTitle": "No se pudieron cargar los chats",
-@@ -7655,17 +7653,19 @@
+@@ -7657,17 +7655,19 @@
        "needsYouCount": "Esperando tu respuesta: {{count}}",
        "open": "Abrir",
        "delete": "Eliminar chat",
@@ -3498,7 +3510,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
      },
      "failures": {
        "itemsReadOnly": "Esta versión de Orca es anterior a la que modificó tus elementos por última vez. Actualiza Orca para editarlos.",
-@@ -8279,7 +8279,6 @@
+@@ -8281,7 +8281,6 @@
        "cancel": "Cancelar",
        "save": "Guardar",
        "fact": "Memoria",
@@ -3506,7 +3518,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
        "topicLines_one": "{{count}} línea",
        "topicLines_other": "{{count}} líneas",
        "topicFiles": "Archivos de tema",
-@@ -8290,7 +8289,8 @@
+@@ -8292,7 +8291,8 @@
        "edit": "Editar",
        "forget": "Olvidar",
        "tabFacts": "Lo que sabe",
@@ -3516,7 +3528,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
      },
      "homeFile": {
        "offline": "{{file}} se abrirá cuando {{host}} vuelva.",
-@@ -8306,7 +8306,6 @@
+@@ -8308,7 +8308,6 @@
        "changeDraft": "Cambia tu SOUL.md para que "
      },
      "skills": {
@@ -3524,7 +3536,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
        "count_one": "{{count}} habilidad",
        "count_other": "{{count}} habilidades",
        "none": "Aún no hay habilidades en este proyecto",
-@@ -8326,7 +8325,8 @@
+@@ -8328,7 +8327,8 @@
        "remoteShort": "En otro equipo",
        "missingShort": "Ya no está en Orca",
        "remove": "Quitar",
@@ -3534,7 +3546,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
      },
      "linear": {
        "whoCanAsk": {
-@@ -8557,14 +8557,14 @@
+@@ -8559,14 +8559,14 @@
        "updateToSee": "Actualiza Orca en {{host}} para ver sus bots.",
        "showMore": "Mostrar {{count}} más",
        "showMoreBots_one": "Mostrar {{count}} bot más",
@@ -3553,7 +3565,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
      },
      "section": {
        "title": "Bots",
-@@ -8628,21 +8628,16 @@
+@@ -8630,21 +8630,16 @@
      "workspacesAddedLater": "Espacios de trabajo añadidos más adelante",
      "appliesBusy_one": "Se aplica a las sesiones nuevas · {{count}} sesión ocupada",
      "appliesBusy_other": "Se aplica a las sesiones nuevas · {{count}} sesiones ocupadas",
@@ -3575,7 +3587,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
      "headerEmpty": "Vacío",
      "addHeader": "Añadir encabezado",
      "addButton": "Añadir",
-@@ -8720,7 +8715,12 @@
+@@ -8722,7 +8717,12 @@
      "commandFailed": "Comando no encontrado",
      "cantReach": "No se puede conectar con {{host}}",
      "credentials": "Credenciales",
@@ -3590,7 +3602,7 @@ index cb1791ea6d9a7d0553874a0b93769be2eb598e7d..dfad9165e1e2b7b9f61acad112412bf6
    "hostFolders": {
      "chooseFolderTitle": "Elegir una carpeta",
 diff --git a/mobile/src/i18n/locales/fr.json b/mobile/src/i18n/locales/fr.json
-index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb35893791cc5d 100644
+index 6445b16dfb02a697414ae04e9d3f614b88fa4832..c063051fa8a887924829c4dec4b312be719f5ac8 100644
 --- a/mobile/src/i18n/locales/fr.json
 +++ b/mobile/src/i18n/locales/fr.json
 @@ -81,13 +81,13 @@
@@ -5052,7 +5064,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
        "requests_many": "{{count}} demandes"
      },
      "newHomeChat": {
-@@ -6686,30 +6686,30 @@
+@@ -6688,30 +6688,30 @@
        "pickOne": "Sélectionnez un bot",
        "stopCouldNotBeConfirmed": "L’arrêt n’a pas pu être confirmé.",
        "notStarted": "Non démarré",
@@ -5089,7 +5101,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
      },
      "templates": {
        "title": "Modèles de bots",
-@@ -6755,17 +6755,13 @@
+@@ -6757,17 +6757,13 @@
        "tidying": "Rangement…",
        "now": "Ranger maintenant",
        "merged_one": "{{count}} doublon fusionné",
@@ -5107,7 +5119,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
        "readChats_other": "{{count}} chats lus",
        "took": "{{value}} min",
        "learned": "Appris des chats",
-@@ -6776,7 +6772,11 @@
+@@ -6778,7 +6774,11 @@
        "undoStale": "Un rangement plus récent a eu lieu depuis. Examinez-le avant d’annuler.",
        "backToTidyUp": "Retour à l’entretien de la mémoire",
        "footerShort": "Modifie uniquement les fichiers de mémoire. Utilise le forfait de votre agent.",
@@ -5120,7 +5132,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
      },
      "items": {
        "chat": {
-@@ -6833,7 +6833,6 @@
+@@ -6835,7 +6835,6 @@
          "done": "Terminé",
          "canceled": "Annulé"
        },
@@ -5128,7 +5140,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
        "needYouCount_one": "{{count}} élément à traiter",
        "needYouCount_other": "{{count}} éléments à traiter",
        "homeChat": "Chat principal",
-@@ -6946,9 +6945,9 @@
+@@ -6948,9 +6947,9 @@
        "pill": {
          "moveTo": "Déplacer vers",
          "clear": "Effacer la sélection",
@@ -5140,7 +5152,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
        },
        "menu": {
          "select": "Sélectionner",
-@@ -6958,12 +6957,12 @@
+@@ -6960,12 +6959,12 @@
          "cancelShort": "Annuler"
        },
        "stale": {
@@ -5155,7 +5167,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
        },
        "cancel": {
          "keep": "Conserver",
-@@ -7022,15 +7021,16 @@
+@@ -7024,15 +7023,16 @@
          "movedOne": "Passé au statut « {{status}} » : {{title}}",
          "movedMany": "{{count}} éléments passés au statut « {{status}} »",
          "doneFailed": "Impossible de le marquer comme terminé : {{why}}",
@@ -5175,7 +5187,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
      },
      "needs": {
        "permission": "Autorisation requise",
-@@ -7296,8 +7296,8 @@
+@@ -7298,8 +7298,8 @@
        },
        "copiedKey": "Clé copiée",
        "back": "Retour aux Webhooks",
@@ -5186,7 +5198,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
      },
      "errors": {
        "generic": "Une erreur s’est produite. Réessayez."
-@@ -7554,8 +7554,8 @@
+@@ -7556,8 +7556,8 @@
        "nudgeMany": "Nous avons trouvé {{count}} bots dans {{app}}.",
        "more": "Plus d’actions",
        "makeNew": "Créer plutôt un nouveau bot",
@@ -5197,7 +5209,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
      },
      "saveFailed": "Impossible d’enregistrer",
      "sheet": {
-@@ -7643,10 +7643,8 @@
+@@ -7645,10 +7645,8 @@
        "kindAutomation": "Exécution d’automatisation",
        "kindSide": "Chat annexe",
        "replyingState": "Répond",
@@ -5208,7 +5220,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
        "moreMatches_one": "{{count}} autre résultat. Saisissez davantage de caractères du nom pour affiner la recherche.",
        "moreMatches_other": "{{count}} autres résultats. Saisissez davantage de caractères du nom pour affiner la recherche.",
        "readFailedTitle": "Impossible de charger les chats",
-@@ -7654,17 +7652,19 @@
+@@ -7656,17 +7654,19 @@
        "needsYouCount": "{{count}} à traiter",
        "open": "Ouvrir",
        "delete": "Supprimer le chat",
@@ -5231,7 +5243,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
      },
      "failures": {
        "itemsReadOnly": "Cette version d’Orca est antérieure à celle qui a modifié vos éléments en dernier. Mettez à jour Orca pour les modifier.",
-@@ -8278,7 +8278,6 @@
+@@ -8280,7 +8280,6 @@
        "cancel": "Annuler",
        "save": "Enregistrer",
        "fact": "Mémoire",
@@ -5239,7 +5251,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
        "topicLines_one": "{{count}} ligne",
        "topicLines_other": "{{count}} lignes",
        "topicFiles": "Fichiers thématiques",
-@@ -8289,7 +8288,8 @@
+@@ -8291,7 +8290,8 @@
        "edit": "Modifier",
        "forget": "Oublier",
        "tabFacts": "Ce qu’il sait",
@@ -5249,7 +5261,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
      },
      "homeFile": {
        "offline": "{{file}} s’ouvrira dès que {{host}} sera de retour.",
-@@ -8305,7 +8305,6 @@
+@@ -8307,7 +8307,6 @@
        "changeDraft": "Modifie ton SOUL.md pour que "
      },
      "skills": {
@@ -5257,7 +5269,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
        "count_one": "{{count}} skill",
        "count_other": "{{count}} skills",
        "none": "Aucun skill dans ce projet pour l’instant",
-@@ -8325,7 +8324,8 @@
+@@ -8327,7 +8326,8 @@
        "remoteShort": "Sur un autre hôte",
        "missingShort": "N’est plus dans Orca",
        "remove": "Retirer",
@@ -5267,7 +5279,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
      },
      "linear": {
        "whoCanAsk": {
-@@ -8556,14 +8556,14 @@
+@@ -8558,14 +8558,14 @@
        "updateToSee": "Mettez à jour Orca sur {{host}} pour voir ses bots.",
        "showMore": "Afficher {{count}} de plus",
        "showMoreBots_one": "Afficher {{count}} bot de plus",
@@ -5286,7 +5298,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
      },
      "section": {
        "title": "Bots",
-@@ -8626,21 +8626,16 @@
+@@ -8628,21 +8628,16 @@
      "workspacesAddedLater": "Espaces de travail ajoutés ultérieurement",
      "appliesBusy_one": "S’applique aux nouvelles sessions · {{count}} session occupée",
      "appliesBusy_other": "S’applique aux nouvelles sessions · {{count}} sessions occupées",
@@ -5308,7 +5320,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
      "headerEmpty": "Vide",
      "addHeader": "Ajouter un en-tête",
      "addButton": "Ajouter",
-@@ -8716,7 +8711,12 @@
+@@ -8718,7 +8713,12 @@
      "envValue": "Valeur",
      "commandFailed": "Commande introuvable",
      "cantReach": "Impossible de joindre {{host}}",
@@ -5323,7 +5335,7 @@ index 39e07972efb41582513b70edf0da0eb23eef2819..64320b41e0b9170098abe349f1bb3589
    "hostFolders": {
      "chooseFolderTitle": "Choisir un dossier",
 diff --git a/mobile/src/i18n/locales/pt.json b/mobile/src/i18n/locales/pt.json
-index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2c4a19d3a 100644
+index 8caa1152091e3a1b825015ca505e53bb3f4ee163..64c3d9e5e3e953e59513797ed9a2efd268ce6154 100644
 --- a/mobile/src/i18n/locales/pt.json
 +++ b/mobile/src/i18n/locales/pt.json
 @@ -76,7 +76,6 @@
@@ -6518,7 +6530,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
        "requests_many": "{{count}} pedidos"
      },
      "newHomeChat": {
-@@ -6686,30 +6686,30 @@
+@@ -6688,30 +6688,30 @@
        "pickOne": "Escolha um bot",
        "stopCouldNotBeConfirmed": "Não foi possível confirmar a parada.",
        "notStarted": "Não iniciado",
@@ -6555,7 +6567,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
      },
      "templates": {
        "title": "Modelos de bots",
-@@ -6755,17 +6755,13 @@
+@@ -6757,17 +6757,13 @@
        "tidying": "Arrumando…",
        "now": "Arrumar agora",
        "merged_one": "{{count}} linha repetida mesclada",
@@ -6573,7 +6585,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
        "readChats_other": "{{count}} chats lidos",
        "took": "levou {{value}} min",
        "learned": "Aprendeu com os chats",
-@@ -6776,7 +6772,11 @@
+@@ -6778,7 +6774,11 @@
        "undoStale": "Uma arrumação mais recente foi executada depois desta. Revise-a antes de desfazer.",
        "backToTidyUp": "Voltar para Manutenção da memória",
        "footerShort": "Altera apenas os arquivos de memória. Usa o plano do seu agente.",
@@ -6586,7 +6598,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
      },
      "items": {
        "chat": {
-@@ -6833,7 +6833,6 @@
+@@ -6835,7 +6835,6 @@
          "done": "Concluído",
          "canceled": "Cancelado"
        },
@@ -6594,7 +6606,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
        "needYouCount_one": "{{count}} item precisa de você",
        "needYouCount_other": "{{count}} itens precisam de você",
        "homeChat": "Chat principal",
-@@ -6946,9 +6945,9 @@
+@@ -6948,9 +6947,9 @@
        "pill": {
          "moveTo": "Mover para",
          "clear": "Limpar seleção",
@@ -6606,7 +6618,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
        },
        "menu": {
          "select": "Selecionar",
-@@ -6958,12 +6957,12 @@
+@@ -6960,12 +6959,12 @@
          "cancelShort": "Cancelar"
        },
        "stale": {
@@ -6621,7 +6633,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
        },
        "cancel": {
          "keep": "Manter",
-@@ -7022,15 +7021,16 @@
+@@ -7024,15 +7023,16 @@
          "movedOne": "Item movido para {{status}}: {{title}}",
          "movedMany": "{{count}} itens movidos para {{status}}",
          "doneFailed": "Não foi possível marcar como concluído: {{why}}",
@@ -6641,7 +6653,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
      },
      "needs": {
        "permission": "Permissão necessária",
-@@ -7296,8 +7296,8 @@
+@@ -7298,8 +7298,8 @@
        },
        "copiedKey": "Chave copiada",
        "back": "Voltar para Webhooks",
@@ -6652,7 +6664,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
      },
      "errors": {
        "generic": "Algo deu errado. Tente novamente."
-@@ -7554,8 +7554,8 @@
+@@ -7556,8 +7556,8 @@
        "nudgeMany": "Encontramos {{count}} bots no {{app}}.",
        "more": "Mais ações",
        "makeNew": "Criar um novo bot em vez disso",
@@ -6663,7 +6675,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
      },
      "saveFailed": "Não foi possível salvar",
      "sheet": {
-@@ -7643,10 +7643,8 @@
+@@ -7645,10 +7645,8 @@
        "kindAutomation": "Execução de automação",
        "kindSide": "Chat paralelo",
        "replyingState": "Respondendo",
@@ -6674,7 +6686,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
        "moreMatches_one": "Mais {{count}} correspondência. Digite mais do nome para refinar a busca.",
        "moreMatches_other": "Mais {{count}} correspondências. Digite mais do nome para refinar a busca.",
        "readFailedTitle": "Não foi possível carregar os chats",
-@@ -7654,17 +7652,19 @@
+@@ -7656,17 +7654,19 @@
        "needsYouCount": "{{count}} aguardando você",
        "open": "Abrir",
        "delete": "Excluir chat",
@@ -6697,7 +6709,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
      },
      "failures": {
        "itemsReadOnly": "Este Orca é mais antigo que o que alterou seus itens pela última vez. Atualize o Orca para editá-los.",
-@@ -8278,7 +8278,6 @@
+@@ -8280,7 +8280,6 @@
        "cancel": "Cancelar",
        "save": "Salvar",
        "fact": "Memória",
@@ -6705,7 +6717,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
        "topicLines_one": "{{count}} linha",
        "topicLines_other": "{{count}} linhas",
        "topicFiles": "Arquivos de tópico",
-@@ -8289,7 +8288,8 @@
+@@ -8291,7 +8290,8 @@
        "edit": "Editar",
        "forget": "Esquecer",
        "tabFacts": "O que ele sabe",
@@ -6715,7 +6727,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
      },
      "homeFile": {
        "offline": "{{file}} abre quando {{host}} voltar.",
-@@ -8305,7 +8305,6 @@
+@@ -8307,7 +8307,6 @@
        "changeDraft": "Altere seu SOUL.md para que "
      },
      "skills": {
@@ -6723,7 +6735,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
        "count_one": "{{count}} skill",
        "count_other": "{{count}} skills",
        "none": "Ainda não há skills neste projeto",
-@@ -8325,7 +8324,8 @@
+@@ -8327,7 +8326,8 @@
        "remoteShort": "Em outro host",
        "missingShort": "Não está mais no Orca",
        "remove": "Remover",
@@ -6733,7 +6745,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
      },
      "linear": {
        "whoCanAsk": {
-@@ -8556,14 +8556,14 @@
+@@ -8558,14 +8558,14 @@
        "updateToSee": "Atualize o Orca em {{host}} para ver os bots dele.",
        "showMore": "Mostrar mais {{count}}",
        "showMoreBots_one": "Mostrar mais {{count}} bot",
@@ -6752,7 +6764,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
      },
      "section": {
        "title": "Bots",
-@@ -8627,21 +8627,16 @@
+@@ -8629,21 +8629,16 @@
      "workspacesAddedLater": "Espaços de trabalho adicionados depois",
      "appliesBusy_one": "Aplica-se a novas sessões · {{count}} sessão ocupada",
      "appliesBusy_other": "Aplica-se a novas sessões · {{count}} sessões ocupadas",
@@ -6774,7 +6786,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
      "headerEmpty": "Vazio",
      "addHeader": "Adicionar cabeçalho",
      "addButton": "Adicionar",
-@@ -8719,7 +8714,12 @@
+@@ -8721,7 +8716,12 @@
      "commandFailed": "Comando não encontrado",
      "cantReach": "Não foi possível acessar {{host}}",
      "credentials": "Credenciais",
@@ -6789,7 +6801,7 @@ index 4b6d715f240ad1912835a740eaa4913d977ff3bd..2b91e40cf69b83d3d220c17de40648f2
    "hostFolders": {
      "chooseFolderTitle": "Escolher uma pasta",
 diff --git a/mobile/src/i18n/locales/ru.json b/mobile/src/i18n/locales/ru.json
-index 20c938daca0ecdb1e2428c0c8d846925bae55b1c..38180f9c3b59d9d230415667d68a672dcf453cfd 100644
+index 1289291bcf00852d975baf4de788d9154350f178..9c15a1848afdf685f6cf8c7a6af5b0216d247f9f 100644
 --- a/mobile/src/i18n/locales/ru.json
 +++ b/mobile/src/i18n/locales/ru.json
 @@ -3842,7 +3842,8 @@
@@ -6802,7 +6814,7 @@ index 20c938daca0ecdb1e2428c0c8d846925bae55b1c..38180f9c3b59d9d230415667d68a672d
      },
      "fileReader": {
        "copyReviewNotes": "Копировать заметки по проверке",
-@@ -9419,5 +9420,11 @@
+@@ -9421,5 +9422,11 @@
      "stopping": "Дождитесь остановки агента, прежде чем отправлять сообщения из очереди.",
      "unavailable": "Дождитесь, пока чат будет готов, прежде чем отправлять сообщения из очереди.",
      "working": "Дождитесь, пока агент закончит работу, прежде чем отправлять сообщения из очереди."
@@ -6815,7 +6827,7 @@ index 20c938daca0ecdb1e2428c0c8d846925bae55b1c..38180f9c3b59d9d230415667d68a672d
    }
  }
 diff --git a/mobile/src/i18n/locales/tr.json b/mobile/src/i18n/locales/tr.json
-index 0bd8684c75686271f9c44a8ede794f043604be9d..2270df3570d9bdafab8d0901a6d0531546840b95 100644
+index 80ddb952c5dcbae06dcf5879958a4df0bc9f13a8..8f94efcf799a67dc744afa85999b835cf81490dc 100644
 --- a/mobile/src/i18n/locales/tr.json
 +++ b/mobile/src/i18n/locales/tr.json
 @@ -740,7 +740,6 @@
@@ -7121,10 +7133,10 @@ index 33e25e6a59fbff68fe3efef55d6b3c1b068b3b54..9201cbf065658e0a70b95329afe07184
      parsedRouteGrants !== null && !parsedRouteGrants.success
        ? (parsedRouteGrants.error.issues[0]?.message ?? 'unknown')
 diff --git a/mobile/src/session/floating-workspace.ts b/mobile/src/session/floating-workspace.ts
-index 434509216853c4ac589048ad671c646c7702cd9a..c9360bc45a93936a20f5ab39de76e6410c5dbfa9 100644
+index b26f6578166fbca43d54e2bfcca5c276be2183b1..0779715a783147f58f9d050e4feaeb7d9ed8965b 100644
 --- a/mobile/src/session/floating-workspace.ts
 +++ b/mobile/src/session/floating-workspace.ts
-@@ -13,6 +13,11 @@ export function isFloatingWorkspaceWorktreeId(worktreeId: string | null | undefi
+@@ -14,6 +14,11 @@ export function isFloatingWorkspaceWorktreeId(worktreeId: string | null | undefi
    return worktreeId === FLOATING_WORKSPACE_WORKTREE_ID
  }
  
@@ -7135,7 +7147,7 @@ index 434509216853c4ac589048ad671c646c7702cd9a..c9360bc45a93936a20f5ab39de76e641
 +
  // Seed name in the route before session tabs load.
  export function floatingWorkspaceSessionPath(hostId: string | undefined): string {
-   return `/h/${hostId}/session/${FLOATING_WORKSPACE_WORKTREE_ID}?name=${encodeURIComponent(getFloatingWorkspaceTitle(translate))}`
+   return `/h/${hostId}/session/${FLOATING_WORKSPACE_WORKTREE_ID}?name=${encodeURIComponent(getFloatingWorkspaceTitle(translate))}&${BRIDGE_OPEN_INTENT_ROUTE_PARAM}=1`
 diff --git a/mobile/src/session/mobile-pending-model-send.test-fixture.ts b/mobile/src/session/mobile-pending-model-send.test-fixture.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..111a5184bb4f4a600039a61e2eeb48aba6407b9d
@@ -7306,10 +7318,10 @@ index 0000000000000000000000000000000000000000..111a5184bb4f4a600039a61e2eeb48ab
 +  )
 +}
 diff --git a/mobile/src/session/native-chat/MobileNativeChatOverlay.tsx b/mobile/src/session/native-chat/MobileNativeChatOverlay.tsx
-index 2bb47f48f606ec66d7bf385c88cb80c7f46e8c90..ad3680551803ea77772a7e8a883d7ab957d8c07b 100644
+index 6eb3ee5d7e6cac9fae832479ad8bf64465f78deb..b129f8cd1a215b8791adcacb8cbd55cc17d348ad 100644
 --- a/mobile/src/session/native-chat/MobileNativeChatOverlay.tsx
 +++ b/mobile/src/session/native-chat/MobileNativeChatOverlay.tsx
-@@ -271,113 +271,118 @@ export function MobileNativeChatOverlayContent({
+@@ -272,114 +272,119 @@ export function MobileNativeChatOverlayContent({
                <MobileNativeChatRootItemSourceContext.Provider value={detailSource}>
                  <MobileNativeChatReplyRevealsContext.Provider value={replyReveals}>
                    <MobileNativeChatNoticeContext.Provider value={noticeView}>
@@ -7416,6 +7428,7 @@ index 2bb47f48f606ec66d7bf385c88cb80c7f46e8c90..ad3680551803ea77772a7e8a883d7ab9
 -                      onNeedSkills={controller.loadNativeChatSkills}
 -                      sessionOptions={controller.nativeChatSessionOptions}
 -                      contextUsage={controller.nativeChatContextUsage}
+-                      promptSuggestion={controller.nativeChatPromptSuggestion}
 -                      structuredComposer={structuredComposer}
 -                      keyboardInset={keyboardInset}
 -                      covered={subagents.screen !== null}
@@ -7528,6 +7541,7 @@ index 2bb47f48f606ec66d7bf385c88cb80c7f46e8c90..ad3680551803ea77772a7e8a883d7ab9
 +                        onNeedSkills={controller.loadNativeChatSkills}
 +                        sessionOptions={controller.nativeChatSessionOptions}
 +                        contextUsage={controller.nativeChatContextUsage}
++                        promptSuggestion={controller.nativeChatPromptSuggestion}
 +                        structuredComposer={structuredComposer}
 +                        keyboardInset={keyboardInset}
 +                        covered={subagents.screen !== null}
@@ -7536,10 +7550,10 @@ index 2bb47f48f606ec66d7bf385c88cb80c7f46e8c90..ad3680551803ea77772a7e8a883d7ab9
                      {subagents.screen}
                    </MobileNativeChatNoticeContext.Provider>
 diff --git a/mobile/src/session/native-chat/MobileNativeChatView.tsx b/mobile/src/session/native-chat/MobileNativeChatView.tsx
-index f1cb4b3170881a9956f7bafc973c28bb52e5dcc1..b9252270c7e43dfd52ec89f4a8085dd3dd93c42b 100644
+index 8c6b97438ee54a28a4a9c105d17b315d061c7c8e..826997f81cfa749867fce406269a20a7c57416b8 100644
 --- a/mobile/src/session/native-chat/MobileNativeChatView.tsx
 +++ b/mobile/src/session/native-chat/MobileNativeChatView.tsx
-@@ -152,9 +152,8 @@ export function MobileNativeChatView({
+@@ -150,9 +150,8 @@ export function MobileNativeChatView({
  }: Props): React.JSX.Element {
    const styles = useThemedStyles(stylesSheet)
    const t = useMobileTranslation()
@@ -7551,7 +7565,7 @@ index f1cb4b3170881a9956f7bafc973c28bb52e5dcc1..b9252270c7e43dfd52ec89f4a8085dd3
    const { fontScale, pinchGesture } = useMobileNativeChatPinchGesture()
    const { font, lineSpacing } = useNativeChatTextSettings()
  
-@@ -197,11 +196,10 @@ export function MobileNativeChatView({
+@@ -195,11 +194,10 @@ export function MobileNativeChatView({
        // Retire the previous notice before this action can report a new one.
        onClearSendError?.()
        const accepted = await sendQueued(...send)
@@ -7742,7 +7756,7 @@ index 0000000000000000000000000000000000000000..03221a2d5cf9fdee5d22773b8ee49e62
 +  }
 +}
 diff --git a/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts b/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts
-index 3403278750f430fa28a46e10ebbfe73382a903df..d11327c5c4fa10b630a508520a11acfcd12a635e 100644
+index 16649b90db9aed1fce593393d861fc1b81b870f2..2611f03c0b1cfab290f06cc559af20b004506533 100644
 --- a/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts
 +++ b/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts
 @@ -10,7 +10,7 @@ import {
@@ -7754,7 +7768,7 @@ index 3403278750f430fa28a46e10ebbfe73382a903df..d11327c5c4fa10b630a508520a11acfc
  import type {
    MobileStructuredAgentSessionArgs,
    StructuredMobileSession
-@@ -252,6 +252,7 @@ export function useMobileStructuredAgentSession(
+@@ -251,10 +251,11 @@ export function useMobileStructuredAgentSession(
      stateRef
    })
  
@@ -7762,7 +7776,12 @@ index 3403278750f430fa28a46e10ebbfe73382a903df..d11327c5c4fa10b630a508520a11acfc
    return {
      ...optionFields,
      journal: { items: state.items, submissions: state.submissions },
-@@ -289,8 +290,8 @@ export function useMobileStructuredAgentSession(
+-    continuationEpoch: savedAt === null ? (epoch ?? undefined) : undefined,
++    continuationEpoch: savedAt === null ? (state.epoch ?? undefined) : undefined,
+     contextUsage: useMobileStructuredContextUsage(state, contextUsageSupport),
+     visualSource: useMobileNativeChatVisualSource(client, sessionId),
+     ...useMobileStructuredAsyncQuestions(args, state.epoch),
+@@ -288,8 +289,8 @@ export function useMobileStructuredAgentSession(
        requestCancel(prompt ?? promptIdentity),
      receipts,
      actionablePromptIds: state.actionablePromptIds,
@@ -8050,6 +8069,18 @@ index 6859420cf1e444fa76cffccdb5d7003e44c84972..78842067d867c55e76870d51b832e659
      threadGoalSupport: threadGoalSupport?.sessionId === sessionId ? threadGoalSupport : null,
      acceptsImages:
        (imageSupport?.sessionId === sessionId ? imageSupport.acceptsImages : undefined) ??
+diff --git a/mobile/src/session/native-chat/mobile-native-chat-controller-contract.ts b/mobile/src/session/native-chat/mobile-native-chat-controller-contract.ts
+index 58d85cd35d79f870fa72a61c8cbb0ea70b2cbf0b..930a4facfb2d4a9c6d67dc071efc08cbbed0b81f 100644
+--- a/mobile/src/session/native-chat/mobile-native-chat-controller-contract.ts
++++ b/mobile/src/session/native-chat/mobile-native-chat-controller-contract.ts
+@@ -176,6 +176,7 @@ export type MobileNativeChatControllerArgs = {
+   activeHandleRef: MutableRefObject<string | null>
+   deviceTokenRef: MutableRefObject<string | null>
+   nativeChatTranscriptIsLocalReadable: boolean
++  onSelectTerminalView?: (tabId: string) => void
+   nativeChatInputLeaseReady: boolean
+   /** Live socket state; the lease collapses on disconnect but one render later. */
+   connState: ConnectionState
 diff --git a/mobile/src/session/native-chat/subagents/mobile-native-chat-subagent-view.test.ts b/mobile/src/session/native-chat/subagents/mobile-native-chat-subagent-view.test.ts
 index b3cb7cf355cf823943c62d9ed1702c65366b8de8..04cc49076d65df622fd16ce6e6edcc66cac508b8 100644
 --- a/mobile/src/session/native-chat/subagents/mobile-native-chat-subagent-view.test.ts
@@ -8227,10 +8258,10 @@ index b54f830445fe3b816120dc0ce60c95a58bb70dfb..95edf6d2bee70decd37fc110ec82640f
    ShieldMinus: 'ShieldMinus',
    ShieldQuestion: 'ShieldQuestion',
 diff --git a/mobile/src/session/native-chat/transcript/notices/MobileNativeChatNoticeRow.tsx b/mobile/src/session/native-chat/transcript/notices/MobileNativeChatNoticeRow.tsx
-index 40ede5ec7dca57ac9763a61b16d6bf149d1a0785..ef687f2959088924da86ad5ed0fb2513742e5d52 100644
+index ab0127344601944634727f27fda1f38dc6664ddc..ff7b398457db3c9012ce3e24b7e5b473986e302a 100644
 --- a/mobile/src/session/native-chat/transcript/notices/MobileNativeChatNoticeRow.tsx
 +++ b/mobile/src/session/native-chat/transcript/notices/MobileNativeChatNoticeRow.tsx
-@@ -131,7 +131,6 @@ export function MobileNativeChatNoticeRow({
+@@ -132,7 +132,6 @@ export function MobileNativeChatNoticeRow({
    const look = nativeChatNoticeLook(notice)
    const lineText = noticeLineText(notice, names, t)
    const failure = readWholeAgentSessionFailureFact(notice.failure)
@@ -8238,7 +8269,7 @@ index 40ede5ec7dca57ac9763a61b16d6bf149d1a0785..ef687f2959088924da86ad5ed0fb2513
    // A setup failure a later successful turn resolved reads as history: muted, with no action.
    const resolved =
      isAgentSessionSetupFailureKind(failure?.kind) &&
-@@ -143,7 +142,7 @@ export function MobileNativeChatNoticeRow({
+@@ -144,7 +143,7 @@ export function MobileNativeChatNoticeRow({
      rowId: cardId,
      names,
      lineText,
@@ -8944,7 +8975,7 @@ index 1124c96e6949dd637c70dc4caf834ac22ddd18f3..6afc1a9e1f22ebd1084b35db532527a7
              current.client === client &&
              current.worktreeId === worktreeId &&
 diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
-index 4359cf905f9f85f229ebb4d505d922a3ee15237e..163cf9b6890c919591a3e157f06d84a44ef29e5e 100644
+index 54cf03f17827adb4133e389099c21cc9de1f53bb..22a08ee0081a47ba373b8a0afe85a35cd328b450 100644
 --- a/pnpm-lock.yaml
 +++ b/pnpm-lock.yaml
 @@ -4379,6 +4379,12 @@ packages:
@@ -9242,10 +9273,10 @@ index 30384cb99b6e1915c856459073c3c6b1e7171677..aed8689426617516eaa5cae8eb33caa2
        force: args.force,
 diff --git a/src/main/ai-vault/scanners/claude/claude-session-record.ts b/src/main/ai-vault/scanners/claude/claude-session-record.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..2dcc51c1e51ad263af6e23c4fadcf5e722bc8e2d
+index 0000000000000000000000000000000000000000..00c4e9711b757865c1e2216e5905a78f43e6968a
 --- /dev/null
 +++ b/src/main/ai-vault/scanners/claude/claude-session-record.ts
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,64 @@
 +import { asRecord } from '../../parsing/session-record-fields'
 +import { readJsonObjectMembers } from '../../parsing/session-json-object'
 +import {
@@ -9268,6 +9299,7 @@ index 0000000000000000000000000000000000000000..2dcc51c1e51ad263af6e23c4fadcf5e7
 +  'content',
 +  'lastPrompt',
 +  'isMeta',
++  'requestId',
 +  'message',
 +  ...CLAUDE_SYNTHETIC_METADATA_FIELDS
 +])
@@ -9310,7 +9342,7 @@ index 0000000000000000000000000000000000000000..2dcc51c1e51ad263af6e23c4fadcf5e7
 +  return record
 +}
 diff --git a/src/main/ai-vault/scanners/claude/session-scanner-primary-parsers.ts b/src/main/ai-vault/scanners/claude/session-scanner-primary-parsers.ts
-index a5a6e6dde84f977e9848d5b1e4ba1daa4a815074..4bcdccfdad5b088a474262cd4ef71732def62eda 100644
+index b82b3bfbe62deed2955365d6d4ee17917e654446..d161b141ac399d5634985e079c33c9f9dc096f4b 100644
 --- a/src/main/ai-vault/scanners/claude/session-scanner-primary-parsers.ts
 +++ b/src/main/ai-vault/scanners/claude/session-scanner-primary-parsers.ts
 @@ -29,6 +29,7 @@ import {
@@ -9319,7 +9351,7 @@ index a5a6e6dde84f977e9848d5b1e4ba1daa4a815074..4bcdccfdad5b088a474262cd4ef71732
  import { claudeHarnessTurnTitle } from './claude-harness-turn-title'
 +import { readClaudeSessionRecordLine } from './claude-session-record'
  import { asRecord } from '../../parsing/session-record-fields'
- import { claudeUsageTotal } from '../../parsing/session-scanner-token-values'
+ import { claudeResponseUsageDelta, type ClaudeUsageTokens } from './claude-response-usage'
  import {
 @@ -36,11 +37,8 @@ import {
    normalizeTitleText
@@ -9333,7 +9365,7 @@ index a5a6e6dde84f977e9848d5b1e4ba1daa4a815074..4bcdccfdad5b088a474262cd4ef71732
    claudeMessageWithoutSyntheticText
  } from '../../../../shared/agent-hook-listener/providers/claude/transcripts/claude-synthetic-message'
  
-@@ -90,65 +88,13 @@ export function cloneClaudeSessionParseState(
+@@ -98,66 +96,13 @@ export function cloneClaudeSessionParseState(
    }
  }
  
@@ -9351,6 +9383,7 @@ index a5a6e6dde84f977e9848d5b1e4ba1daa4a815074..4bcdccfdad5b088a474262cd4ef71732
 -  'content',
 -  'lastPrompt',
 -  'isMeta',
+-  'requestId',
 -  'message',
 -  ...CLAUDE_SYNTHETIC_METADATA_FIELDS
 -])
@@ -9556,10 +9589,10 @@ index 04f0baca088a03b8a12bf99bc18fec28d2ac731d..d966de9dfe0589d4aacf9b1a1d27de23
        app.off('render-process-gone', this.retireRenderer)
        clearTimeout(this.restartTimer)
 diff --git a/src/main/backend/core-runtime-activation.ts b/src/main/backend/core-runtime-activation.ts
-index 8a8244f17744bafb64ab1c075c3311e2f86ef381..dd83b015e4358bb2c33233ca2f86ba73528d6893 100644
+index bbaa65378d1601ac8b9ce81e59ebfc4ac1b22935..3b644ba4c29ba71fd50a0e031ccdbc4b1df454ae 100644
 --- a/src/main/backend/core-runtime-activation.ts
 +++ b/src/main/backend/core-runtime-activation.ts
-@@ -228,12 +228,10 @@ export async function activateBackendRuntime(
+@@ -230,12 +230,10 @@ export async function activateBackendRuntime(
    const { watchRemovedRuntimeEnvironmentTransports } =
      await import('../ipc/runtime-environments/catalog/runtime-environment-removed-transports')
    registerCleanup(watchRemovedRuntimeEnvironmentTransports(runtimeUserDataPath))
@@ -10173,7 +10206,7 @@ index 0000000000000000000000000000000000000000..60f1473b5b966037332d8c8a9b16c909
 +  unbindReadingControl?: () => void
 +}
 diff --git a/src/main/codex/structured/session-lifecycle/codex-structured-session-start.ts b/src/main/codex/structured/session-lifecycle/codex-structured-session-start.ts
-index b82ba706ac1ef0e2559ed1b65f04d1df13c7d2b1..dcdc0e03e1b5e25db13fd48d48c59f516a617a07 100644
+index e78ff32e73530220242322427f8f7468bf2407f9..16e85b6dc1c7fb1033c2e38841b08b5d65dafe48 100644
 --- a/src/main/codex/structured/session-lifecycle/codex-structured-session-start.ts
 +++ b/src/main/codex/structured/session-lifecycle/codex-structured-session-start.ts
 @@ -1,26 +1,22 @@
@@ -10240,10 +10273,10 @@ index b82ba706ac1ef0e2559ed1b65f04d1df13c7d2b1..dcdc0e03e1b5e25db13fd48d48c59f51
  export async function openCodexStructuredSession(
    start: CodexOpenContext,
 diff --git a/src/main/core-desktop/desktop-core-composition.ts b/src/main/core-desktop/desktop-core-composition.ts
-index 3701ec19ed3ae09b2d579687f949656fb7e02bad..c8d02a2f129a997dfe6058c347761c2047ebf41d 100644
+index 99cdee0a1b714bdc9a0ba726692c93dfea897f3e..0ecb32543b1630476c9c2e12836cd13f2dbb87c9 100644
 --- a/src/main/core-desktop/desktop-core-composition.ts
 +++ b/src/main/core-desktop/desktop-core-composition.ts
-@@ -134,12 +134,11 @@ function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreCo
+@@ -131,12 +131,11 @@ function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreCo
    initOnboardingCohortClassifier(store)
    core.stats = new StatsCollector()
    feedAgentSessionStats(core.stats, agentHookServer)
@@ -10680,7 +10713,7 @@ index 0c93b3d69af4e8e90df660eb2b405ad83def1d39..d687f358fd2ce5e23bc28e17db42cde3
 +  } satisfies StructuredAgentSessionLifetimeContext
 +}
 diff --git a/src/main/native-chat/agent-session-wire/host/structured-agent-session-host-types.ts b/src/main/native-chat/agent-session-wire/host/structured-agent-session-host-types.ts
-index 66c6026902f4d8338a187d99dea329a9820138b3..766a3644f0be2f6813cb03a108bf8213fb69ac10 100644
+index 62feee7c901f73d196ea546156a09fc5ee2d3680..44e8e4b4345590a247d62344f97d55bd245d49a4 100644
 --- a/src/main/native-chat/agent-session-wire/host/structured-agent-session-host-types.ts
 +++ b/src/main/native-chat/agent-session-wire/host/structured-agent-session-host-types.ts
 @@ -1,5 +1,6 @@
@@ -10691,7 +10724,7 @@ index 66c6026902f4d8338a187d99dea329a9820138b3..766a3644f0be2f6813cb03a108bf8213
  import type { UsageLimitAccountSwitching } from '../recovery/structured-agent-session-usage-limit-account-types'
  import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
  import type { WorkerDockPresence } from '../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
-@@ -400,16 +401,5 @@ export type StructuredAgentSessionConversationDelivery = {
+@@ -408,16 +409,5 @@ export type StructuredAgentSessionConversationDelivery = {
    ) => Promise<void>
  }
  
@@ -10709,7 +10742,7 @@ index 66c6026902f4d8338a187d99dea329a9820138b3..766a3644f0be2f6813cb03a108bf8213
  export type { StructuredAgentSessionLifetimeContext } from '../termination/structured-agent-session-host-lifetime'
  export type { StructuredAgentSessionAttachContext } from '../acquisition/structured-agent-session-attach-context'
 diff --git a/src/main/native-chat/agent-session-wire/host/structured-agent-session-host.ts b/src/main/native-chat/agent-session-wire/host/structured-agent-session-host.ts
-index 5bb4f9454ff64ed79bc1bcead4cc4d601fdec0ed..bf552e2ab6412e303ce691779d3290064d1dc297 100644
+index 97077f70a7a60637c74abf95d2dc2dd2d1308c6a..61c60c054ff319d9e5569112af7bc960496dddf4 100644
 --- a/src/main/native-chat/agent-session-wire/host/structured-agent-session-host.ts
 +++ b/src/main/native-chat/agent-session-wire/host/structured-agent-session-host.ts
 @@ -160,16 +160,10 @@ export class StructuredAgentSessionHost {
@@ -10981,7 +11014,7 @@ index 7bd2fd23cbb1dac21322c0b14605bb923eb66396..2429547e986ff4bb98d356310317653c
 +  )
 +}
 diff --git a/src/main/native-chat/agent-session-wire/providers/structured-agent-session-adapter-router.ts b/src/main/native-chat/agent-session-wire/providers/structured-agent-session-adapter-router.ts
-index 78a1d0f9b627aa5fa6fd15c07e815adb9ca0bddc..eb82479d5f81c6db3611a7e166ae61fbef0ae538 100644
+index 8d1ca4bca072c77c9072a3794c6f648d71135f37..2e55d0aaf17ec74470a845e2e194446ae3ee1e2b 100644
 --- a/src/main/native-chat/agent-session-wire/providers/structured-agent-session-adapter-router.ts
 +++ b/src/main/native-chat/agent-session-wire/providers/structured-agent-session-adapter-router.ts
 @@ -14,6 +14,7 @@ import {
@@ -10992,7 +11025,7 @@ index 78a1d0f9b627aa5fa6fd15c07e815adb9ca0bddc..eb82479d5f81c6db3611a7e166ae61fb
    routeInterruptTurn,
    routeSupportsTurnInterrupt,
    stopSessionRoute,
-@@ -302,13 +303,8 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
+@@ -303,13 +304,8 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
      return stopSessionRoute(route, () => stop(route.registration.adapter))
    }
  
@@ -11376,24 +11409,22 @@ index f91a4b31a7a01c62a52b8d7a6557b4c605188aa4..dabfbf8c4d68423fbe0159d612583b7f
      }
      let refresh = running.get(accountId)
 diff --git a/src/main/orcad/host-runtime/orcad-runtime-attachments.ts b/src/main/orcad/host-runtime/orcad-runtime-attachments.ts
-index 093c6c3bce362cf14db10359dee6450301ebd72b..382943b62e04a2d35333f9fecf1aca591a5928d6 100644
+index b7eb3d3544eea0dcf3047a573effdee715b88ab3..14257338b29d1a93d2f868a7eb91e68cb2298e0e 100644
 --- a/src/main/orcad/host-runtime/orcad-runtime-attachments.ts
 +++ b/src/main/orcad/host-runtime/orcad-runtime-attachments.ts
-@@ -1,4 +1,5 @@
- import { join } from 'node:path'
+@@ -1,3 +1,4 @@
 +import { bindHostUsageHistory } from '../../usage/host-usage-analytics'
  import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
  import type { BackendServiceCleanup } from '../../backend/service-composition'
  import type { Store } from '../../persistence/loading-store/store'
-@@ -63,6 +64,8 @@ export async function attachOrcadRuntimeServices(args: {
-     await import('../../skills/runtime-transfer/skill-client-mediated-transfer')
+@@ -60,6 +61,7 @@ export async function attachOrcadRuntimeServices(args: {
+   const { configureSharedBotShareClient } =
+     await import('../../backend/shared-runtime-construction')
    const appEnv = getAppEnvironment()
-   const userDataPath = appEnv.getPath('userData')
 +  bindHostUsageHistory(runtime.usageHistory)
-+
-   const isPackaged = appEnv.isPackaged()
-   runtime.setBotShareClient(BotShareClient.forProfile(userDataPath), {
-     temporaryRoot: join(userDataPath, 'bot-share-downloads'),
+   configureSharedBotShareClient(runtime, {
+     userDataPath: appEnv.getPath('userData'),
+     isPackaged: appEnv.isPackaged()
 diff --git a/src/main/orcad/host-runtime/orcad-usage-service.ts b/src/main/orcad/host-runtime/orcad-usage-service.ts
 index 3930df56f0aceae22f23355b47dde26c93fbb06f..344413c0a46915631985319035bcdae1375b22cc 100644
 --- a/src/main/orcad/host-runtime/orcad-usage-service.ts
@@ -12350,7 +12381,7 @@ index f32f0b380384b5e83032533434f9bda37e25e41a..2c9ec9093ad9a0826e6b9da6bee1f355
      )
      const settings = this.store.getSettings()
 diff --git a/src/main/runtime/orchestration/db/orchestration-db.ts b/src/main/runtime/orchestration/db/orchestration-db.ts
-index b1db8c20faefe089ae723db5fae638f0aba91927..dcf7db99e057607400c56f6a5e2d21d2e854a94f 100644
+index 964d465d180541124e41f271170fe4019adcc1ed..bad655eeefaf7d32f057d54d2b9d7a5539abb6c6 100644
 --- a/src/main/runtime/orchestration/db/orchestration-db.ts
 +++ b/src/main/runtime/orchestration/db/orchestration-db.ts
 @@ -11,11 +11,7 @@ import {
@@ -12375,7 +12406,7 @@ index b1db8c20faefe089ae723db5fae638f0aba91927..dcf7db99e057607400c56f6a5e2d21d2
      createPeerRunQueueTriggers(this.db)
      backfillFederatedStubHomeRuns(this.db)
      // After every open step that creates Runs, before any step that deletes work.
-@@ -234,8 +230,8 @@ class OrchestrationDbCore {
+@@ -235,8 +231,8 @@ class OrchestrationDbCore {
      installUnreadWorkerReportDispatchesSchema(this.db)
      installOpenBotRequestsSchema(this.db)
      reconcileSettledWorkerDispatches(this.db)
@@ -13283,7 +13314,7 @@ index 870095ecd39824ecf19f026a314f718a7b0abe7f..d7146b59289003b51e0b77694119fc5c
    const listed = Promise.withResolvers<{ models: typeof b; origin: 'probe' }>()
    let probes = 0
 diff --git a/src/main/runtime/rpc/methods/client-state/client-ui.ts b/src/main/runtime/rpc/methods/client-state/client-ui.ts
-index 7ef5032cd2c9170bc3d0323f6bcb2c8add096fa3..5ffee8e67dcd454bb24bf53d109e5589e24c0c85 100644
+index 3715614ba85b08470d7e9e2da2ef5c8e49df53bb..0748ad4c497b150cc6b3fd678b2cd3a503dfd5bc 100644
 --- a/src/main/runtime/rpc/methods/client-state/client-ui.ts
 +++ b/src/main/runtime/rpc/methods/client-state/client-ui.ts
 @@ -1,9 +1,6 @@
@@ -13472,21 +13503,22 @@ index 0000000000000000000000000000000000000000..51ff476f828c1f3e9c2d96e4f99d971b
 +  )
 +]
 diff --git a/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts b/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
-index 9ae142afbec96603c4acc420d3cd3dd18d5ca2cf..9354224ac65e5d6181f32c7e8181b0d1e7f4e399 100644
+index b652411d29cadefd4af8f97912fdeb4040f3855b..475f2d2e94ea2a6248eac8c108623453da02b21e 100644
 --- a/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
 +++ b/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
-@@ -1,9 +1,9 @@
+@@ -1,10 +1,10 @@
  import { ORCAD_TERMINAL_CENSUS_METHOD } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
 -import { ACCOUNT_STREAMING_METHOD_NAMES } from './accounts/account-streaming-method-names'
  import { AUTO_NAME_RPC_METHODS } from '../../../../shared/worktree/branch-auto-rename-attempt'
  import { AGENT_SESSION_AGENTS_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-registered-agents'
  import { AGENT_SESSION_AVAILABILITY_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-agent-availability'
+ import { AGENT_SESSION_ATTACHMENT_STREAM_METHOD } from '../../../../shared/agent-session/agent-session-attachment-upload-stream'
  import { prefixRpcMethodGroup as group, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
 +import { LAZY_ACCOUNT_RPC_METHOD_GROUPS } from './lazy-account-rpc-method-groups'
  import { LAZY_BROWSER_RPC_METHOD_GROUPS } from './lazy-browser-rpc-method-groups'
  import { LAZY_HOST_RPC_METHOD_GROUPS } from './lazy-host-rpc-method-groups'
  import { LAZY_INTEGRATION_RPC_METHOD_GROUPS } from './lazy-integration-rpc-method-groups'
-@@ -90,28 +90,16 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
+@@ -91,28 +91,16 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
      }
    ),
    ...LAZY_BROWSER_RPC_METHOD_GROUPS,
@@ -17698,7 +17730,7 @@ index 652130e8d8d44a556682a82a938bae64d3d340aa..d3f8a7ffeb9e17d2b97ffb28d61a3545
 +  )
 +}
 diff --git a/src/renderer/src/components/native-chat/composer/submit/use-native-chat-structured-composer-send.ts b/src/renderer/src/components/native-chat/composer/submit/use-native-chat-structured-composer-send.ts
-index d9f6070465da092a18e49f7a7bef438194ead0ac..906bbb3cd23b0d816e29ea710b3d6dc8dfa0b536 100644
+index 46bc1ed7621ea9bec063337856064f4a066e1f21..bf2a7fd834c1a9b1ba2694edb5cd5f977e711c5d 100644
 --- a/src/renderer/src/components/native-chat/composer/submit/use-native-chat-structured-composer-send.ts
 +++ b/src/renderer/src/components/native-chat/composer/submit/use-native-chat-structured-composer-send.ts
 @@ -1,3 +1,5 @@
@@ -17707,7 +17739,7 @@ index d9f6070465da092a18e49f7a7bef438194ead0ac..906bbb3cd23b0d816e29ea710b3d6dc8
  import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
  import {
    readNativeChatReplyTarget,
-@@ -11,11 +13,7 @@ import {
+@@ -12,11 +14,7 @@ import {
    captureNativeChatStagedInput
  } from '../../drafts/native-chat-draft-attachment-staging'
  import { mayHoldAgentReferences } from '../../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
@@ -17719,7 +17751,7 @@ index d9f6070465da092a18e49f7a7bef438194ead0ac..906bbb3cd23b0d816e29ea710b3d6dc8
  import {
    promptHasInteractionModeSkill,
    promptSkillRefs
-@@ -38,13 +36,8 @@ export type {
+@@ -39,13 +37,8 @@ export type {
    NativeChatStructuredComposerSend
  } from './native-chat-structured-composer-transport'
  import { nativeChatAttachImagesAgainReason } from '../../attachments/chips/native-chat-image-reattach'
@@ -17734,7 +17766,7 @@ index d9f6070465da092a18e49f7a7bef438194ead0ac..906bbb3cd23b0d816e29ea710b3d6dc8
  import {
    finishNativeChatComposerSubmission,
    readNativeChatComposerDraft,
-@@ -180,15 +173,7 @@ export function useNativeChatStructuredComposerSend({
+@@ -181,15 +174,7 @@ export function useNativeChatStructuredComposerSend({
        const submission = captureNativeChatComposerSubmission(draftScopeKey)
        let consumed = false
        let replyTakenAt: number | undefined
@@ -17751,7 +17783,7 @@ index d9f6070465da092a18e49f7a7bef438194ead0ac..906bbb3cd23b0d816e29ea710b3d6dc8
        const stagedInput =
          !hostCommand &&
          !structuredTransport.attachmentStagingScope &&
-@@ -215,7 +200,7 @@ export function useNativeChatStructuredComposerSend({
+@@ -218,7 +203,7 @@ export function useNativeChatStructuredComposerSend({
          if (!left) {
            return
          }
@@ -17760,7 +17792,7 @@ index d9f6070465da092a18e49f7a7bef438194ead0ac..906bbb3cd23b0d816e29ea710b3d6dc8
            updateNativeChatComposerDraft(
              draftScopeKey,
              { ...left, document: left.document },
-@@ -223,7 +208,7 @@ export function useNativeChatStructuredComposerSend({
+@@ -226,7 +211,7 @@ export function useNativeChatStructuredComposerSend({
            )
          }
          if (hostCommand && !isCurrent()) {
@@ -17769,7 +17801,7 @@ index d9f6070465da092a18e49f7a7bef438194ead0ac..906bbb3cd23b0d816e29ea710b3d6dc8
              updateNativeChatComposerDraft(
                draftScopeKey,
                { text: left.text, document: undefined, images: left.images },
-@@ -301,19 +286,7 @@ export function useNativeChatStructuredComposerSend({
+@@ -304,19 +289,7 @@ export function useNativeChatStructuredComposerSend({
            if (hostCommand && !isCurrent()) {
              return false
            }
@@ -25931,7 +25963,7 @@ index 0000000000000000000000000000000000000000..2684e6824490052438797ba65ad70d81
 +  })
 +})
 diff --git a/src/renderer/src/i18n/en-runtime-required.json b/src/renderer/src/i18n/en-runtime-required.json
-index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b795200784 100644
+index 51bba968b7af172214b6bd61aef8c7d9db0ffa0f..fbcfd032e30eb3cfb08e472a22297f00c3f63b00 100644
 --- a/src/renderer/src/i18n/en-runtime-required.json
 +++ b/src/renderer/src/i18n/en-runtime-required.json
 @@ -21,13 +21,6 @@
@@ -26512,12 +26544,8 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
        "notes": {
          "removed_one": "{{count}} removed",
          "removed_other": "{{count}} removed",
-@@ -3056,27 +2663,13 @@
-         "accountSwitch": "Finishing this turn on {{from}}. Your next message uses {{to}}.",
-         "antigravityNativeAccountChanged": "The native Antigravity account changed. Select the account again in Accounts before launching agy.",
-         "antigravityOutdated": "Your Antigravity CLI is older than 1.5.15. A background subagent can be stopped when this chat goes idle, and a finished background command may not show until your next message. Run \"agy update\", then start a new chat.",
--        "compaction": "Context compacted",
--        "contextCleared": "Context cleared",
+@@ -3061,23 +2668,11 @@
+         "contextCleared": "Context cleared",
          "continuedOutside": "Continued outside this chat.",
          "continuedOutsideRewound": "Continued outside this chat. Earlier replies above are no longer in this conversation's history.",
 -        "forkedFrom": "Forked from",
@@ -26540,7 +26568,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
          "restartContinueRefused": "Orca couldn't continue this chat after the restart. Send a message to continue it.",
          "restartContinueUnconfirmed": "Orca asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message.",
          "restartContinued": "Orca asked this agent to continue after a restart. Your own prompt was not re-sent.",
-@@ -3092,37 +2685,12 @@
+@@ -3093,37 +2688,12 @@
          "byteCount_other": "{{count}} bytes"
        },
        "queuedMessages": {
@@ -26578,7 +26606,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
        "slackMirror": {
          "channel": "Also posts to {{channel}} thread",
          "detailChannel": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them. Tool calls and workers stay in Orca.",
-@@ -3172,16 +2740,6 @@
+@@ -3173,16 +2743,6 @@
            "title": "No conversation here"
          }
        },
@@ -26595,7 +26623,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
        "subagents": {
          "ran_one": "Ran {{count}} subagent",
          "ran_other": "Ran {{count}} subagents",
-@@ -3228,12 +2786,6 @@
+@@ -3229,12 +2789,6 @@
        "tool": {
          "callCount_one": "{{count}} tool call",
          "callCount_other": "{{count}} tool calls",
@@ -26608,7 +26636,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
          "runAgent_one": "Ran {{count}} agent",
          "runAgent_other": "Ran {{count}} agents",
          "runBrowser_one": "Used the browser {{count}} time",
-@@ -3309,89 +2861,14 @@
+@@ -3310,89 +2864,14 @@
          "workerCount_other": "{{count}} workers"
        },
        "writeNotice": {
@@ -26699,7 +26727,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
        }
      },
      "notes": {
-@@ -3434,10 +2911,6 @@
+@@ -3435,10 +2914,6 @@
            "description_one": "This change makes 1 more workspace match right now. It'll be deleted a few seconds after you apply it.",
            "description_other": "This change makes {{count}} more workspaces match right now. They'll be deleted a few seconds after you apply it."
          },
@@ -26710,7 +26738,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
          "draft": {
            "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
            "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run.",
-@@ -3447,10 +2920,6 @@
+@@ -3448,10 +2923,6 @@
            "description_one": "1 workspace matches right now. It'll be deleted a few seconds after you turn this on.",
            "description_other": "{{count}} workspaces match right now. They'll be deleted a few seconds after you turn this on."
          },
@@ -26721,7 +26749,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
          "rules": {
            "inactiveDescription": "No activity for {{count}} days.",
            "inactiveDescription_one": "No activity for 1 day.",
-@@ -3462,8 +2931,6 @@
+@@ -3463,8 +2934,6 @@
          "status": {
            "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
            "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
@@ -26730,7 +26758,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
            "lastRunRemovedData": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
            "lastRunRemovedData_one": "Last run {{when}} removed 1 workspace containing approximately {{size}} of data.",
            "lastRunRemovedData_other": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
-@@ -3475,8 +2942,6 @@
+@@ -3476,8 +2945,6 @@
      "tab": {
        "bar": {
          "bulkClose": {
@@ -26739,7 +26767,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
            "editors": "Close all editor tabs?",
            "left": "Close tabs to the left?",
            "others": "Close other tabs?",
-@@ -3559,74 +3024,6 @@
+@@ -3560,74 +3027,6 @@
        "subagents_other": "{{count}} subagents"
      }
    },
@@ -26814,7 +26842,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
    "fileExplorer": {
      "combinedSearch": {
        "fileOptionCollapsedWithFolder_one": "{{name}}, {{folder}}, {{count}} match, collapsed",
-@@ -3683,34 +3080,6 @@
+@@ -3684,34 +3083,6 @@
      "defaultLabels": {
        "bundle": "Pet bundle",
        "image": "Custom pet"
@@ -26849,7 +26877,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
      }
    },
    "plugins": {
-@@ -3747,29 +3116,6 @@
+@@ -3748,29 +3119,6 @@
      "terminalsWithNoTab_one": "{{count}} terminal with no tab",
      "terminalsWithNoTab_other": "{{count}} terminals with no tab"
    },
@@ -26879,7 +26907,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
    "runtimeRpc": {
      "startupFailure": {
        "guidance": {
-@@ -3886,18 +3232,6 @@
+@@ -3887,18 +3235,6 @@
          "unknownOutcomeDetail": "Check again before retrying. Questions: <mail>help@stably.ai</mail>."
        }
      },
@@ -26898,7 +26926,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
      "mcp": {
        "serverCount_one": "{{count}} server",
        "serverCount_other": "{{count}} servers"
-@@ -3972,14 +3306,6 @@
+@@ -3973,14 +3309,6 @@
          "staleTerminals_other": "{{count}} agent terminals use an older MCP setup"
        }
      },
@@ -26913,7 +26941,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
      "project": {
        "header": {
          "folderCount_one": "{{count}} folder",
-@@ -3998,29 +3324,12 @@
+@@ -3999,29 +3327,12 @@
          "refreshAdded_other": "Added {{count}} repositories from folder"
        }
      },
@@ -26943,7 +26971,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
        "groups": {
          "agents": "Agents",
          "bots": "Bots",
-@@ -4037,18 +3346,10 @@
+@@ -4038,18 +3349,10 @@
        },
        "validation": {
          "digitIndex": "Pick a number key 1–9 with a modifier, like Cmd+1 or Ctrl+1.",
@@ -26963,7 +26991,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
        }
      },
      "ssh": {
-@@ -4132,48 +3433,14 @@
+@@ -4133,48 +3436,14 @@
          "working_other": "{{count}} working"
        }
      },
@@ -27013,7 +27041,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
        }
      }
    },
-@@ -4182,26 +3449,6 @@
+@@ -4183,26 +3452,6 @@
        "dirty_one": "Commit or discard {{count}} changed file before switching branches.",
        "dirty_other": "Commit or discard {{count}} changed files before switching branches."
      },
@@ -27040,7 +27068,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
      "discard": {
        "deleteUntrackedFilesDescription_one": "This will permanently delete {{count}} untracked file. This cannot be undone.",
        "deleteUntrackedFilesDescription_other": "This will permanently delete these {{count}} untracked files. This cannot be undone.",
-@@ -4218,9 +3465,6 @@
+@@ -4219,9 +3468,6 @@
          "agentCouldNotStart": "{{label}} could not be started. Check the agent command in Settings and try again.",
          "agentFailedToStart": "{{label}} failed to start. Check the agent command in Settings and try again.",
          "agentReportedError": "{{label}} reported an error.",
@@ -27050,7 +27078,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
          "chatNameAgentUnsupported": "Choose a supported chat name agent for this action in Settings -> Chat -> Chat names. Supported agents: {{agents}}, or Custom command.",
          "chatNameCustomCommandEmpty": "Custom command is empty. Add one in Settings -> Chat -> Chat names.",
          "cliFailed": "{{label}} CLI command failed with code {{exitCode}}.",
-@@ -4242,38 +3486,9 @@
+@@ -4243,38 +3489,9 @@
          "jiraDescriptionRequired": "Description is required.",
          "jiraSummaryBusyInOtherDraft": "A Jira title is already being generated in another draft.",
          "jiraSummaryEmptyAfterSanitization": "Generated summary was empty after sanitization.",
@@ -27089,7 +27117,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
          "outputTooLarge": "{{label}} CLI command produced too much output. Check the agent CLI configuration and try again.",
          "planAgentUnsupported": "Agent \"{{agent}}\" does not support AI commit messages.",
          "planCustomCommandEmpty": "Custom command is empty. Add one in Settings → Git → AI Commit Messages.",
-@@ -4319,17 +3534,6 @@
+@@ -4320,17 +3537,6 @@
        "wslUpdatesDeferred_other": "{{count}} updates deferred"
      }
    },
@@ -27107,7 +27135,7 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
    "taskProviders": {
      "linear": {
        "truncated": {
-@@ -4366,38 +3570,10 @@
+@@ -4367,38 +3573,10 @@
    },
    "updates": {
      "failure": {
@@ -27148,10 +27176,10 @@ index 9cbb29522494e80047f71ce9d9d86d27b09032f1..01e12d4db39fce00f012b25fa31a52b7
    },
    "workspace": {
 diff --git a/src/renderer/src/i18n/locales/de.json b/src/renderer/src/i18n/locales/de.json
-index 938ed2feeb915b92b6e60521343c8cbd32c2c2fc..245ba5438514b461c125ba7adfef8cbc075e5f0f 100644
+index 53f1aa27d79d5a06404be0eacef6e1b102f6dfd9..03d8986f636a4fdd4f064a9f8164feb66508aaf2 100644
 --- a/src/renderer/src/i18n/locales/de.json
 +++ b/src/renderer/src/i18n/locales/de.json
-@@ -23584,7 +23584,6 @@
+@@ -23585,7 +23585,6 @@
            "pairedScanStreamClosed": "Stream der Suche nach zu bereinigenden Arbeitsbereichen geschlossen"
          },
          "relativeTime": {
@@ -27159,7 +27187,7 @@ index 938ed2feeb915b92b6e60521343c8cbd32c2c2fc..245ba5438514b461c125ba7adfef8cbc
            "justNow": "Gerade eben",
            "minutesAgo": "vor {{value0}} Min.",
            "hoursAgo": "vor {{value0}} Std.",
-@@ -23635,8 +23634,7 @@
+@@ -23636,8 +23635,7 @@
            "unreachable": "{{host}} ist nicht erreichbar. Verbinde dich erneut, um zu löschen, oder entferne ihn aus Orca.",
            "mainCheckout": "Der Haupt-Checkout des Projekts kann nicht gelöscht werden.",
            "uncommittedFiles_one": "{{count}} nicht committete Datei",
@@ -27169,7 +27197,7 @@ index 938ed2feeb915b92b6e60521343c8cbd32c2c2fc..245ba5438514b461c125ba7adfef8cbc
          },
          "group": {
            "empty": "Keine Arbeitsbereiche.",
-@@ -24112,8 +24110,6 @@
+@@ -24113,8 +24111,6 @@
          "title": "Bereinigung von Arbeitsbereichen",
          "description": "Entferne Arbeitsbereiche, mit denen du fertig bist. Bevor etwas entfernt wird, prüft Orca erneut auf ungespeicherte Arbeit.",
          "unsupportedHost": "Auf diesem Host läuft eine Orca-Version ohne automatische Bereinigung. Aktualisiere Orca dort, um diese Einstellungen zu verwenden.",
@@ -27178,7 +27206,7 @@ index 938ed2feeb915b92b6e60521343c8cbd32c2c2fc..245ba5438514b461c125ba7adfef8cbc
          "rules": {
            "recommended": "Empfohlen",
            "inactiveDescription": "Seit {{count}} Tagen keine Aktivität.",
-@@ -24146,8 +24142,7 @@
+@@ -24147,8 +24143,7 @@
            "title": "Schutz",
            "keepIgnoredFiles": "Arbeitsbereiche mit ignorierten Dateien behalten",
            "keepIgnoredFilesDescription": "Dateien wie .env und lokale Konfiguration lassen sich nicht wiederherstellen. node_modules und Build-Ausgaben zählen nicht.",
@@ -27188,7 +27216,7 @@ index 938ed2feeb915b92b6e60521343c8cbd32c2c2fc..245ba5438514b461c125ba7adfef8cbc
          },
          "activity": {
            "loadFailed": "Aktivität konnte nicht geladen werden: {{error}}",
-@@ -24248,8 +24243,6 @@
+@@ -24249,8 +24244,6 @@
          "status": {
            "lastRunFailed": "Die letzte Ausführung {{when}} konnte nicht abgeschlossen werden: {{error}}",
            "lastRunNothing": "Die letzte Ausführung {{when}} hat nichts entfernt.",
@@ -27197,7 +27225,7 @@ index 938ed2feeb915b92b6e60521343c8cbd32c2c2fc..245ba5438514b461c125ba7adfef8cbc
            "lastRunRemoved_one": "Die letzte Ausführung {{when}} hat 1 Arbeitsbereich entfernt.",
            "lastRunRemoved_other": "Die letzte Ausführung {{when}} hat {{count}} Arbeitsbereiche entfernt.",
            "nextRun": "Nächste Ausführung {{when}}.",
-@@ -24279,8 +24272,6 @@
+@@ -24280,8 +24273,6 @@
          "disableIgnoredFiles": {
            "title": "Schutz für ignorierte Dateien deaktivieren?",
            "description": "Bei Projekten mit diesen Bereinigungsregeln verhindern ignorierte Dateien die automatische Bereinigung nicht mehr. Dateien wie .env und lokale Konfiguration können gelöscht werden und lassen sich nicht wiederherstellen.",
@@ -27206,7 +27234,7 @@ index 938ed2feeb915b92b6e60521343c8cbd32c2c2fc..245ba5438514b461c125ba7adfef8cbc
            "noMatches": "Ohne diesen Schutz würden derzeit keine weiteren Arbeitsbereiche bereinigt. Diese Einstellung wirkt sich auf künftige Bereinigungen in Projekten mit diesen Regeln aus.",
            "turnOff": "Schutz deaktivieren"
          },
-@@ -26416,6 +26407,12 @@
+@@ -26417,6 +26408,12 @@
          "provisionFailed": "Die VM wurde nicht erstellt, oder die Erstellung wurde unterbrochen. Öffne die Einstellungen, um sie zu löschen oder zu entfernen."
        },
        "suspendFailed": "VM-Arbeitsbereich konnte nicht angehalten werden"
@@ -27220,7 +27248,7 @@ index 938ed2feeb915b92b6e60521343c8cbd32c2c2fc..245ba5438514b461c125ba7adfef8cbc
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
-index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd350170f47 100644
+index 25af2d6b795f8759466905b955aae3c44a8e7b0e..1794047762f05e2edc66ed2d5feec0ad8f34f6d8 100644
 --- a/src/renderer/src/i18n/locales/en.json
 +++ b/src/renderer/src/i18n/locales/en.json
 @@ -1,18 +1,4 @@
@@ -27242,7 +27270,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
    "agentLaunch": {
      "connectSsh": "Connect to this workspace’s SSH host, then try again.",
      "sshUnavailable": "Terminal launch is unavailable on this SSH host. Open a terminal in the workspace and start the agent there.",
-@@ -24705,7 +24691,6 @@
+@@ -24726,7 +24712,6 @@
            "pairedScanStreamClosed": "Workspace cleanup scan stream closed"
          },
          "relativeTime": {
@@ -27250,7 +27278,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
            "justNow": "Just now",
            "minutesAgo": "{{value0}}m ago",
            "hoursAgo": "{{value0}}h ago",
-@@ -24768,7 +24753,6 @@
+@@ -24790,7 +24775,6 @@
            "mainCheckout": "Can't delete the project's main checkout.",
            "uncommittedFiles_one": "{{count}} uncommitted file",
            "uncommittedFiles_other": "{{count}} uncommitted files",
@@ -27258,7 +27286,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
            "changesNotChecked": "Changes not checked",
            "checkoutMissing": "Checkout missing"
          },
-@@ -25271,8 +25255,6 @@
+@@ -25294,8 +25278,6 @@
          "title": "Workspace Cleanup",
          "description": "Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work.",
          "unsupportedHost": "This host runs an Orca version without automatic cleanup. Update Orca on it to use these settings.",
@@ -27267,7 +27295,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
          "rules": {
            "retainedBranchNote": "Ordinary deletion removes merged branches and keeps unmerged ones. Archiving a checkout keeps its local branch.",
            "keepLocalBranch": "Keep local branch",
-@@ -25308,15 +25290,14 @@
+@@ -25331,15 +25313,14 @@
          },
          "protection": {
            "title": "Protection",
@@ -27287,7 +27315,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
          },
          "activity": {
            "retainedCommit": "Keep {{branch}} at {{commit}}",
-@@ -25349,6 +25330,7 @@
+@@ -25372,6 +25353,7 @@
            "chatsFailed_other": "{{count}} chats couldn't be deleted"
          },
          "runFailed": "Couldn't run cleanup.",
@@ -27295,7 +27323,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
          "updateFailed": "Couldn't save the cleanup rules.",
          "enable": {
            "title": "Turn on {{rule}}?",
-@@ -25393,7 +25375,8 @@
+@@ -25416,7 +25398,8 @@
            "botWorkspaceShared": "Still needed by a bot",
            "botStorageUnverified": "Couldn't verify bot state",
            "openPr": "Pull request still open",
@@ -27305,7 +27333,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
          },
          "trigger": {
            "startup": "On startup",
-@@ -25428,8 +25411,6 @@
+@@ -25451,8 +25434,6 @@
          "status": {
            "lastRunFailed": "Last run {{when}} couldn't finish: {{error}}",
            "lastRunNothing": "Last run {{when}} removed nothing.",
@@ -27314,7 +27342,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
            "lastRunRemoved_one": "Last run {{when}} removed 1 workspace.",
            "lastRunRemoved_other": "Last run {{when}} removed {{count}} workspaces.",
            "nextRun": "Next run {{when}}.",
-@@ -25463,8 +25444,6 @@
+@@ -25486,8 +25467,6 @@
          "disableIgnoredFiles": {
            "title": "Turn off ignored-file protection?",
            "description": "For projects using these cleanup rules, ignored files will no longer prevent automatic cleanup. Files such as .env and local config may be deleted and cannot be recovered.",
@@ -27323,7 +27351,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
            "noMatches": "No additional workspaces match right now. This setting affects future cleanup in projects using these rules.",
            "turnOff": "Turn off protection"
          },
-@@ -25491,10 +25470,25 @@
+@@ -25514,10 +25493,25 @@
            "runningButton": "Running…",
            "runNow": "Run rules now"
          },
@@ -27353,7 +27381,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
          },
          "storage": {
            "reclaim": {
-@@ -25547,26 +25541,6 @@
+@@ -25570,26 +25564,6 @@
            "fallback": "This filesystem does not report all allocated blocks. File sizes are used where allocation is unavailable.",
            "allocation": "Sizes count allocated file blocks and deduplicate hard links within each top-level directory. APFS clones and snapshots can share blocks, so these estimates do not equal space that deleting files would free. Measuring storage does not delete files."
          },
@@ -27380,7 +27408,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
          "draft": {
            "unsaved": "Changes have not been applied. Rules keep their saved values until you apply them.",
            "reset": "Reset changes",
-@@ -25578,6 +25552,11 @@
+@@ -25601,6 +25575,11 @@
            "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
            "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run.",
            "reviewDescription_other": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run."
@@ -27392,7 +27420,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
          }
        },
        "repository": {
-@@ -26474,14 +26453,6 @@
+@@ -26497,14 +26476,6 @@
        "relink": "Link PR #{{number}}"
      }
    },
@@ -27407,7 +27435,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
    "sourceControl": {
      "sectionAgentStarted": "Started in {{value0}}",
      "actionSaveFailed": "Could not save this action. Try saving it again in Settings.",
-@@ -27893,6 +27864,12 @@
+@@ -27930,6 +27901,12 @@
        "checksPassing": "{{review}} checks: Passing",
        "open": "{{review}}: Open"
      },
@@ -27420,7 +27448,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
      "vm": {
        "menu": {
          "waking": "Waking VM…",
-@@ -27942,8 +27919,9 @@
+@@ -27979,8 +27956,9 @@
      }
    },
    "updates": {
@@ -27432,7 +27460,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
      },
      "installOnQuit": {
        "title": "Update ready to install",
-@@ -28037,7 +28015,10 @@
+@@ -28074,7 +28052,10 @@
        "deadline": "Restart by {{deadline}}. Orca saves your sessions before restarting.",
        "download": "Open downloads"
      },
@@ -27444,7 +27472,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
    },
    "jira": {
      "connect": {
-@@ -29074,6 +29055,7 @@
+@@ -29111,6 +29092,7 @@
          "title": "Historical usage",
          "owner": "{{host}} · Recorded agent logs",
          "refresh": "Refresh historical usage",
@@ -27452,7 +27480,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
          "ownerUnavailable": "Historical usage is unavailable from {{host}}. Check the host connection and update it if it does not support historical usage.",
          "empty": "No recorded usage matches this selection. Enable a provider, refresh its scan, or change the filters."
        },
-@@ -29090,6 +29072,7 @@
+@@ -29127,6 +29109,7 @@
          "metric": "Chart metric",
          "cost": "API estimate",
          "description": "Select a day to inspect its usage. Days without recorded usage are shown at zero.",
@@ -27460,7 +27488,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
          "partialCost": "Some usage has no recorded price. The chart shows the priced portion; * marks a partial estimate. This is not a billing statement.",
          "inspect": "{{day}}: {{tokens}} tokens",
          "inspectCost": "{{day}}: {{cost}} API-equivalent estimate",
-@@ -29193,7 +29176,7 @@
+@@ -29230,7 +29213,7 @@
          "title": "Current account quotas",
          "scope": "{{host}} · Account-wide subscription windows. History filters do not change these limits.",
          "refresh": "Refresh account quotas",
@@ -27469,7 +27497,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
          "partialAccounts": "The account list is unavailable or incomplete. Only reported accounts and current provider quota snapshots are shown.",
          "noSources": "No account quota source is available. Manage provider accounts to check your subscription.",
          "manage": "Manage accounts",
-@@ -33499,6 +33482,12 @@
+@@ -33536,6 +33519,12 @@
      "browseOnline": "Browse",
      "browseOnlineLabel": "Browse community translations on orca.dev (opens in your browser)"
    },
@@ -27482,7 +27510,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
    "agentCliUpdate": {
      "updating": "Updating…",
      "tryAgain": "Try again",
-@@ -33689,12 +33678,6 @@
+@@ -33726,12 +33715,6 @@
      "rowCount_one": "{{count}} item",
      "rowCount_other": "{{count}} items"
    },
@@ -27495,7 +27523,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
    "statusBar": {
      "attention": {
        "agents": "Agents",
-@@ -33732,10 +33715,10 @@
+@@ -33769,10 +33752,10 @@
        "busyOn": "Busy: {{names}}"
      }
    },
@@ -27510,7 +27538,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
      }
    },
    "workspaceCleanup": {
-@@ -33744,25 +33727,6 @@
+@@ -33781,25 +33764,6 @@
        "replacementCheckoutKept": "A new checkout now uses this folder, so it was kept"
      }
    },
@@ -27536,7 +27564,7 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
    "projectConversations": {
      "defaultGroupName": "{{project}} group",
      "hideProject": "Hide project from list",
-@@ -33791,5 +33755,46 @@
+@@ -33828,5 +33792,46 @@
      "showMore": "Show more",
      "newChatInProject": "New chat in {{project}}",
      "saveFailed": "Could not save chat preferences. Update Orca or try again."
@@ -27584,10 +27612,10 @@ index b5a683c18c1e91caa99b8060fe19f5136b39303f..73e8b9dd244df55bc0d2b3c54aa04cd3
    }
  }
 diff --git a/src/renderer/src/i18n/locales/es.json b/src/renderer/src/i18n/locales/es.json
-index 94df7e644e2e71f8f7ef86fcc26941388649236a..33c93eaf6150f9f36626323e38cf043f50e6bc15 100644
+index 9fe93cb5e8af4ac950720463d12c64f861472187..41e9434ef5a984837980935d15f877944dab3b0e 100644
 --- a/src/renderer/src/i18n/locales/es.json
 +++ b/src/renderer/src/i18n/locales/es.json
-@@ -3692,8 +3692,8 @@
+@@ -3693,8 +3693,8 @@
          "statusMergedInto": "Mergeado en {{base}}",
          "statusChecksFailing_one": "{{count}} check fallido",
          "statusChecksFailing_other": "{{count}} checks fallidos",
@@ -27597,7 +27625,7 @@ index 94df7e644e2e71f8f7ef86fcc26941388649236a..33c93eaf6150f9f36626323e38cf043f
          "readyForReview": "Pasar a revisión",
          "mergeOptions": "Opciones de merge",
          "moreActions": "Más acciones",
-@@ -6186,26 +6186,7 @@
+@@ -6187,26 +6187,7 @@
            "trackingSince": "Seguimiento desde {{value0}}"
          },
          "UsageOverviewPane": {
@@ -27625,7 +27653,7 @@ index 94df7e644e2e71f8f7ef86fcc26941388649236a..33c93eaf6150f9f36626323e38cf043f
          },
          "share": {
            "card": {
-@@ -20048,10 +20029,10 @@
+@@ -20049,10 +20030,10 @@
            "deleteNamedFailed": "No se pudo eliminar «{{name}}».",
            "deleteBatchStopped_one": "No se pudo eliminar «{{name}}». {{count}} más no se eliminó.",
            "deleteBatchStopped_other": "No se pudo eliminar «{{name}}». {{count}} más no se eliminaron.",
@@ -27638,7 +27666,7 @@ index 94df7e644e2e71f8f7ef86fcc26941388649236a..33c93eaf6150f9f36626323e38cf043f
          },
          "ArtifactPublishButton": {
            "a4a49da6af": "Compartir como artefacto",
-@@ -22798,13 +22779,13 @@
+@@ -22799,13 +22780,13 @@
          "placeholder": "Añade una nota",
          "remove": "Quitar",
          "removeNote": "Quitar nota {{number}}",
@@ -27654,7 +27682,7 @@ index 94df7e644e2e71f8f7ef86fcc26941388649236a..33c93eaf6150f9f36626323e38cf043f
          "stepBlocked": "Cierra o borra las notas para cambiar de imagen",
          "title": "Notas",
          "undo": "Deshacer",
-@@ -23076,7 +23057,6 @@
+@@ -23077,7 +23058,6 @@
            "unknown": "Host desconocido"
          },
          "relativeTime": {
@@ -27662,7 +27690,7 @@ index 94df7e644e2e71f8f7ef86fcc26941388649236a..33c93eaf6150f9f36626323e38cf043f
            "justNow": "Ahora mismo",
            "minutesAgo": "hace {{value0}} min",
            "hoursAgo": "hace {{value0}} h",
-@@ -23124,8 +23104,7 @@
+@@ -23125,8 +23105,7 @@
            "mainCheckout": "No se puede eliminar el checkout principal del proyecto.",
            "uncommittedFiles_one": "{{count}} archivo sin confirmar",
            "uncommittedFiles_other": "{{count}} archivos sin confirmar",
@@ -27672,7 +27700,7 @@ index 94df7e644e2e71f8f7ef86fcc26941388649236a..33c93eaf6150f9f36626323e38cf043f
          },
          "group": {
            "empty": "No hay espacios de trabajo aquí.",
-@@ -23598,8 +23577,6 @@
+@@ -23599,8 +23578,6 @@
          "title": "Limpieza de espacios de trabajo",
          "description": "Elimina los espacios de trabajo con los que ya terminaste. Antes de eliminar nada, Orca vuelve a comprobar si hay trabajo sin guardar.",
          "unsupportedHost": "Este host ejecuta una versión de Orca sin limpieza automática. Actualiza Orca en él para usar estos ajustes.",
@@ -27681,7 +27709,7 @@ index 94df7e644e2e71f8f7ef86fcc26941388649236a..33c93eaf6150f9f36626323e38cf043f
          "rules": {
            "recommended": "Recomendado",
            "inactiveDescription": "Sin actividad durante {{count}} días.",
-@@ -23634,8 +23611,7 @@
+@@ -23635,8 +23612,7 @@
            "title": "Protección",
            "keepIgnoredFiles": "Conservar espacios de trabajo con archivos ignorados",
            "keepIgnoredFilesDescription": "Los archivos como .env y la configuración local no se pueden recuperar. node_modules y la salida de compilación no cuentan.",
@@ -27691,7 +27719,7 @@ index 94df7e644e2e71f8f7ef86fcc26941388649236a..33c93eaf6150f9f36626323e38cf043f
          },
          "activity": {
            "loadFailed": "No se pudo cargar la actividad: {{error}}",
-@@ -23741,9 +23717,6 @@
+@@ -23742,9 +23718,6 @@
          "status": {
            "lastRunFailed": "La última ejecución ({{when}}) no pudo terminar: {{error}}",
            "lastRunNothing": "La última ejecución ({{when}}) no quitó nada.",
@@ -27701,7 +27729,7 @@ index 94df7e644e2e71f8f7ef86fcc26941388649236a..33c93eaf6150f9f36626323e38cf043f
            "lastRunRemoved_one": "La última ejecución ({{when}}) quitó 1 espacio de trabajo.",
            "lastRunRemoved_other": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo.",
            "lastRunRemoved_many": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo.",
-@@ -23776,9 +23749,6 @@
+@@ -23777,9 +23750,6 @@
          "disableIgnoredFiles": {
            "title": "¿Desactivar la protección de archivos ignorados?",
            "description": "En los proyectos que usan estas reglas de limpieza, los archivos ignorados ya no impedirán la limpieza automática. Los archivos como .env y la configuración local pueden eliminarse y no se pueden recuperar.",
@@ -27711,7 +27739,7 @@ index 94df7e644e2e71f8f7ef86fcc26941388649236a..33c93eaf6150f9f36626323e38cf043f
            "noMatches": "Ahora mismo no coincide ningún espacio de trabajo más. Este ajuste afecta a las limpiezas futuras de los proyectos que usan estas reglas.",
            "turnOff": "Desactivar la protección"
          },
-@@ -26954,6 +26924,12 @@
+@@ -26955,6 +26925,12 @@
          "provisionFailed": "La VM no se creó o su creación se interrumpió. Abre Ajustes para destruirla o quitarla."
        },
        "suspendFailed": "No se pudo suspender el espacio de trabajo de la VM"
@@ -27724,7 +27752,7 @@ index 94df7e644e2e71f8f7ef86fcc26941388649236a..33c93eaf6150f9f36626323e38cf043f
      }
    },
    "tabHoverCard": {
-@@ -28209,14 +28185,14 @@
+@@ -28210,14 +28186,14 @@
          "linearProject_other": "{{count}} proyectos de Linear",
          "linearProject_many": "{{count}} proyectos de Linear",
          "githubAccount_one": "una cuenta de GitHub",
@@ -27744,10 +27772,10 @@ index 94df7e644e2e71f8f7ef86fcc26941388649236a..33c93eaf6150f9f36626323e38cf043f
        "newDraft": "Configura una automatización que se ejecute cuando ",
        "addDraft": "Cambia la automatización «{{name}}» para que también se ejecute cuando ",
 diff --git a/src/renderer/src/i18n/locales/fr.json b/src/renderer/src/i18n/locales/fr.json
-index 869adc145a6b227690641526fd2b73f21e80ac84..906bc3e516cdbff1258099c97173363b9c846108 100644
+index 17ad67f84d410d53621eb38dceff84bb6415fff0..9098da9163dca61676078c7aa03de73e1887eba3 100644
 --- a/src/renderer/src/i18n/locales/fr.json
 +++ b/src/renderer/src/i18n/locales/fr.json
-@@ -4108,8 +4108,8 @@
+@@ -4109,8 +4109,8 @@
          "statusMergedInto": "Fusionnée dans {{base}}",
          "statusChecksFailing_one": "{{count}} vérification en échec",
          "statusChecksFailing_other": "{{count}} vérifications en échec",
@@ -27757,7 +27785,7 @@ index 869adc145a6b227690641526fd2b73f21e80ac84..906bc3e516cdbff1258099c97173363b
          "mergeOptions": "Options de merge",
          "moreActions": "Plus d'actions",
          "markedReady": "Pull request marquée comme prête",
-@@ -20456,10 +20456,10 @@
+@@ -20457,10 +20457,10 @@
            "deleteNamedFailed": "Impossible de supprimer « {{name}} ».",
            "deleteBatchStopped_one": "Impossible de supprimer « {{name}} ». {{count}} autre n’a pas été supprimé.",
            "deleteBatchStopped_other": "Impossible de supprimer « {{name}} ». {{count}} autres n’ont pas été supprimés.",
@@ -27770,7 +27798,7 @@ index 869adc145a6b227690641526fd2b73f21e80ac84..906bc3e516cdbff1258099c97173363b
          },
          "copySuccess": "Lien de l'artifact copié",
          "copyFailed": "Impossible de copier le lien de l'artifact",
-@@ -23179,13 +23179,13 @@
+@@ -23180,13 +23180,13 @@
          "placeholder": "Ajouter une note",
          "remove": "Retirer",
          "removeNote": "Retirer la note {{number}}",
@@ -27786,7 +27814,7 @@ index 869adc145a6b227690641526fd2b73f21e80ac84..906bc3e516cdbff1258099c97173363b
          "stepBlocked": "Fermez ou effacez les notes pour changer d’image",
          "title": "Notes",
          "undo": "Annuler",
-@@ -23452,7 +23452,6 @@
+@@ -23453,7 +23453,6 @@
            "pairedScanStreamClosed": "Le flux du scan de nettoyage des espaces de travail est fermé"
          },
          "relativeTime": {
@@ -27794,7 +27822,7 @@ index 869adc145a6b227690641526fd2b73f21e80ac84..906bc3e516cdbff1258099c97173363b
            "justNow": "À l'instant",
            "minutesAgo": "il y a {{value0}} min",
            "hoursAgo": "il y a {{value0}} h",
-@@ -23505,8 +23504,7 @@
+@@ -23506,8 +23505,7 @@
            "mainCheckout": "Impossible de supprimer le checkout principal du projet.",
            "uncommittedFiles_one": "{{count}} fichier non commité",
            "uncommittedFiles_other": "{{count}} fichiers non commités",
@@ -27804,7 +27832,7 @@ index 869adc145a6b227690641526fd2b73f21e80ac84..906bc3e516cdbff1258099c97173363b
          },
          "group": {
            "empty": "Aucun espace de travail ici.",
-@@ -24120,8 +24118,6 @@
+@@ -24121,8 +24119,6 @@
          "title": "Nettoyage des espaces de travail",
          "description": "Supprimez les espaces de travail dont vous n'avez plus besoin. Avant toute suppression, Orca vérifie à nouveau qu'il n'y a pas de travail non enregistré.",
          "unsupportedHost": "Cet hôte exécute une version d'Orca sans nettoyage automatique. Mettez-y Orca à jour pour utiliser ces paramètres.",
@@ -27813,7 +27841,7 @@ index 869adc145a6b227690641526fd2b73f21e80ac84..906bc3e516cdbff1258099c97173363b
          "rules": {
            "recommended": "Recommandé",
            "inactiveDescription": "Aucune activité depuis {{count}} jours.",
-@@ -24156,8 +24152,7 @@
+@@ -24157,8 +24153,7 @@
            "title": "Protection",
            "keepIgnoredFiles": "Conserver les espaces de travail contenant des fichiers ignorés",
            "keepIgnoredFilesDescription": "Les fichiers comme .env et la configuration locale ne peuvent pas être récupérés. node_modules et les sorties de build ne comptent pas.",
@@ -27823,7 +27851,7 @@ index 869adc145a6b227690641526fd2b73f21e80ac84..906bc3e516cdbff1258099c97173363b
          },
          "activity": {
            "loadFailed": "Impossible de charger l'activité : {{error}}",
-@@ -24263,9 +24258,6 @@
+@@ -24264,9 +24259,6 @@
          "status": {
            "lastRunFailed": "La dernière exécution ({{when}}) n'a pas pu se terminer : {{error}}",
            "lastRunNothing": "La dernière exécution ({{when}}) n'a rien supprimé.",
@@ -27833,7 +27861,7 @@ index 869adc145a6b227690641526fd2b73f21e80ac84..906bc3e516cdbff1258099c97173363b
            "lastRunRemoved_one": "La dernière exécution ({{when}}) a supprimé {{count}} espace de travail.",
            "lastRunRemoved_other": "La dernière exécution ({{when}}) a supprimé {{count}} espaces de travail.",
            "lastRunRemoved_many": "La dernière exécution ({{when}}) a supprimé {{count}} espaces de travail.",
-@@ -24298,9 +24290,6 @@
+@@ -24299,9 +24291,6 @@
          "disableIgnoredFiles": {
            "title": "Désactiver la protection des fichiers ignorés ?",
            "description": "Pour les projets qui utilisent ces règles de nettoyage, les fichiers ignorés n'empêcheront plus le nettoyage automatique. Des fichiers comme .env et la configuration locale pourront être supprimés et ne pourront pas être récupérés.",
@@ -27843,7 +27871,7 @@ index 869adc145a6b227690641526fd2b73f21e80ac84..906bc3e516cdbff1258099c97173363b
            "noMatches": "Aucun espace de travail supplémentaire ne correspond en ce moment. Ce paramètre affecte les nettoyages futurs dans les projets qui utilisent ces règles.",
            "turnOff": "Désactiver la protection"
          },
-@@ -26923,6 +26912,12 @@
+@@ -26924,6 +26913,12 @@
          "provisionFailed": "La VM n'a pas été créée, ou sa création a été interrompue. Ouvrez les Paramètres pour la détruire ou la retirer."
        },
        "suspendFailed": "Impossible de suspendre l'espace de travail VM"
@@ -27856,7 +27884,7 @@ index 869adc145a6b227690641526fd2b73f21e80ac84..906bc3e516cdbff1258099c97173363b
      }
    },
    "tabHoverCard": {
-@@ -28175,14 +28170,14 @@
+@@ -28176,14 +28171,14 @@
          "linearProject_other": "{{count}} projets Linear",
          "linearProject_many": "{{count}} projets Linear",
          "githubAccount_one": "un compte GitHub",
@@ -27876,10 +27904,10 @@ index 869adc145a6b227690641526fd2b73f21e80ac84..906bc3e516cdbff1258099c97173363b
        "newDraft": "Configure une automatisation qui s’exécute quand ",
        "addDraft": "Modifie l’automatisation « {{name}} » pour qu’elle s’exécute aussi quand ",
 diff --git a/src/renderer/src/i18n/locales/ja.json b/src/renderer/src/i18n/locales/ja.json
-index 2f12c12cf5df7ab0036ff78274abda149d95e4ec..81c667d0ae7d7c348f8a725fc6097633607c3047 100644
+index e48a43cc0d069c4b8ffa452be0857038ceefcd0b..65afe4d2a679229a4bd526d17d6cb144e94cdb66 100644
 --- a/src/renderer/src/i18n/locales/ja.json
 +++ b/src/renderer/src/i18n/locales/ja.json
-@@ -22519,7 +22519,6 @@
+@@ -22520,7 +22520,6 @@
            "pairedScanStreamClosed": "ワークスペースのクリーンアップスキャンのストリームが閉じられました"
          },
          "relativeTime": {
@@ -27887,7 +27915,7 @@ index 2f12c12cf5df7ab0036ff78274abda149d95e4ec..81c667d0ae7d7c348f8a725fc6097633
            "justNow": "ちょうど今",
            "minutesAgo": "{{value0}}分前",
            "hoursAgo": "{{value0}}時間前",
-@@ -22568,8 +22567,7 @@
+@@ -22569,8 +22568,7 @@
            "notGit": "Git ワークスペースではありません。代わりにプロジェクトを Orca から削除してください。",
            "unreachable": "{{host}} に接続できません。削除するには再接続するか、Orca から削除してください。",
            "mainCheckout": "プロジェクトのメインチェックアウトは削除できません。",
@@ -27897,7 +27925,7 @@ index 2f12c12cf5df7ab0036ff78274abda149d95e4ec..81c667d0ae7d7c348f8a725fc6097633
          },
          "group": {
            "empty": "ここにワークスペースはありません。",
-@@ -23126,8 +23124,6 @@
+@@ -23127,8 +23125,6 @@
          "title": "ワークスペースのクリーンアップ",
          "description": "使い終わったワークスペースを削除します。削除する前に、Orca は未保存の作業がないか再度確認します。",
          "unsupportedHost": "このホストでは自動クリーンアップのない Orca バージョンが動作しています。これらの設定を使用するには、このホストの Orca を更新してください。",
@@ -27906,7 +27934,7 @@ index 2f12c12cf5df7ab0036ff78274abda149d95e4ec..81c667d0ae7d7c348f8a725fc6097633
          "rules": {
            "recommended": "推奨",
            "inactiveDescription": "{{count}} 日間アクティビティがありません。",
-@@ -23158,8 +23154,7 @@
+@@ -23159,8 +23155,7 @@
            "title": "保護",
            "keepIgnoredFiles": "Git の無視対象ファイルがあるワークスペースを保持",
            "keepIgnoredFilesDescription": ".env やローカル設定などのファイルは復元できません。node_modules やビルド出力は対象外です。",
@@ -27916,7 +27944,7 @@ index 2f12c12cf5df7ab0036ff78274abda149d95e4ec..81c667d0ae7d7c348f8a725fc6097633
          },
          "keep": {
            "folderWorkspaceSibling": "このワークスペースの別のリポジトリが使用中",
-@@ -23216,7 +23211,6 @@
+@@ -23217,7 +23212,6 @@
          "status": {
            "lastRunFailed": "前回の実行（{{when}}）を完了できませんでした: {{error}}",
            "lastRunNothing": "前回の実行（{{when}}）では何も削除されませんでした。",
@@ -27924,7 +27952,7 @@ index 2f12c12cf5df7ab0036ff78274abda149d95e4ec..81c667d0ae7d7c348f8a725fc6097633
            "lastRunRemoved_other": "前回の実行（{{when}}）で {{count}} 個のワークスペースを削除しました。",
            "nextRun": "次回の実行: {{when}}。",
            "justNow": "たった今",
-@@ -23243,7 +23237,6 @@
+@@ -23244,7 +23238,6 @@
          "disableIgnoredFiles": {
            "title": "Git の無視対象ファイルの保護をオフにしますか？",
            "description": "これらのクリーンアップのルールを使用するプロジェクトでは、Git の無視対象ファイルがあっても自動クリーンアップが止まらなくなります。.env やローカル設定などのファイルが削除される可能性があり、復元できません。",
@@ -27932,7 +27960,7 @@ index 2f12c12cf5df7ab0036ff78274abda149d95e4ec..81c667d0ae7d7c348f8a725fc6097633
            "noMatches": "現在、追加で一致するワークスペースはありません。この設定は、これらのルールを使用するプロジェクトの今後のクリーンアップに影響します。",
            "turnOff": "保護をオフにする"
          },
-@@ -26026,6 +26019,12 @@
+@@ -26027,6 +26020,12 @@
        "merged": "{{review}}: マージ済み",
        "open": "{{review}}: オープン"
      },
@@ -27946,10 +27974,10 @@ index 2f12c12cf5df7ab0036ff78274abda149d95e4ec..81c667d0ae7d7c348f8a725fc6097633
        "menu": {
          "waking": "VM を復帰中…",
 diff --git a/src/renderer/src/i18n/locales/ko.json b/src/renderer/src/i18n/locales/ko.json
-index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4a07fccc2 100644
+index 285016bb37d6a3440c16a2e8d52f4b08fc4e0e86..d5949d04de50c50309ad5be183445e841d0f13a6 100644
 --- a/src/renderer/src/i18n/locales/ko.json
 +++ b/src/renderer/src/i18n/locales/ko.json
-@@ -2961,6 +2961,9 @@
+@@ -2962,6 +2962,9 @@
        }
      },
      "components": {
@@ -27959,7 +27987,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
        "hostPicker": {
          "searchHosts": "호스트 검색…",
          "noHostsMatch": "일치하는 호스트가 없습니다.",
-@@ -6079,25 +6082,7 @@
+@@ -6080,25 +6083,7 @@
            "trackingSince": "{{value0}} 이후 추적 중"
          },
          "UsageOverviewPane": {
@@ -27986,7 +28014,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
          },
          "share": {
            "card": {
-@@ -20199,6 +20184,17 @@
+@@ -20200,6 +20185,17 @@
          "keyword-trust": "신뢰",
          "keyword-hooks": "훅"
        },
@@ -28004,7 +28032,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
        "NativeChatResumeToast": {
          "resuming_one": "재개하는 중: 에이전트 {{count}}개…",
          "resuming_other": "재개하는 중: 에이전트 {{count}}개…",
-@@ -20258,20 +20254,6 @@
+@@ -20259,20 +20255,6 @@
          "folderGoneShort": "폴더가 없어졌습니다.",
          "startFailedShort": "에이전트가 시작되지 않았습니다.",
          "commandNotRunnableShort": "설정의 명령으로 에이전트가 시작되지 않았습니다."
@@ -28025,7 +28053,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
        }
      },
      "i18n": {
-@@ -22814,7 +22796,6 @@
+@@ -22815,7 +22797,6 @@
            "githubPullRequestNumber": "PR #{{value0}}"
          },
          "relativeTime": {
@@ -28033,7 +28061,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
            "justNow": "방금",
            "minutesAgo": "{{value0}}분 전",
            "hoursAgo": "{{value0}}시간 전",
-@@ -22865,8 +22846,7 @@
+@@ -22866,8 +22847,7 @@
            "unreachable": "{{host}}에 연결할 수 없습니다. 다시 연결해 삭제하거나 Orca에서 제거하세요.",
            "mainCheckout": "프로젝트의 기본 체크아웃은 삭제할 수 없습니다.",
            "uncommittedFiles_one": "커밋되지 않은 파일 {{count}}개",
@@ -28043,7 +28071,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
          },
          "group": {
            "empty": "여기에 워크스페이스가 없습니다.",
-@@ -23348,8 +23328,6 @@
+@@ -23349,8 +23329,6 @@
          "title": "워크스페이스 정리",
          "description": "다 쓴 워크스페이스를 제거합니다. 제거하기 전에 Orca가 저장하지 않은 작업이 있는지 다시 확인합니다.",
          "unsupportedHost": "이 호스트의 Orca 버전은 자동 정리를 지원하지 않습니다. 이 설정을 쓰려면 해당 호스트의 Orca를 업데이트하세요.",
@@ -28052,7 +28080,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
          "rules": {
            "recommended": "권장",
            "inactiveDescription": "{{count}}일 동안 활동이 없습니다.",
-@@ -23382,8 +23360,7 @@
+@@ -23383,8 +23361,7 @@
            "title": "보호",
            "keepIgnoredFiles": "무시된 파일이 있는 워크스페이스 유지",
            "keepIgnoredFilesDescription": ".env, 로컬 설정 같은 파일은 복구할 수 없습니다. node_modules와 빌드 결과물은 포함하지 않습니다.",
@@ -28062,7 +28090,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
          },
          "activity": {
            "loadFailed": "활동을 불러올 수 없습니다: {{error}}",
-@@ -23484,8 +23461,6 @@
+@@ -23485,8 +23462,6 @@
          "status": {
            "lastRunFailed": "{{when}}의 마지막 실행을 완료하지 못했습니다: {{error}}",
            "lastRunNothing": "{{when}}의 마지막 실행에서 제거한 항목이 없습니다.",
@@ -28071,7 +28099,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
            "lastRunRemoved_one": "{{when}}의 마지막 실행에서 워크스페이스 1개를 제거했습니다.",
            "lastRunRemoved_other": "{{when}}의 마지막 실행에서 워크스페이스 {{count}}개를 제거했습니다.",
            "nextRun": "다음 실행: {{when}}.",
-@@ -23515,8 +23490,6 @@
+@@ -23516,8 +23491,6 @@
          "disableIgnoredFiles": {
            "title": "무시된 파일 보호를 끌까요?",
            "description": "이 정리 규칙을 사용하는 프로젝트에서는 무시된 파일이 있어도 자동 정리가 진행됩니다. .env, 로컬 설정 같은 파일이 삭제될 수 있으며 복구할 수 없습니다.",
@@ -28080,7 +28108,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
            "noMatches": "지금 추가로 조건에 맞는 워크스페이스는 없습니다. 이 설정은 이 규칙을 사용하는 프로젝트의 이후 정리에 영향을 줍니다.",
            "turnOff": "보호 끄기"
          },
-@@ -26404,6 +26377,12 @@
+@@ -26405,6 +26378,12 @@
          "provisionFailed": "VM이 만들어지지 않았거나 생성이 중단되었습니다. 설정을 열어 삭제하거나 제거하세요."
        },
        "suspendFailed": "VM 워크스페이스를 일시 중지하지 못했습니다"
@@ -28093,7 +28121,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
      }
    },
    "tabHoverCard": {
-@@ -27017,6 +26996,49 @@
+@@ -27018,6 +26997,49 @@
      "title": "Orca를 시작할 수 없음",
      "finishFailed": "Orca가 시작을 완료하지 못했습니다: {{detail}}"
    },
@@ -28143,7 +28171,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
    "localBuild": {
      "chooseTitle": "로컬 Orca 빌드 선택",
      "chooseButton": "빌드 선택",
-@@ -31370,154 +31392,6 @@
+@@ -31372,154 +31394,6 @@
        "alreadyUpToDate": "링크가 이미 최신 상태입니다"
      }
    },
@@ -28298,7 +28326,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
    "plugins": {
      "blockedByTeam": "팀에서 차단했습니다.",
      "requiredFailures": {
-@@ -31568,6 +31442,26 @@
+@@ -31570,6 +31444,26 @@
      "gitlabAllowedFailure": "실패 허용",
      "rerunUnsuccessful": "실패한 항목 다시 실행"
    },
@@ -28325,7 +28353,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
    "renderer": {
      "lib": {
        "filePreview": {
-@@ -31592,6 +31486,26 @@
+@@ -31594,6 +31488,26 @@
        "retry": "새로고침"
      }
    },
@@ -28352,7 +28380,7 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
    "tabBar": {
      "createRow": {
        "label": "새 탭 작업. 왼쪽과 오른쪽은 선택, 마지막 항목은 이 줄을 사용자 지정합니다.",
-@@ -31675,6 +31589,71 @@
+@@ -31677,6 +31591,71 @@
      "browseOnline": "찾아보기",
      "browseOnlineLabel": "orca.dev에서 커뮤니티 번역 둘러보기 (브라우저에서 열림)"
    },
@@ -28425,10 +28453,10 @@ index d25898f3c4688ff9bbc97b82857850d6b8e3967c..dece3674a19028c986a7f45893898ae4
      "title": "반복해서 중단된 일부 백그라운드 작업을 일시 중지했습니다",
      "description": "Claude 채팅 복구는 다시 시도할 때까지 꺼져 있습니다. 복사, 되감기, 저장 공간 스캔은 다시 시작하면 재개됩니다.",
 diff --git a/src/renderer/src/i18n/locales/pt.json b/src/renderer/src/i18n/locales/pt.json
-index 303cba24150d323004d6da757ba6233d600931c5..37c6f4e1895b619a83d124dd73f1bda7e37e14cd 100644
+index 8e116efaa82b715b810e6177798b85beeed88bfd..ff5b8a65ce8441b853d98c5b7dafe42bcc31dc3e 100644
 --- a/src/renderer/src/i18n/locales/pt.json
 +++ b/src/renderer/src/i18n/locales/pt.json
-@@ -19164,8 +19164,8 @@
+@@ -19165,8 +19165,8 @@
          "statusMergedInto": "Mergeado em {{base}}",
          "statusChecksFailing_one": "{{count}} verificação falhando",
          "statusChecksFailing_other": "{{count}} verificações falhando",
@@ -28438,7 +28466,7 @@ index 303cba24150d323004d6da757ba6233d600931c5..37c6f4e1895b619a83d124dd73f1bda7
          "mergeOptions": "Opções de merge",
          "moreActions": "Mais ações",
          "markedReady": "Pull request marcado como pronto",
-@@ -19764,10 +19764,10 @@
+@@ -19765,10 +19765,10 @@
            "deleteNamedFailed": "Não foi possível excluir \"{{name}}\".",
            "deleteBatchStopped_one": "Não foi possível excluir \"{{name}}\". {{count}} outro não foi excluído.",
            "deleteBatchStopped_other": "Não foi possível excluir \"{{name}}\". {{count}} outros não foram excluídos.",
@@ -28451,7 +28479,7 @@ index 303cba24150d323004d6da757ba6233d600931c5..37c6f4e1895b619a83d124dd73f1bda7
          },
          "copySuccess": "Link do artefato copiado",
          "copyFailed": "Não foi possível copiar o link do artefato",
-@@ -24455,13 +24455,13 @@
+@@ -24456,13 +24456,13 @@
          "placeholder": "Adicione uma nota",
          "remove": "Remover",
          "removeNote": "Remover nota {{number}}",
@@ -28467,7 +28495,7 @@ index 303cba24150d323004d6da757ba6233d600931c5..37c6f4e1895b619a83d124dd73f1bda7
          "stepBlocked": "Feche ou limpe as notas para trocar de imagem",
          "title": "Notas",
          "undo": "Desfazer",
-@@ -24728,7 +24728,6 @@
+@@ -24729,7 +24729,6 @@
            "pairedScanStreamClosed": "O fluxo da varredura de limpeza de espaços de trabalho foi fechado"
          },
          "relativeTime": {
@@ -28475,7 +28503,7 @@ index 303cba24150d323004d6da757ba6233d600931c5..37c6f4e1895b619a83d124dd73f1bda7
            "justNow": "Agora mesmo",
            "minutesAgo": "há {{value0}}m",
            "hoursAgo": "há {{value0}}h",
-@@ -24781,8 +24780,7 @@
+@@ -24782,8 +24781,7 @@
            "mainCheckout": "Não é possível excluir o checkout principal do projeto.",
            "uncommittedFiles_one": "{{count}} arquivo não confirmado",
            "uncommittedFiles_other": "{{count}} arquivos não confirmados",
@@ -28485,7 +28513,7 @@ index 303cba24150d323004d6da757ba6233d600931c5..37c6f4e1895b619a83d124dd73f1bda7
          },
          "group": {
            "empty": "Nenhum espaço de trabalho aqui.",
-@@ -25267,8 +25265,6 @@
+@@ -25268,8 +25266,6 @@
          "title": "Limpeza de Espaços de Trabalho",
          "description": "Remova os espaços de trabalho com os quais você já terminou. Antes de remover qualquer coisa, o Orca verifica novamente se há trabalho não salvo.",
          "unsupportedHost": "Este host executa uma versão do Orca sem limpeza automática. Atualize o Orca nele para usar estas configurações.",
@@ -28494,7 +28522,7 @@ index 303cba24150d323004d6da757ba6233d600931c5..37c6f4e1895b619a83d124dd73f1bda7
          "rules": {
            "recommended": "Recomendado",
            "inactiveDescription": "Sem atividade há {{count}} dias.",
-@@ -25303,8 +25299,7 @@
+@@ -25304,8 +25300,7 @@
            "title": "Proteção",
            "keepIgnoredFiles": "Manter espaços de trabalho com arquivos ignorados",
            "keepIgnoredFilesDescription": "Arquivos como .env e configurações locais não podem ser recuperados. node_modules e saídas de build não contam.",
@@ -28504,7 +28532,7 @@ index 303cba24150d323004d6da757ba6233d600931c5..37c6f4e1895b619a83d124dd73f1bda7
          },
          "activity": {
            "loadFailed": "Não foi possível carregar a atividade: {{error}}",
-@@ -25410,9 +25405,6 @@
+@@ -25411,9 +25406,6 @@
          "status": {
            "lastRunFailed": "A última execução {{when}} não pôde ser concluída: {{error}}",
            "lastRunNothing": "A última execução {{when}} não removeu nada.",
@@ -28514,7 +28542,7 @@ index 303cba24150d323004d6da757ba6233d600931c5..37c6f4e1895b619a83d124dd73f1bda7
            "lastRunRemoved_one": "A última execução {{when}} removeu {{count}} espaço de trabalho.",
            "lastRunRemoved_other": "A última execução {{when}} removeu {{count}} espaços de trabalho.",
            "lastRunRemoved_many": "A última execução {{when}} removeu {{count}} espaços de trabalho.",
-@@ -25445,9 +25437,6 @@
+@@ -25446,9 +25438,6 @@
          "disableIgnoredFiles": {
            "title": "Desativar a proteção de arquivos ignorados?",
            "description": "Nos projetos que usam estas regras de limpeza, os arquivos ignorados deixarão de impedir a limpeza automática. Arquivos como .env e configurações locais podem ser excluídos e não poderão ser recuperados.",
@@ -28524,7 +28552,7 @@ index 303cba24150d323004d6da757ba6233d600931c5..37c6f4e1895b619a83d124dd73f1bda7
            "noMatches": "Nenhum espaço de trabalho adicional corresponde agora. Esta configuração afeta limpezas futuras nos projetos que usam estas regras.",
            "turnOff": "Desativar proteção"
          },
-@@ -26866,6 +26855,12 @@
+@@ -26867,6 +26856,12 @@
          "provisionFailed": "A VM não foi criada ou a criação foi interrompida. Abra as Configurações para destruí-la ou removê-la."
        },
        "suspendFailed": "Falha ao suspender o espaço de trabalho da VM"
@@ -28537,7 +28565,7 @@ index 303cba24150d323004d6da757ba6233d600931c5..37c6f4e1895b619a83d124dd73f1bda7
      }
    },
    "tabHoverCard": {
-@@ -28153,14 +28148,14 @@
+@@ -28154,14 +28149,14 @@
          "linearTeam": "{{count}} equipes do Linear",
          "people": "{{count}} pessoas",
          "githubAccount_one": "uma conta do GitHub",
@@ -28557,7 +28585,7 @@ index 303cba24150d323004d6da757ba6233d600931c5..37c6f4e1895b619a83d124dd73f1bda7
        "newDraft": "Configure uma automação que seja executada quando ",
        "addDraft": "Altere a automação “{{name}}” para que ela também seja executada quando ",
 diff --git a/src/renderer/src/i18n/locales/ru.json b/src/renderer/src/i18n/locales/ru.json
-index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c6358c9c773 100644
+index 4b480937f023e98954509392e11ca3cdc7886f7d..93f60d7ffeb38392c12947bf06347899a6ab6de3 100644
 --- a/src/renderer/src/i18n/locales/ru.json
 +++ b/src/renderer/src/i18n/locales/ru.json
 @@ -382,6 +382,15 @@
@@ -28599,7 +28627,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
        }
      },
      "browser": {
-@@ -2415,9 +2431,9 @@
+@@ -2416,9 +2432,9 @@
          "found_one": "Найден {{count}} сервер",
          "found_other": "Найдено {{count}} сервера",
          "addMany_few": "Добавить {{count}} сервера",
@@ -28611,7 +28639,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
        },
        "empty": {
          "copied": "Скопировано серверов: {{count}}. Источник: {{host}}",
-@@ -2430,7 +2446,7 @@
+@@ -2431,7 +2447,7 @@
          "copyProgress": "Копирование серверов с хоста {{host}} ({{done}} из {{total}})… Сохранённые ключи и данные для входа не копируются.",
          "copying": "Копирование…",
          "copied_few": "С хоста {{host}} скопировано {{count}} сервера",
@@ -28620,7 +28648,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
        },
        "addServer": "Добавить сервер",
        "toast": {
-@@ -2497,25 +2513,25 @@
+@@ -2498,25 +2514,25 @@
          "staleTerminalsRestartSomeAndBusy_other": "Можно возобновить здесь неактивные сессии ({{restartable}}). Ещё работают: {{busy}}. Вручную нужно перезапустить: {{count}}.",
          "restartNone": "Сессии не перезапускались",
          "addedMany_few": "Добавлено {{count}} сервера",
@@ -28659,7 +28687,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
          "staleTerminalsRestartSomeAndBusy_few": "Можно возобновить здесь неактивные сессии ({{restartable}}). Ещё работают: {{busy}}. Вручную нужно перезапустить: {{count}}.",
          "staleTerminalsRestartSomeAndBusy_many": "Можно возобновить здесь неактивные сессии ({{restartable}}). Ещё работают: {{busy}}. Вручную нужно перезапустить: {{count}}."
        },
-@@ -2596,9 +2612,9 @@
+@@ -2597,9 +2613,9 @@
          "summary_one": "У агентов {{agents}} найден {{count}} сервер",
          "summary_other": "У агентов {{agents}} найдено {{count}} сервера",
          "movedMany_few": "В Orca перенесено {{count}} сервера",
@@ -28671,7 +28699,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
        },
        "signedInToast": "Выполнен вход в {{name}}",
        "pasteRefused": "Этот адрес не относится к этому входу.",
-@@ -2631,7 +2647,7 @@
+@@ -2632,7 +2648,7 @@
          "allTitle_one": "Перенести {{count}} сервер в Orca?",
          "allTitle_other": "Перенести {{count}} сервера в Orca?",
          "allTitle_few": "Перенести {{count}} сервера в Orca?",
@@ -28680,7 +28708,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
        },
        "yours": "Ваши",
        "fromPlugins": "Из плагинов",
-@@ -2839,6 +2855,48 @@
+@@ -2840,6 +2856,48 @@
          "title": "Удаление вашего аккаунта Orca"
        },
        "tryAgain": "Повторить"
@@ -28729,7 +28757,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
      }
    },
    "menu": {
-@@ -3018,7 +3076,8 @@
+@@ -3019,7 +3077,8 @@
          "remotePairingUnreachable": "Не удаётся подключиться к Orca по адресу {{endpoint}}.",
          "remotePairingInvalidDetails": "Эта ссылка доступа содержит неверные параметры подключения.",
          "remotePairingSaveFailed": "Orca проверила сервер, но не смогла сохранить его. Проверьте хранилище браузера и повторите попытку.",
@@ -28739,7 +28767,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
        },
        "web": {
          "preload": {
-@@ -3107,7 +3166,8 @@
+@@ -3108,7 +3167,8 @@
              "gitStatusUnavailable": "Orca не удалось проверить статус Git этого рабочего пространства. Повторите попытку или удалите его из боковой панели либо списка проектов на нужном компьютере.",
              "gitStatusUnavailableOlderPeer": "Orca не удалось определить компьютер, на котором произошла ошибка проверки статуса Git. Обновите подключённый клиент или сервер со старой версией либо удалите рабочее пространство из боковой панели или списка проектов на нужном компьютере.",
              "forceNeedsApproval": "Проверьте и подтвердите удаление этого рабочего пространства, прежде чем удалять его принудительно.",
@@ -28749,7 +28777,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
            }
          },
          "worktrees": {
-@@ -4905,8 +4965,8 @@
+@@ -4906,8 +4966,8 @@
          "statusChecksFailing_one": "{{count}} проверка не пройдена",
          "statusChecksFailing_other": "{{count}} проверки не пройдено",
          "statusNeedsLocalRepo": "Нужен локальный репозиторий",
@@ -28760,7 +28788,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
          "readyForReview": "Передать на проверку",
          "mergeOptions": "Варианты слияния",
          "moreActions": "Другие действия",
-@@ -7480,27 +7540,7 @@
+@@ -7481,27 +7541,7 @@
            "trackingSince": "Учёт с {{value0}}"
          },
          "UsageOverviewPane": {
@@ -28789,7 +28817,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
          },
          "share": {
            "card": {
-@@ -11299,7 +11339,12 @@
+@@ -11300,7 +11340,12 @@
            "4ae8a4a381": "Удалить сервер",
            "connectedNewProjectsRowMenuHint": "Есть подключение к {{value0}}. Чтобы по умолчанию создавать там новые проекты, выберите «Открывать новые проекты здесь» в меню ⋯ этого сервера.",
            "removeDefaultServerRowMenuBlocked": "Новые проекты по умолчанию создаются на этом сервере. Перед его удалением выберите другой сервер по умолчанию через меню ⋯.",
@@ -28803,7 +28831,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
          },
          "RuntimePairingGeneratedUrlRows": {
            "0495f68959": "Копировать {{value0}}"
-@@ -15564,7 +15609,8 @@
+@@ -15565,7 +15610,8 @@
            "sharedLinks_other": "Общий доступ · {{count}} ссылки",
            "useThisComputer": "Использовать этот компьютер",
            "sharedLinks_few": "Общий доступ · {{count}} ссылки",
@@ -28813,7 +28841,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
          },
          "sshBulkRemove": {
            "removedCount": "Удалено: {{count}}",
-@@ -21714,7 +21760,7 @@
+@@ -21715,7 +21761,7 @@
            "deleted_one": "{{count}} артефакт удалён",
            "deleted_other": "{{count}} артефакта удалено",
            "deleted_few": "{{count}} артефакта удалено",
@@ -28822,7 +28850,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
            "deleteBatchStopped_few": "Не удалось удалить «{{name}}». Ещё {{count}} артефакта не удалено.",
            "deleteBatchStopped_many": "Не удалось удалить «{{name}}». Ещё {{count}} артефакта не удалено.",
            "shareSignInCopy": "Используйте свою учётную запись Orca, чтобы загружать артефакты и управлять их публичными ссылками.",
-@@ -22675,7 +22721,8 @@
+@@ -22676,7 +22722,8 @@
          "claudeBackgroundSessionOwned": "Claude уже ведёт этот разговор в фоновой сессии. Чтобы продолжить здесь, найдите сессию командой `claude agents` и остановите её. Текущая работа прервётся.",
          "codexSystemHomeMissing": "При запуске чата папка Codex для варианта «Системная по умолчанию» отсутствовала. На компьютере, где работает чат, откройте терминал с тем же значением HOME и выполните `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server`, используя ту же поддерживаемую версию Codex. Когда Codex создаст ~/.codex, остановите команду и попробуйте снова открыть чат.",
          "sessionBackendChanged": "Вход в Antigravity изменился. Чат продолжится в новом разговоре, в который перенесены прежние сообщения.",
@@ -28832,7 +28860,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
        },
        "writeNotice": {
          "notDoneReadHistory": "Не удалось загрузить историю этого чата.",
-@@ -22758,7 +22805,8 @@
+@@ -22759,7 +22806,8 @@
          "compactAfterRetry": "Повторно отправьте предыдущее сообщение, затем выполните /compact.",
          "clearAfterSending": "Предыдущее сообщение ещё отправляется. После его отправки выполните /clear.",
          "compactAfterSending": "Предыдущее сообщение ещё отправляется. После его отправки выполните /compact.",
@@ -28842,7 +28870,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
        },
        "taskList": {
          "title": "Задачи",
-@@ -23168,7 +23216,8 @@
+@@ -23169,7 +23217,8 @@
          "copyInput": "Копировать входные данные",
          "showFullInput": "Показать входные данные целиком",
          "inputUnavailable": "В этой переписке входные данные недоступны.",
@@ -28852,7 +28880,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
        },
        "providerFrame": {
          "byteCount_one": "{{count}} байт",
-@@ -23287,7 +23336,9 @@
+@@ -23288,7 +23337,9 @@
          "stateUnverifiableCount": "Статус недоступен: {{value0}}",
          "stateWaitingCount": "В ожидании: {{value0}}",
          "stateWorkingCount": "В работе: {{value0}}",
@@ -28863,7 +28891,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
        },
        "jumpToLatest": "К последним сообщениям",
        "newRowsAnnouncement": "Пока вас не было, появились новые сообщения",
-@@ -24752,7 +24803,7 @@
+@@ -24753,7 +24804,7 @@
          "remove": "Убрать",
          "removeNote": "Убрать заметку {{number}}",
          "removed_few": "{{count}} убраны",
@@ -28872,7 +28900,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
          "removed_one": "{{count}} убрана",
          "removed_other": "{{count}} убраны",
          "save": "Сохранить",
-@@ -25060,14 +25111,13 @@
+@@ -25061,14 +25112,13 @@
            "multipleErrorsCount_few": "Не удалось проверить {{count}} репозитория ({{names}}). Некоторые рабочие пространства могут отсутствовать. Обновите, чтобы повторить попытку.",
            "multipleErrorsCount_many": "Не удалось проверить {{count}} репозитория ({{names}}). Некоторые рабочие пространства могут отсутствовать. Обновите, чтобы повторить попытку.",
            "readyCount_one": "Найдено {{count}} рабочее пространство.",
@@ -28889,7 +28917,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
            "justNow": "Только что",
            "minutesAgo": "{{value0}} мин назад",
            "hoursAgo": "{{value0}} ч назад",
-@@ -25107,7 +25157,17 @@
+@@ -25108,7 +25158,17 @@
            "back": "Назад",
            "deletePermanently": "Удалить навсегда",
            "retryDescription": "Это действие навсегда удалит {{name}} и его локальные файлы.",
@@ -28908,7 +28936,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
          },
          "review": {
            "title": "Просмотр рабочих пространств",
-@@ -25128,8 +25188,8 @@
+@@ -25129,8 +25189,8 @@
            "uncommittedFiles_few": "{{count}} незакоммиченных файла",
            "uncommittedFiles_many": "{{count}} незакоммиченных файла",
            "uncommittedFiles_other": "{{count}} незакоммиченных файла",
@@ -28919,7 +28947,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
          },
          "group": {
            "empty": "Здесь нет рабочих пространств.",
-@@ -25630,8 +25690,6 @@
+@@ -25631,8 +25691,6 @@
          "title": "Очистка рабочих пространств",
          "description": "Удаляйте рабочие пространства, с которыми вы закончили. Перед удалением Orca ещё раз проверяет, нет ли несохранённой работы.",
          "unsupportedHost": "На этом сервере работает версия Orca без автоматической очистки. Обновите на нём Orca, чтобы использовать эти настройки.",
@@ -28928,7 +28956,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
          "rules": {
            "retainedBranchNote": "При обычном удалении влитые ветки удаляются, а невлитые сохраняются. Архивация рабочей копии сохраняет локальную ветку.",
            "keepLocalBranch": "Сохранить локальную ветку",
-@@ -25675,8 +25733,7 @@
+@@ -25676,8 +25734,7 @@
            "includeHiddenWorktreesDescription": "Применять правила автоочистки к зарегистрированным рабочим копиям, скрытым в боковой панели.",
            "keepIgnoredFiles": "Сохранять рабочие пространства с игнорируемыми файлами",
            "keepIgnoredFilesDescription": "Такие файлы, как .env и локальная конфигурация, нельзя восстановить. node_modules и результаты сборки не учитываются.",
@@ -28938,7 +28966,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
          },
          "activity": {
            "retainedCommit": "Сохранить {{branch}} на коммите {{commit}}",
-@@ -25762,7 +25819,8 @@
+@@ -25763,7 +25820,8 @@
            "botStorageUnverified": "Не удалось проверить состояние Bot",
            "botWorkActive": "Bot ещё работает",
            "botWorkspaceShared": "Пространство ещё нужно для работы Bot",
@@ -28948,7 +28976,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
          },
          "trigger": {
            "startup": "При запуске",
-@@ -25797,10 +25855,6 @@
+@@ -25798,10 +25856,6 @@
          "status": {
            "lastRunFailed": "Последний запуск ({{when}}) не удалось завершить: {{error}}",
            "lastRunNothing": "Последний запуск ({{when}}) ничего не удалил.",
@@ -28959,7 +28987,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
            "lastRunRemoved_one": "Последняя очистка ({{when}}): рабочих пространств удалено или архивировано — {{count}}.",
            "lastRunRemoved_other": "Последняя очистка ({{when}}): рабочих пространств удалено или архивировано — {{count}}.",
            "lastRunRemoved_few": "Последняя очистка ({{when}}): рабочих пространств удалено или архивировано — {{count}}.",
-@@ -25811,7 +25865,8 @@
+@@ -25812,7 +25866,8 @@
            "lastRunChats_one": "Последняя очистка ({{when}}): из истории удалённых рабочих пространств удалено чатов — {{count}}.",
            "lastRunChats_other": "Последняя очистка ({{when}}): из истории удалённых рабочих пространств удалено чатов — {{count}}.",
            "lastRunChats_few": "Последняя очистка ({{when}}): из истории удалённых рабочих пространств удалено чатов — {{count}}.",
@@ -28969,7 +28997,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
          },
          "change": {
            "title": "Изменить правило «{{rule}}»?",
-@@ -25837,10 +25892,6 @@
+@@ -25838,10 +25893,6 @@
          "disableIgnoredFiles": {
            "title": "Выключить защиту игнорируемых файлов?",
            "description": "Для проектов с этими правилами очистки игнорируемые файлы больше не будут препятствовать автоматической очистке. Такие файлы, как .env и локальная конфигурация, могут быть удалены без возможности восстановления.",
@@ -28980,7 +29008,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
            "noMatches": "Других подходящих рабочих пространств сейчас нет. Этот параметр влияет на будущую очистку в проектах с этими правилами.",
            "turnOff": "Выключить защиту"
          },
-@@ -25886,7 +25937,41 @@
+@@ -25887,7 +25938,41 @@
            "minutes": "мин.",
            "waitingIdle": "Ожидание простоя компьютера.",
            "waitingUnavailable": "Ожидание: не удалось определить простой этого хоста."
@@ -29023,7 +29051,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
        },
        "repository": {
          "workspaceCleanup": {
-@@ -26373,7 +26458,102 @@
+@@ -26374,7 +26459,102 @@
        "participants": "Участники",
        "availableEmpty": "Нет доступных чатов на этом сервере.",
        "participantsAdded": "Владелец добавил агентов",
@@ -29127,7 +29155,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
      }
    },
    "dashboardPopout": {
-@@ -26461,7 +26641,9 @@
+@@ -26462,7 +26642,9 @@
        "projects": "Проекты",
        "workspaces": "Рабочие пространства",
        "activity": "Активность",
@@ -29138,7 +29166,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
      }
    },
    "runtimeRpc": {
-@@ -28239,6 +28421,10 @@
+@@ -28240,6 +28422,10 @@
      "remoteUpdateBusy": "Этот сервер уже обновляется. Проверьте снова, когда обновление завершится.",
      "releaseNotReady": {
        "title": "Обновление пока недоступно"
@@ -29149,7 +29177,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
      }
    },
    "jira": {
-@@ -28595,6 +28781,10 @@
+@@ -28596,6 +28782,10 @@
      },
      "messageTime": {
        "yesterday": "Вчера {{time}}"
@@ -29160,7 +29188,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
      }
    },
    "quitAndStopAllSessions": {
-@@ -29091,6 +29281,145 @@
+@@ -29092,6 +29282,145 @@
        "turns_other": "{{count}} ответа",
        "turns_few": "{{count}} ответа",
        "turns_many": "{{count}} ответа"
@@ -29306,7 +29334,7 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
      }
    },
    "editorConflicts": {
-@@ -33458,5 +33787,38 @@
+@@ -33459,5 +33788,38 @@
        "earlierSuffix": "(предыдущая заметка)",
        "fromSuffix": "(заметка от {{clock}})"
      }
@@ -29346,10 +29374,10 @@ index 1dfc53f3e9edc2baa040d6907718aa7b25b2d492..661d23b8f9b265ac55868799e7063c63
    }
  }
 diff --git a/src/renderer/src/i18n/locales/tr.json b/src/renderer/src/i18n/locales/tr.json
-index 6e15859761a4b5ab240b6ffbb5102ade42ffb773..39c1d06191edd259fc302b6ae9e7a09e402d89c8 100644
+index baab6745e2912e446da5f5d1c6232e5b31566dcf..75097155fce59e3a95f9fc798d4009a132e8c759 100644
 --- a/src/renderer/src/i18n/locales/tr.json
 +++ b/src/renderer/src/i18n/locales/tr.json
-@@ -23594,7 +23594,6 @@
+@@ -23595,7 +23595,6 @@
            "pairedScanStreamClosed": "Çalışma alanı temizlik taramasının veri akışı kapatıldı"
          },
          "relativeTime": {
@@ -29357,7 +29385,7 @@ index 6e15859761a4b5ab240b6ffbb5102ade42ffb773..39c1d06191edd259fc302b6ae9e7a09e
            "justNow": "Az önce",
            "minutesAgo": "{{value0}}dk önce",
            "hoursAgo": "{{value0}}sa önce",
-@@ -23645,8 +23644,7 @@
+@@ -23646,8 +23645,7 @@
            "unreachable": "{{host}} ile bağlantı kurulamıyor. Silmek için yeniden bağlanın veya Orca’dan kaldırın.",
            "mainCheckout": "Projenin ana checkout’u silinemez.",
            "uncommittedFiles_one": "{{count}} commit edilmemiş dosya",
@@ -29367,7 +29395,7 @@ index 6e15859761a4b5ab240b6ffbb5102ade42ffb773..39c1d06191edd259fc302b6ae9e7a09e
          },
          "group": {
            "empty": "Burada çalışma alanı yok.",
-@@ -24145,8 +24143,6 @@
+@@ -24146,8 +24144,6 @@
          "title": "Çalışma Alanı Temizliği",
          "description": "İşinizin bittiği çalışma alanlarını kaldırın. Orca herhangi bir şeyi kaldırmadan önce kaydedilmemiş çalışma olup olmadığını yeniden denetler.",
          "unsupportedHost": "Bu bilgisayardaki Orca sürümü otomatik temizlemeyi desteklemiyor. Bu ayarları kullanmak için o bilgisayarda Orca’yı güncelleyin.",
@@ -29376,7 +29404,7 @@ index 6e15859761a4b5ab240b6ffbb5102ade42ffb773..39c1d06191edd259fc302b6ae9e7a09e
          "rules": {
            "recommended": "Önerilen",
            "inactiveDescription": "{{count}} gündür etkinlik yok.",
-@@ -24179,8 +24175,7 @@
+@@ -24180,8 +24176,7 @@
            "title": "Koruma",
            "keepIgnoredFiles": "Yok sayılan dosyalar içeren çalışma alanlarını koru",
            "keepIgnoredFilesDescription": ".env ve yerel yapılandırma dosyaları silinirse kurtarılamaz. node_modules ve derleme çıktıları bu korumanın kapsamına girmez.",
@@ -29386,7 +29414,7 @@ index 6e15859761a4b5ab240b6ffbb5102ade42ffb773..39c1d06191edd259fc302b6ae9e7a09e
          },
          "activity": {
            "loadFailed": "Etkinlik yüklenemedi: {{error}}",
-@@ -24281,8 +24276,6 @@
+@@ -24282,8 +24277,6 @@
          "status": {
            "lastRunFailed": "Son temizleme ({{when}}) tamamlanamadı: {{error}}",
            "lastRunNothing": "Son temizlemede ({{when}}) hiçbir şey kaldırılmadı.",
@@ -29395,7 +29423,7 @@ index 6e15859761a4b5ab240b6ffbb5102ade42ffb773..39c1d06191edd259fc302b6ae9e7a09e
            "lastRunRemoved_one": "Son temizlemede ({{when}}) 1 çalışma alanı kaldırıldı.",
            "lastRunRemoved_other": "Son temizlemede ({{when}}) {{count}} çalışma alanı kaldırıldı.",
            "nextRun": "Sonraki temizleme: {{when}}.",
-@@ -24312,8 +24305,6 @@
+@@ -24313,8 +24306,6 @@
          "disableIgnoredFiles": {
            "title": "Yok sayılan dosyaların korunması kapatılsın mı?",
            "description": "Bu kuralları kullanan projelerde, yok sayılan dosyaların bulunması artık otomatik temizlemeyi engellemeyecek. .env ve yerel yapılandırma dosyaları gibi dosyalar silinebilir. Silinen dosyalar kurtarılamaz.",
@@ -29404,7 +29432,7 @@ index 6e15859761a4b5ab240b6ffbb5102ade42ffb773..39c1d06191edd259fc302b6ae9e7a09e
            "noMatches": "Şu anda eşleşen başka çalışma alanı yok. Bu ayar, bu kuralları kullanan projelerde bundan sonraki temizlemeleri etkiler.",
            "turnOff": "Korumayı kapat"
          },
-@@ -26426,6 +26417,12 @@
+@@ -26427,6 +26418,12 @@
          "provisionFailed": "Sanal makine oluşturulamadı veya oluşturma işlemi yarıda kesildi. Makineyi yok etmek veya kaydını kaldırmak için Ayarlar’ı açın."
        },
        "suspendFailed": "Sanal makinedeki çalışma alanı askıya alınamadı"
@@ -29418,10 +29446,10 @@ index 6e15859761a4b5ab240b6ffbb5102ade42ffb773..39c1d06191edd259fc302b6ae9e7a09e
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/zh-Hant.json b/src/renderer/src/i18n/locales/zh-Hant.json
-index f661d7a63207adfee4a3ca5a9f032efb515e238c..26bd6538d08529291d45efacd3907ff82f915065 100644
+index c936f1a3aff4b3318b2a8d278e8e21a3bffe07a0..425286de10629502ccc361a561cbe7295f3289ba 100644
 --- a/src/renderer/src/i18n/locales/zh-Hant.json
 +++ b/src/renderer/src/i18n/locales/zh-Hant.json
-@@ -23262,7 +23262,6 @@
+@@ -23263,7 +23263,6 @@
            "pairedScanStreamClosed": "工作區清理掃描串流已關閉"
          },
          "relativeTime": {
@@ -29429,7 +29457,7 @@ index f661d7a63207adfee4a3ca5a9f032efb515e238c..26bd6538d08529291d45efacd3907ff8
            "justNow": "剛剛",
            "minutesAgo": "{{value0}} 分鐘前",
            "hoursAgo": "{{value0}} 小時前",
-@@ -23311,8 +23310,7 @@
+@@ -23312,8 +23311,7 @@
            "notGit": "不是 Git 工作區。請改為從 Orca 中移除該專案。",
            "unreachable": "無法連線 {{host}}。重新連線後即可刪除，或將其從 Orca 中移除。",
            "mainCheckout": "無法刪除專案的主要簽出。",
@@ -29439,7 +29467,7 @@ index f661d7a63207adfee4a3ca5a9f032efb515e238c..26bd6538d08529291d45efacd3907ff8
          },
          "group": {
            "empty": "這裡沒有工作區。",
-@@ -23776,8 +23774,6 @@
+@@ -23777,8 +23775,6 @@
          "title": "工作區清理",
          "description": "移除你已用完的工作區。移除任何內容之前，Orca 會再次檢查是否有未儲存的工作。",
          "unsupportedHost": "此主機執行的 Orca 版本不支援自動清理。請更新該主機上的 Orca 以使用這些設定。",
@@ -29448,7 +29476,7 @@ index f661d7a63207adfee4a3ca5a9f032efb515e238c..26bd6538d08529291d45efacd3907ff8
          "rules": {
            "recommended": "推薦",
            "inactiveDescription": "{{count}} 天沒有活動。",
-@@ -23808,8 +23804,7 @@
+@@ -23809,8 +23805,7 @@
            "title": "保護",
            "keepIgnoredFiles": "有 Git 忽略的檔案時保留工作區",
            "keepIgnoredFilesDescription": ".env 和本機設定之類的檔案無法復原。node_modules 和建置輸出不算在內。",
@@ -29458,7 +29486,7 @@ index f661d7a63207adfee4a3ca5a9f032efb515e238c..26bd6538d08529291d45efacd3907ff8
          },
          "activity": {
            "loadFailed": "無法載入活動記錄：{{error}}",
-@@ -23905,7 +23900,6 @@
+@@ -23906,7 +23901,6 @@
          "status": {
            "lastRunFailed": "上次執行（{{when}}）未能完成：{{error}}",
            "lastRunNothing": "上次執行（{{when}}）沒有移除任何工作區。",
@@ -29466,7 +29494,7 @@ index f661d7a63207adfee4a3ca5a9f032efb515e238c..26bd6538d08529291d45efacd3907ff8
            "lastRunRemoved_other": "上次執行（{{when}}）移除了 {{count}} 個工作區。",
            "nextRun": "下次執行：{{when}}。",
            "justNow": "剛剛",
-@@ -23932,7 +23926,6 @@
+@@ -23933,7 +23927,6 @@
          "disableIgnoredFiles": {
            "title": "不再保護 Git 忽略的檔案？",
            "description": "使用這些清理規則的專案中，Git 忽略的檔案將不再阻止自動清理。.env 和本機設定之類的檔案可能會被刪除，且無法復原。",
@@ -29474,7 +29502,7 @@ index f661d7a63207adfee4a3ca5a9f032efb515e238c..26bd6538d08529291d45efacd3907ff8
            "noMatches": "目前沒有額外符合的工作區。此設定會影響使用這些規則的專案日後的清理。",
            "turnOff": "關閉保護"
          },
-@@ -26049,6 +26042,12 @@
+@@ -26050,6 +26043,12 @@
          "provisionFailed": "虛擬機器未建立，或建立過程中斷。請開啟「設定」將其銷毀或移除。"
        },
        "suspendFailed": "無法暫停虛擬機器工作區"
@@ -29488,10 +29516,10 @@ index f661d7a63207adfee4a3ca5a9f032efb515e238c..26bd6538d08529291d45efacd3907ff8
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/zh.json b/src/renderer/src/i18n/locales/zh.json
-index 3858fe8e89884e805a527ca5322720a9dc8d9a52..494196b5749dd3483cbb2b9fa574fe94ce45c66c 100644
+index 7fc864eb093eb38b9bd87a3a9666d857d1b8fbdb..ba34580d5a9421588d2b875bc624e2d4fd3ad94e 100644
 --- a/src/renderer/src/i18n/locales/zh.json
 +++ b/src/renderer/src/i18n/locales/zh.json
-@@ -22471,7 +22471,6 @@
+@@ -22472,7 +22472,6 @@
            "githubPullRequestNumber": "PR #{{value0}}"
          },
          "relativeTime": {
@@ -29499,7 +29527,7 @@ index 3858fe8e89884e805a527ca5322720a9dc8d9a52..494196b5749dd3483cbb2b9fa574fe94
            "justNow": "刚刚",
            "minutesAgo": "{{value0}} 分钟前",
            "hoursAgo": "{{value0}} 小时前",
-@@ -22520,8 +22519,7 @@
+@@ -22521,8 +22520,7 @@
            "notGit": "不是 Git 工作区。请改为从 Orca 中移除该项目",
            "unreachable": "无法连接 {{host}}。重新连接后即可删除，或将其从 Orca 中移除",
            "mainCheckout": "无法删除项目的主工作树",
@@ -29509,7 +29537,7 @@ index 3858fe8e89884e805a527ca5322720a9dc8d9a52..494196b5749dd3483cbb2b9fa574fe94
          },
          "group": {
            "empty": "这里没有工作区",
-@@ -23123,8 +23121,6 @@
+@@ -23124,8 +23122,6 @@
          "title": "工作区清理",
          "description": "移除你已不再需要的工作区。在移除任何内容之前，Orca 会再次检查是否有未保存的工作",
          "unsupportedHost": "此主机上的 Orca 版本不支持自动清理，请更新该主机上的 Orca 以使用这些设置",
@@ -29518,7 +29546,7 @@ index 3858fe8e89884e805a527ca5322720a9dc8d9a52..494196b5749dd3483cbb2b9fa574fe94
          "rules": {
            "recommended": "推荐",
            "inactiveDescription": "{{count}} 天没有活动",
-@@ -23155,8 +23151,7 @@
+@@ -23156,8 +23152,7 @@
            "title": "保护",
            "keepIgnoredFiles": "保留含有被忽略文件的工作区",
            "keepIgnoredFilesDescription": ".env 和本地配置这类文件无法恢复，node_modules 和构建产物不算在内",
@@ -29528,7 +29556,7 @@ index 3858fe8e89884e805a527ca5322720a9dc8d9a52..494196b5749dd3483cbb2b9fa574fe94
          },
          "activity": {
            "loadFailed": "无法加载活动记录：{{error}}",
-@@ -23252,7 +23247,6 @@
+@@ -23253,7 +23248,6 @@
          "status": {
            "lastRunFailed": "上次运行（{{when}}）未能完成：{{error}}",
            "lastRunNothing": "上次运行（{{when}}）没有移除任何工作区",
@@ -29536,7 +29564,7 @@ index 3858fe8e89884e805a527ca5322720a9dc8d9a52..494196b5749dd3483cbb2b9fa574fe94
            "lastRunRemoved_other": "上次运行（{{when}}）移除了 {{count}} 个工作区",
            "nextRun": "下次运行：{{when}}",
            "justNow": "刚刚",
-@@ -23279,7 +23273,6 @@
+@@ -23280,7 +23274,6 @@
          "disableIgnoredFiles": {
            "title": "关闭被忽略文件保护？",
            "description": "对于使用这些清理规则的项目，被忽略的文件将不再阻止自动清理。.env 和本地配置这类文件可能会被删除，且无法恢复",
@@ -29544,7 +29572,7 @@ index 3858fe8e89884e805a527ca5322720a9dc8d9a52..494196b5749dd3483cbb2b9fa574fe94
            "noMatches": "当前没有额外匹配的工作区，此设置会影响使用这些规则的项目今后的清理",
            "turnOff": "关闭保护"
          },
-@@ -26117,6 +26110,12 @@
+@@ -26118,6 +26111,12 @@
        "merged": "{{review}}：已合并",
        "open": "{{review}}：开放"
      },
@@ -30628,7 +30656,7 @@ index 282d6ca76c3eb078d6aa6cb890802b49ba3878ef..1d92554d9ec98628b4fd4fc4b0ef04ba
         *  model, so an answer naming no workspace serves any new chat. Absent from an older host. */
        defaultHoldsInEveryWorkspace?: true
 diff --git a/src/shared/agent-session/agent-session-wire.ts b/src/shared/agent-session/agent-session-wire.ts
-index 70dc72c4ec95a394c0a9b41387b3b284f9d55191..1a7d81730161473e1f55abdf6ca7e5bd6b0a3c8d 100644
+index 2f02e181edaa20fdd35407038bbf065cbb66553e..94cb1e1b1877fdf28aeccf19e983ba49ca3c629c 100644
 --- a/src/shared/agent-session/agent-session-wire.ts
 +++ b/src/shared/agent-session/agent-session-wire.ts
 @@ -40,10 +40,7 @@ import type {
@@ -30929,10 +30957,10 @@ index 0000000000000000000000000000000000000000..5e9230cd8a7a3210f05ef38d08d3255f
 +  })
 +}
 diff --git a/src/shared/agent-session/lifecycle/agent-session-record.ts b/src/shared/agent-session/lifecycle/agent-session-record.ts
-index 24edcbc0e09fca32f648af475e148535e3b6ed2b..322dac79f0215f95fad9ffb710f27e246351bc82 100644
+index bd84b9c92af561e4498c41184deab33bc67edcc7..528d5f3a12fee68efb65464164ddc73cabc63c47 100644
 --- a/src/shared/agent-session/lifecycle/agent-session-record.ts
 +++ b/src/shared/agent-session/lifecycle/agent-session-record.ts
-@@ -225,8 +225,7 @@ export function isAgentSessionProcessIdentity(
+@@ -231,8 +231,7 @@ export function isAgentSessionProcessIdentity(
      Number.isSafeInteger(identity.pid) &&
      (identity.pid as number) > 0 &&
      (identity.processStartTimeMs === null ||
@@ -30942,7 +30970,7 @@ index 24edcbc0e09fca32f648af475e148535e3b6ed2b..322dac79f0215f95fad9ffb710f27e24
      isBoundedString(identity.spawnToken, MAX_ID_LENGTH) &&
      (identity.runtime === undefined || isBoundedString(identity.runtime, MAX_ID_LENGTH))
    )
-@@ -304,13 +303,10 @@ function isPersistedAgentSessionObservationLease(
+@@ -310,13 +309,10 @@ function isPersistedAgentSessionObservationLease(
  
  /** Stored identity is independent of registrations; availability is checked only at start. */
  export function isPersistedAgentSessionObservationRecord(
@@ -32054,7 +32082,7 @@ index 1053f30945090179f3465d696fe242d8c2f8c949..015262c19a224ba87694a767b3305b88
  export type RecordProjectOpenRequest = z.infer<typeof RecordProjectOpenParams>
  export type SetProjectPinnedRequest = z.infer<typeof SetProjectPinnedParams>
 diff --git a/src/shared/rpc-contract/rpc-params-catalog.generated.ts b/src/shared/rpc-contract/rpc-params-catalog.generated.ts
-index 126c32096f2baa74919976b293b56f1a98db89fc..180ac3e4f7328099ed8e53b70f0368fda811d305 100644
+index e1bcafaa1ad1901ee472f63eef83bc3387b44b91..e802ab815993bac98ca2c5214362b324678e542b 100644
 --- a/src/shared/rpc-contract/rpc-params-catalog.generated.ts
 +++ b/src/shared/rpc-contract/rpc-params-catalog.generated.ts
 @@ -107,8 +107,8 @@ import {
@@ -33683,7 +33711,7 @@ index 59adcbc3c3fa0c6abfc86a530922682be725e19c..072db9855893164acbf0917997f53de7
 -  aiVaultSearch?: AiVaultSearchSettings
 -}
 diff --git a/src/shared/settings/host-owned-settings.ts b/src/shared/settings/host-owned-settings.ts
-index 740327020adfee2314338f73816ada8bac62166c..cb74a947179c75846963cd9ded1561ff1c3a19ea 100644
+index 9f68aaf7d7940ccad63335c34e573e44081c0120..4f7a83a269c313e56b9ea6923cd2ff38071932a7 100644
 --- a/src/shared/settings/host-owned-settings.ts
 +++ b/src/shared/settings/host-owned-settings.ts
 @@ -11,11 +11,7 @@ import {
