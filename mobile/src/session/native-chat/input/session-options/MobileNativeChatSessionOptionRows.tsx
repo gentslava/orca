@@ -161,6 +161,7 @@ type SelectRowProps = {
   choiceLeading?: (value: string) => ReactNode
   /** Whether search-only choices are revealed; without it they stay off the list. */
   moreChoices?: MoreChoices
+  onReset?: () => void
 }
 
 type DescriptorRowsProps = SelectRowProps & {
@@ -190,7 +191,8 @@ export function descriptorRowElements(
     onSetOption,
     onInvokeAction,
     choiceLeading,
-    moreChoices
+    moreChoices,
+    onReset
   }: DescriptorRowsProps,
   t: Translate
 ): ReactElement[] {
@@ -243,17 +245,35 @@ export function descriptorRowElements(
       />
     ]
   }
-  return browsedSelectItems(descriptor, moreChoices).map((item) =>
-    selectItemRow(descriptor, item, { disabled, onSetOption, choiceLeading, moreChoices }, t)
+  return selectItemsWithDefault(
+    descriptor,
+    browsedSelectItems(descriptor, moreChoices),
+    onReset
+  ).map((item) =>
+    selectItemRow(
+      descriptor,
+      item,
+      { disabled, onSetOption, choiceLeading, moreChoices, onReset },
+      t
+    )
   )
 }
 
 const MORE_CHOICES = 'more-choices'
+const DEFAULT_CHOICE = 'model-default'
 /** A row of a select's list: one of its choices, or the More models toggle. */
-export type SelectListItem = SessionOptionSelectChoice | typeof MORE_CHOICES
+export type SelectListItem = SessionOptionSelectChoice | typeof MORE_CHOICES | typeof DEFAULT_CHOICE
+
+export function selectItemsWithDefault(
+  descriptor: SessionOptionDescriptor,
+  items: SelectListItem[],
+  onReset: (() => void) | undefined
+): SelectListItem[] {
+  return descriptor.defaultChoice && onReset ? [DEFAULT_CHOICE, ...items] : items
+}
 
 export function selectListItemKey(item: SelectListItem): string {
-  return item === MORE_CHOICES ? MORE_CHOICES : item.value
+  return typeof item === 'string' ? item : item.value
 }
 
 /** A select's list while browsing: search-only choices stay out; folded ones follow a More models toggle. */
@@ -283,9 +303,25 @@ export function browsedSelectItems(
 export function selectItemRow(
   descriptor: SessionOptionDescriptor,
   item: SelectListItem,
-  { disabled, onSetOption, choiceLeading, moreChoices }: SelectRowProps,
+  { disabled, onSetOption, choiceLeading, moreChoices, onReset }: SelectRowProps,
   t: Translate
 ): ReactElement {
+  if (item === DEFAULT_CHOICE) {
+    const choice = descriptor.defaultChoice
+    return (
+      <ListRow
+        key={DEFAULT_CHOICE}
+        title={t('chat.sessionOptionRows.defaultMarker', 'Default')}
+        subtitle={
+          choice?.model?.label ??
+          t('chat.sessionOptionRows.defaultModelUnreported', 'Default model not reported')
+        }
+        selected={choice?.selected}
+        disabled={disabled || !descriptor.settable}
+        onPress={onReset}
+      />
+    )
+  }
   if (item === MORE_CHOICES) {
     return (
       <ListRow
@@ -328,7 +364,7 @@ export function selectItemRow(
       title={copy.label}
       subtitle={copy.description}
       leading={choiceLeading ? (choiceLeading(item.value) ?? null) : undefined}
-      selected={item.value === marked}
+      selected={!descriptor.defaultChoice?.selected && item.value === marked}
       disabled={disabled || !descriptor.settable}
       onPress={() => onSetOption(item.value)}
     />
