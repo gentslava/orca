@@ -107,6 +107,7 @@ const WorktreeList = React.memo(function WorktreeList({
   const boardStatuses = useWorkspaceBoardStatuses()
   const sortBy = useAppStore((s) => s.sortBy)
   const projectOrderBy = useAppStore((s) => s.projectOrderBy)
+  const personalProjectOrder = useAppStore((s) => s.personalProjectOrder)
   const {
     openModal,
     openSettingsPage,
@@ -136,9 +137,10 @@ const WorktreeList = React.memo(function WorktreeList({
     () => ({
       projects: projectHostSetupProjection.projects,
       projectHostSetups: projectHostSetupProjection.setups,
-      groupingSettings
+      groupingSettings,
+      personalProjectOrder
     }),
-    [projectHostSetupProjection, groupingSettings]
+    [projectHostSetupProjection, groupingSettings, personalProjectOrder]
   )
 
   const agentSendTargetWorktreeId = useAgentSendTargetWorktreeId()
