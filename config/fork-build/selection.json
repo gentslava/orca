@@ -776,8 +776,8 @@
     },
     "55503": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec07-hotfix-pr-55503",
-      "integrationBase": "0e4bb635a8358d88b1662aca9f057ffbff0ce4e4"
+      "ref": "refs/heads/integration/dec08-refresh-pr-55503",
+      "integrationBase": "2750a2bdd64130a838e29dbe8c094982a5cc18fc"
     },
     "55739": {
       "repository": "gentslava/orca",
