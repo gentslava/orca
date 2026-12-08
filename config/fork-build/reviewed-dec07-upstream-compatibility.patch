@@ -14679,15 +14679,19 @@ index b65ab1c7d6a..cd89716d4ab 100644
      )
      return this.resolveOrchestrationAgentLauncher(selector, platform, shell)
 diff --git a/src/main/runtime/workspaces/removal/runtime-worktree-removal-target.ts b/src/main/runtime/workspaces/removal/runtime-worktree-removal-target.ts
-index 95b82525b03..8ea4d978984 100644
+index 95b82525b03..71e291dce48 100644
 --- a/src/main/runtime/workspaces/removal/runtime-worktree-removal-target.ts
 +++ b/src/main/runtime/workspaces/removal/runtime-worktree-removal-target.ts
-@@ -1,3 +1,5 @@
+@@ -1,7 +1,9 @@
 +import type { LocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
-+import type { RemoveManagedWorktreeOptions } from '../catalog/runtime-worktree-selection'
  import type { RuntimeStore } from '../../construction/runtime-store-contract'
  import {
    parseExactWorktreeIdSelector,
+   worktreeRemovalTargetHost,
++  type RemoveManagedWorktreeOptions,
+   type RuntimeWorktreeRemovalTarget
+ } from '../catalog/runtime-worktree-selection'
+ import type { ResolvedWorktree } from '../catalog/runtime-worktree-path-identity'
 @@ -16,6 +18,7 @@ import { differentCheckoutAtPathError } from '../../../../shared/worktree/remova
  import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
  import {
