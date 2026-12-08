@@ -38,6 +38,7 @@ export const SIDEBAR_VIEW_UI_FIELDS = [
   'groupByHost',
   'sortBy',
   'projectOrderBy',
+  'personalProjectOrder',
   'hideSleepingWorkspaces',
   'hideDefaultBranchWorkspace',
   'alwaysShowDefaultBranchWorkspace',
