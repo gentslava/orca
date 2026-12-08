@@ -26,6 +26,7 @@ import type { BotAutomationIndex } from './workspace-cleanup-bot-holds'
 import { isFullGitObjectId } from '../../git/refs/resolution/commit-object-ref'
 import type { VerifiedMergedBranchHead } from '../../git/worktrees/worktree-operation-options'
 import { worktreeBaseRefFamily } from '../../../shared/worktree/base-refs/base-ref'
+import type { GitWorktreeInfo } from '../../../shared/worktree/types'
 
 export function describeRemovalError(error: unknown): string {
   return errorMessage(error).split(/\r?\n/)[0] || 'Removal failed.'
@@ -99,6 +100,7 @@ export async function deleteCheckedWorkspace(args: {
   recheck: Extract<WorkspaceCleanupEvaluation, { action: 'delete' | 'archive' }>
   readAutomationIndex: () => BotAutomationIndex
   signal?: AbortSignal
+  verifyDiscard?: (worktree: GitWorktreeInfo) => Promise<void>
 }): Promise<RemovalOutcome> {
   const { runtime, store, workspace, recheck, readAutomationIndex, signal } = args
   const { worktreeId, repoId, path, executionHostId } = workspace.ref
@@ -187,16 +189,30 @@ export async function deleteCheckedWorkspace(args: {
         ...(recheck.localBranch ? { branchHeadKept: recheck.localBranch.head } : {})
       }
     }
-    // Never forced: Git's own dirty-checkout refusal stays the last guard.
+    const discarding = recheck.discardLocalChanges === true
+    if (discarding && !args.verifyDiscard) {
+      throw new Error('Automatic discard requires a fresh inactivity and checkout check.')
+    }
     // Missing checkouts take stale-registration removal, which intentionally preserves local branches.
-    const verifiedMergedBranch = workspace.input.git.missingCheckout
-      ? undefined
-      : readVerifiedMergedBranchHead(workspace)
+    const verifiedMergedBranch =
+      discarding || workspace.input.git.missingCheckout
+        ? undefined
+        : readVerifiedMergedBranchHead(workspace)
     const result = await runtime.removeManagedWorktree(selector, {
       hostId,
       waitForBackgroundRemoval: true,
       ...(workspace.input.git.missingCheckout ? { requireMissingCheckout: true } : {}),
-      ...(verifiedMergedBranch ? { verifiedMergedBranch } : {})
+      ...(verifiedMergedBranch ? { verifiedMergedBranch } : {}),
+      ...(discarding && args.verifyDiscard
+        ? {
+            force: true,
+            deleteBranch: false,
+            cleanupDiscardGuard: {
+              key: `${workspace.identity}:${workspace.input.git.localBranch?.head ?? workspace.input.git.detachedHead}`,
+              check: args.verifyDiscard
+            }
+          }
+        : {})
     })
     if (result.replacementCheckoutAtPath) {
       const error =
@@ -208,6 +224,9 @@ export async function deleteCheckedWorkspace(args: {
     return {
       outcome: 'removed',
       reason: recheck.reason,
+      ...(discarding && workspace.input.git.detachedHead
+        ? { branchHeadKept: workspace.input.git.detachedHead }
+        : {}),
       ...(result.preservedBranch ? { branchKept: result.preservedBranch.branchName } : {})
     }
   }
