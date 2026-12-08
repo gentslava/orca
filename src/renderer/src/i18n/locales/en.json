@@ -1,4 +1,18 @@
 {
+  "queueBatch": {
+    "changed": "The queue changed. Check the latest messages and try again.",
+    "stopping": "Wait for the agent to stop before sending the queue.",
+    "working": "Wait for the agent to finish before sending the queue.",
+    "unavailable": "Wait for the conversation to be ready before sending the queue.",
+    "prompt": "Answer the pending request before sending the queue.",
+    "editing": "Finish editing the queued message before sending the queue.",
+    "held": "A queued message is held and must be sent on its own.",
+    "command": "Queued slash commands must be sent on their own.",
+    "separate": "A queued message must be delivered separately.",
+    "settings": "Queued messages use different settings.",
+    "limits": "The queued messages exceed the limits for one message.",
+    "incomplete": "The full queue must be loaded to send all messages."
+  },
   "agentLaunch": {
     "connectSsh": "Connect to this workspace’s SSH host, then try again.",
     "sshUnavailable": "Terminal launch is unavailable on this SSH host. Open a terminal in the workspace and start the agent there.",
@@ -25323,12 +25337,15 @@
         },
         "protection": {
           "title": "Protection",
-          "includeHiddenWorktrees": "Include hidden external worktrees",
-          "includeHiddenWorktreesDescription": "Apply automatic cleanup rules to registered worktrees hidden from the sidebar.",
           "keepIgnoredFiles": "Keep workspaces with ignored files",
           "keepIgnoredFilesDescription": "Files like .env and local config can't be recovered. node_modules and build output don't count.",
           "alwaysKeptLabel": "Always kept",
-          "alwaysKeptList": "Pinned workspaces, running agents or terminals, unsaved editor changes, uncommitted changes, unpushed commits."
+          "alwaysKeptList": "Pinned workspaces, running agents or terminals, unsaved editor changes, uncommitted changes, unpushed commits.",
+          "discardLocalChangesDescription": "After the inactive period, permanently delete uncommitted and untracked files when removing the checkout. Local branches are retained.",
+          "alwaysKeptCore": "Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled.",
+          "discardLocalChanges": "Discard local changes in abandoned workspaces",
+          "includeHiddenWorktrees": "Include hidden external worktrees",
+          "includeHiddenWorktreesDescription": "Apply automatic cleanup rules to registered worktrees hidden from the sidebar."
         },
         "activity": {
           "retainedCommit": "Keep {{branch}} at {{commit}}",
@@ -25447,7 +25464,10 @@
           "justNow": "just now",
           "inUnderAMinute": "in under a minute",
           "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
-          "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces."
+          "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
+          "lastRunRemovedData": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
+          "lastRunRemovedData_one": "Last run {{when}} removed 1 workspace containing approximately {{size}} of data.",
+          "lastRunRemovedData_other": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data."
         },
         "change": {
           "title": "Change {{rule}}?",
@@ -25499,48 +25519,12 @@
           "runningButton": "Running…",
           "runNow": "Run rules now"
         },
-        "schedule": {
-          "readFailed": "Couldn't read the cleanup schedule.",
-          "saveFailed": "Couldn't save the cleanup schedule.",
-          "title": "Schedule",
-          "hostTime": "Runs on the selected computer, using its local time. Missed daily runs resume once the computer is available.",
-          "unsupported": "Update this computer to configure its cleanup schedule.",
-          "loading": "Loading schedule…",
-          "frequency": "Run cleanup",
-          "hourly": "Hourly",
-          "daily": "Daily",
-          "startup": "On startup",
-          "time": "Local time",
-          "idle": "Only when this computer is idle",
-          "idleUnsupported": "This host cannot observe desktop idle time. Time-based cleanup is still available.",
-          "idleDescription": "Wait for inactivity before scheduled cleanup. Clean up now can still run immediately.",
-          "idleMinutes": "Idle for",
-          "minutes": "minutes",
-          "waitingIdle": "Waiting for this computer to become idle.",
-          "waitingUnavailable": "Waiting: this host's idle state is unavailable."
+        "discard": {
+          "title": "Allow discarding abandoned local changes?",
+          "description": "After {{days}} days of inactivity, cleanup may permanently discard uncommitted and untracked files. Local branches are retained, but these files cannot be recovered. This also applies to future cleanup runs.",
+          "confirm": "Allow discarding local changes"
         },
         "storage": {
-          "temporary": "Chat temporary files",
-          "scratch": "Chat reports and scratch files",
-          "accounts": "Agent account storage",
-          "caches": "Profile caches",
-          "title": "Storage on this computer",
-          "hostDescription": "Profile storage on the selected computer. Workspaces outside this directory are separate; other computers are not included.",
-          "scanning": "Measuring…",
-          "refresh": "Refresh sizes",
-          "measure": "Measure storage",
-          "unsupported": "Update this computer to inspect its profile storage.",
-          "failed": "Could not read storage sizes. Try again when the computer is available.",
-          "volume": "Profile volume",
-          "volumeDetail": "{{available}} available · {{free}} free · {{total}} total",
-          "volumeUnknown": "Volume capacity is unavailable on this computer.",
-          "background": "Measuring file metadata in the background. You can close this page; the result will be kept.",
-          "empty": "Measure storage to locate profile data outside workspace cleanup. Opening this page does not start a scan.",
-          "measured": "Measured profile storage",
-          "partial": "Partial measurement: some entries could not be read or the scan limit was reached. Sizes shown are lower bounds.",
-          "other": "Other profile entries ({{count}})",
-          "fallback": "This filesystem does not report all allocated blocks. File sizes are used where allocation is unavailable.",
-          "allocation": "Sizes count allocated file blocks and deduplicate hard links within each top-level directory. APFS clones and snapshots can share blocks, so these estimates do not equal space that deleting files would free. Measuring storage does not delete files.",
           "reclaim": {
             "title": "Clean temporary files",
             "description": "Review expired temporary files. Disposable Git copies and build caches in old report folders are separate options; reports stay in place.",
@@ -25568,7 +25552,60 @@
             "retainedOriginal": "Original location: {{path}}",
             "legacyScratchOptIn": "Also clean verified build caches in old chat-scratch copies. Keep reports, source files and Git history.",
             "expireGitOptIn": "Include disposable Git copies idle for seven days, permanently deleting their source files and Git history."
-          }
+          },
+          "temporary": "Chat temporary files",
+          "scratch": "Chat reports and scratch files",
+          "accounts": "Agent account storage",
+          "caches": "Profile caches",
+          "title": "Storage on this computer",
+          "hostDescription": "Profile storage on the selected computer. Workspaces outside this directory are separate; other computers are not included.",
+          "scanning": "Measuring…",
+          "refresh": "Refresh sizes",
+          "measure": "Measure storage",
+          "unsupported": "Update this computer to inspect its profile storage.",
+          "failed": "Could not read storage sizes. Try again when the computer is available.",
+          "volume": "Profile volume",
+          "volumeDetail": "{{available}} available · {{free}} free · {{total}} total",
+          "volumeUnknown": "Volume capacity is unavailable on this computer.",
+          "background": "Measuring file metadata in the background. You can close this page; the result will be kept.",
+          "empty": "Measure storage to locate profile data outside workspace cleanup. Opening this page does not start a scan.",
+          "measured": "Measured profile storage",
+          "partial": "Partial measurement: some entries could not be read or the scan limit was reached. Sizes shown are lower bounds.",
+          "other": "Other profile entries ({{count}})",
+          "fallback": "This filesystem does not report all allocated blocks. File sizes are used where allocation is unavailable.",
+          "allocation": "Sizes count allocated file blocks and deduplicate hard links within each top-level directory. APFS clones and snapshots can share blocks, so these estimates do not equal space that deleting files would free. Measuring storage does not delete files."
+        },
+        "schedule": {
+          "readFailed": "Couldn't read the cleanup schedule.",
+          "saveFailed": "Couldn't save the cleanup schedule.",
+          "title": "Schedule",
+          "hostTime": "Runs on the selected computer, using its local time. Missed daily runs resume once the computer is available.",
+          "unsupported": "Update this computer to configure its cleanup schedule.",
+          "loading": "Loading schedule…",
+          "frequency": "Run cleanup",
+          "hourly": "Hourly",
+          "daily": "Daily",
+          "startup": "On startup",
+          "time": "Local time",
+          "idle": "Only when this computer is idle",
+          "idleUnsupported": "This host cannot observe desktop idle time. Time-based cleanup is still available.",
+          "idleDescription": "Wait for inactivity before scheduled cleanup. Clean up now can still run immediately.",
+          "idleMinutes": "Idle for",
+          "minutes": "minutes",
+          "waitingIdle": "Waiting for this computer to become idle.",
+          "waitingUnavailable": "Waiting: this host's idle state is unavailable."
+        },
+        "draft": {
+          "unsaved": "Changes have not been applied. Rules keep their saved values until you apply them.",
+          "reset": "Reset changes",
+          "saving": "Saving…",
+          "checking": "Checking matches…",
+          "apply": "Apply changes",
+          "applyFailed": "Couldn't apply the cleanup changes.",
+          "reviewTitle": "Apply cleanup rules?",
+          "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
+          "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run.",
+          "reviewDescription_other": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run."
         }
       },
       "repository": {
@@ -26463,6 +26500,14 @@
       "title": "Pull request unlinked",
       "description": "PR #{{number}} is hidden for this workspace. Link it again to restore checks and review details.",
       "relink": "Link PR #{{number}}"
+    }
+  },
+  "newWorkspace": {
+    "memberBaseBranches": {
+      "title": "Member base branches ({{count}})",
+      "overrideCount": "{{count}} overridden",
+      "usingDefaults": "Project defaults",
+      "memberInputAria": "Base branch for {{name}}"
     }
   },
   "sourceControl": {
@@ -33512,12 +33557,6 @@
     "browseOnline": "Browse",
     "browseOnlineLabel": "Browse community translations on orca.dev (opens in your browser)"
   },
-  "files": {
-    "changedFile": {
-      "openInOrcaBrowserToSide": "Open in Orca Browser to the Side",
-      "openMarkdownPreviewToSide": "Open Markdown Preview to the Side"
-    }
-  },
   "agentCliUpdate": {
     "updating": "Updating…",
     "tryAgain": "Try again",
@@ -33708,6 +33747,12 @@
     "rowCount_one": "{{count}} item",
     "rowCount_other": "{{count}} items"
   },
+  "orchestration": {
+    "progressNote": {
+      "earlierSuffix": "(earlier note)",
+      "fromSuffix": "(note from {{clock}})"
+    }
+  },
   "statusBar": {
     "attention": {
       "agents": "Agents",
@@ -33745,10 +33790,10 @@
       "busyOn": "Busy: {{names}}"
     }
   },
-  "orchestration": {
-    "progressNote": {
-      "earlierSuffix": "(earlier note)",
-      "fromSuffix": "(note from {{clock}})"
+  "files": {
+    "changedFile": {
+      "openInOrcaBrowserToSide": "Open in Orca Browser to the Side",
+      "openMarkdownPreviewToSide": "Open Markdown Preview to the Side"
     }
   },
   "workspaceCleanup": {
@@ -33756,6 +33801,25 @@
       "gitUnconfirmed": "Couldn't check with Git, so cleanup didn't finish",
       "replacementCheckoutKept": "A new checkout now uses this folder, so it was kept"
     }
+  },
+  "hosts": {
+    "relayedWsl": {
+      "label": "{{distro}} on {{machine}}",
+      "needsUpdate": "Update Orca on {{distro}} to open its projects here"
+    }
+  },
+  "shell": {
+    "uncConfirm": {
+      "title": "Open file on network share \\\\{{host}}?",
+      "detail": "Windows may send your sign-in credentials to {{host}}. Only continue if you trust this server.",
+      "open": "Open",
+      "alwaysAllow": "Always allow {{host}}",
+      "cancel": "Cancel"
+    }
+  },
+  "holdQuit": {
+    "hint": "Agents are still working. Hold ⌘Q to quit.",
+    "unavailable": "Hold-to-quit is unavailable. Use the application menu to quit."
   },
   "projectConversations": {
     "defaultGroupName": "{{project}} group",
@@ -33785,46 +33849,5 @@
     "showMore": "Show more",
     "newChatInProject": "New chat in {{project}}",
     "saveFailed": "Could not save chat preferences. Update Orca or try again."
-  },
-  "holdQuit": {
-    "hint": "Agents are still working. Hold ⌘Q to quit.",
-    "unavailable": "Hold-to-quit is unavailable. Use the application menu to quit."
-  },
-  "queueBatch": {
-    "changed": "The queue changed. Check the latest messages and try again.",
-    "stopping": "Wait for the agent to stop before sending the queue.",
-    "working": "Wait for the agent to finish before sending the queue.",
-    "unavailable": "Wait for the conversation to be ready before sending the queue.",
-    "prompt": "Answer the pending request before sending the queue.",
-    "editing": "Finish editing the queued message before sending the queue.",
-    "held": "A queued message is held and must be sent on its own.",
-    "command": "Queued slash commands must be sent on their own.",
-    "separate": "A queued message must be delivered separately.",
-    "settings": "Queued messages use different settings.",
-    "limits": "The queued messages exceed the limits for one message.",
-    "incomplete": "The full queue must be loaded to send all messages."
-  },
-  "hosts": {
-    "relayedWsl": {
-      "label": "{{distro}} on {{machine}}",
-      "needsUpdate": "Update Orca on {{distro}} to open its projects here"
-    }
-  },
-  "newWorkspace": {
-    "memberBaseBranches": {
-      "title": "Member base branches ({{count}})",
-      "overrideCount": "{{count}} overridden",
-      "usingDefaults": "Project defaults",
-      "memberInputAria": "Base branch for {{name}}"
-    }
-  },
-  "shell": {
-    "uncConfirm": {
-      "title": "Open file on network share \\\\{{host}}?",
-      "detail": "Windows may send your sign-in credentials to {{host}}. Only continue if you trust this server.",
-      "open": "Open",
-      "alwaysAllow": "Always allow {{host}}",
-      "cancel": "Cancel"
-    }
   }
 }
