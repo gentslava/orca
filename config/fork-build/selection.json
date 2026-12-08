@@ -2,60 +2,12 @@
   "schemaVersion": 1,
   "upstream": "stablyai/orca",
   "base": "main",
-  "authors": [
-    "gentslava"
-  ],
+  "authors": ["gentslava"],
   "seed": [
-    33360,
-    33361,
-    33362,
-    33363,
-    33365,
-    33369,
-    33371,
-    33375,
-    33383,
-    33395,
-    33403,
-    33417,
-    33502,
-    33512,
-    33576,
-    34338,
-    34365,
-    34471,
-    34480,
-    34866,
-    34895,
-    34899,
-    36548,
-    36558,
-    36569,
-    36572,
-    36574,
-    36593,
-    36606,
-    36607,
-    36858,
-    36892,
-    37279,
-    37717,
-    40728,
-    40816,
-    44450,
-    44451,
-    44452,
-    44655,
-    44768,
-    45385,
-    45437,
-    46107,
-    46187,
-    46190,
-    49829,
-    57996,
-    58233,
-    58235
+    33360, 33361, 33362, 33363, 33365, 33369, 33371, 33375, 33383, 33395, 33403, 33417, 33502,
+    33512, 33576, 34338, 34365, 34471, 34480, 34866, 34895, 34899, 36548, 36558, 36569, 36572,
+    36574, 36593, 36606, 36607, 36858, 36892, 37279, 37717, 40728, 40816, 44450, 44451, 44452,
+    44655, 44768, 45385, 45437, 46107, 46187, 46190, 49829, 57996, 58233, 58235
   ],
   "include": [
     {
@@ -388,7 +340,7 @@
     },
     {
       "number": 58353,
-      "reason": "Retire verified missing Git worktree registrations through guarded registration-only cleanup, retaining branches and detached history and refusing replacement directories or older hosts."
+      "reason": "Supplied by upstream successor 59840 for issue 58343: guarded missing-prunable classification and registration-only removal. Do not reapply the superseded patch."
     },
     {
       "number": 59259,
@@ -430,7 +382,8 @@
     "50956": 55293,
     "53154": 54960,
     "57996": 58338,
-    "54134": 59582
+    "54134": 59582,
+    "58353": 59840
   },
   "reviewedUpstreamMerges": {
     "39727": {
@@ -447,52 +400,20 @@
     }
   },
   "dependencies": {
-    "33383": [
-      33361
-    ],
-    "33395": [
-      33362,
-      44451
-    ],
-    "33502": [
-      33361,
-      33383
-    ],
-    "33576": [
-      53932
-    ],
-    "34899": [
-      33371
-    ],
-    "36593": [
-      36634
-    ],
-    "37744": [
-      34895
-    ],
-    "38848": [
-      34895
-    ],
-    "38963": [
-      34895,
-      36593
-    ],
-    "41381": [
-      33395
-    ],
-    "44452": [
-      38963
-    ],
-    "45437": [
-      33363,
-      41166
-    ],
-    "46190": [
-      48573
-    ],
-    "48773": [
-      33361
-    ]
+    "33383": [33361],
+    "33395": [33362, 44451],
+    "33502": [33361, 33383],
+    "33576": [53932],
+    "34899": [33371],
+    "36593": [36634],
+    "37744": [34895],
+    "38848": [34895],
+    "38963": [34895, 36593],
+    "41381": [33395],
+    "44452": [38963],
+    "45437": [33363, 41166],
+    "46190": [48573],
+    "48773": [33361]
   },
   "outputs": [
     "macos-arm64-dmg",
@@ -508,9 +429,7 @@
     "linux-arm64-rpm"
   ],
   "statusIssue": 12,
-  "compatibilityPatches": [
-    "reviewed-dec07-upstream-compatibility.patch"
-  ],
+  "compatibilityPatches": ["reviewed-dec07-upstream-compatibility.patch"],
   "retainClosed": {
     "34365": "Owner retains bounded photo-picker refusal diagnostics; upstream issue 34351 was closed as not reproducible.",
     "36634": "Owner retains full tool invocation details in expanded chat rows; upstream issue 36633 was closed as not planned and the maintainer alternative 36958 was closed unmerged.",
@@ -541,8 +460,8 @@
   "forkHeadSources": {
     "33361": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec08-refresh-pr-33361",
-      "integrationBase": "a74660acf2912c59d4b76ec190b8cd3f743442f4"
+      "ref": "refs/heads/integration/dec08-current-pr-33361",
+      "integrationBase": "4641ed842fd6c412662346f57e5a8ed5d4b43e3e"
     },
     "33362": {
       "repository": "gentslava/orca",
@@ -771,8 +690,8 @@
     },
     "55500": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec07-hotfix-pr-55500",
-      "integrationBase": "cc44c13b1adff55c85db2ba5bc38dbd9f136819b"
+      "ref": "refs/heads/integration/dec08-current-pr-55500",
+      "integrationBase": "d20f6b4c932edacefc6296f78505767e0d856d12"
     },
     "55503": {
       "repository": "gentslava/orca",
@@ -793,11 +712,6 @@
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec07-reviewed-pr-58233",
       "integrationBase": "bf9f08ce776f715ef191badad222757bd0a8fef4"
-    },
-    "58353": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec07-hotfix-pr-58353",
-      "integrationBase": "ba096221ddb1f53a6dff320570e0121713fcd2a9"
     }
   },
   "foreignHeadSources": {

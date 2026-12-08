@@ -23,7 +23,7 @@ When every conflicted path is an English or Russian desktop/mobile translation c
 ## Operation
 
 - Daily at 03:37 UTC, plus manual **Personal upstream + PR build** on `master`.
-- Pull requests and scheduled builds freeze the current upstream main once in planning. Manual diagnostics and branch qualification can select a full ancestor SHA with `upstream_commit`. The trusted release path uses the tip observed at the start of planning throughout promotion, packaging and publication.
+- Pull requests and scheduled builds freeze the current upstream main once in planning. Manual diagnostics and branch qualification can select a full ancestor SHA with `upstream_commit`. Default releases use the tip observed at planning. An owner-reviewed manual release keeps the upstream snapshot from its master receipt, verifies that it belongs to observed upstream history and matches the fork mirror, and uses it throughout promotion, packaging and publication.
 - `audit_only` resolves lifecycle and tests composition. It can run on a maintenance branch with read-only permissions.
 - `force_build`: bypass reuse of an identical last successful composition.
 - Persistent [status issue](https://github.com/gentslava/orca/issues/12): current report, lifecycle ledger, and last successful downloads.
@@ -80,7 +80,7 @@ The macOS fork-upstream preview remains available for manual diagnostics and pro
 
 Claude fallback lifecycle: merged PR 37958 supersedes PR 37861, including separation of response observations from saved model preferences. The old fallback integration resolutions are removed. Merged PR 37968 supplies compact orchestration cards; PR 33403 now carries only human-authored chat navigation and preserves upstream card rendering on desktop and mobile. The merged successors are required by number and ancestry, without head pins.
 
-Each run resolves current upstream main and live PR heads, then records their immutable identities for that run. Selection contains no fixed heads.
+Each run resolves live PR heads and records their immutable identities. Default builds freeze current upstream main; an explicit reviewed source preserves its already validated upstream snapshot. Selection contains no fixed heads.
 
 Before packaging, the exact composition passes formatter and changed-source quality checks, the desktop/mobile build and its selected regression suites. The current new-chat effort-at-rest regression is included even when its file did not change in the feature selection.
 
