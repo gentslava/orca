@@ -15,7 +15,10 @@ import {
   handleRepoWorktreeListError,
   listCleanupGitWorktrees
 } from './workspace-cleanup-worktree-listing'
-import { shouldScanBroadWorkspaceCleanupWorktree } from './workspace-cleanup-scan-eligibility'
+import {
+  workspaceCleanupInactivityCheck,
+  shouldScanBroadWorkspaceCleanupWorktree
+} from './workspace-cleanup-scan-eligibility'
 import {
   resolvePersistedWorkspaceCleanupActivityWorktree,
   resolveWorkspaceCleanupActivityWithTimeout,
@@ -24,8 +27,7 @@ import {
 import {
   buildWorkspaceCleanupCandidate,
   buildWorkspaceCleanupCandidateFromError,
-  createWorkspaceCleanupAutomationRunLookup,
-  isWorkspaceInactiveForCleanup
+  createWorkspaceCleanupAutomationRunLookup
 } from './workspace-cleanup-candidate'
 import { synthesizeDisconnectedSshCleanupCandidates } from './workspace-cleanup-disconnected-ssh'
 import {
@@ -171,6 +173,7 @@ async function scanRepoWorkspaces(
   } = args
   const errors: WorkspaceCleanupScanResult['errors'] = []
   const repoIsFolder = isFolderRepo(repo)
+  const isInactiveAtScan = workspaceCleanupInactivityCheck(store.getSettings(), repo, scannedAt)
   let discovered: Awaited<ReturnType<typeof listCleanupGitWorktrees>>
   try {
     discovered = await listCleanupGitWorktrees(store, repo, repoIsFolder, signal)
@@ -228,7 +231,8 @@ async function scanRepoWorkspaces(
           includeAllWorkspaces,
           repoIsFolder,
           worktree,
-          scannedAt
+          scannedAt,
+          isInactive: isInactiveAtScan
         })
       )
   // Discover all targeted/full-list rows upfront so progress does not stay near 100%.
@@ -255,10 +259,7 @@ async function scanRepoWorkspaces(
       throwIfWorkspaceCleanupScanAborted(signal)
       // Filesystem activity protects external worktrees missing Orca stamps from deletion suggestions.
       const persistedActivityWorktree = resolvePersistedWorkspaceCleanupActivityWorktree(worktree)
-      const persistedActivityIsRecent = !isWorkspaceInactiveForCleanup(
-        persistedActivityWorktree,
-        scannedAt
-      )
+      const persistedActivityIsRecent = !isInactiveAtScan(persistedActivityWorktree)
       const worktreeWithActivity =
         activityStatsUnavailable ||
         (targetWorktreeIds ? !refreshTargetActivity : persistedActivityIsRecent)
@@ -273,7 +274,7 @@ async function scanRepoWorkspaces(
               signal,
               fsActivityCache
             )
-      const isInactive = isWorkspaceInactiveForCleanup(worktreeWithActivity, scannedAt)
+      const isInactive = isInactiveAtScan(worktreeWithActivity)
       if (!targetWorktreeIds && !includeAllWorkspaces && !isInactive) {
         return null
       }
@@ -308,9 +309,7 @@ async function scanRepoWorkspaces(
       return candidate
     }
   )
-  const candidates = candidatesWithSkipped.filter(
-    (candidate): candidate is WorkspaceCleanupCandidate => candidate !== null
-  )
+  const candidates = candidatesWithSkipped.filter((candidate) => candidate !== null)
 
   return { scannedAt, candidates, errors }
 }
