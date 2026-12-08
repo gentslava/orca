@@ -385,6 +385,7 @@
 8a3289e89d18ed753614ceea2b05b6ac7797ee20	refs/heads/integration/dec06-current-pr-44451
 8a6412dd0246cd5e7a38dc0367d1be653d50ac72	refs/heads/archive/main-8a6412dd0246cd5e7a38dc0367d1be653d50ac72
 8a7e0f54cfe89525a1f66103e5b48dae81e9e5d4	refs/heads/maintenance/mobile-image-current-upstream
+8b72da1fdcd18832db7efb02db4fcada48d318c2	refs/heads/maintenance/pr-lifecycle-20261208
 8b99d186acce28953b648c73c1d6cb77fcdfde16	refs/heads/maintenance/nov28-release-regressions
 8c7297880ca03d5ad10c62b29b11f485fd8237b8	refs/heads/integration/dec06-current-pr-38963
 8c9b4e399b28d43bc6a89b3b03d73349d60ae5e9	refs/heads/maintenance/reconcile-chat-history-scroll
