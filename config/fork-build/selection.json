@@ -136,7 +136,7 @@
     },
     {
       "number": 42410,
-      "reason": "Separate persistent chat artifacts from disposable builds and preserve AppImage environment isolation with Windows environment matching."
+      "reason": "Use the current upstream-qualified storage contribution: shared package storage, per-copy temporary budgets and verified whole-checkout recovery. The older integration source is superseded by the refreshed contribution branch."
     },
     {
       "number": 43124,
@@ -600,8 +600,8 @@
     },
     "42410": {
       "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec08-refresh-pr-42410",
-      "integrationBase": "56a0300de868ae58946f42496e11d5cd9a27b0b3"
+      "ref": "refs/heads/fix/managed-agent-storage",
+      "integrationBase": "ab7cbd760c4a43a0fdf64d99c244b3d948096850"
     },
     "43124": {
       "repository": "gentslava/orca",

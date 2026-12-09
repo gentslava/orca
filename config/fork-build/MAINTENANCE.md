@@ -100,9 +100,42 @@ A metadata 404 triggers source review. Check `git ls-remote https://github.com/s
 
 ### Reclaim the update's temporary files
 
-Keep durable reports in the chat scratch directory and disposable source exports, builds and diagnostics in the chat temporary directory. Reuse the existing Git reference and dependency store instead of installing another full copy for every PR. Additional validation exports need their own writable dependency metadata and workspace links; do not point the entire `node_modules` directory at another checkout, where package-manager verification can rewrite that checkout's links.
+Reuse one control checkout and at most one candidate checkout for the current update. Inspect
+individual PRs through fetched refs and `git show` / `git diff`; do not create a clone or install
+per PR. Keep receipts, bundles and reports in `ORCA_CHAT_SCRATCH_DIR`; use
+`ORCA_CHAT_TEMP_DIR` only for disposable source and builds. Each run gets a new receipt directory,
+not a new permanent set of source checkouts.
 
-After verification and publication, remove the update's disposable outputs and source exports once no running job uses them. Preserve unpublished changes, private reports and any source that is not recoverable from the published heads or rollback ledger. Recheck containment, symlinks, tracked files and current process references before removing a reviewed artifact directory. Keep uncertain candidates and record why. Report the actual available-space change separately from estimated directory sizes: hard links and shared filesystem blocks can make those values differ.
+Use Orca's `ORCA_CHAT_PNPM_STORE_DIR` as the shared dependency store. When an older host does
+not provide it, use pnpm's normal shared store. Never configure a per-clone `.pnpm-store`, copy
+`node_modules` between clones, or symlink its writable metadata to another checkout. pnpm chooses
+filesystem cloning or hardlinks automatically where supported; workspace links remain local.
+
+The planner removes source checkouts it creates in `finally`, on success and failure. Its frozen
+bundle and receipts retain review evidence. Leave `--keep-source` and `FORK_BUILD_KEEP_SOURCE`
+unset during normal audits and builds. Keep one source only for an active conflict investigation,
+record why it is held, and release it when that investigation finishes. Preserve dirty files and
+unpublished Git history in the workspace or a verified bundle/patch in scratch before retiring a
+source. A checkout supplying Git alternates is held until every dependent is detached or retired.
+
+Orca's automatic budget sweep first removes Git-proven generated data, then preserves and
+reclaims inactive whole clones and linked worktrees, even when their chat remains active.
+Its private recovery archive under profile state survives chat deletion and contains indexed
+file payloads, Git bundles and checkpoints. Keep the entire archive; individual bundles do not
+include every working file or dangling object. Use the same mechanism for a bounded maintenance pass:
+
+```sh
+pnpm reclaim-chat-temp --state-directory "/path/to/Orca/profile" --reclaim-checkouts --chat-key CHAT_KEY --json
+pnpm reclaim-chat-temp --state-directory "/path/to/Orca/profile" --reclaim-checkouts --chat-key CHAT_KEY --apply --json
+```
+
+The 32-character chat key must identify this update's own temporary namespace. Review the preview
+and retain its apply receipt. Whole-copy removal requires verified archival of source, dirty files, local refs and Git
+objects. Live copies, alternates suppliers and unknown process state remain protected. It never cleans scratch reports or account data.
+Restore a needed copy with `pnpm reclaim-chat-temp --restore-record RECORD --destination NEW_PATH`; the destination must not exist. Never remove a dirty or unpublished copy by hand to meet the budget.
+A partial pass is incomplete and can be resumed; do not report its lower-bound measurement as the
+whole directory size. Report observed free-space change separately from estimated directory sizes,
+since parallel writers, hardlinks and filesystem clones affect the result.
 
 ## Compose and diagnose
 
@@ -112,12 +145,12 @@ Use a fresh output directory for each run. These commands run from the configura
 
 ```sh
 actionlint -config-file config/fork-build/actionlint.yaml .github/workflows/personal-build.yml .github/workflows/fork-preview-macos-arm64.yml
-node config/fork-build/plan.mjs --audit --keep-source --output /tmp/orca-audit
+node config/fork-build/plan.mjs --audit --output /tmp/orca-audit
 node config/fork-build/plan.mjs --audit --upstream FULL_UPSTREAM_SHA --output /tmp/orca-historical
-node config/fork-build/plan.mjs --force --keep-source --output /tmp/orca-candidate
+node config/fork-build/plan.mjs --force --output /tmp/orca-candidate
 ```
 
-The audit composes without packaging or publishing. Review `report.md`, `plan.json` and the retained `source` checkout. Use the plan's upstream and PR heads with `prepareFeatureMerge` from [composition.mjs](composition.mjs) in a disposable checkout to reproduce individual conflict stages. Use `git ls-files -u` and `git show :1:path`, `:2:path`, `:3:path` to compare the common ancestor and both edits. Fix atomic feature incompatibilities on their owner branches or on reviewed fork integration branches. Preserve the intended behavior, upstream contracts and author history. When both inputs only conflict in the combined source, keep the repair in [merge-resolutions](merge-resolutions/README.md) with the three exact input blobs, a reviewed patch and the result digest. Preserve tests that protect invariants. Remove old resolutions or overlays only after verifying that the new tree provides their behavior or that the underlying path was deliberately retired.
+The audit composes without packaging or publishing. Review `report.md` and `plan.json`; a routine audit does not retain its source checkout. Preserve one candidate with `--keep-source` only while an active conflict investigation requires it, and record that exception. Use the plan's upstream and PR heads with `prepareFeatureMerge` from [composition.mjs](composition.mjs) in a disposable checkout to reproduce individual conflict stages. Use `git ls-files -u` and `git show :1:path`, `:2:path`, `:3:path` to compare the common ancestor and both edits. Fix atomic feature incompatibilities on their owner branches or on reviewed fork integration branches. Preserve the intended behavior, upstream contracts and author history. When both inputs only conflict in the combined source, keep the repair in [merge-resolutions](merge-resolutions/README.md) with the three exact input blobs, a reviewed patch and the result digest. Preserve tests that protect invariants. Remove old resolutions or overlays only after verifying that the new tree provides their behavior or that the underlying path was deliberately retired.
 
 Each selected change contributes at most one linear commit above upstream. When the verified merge leaves the tree unchanged, the plan records the selection in `result.unchangedSelections` without creating a commit. Changes whose merge SHA is an ancestor of the frozen upstream are recorded in `result.suppliedByUpstream`. Promotion preserves the remaining fork policy in its own control commit and archives the previous history.
 
