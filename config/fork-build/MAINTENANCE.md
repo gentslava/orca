@@ -120,9 +120,12 @@ source. A checkout supplying Git alternates is held until every dependent is det
 
 Orca's automatic budget sweep first removes Git-proven generated data, then preserves and
 reclaims inactive whole clones and linked worktrees, even when their chat remains active.
-Its private recovery archive under profile state survives chat deletion and contains indexed
-file payloads, Git bundles and checkpoints. Keep the entire archive; individual bundles do not
-include every working file or dangling object. Use the same mechanism for a bounded maintenance pass:
+Its private recovery archive under profile state survives chat deletion, with a 30-day / 10 GiB
+profile limit (oldest records expire first). It keeps unpublished Git work and changed/private
+file payloads; published history and regenerable output are excluded. Keep each record, its bundle
+and referenced payloads together. Recovery uses a local published repository, or an explicit
+`--fetch-published` option to retrieve missing history. Long-term fork sources belong in published
+branches and the rollback ledger, beyond temporary recovery retention. Use the same mechanism for a bounded maintenance pass:
 
 ```sh
 pnpm reclaim-chat-temp --state-directory "/path/to/Orca/profile" --reclaim-checkouts --chat-key CHAT_KEY --json
