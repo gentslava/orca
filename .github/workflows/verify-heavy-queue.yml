@@ -18,17 +18,21 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 53d7fd64daaa3f49c865f90f32f90336659ee685
+          ref: 86e142eaf3316c81a8ad7b019110bbb8e9523264
           persist-credentials: false
       - uses: ./.github/actions/install-node-dependencies
         with:
           node-version: '24'
-          native-runtime: none
+          native-runtime: ${{ runner.os == 'Windows' && 'node' || 'none' }}
           cache-pnpm-store: 'false'
       - uses: ./.github/actions/prepare-windows-cli-launcher
         if: runner.os == 'Windows'
         with:
           arches: x64
+      - name: Verify native Windows launcher invariants
+        if: runner.os == 'Windows'
+        shell: bash
+        run: cargo test --manifest-path native/windows-cli-launcher/Cargo.toml
       - name: Qualify actual host queue and native argv
         shell: bash
         run: |
@@ -38,6 +42,43 @@ jobs:
       - name: Compile actual CLI
         shell: bash
         run: pnpm build:cli
+      - name: Exercise the built CLI with its real worker
+        shell: bash
+        run: |
+          node <<'NODE'
+          const { Worker } = require('node:worker_threads');
+          const { spawn } = require('node:child_process');
+          const { join,resolve } = require('node:path');
+          const { HeavyCommandWorkerClient } = require(resolve('out/main/host-workloads/heavy-command-worker-client.js'));
+          (async()=>{
+           const host=new HeavyCommandWorkerClient(true);
+           let child;
+           try {
+            await host.status();
+            const args=['literal $HOME','a&b','line\\nquote"'];
+            child=spawn(process.execPath,['out/cli/index.js','work','run','--',process.execPath,'-e','process.stdout.write(JSON.stringify(process.argv.slice(1)))',...args],{env:{...process.env,ORCA_BACKGROUND_LAUNCH:'1'},stdio:['ignore','pipe','pipe']});
+            let stdout='',stderr='',done=false;
+            child.stdout.on('data',b=>stdout+=b);
+            child.stderr.on('data',b=>stderr+=b);
+            const completion=new Promise((res,rej)=>{child.once('error',rej);child.once('close',code=>{done=true;code===0?res():rej(new Error(stderr||'CLI exited '+code))})});
+            completion.catch(()=>{});
+            const deadline=Date.now()+10000;
+            while(!done) {
+             if(Date.now()>deadline) throw new Error('CLI did not complete: '+stderr);
+             const state=await host.status();
+             const job=state.jobs.find(j=>j.ownerPid===child.pid);
+             if(job&&job.state==='queued') await host.control(job.id,'bypass');
+             await new Promise(res=>setTimeout(res,100));
+            }
+            await completion;
+            if(JSON.stringify(JSON.parse(stdout))!==JSON.stringify(args)) throw new Error('argv mismatch: '+stdout);
+            console.log('PASS: built CLI starts its real worker, waits for admission, preserves argv and exits cleanly');
+           } finally {
+            if(child&&child.exitCode===null) child.kill();
+            await host.close();
+           }
+          })().catch(error=>{console.error(error);process.exitCode=1});
+          NODE
       - uses: actions/upload-artifact@v6
         if: always()
         with:
