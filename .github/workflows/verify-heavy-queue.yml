@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 22b43dfb0f1862c9de4af6b891771588952ee25c
+          ref: d9d9f22bac593c70becb6d45239d528d5904c0ac
           persist-credentials: false
       - uses: ./.github/actions/install-node-dependencies
         with:
@@ -123,4 +123,5 @@ jobs:
             queue-junit.xml
             queue-qualification.log
             aot-compiler-version.txt
+
 
