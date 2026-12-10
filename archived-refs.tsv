@@ -1,6 +1,7 @@
 00ca3907511aec4979ae2a107ba3412c683cf20b	refs/heads/integration/dec06-recovery-pr-34471
 00cbf87987ab3d3c8672ef662b7f791ffc735c0e	refs/heads/archive/merged-39916-00cbf87987ab3d3c8672ef662b7f791ffc735c0e
 00f1be24934829493d950f684b2dafcaad0d144f	refs/heads/archive/main-00f1be24934829493d950f684b2dafcaad0d144f
+012ca808572cad231bd2fcdef9a9041483e69d72	refs/heads/maintenance/chinese-catalog-followup-20261124
 01329a2e8a2f1ad1d16c085b39a96cd3495ade87	refs/heads/integration/dec06-reviewed-pr-38963
 015354d9b6009a45ce090ed836ee2343e7fa220e	refs/heads/fix/fork-macos26-20261109
 021a415aa14d61741c08793ed5f60803dc2eb49e	refs/heads/integration/dec06-final-pr-54136
@@ -31,6 +32,7 @@
 0dcd2b99f565186d2791f490e35707dcb8f0ce66	refs/heads/integration/dec06-recovery-pr-38848
 0dd9ea69155e6077522337185a85701c24f734cf	refs/heads/archive/master-0dd9ea69155e6077522337185a85701c24f734cf
 0de116b4a9b2ff748dd7f5dcb7a3e9a64c22d514	refs/heads/integration/dec03-reviewed-pr-55739
+0df5919597b43b004145af82d2d1ce8bbb51e0b5	refs/heads/maintenance/refresh-5d7416c
 0e0acf0e12492db23d39d55aa57debefe7bd6207	refs/heads/archive/main-0e0acf0e12492db23d39d55aa57debefe7bd6207
 0e0acf0e12492db23d39d55aa57debefe7bd6207	refs/heads/archive/pre-pr114/main-0e0acf0e12492db23d39d55aa57debefe7bd6207
 0eaf49cd10b347fd458b5a661cfc8c178c17c3fd	refs/heads/integration/dec06-reviewed-pr-44451
@@ -70,6 +72,7 @@
 1936fb60dc7c1a66ae19959d50efadbb52c5a303	refs/heads/integration/refresh-5d7416c-queued-options-33362
 19623d4579c66348bd88361a312d4dd61380f1fa	refs/heads/integration/dec07-hotfix-pr-33502
 19b17828db3ca691f35cbb16dd86b3c54ec2390b	refs/heads/archive/master-19b17828db3ca691f35cbb16dd86b3c54ec2390b
+19ce00eca08e6219f1502c670023b729971de7aa	refs/heads/fix/claude-completed-permission-error
 19f44c2330881bd55a393e774d9e02b485d6e483	refs/heads/archive/master-19f44c2330881bd55a393e774d9e02b485d6e483
 19f72038479e8618a40489f4dc0b3a702f3adf2d	refs/heads/archive/master-19f72038479e8618a40489f4dc0b3a702f3adf2d
 1a1b69272e8a5bdcf054c490162ef7f620424d84	refs/heads/integration/dec06-current-pr-33371
@@ -208,6 +211,7 @@
 4d89ed7e6b1c3a3600e5065b66b24c70a5f3e2e0	refs/heads/integration/dec06-recovery-pr-55499
 4d9b0ad25fae70cbf6d3efdc2f4456ce3649a768	refs/heads/archive/pre-maintenance-20261123-master
 4de9563ff7525ad668400071cbb3a4c04c76f6d4	refs/heads/archive/master-4de9563ff7525ad668400071cbb3a4c04c76f6d4
+4f1587baf2a6591355deb0e8e30b1064d5d73368	refs/heads/maintenance/claude-classifier-failure-20261207
 4f6d8cc743f0430341f7ff80ca2e37c3feab2337	refs/heads/fix/select-claude-worker-wake
 4fca6c96e54d443511c4e71eb85c4fb7f1fe2ff7	refs/heads/archive/main-4fca6c96e54d443511c4e71eb85c4fb7f1fe2ff7
 500c557083ae07e9f36d3415eac4b078860c0c43	refs/heads/integration/dec05-reviewed-pr-33395
@@ -351,6 +355,7 @@
 7efdc96cee9c1c39208cc057f4a55001c0a68043	refs/heads/fix/current-linux-release-20261112
 7f0cc99e12c7d0e748920d136ff83b34b82575f5	refs/heads/integration/dec06-reviewed-pr-41166
 7f4e5f588a04c4ad10ea6ba197ee94eb60539f65	refs/heads/integration/dec06-reviewed-pr-33375
+7f4eb0e465b18e2dc5b386b400d4003d28b24daf	refs/heads/maintenance/refresh-7da8de80
 7f68137b5896063fa91d67f025cd5239b152c5ae	refs/heads/integration/dec06-recovery-pr-38963
 800e422719c6f045b7a5044f24efec34b33aa535	refs/heads/archive/master-800e422719c6f045b7a5044f24efec34b33aa535
 8019b41765f5951bdd7b0e1fb971ba984028bcc3	refs/heads/integration/refresh-6e49-russian-46107
