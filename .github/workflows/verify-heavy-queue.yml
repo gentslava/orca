@@ -1,0 +1,48 @@
+name: Verify host heavy command queue
+on:
+  push:
+    branches: [verify/host-heavy-command-queue-20261210]
+permissions:
+  contents: read
+jobs:
+  admission:
+    name: Heavy command queue (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: da9b62d562f
+          persist-credentials: false
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          node-version: '24'
+          native-runtime: none
+          cache-pnpm-store: 'false'
+      - uses: ./.github/actions/prepare-windows-cli-launcher
+        if: runner.os == 'Windows'
+        with:
+          arches: x64
+      - name: Qualify actual host queue and native argv
+        shell: bash
+        run: |
+          set -o pipefail
+          git rev-parse HEAD | tee source-sha.txt
+          node config/scripts/test-runtime/execution-policy/run-vitest.mjs run src/main/host-workloads/heavy-command-queue.test.ts src/shared/host-workloads/heavy-command-classification.test.ts src/shared/__tests__/process-host/heavy-command-alias.win32.test.ts --config config/vitest.config.ts --maxWorkers=1 --reporter=default --reporter=junit --outputFile.junit=queue-junit.xml 2>&1 | tee queue-qualification.log
+      - name: Compile actual CLI
+        shell: bash
+        run: pnpm build:cli
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: heavy-command-queue-${{ runner.os }}
+          path: |
+            source-sha.txt
+            queue-junit.xml
+            queue-qualification.log
