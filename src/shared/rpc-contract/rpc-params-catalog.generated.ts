@@ -1170,7 +1170,8 @@ import {
   WorkspaceCleanupPreviewParams,
   WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
   WorkspaceCleanupReportUnsavedEditorsParams,
-  WorkspaceCleanupRunNowParams
+  WorkspaceCleanupRunNowParams,
+  WorkspaceCleanupScheduleParams
 } from './workspace-cleanup/workspace-cleanup-runner-params'
 import { WorkspaceCleanupScanParams } from './workspace-cleanup/workspace-cleanup-scan-params'
 import {
@@ -2550,6 +2551,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspaceCleanup.runNow': WorkspaceCleanupRunNowParams,
   'workspaceCleanup.scan': WorkspaceCleanupScanParams,
   'workspaceCleanup.scanStream': WorkspaceCleanupScanParams,
+  'workspaceCleanup.schedule': WorkspaceCleanupScheduleParams,
+  'workspaceCleanup.start': WorkspaceCleanupRunNowParams,
   'workspacePorts.kill': WorkspacePortKillParams,
   'workspacePorts.killHost': WorkspacePortKillHostParams,
   'workspacePorts.probePage': WorkspacePortProbePageParams,
