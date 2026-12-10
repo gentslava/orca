@@ -112,7 +112,16 @@ type BrowserHistoryRequest = {
   format: BrowserHistorySqliteFormat
 }
 
+type CodexRolloutPathRequest = {
+  id: number
+  kind: 'codexRolloutPath'
+  codexHome: string
+  sqliteHomeEnv: string | null
+  threadId: string
+}
+
 export type ForeignSqliteReaderRequest =
+  | CodexRolloutPathRequest
   | CursorProfileRequest
   | OpenCodeBinderSessionsRequest
   | OpenCodePromptFailureRequest

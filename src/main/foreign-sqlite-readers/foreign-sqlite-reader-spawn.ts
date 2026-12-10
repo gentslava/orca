@@ -1,15 +1,17 @@
-import { existsSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import type { Worker } from 'node:worker_threads'
 import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
-import { currentWorkerEntryLayout } from '../worker-threads/worker-thread-entry-path'
+import {
+  currentWorkerEntryLayout,
+  resolveWorkerThreadEntryPath
+} from '../worker-threads/worker-thread-entry-path'
 import type {
   BrowserHistorySqliteFormat,
   BrowserHistorySqliteReadResult
 } from './browser-history-result'
 import type { CursorDesktopProfileReadResult } from './cursor-profile-result'
 import { ForeignSqliteReaderClient } from './foreign-sqlite-reader-client'
-import { resolveForeignSqliteReaderEntryPath } from './foreign-sqlite-reader-entry-path'
+import { FOREIGN_SQLITE_READER_ENTRY_FILENAME } from './foreign-sqlite-reader-entry-path'
 import type { BinderSessionRow, OpenCodeSessionCursor } from './opencode-binder-sessions-result'
 import type { OpenCodeGoStoredCredentialRead } from './opencode-go-credential-result'
 import type {
@@ -21,10 +23,10 @@ import type { CodexStateDbBackfillRead } from './codex-state-db-backfill-result'
 import type { CodexStateDbIndexedThreadsResult } from '../codex/history/index/codex-state-db'
 
 function defaultWorkerFactory(): Worker {
-  const workerPath = resolveForeignSqliteReaderEntryPath(currentWorkerEntryLayout(__dirname))
-  if (!existsSync(workerPath)) {
-    throw new Error(`Foreign SQLite reader entry not found: ${workerPath}`)
-  }
+  const workerPath = resolveWorkerThreadEntryPath(
+    currentWorkerEntryLayout(__dirname),
+    FOREIGN_SQLITE_READER_ENTRY_FILENAME
+  )
   return spawnWorkerThread(workerPath, { name: 'orca-foreign-sqlite-reader' })
 }
 
@@ -182,4 +184,8 @@ export async function readOpenCodeBinderSessions(
     lastEmptyOpenCodeBinderStampByPath.delete(dbPath)
   }
   return result.value
+}
+
+export function readCodexRolloutPath(codexHome: string, threadId: string): Promise<string | null> {
+  return getSharedClient().readCodexRolloutPath(codexHome, threadId)
 }
