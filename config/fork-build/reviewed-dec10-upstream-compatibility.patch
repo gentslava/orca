@@ -153,9 +153,18 @@ index 780be7ab569..5e544a42c47 100644
  11 src/renderer/src/components/task-page/TaskPage.tsx
  2 src/renderer/src/components/task-page/jira/creation/IssueAssigneeField.tsx
 diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
-index dcc70115efd..e75a3097c6c 100644
+index dcc70115efd..77a3bee991b 100644
 --- a/config/main-blocking-helper-baseline.txt
 +++ b/config/main-blocking-helper-baseline.txt
+@@ -77,7 +77,7 @@
+ 5 src/main/backend/backend-entry.ts
+ 2 src/main/backend/backend-runtime-host.ts # one-shot backend utility startup via activateBackendRuntime + acquireProfileStateRuntimeAdmission
+ 2 src/main/backend/backend-wsl-startup.ts # one-shot backend core startup: main's WSL steps (UNC conversion, move recovery), run here when main skips its foundation
+-11 src/main/backend/core-runtime-activation.ts
++10 src/main/backend/core-runtime-activation.ts
+ 2 src/main/backend/core-runtime.ts
+ 1 src/main/bots/bot-access-request-watch.ts
+ 1 src/main/bots/bot-group-store-tables.ts # indexRemoteAsks at store open (one-shot startup); its SQL is in main-blocking-sqlite-baseline
 @@ -480,7 +480,6 @@
  7 src/main/filesystem/owner-only-durable-file-write.ts # Windows only: the addon load (realpathSync, once per process) and a sync DACL read per staged file, plus a second after a failed check; I/O is async
  4 src/main/filesystem/rolling-file-backup.ts # stageRollingFileBackup + commit (same sync copy and rename); the staged-copy rmSync moved into removeFileWithWindowsRetry so Windows AV locks are retried
@@ -172,7 +181,29 @@ index dcc70115efd..e75a3097c6c 100644
  2 src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts
  3 src/main/orcad/artifact-slots/orcad-artifact-cache-retention.ts
  1 src/main/orcad/artifact-slots/orcad-artifact-identity.ts
-@@ -1508,7 +1506,7 @@
+@@ -1045,20 +1043,16 @@
+ 2 src/main/qoder/workspace-trust.ts
+ 3 src/main/qwen-code/workspace-trust.ts # Qwen fresh-launch trust (#43989): sync read-modify-write like qoder/workspace-trust.ts so concurrent launches and the sync Qwen hook install cannot lose entries
+ 1 src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts # Restored opt-in WSL usage probe calls runWslProcess (which resolves wsl.exe via wsl-executable-path.ts)
+-10 src/main/rate-limits/providers/codex/codex-fetcher.ts # app-server-first consume and System default share existing Codex app-server probe helpers
++2 src/main/rate-limits/providers/codex/codex-fetcher.ts # app-server-first consume and System default share existing Codex app-server probe helpers
+ 3 src/main/rate-limits/providers/codex/codex-rpc-rate-limit-probe.ts
+ 1 src/main/rate-limits/providers/muse/muse-usage-fetcher.ts
+ 1 src/main/rate-limits/providers/opencode-go/opencode-go-api-key-source.ts
+ 1 src/main/rate-limits/providers/opencode-go/opencode-go-usage-source-selection.ts
+ 4 src/main/rate-limits/providers/zcode/zcode-usage-credentials.ts
+ 2 src/main/rate-limits/providers/zcode/zcode-usage-fetcher.ts
+-1 src/main/rate-limits/service/service-account-refresh.ts # one-shot Use reset click now calls app-server-first consumeCodexRateLimitResetCredit
+-1 src/main/rate-limits/service/service-fetch-targets.ts
+ 1 src/main/rate-limits/service/service-full-cycle-application.ts
+ 1 src/main/rate-limits/service/service-full-cycle-preparation.ts
+-1 src/main/rate-limits/service/service-inactive-accounts.ts
+ 1 src/main/rate-limits/service/service-state.ts
+-1 src/main/rate-limits/service/service-target-usage-read.ts # the same sync Codex state-db read the poller already does, reached only when the WSL HTTP read fails; bounded by the renderer TTL and Retry-After
+ 2 src/main/remote-policies/release-asset-policy-live-update.ts
+ 4 src/main/ripgrep/bundled-ripgrep-path.ts
+ 1 src/main/ripgrep/bundled-ripgrep-spawn.ts
+@@ -1508,7 +1502,7 @@
  4 src/shared/remote-runtime/host-store/runtime-environment-store-command.ts
  2 src/shared/remote-runtime/host-store/runtime-environment-store-file.ts
  6 src/shared/remote-runtime/host-store/runtime-environment-store-observation.ts
@@ -1570,6 +1601,66 @@ index e921f8bbcc4..25897d52a85 100644
        state.worktrees,
        state.clientRef,
        state.viewRef,
+diff --git a/mobile/src/host-screen/workspace-list/host-workspace-list-props.ts b/mobile/src/host-screen/workspace-list/host-workspace-list-props.ts
+new file mode 100644
+index 00000000000..e8f047c76b7
+--- /dev/null
++++ b/mobile/src/host-screen/workspace-list/host-workspace-list-props.ts
+@@ -0,0 +1,10 @@
++import type { ReactElement } from 'react'
++import type { CollapsingTitle } from '../../components/nav-bar/PageTitle'
++import type { HostScreenController } from '../use-host-screen-controller'
++export type HostWorkspaceListProps = {
++  controller: HostScreenController
++  /** The bottom bar floats over the list's end; rows pad by it so the last one stays reachable. */
++  bottomBarHeight: number
++  /** The host name at the top of the list, folding into the bar as it scrolls. */
++  pageTitle?: { element: ReactElement; collapsing: CollapsingTitle }
++}
+diff --git a/mobile/src/host-screen/workspace-list/host-workspace-list.tsx b/mobile/src/host-screen/workspace-list/host-workspace-list.tsx
+index 2a0e2f84344..9f0ece53c7d 100644
+--- a/mobile/src/host-screen/workspace-list/host-workspace-list.tsx
++++ b/mobile/src/host-screen/workspace-list/host-workspace-list.tsx
+@@ -1,4 +1,5 @@
+-import { useCallback, useEffect, useMemo, useRef, type ReactElement } from 'react'
++import type { HostWorkspaceListProps } from './host-workspace-list-props'
++import { useCallback, useEffect, useMemo, useRef } from 'react'
+ import { AccessibilityInfo, Animated, Platform, RefreshControl, View } from 'react-native'
+ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+ import { resolveProjectPreferenceKey } from '../../../../src/shared/project-preference-identity'
+@@ -7,7 +8,7 @@ import { isBotsListRow, useMobileBotsListParts } from '../../bots/use-mobile-bot
+ import { TransientToast } from '../../components/feedback/TransientToast'
+ import { useOptionalHostProtocolGates } from '../../components/host-connection/host-protocol-gates-context'
+ import { isConnectionOutage } from '../../transport/connection/connection-health'
+-import type { CollapsingTitle } from '../../components/nav-bar/PageTitle'
++
+ import { WorktreeListRow } from '../../worktree/row-presentation/WorktreeListRow'
+ import { worktreeListRowStylesSheet as rowStylesSheet } from '../../worktree/row-presentation/worktree-list-row-styles'
+ import { spacing } from '../../theme/mobile-theme'
+@@ -37,7 +38,7 @@ import { FoldRow, useHostListFolds } from './host-list-fold'
+ import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
+ import { useHostMutationDrafts } from '../../query/host-mutation-drafts'
+ import { workspaceRenameDraftKey } from '../workspace-actions/workspace-rename-sheet'
+-import type { HostScreenController } from '../use-host-screen-controller'
++
+ import { isWorktreePinned } from '../../worktree/workspace-list/workspace-list-sections'
+ import { folderIdOfSelector } from '../../../../src/shared/workspace/identity/workspace-scope'
+ import { useThemedStyles } from '../../theme/themed-styles'
+@@ -46,13 +47,7 @@ export function HostWorkspaceList({
+   controller,
+   bottomBarHeight,
+   pageTitle
+-}: {
+-  controller: HostScreenController
+-  /** The bottom bar floats over the list's end; rows pad by it so the last one stays reachable. */
+-  bottomBarHeight: number
+-  /** The host name at the top of the list, folding into the bar as it scrolls. */
+-  pageTitle?: { element: ReactElement; collapsing: CollapsingTitle }
+-}) {
++}: HostWorkspaceListProps) {
+   const styles = useThemedStyles(stylesSheet)
+   const rowStyles = useThemedStyles(rowStylesSheet)
+   const colors = useMobileColors()
 diff --git a/mobile/src/host-screen/workspace-list/use-host-list-sections.ts b/mobile/src/host-screen/workspace-list/use-host-list-sections.ts
 index 697bcc5bc6c..c0648e379c2 100644
 --- a/mobile/src/host-screen/workspace-list/use-host-list-sections.ts
@@ -8316,10 +8407,87 @@ index ad3b07705e3..4ca1cc76ff8 100644
  import { NATIVE_CHAT_STREAMING_ID } from '../../../../../../src/shared/native-chat/transcript/streaming/native-chat-streaming'
  import { useMobileNativeChatTranscriptRows } from './use-mobile-native-chat-transcript-rows'
 diff --git a/mobile/src/session/native-chat/transcript/viewport/MobileNativeChatPageList.tsx b/mobile/src/session/native-chat/transcript/viewport/MobileNativeChatPageList.tsx
-index b26c9411be2..a40bf226bc7 100644
+index b26c9411be2..2ed8b9b80e7 100644
 --- a/mobile/src/session/native-chat/transcript/viewport/MobileNativeChatPageList.tsx
 +++ b/mobile/src/session/native-chat/transcript/viewport/MobileNativeChatPageList.tsx
-@@ -154,7 +154,14 @@ export function MobileNativeChatPageList({
+@@ -1,4 +1,5 @@
+-import type { MobileNativeChatItemJump } from './use-mobile-native-chat-item-navigation'
++import type { MobileNativeChatPageListProps } from './mobile-native-chat-page-list-props'
++
+ import { useMobileNativeChatPageItemJump } from './use-mobile-native-chat-page-item-jump'
+ import {
+   Fragment,
+@@ -9,26 +10,18 @@ import {
+   useMemo,
+   useRef,
+   useState,
+-  type ReactElement,
+-  type Ref
++  type ReactElement
+ } from 'react'
+-import type {
+-  NativeScrollEvent,
+-  NativeSyntheticEvent,
+-  StyleProp,
+-  ViewStyle,
+-  ScrollViewInstance
+-} from 'react-native'
++import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from 'react-native'
+ import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
+-import type { MobileNativeChatRowKeys } from '../projection/mobile-native-chat-row-keys'
++
+ import { MobileNativeChatPageScroll } from './MobileNativeChatPageScroll'
+ import {
+   mobileNativeChatRowBoxProps,
+   type MobileNativeChatScrollNode
+ } from './mobile-native-chat-reading-place'
+ import * as chatWindow from './mobile-native-chat-windowing'
+-import type { MobileNativeChatListHandle } from './use-mobile-native-chat-tail-follow'
+-import type { MobileNativeChatScrollRoots } from './mobile-native-chat-scroll-roots'
++
+ import { scrollWritesStopMomentum } from './mobile-native-chat-scroll-motion'
+ import {
+   connectMobileNativeChatScrollContact,
+@@ -64,29 +57,6 @@ type Held = {
+   layoutKey: string
+ }
+ 
+-type Props = {
+-  itemJump?: MobileNativeChatItemJump
+-  roots?: MobileNativeChatScrollRoots
+-  ref: Ref<MobileNativeChatListHandle>
+-  isFollowing: () => boolean
+-  onEndDistance: (fromEnd: number, byReader: boolean) => void
+-  /** The reader is back where they left `scope`, away from its tail. */
+-  onPlaceRestored: (scope: string) => void
+-  rows: readonly NativeChatMessage[]
+-  rowKeys: Pick<MobileNativeChatRowKeys, 'scope' | 'keyOf' | 'current' | 'placement'>
+-  renderItem: (row: Row) => ReactElement
+-  runs?: ReadonlyMap<number, readonly NativeChatMessage[]>
+-  resolveRow?: chatWindow.ResolveRowDisclosure
+-  // Regrouping changes layout, so preserve the reading place through the update.
+-  layoutKey: string
+-  contentContainerStyle: StyleProp<ViewStyle>
+-  header: ReactElement | null
+-  footer: ReactElement | null
+-  emptyStateView: ReactElement | null
+-  onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void
+-  onNearTop?: () => void
+-}
+-
+ // End anchoring preserves position when history prepends; restore after below-reader changes only at rest or on regroup.
+ export function MobileNativeChatPageList({
+   ref,
+@@ -107,7 +77,7 @@ export function MobileNativeChatPageList({
+   emptyStateView,
+   onScroll,
+   onNearTop
+-}: Props): ReactElement {
++}: MobileNativeChatPageListProps): ReactElement {
+   const scroll = useRef<ScrollViewInstance>(null)
+   const scroller = useCallback((): Scroller | null => {
+     const node: unknown = scroll.current?.getScrollableNode()
+@@ -154,7 +124,14 @@ export function MobileNativeChatPageList({
    const touching = useRef(false)
    const readerScrolledAt = useRef(0)
    const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -8335,6 +8503,44 @@ index b26c9411be2..a40bf226bc7 100644
    const live = useRef(liveSnap)
    const ask = useRef(onNearTop)
    // Read latest committed geometry from event handlers between renders.
+diff --git a/mobile/src/session/native-chat/transcript/viewport/mobile-native-chat-page-list-props.ts b/mobile/src/session/native-chat/transcript/viewport/mobile-native-chat-page-list-props.ts
+new file mode 100644
+index 00000000000..93afcab6199
+--- /dev/null
++++ b/mobile/src/session/native-chat/transcript/viewport/mobile-native-chat-page-list-props.ts
+@@ -0,0 +1,32 @@
++import type { ReactElement, Ref } from 'react'
++import type { NativeScrollEvent, NativeSyntheticEvent, StyleProp, ViewStyle } from 'react-native'
++import type { MobileNativeChatItemJump } from './use-mobile-native-chat-item-navigation'
++import type { MobileNativeChatScrollRoots } from './mobile-native-chat-scroll-roots'
++import type { MobileNativeChatListHandle } from './use-mobile-native-chat-tail-follow'
++import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
++import type { MobileNativeChatRowKeys } from '../projection/mobile-native-chat-row-keys'
++import type { ResolveRowDisclosure } from './mobile-native-chat-windowing'
++type Row = { item: NativeChatMessage; index: number }
++
++export type MobileNativeChatPageListProps = {
++  itemJump?: MobileNativeChatItemJump
++  roots?: MobileNativeChatScrollRoots
++  ref: Ref<MobileNativeChatListHandle>
++  isFollowing: () => boolean
++  onEndDistance: (fromEnd: number, byReader: boolean) => void
++  /** The reader is back where they left `scope`, away from its tail. */
++  onPlaceRestored: (scope: string) => void
++  rows: readonly NativeChatMessage[]
++  rowKeys: Pick<MobileNativeChatRowKeys, 'scope' | 'keyOf' | 'current' | 'placement'>
++  renderItem: (row: Row) => ReactElement
++  runs?: ReadonlyMap<number, readonly NativeChatMessage[]>
++  resolveRow?: ResolveRowDisclosure
++  // Regrouping changes layout, so preserve the reading place through the update.
++  layoutKey: string
++  contentContainerStyle: StyleProp<ViewStyle>
++  header: ReactElement | null
++  footer: ReactElement | null
++  emptyStateView: ReactElement | null
++  onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void
++  onNearTop?: () => void
++}
 diff --git a/mobile/src/session/native-chat/transcript/viewport/mobile-native-chat-page-scroll-node.ts b/mobile/src/session/native-chat/transcript/viewport/mobile-native-chat-page-scroll-node.ts
 new file mode 100644
 index 00000000000..d5dbb4012f9
@@ -9449,6 +9655,122 @@ index 22045d42f9b..6dc95d46c06 100644
    const owner = historyRowOwnershipLookup()
    const deleted = historyRowOfDeletedChat()
    if (!owner) {
+diff --git a/src/main/ai-vault/transcripts/session-transcript-read-contract.ts b/src/main/ai-vault/transcripts/session-transcript-read-contract.ts
+new file mode 100644
+index 00000000000..dd1cb956092
+--- /dev/null
++++ b/src/main/ai-vault/transcripts/session-transcript-read-contract.ts
+@@ -0,0 +1,21 @@
++import type { AiVaultSession } from '../../../shared/ai-vault/contracts/ai-vault-types'
++import type { SessionParseResumePoint } from '../parse-cache/session-parse-cache-store'
++
++export type TranscriptSessionEnrichment = {
++  /** Complete consumer metadata before committing; the returned fold stays unmodified. */
++  indexing?: boolean
++  sessionForConsumers?: (session: AiVaultSession | null) => Promise<AiVaultSession | null>
++}
++
++export type TranscriptReadStats = {
++  incremental: number
++  fullParses: number
++  // Count excluded transcripts separately from incremental reads; no bytes were consumed.
++  earlyStopped: number
++  bytesRead: number
++}
++
++export type ResumableTranscriptRead = {
++  session: AiVaultSession | null
++  resume: SessionParseResumePoint | null
++}
+diff --git a/src/main/ai-vault/transcripts/session-transcript-reader.ts b/src/main/ai-vault/transcripts/session-transcript-reader.ts
+index 481eb7d08c5..fbe44818d5b 100644
+--- a/src/main/ai-vault/transcripts/session-transcript-reader.ts
++++ b/src/main/ai-vault/transcripts/session-transcript-reader.ts
+@@ -1,3 +1,13 @@
++import type {
++  TranscriptSessionEnrichment,
++  TranscriptReadStats,
++  ResumableTranscriptRead
++} from './session-transcript-read-contract'
++export type {
++  TranscriptReadStats,
++  ResumableTranscriptRead
++} from './session-transcript-read-contract'
++const NEWLINE_BYTE = 0x0a
+ import {
+   throwIfAiVaultScanCancelled,
+   waitForAiVaultScan
+@@ -31,27 +41,6 @@ import {
+   type SkippedTranscriptRecord
+ } from './session-transcript-record-budget'
+ 
+-type TranscriptSessionEnrichment = {
+-  /** Complete consumer metadata before committing; the returned fold stays unmodified. */
+-  indexing?: boolean
+-  sessionForConsumers?: (session: AiVaultSession | null) => Promise<AiVaultSession | null>
+-}
+-
+-const NEWLINE_BYTE = 0x0a
+-
+-export type TranscriptReadStats = {
+-  incremental: number
+-  fullParses: number
+-  // Count excluded transcripts separately from incremental reads; no bytes were consumed.
+-  earlyStopped: number
+-  bytesRead: number
+-}
+-
+-export type ResumableTranscriptRead = {
+-  session: AiVaultSession | null
+-  resume: SessionParseResumePoint | null
+-}
+-
+ /** Drop the reader-owned resume point so lagging consumers can receive a full replacement stream. */
+ export function requestWholeTranscriptRead(path: string): void {
+   invalidateSessionParseCacheEntry(path)
+diff --git a/src/main/backend-desktop/backend-automation-usage-client.ts b/src/main/backend-desktop/backend-automation-usage-client.ts
+new file mode 100644
+index 00000000000..294fd114d63
+--- /dev/null
++++ b/src/main/backend-desktop/backend-automation-usage-client.ts
+@@ -0,0 +1,13 @@
++import type { AutomationUsageClient } from '../../shared/backend/backend-service-contract'
++export function createBackendAutomationUsageClient(
++  provider: 'claudeUsage' | 'codexUsage',
++  call: (method: string, input: unknown) => Promise<unknown>
++): AutomationUsageClient {
++  return {
++    getAutomationRunUsage: async (input) =>
++      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The private usage service returns its typed automation result for this provider method.
++      (await call(`${provider}:getAutomationRunUsage`, input)) as Awaited<
++        ReturnType<AutomationUsageClient['getAutomationRunUsage']>
++      >
++  }
++}
+diff --git a/src/main/backend-desktop/backend-supervisor.ts b/src/main/backend-desktop/backend-supervisor.ts
+index e60dd650d97..8f124095364 100644
+--- a/src/main/backend-desktop/backend-supervisor.ts
++++ b/src/main/backend-desktop/backend-supervisor.ts
+@@ -1,3 +1,4 @@
++import { createBackendAutomationUsageClient } from './backend-automation-usage-client'
+ import { app, ipcMain, type IpcMainEvent, type UtilityProcess, type WebContents } from 'electron'
+ import type { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
+ import {
+@@ -113,13 +114,7 @@ export class BackendSupervisor {
+   restart = (): Promise<void> => this.ensureReady(true)
+ 
+   automationClient(provider: 'claudeUsage' | 'codexUsage'): AutomationUsageClient {
+-    return {
+-      getAutomationRunUsage: async (input) =>
+-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The private usage service returns its typed automation result for this provider method.
+-        (await this.callControl(`${provider}:getAutomationRunUsage`, input)) as Awaited<
+-          ReturnType<AutomationUsageClient['getAutomationRunUsage']>
+-        >
+-    }
++    return createBackendAutomationUsageClient(provider, this.callControl)
+   }
+ 
+   /** Forwards a runtime call without resetting crash backoff or bypassing the give-up cap. */
 diff --git a/src/main/backend/core-runtime-activation.ts b/src/main/backend/core-runtime-activation.ts
 index 2e64d0582a4..daddc5d64d9 100644
 --- a/src/main/backend/core-runtime-activation.ts
@@ -9516,11 +9838,159 @@ index c90a2d5b506..6fe92f00d5e 100644
  }
  
  let installed: ClaudeProfileRouter | undefined
+diff --git a/src/main/claude-usage/claude-usage-file-plan.ts b/src/main/claude-usage/claude-usage-file-plan.ts
+new file mode 100644
+index 00000000000..44e42ec6e7b
+--- /dev/null
++++ b/src/main/claude-usage/claude-usage-file-plan.ts
+@@ -0,0 +1,53 @@
++import type { ClaudeUsagePersistedFile, ClaudeUsageParseResumeState } from './types'
++import { getClaudeUsageProcessedFileStat } from './transcript-record-parser'
++import { CLAUDE_USAGE_PROJECTION_VERSION } from './transcript-usage-projection'
++
++export type ClaudeUsageFilePlan = {
++  previous: ClaudeUsagePersistedFile | undefined
++  reusable: boolean
++  resume: ClaudeUsageParseResumeState | null
++  /** Bytes a changed file's read covers: its unread suffix when resumed. */
++  readBytes: number
++}
++
++export async function planClaudeUsageFile(
++  filePath: string,
++  previous: ClaudeUsagePersistedFile | undefined,
++  resumable: ReadonlySet<ClaudeUsagePersistedFile>,
++  reuseProjections: boolean
++): Promise<ClaudeUsageFilePlan> {
++  const fileInfo = await getClaudeUsageProcessedFileStat(filePath)
++  const validProjection =
++    previous &&
++    Array.isArray(previous.sessions) &&
++    Array.isArray(previous.dailyAggregates) &&
++    Array.isArray(previous.ownedDedupeKeys) &&
++    typeof previous.hasDeferredClaims === 'boolean' &&
++    previous.projectionVersion === CLAUDE_USAGE_PROJECTION_VERSION
++  const previousId = previous?.physicalFileId ?? previous?.parseResumeState?.physicalFileId
++  const reusable = Boolean(
++    reuseProjections &&
++    validProjection &&
++    previous.physicalFileId !== undefined &&
++    typeof previous.ctimeMs === 'number' &&
++    previous.mtimeMs === fileInfo.mtimeMs &&
++    previous.size === fileInfo.size &&
++    (previous.ctimeMs === undefined || previous.ctimeMs === fileInfo.ctimeMs) &&
++    (!previousId || !fileInfo.physicalFileId || previousId === fileInfo.physicalFileId)
++  )
++  const resume =
++    reuseProjections &&
++    !reusable &&
++    validProjection &&
++    fileInfo.size > previous.size &&
++    resumable.has(previous)
++      ? previous.parseResumeState
++      : null
++  const resumeState = resume && previous?.parseResumeState ? previous.parseResumeState : null
++  return {
++    previous,
++    reusable,
++    resume: resumeState,
++    readBytes: reusable ? 0 : fileInfo.size - (resumeState?.parsedBytes ?? 0)
++  }
++}
 diff --git a/src/main/claude-usage/scanner.ts b/src/main/claude-usage/scanner.ts
-index aaac06be153..c981a1d2dd4 100644
+index aaac06be153..3b17e89270a 100644
 --- a/src/main/claude-usage/scanner.ts
 +++ b/src/main/claude-usage/scanner.ts
-@@ -312,7 +312,10 @@ export async function scanClaudeUsageFiles(
+@@ -1,6 +1,6 @@
++import { planClaudeUsageFile, type ClaudeUsageFilePlan } from './claude-usage-file-plan'
+ import type {
+   ClaudeUsageDailyAggregate,
+-  ClaudeUsageParseResumeState,
+   ClaudeUsagePersistedFile,
+   ClaudeUsageSession
+ } from './types'
+@@ -10,21 +10,14 @@ import {
+   createUsageAccountRootResolver,
+   type UsageAccountRoot
+ } from '../usage/usage-account-attribution'
+-import {
+-  getClaudeUsageProcessedFileStat,
+-  readClaudeUsageScanFile,
+-  type ClaudeUsageScanFile
+-} from './transcript-record-parser'
++import { readClaudeUsageScanFile, type ClaudeUsageScanFile } from './transcript-record-parser'
+ import { buildWorktreeLookup, type ClaudeUsageWorktreeRef } from './worktree-attribution'
+ import {
+   finalizeClaudeSessions,
+   mergeClaudeDailyAggregates,
+   mergeClaudeSessions
+ } from './usage-aggregation'
+-import {
+-  CLAUDE_USAGE_PROJECTION_VERSION,
+-  projectClaudeUsageScanFile
+-} from './transcript-usage-projection'
++import { projectClaudeUsageScanFile } from './transcript-usage-projection'
+ import { reconcileDeferredClaudeTokenMaxima } from './deferred-token-maxima'
+ import {
+   normalizeClaudeUsageSourceFiles,
+@@ -39,56 +32,6 @@ import {
+ 
+ const FILE_SCAN_BATCH_SIZE = 4
+ 
+-type ClaudeUsageFilePlan = {
+-  previous: ClaudeUsagePersistedFile | undefined
+-  reusable: boolean
+-  resume: ClaudeUsageParseResumeState | null
+-  /** Bytes a changed file's read covers: its unread suffix when resumed. */
+-  readBytes: number
+-}
+-
+-async function planClaudeUsageFile(
+-  filePath: string,
+-  previous: ClaudeUsagePersistedFile | undefined,
+-  resumable: ReadonlySet<ClaudeUsagePersistedFile>,
+-  reuseProjections: boolean
+-): Promise<ClaudeUsageFilePlan> {
+-  const fileInfo = await getClaudeUsageProcessedFileStat(filePath)
+-  const validProjection =
+-    previous &&
+-    Array.isArray(previous.sessions) &&
+-    Array.isArray(previous.dailyAggregates) &&
+-    Array.isArray(previous.ownedDedupeKeys) &&
+-    typeof previous.hasDeferredClaims === 'boolean' &&
+-    previous.projectionVersion === CLAUDE_USAGE_PROJECTION_VERSION
+-  const previousId = previous?.physicalFileId ?? previous?.parseResumeState?.physicalFileId
+-  const reusable = Boolean(
+-    reuseProjections &&
+-    validProjection &&
+-    previous.physicalFileId !== undefined &&
+-    typeof previous.ctimeMs === 'number' &&
+-    previous.mtimeMs === fileInfo.mtimeMs &&
+-    previous.size === fileInfo.size &&
+-    (previous.ctimeMs === undefined || previous.ctimeMs === fileInfo.ctimeMs) &&
+-    (!previousId || !fileInfo.physicalFileId || previousId === fileInfo.physicalFileId)
+-  )
+-  const resume =
+-    reuseProjections &&
+-    !reusable &&
+-    validProjection &&
+-    fileInfo.size > previous.size &&
+-    resumable.has(previous)
+-      ? previous.parseResumeState
+-      : null
+-  const resumeState = resume && previous?.parseResumeState ? previous.parseResumeState : null
+-  return {
+-    previous,
+-    reusable,
+-    resume: resumeState,
+-    readBytes: reusable ? 0 : fileInfo.size - (resumeState?.parsedBytes ?? 0)
+-  }
+-}
+-
+ async function yieldToEventLoop(): Promise<void> {
+   await new Promise((resolve) => setImmediate(resolve))
+ }
+@@ -312,7 +255,10 @@ export async function scanClaudeUsageFiles(
          },
          undefined,
          updates,
@@ -9816,17 +10286,18 @@ index 00000000000..71950831a00
 +  }
 +}
 diff --git a/src/main/codex-accounts/account-management/codex-account-selection.ts b/src/main/codex-accounts/account-management/codex-account-selection.ts
-index 9aeabdf7232..2635285ab6e 100644
+index 9aeabdf7232..742fcf73c79 100644
 --- a/src/main/codex-accounts/account-management/codex-account-selection.ts
 +++ b/src/main/codex-accounts/account-management/codex-account-selection.ts
-@@ -1,5 +1,6 @@
+@@ -1,5 +1,7 @@
++import { markManagedAccountSignedOut } from '../../providers/accounts/host-account-mutation-queue'
  import { CodexAutomaticResetSettings } from './codex-automatic-reset-settings'
  import type { CodexAutomaticResetKind } from '../../../shared/agent-accounts/codex/codex-automatic-reset-policy'
 +import { adoptCodexManagedHomeIdentities } from './codex-account-identity-adoption'
  import { isDeepStrictEqual } from 'node:util'
  import type {
    CodexManagedAccount,
-@@ -7,13 +8,11 @@ import type {
+@@ -7,13 +9,11 @@ import type {
    CodexSystemDefaultIdentity
  } from '../../../shared/agent-accounts/managed-account-types'
  import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
@@ -9840,7 +10311,7 @@ index 9aeabdf7232..2635285ab6e 100644
  import { hasStoredCodexSubscription } from '../credentials/managed-codex-auth-readiness'
  import type { CodexAccountServiceLifecycle } from './codex-account-service-types'
  import { toCodexManagedAccountSummary } from './codex-account-service-types'
-@@ -35,7 +34,7 @@ import {
+@@ -35,7 +35,7 @@ import {
  } from '../../../shared/agent-accounts/codex/codex-selection-lane'
  import { hostSystemDefaultUsageId } from '../../../shared/agent-accounts/host-system-default-usage'
  
@@ -9849,7 +10320,25 @@ index 9aeabdf7232..2635285ab6e 100644
    store: Store
    rateLimits: RateLimitService
    runtimeHome: CodexRuntimeHomeService
-@@ -263,40 +262,7 @@ export class CodexAccountSelection {
+@@ -62,6 +62,17 @@ export class CodexAccountSelection {
+     )
+   }
+ 
++  async markAccountSignedOut(accountId: string, signedOutAt: number): Promise<void> {
++    const next = markManagedAccountSignedOut(
++      this.dependencies.store.getSettings().codexManagedAccounts,
++      accountId,
++      signedOutAt
++    )
++    if (next) {
++      this.dependencies.store.updateSettings({ codexManagedAccounts: next })
++    }
++  }
++
+   async list(): Promise<CodexRateLimitAccountsState> {
+     this.normalizeActiveSelection()
+     this.adoptManagedHomeIdentities()
+@@ -263,40 +274,7 @@ export class CodexAccountSelection {
    }
  
    // A `codex login` run inside a managed home swaps its account; label the row with what actually runs (#22284).
@@ -9892,18 +10381,58 @@ index 9aeabdf7232..2635285ab6e 100644
    private normalizeActiveSelection(): void {
      const settings = this.dependencies.store.getSettings()
 diff --git a/src/main/codex-accounts/service.ts b/src/main/codex-accounts/service.ts
-index c4798278bf4..7defa7cf5ab 100644
+index c4798278bf4..5ded93f942c 100644
 --- a/src/main/codex-accounts/service.ts
 +++ b/src/main/codex-accounts/service.ts
-@@ -87,7 +87,7 @@ export class CodexAccountService {
-   private readonly registration: CodexAccountRegistration
+@@ -1,15 +1,17 @@
++import { admitSelfInitiatedTreeKill } from '../pty/process-retirement/own-chromium-tree-kill-guard'
+ import type { CodexAutomaticResetKind } from '../../shared/agent-accounts/codex/codex-automatic-reset-policy'
+ import { execFileSync, spawn } from 'node:child_process'
+ import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
+ import { assertWslDistroAllowed } from '@orca/process-host/wsl-distro-allowlist'
+ import type { WindowsHostInteractiveLoginSpawn } from '../providers/shell-launch/windows/windows-interactive-login-spawn'
++
+ import type { CodexRateLimitAccountsState } from '../../shared/agent-accounts/managed-account-types'
+ import type { CodexRateLimitResetResult } from '../../shared/agent-usage/rate-limits/rate-limit-types'
+ import type { CodexResetCreditExpectedScope } from '../../shared/agent-accounts/codex/codex-reset-credit-scope'
+ import type { CodexRuntimeHomeService } from './runtime-home-service'
+ import type { Store } from '../persistence/loading-store/store'
+ import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
+-import { admitSelfInitiatedTreeKill } from '../pty/process-retirement/own-chromium-tree-kill-guard'
++
+ import type { CodexAccountSelectionTarget } from '../../shared/agent-accounts/codex/codex-selection-lane'
+ import { CodexAccountIdentity } from './credentials/codex-account-identity'
+ import { CodexConfigMirror } from './managed-homes/codex-config-mirror'
+@@ -18,10 +20,7 @@ import { CodexManagedHomePath } from './managed-homes/codex-managed-home-path'
+ import { CodexManagedHomeLifecycle } from './managed-homes/codex-managed-home-lifecycle'
+ import { CodexResetCreditCoordinator } from './reset-credits/codex-reset-credit-coordinator'
+ import { CodexAccountSelection } from './account-management/codex-account-selection'
+-import {
+-  HostAccountMutationQueue,
+-  markManagedAccountSignedOut
+-} from '../providers/accounts/host-account-mutation-queue'
++import { HostAccountMutationQueue } from '../providers/accounts/host-account-mutation-queue'
+ import { CodexAccountRegistration } from './account-management/codex-account-registration'
+ import type {
+   CodexAccountAddTarget,
+@@ -265,16 +264,7 @@ export class CodexAccountService {
+   }
  
-   constructor(
--    store: Store,
-+    private readonly store: Store,
-     rateLimits: RateLimitService,
-     private readonly runtimeHome: CodexRuntimeHomeService,
-     lifecycle: CodexAccountServiceLifecycle = {}
+   markAccountSignedOut(accountId: string, signedOutAt: number): Promise<void> {
+-    return this.serializeMutation(async () => {
+-      const next = markManagedAccountSignedOut(
+-        this.store.getSettings().codexManagedAccounts,
+-        accountId,
+-        signedOutAt
+-      )
+-      if (next) {
+-        this.store.updateSettings({ codexManagedAccounts: next })
+-      }
+-    })
++    return this.serializeMutation(() => this.selection.markAccountSignedOut(accountId, signedOutAt))
+   }
+ 
+   consumeRateLimitResetCredit(
 diff --git a/src/main/codex/structured/items/codex-viewed-image-snapshot.test.ts b/src/main/codex/structured/items/codex-viewed-image-snapshot.test.ts
 index 2157e67f59f..6173808ee71 100644
 --- a/src/main/codex/structured/items/codex-viewed-image-snapshot.test.ts
@@ -11120,6 +11649,59 @@ index 06784c10b95..ffb5751d58a 100644
    await journal.appendItem(
      { provider: 'codex', threadId: THREAD, turnId, ordinal: 0 },
      {
+diff --git a/src/main/native-chat/conversation-files/native-chat-temporary-compact-archive.test.ts b/src/main/native-chat/conversation-files/native-chat-temporary-compact-archive.test.ts
+index 32bdf7a6510..0106d3877ea 100644
+--- a/src/main/native-chat/conversation-files/native-chat-temporary-compact-archive.test.ts
++++ b/src/main/native-chat/conversation-files/native-chat-temporary-compact-archive.test.ts
+@@ -14,6 +14,7 @@ import { runTemporaryStorageGit } from './native-chat-temporary-git-output-proof
+ import { maintainTemporaryRecoveryArchives } from './native-chat-temporary-archive-maintenance'
+ 
+ // Packing, independent recovery and expiration exercise real Git and persistent files.
++// ast-grep-ignore: test-timeout-needs-reason -- Real Git packing and independent restores run on slow CI filesystems.
+ it('keeps only unpublished work and private files, requires published prerequisites, and expires recovery without touching a restored copy', async () => {
+   const directory = await mkdtemp(join(tmpdir(), 'orca-compact-recovery-'))
+   try {
+@@ -214,7 +215,7 @@ it('keeps only unpublished work and private files, requires published prerequisi
+     const expired = await reclaimChatTemporaryBudget(directory, {
+       ...options,
+       archivesOnly: true,
+-      archiveNow: Date.now() + 31 * 24 * 60 * 60_000
++      archiveNow: Date.UTC(2100, 0, 1)
+     })
+     expect(expired.archiveMaintenance.expired).toBe(1)
+     await expect(readFile(newerRecord)).rejects.toMatchObject({ code: 'ENOENT' })
+@@ -224,6 +225,7 @@ it('keeps only unpublished work and private files, requires published prerequisi
+   }
+ }, 120_000)
+ 
++// ast-grep-ignore: test-timeout-needs-reason -- Real Git bundles and repeated archive migration use slow CI filesystems.
+ it('finishes a verified archive migration after its selection budget ends', async () => {
+   const directory = await mkdtemp(join(tmpdir(), 'orca-migration-yield-'))
+   try {
+diff --git a/src/main/native-chat/conversation-files/native-chat-temporary-conflict-recovery.test.ts b/src/main/native-chat/conversation-files/native-chat-temporary-conflict-recovery.test.ts
+index ea6116048f4..6eed14ad518 100644
+--- a/src/main/native-chat/conversation-files/native-chat-temporary-conflict-recovery.test.ts
++++ b/src/main/native-chat/conversation-files/native-chat-temporary-conflict-recovery.test.ts
+@@ -8,6 +8,7 @@ import { restoreTemporaryCheckoutArchive } from './native-chat-temporary-checkou
+ import { prepareChatTemporaryFolder } from './native-chat-temporary-folder'
+ import { runTemporaryStorageGit } from './native-chat-temporary-git-output-proof'
+ 
++// ast-grep-ignore: test-timeout-needs-reason -- Real Git packing and independent restores run on slow CI filesystems.
+ it('restores every unmerged index stage and working bytes independently, including file/directory conflicts', async () => {
+   const directory = await mkdtemp(join(tmpdir(), 'orca-conflict-recovery-'))
+   try {
+diff --git a/src/main/native-chat/conversation-files/native-chat-temporary-index-recovery.test.ts b/src/main/native-chat/conversation-files/native-chat-temporary-index-recovery.test.ts
+index 7a4b2ad33ba..356c0f13f18 100644
+--- a/src/main/native-chat/conversation-files/native-chat-temporary-index-recovery.test.ts
++++ b/src/main/native-chat/conversation-files/native-chat-temporary-index-recovery.test.ts
+@@ -8,6 +8,7 @@ import { restoreTemporaryCheckoutArchive } from './native-chat-temporary-checkou
+ import { prepareChatTemporaryFolder } from './native-chat-temporary-folder'
+ import { runTemporaryStorageGit } from './native-chat-temporary-git-output-proof'
+ 
++// ast-grep-ignore: test-timeout-needs-reason -- Real Git packing and independent restores run on slow CI filesystems.
+ it('reconstructs exact index trees and matching blobs privately, retaining mismatched bytes', async () => {
+   const directory = await mkdtemp(join(tmpdir(), 'orca-index-tree-recovery-'))
+   try {
 diff --git a/src/main/orcad/account-launch/orcad-host-account-launch-env-store.test.ts b/src/main/orcad/account-launch/orcad-host-account-launch-env-store.test.ts
 new file mode 100644
 index 00000000000..f23979d8724
@@ -11596,6 +12178,152 @@ index c8636ae7729..2f7c73f59f0 100644
    const program = await resolveAntigravityHostProgram(command, {
      platform,
      env,
+diff --git a/src/main/rate-limits/providers/codex/codex-app-server-probe.ts b/src/main/rate-limits/providers/codex/codex-app-server-probe.ts
+new file mode 100644
+index 00000000000..aa1f8af24ee
+--- /dev/null
++++ b/src/main/rate-limits/providers/codex/codex-app-server-probe.ts
+@@ -0,0 +1,89 @@
++import type { NetworkProxySettings } from '../../../../shared/network/network-proxy'
++import { buildConfiguredProxyEnv } from '../../../../shared/network/network-proxy'
++
++import { CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS } from '../../../codex-cli/codex-read-only-app-server-args'
++import { resolveCodexCommandAsync } from '../../../codex-cli/command'
++// Import the pure helper directly so CLI-command mocks do not replace it.
++// Import the pure helper directly so CLI-command mocks do not replace it.
++import { withCliRuntimeOnPath } from '../../../../shared/shell/command-resolution/node-cli-command-resolution'
++
++import { terminateCodexProbeChild } from '../../../codex-cli/codex-probe-termination'
++
++import { recoverHiddenProbeCwdBounded, resolveHiddenProbeCwd } from '../../../lib/hidden-probe-cwd'
++import { spawnProcessOnWorkerThread } from '../../../worker-thread-child-process/worker-thread-child-process'
++import { resolveWslInteropSpawnCwd } from '../../../wsl/execution/wsl-interop-spawn-directory'
++import { isManagedHostCodexHome } from './codex-rpc-proxy-env'
++
++import type { CodexRpcRateLimitChild } from './codex-rpc-rate-limit-probe'
++import { buildWslCodexCommand, processEnvWithoutCodexHome } from './codex-app-server-spawn'
++
++const RPC_INIT_TIMEOUT_MS = 30_000
++const WSL_RPC_INIT_TIMEOUT_MS = 40_000
++const WSL_RPC_TIMEOUT_MS = 25_000
++export async function runCodexAppServerProbe<T>(
++  options: {
++    codexHomePath?: string | null
++    networkProxySettings?: NetworkProxySettings
++    envOverride?: NodeJS.ProcessEnv
++    signal?: AbortSignal
++    rpcTimeoutMs: number
++  },
++  run: (ctx: {
++    child: CodexRpcRateLimitChild
++    codexCommand: string
++    initTimeoutMs: number
++    rpcTimeoutMs: number
++    onSpawnError: (error: Error) => void
++    terminate: () => Promise<void>
++  }) => Promise<T>
++): Promise<T> {
++  const codexHomePath = options.codexHomePath
++  // Managed/mirror homes own auth.json; force file store so macOS system Keychain never shadows them (#59150).
++  const codexArgs = isManagedHostCodexHome(codexHomePath)
++    ? ['-c', 'cli_auth_credentials_store=file', ...CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS]
++    : [...CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS]
++  const wslCodex = codexHomePath ? buildWslCodexCommand(codexHomePath, codexArgs) : null
++  const codexCommand = wslCodex ? 'codex' : await resolveCodexCommandAsync()
++  const env = withCliRuntimeOnPath(
++    codexCommand,
++    options.envOverride ?? {
++      ...(wslCodex ? processEnvWithoutCodexHome() : process.env),
++      // WSL probes keep the guest's own proxy env; a Windows proxy address may not resolve there.
++      ...(wslCodex ? {} : buildConfiguredProxyEnv(options.networkProxySettings)),
++      ...(codexHomePath && !wslCodex ? { CODEX_HOME: codexHomePath } : {})
++    }
++  )
++  const runOnce = async (cwd: string | undefined) => {
++    let spawnError: Error | null = null
++    const child = spawnProcessOnWorkerThread({
++      program: wslCodex ? wslCodex.command : codexCommand,
++      args: wslCodex ? wslCodex.args : codexArgs,
++      cwd,
++      env
++    })
++    try {
++      const result = await run({
++        child,
++        codexCommand,
++        initTimeoutMs: wslCodex ? WSL_RPC_INIT_TIMEOUT_MS : RPC_INIT_TIMEOUT_MS,
++        rpcTimeoutMs: wslCodex ? WSL_RPC_TIMEOUT_MS : options.rpcTimeoutMs,
++        onSpawnError: (error) => (spawnError ??= error),
++        terminate: () => terminateCodexProbeChild(child)
++      })
++      return { ok: true as const, result, spawnError }
++    } catch (error) {
++      return { ok: false as const, error, spawnError }
++    }
++  }
++  const cwd = wslCodex ? resolveWslInteropSpawnCwd() : resolveHiddenProbeCwd()
++  const first = await runOnce(cwd)
++  const recoveredCwd =
++    !wslCodex && !options.signal?.aborted && first.spawnError
++      ? await recoverHiddenProbeCwdBounded(cwd, first.spawnError, options.signal)
++      : null
++  const final = recoveredCwd !== null ? await runOnce(recoveredCwd) : first
++  if (!final.ok) {
++    throw final.error
++  }
++  return final.result
++}
+diff --git a/src/main/rate-limits/providers/codex/codex-app-server-rpc-types.ts b/src/main/rate-limits/providers/codex/codex-app-server-rpc-types.ts
+new file mode 100644
+index 00000000000..a07206b29fc
+--- /dev/null
++++ b/src/main/rate-limits/providers/codex/codex-app-server-rpc-types.ts
+@@ -0,0 +1,45 @@
++export type RpcResponse = {
++  id: number
++  result?: unknown
++  error?: { code: number; message: string }
++}
++export type RpcDataStream = {
++  on(event: 'data', listener: (chunk: Buffer) => void): unknown
++  off(event: 'data', listener: (chunk: Buffer) => void): unknown
++}
++export type RpcInputStream = {
++  write(data: string): unknown
++  on(event: 'error', listener: (error: Error) => void): unknown
++  off(event: 'error', listener: (error: Error) => void): unknown
++}
++export type CodexRpcCloseListener = (code: number | null, signal: NodeJS.Signals | null) => void
++
++export type CodexRpcRateLimitChild = {
++  stdin: RpcInputStream
++  stdout: RpcDataStream
++  stderr: RpcDataStream
++  on(event: 'error', listener: (error: Error) => void): unknown
++  on(event: 'close', listener: CodexRpcCloseListener): unknown
++  once(event: 'close', listener: CodexRpcCloseListener): unknown
++  off(event: 'error', listener: (error: Error) => void): unknown
++  off(event: 'close', listener: CodexRpcCloseListener): unknown
++}
++
++export type CodexAppServerBaseOptions = {
++  child: CodexRpcRateLimitChild
++  codexCommand: string
++  initTimeoutMs: number
++  rpcTimeoutMs: number
++  signal?: AbortSignal
++  onSpawnError?: (error: Error) => void
++  terminate: () => Promise<void>
++  beforeDispatch?: () => void
++}
++
++export type CodexAppServerRpcResult =
++  | { kind: 'ok'; result: unknown }
++  | { kind: 'rpc-error'; code: number; message: string; stderr: string }
++  | { kind: 'spawn-error'; error: Error; stderr: string }
++  | { kind: 'exit'; code: number | null; signal: NodeJS.Signals | null; stderr: string }
++  | { kind: 'timeout'; stderr: string }
++  | { kind: 'aborted' }
 diff --git a/src/main/rate-limits/providers/codex/codex-app-server-spawn.ts b/src/main/rate-limits/providers/codex/codex-app-server-spawn.ts
 index f050fa5f97e..aa2e0b85e56 100644
 --- a/src/main/rate-limits/providers/codex/codex-app-server-spawn.ts
@@ -11734,10 +12462,136 @@ index 51e876b7974..0c340917d70 100644
    expect(send).not.toHaveBeenCalled()
  })
 diff --git a/src/main/rate-limits/providers/codex/codex-fetcher.ts b/src/main/rate-limits/providers/codex/codex-fetcher.ts
-index 53d6ea0ee23..a5671c0f4e0 100644
+index 53d6ea0ee23..cdfdd097cad 100644
 --- a/src/main/rate-limits/providers/codex/codex-fetcher.ts
 +++ b/src/main/rate-limits/providers/codex/codex-fetcher.ts
-@@ -200,7 +200,12 @@ export async function consumeCodexRateLimitResetCredit(options: {
+@@ -1,28 +1,25 @@
++import { runCodexAppServerProbe } from './codex-app-server-probe'
+ import type {
+   CodexRateLimitResetOutcome,
+   ProviderRateLimits
+ } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+ import type { NetworkProxySettings } from '../../../../shared/network/network-proxy'
+-import { buildConfiguredProxyEnv } from '../../../../shared/network/network-proxy'
++
+ import { withUsageReadingAccount } from '../usage-reading-account'
+ import { isCodexAuthError } from '../../../../shared/agent-accounts/codex/codex-auth-errors'
+ import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
+-import { CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS } from '../../../codex-cli/codex-read-only-app-server-args'
+-import { resolveCodexCommandAsync } from '../../../codex-cli/command'
++
+ // Import the pure helper directly so CLI-command mocks do not replace it.
+-import { withCliRuntimeOnPath } from '../../../../shared/shell/command-resolution/node-cli-command-resolution'
++
+ import {
+   resolveCodexHomeProcessLockKey,
+   withCodexHomeProcessLock
+ } from '../../../codex-cli/codex-home-process-lock'
+-import { terminateCodexProbeChild } from '../../../codex-cli/codex-probe-termination'
++
+ import { readCodexStateDbBackfillPendingStateOffMain } from '../../../codex/history/index/codex-state-db-off-main'
+-import { recoverHiddenProbeCwdBounded, resolveHiddenProbeCwd } from '../../../lib/hidden-probe-cwd'
+-import { spawnProcessOnWorkerThread } from '../../../worker-thread-child-process/worker-thread-child-process'
+-import { resolveWslInteropSpawnCwd } from '../../../wsl/execution/wsl-interop-spawn-directory'
++
+ import {
+   codexAuthPresenceFailureMessage,
+-  isManagedHostCodexHome,
+   resolveManagedCodexAuthFallback,
+   runCodexProbeWithProxyPlan
+ } from './codex-rpc-proxy-env'
+@@ -34,11 +31,9 @@ import { consumeCodexRateLimitResetCreditFromBackend } from './codex-reset-credi
+ import {
+   CodexRpcMethodUnsupportedError,
+   consumeCodexResetCreditViaRpc,
+-  readCodexRateLimitsViaRpc,
+-  type CodexRpcRateLimitChild
++  readCodexRateLimitsViaRpc
+ } from './codex-rpc-rate-limit-probe'
+ import {
+-  buildWslCodexCommand,
+   fetchBackendUsage,
+   processEnvWithoutCodexHome,
+   readCodexUsageDuringStateDbBackfill,
+@@ -50,77 +45,6 @@ import { readUnselectedSystemDefaultCodexUsage } from './codex-usage-routing'
+ 
+ const RPC_TIMEOUT_MS = 10_000
+ const REDEEM_RPC_TIMEOUT_MS = 20_000
+-const WSL_RPC_TIMEOUT_MS = 25_000
+-const RPC_INIT_TIMEOUT_MS = 30_000
+-const WSL_RPC_INIT_TIMEOUT_MS = 40_000
+-
+-async function runCodexAppServerProbe<T>(
+-  options: {
+-    codexHomePath?: string | null
+-    networkProxySettings?: NetworkProxySettings
+-    envOverride?: NodeJS.ProcessEnv
+-    signal?: AbortSignal
+-    rpcTimeoutMs: number
+-  },
+-  run: (ctx: {
+-    child: CodexRpcRateLimitChild
+-    codexCommand: string
+-    initTimeoutMs: number
+-    rpcTimeoutMs: number
+-    onSpawnError: (error: Error) => void
+-    terminate: () => Promise<void>
+-  }) => Promise<T>
+-): Promise<T> {
+-  const codexHomePath = options.codexHomePath
+-  // Managed/mirror homes own auth.json; force file store so macOS system Keychain never shadows them (#59150).
+-  const codexArgs = isManagedHostCodexHome(codexHomePath)
+-    ? ['-c', 'cli_auth_credentials_store=file', ...CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS]
+-    : [...CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS]
+-  const wslCodex = codexHomePath ? buildWslCodexCommand(codexHomePath, codexArgs) : null
+-  const codexCommand = wslCodex ? 'codex' : await resolveCodexCommandAsync()
+-  const env = withCliRuntimeOnPath(
+-    codexCommand,
+-    options.envOverride ?? {
+-      ...(wslCodex ? processEnvWithoutCodexHome() : process.env),
+-      // WSL probes keep the guest's own proxy env; a Windows proxy address may not resolve there.
+-      ...(wslCodex ? {} : buildConfiguredProxyEnv(options.networkProxySettings)),
+-      ...(codexHomePath && !wslCodex ? { CODEX_HOME: codexHomePath } : {})
+-    }
+-  )
+-  const runOnce = async (cwd: string | undefined) => {
+-    let spawnError: Error | null = null
+-    const child = spawnProcessOnWorkerThread({
+-      program: wslCodex ? wslCodex.command : codexCommand,
+-      args: wslCodex ? wslCodex.args : codexArgs,
+-      cwd,
+-      env
+-    })
+-    try {
+-      const result = await run({
+-        child,
+-        codexCommand,
+-        initTimeoutMs: wslCodex ? WSL_RPC_INIT_TIMEOUT_MS : RPC_INIT_TIMEOUT_MS,
+-        rpcTimeoutMs: wslCodex ? WSL_RPC_TIMEOUT_MS : options.rpcTimeoutMs,
+-        onSpawnError: (error) => (spawnError ??= error),
+-        terminate: () => terminateCodexProbeChild(child)
+-      })
+-      return { ok: true as const, result, spawnError }
+-    } catch (error) {
+-      return { ok: false as const, error, spawnError }
+-    }
+-  }
+-  const cwd = wslCodex ? resolveWslInteropSpawnCwd() : resolveHiddenProbeCwd()
+-  const first = await runOnce(cwd)
+-  const recoveredCwd =
+-    !wslCodex && !options.signal?.aborted && first.spawnError
+-      ? await recoverHiddenProbeCwdBounded(cwd, first.spawnError, options.signal)
+-      : null
+-  const final = recoveredCwd !== null ? await runOnce(recoveredCwd) : first
+-  if (!final.ok) {
+-    throw final.error
+-  }
+-  return final.result
+-}
+ 
+ async function fetchViaRpc(
+   options?: CodexRateLimitFetchOptions,
+@@ -200,7 +124,12 @@ export async function consumeCodexRateLimitResetCredit(options: {
              networkProxySettings: options.networkProxySettings,
              rpcTimeoutMs: REDEEM_RPC_TIMEOUT_MS
            },
@@ -11751,6 +12605,97 @@ index 53d6ea0ee23..a5671c0f4e0 100644
          )
        }
      )
+diff --git a/src/main/rate-limits/providers/codex/codex-rpc-rate-limit-probe.ts b/src/main/rate-limits/providers/codex/codex-rpc-rate-limit-probe.ts
+index 44b592b6c23..2652b00351b 100644
+--- a/src/main/rate-limits/providers/codex/codex-rpc-rate-limit-probe.ts
++++ b/src/main/rate-limits/providers/codex/codex-rpc-rate-limit-probe.ts
+@@ -1,3 +1,9 @@
++import type {
++  RpcResponse,
++  CodexAppServerBaseOptions,
++  CodexAppServerRpcResult
++} from './codex-app-server-rpc-types'
++export type { CodexRpcRateLimitChild } from './codex-app-server-rpc-types'
+ import type {
+   CodexRateLimitResetOutcome,
+   ProviderRateLimits
+@@ -23,48 +29,6 @@ const JSON_RPC_METHOD_NOT_FOUND = -32601
+ /** Older Codex CLIs without `account/rateLimitResetCredit/consume` return -32601; callers fall back to HTTP. */
+ export class CodexRpcMethodUnsupportedError extends Error {}
+ 
+-type RpcResponse = { id: number; result?: unknown; error?: { code: number; message: string } }
+-type RpcDataStream = {
+-  on(event: 'data', listener: (chunk: Buffer) => void): unknown
+-  off(event: 'data', listener: (chunk: Buffer) => void): unknown
+-}
+-type RpcInputStream = {
+-  write(data: string): unknown
+-  on(event: 'error', listener: (error: Error) => void): unknown
+-  off(event: 'error', listener: (error: Error) => void): unknown
+-}
+-type CodexRpcCloseListener = (code: number | null, signal: NodeJS.Signals | null) => void
+-
+-export type CodexRpcRateLimitChild = {
+-  stdin: RpcInputStream
+-  stdout: RpcDataStream
+-  stderr: RpcDataStream
+-  on(event: 'error', listener: (error: Error) => void): unknown
+-  on(event: 'close', listener: CodexRpcCloseListener): unknown
+-  once(event: 'close', listener: CodexRpcCloseListener): unknown
+-  off(event: 'error', listener: (error: Error) => void): unknown
+-  off(event: 'close', listener: CodexRpcCloseListener): unknown
+-}
+-
+-type CodexAppServerBaseOptions = {
+-  child: CodexRpcRateLimitChild
+-  codexCommand: string
+-  initTimeoutMs: number
+-  rpcTimeoutMs: number
+-  signal?: AbortSignal
+-  onSpawnError?: (error: Error) => void
+-  terminate: () => Promise<void>
+-  beforeDispatch?: () => void
+-}
+-
+-type CodexAppServerRpcResult =
+-  | { kind: 'ok'; result: unknown }
+-  | { kind: 'rpc-error'; code: number; message: string; stderr: string }
+-  | { kind: 'spawn-error'; error: Error; stderr: string }
+-  | { kind: 'exit'; code: number | null; signal: NodeJS.Signals | null; stderr: string }
+-  | { kind: 'timeout'; stderr: string }
+-  | { kind: 'aborted' }
+-
+ function runCodexAppServerRequest(
+   options: CodexAppServerBaseOptions & { method: string; params?: unknown }
+ ): Promise<CodexAppServerRpcResult> {
+diff --git a/src/main/rate-limits/service/codex-auto-reset-schedule.ts b/src/main/rate-limits/service/codex-auto-reset-schedule.ts
+new file mode 100644
+index 00000000000..2fd7c0a4015
+--- /dev/null
++++ b/src/main/rate-limits/service/codex-auto-reset-schedule.ts
+@@ -0,0 +1,22 @@
++import { MIN_REFETCH_MS } from './service-types'
++export class CodexAutoResetSchedule {
++  private nextAt = Infinity
++  private lastAt = 0
++  private poller: (() => Promise<void>) | null = null
++  set(poller: (() => Promise<void>) | null): boolean {
++    if (this.poller === poller) {
++      return false
++    }
++    this.poller = poller
++    this.nextAt = poller ? Date.now() : Infinity
++    return true
++  }
++  dueAt(now: number): number | null {
++    return this.poller ? (now < this.lastAt ? now : this.nextAt) : null
++  }
++  async run(): Promise<void> {
++    this.lastAt = Date.now()
++    this.nextAt = this.lastAt + MIN_REFETCH_MS
++    await this.poller?.()
++  }
++}
 diff --git a/src/main/rate-limits/service/rate-limit-service.ts b/src/main/rate-limits/service/rate-limit-service.ts
 index 6c10f9af7f8..f86888b0b7a 100644
 --- a/src/main/rate-limits/service/rate-limit-service.ts
@@ -11852,33 +12797,14 @@ index 672e1ca509c..85262624fc2 100644
 +  }
  }
 diff --git a/src/main/rate-limits/service/service-fetch-queue.ts b/src/main/rate-limits/service/service-fetch-queue.ts
-index 669f2c5c478..24296e0295d 100644
+index 669f2c5c478..a5520cec571 100644
 --- a/src/main/rate-limits/service/service-fetch-queue.ts
 +++ b/src/main/rate-limits/service/service-fetch-queue.ts
-@@ -313,4 +313,24 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplici
+@@ -313,4 +313,5 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplici
      }
      return null
    }
-+  protected shouldRefreshAntigravityNow(now: number): boolean {
-+    if (!this.isProviderActiveForPolling('antigravity')) {
-+      return false
-+    }
-+    const limits = this.state.antigravity
-+    if (!limits || limits.status === 'idle' || limits.status === 'fetching') {
-+      return true
-+    }
-+    if (limits.status === 'ok' || limits.status === 'unavailable') {
-+      if (this.shouldSkipAutomatedFetch('antigravity', limits)) {
-+        return false
-+      }
-+      const checkedAt = this.providerCheckedAt('antigravity', limits)
-+      return checkedAt === null || now < checkedAt || now - checkedAt >= MIN_REFETCH_MS
-+    }
-+    if (limits.status === 'error') {
-+      return !this.isRetryAfterActive(limits) && this.failureRetryDue('antigravity', now)
-+    }
-+    return false
-+  }
++  protected abstract shouldRefreshAntigravityNow(now: number): boolean
  }
 diff --git a/src/main/rate-limits/service/service-inactive-accounts.ts b/src/main/rate-limits/service/service-inactive-accounts.ts
 index 79e3dbcd1d7..ad71082872b 100644
@@ -11904,26 +12830,216 @@ index 79e3dbcd1d7..ad71082872b 100644
    protected abstract claudeReadsByHome(): Map<string, Promise<ProviderRateLimits>>
  
    async fetchInactiveClaudeAccountsOnOpen(nativeChatPreview = false, force = false): Promise<void> {
+diff --git a/src/main/rate-limits/service/service-poll-scheduler.ts b/src/main/rate-limits/service/service-poll-scheduler.ts
+index b879b26c57e..1e7aff118c7 100644
+--- a/src/main/rate-limits/service/service-poll-scheduler.ts
++++ b/src/main/rate-limits/service/service-poll-scheduler.ts
+@@ -1,3 +1,4 @@
++export { UsagePollScheduler } from './usage-poll-scheduler'
+ import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+ import {
+   ACTIVE_FAILURE_REFETCH_MS,
+@@ -189,113 +190,6 @@ export function computeNextFailureRetryAt(args: {
+   return earliest
+ }
+ 
+-/** Arms a single demand-driven timeout only while usage is watched, disarming completely when idle. */
+-export class UsagePollScheduler {
+-  private timer: ReturnType<typeof setTimeout> | null = null
+-  private timerTargetAt: number | null = null
+-  private started = false
+-  private tickInFlight = false
+-  private wasWatched = false
+-  private lastRegularPollAt = 0
+-
+-  start(): void {
+-    this.started = true
+-  }
+-
+-  stop(): void {
+-    this.started = false
+-    this.tickInFlight = false
+-    this.wasWatched = false
+-    this.clear()
+-  }
+-
+-  markRegularPoll(now: number): void {
+-    this.lastRegularPollAt = now
+-  }
+-
+-  clear(): void {
+-    if (this.timer) {
+-      clearTimeout(this.timer)
+-      this.timer = null
+-      this.timerTargetAt = null
+-    }
+-  }
+-
+-  sync(args: {
+-    isStopped: () => boolean
+-    isWatched: () => boolean
+-    pollInterval: number
+-    nextFailureRetryAt: (now: number) => number | null
+-    onRegularPoll: () => Promise<void>
+-    onFailureRetry: () => Promise<void>
+-    nextBackgroundTaskAt?: (now: number) => number | null
+-    onBackgroundTask?: () => Promise<void>
+-    resync: () => void
+-  }): void {
+-    const now = Date.now()
+-    const watched = args.isWatched()
+-    const backgroundAt = args.nextBackgroundTaskAt?.(now) ?? null
+-    if (!this.started || args.isStopped() || (!watched && backgroundAt === null)) {
+-      this.wasWatched = false
+-      this.clear()
+-      return
+-    }
+-    if (this.tickInFlight) {
+-      return
+-    }
+-    const rearmedFromUnwatched = watched && !this.wasWatched
+-    this.wasWatched = watched
+-    if (
+-      rearmedFromUnwatched &&
+-      (this.lastRegularPollAt === 0 ||
+-        now < this.lastRegularPollAt ||
+-        now - this.lastRegularPollAt >= args.pollInterval)
+-    ) {
+-      this.lastRegularPollAt = now
+-    }
+-    const regularDueAt = watched ? this.lastRegularPollAt + args.pollInterval : Infinity
+-    const failureRetryAt = watched ? args.nextFailureRetryAt(now) : null
+-    const targetAt = Math.min(regularDueAt, failureRetryAt ?? Infinity, backgroundAt ?? Infinity)
+-    if (!Number.isFinite(targetAt)) {
+-      this.clear()
+-      return
+-    }
+-    if (this.timer && this.timerTargetAt === targetAt) {
+-      return
+-    }
+-    this.clear()
+-    this.timerTargetAt = targetAt
+-    this.timer = setTimeout(
+-      () => {
+-        this.timer = null
+-        this.timerTargetAt = null
+-        if (!this.started || args.isStopped()) {
+-          return
+-        }
+-        const fireNow = Date.now()
+-        const fireWatched = args.isWatched()
+-        const fireBackgroundAt = args.nextBackgroundTaskAt?.(fireNow) ?? null
+-        this.tickInFlight = true
+-        const run =
+-          fireWatched && fireNow >= regularDueAt
+-            ? ((this.lastRegularPollAt = fireNow), args.onRegularPoll())
+-            : fireBackgroundAt !== null && fireNow >= fireBackgroundAt
+-              ? (args.onBackgroundTask?.() ?? Promise.resolve())
+-              : fireWatched
+-                ? args.onFailureRetry()
+-                : Promise.resolve()
+-        void run
+-          .catch(() => {})
+-          .finally(() => {
+-            this.tickInFlight = false
+-            args.resync()
+-          })
+-      },
+-      Math.max(0, targetAt - now)
+-    )
+-  }
+-}
+-
+ export function shouldRefreshAntigravityReading(args: {
+   active: boolean
+   limits: ProviderRateLimits | null
 diff --git a/src/main/rate-limits/service/service-polling.ts b/src/main/rate-limits/service/service-polling.ts
-index 770fa6a72bf..7381a57ce55 100644
+index 770fa6a72bf..27e02a9e6d1 100644
 --- a/src/main/rate-limits/service/service-polling.ts
 +++ b/src/main/rate-limits/service/service-polling.ts
-@@ -67,9 +67,12 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
+@@ -1,9 +1,9 @@
++import { CodexAutoResetSchedule } from './codex-auto-reset-schedule'
+ import { RateLimitServiceFetchQueue } from './service-fetch-queue'
+ import {
+   collectActiveProviderStates,
+   computeNextFailureRetryAt,
+   dueScheduledFailureRetryProviders,
+-  failureRetryThrottleMs,
+   planActiveWindowRefresh,
+   shouldRefreshAntigravityReading
+ } from './service-poll-scheduler'
+@@ -15,26 +15,18 @@ import {
+ import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
+ import {
+   DEFERRED_STARTUP_ACTIVE_REFRESH_MS,
+-  MIN_REFETCH_MS,
+   normalizePollingInterval,
+   type ActiveProviderState,
+   type ActiveRateLimitProvider,
+   type ActiveWindowRefreshPlan
+ } from './service-types'
+-import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+ 
+ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue {
+-  private nextCodexAutoResetAt = Infinity
+-  private lastCodexAutoResetAt = 0
+-  private codexAutoResetPoller: (() => Promise<void>) | null = null
+-
++  private readonly codexAutoReset = new CodexAutoResetSchedule()
+   setCodexAutoResetPoller(poller: (() => Promise<void>) | null): void {
+-    if (this.codexAutoResetPoller === poller) {
+-      return
++    if (this.codexAutoReset.set(poller)) {
++      this.syncPollTimer()
+     }
+-    this.codexAutoResetPoller = poller
+-    this.nextCodexAutoResetAt = poller ? Date.now() : Infinity
+-    this.syncPollTimer()
+   }
+ 
+   setPollingInterval(ms: number): void {
+@@ -67,14 +59,8 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
            streaks: this.activeFailureStreakByProvider,
            lastRetryAt: this.lastActiveFailureRetryAtByProvider
          }),
 -      nextBackgroundTaskAt: (now) => this.codexAutoResetPoller
 -        ? now < this.lastCodexAutoResetAt ? now : this.nextCodexAutoResetAt
 -        : null,
-+      nextBackgroundTaskAt: (now) =>
-+        this.codexAutoResetPoller
-+          ? now < this.lastCodexAutoResetAt
-+            ? now
-+            : this.nextCodexAutoResetAt
-+          : null,
-       onBackgroundTask: async () => {
-         this.lastCodexAutoResetAt = Date.now()
-         this.nextCodexAutoResetAt = this.lastCodexAutoResetAt + MIN_REFETCH_MS
+-      onBackgroundTask: async () => {
+-        this.lastCodexAutoResetAt = Date.now()
+-        this.nextCodexAutoResetAt = this.lastCodexAutoResetAt + MIN_REFETCH_MS
+-        await this.codexAutoResetPoller?.()
+-      },
++      nextBackgroundTaskAt: (now) => this.codexAutoReset.dueAt(now),
++      onBackgroundTask: () => this.codexAutoReset.run(),
+       onRegularPoll: () => this.fetchAll(),
+       onFailureRetry: () => this.runScheduledFailureRetries(),
+       resync: () => this.syncPollTimer()
+@@ -116,24 +102,6 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
+     )
+   }
+ 
+-  /** When a provider's reading was last checked; Claude counts its last completed check. */
+-  protected providerCheckedAt(
+-    provider: ActiveRateLimitProvider,
+-    limits: ProviderRateLimits
+-  ): number | null {
+-    return provider === 'claude' ? this.lastClaudeCheckCompletedAt : limits.updatedAt
+-  }
+-
+-  /** Whether a failing provider's backoff allows another automatic read now. */
+-  protected failureRetryDue(provider: ActiveRateLimitProvider, now: number): boolean {
+-    const throttleMs = failureRetryThrottleMs(
+-      provider,
+-      this.activeFailureStreakByProvider[provider]
+-    )
+-    const elapsed = now - this.lastActiveFailureRetryAtByProvider[provider]
+-    return elapsed < 0 || elapsed >= throttleMs
+-  }
+-
+   protected getActiveWindowRefreshPlan(now: number): ActiveWindowRefreshPlan {
+     return planActiveWindowRefresh({
+       now,
 diff --git a/src/main/rate-limits/service/service-target-usage-read.ts b/src/main/rate-limits/service/service-target-usage-read.ts
 index d23ea324d07..1b3aca03626 100644
 --- a/src/main/rate-limits/service/service-target-usage-read.ts
@@ -12105,6 +13221,118 @@ index d23ea324d07..1b3aca03626 100644
    return {
      provider,
      session: null,
+diff --git a/src/main/rate-limits/service/usage-poll-scheduler.ts b/src/main/rate-limits/service/usage-poll-scheduler.ts
+new file mode 100644
+index 00000000000..7e06b8734af
+--- /dev/null
++++ b/src/main/rate-limits/service/usage-poll-scheduler.ts
+@@ -0,0 +1,106 @@
++/** Arms a single demand-driven timeout only while usage is watched, disarming completely when idle. */
++export class UsagePollScheduler {
++  private timer: ReturnType<typeof setTimeout> | null = null
++  private timerTargetAt: number | null = null
++  private started = false
++  private tickInFlight = false
++  private wasWatched = false
++  private lastRegularPollAt = 0
++
++  start(): void {
++    this.started = true
++  }
++
++  stop(): void {
++    this.started = false
++    this.tickInFlight = false
++    this.wasWatched = false
++    this.clear()
++  }
++
++  markRegularPoll(now: number): void {
++    this.lastRegularPollAt = now
++  }
++
++  clear(): void {
++    if (this.timer) {
++      clearTimeout(this.timer)
++      this.timer = null
++      this.timerTargetAt = null
++    }
++  }
++
++  sync(args: {
++    isStopped: () => boolean
++    isWatched: () => boolean
++    pollInterval: number
++    nextFailureRetryAt: (now: number) => number | null
++    onRegularPoll: () => Promise<void>
++    onFailureRetry: () => Promise<void>
++    nextBackgroundTaskAt?: (now: number) => number | null
++    onBackgroundTask?: () => Promise<void>
++    resync: () => void
++  }): void {
++    const now = Date.now()
++    const watched = args.isWatched()
++    const backgroundAt = args.nextBackgroundTaskAt?.(now) ?? null
++    if (!this.started || args.isStopped() || (!watched && backgroundAt === null)) {
++      this.wasWatched = false
++      this.clear()
++      return
++    }
++    if (this.tickInFlight) {
++      return
++    }
++    const rearmedFromUnwatched = watched && !this.wasWatched
++    this.wasWatched = watched
++    if (
++      rearmedFromUnwatched &&
++      (this.lastRegularPollAt === 0 ||
++        now < this.lastRegularPollAt ||
++        now - this.lastRegularPollAt >= args.pollInterval)
++    ) {
++      this.lastRegularPollAt = now
++    }
++    const regularDueAt = watched ? this.lastRegularPollAt + args.pollInterval : Infinity
++    const failureRetryAt = watched ? args.nextFailureRetryAt(now) : null
++    const targetAt = Math.min(regularDueAt, failureRetryAt ?? Infinity, backgroundAt ?? Infinity)
++    if (!Number.isFinite(targetAt)) {
++      this.clear()
++      return
++    }
++    if (this.timer && this.timerTargetAt === targetAt) {
++      return
++    }
++    this.clear()
++    this.timerTargetAt = targetAt
++    this.timer = setTimeout(
++      () => {
++        this.timer = null
++        this.timerTargetAt = null
++        if (!this.started || args.isStopped()) {
++          return
++        }
++        const fireNow = Date.now()
++        const fireWatched = args.isWatched()
++        const fireBackgroundAt = args.nextBackgroundTaskAt?.(fireNow) ?? null
++        this.tickInFlight = true
++        const run =
++          fireWatched && fireNow >= regularDueAt
++            ? ((this.lastRegularPollAt = fireNow), args.onRegularPoll())
++            : fireBackgroundAt !== null && fireNow >= fireBackgroundAt
++              ? (args.onBackgroundTask?.() ?? Promise.resolve())
++              : fireWatched
++                ? args.onFailureRetry()
++                : Promise.resolve()
++        void run
++          .catch(() => {})
++          .finally(() => {
++            this.tickInFlight = false
++            args.resync()
++          })
++      },
++      Math.max(0, targetAt - now)
++    )
++  }
++}
 diff --git a/src/main/runtime/agent-session/environment/host-account-launch-env-state.ts b/src/main/runtime/agent-session/environment/host-account-launch-env-state.ts
 index 370212121c2..b2a9f60743f 100644
 --- a/src/main/runtime/agent-session/environment/host-account-launch-env-state.ts
@@ -15694,11 +16922,285 @@ index 00000000000..2461ab8bc24
 +    }
 +  }
 +}
+diff --git a/src/main/workspaces/cleanup/workspace-cleanup-bot-auto-cleanup.test-fixture.ts b/src/main/workspaces/cleanup/workspace-cleanup-bot-auto-cleanup.test-fixture.ts
+new file mode 100644
+index 00000000000..6cdd535cf96
+--- /dev/null
++++ b/src/main/workspaces/cleanup/workspace-cleanup-bot-auto-cleanup.test-fixture.ts
+@@ -0,0 +1,221 @@
++import { execFileSync } from 'node:child_process'
++import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { afterEach } from 'vitest'
++
++import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
++import type { Repo } from '../../../shared/repository/repo-types'
++import { getDefaultPersistedState } from '../../../shared/orca-profiles/constants'
++import type { RuntimeWorktreePsSummary } from '../../../shared/worktree/catalog/runtime-worktree-contracts'
++import { composeWorktreeHostIdentity } from '../../../shared/worktree/host-qualified-identity'
++import { canonicalWorktreeIdentity } from '../../../shared/worktree/identity'
++import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
++
++import { WORKSPACE_CLEANUP_RULE_GRACE_MS } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
++import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
++
++import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
++
++export const DAY_MS = 24 * 60 * 60 * 1000
++
++export const NOW = 1_800_000_000_000
++export const OLD_ACTIVITY = NOW - WORKSPACE_CLEANUP_RULE_GRACE_MS - 60_000
++const tempDirs: string[] = []
++export const openDbs: { close: () => void }[] = []
++
++export function makeTempDir(prefix: string): string {
++  const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix)))
++  tempDirs.push(dir)
++  return dir
++}
++
++export function testGitEnv(): NodeJS.ProcessEnv {
++  const env: NodeJS.ProcessEnv = {
++    ...process.env,
++    GIT_AUTHOR_NAME: 'Test',
++    GIT_AUTHOR_EMAIL: 'test@example.com',
++    GIT_COMMITTER_NAME: 'Test',
++    GIT_COMMITTER_EMAIL: 'test@example.com'
++  }
++  delete env.GIT_DIR
++  delete env.GIT_WORK_TREE
++  delete env.GIT_INDEX_FILE
++  delete env.GIT_COMMON_DIR
++  delete env.GIT_OBJECT_DIRECTORY
++  delete env.GIT_ALTERNATE_OBJECT_DIRECTORIES
++  return env
++}
++
++export function git(cwd: string, args: string[]): string {
++  return execFileSync('git', args, {
++    cwd,
++    encoding: 'utf8',
++    env: testGitEnv()
++  }).trim()
++}
++
++export function createRealGitRepoAndWorktree(options?: {
++  branch?: string
++  commitFeature?: boolean
++  pushToRemote?: boolean
++}): { repo: Repo; worktreePath: string; worktreeId: string } {
++  const root = makeTempDir('orca-bot-cleanup-')
++  const remotePath = join(root, 'remote.git')
++  const repoPath = join(root, 'repo')
++  const worktreePath = join(root, 'wt-bot')
++  const branch = options?.branch ?? 'bot/task-1'
++  const env = testGitEnv()
++  execFileSync('git', ['init', '--bare', remotePath], { encoding: 'utf8', env })
++  execFileSync('git', ['init', '-b', 'main', repoPath], { encoding: 'utf8', env })
++  writeFileSync(join(repoPath, 'README.md'), 'init\n')
++  git(repoPath, ['add', 'README.md'])
++  git(repoPath, ['commit', '-m', 'init'])
++  git(repoPath, ['remote', 'add', 'origin', remotePath])
++  git(repoPath, ['push', '-u', 'origin', 'main'])
++  git(repoPath, ['worktree', 'add', '-b', branch, worktreePath, 'main'])
++  if (options?.commitFeature) {
++    writeFileSync(join(worktreePath, 'feature.txt'), 'bot change\n')
++    git(worktreePath, ['add', 'feature.txt'])
++    git(worktreePath, ['commit', '-m', 'bot work'])
++  }
++  if (options?.pushToRemote) {
++    git(worktreePath, ['push', '-u', 'origin', branch])
++  }
++  const repo: Repo = {
++    id: 'repo-1',
++    path: repoPath,
++    displayName: 'app',
++    badgeColor: '#000',
++    addedAt: 0
++  }
++  return { repo, worktreePath, worktreeId: `${repo.id}::${worktreePath}` }
++}
++
++export function makeSummary(args: {
++  worktreeId: string
++  repoId: string
++  path: string
++  branch: string
++}): RuntimeWorktreePsSummary {
++  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture stub provides the subset of fields exercised by this test.
++  return {
++    workspaceKind: 'git',
++    worktreeId: args.worktreeId,
++    repoId: args.repoId,
++    path: args.path,
++    displayName: 'bot-wt',
++    branch: args.branch,
++    isMainWorktree: false,
++    isPinned: false,
++    isActive: false,
++    isArchived: false,
++    createdAt: OLD_ACTIVITY - 60_000,
++    lastActivityAt: OLD_ACTIVITY,
++    unverifiableTerminalCount: 0,
++    agents: []
++  } as unknown as RuntimeWorktreePsSummary
++}
++
++export function makePR(overrides: Partial<PRInfo> = {}): PRInfo {
++  return {
++    number: 42,
++    title: 'Bot PR',
++    state: 'merged',
++    url: 'https://github.com/org/repo/pull/42',
++    checksStatus: 'success',
++    updatedAt: '',
++    mergeable: 'UNKNOWN',
++    ...overrides
++  }
++}
++
++export function seedSettledBotWorker(
++  db: OrchestrationDb,
++  dispatchId: string,
++  worktreeId: string
++): void {
++  db.db.prepare(`INSERT OR IGNORE INTO runs (id, objective) VALUES ('run-1', 'bot work')`).run()
++  db.db
++    .prepare(
++      `INSERT INTO dispatch_contexts (id, run_id, task_id, assignee_handle, status, origin_ref)
++       VALUES (?, 'run-1', ?, ?, 'completed', 'bot-item:item-1')`
++    )
++    .run(dispatchId, `task-${dispatchId}`, `worker:${dispatchId}`)
++  db.db
++    .prepare(
++      `INSERT INTO worker_dispatches (dispatch_id, state, worktree_id, agent_terminal_handle, effects)
++       VALUES (?, 'succeeded', ?, ?, ?)`
++    )
++    .run(
++      dispatchId,
++      worktreeId,
++      `worker:${dispatchId}`,
++      JSON.stringify([{ kind: 'worktree', id: worktreeId, action: 'created_child' }])
++    )
++  const createdAt = new Date(OLD_ACTIVITY - 30_000).toISOString().replace('T', ' ').slice(0, 19)
++  db.db
++    .prepare(
++      `INSERT INTO worker_terminal_resources (
++         id, origin_dispatch_id, owner_dispatch_id, worktree_id, terminal_handle,
++         ownership_state, release_state, created_at
++       ) VALUES (?, ?, ?, ?, ?, 'released', 'released', ?)`
++    )
++    .run(`res-${dispatchId}`, dispatchId, dispatchId, worktreeId, `worker:${dispatchId}`, createdAt)
++}
++
++export function metadataWithRemoteLegacyOwner(repo: Repo, worktreeId: string) {
++  const state = getDefaultPersistedState(repo.path)
++  const remote: WorktreeMeta = {
++    hostId: 'ssh:other-host',
++    instanceId: 'remote-instance',
++    displayName: 'Remote worktree',
++    comment: '',
++    linkedIssue: null,
++    linkedPR: null,
++    linkedLinearIssue: null,
++    isArchived: false,
++    isUnread: false,
++    isPinned: false,
++    sortOrder: 0,
++    lastActivityAt: OLD_ACTIVITY
++  }
++  const local: WorktreeMeta = {
++    ...remote,
++    hostId: LOCAL_EXECUTION_HOST_ID,
++    instanceId: 'local-instance',
++    displayName: 'Local automation worktree',
++    automationProvenance: {
++      kind: 'created-by-automation',
++      automationId: 'local-automation',
++      automationRunId: 'local-run',
++      automationNameSnapshot: 'Local automation',
++      automationRunTitleSnapshot: 'Local per-run worktree',
++      executionTargetType: 'local',
++      executionTargetId: LOCAL_EXECUTION_HOST_ID,
++      projectId: repo.id,
++      repoId: repo.id,
++      createdAt: OLD_ACTIVITY
++    }
++  }
++  const localKey = canonicalWorktreeIdentity({
++    worktreeId,
++    executionHostId: LOCAL_EXECUTION_HOST_ID,
++    instanceId: local.instanceId!
++  })
++  state.worktreeMeta[worktreeId] = remote
++  state.worktreeMetaByIdentity = { [localKey]: local }
++  state.worktreeIdentityAliases = {
++    [composeWorktreeHostIdentity(LOCAL_EXECUTION_HOST_ID, worktreeId)]: [localKey]
++  }
++  return state
++}
++
++afterEach(() => {
++  while (openDbs.length > 0) {
++    openDbs.pop()!.close()
++  }
++  while (tempDirs.length > 0) {
++    rmSync(tempDirs.pop()!, { recursive: true, force: true })
++  }
++})
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-bot-auto-cleanup.test.ts b/src/main/workspaces/cleanup/workspace-cleanup-bot-auto-cleanup.test.ts
-index fc4bd707a16..3ca4a500c70 100644
+index fc4bd707a16..2989a2731ac 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-bot-auto-cleanup.test.ts
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-bot-auto-cleanup.test.ts
-@@ -35,7 +35,6 @@ import { WorkspaceLifecycleQueue } from '../../runtime/workspaces/lifecycle/work
+@@ -1,15 +1,25 @@
+-import { execFileSync } from 'node:child_process'
+-import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+-import { tmpdir } from 'node:os'
++import {
++  DAY_MS,
++  NOW,
++  OLD_ACTIVITY,
++  openDbs,
++  makeTempDir,
++  git,
++  createRealGitRepoAndWorktree,
++  makeSummary,
++  makePR,
++  seedSettledBotWorker,
++  metadataWithRemoteLegacyOwner
++} from './workspace-cleanup-bot-auto-cleanup.test-fixture'
++
++import { existsSync, writeFileSync } from 'node:fs'
++
+ import { join } from 'node:path'
+-import { afterEach, describe, expect, it, vi } from 'vitest'
++import { describe, expect, it, vi } from 'vitest'
+ import type { Bot } from '../../../shared/bot-types'
+-import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
++
+ import type { Repo } from '../../../shared/repository/repo-types'
+-import { getDefaultPersistedState } from '../../../shared/orca-profiles/constants'
+-import type { RuntimeWorktreePsSummary } from '../../../shared/worktree/catalog/runtime-worktree-contracts'
+-import { composeWorktreeHostIdentity } from '../../../shared/worktree/host-qualified-identity'
+-import { canonicalWorktreeIdentity } from '../../../shared/worktree/identity'
++
+ import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
+ import {
+   folderWorkspaceKey,
+@@ -21,10 +31,7 @@ import {
+   normalizeRepoWorkspaceCleanupPolicy,
+   normalizeWorkspaceCleanupRules
+ } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
+-import {
+-  evaluateWorkspaceCleanup,
+-  WORKSPACE_CLEANUP_RULE_GRACE_MS
+-} from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
++import { evaluateWorkspaceCleanup } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
+ import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
+ import { BotItemsStore } from '../../bots/bot-items-store'
+ import { BotItemsHost, type BotItemsHostDeps } from '../../bots/bot-items-runtime'
+@@ -35,7 +42,6 @@ import { WorkspaceLifecycleQueue } from '../../runtime/workspaces/lifecycle/work
  import { workspaceLifecycleKey } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-commands'
  import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
  import { removeWorkspacesForCleanup } from './workspace-cleanup-removal-step'
@@ -15706,6 +17208,236 @@ index fc4bd707a16..3ca4a500c70 100644
  import { mergeWorktreeMetaForWrite } from '../../persistence/loading-store/worktree-metadata/worktree-meta-write-normalization'
  import { OrcaRuntimeService } from '../../runtime/orca-runtime'
  import { LocalPtyProvider } from '../../providers/local-pty/local-pty-provider'
+@@ -49,205 +55,6 @@ import { readWorkspaceCleanupRunHistory } from './workspace-cleanup-run-history'
+ import { peekWorktreeMetaForHost } from '../../persistence/loading-store/worktree-metadata/worktree-identity-metadata'
+ import { deleteBranchAfterWorktreeRemoval } from '../../git/worktrees/removal/worktree-branch-removal'
+ 
+-const DAY_MS = 24 * 60 * 60 * 1000
+-
+-const NOW = 1_800_000_000_000
+-const OLD_ACTIVITY = NOW - WORKSPACE_CLEANUP_RULE_GRACE_MS - 60_000
+-const tempDirs: string[] = []
+-const openDbs: { close: () => void }[] = []
+-
+-function makeTempDir(prefix: string): string {
+-  const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix)))
+-  tempDirs.push(dir)
+-  return dir
+-}
+-
+-function testGitEnv(): NodeJS.ProcessEnv {
+-  const env: NodeJS.ProcessEnv = {
+-    ...process.env,
+-    GIT_AUTHOR_NAME: 'Test',
+-    GIT_AUTHOR_EMAIL: 'test@example.com',
+-    GIT_COMMITTER_NAME: 'Test',
+-    GIT_COMMITTER_EMAIL: 'test@example.com'
+-  }
+-  delete env.GIT_DIR
+-  delete env.GIT_WORK_TREE
+-  delete env.GIT_INDEX_FILE
+-  delete env.GIT_COMMON_DIR
+-  delete env.GIT_OBJECT_DIRECTORY
+-  delete env.GIT_ALTERNATE_OBJECT_DIRECTORIES
+-  return env
+-}
+-
+-function git(cwd: string, args: string[]): string {
+-  return execFileSync('git', args, {
+-    cwd,
+-    encoding: 'utf8',
+-    env: testGitEnv()
+-  }).trim()
+-}
+-
+-function createRealGitRepoAndWorktree(options?: {
+-  branch?: string
+-  commitFeature?: boolean
+-  pushToRemote?: boolean
+-}): { repo: Repo; worktreePath: string; worktreeId: string } {
+-  const root = makeTempDir('orca-bot-cleanup-')
+-  const remotePath = join(root, 'remote.git')
+-  const repoPath = join(root, 'repo')
+-  const worktreePath = join(root, 'wt-bot')
+-  const branch = options?.branch ?? 'bot/task-1'
+-  const env = testGitEnv()
+-  execFileSync('git', ['init', '--bare', remotePath], { encoding: 'utf8', env })
+-  execFileSync('git', ['init', '-b', 'main', repoPath], { encoding: 'utf8', env })
+-  writeFileSync(join(repoPath, 'README.md'), 'init\n')
+-  git(repoPath, ['add', 'README.md'])
+-  git(repoPath, ['commit', '-m', 'init'])
+-  git(repoPath, ['remote', 'add', 'origin', remotePath])
+-  git(repoPath, ['push', '-u', 'origin', 'main'])
+-  git(repoPath, ['worktree', 'add', '-b', branch, worktreePath, 'main'])
+-  if (options?.commitFeature) {
+-    writeFileSync(join(worktreePath, 'feature.txt'), 'bot change\n')
+-    git(worktreePath, ['add', 'feature.txt'])
+-    git(worktreePath, ['commit', '-m', 'bot work'])
+-  }
+-  if (options?.pushToRemote) {
+-    git(worktreePath, ['push', '-u', 'origin', branch])
+-  }
+-  const repo: Repo = {
+-    id: 'repo-1',
+-    path: repoPath,
+-    displayName: 'app',
+-    badgeColor: '#000',
+-    addedAt: 0
+-  }
+-  return { repo, worktreePath, worktreeId: `${repo.id}::${worktreePath}` }
+-}
+-
+-function makeSummary(args: {
+-  worktreeId: string
+-  repoId: string
+-  path: string
+-  branch: string
+-}): RuntimeWorktreePsSummary {
+-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture stub provides the subset of fields exercised by this test.
+-  return {
+-    workspaceKind: 'git',
+-    worktreeId: args.worktreeId,
+-    repoId: args.repoId,
+-    path: args.path,
+-    displayName: 'bot-wt',
+-    branch: args.branch,
+-    isMainWorktree: false,
+-    isPinned: false,
+-    isActive: false,
+-    isArchived: false,
+-    createdAt: OLD_ACTIVITY - 60_000,
+-    lastActivityAt: OLD_ACTIVITY,
+-    unverifiableTerminalCount: 0,
+-    agents: []
+-  } as unknown as RuntimeWorktreePsSummary
+-}
+-
+-function makePR(overrides: Partial<PRInfo> = {}): PRInfo {
+-  return {
+-    number: 42,
+-    title: 'Bot PR',
+-    state: 'merged',
+-    url: 'https://github.com/org/repo/pull/42',
+-    checksStatus: 'success',
+-    updatedAt: '',
+-    mergeable: 'UNKNOWN',
+-    ...overrides
+-  }
+-}
+-
+-function seedSettledBotWorker(db: OrchestrationDb, dispatchId: string, worktreeId: string): void {
+-  db.db.prepare(`INSERT OR IGNORE INTO runs (id, objective) VALUES ('run-1', 'bot work')`).run()
+-  db.db
+-    .prepare(
+-      `INSERT INTO dispatch_contexts (id, run_id, task_id, assignee_handle, status, origin_ref)
+-       VALUES (?, 'run-1', ?, ?, 'completed', 'bot-item:item-1')`
+-    )
+-    .run(dispatchId, `task-${dispatchId}`, `worker:${dispatchId}`)
+-  db.db
+-    .prepare(
+-      `INSERT INTO worker_dispatches (dispatch_id, state, worktree_id, agent_terminal_handle, effects)
+-       VALUES (?, 'succeeded', ?, ?, ?)`
+-    )
+-    .run(
+-      dispatchId,
+-      worktreeId,
+-      `worker:${dispatchId}`,
+-      JSON.stringify([{ kind: 'worktree', id: worktreeId, action: 'created_child' }])
+-    )
+-  const createdAt = new Date(OLD_ACTIVITY - 30_000).toISOString().replace('T', ' ').slice(0, 19)
+-  db.db
+-    .prepare(
+-      `INSERT INTO worker_terminal_resources (
+-         id, origin_dispatch_id, owner_dispatch_id, worktree_id, terminal_handle,
+-         ownership_state, release_state, created_at
+-       ) VALUES (?, ?, ?, ?, ?, 'released', 'released', ?)`
+-    )
+-    .run(`res-${dispatchId}`, dispatchId, dispatchId, worktreeId, `worker:${dispatchId}`, createdAt)
+-}
+-
+-function metadataWithRemoteLegacyOwner(repo: Repo, worktreeId: string) {
+-  const state = getDefaultPersistedState(repo.path)
+-  const remote: WorktreeMeta = {
+-    hostId: 'ssh:other-host',
+-    instanceId: 'remote-instance',
+-    displayName: 'Remote worktree',
+-    comment: '',
+-    linkedIssue: null,
+-    linkedPR: null,
+-    linkedLinearIssue: null,
+-    isArchived: false,
+-    isUnread: false,
+-    isPinned: false,
+-    sortOrder: 0,
+-    lastActivityAt: OLD_ACTIVITY
+-  }
+-  const local: WorktreeMeta = {
+-    ...remote,
+-    hostId: LOCAL_EXECUTION_HOST_ID,
+-    instanceId: 'local-instance',
+-    displayName: 'Local automation worktree',
+-    automationProvenance: {
+-      kind: 'created-by-automation',
+-      automationId: 'local-automation',
+-      automationRunId: 'local-run',
+-      automationNameSnapshot: 'Local automation',
+-      automationRunTitleSnapshot: 'Local per-run worktree',
+-      executionTargetType: 'local',
+-      executionTargetId: LOCAL_EXECUTION_HOST_ID,
+-      projectId: repo.id,
+-      repoId: repo.id,
+-      createdAt: OLD_ACTIVITY
+-    }
+-  }
+-  const localKey = canonicalWorktreeIdentity({
+-    worktreeId,
+-    executionHostId: LOCAL_EXECUTION_HOST_ID,
+-    instanceId: local.instanceId!
+-  })
+-  state.worktreeMeta[worktreeId] = remote
+-  state.worktreeMetaByIdentity = { [localKey]: local }
+-  state.worktreeIdentityAliases = {
+-    [composeWorktreeHostIdentity(LOCAL_EXECUTION_HOST_ID, worktreeId)]: [localKey]
+-  }
+-  return state
+-}
+-
+-afterEach(() => {
+-  while (openDbs.length > 0) {
+-    openDbs.pop()!.close()
+-  }
+-  while (tempDirs.length > 0) {
+-    rmSync(tempDirs.pop()!, { recursive: true, force: true })
+-  }
+-})
+-
+ describe('bot worktree auto-cleanup policy defaults and opt-out preservation', () => {
+   it('enables botWorkspaces by default while keeping all human/general cleanup rules OFF', () => {
+     const defaults = getDefaultWorkspaceCleanupRules()
+@@ -294,6 +101,7 @@ describe('bot worktree auto-cleanup policy defaults and opt-out preservation', (
+       mode: 'custom',
+       rules: {
+         ...legacyWrite,
++        inactive: { ...legacyWrite.inactive, discardLocalChanges: false },
+         botWorkspaces: { enabled: false },
+         includeHiddenExternalWorktrees: false
+       }
+@@ -309,6 +117,7 @@ describe('bot worktree auto-cleanup policy defaults and opt-out preservation', (
+       mode: 'custom',
+       rules: {
+         ...legacyWrite,
++        inactive: { ...legacyWrite.inactive, discardLocalChanges: false },
+         botWorkspaces: { enabled: false },
+         includeHiddenExternalWorktrees: false
+       }
+@@ -322,6 +131,7 @@ describe('bot worktree auto-cleanup policy defaults and opt-out preservation', (
+       mode: 'custom',
+       rules: {
+         ...legacyWrite,
++        inactive: { ...legacyWrite.inactive, discardLocalChanges: false },
+         botWorkspaces: { enabled: false },
+         includeHiddenExternalWorktrees: false
+       }
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-discard-guard.test.ts b/src/main/workspaces/cleanup/workspace-cleanup-discard-guard.test.ts
 index fc92d73de62..476b827da2a 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-discard-guard.test.ts
@@ -15961,6 +17693,58 @@ index 00000000000..d18b7f6b6c7
 +    })
 +  }
 +}
+diff --git a/src/main/workspaces/cleanup/workspace-cleanup-previews.ts b/src/main/workspaces/cleanup/workspace-cleanup-previews.ts
+new file mode 100644
+index 00000000000..acde098fe81
+--- /dev/null
++++ b/src/main/workspaces/cleanup/workspace-cleanup-previews.ts
+@@ -0,0 +1,46 @@
++import type { WorkspaceCleanupPreview } from '../../../shared/workspace-cleanup/workspace-cleanup-run'
++import type {
++  DecidedCleanupWorkspace,
++  resolveWorkspaceCleanupPreviewInput
++} from './workspace-cleanup-enabled-rules'
++type PreviewInput = ReturnType<typeof resolveWorkspaceCleanupPreviewInput>
++export class WorkspaceCleanupPreviews {
++  private readonly pending = new Map<string, Promise<WorkspaceCleanupPreview>>()
++  constructor(
++    private readonly evaluate: (
++      input: PreviewInput,
++      now: number
++    ) => Promise<DecidedCleanupWorkspace[]>
++  ) {}
++  get(input: PreviewInput): Promise<WorkspaceCleanupPreview> {
++    const key = JSON.stringify(input)
++    const shared = this.pending.get(key)
++    if (shared) {
++      return shared
++    }
++    const evaluation = this.read(input)
++    this.pending.set(key, evaluation)
++    void evaluation
++      .catch(() => undefined)
++      .finally(() => {
++        if (this.pending.get(key) === evaluation) {
++          this.pending.delete(key)
++        }
++      })
++    return evaluation
++  }
++  private async read(input: PreviewInput): Promise<WorkspaceCleanupPreview> {
++    const evaluatedAt = Date.now()
++    const decided = await this.evaluate(input, evaluatedAt)
++    return {
++      evaluatedAt,
++      rows: decided.map(({ workspace, ref, evaluation }) => ({
++        ...ref,
++        ...(workspace.folderSiblings.length > 1
++          ? { folderKey: workspace.localFolderKey ?? workspace.folderSiblings[0] }
++          : {}),
++        evaluation
++      }))
++    }
++  }
++}
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts b/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts
 index abcafd3c24c..9bfe0ea468d 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts
@@ -16179,52 +17963,329 @@ index 00000000000..8c673302c2e
 +      })
 +    )
 +}
+diff --git a/src/main/workspaces/cleanup/workspace-cleanup-run-evidence.ts b/src/main/workspaces/cleanup/workspace-cleanup-run-evidence.ts
+index f6f9b0da005..90fbf2d54f7 100644
+--- a/src/main/workspaces/cleanup/workspace-cleanup-run-evidence.ts
++++ b/src/main/workspaces/cleanup/workspace-cleanup-run-evidence.ts
+@@ -1,3 +1,4 @@
++import { scanTargets } from './workspace-cleanup-target-scan'
+ import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
+ import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+ import { worktreeIdentityKey } from '../../../shared/worktree/id'
+@@ -14,17 +15,10 @@ import {
+   pairedFolderChildrenOnce,
+   type PairedFolderChildren
+ } from './workspace-cleanup-paired-folder-children'
+-import { scanWorkspaceCleanup } from '../../ipc/workspace-cleanup/workspace-cleanup-scan'
++
+ import { backfillWorkspaceCleanupPRCache } from '../../ipc/workspace-cleanup/workspace-cleanup-pr-backfill'
+ import type { Repo } from '../../../shared/repository/repo-types'
+-import {
+-  LOCAL_EXECUTION_HOST_ID,
+-  normalizeExecutionHostId
+-} from '../../../shared/execution-host/execution-host'
+-import {
+-  WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT,
+-  type WorkspaceCleanupCandidate
+-} from '../../../shared/workspace-cleanup/workspace-cleanup'
++
+ import {
+   hasEnabledGeneralWorkspaceCleanupRule,
+   type ResolvedWorkspaceCleanupPolicy,
+@@ -83,42 +77,6 @@ export type WorkspaceCleanupWorkspace = {
+   readPairedFolderChildren: () => Promise<PairedFolderChildren>
+ }
+ 
+-async function scanTargets(
+-  store: RuntimeStore,
+-  runtime: OrcaRuntimeService,
+-  worktreeIds: string[],
+-  signal: AbortSignal | undefined,
+-  readAutomationIndex: () => BotAutomationIndex,
+-  gitEvidenceReuse: WorkspaceCleanupGitEvidencePass | undefined
+-): Promise<Map<string, WorkspaceCleanupCandidate>> {
+-  const candidates = new Map<string, WorkspaceCleanupCandidate>()
+-  for (let start = 0; start < worktreeIds.length; start += WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT) {
+-    const batch = worktreeIds.slice(start, start + WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT)
+-    // Re-stat activity: a time rule must not fire on a stale persisted stamp.
+-    const result = await scanWorkspaceCleanup(
+-      store,
+-      { worktreeIds: batch, refreshActivity: true },
+-      // Without the orchestration store the scan can't prove a worker was released.
+-      {
+-        signal,
+-        getOrchestrationDb: () => runtime.getExistingOrchestrationDb(),
+-        findAutomationRun: (runId) => {
+-          const runRead = readAutomationIndex().readRun(runId)
+-          return runRead.status === 'ok' ? runRead.run : undefined
+-        },
+-        gitEvidenceReuse
+-      }
+-    )
+-    for (const candidate of result.candidates) {
+-      // A same-id repo row on another host scans too; only this host's checkout is evidence here.
+-      if (normalizeExecutionHostId(candidate.executionHostId) === LOCAL_EXECUTION_HOST_ID) {
+-        candidates.set(candidate.worktreeId, candidate)
+-      }
+-    }
+-  }
+-  return candidates
+-}
+-
+ /** Every workspace this process owns, with the evidence the evaluator reads; one id narrows it for a
+  * re-check, to that workspace and its folder siblings as listed now when `withFolderSiblings` is set. */
+ export async function collectWorkspaceCleanupWorkspaces(args: {
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-run-schedule.ts b/src/main/workspaces/cleanup/workspace-cleanup-run-schedule.ts
-index bf854efc4df..b06089ccb72 100644
+index bf854efc4df..23e35051057 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-run-schedule.ts
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-run-schedule.ts
-@@ -184,3 +184,11 @@ export function reportedWorkspaceCleanupNextRunAt(args: {
+@@ -184,3 +184,14 @@ export function reportedWorkspaceCleanupNextRunAt(args: {
    const due = args.chatHistoryDueAt()
    return due <= next ? next : next + Math.ceil((due - next) / HOURLY_MS) * HOURLY_MS
  }
 +
-+export async function readWorkspaceCleanupStartupDelay(historyDirectory: string): Promise<number> {
++export async function readWorkspaceCleanupStartupDelay(
++  historyDirectory: string,
++  savedLastRun: Parameters<typeof deferStartupRun>[1] = Promise.resolve(null)
++): Promise<number> {
 +  let delay = STARTUP_DELAY_MS
-+  await deferStartupRun(historyDirectory, Promise.resolve(null), (next) => {
++  await deferStartupRun(historyDirectory, savedLastRun, (next) => {
 +    delay = next
 +  })
 +  return delay
 +}
+diff --git a/src/main/workspaces/cleanup/workspace-cleanup-runner-evaluation.ts b/src/main/workspaces/cleanup/workspace-cleanup-runner-evaluation.ts
+new file mode 100644
+index 00000000000..1c5c129ae12
+--- /dev/null
++++ b/src/main/workspaces/cleanup/workspace-cleanup-runner-evaluation.ts
+@@ -0,0 +1,48 @@
++import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
++import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
++import type {
++  WorkspaceCleanupRules,
++  WorkspaceCleanupRepoOverride
++} from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
++import type { BotAutomationIndex } from './workspace-cleanup-bot-automation-index'
++import type { WorkspaceCleanupGitEvidencePass } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
++import {
++  evaluateWorkspaceCleanupPass,
++  type DecidedCleanupWorkspace
++} from './workspace-cleanup-enabled-rules'
++import { runWithGitCause } from '../../observability/git-operation-cause'
++export const RUNNER_GIT_CAUSE = {
++  family: 'cleanup',
++  reason: 'cleanup-runner',
++  cache: 'uncached'
++} as const
++export function createWorkspaceCleanupRunnerEvaluation(
++  deps: WorkspaceCleanupRunnerDeps,
++  signal: AbortSignal
++) {
++  return (
++    globalRules: WorkspaceCleanupRules,
++    now: number,
++    readAutomationIndex?: () => BotAutomationIndex,
++    gitEvidenceReuse?: WorkspaceCleanupGitEvidencePass,
++    repoOverride?: WorkspaceCleanupRepoOverride
++  ): Promise<DecidedCleanupWorkspace[]> =>
++    runWithGitCause(RUNNER_GIT_CAUSE, undefined, () =>
++      evaluateWorkspaceCleanupPass({
++        ...deps,
++        globalRules,
++        now,
++        reviewNow: () => Date.now(),
++        readAutomationIndex,
++        gitEvidenceReuse,
++        repoOverride,
++        signal
++      })
++    )
++}
++
++export type WorkspaceCleanupRunnerDeps = {
++  runtime: OrcaRuntimeService
++  store: RuntimeStore
++  historyDirectory: string
++}
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-runner.ts b/src/main/workspaces/cleanup/workspace-cleanup-runner.ts
-index ee3f0a243f5..9a774be84a4 100644
+index ee3f0a243f5..a4bc642f7db 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-runner.ts
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-runner.ts
-@@ -47,7 +47,7 @@ import { runWithGitCause } from '../../observability/git-operation-cause'
- import type { WorkspaceCleanupGitEvidencePass } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
+@@ -1,3 +1,10 @@
++import type { WorkspaceCleanupRunnerDeps } from './workspace-cleanup-runner-evaluation'
++export type { WorkspaceCleanupRunnerDeps } from './workspace-cleanup-runner-evaluation'
++import {
++  createWorkspaceCleanupRunnerEvaluation,
++  RUNNER_GIT_CAUSE
++} from './workspace-cleanup-runner-evaluation'
++import { WorkspaceCleanupPreviews } from './workspace-cleanup-previews'
+ import { randomUUID } from 'node:crypto'
+ import { WorkspaceCleanupScheduleClock } from './workspace-cleanup-schedule-clock'
+ import {
+@@ -9,11 +16,8 @@ import type {
+   WorkspaceCleanupSchedule,
+   WorkspaceCleanupScheduleStatus
+ } from '../../../shared/workspace-cleanup/workspace-cleanup-schedule'
+-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+-import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
+ import {
+   getDefaultWorkspaceCleanupRules,
+-  type WorkspaceCleanupRepoOverride,
+   type WorkspaceCleanupRules
+ } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
+ import { errorMessage } from '../../../shared/errors/error-message'
+@@ -30,32 +34,19 @@ import { summarizeWorkspaceCleanupRun } from './workspace-cleanup-run-summary'
+ import { readWorkspaceCleanupRunHistory } from './workspace-cleanup-run-history'
+ import {
+   createWorkspaceCleanupRunRecorder,
+-  evaluateWorkspaceCleanupPass,
+   hasNewCleanupEntry,
+   isWorkspaceCleanupRulesChangeEvent,
+   listEnabledWorkspaceCleanupRules,
+   partitionDecidedWorkspaceCleanups,
+-  resolveWorkspaceCleanupPreviewInput,
+-  type DecidedCleanupWorkspace
++  resolveWorkspaceCleanupPreviewInput
+ } from './workspace-cleanup-enabled-rules'
+-import {
+-  createPassBotAutomationIndex,
+-  type BotAutomationIndex
+-} from './workspace-cleanup-bot-automation-index'
++import { createPassBotAutomationIndex } from './workspace-cleanup-bot-automation-index'
+ import { ChatHistorySweepSchedule } from './chat-history/chat-history-sweep-schedule'
+ import { runWithGitCause } from '../../observability/git-operation-cause'
+-import type { WorkspaceCleanupGitEvidencePass } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
++
  import { WorkspaceCleanupScanCancelledError } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-primitives'
  import { WorkspaceCleanupProgress } from './workspace-cleanup-progress'
 -import { deferStartupRun, reusesEvidence } from './workspace-cleanup-run-schedule'
-+import { deferStartupRun, reusesEvidence, STARTUP_DELAY_MS } from './workspace-cleanup-run-schedule'
+-
+-const RUNNER_GIT_CAUSE = { family: 'cleanup', reason: 'cleanup-runner', cache: 'uncached' } as const
+-
+-export type WorkspaceCleanupRunnerDeps = {
+-  runtime: OrcaRuntimeService
+-  store: RuntimeStore
+-  historyDirectory: string
+-}
++import { readWorkspaceCleanupStartupDelay, reusesEvidence } from './workspace-cleanup-run-schedule'
  
- const RUNNER_GIT_CAUSE = { family: 'cleanup', reason: 'cleanup-runner', cache: 'uncached' } as const
+ export class WorkspaceCleanupRunner {
+   private current: Promise<WorkspaceCleanupRun> | null = null
+@@ -63,7 +54,8 @@ export class WorkspaceCleanupRunner {
+   private currentRunId: string | null = null
+   private reportedRunning = false
+   // Every caller asking for the same rules while one evaluation runs shares it: reopened pages, several clients.
+-  private readonly previews = new Map<string, Promise<WorkspaceCleanupPreview>>()
++  private readonly previews: WorkspaceCleanupPreviews
++  private readonly evaluate: ReturnType<typeof createWorkspaceCleanupRunnerEvaluation>
+   private enabledRules = new Set<string>()
+   private chatHistoryParts: ReadonlySet<string> = new Set()
+   private unsubscribe: (() => void) | null = null
+@@ -71,19 +63,21 @@ export class WorkspaceCleanupRunner {
+   private readonly progress: WorkspaceCleanupProgress
+   private readonly scheduleClock: WorkspaceCleanupScheduleClock
+   private readonly chatHistory: ChatHistorySweepSchedule
+-  private readonly recordRun: (
+-    run: WorkspaceCleanupRun,
+-    allRows?: readonly WorkspaceCleanupRunRow[]
+-  ) => Promise<boolean>
++  private readonly recordRun: ReturnType<typeof createWorkspaceCleanupRunRecorder>
  
-@@ -82,8 +82,14 @@ export class WorkspaceCleanupRunner {
+   constructor(private readonly deps: WorkspaceCleanupRunnerDeps) {
++    this.evaluate = createWorkspaceCleanupRunnerEvaluation(deps, this.abort.signal)
++    this.previews = new WorkspaceCleanupPreviews((input, now) =>
++      this.evaluate(input.rules, now, undefined, undefined, input.repoOverride)
++    )
+     this.progress = new WorkspaceCleanupProgress(deps.historyDirectory, this.abort.signal)
+     this.chatHistory = new ChatHistorySweepSchedule(deps.store, this.abort.signal)
      this.recordRun = createWorkspaceCleanupRunRecorder(deps.store, deps.historyDirectory)
      this.scheduleClock = new WorkspaceCleanupScheduleClock({
        readSchedule: () => deps.store.getSettings().workspaceCleanupSchedule,
 -      deferStartupRun: (defer) =>
 -        deferStartupRun(deps.historyDirectory, this.progress.load(), defer),
-+      readStartupDelay: async () => {
-+        let delay = STARTUP_DELAY_MS
-+        await deferStartupRun(deps.historyDirectory, this.progress.load(), (next) => {
-+          delay = next
-+        })
-+        return delay
-+      },
++      readStartupDelay: () =>
++        readWorkspaceCleanupStartupDelay(deps.historyDirectory, this.progress.load()),
 +      hasBacklog: () => this.progress.hasBacklog(),
        readLastFinishedAt: () =>
          readWorkspaceCleanupScheduleFinished(deps.store, deps.historyDirectory),
        hasWork: () => this.enabledRules.size > 0 || this.chatHistoryParts.size > 0,
+@@ -171,44 +165,7 @@ export class WorkspaceCleanupRunner {
+     repoOverride?: { repoId: string; policy: unknown }
+   ): Promise<WorkspaceCleanupPreview> {
+     const input = resolveWorkspaceCleanupPreviewInput(this.deps.store, rules, repoOverride)
+-    const key = JSON.stringify(input)
+-    const shared = this.previews.get(key)
+-    if (shared) {
+-      return shared
+-    }
+-    const evaluation = this.evaluatePreview(input)
+-    this.previews.set(key, evaluation)
+-    void evaluation
+-      .catch(() => undefined)
+-      .finally(() => {
+-        if (this.previews.get(key) === evaluation) {
+-          this.previews.delete(key)
+-        }
+-      })
+-    return evaluation
+-  }
+-
+-  private async evaluatePreview(
+-    input: ReturnType<typeof resolveWorkspaceCleanupPreviewInput>
+-  ): Promise<WorkspaceCleanupPreview> {
+-    const evaluatedAt = Date.now()
+-    const decided = await this.evaluate(
+-      input.rules,
+-      evaluatedAt,
+-      undefined,
+-      undefined,
+-      input.repoOverride
+-    )
+-    return {
+-      evaluatedAt,
+-      rows: decided.map(({ workspace, ref, evaluation }) => ({
+-        ...ref,
+-        ...(workspace.folderSiblings.length > 1
+-          ? { folderKey: workspace.localFolderKey ?? workspace.folderSiblings[0] }
+-          : {}),
+-        evaluation
+-      }))
+-    }
++    return this.previews.get(input)
+   }
+ 
+   async report(): Promise<WorkspaceCleanupReport> {
+@@ -289,29 +246,6 @@ export class WorkspaceCleanupRunner {
+     return run
+   }
+ 
+-  private evaluate(
+-    globalRules: WorkspaceCleanupRules,
+-    now: number,
+-    readAutomationIndex?: () => BotAutomationIndex,
+-    gitEvidenceReuse?: WorkspaceCleanupGitEvidencePass,
+-    repoOverride?: WorkspaceCleanupRepoOverride
+-  ): Promise<DecidedCleanupWorkspace[]> {
+-    return runWithGitCause(RUNNER_GIT_CAUSE, undefined, () =>
+-      evaluateWorkspaceCleanupPass({
+-        store: this.deps.store,
+-        runtime: this.deps.runtime,
+-        historyDirectory: this.deps.historyDirectory,
+-        globalRules,
+-        now,
+-        reviewNow: () => Date.now(),
+-        readAutomationIndex,
+-        gitEvidenceReuse,
+-        repoOverride,
+-        signal: this.abort.signal
+-      })
+-    )
+-  }
+-
+   private async execute(
+     trigger: WorkspaceCleanupRunTrigger,
+     id: string
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-schedule-clock.ts b/src/main/workspaces/cleanup/workspace-cleanup-schedule-clock.ts
 index 052e7fd0ed2..0374a94b651 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-schedule-clock.ts
@@ -16337,6 +18398,60 @@ index 052e7fd0ed2..0374a94b651 100644
        this.finished(Date.now())
      } catch (error) {
        console.error('[workspace-cleanup] Scheduled run failed', error)
+diff --git a/src/main/workspaces/cleanup/workspace-cleanup-target-scan.ts b/src/main/workspaces/cleanup/workspace-cleanup-target-scan.ts
+new file mode 100644
+index 00000000000..dd424a206ff
+--- /dev/null
++++ b/src/main/workspaces/cleanup/workspace-cleanup-target-scan.ts
+@@ -0,0 +1,48 @@
++import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
++import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
++import type { BotAutomationIndex } from './workspace-cleanup-bot-automation-index'
++import type { WorkspaceCleanupGitEvidencePass } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
++import { scanWorkspaceCleanup } from '../../ipc/workspace-cleanup/workspace-cleanup-scan'
++import {
++  WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT,
++  type WorkspaceCleanupCandidate
++} from '../../../shared/workspace-cleanup/workspace-cleanup'
++import {
++  normalizeExecutionHostId,
++  LOCAL_EXECUTION_HOST_ID
++} from '../../../shared/execution-host/execution-host'
++export async function scanTargets(
++  store: RuntimeStore,
++  runtime: OrcaRuntimeService,
++  worktreeIds: string[],
++  signal: AbortSignal | undefined,
++  readAutomationIndex: () => BotAutomationIndex,
++  gitEvidenceReuse: WorkspaceCleanupGitEvidencePass | undefined
++): Promise<Map<string, WorkspaceCleanupCandidate>> {
++  const candidates = new Map<string, WorkspaceCleanupCandidate>()
++  for (let start = 0; start < worktreeIds.length; start += WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT) {
++    const batch = worktreeIds.slice(start, start + WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT)
++    // Re-stat activity: a time rule must not fire on a stale persisted stamp.
++    const result = await scanWorkspaceCleanup(
++      store,
++      { worktreeIds: batch, refreshActivity: true },
++      // Without the orchestration store the scan can't prove a worker was released.
++      {
++        signal,
++        getOrchestrationDb: () => runtime.getExistingOrchestrationDb(),
++        findAutomationRun: (runId) => {
++          const runRead = readAutomationIndex().readRun(runId)
++          return runRead.status === 'ok' ? runRead.run : undefined
++        },
++        gitEvidenceReuse
++      }
++    )
++    for (const candidate of result.candidates) {
++      // A same-id repo row on another host scans too; only this host's checkout is evidence here.
++      if (normalizeExecutionHostId(candidate.executionHostId) === LOCAL_EXECUTION_HOST_ID) {
++        candidates.set(candidate.worktreeId, candidate)
++      }
++    }
++  }
++  return candidates
++}
 diff --git a/src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts b/src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts
 index a8c16f3fa5b..15de7261409 100644
 --- a/src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts
@@ -19587,19 +21702,97 @@ index d5bb9f979ba..5a1071d73ee 100644
        historyKey: tab.conversation,
        isVisible: true,
        hasMore: true,
+diff --git a/src/renderer/src/components/native-chat/viewport/virtualization/native-chat-transcript-window-types.ts b/src/renderer/src/components/native-chat/viewport/virtualization/native-chat-transcript-window-types.ts
+index b7dbf517435..a77ac3a77a8 100644
+--- a/src/renderer/src/components/native-chat/viewport/virtualization/native-chat-transcript-window-types.ts
++++ b/src/renderer/src/components/native-chat/viewport/virtualization/native-chat-transcript-window-types.ts
+@@ -1,3 +1,6 @@
++import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
++import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
++import type { NativeChatRowTypography } from './native-chat-row-height-estimate'
+ import type { VirtualItem } from '@tanstack/react-virtual'
+ import type { ScrollGeometry } from '../scroll/native-chat-autoscroll'
+ import type { NativeChatAlignEdge } from './use-native-chat-viewport-align'
+@@ -31,3 +34,19 @@ export type NativeChatTranscriptWindow = {
+   restoreFindAnchor: (messageId: string, offset: number) => void
+   unfoldedForFind: boolean
+ }
++
++export type NativeChatTranscriptWindowInput = {
++  scrollRef: React.RefObject<HTMLDivElement | null>
++  slots: readonly NativeChatTranscriptSlot[]
++  messages?: readonly NativeChatMessage[]
++  isVisible: boolean
++  /** Slot the transcript was asked to reveal, or -1. */
++  revealIndex: number
++  /** Slot drawing the "New" marker, or -1. */
++  newRowsMarkerIndex?: number
++  unfoldedForFind?: boolean
++  /** Chat text scale; gap scales with the text size. */
++  typography?: NativeChatRowTypography
++  /** Identifies the chat/transcript shown; changing it swaps kept heights and resets measurements. */
++  transcriptKey?: string
++}
 diff --git a/src/renderer/src/components/native-chat/viewport/virtualization/use-native-chat-transcript-window.ts b/src/renderer/src/components/native-chat/viewport/virtualization/use-native-chat-transcript-window.ts
-index 5d6f506d66e..3a0f95dbae9 100644
+index 5d6f506d66e..831e183d489 100644
 --- a/src/renderer/src/components/native-chat/viewport/virtualization/use-native-chat-transcript-window.ts
 +++ b/src/renderer/src/components/native-chat/viewport/virtualization/use-native-chat-transcript-window.ts
-@@ -13,7 +13,6 @@ import {
+@@ -1,23 +1,22 @@
++import type {
++  NativeChatTranscriptWindowInput,
++  NativeChatTranscriptWindow
++} from './native-chat-transcript-window-types'
+ // Virtualizer owns row anchoring (the fallback anchor covers rows it drops); scroll hook owns follow intent. Use container coordinates and never reattach a parked reader from geometry alone.
+ 
++// Virtualizer owns row anchoring (the fallback anchor covers rows it drops); scroll hook owns follow intent. Use container coordinates and never reattach a parked reader from geometry alone.
+ import { stageBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
+ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { elementScroll, useVirtualizer } from '@tanstack/react-virtual'
+-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
++
+ import { createProgrammaticScrollMarks } from '@/lib/list-interaction/virtualized-scrolling/programmatic-scroll-marks'
+-import {
+-  NATIVE_CHAT_ROW_GAP_PX,
+-  type NativeChatRowTypography,
+-  DEFAULT_ROW_TYPOGRAPHY
+-} from './native-chat-row-height-estimate'
++import { NATIVE_CHAT_ROW_GAP_PX, DEFAULT_ROW_TYPOGRAPHY } from './native-chat-row-height-estimate'
  import { nativeChatPinnedRowIndexes, nativeChatTranscriptRange } from './native-chat-pinned-rows'
  import { useNativeChatTranscriptRowKeys } from '../../use-native-chat-transcript-row-keys'
  import { useNativeChatRowMeasure } from './use-native-chat-row-measure'
 -import { nativeChatSlotKey } from '../../conversation/slots/native-chat-transcript-slot-selection'
  import { useNativeChatRestoreFindAnchor } from '../find/NativeChatFindLayoutAnchor'
- import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
+-import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
++
  import { useNativeChatViewportAlign } from './use-native-chat-viewport-align'
-@@ -76,8 +75,9 @@ export function useNativeChatTranscriptWindow({
+-import type { NativeChatTranscriptWindow } from './native-chat-transcript-window-types'
+ import { hasUnseenScrollWrite, useNativeChatScrollMargin } from './use-native-chat-scroll-margin'
+ import { useNativeChatRetiredMeasurements } from './use-native-chat-retired-measurements'
+ import {
+@@ -47,21 +46,7 @@ export function useNativeChatTranscriptWindow({
+   unfoldedForFind = false,
+   typography = DEFAULT_ROW_TYPOGRAPHY,
+   transcriptKey
+-}: {
+-  scrollRef: React.RefObject<HTMLDivElement | null>
+-  slots: readonly NativeChatTranscriptSlot[]
+-  messages?: readonly NativeChatMessage[]
+-  isVisible: boolean
+-  /** Slot the transcript was asked to reveal, or -1. */
+-  revealIndex: number
+-  /** Slot drawing the "New" marker, or -1. */
+-  newRowsMarkerIndex?: number
+-  unfoldedForFind?: boolean
+-  /** Chat text scale; gap scales with the text size. */
+-  typography?: NativeChatRowTypography
+-  /** Identifies the chat/transcript shown; changing it swaps kept heights and resets measurements. */
+-  transcriptKey?: string
+-}): NativeChatTranscriptWindow {
++}: NativeChatTranscriptWindowInput): NativeChatTranscriptWindow {
+   const [programmaticScrollMarks] = useState(createProgrammaticScrollMarks)
+   const pendingApplicationGeometryRef = useRef<ScrollGeometry | null>(null)
+   const virtualizerScrollOffset = useRef<(() => number | null | undefined) | null>(null)
+@@ -76,8 +61,9 @@ export function useNativeChatTranscriptWindow({
      () => nativeChatPinnedRowIndexes({ count: slots.length, revealIndex, newRowsMarkerIndex }),
      [slots.length, revealIndex, newRowsMarkerIndex]
    )
@@ -19713,49 +21906,164 @@ index 9124f594940..1ba53075aa9 100644
 +export function resetAiVaultForcedRescanBudgetForTest(): void {
 +  lastForcedRescanAt = 0
 +}
+diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-refresh-test-reset.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-refresh-test-reset.ts
+new file mode 100644
+index 00000000000..fc0261a94e5
+--- /dev/null
++++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-refresh-test-reset.ts
+@@ -0,0 +1,8 @@
++import { resetAiVaultForcedRescanBudgetForTest } from './ai-vault-forced-rescan-budget'
++import { resetAgentSessionIdsRefreshKeys } from './ai-vault-agent-session-refresh-key'
++import { resetAiVaultSessionResultCacheForTest } from './ai-vault-session-result-cache'
++export function resetAiVaultForcedRescanThrottleForTest(): void {
++  resetAiVaultForcedRescanBudgetForTest()
++  resetAgentSessionIdsRefreshKeys()
++  resetAiVaultSessionResultCacheForTest()
++}
+diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh-contract.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh-contract.ts
+new file mode 100644
+index 00000000000..86aad9bffd2
+--- /dev/null
++++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh-contract.ts
+@@ -0,0 +1,20 @@
++import type {
++  AiVaultListResult,
++  AiVaultSession
++} from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
++import type { AiVaultSessionLimit } from '../session-list/ai-vault-session-limit'
++export type AiVaultRefreshArgs = {
++  force?: boolean
++  background?: boolean
++  reuseLoadedDepth?: boolean
++}
++export type AiVaultSessionRefreshState = {
++  error: string | null
++  loading: boolean
++  scopePending: boolean
++  refresh: (args?: AiVaultRefreshArgs) => Promise<void>
++  scanResult: AiVaultListResult | null
++  sessions: readonly AiVaultSession[]
++  /** The depth the sessions on screen came from, which trails the selected one during a rescan. */
++  loadedSessionLimit: AiVaultSessionLimit | null
++}
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts
-index bdd5a23cd89..e1e6f1c4ded 100644
+index bdd5a23cd89..41190ebd0c4 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts
 +++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts
-@@ -1,3 +1,5 @@
-+import { resetAgentSessionIdsRefreshKeys } from './ai-vault-agent-session-refresh-key'
-+import { useAiVaultStartupCatalog } from './use-ai-vault-startup-catalog'
+@@ -1,8 +1,15 @@
++import { useAiVaultRefreshKeys } from './use-ai-vault-refresh-keys'
++import type {
++  AiVaultRefreshArgs,
++  AiVaultSessionRefreshState
++} from './ai-vault-session-refresh-contract'
++
++import { useAiVaultStartupCatalog, useAiVaultOpeningScan } from './use-ai-vault-startup-catalog'
  import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
  
  import { aiVaultScanErrorText } from './ai-vault-scan-issue-copy'
-@@ -12,7 +14,10 @@ import { AiVaultSessionPublicationGate } from './ai-vault-session-publication-ga
- import { EMPTY_AI_VAULT_SESSIONS } from '../session-list/ai-vault-session-identity'
- import { createAiVaultAppliedScanBuilder, useAppliedAiVaultScan } from './ai-vault-applied-scan'
- import { useAiVaultSessionHostRefreshEvents } from '../scope/ai-vault-host-scope'
--import { aiVaultSessionResultCacheKey } from './ai-vault-session-result-cache'
-+import {
-+  aiVaultSessionResultCacheKey,
-+  resetAiVaultSessionResultCacheForTest
-+} from './ai-vault-session-result-cache'
+ import type { ExecutionHostScope } from '../../../../../../shared/execution-host/execution-host'
+-import { aiVaultLocalScanKey } from '../../../../../../shared/ai-vault/scanning/ai-vault-local-scan-key'
++
  import {
-   refreshAiVaultSessionList,
-   type AiVaultConditionalSnapshot,
-@@ -25,7 +30,10 @@ import { useAiVaultConversationRefresh } from './ai-vault-conversation-refresh'
- import { saveAiVaultSessionList } from './ai-vault-saved-session-lists'
- import { useAiVaultAssociationObservation } from './ai-vault-association-observation'
- import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
--import { claimAiVaultForcedRescan } from './ai-vault-forced-rescan-budget'
-+import {
-+  claimAiVaultForcedRescan,
-+  resetAiVaultForcedRescanBudgetForTest
-+} from './ai-vault-forced-rescan-budget'
+   useAiVaultPartialSessions,
+   type PartialSessionsState
+@@ -10,7 +17,7 @@ import {
+ import type { AiVaultSessionLimit } from '../session-list/ai-vault-session-limit'
+ import { AiVaultSessionPublicationGate } from './ai-vault-session-publication-gate'
+ import { EMPTY_AI_VAULT_SESSIONS } from '../session-list/ai-vault-session-identity'
+-import { createAiVaultAppliedScanBuilder, useAppliedAiVaultScan } from './ai-vault-applied-scan'
++import { createAiVaultAppliedScanBuilder } from './ai-vault-applied-scan'
+ import { useAiVaultSessionHostRefreshEvents } from '../scope/ai-vault-host-scope'
+ import { aiVaultSessionResultCacheKey } from './ai-vault-session-result-cache'
+ import {
+@@ -28,42 +35,25 @@ import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../
+ import { claimAiVaultForcedRescan } from './ai-vault-forced-rescan-budget'
  import {
    type AiVaultListResult,
-   type AiVaultSession,
-@@ -125,6 +133,7 @@ export function useAiVaultSessionRefresh(
-       }),
-     []
-   )
+-  type AiVaultSession,
+   isAiVaultScanCancelledError as isAiVaultScanCancellation
+ } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
+ 
+ // Desktop IPC resolves cancellations; web/runtime RPC rejects, so recognize both.
+ 
+-type AiVaultRefreshArgs = { force?: boolean; background?: boolean; reuseLoadedDepth?: boolean }
+-
+ export function useAiVaultSessionRefresh(
+   scopePaths: readonly string[],
+   executionHostScope: ExecutionHostScope,
+   sessionLimit: AiVaultSessionLimit,
+   scopeOnly = false,
+   includeStructuredSessions = false
+-): {
+-  error: string | null
+-  loading: boolean
+-  scopePending: boolean
+-  refresh: (args?: AiVaultRefreshArgs) => Promise<void>
+-  scanResult: AiVaultListResult | null
+-  sessions: readonly AiVaultSession[]
+-  /** The depth the sessions on screen came from, which trails the selected one during a rescan. */
+-  loadedSessionLimit: AiVaultSessionLimit | null
+-} {
+-  const scanScopeKey = `${aiVaultSessionResultCacheKey(executionHostScope, scopePaths, scopeOnly, includeStructuredSessions)}\n${sessionLimit}`
+-  // A return to the panel opens on the list this scope already holds instead of a skeleton.
+-  const { scan, applyScan } = useAppliedAiVaultScan(() => {
+-    const result = readCachedAiVaultSessionList({
+-      scopePaths,
+-      scopeOnly,
+-      includeStructuredSessions,
+-      executionHostScope,
+-      sessionLimit
+-    })
+-    return result && { result, limit: sessionLimit, scopeKey: scanScopeKey, scopeOnly }
+-  })
++): AiVaultSessionRefreshState {
++  const { scanScopeKey, scan, applyScan } = useAiVaultOpeningScan(
++    scopePaths,
++    executionHostScope,
++    sessionLimit,
++    scopeOnly,
++    includeStructuredSessions
++  )
+   const associations = useAiVaultAssociationObservation(executionHostScope)
+   const associationsRef = useRef(associations)
+   const [loading, setLoading] = useState(false)
+@@ -104,27 +94,14 @@ export function useAiVaultSessionRefresh(
+     associationsRef.current = associations
+     shownRef.current = shown
+   }, [associations, includeStructuredSessions, scopeOnly, sessionLimit, shown])
+-  const currentScanScopeKey = useCallback(
+-    () =>
+-      `${aiVaultSessionResultCacheKey(
+-        executionHostScopeRef.current,
+-        scopePathsRef.current,
+-        scopeOnlyRef.current,
+-        includeStructuredSessionsRef.current
+-      )}\n${sessionLimitRef.current}`,
+-    []
+-  )
+-  const currentLocalScanKey = useCallback(
+-    () =>
+-      aiVaultLocalScanKey({
+-        scopePaths: scopePathsRef.current,
+-        scopeOnly: scopeOnlyRef.current,
+-        includeAntigravityIdeSessions: true,
+-        limit: sessionLimitRef.current === 'unlimited' ? undefined : sessionLimitRef.current,
+-        unlimited: sessionLimitRef.current === 'unlimited'
+-      }),
+-    []
+-  )
++  const { currentScanScopeKey, currentLocalScanKey } = useAiVaultRefreshKeys({
++    executionHostScopeRef,
++    scopePathsRef,
++    scopeOnlyRef,
++    includeStructuredSessionsRef,
++    sessionLimitRef
++  })
 +  const loadStartupCatalog = useAiVaultStartupCatalog(applyScan, publicationGateRef, setLoading)
    const refresh = useCallback(
      async (args: AiVaultRefreshArgs = {}): Promise<void> => {
        const observation = associationsRef.current
-@@ -214,6 +223,12 @@ export function useAiVaultSessionRefresh(
+@@ -214,6 +191,12 @@ export function useAiVaultSessionRefresh(
          scanKey === currentScanScopeKey() &&
          associationCurrent()
        try {
@@ -19768,7 +22076,7 @@ index bdd5a23cd89..e1e6f1c4ded 100644
          const previous = conditionalSnapshotRef.current
          const result = await refreshAiVaultSessionList(
            request,
-@@ -264,7 +279,7 @@ export function useAiVaultSessionRefresh(
+@@ -264,7 +247,7 @@ export function useAiVaultSessionRefresh(
        }
        // Read changing scope through refs; recursion requires a stable refresh identity.
      },
@@ -19777,16 +22085,12 @@ index bdd5a23cd89..e1e6f1c4ded 100644
    )
  
    useEffect(() => {
-@@ -341,3 +356,9 @@ export function useAiVaultSessionRefresh(
+@@ -341,3 +324,5 @@ export function useAiVaultSessionRefresh(
      loadedSessionLimit: shown?.limit ?? null
    }
  }
 +
-+export function resetAiVaultForcedRescanThrottleForTest(): void {
-+  resetAiVaultForcedRescanBudgetForTest()
-+  resetAgentSessionIdsRefreshKeys()
-+  resetAiVaultSessionResultCacheForTest()
-+}
++export { resetAiVaultForcedRescanThrottleForTest } from './ai-vault-refresh-test-reset'
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-result-cache.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-result-cache.ts
 index eafd23e65d4..2ded1281938 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-result-cache.ts
@@ -19799,18 +22103,75 @@ index eafd23e65d4..2ded1281938 100644
 +export function resetAiVaultSessionResultCacheForTest(): void {
 +  cachedSessionResults.clear()
 +}
+diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/use-ai-vault-refresh-keys.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/use-ai-vault-refresh-keys.ts
+new file mode 100644
+index 00000000000..547def8a89f
+--- /dev/null
++++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/use-ai-vault-refresh-keys.ts
+@@ -0,0 +1,47 @@
++import { useCallback, type RefObject } from 'react'
++import type { ExecutionHostScope } from '../../../../../../shared/execution-host/execution-host'
++import type { AiVaultSessionLimit } from '../session-list/ai-vault-session-limit'
++import { aiVaultSessionResultCacheKey } from './ai-vault-session-result-cache'
++import { aiVaultLocalScanKey } from '../../../../../../shared/ai-vault/scanning/ai-vault-local-scan-key'
++export function useAiVaultRefreshKeys({
++  executionHostScopeRef,
++  scopePathsRef,
++  scopeOnlyRef,
++  includeStructuredSessionsRef,
++  sessionLimitRef
++}: {
++  executionHostScopeRef: RefObject<ExecutionHostScope>
++  scopePathsRef: RefObject<readonly string[]>
++  scopeOnlyRef: RefObject<boolean>
++  includeStructuredSessionsRef: RefObject<boolean>
++  sessionLimitRef: RefObject<AiVaultSessionLimit>
++}) {
++  const currentScanScopeKey = useCallback(
++    () =>
++      `${aiVaultSessionResultCacheKey(
++        executionHostScopeRef.current,
++        scopePathsRef.current,
++        scopeOnlyRef.current,
++        includeStructuredSessionsRef.current
++      )}\n${sessionLimitRef.current}`,
++    [
++      executionHostScopeRef,
++      scopePathsRef,
++      scopeOnlyRef,
++      includeStructuredSessionsRef,
++      sessionLimitRef
++    ]
++  )
++  const currentLocalScanKey = useCallback(
++    () =>
++      aiVaultLocalScanKey({
++        scopePaths: scopePathsRef.current,
++        scopeOnly: scopeOnlyRef.current,
++        includeAntigravityIdeSessions: true,
++        limit: sessionLimitRef.current === 'unlimited' ? undefined : sessionLimitRef.current,
++        unlimited: sessionLimitRef.current === 'unlimited'
++      }),
++    [scopePathsRef, scopeOnlyRef, sessionLimitRef]
++  )
++  return { currentScanScopeKey, currentLocalScanKey }
++}
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/use-ai-vault-startup-catalog.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/use-ai-vault-startup-catalog.ts
 new file mode 100644
-index 00000000000..c439e2d3a74
+index 00000000000..6ecb75acb84
 --- /dev/null
 +++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/use-ai-vault-startup-catalog.ts
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,83 @@
++import type { ExecutionHostScope } from '../../../../../../shared/execution-host/execution-host'
++import type { AiVaultSessionLimit } from '../session-list/ai-vault-session-limit'
++import { useAppliedAiVaultScan } from './ai-vault-applied-scan'
++import { aiVaultSessionResultCacheKey } from './ai-vault-session-result-cache'
 +import { useCallback, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
 +import { isAiVaultScanCancelledError } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
-+import type { useAppliedAiVaultScan } from './ai-vault-applied-scan'
 +import type { AiVaultSessionPublicationGate } from './ai-vault-session-publication-gate'
 +import {
 +  aiVaultSessionListArgs,
++  readCachedAiVaultSessionList,
 +  type AiVaultSessionListRequest
 +} from './ai-vault-session-list-request'
 +
@@ -19861,6 +22222,62 @@ index 00000000000..c439e2d3a74
 +    },
 +    [applyScan, gate, setLoading]
 +  )
++}
++
++export function useAiVaultOpeningScan(
++  scopePaths: readonly string[],
++  executionHostScope: ExecutionHostScope,
++  sessionLimit: AiVaultSessionLimit,
++  scopeOnly: boolean,
++  includeStructuredSessions: boolean
++) {
++  const scanScopeKey = `${aiVaultSessionResultCacheKey(executionHostScope, scopePaths, scopeOnly, includeStructuredSessions)}\n${sessionLimit}`
++  // A return to the panel opens on the list this scope already holds instead of a skeleton.
++  const { scan, applyScan } = useAppliedAiVaultScan(() => {
++    const result = readCachedAiVaultSessionList({
++      scopePaths,
++      scopeOnly,
++      includeStructuredSessions,
++      executionHostScope,
++      sessionLimit
++    })
++    return result && { result, limit: sessionLimit, scopeKey: scanScopeKey, scopeOnly }
++  })
++  return { scanScopeKey, scan, applyScan }
++}
+diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-project-context.ts b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-project-context.ts
+new file mode 100644
+index 00000000000..948fe2b243e
+--- /dev/null
++++ b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-project-context.ts
+@@ -0,0 +1,28 @@
++import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
++
++import type { ProjectHostSetupProjection } from '../../../../../../shared/project/host-setup/project-host-setup-projection'
++import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
++
++import type { Repo } from '../../../../../../shared/repository/repo-types'
++import type { Worktree } from '../../../../../../shared/worktree/types'
++import type { FolderWorkspace } from '../../../../../../shared/folder-workspaces/folder-workspace-types'
++
++import type { AiVaultSessionProject } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
++
++export type AiVaultProjectContext = {
++  activeProjectKey: string | null
++  activeRepoId: string | null
++  projectLabelByKey: Map<string, string>
++  sessionProjectById: Map<string, AiVaultSessionProject>
++}
++
++export type ProjectResolverArgs = {
++  folderWorkspaces?: readonly FolderWorkspace[]
++  repos: readonly Repo[]
++  worktrees: readonly Worktree[]
++  projectHostSetupProjection: ProjectHostSetupProjection
++  activeRepo: Repo | null
++  activeWorktree: Worktree | null
++  sessions: readonly AiVaultSession[]
++  settings?: Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces' | 'workspaceDirHistory'>
 +}
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.test.ts b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.test.ts
 new file mode 100644
@@ -20273,6 +22690,56 @@ index 00000000000..02225f44866
 +    expect(result.get('none')?.kind).toBe('folder')
 +  })
 +})
+diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.ts b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.ts
+index 9bd8e640b2f..84fcb09a4c1 100644
+--- a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.ts
++++ b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.ts
+@@ -1,8 +1,10 @@
++import type { AiVaultProjectContext, ProjectResolverArgs } from './ai-vault-project-context'
++export type { AiVaultProjectContext } from './ai-vault-project-context'
+ import {
+   getRepoHostIdentity,
+   getRepoHostIdentityForParts
+ } from '../../../../../../shared/repository/repo-host-identity'
+-import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
++
+ import { managedWorktreeDirectories } from '../../../../../../shared/worktree/visibility/ownership'
+ import { splitWorktreeIdForFilesystem } from '../../../../../../shared/worktree/id'
+ import { resolveActiveProjectKey } from './ai-vault-project-key'
+@@ -17,7 +19,7 @@ import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts
+ import { getProjectHostSetupLookup } from '../../../../../../shared/project/host-setup/project-host-setup-lookup'
+ import type { Repo } from '../../../../../../shared/repository/repo-types'
+ import type { Worktree } from '../../../../../../shared/worktree/types'
+-import type { FolderWorkspace } from '../../../../../../shared/folder-workspaces/folder-workspace-types'
++
+ import { normalizeRuntimePathForComparison } from '../../../../../../shared/file-access/cross-platform-path'
+ import {
+   compareAiVaultProjectCandidates,
+@@ -39,24 +41,6 @@ import {
+ 
+ export type { AiVaultSessionProject } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
+ 
+-export type AiVaultProjectContext = {
+-  activeProjectKey: string | null
+-  activeRepoId: string | null
+-  projectLabelByKey: Map<string, string>
+-  sessionProjectById: Map<string, AiVaultSessionProject>
+-}
+-
+-type ProjectResolverArgs = {
+-  folderWorkspaces?: readonly FolderWorkspace[]
+-  repos: readonly Repo[]
+-  worktrees: readonly Worktree[]
+-  projectHostSetupProjection: ProjectHostSetupProjection
+-  activeRepo: Repo | null
+-  activeWorktree: Worktree | null
+-  sessions: readonly AiVaultSession[]
+-  settings?: Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces' | 'workspaceDirHistory'>
+-}
+-
+ export function buildAiVaultProjectContext({
+   folderWorkspaces,
+   repos,
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-view-defaults.ts b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-view-defaults.ts
 index d88e5800470..97a78c49ced 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-view-defaults.ts
@@ -25994,7 +28461,7 @@ index 00000000000..2684e682449
 +  })
 +})
 diff --git a/src/renderer/src/i18n/en-runtime-required.json b/src/renderer/src/i18n/en-runtime-required.json
-index a8eca72ed3c..a89241a44f4 100644
+index a8eca72ed3c..c7ad3559be3 100644
 --- a/src/renderer/src/i18n/en-runtime-required.json
 +++ b/src/renderer/src/i18n/en-runtime-required.json
 @@ -21,13 +21,6 @@
@@ -26070,7 +28537,7 @@ index a8eca72ed3c..a89241a44f4 100644
          }
        },
        "github": {
-@@ -1557,79 +1514,16 @@
+@@ -1557,79 +1514,15 @@
        }
      },
      "extraAgentArgs": {
@@ -26145,20 +28612,23 @@ index a8eca72ed3c..a89241a44f4 100644
 -      "confirmLinear": "Update Linear issues as you",
 -      "confirmMaySkipApprovals": "May act without asking first",
 -      "confirmNoApprovals": "Acts without asking first",
-       "confirmRoleWarning": "Anyone with {{roles}} in {{server}} — including people added later — can ask {{name}} and use its tools. Approvals still require you.",
+-      "confirmRoleWarning": "Anyone with {{roles}} in {{server}} — including people added later — can ask {{name}} and use its tools. Approvals still require you.",
 -      "confirmWarning": "They’ll act as you on {{computer}}.",
        "controlBrief": "They can act as you here.",
        "controlBriefIfAdded": "Anyone you add can act as you here.",
        "controlBriefIfAddedOnHost": "Anyone you add can act as you on {{computer}}.",
-@@ -1657,7 +1551,6 @@
+@@ -1657,10 +1550,8 @@
        "here": "here",
        "newBot": "New bot…",
        "permissionFellBack": "{{agent}} has no {{mode}} mode, so {{name}} uses Ask for approval.",
 -      "place": "{{connector}} ({{workspace}})",
        "reachComputer": "Your files, commands and accounts on {{computer}}",
        "reachComputerDetail": "As you, as far as the permission below allows.",
-       "reachDiscord": "Post in Discord as {{name}}",
-@@ -1672,8 +1565,6 @@
+-      "reachDiscord": "Post in Discord as {{name}}",
+       "reachGitHub": "Comment, review and push on GitHub as you",
+       "reachGoogleCalendar": "Use your calendar",
+       "reachGoogleDocs": "Read and edit your Docs",
+@@ -1672,8 +1563,6 @@
        "reachLinear": "Comment on, update and create Linear issues as you",
        "reachPermission": "New conversations start in {{mode}}",
        "reachPermissionUnknown": "New conversations start from Settings → Agents",
@@ -26167,7 +28637,7 @@ index a8eca72ed3c..a89241a44f4 100644
        "separateBot": "A separate bot for the team gets its own permission, Google switch and tools. It still runs on {{computer}} as you.",
        "summaryMany": "You and {{count}} other people can ask {{name}}.",
        "summaryOne": "You and {{person}} can ask {{name}}.",
-@@ -1682,25 +1573,10 @@
+@@ -1682,25 +1571,10 @@
        "there": "there",
        "thisComputer": "this computer",
        "thisServer": "this server",
@@ -26193,7 +28663,7 @@ index a8eca72ed3c..a89241a44f4 100644
      "apps": {
        "composioLine": {
          "airtable": "Bases, tables and records",
-@@ -2421,10 +2297,6 @@
+@@ -2421,10 +2295,6 @@
        "newSuggestions_other": "{{count}} new suggestions · click to see"
      },
      "webhooks": {
@@ -26204,7 +28674,7 @@ index a8eca72ed3c..a89241a44f4 100644
        "hookCount": "{{count}} hooks",
        "hookCount_one": "{{count}} hook",
        "hookCount_other": "{{count}} hooks",
-@@ -2432,14 +2304,6 @@
+@@ -2432,14 +2302,6 @@
          "stopCancels": "For a leaked key. {{count}} waiting calls it let in are cancelled.",
          "stopCancels_one": "For a leaked key. {{count}} waiting call it let in is cancelled.",
          "stopCancels_other": "For a leaked key. {{count}} waiting calls it let in are cancelled."
@@ -26219,7 +28689,7 @@ index a8eca72ed3c..a89241a44f4 100644
        }
      },
      "workspaces": {
-@@ -2451,33 +2315,8 @@
+@@ -2451,33 +2313,8 @@
    "browser": {
      "cookieImport": {
        "errors": {
@@ -26254,7 +28724,7 @@ index a8eca72ed3c..a89241a44f4 100644
        },
        "notice": {
          "importedCount_one": "Imported {{countLabel}} cookie",
-@@ -2491,27 +2330,6 @@
+@@ -2491,27 +2328,6 @@
        "cutElements_other": "Cut {{count}} elements",
        "selectedElements_one": "1 element selected",
        "selectedElements_other": "{{count}} elements selected"
@@ -26282,7 +28752,7 @@ index a8eca72ed3c..a89241a44f4 100644
      }
    },
    "browserExtensions": {
-@@ -2521,13 +2339,6 @@
+@@ -2521,13 +2337,6 @@
      }
    },
    "codeHost": {
@@ -26296,7 +28766,7 @@ index a8eca72ed3c..a89241a44f4 100644
      "errors": {
        "github": {
          "autoMergeAlreadyMergeable": "This pull request can already be merged. Use Merge instead of auto-merge.",
-@@ -2566,17 +2377,9 @@
+@@ -2566,17 +2375,9 @@
          "rateLimited": "GitLab rate limit hit. Try again in a few minutes.",
          "readyTitleConflict": "Cannot update the title while marking a merge request ready",
          "unexpectedResponse": "Unexpected response from GitLab"
@@ -26315,7 +28785,7 @@ index a8eca72ed3c..a89241a44f4 100644
        "github": {
          "forkHeadUnresolved": "Could not resolve fork PR #{{number}} head after fetch.",
          "headShaEmpty": "Empty SHA resolving PR #{{number}} head.",
-@@ -2588,9 +2391,7 @@
+@@ -2588,9 +2389,7 @@
          "mrNotFound": "MR !{{number}} not found.",
          "mrSourceBranchMissing": "MR !{{number}} has no source branch.",
          "projectNotFound": "No GitLab project found for this repository."
@@ -26326,7 +28796,7 @@ index a8eca72ed3c..a89241a44f4 100644
      }
    },
    "components": {
-@@ -2604,40 +2405,11 @@
+@@ -2604,40 +2403,11 @@
          "foldedCount_one": "{{count}} messages",
          "foldedCount_other": "{{count}} messages"
        },
@@ -26367,7 +28837,7 @@ index a8eca72ed3c..a89241a44f4 100644
        "automationRun": {
          "accessibleName": "Automation run. {{label}}: {{name}}. {{reason}}.",
          "accessibleNameAt": "Automation run. {{label}}: {{name}}. {{reason}}. {{time}}.",
-@@ -2815,10 +2587,6 @@
+@@ -2815,10 +2585,6 @@
          "task": "Background task",
          "workflow": "Background workflow"
        },
@@ -26378,7 +28848,7 @@ index a8eca72ed3c..a89241a44f4 100644
        "botCreateOffer": {
          "agentUnavailable": "Asks for {{agent}} · {{reason}}. Edit to pick an agent.",
          "askedMany": "Asked to take over {{count}} workspaces",
-@@ -2854,10 +2622,8 @@
+@@ -2854,10 +2620,8 @@
          "willPropose": "Will propose"
        },
        "botRequest": {
@@ -26389,7 +28859,7 @@ index a8eca72ed3c..a89241a44f4 100644
          "notSentTo": "Not sent to",
          "paused": "{{bot}} is paused."
        },
-@@ -2869,180 +2635,28 @@
+@@ -2869,180 +2633,23 @@
          "pasteSaving": "Saving pasted text…",
          "placeholder": "Ask anything, @ to mention files, / for commands"
        },
@@ -26414,10 +28884,10 @@ index a8eca72ed3c..a89241a44f4 100644
 -        "agentCommandNotRunnable": "{{agent}}'s Command in Settings → Agents must start with a program Orca can find. Variables, pipes and other shell syntax aren't supported; use the Environment setting for variables. Change it or reset it.",
 -        "agentCommandNotSignedIn": "Sign in to {{agent}} with `{{loginCommand}}` on the computer running this chat.",
 -        "agentNotSignedIn": "Sign in to {{agent}}.",
-         "agentSwitchDropsApprovals": "{{targetAgent}} can't ask before it acts, so this chat stays on {{agent}} while it asks for approval.",
-         "agentSwitchFailed": "Couldn't switch agents, so this chat stays on {{agent}}.",
-         "agentSwitchNoAccount": "Couldn't switch to {{targetAgent}}: it isn't signed in here. Sign in to {{targetAgent}}, then send this message again. This chat is still on {{agent}}.",
-         "agentSwitchUnavailable": "{{targetAgent}} isn't available on the computer running this chat, so this chat stays on {{agent}}. Install {{targetAgent}} there or pick another agent.",
+-        "agentSwitchDropsApprovals": "{{targetAgent}} can't ask before it acts, so this chat stays on {{agent}} while it asks for approval.",
+-        "agentSwitchFailed": "Couldn't switch agents, so this chat stays on {{agent}}.",
+-        "agentSwitchNoAccount": "Couldn't switch to {{targetAgent}}: it isn't signed in here. Sign in to {{targetAgent}}, then send this message again. This chat is still on {{agent}}.",
+-        "agentSwitchUnavailable": "{{targetAgent}} isn't available on the computer running this chat, so this chat stays on {{agent}}. Install {{targetAgent}} there or pick another agent.",
 -        "answerUnconfirmed": "Your answer was recorded but the agent did not confirm it.",
          "antigravityAccountTypeUnsupported": "Antigravity does not support the selected account type. Update Antigravity or change the account type in Settings.",
          "antigravityApiKeyMissing": "No Gemini API key is saved for Antigravity, and GEMINI_API_KEY isn't set. Add a key under Settings → Accounts → Antigravity.",
@@ -26454,7 +28924,7 @@ index a8eca72ed3c..a89241a44f4 100644
 -        "chooseClaudeAccountThenRunCommand": "Choose or add one in Claude Accounts settings, then run /{{command}} again.",
 -        "chooseClaudeAccountThenSend": "Choose or add one in Claude Accounts settings, then send your message again.",
          "claudeAccountFolderMissing": "The selected Claude account's folder is missing. Sign in to it again or choose another account.",
-         "claudeAccountSetupFailed": "The selected Claude account could not be set up. Try again or choose another account.",
+-        "claudeAccountSetupFailed": "The selected Claude account could not be set up. Try again or choose another account.",
 -        "claudeBackgroundSessionOwned": "Claude is already running this conversation in a background session; to continue here, find it with `claude agents` and stop it, which interrupts its work.",
 -        "claudeEffortInvalid": "Claude effort is invalid; choose low, medium, high, xhigh, or max and send again.",
 -        "claudeManagedNotSignedIn": "This Claude account isn't signed in. Sign in again in Claude Accounts settings.",
@@ -26555,7 +29025,7 @@ index a8eca72ed3c..a89241a44f4 100644
 -        "usageLimitWindowWeekly": "weekly",
 -        "usageLimitWindowWeeklyModel": "weekly model",
 -        "writeFailed": "Orca couldn't hand this message to the agent, so it was not sent."
-+        "mcpServerFailed": "The {{server}} MCP server failed to connect. Reconnect it or remove it."
++        "claudeAccountSetupFailed": "The selected Claude account could not be set up. Try again or choose another account."
        },
        "goal": {
          "checks_one": "{{count}} check",
@@ -26571,7 +29041,7 @@ index a8eca72ed3c..a89241a44f4 100644
        "lookAround": {
          "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
          "turnedOff_other": "Look around turned off: the last {{count}} looks failed. Turn it back on in Settings."
-@@ -3057,13 +2671,6 @@
+@@ -3057,13 +2664,6 @@
            "needsAuth_other": "{{count}} need sign-in"
          }
        },
@@ -26585,7 +29055,7 @@ index a8eca72ed3c..a89241a44f4 100644
        "notes": {
          "removed_one": "{{count}} removed",
          "removed_other": "{{count}} removed",
-@@ -3076,27 +2683,13 @@
+@@ -3076,27 +2676,13 @@
          "antigravityNativeAccountChanged": "The native Antigravity account changed. Select the account again in Accounts before launching agy.",
          "antigravityOutdated": "Your Antigravity CLI is older than 1.5.15. A background subagent can be stopped when this chat goes idle, and a finished background command may not show until your next message. Run \"agy update\", then start a new chat.",
          "codexModelRerouted": "Codex switched models: {{from}} → {{to}}.",
@@ -26613,7 +29083,7 @@ index a8eca72ed3c..a89241a44f4 100644
          "restartContinueRefused": "Orca couldn't continue this chat after the restart. Send a message to continue it.",
          "restartContinueUnconfirmed": "Orca asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message.",
          "restartContinued": "Orca asked this agent to continue after a restart. Your own prompt was not re-sent.",
-@@ -3112,37 +2705,12 @@
+@@ -3112,37 +2698,12 @@
          "byteCount_other": "{{count}} bytes"
        },
        "queuedMessages": {
@@ -26651,7 +29121,7 @@ index a8eca72ed3c..a89241a44f4 100644
        "slackMirror": {
          "channel": "Also posts to {{channel}} thread",
          "detailChannel": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them. Tool calls and workers stay in Orca.",
-@@ -3192,16 +2760,6 @@
+@@ -3192,16 +2753,6 @@
            "title": "No conversation here"
          }
        },
@@ -26668,7 +29138,7 @@ index a8eca72ed3c..a89241a44f4 100644
        "subagents": {
          "ran_one": "Ran {{count}} subagent",
          "ran_other": "Ran {{count}} subagents",
-@@ -3248,12 +2806,6 @@
+@@ -3248,12 +2799,6 @@
        "tool": {
          "callCount_one": "{{count}} tool call",
          "callCount_other": "{{count}} tool calls",
@@ -26681,7 +29151,7 @@ index a8eca72ed3c..a89241a44f4 100644
          "runAgent_one": "Ran {{count}} agent",
          "runAgent_other": "Ran {{count}} agents",
          "runBrowser_one": "Used the browser {{count}} time",
-@@ -3329,90 +2881,15 @@
+@@ -3329,90 +2874,14 @@
          "workerCount_other": "{{count}} workers"
        },
        "writeNotice": {
@@ -26736,7 +29206,7 @@ index a8eca72ed3c..a89241a44f4 100644
 -        "ownerUnproven": "The previous agent in this chat may still be running.",
 -        "pendingWork": "Wait for pending work and messages to finish before using this command.",
 -        "pickDropsApprovals": "That agent can't ask before it acts, and this chat asks for approval, so the chat stays on its agent.",
-         "pickUnavailable": "That agent isn't available on the computer running this chat, so this chat stays on its agent. Install it there or pick another agent.",
+-        "pickUnavailable": "That agent isn't available on the computer running this chat, so this chat stays on its agent. Install it there or pick another agent.",
 -        "promptPending": "The agent is waiting for an answer to a question or approval.",
 -        "questionChanged": "This question was already answered or has changed.",
 -        "queueTooLarge": "Too much text is waiting in the queue.",
@@ -26773,7 +29243,7 @@ index a8eca72ed3c..a89241a44f4 100644
        }
      },
      "notes": {
-@@ -3455,10 +2932,6 @@
+@@ -3455,10 +2924,6 @@
            "description_one": "This change makes 1 more workspace match right now. It'll be deleted a few seconds after you apply it.",
            "description_other": "This change makes {{count}} more workspaces match right now. They'll be deleted a few seconds after you apply it."
          },
@@ -26784,7 +29254,7 @@ index a8eca72ed3c..a89241a44f4 100644
          "draft": {
            "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
            "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run.",
-@@ -3468,10 +2941,6 @@
+@@ -3468,10 +2933,6 @@
            "description_one": "1 workspace matches right now. It'll be deleted a few seconds after you turn this on.",
            "description_other": "{{count}} workspaces match right now. They'll be deleted a few seconds after you turn this on."
          },
@@ -26795,7 +29265,7 @@ index a8eca72ed3c..a89241a44f4 100644
          "rules": {
            "inactiveDescription": "No activity for {{count}} days.",
            "inactiveDescription_one": "No activity for 1 day.",
-@@ -3488,8 +2957,6 @@
+@@ -3488,8 +2949,6 @@
          "status": {
            "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
            "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
@@ -26804,7 +29274,7 @@ index a8eca72ed3c..a89241a44f4 100644
            "lastRunRemovedData": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
            "lastRunRemovedData_one": "Last run {{when}} removed 1 workspace containing approximately {{size}} of data.",
            "lastRunRemovedData_other": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
-@@ -3501,8 +2968,6 @@
+@@ -3501,8 +2960,6 @@
      "tab": {
        "bar": {
          "bulkClose": {
@@ -26813,7 +29283,7 @@ index a8eca72ed3c..a89241a44f4 100644
            "editors": "Close all editor tabs?",
            "left": "Close tabs to the left?",
            "others": "Close other tabs?",
-@@ -3581,74 +3046,6 @@
+@@ -3581,74 +3038,6 @@
        "subagents_other": "{{count}} subagents"
      }
    },
@@ -26888,7 +29358,7 @@ index a8eca72ed3c..a89241a44f4 100644
    "fileExplorer": {
      "combinedSearch": {
        "fileOptionCollapsedWithFolder_one": "{{name}}, {{folder}}, {{count}} match, collapsed",
-@@ -3705,34 +3102,6 @@
+@@ -3705,34 +3094,6 @@
      "defaultLabels": {
        "bundle": "Pet bundle",
        "image": "Custom pet"
@@ -26923,7 +29393,7 @@ index a8eca72ed3c..a89241a44f4 100644
      }
    },
    "plugins": {
-@@ -3769,29 +3138,6 @@
+@@ -3769,29 +3130,6 @@
      "terminalsWithNoTab_one": "{{count}} terminal with no tab",
      "terminalsWithNoTab_other": "{{count}} terminals with no tab"
    },
@@ -26953,7 +29423,7 @@ index a8eca72ed3c..a89241a44f4 100644
    "runtimeRpc": {
      "startupFailure": {
        "guidance": {
-@@ -3908,18 +3254,6 @@
+@@ -3908,18 +3246,6 @@
          "unknownOutcomeDetail": "Check again before retrying. Questions: <mail>help@stably.ai</mail>."
        }
      },
@@ -26972,7 +29442,7 @@ index a8eca72ed3c..a89241a44f4 100644
      "mcp": {
        "serverCount_one": "{{count}} server",
        "serverCount_other": "{{count}} servers"
-@@ -3994,14 +3328,6 @@
+@@ -3994,14 +3320,6 @@
          "staleTerminals_other": "{{count}} agent terminals use an older MCP setup"
        }
      },
@@ -26987,7 +29457,7 @@ index a8eca72ed3c..a89241a44f4 100644
      "project": {
        "header": {
          "folderCount_one": "{{count}} folder",
-@@ -4020,29 +3346,12 @@
+@@ -4020,29 +3338,12 @@
          "refreshAdded_other": "Added {{count}} repositories from folder"
        }
      },
@@ -27017,7 +29487,7 @@ index a8eca72ed3c..a89241a44f4 100644
        "groups": {
          "agents": "Agents",
          "bots": "Bots",
-@@ -4059,18 +3368,10 @@
+@@ -4059,18 +3360,10 @@
        },
        "validation": {
          "digitIndex": "Pick a number key 1–9 with a modifier, like Cmd+1 or Ctrl+1.",
@@ -27037,7 +29507,7 @@ index a8eca72ed3c..a89241a44f4 100644
        }
      },
      "ssh": {
-@@ -4154,48 +3455,14 @@
+@@ -4154,48 +3447,14 @@
          "working_other": "{{count}} working"
        }
      },
@@ -27087,7 +29557,7 @@ index a8eca72ed3c..a89241a44f4 100644
        }
      }
    },
-@@ -4204,26 +3471,6 @@
+@@ -4204,26 +3463,6 @@
        "dirty_one": "Commit or discard {{count}} changed file before switching branches.",
        "dirty_other": "Commit or discard {{count}} changed files before switching branches."
      },
@@ -27114,7 +29584,7 @@ index a8eca72ed3c..a89241a44f4 100644
      "discard": {
        "deleteUntrackedFilesDescription_one": "This will permanently delete {{count}} untracked file. This cannot be undone.",
        "deleteUntrackedFilesDescription_other": "This will permanently delete these {{count}} untracked files. This cannot be undone.",
-@@ -4240,9 +3487,6 @@
+@@ -4240,9 +3479,6 @@
          "agentCouldNotStart": "{{label}} could not be started. Check the agent command in Settings and try again.",
          "agentFailedToStart": "{{label}} failed to start. Check the agent command in Settings and try again.",
          "agentReportedError": "{{label}} reported an error.",
@@ -27124,7 +29594,7 @@ index a8eca72ed3c..a89241a44f4 100644
          "chatNameAgentUnsupported": "Choose a supported chat name agent for this action in Settings -> Chat -> Chat names. Supported agents: {{agents}}, or Custom command.",
          "chatNameCustomCommandEmpty": "Custom command is empty. Add one in Settings -> Chat -> Chat names.",
          "cliFailed": "{{label}} CLI command failed with code {{exitCode}}.",
-@@ -4264,38 +3508,9 @@
+@@ -4264,38 +3500,9 @@
          "jiraDescriptionRequired": "Description is required.",
          "jiraSummaryBusyInOtherDraft": "A Jira title is already being generated in another draft.",
          "jiraSummaryEmptyAfterSanitization": "Generated summary was empty after sanitization.",
@@ -27163,7 +29633,7 @@ index a8eca72ed3c..a89241a44f4 100644
          "outputTooLarge": "{{label}} CLI command produced too much output. Check the agent CLI configuration and try again.",
          "planAgentUnsupported": "Agent \"{{agent}}\" does not support AI commit messages.",
          "planCustomCommandEmpty": "Custom command is empty. Add one in Settings → Git → AI Commit Messages.",
-@@ -4341,17 +3556,6 @@
+@@ -4341,17 +3548,6 @@
        "wslUpdatesDeferred_other": "{{count}} updates deferred"
      }
    },
@@ -27181,13 +29651,13 @@ index a8eca72ed3c..a89241a44f4 100644
    "taskProviders": {
      "linear": {
        "truncated": {
-@@ -4388,39 +3592,12 @@
+@@ -4388,39 +3584,10 @@
    },
    "updates": {
      "failure": {
 -      "automaticInstallCheckpointFailed": "Orca could not save the current window before restarting. Try installing the update again.",
 -      "automaticInstallTerminalBusy": "Some terminals would end on restart. Orca will try again on a later update check.",
-       "channelUnsupportedPlatform": "{{channel}} builds are produced only for macOS, Windows, and Linux.",
+-      "channelUnsupportedPlatform": "{{channel}} builds are produced only for macOS, Windows, and Linux.",
 -      "daemonProtocolDowngrade": "This build may run an older terminal service than this copy of Orca, so installing it here could cut off your open terminals and chats. To use it anyway, close your terminals and chats, quit Orca, and install it manually from its release page.",
 -      "invalidReleaseTag": "\"{{tag}}\" is not a valid release tag.",
 -      "linuxPackageExternallyManaged": "This copy of Orca is managed by your system package manager, so Orca cannot install updates itself. Update Orca through your distribution instead.",
@@ -27202,7 +29672,7 @@ index a8eca72ed3c..a89241a44f4 100644
 -      "linuxPackageNotRegular": "The downloaded package is no longer a valid file in the update cache. Download the update again, or get it from the official release page.",
 -      "linuxPackageReadFailed": "Orca could not read the downloaded package. Download the update again, or get it from the official release page.",
 -      "macStagingTimeout": "macOS is still preparing the update. If this persists, quit and reopen Orca.",
-       "profileStateRollbackRequired": "This build predates SQLite profile storage. Quit Orca and run the current CLI’s “{{command}}” for each profile before installing it manually.",
+-      "profileStateRollbackRequired": "This build predates SQLite profile storage. Quit Orca and run the current CLI’s “{{command}}” for each profile before installing it manually.",
 -      "rateLimitedInMinute": "GitHub rate limit reached. Try again in about a minute.",
 -      "rateLimitedInMinuteSignedOut": "GitHub rate limit reached. Try again in about a minute, or run `gh auth login` so Orca can use your account's higher limit.",
        "rateLimitedInMinutesSignedOut_one": "GitHub rate limit reached. Try again in about {{count}} minute, or run `gh auth login` so Orca can use your account's higher limit.",
@@ -27287,10 +29757,10 @@ index 77bb5d9c7f9..42401a2cb8b 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
-index d1140815c25..2f92d462ec0 100644
+index d1140815c25..59e66d1a463 100644
 --- a/src/renderer/src/i18n/locales/en.json
 +++ b/src/renderer/src/i18n/locales/en.json
-@@ -24910,7 +24910,6 @@
+@@ -24910,11 +24910,11 @@
            "mainCheckout": "Can't delete the project's main checkout.",
            "uncommittedFiles_one": "{{count}} uncommitted file",
            "uncommittedFiles_other": "{{count}} uncommitted files",
@@ -27298,7 +29768,13 @@ index d1140815c25..2f92d462ec0 100644
            "lastActiveLabel": "Last active",
            "activityUnknownShort": "Unknown",
            "lastActiveUnknownUnreachable": "Unknown · Remote host {{host}} unreachable",
-@@ -25445,8 +25444,6 @@
+-          "lastActiveUnknownGitError": "Unknown · Git status unavailable"
++          "lastActiveUnknownGitError": "Unknown · Git status unavailable",
++          "couldntCheck": "Couldn't check for changes"
+         },
+         "group": {
+           "empty": "No workspaces here.",
+@@ -25445,8 +25445,6 @@
          "title": "Workspace Cleanup",
          "description": "Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work.",
          "unsupportedHost": "This host runs an Orca version without automatic cleanup. Update Orca on it to use these settings.",
@@ -27307,6 +29783,14 @@ index d1140815c25..2f92d462ec0 100644
          "rules": {
            "retainedBranchNote": "Ordinary deletion removes merged branches and keeps unmerged ones. Archiving a checkout keeps its local branch.",
            "keepLocalBranch": "Keep local branch",
+@@ -25495,7 +25493,6 @@
+           "keepIgnoredFiles": "Keep workspaces with ignored files",
+           "keepIgnoredFilesDescription": "Applies to your workspaces, not bot workspaces. Files like .env and local config can't be recovered. node_modules and build output don't count.",
+           "alwaysKeptLabel": "Always kept",
+-          "alwaysKeptList": "Pinned workspaces, running agents or terminals, unsaved editor changes, uncommitted changes, and unpushed commits (bot workspaces on a named branch keep their branch).",
+           "discardLocalChangesDescription": "After the inactive period, permanently delete uncommitted and untracked files when removing the checkout. Local branches are retained.",
+           "alwaysKeptCore": "Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled.",
+           "discardLocalChanges": "Discard local changes in abandoned workspaces",
 @@ -25576,7 +25573,8 @@
            "botWorkActive": "Bot work still active",
            "botWorkspaceShared": "Still needed by a bot",
@@ -27335,17 +29819,19 @@ index d1140815c25..2f92d462ec0 100644
            "noMatches": "No additional workspaces match right now. This setting affects future cleanup in projects using these rules.",
            "turnOff": "Turn off protection"
          },
-@@ -25771,7 +25765,8 @@
+@@ -25771,7 +25765,10 @@
            "label": "Folder workspace",
            "wholeFolderKept": "Whole folder kept",
            "deleteTogether": "All members delete together"
 -        }
 +        },
-+        "reviewUpdateHost": "Update Orca on this host to apply reviewed cleanup changes safely."
++        "reviewUpdateHost": "Update Orca on this host to apply reviewed cleanup changes safely.",
++        "previewFailed": "Couldn't check which workspaces this change matches.",
++        "pinFailed": "Couldn't keep {{name}}."
        },
        "repository": {
          "workspaceCleanup": {
-@@ -28164,6 +28159,12 @@
+@@ -28164,6 +28161,12 @@
          "provisionFailed": "The VM was not created, or creation was interrupted. Open Settings to destroy or remove it."
        },
        "suspendFailed": "Failed to suspend VM workspace"
@@ -27358,7 +29844,7 @@ index d1140815c25..2f92d462ec0 100644
      }
    },
    "tabHoverCard": {
-@@ -28286,7 +28287,11 @@
+@@ -28286,7 +28289,11 @@
        "deadline": "Restart by {{deadline}}. Orca saves your sessions before restarting.",
        "download": "Open downloads"
      },
@@ -27371,7 +29857,7 @@ index d1140815c25..2f92d462ec0 100644
    },
    "jira": {
      "connect": {
-@@ -29415,7 +29420,8 @@
+@@ -29415,7 +29422,8 @@
          "owner": "{{host}} · Recorded agent logs",
          "refresh": "Refresh historical usage",
          "ownerUnavailable": "Historical usage is unavailable from {{host}}. Check the host connection and update it if it does not support historical usage.",
@@ -27381,7 +29867,7 @@ index d1140815c25..2f92d462ec0 100644
        },
        "activity": {
          "title": "Local Orca activity · since first launch",
-@@ -29434,7 +29440,8 @@
+@@ -29434,7 +29442,8 @@
          "inspect": "{{day}}: {{tokens}} tokens",
          "inspectCost": "{{day}}: {{cost}} API-equivalent estimate",
          "providers": "Provider series",
@@ -27391,7 +29877,7 @@ index d1140815c25..2f92d462ec0 100644
        },
        "tokens": "Tokens",
        "unknown": "Unknown",
-@@ -29533,7 +29540,7 @@
+@@ -29533,7 +29542,7 @@
          "title": "Current account quotas",
          "scope": "{{host}} · Account-wide subscription windows. History filters do not change these limits.",
          "refresh": "Refresh account quotas",
@@ -27780,7 +30266,7 @@ index 580ba41f0a5..ec8ff2fb5ad 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/ru.json b/src/renderer/src/i18n/locales/ru.json
-index 8bca1309928..360f22c971c 100644
+index 8bca1309928..82e2426581e 100644
 --- a/src/renderer/src/i18n/locales/ru.json
 +++ b/src/renderer/src/i18n/locales/ru.json
 @@ -365,6 +365,15 @@
@@ -28096,17 +30582,7 @@ index 8bca1309928..360f22c971c 100644
            "readyCount_other": "Найдено {{count}} рабочего пространства.",
            "pairedServerDisconnected": "Соединение с сопряжённым сервером Orca разорвано.",
            "pairedScanStreamClosed": "Поток проверки рабочих пространств для очистки закрыт"
-@@ -25141,8 +25191,7 @@
-           "uncommittedFiles_one": "{{count}} незакоммиченный файл",
-           "uncommittedFiles_other": "{{count}} незакоммиченных файла",
-           "uncommittedFiles_few": "{{count}} незакоммиченных файла",
--          "uncommittedFiles_many": "{{count}} незакоммиченных файла",
--          "couldntCheck": "Не удалось проверить изменения"
-+          "uncommittedFiles_many": "{{count}} незакоммиченных файла"
-         },
-         "group": {
-           "empty": "Здесь нет рабочих пространств.",
-@@ -25643,8 +25692,6 @@
+@@ -25643,8 +25693,6 @@
          "title": "Очистка рабочих пространств",
          "description": "Удаляйте рабочие пространства, с которыми вы закончили. Перед удалением Orca ещё раз проверяет, нет ли несохранённой работы.",
          "unsupportedHost": "На этом сервере работает версия Orca без автоматической очистки. Обновите на нём Orca, чтобы использовать эти настройки.",
@@ -28115,7 +30591,7 @@ index 8bca1309928..360f22c971c 100644
          "rules": {
            "retainedBranchNote": "При обычном удалении влитые ветки удаляются, а невлитые сохраняются. Архивация рабочей копии сохраняет локальную ветку.",
            "keepLocalBranch": "Сохранить локальную ветку",
-@@ -25681,8 +25728,7 @@
+@@ -25681,8 +25729,7 @@
            "includeHiddenWorktreesDescription": "Применять правила автоочистки к зарегистрированным рабочим копиям, скрытым в боковой панели.",
            "keepIgnoredFiles": "Сохранять рабочие пространства с игнорируемыми файлами",
            "keepIgnoredFilesDescription": "Такие файлы, как .env и локальная конфигурация, нельзя восстановить. node_modules и результаты сборки не учитываются.",
@@ -28125,7 +30601,7 @@ index 8bca1309928..360f22c971c 100644
          },
          "activity": {
            "retainedCommit": "Сохранить {{branch}} на коммите {{commit}}",
-@@ -25803,10 +25849,6 @@
+@@ -25803,10 +25850,6 @@
          "status": {
            "lastRunFailed": "Последний запуск ({{when}}) не удалось завершить: {{error}}",
            "lastRunNothing": "Последний запуск ({{when}}) ничего не удалил.",
@@ -28136,7 +30612,7 @@ index 8bca1309928..360f22c971c 100644
            "lastRunRemoved_one": "Последняя очистка ({{when}}): рабочих пространств удалено или архивировано — {{count}}.",
            "lastRunRemoved_other": "Последняя очистка ({{when}}): рабочих пространств удалено или архивировано — {{count}}.",
            "lastRunRemoved_few": "Последняя очистка ({{when}}): рабочих пространств удалено или архивировано — {{count}}.",
-@@ -25817,7 +25859,8 @@
+@@ -25817,7 +25860,8 @@
            "lastRunChats_one": "Последняя очистка ({{when}}): из истории удалённых рабочих пространств удалено чатов — {{count}}.",
            "lastRunChats_other": "Последняя очистка ({{when}}): из истории удалённых рабочих пространств удалено чатов — {{count}}.",
            "lastRunChats_few": "Последняя очистка ({{when}}): из истории удалённых рабочих пространств удалено чатов — {{count}}.",
@@ -28146,7 +30622,7 @@ index 8bca1309928..360f22c971c 100644
          },
          "change": {
            "title": "Изменить правило «{{rule}}»?",
-@@ -25843,10 +25886,6 @@
+@@ -25843,10 +25887,6 @@
          "disableIgnoredFiles": {
            "title": "Выключить защиту игнорируемых файлов?",
            "description": "Для проектов с этими правилами очистки игнорируемые файлы больше не будут препятствовать автоматической очистке. Такие файлы, как .env и локальная конфигурация, могут быть удалены без возможности восстановления.",
@@ -28157,10 +30633,11 @@ index 8bca1309928..360f22c971c 100644
            "noMatches": "Других подходящих рабочих пространств сейчас нет. Этот параметр влияет на будущую очистку в проектах с этими правилами.",
            "turnOff": "Выключить защиту"
          },
-@@ -25891,6 +25930,40 @@
+@@ -25891,7 +25931,43 @@
            "minutes": "мин.",
            "waitingIdle": "Ожидание простоя компьютера.",
            "waitingUnavailable": "Ожидание: не удалось определить простой этого хоста."
+-        }
 +        },
 +        "draft": {
 +          "reviewDescription_one": "Сейчас этим правилам соответствует {{count}} рабочее пространство. Перед удалением при следующей очистке компьютер заново проверит защиту."
@@ -28195,10 +30672,13 @@ index 8bca1309928..360f22c971c 100644
 +            "legacyScratchOptIn": "Также очистить проверенные кеши сборки в старых копиях chat-scratch. Сохранить отчёты, исходники и историю Git.",
 +            "expireGitOptIn": "Включить временные копии Git без активности семь дней. Их исходники и история Git будут удалены безвозвратно."
 +          }
-         }
++        },
++        "previewFailed": "Не удалось проверить, какие рабочие пространства затронет это изменение.",
++        "pinFailed": "Не удалось сохранить {{name}}."
        },
        "repository": {
-@@ -26395,7 +26468,102 @@
+         "workspaceCleanup": {
+@@ -26395,7 +26471,102 @@
        "participants": "Участники",
        "availableEmpty": "Нет доступных чатов на этом сервере.",
        "participantsAdded": "Владелец добавил агентов",
@@ -28302,7 +30782,7 @@ index 8bca1309928..360f22c971c 100644
      }
    },
    "dashboardPopout": {
-@@ -26483,7 +26651,9 @@
+@@ -26483,7 +26654,9 @@
        "projects": "Проекты",
        "workspaces": "Рабочие пространства",
        "activity": "Активность",
@@ -28313,7 +30793,7 @@ index 8bca1309928..360f22c971c 100644
      }
    },
    "runtimeRpc": {
-@@ -28258,6 +28428,10 @@
+@@ -28258,6 +28431,10 @@
      "remoteUpdateBusy": "Этот сервер уже обновляется. Проверьте снова, когда обновление завершится.",
      "releaseNotReady": {
        "title": "Обновление пока недоступно"
@@ -28324,7 +30804,7 @@ index 8bca1309928..360f22c971c 100644
      }
    },
    "jira": {
-@@ -28614,6 +28788,10 @@
+@@ -28614,6 +28791,10 @@
      },
      "messageTime": {
        "yesterday": "Вчера {{time}}"
@@ -28335,7 +30815,7 @@ index 8bca1309928..360f22c971c 100644
      }
    },
    "quitAndStopAllSessions": {
-@@ -29136,6 +29314,145 @@
+@@ -29136,6 +29317,145 @@
        "turns_other": "{{count}} ответа",
        "turns_few": "{{count}} ответа",
        "turns_many": "{{count}} ответа"
@@ -28481,7 +30961,7 @@ index 8bca1309928..360f22c971c 100644
      }
    },
    "editorConflicts": {
-@@ -33648,5 +33965,38 @@
+@@ -33648,5 +33968,38 @@
        "heavy": "тяжёлые",
        "concurrency": "параллельность"
      }
@@ -30128,16 +32608,97 @@ index 00000000000..43cdc7d80b5
 +    }
 +  }
 +}
+diff --git a/src/shared/agent-session/options/reconciliation/structured-agent-session-options-read-contract.ts b/src/shared/agent-session/options/reconciliation/structured-agent-session-options-read-contract.ts
+new file mode 100644
+index 00000000000..72bfae3ece4
+--- /dev/null
++++ b/src/shared/agent-session/options/reconciliation/structured-agent-session-options-read-contract.ts
+@@ -0,0 +1,31 @@
++import type { AgentSessionOptionCatalog } from '../catalog-providers/agent-session-option-catalog-types'
++import type { AgentSessionOptionsResult } from '../protocol/agent-session-options-result'
++import type { StructuredAgentSessionOptionState } from '../structured-agent-session-options'
++import type { StructuredSessionSelectionController } from '../selection/structured-agent-session-selection-operations'
++
++export type ReadContext = {
++  owner: readonly unknown[]
++  reset: readonly unknown[]
++  sessionId: string | null
++  fence: number | null
++  seed: () => StructuredAgentSessionOptionState
++  controller: StructuredSessionSelectionController
++  eligible: boolean
++  optionCatalog: AgentSessionOptionCatalog | null
++  newLaunch: boolean
++  coherentCatalog: boolean
++  authority: () => unknown
++  isCurrent: () => boolean
++  request: () => Promise<AgentSessionOptionsResult>
++  accepted?: () => void
++}
++
++export type ReadSnapshot = {
++  optionState: StructuredAgentSessionOptionState
++  support: {
++    result: AgentSessionOptionsResult
++    owner: readonly unknown[]
++    sessionId: string | null
++    fence: number | null
++  } | null
++}
 diff --git a/src/shared/agent-session/options/reconciliation/structured-agent-session-options-read-owner.ts b/src/shared/agent-session/options/reconciliation/structured-agent-session-options-read-owner.ts
-index 8c4d877ba08..01ec89077cf 100644
+index 8c4d877ba08..311c2749a38 100644
 --- a/src/shared/agent-session/options/reconciliation/structured-agent-session-options-read-owner.ts
 +++ b/src/shared/agent-session/options/reconciliation/structured-agent-session-options-read-owner.ts
-@@ -1,3 +1,4 @@
+@@ -1,5 +1,7 @@
++import type { ReadContext, ReadSnapshot } from './structured-agent-session-options-read-contract'
 +import { createStructuredAgentSessionOptionWrites } from './structured-agent-session-option-writes'
  import { applyKeepingIdentity } from '../structured-agent-session-option-state-identity'
- import type { AgentSessionOptionCatalog } from '../catalog-providers/agent-session-option-catalog-types'
+-import type { AgentSessionOptionCatalog } from '../catalog-providers/agent-session-option-catalog-types'
++
  import type { AgentSessionModelCatalogResult } from '../../agent-session-wire'
-@@ -62,7 +63,6 @@ export function createStructuredAgentSessionOptionsReadOwner(
+ import type { AgentSessionOptionsResult } from '../protocol/agent-session-options-result'
+ import { createCoalescingKeyedRunner } from '../../../concurrency/coalescing-keyed-runner'
+@@ -11,38 +13,12 @@ import {
+   settleStructuredAgentSessionBuiltinCatalog,
+   type StructuredAgentSessionOptionState
+ } from '../structured-agent-session-options'
+-import type { StructuredSessionSelectionController } from '../selection/structured-agent-session-selection-operations'
++
+ import {
+   createStructuredOptionPickBook,
+   resetStructuredOptionPickBook
+ } from '../selection/structured-agent-session-option-pick-book'
+ 
+-type ReadContext = {
+-  owner: readonly unknown[]
+-  reset: readonly unknown[]
+-  sessionId: string | null
+-  fence: number | null
+-  seed: () => StructuredAgentSessionOptionState
+-  controller: StructuredSessionSelectionController
+-  eligible: boolean
+-  optionCatalog: AgentSessionOptionCatalog | null
+-  newLaunch: boolean
+-  coherentCatalog: boolean
+-  authority: () => unknown
+-  isCurrent: () => boolean
+-  request: () => Promise<AgentSessionOptionsResult>
+-  accepted?: () => void
+-}
+-
+-type ReadSnapshot = {
+-  optionState: StructuredAgentSessionOptionState
+-  support: {
+-    result: AgentSessionOptionsResult
+-    owner: readonly unknown[]
+-    sessionId: string | null
+-    fence: number | null
+-  } | null
+-}
+ const same = (left: readonly unknown[], right: readonly unknown[]) =>
+   left.length === right.length && left.every((value, index) => Object.is(value, right[index]))
+ /** One live scope owns capture, accepted publication and causal retirement on either surface. */
+@@ -62,7 +38,6 @@ export function createStructuredAgentSessionOptionsReadOwner(
      retryTimer = undefined
    }
    const optionPicks = { current: createStructuredOptionPickBook() }
@@ -30145,7 +32706,7 @@ index 8c4d877ba08..01ec89077cf 100644
    const listeners = new Set<() => void>()
    const notify = () => listeners.forEach((listener) => listener())
    const run = createCoalescingKeyedRunner<void>()
-@@ -175,6 +175,17 @@ export function createStructuredAgentSessionOptionsReadOwner(
+@@ -175,6 +150,17 @@ export function createStructuredAgentSessionOptionsReadOwner(
      dirty = true
      schedule()
    }
@@ -30163,7 +32724,7 @@ index 8c4d877ba08..01ec89077cf 100644
    return {
      getSnapshot: () => snapshot,
      supportFor: (owner: readonly unknown[]) =>
-@@ -198,24 +209,7 @@ export function createStructuredAgentSessionOptionsReadOwner(
+@@ -198,24 +184,7 @@ export function createStructuredAgentSessionOptionsReadOwner(
      updateOptionState,
      optionPicks,
      writes,
@@ -30987,6 +33548,22 @@ index 9c6b8e02421..1539ae927aa 100644
  }
  
  export function resolveEnvironment(
+diff --git a/src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts b/src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts
+index 3502e23ecfe..6382914c255 100644
+--- a/src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts
++++ b/src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts
+@@ -27,9 +27,8 @@ export function orcadBunRuntimeFilename(target: string): string {
+   return isWindowsTarget(target) ? ORCAD_WINDOWS_BUN_RUNTIME_FILENAME : ORCAD_BUN_RUNTIME_FILENAME
+ }
+ 
+-function isWindowsTarget(target: string): boolean {
+-  return target === 'win32' || target.startsWith('win32-')
+-}
++const isWindowsTarget = (target: string): boolean =>
++  target === 'win32' || target.startsWith('win32-')
+ 
+ /** A Node slot's server target (e.g. linux-x64-musl); `.build-target` would mark it as Bun. */
+ export const ORCAD_SERVER_TARGET_FILENAME = '.server-target'
 diff --git a/src/shared/remote-runtime/protocol/host-runtime-capabilities.ts b/src/shared/remote-runtime/protocol/host-runtime-capabilities.ts
 index 0d4753d265f..de2f5e5ebe6 100644
 --- a/src/shared/remote-runtime/protocol/host-runtime-capabilities.ts
@@ -32187,3 +34764,4 @@ index 91524f6d31c..af85db22ce4 100644
 +  }
    await waitForTerminalReady(page, timeoutMs)
  }
+ 
