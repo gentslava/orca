@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022]
+        os: [ubuntu-latest, windows-2022]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     env:
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: a727a1e194f33d44fcb4a70531dd46a8dd86b1aa
+          ref: 22b43dfb0f1862c9de4af6b891771588952ee25c
           persist-credentials: false
       - uses: ./.github/actions/install-node-dependencies
         with:
@@ -50,7 +50,33 @@ jobs:
       - name: Compile actual CLI
         shell: bash
         run: pnpm build:cli
-      - name: Exercise the built CLI with its real worker
+      - name: Exercise unpacked CLI readiness and child exit cleanup
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
+          const directory=path.join(process.env.RUNNER_TEMP,'orca-queue-unpacked');fs.mkdirSync(directory,{recursive:true,mode:0o700});const file=path.join(directory,'smoke.cjs');fs.writeFileSync(file,"const fs = require('node:fs')\nconst path = require('node:path')\nconst { spawn, spawnSync } = require('node:child_process')\nconst { minimatch } = require(path.join(process.cwd(), 'node_modules/minimatch'))\nconst source = process.cwd()\nconst probe = __dirname\nfs.chmodSync(probe, 0o700)\nconst staged = path.join(probe, 'resources/app.asar.unpacked')\nconst config = require(path.join(source, 'config/electron-builder.config.cjs'))\nconst queueRoot = path.join(probe, 'queue')\nconst selected = config.asarUnpack\nfunction stage(directory) {\n  for (const entry of fs.readdirSync(path.join(source, directory), {withFileTypes:true})) {\n    const relative = path.join(directory, entry.name)\n    if (entry.isDirectory()) stage(relative)\n    else if (selected.some(pattern => minimatch(relative.split(path.sep).join('/'), pattern))) {\n      const target = path.join(staged, relative)\n      fs.mkdirSync(path.dirname(target), { recursive: true })\n      fs.copyFileSync(path.join(source, relative), target)\n    }\n  }\n}\nstage('out')\nfs.mkdirSync(staged, {recursive:true})\nif (!fs.existsSync(path.join(staged, 'node_modules'))) fs.symlinkSync(path.join(source, 'node_modules'), path.join(staged, 'node_modules'))\nconst hook = path.join(probe, 'isolate-queue.cjs')\nconst clientFile = path.join(staged, 'out/main/host-workloads/heavy-command-worker-client.js')\nfs.writeFileSync(hook, [\n  \"const path=require('node:path');\",\n  'const directory=' + JSON.stringify(queueRoot) + ';',\n  'const paths={directory,database:path.join(directory,\"queue.sqlite\"),policy:null};',\n  'require(' + JSON.stringify(path.join(staged, 'out/main/host-workloads/heavy-command-paths.js')) + ').heavyCommandPaths=()=>paths;',\n  'require(' + JSON.stringify(path.join(staged, 'out/main/host-workloads/heavy-command-host-paths.js')) + ').heavyCommandHostPaths=()=>({...paths,policy:path.join(directory,\"policy.json\")});',\n  'if(process.env.QUEUE_RELEASE_FAULT===\"1\") require('+JSON.stringify(clientFile)+').HeavyCommandWorkerClient.prototype.release=async()=>{throw Error(\"injected release failure\")};'\n].join('\\n'))\nif (!process.env.QUEUE_PACKAGE_CHILD) {\n  const child=spawnSync(process.execPath,['--require',hook,__filename],{stdio:'inherit',env:{...process.env,QUEUE_PACKAGE_CHILD:'1'}})\n  process.exit(child.status??1)\n}\nrequire(hook)\nconst { HeavyCommandWorkerClient } = require(clientFile)\nconst host = new HeavyCommandWorkerClient(true)\nasync function runCase(fault, expectedCode) {\n  const args=['literal $HOME','a&b','line\\nquote\"']\n  const child=spawn(process.execPath, [path.join(staged,'out/cli/index.js'),'work','run','--',process.execPath,'-e','process.stdout.write(JSON.stringify(process.argv.slice(1)));process.exitCode='+expectedCode,...args], {\n    cwd: probe, env:{...process.env,NODE_OPTIONS:'--require '+JSON.stringify(hook),QUEUE_RELEASE_FAULT:fault?'1':'0'},stdio:['ignore','pipe','pipe']\n  })\n  let stdout='',stderr='',done=false\n  child.stdout.on('data',b=>stdout+=b); child.stderr.on('data',b=>stderr+=b)\n  const completion=new Promise((res,rej)=>{child.on('error',rej);child.on('close',code=>{done=true;code===expectedCode?res():rej(Error('exit '+code+' '+stderr))})})\n  completion.catch(()=>{})\n  try {\n    if(!fs.existsSync(queueRoot)) {\n      await new Promise((res,rej)=>{let deadline=Date.now()+5000;const poll=()=>{if(stderr.includes('Waiting for the host'))return res();if(done||Date.now()>deadline)return rej(Error('Readiness wait absent: '+stderr));setTimeout(poll,25)};poll()})\n    }\n    await host.status()\n    const deadline=Date.now()+10000\n    while(!done) {\n      if(Date.now()>deadline)throw Error('queue timeout '+stderr)\n      const state=await host.status()\n      const job=state.jobs.find(j=>j.ownerPid===child.pid)\n      if(job?.state==='queued')await host.control(job.id,'bypass')\n      await new Promise(res=>setTimeout(res,50))\n    }\n    await completion\n    if(JSON.stringify(JSON.parse(stdout))!==JSON.stringify(args))throw Error('argv mismatch')\n    if(fault&&!stderr.includes('injected release failure'))throw Error('release fault not exercised')\n    console.log('PASS unpacked CLI: delayed readiness, real worker, argv, child exit '+expectedCode+', release fault='+fault)\n  } finally {if(!done)child.kill()}\n}\n;(async()=>{\n try {await runCase(false,0);await runCase(true,23)}finally{await host.close()}\n})().catch(error=>{console.error(error);process.exitCode=1})\n");const result=spawnSync(process.execPath,[file],{stdio:'inherit'});if(result.error)throw result.error;process.exitCode=result.status??1;
+          NODE
+      - name: Download isolated AOT compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$RUNNER_OS" in
+            Linux) bun_target=bun-linux-x64 ;;
+            Windows) bun_target=bun-windows-x64 ;;
+          esac
+          compiler_dir="$RUNNER_TEMP/queue-aot-compiler"
+          mkdir -p "$compiler_dir"
+          curl -fL --retry 3 "https://github.com/oven-sh/bun/releases/download/canary/$bun_target.zip" -o "$compiler_dir/bun.zip"
+          unzip -q "$compiler_dir/bun.zip" -d "$compiler_dir"
+          if [ "$RUNNER_OS" = Windows ]; then compiler="$compiler_dir/$bun_target/bun.exe"; else compiler="$compiler_dir/$bun_target/bun"; fi
+          chmod +x "$compiler"
+          "$compiler" --version | tee aot-compiler-version.txt
+          echo "ORCAD_BUN_EXECUTABLE=$compiler" >> "$GITHUB_ENV"
+      - name: Compile actual AOT CLI and its worker sidecar
+        shell: bash
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/cli-distribution/build-cli-bun-aot.mjs --smoke
+      - name: Exercise AOT CLI worker admission and argv
         shell: bash
         run: |
           node <<'NODE'
@@ -64,7 +90,7 @@ jobs:
            try {
             await host.status();
             const args=['literal $HOME','a&b','line\\nquote"'];
-            child=spawn(process.execPath,['out/cli/index.js','work','run','--',process.execPath,'-e','process.stdout.write(JSON.stringify(process.argv.slice(1)))',...args],{env:{...process.env,ORCA_BACKGROUND_LAUNCH:'1'},stdio:['ignore','pipe','pipe']});
+            child=spawn(resolve('out/cli-bun-aot/orca'+(process.platform==='win32'?'.exe':'')),['work','run','--',process.execPath,'-e','process.stdout.write(JSON.stringify(process.argv.slice(1)))',...args],{env:{...process.env,ORCA_BACKGROUND_LAUNCH:'1'},stdio:['ignore','pipe','pipe']});
             let stdout='',stderr='',done=false;
             child.stdout.on('data',b=>stdout+=b);
             child.stderr.on('data',b=>stderr+=b);
@@ -80,12 +106,13 @@ jobs:
             }
             await completion;
             if(JSON.stringify(JSON.parse(stdout))!==JSON.stringify(args)) throw new Error('argv mismatch: '+stdout);
-            console.log('PASS: built CLI starts its real worker, waits for admission, preserves argv and exits cleanly');
+            console.log('PASS: actual AOT CLI starts its real worker, waits for admission, preserves argv and exits cleanly');
            } finally {
             if(child&&child.exitCode===null) child.kill();
             await host.close();
            }
           })().catch(error=>{console.error(error);process.exitCode=1});
+          
           NODE
       - uses: actions/upload-artifact@v6
         if: always()
@@ -95,3 +122,5 @@ jobs:
             source-sha.txt
             queue-junit.xml
             queue-qualification.log
+            aot-compiler-version.txt
+
