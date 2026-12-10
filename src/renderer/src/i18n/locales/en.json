@@ -29310,6 +29310,34 @@
       "worktreeFolder": "New workspaces for this project are set to go inside WSL. Choose a folder on a Windows drive in this project’s settings first."
     }
   },
+  "wslDriveRuntimeAsk": {
+    "saveFailed": "Couldn't save your choice. Try again.",
+    "notNow": "Not now",
+    "global": {
+      "title": "Run new Windows-drive projects on Windows",
+      "why": "New projects you add on a Windows drive (like C:\\) run in WSL by default. Orca is ending support for that, so Use Windows makes new Windows-drive projects run on Windows, where agents may need you to sign in again.",
+      "unaffected": "Existing projects keep the runtime they use now. Projects inside WSL (\\\\wsl.localhost) are not affected.",
+      "useWindows": "Use Windows",
+      "dontAskAgain": "Don’t ask again",
+      "movedWorkspace": "Agents in {{name}}’s workspace in {{from}} will start with {{to}}’s setup; its terminals keep starting in {{from}}.",
+      "movedWorkspaceFix": "If that’s not what you want, set the project to Windows or to its own distro in Settings first."
+    },
+    "project": {
+      "title": "Run {{name}} on Windows",
+      "why": "{{name}} is on a Windows drive but runs in {{distro}}. Orca is ending support for that, so run it on Windows instead (recommended). Agents may need you to sign in again on Windows.",
+      "cloneOffer": "To keep working in {{distro}}, clone the repository into it instead. Uncommitted work is not copied over.",
+      "cloneLater": "To keep working in {{distro}}, add it as a WSL host in Settings and clone the repository there. Uncommitted work is not copied over.",
+      "review": "New terminals and agents in {{name}} start on Windows. Its tabs and workspaces stay, but chats started in WSL can’t be resumed on Windows.",
+      "runOnWindows": "Run on Windows",
+      "clone": "Clone into {{distro}}",
+      "confirm": "Run on Windows",
+      "lineEndings": "Also save core.autocrlf=true in this repo, so Git run from a WSL shell agrees with Git for Windows on line endings.",
+      "lineEndingsFailed": "Orca could not set core.autocrlf in this repo.",
+      "otherDistro": "A workspace of {{name}} is inside {{otherDistro}}. Its terminals keep starting in {{otherDistro}} whichever you choose.",
+      "wslFolder": "Part of {{name}} is inside {{distro}}, so it can’t switch to Windows as a whole. Clone its Windows-drive repository into {{distro}}, or remove the WSL folder from the project first.",
+      "repairOneWay": "Repair can’t be undone: those workspaces then work only with Git for Windows."
+    }
+  },
   "wslDriveUnc": {
     "label": "Location",
     "description": "Orca opens this project through WSL. Open it at {{drivePath}} instead: Git runs on Windows, which is much faster here, and terminals and agents stay in {{distro}}.",
@@ -34466,6 +34494,53 @@
       "cancel": "Cancel"
     }
   },
+  "heavyCommands": {
+    "disconnected": "Reconnect to view this host’s command queue.",
+    "loading": "Loading command queue…",
+    "unsupported": "Update Orca on this host to manage heavy commands.",
+    "failed": "Couldn’t confirm this host’s queue.",
+    "retry": "Retry",
+    "localTitle": "Heavy commands · this host",
+    "title": "Heavy commands",
+    "description": "Share host resources between tests, builds and installs without limiting your agents.",
+    "concurrent": "Concurrent commands",
+    "workers": "Default workers per command",
+    "memory": "Keep memory available (GiB)",
+    "disk": "Keep disk space free (GiB)",
+    "heap": "Default Node heap per command (MiB)",
+    "enable": "Queue heavy commands",
+    "invalid": "Enter values within the allowed ranges.",
+    "save": "Save",
+    "wait": {
+      "capacity": "Waiting for a command to finish",
+      "memory": "Waiting for available memory",
+      "swap": "Waiting for memory pressure to ease",
+      "disk": "Waiting for free disk space",
+      "unavailable": "Waiting for host resource information"
+    },
+    "state": {
+      "queued": "Queued",
+      "starting": "Starting",
+      "running": "Running",
+      "bypassed": "Outside queue"
+    },
+    "summary": "{{used}} of {{limit}} slots occupied · {{queued}} queued",
+    "off": "Queue disabled",
+    "empty": "No managed heavy commands on this host.",
+    "bypass": "Run outside queue",
+    "cancel": "Cancel",
+    "release": "Release slot",
+    "tab": "Commands",
+    "search": {
+      "queue": "queue",
+      "build": "build",
+      "test": "test",
+      "memory": "memory",
+      "workers": "workers",
+      "heavy": "heavy",
+      "concurrency": "concurrency"
+    }
+  },
   "holdQuit": {
     "hint": "Agents are still working. Hold ⌘Q to quit.",
     "unavailable": "Hold-to-quit is unavailable. Use the application menu to quit."
@@ -34498,34 +34573,6 @@
     "showMore": "Show more",
     "newChatInProject": "New chat in {{project}}",
     "saveFailed": "Could not save chat preferences. Update Orca or try again."
-  },
-  "wslDriveRuntimeAsk": {
-    "saveFailed": "Couldn't save your choice. Try again.",
-    "notNow": "Not now",
-    "global": {
-      "title": "Run new Windows-drive projects on Windows",
-      "why": "New projects you add on a Windows drive (like C:\\) run in WSL by default. Orca is ending support for that, so Use Windows makes new Windows-drive projects run on Windows, where agents may need you to sign in again.",
-      "unaffected": "Existing projects keep the runtime they use now. Projects inside WSL (\\\\wsl.localhost) are not affected.",
-      "useWindows": "Use Windows",
-      "dontAskAgain": "Don’t ask again",
-      "movedWorkspace": "Agents in {{name}}’s workspace in {{from}} will start with {{to}}’s setup; its terminals keep starting in {{from}}.",
-      "movedWorkspaceFix": "If that’s not what you want, set the project to Windows or to its own distro in Settings first."
-    },
-    "project": {
-      "title": "Run {{name}} on Windows",
-      "why": "{{name}} is on a Windows drive but runs in {{distro}}. Orca is ending support for that, so run it on Windows instead (recommended). Agents may need you to sign in again on Windows.",
-      "cloneOffer": "To keep working in {{distro}}, clone the repository into it instead. Uncommitted work is not copied over.",
-      "cloneLater": "To keep working in {{distro}}, add it as a WSL host in Settings and clone the repository there. Uncommitted work is not copied over.",
-      "review": "New terminals and agents in {{name}} start on Windows. Its tabs and workspaces stay, but chats started in WSL can’t be resumed on Windows.",
-      "runOnWindows": "Run on Windows",
-      "clone": "Clone into {{distro}}",
-      "confirm": "Run on Windows",
-      "lineEndings": "Also save core.autocrlf=true in this repo, so Git run from a WSL shell agrees with Git for Windows on line endings.",
-      "lineEndingsFailed": "Orca could not set core.autocrlf in this repo.",
-      "otherDistro": "A workspace of {{name}} is inside {{otherDistro}}. Its terminals keep starting in {{otherDistro}} whichever you choose.",
-      "wslFolder": "Part of {{name}} is inside {{distro}}, so it can’t switch to Windows as a whole. Clone its Windows-drive repository into {{distro}}, or remove the WSL folder from the project first.",
-      "repairOneWay": "Repair can’t be undone: those workspaces then work only with Git for Windows."
-    }
   },
   "wslHostWindowsDriveFolder": {
     "choice": "Keep on {{drive}}, run agents in {{distro}}",
