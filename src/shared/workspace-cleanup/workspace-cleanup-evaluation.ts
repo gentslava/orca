@@ -213,10 +213,7 @@ export function evaluateWorkspaceCleanup(
     return { action: 'keep', cause: 'pinned' }
   }
   const hasKnownActivity = Number.isFinite(input.lastActivityAt) && input.lastActivityAt > 0
-  if (!hasKnownActivity) {
-    return { action: 'keep', cause: 'activity-unknown' }
-  }
-  const elapsedMs = hasKnownActivity ? now - input.lastActivityAt : 0
+  const elapsedMs = hasKnownActivity ? now - input.lastActivityAt : Number.POSITIVE_INFINITY
   const matches = matchRules(input, policy, elapsedMs)
   const archiveBranch =
     !matches.some((match) => 'reason' in match && match.reason === 'bot-workspace') &&
@@ -270,6 +267,10 @@ export function evaluateWorkspaceCleanup(
       return { action: 'keep', cause: 'local-activity-unknown', reason }
     }
     return { action: 'keep', cause: protection, reason }
+  }
+  // Missing checkouts have no files to sample; their registration removal rechecks absence.
+  if (!hasKnownActivity && input.git.missingCheckout !== true) {
+    return { action: 'keep', cause: 'activity-unknown' }
   }
   if (archiveBranch) {
     const { localBranch, atRiskLocalFiles } = input.git

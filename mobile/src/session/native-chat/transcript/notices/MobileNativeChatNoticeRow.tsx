@@ -133,7 +133,6 @@ export function MobileNativeChatNoticeRow({
   const look = nativeChatNoticeLook(notice)
   const lineText = noticeLineText(notice, names, t)
   const failure = readWholeAgentSessionFailureFact(notice.failure)
-  const failureDetail = agentSessionFailureDetailText(failure)
   // A setup failure a later successful turn resolved reads as history: muted, with no action.
   const resolved =
     isAgentSessionSetupFailureKind(failure?.kind) &&
@@ -145,7 +144,7 @@ export function MobileNativeChatNoticeRow({
     rowId: cardId,
     names,
     lineText,
-    failureDetail,
+    failureDetail: agentSessionFailureDetailText(failure),
     t
   })
   const muted = resolved || signedIn

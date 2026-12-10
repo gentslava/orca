@@ -1,13 +1,17 @@
 import * as z from 'zod'
-import { isChatAttachmentStorePath } from '../../../../../src/shared/native-chat/attachments/native-chat-text-attachment-references'
 import {
-  audioReadParamsSchema,
-  audioReadResultSchema,
-  audioStartParamsSchema,
-  audioStartResultSchema,
-  audioStopParamsSchema,
-  audioStopResultSchema
-} from './bridge-audio-verbs'
+  artifactShareParamsSchema,
+  fileShareParamsSchema,
+  fileShareResultSchema
+} from './bridge-file-share-verbs'
+export {
+  artifactShareParamsSchema,
+  fileShareParamsSchema,
+  fileShareResultSchema
+} from './bridge-file-share-verbs'
+export type { BridgeArtifactShareParams, BridgeFileShareParams } from './bridge-file-share-verbs'
+import { isChatAttachmentStorePath } from '../../../../../src/shared/native-chat/attachments/native-chat-text-attachment-references'
+import * as audioVerbs from './bridge-audio-verbs'
 import {
   mediaPickParamsSchema,
   mediaPickResultSchema,
@@ -179,41 +183,6 @@ export const documentViewResultSchema = z.strictObject({})
 
 export type BridgeDocumentOpenParams = OpenParams<z.infer<typeof documentViewParamsSchema>>
 
-// As native.pdf.view, for any file: the shell downloads it and opens the system share sheet. Cancel abandons a download the user walked away from.
-export const fileShareParamsSchema = z.discriminatedUnion('action', [
-  z.strictObject({
-    action: z.literal('open'),
-    worktreeId: z.string().min(1),
-    relativePath: z.string().min(1),
-    executionHost: z.templateLiteral(['runtime:', z.string().min(1)]).optional()
-  }),
-  z.strictObject({ action: z.literal('cancel') })
-])
-export const fileShareResultSchema = z.strictObject({})
-
-export type BridgeFileShareParams = Omit<
-  Extract<z.infer<typeof fileShareParamsSchema>, { action: 'open' }>,
-  'action'
->
-
-// As native.file.share, for a host file outside every workspace (a chat or terminal link): the
-// shell reads it through the grant the host issued, so shells without the verb offer no Share there.
-export const artifactShareParamsSchema = z.discriminatedUnion('action', [
-  z.strictObject({
-    action: z.literal('open'),
-    worktreeId: z.string().min(1),
-    absolutePath: z.string().min(1),
-    grantId: z.string().min(1),
-    executionHost: z.templateLiteral(['runtime:', z.string().min(1)]).optional()
-  }),
-  z.strictObject({ action: z.literal('cancel') })
-])
-
-export type BridgeArtifactShareParams = Omit<
-  Extract<z.infer<typeof artifactShareParamsSchema>, { action: 'open' }>,
-  'action'
->
-
 // The page has no announce call of its own (RNW's is a no-op); the shell speaks for it. Long text is a page bug, so it is refused.
 export const a11yAnnounceParamsSchema = z.strictObject({ message: z.string().min(1).max(500) })
 // announced:false when the shell leaves it to the page's live region (Android, where TalkBack reads it).
@@ -255,16 +224,16 @@ export const BRIDGE_NATIVE_VERBS: Readonly<Record<BridgeNativeVerb, BridgeNative
     result: mediaSkippedResultSchema
   },
   'native.audio.start': {
-    params: audioStartParamsSchema,
-    result: audioStartResultSchema
+    params: audioVerbs.audioStartParamsSchema,
+    result: audioVerbs.audioStartResultSchema
   },
   'native.audio.read': {
-    params: audioReadParamsSchema,
-    result: audioReadResultSchema
+    params: audioVerbs.audioReadParamsSchema,
+    result: audioVerbs.audioReadResultSchema
   },
   'native.audio.stop': {
-    params: audioStopParamsSchema,
-    result: audioStopResultSchema
+    params: audioVerbs.audioStopParamsSchema,
+    result: audioVerbs.audioStopResultSchema
   },
   'native.storage.read': {
     params: storageReadParamsSchema,

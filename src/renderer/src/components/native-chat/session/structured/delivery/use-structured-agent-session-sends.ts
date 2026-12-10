@@ -52,10 +52,9 @@ export function useStructuredAgentSessionSends(args: {
   /** The chat reads Stopping: a send made now is drawn after the turn being stopped. */
   stopping?: boolean
   /** The composer's model and effort each send carries; undefined to a host that takes none. */
-  sendSelection?: () => Pick<
-    StructuredAgentSessionSendControl,
-    'options' | 'selection' | 'optionsAgent'
-  > | undefined
+  sendSelection?: () =>
+    | Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'>
+    | undefined
   /** A model write the next message must wait for. */
   isModelWritePending?: () => boolean
   sendOptions?: () => Readonly<Record<string, string>> | undefined
