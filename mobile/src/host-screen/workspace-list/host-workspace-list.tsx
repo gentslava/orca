@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactElement } from 'react'
 import { AccessibilityInfo, Animated, Platform, RefreshControl, View } from 'react-native'
+import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+import { resolveProjectPreferenceKey } from '../../../../src/shared/project-preference-identity'
+import { getRepoExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { isBotsListRow, useMobileBotsListParts } from '../../bots/use-mobile-bots-list-parts'
 import { TransientToast } from '../../components/feedback/TransientToast'
 import { useOptionalHostProtocolGates } from '../../components/host-connection/host-protocol-gates-context'
@@ -53,6 +56,7 @@ export function HostWorkspaceList({
   const styles = useThemedStyles(stylesSheet)
   const rowStyles = useThemedStyles(rowStylesSheet)
   const colors = useMobileColors()
+  const t = useMobileTranslation()
   const colorScheme = useMobileColorScheme()
   const {
     actions,
@@ -170,6 +174,17 @@ export function HostWorkspaceList({
   const renderSectionHeader = useCallback(
     ({ section }: { section: Section }) => {
       const collapseKey = section.collapseKey ?? section.key
+      const projectKey =
+        section.repo && controller.projectCatalog
+          ? resolveProjectPreferenceKey(
+              section.repo.id,
+              controller.projectCatalog.setups,
+              getRepoExecutionHostId(section.repo)
+            )
+          : null
+      const pinned = projectKey
+        ? state.view.personalProjectOrder?.projects[projectKey]?.pinned === true
+        : false
       return (
         bots.header(section, collapsedGroups, pendingCollapseKeys, toggleCollapsed) ?? (
           <HostSectionHeader
@@ -185,6 +200,14 @@ export function HostWorkspaceList({
             groupByRepo={groupBy === 'repo'}
             repoLook={groupBy === 'repo' && section.repo ? repoLookById.get(section.repo.id) : null}
             onToggle={isSearching ? ignoreSearchToggle : toggleCollapsed}
+            pinRepo={projectKey && settings.supportsPersonalProjectOrder ? section.repo : undefined}
+            pinLabel={
+              pinned
+                ? t('hostScreen.project.unpin', 'Unpin project')
+                : t('hostScreen.project.pin', 'Pin project')
+            }
+            projectPinned={pinned}
+            onToggleProjectPin={settings.toggleProjectPin}
           />
         )
       )
@@ -197,6 +220,11 @@ export function HostWorkspaceList({
       groupBy,
       repoLookById,
       toggleCollapsed,
+      controller.projectCatalog,
+      state.view.personalProjectOrder,
+      settings.supportsPersonalProjectOrder,
+      settings.toggleProjectPin,
+      t,
       bots
     ]
   )
