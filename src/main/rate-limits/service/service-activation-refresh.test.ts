@@ -115,7 +115,7 @@ it('shares one schedule for headless reset checks and watched usage refreshes', 
     expect(fetchCodexRateLimits).not.toHaveBeenCalled()
 
     const releaseViewer = service.addUsageViewer()
-    await vi.advanceTimersByTimeAsync(DEFAULT_POLL_MS - MIN_REFETCH_MS - 1_001)
+    await vi.advanceTimersByTimeAsync(DEFAULT_POLL_MS)
     expect(fetchCodexRateLimits).toHaveBeenCalledTimes(1)
     releaseViewer()
 

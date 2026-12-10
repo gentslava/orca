@@ -159,7 +159,11 @@ export async function prepareCodexThreadSkills(
     setSkillRoots(connection, roots, report),
     !visuals || launch.permissionPolicy?.sandbox === 'danger-full-access'
       ? { threadConfig: null }
-      : writableRootsConfig(connection, { cwd: launch.cwd, folders: nativeChatVisualsWritableFolders(visuals) }, report)
+      : writableRootsConfig(
+          connection,
+          { cwd: launch.cwd, folders: nativeChatVisualsWritableFolders(visuals) },
+          report
+        )
   ])
   return { ...writable, rootsTaken }
 }

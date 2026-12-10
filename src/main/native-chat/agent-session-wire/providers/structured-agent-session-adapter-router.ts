@@ -14,6 +14,7 @@ import {
   acknowledgeSessionRouteRelease,
   acquireSessionRoute,
   releaseSessionRoute,
+  routeHasOwnedAcquisition,
   routeInterruptTurn,
   routeSupportsTurnInterrupt,
   stopSessionRoute,
@@ -304,13 +305,8 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
     return stopSessionRoute(route, () => stop(route.registration.adapter))
   }
 
-  hasOwnedAcquisition = (sessionId: string): boolean => {
-    const route = this.routes.get(sessionId)
-    return (
-      ((route?.state === 'stopped' || route?.state === 'kill-delivered') && !!route.acquisition) ||
-      route?.registration.adapter.hasOwnedAcquisition?.(sessionId) === true
-    )
-  }
+  hasOwnedAcquisition = (sessionId: string): boolean =>
+    routeHasOwnedAcquisition(this.routes.get(sessionId), sessionId)
 
   stoppedAcquisition = (sessionId: string) => {
     const route = this.routes.get(sessionId)

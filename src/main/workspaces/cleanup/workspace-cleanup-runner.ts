@@ -1,3 +1,10 @@
+import type { WorkspaceCleanupRunnerDeps } from './workspace-cleanup-runner-evaluation'
+export type { WorkspaceCleanupRunnerDeps } from './workspace-cleanup-runner-evaluation'
+import {
+  createWorkspaceCleanupRunnerEvaluation,
+  RUNNER_GIT_CAUSE
+} from './workspace-cleanup-runner-evaluation'
+import { WorkspaceCleanupPreviews } from './workspace-cleanup-previews'
 import { randomUUID } from 'node:crypto'
 import { WorkspaceCleanupScheduleClock } from './workspace-cleanup-schedule-clock'
 import {
@@ -9,11 +16,8 @@ import type {
   WorkspaceCleanupSchedule,
   WorkspaceCleanupScheduleStatus
 } from '../../../shared/workspace-cleanup/workspace-cleanup-schedule'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
-import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import {
   getDefaultWorkspaceCleanupRules,
-  type WorkspaceCleanupRepoOverride,
   type WorkspaceCleanupRules
 } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { errorMessage } from '../../../shared/errors/error-message'
@@ -30,32 +34,19 @@ import { summarizeWorkspaceCleanupRun } from './workspace-cleanup-run-summary'
 import { readWorkspaceCleanupRunHistory } from './workspace-cleanup-run-history'
 import {
   createWorkspaceCleanupRunRecorder,
-  evaluateWorkspaceCleanupPass,
   hasNewCleanupEntry,
   isWorkspaceCleanupRulesChangeEvent,
   listEnabledWorkspaceCleanupRules,
   partitionDecidedWorkspaceCleanups,
-  resolveWorkspaceCleanupPreviewInput,
-  type DecidedCleanupWorkspace
+  resolveWorkspaceCleanupPreviewInput
 } from './workspace-cleanup-enabled-rules'
-import {
-  createPassBotAutomationIndex,
-  type BotAutomationIndex
-} from './workspace-cleanup-bot-automation-index'
+import { createPassBotAutomationIndex } from './workspace-cleanup-bot-automation-index'
 import { ChatHistorySweepSchedule } from './chat-history/chat-history-sweep-schedule'
 import { runWithGitCause } from '../../observability/git-operation-cause'
-import type { WorkspaceCleanupGitEvidencePass } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
+
 import { WorkspaceCleanupScanCancelledError } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-primitives'
 import { WorkspaceCleanupProgress } from './workspace-cleanup-progress'
-import { deferStartupRun, reusesEvidence } from './workspace-cleanup-run-schedule'
-
-const RUNNER_GIT_CAUSE = { family: 'cleanup', reason: 'cleanup-runner', cache: 'uncached' } as const
-
-export type WorkspaceCleanupRunnerDeps = {
-  runtime: OrcaRuntimeService
-  store: RuntimeStore
-  historyDirectory: string
-}
+import { readWorkspaceCleanupStartupDelay, reusesEvidence } from './workspace-cleanup-run-schedule'
 
 export class WorkspaceCleanupRunner {
   private current: Promise<WorkspaceCleanupRun> | null = null
@@ -63,7 +54,8 @@ export class WorkspaceCleanupRunner {
   private currentRunId: string | null = null
   private reportedRunning = false
   // Every caller asking for the same rules while one evaluation runs shares it: reopened pages, several clients.
-  private readonly previews = new Map<string, Promise<WorkspaceCleanupPreview>>()
+  private readonly previews: WorkspaceCleanupPreviews
+  private readonly evaluate: ReturnType<typeof createWorkspaceCleanupRunnerEvaluation>
   private enabledRules = new Set<string>()
   private chatHistoryParts: ReadonlySet<string> = new Set()
   private unsubscribe: (() => void) | null = null
@@ -71,19 +63,21 @@ export class WorkspaceCleanupRunner {
   private readonly progress: WorkspaceCleanupProgress
   private readonly scheduleClock: WorkspaceCleanupScheduleClock
   private readonly chatHistory: ChatHistorySweepSchedule
-  private readonly recordRun: (
-    run: WorkspaceCleanupRun,
-    allRows?: readonly WorkspaceCleanupRunRow[]
-  ) => Promise<boolean>
+  private readonly recordRun: ReturnType<typeof createWorkspaceCleanupRunRecorder>
 
   constructor(private readonly deps: WorkspaceCleanupRunnerDeps) {
+    this.evaluate = createWorkspaceCleanupRunnerEvaluation(deps, this.abort.signal)
+    this.previews = new WorkspaceCleanupPreviews((input, now) =>
+      this.evaluate(input.rules, now, undefined, undefined, input.repoOverride)
+    )
     this.progress = new WorkspaceCleanupProgress(deps.historyDirectory, this.abort.signal)
     this.chatHistory = new ChatHistorySweepSchedule(deps.store, this.abort.signal)
     this.recordRun = createWorkspaceCleanupRunRecorder(deps.store, deps.historyDirectory)
     this.scheduleClock = new WorkspaceCleanupScheduleClock({
       readSchedule: () => deps.store.getSettings().workspaceCleanupSchedule,
-      deferStartupRun: (defer) =>
-        deferStartupRun(deps.historyDirectory, this.progress.load(), defer),
+      readStartupDelay: () =>
+        readWorkspaceCleanupStartupDelay(deps.historyDirectory, this.progress.load()),
+      hasBacklog: () => this.progress.hasBacklog(),
       readLastFinishedAt: () =>
         readWorkspaceCleanupScheduleFinished(deps.store, deps.historyDirectory),
       hasWork: () => this.enabledRules.size > 0 || this.chatHistoryParts.size > 0,
@@ -171,44 +165,7 @@ export class WorkspaceCleanupRunner {
     repoOverride?: { repoId: string; policy: unknown }
   ): Promise<WorkspaceCleanupPreview> {
     const input = resolveWorkspaceCleanupPreviewInput(this.deps.store, rules, repoOverride)
-    const key = JSON.stringify(input)
-    const shared = this.previews.get(key)
-    if (shared) {
-      return shared
-    }
-    const evaluation = this.evaluatePreview(input)
-    this.previews.set(key, evaluation)
-    void evaluation
-      .catch(() => undefined)
-      .finally(() => {
-        if (this.previews.get(key) === evaluation) {
-          this.previews.delete(key)
-        }
-      })
-    return evaluation
-  }
-
-  private async evaluatePreview(
-    input: ReturnType<typeof resolveWorkspaceCleanupPreviewInput>
-  ): Promise<WorkspaceCleanupPreview> {
-    const evaluatedAt = Date.now()
-    const decided = await this.evaluate(
-      input.rules,
-      evaluatedAt,
-      undefined,
-      undefined,
-      input.repoOverride
-    )
-    return {
-      evaluatedAt,
-      rows: decided.map(({ workspace, ref, evaluation }) => ({
-        ...ref,
-        ...(workspace.folderSiblings.length > 1
-          ? { folderKey: workspace.localFolderKey ?? workspace.folderSiblings[0] }
-          : {}),
-        evaluation
-      }))
-    }
+    return this.previews.get(input)
   }
 
   async report(): Promise<WorkspaceCleanupReport> {
@@ -287,29 +244,6 @@ export class WorkspaceCleanupRunner {
     }
     void run.then(clear, clear)
     return run
-  }
-
-  private evaluate(
-    globalRules: WorkspaceCleanupRules,
-    now: number,
-    readAutomationIndex?: () => BotAutomationIndex,
-    gitEvidenceReuse?: WorkspaceCleanupGitEvidencePass,
-    repoOverride?: WorkspaceCleanupRepoOverride
-  ): Promise<DecidedCleanupWorkspace[]> {
-    return runWithGitCause(RUNNER_GIT_CAUSE, undefined, () =>
-      evaluateWorkspaceCleanupPass({
-        store: this.deps.store,
-        runtime: this.deps.runtime,
-        historyDirectory: this.deps.historyDirectory,
-        globalRules,
-        now,
-        reviewNow: () => Date.now(),
-        readAutomationIndex,
-        gitEvidenceReuse,
-        repoOverride,
-        signal: this.abort.signal
-      })
-    )
   }
 
   private async execute(

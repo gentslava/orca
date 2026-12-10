@@ -24910,11 +24910,11 @@
           "mainCheckout": "Can't delete the project's main checkout.",
           "uncommittedFiles_one": "{{count}} uncommitted file",
           "uncommittedFiles_other": "{{count}} uncommitted files",
-          "couldntCheck": "Couldn't check for changes",
           "lastActiveLabel": "Last active",
           "activityUnknownShort": "Unknown",
           "lastActiveUnknownUnreachable": "Unknown · Remote host {{host}} unreachable",
-          "lastActiveUnknownGitError": "Unknown · Git status unavailable"
+          "lastActiveUnknownGitError": "Unknown · Git status unavailable",
+          "couldntCheck": "Couldn't check for changes"
         },
         "group": {
           "empty": "No workspaces here.",
@@ -25445,8 +25445,6 @@
         "title": "Workspace Cleanup",
         "description": "Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work.",
         "unsupportedHost": "This host runs an Orca version without automatic cleanup. Update Orca on it to use these settings.",
-        "previewFailed": "Couldn't check which workspaces this change matches.",
-        "pinFailed": "Couldn't keep {{name}}.",
         "rules": {
           "retainedBranchNote": "Ordinary deletion removes merged branches and keeps unmerged ones. Archiving a checkout keeps its local branch.",
           "keepLocalBranch": "Keep local branch",
@@ -25495,7 +25493,6 @@
           "keepIgnoredFiles": "Keep workspaces with ignored files",
           "keepIgnoredFilesDescription": "Applies to your workspaces, not bot workspaces. Files like .env and local config can't be recovered. node_modules and build output don't count.",
           "alwaysKeptLabel": "Always kept",
-          "alwaysKeptList": "Pinned workspaces, running agents or terminals, unsaved editor changes, uncommitted changes, and unpushed commits (bot workspaces on a named branch keep their branch).",
           "discardLocalChangesDescription": "After the inactive period, permanently delete uncommitted and untracked files when removing the checkout. Local branches are retained.",
           "alwaysKeptCore": "Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled.",
           "discardLocalChanges": "Discard local changes in abandoned workspaces",
@@ -25576,7 +25573,8 @@
           "botWorkActive": "Bot work still active",
           "botWorkspaceShared": "Still needed by a bot",
           "botStorageUnverified": "Couldn't verify bot state",
-          "openPr": "Pull request still open"
+          "openPr": "Pull request still open",
+          "activityUnknown": "Activity could not be verified"
         },
         "trigger": {
           "startup": "On startup",
@@ -25611,8 +25609,6 @@
         "status": {
           "lastRunFailed": "Last run {{when}} couldn't finish: {{error}}",
           "lastRunNothing": "Last run {{when}} removed nothing.",
-          "lastRunFreed_one": "Last run {{when}} removed 1 workspace and freed {{size}}.",
-          "lastRunFreed_other": "Last run {{when}} removed {{count}} workspaces and freed {{size}}.",
           "lastRunRemoved_one": "Last run {{when}} removed 1 workspace.",
           "lastRunRemoved_other": "Last run {{when}} removed {{count}} workspaces.",
           "nextRun": "Next run {{when}}.",
@@ -25646,8 +25642,6 @@
         "disableIgnoredFiles": {
           "title": "Turn off ignored-file protection?",
           "description": "For projects using these cleanup rules, ignored files will no longer prevent automatic cleanup. Files such as .env and local config may be deleted and cannot be recovered.",
-          "matches_one": "Without pinning, {{count}} additional workspace will be deleted a few seconds after you turn off protection.",
-          "matches_other": "Without pinning, {{count}} additional workspaces will be deleted a few seconds after you turn off protection.",
           "noMatches": "No additional workspaces match right now. This setting affects future cleanup in projects using these rules.",
           "turnOff": "Turn off protection"
         },
@@ -25771,7 +25765,10 @@
           "label": "Folder workspace",
           "wholeFolderKept": "Whole folder kept",
           "deleteTogether": "All members delete together"
-        }
+        },
+        "reviewUpdateHost": "Update Orca on this host to apply reviewed cleanup changes safely.",
+        "previewFailed": "Couldn't check which workspaces this change matches.",
+        "pinFailed": "Couldn't keep {{name}}."
       },
       "repository": {
         "workspaceCleanup": {
@@ -28164,6 +28161,12 @@
         "provisionFailed": "The VM was not created, or creation was interrupted. Open Settings to destroy or remove it."
       },
       "suspendFailed": "Failed to suspend VM workspace"
+    },
+    "start": {
+      "title": "What would you like to open?",
+      "description": "Choose an agent or a tool for this project.",
+      "agents": "Agents",
+      "manageAgents": "Manage agents"
     }
   },
   "tabHoverCard": {
@@ -28286,7 +28289,11 @@
       "deadline": "Restart by {{deadline}}. Orca saves your sessions before restarting.",
       "download": "Open downloads"
     },
-    "remoteUpdateBusy": "This server is already updating. Check again once it finishes."
+    "remoteUpdateBusy": "This server is already updating. Check again once it finishes.",
+    "forkPreview": {
+      "downloadUpdate": "Download update",
+      "manualInstall": "Install the downloaded update manually."
+    }
   },
   "jira": {
     "connect": {
@@ -29415,7 +29422,8 @@
         "owner": "{{host}} · Recorded agent logs",
         "refresh": "Refresh historical usage",
         "ownerUnavailable": "Historical usage is unavailable from {{host}}. Check the host connection and update it if it does not support historical usage.",
-        "empty": "No recorded usage matches this selection. Enable a provider, refresh its scan, or change the filters."
+        "empty": "No recorded usage matches this selection. Enable a provider, refresh its scan, or change the filters.",
+        "refreshing": "Updating historical usage… Recorded totals stay visible while logs are scanned."
       },
       "activity": {
         "title": "Local Orca activity · since first launch",
@@ -29434,7 +29442,8 @@
         "inspect": "{{day}}: {{tokens}} tokens",
         "inspectCost": "{{day}}: {{cost}} API-equivalent estimate",
         "providers": "Provider series",
-        "unpriced": "Price unavailable"
+        "unpriced": "Price unavailable",
+        "updating": "Showing the last completed scan. Recent days may be incomplete while logs update."
       },
       "tokens": "Tokens",
       "unknown": "Unknown",
@@ -29533,7 +29542,7 @@
         "title": "Current account quotas",
         "scope": "{{host}} · Account-wide subscription windows. History filters do not change these limits.",
         "refresh": "Refresh account quotas",
-        "reportedAccountCoverage": "Claude, Codex and Antigravity show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.",
+        "reportedAccountCoverage": "Claude and Codex show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.",
         "partialAccounts": "The account list is unavailable or incomplete. Only reported accounts and current provider quota snapshots are shown.",
         "noSources": "No account quota source is available. Manage provider accounts to check your subscription.",
         "manage": "Manage accounts",
