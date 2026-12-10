@@ -224,7 +224,7 @@
     },
     {
       "number": 55495,
-      "reason": "Retain the cleanup browser snapshot, selected workspaces and reading position across reopen; label unknown activity explicitly."
+      "reason": "Supplied upstream by 59823 and 60959 after issue 55443 closed completed: retain the current cleanup browser snapshot, selection and reopen position without the obsolete integration."
     },
     {
       "number": 55499,
@@ -690,11 +690,6 @@
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec06-cleanup-pr-54870",
       "integrationBase": "09dc369b65e687a8cfbda559401461641e01401e"
-    },
-    "55495": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec06-cleanup-pr-55495",
-      "integrationBase": "68f59becc0855f4bc819e009e217bc050785a1b1"
     },
     "55499": {
       "repository": "gentslava/orca",
