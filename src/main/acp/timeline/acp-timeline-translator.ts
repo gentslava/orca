@@ -273,12 +273,14 @@ export class AcpTimelineTranslator {
     return events
   }
 
-  request(method: string, params: unknown, id: string | number) {
+  request(method: string, params: unknown, id: string | number, expectsAutoReview?: boolean) {
+    const { sessionId } = this.options
     return this.elicitations.track(
       translateAcpRequest(method, params, id, {
-        sessionId: this.options.sessionId,
+        sessionId,
         dialect: this.dialect,
-        tools: this.ownership.tools
+        tools: this.ownership.tools,
+        expectsAutoReview
       })
     )
   }
