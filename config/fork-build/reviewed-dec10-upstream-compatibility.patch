@@ -34553,3 +34553,15 @@ index 91524f6d31c..af85db22ce4 100644
    await waitForTerminalReady(page, timeoutMs)
  }
  
+diff --git a/config/build-plugins/main-chunk-entry-groups.ts b/config/build-plugins/main-chunk-entry-groups.ts
+index 5e1a1d44482..d7df6205a36 100644
+--- a/config/build-plugins/main-chunk-entry-groups.ts
++++ b/config/build-plugins/main-chunk-entry-groups.ts
+@@ -4,6 +4,7 @@ import { CLI_MAIN_ENTRY_NAMES } from './cli-main-entry-names'
+ // Explicit non-CLI entries unpacked in config/electron-builder.config.cjs.
+ export const UNPACKED_MAIN_WORKER_ENTRY_NAMES = [
+   'heavy-command-worker-entry',
++  'session-link-worker-entry',
+   'daemon-entry',
+   'daemon-relay-entry',
+   'session-scanner-service-entry',
