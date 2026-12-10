@@ -27,9 +27,8 @@ export function orcadBunRuntimeFilename(target: string): string {
   return isWindowsTarget(target) ? ORCAD_WINDOWS_BUN_RUNTIME_FILENAME : ORCAD_BUN_RUNTIME_FILENAME
 }
 
-function isWindowsTarget(target: string): boolean {
-  return target === 'win32' || target.startsWith('win32-')
-}
+const isWindowsTarget = (target: string): boolean =>
+  target === 'win32' || target.startsWith('win32-')
 
 /** A Node slot's server target (e.g. linux-x64-musl); `.build-target` would mark it as Bun. */
 export const ORCAD_SERVER_TARGET_FILENAME = '.server-target'

@@ -5,8 +5,7 @@ import {
   TouchSensor,
   pointerWithin,
   useSensor,
-  useSensors,
-  type Modifier
+  useSensors
 } from '@dnd-kit/core'
 import { useAppStore } from '@/store/index'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -42,7 +41,7 @@ export {
   WORKTREE_SIDEBAR_RESIZE_HANDLE_CLASS_NAME,
   WORKTREE_SIDEBAR_RESIZE_HANDLE_LINE_CLASS_NAME
 } from './chrome/SidebarResizeSeam'
-import { SidebarSectionDragOverlay } from './SidebarSectionDragOverlay'
+import { SidebarSectionDragOverlay, sidebarSectionDragModifiers } from './SidebarSectionDragOverlay'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import { useBotsEnabled } from '@/lib/bot-catalog'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
@@ -70,20 +69,6 @@ const AgentDashboardSidebarHost = lazyWithRetry(
 
 const MIN_WIDTH = 220
 const MAX_WIDTH = 500
-const sidebarSectionDragModifiers: Modifier[] = [
-  ({ draggingNodeRect, scrollableAncestorRects: [viewport], transform }) => ({
-    ...transform,
-    x: 0,
-    // Keep the preview within the sidebar viewport when the pointer leaves it.
-    y:
-      draggingNodeRect && viewport
-        ? Math.max(
-            viewport.top - draggingNodeRect.top,
-            Math.min(transform.y, viewport.bottom - draggingNodeRect.bottom)
-          )
-        : transform.y
-  })
-]
 
 type SidebarProps = {
   worktreeScrollOffsetRef: React.MutableRefObject<number>
@@ -191,7 +176,7 @@ function Sidebar({
     }
   }, [agentDashboardDrawerOpen, setAgentDashboardDrawerOpen, showAgentDashboard])
 
-  const { containerRef, onResizeStart } = useSidebarResize<HTMLDivElement>({
+  const { containerRef, isResizing, onResizeStart } = useSidebarResize<HTMLDivElement>({
     isOpen: sidebarOpen,
     width: sidebarWidth,
     minWidth: MIN_WIDTH,

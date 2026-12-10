@@ -8,6 +8,7 @@ import { restoreTemporaryCheckoutArchive } from './native-chat-temporary-checkou
 import { prepareChatTemporaryFolder } from './native-chat-temporary-folder'
 import { runTemporaryStorageGit } from './native-chat-temporary-git-output-proof'
 
+// ast-grep-ignore: test-timeout-needs-reason -- Real Git packing and independent restores run on slow CI filesystems.
 it('reconstructs exact index trees and matching blobs privately, retaining mismatched bytes', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'orca-index-tree-recovery-'))
   try {

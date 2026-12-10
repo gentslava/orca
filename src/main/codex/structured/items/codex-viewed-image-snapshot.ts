@@ -7,7 +7,11 @@ import { readNodeFileHandleWithinLimit } from '../../../../shared/file-content/n
 import { assertRasterImagePreviewWithinLimits } from '../../../../shared/file-preview/raster-image-preview-limits'
 import { isDescendantOrEqualExact } from '../../../filesystem/local-file-io/filesystem-path-containment'
 import { getAgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
-import { nativeChatScratchFolderFor } from '../../../native-chat/conversation-files/native-chat-scratch-folder'
+import {
+  nativeChatScratchFolderFor,
+  nativeChatScratchFolderName
+} from '../../../native-chat/conversation-files/native-chat-scratch-folder'
+import { chatTemporaryRoot } from '../../../native-chat/conversation-files/native-chat-temporary-storage'
 import { LOCAL_PREVIEWABLE_BINARY_MAX_BYTES } from '../../../runtime/files/file-preview-budget'
 import { readRecord } from '../../app-server/codex-item-field-readers'
 import { imagePath } from './codex-image-item-translation'
@@ -35,8 +39,11 @@ export function snapshotCodexViewedImage(
   }
   const stateDirectory = dirname(store.rootDir)
   const targetPath = resolve(path)
-  const scope = nativeChatScratchFolderFor(stateDirectory, sessionId)
-  if (!isDescendantOrEqualExact(targetPath, scope)) {
+  const scope = [
+    nativeChatScratchFolderFor(stateDirectory, sessionId),
+    join(chatTemporaryRoot(stateDirectory), nativeChatScratchFolderName(sessionId))
+  ].find((root) => isDescendantOrEqualExact(targetPath, root))
+  if (!scope) {
     return null
   }
   const withPath = (snapshotPath: string | null) => ({

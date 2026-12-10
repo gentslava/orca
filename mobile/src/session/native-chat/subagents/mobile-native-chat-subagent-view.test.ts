@@ -38,7 +38,8 @@ it('shows the selected subagent’s rows and one final reply', () => {
     ],
     folded: [spawn, parent],
     agent: 'codex',
-    source: undefined
+    source: undefined,
+    t: (_key, fallback) => fallback
   })
   expect(view.entry?.label).toBe('Review')
   expect(view.rows.map((row) => row.id)).toEqual(['child-step', 'child-reply'])

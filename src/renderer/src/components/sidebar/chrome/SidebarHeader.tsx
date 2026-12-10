@@ -54,7 +54,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
 }: SidebarHeaderProps) {
   const t = useTranslate()
   const sidebarBody = useAppStore((s) => s.sidebarBody ?? 'workspaces')
-  const groupBy = useAppStore(resolveWorkspaceGroupBy)
+  const groupBy = useAppStore((state) => state.groupBy)
   const sidebarView = useAppStore((s) => s.sidebarView)
   const chooseSidebarView = useAppStore((s) => s.chooseSidebarView)
   const setSidebarBody = useAppStore((s) => s.setSidebarBody)
