@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: a727a1e194f
+          ref: a727a1e194f33d44fcb4a70531dd46a8dd86b1aa
           persist-credentials: false
       - uses: ./.github/actions/install-node-dependencies
         with:
