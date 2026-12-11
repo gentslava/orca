@@ -403,6 +403,7 @@
 8b99d186acce28953b648c73c1d6cb77fcdfde16	refs/heads/maintenance/nov28-release-regressions
 8c7297880ca03d5ad10c62b29b11f485fd8237b8	refs/heads/integration/dec06-current-pr-38963
 8c9b4e399b28d43bc6a89b3b03d73349d60ae5e9	refs/heads/maintenance/reconcile-chat-history-scroll
+8cbf146ee4b0c746334be72cbd10d05495e57595	refs/heads/fork/refresh-20261211
 8cde8b91636b7cfedc4753468be1839169c1519a	refs/heads/integration/dec05-reviewed-pr-55139
 8d86e6b3f3ca894a14ad67a258d9744897d9008a	refs/heads/integration/nov28-424669-pr33502
 8dd92703a4bf25bd9cd2dfaf601e5092ff9125b7	refs/heads/integration/dec05-reviewed-pr-34480
