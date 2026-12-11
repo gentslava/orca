@@ -556,6 +556,7 @@ b98cca369c766696cdf972385bf1260092c30c00	refs/heads/integration/refresh-a7a-work
 b98f1a4b9090501505da4438a5ad1bd7ece5db31	refs/heads/archive/master-b98f1a4b9090501505da4438a5ad1bd7ece5db31
 b9a266c683e11fa04a35b7988f48323440ecccd9	refs/heads/integration/dec06-recovery-pr-55495
 b9b0ba3cbddd7c16b03883e7166f8400eb85f74b	refs/heads/maintenance/nov30-image-release-rebase
+ba0f4e8fccf11e2b3b2d68def936662001c060bd	refs/heads/fork/refresh-20261211
 bb247944bc4ada195e14cb814f03e85221cff670	refs/heads/archive/pre-updater-nonblocking-20261125-master
 bb26609b125cb6ebe6ca0a142b498900e49d55fa	refs/heads/integration/dec06-final-pr-38963
 bb91d26db38721175930a3a7c91314f98ea2f25e	refs/heads/integration/dec06-current-pr-34471
