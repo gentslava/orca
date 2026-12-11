@@ -6,7 +6,8 @@ import type { AgentJournalItemBody } from '../../../../shared/agent-session/jour
 import { cancelledJournalPromptBody } from '../../../native-chat/agent-session-journal/item-lifecycle/journal-prompt-body-bounds'
 import {
   endedJournalReasoning,
-  withJournalReasoningLifecycle
+  withJournalReasoningLifecycle,
+  type JournalReasoningLifecycle
 } from '../../../native-chat/agent-session-journal/item-lifecycle/journal-reasoning-row'
 import type { CodexStructuredItemStreams } from './codex-structured-item-stream-contracts'
 import {
@@ -33,12 +34,16 @@ function codexActiveItemBody(
 export function codexCompletedItem(
   completed: CodexJournalItem,
   active: CodexActiveJournalItem | undefined,
-  streams: Pick<CodexStructuredItemStreams, 'snapshot'>
+  streams: Pick<CodexStructuredItemStreams, 'snapshot'>,
+  lifecycle: JournalReasoningLifecycle
 ): CodexJournalItem {
-  if (completed.body || !active || active.item.type !== 'reasoning') {
-    return completed
-  }
-  return { body: codexActiveItemBody(active, streams), handled: true }
+  const result =
+    completed.body || !active || active.item.type !== 'reasoning'
+      ? completed
+      : { body: codexActiveItemBody(active, streams), handled: true }
+  return result.body
+    ? { ...result, body: withJournalReasoningLifecycle(result.body, lifecycle) }
+    : result
 }
 
 export function interruptedCodexItemBody(
