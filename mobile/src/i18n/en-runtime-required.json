@@ -611,6 +611,9 @@
       "refused": "Orca couldn't continue this chat after the restart. Send a message to continue it.",
       "unconfirmed": "Orca asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message."
     },
+    "sessionOptionCopy": {
+      "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works."
+    },
     "subagentGroup": {
       "ran_one": "Ran {{count}} subagent",
       "ran_other": "Ran {{count}} subagents",
