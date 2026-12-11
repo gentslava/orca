@@ -34,8 +34,7 @@ import { formatUsageChipTitle } from './usage-chip-title'
 import { ApiSpendChip } from './ApiSpendChip'
 import { formatBalanceOnlyLabel, formatCompactExtraUsage } from './format-compact-extra-usage'
 import { formatLocalizedResetDuration } from './usage-reset-caption'
-import { translate } from '@/i18n/i18n'
-import { useTranslate, useIntlLocale, type Translate } from '@/i18n/use-translate'
+import { useTranslate, useIntlLocale } from '@/i18n/use-translate'
 import {
   getStatusBarCountdownResetTimestamps,
   getStatusBarUsageSections

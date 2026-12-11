@@ -39,7 +39,7 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
   await setMainUiLanguage(settingsSource.getSettings().uiLanguage)
   logStartupMilestone('i18n-ready')
   installDesktopHoldQuit({
-    settings: store,
+    settings: settingsSource,
     isActivityOwner: isTrustedUIRenderer,
     isLocalWorkActive: () => (state.agentAwakeService?.getWorkingAgentCount() ?? 0) > 0,
     getKeybindings: () => state.core.keybindings?.getOverrides(),
@@ -55,7 +55,8 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
     ...getAppMenuQuitHandlers(),
     holdQuitShortcut: {
       isEnabled: () =>
-        process.platform === 'darwin' && store.getSettings().holdQuitWhileAgentsWork === true,
+        process.platform === 'darwin' &&
+        settingsSource.getSettings().holdQuitWhileAgentsWork === true,
       quit: quitFromUserCommand
     },
     onCheckForUpdates: (options) => {

@@ -8,7 +8,10 @@ import { withSpan } from '../observability/tracer'
 import { sessionSortTime } from './parsing/session-scanner-accumulator'
 import { dedupeScannedSessions } from './parsing/session-root-dedup'
 import { withAntigravityWorkspaceScan } from './scanners/antigravity/antigravity-workspace-scan'
-import { discoveryFileCandidates, sessionCandidatesFromDiscoveries } from './discovery/session-scanner-candidates'
+import {
+  discoveryFileCandidates,
+  sessionCandidatesFromDiscoveries
+} from './discovery/session-scanner-candidates'
 import { parseSessionCandidates } from './parsing/session-scanner-candidate-parse'
 import { createSessionParseStats } from './parse-cache/session-scanner-parse-cache'
 import { withSessionParseCacheTrace } from './parse-cache/session-parse-cache-trace'
