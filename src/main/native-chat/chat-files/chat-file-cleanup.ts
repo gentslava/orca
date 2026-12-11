@@ -7,6 +7,8 @@ import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import type { StructuredAgentSessionLogger } from '../agent-session-wire/host/structured-agent-session-logger'
 import { nativeChatScratchFolderName } from '../conversation-files/native-chat-scratch-folder'
+import { sweepChatTemporaryFolders, type ChatTemporarySweepDeps } from '../conversation-files/native-chat-temporary-sweep'
+import type { ChatTemporaryBudgetCursor } from '../conversation-files/native-chat-temporary-budget'
 import { createOrcaDataChatFileEntries } from './chat-file-cleanup-entries'
 
 export type ChatFileCleanupRecord = Pick<AgentSessionRecord, 'sessionId' | 'provider' | 'lease'>
@@ -28,6 +30,7 @@ export type ChatFileCleanupEntry = {
 
 export type ChatFileCleanupDeps = {
   stateDirectory: string
+  temporaryStorage?: Pick<ChatTemporarySweepDeps, 'temporaryDependencyRoots' | 'protectedTemporaryPaths' | 'canRemoveSession' | 'temporaryGitExpiry'> & { canRemoveTemporarySession?: ChatTemporarySweepDeps['canRemoveSession'] }
   /** Include unreadable chats; null means the roster cannot be trusted. */
   listHeldSessionIds: () => readonly string[] | null
   /** Null when the store is read-only or unavailable. */
@@ -107,6 +110,8 @@ export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanu
   // Rotate starting offset per strip entry and starting stripper across sweeps for fairness.
   const stripCursors = new Map<string, number>()
   let stripperOffset = 0
+  const recentUntil = new Map<string, number>()
+  const budgetCursor: ChatTemporaryBudgetCursor = { checkouts: new Map() }
 
   const isAtRest = (
     record: ChatFileCleanupRecord | null | undefined
@@ -152,7 +157,8 @@ export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanu
   }
 
   const sweep = async (
-    isStopped: () => boolean = () => false
+    isStopped: () => boolean = () => false,
+    signal?: AbortSignal
   ): Promise<ChatFileCleanupSweepResult> => {
     const result: ChatFileCleanupSweepResult = { removed: 0, stripped: 0, failed: 0 }
     let ops = 0
@@ -188,6 +194,17 @@ export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanu
     const held = deps.listHeldSessionIds()
     if (!held) {
       return result
+    }
+    if (deps.temporaryStorage && !isStopped()) {
+      const temporary = await sweepChatTemporaryFolders({
+        ...deps.temporaryStorage,
+        stateDirectory: deps.stateDirectory,
+        listHeldSessionIds: deps.listHeldSessionIds,
+        canRemoveSession: deps.temporaryStorage.canRemoveTemporarySession,
+        logger: deps.logger
+      }, recentUntil, isStopped, budgetCursor, signal)
+      result.removed += temporary.removed
+      result.failed += temporary.failed
     }
     if (listed.length > 0) {
       const heldFolders = await buildHeldFolderSet(held, isStopped)
@@ -302,14 +319,15 @@ export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanu
 
   const start = (): (() => void) => {
     let stopped = false
+    const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | null = null
     const run = async (): Promise<void> => {
       try {
-        await sweep(() => stopped)
+        await sweep(() => stopped, controller.signal)
       } catch (error) {
         deps.logger.warn('chat file sweep failed', { scope: 'chatFiles.sweep', error })
       }
-      arm(SWEEP_INTERVAL_MS)
+      arm(deps.temporaryStorage ? 30 * 60_000 : SWEEP_INTERVAL_MS)
     }
     const arm = (delayMs: number): void => {
       if (!stopped) {
@@ -320,6 +338,7 @@ export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanu
     arm(FIRST_SWEEP_DELAY_MS)
     return () => {
       stopped = true
+      controller.abort(new Error('Chat storage cleanup stopped'))
       if (timer) {
         clearTimeout(timer)
       }
