@@ -13,6 +13,7 @@ import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { useWorkspaceCleanupHostRules } from './use-workspace-cleanup-host-rules'
 import { useWorkspaceCleanupHostActivity } from './use-workspace-cleanup-host-activity'
 import { WorkspaceCleanupStorageSection } from './workspace-cleanup-storage-section'
+import { WorkspaceCleanupScheduleSection } from './workspace-cleanup-schedule-section'
 import { WorkspaceCleanupAutomaticSection } from './workspace-cleanup-automatic-section'
 import { WorkspaceCleanupManualSection } from './workspace-cleanup-manual-section'
 import { WorkspaceCleanupActivitySection } from './workspace-cleanup-activity-section'
@@ -51,13 +52,13 @@ export function WorkspaceCleanupSettingsPane({
   const supportsBotWorkspaces = hostRules.state === 'ready' ? hostRules.supportsBotWorkspaces : true
   const supportsHiddenExternal =
     hostRules.state === 'ready' && hostRules.supportsHiddenExternalWorktrees
-  const { hostReport, preview, cleaningUp, cleanUpNow, previewRules, adoptPreview } =
-    useWorkspaceCleanupHostActivity(
-      owner,
-      botRuleOnly ? null : rules,
-      supportsBotWorkspaces,
-      supportsHiddenExternal
-    )
+  const activity = useWorkspaceCleanupHostActivity(
+    owner,
+    botRuleOnly ? null : rules,
+    supportsBotWorkspaces,
+    supportsHiddenExternal
+  )
+  const { hostReport, preview, cleaningUp, cleanUpNow, previewRules, adoptPreview } = activity
   const matches = useMemo(() => summarizeMatches(preview), [preview])
   const flow = useWorkspaceCleanupChangeFlow<WorkspaceCleanupRules, WorkspaceCleanupRules>({
     owner,
@@ -203,6 +204,7 @@ export function WorkspaceCleanupSettingsPane({
           }
         />
       ) : null}
+      <WorkspaceCleanupScheduleSection owner={owner} onChanged={activity.refreshReport} />
       <WorkspaceCleanupStorageSection owner={owner} />
       {showActivity ? (
         <WorkspaceCleanupActivitySection hostReport={hostReport} owner={owner} />
