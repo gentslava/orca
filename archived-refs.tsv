@@ -547,6 +547,7 @@ b74b719166a9338cb675c861ea9160846e683b4c	refs/heads/fix/reopen-moved-git-root-as
 b756ceac3ebeb1bd5eb3b2e13f8f2ecff9452501	refs/heads/integration/dec06-final-pr-55503
 b76c2d75db7e79fcb22bd7dd3fdd50fc09da408f	refs/heads/integration/dec06-final-pr-36634
 b78aa9646eee660470cf4b5d822f8491a548dc8c	refs/heads/fix/fork-android-release-updates
+b839ad16cc033296f2a97a23637a045984e9787c	refs/heads/fix/chat-dismissal-status-refresh-20261211
 b8d1d76eda55d0cd4ff392493fad43c78ce2d596	refs/heads/integration/dec06-reviewed-pr-41381
 b90a04fa8108f6a25d355ab1f1573a99fcadac73	refs/heads/maintenance/reviewed-source-freshness
 b92071cccb7f7662b334e5fef59dacfc6fdb37a5	refs/heads/integration/dec06-reviewed-pr-33371
@@ -616,6 +617,7 @@ cb69cd476abbcccdee27c2eb2baf40eeab5849a1	refs/heads/integration/refresh-5d7416c-
 cb878bf6cd16dbcf8c9d66b9e4c9444516e2cdcc	refs/heads/archive/main-cb878bf6cd16dbcf8c9d66b9e4c9444516e2cdcc
 cc18af50fe8c2a30fac2b9a1a4687df370dfd97a	refs/heads/archive/main-cc18af50fe8c2a30fac2b9a1a4687df370dfd97a
 cc3a2a63226e313d0cad166276534fcf68602a46	refs/heads/archive/main-cc3a2a63226e313d0cad166276534fcf68602a46
+cde3a1ba4005fc425e306627ba4723b991f4f345	refs/heads/integration/dec11-reviewed-pr-63623
 ce890fc84facc8da5f4d53e81b581e09e0612efc	refs/heads/fix/codex-heartbeat-rendering
 cecf8b07c36e4627a85423114aa4e8309247ec36	refs/heads/build/refresh-conveyor-20261106
 cf077eb45db1cdda2d699c8f4fb1c8c8b6fd9caa	refs/heads/archive/main-cf077eb45db1cdda2d699c8f4fb1c8c8b6fd9caa
