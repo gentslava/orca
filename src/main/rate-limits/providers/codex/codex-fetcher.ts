@@ -1,3 +1,4 @@
+import type { CodexAppServerBaseOptions } from './codex-app-server-rpc-types'
 import type {
   CodexRateLimitResetOutcome,
   ProviderRateLimits
@@ -34,8 +35,7 @@ import { consumeCodexRateLimitResetCreditFromBackend } from './codex-reset-credi
 import {
   CodexRpcMethodUnsupportedError,
   consumeCodexResetCreditViaRpc,
-  readCodexRateLimitsViaRpc,
-  type CodexRpcRateLimitChild
+  readCodexRateLimitsViaRpc
 } from './codex-rpc-rate-limit-probe'
 import {
   buildWslCodexCommand,
@@ -62,14 +62,7 @@ async function runCodexAppServerProbe<T>(
     signal?: AbortSignal
     rpcTimeoutMs: number
   },
-  run: (ctx: {
-    child: CodexRpcRateLimitChild
-    codexCommand: string
-    initTimeoutMs: number
-    rpcTimeoutMs: number
-    onSpawnError: (error: Error) => void
-    terminate: () => Promise<void>
-  }) => Promise<T>
+  run: (ctx: CodexAppServerBaseOptions) => Promise<T>
 ): Promise<T> {
   const codexHomePath = options.codexHomePath
   // Managed/mirror homes own auth.json; force file store so macOS system Keychain never shadows them (#59150).
@@ -200,7 +193,12 @@ export async function consumeCodexRateLimitResetCredit(options: {
             networkProxySettings: options.networkProxySettings,
             rpcTimeoutMs: REDEEM_RPC_TIMEOUT_MS
           },
-          (ctx) => consumeCodexResetCreditViaRpc({ ...ctx, idempotencyKey: options.idempotencyKey, beforeDispatch: options.beforeDispatch })
+          (ctx) =>
+            consumeCodexResetCreditViaRpc({
+              ...ctx,
+              idempotencyKey: options.idempotencyKey,
+              beforeDispatch: options.beforeDispatch
+            })
         )
       }
     )

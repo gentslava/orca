@@ -161,6 +161,11 @@ export function GeneralUpdateSettingsSection({
           onDownload={handleDownload}
           onRestart={handleRestartToUpdate}
         />
+        {updateStatus.state === 'available' && updateStatus.manualDownloadUrl && (
+          <p className="px-5 pb-3 text-settings-detail text-muted-foreground">
+            {t('updates.forkPreview.manualInstall', 'Install the downloaded update manually.')}
+          </p>
+        )}
       </SearchableSetting>
       {isWebClientLocation() ? null : (
         <AutomaticUpdatesSetting appVersion={appVersion} forceVisible={showAllRows} />
