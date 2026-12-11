@@ -27,10 +27,15 @@ import {
   displayNameFromPreviewPath,
   type MobileFilePreviewRouteState
 } from './preview/mobile-file-preview-route'
-import { previewSourceFromRoute, sourceKeyForPreview } from './preview/mobile-file-preview-source'
+import {
+  previewSourceFromRoute,
+  sourceKeyForPreview,
+  previewDocumentIdentity
+} from './preview/mobile-file-preview-source'
 import { normalizeMobileFilePreviewLineColumn } from './preview/mobile-file-preview-line-column'
 import {
   hasUnsavedMobileFilePreviewDraft,
+  textContentOfPreview,
   isEditableMobileFilePreview,
   previewWithSavedText,
   shouldKeepDirtyDraftOnPreviewLoadResult
@@ -63,14 +68,8 @@ export const MobileFilePreviewScreen = ({ route }: Props) =>
 
 function WorkspaceFilePreviewScreen({ route }: Props) {
   const executionHost = useWorkspaceExecutionHost()
-  const documentKey = route.ok
-    ? [
-        route.params.hostId,
-        executionHost,
-        sourceKeyForPreview(previewSourceFromRoute(route.params))
-      ]
-    : ['invalid', route.message]
-  return <MobileFilePreviewDocument key={JSON.stringify(documentKey)} route={route} />
+  const documentKey = previewDocumentIdentity(route, executionHost)
+  return <MobileFilePreviewDocument key={documentKey} route={route} />
 }
 
 function MobileFilePreviewDocument({ route }: Props) {
@@ -218,12 +217,7 @@ function MobileFilePreviewDocument({ route }: Props) {
       if (preserveDirtyDraft) {
         return
       }
-      const loadedContent =
-        result.status === 'ready' && result.kind !== 'image' && result.kind !== 'media'
-          ? result.content
-          : result.status === 'empty'
-            ? ''
-            : null
+      const loadedContent = textContentOfPreview(result)
       if (loadedContent !== null) {
         acceptLoaded(loadedContent)
         draftSourceKeyRef.current = previewSourceKey

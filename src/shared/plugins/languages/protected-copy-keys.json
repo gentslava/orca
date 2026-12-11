@@ -1678,7 +1678,6 @@
     "components.settings.workspaceCleanup.change.description",
     "components.settings.workspaceCleanup.change.title",
     "components.settings.workspaceCleanup.disableIgnoredFiles.description",
-    "components.settings.workspaceCleanup.disableIgnoredFiles.matches",
     "components.settings.workspaceCleanup.disableIgnoredFiles.noMatches",
     "components.settings.workspaceCleanup.disableIgnoredFiles.title",
     "components.settings.workspaceCleanup.disableIgnoredFiles.turnOff",
@@ -1712,7 +1711,6 @@
     "components.settings.workspaceCleanup.rules.automationRunsDescription",
     "components.settings.workspaceCleanup.rules.botWorkspaces",
     "components.settings.workspaceCleanup.rules.botWorkspacesDescription",
-    "components.settings.workspaceCleanup.rules.inactive",
     "components.settings.workspaceCleanup.rules.inactiveCleanUp",
     "components.settings.workspaceCleanup.rules.merged",
     "components.settings.workspaceCleanup.rules.mergedDescription",
@@ -2378,5 +2376,8 @@
     "wslMove.orchestrator.removeNotFound",
     "wslMove.orchestrator.removeNotFoundBody",
     "wslMove.orchestrator.removeNotFoundTitle"
+  ],
+  "prefixes": [
+    "bots.access."
   ]
 }

@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { AgentSessionSelectionSchema } from '../../agent-session/options/protocol/agent-session-execution-options'
 import { Identifier } from './structured-agent-session-identifiers'
+import { isStructuredAgentId } from '../../agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { MutationEnvelope } from './structured-agent-session-mutation-envelope'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isAgentSessionOptions } from '../../agent-session/lifecycle/agent-session-record'
@@ -97,8 +98,23 @@ export const SendParams = lazyZodSchema(() =>
       /** Preserve composer options until dispatch; requires agent-session.send-options.v1. Operation fingerprint only. */
       options: AgentSessionOptions.optional(),
       selection: AgentSessionSelectionSchema.optional(),
+      optionsAgent: z.string().refine(isStructuredAgentId, 'Invalid agent').optional(),
+      targetSelection: z
+        .strictObject({
+          agent: z.string().refine(isStructuredAgentId, 'Invalid agent'),
+          options: AgentSessionOptions.optional(),
+          permissionMode: z.enum(['own', 'ask', 'accept-edits', 'auto', 'full-access']).optional()
+        })
+        .optional(),
       // Strict payload: only hosts advertising the bound usage-limit send capability accept this.
       usageLimitContinuationOfTurnItemId: Identifier('Invalid source turn item id').optional(),
+      usageLimitContinuation: z
+        .strictObject({
+          turnItemId: Identifier('Invalid source turn item id'),
+          resetsAt: z.number().finite(),
+          resetFromSwitch: z.literal(true)
+        })
+        .optional(),
       body: SendBody
     })
     .refine(

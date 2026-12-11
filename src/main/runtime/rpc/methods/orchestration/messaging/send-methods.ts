@@ -184,9 +184,7 @@ export const ORCHESTRATION_SEND_METHODS = [
         }
       }
       await assertSessionLinkMailBoundary(db, orchestrationCaller?.orcaSessionId, to)
-      const withSendWarnings = <T extends object>(
-        receipt: T
-      ): T & { warnings?: SendRecipientWarning[] } =>
+      const withSendWarnings = <T extends object>(receipt: T) =>
         sendWarnings.length > 0 ? { ...receipt, warnings: sendWarnings } : receipt
 
       if (!isGroupAddress(to)) {
@@ -301,8 +299,7 @@ export const ORCHESTRATION_SEND_METHODS = [
         explicitRunId: params.run,
         legacyCoordinatorRunId: context.legacyCoordinatorRunId,
         revalidateLegacyCoordinator,
-        recordMutationReceipt,
-        withSendWarnings
+        recordMutationReceipt
       })
     })
   })
