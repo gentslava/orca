@@ -8,7 +8,7 @@ import { withSpan } from '../observability/tracer'
 import { sessionSortTime } from './parsing/session-scanner-accumulator'
 import { dedupeScannedSessions } from './parsing/session-root-dedup'
 import { withAntigravityWorkspaceScan } from './scanners/antigravity/antigravity-workspace-scan'
-import { sessionCandidatesFromDiscoveries } from './discovery/session-scanner-candidates'
+import { discoveryFileCandidates, sessionCandidatesFromDiscoveries } from './discovery/session-scanner-candidates'
 import { parseSessionCandidates } from './parsing/session-scanner-candidate-parse'
 import { createSessionParseStats } from './parse-cache/session-scanner-parse-cache'
 import { withSessionParseCacheTrace } from './parse-cache/session-parse-cache-trace'
@@ -127,6 +127,25 @@ async function scanAiVaultSessionStores(options: AiVaultScanOptions): Promise<Ai
                 alreadyParsedFilePaths = new Set(cappedSessions.map((session) => session.filePath))
               }
 
+              const selectedSessions =
+                options.selectedSessionId &&
+                !cappedSessions.some((session) => session.id === options.selectedSessionId)
+                  ? await parseSessionCandidates({
+                      candidates: discoveries
+                        .flatMap((discovery) =>
+                          discoveryFileCandidates(discovery, discovery.selectedFiles ?? [], options)
+                        )
+                        .slice(0, 1),
+                      limit: 1,
+                      platform,
+                      executionHostId,
+                      issues,
+                      parseStats,
+                      signal: options.signal,
+                      antigravityWorkspaceResolver,
+                      admitSession: (session) => session.id === options.selectedSessionId
+                    })
+                  : []
               const scopeSessions = await scanInScopeSessions({
                 prepared: preparedScope,
                 discoveries,
@@ -161,7 +180,7 @@ async function scanAiVaultSessionStores(options: AiVaultScanOptions): Promise<Ai
 
               return {
                 sessions: withAntigravityArtifactPaths(
-                  mergeSessions(cappedSessions, scopeSessions),
+                  mergeSessions(cappedSessions, [...scopeSessions, ...selectedSessions]),
                   discoveries
                 ),
                 issues: issues.map((issue) => ({ executionHostId, ...issue })),
