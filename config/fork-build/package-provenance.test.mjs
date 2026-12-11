@@ -1,7 +1,15 @@
 import { afterEach, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, copyFileSync } from 'node:fs'
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  rmSync,
+  copyFileSync,
+  appendFileSync,
+  readFileSync
+} from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -127,9 +135,12 @@ test('Windows extracted payloads must match in full, including source identity, 
     mkdirSync(join(app, 'resources'), { recursive: true })
     executable(join(app, 'Orca.exe'))
     writeJson(join(app, 'resources/orca-personal-build.json'), identity)
-    writeFileSync(join(app, 'resources/app.asar'), 'application')
+    copyFileSync(
+      new URL('./fixtures/windows-version-current.asar', import.meta.url),
+      join(app, 'resources/app.asar')
+    )
   }
-  const versions = { productVersion: '1.4.255.0', fileVersion: plan.version }
+  const versions = { productVersion: '1.4.0.0', fileVersion: '1.4.0' }
   writeJson(join(directory, 'product-versions.json'), { zip: versions, installer: versions })
   assert.equal(measureWindowsArchives(directory, identity).treeEntries, 4)
   executable(join(directory, 'installer/resources/elevate.exe'))
@@ -139,7 +150,7 @@ test('Windows extracted payloads must match in full, including source identity, 
     join(directory, 'zip/resources/elevate.exe')
   )
   assert.equal(measureWindowsArchives(directory, identity).treeEntries, 5)
-  writeFileSync(join(directory, 'installer/resources/app.asar'), 'different application')
+  appendFileSync(join(directory, 'installer/resources/app.asar'), 'tampered archive')
   assert.throws(() => measureWindowsArchives(directory, identity), /different applications/)
   copyFileSync(
     join(directory, 'zip/resources/app.asar'),
@@ -154,6 +165,15 @@ test('Windows extracted payloads must match in full, including source identity, 
   })
   assert.throws(() => measureWindowsArchives(directory, identity), /identity/)
   writeJson(join(directory, 'installer/resources/orca-personal-build.json'), identity)
+  copyFileSync(
+    new URL('./fixtures/windows-version-wrong.asar', import.meta.url),
+    join(directory, 'installer/resources/app.asar')
+  )
+  assert.throws(() => measureWindowsArchives(directory, identity), /application version/)
+  copyFileSync(
+    join(directory, 'zip/resources/app.asar'),
+    join(directory, 'installer/resources/app.asar')
+  )
   for (const mismatch of [
     { ...versions, productVersion: '1.4.254.0' },
     { ...versions, fileVersion: '1.4.255-local.forkpreview.122.cccccccccccc' }
@@ -161,6 +181,11 @@ test('Windows extracted payloads must match in full, including source identity, 
     writeJson(join(directory, 'product-versions.json'), { zip: versions, installer: mismatch })
     assert.throws(() => measureWindowsArchives(directory, identity), /version/)
   }
+  writeJson(join(directory, 'product-versions.json'), { zip: versions, installer: versions })
+  const corrupt = readFileSync(join(directory, 'installer/resources/app.asar'))
+  corrupt.writeUInt32LE(0xffffffff, 4)
+  writeFileSync(join(directory, 'installer/resources/app.asar'), corrupt)
+  assert.throws(() => measureWindowsArchives(directory, identity), /ASAR/)
 })
 
 function platformReceipt(directory, name, identity, filenames) {

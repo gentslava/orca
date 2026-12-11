@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import pe from '../scripts/native-build/windows/windows-pe-machine.cjs'
+import windowsVersion from '../scripts/desktop-distribution/windows/windows-pe-short-version.cjs'
+import { readAsarPackageVersion } from './asar-package-version.mjs'
 import { appManifest, hashFile } from '../scripts/fork-upstream-archives.mjs'
 import {
   assertIdentity,
@@ -17,14 +19,20 @@ export const WINDOWS_FILES = ['orca-windows-setup.exe', 'orca-windows-x64.zip']
 export function measureWindowsApp(app, expected, { productVersion, fileVersion }) {
   const identity = JSON.parse(readFileSync(join(app, 'resources/orca-personal-build.json'), 'utf8'))
   assertIdentity(identity, expected)
-  const expectedProductVersion = `${expected.version.split('-')[0]}.0`
-  if (productVersion !== expectedProductVersion || fileVersion !== expected.version) {
+  const { shortVersion, shortVersionWindows } = windowsVersion.deriveWindowsShortVersionMetadata(
+    expected.version
+  )
+  if (productVersion !== shortVersionWindows || fileVersion !== shortVersion) {
     throw new Error(
       `Windows executable version differs from the source plan: ${JSON.stringify({
-        expected: { productVersion: expectedProductVersion, fileVersion: expected.version },
+        expected: { productVersion: shortVersionWindows, fileVersion: shortVersion },
         actual: { productVersion, fileVersion }
       })}`
     )
+  }
+  const applicationVersion = readAsarPackageVersion(join(app, 'resources/app.asar'))
+  if (applicationVersion !== expected.version) {
+    throw new Error('Windows application version differs from the source plan')
   }
   if (pe.readPeMachine(join(app, 'Orca.exe')) !== pe.PE_MACHINE.x64) {
     throw new Error('Windows executable architecture differs from the source plan')
@@ -34,6 +42,7 @@ export function measureWindowsApp(app, expected, { productVersion, fileVersion }
     identity,
     productVersion,
     fileVersion,
+    applicationVersion,
     executableSha256: hashFile(join(app, 'Orca.exe')),
     appAsarSha256: hashFile(join(app, 'resources/app.asar')),
     treeSha256: createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),
