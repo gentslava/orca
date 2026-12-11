@@ -27,9 +27,14 @@ export type MobileNativeChatDrawn = {
   lastKey?: string | null
   layoutKey?: string
   heights?: ReadonlyMap<string, MeasuredRowHeight>
+  fromStart?: boolean
+  detached?: boolean
+  automatic?: boolean
 }
 
-type SavedPlace = Omit<MobileNativeChatDrawn, 'scope'> & { place: MobileNativeChatReadingUnit[] }
+type SavedPlace = Omit<MobileNativeChatDrawn, 'scope'> & {
+  place: MobileNativeChatReadingUnit[]
+}
 
 // One chat view serves every tab, so each chat's place lives here, for the page's lifetime.
 const savedPlaces = new Map<string, SavedPlace>()
@@ -41,7 +46,7 @@ export function savedMobileNativeChatDrawn(scope: string): MobileNativeChatDrawn
     return null
   }
   const { place: _place, ...drawn } = saved
-  return { scope, ...drawn }
+  return { scope, ...drawn, detached: true }
 }
 
 /** The reader went back to the chat's tail, even while its list is not mounted to see it. */
@@ -111,6 +116,23 @@ export function useMobileNativeChatPlaceKeeper<S extends MobileNativeChatScrollN
           ...tailKey,
           ...savedHeights,
           place: place.current
+
+        }
+        if (keys[first] !== undefined) {
+          // Runs before the anchor below: appends may slide the opening tail window only until the
+          // reader takes it, and a window the reader took is released when they follow again.
+          setDrawn((current) => {
+            if (current.scope !== rowKeys.scope || current.firstKey === null || current.automatic) {
+              return {
+                scope: rowKeys.scope,
+                firstKey: keys[first]!,
+                count: n - first,
+                fromStart: first === 0,
+                detached: true
+              }
+            }
+            return current.fromStart || current.detached ? current : { ...current, detached: true }
+          })
         }
         setBoundedScopeCacheEntry(savedPlaces, rowKeys.scope, saved, MAX_CACHED_TRANSCRIPTS)
         const drawnFrom = keys[first]
@@ -128,6 +150,11 @@ export function useMobileNativeChatPlaceKeeper<S extends MobileNativeChatScrollN
         }
       } else {
         savedPlaces.delete(rowKeys.scope)
+        setDrawn((current) =>
+          current.scope === rowKeys.scope && current.detached
+            ? { scope: rowKeys.scope, firstKey: null, count: 0 }
+            : current
+        )
       }
     },
     [isFollowing, latest, setDrawn]
@@ -154,7 +181,7 @@ export function useMobileNativeChatPlaceKeeper<S extends MobileNativeChatScrollN
           return was
         }
         const { place: _place, ...drawn } = saved
-        return { scope, ...drawn }
+        return { scope, ...drawn, detached: true }
       })
       onEndDistance(Math.max(0, -s.scrollTop), false)
       onPlaceRestored(scope)
