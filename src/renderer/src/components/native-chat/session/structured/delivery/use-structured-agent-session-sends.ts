@@ -52,9 +52,12 @@ export function useStructuredAgentSessionSends(args: {
   /** The chat reads Stopping: a send made now is drawn after the turn being stopped. */
   stopping?: boolean
   /** The composer's model and effort each send carries; undefined to a host that takes none. */
-  sendSelection?: () =>
-    | Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'>
-    | undefined
+  sendSelection?: () => Pick<
+    StructuredAgentSessionSendControl,
+    'options' | 'selection' | 'optionsAgent'
+  > | undefined
+  /** A model write the next message must wait for. */
+  isModelWritePending?: () => boolean
   sendOptions?: () => Readonly<Record<string, string>> | undefined
 }) {
   const {
@@ -62,6 +65,7 @@ export function useStructuredAgentSessionSends(args: {
     cursor,
     fence,
     historyLoaded,
+    isModelWritePending,
     isWorking = false,
     queue,
     queuedMessageIds,
@@ -130,6 +134,9 @@ export function useStructuredAgentSessionSends(args: {
       if (!text.trim() && attachments.length === 0) {
         return false
       }
+      if (isModelWritePending?.()) {
+        return false
+      }
       if (request?.delivery === 'queue-if-active' && queue.capability !== 'supported') {
         return false
       }
@@ -195,6 +202,7 @@ export function useStructuredAgentSessionSends(args: {
     },
     [
       activeAgent,
+      isModelWritePending,
       isWorking,
       queue,
       queuedMessageIds,
