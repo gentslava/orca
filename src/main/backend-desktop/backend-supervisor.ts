@@ -1,3 +1,4 @@
+import { createBackendAutomationUsageClient } from './backend-automation-usage-client'
 import { app, ipcMain, type IpcMainEvent, type UtilityProcess, type WebContents } from 'electron'
 import type { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
 import {
@@ -113,13 +114,7 @@ export class BackendSupervisor {
   restart = (): Promise<void> => this.ensureReady(true)
 
   automationClient(provider: 'claudeUsage' | 'codexUsage'): AutomationUsageClient {
-    return {
-      getAutomationRunUsage: async (input) =>
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The private usage service returns its typed automation result for this provider method.
-        (await this.callControl(`${provider}:getAutomationRunUsage`, input)) as Awaited<
-          ReturnType<AutomationUsageClient['getAutomationRunUsage']>
-        >
-    }
+    return createBackendAutomationUsageClient(provider, this.callControl)
   }
 
   /** Forwards a runtime call without resetting crash backoff or bypassing the give-up cap. */

@@ -235,7 +235,9 @@ describe('useOwnerUsageRateLimits', () => {
     mocks.owner = { kind: 'environment', environmentId: 'focused-other-host' }
     const selected: RuntimeClientTarget = { kind: 'environment', environmentId: 'mini' }
     const owner = { target: selected, wslHostDistro: null }
-    const { result } = renderHook(() => useAccountOwnerUsage(owner, local, null, { includeAccounts: true }))
+    const { result } = renderHook(() =>
+      useAccountOwnerUsage(owner, local, null, { includeAccounts: true })
+    )
     expect(result.current.owner).toEqual(owner)
     expect(mocks.watchers[0].target).toEqual(selected)
     const accounts = snapshot(createEmptyRateLimitState({ codex: provider('codex', 37) }))
