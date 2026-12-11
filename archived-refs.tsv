@@ -58,6 +58,7 @@
 1412e318f23d39394119083b028621f44d72f970	refs/heads/integration/dec05-reviewed-pr-57662
 142cb3ebf46a63962e5db02326d88d6eea1a9223	refs/heads/integration/dec06-final-pr-48762
 14d35cd346cf5295951127758b5d5486d1a0e3f6	refs/heads/fork/refresh-20261116b
+157030dfd467e06ec10478477de0c971b4c41109	refs/heads/gentslava/adopt-upstream-daemon-protocol-61
 157ca074db7fc7b9e79e1fd4993b1b0c3d3809c2	refs/heads/integration/dec06-final-pr-33502
 167036031e3a3912f7d5db1e786301eb2953f966	refs/heads/archive/main-167036031e3a3912f7d5db1e786301eb2953f966
 16cb099a9e7f3ac2ddc4dcaa6439694d2dddf0cf	refs/heads/archive/master-16cb099a9e7f3ac2ddc4dcaa6439694d2dddf0cf
@@ -112,6 +113,7 @@
 2c5db9d28b71825d11926d5c49bf4ef9ac56c7e6	refs/heads/integration/refresh-5d7416c-claude-flagged-requests-45437
 2c7d6a5c6ce8088e7d6e98238f7c028bb14f7f0f	refs/heads/archive/merged-33403-2c7d6a5c6ce8088e7d6e98238f7c028bb14f7f0f
 2ca22b9f4249b3e1de4bc4c2c9be93ec69d5845e	refs/heads/integration/dec06-final-pr-33576
+2caf0477780ddf498358e19a45fe4f2b2d1e682d	refs/heads/build/latest-main-20261110
 2cb4b8de7fe3bd5127e8c6c91418d2cb41d48022	refs/heads/integration/dec06-current-pr-33369
 2ccced3a9261b9ba32a22a4333818a7e54d07979	refs/heads/integration/dec06-recovery-pr-33417
 2ce81557c26551583e19a71bd7f0439252044094	refs/heads/archive/merged-36558-2ce81557c26551583e19a71bd7f0439252044094
@@ -143,6 +145,7 @@
 368c649e7f6329a82e3b501bd59d9217ff7bac49	refs/heads/integration/dec05-reviewed-pr-33383
 36ac8c5d676f0283abd6236c3f001d15fccaf455	refs/heads/fix/ssh-holds-upstream-replacement-20261110
 36ad133ff7af07761b1f6a3e364d44a135d924bd	refs/heads/archive/master-36ad133ff7af07761b1f6a3e364d44a135d924bd
+374199beb439ed3317b04410722158d761481801	refs/heads/fix/fork-temporary-storage-policy
 38d3cf7a01e76795685eaa6dd8aacc84cf8e4f24	refs/heads/integration/dec05-reviewed-pr-36593
 392a9c304769c06c6dbe89417494095c806ee54f	refs/heads/archive/main-392a9c304769c06c6dbe89417494095c806ee54f
 39513a28d216fddc758a2b15527c4887921781a1	refs/heads/integration/dec07-reviewed-pr-57662
@@ -158,6 +161,7 @@
 3b32f523988026e08a0df3250f00bc0d347a6559	refs/heads/fix/copilot-upstream-catalog-composition-20261112
 3b5438e39eef6ac0319f62707934d77c35be5ebb	refs/heads/archive/master-3b5438e39eef6ac0319f62707934d77c35be5ebb
 3c60181b599ed29192247cb126d739df95002c82	refs/heads/integration/fresh-upstream-background-quota
+3cec755797347df9bed0ab6b8a1824703e0d8629	refs/heads/gentslava/refresh-upstream-20261119
 3d9823a9df34a2ced5efb31749a7096e7ef83403	refs/heads/integration/dec05-reviewed-pr-54134
 3da3e39dee4ba0d01d5059bb9ca81e194e0f147a	refs/heads/integration/dec06-reviewed-pr-39918
 3dba66be37f942e7650cf4c6aabfb86b909a86be	refs/heads/archive/master-3dba66be37f942e7650cf4c6aabfb86b909a86be
@@ -227,6 +231,7 @@
 5233e2358ccc858576de505a44d760262a015173	refs/heads/archive/main-5233e2358ccc858576de505a44d760262a015173
 527d86f767da79e2e5854ec4186a8c5f5df2aff4	refs/heads/integration/dec06-recovery-pr-43124
 528486806ffaf223f10d0c23a6b47eb8734d0fc6	refs/heads/integration/dec05-reviewed-pr-38963
+52bd5006069aa90277d3c18a5a606fb02dd2e900	refs/heads/gentslava/refresh-upstream-20261121
 538b3a64553f0bbd4148bbf94d0fe94a6deb4ed6	refs/heads/integration/refresh-b9a1-host-quotas-34899
 5428333354c81c521471301c52433ebe5b684349	refs/heads/archive/master-5428333354c81c521471301c52433ebe5b684349
 55390e92b72c8f2c80a7a89c4ac1c9fff7c5349a	refs/heads/fix/latest-upstream-integration-20261110
@@ -487,6 +492,7 @@ a6f7eedd6f68747a11be1184d583b0a9716823aa	refs/heads/archive/master-a6f7eedd6f687
 a74660acf2912c59d4b76ec190b8cd3f743442f4	refs/heads/archive/main-a74660acf2912c59d4b76ec190b8cd3f743442f4
 a7569a83779d9e0aa1f002974649146b0cb51ed3	refs/heads/integration/refresh-5d7416c-tool-input-36634
 a757b1039af677175c1540154785d1a76f98ca76	refs/heads/integration/refresh-a7a-child-chat-history-34895
+a770ebf91c71cac54f197bff1a10e11f4c027ee2	refs/heads/fix/fork-antigravity-usage-feedback
 a7a8b72b6f486356c12fe4218b8445f29452588d	refs/heads/maintenance/orca-preview-20261124-17886db
 a825de67e22bcafc935c6d09c947c70f660bc6b0	refs/heads/integration/dec06-reviewed-pr-33395
 a8916895a1a80de41aff99cc9905fda4be317259	refs/heads/fix/worker-approval-composition-20261112
@@ -741,6 +747,7 @@ f90a9c9b1c8e0469902db9079441287cd57ef5f9	refs/heads/archive/pre-pr109/master-f90
 f926519aad4818c2d15f498daab0e9415693e5da	refs/heads/integration/dec03-reviewed-pr-39882
 f95f73d80b45c83f4e2652bce0da02ec9284a943	refs/heads/integration/dec05-reviewed-pr-33362
 fa008d62901a798c4a8aa8d7499f31fac7ed901f	refs/heads/integration/refresh-fe0e302-pinned-effort-41381
+fa355739020db078ccdbad5d35e72132fb7b3597	refs/heads/gentslava/adopt-upstream-electron-43682
 fa3eea79c601822a7dc69f36a4d66a20a73b25e3	refs/heads/integration/dec06-recovery-pr-34338
 fa54d050dad05ae6c3d98db896613ae2dfd5ab28	refs/heads/integration/refresh-b9a1-mobile-child-view-44452
 fa892f85f1c72703307437474c0ad2eacd460eeb	refs/heads/integration/dec07-reviewed-pr-42410
