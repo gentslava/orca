@@ -1793,7 +1793,7 @@ index 15809393acc..f41cc8b9027 100644
        "ran_one": "Ran {{count}} subagent",
        "ran_other": "Ran {{count}} subagents",
 diff --git a/mobile/src/i18n/locales/de.json b/mobile/src/i18n/locales/de.json
-index d28793f519d..10addfef018 100644
+index 68dbb5b2b72..90cfda8178a 100644
 --- a/mobile/src/i18n/locales/de.json
 +++ b/mobile/src/i18n/locales/de.json
 @@ -752,7 +752,6 @@
@@ -1873,10 +1873,10 @@ index 2a399e2e41b..0bd58782edc 100644
        "memory": "Memory edited outside this chat",
        "soul": "Updated soul applied"
 diff --git a/mobile/src/i18n/locales/ru.json b/mobile/src/i18n/locales/ru.json
-index 4ec0ab1228c..31d2559a3e2 100644
+index 896f8d5c22d..0a4511f245b 100644
 --- a/mobile/src/i18n/locales/ru.json
 +++ b/mobile/src/i18n/locales/ru.json
-@@ -1,4551 +1,4558 @@
+@@ -1,4552 +1,4559 @@
  {
 -  "accounts": {
 -    "screen": {
@@ -4418,7 +4418,8 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "threadsWhenInSync_other": "Здесь появятся {{count}} комментария GitHub, когда эта ветка совпадёт с пул-реквестом.",
 -      "threadsWhenInSync_few": "Здесь появятся {{count}} комментария GitHub, когда эта ветка совпадёт с пул-реквестом.",
 -      "threadsWhenInSync_many": "Здесь появятся {{count}} комментариев GitHub, когда эта ветка совпадёт с пул-реквестом."
--    },
++      "tapToFocusPane": "{{title}}, нажмите для фокусировки"
+     },
 -    "diffReviewFooter": {
 -      "nextFile": "Следующий файл",
 -      "previousFile": "Предыдущий файл",
@@ -4428,23 +4429,6 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "commentOnLine": "Комментировать строку {{line}}",
 -      "commentOnLines": "Комментировать строки {{startLine}}–{{line}}",
 -      "clearSelection": "Снять выделение"
--    },
--    "diffReviewHeader": {
--      "openReviewActions": "Открыть меню проверки",
--      "title": "Изменения",
--      "jumpToFile": "{{fileName}}, перейти к другому файлу"
-+      "tapToFocusPane": "{{title}}, нажмите для фокусировки"
-     },
--    "diffReviewLine": {
--      "addedLine": "Добавленная строка",
--      "addedLineNumber": "Добавленная строка {{number}}",
--      "contextLine": "Строка контекста",
--      "contextLineNumber": "Строка контекста {{number}}",
--      "deletedLine": "Удалённая строка",
--      "deletedLineNumber": "Удалённая строка {{number}}",
--      "editNoteOnLine": "Изменить заметку к строке {{number}}",
--      "selectLine": "Выделить строку {{number}}",
--      "fileLine": "Строка {{number}}, {{text}}"
 +    "structuredOpen": {
 +      "worktreeDeleted": "Рабочее дерево удалено.",
 +      "projectRemoved": "Проект удалён из Orca.",
@@ -4459,29 +4443,24 @@ index 4ec0ab1228c..31d2559a3e2 100644
 +      "unreachable": "Чат агента {{agent}} пока недоступен. Повторите через минуту.",
 +      "paneUnavailable": "Панели агента больше нет."
      },
--    "dragReorderRow": {
--      "dragToReorder": "Перетащите, чтобы изменить порядок",
--      "moveDown": "Переместить вниз",
--      "moveUp": "Переместить вверх",
--      "reorderHint": "Чтобы изменить порядок без перетаскивания, используйте действия «Переместить вверх» и «Переместить вниз»"
+-    "diffReviewHeader": {
+-      "openReviewActions": "Открыть меню проверки",
+-      "title": "Изменения",
+-      "jumpToFile": "{{fileName}}, перейти к другому файлу"
 +    "nativeChatView": {
 +      "linkedMessageMissing": "Не удалось найти это сообщение.",
 +      "loading": "Загрузка разговора…"
      },
--    "hostCard": {
--      "hostActions": "Действия для {{title}}",
--      "needsYou_few": "{{count}} требуют внимания",
--      "needsYou_many": "{{count}} требуют внимания",
--      "needsYou_one": "{{count}} требует внимания",
--      "needsYou_other": "{{count}} требуют внимания",
--      "offlineSameWifiOnly": "Не в сети · только через тот же Wi-Fi",
--      "openHost": "Открыть {{title}}",
--      "pairingInvalid": "Сопряжение недействительно",
--      "pairingTemporarilyUnavailable": "Сопряжение временно недоступно",
--      "unlockHint": "Разблокируйте телефон, затем нажмите, чтобы повторить попытку",
--      "worktreeAccessibilitySummary": "{{summary}}, активных: {{activeCount}}",
--      "tapToPairAgain": "Нажмите для повторного сопряжения",
--      "serverTooLarge": "{{name}}: слишком много рабочих пространств для списка"
+-    "diffReviewLine": {
+-      "addedLine": "Добавленная строка",
+-      "addedLineNumber": "Добавленная строка {{number}}",
+-      "contextLine": "Строка контекста",
+-      "contextLineNumber": "Строка контекста {{number}}",
+-      "deletedLine": "Удалённая строка",
+-      "deletedLineNumber": "Удалённая строка {{number}}",
+-      "editNoteOnLine": "Изменить заметку к строке {{number}}",
+-      "selectLine": "Выделить строку {{number}}",
+-      "fileLine": "Строка {{number}}, {{text}}"
 +    "tabsSheet": {
 +      "needsYou": "Требуют вашего внимания",
 +      "working": "В работе",
@@ -4505,23 +4484,36 @@ index 4ec0ab1228c..31d2559a3e2 100644
 +      "closeFinishedTitle_one": "Закрыть {{count}} завершённую вкладку?",
 +      "closeFinishedTitle_other": "Закрыть {{count}} завершённой вкладки?"
      },
--    "hostProtocolGate": {
--      "checkingCompatibility": "Проверка совместимости сервера"
+-    "dragReorderRow": {
+-      "dragToReorder": "Перетащите, чтобы изменить порядок",
+-      "moveDown": "Переместить вниз",
+-      "moveUp": "Переместить вверх",
+-      "reorderHint": "Чтобы изменить порядок без перетаскивания, используйте действия «Переместить вверх» и «Переместить вниз»"
 +    "tabRows": {
 +      "asks": "Спрашивает",
 +      "allowTool": "Разрешить {{tool}}?"
      },
--    "hostRouteNoticeBanner": {
--      "dismissNotice": "Закрыть сообщение"
+-    "hostCard": {
+-      "hostActions": "Действия для {{title}}",
+-      "needsYou_few": "{{count}} требуют внимания",
+-      "needsYou_many": "{{count}} требуют внимания",
+-      "needsYou_one": "{{count}} требует внимания",
+-      "needsYou_other": "{{count}} требуют внимания",
+-      "offlineSameWifiOnly": "Не в сети · только через тот же Wi-Fi",
+-      "openHost": "Открыть {{title}}",
+-      "pairingInvalid": "Сопряжение недействительно",
+-      "pairingTemporarilyUnavailable": "Сопряжение временно недоступно",
+-      "unlockHint": "Разблокируйте телефон, затем нажмите, чтобы повторить попытку",
+-      "worktreeAccessibilitySummary": "{{summary}}, активных: {{activeCount}}",
+-      "tapToPairAgain": "Нажмите для повторного сопряжения",
+-      "serverTooLarge": "{{name}}: слишком много рабочих пространств для списка"
 +    "browserProfile": {
 +      "default": "По умолчанию",
 +      "title": "Профиль",
 +      "workspaceDefault": "По умолчанию для рабочего пространства"
      },
--    "htmlPreview": {
--      "previewRenderedHtml": "Предпросмотр HTML-страницы",
--      "title": "Предпросмотр HTML",
--      "viewHtmlSource": "Показать исходный код HTML"
+-    "hostProtocolGate": {
+-      "checkingCompatibility": "Проверка совместимости сервера"
 +    "tabBar": {
 +      "oneTab": "1 вкладка",
 +      "tabCount": "Вкладок: {{count}}",
@@ -4532,6 +4524,22 @@ index 4ec0ab1228c..31d2559a3e2 100644
 +      "needYou_one": "{{count}} ждёт вас",
 +      "needYou_other": "{{count}} ждут вас"
      },
+-    "hostRouteNoticeBanner": {
+-      "dismissNotice": "Закрыть сообщение"
++    "contentState": {
++      "connectingTo": "Подключение к {{host}}…",
++      "connecting": "Подключение…",
++      "tabsStalled": "Вкладки загружаются дольше обычного",
++      "tabsAsOf": "Вкладки на {{time}}"
+     },
+-    "htmlPreview": {
+-      "previewRenderedHtml": "Предпросмотр HTML-страницы",
+-      "title": "Предпросмотр HTML",
+-      "viewHtmlSource": "Показать исходный код HTML"
++    "presentation": {
++      "loadingTabs": "Загрузка вкладок",
++      "tapToRetry": "{{status}} — нажмите, чтобы повторить"
+     },
 -    "jiraConnectPrompt": {
 -      "checkAgain": "Проверить снова",
 -      "connectHint": "Добавьте сайт Jira в Orca на компьютере в разделе «Настройки → Интеграции», затем проверьте снова.",
@@ -4541,11 +4549,11 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "connectMessage": "Просматривайте назначенные вам задачи Jira и начинайте работу прямо из раздела «Задачи».",
 -      "connect": "Подключить Jira",
 -      "needsNewerOrca": "Для Jira нужна более новая версия."
-+    "contentState": {
-+      "connectingTo": "Подключение к {{host}}…",
-+      "connecting": "Подключение…",
-+      "tabsStalled": "Вкладки загружаются дольше обычного",
-+      "tabsAsOf": "Вкладки на {{time}}"
++    "documentReaders": {
++      "markdownFailed": "Не удалось загрузить markdown",
++      "diffFailed": "Не удалось загрузить предпросмотр diff",
++      "fileFailed": "Не удалось загрузить предпросмотр файла",
++      "outsideWorkspace": "Этот файл находится за пределами рабочего пространства. Откройте его на компьютере, чтобы просмотреть."
      },
 -    "markdownBlocks": {
 -      "copyCode": "Копировать код",
@@ -4553,19 +4561,17 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "wrapLines": "Переносить строки",
 -      "disableLineWrap": "Выключить перенос строк",
 -      "codeLabel": "Код"
-+    "presentation": {
-+      "loadingTabs": "Загрузка вкладок",
-+      "tapToRetry": "{{status}} — нажмите, чтобы повторить"
++    "linkActionSheet": {
++      "openInOrca": "Открыть в браузере Orca",
++      "openInBrowser": "Открыть в системном браузере",
++      "copyLink": "Скопировать ссылку"
      },
 -    "markdownCarousel": {
 -      "label": "Карусель изображений",
 -      "previous": "Предыдущее изображение",
 -      "next": "Следующее изображение"
-+    "documentReaders": {
-+      "markdownFailed": "Не удалось загрузить markdown",
-+      "diffFailed": "Не удалось загрузить предпросмотр diff",
-+      "fileFailed": "Не удалось загрузить предпросмотр файла",
-+      "outsideWorkspace": "Этот файл находится за пределами рабочего пространства. Откройте его на компьютере, чтобы просмотреть."
++    "usePrTextAction": {
++      "updateFailed": "Не удалось обновить пул-реквест."
      },
 -    "markdownCallout": {
 -      "note": "Заметка",
@@ -4573,19 +4579,6 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "important": "Важно",
 -      "warning": "Предупреждение",
 -      "caution": "Осторожно"
-+    "linkActionSheet": {
-+      "openInOrca": "Открыть в браузере Orca",
-+      "openInBrowser": "Открыть в системном браузере",
-+      "copyLink": "Скопировать ссылку"
-     },
--    "mountedBottomDrawer": {
--      "dismissDrawer": "Закрыть панель"
-+    "usePrTextAction": {
-+      "updateFailed": "Не удалось обновить пул-реквест."
-     },
--    "newWorkspaceSetupScriptField": {
--      "label": "Скрипт настройки",
--      "runSetup": "Выполнить настройку",
 +    "smartKeys": {
 +      "always": "Всегда",
 +      "answer": "Ответ",
@@ -4601,24 +4594,39 @@ index 4ec0ab1228c..31d2559a3e2 100644
 +      "reject": "Отклонить",
 +      "rewind": "Откатить",
 +      "sendNow": "Отправить сейчас",
-       "skip": "Пропустить",
--      "startAgentAfterSetup": "Запускать агента после настройки",
--      "waitForSetupSaveFailed": "Не удалось сохранить поведение при запуске настройки."
++      "skip": "Пропустить",
 +      "stop": "Стоп",
 +      "yes": "Да"
+     },
+-    "mountedBottomDrawer": {
+-      "dismissDrawer": "Закрыть панель"
++    "orcaCommands": {
++      "desktopOnly": "Доступно в приложении на компьютере"
+     },
+-    "newWorkspaceSetupScriptField": {
+-      "label": "Скрипт настройки",
+-      "runSetup": "Выполнить настройку",
+-      "skip": "Пропустить",
+-      "startAgentAfterSetup": "Запускать агента после настройки",
+-      "waitForSetupSaveFailed": "Не удалось сохранить поведение при запуске настройки."
++    "terminalInputActions": {
++      "attach": "Прикрепить фото или файл"
      },
 -    "newWorkspaceSshConnectionField": {
 -      "connect": "Подключиться",
 -      "connecting": "Подключение…",
 -      "label": "Подключение по SSH",
 -      "serverRecovery": "Восстановите сервер в Orca на компьютере: Настройки → SSH-серверы → Восстановить сервер."
-+    "orcaCommands": {
-+      "desktopOnly": "Доступно в приложении на компьютере"
++    "sidebar": {
++      "backTo": "Назад: {{title}}",
++      "needsYou": "Ждёт вас",
++      "files": "Файлы",
++      "otherWorkspaces": "Другие рабочие пространства"
      },
 -    "newWorktreeAgentSelection": {
 -      "blankTerminal": "Пустой терминал"
-+    "terminalInputActions": {
-+      "attach": "Прикрепить фото или файл"
++    "tabMenu": {
++      "closeTab": "Закрыть вкладку"
      },
 -    "newWorktreeFormSheet": {
 -      "agent": "Агент",
@@ -4635,22 +4643,6 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "create": "Создать",
 -      "branchChoiceNeedsNewerOrca": "Для выбора ветки нужна более новая версия.",
 -      "noProjectsYet": "Проектов пока нет"
-+    "sidebar": {
-+      "backTo": "Назад: {{title}}",
-+      "needsYou": "Ждёт вас",
-+      "files": "Файлы",
-+      "otherWorkspaces": "Другие рабочие пространства"
-     },
--    "newWorktreeModal": {
--      "remoteRepository": "Удалённый репозиторий"
-+    "tabMenu": {
-+      "closeTab": "Закрыть вкладку"
-     },
--    "newWorktreeModalDrawers": {
--      "agent": "Агент",
--      "project": "Проект",
--      "runOn": "Запустить на",
--      "addProject": "Добавить проект…"
 +    "terminalChatContinuation": {
 +      "busy": "Открывается другой чат или терминал. Подождите и повторите попытку.",
 +      "continueInChat": "Продолжить в чате",
@@ -4701,11 +4693,17 @@ index 4ec0ab1228c..31d2559a3e2 100644
 +      "autoUseLowQuotaReset": "Использовать бесплатный сброс при остатке 1%",
 +      "autoUseLowQuotaResetDescription": "Пока выбран этот аккаунт, использует бесплатный сброс при остатке 1% или меньше в сессионном или недельном лимите."
      },
--    "newWorktreeProjectTargetFields": {
+-    "newWorktreeModal": {
+-      "remoteRepository": "Удалённый репозиторий"
 +    "claude": {
 +      "usageSignInLabel": "Войти снова",
 +      "usageSignInMessage": "Для этой учётной записи нужен повторный вход."
-+    },
+     },
+-    "newWorktreeModalDrawers": {
+-      "agent": "Агент",
+-      "project": "Проект",
+-      "runOn": "Запустить на",
+-      "addProject": "Добавить проект…"
 +    "usage": {
 +      "percentLeft": "Осталось {{value}}%",
 +      "balance": "Баланс",
@@ -4713,7 +4711,8 @@ index 4ec0ab1228c..31d2559a3e2 100644
 +      "currencyBalance": "Баланс ({{currency}})",
 +      "insufficientBalance": "Недостаточно средств для вызовов API",
 +      "noBalanceReported": "Данные о балансе не предоставлены"
-+    },
+     },
+-    "newWorktreeProjectTargetFields": {
 +    "codex": {
 +      "usageSignInLabel": "Вход не выполнен"
 +    },
@@ -4783,6 +4782,15 @@ index 4ec0ab1228c..31d2559a3e2 100644
 +    },
 +    "sessionCard": {
 +      "untitledSession": "Сессия без названия"
++    },
++    "sessionHistoryList": {
++      "messages_few": "{{count}} сообщения",
++      "messages_many": "{{count}} сообщений",
++      "messages_one": "{{count}} сообщение",
++      "messages_other": "{{count}} сообщения",
++      "resumeSession": "Продолжить сессию агента",
++      "continueInCli": "Продолжить в CLI",
++      "thisWorkspace": "Это рабочее пространство"
      },
 -    "protocolBlockScreen": {
 -      "backToHosts": "Вернуться к серверам",
@@ -4802,23 +4810,18 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "workspaceNeedsUpdateAppStore": "Для мобильного рабочего пространства этого сервера нужна более новая версия Orca Mobile. Обновите Orca Mobile через App Store, затем снова подключитесь к этому серверу.",
 -      "workspaceNeedsUpdateGooglePlay": "Для мобильного рабочего пространства этого сервера нужна более новая версия Orca Mobile. Обновите Orca Mobile через Google Play, затем снова подключитесь к этому серверу.",
 -      "workspaceNeedsUpdateGitHubReleases": "Для мобильного рабочего пространства этого сервера нужна более новая версия Orca Mobile. Обновите Orca Mobile через GitHub Releases, затем снова подключитесь к этому серверу."
-+    "sessionHistoryList": {
-+      "messages_few": "{{count}} сообщения",
-+      "messages_many": "{{count}} сообщений",
-+      "messages_one": "{{count}} сообщение",
-+      "messages_other": "{{count}} сообщения",
-+      "resumeSession": "Продолжить сессию агента",
-+      "continueInCli": "Продолжить в CLI",
-+      "thisWorkspace": "Это рабочее пространство"
++    "useAgentHistoryState": {
++      "hostUnreachable": "Не удалось связаться с сервером",
++      "loadFailed": "Не удалось загрузить сессии агентов",
++      "waitingForHost": "Ожидание сервера…"
      },
 -    "richMarkdownEditor": {
 -      "imageUrl": "URL изображения",
 -      "insert": "Вставить",
 -      "linkUrl": "URL ссылки"
-+    "useAgentHistoryState": {
-+      "hostUnreachable": "Не удалось связаться с сервером",
-+      "loadFailed": "Не удалось загрузить сессии агентов",
-+      "waitingForHost": "Ожидание сервера…"
++    "worktreeNavigationActions": {
++      "agentSessionHistory": "История сессий агентов",
++      "sourceControl": "Управление версиями"
      },
 -    "richMarkdownToolbar": {
 -      "bold": "Полужирный",
@@ -4833,14 +4836,22 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "quote": "Цитата",
 -      "strike": "Зачёркнутый",
 -      "heading": "Заголовок"
-+    "worktreeNavigationActions": {
-+      "agentSessionHistory": "История сессий агентов",
-+      "sourceControl": "Управление версиями"
++    "resume": {
++      "hostConnectionChanged": "Подключение к серверу изменилось. Попробуйте продолжить ещё раз."
      },
 -    "searchField": {
 -      "clearSearch": "Очистить поиск"
-+    "resume": {
-+      "hostConnectionChanged": "Подключение к серверу изменилось. Попробуйте продолжить ещё раз."
++    "interrupted": {
++      "failed": "Не удалось продолжить прерванные чаты.",
++      "count_one": "{{count}} чат был прерван",
++      "count_other": "{{count}} чата было прервано",
++      "count_few": "{{count}} чата было прервано",
++      "count_many": "{{count}} чатов было прервано",
++      "resumeAll": "Продолжить все",
++      "failedCount_one": "{{count}} чат не удалось продолжить",
++      "failedCount_other": "{{count}} чата не удалось продолжить",
++      "failedCount_few": "{{count}} чата не удалось продолжить",
++      "failedCount_many": "{{count}} чатов не удалось продолжить"
      },
 -    "setupHookTrustDrawer": {
 -      "description": "Команды из orca.yaml этого репозитория выполняются перед запуском рабочего пространства. Запускайте их, только если доверяете этому репозиторию.",
@@ -4863,28 +4874,24 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "branchDiffersTitle": "У ветки этого рабочего пространства другие команды настройки",
 -      "branchDiffersDescription": "Рабочее пространство создано, но его настройка не выполнилась: orca.yaml в его ветке отличается от одобренного вами. Запускайте её в этом рабочем пространстве, только если доверяете этому репозиторию.",
 -      "branchSetupLabel": "Скрипт настройки ветки"
-+    "interrupted": {
-+      "failed": "Не удалось продолжить прерванные чаты.",
-+      "count_one": "{{count}} чат был прерван",
-+      "count_other": "{{count}} чата было прервано",
-+      "count_few": "{{count}} чата было прервано",
-+      "count_many": "{{count}} чатов было прервано",
-+      "resumeAll": "Продолжить все",
-+      "failedCount_one": "{{count}} чат не удалось продолжить",
-+      "failedCount_other": "{{count}} чата не удалось продолжить",
-+      "failedCount_few": "{{count}} чата не удалось продолжить",
-+      "failedCount_many": "{{count}} чатов не удалось продолжить"
++    "viewControls": {
++      "allAgents": "Все агенты",
++      "lastUpdated": "Последнее обновление",
++      "created": "Создано",
++      "agents": "Агенты"
      },
 -    "smartWorkspaceAdvancedFields": {
 -      "branchName": "Название ветки",
 -      "derivedFromName": "На основе названия",
 -      "name": "Название",
 -      "workspaceName": "Название рабочего пространства"
-+    "viewControls": {
-+      "allAgents": "Все агенты",
-+      "lastUpdated": "Последнее обновление",
-+      "created": "Создано",
-+      "agents": "Агенты"
++    "filterSheet": {
++      "title": "Фильтр и сортировка",
++      "activeLabel": "Фильтр и сортировка, активно: {{count}}",
++      "reset": "Сбросить",
++      "done": "Готово",
++      "sortBy": "Сортировать по",
++      "scope": "Источник сессий"
      },
 -    "smartWorkspaceSourceDrawer": {
 -      "connectRepository": "Подключите репозиторий для поиска источников.",
@@ -4896,30 +4903,14 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "typeWorkspaceName": "Введите название рабочего пространства в поле ниже.",
 -      "workspaceName": "Название рабочего пространства",
 -      "startFrom": "Начать с"
-+    "filterSheet": {
-+      "title": "Фильтр и сортировка",
-+      "activeLabel": "Фильтр и сортировка, активно: {{count}}",
-+      "reset": "Сбросить",
-+      "done": "Готово",
-+      "sortBy": "Сортировать по",
-+      "scope": "Источник сессий"
++    "actions": {
++      "resume": "Продолжить"
      },
 -    "smartWorkspaceSourceField": {
 -      "openSelectedSource": "Открыть выбранный источник",
 -      "searchPlaceholder": "Введите название или найдите источник",
 -      "optionalLabel": "Необязательно",
 -      "clearSelectedSource": "Очистить выбранный источник"
-+    "actions": {
-+      "resume": "Продолжить"
-     },
--    "smartWorkspaceSourceRow": {
--      "createBranch": "Создать ветку «{{name}}»",
--      "issue": "Задача #{{number}}",
--      "mergeRequest": "MR !{{number}}",
--      "nameWorkspace": "Назвать это рабочее пространство",
--      "newBranch": "Новая ветка",
--      "pullRequest": "PR #{{number}}",
--      "useName": "Использовать «{{name}}»"
 +    "handoff": {
 +      "title": "Передать агенту",
 +      "context": "Контекст",
@@ -4937,6 +4928,17 @@ index 4ec0ab1228c..31d2559a3e2 100644
 +      "saveChoiceFailed": "Не удалось сохранить ваш выбор. Повторите попытку.",
 +      "stepProgress": "Шаг {{step}} из {{total}}"
      },
+-    "smartWorkspaceSourceRow": {
+-      "createBranch": "Создать ветку «{{name}}»",
+-      "issue": "Задача #{{number}}",
+-      "mergeRequest": "MR !{{number}}",
+-      "nameWorkspace": "Назвать это рабочее пространство",
+-      "newBranch": "Новая ветка",
+-      "pullRequest": "PR #{{number}}",
+-      "useName": "Использовать «{{name}}»"
++    "notifications": {
++      "description": "Получайте уведомления от агентов, даже когда приложение закрыто. Они доставляются через сервис push-уведомлений Orca и службы Apple или Google."
+     },
 -    "sourceCopyButton": {
 -      "clipboardRejected": "Не удалось записать текст в буфер обмена.",
 -      "copiedLoaded": "Загруженное скопировано",
@@ -4944,8 +4946,9 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "copyLoaded": "Скопировать загруженное",
 -      "couldNotCopy": "Не удалось скопировать",
 -      "failed": "Ошибка"
-+    "notifications": {
-+      "description": "Получайте уведомления от агентов, даже когда приложение закрыто. Они доставляются через сервис push-уведомлений Orca и службы Apple или Google."
++    "pair": {
++      "backToHome": "На главный экран",
++      "missingCode": "Отсутствует код сопряжения"
      },
 -    "terminalShortcutSettings": {
 -      "removeShortcut": "Удалить {{label}}",
@@ -4960,9 +4963,14 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "deleteKey": "Удалить {{label}}",
 -      "yourKeys": "Ваши клавиши",
 -      "resetKeys": "Сбросить клавиши"
-+    "pair": {
++    "pairConfirm": {
 +      "backToHome": "На главный экран",
-+      "missingCode": "Отсутствует код сопряжения"
++      "pairThisComputer": "Выполнить сопряжение с этим компьютером?",
++      "onlyYourOwn": "Выполняйте сопряжение только с компьютером, которому доверяете.",
++      "pairNamedServer": "Выполнить сопряжение ({{server}})?",
++      "connecting": "Подключение…",
++      "pairButton": "Выполнить сопряжение",
++      "pairingFailed": "Не удалось выполнить сопряжение: {{error}}"
      },
 -    "useCodexResetCreditAction": {
 -      "confirmTitle": "Использовать сброс лимитов?",
@@ -4977,23 +4985,6 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "wslAccountConfirmMessage": "Будет использован один бонусный сброс лимитов для учётной записи {{identity}} в WSL {{distro}}. Все лимиты, для которых доступен сброс, будут сброшены сразу.",
 -      "wslSelectedAccount": "выбранная управляемая учётная запись в WSL {{distro}}",
 -      "wslSelectedAccountConfirmMessage": "Будет использован один бонусный сброс лимитов для выбранной управляемой учётной записи в WSL {{distro}}. Все лимиты, для которых доступен сброс, будут сброшены сразу."
-+    "pairConfirm": {
-+      "backToHome": "На главный экран",
-+      "pairThisComputer": "Выполнить сопряжение с этим компьютером?",
-+      "onlyYourOwn": "Выполняйте сопряжение только с компьютером, которому доверяете.",
-+      "pairNamedServer": "Выполнить сопряжение ({{server}})?",
-+      "connecting": "Подключение…",
-+      "pairButton": "Выполнить сопряжение",
-+      "pairingFailed": "Не удалось выполнить сопряжение: {{error}}"
-     },
--    "voiceModelList": {
--      "deleteModel": "Удалить {{label}}",
--      "downloadModel": "Скачать {{label}}",
--      "delete": "Удалить",
--      "modelExtracting": "{{size}} · распаковка…",
--      "modelProgress": "{{size}} · {{progress}}%",
--      "modelSize": "{{size}} МБ",
--      "recommended": "Рекомендуется"
 +    "pairScan": {
 +      "connecting": "Подключение…",
 +      "invalidPairingCode": "Неверный код сопряжения — скопируйте его с компьютера и вставьте ещё раз",
@@ -5013,7 +5004,15 @@ index 4ec0ab1228c..31d2559a3e2 100644
 +      "pointAtCode": "Наведите камеру на код в Orca на компьютере",
 +      "scanCode": "Сканировать код",
 +      "downloadCodeScanned": "Это код для скачивания. Отсканируйте код сопряжения в разделе «Настройки → Мобильный доступ» на компьютере."
-+    },
+     },
+-    "voiceModelList": {
+-      "deleteModel": "Удалить {{label}}",
+-      "downloadModel": "Скачать {{label}}",
+-      "delete": "Удалить",
+-      "modelExtracting": "{{size}} · распаковка…",
+-      "modelProgress": "{{size}} · {{progress}}%",
+-      "modelSize": "{{size}} МБ",
+-      "recommended": "Рекомендуется"
 +    "terminalSettings": {
 +      "leaveAppHeading": "При выходе из приложения",
 +      "restoreAfterMinutes_few": "Через {{count}} минуты",
@@ -7141,6 +7140,7 @@ index 4ec0ab1228c..31d2559a3e2 100644
 -      "failedGeneric": "Обновление остановилось, не завершившись.",
 -      "failedManual": "Этот компьютер нужно обновить вручную.",
 -      "failedPolicy": "Это обновление запрещено вашей политикой обновлений.",
+-      "failedServerPolicy": "Политика администратора этого сервера не разрешает это обновление.",
 -      "failedVersionMismatch": "Загруженное обновление изменилось до установки. Проверьте ещё раз, прежде чем повторить попытку.",
 -      "failedGone": "Компьютер больше не предлагает это обновление.",
 -      "failedDownload": "Скачивание прервано.",
@@ -9709,6 +9709,7 @@ index 4ec0ab1228c..31d2559a3e2 100644
 +      "failedGeneric": "Обновление остановилось, не завершившись.",
 +      "failedManual": "Этот компьютер нужно обновить вручную.",
 +      "failedPolicy": "Это обновление запрещено вашей политикой обновлений.",
++      "failedServerPolicy": "Политика администратора этого сервера не разрешает это обновление.",
 +      "failedVersionMismatch": "Загруженное обновление изменилось до установки. Проверьте ещё раз, прежде чем повторить попытку.",
 +      "failedGone": "Компьютер больше не предлагает это обновление.",
 +      "failedDownload": "Скачивание прервано.",
@@ -10648,7 +10649,7 @@ index 4ec0ab1228c..31d2559a3e2 100644
    },
    "settings": {
 diff --git a/mobile/src/i18n/locales/tr.json b/mobile/src/i18n/locales/tr.json
-index bb438d84f88..130a3e2090d 100644
+index 5b83b50f8df..23e5a97f176 100644
 --- a/mobile/src/i18n/locales/tr.json
 +++ b/mobile/src/i18n/locales/tr.json
 @@ -747,7 +747,6 @@
@@ -33651,10 +33652,10 @@ index 6404e4e1cd6..a24d6b3b111 100644
    },
    "workspace": {
 diff --git a/src/renderer/src/i18n/locales/de.json b/src/renderer/src/i18n/locales/de.json
-index 51dc750d4f5..4624252c768 100644
+index 2f95b9bbb3b..56ca2c7783c 100644
 --- a/src/renderer/src/i18n/locales/de.json
 +++ b/src/renderer/src/i18n/locales/de.json
-@@ -23701,8 +23701,7 @@
+@@ -23708,8 +23708,7 @@
            "unreachable": "{{host}} ist nicht erreichbar. Verbinde dich erneut, um zu löschen, oder entferne ihn aus Orca.",
            "mainCheckout": "Der Haupt-Checkout des Projekts kann nicht gelöscht werden.",
            "uncommittedFiles_one": "{{count}} nicht committete Datei",
@@ -33664,7 +33665,7 @@ index 51dc750d4f5..4624252c768 100644
          },
          "group": {
            "empty": "Keine Arbeitsbereiche.",
-@@ -24178,8 +24177,6 @@
+@@ -24185,8 +24184,6 @@
          "title": "Bereinigung von Arbeitsbereichen",
          "description": "Entferne Arbeitsbereiche, mit denen du fertig bist. Bevor etwas entfernt wird, prüft Orca erneut auf ungespeicherte Arbeit.",
          "unsupportedHost": "Auf diesem Host läuft eine Orca-Version ohne automatische Bereinigung. Aktualisiere Orca dort, um diese Einstellungen zu verwenden.",
@@ -33673,7 +33674,7 @@ index 51dc750d4f5..4624252c768 100644
          "rules": {
            "recommended": "Empfohlen",
            "inactiveDescription": "Seit {{count}} Tagen keine Aktivität.",
-@@ -24207,8 +24204,7 @@
+@@ -24214,8 +24211,7 @@
            "title": "Schutz",
            "keepIgnoredFiles": "Arbeitsbereiche mit ignorierten Dateien behalten",
            "keepIgnoredFilesDescription": "Dateien wie .env und lokale Konfiguration lassen sich nicht wiederherstellen. node_modules und Build-Ausgaben zählen nicht.",
@@ -33683,7 +33684,7 @@ index 51dc750d4f5..4624252c768 100644
          },
          "activity": {
            "loadFailed": "Aktivität konnte nicht geladen werden: {{error}}",
-@@ -24309,8 +24305,6 @@
+@@ -24316,8 +24312,6 @@
          "status": {
            "lastRunFailed": "Die letzte Ausführung {{when}} konnte nicht abgeschlossen werden: {{error}}",
            "lastRunNothing": "Die letzte Ausführung {{when}} hat nichts entfernt.",
@@ -33692,7 +33693,7 @@ index 51dc750d4f5..4624252c768 100644
            "lastRunRemoved_one": "Die letzte Ausführung {{when}} hat 1 Arbeitsbereich entfernt.",
            "lastRunRemoved_other": "Die letzte Ausführung {{when}} hat {{count}} Arbeitsbereiche entfernt.",
            "nextRun": "Nächste Ausführung {{when}}.",
-@@ -24340,8 +24334,6 @@
+@@ -24347,8 +24341,6 @@
          "disableIgnoredFiles": {
            "title": "Schutz für ignorierte Dateien deaktivieren?",
            "description": "Bei Projekten mit diesen Bereinigungsregeln verhindern ignorierte Dateien die automatische Bereinigung nicht mehr. Dateien wie .env und lokale Konfiguration können gelöscht werden und lassen sich nicht wiederherstellen.",
@@ -33701,7 +33702,7 @@ index 51dc750d4f5..4624252c768 100644
            "noMatches": "Ohne diesen Schutz würden derzeit keine weiteren Arbeitsbereiche bereinigt. Diese Einstellung wirkt sich auf künftige Bereinigungen in Projekten mit diesen Regeln aus.",
            "turnOff": "Schutz deaktivieren"
          },
-@@ -26492,6 +26484,12 @@
+@@ -26499,6 +26491,12 @@
          "provisionFailed": "Die VM wurde nicht erstellt, oder die Erstellung wurde unterbrochen. Öffne die Einstellungen, um sie zu löschen oder zu entfernen."
        },
        "suspendFailed": "VM-Arbeitsbereich konnte nicht angehalten werden"
@@ -33715,7 +33716,7 @@ index 51dc750d4f5..4624252c768 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
-index a9e7fa3fb7f..f7980470686 100644
+index 19749f5e196..bee2812cdb1 100644
 --- a/src/renderer/src/i18n/locales/en.json
 +++ b/src/renderer/src/i18n/locales/en.json
 @@ -24991,11 +24991,11 @@
@@ -33845,10 +33846,10 @@ index a9e7fa3fb7f..f7980470686 100644
          "noSources": "No account quota source is available. Manage provider accounts to check your subscription.",
          "manage": "Manage accounts",
 diff --git a/src/renderer/src/i18n/locales/es.json b/src/renderer/src/i18n/locales/es.json
-index bbafb5246e4..73b3253d0eb 100644
+index 393df70bfc9..ce59dc42280 100644
 --- a/src/renderer/src/i18n/locales/es.json
 +++ b/src/renderer/src/i18n/locales/es.json
-@@ -6212,26 +6212,7 @@
+@@ -6217,26 +6217,7 @@
            "trackingSince": "Seguimiento desde {{value0}}"
          },
          "UsageOverviewPane": {
@@ -33876,7 +33877,7 @@ index bbafb5246e4..73b3253d0eb 100644
          },
          "share": {
            "card": {
-@@ -23205,8 +23186,7 @@
+@@ -23212,8 +23193,7 @@
            "mainCheckout": "No se puede eliminar el checkout principal del proyecto.",
            "uncommittedFiles_one": "{{count}} archivo sin confirmar",
            "uncommittedFiles_other": "{{count}} archivos sin confirmar",
@@ -33886,7 +33887,7 @@ index bbafb5246e4..73b3253d0eb 100644
          },
          "group": {
            "empty": "No hay espacios de trabajo aquí.",
-@@ -23679,8 +23659,6 @@
+@@ -23686,8 +23666,6 @@
          "title": "Limpieza de espacios de trabajo",
          "description": "Elimina los espacios de trabajo con los que ya terminaste. Antes de eliminar nada, Orca vuelve a comprobar si hay trabajo sin guardar.",
          "unsupportedHost": "Este host ejecuta una versión de Orca sin limpieza automática. Actualiza Orca en él para usar estos ajustes.",
@@ -33895,7 +33896,7 @@ index bbafb5246e4..73b3253d0eb 100644
          "rules": {
            "recommended": "Recomendado",
            "inactiveDescription": "Sin actividad durante {{count}} días.",
-@@ -23709,8 +23687,7 @@
+@@ -23716,8 +23694,7 @@
            "title": "Protección",
            "keepIgnoredFiles": "Conservar espacios de trabajo con archivos ignorados",
            "keepIgnoredFilesDescription": "Los archivos como .env y la configuración local no se pueden recuperar. node_modules y la salida de compilación no cuentan.",
@@ -33905,7 +33906,7 @@ index bbafb5246e4..73b3253d0eb 100644
          },
          "activity": {
            "loadFailed": "No se pudo cargar la actividad: {{error}}",
-@@ -23816,9 +23793,6 @@
+@@ -23823,9 +23800,6 @@
          "status": {
            "lastRunFailed": "La última ejecución ({{when}}) no pudo terminar: {{error}}",
            "lastRunNothing": "La última ejecución ({{when}}) no quitó nada.",
@@ -33915,7 +33916,7 @@ index bbafb5246e4..73b3253d0eb 100644
            "lastRunRemoved_one": "La última ejecución ({{when}}) quitó 1 espacio de trabajo.",
            "lastRunRemoved_other": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo.",
            "lastRunRemoved_many": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo.",
-@@ -23851,9 +23825,6 @@
+@@ -23858,9 +23832,6 @@
          "disableIgnoredFiles": {
            "title": "¿Desactivar la protección de archivos ignorados?",
            "description": "En los proyectos que usan estas reglas de limpieza, los archivos ignorados ya no impedirán la limpieza automática. Los archivos como .env y la configuración local pueden eliminarse y no se pueden recuperar.",
@@ -33925,7 +33926,7 @@ index bbafb5246e4..73b3253d0eb 100644
            "noMatches": "Ahora mismo no coincide ningún espacio de trabajo más. Este ajuste afecta a las limpiezas futuras de los proyectos que usan estas reglas.",
            "turnOff": "Desactivar la protección"
          },
-@@ -27041,6 +27012,12 @@
+@@ -27048,6 +27019,12 @@
          "provisionFailed": "La VM no se creó o su creación se interrumpió. Abre Ajustes para destruirla o quitarla."
        },
        "suspendFailed": "No se pudo suspender el espacio de trabajo de la VM"
@@ -33939,10 +33940,10 @@ index bbafb5246e4..73b3253d0eb 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/fr.json b/src/renderer/src/i18n/locales/fr.json
-index 3f4af1dda0a..9a9bb5d05fc 100644
+index 2d7d8858018..05595d4bacf 100644
 --- a/src/renderer/src/i18n/locales/fr.json
 +++ b/src/renderer/src/i18n/locales/fr.json
-@@ -23594,8 +23594,7 @@
+@@ -23601,8 +23601,7 @@
            "mainCheckout": "Impossible de supprimer le checkout principal du projet.",
            "uncommittedFiles_one": "{{count}} fichier non commité",
            "uncommittedFiles_other": "{{count}} fichiers non commités",
@@ -33952,7 +33953,7 @@ index 3f4af1dda0a..9a9bb5d05fc 100644
          },
          "group": {
            "empty": "Aucun espace de travail ici.",
-@@ -24209,8 +24208,6 @@
+@@ -24216,8 +24215,6 @@
          "title": "Nettoyage des espaces de travail",
          "description": "Supprimez les espaces de travail dont vous n'avez plus besoin. Avant toute suppression, Orca vérifie à nouveau qu'il n'y a pas de travail non enregistré.",
          "unsupportedHost": "Cet hôte exécute une version d'Orca sans nettoyage automatique. Mettez-y Orca à jour pour utiliser ces paramètres.",
@@ -33961,7 +33962,7 @@ index 3f4af1dda0a..9a9bb5d05fc 100644
          "rules": {
            "recommended": "Recommandé",
            "inactiveDescription": "Aucune activité depuis {{count}} jours.",
-@@ -24239,8 +24236,7 @@
+@@ -24246,8 +24243,7 @@
            "title": "Protection",
            "keepIgnoredFiles": "Conserver les espaces de travail contenant des fichiers ignorés",
            "keepIgnoredFilesDescription": "Les fichiers comme .env et la configuration locale ne peuvent pas être récupérés. node_modules et les sorties de build ne comptent pas.",
@@ -33971,7 +33972,7 @@ index 3f4af1dda0a..9a9bb5d05fc 100644
          },
          "activity": {
            "loadFailed": "Impossible de charger l'activité : {{error}}",
-@@ -24346,9 +24342,6 @@
+@@ -24353,9 +24349,6 @@
          "status": {
            "lastRunFailed": "La dernière exécution ({{when}}) n'a pas pu se terminer : {{error}}",
            "lastRunNothing": "La dernière exécution ({{when}}) n'a rien supprimé.",
@@ -33981,7 +33982,7 @@ index 3f4af1dda0a..9a9bb5d05fc 100644
            "lastRunRemoved_one": "La dernière exécution ({{when}}) a supprimé {{count}} espace de travail.",
            "lastRunRemoved_other": "La dernière exécution ({{when}}) a supprimé {{count}} espaces de travail.",
            "lastRunRemoved_many": "La dernière exécution ({{when}}) a supprimé {{count}} espaces de travail.",
-@@ -24381,9 +24374,6 @@
+@@ -24388,9 +24381,6 @@
          "disableIgnoredFiles": {
            "title": "Désactiver la protection des fichiers ignorés ?",
            "description": "Pour les projets qui utilisent ces règles de nettoyage, les fichiers ignorés n'empêcheront plus le nettoyage automatique. Des fichiers comme .env et la configuration locale pourront être supprimés et ne pourront pas être récupérés.",
@@ -33991,7 +33992,7 @@ index 3f4af1dda0a..9a9bb5d05fc 100644
            "noMatches": "Aucun espace de travail supplémentaire ne correspond en ce moment. Ce paramètre affecte les nettoyages futurs dans les projets qui utilisent ces règles.",
            "turnOff": "Désactiver la protection"
          },
-@@ -27015,6 +27005,12 @@
+@@ -27022,6 +27012,12 @@
          "provisionFailed": "La VM n'a pas été créée, ou sa création a été interrompue. Ouvrez les Paramètres pour la détruire ou la retirer."
        },
        "suspendFailed": "Impossible de suspendre l'espace de travail VM"
@@ -34005,10 +34006,10 @@ index 3f4af1dda0a..9a9bb5d05fc 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/ja.json b/src/renderer/src/i18n/locales/ja.json
-index d49a29b56b7..0c855e0dd98 100644
+index 3d1be1d9f21..563800efe18 100644
 --- a/src/renderer/src/i18n/locales/ja.json
 +++ b/src/renderer/src/i18n/locales/ja.json
-@@ -22644,8 +22644,7 @@
+@@ -22651,8 +22651,7 @@
            "notGit": "Git ワークスペースではありません。代わりにプロジェクトを Orca から削除してください。",
            "unreachable": "{{host}} に接続できません。削除するには再接続するか、Orca から削除してください。",
            "mainCheckout": "プロジェクトのメインチェックアウトは削除できません。",
@@ -34018,7 +34019,7 @@ index d49a29b56b7..0c855e0dd98 100644
          },
          "group": {
            "empty": "ここにワークスペースはありません。",
-@@ -23202,8 +23201,6 @@
+@@ -23209,8 +23208,6 @@
          "title": "ワークスペースのクリーンアップ",
          "description": "使い終わったワークスペースを削除します。削除する前に、Orca は未保存の作業がないか再度確認します。",
          "unsupportedHost": "このホストでは自動クリーンアップのない Orca バージョンが動作しています。これらの設定を使用するには、このホストの Orca を更新してください。",
@@ -34027,7 +34028,7 @@ index d49a29b56b7..0c855e0dd98 100644
          "rules": {
            "recommended": "推奨",
            "inactiveDescription": "{{count}} 日間アクティビティがありません。",
-@@ -23230,8 +23227,7 @@
+@@ -23237,8 +23234,7 @@
            "title": "保護",
            "keepIgnoredFiles": "Git の無視対象ファイルがあるワークスペースを保持",
            "keepIgnoredFilesDescription": ".env やローカル設定などのファイルは復元できません。node_modules やビルド出力は対象外です。",
@@ -34037,7 +34038,7 @@ index d49a29b56b7..0c855e0dd98 100644
          },
          "keep": {
            "folderWorkspaceSibling": "このワークスペースの別のリポジトリが使用中",
-@@ -23288,7 +23284,6 @@
+@@ -23295,7 +23291,6 @@
          "status": {
            "lastRunFailed": "前回の実行（{{when}}）を完了できませんでした: {{error}}",
            "lastRunNothing": "前回の実行（{{when}}）では何も削除されませんでした。",
@@ -34045,7 +34046,7 @@ index d49a29b56b7..0c855e0dd98 100644
            "lastRunRemoved_other": "前回の実行（{{when}}）で {{count}} 個のワークスペースを削除しました。",
            "nextRun": "次回の実行: {{when}}。",
            "justNow": "たった今",
-@@ -23315,7 +23310,6 @@
+@@ -23322,7 +23317,6 @@
          "disableIgnoredFiles": {
            "title": "Git の無視対象ファイルの保護をオフにしますか？",
            "description": "これらのクリーンアップのルールを使用するプロジェクトでは、Git の無視対象ファイルがあっても自動クリーンアップが止まらなくなります。.env やローカル設定などのファイルが削除される可能性があり、復元できません。",
@@ -34053,7 +34054,7 @@ index d49a29b56b7..0c855e0dd98 100644
            "noMatches": "現在、追加で一致するワークスペースはありません。この設定は、これらのルールを使用するプロジェクトの今後のクリーンアップに影響します。",
            "turnOff": "保護をオフにする"
          },
-@@ -26121,6 +26115,12 @@
+@@ -26128,6 +26122,12 @@
          "provisionFailed": "VM が作成されなかったか、作成が中断されました。設定を開いて、破棄または削除してください。"
        },
        "suspendFailed": "VM ワークスペースの一時停止に失敗しました"
@@ -34067,10 +34068,10 @@ index d49a29b56b7..0c855e0dd98 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/ko.json b/src/renderer/src/i18n/locales/ko.json
-index 63b3306bb36..ba56a0e1f59 100644
+index f0f260f607b..1478ea677fa 100644
 --- a/src/renderer/src/i18n/locales/ko.json
 +++ b/src/renderer/src/i18n/locales/ko.json
-@@ -6105,25 +6105,7 @@
+@@ -6110,25 +6110,7 @@
            "trackingSince": "{{value0}} 이후 추적 중"
          },
          "UsageOverviewPane": {
@@ -34097,7 +34098,7 @@ index 63b3306bb36..ba56a0e1f59 100644
          },
          "share": {
            "card": {
-@@ -22941,8 +22923,7 @@
+@@ -22948,8 +22930,7 @@
            "unreachable": "{{host}}에 연결할 수 없습니다. 다시 연결해 삭제하거나 Orca에서 제거하세요.",
            "mainCheckout": "프로젝트의 기본 체크아웃은 삭제할 수 없습니다.",
            "uncommittedFiles_one": "커밋되지 않은 파일 {{count}}개",
@@ -34107,7 +34108,7 @@ index 63b3306bb36..ba56a0e1f59 100644
          },
          "group": {
            "empty": "여기에 워크스페이스가 없습니다.",
-@@ -23424,8 +23405,6 @@
+@@ -23431,8 +23412,6 @@
          "title": "워크스페이스 정리",
          "description": "다 쓴 워크스페이스를 제거합니다. 제거하기 전에 Orca가 저장하지 않은 작업이 있는지 다시 확인합니다.",
          "unsupportedHost": "이 호스트의 Orca 버전은 자동 정리를 지원하지 않습니다. 이 설정을 쓰려면 해당 호스트의 Orca를 업데이트하세요.",
@@ -34116,7 +34117,7 @@ index 63b3306bb36..ba56a0e1f59 100644
          "rules": {
            "recommended": "권장",
            "inactiveDescription": "{{count}}일 동안 활동이 없습니다.",
-@@ -23453,8 +23432,7 @@
+@@ -23460,8 +23439,7 @@
            "title": "보호",
            "keepIgnoredFiles": "무시된 파일이 있는 워크스페이스 유지",
            "keepIgnoredFilesDescription": ".env, 로컬 설정 같은 파일은 복구할 수 없습니다. node_modules와 빌드 결과물은 포함하지 않습니다.",
@@ -34126,7 +34127,7 @@ index 63b3306bb36..ba56a0e1f59 100644
          },
          "activity": {
            "loadFailed": "활동을 불러올 수 없습니다: {{error}}",
-@@ -23555,8 +23533,6 @@
+@@ -23562,8 +23540,6 @@
          "status": {
            "lastRunFailed": "{{when}}의 마지막 실행을 완료하지 못했습니다: {{error}}",
            "lastRunNothing": "{{when}}의 마지막 실행에서 제거한 항목이 없습니다.",
@@ -34135,7 +34136,7 @@ index 63b3306bb36..ba56a0e1f59 100644
            "lastRunRemoved_one": "{{when}}의 마지막 실행에서 워크스페이스 1개를 제거했습니다.",
            "lastRunRemoved_other": "{{when}}의 마지막 실행에서 워크스페이스 {{count}}개를 제거했습니다.",
            "nextRun": "다음 실행: {{when}}.",
-@@ -23586,8 +23562,6 @@
+@@ -23593,8 +23569,6 @@
          "disableIgnoredFiles": {
            "title": "무시된 파일 보호를 끌까요?",
            "description": "이 정리 규칙을 사용하는 프로젝트에서는 무시된 파일이 있어도 자동 정리가 진행됩니다. .env, 로컬 설정 같은 파일이 삭제될 수 있으며 복구할 수 없습니다.",
@@ -34144,7 +34145,7 @@ index 63b3306bb36..ba56a0e1f59 100644
            "noMatches": "지금 추가로 조건에 맞는 워크스페이스는 없습니다. 이 설정은 이 규칙을 사용하는 프로젝트의 이후 정리에 영향을 줍니다.",
            "turnOff": "보호 끄기"
          },
-@@ -26475,6 +26449,12 @@
+@@ -26482,6 +26456,12 @@
          "provisionFailed": "VM이 만들어지지 않았거나 생성이 중단되었습니다. 설정을 열어 삭제하거나 제거하세요."
        },
        "suspendFailed": "VM 워크스페이스를 일시 중지하지 못했습니다"
@@ -34158,10 +34159,10 @@ index 63b3306bb36..ba56a0e1f59 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/pt.json b/src/renderer/src/i18n/locales/pt.json
-index 2d7fb4c0bec..0e3f37bdcfb 100644
+index fb41e6cbba0..f37af348de9 100644
 --- a/src/renderer/src/i18n/locales/pt.json
 +++ b/src/renderer/src/i18n/locales/pt.json
-@@ -24850,8 +24850,7 @@
+@@ -24857,8 +24857,7 @@
            "mainCheckout": "Não é possível excluir o checkout principal do projeto.",
            "uncommittedFiles_one": "{{count}} arquivo não confirmado",
            "uncommittedFiles_other": "{{count}} arquivos não confirmados",
@@ -34171,7 +34172,7 @@ index 2d7fb4c0bec..0e3f37bdcfb 100644
          },
          "group": {
            "empty": "Nenhum espaço de trabalho aqui.",
-@@ -25336,8 +25335,6 @@
+@@ -25343,8 +25342,6 @@
          "title": "Limpeza de Espaços de Trabalho",
          "description": "Remova os espaços de trabalho com os quais você já terminou. Antes de remover qualquer coisa, o Orca verifica novamente se há trabalho não salvo.",
          "unsupportedHost": "Este host executa uma versão do Orca sem limpeza automática. Atualize o Orca nele para usar estas configurações.",
@@ -34180,7 +34181,7 @@ index 2d7fb4c0bec..0e3f37bdcfb 100644
          "rules": {
            "recommended": "Recomendado",
            "inactiveDescription": "Sem atividade há {{count}} dias.",
-@@ -25366,8 +25363,7 @@
+@@ -25373,8 +25370,7 @@
            "title": "Proteção",
            "keepIgnoredFiles": "Manter espaços de trabalho com arquivos ignorados",
            "keepIgnoredFilesDescription": "Arquivos como .env e configurações locais não podem ser recuperados. node_modules e saídas de build não contam.",
@@ -34190,7 +34191,7 @@ index 2d7fb4c0bec..0e3f37bdcfb 100644
          },
          "activity": {
            "loadFailed": "Não foi possível carregar a atividade: {{error}}",
-@@ -25473,9 +25469,6 @@
+@@ -25480,9 +25476,6 @@
          "status": {
            "lastRunFailed": "A última execução {{when}} não pôde ser concluída: {{error}}",
            "lastRunNothing": "A última execução {{when}} não removeu nada.",
@@ -34200,7 +34201,7 @@ index 2d7fb4c0bec..0e3f37bdcfb 100644
            "lastRunRemoved_one": "A última execução {{when}} removeu {{count}} espaço de trabalho.",
            "lastRunRemoved_other": "A última execução {{when}} removeu {{count}} espaços de trabalho.",
            "lastRunRemoved_many": "A última execução {{when}} removeu {{count}} espaços de trabalho.",
-@@ -25508,9 +25501,6 @@
+@@ -25515,9 +25508,6 @@
          "disableIgnoredFiles": {
            "title": "Desativar a proteção de arquivos ignorados?",
            "description": "Nos projetos que usam estas regras de limpeza, os arquivos ignorados deixarão de impedir a limpeza automática. Arquivos como .env e configurações locais podem ser excluídos e não poderão ser recuperados.",
@@ -34210,7 +34211,7 @@ index 2d7fb4c0bec..0e3f37bdcfb 100644
            "noMatches": "Nenhum espaço de trabalho adicional corresponde agora. Esta configuração afeta limpezas futuras nos projetos que usam estas regras.",
            "turnOff": "Desativar proteção"
          },
-@@ -26943,6 +26933,12 @@
+@@ -26950,6 +26940,12 @@
          "provisionFailed": "A VM não foi criada ou a criação foi interrompida. Abra as Configurações para destruí-la ou removê-la."
        },
        "suspendFailed": "Falha ao suspender o espaço de trabalho da VM"
@@ -82939,10 +82940,10 @@ index 8595fe0ce77..d3572a00716 100644
      "progressNote": {
        "earlierSuffix": "(предыдущая заметка)",
 diff --git a/src/renderer/src/i18n/locales/tr.json b/src/renderer/src/i18n/locales/tr.json
-index 7a430b6798f..d9e44c567dc 100644
+index 50263985460..44dca75264f 100644
 --- a/src/renderer/src/i18n/locales/tr.json
 +++ b/src/renderer/src/i18n/locales/tr.json
-@@ -23711,8 +23711,7 @@
+@@ -23718,8 +23718,7 @@
            "unreachable": "{{host}} ile bağlantı kurulamıyor. Silmek için yeniden bağlanın veya Orca’dan kaldırın.",
            "mainCheckout": "Projenin ana checkout’u silinemez.",
            "uncommittedFiles_one": "{{count}} commit edilmemiş dosya",
@@ -82952,7 +82953,7 @@ index 7a430b6798f..d9e44c567dc 100644
          },
          "group": {
            "empty": "Burada çalışma alanı yok.",
-@@ -24211,8 +24210,6 @@
+@@ -24218,8 +24217,6 @@
          "title": "Çalışma Alanı Temizliği",
          "description": "İşinizin bittiği çalışma alanlarını kaldırın. Orca herhangi bir şeyi kaldırmadan önce kaydedilmemiş çalışma olup olmadığını yeniden denetler.",
          "unsupportedHost": "Bu bilgisayardaki Orca sürümü otomatik temizlemeyi desteklemiyor. Bu ayarları kullanmak için o bilgisayarda Orca’yı güncelleyin.",
@@ -82961,7 +82962,7 @@ index 7a430b6798f..d9e44c567dc 100644
          "rules": {
            "recommended": "Önerilen",
            "inactiveDescription": "{{count}} gündür etkinlik yok.",
-@@ -24240,8 +24237,7 @@
+@@ -24247,8 +24244,7 @@
            "title": "Koruma",
            "keepIgnoredFiles": "Yok sayılan dosyalar içeren çalışma alanlarını koru",
            "keepIgnoredFilesDescription": ".env ve yerel yapılandırma dosyaları silinirse kurtarılamaz. node_modules ve derleme çıktıları bu korumanın kapsamına girmez.",
@@ -82971,7 +82972,7 @@ index 7a430b6798f..d9e44c567dc 100644
          },
          "activity": {
            "loadFailed": "Etkinlik yüklenemedi: {{error}}",
-@@ -24342,8 +24338,6 @@
+@@ -24349,8 +24345,6 @@
          "status": {
            "lastRunFailed": "Son temizleme ({{when}}) tamamlanamadı: {{error}}",
            "lastRunNothing": "Son temizlemede ({{when}}) hiçbir şey kaldırılmadı.",
@@ -82980,7 +82981,7 @@ index 7a430b6798f..d9e44c567dc 100644
            "lastRunRemoved_one": "Son temizlemede ({{when}}) 1 çalışma alanı kaldırıldı.",
            "lastRunRemoved_other": "Son temizlemede ({{when}}) {{count}} çalışma alanı kaldırıldı.",
            "nextRun": "Sonraki temizleme: {{when}}.",
-@@ -24373,8 +24367,6 @@
+@@ -24380,8 +24374,6 @@
          "disableIgnoredFiles": {
            "title": "Yok sayılan dosyaların korunması kapatılsın mı?",
            "description": "Bu kuralları kullanan projelerde, yok sayılan dosyaların bulunması artık otomatik temizlemeyi engellemeyecek. .env ve yerel yapılandırma dosyaları gibi dosyalar silinebilir. Silinen dosyalar kurtarılamaz.",
@@ -82989,7 +82990,7 @@ index 7a430b6798f..d9e44c567dc 100644
            "noMatches": "Şu anda eşleşen başka çalışma alanı yok. Bu ayar, bu kuralları kullanan projelerde bundan sonraki temizlemeleri etkiler.",
            "turnOff": "Korumayı kapat"
          },
-@@ -26502,6 +26494,12 @@
+@@ -26509,6 +26501,12 @@
          "provisionFailed": "Sanal makine oluşturulamadı veya oluşturma işlemi yarıda kesildi. Makineyi yok etmek veya kaydını kaldırmak için Ayarlar’ı açın."
        },
        "suspendFailed": "Sanal makinedeki çalışma alanı askıya alınamadı"
@@ -83003,10 +83004,10 @@ index 7a430b6798f..d9e44c567dc 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/zh-Hant.json b/src/renderer/src/i18n/locales/zh-Hant.json
-index d1db98bd3c1..feb91e6c382 100644
+index c62f31da16f..4ec52b6285c 100644
 --- a/src/renderer/src/i18n/locales/zh-Hant.json
 +++ b/src/renderer/src/i18n/locales/zh-Hant.json
-@@ -23412,8 +23412,7 @@
+@@ -23419,8 +23419,7 @@
            "notGit": "不是 Git 工作區。請改為從 Orca 中移除該專案。",
            "unreachable": "無法連線 {{host}}。重新連線後即可刪除，或將其從 Orca 中移除。",
            "mainCheckout": "無法刪除專案的主要簽出。",
@@ -83016,7 +83017,7 @@ index d1db98bd3c1..feb91e6c382 100644
          },
          "group": {
            "empty": "這裡沒有工作區。",
-@@ -23877,8 +23876,6 @@
+@@ -23884,8 +23883,6 @@
          "title": "工作區清理",
          "description": "移除你已用完的工作區。移除任何內容之前，Orca 會再次檢查是否有未儲存的工作。",
          "unsupportedHost": "此主機執行的 Orca 版本不支援自動清理。請更新該主機上的 Orca 以使用這些設定。",
@@ -83025,7 +83026,7 @@ index d1db98bd3c1..feb91e6c382 100644
          "rules": {
            "recommended": "推薦",
            "inactiveDescription": "{{count}} 天沒有活動。",
-@@ -23905,8 +23902,7 @@
+@@ -23912,8 +23909,7 @@
            "title": "保護",
            "keepIgnoredFiles": "有 Git 忽略的檔案時保留工作區",
            "keepIgnoredFilesDescription": ".env 和本機設定之類的檔案無法復原。node_modules 和建置輸出不算在內。",
@@ -83035,7 +83036,7 @@ index d1db98bd3c1..feb91e6c382 100644
          },
          "activity": {
            "loadFailed": "無法載入活動記錄：{{error}}",
-@@ -24002,7 +23998,6 @@
+@@ -24009,7 +24005,6 @@
          "status": {
            "lastRunFailed": "上次執行（{{when}}）未能完成：{{error}}",
            "lastRunNothing": "上次執行（{{when}}）沒有移除任何工作區。",
@@ -83043,7 +83044,7 @@ index d1db98bd3c1..feb91e6c382 100644
            "lastRunRemoved_other": "上次執行（{{when}}）移除了 {{count}} 個工作區。",
            "nextRun": "下次執行：{{when}}。",
            "justNow": "剛剛",
-@@ -24029,7 +24024,6 @@
+@@ -24036,7 +24031,6 @@
          "disableIgnoredFiles": {
            "title": "不再保護 Git 忽略的檔案？",
            "description": "使用這些清理規則的專案中，Git 忽略的檔案將不再阻止自動清理。.env 和本機設定之類的檔案可能會被刪除，且無法復原。",
@@ -83051,7 +83052,7 @@ index d1db98bd3c1..feb91e6c382 100644
            "noMatches": "目前沒有額外符合的工作區。此設定會影響使用這些規則的專案日後的清理。",
            "turnOff": "關閉保護"
          },
-@@ -26179,6 +26173,12 @@
+@@ -26186,6 +26180,12 @@
          "provisionFailed": "虛擬機器未建立，或建立過程中斷。請開啟「設定」將其銷毀或移除。"
        },
        "suspendFailed": "無法暫停虛擬機器工作區"
@@ -83065,10 +83066,10 @@ index d1db98bd3c1..feb91e6c382 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/zh.json b/src/renderer/src/i18n/locales/zh.json
-index b679163f05a..926791fed8a 100644
+index 18475a29877..45791ce51ee 100644
 --- a/src/renderer/src/i18n/locales/zh.json
 +++ b/src/renderer/src/i18n/locales/zh.json
-@@ -22614,8 +22614,7 @@
+@@ -22621,8 +22621,7 @@
            "notGit": "不是 Git 工作区。请改为从 Orca 中移除该项目",
            "unreachable": "无法连接 {{host}}。重新连接后即可删除，或将其从 Orca 中移除",
            "mainCheckout": "无法删除项目的主工作树",
@@ -83078,7 +83079,7 @@ index b679163f05a..926791fed8a 100644
          },
          "group": {
            "empty": "这里没有工作区",
-@@ -23217,8 +23216,6 @@
+@@ -23224,8 +23223,6 @@
          "title": "工作区清理",
          "description": "移除你已不再需要的工作区。在移除任何内容之前，Orca 会再次检查是否有未保存的工作",
          "unsupportedHost": "此主机上的 Orca 版本不支持自动清理，请更新该主机上的 Orca 以使用这些设置",
@@ -83087,7 +83088,7 @@ index b679163f05a..926791fed8a 100644
          "rules": {
            "recommended": "推荐",
            "inactiveDescription": "{{count}} 天没有活动",
-@@ -23245,8 +23242,7 @@
+@@ -23252,8 +23249,7 @@
            "title": "保护",
            "keepIgnoredFiles": "保留含有被忽略文件的工作区",
            "keepIgnoredFilesDescription": ".env 和本地配置这类文件无法恢复，node_modules 和构建产物不算在内",
@@ -83097,7 +83098,7 @@ index b679163f05a..926791fed8a 100644
          },
          "activity": {
            "loadFailed": "无法加载活动记录：{{error}}",
-@@ -23342,7 +23338,6 @@
+@@ -23349,7 +23345,6 @@
          "status": {
            "lastRunFailed": "上次运行（{{when}}）未能完成：{{error}}",
            "lastRunNothing": "上次运行（{{when}}）没有移除任何工作区",
@@ -83105,7 +83106,7 @@ index b679163f05a..926791fed8a 100644
            "lastRunRemoved_other": "上次运行（{{when}}）移除了 {{count}} 个工作区",
            "nextRun": "下次运行：{{when}}",
            "justNow": "刚刚",
-@@ -23369,7 +23364,6 @@
+@@ -23376,7 +23371,6 @@
          "disableIgnoredFiles": {
            "title": "关闭被忽略文件保护？",
            "description": "对于使用这些清理规则的项目，被忽略的文件将不再阻止自动清理。.env 和本地配置这类文件可能会被删除，且无法恢复",
@@ -83113,7 +83114,7 @@ index b679163f05a..926791fed8a 100644
            "noMatches": "当前没有额外匹配的工作区，此设置会影响使用这些规则的项目今后的清理",
            "turnOff": "关闭保护"
          },
-@@ -26254,6 +26248,12 @@
+@@ -26261,6 +26255,12 @@
          "provisionFailed": "虚拟机未创建，或创建过程被中断，请打开设置将其销毁或移除"
        },
        "suspendFailed": "挂起虚拟机工作区失败"
@@ -85406,10 +85407,10 @@ index ac2bc6032ce..a4b37fab173 100644
  
  export function normalizePersonalProjectOrder(value: unknown): PersonalProjectOrder {
 diff --git a/src/shared/plugins/languages/protected-copy-keys.json b/src/shared/plugins/languages/protected-copy-keys.json
-index 1d4b5d30d98..522599df86d 100644
+index 78529f72600..6d422395775 100644
 --- a/src/shared/plugins/languages/protected-copy-keys.json
 +++ b/src/shared/plugins/languages/protected-copy-keys.json
-@@ -1678,7 +1678,6 @@
+@@ -1712,7 +1712,6 @@
      "components.settings.workspaceCleanup.change.description",
      "components.settings.workspaceCleanup.change.title",
      "components.settings.workspaceCleanup.disableIgnoredFiles.description",
@@ -85417,7 +85418,7 @@ index 1d4b5d30d98..522599df86d 100644
      "components.settings.workspaceCleanup.disableIgnoredFiles.noMatches",
      "components.settings.workspaceCleanup.disableIgnoredFiles.title",
      "components.settings.workspaceCleanup.disableIgnoredFiles.turnOff",
-@@ -1712,7 +1711,6 @@
+@@ -1746,7 +1745,6 @@
      "components.settings.workspaceCleanup.rules.automationRunsDescription",
      "components.settings.workspaceCleanup.rules.botWorkspaces",
      "components.settings.workspaceCleanup.rules.botWorkspacesDescription",
@@ -85425,7 +85426,7 @@ index 1d4b5d30d98..522599df86d 100644
      "components.settings.workspaceCleanup.rules.inactiveCleanUp",
      "components.settings.workspaceCleanup.rules.merged",
      "components.settings.workspaceCleanup.rules.mergedDescription",
-@@ -2378,5 +2376,8 @@
+@@ -2412,5 +2410,8 @@
      "wslMove.orchestrator.removeNotFound",
      "wslMove.orchestrator.removeNotFoundBody",
      "wslMove.orchestrator.removeNotFoundTitle"
