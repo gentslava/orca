@@ -22745,8 +22745,6 @@
         "chooseInAgentPicker": "Choose in agent picker…",
         "searchModels": "Search models…",
         "noModelsMatch": "No models match your search.",
-        "noEffortLevels": "No effort levels",
-        "notSet": "Not set",
         "toggleOption": "Toggle {{value0}}",
         "pillAccessibleName": "{{value0}} {{value1}}",
         "sentNotConfirmed": "Sent to the agent — not confirmed",
@@ -22823,8 +22821,14 @@
         "retryChats": "Retry",
         "permissionAppliesNextMessage": "{{saved}} applies to your next message; currently using {{active}}",
         "modelAndEffort": "Model and effort",
+        "nextTurnOptionsLabel": "Next turn: {{options}}",
+        "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works.",
+        "steerUnavailable": "This host cannot send drafts immediately yet. Update Orca on this host, or change the Enter action in Chat settings.",
+        "queueUnavailable": "This host cannot queue drafts yet. Update Orca on this host; your draft has been kept.",
         "modelsLoading": "Loading models…",
         "signInForModels": "Sign in to see the models you can use.",
+        "noEffortLevels": "No effort levels",
+        "notSet": "Not set",
         "convertingImage": "Converting {{name}} to JPEG…",
         "imageConversionFailed": "Couldn't convert {{files}} to JPEG, so it attached as a file. The image may be damaged.",
         "conversionHoldsSend": "Send waits while {{name}} converts to JPEG.",
@@ -22835,9 +22839,9 @@
         "codeLanguagePick": "Code block language",
         "retryUpload": "Retry upload",
         "uploadFailed": "Upload failed",
-        "uploadStalled": "Upload stalled — check your connection and retry",
         "uploadingLabel": "Uploading",
         "waitingForUpload": "Waiting for upload to finish…",
+        "uploadStalled": "Upload stalled — check your connection and retry",
         "pasteSaving": "Saving pasted text…",
         "mentionUnavailable": "Can't send to this chat",
         "mentionChecking": "Checking the bot's chat…",
@@ -23395,16 +23399,8 @@
         "showLess": "Show less"
       },
       "visualUnavailable": "Visualization unavailable",
-      "visualImageNotFound": "Image not found",
-      "visualImageNotAnImage": "Not an image file",
-      "visualImageTooLarge": "Image too large",
-      "visualImageUnavailable": "Image unavailable",
-      "visualShareImagesLeftOut": "Some images can’t go in the shared copy and will show as placeholders: {{names}}",
       "visualLoading": "Loading visualization",
       "visualOpenInNewTab": "Open in new tab",
-      "promptSuggestion": {
-        "accept": "Accept suggestion"
-      },
       "queuedMessages": {
         "steer": "Steer",
         "send": "Send",
@@ -23628,15 +23624,6 @@
         "renameSessionTerminal": "Rename the session in Terminal",
         "timelineTerminal": "Browse the session timeline in Terminal",
         "exportTerminal": "Export the session in Terminal"
-      },
-      "modelDescriptions": {
-        "grok_4_7": "xAI's latest frontier model",
-        "grok_4_6": "xAI's previous frontier model",
-        "grok_4_5": "An earlier xAI frontier model",
-        "fable": "Most capable for the hardest, longest-running tasks",
-        "opus": "Best for everyday, complex tasks",
-        "sonnet": "Efficient for routine tasks",
-        "haiku": "Fastest for quick answers"
       },
       "transcript": {
         "imageFallback": "Image"
@@ -24043,6 +24030,9 @@
         "finished": "Sign-in finished",
         "finishedWith": "Sign-in finished · {{message}}"
       },
+      "attachment": {
+        "preview": "Preview attachment"
+      },
       "offerCard": {
         "notNow": "Not now",
         "dismiss": "Dismiss",
@@ -24057,10 +24047,6 @@
         "reviewChanges_other": "Review {{count}} changes",
         "turnedOff_one": "Tidy-up turned off: the last {{count}} tidy-up failed. {{error}}",
         "turnedOff_other": "Tidy-up turned off: the last {{count}} tidy-ups failed. {{error}}"
-      },
-      "lookAround": {
-        "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
-        "turnedOff_other": "Look around turned off: the last {{count}} looks failed. Turn it back on in Settings."
       },
       "tookOver": "Took over {{workspace}}",
       "memoryUpdated": {
@@ -24414,6 +24400,36 @@
         "sampleNote": "Starts a real run",
         "send": "Send"
       },
+      "harnessSwitch": {
+        "pendingNextTurn": "Switches to {{agent}} for your next message",
+        "queuedMessageSwitchesTo": "Queued message switches to {{agent}}",
+        "thisServer": "this server",
+        "updateHostToSwitchAgents": "Switching needs a newer version on {{host}}",
+        "hostOff": "{{host}} can't switch agents yet",
+        "serverOff": "This server can't switch agents yet",
+        "hostUnreachable": "Can't reach {{host}}, so agents can't be switched right now"
+      },
+      "modelDescriptions": {
+        "grok_4_7": "xAI's latest frontier model",
+        "grok_4_6": "xAI's previous frontier model",
+        "grok_4_5": "An earlier xAI frontier model",
+        "fable": "Most capable for the hardest, longest-running tasks",
+        "opus": "Best for everyday, complex tasks",
+        "sonnet": "Efficient for routine tasks",
+        "haiku": "Fastest for quick answers"
+      },
+      "visualImageNotFound": "Image not found",
+      "visualImageNotAnImage": "Not an image file",
+      "visualImageTooLarge": "Image too large",
+      "visualImageUnavailable": "Image unavailable",
+      "visualShareImagesLeftOut": "Some images can’t go in the shared copy and will show as placeholders: {{names}}",
+      "promptSuggestion": {
+        "accept": "Accept suggestion"
+      },
+      "lookAround": {
+        "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
+        "turnedOff_other": "Look around turned off: the last {{count}} looks failed. Turn it back on in Settings."
+      },
       "reply": {
         "showOriginal": "Show the original message",
         "originalUnavailable": "Message unavailable",
@@ -24428,27 +24444,11 @@
         "replyingToYouLabel": "Replying to your message",
         "replyingToYouName": "Replying to <name>your message</name>"
       },
-      "harnessSwitch": {
-        "pendingNextTurn": "Switches to {{agent}} for your next message",
-        "queuedMessageSwitchesTo": "Queued message switches to {{agent}}",
-        "thisServer": "this server",
-        "updateHostToSwitchAgents": "Switching needs a newer version on {{host}}",
-        "hostOff": "{{host}} can't switch agents yet",
-        "serverOff": "This server can't switch agents yet",
-        "hostUnreachable": "Can't reach {{host}}, so agents can't be switched right now"
-      },
       "sharedHeld": {
         "waiting": "Waiting for {{owner}}’s computer",
         "notSent": "Not sent",
         "sendAgain": "Send again",
         "notHeld": "Couldn’t send it again"
-      },
-      "attachment": {
-        "preview": "Preview attachment"
-      },
-      "needsYou": {
-        "tag": "Needs you",
-        "open": "Open"
       },
       "botFold": {
         "count": "{{count}} updates",
@@ -24466,6 +24466,10 @@
         "noPreview": "This file type can't be previewed here. Save it to open it in another app.",
         "loadingProgress": "{{loaded}} of {{total}}",
         "loading": "Loading attachment…"
+      },
+      "needsYou": {
+        "tag": "Needs you",
+        "open": "Open"
       },
       "notes": {
         "add": "Add",
@@ -28972,39 +28976,6 @@
       "wslWorktrees": "WSL Git created these workspaces, and Git for Windows cannot read them: {{paths}}. Choose Repair to point them at Windows paths (git in WSL terminals then can’t use them, as with workspaces Git for Windows creates), remove them, or keep this project on WSL Git.",
       "worktreeFolder": "New workspaces for this project are set to go inside WSL. Choose a folder on a Windows drive in this project’s settings first."
     }
-  },
-  "wslDriveRuntimeAsk": {
-    "saveFailed": "Couldn't save your choice. Try again.",
-    "notNow": "Not now",
-    "global": {
-      "title": "Run new Windows-drive projects on Windows",
-      "why": "New projects you add on a Windows drive (like C:\\) run in WSL by default. Orca is ending support for that, so Use Windows makes new Windows-drive projects run on Windows, where agents may need you to sign in again.",
-      "unaffected": "Existing projects keep the runtime they use now. Projects inside WSL (\\\\wsl.localhost) are not affected.",
-      "useWindows": "Use Windows",
-      "dontAskAgain": "Don’t ask again",
-      "movedWorkspace": "Agents in {{name}}’s workspace in {{from}} will start with {{to}}’s setup; its terminals keep starting in {{from}}.",
-      "movedWorkspaceFix": "If that’s not what you want, set the project to Windows or to its own distro in Settings first."
-    },
-    "project": {
-      "title": "Run {{name}} on Windows",
-      "why": "{{name}} is on a Windows drive but runs in {{distro}}. Orca is ending support for that, so run it on Windows instead (recommended). Agents may need you to sign in again on Windows.",
-      "cloneOffer": "To keep working in {{distro}}, clone the repository into it instead. Uncommitted work is not copied over.",
-      "cloneLater": "To keep working in {{distro}}, add it as a WSL host in Settings and clone the repository there. Uncommitted work is not copied over.",
-      "review": "New terminals and agents in {{name}} start on Windows. Its tabs and workspaces stay, but chats started in WSL can’t be resumed on Windows.",
-      "runOnWindows": "Run on Windows",
-      "clone": "Clone into {{distro}}",
-      "confirm": "Run on Windows",
-      "lineEndings": "Also save core.autocrlf=true in this repo, so Git run from a WSL shell agrees with Git for Windows on line endings.",
-      "lineEndingsFailed": "Orca could not set core.autocrlf in this repo.",
-      "otherDistro": "A workspace of {{name}} is inside {{otherDistro}}. Its terminals keep starting in {{otherDistro}} whichever you choose.",
-      "wslFolder": "Part of {{name}} is inside {{distro}}, so it can’t switch to Windows as a whole. Clone its Windows-drive repository into {{distro}}, or remove the WSL folder from the project first.",
-      "repairOneWay": "Repair can’t be undone: those workspaces then work only with Git for Windows."
-    }
-  },
-  "wslHostWindowsDriveFolder": {
-    "choice": "Keep on {{drive}}, run agents in {{distro}}",
-    "updateHost": "Update Orca in {{distro}} to run agents on a Windows-drive folder there.",
-    "warning": "For agents and terminals only. Source Control, worktrees and branches stay in the Windows entry. Edits made from Windows appear on refresh. Search and Quick Open can be slow or time out on large folders. Git that agents run there themselves can report false line-ending changes and be slow."
   },
   "wslDriveUnc": {
     "label": "Location",
@@ -34111,6 +34082,39 @@
       "alwaysAllow": "Always allow {{host}}",
       "cancel": "Cancel"
     }
+  },
+  "wslDriveRuntimeAsk": {
+    "saveFailed": "Couldn't save your choice. Try again.",
+    "notNow": "Not now",
+    "global": {
+      "title": "Run new Windows-drive projects on Windows",
+      "why": "New projects you add on a Windows drive (like C:\\) run in WSL by default. Orca is ending support for that, so Use Windows makes new Windows-drive projects run on Windows, where agents may need you to sign in again.",
+      "unaffected": "Existing projects keep the runtime they use now. Projects inside WSL (\\\\wsl.localhost) are not affected.",
+      "useWindows": "Use Windows",
+      "dontAskAgain": "Don’t ask again",
+      "movedWorkspace": "Agents in {{name}}’s workspace in {{from}} will start with {{to}}’s setup; its terminals keep starting in {{from}}.",
+      "movedWorkspaceFix": "If that’s not what you want, set the project to Windows or to its own distro in Settings first."
+    },
+    "project": {
+      "title": "Run {{name}} on Windows",
+      "why": "{{name}} is on a Windows drive but runs in {{distro}}. Orca is ending support for that, so run it on Windows instead (recommended). Agents may need you to sign in again on Windows.",
+      "cloneOffer": "To keep working in {{distro}}, clone the repository into it instead. Uncommitted work is not copied over.",
+      "cloneLater": "To keep working in {{distro}}, add it as a WSL host in Settings and clone the repository there. Uncommitted work is not copied over.",
+      "review": "New terminals and agents in {{name}} start on Windows. Its tabs and workspaces stay, but chats started in WSL can’t be resumed on Windows.",
+      "runOnWindows": "Run on Windows",
+      "clone": "Clone into {{distro}}",
+      "confirm": "Run on Windows",
+      "lineEndings": "Also save core.autocrlf=true in this repo, so Git run from a WSL shell agrees with Git for Windows on line endings.",
+      "lineEndingsFailed": "Orca could not set core.autocrlf in this repo.",
+      "otherDistro": "A workspace of {{name}} is inside {{otherDistro}}. Its terminals keep starting in {{otherDistro}} whichever you choose.",
+      "wslFolder": "Part of {{name}} is inside {{distro}}, so it can’t switch to Windows as a whole. Clone its Windows-drive repository into {{distro}}, or remove the WSL folder from the project first.",
+      "repairOneWay": "Repair can’t be undone: those workspaces then work only with Git for Windows."
+    }
+  },
+  "wslHostWindowsDriveFolder": {
+    "choice": "Keep on {{drive}}, run agents in {{distro}}",
+    "updateHost": "Update Orca in {{distro}} to run agents on a Windows-drive folder there.",
+    "warning": "For agents and terminals only. Source Control, worktrees and branches stay in the Windows entry. Edits made from Windows appear on refresh. Search and Quick Open can be slow or time out on large folders. Git that agents run there themselves can report false line-ending changes and be slow."
   },
   "orcaProfiles": {
     "reopenNotice": {
