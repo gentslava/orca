@@ -23,9 +23,9 @@ import { abortedCodexRateLimitResult } from './codex-rate-limit-fetch-result'
 import { codexUnavailable } from './codex-rate-limit-unavailable'
 import { supplementCodexRateLimitResetCredits } from './codex-reset-credit-client'
 
-export function requestCodexBackend(url: string, init: RequestInit): Promise<Response> {
+export function requestCodexBackend(url: string, init: RequestInit, beforeDispatch?: () => void): Promise<Response> {
   // Keep account authentication explicit; the desktop session may hold unrelated cookies.
-  return getMainHttpClient().fetch(url, { ...init, credentials: 'omit' })
+  return getMainHttpClient().fetch(url, { ...init, credentials: 'omit' }, beforeDispatch)
 }
 
 export async function supplementBackendMetadata(
