@@ -46,6 +46,7 @@ export function structuredAgentLaunchEnv(
   accountEnv: Readonly<Record<string, string>>,
   platform: NodeJS.Platform = process.platform
 ): Record<string, string> {
+  const scopedAccountEnv = scopeHostAccountLaunchEnv(agent, accountEnv)
   const agentEnv = overlayEnvironmentVariables(
     isTuiAgent(agent) ? resolveTuiAgentLaunchEnv(agent, settings) : {},
     agent === 'claude' ? claudeFlaggedRequestEnv(settings) : {},

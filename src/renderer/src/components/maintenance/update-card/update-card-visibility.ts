@@ -55,6 +55,9 @@ export function getUpdateCardAriaLabel(status: UpdateStatus, t: Translate = tran
     case 'not-available':
       return t('auto.components.UpdateCard.aria.statusLatest', "You're on the latest version")
     case 'available':
+      if (status.manualDownloadResult?.state === 'completed') {
+        return t('auto.components.UpdateCard.aria.statusDownloaded', 'Update ready to install')
+      }
       return t('auto.components.UpdateCard.aria.statusAvailable', 'Update available')
     case 'downloading':
       return t('auto.components.UpdateCard.aria.statusDownloading', 'Downloading update')

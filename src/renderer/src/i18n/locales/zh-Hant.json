@@ -7869,7 +7869,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "用量分析供應商：{{value0}}",
-          "c79f073d4c": "用量分析",
           "a58aba506f": "已建立 PR",
           "1c96f433e2": "代理程式工作時間",
           "9dbec9e675": "已啟動代理程式",
@@ -7882,24 +7881,7 @@
           "trackingSince": "自 {{value0}} 開始追蹤"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "供應商",
-          "70f36452d4": "快取占比",
-          "327603fe8b": "活躍天數",
-          "0eaf937335": "預計成本",
           "3887b94ce5": "token 總數",
-          "2d13e57f72": "啟用 OpenCode",
-          "2f1ee2878b": "啟用 Codex",
-          "0ea0cae435": "啟用 Claude",
-          "6c00c46815": "啟用供應商以掃描本機代理程式日誌並建置組合的 token 帳本。",
-          "49405ccc8d": "開始追蹤 token",
-          "ca6bc5fded": "重新整理",
-          "e06d1baf5c": "重新整理用量概覽",
-          "c760c481c5": "用量概覽",
-          "55c910f4f1": "- 部分模型價格不詳",
-          "enableMuse": "啟用 Muse",
-          "noLocalUsageYet": "目前尚未找到本機 Claude、Codex、OpenCode 或 Muse 用量。下一次代理程式工作階段寫入 Token 記錄後，這裡就會顯示資料。",
-          "providersEnabledWithData": "{{enabled}} 個已啟用 - {{withData}} 個有資料",
-          "sessionCount_other": "{{formatted}} 個工作階段",
           "sessionCount_one": "{{formatted}} 個工作階段"
         },
         "share": {
@@ -11403,10 +11385,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "使用 {{value0}} 存放庫顏色",
           "useRepoIcon": "使用 {{value0}} 存放庫圖示",
-          "fde066a63b": "PNG 上傳必須為 256KB 或更小。",
+          "fde066a63b": "PNG、JPEG、SVG、WebP、GIF、BMP、ICO 或 AVIF。上限為 10MB 和 3200 萬像素。",
           "cc1286e263": "網站圖示",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "上傳 PNG",
+          "381b4844fd": "上傳圖片",
           "7da623abcc": "預設使用 — GitHub 始終提供一個，即使所有者尚未設定自訂影像。",
           "c490787d24": "表情符號",
           "b2d7fd2116": "圖示",
@@ -18232,7 +18214,6 @@
           "githubAvatar": "GitHub 頭像",
           "websiteIcon": "網站圖示",
           "fetchIcon": "取得",
-          "uploadTooLarge": "超過 256 KB",
           "options": "選項"
         }
       },
@@ -25301,7 +25282,6 @@
           "unreachable": "無法連線 {{host}}。重新連線後即可刪除，或將其從 Orca 中移除。",
           "mainCheckout": "無法刪除專案的主檢出目錄。",
           "uncommittedFiles_other": "{{count}} 個未提交的檔案",
-          "couldntCheck": "無法檢查變更",
           "unreachableReconnectOnly": "無法連線至 {{host}}。請重新連線以刪除。",
           "uncommittedFiles_one": "{{count}} 個未提交的檔案"
         },
@@ -25811,8 +25791,6 @@
         "title": "工作區清理",
         "description": "移除你已用完的工作區。移除任何內容之前，Orca 會再次檢查是否有未儲存的工作。",
         "unsupportedHost": "此主機執行的 Orca 版本不支援自動清理。請更新該主機上的 Orca 以使用這些設定。",
-        "previewFailed": "無法確認此變更後哪些工作區會符合。",
-        "pinFailed": "無法保留 {{name}}。",
         "rules": {
           "previewRuleAria": "預覽「{{rule}}」規則",
           "workspaceCountWithSize_other": "{{count}} 個工作區 · {{size}}",
@@ -25825,23 +25803,19 @@
           "previewEmpty": "目前沒有工作區符合這項規則。",
           "dryRunNote": "僅供預覽。這項規則只有啟用後才會刪除項目。",
           "nextRunNote": "將在下次清理時移除。",
-          "branchNote": "已合併的分支會隨工作區一併刪除，未合併的分支則會保留。",
           "recommended": "推薦",
           "inactiveDescription": "{{count}} 天沒有活動。",
           "advancedDescription": "自動化與編排工作者的工作區",
           "inactiveFor": "閒置時間",
           "days": "天",
           "then": "接著",
-          "archiveDescription": "封存會釋放磁碟空間，並將工作區保留在側邊欄中。",
           "deleteDescription": "刪除會移除工作區及其資料夾。",
-          "archive": "封存",
           "delete": "刪除",
           "merged": "刪除已合併的工作區",
           "mergedDescription": "PR 已合併，且工作區中的所有內容都已包含在其中。",
           "unchanged": "刪除未變更的工作區",
           "unchangedDescription": "沒有預設分支以外的提交，也沒有未提交的編輯。",
           "inactiveCleanUp": "清理閒置的工作區",
-          "inactive": "刪除閒置的工作區",
           "automationRuns": "刪除執行已結束的自動化工作區",
           "automationRunsDescription": "自動化執行所建立的工作區，於該次執行結束後刪除。",
           "orchestrationWorkers": "刪除已釋放的編排工作者工作區",
@@ -25861,8 +25835,7 @@
           "title": "保護",
           "keepIgnoredFiles": "有 Git 忽略的檔案時保留工作區",
           "keepIgnoredFilesDescription": "這項保護不適用於「刪除工作已結束的機器人工作區」規則。.env 和本機設定之類的檔案無法復原。node_modules 和建置輸出不算在內。",
-          "alwaysKeptLabel": "一律保留",
-          "alwaysKeptList": "已固定的工作區、執行中的代理程式或終端機、編輯器中未儲存的變更、未提交的變更、未推送的提交。"
+          "alwaysKeptLabel": "一律保留"
         },
         "activity": {
           "loadFailed": "無法載入活動記錄：{{error}}",
@@ -25969,7 +25942,6 @@
         "status": {
           "lastRunFailed": "上次執行（{{when}}）未能完成：{{error}}",
           "lastRunNothing": "上次執行（{{when}}）沒有移除任何工作區。",
-          "lastRunFreed_other": "上次執行（{{when}}）移除了 {{count}} 個工作區，釋放 {{size}}。",
           "lastRunRemoved_other": "上次執行（{{when}}）移除了 {{count}} 個工作區。",
           "nextRun": "下次執行：{{when}}。",
           "justNow": "剛剛",
@@ -26001,7 +25973,6 @@
         "disableIgnoredFiles": {
           "title": "不再保護 Git 忽略的檔案？",
           "description": "使用這些清理規則的專案中，Git 忽略的檔案將不再阻止自動清理。.env 和本機設定之類的檔案可能會被刪除，且無法復原。",
-          "matches_other": "若不固定，關閉保護幾秒後將額外刪除 {{count}} 個工作區。",
           "noMatches": "目前沒有額外符合的工作區。此設定會影響使用這些規則的專案日後的清理。",
           "turnOff": "關閉保護",
           "matches_one": "若不固定，關閉保護幾秒後將額外刪除 {{count}} 個工作區。"
@@ -28406,6 +28377,12 @@
         "provisionFailed": "虛擬機器未建立，或建立過程中斷。請開啟「設定」將其銷毀或移除。"
       },
       "suspendFailed": "無法暫停虛擬機器工作區"
+    },
+    "start": {
+      "title": "要開啟什麼？",
+      "description": "為此專案選擇代理或工具。",
+      "agents": "代理",
+      "manageAgents": "管理代理"
     }
   },
   "tabHoverCard": {

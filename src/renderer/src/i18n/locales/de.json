@@ -7860,7 +7860,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "Anbieter der Nutzungsanalyse: {{value0}}",
-          "c79f073d4c": "Nutzungsanalyse",
           "a58aba506f": "Erstellte PRs",
           "1c96f433e2": "Arbeitszeit der Agenten",
           "9dbec9e675": "Gestartete Agenten",
@@ -7873,25 +7872,7 @@
           "trackingSince": "Erfassung seit {{value0}}"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "Anbieter",
-          "70f36452d4": "Cache-Anteil",
-          "327603fe8b": "Aktive Tage",
-          "0eaf937335": "Geschätzte Kosten",
-          "3887b94ce5": "Token insgesamt",
-          "2d13e57f72": "OpenCode aktivieren",
-          "2f1ee2878b": "Codex aktivieren",
-          "0ea0cae435": "Claude aktivieren",
-          "6c00c46815": "Einen Anbieter aktivieren, um lokale Agentenprotokolle zu durchsuchen und eine gemeinsame Token-Übersicht zu erstellen.",
-          "49405ccc8d": "Token-Erfassung starten",
-          "ca6bc5fded": "Aktualisieren",
-          "e06d1baf5c": "Nutzungsübersicht aktualisieren",
-          "c760c481c5": "Nutzungsübersicht",
-          "55c910f4f1": "- einige Modellpreise sind nicht verfügbar",
-          "enableMuse": "Muse aktivieren",
-          "noLocalUsageYet": "Bisher wurde keine lokale Nutzung von Claude, Codex, OpenCode oder Muse gefunden. Die Übersicht wird gefüllt, sobald die nächste Agentensitzung Token-Protokolle schreibt.",
-          "providersEnabledWithData": "{{enabled}} aktiviert - {{withData}} mit Daten",
-          "sessionCount_one": "{{formatted}} Sitzung",
-          "sessionCount_other": "{{formatted}} Sitzungen"
+          "3887b94ce5": "Token insgesamt"
         },
         "share": {
           "card": {
@@ -11394,10 +11375,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "Repository-Farbe {{value0}} verwenden",
           "useRepoIcon": "Repository-Symbol {{value0}} verwenden",
-          "fde066a63b": "PNG-Uploads dürfen höchstens 256 KB groß sein.",
+          "fde066a63b": "PNG, JPEG, SVG, WebP, GIF, BMP, ICO oder AVIF. Bis zu 10 MB und 32 Megapixel.",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "PNG hochladen",
+          "381b4844fd": "Bild hochladen",
           "7da623abcc": "Wird standardmäßig verwendet – GitHub stellt immer eines bereit, auch wenn kein eigenes Bild vom Eigentümer festgelegt wurde.",
           "c490787d24": "Emoji",
           "b2d7fd2116": "Symbol",
@@ -18223,7 +18204,6 @@
           "githubAvatar": "GitHub-Avatar",
           "websiteIcon": "Website-Symbol",
           "fetchIcon": "Abrufen",
-          "uploadTooLarge": "Über 256 KB",
           "options": "Optionen"
         }
       },
@@ -25293,7 +25273,6 @@
           "mainCheckout": "Der Haupt-Checkout des Projekts kann nicht gelöscht werden.",
           "uncommittedFiles_one": "{{count}} nicht committete Datei",
           "uncommittedFiles_other": "{{count}} nicht committete Dateien",
-          "couldntCheck": "Änderungen konnten nicht geprüft werden",
           "unreachableReconnectOnly": "{{host}} ist nicht erreichbar. Zum Löschen erneut verbinden."
         },
         "group": {
@@ -25822,8 +25801,6 @@
         "title": "Bereinigung von Arbeitsbereichen",
         "description": "Entferne Arbeitsbereiche, mit denen du fertig bist. Bevor etwas entfernt wird, prüft Orca erneut auf ungespeicherte Arbeit.",
         "unsupportedHost": "Auf diesem Host läuft eine Orca-Version ohne automatische Bereinigung. Aktualisiere Orca dort, um diese Einstellungen zu verwenden.",
-        "previewFailed": "Es konnte nicht geprüft werden, auf welche Arbeitsbereiche diese Änderung zutrifft.",
-        "pinFailed": "{{name}} konnte nicht behalten werden.",
         "rules": {
           "previewRuleAria": "Vorschau für „{{rule}}“",
           "workspaceCountWithSize_one": "1 Arbeitsbereich · {{size}}",
@@ -25840,23 +25817,19 @@
           "previewEmpty": "Derzeit entspricht kein Arbeitsbereich dieser Regel.",
           "dryRunNote": "Nur Vorschau. Diese Regel kann erst nach dem Einschalten etwas löschen.",
           "nextRunNote": "Entfernung bei der nächsten Bereinigung.",
-          "branchNote": "Gemergte Branches werden mit ihrem Arbeitsbereich gelöscht. Nicht gemergte Branches bleiben erhalten.",
           "recommended": "Empfohlen",
           "inactiveDescription": "Seit {{count}} Tagen keine Aktivität.",
           "advancedDescription": "Arbeitsbereiche von Automatisierungen und Orchestrierungs-Workern",
           "inactiveFor": "Inaktiv seit",
           "days": "Tag(en)",
           "then": "Dann",
-          "archiveDescription": "„Archivieren“ gibt Speicherplatz frei und behält den Arbeitsbereich in der Seitenleiste.",
           "deleteDescription": "„Löschen“ entfernt den Arbeitsbereich und seinen Ordner.",
-          "archive": "Archivieren",
           "delete": "Löschen",
           "merged": "Gemergte Arbeitsbereiche löschen",
           "mergedDescription": "Der Pull Request ist gemergt und alles im Arbeitsbereich ist darin enthalten.",
           "unchanged": "Unveränderte Arbeitsbereiche löschen",
           "unchangedDescription": "Keine Commits über den Standard-Branch hinaus und keine Bearbeitungen.",
           "inactiveCleanUp": "Inaktive Arbeitsbereiche bereinigen",
-          "inactive": "Inaktive Arbeitsbereiche löschen",
           "automationRuns": "Abgeschlossene Automatisierungs-Arbeitsbereiche löschen",
           "automationRunsDescription": "Löscht nach Abschluss eines Automatisierungslaufs die von ihm erstellten Arbeitsbereiche.",
           "orchestrationWorkers": "Arbeitsbereiche freigegebener Orchestrierungs-Worker löschen",
@@ -25872,8 +25845,7 @@
           "title": "Schutz",
           "keepIgnoredFiles": "Arbeitsbereiche mit ignorierten Dateien behalten",
           "keepIgnoredFilesDescription": "Gilt nicht für die Regel „Abgeschlossene Bot-Arbeitsbereiche löschen“. Dateien wie .env und lokale Konfigurationen lassen sich nicht wiederherstellen. node_modules und Build-Ausgaben zählen nicht.",
-          "alwaysKeptLabel": "Immer behalten",
-          "alwaysKeptList": "Angeheftete Arbeitsbereiche, laufende Agenten oder Terminals, ungespeicherte Editor-Änderungen, nicht committete Änderungen, nicht gepushte Commits."
+          "alwaysKeptLabel": "Immer behalten"
         },
         "activity": {
           "loadFailed": "Aktivität konnte nicht geladen werden: {{error}}",
@@ -25980,8 +25952,6 @@
         "status": {
           "lastRunFailed": "Die letzte Ausführung {{when}} konnte nicht abgeschlossen werden: {{error}}",
           "lastRunNothing": "Die letzte Ausführung {{when}} hat nichts entfernt.",
-          "lastRunFreed_one": "Die letzte Ausführung {{when}} hat 1 Arbeitsbereich entfernt und {{size}} freigegeben.",
-          "lastRunFreed_other": "Die letzte Ausführung {{when}} hat {{count}} Arbeitsbereiche entfernt und {{size}} freigegeben.",
           "lastRunRemoved_one": "Die letzte Ausführung {{when}} hat 1 Arbeitsbereich entfernt.",
           "lastRunRemoved_other": "Die letzte Ausführung {{when}} hat {{count}} Arbeitsbereiche entfernt.",
           "nextRun": "Nächste Ausführung {{when}}.",
@@ -26012,8 +25982,6 @@
         "disableIgnoredFiles": {
           "title": "Schutz für ignorierte Dateien deaktivieren?",
           "description": "Bei Projekten mit diesen Bereinigungsregeln verhindern ignorierte Dateien die automatische Bereinigung nicht mehr. Dateien wie .env und lokale Konfiguration können gelöscht werden und lassen sich nicht wiederherstellen.",
-          "matches_one": "Ohne Anheften wird {{count}} weiterer Arbeitsbereich wenige Sekunden nach dem Deaktivieren des Schutzes gelöscht.",
-          "matches_other": "Ohne Anheften werden {{count}} weitere Arbeitsbereiche wenige Sekunden nach dem Deaktivieren des Schutzes gelöscht.",
           "noMatches": "Ohne diesen Schutz würden derzeit keine weiteren Arbeitsbereiche bereinigt. Diese Einstellung wirkt sich auf künftige Bereinigungen in Projekten mit diesen Regeln aus.",
           "turnOff": "Schutz deaktivieren"
         },
@@ -28396,6 +28364,12 @@
         "provisionFailed": "Die VM wurde nicht erstellt, oder die Erstellung wurde unterbrochen. Öffne die Einstellungen, um sie zu löschen oder zu entfernen."
       },
       "suspendFailed": "VM-Arbeitsbereich konnte nicht angehalten werden"
+    },
+    "start": {
+      "title": "Was möchtest du öffnen?",
+      "description": "Wähle einen Agenten oder ein Werkzeug für dieses Projekt.",
+      "agents": "Agenten",
+      "manageAgents": "Agenten verwalten"
     }
   },
   "tabHoverCard": {

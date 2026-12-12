@@ -10,8 +10,6 @@ import { useStructuredAgentSessionModelDefaultWrite } from './use-structured-age
 import type { StructuredAgentSessionOptionsArgs } from './structured-agent-session-options-contract'
 import { toast } from 'sonner'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
-import { useAppStore } from '@/store/index'
-import { isAgentCliUpdateAgent } from '../../../../../../../shared/agent-launch/installation/agent-cli-update'
 import { structuredAgentSessionSeedCatalog } from '../../../../../../../shared/agent-session/options/model-catalog/structured-agent-session-seed-catalog'
 import type { SessionOptionsSurface } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import {
@@ -24,7 +22,7 @@ import {
 } from '../../../../../../../shared/agent-session/options/reconciliation/structured-agent-session-options-write-owner'
 import { structuredAgentSessionShownSnapshot } from '../../../../../../../shared/agent-session/options/view/structured-agent-session-option-view'
 import { useHostModelCatalogUpgrade } from '../catalog/use-host-model-catalog-upgrade'
-import { useNativeChatCliUpdate } from '../../../host-access/native-chat-cli-update'
+import { useNativeChatOptionCliUpdate } from '../../../host-access/use-native-chat-option-cli-update'
 import { useStructuredAgentSessionOptionState } from './use-structured-agent-session-option-state'
 import { useStructuredAgentSessionModelDefault } from './use-structured-agent-session-model-default'
 import { AGENT_SESSION_DEFAULT_MODEL_RUNTIME_CAPABILITY } from '../../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
@@ -233,50 +231,21 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
     }
   })
   const { demandModelCatalog } = hostCatalog
-  // The updated CLI lists the models it was too old for.
-  const cliUpdate = useNativeChatCliUpdate(target, agent, demandModelCatalog)
-  // Opening the model picker also refreshes CLI updates on the host (throttled in the store).
-  const demandCatalogAndCliUpdates = useCallback(() => {
-    demandModelCatalog()
-    if (isAgentCliUpdateAgent(agent)) {
-      void useAppStore.getState().checkAgentCliUpdates(target)
-    }
-  }, [agent, demandModelCatalog, target])
-  const cliUpdateModels = cliUpdate?.update?.models
-  const cliUpdateAgent = cliUpdateModels?.length ? cliUpdate?.update?.agent : undefined
-  const cliUpdateRunnable = cliUpdate?.update?.runnable === true
-  const cliUpdateRunPhase = cliUpdate?.run?.phase ?? 'idle'
-  // Waiting for an update slot reads as updating here.
-  const cliUpdatePhase = cliUpdateRunPhase === 'queued' ? 'running' : cliUpdateRunPhase
-  const startCliUpdate = cliUpdate?.start
-  const openCliUpdateFailure = cliUpdate?.openFailure
+  const cliUpdate = useNativeChatOptionCliUpdate(target, agent, demandModelCatalog)
   const optionSurface = useMemo<SessionOptionsSurface>(
     () => ({
-      ...(offersDefault
-        ? {
-            resetOption: async (id: string) => {
-              // A busy host that takes no per-message options would apply it to the running turn.
-              if (id === 'model' && acceptsTurnPicks) {
-                await resetModel()
-              }
-              return { snapshot: optionSnapshot }
+      resetOption: offersDefault
+        ? async (id: string) => {
+            // A busy host without per-message options would apply the reset to its running turn.
+            if (id === 'model' && acceptsTurnPicks) {
+              await resetModel()
             }
+            return { snapshot: optionSnapshot }
           }
-        : {}),
+        : undefined,
       getSnapshot: () => optionSnapshot,
-      demandModelCatalog: demandCatalogAndCliUpdates,
-      ...(cliUpdateAgent && cliUpdateModels && startCliUpdate && openCliUpdateFailure
-        ? {
-            cliUpdate: {
-              agent: cliUpdateAgent,
-              models: cliUpdateModels,
-              runnable: cliUpdateRunnable,
-              phase: cliUpdatePhase,
-              start: () => void startCliUpdate(),
-              openFailure: () => openCliUpdateFailure()
-            }
-          }
-        : {}),
+      demandModelCatalog,
+      ...(cliUpdate ? { cliUpdate } : {}),
       admits: writer.admits,
       setOption,
       invokeAction: async () => ({ snapshot: optionSnapshot }),
@@ -285,17 +254,12 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
     [
       setOption,
       optionSnapshot,
-      demandCatalogAndCliUpdates,
+      demandModelCatalog,
       writer,
       offersDefault,
       acceptsTurnPicks,
       resetModel,
-      cliUpdateAgent,
-      cliUpdateModels,
-      cliUpdateRunnable,
-      cliUpdatePhase,
-      startCliUpdate,
-      openCliUpdateFailure
+      cliUpdate
     ]
   )
 

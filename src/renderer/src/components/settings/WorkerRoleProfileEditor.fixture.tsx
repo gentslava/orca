@@ -11,7 +11,7 @@ function WorkerRoleFixture(): React.JSX.Element {
   return (
     <div className="rounded-md border border-border bg-card p-4 text-card-foreground">
       <WorkerRoleProfileEditor
-        role="implementation"
+        roleId="implementation"
         profile={{ agent: 'codex', model: 'gpt-6.1-sol', effort: 'high' }}
         detectedIds={['codex']}
         disabledAgents={[]}

@@ -1,4 +1,1117 @@
 {
+  "nativeChat": {
+    "approval": {
+      "antigravityAutoReviewUnavailable": "Результат автоматической проверки и причина запроса разрешения Antigravity недоступны.",
+      "antigravityAutoReviewSummary": "Автоматическая проверка Antigravity: {{decision}} ({{mode}})."
+    },
+    "hiddenCharacters": {
+      "kind": {
+        "tag": "теги Unicode",
+        "zeroWidth": "символы нулевой ширины",
+        "direction": "управляющие символы направления текста",
+        "variationSelector": "лишние селекторы вариантов",
+        "control": "управляющие символы",
+        "other": "другие невидимые символы"
+      },
+      "removedOne": "Удалён 1 скрытый символ ({{kinds}}). Скрытые символы могут содержать невидимые инструкции.",
+      "removedMany": "Удалено скрытых символов: {{count}} ({{kinds}}). Скрытые символы могут содержать невидимые инструкции.",
+      "listSeparator": ", "
+    }
+  },
+  "session": {
+    "failure": {
+      "permissionCheckUnavailable": "{{agent}} не удалось проверить разрешения на инструменты. Некоторые действия не выполнены. Вы можете продолжить в этом чате.",
+      "accountSwitchInProgress": "Настройка {{agent}} на этом сервере меняется. Дождитесь завершения и повторите попытку.",
+      "agentCommandNotRunnable": "В поле «Команда» для {{agent}} в разделе «Настройки → Агенты» нужно указать путь к программе или её имя, по которому Orca сможет её найти, без аргументов и переменных. Измените или сбросьте значение этого поля.",
+      "agentCommandFailed": "Поле «Команда» для {{agent}} в разделе «Настройки → Агенты» не запустило {{agent}}: {{detail}}. Измените или сбросьте значение этого поля.",
+      "antigravityAccountTypeUnsupported": "Antigravity не поддерживает выбранный тип учётной записи. Обновите Antigravity или измените тип учётной записи в разделе «Настройки».",
+      "antigravityCloudProjectMissing": "Для Google Agent Platform нужен проект Google Cloud. Выполните `gcloud config set project <id>` или укажите проект в разделе «Настройки».",
+      "antigravityApiKeyUnreadable": "Не удалось прочитать на этом компьютере ключ API Gemini, сохранённый для Antigravity. Сохраните его снова в разделе «Настройки → Учётные записи → Antigravity».",
+      "antigravityApiKeyMissing": "Для Antigravity не сохранён ключ API Gemini, и переменная GEMINI_API_KEY не задана. Добавьте ключ в разделе «Настройки → Учётные записи → Antigravity».",
+      "agentCommandNotSignedIn": "Войдите в {{agent}} командой `{{loginCommand}}` на компьютере с этим чатом.",
+      "agentNotSignedIn": "Войдите в {{agent}}.",
+      "agentStarting": "Агент ещё запускается.",
+      "agentStillWorking": "Агент ещё работает.",
+      "answerUnconfirmed": "Ответ записан, но агент не подтвердил получение.",
+      "antigravityNotSignedIn": "Вход в Antigravity не выполнен. Выполните вход в разделе «Настройки → Учётные записи → Antigravity». Затем отправьте сообщение снова.",
+      "argumentsMissingValue": "В сохранённых аргументах отсутствует значение для {{option}}.",
+      "argumentsMultipleValues": "В сохранённых аргументах у {{option}} несколько значений.",
+      "argumentsPositionalPrompt": "Сохранённые аргументы содержат текст запроса.",
+      "argumentsUnsupportedOption": "Сохранённые аргументы содержат неподдерживаемый параметр {{option}}.",
+      "attachmentAtMost": "{{agent}} принимает не больше {{limit}} изображений в сообщении, поэтому оно не отправлено.",
+      "attachmentEmpty": "В сообщении пустое изображение, поэтому сообщение не отправлено.",
+      "attachmentInvalid": "Вложение в этом сообщении нельзя отправить агенту.",
+      "attachmentsExpired": "Срок хранения истёк: {{names}}.",
+      "attachmentLargerThan": "Размер изображения в сообщении превышает {{size}} МБ, поэтому сообщение не отправлено.",
+      "attachmentNoSource": "Для одного из изображений нет исходного файла, поэтому сообщение не отправлено.",
+      "attachmentNotAFile": "Одно из изображений в сообщении не является файлом, поэтому сообщение не отправлено.",
+      "attachmentTooLarge": "Изображение в сообщении слишком велико, поэтому сообщение не отправлено.",
+      "attachmentTooMany": "В сообщении слишком много изображений, поэтому оно не отправлено.",
+      "attachmentTotalMoreThan": "Общий размер изображений превышает {{size}} МБ, поэтому сообщение не отправлено.",
+      "attachmentTotalTooLarge": "Общий размер изображений слишком велик, поэтому сообщение не отправлено.",
+      "attachmentUnreadable": "Не удалось прочитать вложение, поэтому сообщение не отправлено.",
+      "attachmentUnsupportedType": "{{agent}} принимает только PNG, JPEG, GIF и WebP, поэтому сообщение не отправлено.",
+      "backgroundTaskNotStopped": "Фоновая задача не остановлена.",
+      "backgroundTasksNotStopped": "Фоновые задачи не остановлены.",
+      "backgroundTasksRunning": "Фоновые задачи ещё выполняются.",
+      "cancelUnconfirmed": "Отмена не подтверждена.",
+      "cancelled": "Сообщение отозвано до начала работы агента над ним.",
+      "chatClosed": "Чат закрылся до отправки сообщения.",
+      "chooseClaudeAccount": "Выберите или добавьте учётную запись в настройках учётных записей Claude.",
+      "chooseClaudeAccountThenRunCommand": "Выберите или добавьте учётную запись в настройках учётных записей Claude, затем выполните /{{command}} снова.",
+      "chooseClaudeAccountThenSend": "Выберите или добавьте учётную запись в настройках учётных записей Claude, затем отправьте сообщение снова.",
+      "claudeAccountFolderMissing": "Папка выбранной учётной записи Claude отсутствует. Войдите в неё снова или выберите другую учётную запись.",
+      "claudeAccountSetupFailed": "Не удалось настроить выбранную учётную запись Claude. Повторите попытку или выберите другую.",
+      "claudeEffortInvalid": "Задана недопустимая глубина рассуждений Claude. Выберите low, medium, high, xhigh или max и отправьте сообщение снова.",
+      "claudeManagedNotSignedIn": "Вход в эту учётную запись Claude не выполнен. Войдите снова в настройках учётных записей Claude.",
+      "claudeSystemNotSignedIn": "Вход в Claude не выполнен. Выполните `{{loginCommand}}` или выберите учётную запись в настройках учётных записей Claude.",
+      "cliMissing": "{{agent}} не найден на компьютере с этим чатом. Установите его или проверьте поле «Команда» в разделе «Настройки → Агенты».",
+      "cliMissingInWslDistro": "{{agent}} не установлен в дистрибутиве WSL {{distro}}. Установите его внутри {{distro}} или проверьте поле «Команда» в разделе «Настройки → Агенты».",
+      "cliTooOld": "Версия {{agent}} {{installedVersion}} не поддерживает чаты. Обновите до версии {{minimumVersion}} или более новой.",
+      "codexManagedNotSignedIn": "Вход в эту учётную запись Codex не выполнен. Войдите снова в настройках учётных записей Codex.",
+      "codexSystemNotSignedIn": "Вход в Codex не выполнен. Выполните `{{loginCommand}}`.",
+      "commandAfterAnswer": "Ответьте на вопрос или запрос разрешения агента, затем выполните /{{command}}.",
+      "commandRefused": "Эта команда не выполнена.",
+      "commandRefusedTryAgain": "Эта команда не выполнена. Повторите её.",
+      "commandUnavailable": "{{agent}}: эта команда недоступна в чатах, поэтому она не отправлена.",
+      "compactionFailed": "Не удалось сократить контекст.",
+      "compactionFailedQuoted": "Не удалось сократить контекст: {{detail}}.",
+      "compactionUnconfirmed": "Сокращение контекста не подтверждено.",
+      "conversationOpenInTerminal": "{{agent}} уже работает с этим разговором в другом терминале. Завершите {{agent}} там или закройте этот терминал, чтобы продолжить здесь.",
+      "couldNotRestart": "{{agent}}: перезапуск не удался.",
+      "couldNotStart": "{{agent}}: запуск не удался.",
+      "couldNotStop": "Не удалось остановить {{agent}}.",
+      "couldNotStopTheAgent": "Не удалось остановить агента.",
+      "editSavedArguments": "Измените их в разделе «Настройки» > «Агенты» > «Аргументы».",
+      "emptyMessage": "Сообщение пустое, поэтому оно не отправлено.",
+      "fullAccessAsRoot": "{{agent}} не может работать в режиме «Полный доступ» от root. Выберите для {{agent}} другой режим доступа в разделе «Настройки → Агенты» на компьютере с этим чатом, затем начните новый чат.",
+      "botToolsNeedStatusHooks": "Ботам {{agent}} нужны «Хуки статуса агентов»: через них инструменты бота действуют от имени бота. Включите их для {{agent}} в разделе «Агенты» настроек, затем начните новый чат.",
+      "botToolsGatewayOutdated": "Шлюз {{agent}} всё ещё работает со старой версией плагина Orca, поэтому инструменты этого бота не могут действовать от его имени. Выполните `hermes gateway stop`, затем начните новый чат.",
+      "historyInOtherAccount": "История этого чата находится в другой учётной записи Claude. Вернитесь в неё, чтобы продолжить.",
+      "historyTooLarge": "История разговора слишком велика для восстановления здесь.",
+      "hostFault": "В Orca произошла ошибка, поэтому действие не выполнено.",
+      "hostFaultTryAgain": "В Orca произошла ошибка, поэтому действие не выполнено. Повторите попытку.",
+      "hostRestarted": "Orca перезапустилась до отправки сообщения.",
+      "hostStopped": "{{agent}} не завершил запуск, поэтому Orca остановила его.",
+      "interactiveAgentNotSignedIn": "Войдите в {{agent}}: запустите `{{loginCommand}}` и выполните `{{slashCommand}}` на компьютере с этим чатом.",
+      "launchFolderMissing": "Папка, в которой работал этот чат, больше не существует. Восстановите её, чтобы продолжить чат.",
+      "launchPreparationFailed": "Orca не удалось подготовить запуск {{agent}} на компьютере, на котором работает этот чат.",
+      "managedAccountEnvOverride": "При этом запуске Claude используются собственные переменные окружения для входа в Anthropic. Удалите их, чтобы использовать управляемую учётную запись Claude.",
+      "managedAccountUnsupported": "Хотя учётная запись Claude добавлена в WSL, для чатов Claude нужна учётная запись Claude в Windows.",
+      "modelUnavailable": "{{agent}} не смог использовать {{detail}}. Выберите другую модель и отправьте сообщение снова.",
+      "modelUnavailableUpdate": "{{agent}} не смог использовать {{detail}}. Обновите {{agent}} до {{minimumVersion}} или новее, чтобы сохранить его после перезапуска, или выберите другую модель и отправьте сообщение снова.",
+      "modelNotSelected": "У {{agent}} не выбрана модель. Проверьте выбор модели и вход в {{agent}}, затем отправьте сообщение снова.",
+      "noTurnToStop": "{{agent}} сейчас не выполняет задачу, которую можно остановить.",
+      "notDelivered": "Это сообщение не доставлено.",
+      "notDeliveredSendAgain": "Это сообщение не доставлено. Отправьте его снова, чтобы продолжить.",
+      "notSignedIn": "{{agent}}: вход не выполнен.",
+      "previousExitUnverifiable": "{{agent}}: не удалось остановить предыдущий процесс.",
+      "sessionBackendChanged": "Вход в Antigravity теперь выполнен иначе, поэтому этот чат продолжается в новой беседе, которая включает его прежние сообщения.",
+      "sessionRestoredWithHistory": "Не удалось повторно открыть прежнюю сессию {{agent}}, поэтому этот чат продолжается в новой беседе, которая включает его прежние сообщения.",
+      "providerExitedAnswer": "{{agent}} остановился, поэтому ваш ответ не отправлен. Отправьте сообщение, чтобы продолжить.",
+      "providerExitedRejection": "{{agent}} остановился до отправки этого сообщения.",
+      "providerExitedRow": "{{agent}} остановился во время ответа. Вы можете продолжить этот разговор.",
+      "providerRateLimited": "{{agent}} повторяет попытку из-за ограничения частоты запросов.",
+      "providerUnavailable": "{{agent}} не смог ответить, поскольку сервис занят. Выберите другую модель или немного подождите и отправьте сообщение снова.",
+      "providerSafetyStopped": "{{agent}} остановил этот ответ после проверки безопасности. Проверьте запрос и отправьте его снова.",
+      "providerResponseFailed": "{{agent}} не удалось завершить этот ответ. Откройте подробности, чтобы узнать больше.",
+      "providerResponseFailedQuoted": "{{agent}} не удалось завершить этот ответ: {{detail}}.",
+      "selectedModel": "выбранную модель",
+      "providerRejected": "{{agent}} не принял это сообщение.",
+      "providerRejectedQuoted": "{{agent}} не принял это сообщение: {{detail}}.",
+      "providerRetryLastError": "Последняя ошибка: {{detail}}.",
+      "providerRetryNumber": "Повторная попытка {{attempt}}.",
+      "providerRetryNumberOf": "Повторная попытка {{attempt}} из {{maxRetries}}.",
+      "providerRetrying": "{{agent}} столкнулся с временной неполадкой и повторяет попытку.",
+      "providerRetryingQuoted": "{{agent}} повторяет попытку: {{detail}}.",
+      "providerStartFailed": "{{agent}} остановился до завершения запуска.",
+      "savedConversationMissing": "{{agent}} не удалось найти сохранённую беседу этого чата.",
+      "claudeBackgroundSessionOwned": "Claude уже ведёт эту беседу в фоновой сессии; чтобы продолжить здесь, найдите её с помощью `claude agents` и остановите — это прервёт её работу.",
+      "queueFull": "Слишком много сообщений ожидает агента, поэтому это сообщение не отправлено.",
+      "quitTerminalAgent": "Завершите работу этого агента, чтобы продолжить чат здесь.",
+      "runCommandAgain": "Выполните /{{command}} снова.",
+      "runCommandWhenDone": "После завершения выполните /{{command}}.",
+      "runtimeNotInstalled": "{{agent}} не установлен на компьютере с этим чатом. Установите его из чата в актуальной версии Orca.",
+      "autoPermissionUnavailable": "{{agent}} не предлагает режим «Одобрять за меня» на этом компьютере или в этой учётной записи. Выберите другое разрешение и повторите отправку сообщения.",
+      "sendAgainToTryOnceMore": "Отправьте сообщение снова, чтобы повторить попытку.",
+      "sendToTryAgain": "Отправьте сообщение, чтобы повторить попытку.",
+      "sessionNotRestored": "{{agent}} не смог открыть прежнюю сессию, поэтому чат продолжится в новой. {{agent}} не помнит предыдущие сообщения.",
+      "signInFirst": "Сначала выполните вход.",
+      "signInThenRunCommand": "Войдите, затем выполните /{{command}} снова.",
+      "signInThenSend": "Войдите, затем отправьте сообщение снова.",
+      "startNewChat": "Создайте новый чат, чтобы продолжить.",
+      "startTimedOut": "{{agent}} запускается слишком долго: нет ответа на {{method}} за {{seconds}} с.",
+      "startTimedOutKeepsHappening": "Если это повторяется, возможно, компьютер с этим чатом перегружен.",
+      "stopRefused": "{{agent}} не остановился.",
+      "stopRefusedQuoted": "{{agent}} не остановился: {{detail}}.",
+      "terminalAgentHoldsChat": "Этот чат всё ещё открыт агентом в терминале.",
+      "theAgent": "Агент",
+      "thenSendAgain": "Затем отправьте сообщение снова.",
+      "usageLimitReached": "{{agent}} достиг лимита использования.",
+      "usageLimitReachedNamed": "{{agent}} достиг лимита: {{window}}.",
+      "usageLimitResetsAt": "Сброс: {{when}}.",
+      "usageLimitSendAfterReset": "После сброса лимита отправьте сообщение, чтобы продолжить.",
+      "usageLimitWindowCredits": "дополнительное использование",
+      "usageLimitWindowSession": "на сессию",
+      "usageLimitWindowWeekly": "на неделю",
+      "usageLimitWindowWeeklyModel": "на неделю для модели",
+      "waitForBackgroundTasks": "Дождитесь завершения фоновых задач.",
+      "waitForStart": "Дождитесь запуска агента.",
+      "writeFailed": "Orca не смогла передать сообщение агенту, поэтому оно не отправлено.",
+      "pluginInputRequired": "{{agent}} остановился, потому что плагин «{{plugin}}» ожидает ввода на панели терминала. Отключите плагин для сеансов чата или запустите задачу в терминале {{agent}}.",
+      "forkOriginalMissing": "{{agent}} не нашёл этот ответ в исходном чате. Откройте его и создайте ответвление оттуда.",
+      "forkOriginalUnavailable": "{{agent}} не может создать ответвление этого ответа в исходном чате. Откройте его и создайте ответвление оттуда.",
+      "forkOriginalMissingNamed": "{{agent}} не нашёл этот ответ в «{{detail}}». Откройте этот чат и создайте ответвление оттуда.",
+      "forkOriginalUnavailableNamed": "{{agent}} не может создать ответвление этого ответа в «{{detail}}». Откройте этот чат и создайте ответвление оттуда.",
+      "forkOriginalLatestOnly": "{{agent}} может создать ответвление только от последнего ответа в исходном чате. Откройте этот чат и создайте ответвление от его последнего ответа, когда он завершится.",
+      "forkOriginalLatestOnlyNamed": "{{agent}} может создать ответвление только от последнего ответа в «{{detail}}». Откройте этот чат и создайте ответвление от его последнего ответа, когда он завершится.",
+      "antigravitySystemNotSignedIn": "В Antigravity не выполнен вход. Войдите, выполнив `agy` на компьютере, где запущен этот чат, и отправьте сообщение снова.",
+      "unconfirmed": "Не удалось подтвердить, отправлено ли это. Повторно оно не отправлялось.",
+      "agentSwitchUnavailable": "Агент {{targetAgent}} недоступен на компьютере, где запущен этот чат, поэтому чат остаётся с агентом {{agent}}. Установите {{targetAgent}} на этом компьютере или выберите другого агента.",
+      "agentSwitchNoAccount": "Не удалось переключиться на {{targetAgent}}: здесь не выполнен вход. Войдите в учётную запись {{targetAgent}} и отправьте это сообщение ещё раз. Чат остаётся с агентом {{agent}}.",
+      "agentSwitchDropsApprovals": "Агент {{targetAgent}} не может запрашивать одобрение перед действием, поэтому чат остаётся с агентом {{agent}}, пока тот запрашивает одобрение.",
+      "agentSwitchFailed": "Не удалось сменить агента, поэтому чат остаётся с агентом {{agent}}.",
+      "mcpServerFailed": "Не удалось подключиться к MCP-серверу {{server}}. Подключите его снова или удалите.",
+      "codexSystemHomeMissing": "Папка «Системная по умолчанию» для Codex отсутствовала при попытке запуска этого чата. На компьютере, где работает чат, откройте терминал с тем же значением HOME и выполните `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` с той же поддерживаемой установкой Codex. Когда Codex создаст ~/.codex, остановите команду и повторите попытку в чате.",
+      "conversationOpenElsewhere": "Этот разговор открыт в другом окне, терминале или чате Codex. Закройте его там и повторите попытку.",
+      "flaggedRequestNotSwitched": "{{agent}} отклонил этот запрос, а переключение моделей для помеченных запросов отключено. Переформулируйте запрос и отправьте его снова или измените «Когда Claude помечает запрос» в разделе «Настройки → Агенты»."
+    },
+    "accessoryKeys": {
+      "dismissKeyboard": "Скрыть клавиатуру",
+      "sendKey": "Отправить {{label}}",
+      "typeCharacter": "Ввести {{character}}",
+      "interrupt": "Прервать работу терминала",
+      "keysModeLabel": "Режим клавиш: ввод сразу отправляется в терминал. Переключиться в режим сообщений",
+      "messageModeLabel": "Режим сообщений: напишите, затем отправьте. Переключиться в режим клавиш",
+      "moreKeys": "Другие клавиши и действия",
+      "latchWithState": "{{key}}, {{state}}",
+      "showKeyboard": "Показать клавиатуру",
+      "pasteFromClipboard": "Вставить из буфера обмена",
+      "control": "Control",
+      "alt": "Alt",
+      "shift": "Shift",
+      "latchOnce": "Только для следующей клавиши",
+      "latchLocked": "Зафиксировано"
+    },
+    "activeContent": {
+      "creatingTab": "Создание…",
+      "fileTitle": "Файл",
+      "loadingTerminal": "Загрузка терминала",
+      "noTabs": "Нет открытых вкладок",
+      "noTabsStart": "Запустите агента или терминал.",
+      "terminalTakingLonger": "Загрузка терминала занимает больше времени, чем ожидалось"
+    },
+    "agentChildRow": {
+      "agent": "Агент",
+      "days_few": "{{count}} д",
+      "days_many": "{{count}} д",
+      "days_one": "{{count}} д",
+      "days_other": "{{count}} д",
+      "ended": "Завершён",
+      "hours_few": "{{count}} ч",
+      "hours_many": "{{count}} ч",
+      "hours_one": "{{count}} ч",
+      "hours_other": "{{count}} ч",
+      "minutes_few": "{{count}} мин",
+      "minutes_many": "{{count}} мин",
+      "minutes_one": "{{count}} мин",
+      "minutes_other": "{{count}} мин",
+      "noRecentUpdate": "Давно не было обновлений",
+      "noUpdate": "Нет обновлений уже {{value0}}"
+    },
+    "agentMessageAttribution": {
+      "unnamedSender": "агента",
+      "fromSender": "От"
+    },
+    "aiVaultResumeLaunch": {
+      "createFailed": "Не удалось создать терминал",
+      "inputLocked": "Ввод в терминал заблокирован",
+      "sendFailed": "Не удалось отправить команду возобновления"
+    },
+    "aiVaultResumePreparation": {
+      "openInChat": "Этот разговор {{agent}} открыт в чате. Обновите историю сессий, чтобы открыть его.",
+      "ownershipUnknown": "Orca не удалось подтвердить владельца этого разговора {{agent}}. Обновите историю сессий и повторите попытку.",
+      "preparationRefused": "Orca не удалось подготовить этот разговор {{agent}}. Чтобы продолжить, начните новый чат.",
+      "prepareFailed": "Не удалось подготовить эту сессию Codex старого формата. Попробуйте возобновить её ещё раз."
+    },
+    "backgroundTask": {
+      "agent": "Фоновый агент",
+      "command": "Фоновая команда",
+      "countAgents_few": "{{count}} агента",
+      "countAgents_many": "{{count}} агентов",
+      "countAgents_one": "{{count}} агент",
+      "countAgents_other": "{{count}} агента",
+      "countMonitors_few": "{{count}} наблюдения",
+      "countMonitors_many": "{{count}} наблюдений",
+      "countMonitors_one": "{{count}} наблюдение",
+      "countMonitors_other": "{{count}} наблюдения",
+      "countShellCommandOne": "1 команда оболочки",
+      "countShell_few": "{{count}} оболочки",
+      "countShell_many": "{{count}} оболочек",
+      "countShell_one": "{{count}} оболочка",
+      "countShell_other": "{{count}} оболочки",
+      "countTasks_few": "{{count}} задачи",
+      "countTasks_many": "{{count}} задач",
+      "countTasks_one": "{{count}} задача",
+      "countTasks_other": "{{count}} задачи",
+      "countWorkflows_few": "{{count}} процесса",
+      "countWorkflows_many": "{{count}} процессов",
+      "countWorkflows_one": "{{count}} процесс",
+      "countWorkflows_other": "{{count}} процесса",
+      "detailsUnavailable": "Подробности задач в этой сессии недоступны.",
+      "outputFile": "Вывод: {{value0}}",
+      "groupAgents": "Агенты",
+      "groupMonitors": "Наблюдения",
+      "groupShell": "Оболочка",
+      "groupTasks": "Задачи",
+      "groupWorkflows": "Процессы",
+      "headerTotalCount_few": "{{count}} фоновые задачи",
+      "headerTotalCount_many": "{{count}} фоновых задач",
+      "headerTotalCount_one": "{{count}} фоновая задача",
+      "headerTotalCount_other": "{{count}} фоновой задачи",
+      "monitor": "Фоновое наблюдение",
+      "monitoring": "Наблюдает за фоновыми задачами",
+      "reasonBlocked": "ошибка",
+      "reasonWaiting": "нужно разрешение",
+      "stateBlocked": "заблокировано",
+      "stateBlockedCount_few": "Заблокировано: {{value0}}",
+      "stateBlockedCount_many": "Заблокировано: {{value0}}",
+      "stateBlockedCount_one": "Заблокировано: {{value0}}",
+      "stateBlockedCount_other": "Заблокировано: {{value0}}",
+      "stateDone": "готово",
+      "stateDoneCount_few": "Готово: {{value0}}",
+      "stateDoneCount_many": "Готово: {{value0}}",
+      "stateDoneCount_one": "Готово: {{value0}}",
+      "stateDoneCount_other": "Готово: {{value0}}",
+      "stateIdle": "остановлено",
+      "stateIdleCount_few": "Остановлено: {{value0}}",
+      "stateIdleCount_many": "Остановлено: {{value0}}",
+      "stateIdleCount_one": "Остановлено: {{value0}}",
+      "stateIdleCount_other": "Остановлено: {{value0}}",
+      "stateMonitoring": "наблюдает",
+      "stateMonitoringCount_few": "Наблюдение: {{value0}}",
+      "stateMonitoringCount_many": "Наблюдение: {{value0}}",
+      "stateMonitoringCount_one": "Наблюдение: {{value0}}",
+      "stateMonitoringCount_other": "Наблюдение: {{value0}}",
+      "stateUnverifiable": "статус недоступен",
+      "stateUnverifiableCount_few": "Статус недоступен: {{value0}}",
+      "stateUnverifiableCount_many": "Статус недоступен: {{value0}}",
+      "stateUnverifiableCount_one": "Статус недоступен: {{value0}}",
+      "stateUnverifiableCount_other": "Статус недоступен: {{value0}}",
+      "stateWaiting": "ожидает",
+      "stateWaitingCount_few": "В ожидании: {{value0}}",
+      "stateWaitingCount_many": "В ожидании: {{value0}}",
+      "stateWaitingCount_one": "В ожидании: {{value0}}",
+      "stateWaitingCount_other": "В ожидании: {{value0}}",
+      "stateWorking": "в работе",
+      "stateWorkingCount_few": "В работе: {{value0}}",
+      "stateWorkingCount_many": "В работе: {{value0}}",
+      "stateWorkingCount_one": "В работе: {{value0}}",
+      "stateWorkingCount_other": "В работе: {{value0}}",
+      "stop": "Остановить",
+      "stopAll": "Остановить фоновые задачи",
+      "stopTask": "Остановить {{value0}}",
+      "task": "Фоновая задача",
+      "workflow": "Фоновый процесс"
+    },
+    "browserTabActionSheet": {
+      "hardReload": "Полная перезагрузка"
+    },
+    "bulkCloseSheetActions": {
+      "closeOtherTabs": "Закрыть другие вкладки"
+    },
+    "bulkTabClose": {
+      "titleOthers_few": "Закрыть {{count}} другие вкладки?",
+      "titleOthers_many": "Закрыть {{count}} других вкладок?",
+      "titleOthers_one": "Закрыть {{count}} другую вкладку?",
+      "titleOthers_other": "Закрыть {{count}} другой вкладки?",
+      "confirm_few": "Закрыть {{count}} вкладки",
+      "confirm_many": "Закрыть {{count}} вкладок",
+      "confirm_one": "Закрыть {{count}} вкладку",
+      "confirm_other": "Закрыть {{count}} вкладки"
+    },
+    "commandDock": {
+      "liveInputHint": "Вводимый текст отправляется прямо в активный терминал",
+      "typeIntoTerminal": "Ввод в терминал",
+      "liveInputLabel": "Прямой ввод в терминал"
+    },
+    "contentRow": {
+      "dismissCreationWarning": "Закрыть предупреждение о создании рабочего пространства",
+      "setupNeedsNewerOrca": "Настройка одобрена. Чтобы запустить её здесь, нужна более новая версия.",
+      "dismissSetupUpdateNotice": "Скрыть уведомление об обновлении"
+    },
+    "diffLineRow": {
+      "addNoteLabel": "Добавить заметку к строке {{line}}",
+      "deleteNoteLabel": "Удалить заметку к строке {{line}}",
+      "diffLineLabel": "Сравнение {{title}}, строка {{line}}",
+      "lineNumber": "Строка {{line}}",
+      "notePlaceholder": "Добавить заметку по проверке",
+      "saveNote": "Сохранить заметку"
+    },
+    "diffReviewLoaders": {
+      "committedChangesFailed": "Не удалось загрузить изменения в коммитах",
+      "committedChangesUnavailable": "Изменения в коммитах недоступны",
+      "committedDiffUnavailable": "Сравнение изменений в коммитах недоступно",
+      "diffLoadFailed": "Не удалось загрузить сравнение",
+      "reviewNotesLoadFailed": "Не удалось загрузить заметки к проверке",
+      "commitLoadFailed": "Не удалось загрузить этот коммит",
+      "commitDiffUnavailable": "Diff коммита недоступен",
+      "needsNewerOrca": "Для проверки нужна более новая версия."
+    },
+    "diffReviewQueue": {
+      "committedOnBranch": "В коммитах ветки",
+      "staged": "В индексе",
+      "unstaged": "Не в индексе",
+      "inCommit": "В этом коммите"
+    },
+    "diffReviewScreenModel": {
+      "branch": "Ветка",
+      "staged": "В индексе",
+      "unstaged": "Не в индексе",
+      "commitFiles_one": "{{count}} файл",
+      "commitFiles_other": "{{count}} файла",
+      "commitFiles_few": "{{count}} файла",
+      "commitFiles_many": "{{count}} файлов",
+      "uncommittedFiles_one": "{{count}} без коммита",
+      "uncommittedFiles_other": "{{count}} без коммита",
+      "uncommittedFiles_few": "{{count}} без коммита",
+      "uncommittedFiles_many": "{{count}} без коммита",
+      "viewedOfCount": "Просмотрено {{viewedCount}} из {{count}}"
+    },
+    "fileReader": {
+      "copyReviewNotes": "Копировать заметки по проверке",
+      "imageLabel": "Изображение {{title}}",
+      "noReviewNotes": "Нет заметок по проверке",
+      "previewLabel": "Предпросмотр {{title}}",
+      "reviewNotes_few": "{{count}} заметки по проверке",
+      "reviewNotes_many": "{{count}} заметок по проверке",
+      "reviewNotes_one": "{{count}} заметка по проверке",
+      "reviewNotes_other": "{{count}} заметки по проверке",
+      "send": "Отправить",
+      "sendReviewNotes": "Отправить ИИ заметки по проверке",
+      "loading": "Загрузка файла…"
+    },
+    "floatingWorkspace": {
+      "title": "Плавающее рабочее пространство"
+    },
+    "githubPrMutations": {
+      "reviewThreadUpdateFailed": "Не удалось обновить обсуждение в пул-реквесте.",
+      "titleUpdateFailed": "Не удалось обновить заголовок.",
+      "fileViewedFailed": "Не удалось обновить состояние просмотра."
+    },
+    "githubPrRpc": {
+      "requestFailed": "Ошибка запроса: {{method}}"
+    },
+    "header": {
+      "backToWorktrees": "Вернуться к рабочим деревьям",
+      "moreActions": "Другие действия с сессией",
+      "reconnectToDesktop": "Переподключиться к компьютеру",
+      "showSidebar": "Показать боковую панель",
+      "terminalTitle": "Терминал",
+      "terminalLayout": "Расположение терминалов",
+      "sourceControl": "Управление исходным кодом",
+      "quickCommands": "Быстрые команды",
+      "items": "Элементы",
+      "itemsNeedYou": "Элементы, вас ждут: {{count}}"
+    },
+    "headerMoreActionsSheet": {
+      "agentHistory": "История агентов",
+      "agentHistoryHint": "Просмотр и возобновление сессий агентов",
+      "checks": "Проверки"
+    },
+    "markdownReader": {
+      "changedOnDesktop": "Изменён на компьютере",
+      "copyLoaded": "Скопировать загруженное",
+      "discard": "Отменить изменения",
+      "previewTruncated": "Показана часть файла.",
+      "readOnly": "Только чтение",
+      "loading": "Загрузка документа…"
+    },
+    "nativeChatAttachActions": {
+      "commands": "Команды",
+      "plan": "Сначала план",
+      "goal": "Задать цель",
+      "files": "Файлы",
+      "photos": "Фото",
+      "skills": "Навыки",
+      "workspaceFile": "Файл рабочего пространства"
+    },
+    "nativeChatCliFork": {
+      "continueInTerminal": "Продолжить в терминале"
+    },
+    "nativeChatFloatingControls": {
+      "scrollToLatest": "Прокрутить к последним сообщениям"
+    },
+    "nativeChatFullContent": {
+      "loadMessageFailed": "Загрузить сообщение повторно",
+      "loadOutputFailed": "Загрузить вывод повторно",
+      "partialMessage": "Показана часть сообщения.",
+      "partialOutput": "Показано {{shown}} из {{total}}.",
+      "showFullMessage": "Показать сообщение целиком",
+      "showFullOutput": "Показать весь вывод"
+    },
+    "nativeChatRenderData": {
+      "defaultAgentLabel": "агент",
+      "emptyTitle": "Начните чат ({{agent}})",
+      "errorTitle": "Не удалось загрузить разговор",
+      "errorMessage": "Не удалось прочитать разговор. Просмотр в терминале по-прежнему работает.",
+      "notFoundTitle": "Пока не удаётся найти этот разговор",
+      "notFoundMessage": "Отправьте сообщение, чтобы начать разговор."
+    },
+    "nativeChatToggleAction": {
+      "switchToChatView": "Переключиться на чат",
+      "switchToTerminalView": "Переключиться на терминал"
+    },
+    "newTabAgentHostLaunch": {
+      "notesNotSent": "Агент запущен, но заметки не отправлены.",
+      "notesSent": "Заметки отправлены",
+      "notesUnconfirmed": "Агент запущен, но подтвердить отправку заметок не удалось.",
+      "promptUnconfirmed": "Агент запущен, но подтвердить отправку запроса не удалось."
+    },
+    "prActionsEngine": {
+      "mergeFailed": "Не удалось слить пул-реквест.",
+      "refreshFailed": "Не удалось обновить запрос на слияние.",
+      "refreshFailedMr": "Не удалось обновить запрос на слияние."
+    },
+    "prAiTriageLaunch": {
+      "agentStarted": "Агент запущен",
+      "agentStartedIn": "Агент запущен в «{{label}}»",
+      "emptyPrompt": "Сохранённый запрос для этого действия пуст. Измените настройки ИИ для управления версиями на компьютере.",
+      "loadFailed": "Не удалось загрузить список доступных агентов.",
+      "promptNotSent": "Агент запущен, но запрос не отправлен."
+    },
+    "prSidebarState": {
+      "loadFailed": "Не удалось загрузить пул-реквест"
+    },
+    "queuedCardText": {
+      "showLessHint": "Сворачивает сообщение",
+      "showMoreHint": "Показывает сообщение целиком"
+    },
+    "queuedMessageCardRow": {
+      "images_few": "{{count}} изображения",
+      "images_many": "{{count}} изображений",
+      "images_one": "{{count}} изображение",
+      "images_other": "{{count}} изображения",
+      "moreActions": "Другие действия",
+      "you": "Вы",
+      "sendAgainHint": "Отправить это сообщение ещё раз",
+      "steerHint": "Отправить сообщение, не прерывая работу модели",
+      "interrupt": "Прервать и отправить",
+      "interruptHint": "Остановить текущий ход агента и отправить это сообщение сейчас",
+      "sendNow": "Отправить сейчас",
+      "switchesTo": "Переключит чат на агента {{agent}}"
+    },
+    "queuedMessageComposer": {
+      "commandsNotAllowed": "Команды нельзя сохранять в сообщении в очереди.",
+      "editing": "Редактирование сообщения"
+    },
+    "quickCommandEditorForm": {
+      "action": "Действие",
+      "advanced": "Дополнительно",
+      "agent": "Агент",
+      "agentPrompt": "Запрос агенту",
+      "appendEnter": "Добавить Enter",
+      "appendEnterDescription": "Отправлять сразу вместо простой вставки текста.",
+      "chooseAgent": "Выбрать агента",
+      "commandText": "Текст команды",
+      "globalScope": "Для всех проектов",
+      "label": "Название",
+      "labelPlaceholder": "Запустить сервер разработки",
+      "projectScope": "Проект",
+      "prompt": "Запрос",
+      "promptHint": "Поддерживаются навыки, пути к файлам и встроенные команды.",
+      "promptPlaceholder": "Попросить агента исследовать это рабочее пространство",
+      "promptSizeCharacters": "{{used}} / {{max}} символов",
+      "promptSizeKilobytes": "{{used}} КБ / {{max}} КБ",
+      "promptTooLong": "Текст слишком длинный для сохранения.",
+      "terminalCommand": "Команда терминала",
+      "longerPromptsNeedNewerOrca": "Слишком длинно для этого компьютера. Для более длинных промптов нужна новая версия."
+    },
+    "quickCommandLaunch": {
+      "defaultLabel": "Быстрая команда",
+      "editBeforeRunning": "Измените эту быструю команду перед выполнением",
+      "runFailed": "Не удалось выполнить «{{label}}»",
+      "inserted": "Вставлено: {{label}}"
+    },
+    "quickCommandRow": {
+      "copyCommand": "Скопировать «{{label}}»",
+      "copyFailed": "Не удалось скопировать",
+      "deleteCommand": "Удалить «{{label}}»",
+      "editCommand": "Изменить «{{label}}»",
+      "nothingToCopy": "Копировать нечего",
+      "runCommand": "Запустить «{{label}}»"
+    },
+    "quickCommandsList": {
+      "emptyState": "Быстрых команд пока нет.",
+      "globalGroup": "Для всех проектов",
+      "newCommand": "Создать быструю команду",
+      "noMatches": "Подходящих быстрых команд нет.",
+      "projectGroup": "Этот проект",
+      "searchPlaceholder": "Поиск быстрых команд…"
+    },
+    "quickCommandsSheet": {
+      "addTitle": "Добавить быструю команду",
+      "chooseAgentTitle": "Выбрать агента",
+      "deleteConfirmMessage": "Эта быстрая команда будет удалена из сохранённого списка.",
+      "editTitle": "Изменить быструю команду",
+      "title": "Быстрые команды",
+      "untitled": "Без названия",
+      "add": "Добавить"
+    },
+    "routeHelpers": {
+      "connected": "Подключён",
+      "connecting": "Подключение",
+      "disconnected": "Отключён",
+      "pairingInvalid": "Сопряжение недействительно",
+      "reconnecting": "Повторное подключение",
+      "securing": "Защита соединения"
+    },
+    "routeScreen": {
+      "openingWorkspace": "Открытие рабочего пространства"
+    },
+    "sheets": {
+      "browser": "Браузер",
+      "chat": "Чат",
+      "copyNotes": "Копировать заметки",
+      "copyNotesFailed": "Не удалось скопировать заметки",
+      "copyPath": "Копировать путь",
+      "discard": "Отменить изменения",
+      "discardChanges": "Отменить изменения",
+      "discardMessage": "Заменить черновик на телефоне последней версией файла с компьютера?",
+      "markdownNote": "Заметка Markdown",
+      "newTab": "Новая вкладка",
+      "notesCopied": "Заметки скопированы",
+      "notesHint": "Выберите сессию агента для текущих заметок.",
+      "removeShortcutMessage": "Удалить это пользовательское сочетание клавиш?",
+      "renameTerminal": "Переименовать терминал",
+      "sendReviewNotes": "Отправить заметки по проверке",
+      "shortcut": "Сочетание клавиш",
+      "terminal": "Терминал",
+      "terminalWithShell": "Терминал: {{shell}}",
+      "shellPowerShell": "PowerShell",
+      "shellCmd": "Командная строка CMD",
+      "shellGitBash": "Git Bash",
+      "shellWsl": "WSL",
+      "terminalName": "Название терминала",
+      "allowAutoClose": "Разрешить автоматическое закрытие",
+      "agents": "Агенты",
+      "renameTerminalFailed": "Не удалось переименовать терминал. {{reason}}",
+      "renameChat": "Переименовать чат",
+      "chatName": "Название чата",
+      "renameChatFailed": "Не удалось переименовать чат. {{reason}}",
+      "cli": "CLI",
+      "cliOnly": "Только CLI",
+      "saveChangesTo": "Сохранить изменения в заметке «{{name}}»?",
+      "saveChangesToNotes": "Сохранить изменения в заметках ({{count}})?",
+      "editsOnPhone": "Ваши правки есть только на этом телефоне.",
+      "saveAll": "Сохранить все",
+      "dontSave": "Не сохранять",
+      "more": "Ещё",
+      "linkCopied": "Ссылка скопирована",
+      "copyLinkFailed": "Не удалось скопировать ссылку"
+    },
+    "sourceControlLaunchAgent": {
+      "noEnabledAgent": "На сервере этого рабочего пространства не найдено включённых ИИ-агентов.",
+      "savedAgentUnavailable": "Агент, выбранный для этого действия, недоступен на сервере этого рабочего пространства."
+    },
+    "structuredComposerCommand": {
+      "operationUnconfirmed": "Не удалось подтвердить выполнение команды чата.",
+      "removeAttachments": "Уберите вложения перед выполнением команды сессии чата."
+    },
+    "structuredSendDelivery": {
+      "messageNotSent": "Сообщение не отправлено"
+    },
+    "tabStrip": {
+      "checkingCapabilities": "Проверяем возможности Orca на компьютере — повторите попытку чуть позже"
+    },
+    "terminalActionSheetActions": {
+      "clearTerminal": "Очистить терминал",
+      "rename": "Переименовать",
+      "switchToDesktop": "Включить режим компьютера",
+      "switchToPhone": "Включить режим телефона"
+    },
+    "terminalLiveInputStatus": {
+      "listening": "Прослушивание",
+      "preparingMic": "Подготовка микрофона",
+      "uploading": "Загрузка…",
+      "processing": "Обработка",
+      "releaseMicHint": "Отпустите кнопку микрофона, чтобы остановить запись",
+      "startingMic": "Включение микрофона"
+    },
+    "terminalRecords": {
+      "defaultTitle": "Терминал"
+    },
+    "terminalTabAgent": {
+      "browser": "Браузер",
+      "chat": "Чат",
+      "file": "Файл",
+      "markdown": "Markdown",
+      "newBrowser": "Новый браузер",
+      "terminal": "Терминал"
+    },
+    "terminalViewportResubscribe": {
+      "fitFailed": "Не удалось подогнать терминал под размер экрана"
+    },
+    "useAccessorySelection": {
+      "copyFailed": "Не удалось скопировать",
+      "selectionCleared": "Выделение снято (текст вышел за пределы буфера)"
+    },
+    "useAttachmentInputLeaseGate": {
+      "reconnecting": "Не удалось прикрепить (повторное подключение)"
+    },
+    "useCloseActions": {
+      "closeFailed": "Не удалось закрыть вкладку. Попробуйте ещё раз.",
+      "closeFailedDesktopNotReady": "Не удалось закрыть вкладку. Orca на компьютере ещё загружается. Попробуйте ещё раз через минуту.",
+      "chatNameEmpty": "Название чата не может быть пустым",
+      "chatRenameChangedElsewhere": "Чат был переименован на другом устройстве.",
+      "chatRenameNotConfirmed": "Попробуйте снова."
+    },
+    "useContentCreateActions": {
+      "browserCommandFailed": "Не удалось выполнить команду браузера",
+      "browserCreateFailed": "Не удалось создать вкладку браузера",
+      "browserUnavailable": "Страница браузера пока недоступна.",
+      "invalidUrl": "Введите корректный URL",
+      "noteCreateFailed": "Не удалось создать заметку Markdown",
+      "untitledNoteCreateFailed": "Не удалось создать заметку Markdown без названия",
+      "browserStreamingUnavailable": "Этот сервер не может транслировать вкладки браузера"
+    },
+    "useDiffComments": {
+      "copyNotesFailed": "Не удалось скопировать заметки",
+      "deleteNoteFailed": "Не удалось удалить заметку",
+      "noteAdded": "Заметка добавлена",
+      "notesCopied": "Заметки скопированы",
+      "saveNoteFailed": "Не удалось сохранить заметку",
+      "saveNotesFailed": "Не удалось сохранить заметки по проверке"
+    },
+    "useDiffReviewCommentActions": {
+      "saveFailed": "Не удалось сохранить проверку",
+      "saveStateFailed": "Не удалось сохранить состояние проверки"
+    },
+    "useDiffReviewController": {
+      "loadFailed": "Не удалось загрузить проверку",
+      "missingWorktree": "Не указано рабочее дерево",
+      "commitMissing": "Обновите приложение Orca, чтобы открывать здесь файлы коммитов."
+    },
+    "useDiffReviewDiffLoading": {
+      "loadFailed": "Не удалось загрузить изменения"
+    },
+    "useDiffReviewGitActions": {
+      "actionFailed": "Не удалось выполнить действие управления версиями"
+    },
+    "useDiffReviewInteractions": {
+      "openFailed": "Не удалось открыть в сессии"
+    },
+    "useDiffReviewSendActions": {
+      "sending": "Отправка…",
+      "copyFailed": "Не удалось скопировать заметки к проверке",
+      "inputLocked": "Ввод в терминале заблокирован",
+      "loadSessionsFailed": "Не удалось загрузить сессии агентов",
+      "notesCopied": "Заметки к проверке скопированы",
+      "notesSent": "Заметки к проверке отправлены",
+      "notesSentWithWarning": "Заметки к проверке отправлены. {{warning}}",
+      "promptNotSent": "Агент запущен, но заметки не отправлены. Нажмите «Скопировать заметки», чтобы вставить их.",
+      "sendFailed": "Не удалось отправить заметки",
+      "startingAgent": "Запуск агента…"
+    },
+    "useImageAttachment": {
+      "attachFailed": "Не удалось прикрепить изображение",
+      "disconnected": "Не удалось прикрепить (нет подключения)",
+      "imageTooLarge": "Изображение слишком большое для прикрепления",
+      "permissionDenied": "Нет доступа к фото"
+    },
+    "useMarkdownActions": {
+      "copyFailed": "Не удалось скопировать",
+      "markdownTitle": "Markdown",
+      "pathCopied": "Путь скопирован",
+      "saveFailed": "Не удалось сохранить",
+      "saveNoteFailed": "Не удалось сохранить заметку «{{name}}»",
+      "saveNotesFailed": "Не удалось сохранить заметки: {{count}}",
+      "saved": "Сохранено"
+    },
+    "useNativeChatDictation": {
+      "insertFailed": "Не удалось вставить текст диктовки",
+      "insertFailedCopied": "Не удалось вставить текст диктовки — он скопирован в буфер обмена",
+      "inserted": "Текст диктовки вставлен",
+      "stoppedAtCloudLimit": "Диктовка остановлена: достигнут 10-минутный облачный лимит.",
+      "stoppedAfterSilenceSeconds": "Остановлено после {{seconds}} с тишины"
+    },
+    "useNativeChatStop": {
+      "stopNotSent": "Команда остановки не отправлена",
+      "stopUnconfirmed": "Остановка не подтверждена — проверьте чат перед повторной попыткой",
+      "terminalNotReady": "Команда остановки не отправлена (терминал не готов)"
+    },
+    "usePanelRouteActions": {
+      "checkHostHint": "Проверьте подключение к серверу",
+      "copyNotesHint": "Вместо этого скопируйте заметки",
+      "detectingAgents": "Поиск агентов",
+      "newSessionHint": "Новая сессия агента",
+      "noEnabledAgents": "Нет включённых агентов",
+      "otherServerAgents": "Агенты на другом сервере",
+      "pairServerHint": "Подключите этот сервер напрямую",
+      "presetsUnavailable": "Предустановки агентов недоступны"
+    },
+    "usePrAiTriage": {
+      "launchFailed": "Не удалось запустить агента"
+    },
+    "usePrCommentActions": {
+      "actionFailed": "Не удалось выполнить действие с комментарием"
+    },
+    "usePrTitleAction": {
+      "disconnected": "Нет подключения к компьютеру."
+    },
+    "useQuickCommands": {
+      "loadFailed": "Не удалось загрузить быстрые команды",
+      "saveFailed": "Не удалось сохранить быструю команду"
+    },
+    "useSessionTerminalSendActions": {
+      "inputTooLarge": "Слишком большой объём ввода (макс. 256 КиБ)",
+      "liveInputInterrupted": "Ввод в реальном времени прерван. Поле очищено; проверьте терминал, прежде чем продолжить."
+    },
+    "useStartup": {
+      "wakeAgents": "Откройте Orca на сервере, чтобы разбудить спящих агентов."
+    },
+    "useTerminalCreateActions": {
+      "createFailed": "Не удалось создать терминал",
+      "forkBusy": "Открывается другой терминал. Подождите и повторите попытку открыть чат {{agentName}}.",
+      "inputLocked": "Ввод в терминале заблокирован другим клиентом.",
+      "notesSent": "Заметки отправлены",
+      "sendNotesError": "Не удалось отправить заметки",
+      "sendNotesFailed": "Не удалось отправить заметки",
+      "terminalTitle": "Терминал",
+      "forkUnavailableConnected": "Откройте чат {{agentName}} на подключённом хосте и попробуйте снова."
+    },
+    "useTerminalInput": {
+      "clearFailed": "Не удалось очистить терминал",
+      "cleared": "Терминал очищен"
+    },
+    "useTerminalPaste": {
+      "clipboardReadFailed": "Не удалось прочитать буфер обмена",
+      "disconnected": "Не удалось вставить (нет подключения)",
+      "imageTooLarge": "Изображение слишком большое для вставки",
+      "pasteFailed": "Не удалось вставить",
+      "pasteTooLarge": "Вставляемый текст слишком большой.",
+      "terminalChanged": "Вставка отменена (выбран другой терминал)"
+    },
+    "worktreeLabel": {
+      "fallback": "Рабочее дерево"
+    },
+    "writeNotice": {
+      "agentRefused": "Агент отклонил запрос.",
+      "agentStarting": "Агент ещё запускается.",
+      "agentStillWorking": "Агент ещё работает.",
+      "answerFirst": "Сначала ответьте на вопрос или запрос разрешения.",
+      "attachmentExpired": "Срок хранения вложения истёк.",
+      "backgroundTasksRunning": "Фоновые задачи ещё выполняются.",
+      "cancelNotSaved": "Не удалось отменить вопрос или запрос разрешения.",
+      "cannotRunHere": "Здесь Orca не может запустить этого агента в чате.",
+      "capacity": "Orca на компьютере с этим чатом достигла лимита запросов. Обновите Orca на нём и повторите попытку.",
+      "chatNotFound": "Orca не может найти этот чат.",
+      "chatSavedByNewerOrca": "Этот чат сохранён более новой версией Orca.",
+      "clearAfterAnswer": "Ответьте на вопрос или запрос разрешения агента, затем выполните /clear.",
+      "clearAfterRetry": "Повторно отправьте предыдущее сообщение, затем выполните /clear.",
+      "clearAfterSending": "Предыдущее сообщение ещё отправляется. После его отправки выполните /clear.",
+      "clearUnfinished": "Последняя команда /clear не завершилась.",
+      "commandRunning": "Команда /compact или /clear ещё выполняется.",
+      "compactAfterAnswer": "Ответьте на вопрос или запрос разрешения агента, затем выполните /compact.",
+      "compactAfterRetry": "Повторно отправьте предыдущее сообщение, затем выполните /compact.",
+      "compactAfterSending": "Предыдущее сообщение ещё отправляется. После его отправки выполните /compact.",
+      "continuationSuperseded": "В чате уже есть новые сообщения. Прежде чем продолжить, проверьте последние сообщения.",
+      "conversationCleared": "Этот разговор очищен.",
+      "goalsUnsupported": "Этот агент не поддерживает цели.",
+      "goalsDisabled": "Цели отключены в конфигурации этого агента, поэтому цель не изменена.",
+      "historyUnavailable": "Сейчас Orca не удалось открыть историю чата.",
+      "diskFull": "Диск на компьютере, где работает этот чат, заполнен.",
+      "freeDiskSpace": "Освободите место на этом диске и повторите попытку.",
+      "savedInOtherFolder": "Этот разговор сохранён в другой папке.",
+      "historyUnreadable": "Orca не удалось прочитать сохранённую историю чата.",
+      "historyUnusable": "Не удалось загрузить этот чат.",
+      "hostReconciling": "После перезапуска Orca ещё проверяет состояние этого чата.",
+      "messageNotSaved": "Не удалось сохранить сообщение.",
+      "messageTooLarge": "Превышен лимит 256 КБ на одно сообщение.",
+      "messagesUnsettled": "Ранее отправленное сообщение ещё не подтверждено.",
+      "notAvailable": "В этом чате действие недоступно.",
+      "notDoneAnswer": "Ваш ответ не отправлен.",
+      "notDoneCommand": "Команда не выполнена.",
+      "notDoneGoalChangeIncomplete": "Не удалось завершить изменение цели. Проверьте чат.",
+      "notDoneOption": "Настройка не изменена.",
+      "notDoneQueuedEdit": "Ваши правки не сохранены.",
+      "notDoneReadHistory": "Не удалось загрузить историю этого чата.",
+      "notDoneSend": "Ваше сообщение не отправлено.",
+      "notDoneStop": "Агент не остановлен.",
+      "notDoneStopTask": "Фоновая задача не остановлена.",
+      "notDoneStopTasks": "Фоновые задачи не остановлены.",
+      "openCurrentConversation": "Откройте текущий разговор, чтобы продолжить.",
+      "optionRejected": "Агент не принял эту настройку.",
+      "outcomeUnknown": "Orca не удалось подтвердить результат. Проверьте чат.",
+      "ownerUnproven": "Предыдущий агент этого чата может всё ещё работать.",
+      "pendingWork": "Дождитесь завершения текущей работы и отправки сообщений перед выполнением этой команды.",
+      "promptPending": "Агент ждёт ответа на вопрос или запрос разрешения.",
+      "questionChanged": "На этот вопрос уже ответили либо он изменился.",
+      "queueTooLarge": "В очереди слишком много текста.",
+      "quitTerminalAgent": "Завершите работу этого агента, чтобы продолжить чат здесь.",
+      "reattachFile": "Удалите его и прикрепите снова.",
+      "reattachFiles": "Удалите их и прикрепите снова.",
+      "recordFailed": "Orca не удалось сохранить это в истории чата.",
+      "recordUnreadable": "Orca не удалось прочитать сохранённое состояние этого чата.",
+      "reopenChat": "Откройте чат заново для повторной проверки.",
+      "restartFailed": "Не удалось перезапустить агента.",
+      "runClearWhenDone": "После завершения выполните /clear.",
+      "runCompactWhenDone": "После завершения выполните /compact.",
+      "savedByNewerOrca": "Чаты сохранены более новой версией Orca.",
+      "sendOutcomeLost": "Orca не удалось подтвердить доставку сообщения агенту. Проверьте чат и при необходимости отправьте его снова.",
+      "settleEarlierMessage": "Дождитесь доставки предыдущего сообщения или повторите его отправку.",
+      "shortenMessage": "Сократите или разделите сообщение и отправьте снова.",
+      "shrinkQueue": "Удалите сообщение из очереди или дождитесь его отправки и повторите попытку.",
+      "startNewChat": "Создайте новый чат, чтобы продолжить.",
+      "terminalAgentHoldsChat": "Этот чат всё ещё открыт агентом в терминале.",
+      "tryAgain": "Повторите попытку.",
+      "requestLimit": "Orca достигла лимита запросов.",
+      "tryAgainComposerSend": "Отправьте его снова.",
+      "turnActive": "Агент ещё отвечает.",
+      "unreachable": "Orca не удалось связаться с агентом.",
+      "unsupported": "На компьютере с этим чатом нужна более новая версия Orca. Обновите Orca на нём и повторите попытку.",
+      "updateOrcaToKeepUsing": "Обновите Orca, чтобы продолжить работу с ними.",
+      "updateOrcaToOpenChat": "Обновите Orca, чтобы открыть его.",
+      "waitForBackgroundTasks": "Дождитесь завершения фоновых задач.",
+      "waitForCommand": "Дождитесь завершения /compact или /clear.",
+      "waitForStart": "Дождитесь запуска агента.",
+      "waitForTurn": "Дождитесь ответа агента или остановите его.",
+      "waitMoment": "Подождите немного.",
+      "mailOwnerUnconfirmed": "Orca не смогла подтвердить, что это сообщение по-прежнему предназначено для этого чата.",
+      "pickDropsApprovals": "Выбранный агент не может запрашивать разрешение перед действием, а в этом чате оно требуется. В чате останется прежний агент.",
+      "pickUnavailable": "Выбранный агент недоступен на компьютере, где запущен этот чат, поэтому в чате остаётся прежний агент. Установите выбранного агента на этом компьютере или выберите другого."
+    },
+    "workerAutoClose": {
+      "keepOpen": "Оставить открытым",
+      "running": "Закроется через 2 мин после завершения",
+      "finished": "Закроется через {{countdown}}"
+    },
+    "terminalLayoutSheet": {
+      "title": "Расположение терминалов",
+      "oneTerminal": "Один терминал",
+      "auto": "Авто",
+      "sideBySide": "Рядом",
+      "stacked": "Друг над другом",
+      "needsSecondTerminal": "Сначала откройте второй терминал"
+    },
+    "terminalSplitLayout": {
+      "saveFailedTitle": "Не удалось сохранить расположение",
+      "saveFailedMessage": "Пока применяется это расположение. Выберите его ещё раз, чтобы повторить сохранение."
+    },
+    "terminalMoreKeys": {
+      "sendKey": "Отправить {{label}}",
+      "paste": "Вставить",
+      "photo": "Фото",
+      "file": "Файл",
+      "desktopWidth": "Ширина компьютера",
+      "phoneWidth": "Ширина телефона",
+      "keys": "Клавиши",
+      "yourKeys": "Ваши клавиши",
+      "deleteKeyHint": "Удерживайте, чтобы удалить эту клавишу",
+      "addCustomKey": "Добавить свою клавишу",
+      "title": "Дополнительные клавиши",
+      "interrupt": "Прервать",
+      "endOfInput": "Конец ввода",
+      "clearScreen": "Очистить экран",
+      "suspend": "Приостановить",
+      "searchHistory": "Поиск по истории",
+      "lineStart": "Начало строки",
+      "lineEnd": "Конец строки",
+      "deleteWord": "Удалить слово",
+      "deleteLine": "Удалить до начала строки",
+      "shortcuts": "Сочетания клавиш",
+      "add": "Добавить"
+    },
+    "terminalPaneView": {
+      "focusedPane": "{{title}}, в фокусе",
+      "terminal": "Терминал",
+      "tapToFocusPane": "{{title}}, нажмите для фокусировки"
+    },
+    "structuredOpen": {
+      "worktreeDeleted": "Рабочее дерево удалено.",
+      "projectRemoved": "Проект удалён из Orca.",
+      "folderWorkspaceRemoved": "Рабочее пространство папки удалено.",
+      "goneGeneric": "Чата агента больше нет на этом сервере, поэтому открыть его здесь заново нельзя.",
+      "unknownGeneric": "Чат агента не найден на этом сервере. Подключитесь к его компьютеру и повторите попытку.",
+      "unsupportedGeneric": "Чат агента нельзя открыть заново, пока Orca не будет обновлена.",
+      "unreachableGeneric": "Чат агента пока недоступен. Повторите через минуту.",
+      "gone": "Чата агента {{agent}} больше нет на этом сервере, поэтому открыть его здесь заново нельзя.",
+      "unknown": "Чат агента {{agent}} не найден на этом сервере. Подключитесь к его компьютеру и повторите попытку.",
+      "unsupported": "Чат агента {{agent}} нельзя открыть заново, пока Orca не будет обновлена.",
+      "unreachable": "Чат агента {{agent}} пока недоступен. Повторите через минуту.",
+      "paneUnavailable": "Панели агента больше нет."
+    },
+    "nativeChatView": {
+      "linkedMessageMissing": "Не удалось найти это сообщение.",
+      "loading": "Загрузка разговора…"
+    },
+    "tabsSheet": {
+      "needsYou": "Требуют вашего внимания",
+      "working": "В работе",
+      "everythingElse": "Всё остальное",
+      "closeTab": "Закрыть {{title}}",
+      "panes_one": "{{count}} панель",
+      "panes_few": "{{count}} панели",
+      "panes_many": "{{count}} панелей",
+      "panes_other": "{{count}} панели",
+      "stopTitle": "Остановить и закрыть?",
+      "stopWaiting": "{{title}} ждёт вас. При закрытии вкладки работа остановится.",
+      "stopWorking": "{{title}} ещё работает. При закрытии вкладки работа остановится.",
+      "stopConfirm": "Остановить и закрыть",
+      "olderCount": "Более старых: {{count}}",
+      "closeFinished_few": "Закрыть {{count}} завершённые вкладки",
+      "closeFinished_many": "Закрыть {{count}} завершённых вкладок",
+      "closeFinished_one": "Закрыть {{count}} завершённую вкладку",
+      "closeFinished_other": "Закрыть {{count}} завершённой вкладки",
+      "closeFinishedTitle_few": "Закрыть {{count}} завершённые вкладки?",
+      "closeFinishedTitle_many": "Закрыть {{count}} завершённых вкладок?",
+      "closeFinishedTitle_one": "Закрыть {{count}} завершённую вкладку?",
+      "closeFinishedTitle_other": "Закрыть {{count}} завершённой вкладки?"
+    },
+    "tabRows": {
+      "asks": "Спрашивает",
+      "allowTool": "Разрешить {{tool}}?"
+    },
+    "browserProfile": {
+      "default": "По умолчанию",
+      "title": "Профиль",
+      "workspaceDefault": "По умолчанию для рабочего пространства"
+    },
+    "tabBar": {
+      "oneTab": "1 вкладка",
+      "tabCount": "Вкладок: {{count}}",
+      "actionsHint": "Показывает действия для этой вкладки",
+      "hint": "Показывает все вкладки",
+      "needYou_few": "{{count}} ждут вас",
+      "needYou_many": "{{count}} ждут вас",
+      "needYou_one": "{{count}} ждёт вас",
+      "needYou_other": "{{count}} ждут вас"
+    },
+    "contentState": {
+      "connectingTo": "Подключение к {{host}}…",
+      "connecting": "Подключение…",
+      "tabsStalled": "Вкладки загружаются дольше обычного",
+      "tabsAsOf": "Вкладки на {{time}}"
+    },
+    "presentation": {
+      "loadingTabs": "Загрузка вкладок",
+      "tapToRetry": "{{status}} — нажмите, чтобы повторить"
+    },
+    "documentReaders": {
+      "markdownFailed": "Не удалось загрузить markdown",
+      "diffFailed": "Не удалось загрузить предпросмотр diff",
+      "fileFailed": "Не удалось загрузить предпросмотр файла",
+      "outsideWorkspace": "Этот файл находится за пределами рабочего пространства. Откройте его на компьютере, чтобы просмотреть."
+    },
+    "linkActionSheet": {
+      "openInOrca": "Открыть в браузере Orca",
+      "openInBrowser": "Открыть в системном браузере",
+      "copyLink": "Скопировать ссылку"
+    },
+    "usePrTextAction": {
+      "updateFailed": "Не удалось обновить пул-реквест."
+    },
+    "smartKeys": {
+      "always": "Всегда",
+      "answer": "Ответ",
+      "background": "В фон",
+      "cancel": "Отмена",
+      "confirm": "Подтвердить",
+      "edit": "Изменить",
+      "history": "История",
+      "keyLabel": "{{word}}, отправляет {{combo}}",
+      "mode": "Режим",
+      "no": "Нет",
+      "queue": "В очередь",
+      "reject": "Отклонить",
+      "rewind": "Откатить",
+      "sendNow": "Отправить сейчас",
+      "skip": "Пропустить",
+      "stop": "Стоп",
+      "yes": "Да"
+    },
+    "orcaCommands": {
+      "desktopOnly": "Доступно в приложении на компьютере"
+    },
+    "terminalInputActions": {
+      "attach": "Прикрепить фото или файл"
+    },
+    "sidebar": {
+      "backTo": "Назад: {{title}}",
+      "needsYou": "Ждёт вас",
+      "files": "Файлы",
+      "otherWorkspaces": "Другие рабочие пространства"
+    },
+    "tabMenu": {
+      "closeTab": "Закрыть вкладку"
+    },
+    "terminalChatContinuation": {
+      "busy": "Открывается другой чат или терминал. Подождите и повторите попытку.",
+      "continueInChat": "Продолжить в чате",
+      "failed": "Не удалось продолжить в чате. {{detail}}",
+      "failedAfterClose": "Не удалось продолжить в чате. {{detail}} Разговор находится в истории агентов.",
+      "otherJob": "В этом терминале работает {{process}}. Завершите его, затем продолжите в чате.",
+      "terminalChanged": "Терминал изменился, пока Orca его проверяла. Повторите попытку.",
+      "tryAgain": "Повторите попытку.",
+      "unavailable": "Чаты {{agent}} недоступны на этом компьютере.",
+      "uncheckable": "Orca не удалось проверить, что запущено в этом терминале. Повторите попытку.",
+      "unconfirmed": "Orca не удалось подтвердить, что чат открылся. Проверьте вкладки, прежде чем пробовать снова."
+    },
+    "textSizeSheet": {
+      "chatTitle": "Текст чата",
+      "size": "Размер",
+      "moreChat": "Другие настройки текста"
+    },
+    "terminalToolbar": {
+      "directionPad": "Крестовина",
+      "moveDirectionPad": "Переместить крестовину",
+      "unlockDirectionPad": "Разблокировать положение крестовины",
+      "lockDirectionPad": "Закрепить положение крестовины",
+      "shortcuts": "Сочетания клавиш",
+      "history": "История",
+      "modifierHint": "Двойное нажатие — закрепить. Долгое нажатие — сочетания клавиш.",
+      "showKeyboard": "Показать клавиатуру",
+      "interrupt": "Прервать",
+      "clearScreen": "Очистить экран",
+      "searchHistory": "Поиск по истории",
+      "endInput": "Завершить ввод",
+      "suspend": "Приостановить",
+      "deleteWord": "Удалить слово"
+    },
+    "terminalHistory": {
+      "title": "История",
+      "subtitle": "Нажмите на запись, чтобы сразу отправить её в терминал.",
+      "clear": "Очистить историю",
+      "emptyTitle": "Истории пока нет",
+      "emptyMessage": "Здесь появятся диктовки и отправленные сообщения чата.",
+      "dictation": "Диктовка",
+      "chat": "Чат",
+      "delete": "Удалить",
+      "deleteEntry": "Удалить запись",
+      "multilineConfirmTitle": "Отправить многострочную запись?",
+      "multilineConfirmMessage": "Этот терминал может воспринимать каждый перенос строки как Enter и выполнить строки как отдельные команды.",
+      "multilineTrailingBreak": "Заканчивается переносом строки, что может сработать как Enter.",
+      "multilineConfirmAction": "Всё равно отправить",
+      "unbracketedBlocked": "Не отправлено — проверьте многострочную запись перед отправкой"
+    },
+    "agentLaunch": {
+      "reservationTaken": "Не удалось запустить агента. Попробуйте снова.",
+      "startFailed": "Не удалось запустить агента.",
+      "tabClosed": "Вкладка агента была закрыта, поэтому агент остановлен.",
+      "unconfirmed": "Не удалось подтвердить запуск агента. Проверьте рабочее пространство перед повторной попыткой."
+    },
+    "chatForkFeedback": {
+      "anchorChanged": "Выберите вкладку и попробуйте снова.",
+      "desktopTabHidden": "Агент {{agentName}} открылся в CLI, но его вкладку на десктопе не удалось показать. Проверьте открытые вкладки на хосте перед повтором.",
+      "mayHaveOpened": "Агент {{agentName}}, возможно, уже открылся. Переподключитесь и проверьте открытые вкладки на хосте перед повтором.",
+      "openFailed": "Не удалось открыть {{agentName}} в новом CLI. Проверьте настройки чата и хоста, затем попробуйте снова.",
+      "openFailedWithGuidance": "Не удалось открыть {{agentName}} в новом CLI. {{guidance}}",
+      "reconnectCheckTabs": "Переподключитесь и проверьте открытые вкладки на хосте перед повтором.",
+      "runtimeIncompatible": "Откройте чат в нативном рабочем пространстве на его хосте и попробуйте снова.",
+      "runtimeRepairRequired": "Проверьте настройки «Среда выполнения проекта» на хосте и восстановите нативное выполнение Windows для этого чата, затем попробуйте снова.",
+      "sourceUnavailable": "Убедитесь, что у чата есть сохранённая беседа, проверьте команду и настройки агента на хосте, затем попробуйте снова."
+    }
+  },
   "accounts": {
     "screen": {
       "agentLogin": "Использовать учётную запись самого агента",
@@ -27,7 +1140,14 @@
       "pairingInvalidMessage": "Заново выполните сопряжение этого телефона с компьютером, чтобы увидеть его учётные записи.",
       "signedOut": "Вход не выполнен",
       "addAccount": "Добавить учётную запись",
-      "signIn": "Войти"
+      "signIn": "Войти",
+      "autoUseExpiringReset": "Автоматически использовать истекающий бесплатный сброс",
+      "autoUseExpiringResetDescription": "Использует бесплатный сброс в последние 30 минут срока действия, пока выбран этот аккаунт.",
+      "autoResetOfferChanged": "Бесплатный сброс больше недоступен.",
+      "autoResetUnconfirmed": "Результат последней автоматической попытки неизвестен.",
+      "autoResetChangeFailed": "Не удалось изменить настройку сброса",
+      "autoUseLowQuotaReset": "Использовать бесплатный сброс при остатке 1%",
+      "autoUseLowQuotaResetDescription": "Пока выбран этот аккаунт, использует бесплатный сброс при остатке 1% или меньше в сессионном или недельном лимите."
     },
     "claude": {
       "usageSignInLabel": "Войти снова",
@@ -557,7 +1677,12 @@
       "triedSearchWeb": "Попытка поиска в интернете",
       "task": "Задача",
       "scheduling": "Планирование",
-      "scheduled": "Запланировано"
+      "scheduled": "Запланировано",
+      "input": "Входные данные",
+      "output": "Результат",
+      "copyInput": "Копировать входные данные",
+      "showFullInput": "Показать входные данные целиком",
+      "inputUnavailable": "В этой переписке входные данные недоступны."
     },
     "nativeChatUserMessageFold": {
       "loadFailed": "Загрузить сообщение повторно",
@@ -734,6 +1859,8 @@
       "ultra": "Предельный",
       "xhigh": "Очень высокий",
       "xhighShort": "Очень выс.",
+      "defaultModel": "По умолчанию",
+      "futureOptionsRequireUpdate": "Обновите Orca на этом компьютере, чтобы выбирать параметры следующих сообщений.",
       "ultracode": "Ultracode",
       "permissionAppliesNextMessage": "{{saved}} применится к следующему сообщению; сейчас действует {{active}}",
       "permissionAppliesNextMessageCompact": "{{saved}} · следующее сообщение",
@@ -742,12 +1869,15 @@
       "signInForModels": "Войдите, чтобы увидеть доступные вам модели."
     },
     "sessionOptionPickers": {
+      "optionsSection": "Параметры",
       "dispatchUnconfirmed": "Отправлено агенту — получение не подтверждено",
       "modelFullAccessLabel": "Модель: {{value}}, полный доступ",
       "modelLabel": "Модель: {{value}}",
       "permissions": "Разрешения",
       "permissionsLabel": "Разрешения: {{value}}",
       "settingsLocked": "Настройки модели станут доступны после завершения текущего ответа.",
+      "futureMessages": "Настройки применятся к следующим сообщениям.",
+      "workingWithDescription": "Агент работает. {{description}}",
       "workingAnnouncement": "Агент работает. Настройки модели станут доступны после завершения текущего ответа.",
       "title": "Параметры чата",
       "applying": "Применяется…",
@@ -2754,7 +3884,11 @@
     },
     "filePreviewBody": {
       "emptyFile": "Пустой файл",
-      "imageLabel": "Изображение «{{title}}»"
+      "imageLabel": "Изображение «{{title}}»",
+      "preparingShare": "Подготовка файла к отправке…",
+      "shareFailed": "Не удалось отправить файл",
+      "shareBinaryFile": "Сохраните файл или отправьте его в другое приложение.",
+      "backToFile": "Вернуться к файлу"
     },
     "filePreviewEditableSource": {
       "editorLabel": "Редактор «{{title}}»"
@@ -2850,6 +3984,22 @@
     "mediaPreview": {
       "noPlayableMedia": "В этом файле нет воспроизводимого медиаконтента",
       "tooLarge": "Файлы размером больше {{max}} МБ нельзя просматривать на мобильном устройстве"
+    },
+    "documentSharing": {
+      "shareFile": "Поделиться / сохранить файл",
+      "artifact": "Поделиться как артефактом",
+      "publicNotice": "Документ будет доступен всем, у кого есть ссылка. Копия загрузится только после создания или обновления ссылки.",
+      "copyLink": "Скопировать ссылку",
+      "generateLink": "Создать публичную ссылку",
+      "updateCopy": "Обновить опубликованную копию",
+      "linkCopied": "Ссылка скопирована",
+      "signIn": "Войдите в аккаунт Orca на подключённом компьютере и повторите попытку.",
+      "enableSharing": "Публикация артефактов отключена на подключённом компьютере. Проверьте его настройки артефактов.",
+      "updateHost": "Обновите Orca на подключённом компьютере, чтобы делиться ссылками на документы.",
+      "failed": "Не удалось опубликовать артефакт. Повторите попытку.",
+      "completeOnly": "Перед публикацией артефакта откройте документ целиком.",
+      "tooLarge": "Этот документ слишком велик для публикации с телефона. Отправьте его как файл.",
+      "configureHost": "Настройте Orca Cloud на подключённом компьютере и повторите попытку."
     }
   },
   "home": {
@@ -2972,6 +4122,10 @@
       "workspaceListUnavailable": "Список рабочих пространств недоступен",
       "workspaceCount_few": "{{count}} рабочих пространства",
       "workspaceCount_many": "{{count}} рабочих пространств"
+    },
+    "tabBar": {
+      "usage": "Лимиты",
+      "automations": "Авто"
     }
   },
   "hooks": {
@@ -3174,7 +4328,6 @@
       "prMrLink": "Ссылка на PR/MR",
       "project": "Проект",
       "recent": "Недавние",
-      "recentProjectOrderDescription": "Недавняя активность рабочих пространств",
       "searchProjects": "Поиск проектов",
       "searchProjectsPlaceholder": "Поиск проектов…",
       "selectedCount": "{{count}} из {{total}}",
@@ -3779,1099 +4932,6 @@
       "referenceLabel": "Номер MR или URL GitLab",
       "linkNumber": "Связать !{{number}}",
       "linkButton": "Связать запрос на слияние"
-    }
-  },
-  "session": {
-    "accessoryKeys": {
-      "dismissKeyboard": "Скрыть клавиатуру",
-      "sendKey": "Отправить {{label}}",
-      "typeCharacter": "Ввести {{character}}",
-      "interrupt": "Прервать работу терминала",
-      "keysModeLabel": "Режим клавиш: ввод сразу отправляется в терминал. Переключиться в режим сообщений",
-      "messageModeLabel": "Режим сообщений: напишите, затем отправьте. Переключиться в режим клавиш",
-      "moreKeys": "Другие клавиши и действия",
-      "latchWithState": "{{key}}, {{state}}",
-      "showKeyboard": "Показать клавиатуру",
-      "pasteFromClipboard": "Вставить из буфера обмена",
-      "control": "Control",
-      "alt": "Alt",
-      "shift": "Shift",
-      "latchOnce": "Только для следующей клавиши",
-      "latchLocked": "Зафиксировано"
-    },
-    "activeContent": {
-      "creatingTab": "Создание…",
-      "fileTitle": "Файл",
-      "loadingTerminal": "Загрузка терминала",
-      "noTabs": "Нет открытых вкладок",
-      "noTabsStart": "Запустите агента или терминал.",
-      "terminalTakingLonger": "Загрузка терминала занимает больше времени, чем ожидалось"
-    },
-    "agentChildRow": {
-      "agent": "Агент",
-      "days_few": "{{count}} д",
-      "days_many": "{{count}} д",
-      "days_one": "{{count}} д",
-      "days_other": "{{count}} д",
-      "ended": "Завершён",
-      "hours_few": "{{count}} ч",
-      "hours_many": "{{count}} ч",
-      "hours_one": "{{count}} ч",
-      "hours_other": "{{count}} ч",
-      "minutes_few": "{{count}} мин",
-      "minutes_many": "{{count}} мин",
-      "minutes_one": "{{count}} мин",
-      "minutes_other": "{{count}} мин",
-      "noRecentUpdate": "Давно не было обновлений",
-      "noUpdate": "Нет обновлений уже {{value0}}"
-    },
-    "agentMessageAttribution": {
-      "unnamedSender": "агента",
-      "fromSender": "От"
-    },
-    "aiVaultResumeLaunch": {
-      "createFailed": "Не удалось создать терминал",
-      "inputLocked": "Ввод в терминал заблокирован",
-      "sendFailed": "Не удалось отправить команду возобновления"
-    },
-    "aiVaultResumePreparation": {
-      "openInChat": "Этот разговор {{agent}} открыт в чате. Обновите историю сессий, чтобы открыть его.",
-      "ownershipUnknown": "Orca не удалось подтвердить владельца этого разговора {{agent}}. Обновите историю сессий и повторите попытку.",
-      "preparationRefused": "Orca не удалось подготовить этот разговор {{agent}}. Чтобы продолжить, начните новый чат.",
-      "prepareFailed": "Не удалось подготовить эту сессию Codex старого формата. Попробуйте возобновить её ещё раз."
-    },
-    "backgroundTask": {
-      "agent": "Фоновый агент",
-      "command": "Фоновая команда",
-      "countAgents_few": "{{count}} агента",
-      "countAgents_many": "{{count}} агентов",
-      "countAgents_one": "{{count}} агент",
-      "countAgents_other": "{{count}} агента",
-      "countMonitors_few": "{{count}} наблюдения",
-      "countMonitors_many": "{{count}} наблюдений",
-      "countMonitors_one": "{{count}} наблюдение",
-      "countMonitors_other": "{{count}} наблюдения",
-      "countShellCommandOne": "1 команда оболочки",
-      "countShell_few": "{{count}} оболочки",
-      "countShell_many": "{{count}} оболочек",
-      "countShell_one": "{{count}} оболочка",
-      "countShell_other": "{{count}} оболочки",
-      "countTasks_few": "{{count}} задачи",
-      "countTasks_many": "{{count}} задач",
-      "countTasks_one": "{{count}} задача",
-      "countTasks_other": "{{count}} задачи",
-      "countWorkflows_few": "{{count}} процесса",
-      "countWorkflows_many": "{{count}} процессов",
-      "countWorkflows_one": "{{count}} процесс",
-      "countWorkflows_other": "{{count}} процесса",
-      "detailsUnavailable": "Подробности задач в этой сессии недоступны.",
-      "outputFile": "Вывод: {{value0}}",
-      "groupAgents": "Агенты",
-      "groupMonitors": "Наблюдения",
-      "groupShell": "Оболочка",
-      "groupTasks": "Задачи",
-      "groupWorkflows": "Процессы",
-      "headerTotalCount_few": "{{count}} фоновые задачи",
-      "headerTotalCount_many": "{{count}} фоновых задач",
-      "headerTotalCount_one": "{{count}} фоновая задача",
-      "headerTotalCount_other": "{{count}} фоновой задачи",
-      "monitor": "Фоновое наблюдение",
-      "monitoring": "Наблюдает за фоновыми задачами",
-      "reasonBlocked": "ошибка",
-      "reasonWaiting": "нужно разрешение",
-      "stateBlocked": "заблокировано",
-      "stateBlockedCount_few": "Заблокировано: {{value0}}",
-      "stateBlockedCount_many": "Заблокировано: {{value0}}",
-      "stateBlockedCount_one": "Заблокировано: {{value0}}",
-      "stateBlockedCount_other": "Заблокировано: {{value0}}",
-      "stateDone": "готово",
-      "stateDoneCount_few": "Готово: {{value0}}",
-      "stateDoneCount_many": "Готово: {{value0}}",
-      "stateDoneCount_one": "Готово: {{value0}}",
-      "stateDoneCount_other": "Готово: {{value0}}",
-      "stateIdle": "остановлено",
-      "stateIdleCount_few": "Остановлено: {{value0}}",
-      "stateIdleCount_many": "Остановлено: {{value0}}",
-      "stateIdleCount_one": "Остановлено: {{value0}}",
-      "stateIdleCount_other": "Остановлено: {{value0}}",
-      "stateMonitoring": "наблюдает",
-      "stateMonitoringCount_few": "Наблюдение: {{value0}}",
-      "stateMonitoringCount_many": "Наблюдение: {{value0}}",
-      "stateMonitoringCount_one": "Наблюдение: {{value0}}",
-      "stateMonitoringCount_other": "Наблюдение: {{value0}}",
-      "stateUnverifiable": "статус недоступен",
-      "stateUnverifiableCount_few": "Статус недоступен: {{value0}}",
-      "stateUnverifiableCount_many": "Статус недоступен: {{value0}}",
-      "stateUnverifiableCount_one": "Статус недоступен: {{value0}}",
-      "stateUnverifiableCount_other": "Статус недоступен: {{value0}}",
-      "stateWaiting": "ожидает",
-      "stateWaitingCount_few": "В ожидании: {{value0}}",
-      "stateWaitingCount_many": "В ожидании: {{value0}}",
-      "stateWaitingCount_one": "В ожидании: {{value0}}",
-      "stateWaitingCount_other": "В ожидании: {{value0}}",
-      "stateWorking": "в работе",
-      "stateWorkingCount_few": "В работе: {{value0}}",
-      "stateWorkingCount_many": "В работе: {{value0}}",
-      "stateWorkingCount_one": "В работе: {{value0}}",
-      "stateWorkingCount_other": "В работе: {{value0}}",
-      "stop": "Остановить",
-      "stopAll": "Остановить фоновые задачи",
-      "stopTask": "Остановить {{value0}}",
-      "task": "Фоновая задача",
-      "workflow": "Фоновый процесс"
-    },
-    "browserTabActionSheet": {
-      "hardReload": "Полная перезагрузка"
-    },
-    "bulkCloseSheetActions": {
-      "closeOtherTabs": "Закрыть другие вкладки"
-    },
-    "bulkTabClose": {
-      "titleOthers_few": "Закрыть {{count}} другие вкладки?",
-      "titleOthers_many": "Закрыть {{count}} других вкладок?",
-      "titleOthers_one": "Закрыть {{count}} другую вкладку?",
-      "titleOthers_other": "Закрыть {{count}} другой вкладки?",
-      "confirm_few": "Закрыть {{count}} вкладки",
-      "confirm_many": "Закрыть {{count}} вкладок",
-      "confirm_one": "Закрыть {{count}} вкладку",
-      "confirm_other": "Закрыть {{count}} вкладки"
-    },
-    "commandDock": {
-      "liveInputHint": "Вводимый текст отправляется прямо в активный терминал",
-      "typeIntoTerminal": "Ввод в терминал",
-      "liveInputLabel": "Прямой ввод в терминал"
-    },
-    "contentRow": {
-      "dismissCreationWarning": "Закрыть предупреждение о создании рабочего пространства",
-      "setupNeedsNewerOrca": "Настройка одобрена. Чтобы запустить её здесь, нужна более новая версия.",
-      "dismissSetupUpdateNotice": "Скрыть уведомление об обновлении"
-    },
-    "diffLineRow": {
-      "addNoteLabel": "Добавить заметку к строке {{line}}",
-      "deleteNoteLabel": "Удалить заметку к строке {{line}}",
-      "diffLineLabel": "Сравнение {{title}}, строка {{line}}",
-      "lineNumber": "Строка {{line}}",
-      "notePlaceholder": "Добавить заметку по проверке",
-      "saveNote": "Сохранить заметку"
-    },
-    "diffReviewLoaders": {
-      "committedChangesFailed": "Не удалось загрузить изменения в коммитах",
-      "committedChangesUnavailable": "Изменения в коммитах недоступны",
-      "committedDiffUnavailable": "Сравнение изменений в коммитах недоступно",
-      "diffLoadFailed": "Не удалось загрузить сравнение",
-      "reviewNotesLoadFailed": "Не удалось загрузить заметки к проверке",
-      "commitLoadFailed": "Не удалось загрузить этот коммит",
-      "commitDiffUnavailable": "Diff коммита недоступен",
-      "needsNewerOrca": "Для проверки нужна более новая версия."
-    },
-    "diffReviewQueue": {
-      "committedOnBranch": "В коммитах ветки",
-      "staged": "В индексе",
-      "unstaged": "Не в индексе",
-      "inCommit": "В этом коммите"
-    },
-    "diffReviewScreenModel": {
-      "branch": "Ветка",
-      "staged": "В индексе",
-      "unstaged": "Не в индексе",
-      "commitFiles_one": "{{count}} файл",
-      "commitFiles_other": "{{count}} файла",
-      "commitFiles_few": "{{count}} файла",
-      "commitFiles_many": "{{count}} файлов",
-      "uncommittedFiles_one": "{{count}} без коммита",
-      "uncommittedFiles_other": "{{count}} без коммита",
-      "uncommittedFiles_few": "{{count}} без коммита",
-      "uncommittedFiles_many": "{{count}} без коммита",
-      "viewedOfCount": "Просмотрено {{viewedCount}} из {{count}}"
-    },
-    "failure": {
-      "accountSwitchInProgress": "Настройка {{agent}} на этом сервере меняется. Дождитесь завершения и повторите попытку.",
-      "agentCommandNotRunnable": "В поле «Команда» для {{agent}} в разделе «Настройки → Агенты» нужно указать путь к программе или её имя, по которому Orca сможет её найти, без аргументов и переменных. Измените или сбросьте значение этого поля.",
-      "agentCommandFailed": "Поле «Команда» для {{agent}} в разделе «Настройки → Агенты» не запустило {{agent}}: {{detail}}. Измените или сбросьте значение этого поля.",
-      "antigravityAccountTypeUnsupported": "Antigravity не поддерживает выбранный тип учётной записи. Обновите Antigravity или измените тип учётной записи в разделе «Настройки».",
-      "antigravityCloudProjectMissing": "Для Google Agent Platform нужен проект Google Cloud. Выполните `gcloud config set project <id>` или укажите проект в разделе «Настройки».",
-      "antigravityApiKeyUnreadable": "Не удалось прочитать на этом компьютере ключ API Gemini, сохранённый для Antigravity. Сохраните его снова в разделе «Настройки → Учётные записи → Antigravity».",
-      "antigravityApiKeyMissing": "Для Antigravity не сохранён ключ API Gemini, и переменная GEMINI_API_KEY не задана. Добавьте ключ в разделе «Настройки → Учётные записи → Antigravity».",
-      "agentCommandNotSignedIn": "Войдите в {{agent}} командой `{{loginCommand}}` на компьютере с этим чатом.",
-      "agentNotSignedIn": "Войдите в {{agent}}.",
-      "agentStarting": "Агент ещё запускается.",
-      "agentStillWorking": "Агент ещё работает.",
-      "answerUnconfirmed": "Ответ записан, но агент не подтвердил получение.",
-      "antigravityNotSignedIn": "Вход в Antigravity не выполнен. Выполните вход в разделе «Настройки → Учётные записи → Antigravity». Затем отправьте сообщение снова.",
-      "argumentsMissingValue": "В сохранённых аргументах отсутствует значение для {{option}}.",
-      "argumentsMultipleValues": "В сохранённых аргументах у {{option}} несколько значений.",
-      "argumentsPositionalPrompt": "Сохранённые аргументы содержат текст запроса.",
-      "argumentsUnsupportedOption": "Сохранённые аргументы содержат неподдерживаемый параметр {{option}}.",
-      "attachmentAtMost": "{{agent}} принимает не больше {{limit}} изображений в сообщении, поэтому оно не отправлено.",
-      "attachmentEmpty": "В сообщении пустое изображение, поэтому сообщение не отправлено.",
-      "attachmentInvalid": "Вложение в этом сообщении нельзя отправить агенту.",
-      "attachmentsExpired": "Срок хранения истёк: {{names}}.",
-      "attachmentLargerThan": "Размер изображения в сообщении превышает {{size}} МБ, поэтому сообщение не отправлено.",
-      "attachmentNoSource": "Для одного из изображений нет исходного файла, поэтому сообщение не отправлено.",
-      "attachmentNotAFile": "Одно из изображений в сообщении не является файлом, поэтому сообщение не отправлено.",
-      "attachmentTooLarge": "Изображение в сообщении слишком велико, поэтому сообщение не отправлено.",
-      "attachmentTooMany": "В сообщении слишком много изображений, поэтому оно не отправлено.",
-      "attachmentTotalMoreThan": "Общий размер изображений превышает {{size}} МБ, поэтому сообщение не отправлено.",
-      "attachmentTotalTooLarge": "Общий размер изображений слишком велик, поэтому сообщение не отправлено.",
-      "attachmentUnreadable": "Не удалось прочитать вложение, поэтому сообщение не отправлено.",
-      "attachmentUnsupportedType": "{{agent}} принимает только PNG, JPEG, GIF и WebP, поэтому сообщение не отправлено.",
-      "backgroundTaskNotStopped": "Фоновая задача не остановлена.",
-      "backgroundTasksNotStopped": "Фоновые задачи не остановлены.",
-      "backgroundTasksRunning": "Фоновые задачи ещё выполняются.",
-      "cancelUnconfirmed": "Отмена не подтверждена.",
-      "cancelled": "Сообщение отозвано до начала работы агента над ним.",
-      "chatClosed": "Чат закрылся до отправки сообщения.",
-      "chooseClaudeAccount": "Выберите или добавьте учётную запись в настройках учётных записей Claude.",
-      "chooseClaudeAccountThenRunCommand": "Выберите или добавьте учётную запись в настройках учётных записей Claude, затем выполните /{{command}} снова.",
-      "chooseClaudeAccountThenSend": "Выберите или добавьте учётную запись в настройках учётных записей Claude, затем отправьте сообщение снова.",
-      "claudeAccountFolderMissing": "Папка выбранной учётной записи Claude отсутствует. Войдите в неё снова или выберите другую учётную запись.",
-      "claudeAccountSetupFailed": "Не удалось настроить выбранную учётную запись Claude. Повторите попытку или выберите другую.",
-      "claudeEffortInvalid": "Задана недопустимая глубина рассуждений Claude. Выберите low, medium, high, xhigh или max и отправьте сообщение снова.",
-      "claudeManagedNotSignedIn": "Вход в эту учётную запись Claude не выполнен. Войдите снова в настройках учётных записей Claude.",
-      "claudeSystemNotSignedIn": "Вход в Claude не выполнен. Выполните `{{loginCommand}}` или выберите учётную запись в настройках учётных записей Claude.",
-      "cliMissing": "{{agent}} не найден на компьютере с этим чатом. Установите его или проверьте поле «Команда» в разделе «Настройки → Агенты».",
-      "cliMissingInWslDistro": "{{agent}} не установлен в дистрибутиве WSL {{distro}}. Установите его внутри {{distro}} или проверьте поле «Команда» в разделе «Настройки → Агенты».",
-      "cliTooOld": "Версия {{agent}} {{installedVersion}} не поддерживает чаты. Обновите до версии {{minimumVersion}} или более новой.",
-      "codexManagedNotSignedIn": "Вход в эту учётную запись Codex не выполнен. Войдите снова в настройках учётных записей Codex.",
-      "codexSystemNotSignedIn": "Вход в Codex не выполнен. Выполните `{{loginCommand}}`.",
-      "commandAfterAnswer": "Ответьте на вопрос или запрос разрешения агента, затем выполните /{{command}}.",
-      "commandRefused": "Эта команда не выполнена.",
-      "commandRefusedTryAgain": "Эта команда не выполнена. Повторите её.",
-      "commandUnavailable": "{{agent}}: эта команда недоступна в чатах, поэтому она не отправлена.",
-      "compactionFailed": "Не удалось сократить контекст.",
-      "compactionFailedQuoted": "Не удалось сократить контекст: {{detail}}.",
-      "compactionUnconfirmed": "Сокращение контекста не подтверждено.",
-      "conversationOpenInTerminal": "{{agent}} уже работает с этим разговором в другом терминале. Завершите {{agent}} там или закройте этот терминал, чтобы продолжить здесь.",
-      "couldNotRestart": "{{agent}}: перезапуск не удался.",
-      "couldNotStart": "{{agent}}: запуск не удался.",
-      "couldNotStop": "Не удалось остановить {{agent}}.",
-      "couldNotStopTheAgent": "Не удалось остановить агента.",
-      "editSavedArguments": "Измените их в разделе «Настройки» > «Агенты» > «Аргументы».",
-      "emptyMessage": "Сообщение пустое, поэтому оно не отправлено.",
-      "fullAccessAsRoot": "{{agent}} не может работать в режиме «Полный доступ» от root. Выберите для {{agent}} другой режим доступа в разделе «Настройки → Агенты» на компьютере с этим чатом, затем начните новый чат.",
-      "botToolsNeedStatusHooks": "Ботам {{agent}} нужны «Хуки статуса агентов»: через них инструменты бота действуют от имени бота. Включите их для {{agent}} в разделе «Агенты» настроек, затем начните новый чат.",
-      "botToolsGatewayOutdated": "Шлюз {{agent}} всё ещё работает со старой версией плагина Orca, поэтому инструменты этого бота не могут действовать от его имени. Выполните `hermes gateway stop`, затем начните новый чат.",
-      "historyInOtherAccount": "История этого чата находится в другой учётной записи Claude. Вернитесь в неё, чтобы продолжить.",
-      "historyTooLarge": "История разговора слишком велика для восстановления здесь.",
-      "hostFault": "В Orca произошла ошибка, поэтому действие не выполнено.",
-      "hostFaultTryAgain": "В Orca произошла ошибка, поэтому действие не выполнено. Повторите попытку.",
-      "hostRestarted": "Orca перезапустилась до отправки сообщения.",
-      "hostStopped": "{{agent}} не завершил запуск, поэтому Orca остановила его.",
-      "interactiveAgentNotSignedIn": "Войдите в {{agent}}: запустите `{{loginCommand}}` и выполните `{{slashCommand}}` на компьютере с этим чатом.",
-      "launchFolderMissing": "Папка, в которой работал этот чат, больше не существует. Восстановите её, чтобы продолжить чат.",
-      "launchPreparationFailed": "Orca не удалось подготовить запуск {{agent}} на компьютере, на котором работает этот чат.",
-      "managedAccountEnvOverride": "При этом запуске Claude используются собственные переменные окружения для входа в Anthropic. Удалите их, чтобы использовать управляемую учётную запись Claude.",
-      "managedAccountUnsupported": "Хотя учётная запись Claude добавлена в WSL, для чатов Claude нужна учётная запись Claude в Windows.",
-      "modelUnavailable": "{{agent}} не смог использовать {{detail}}. Выберите другую модель и отправьте сообщение снова.",
-      "modelUnavailableUpdate": "{{agent}} не смог использовать {{detail}}. Обновите {{agent}} до {{minimumVersion}} или новее, чтобы сохранить его после перезапуска, или выберите другую модель и отправьте сообщение снова.",
-      "modelNotSelected": "У {{agent}} не выбрана модель. Проверьте выбор модели и вход в {{agent}}, затем отправьте сообщение снова.",
-      "noTurnToStop": "{{agent}} сейчас не выполняет задачу, которую можно остановить.",
-      "notDelivered": "Это сообщение не доставлено.",
-      "notDeliveredSendAgain": "Это сообщение не доставлено. Отправьте его снова, чтобы продолжить.",
-      "notSignedIn": "{{agent}}: вход не выполнен.",
-      "previousExitUnverifiable": "{{agent}}: не удалось остановить предыдущий процесс.",
-      "sessionBackendChanged": "Вход в Antigravity теперь выполнен иначе, поэтому этот чат продолжается в новой беседе, которая включает его прежние сообщения.",
-      "sessionRestoredWithHistory": "Не удалось повторно открыть прежнюю сессию {{agent}}, поэтому этот чат продолжается в новой беседе, которая включает его прежние сообщения.",
-      "providerExitedAnswer": "{{agent}} остановился, поэтому ваш ответ не отправлен. Отправьте сообщение, чтобы продолжить.",
-      "providerExitedRejection": "{{agent}} остановился до отправки этого сообщения.",
-      "providerExitedRow": "{{agent}} остановился во время ответа. Вы можете продолжить этот разговор.",
-      "providerRateLimited": "{{agent}} повторяет попытку из-за ограничения частоты запросов.",
-      "providerUnavailable": "{{agent}} не смог ответить, поскольку сервис занят. Выберите другую модель или немного подождите и отправьте сообщение снова.",
-      "providerSafetyStopped": "{{agent}} остановил этот ответ после проверки безопасности. Проверьте запрос и отправьте его снова.",
-      "providerResponseFailed": "{{agent}} не удалось завершить этот ответ. Откройте подробности, чтобы узнать больше.",
-      "providerResponseFailedQuoted": "{{agent}} не удалось завершить этот ответ: {{detail}}.",
-      "selectedModel": "выбранную модель",
-      "providerRejected": "{{agent}} не принял это сообщение.",
-      "providerRejectedQuoted": "{{agent}} не принял это сообщение: {{detail}}.",
-      "providerRetryLastError": "Последняя ошибка: {{detail}}.",
-      "providerRetryNumber": "Повторная попытка {{attempt}}.",
-      "providerRetryNumberOf": "Повторная попытка {{attempt}} из {{maxRetries}}.",
-      "providerRetrying": "{{agent}} столкнулся с временной неполадкой и повторяет попытку.",
-      "providerRetryingQuoted": "{{agent}} повторяет попытку: {{detail}}.",
-      "providerStartFailed": "{{agent}} остановился до завершения запуска.",
-      "savedConversationMissing": "{{agent}} не удалось найти сохранённую беседу этого чата.",
-      "claudeBackgroundSessionOwned": "Claude уже ведёт эту беседу в фоновой сессии; чтобы продолжить здесь, найдите её с помощью `claude agents` и остановите — это прервёт её работу.",
-      "queueFull": "Слишком много сообщений ожидает агента, поэтому это сообщение не отправлено.",
-      "quitTerminalAgent": "Завершите работу этого агента, чтобы продолжить чат здесь.",
-      "runCommandAgain": "Выполните /{{command}} снова.",
-      "runCommandWhenDone": "После завершения выполните /{{command}}.",
-      "runtimeNotInstalled": "{{agent}} не установлен на компьютере с этим чатом. Установите его из чата в актуальной версии Orca.",
-      "autoPermissionUnavailable": "{{agent}} не предлагает режим «Одобрять за меня» на этом компьютере или в этой учётной записи. Выберите другое разрешение и повторите отправку сообщения.",
-      "sendAgainToTryOnceMore": "Отправьте сообщение снова, чтобы повторить попытку.",
-      "sendToTryAgain": "Отправьте сообщение, чтобы повторить попытку.",
-      "sessionNotRestored": "{{agent}} не смог открыть прежнюю сессию, поэтому чат продолжится в новой. {{agent}} не помнит предыдущие сообщения.",
-      "signInFirst": "Сначала выполните вход.",
-      "signInThenRunCommand": "Войдите, затем выполните /{{command}} снова.",
-      "signInThenSend": "Войдите, затем отправьте сообщение снова.",
-      "startNewChat": "Создайте новый чат, чтобы продолжить.",
-      "startTimedOut": "{{agent}} запускается слишком долго: нет ответа на {{method}} за {{seconds}} с.",
-      "startTimedOutKeepsHappening": "Если это повторяется, возможно, компьютер с этим чатом перегружен.",
-      "stopRefused": "{{agent}} не остановился.",
-      "stopRefusedQuoted": "{{agent}} не остановился: {{detail}}.",
-      "terminalAgentHoldsChat": "Этот чат всё ещё открыт агентом в терминале.",
-      "theAgent": "Агент",
-      "thenSendAgain": "Затем отправьте сообщение снова.",
-      "usageLimitReached": "{{agent}} достиг лимита использования.",
-      "usageLimitReachedNamed": "{{agent}} достиг лимита: {{window}}.",
-      "usageLimitResetsAt": "Сброс: {{when}}.",
-      "usageLimitSendAfterReset": "После сброса лимита отправьте сообщение, чтобы продолжить.",
-      "usageLimitWindowCredits": "дополнительное использование",
-      "usageLimitWindowSession": "на сессию",
-      "usageLimitWindowWeekly": "на неделю",
-      "usageLimitWindowWeeklyModel": "на неделю для модели",
-      "waitForBackgroundTasks": "Дождитесь завершения фоновых задач.",
-      "waitForStart": "Дождитесь запуска агента.",
-      "writeFailed": "Orca не смогла передать сообщение агенту, поэтому оно не отправлено.",
-      "pluginInputRequired": "{{agent}} остановился, потому что плагин «{{plugin}}» ожидает ввода на панели терминала. Отключите плагин для сеансов чата или запустите задачу в терминале {{agent}}.",
-      "forkOriginalMissing": "{{agent}} не нашёл этот ответ в исходном чате. Откройте его и создайте ответвление оттуда.",
-      "forkOriginalUnavailable": "{{agent}} не может создать ответвление этого ответа в исходном чате. Откройте его и создайте ответвление оттуда.",
-      "forkOriginalMissingNamed": "{{agent}} не нашёл этот ответ в «{{detail}}». Откройте этот чат и создайте ответвление оттуда.",
-      "forkOriginalUnavailableNamed": "{{agent}} не может создать ответвление этого ответа в «{{detail}}». Откройте этот чат и создайте ответвление оттуда.",
-      "forkOriginalLatestOnly": "{{agent}} может создать ответвление только от последнего ответа в исходном чате. Откройте этот чат и создайте ответвление от его последнего ответа, когда он завершится.",
-      "forkOriginalLatestOnlyNamed": "{{agent}} может создать ответвление только от последнего ответа в «{{detail}}». Откройте этот чат и создайте ответвление от его последнего ответа, когда он завершится.",
-      "antigravitySystemNotSignedIn": "В Antigravity не выполнен вход. Войдите, выполнив `agy` на компьютере, где запущен этот чат, и отправьте сообщение снова.",
-      "unconfirmed": "Не удалось подтвердить, отправлено ли это. Повторно оно не отправлялось.",
-      "agentSwitchUnavailable": "Агент {{targetAgent}} недоступен на компьютере, где запущен этот чат, поэтому чат остаётся с агентом {{agent}}. Установите {{targetAgent}} на этом компьютере или выберите другого агента.",
-      "agentSwitchNoAccount": "Не удалось переключиться на {{targetAgent}}: здесь не выполнен вход. Войдите в учётную запись {{targetAgent}} и отправьте это сообщение ещё раз. Чат остаётся с агентом {{agent}}.",
-      "agentSwitchDropsApprovals": "Агент {{targetAgent}} не может запрашивать одобрение перед действием, поэтому чат остаётся с агентом {{agent}}, пока тот запрашивает одобрение.",
-      "agentSwitchFailed": "Не удалось сменить агента, поэтому чат остаётся с агентом {{agent}}.",
-      "mcpServerFailed": "Не удалось подключиться к MCP-серверу {{server}}. Подключите его снова или удалите.",
-      "codexSystemHomeMissing": "Папка «Системная по умолчанию» для Codex отсутствовала при попытке запуска этого чата. На компьютере, где работает чат, откройте терминал с тем же значением HOME и выполните `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` с той же поддерживаемой установкой Codex. Когда Codex создаст ~/.codex, остановите команду и повторите попытку в чате.",
-      "conversationOpenElsewhere": "Этот разговор открыт в другом окне, терминале или чате Codex. Закройте его там и повторите попытку.",
-      "permissionCheckUnavailable": "Агент {{agent}} не смог проверить разрешения для инструментов. Некоторые действия не выполнены. Вы можете продолжить в этом чате."
-    },
-    "fileReader": {
-      "copyReviewNotes": "Копировать заметки по проверке",
-      "imageLabel": "Изображение {{title}}",
-      "noReviewNotes": "Нет заметок по проверке",
-      "previewLabel": "Предпросмотр {{title}}",
-      "reviewNotes_few": "{{count}} заметки по проверке",
-      "reviewNotes_many": "{{count}} заметок по проверке",
-      "reviewNotes_one": "{{count}} заметка по проверке",
-      "reviewNotes_other": "{{count}} заметки по проверке",
-      "send": "Отправить",
-      "sendReviewNotes": "Отправить ИИ заметки по проверке",
-      "loading": "Загрузка файла…"
-    },
-    "floatingWorkspace": {
-      "title": "Плавающее рабочее пространство"
-    },
-    "githubPrMutations": {
-      "reviewThreadUpdateFailed": "Не удалось обновить обсуждение в пул-реквесте.",
-      "titleUpdateFailed": "Не удалось обновить заголовок.",
-      "fileViewedFailed": "Не удалось обновить состояние просмотра."
-    },
-    "githubPrRpc": {
-      "requestFailed": "Ошибка запроса: {{method}}"
-    },
-    "header": {
-      "backToWorktrees": "Вернуться к рабочим деревьям",
-      "moreActions": "Другие действия с сессией",
-      "reconnectToDesktop": "Переподключиться к компьютеру",
-      "showSidebar": "Показать боковую панель",
-      "terminalTitle": "Терминал",
-      "terminalLayout": "Расположение терминалов",
-      "sourceControl": "Управление исходным кодом",
-      "quickCommands": "Быстрые команды",
-      "items": "Элементы",
-      "itemsNeedYou": "Элементы, вас ждут: {{count}}"
-    },
-    "headerMoreActionsSheet": {
-      "agentHistory": "История агентов",
-      "agentHistoryHint": "Просмотр и возобновление сессий агентов",
-      "checks": "Проверки"
-    },
-    "markdownReader": {
-      "changedOnDesktop": "Изменён на компьютере",
-      "copyLoaded": "Скопировать загруженное",
-      "discard": "Отменить изменения",
-      "previewTruncated": "Показана часть файла.",
-      "readOnly": "Только чтение",
-      "loading": "Загрузка документа…"
-    },
-    "nativeChatAttachActions": {
-      "commands": "Команды",
-      "plan": "Сначала план",
-      "goal": "Задать цель",
-      "files": "Файлы",
-      "photos": "Фото",
-      "skills": "Навыки",
-      "workspaceFile": "Файл рабочего пространства"
-    },
-    "nativeChatCliFork": {
-      "continueInTerminal": "Продолжить в терминале"
-    },
-    "nativeChatFloatingControls": {
-      "scrollToLatest": "Прокрутить к последним сообщениям"
-    },
-    "nativeChatFullContent": {
-      "loadMessageFailed": "Загрузить сообщение повторно",
-      "loadOutputFailed": "Загрузить вывод повторно",
-      "partialMessage": "Показана часть сообщения.",
-      "partialOutput": "Показано {{shown}} из {{total}}.",
-      "showFullMessage": "Показать сообщение целиком",
-      "showFullOutput": "Показать весь вывод"
-    },
-    "nativeChatRenderData": {
-      "defaultAgentLabel": "агент",
-      "emptyTitle": "Начните чат ({{agent}})",
-      "errorTitle": "Не удалось загрузить разговор",
-      "errorMessage": "Не удалось прочитать разговор. Просмотр в терминале по-прежнему работает.",
-      "notFoundTitle": "Пока не удаётся найти этот разговор",
-      "notFoundMessage": "Отправьте сообщение, чтобы начать разговор."
-    },
-    "nativeChatToggleAction": {
-      "switchToChatView": "Переключиться на чат",
-      "switchToTerminalView": "Переключиться на терминал"
-    },
-    "newTabAgentHostLaunch": {
-      "notesNotSent": "Агент запущен, но заметки не отправлены.",
-      "notesSent": "Заметки отправлены",
-      "notesUnconfirmed": "Агент запущен, но подтвердить отправку заметок не удалось.",
-      "promptUnconfirmed": "Агент запущен, но подтвердить отправку запроса не удалось."
-    },
-    "prActionsEngine": {
-      "mergeFailed": "Не удалось слить пул-реквест.",
-      "refreshFailed": "Не удалось обновить запрос на слияние.",
-      "refreshFailedMr": "Не удалось обновить запрос на слияние."
-    },
-    "prAiTriageLaunch": {
-      "agentStarted": "Агент запущен",
-      "agentStartedIn": "Агент запущен в «{{label}}»",
-      "emptyPrompt": "Сохранённый запрос для этого действия пуст. Измените настройки ИИ для управления версиями на компьютере.",
-      "loadFailed": "Не удалось загрузить список доступных агентов.",
-      "promptNotSent": "Агент запущен, но запрос не отправлен."
-    },
-    "prSidebarState": {
-      "loadFailed": "Не удалось загрузить пул-реквест"
-    },
-    "queuedCardText": {
-      "showLessHint": "Сворачивает сообщение",
-      "showMoreHint": "Показывает сообщение целиком"
-    },
-    "queuedMessageCardRow": {
-      "images_few": "{{count}} изображения",
-      "images_many": "{{count}} изображений",
-      "images_one": "{{count}} изображение",
-      "images_other": "{{count}} изображения",
-      "moreActions": "Другие действия",
-      "you": "Вы",
-      "sendAgainHint": "Отправить это сообщение ещё раз",
-      "steerHint": "Отправить сообщение, не прерывая работу модели",
-      "interrupt": "Прервать и отправить",
-      "interruptHint": "Остановить текущий ход агента и отправить это сообщение сейчас",
-      "sendNow": "Отправить сейчас",
-      "switchesTo": "Переключит чат на агента {{agent}}"
-    },
-    "queuedMessageComposer": {
-      "commandsNotAllowed": "Команды нельзя сохранять в сообщении в очереди.",
-      "editing": "Редактирование сообщения"
-    },
-    "quickCommandEditorForm": {
-      "action": "Действие",
-      "advanced": "Дополнительно",
-      "agent": "Агент",
-      "agentPrompt": "Запрос агенту",
-      "appendEnter": "Добавить Enter",
-      "appendEnterDescription": "Отправлять сразу вместо простой вставки текста.",
-      "chooseAgent": "Выбрать агента",
-      "commandText": "Текст команды",
-      "globalScope": "Для всех проектов",
-      "label": "Название",
-      "labelPlaceholder": "Запустить сервер разработки",
-      "projectScope": "Проект",
-      "prompt": "Запрос",
-      "promptHint": "Поддерживаются навыки, пути к файлам и встроенные команды.",
-      "promptPlaceholder": "Попросить агента исследовать это рабочее пространство",
-      "promptSizeCharacters": "{{used}} / {{max}} символов",
-      "promptSizeKilobytes": "{{used}} КБ / {{max}} КБ",
-      "promptTooLong": "Текст слишком длинный для сохранения.",
-      "terminalCommand": "Команда терминала",
-      "longerPromptsNeedNewerOrca": "Слишком длинно для этого компьютера. Для более длинных промптов нужна новая версия."
-    },
-    "quickCommandLaunch": {
-      "defaultLabel": "Быстрая команда",
-      "editBeforeRunning": "Измените эту быструю команду перед выполнением",
-      "runFailed": "Не удалось выполнить «{{label}}»",
-      "inserted": "Вставлено: {{label}}"
-    },
-    "quickCommandRow": {
-      "copyCommand": "Скопировать «{{label}}»",
-      "copyFailed": "Не удалось скопировать",
-      "deleteCommand": "Удалить «{{label}}»",
-      "editCommand": "Изменить «{{label}}»",
-      "nothingToCopy": "Копировать нечего",
-      "runCommand": "Запустить «{{label}}»"
-    },
-    "quickCommandsList": {
-      "emptyState": "Быстрых команд пока нет.",
-      "globalGroup": "Для всех проектов",
-      "newCommand": "Создать быструю команду",
-      "noMatches": "Подходящих быстрых команд нет.",
-      "projectGroup": "Этот проект",
-      "searchPlaceholder": "Поиск быстрых команд…"
-    },
-    "quickCommandsSheet": {
-      "addTitle": "Добавить быструю команду",
-      "chooseAgentTitle": "Выбрать агента",
-      "deleteConfirmMessage": "Эта быстрая команда будет удалена из сохранённого списка.",
-      "editTitle": "Изменить быструю команду",
-      "title": "Быстрые команды",
-      "untitled": "Без названия",
-      "add": "Добавить"
-    },
-    "routeHelpers": {
-      "connected": "Подключён",
-      "connecting": "Подключение",
-      "disconnected": "Отключён",
-      "pairingInvalid": "Сопряжение недействительно",
-      "reconnecting": "Повторное подключение",
-      "securing": "Защита соединения"
-    },
-    "routeScreen": {
-      "openingWorkspace": "Открытие рабочего пространства"
-    },
-    "sheets": {
-      "browser": "Браузер",
-      "chat": "Чат",
-      "copyNotes": "Копировать заметки",
-      "copyNotesFailed": "Не удалось скопировать заметки",
-      "copyPath": "Копировать путь",
-      "discard": "Отменить изменения",
-      "discardChanges": "Отменить изменения",
-      "discardMessage": "Заменить черновик на телефоне последней версией файла с компьютера?",
-      "markdownNote": "Заметка Markdown",
-      "newTab": "Новая вкладка",
-      "notesCopied": "Заметки скопированы",
-      "notesHint": "Выберите сессию агента для текущих заметок.",
-      "removeShortcutMessage": "Удалить это пользовательское сочетание клавиш?",
-      "renameTerminal": "Переименовать терминал",
-      "sendReviewNotes": "Отправить заметки по проверке",
-      "shortcut": "Сочетание клавиш",
-      "terminal": "Терминал",
-      "terminalWithShell": "Терминал: {{shell}}",
-      "shellPowerShell": "PowerShell",
-      "shellCmd": "Командная строка CMD",
-      "shellGitBash": "Git Bash",
-      "shellWsl": "WSL",
-      "terminalName": "Название терминала",
-      "allowAutoClose": "Разрешить автоматическое закрытие",
-      "agents": "Агенты",
-      "renameTerminalFailed": "Не удалось переименовать терминал. {{reason}}",
-      "renameChat": "Переименовать чат",
-      "chatName": "Название чата",
-      "renameChatFailed": "Не удалось переименовать чат. {{reason}}",
-      "cli": "CLI",
-      "cliOnly": "Только CLI",
-      "saveChangesTo": "Сохранить изменения в заметке «{{name}}»?",
-      "saveChangesToNotes": "Сохранить изменения в заметках ({{count}})?",
-      "editsOnPhone": "Ваши правки есть только на этом телефоне.",
-      "saveAll": "Сохранить все",
-      "dontSave": "Не сохранять",
-      "more": "Ещё",
-      "linkCopied": "Ссылка скопирована",
-      "copyLinkFailed": "Не удалось скопировать ссылку"
-    },
-    "sourceControlLaunchAgent": {
-      "noEnabledAgent": "На сервере этого рабочего пространства не найдено включённых ИИ-агентов.",
-      "savedAgentUnavailable": "Агент, выбранный для этого действия, недоступен на сервере этого рабочего пространства."
-    },
-    "structuredComposerCommand": {
-      "operationUnconfirmed": "Не удалось подтвердить выполнение команды чата.",
-      "removeAttachments": "Уберите вложения перед выполнением команды сессии чата."
-    },
-    "structuredSendDelivery": {
-      "messageNotSent": "Сообщение не отправлено"
-    },
-    "tabStrip": {
-      "checkingCapabilities": "Проверяем возможности Orca на компьютере — повторите попытку чуть позже"
-    },
-    "terminalActionSheetActions": {
-      "clearTerminal": "Очистить терминал",
-      "rename": "Переименовать",
-      "switchToDesktop": "Включить режим компьютера",
-      "switchToPhone": "Включить режим телефона"
-    },
-    "terminalLiveInputStatus": {
-      "listening": "Прослушивание",
-      "preparingMic": "Подготовка микрофона",
-      "uploading": "Загрузка…",
-      "processing": "Обработка",
-      "releaseMicHint": "Отпустите кнопку микрофона, чтобы остановить запись",
-      "startingMic": "Включение микрофона"
-    },
-    "terminalRecords": {
-      "defaultTitle": "Терминал"
-    },
-    "terminalTabAgent": {
-      "browser": "Браузер",
-      "chat": "Чат",
-      "file": "Файл",
-      "markdown": "Markdown",
-      "newBrowser": "Новый браузер",
-      "terminal": "Терминал"
-    },
-    "terminalViewportResubscribe": {
-      "fitFailed": "Не удалось подогнать терминал под размер экрана"
-    },
-    "useAccessorySelection": {
-      "copyFailed": "Не удалось скопировать",
-      "selectionCleared": "Выделение снято (текст вышел за пределы буфера)"
-    },
-    "useAttachmentInputLeaseGate": {
-      "reconnecting": "Не удалось прикрепить (повторное подключение)"
-    },
-    "useCloseActions": {
-      "closeFailed": "Не удалось закрыть вкладку. Попробуйте ещё раз.",
-      "closeFailedDesktopNotReady": "Не удалось закрыть вкладку. Orca на компьютере ещё загружается. Попробуйте ещё раз через минуту.",
-      "chatNameEmpty": "Название чата не может быть пустым",
-      "chatRenameChangedElsewhere": "Чат был переименован на другом устройстве.",
-      "chatRenameNotConfirmed": "Попробуйте снова."
-    },
-    "useContentCreateActions": {
-      "browserCommandFailed": "Не удалось выполнить команду браузера",
-      "browserCreateFailed": "Не удалось создать вкладку браузера",
-      "browserUnavailable": "Страница браузера пока недоступна.",
-      "invalidUrl": "Введите корректный URL",
-      "noteCreateFailed": "Не удалось создать заметку Markdown",
-      "untitledNoteCreateFailed": "Не удалось создать заметку Markdown без названия",
-      "browserStreamingUnavailable": "Этот сервер не может транслировать вкладки браузера"
-    },
-    "useDiffComments": {
-      "copyNotesFailed": "Не удалось скопировать заметки",
-      "deleteNoteFailed": "Не удалось удалить заметку",
-      "noteAdded": "Заметка добавлена",
-      "notesCopied": "Заметки скопированы",
-      "saveNoteFailed": "Не удалось сохранить заметку",
-      "saveNotesFailed": "Не удалось сохранить заметки по проверке"
-    },
-    "useDiffReviewCommentActions": {
-      "saveFailed": "Не удалось сохранить проверку",
-      "saveStateFailed": "Не удалось сохранить состояние проверки"
-    },
-    "useDiffReviewController": {
-      "loadFailed": "Не удалось загрузить проверку",
-      "missingWorktree": "Не указано рабочее дерево",
-      "commitMissing": "Обновите приложение Orca, чтобы открывать здесь файлы коммитов."
-    },
-    "useDiffReviewDiffLoading": {
-      "loadFailed": "Не удалось загрузить изменения"
-    },
-    "useDiffReviewGitActions": {
-      "actionFailed": "Не удалось выполнить действие управления версиями"
-    },
-    "useDiffReviewInteractions": {
-      "openFailed": "Не удалось открыть в сессии"
-    },
-    "useDiffReviewSendActions": {
-      "sending": "Отправка…",
-      "copyFailed": "Не удалось скопировать заметки к проверке",
-      "inputLocked": "Ввод в терминале заблокирован",
-      "loadSessionsFailed": "Не удалось загрузить сессии агентов",
-      "notesCopied": "Заметки к проверке скопированы",
-      "notesSent": "Заметки к проверке отправлены",
-      "notesSentWithWarning": "Заметки к проверке отправлены. {{warning}}",
-      "promptNotSent": "Агент запущен, но заметки не отправлены. Нажмите «Скопировать заметки», чтобы вставить их.",
-      "sendFailed": "Не удалось отправить заметки",
-      "startingAgent": "Запуск агента…"
-    },
-    "useImageAttachment": {
-      "attachFailed": "Не удалось прикрепить изображение",
-      "disconnected": "Не удалось прикрепить (нет подключения)",
-      "imageTooLarge": "Изображение слишком большое для прикрепления",
-      "permissionDenied": "Нет доступа к фото"
-    },
-    "useMarkdownActions": {
-      "copyFailed": "Не удалось скопировать",
-      "markdownTitle": "Markdown",
-      "pathCopied": "Путь скопирован",
-      "saveFailed": "Не удалось сохранить",
-      "saveNoteFailed": "Не удалось сохранить заметку «{{name}}»",
-      "saveNotesFailed": "Не удалось сохранить заметки: {{count}}",
-      "saved": "Сохранено"
-    },
-    "useNativeChatDictation": {
-      "insertFailed": "Не удалось вставить текст диктовки",
-      "insertFailedCopied": "Не удалось вставить текст диктовки — он скопирован в буфер обмена",
-      "inserted": "Текст диктовки вставлен",
-      "stoppedAtCloudLimit": "Диктовка остановлена: достигнут 10-минутный облачный лимит.",
-      "stoppedAfterSilenceSeconds": "Остановлено после {{seconds}} с тишины"
-    },
-    "useNativeChatStop": {
-      "stopNotSent": "Команда остановки не отправлена",
-      "stopUnconfirmed": "Остановка не подтверждена — проверьте чат перед повторной попыткой",
-      "terminalNotReady": "Команда остановки не отправлена (терминал не готов)"
-    },
-    "usePanelRouteActions": {
-      "checkHostHint": "Проверьте подключение к серверу",
-      "copyNotesHint": "Вместо этого скопируйте заметки",
-      "detectingAgents": "Поиск агентов",
-      "newSessionHint": "Новая сессия агента",
-      "noEnabledAgents": "Нет включённых агентов",
-      "otherServerAgents": "Агенты на другом сервере",
-      "pairServerHint": "Подключите этот сервер напрямую",
-      "presetsUnavailable": "Предустановки агентов недоступны"
-    },
-    "usePrAiTriage": {
-      "launchFailed": "Не удалось запустить агента"
-    },
-    "usePrCommentActions": {
-      "actionFailed": "Не удалось выполнить действие с комментарием"
-    },
-    "usePrTitleAction": {
-      "disconnected": "Нет подключения к компьютеру."
-    },
-    "useQuickCommands": {
-      "loadFailed": "Не удалось загрузить быстрые команды",
-      "saveFailed": "Не удалось сохранить быструю команду"
-    },
-    "useSessionTerminalSendActions": {
-      "inputTooLarge": "Слишком большой объём ввода (макс. 256 КиБ)",
-      "liveInputInterrupted": "Ввод в реальном времени прерван. Поле очищено; проверьте терминал, прежде чем продолжить."
-    },
-    "useStartup": {
-      "wakeAgents": "Откройте Orca на сервере, чтобы разбудить спящих агентов."
-    },
-    "useTerminalCreateActions": {
-      "createFailed": "Не удалось создать терминал",
-      "forkBusy": "Открывается другой терминал. Подождите и повторите попытку открыть чат {{agentName}}.",
-      "inputLocked": "Ввод в терминале заблокирован другим клиентом.",
-      "notesSent": "Заметки отправлены",
-      "sendNotesError": "Не удалось отправить заметки",
-      "sendNotesFailed": "Не удалось отправить заметки",
-      "terminalTitle": "Терминал",
-      "forkUnavailableConnected": "Откройте чат {{agentName}} на подключённом хосте и попробуйте снова."
-    },
-    "useTerminalInput": {
-      "clearFailed": "Не удалось очистить терминал",
-      "cleared": "Терминал очищен"
-    },
-    "useTerminalPaste": {
-      "clipboardReadFailed": "Не удалось прочитать буфер обмена",
-      "disconnected": "Не удалось вставить (нет подключения)",
-      "imageTooLarge": "Изображение слишком большое для вставки",
-      "pasteFailed": "Не удалось вставить",
-      "pasteTooLarge": "Вставляемый текст слишком большой.",
-      "terminalChanged": "Вставка отменена (выбран другой терминал)"
-    },
-    "worktreeLabel": {
-      "fallback": "Рабочее дерево"
-    },
-    "writeNotice": {
-      "agentRefused": "Агент отклонил запрос.",
-      "agentStarting": "Агент ещё запускается.",
-      "agentStillWorking": "Агент ещё работает.",
-      "answerFirst": "Сначала ответьте на вопрос или запрос разрешения.",
-      "attachmentExpired": "Срок хранения вложения истёк.",
-      "backgroundTasksRunning": "Фоновые задачи ещё выполняются.",
-      "cancelNotSaved": "Не удалось отменить вопрос или запрос разрешения.",
-      "cannotRunHere": "Здесь Orca не может запустить этого агента в чате.",
-      "capacity": "Orca на компьютере с этим чатом достигла лимита запросов. Обновите Orca на нём и повторите попытку.",
-      "chatNotFound": "Orca не может найти этот чат.",
-      "chatSavedByNewerOrca": "Этот чат сохранён более новой версией Orca.",
-      "clearAfterAnswer": "Ответьте на вопрос или запрос разрешения агента, затем выполните /clear.",
-      "clearAfterRetry": "Повторно отправьте предыдущее сообщение, затем выполните /clear.",
-      "clearAfterSending": "Предыдущее сообщение ещё отправляется. После его отправки выполните /clear.",
-      "clearUnfinished": "Последняя команда /clear не завершилась.",
-      "commandRunning": "Команда /compact или /clear ещё выполняется.",
-      "compactAfterAnswer": "Ответьте на вопрос или запрос разрешения агента, затем выполните /compact.",
-      "compactAfterRetry": "Повторно отправьте предыдущее сообщение, затем выполните /compact.",
-      "compactAfterSending": "Предыдущее сообщение ещё отправляется. После его отправки выполните /compact.",
-      "continuationSuperseded": "В чате уже есть новые сообщения. Прежде чем продолжить, проверьте последние сообщения.",
-      "conversationCleared": "Этот разговор очищен.",
-      "goalsUnsupported": "Этот агент не поддерживает цели.",
-      "goalsDisabled": "Цели отключены в конфигурации этого агента, поэтому цель не изменена.",
-      "historyUnavailable": "Сейчас Orca не удалось открыть историю чата.",
-      "diskFull": "Диск на компьютере, где работает этот чат, заполнен.",
-      "freeDiskSpace": "Освободите место на этом диске и повторите попытку.",
-      "savedInOtherFolder": "Этот разговор сохранён в другой папке.",
-      "historyUnreadable": "Orca не удалось прочитать сохранённую историю чата.",
-      "historyUnusable": "Не удалось загрузить этот чат.",
-      "hostReconciling": "После перезапуска Orca ещё проверяет состояние этого чата.",
-      "messageNotSaved": "Не удалось сохранить сообщение.",
-      "messageTooLarge": "Превышен лимит 256 КБ на одно сообщение.",
-      "messagesUnsettled": "Ранее отправленное сообщение ещё не подтверждено.",
-      "notAvailable": "В этом чате действие недоступно.",
-      "notDoneAnswer": "Ваш ответ не отправлен.",
-      "notDoneCommand": "Команда не выполнена.",
-      "notDoneGoalChangeIncomplete": "Не удалось завершить изменение цели. Проверьте чат.",
-      "notDoneOption": "Настройка не изменена.",
-      "notDoneQueuedEdit": "Ваши правки не сохранены.",
-      "notDoneReadHistory": "Не удалось загрузить историю этого чата.",
-      "notDoneSend": "Ваше сообщение не отправлено.",
-      "notDoneStop": "Агент не остановлен.",
-      "notDoneStopTask": "Фоновая задача не остановлена.",
-      "notDoneStopTasks": "Фоновые задачи не остановлены.",
-      "openCurrentConversation": "Откройте текущий разговор, чтобы продолжить.",
-      "optionRejected": "Агент не принял эту настройку.",
-      "outcomeUnknown": "Orca не удалось подтвердить результат. Проверьте чат.",
-      "ownerUnproven": "Предыдущий агент этого чата может всё ещё работать.",
-      "pendingWork": "Дождитесь завершения текущей работы и отправки сообщений перед выполнением этой команды.",
-      "promptPending": "Агент ждёт ответа на вопрос или запрос разрешения.",
-      "questionChanged": "На этот вопрос уже ответили либо он изменился.",
-      "queueTooLarge": "В очереди слишком много текста.",
-      "quitTerminalAgent": "Завершите работу этого агента, чтобы продолжить чат здесь.",
-      "reattachFile": "Удалите его и прикрепите снова.",
-      "reattachFiles": "Удалите их и прикрепите снова.",
-      "recordFailed": "Orca не удалось сохранить это в истории чата.",
-      "recordUnreadable": "Orca не удалось прочитать сохранённое состояние этого чата.",
-      "reopenChat": "Откройте чат заново для повторной проверки.",
-      "restartFailed": "Не удалось перезапустить агента.",
-      "runClearWhenDone": "После завершения выполните /clear.",
-      "runCompactWhenDone": "После завершения выполните /compact.",
-      "savedByNewerOrca": "Чаты сохранены более новой версией Orca.",
-      "sendOutcomeLost": "Orca не удалось подтвердить доставку сообщения агенту. Проверьте чат и при необходимости отправьте его снова.",
-      "settleEarlierMessage": "Дождитесь доставки предыдущего сообщения или повторите его отправку.",
-      "shortenMessage": "Сократите или разделите сообщение и отправьте снова.",
-      "shrinkQueue": "Удалите сообщение из очереди или дождитесь его отправки и повторите попытку.",
-      "startNewChat": "Создайте новый чат, чтобы продолжить.",
-      "terminalAgentHoldsChat": "Этот чат всё ещё открыт агентом в терминале.",
-      "tryAgain": "Повторите попытку.",
-      "requestLimit": "Orca достигла лимита запросов.",
-      "tryAgainComposerSend": "Отправьте его снова.",
-      "turnActive": "Агент ещё отвечает.",
-      "unreachable": "Orca не удалось связаться с агентом.",
-      "unsupported": "На компьютере с этим чатом нужна более новая версия Orca. Обновите Orca на нём и повторите попытку.",
-      "updateOrcaToKeepUsing": "Обновите Orca, чтобы продолжить работу с ними.",
-      "updateOrcaToOpenChat": "Обновите Orca, чтобы открыть его.",
-      "waitForBackgroundTasks": "Дождитесь завершения фоновых задач.",
-      "waitForCommand": "Дождитесь завершения /compact или /clear.",
-      "waitForStart": "Дождитесь запуска агента.",
-      "waitForTurn": "Дождитесь ответа агента или остановите его.",
-      "waitMoment": "Подождите немного.",
-      "mailOwnerUnconfirmed": "Orca не смогла подтвердить, что это сообщение по-прежнему предназначено для этого чата.",
-      "pickDropsApprovals": "Выбранный агент не может запрашивать разрешение перед действием, а в этом чате оно требуется. В чате останется прежний агент.",
-      "pickUnavailable": "Выбранный агент недоступен на компьютере, где запущен этот чат, поэтому в чате остаётся прежний агент. Установите выбранного агента на этом компьютере или выберите другого."
-    },
-    "workerAutoClose": {
-      "keepOpen": "Оставить открытым",
-      "running": "Закроется через 2 мин после завершения",
-      "finished": "Закроется через {{countdown}}"
-    },
-    "terminalLayoutSheet": {
-      "title": "Расположение терминалов",
-      "oneTerminal": "Один терминал",
-      "auto": "Авто",
-      "sideBySide": "Рядом",
-      "stacked": "Друг над другом",
-      "needsSecondTerminal": "Сначала откройте второй терминал"
-    },
-    "terminalSplitLayout": {
-      "saveFailedTitle": "Не удалось сохранить расположение",
-      "saveFailedMessage": "Пока применяется это расположение. Выберите его ещё раз, чтобы повторить сохранение."
-    },
-    "terminalMoreKeys": {
-      "sendKey": "Отправить {{label}}",
-      "paste": "Вставить",
-      "photo": "Фото",
-      "file": "Файл",
-      "desktopWidth": "Ширина компьютера",
-      "phoneWidth": "Ширина телефона",
-      "keys": "Клавиши",
-      "yourKeys": "Ваши клавиши",
-      "deleteKeyHint": "Удерживайте, чтобы удалить эту клавишу",
-      "addCustomKey": "Добавить свою клавишу",
-      "title": "Дополнительные клавиши",
-      "interrupt": "Прервать",
-      "endOfInput": "Конец ввода",
-      "clearScreen": "Очистить экран",
-      "suspend": "Приостановить",
-      "searchHistory": "Поиск по истории",
-      "lineStart": "Начало строки",
-      "lineEnd": "Конец строки",
-      "deleteWord": "Удалить слово",
-      "deleteLine": "Удалить до начала строки",
-      "shortcuts": "Сочетания клавиш",
-      "add": "Добавить"
-    },
-    "terminalPaneView": {
-      "focusedPane": "{{title}}, в фокусе",
-      "terminal": "Терминал",
-      "tapToFocusPane": "{{title}}, нажмите для фокусировки"
-    },
-    "structuredOpen": {
-      "worktreeDeleted": "Рабочее дерево удалено.",
-      "projectRemoved": "Проект удалён из Orca.",
-      "folderWorkspaceRemoved": "Рабочее пространство папки удалено.",
-      "goneGeneric": "Чата агента больше нет на этом сервере, поэтому открыть его здесь заново нельзя.",
-      "unknownGeneric": "Чат агента не найден на этом сервере. Подключитесь к его компьютеру и повторите попытку.",
-      "unsupportedGeneric": "Чат агента нельзя открыть заново, пока Orca не будет обновлена.",
-      "unreachableGeneric": "Чат агента пока недоступен. Повторите через минуту.",
-      "gone": "Чата агента {{agent}} больше нет на этом сервере, поэтому открыть его здесь заново нельзя.",
-      "unknown": "Чат агента {{agent}} не найден на этом сервере. Подключитесь к его компьютеру и повторите попытку.",
-      "unsupported": "Чат агента {{agent}} нельзя открыть заново, пока Orca не будет обновлена.",
-      "unreachable": "Чат агента {{agent}} пока недоступен. Повторите через минуту.",
-      "paneUnavailable": "Панели агента больше нет."
-    },
-    "nativeChatView": {
-      "linkedMessageMissing": "Не удалось найти это сообщение.",
-      "loading": "Загрузка разговора…"
-    },
-    "tabsSheet": {
-      "needsYou": "Требуют вашего внимания",
-      "working": "В работе",
-      "everythingElse": "Всё остальное",
-      "closeTab": "Закрыть {{title}}",
-      "panes_one": "{{count}} панель",
-      "panes_few": "{{count}} панели",
-      "panes_many": "{{count}} панелей",
-      "panes_other": "{{count}} панели",
-      "stopTitle": "Остановить и закрыть?",
-      "stopWaiting": "{{title}} ждёт вас. При закрытии вкладки работа остановится.",
-      "stopWorking": "{{title}} ещё работает. При закрытии вкладки работа остановится.",
-      "stopConfirm": "Остановить и закрыть",
-      "olderCount": "Более старых: {{count}}",
-      "closeFinished_few": "Закрыть {{count}} завершённые вкладки",
-      "closeFinished_many": "Закрыть {{count}} завершённых вкладок",
-      "closeFinished_one": "Закрыть {{count}} завершённую вкладку",
-      "closeFinished_other": "Закрыть {{count}} завершённой вкладки",
-      "closeFinishedTitle_few": "Закрыть {{count}} завершённые вкладки?",
-      "closeFinishedTitle_many": "Закрыть {{count}} завершённых вкладок?",
-      "closeFinishedTitle_one": "Закрыть {{count}} завершённую вкладку?",
-      "closeFinishedTitle_other": "Закрыть {{count}} завершённой вкладки?"
-    },
-    "tabRows": {
-      "asks": "Спрашивает",
-      "allowTool": "Разрешить {{tool}}?"
-    },
-    "browserProfile": {
-      "default": "По умолчанию",
-      "title": "Профиль",
-      "workspaceDefault": "По умолчанию для рабочего пространства"
-    },
-    "tabBar": {
-      "oneTab": "1 вкладка",
-      "tabCount": "Вкладок: {{count}}",
-      "actionsHint": "Показывает действия для этой вкладки",
-      "hint": "Показывает все вкладки",
-      "needYou_few": "{{count}} ждут вас",
-      "needYou_many": "{{count}} ждут вас",
-      "needYou_one": "{{count}} ждёт вас",
-      "needYou_other": "{{count}} ждут вас"
-    },
-    "contentState": {
-      "connectingTo": "Подключение к {{host}}…",
-      "connecting": "Подключение…",
-      "tabsStalled": "Вкладки загружаются дольше обычного",
-      "tabsAsOf": "Вкладки на {{time}}"
-    },
-    "presentation": {
-      "loadingTabs": "Загрузка вкладок",
-      "tapToRetry": "{{status}} — нажмите, чтобы повторить"
-    },
-    "documentReaders": {
-      "markdownFailed": "Не удалось загрузить markdown",
-      "diffFailed": "Не удалось загрузить предпросмотр diff",
-      "fileFailed": "Не удалось загрузить предпросмотр файла",
-      "outsideWorkspace": "Этот файл находится за пределами рабочего пространства. Откройте его на компьютере, чтобы просмотреть."
-    },
-    "linkActionSheet": {
-      "openInOrca": "Открыть в браузере Orca",
-      "openInBrowser": "Открыть в системном браузере",
-      "copyLink": "Скопировать ссылку"
-    },
-    "usePrTextAction": {
-      "updateFailed": "Не удалось обновить пул-реквест."
-    },
-    "smartKeys": {
-      "always": "Всегда",
-      "answer": "Ответ",
-      "background": "В фон",
-      "cancel": "Отмена",
-      "confirm": "Подтвердить",
-      "edit": "Изменить",
-      "history": "История",
-      "keyLabel": "{{word}}, отправляет {{combo}}",
-      "mode": "Режим",
-      "no": "Нет",
-      "queue": "В очередь",
-      "reject": "Отклонить",
-      "rewind": "Откатить",
-      "sendNow": "Отправить сейчас",
-      "skip": "Пропустить",
-      "stop": "Стоп",
-      "yes": "Да"
-    },
-    "orcaCommands": {
-      "desktopOnly": "Доступно в приложении на компьютере"
-    },
-    "terminalInputActions": {
-      "attach": "Прикрепить фото или файл"
-    },
-    "sidebar": {
-      "backTo": "Назад: {{title}}",
-      "needsYou": "Ждёт вас",
-      "files": "Файлы",
-      "otherWorkspaces": "Другие рабочие пространства"
-    },
-    "tabMenu": {
-      "closeTab": "Закрыть вкладку"
-    },
-    "terminalChatContinuation": {
-      "busy": "Открывается другой чат или терминал. Подождите и повторите попытку.",
-      "continueInChat": "Продолжить в чате",
-      "failed": "Не удалось продолжить в чате. {{detail}}",
-      "failedAfterClose": "Не удалось продолжить в чате. {{detail}} Разговор находится в истории агентов.",
-      "otherJob": "В этом терминале работает {{process}}. Завершите его, затем продолжите в чате.",
-      "terminalChanged": "Терминал изменился, пока Orca его проверяла. Повторите попытку.",
-      "tryAgain": "Повторите попытку.",
-      "unavailable": "Чаты {{agent}} недоступны на этом компьютере.",
-      "uncheckable": "Orca не удалось проверить, что запущено в этом терминале. Повторите попытку.",
-      "unconfirmed": "Orca не удалось подтвердить, что чат открылся. Проверьте вкладки, прежде чем пробовать снова."
-    },
-    "textSizeSheet": {
-      "chatTitle": "Текст чата",
-      "size": "Размер",
-      "moreChat": "Другие настройки текста"
-    },
-    "terminalToolbar": {
-      "directionPad": "Крестовина",
-      "moveDirectionPad": "Переместить крестовину",
-      "unlockDirectionPad": "Разблокировать положение крестовины",
-      "lockDirectionPad": "Закрепить положение крестовины",
-      "shortcuts": "Сочетания клавиш",
-      "history": "История",
-      "modifierHint": "Двойное нажатие — закрепить. Долгое нажатие — сочетания клавиш.",
-      "showKeyboard": "Показать клавиатуру",
-      "interrupt": "Прервать",
-      "clearScreen": "Очистить экран",
-      "searchHistory": "Поиск по истории",
-      "endInput": "Завершить ввод",
-      "suspend": "Приостановить",
-      "deleteWord": "Удалить слово"
-    },
-    "terminalHistory": {
-      "title": "История",
-      "subtitle": "Нажмите на запись, чтобы сразу отправить её в терминал.",
-      "clear": "Очистить историю",
-      "emptyTitle": "Истории пока нет",
-      "emptyMessage": "Здесь появятся диктовки и отправленные сообщения чата.",
-      "dictation": "Диктовка",
-      "chat": "Чат",
-      "delete": "Удалить",
-      "deleteEntry": "Удалить запись",
-      "multilineConfirmTitle": "Отправить многострочную запись?",
-      "multilineConfirmMessage": "Этот терминал может воспринимать каждый перенос строки как Enter и выполнить строки как отдельные команды.",
-      "multilineTrailingBreak": "Заканчивается переносом строки, что может сработать как Enter.",
-      "multilineConfirmAction": "Всё равно отправить",
-      "unbracketedBlocked": "Не отправлено — проверьте многострочную запись перед отправкой"
-    },
-    "agentLaunch": {
-      "reservationTaken": "Не удалось запустить агента. Попробуйте снова.",
-      "startFailed": "Не удалось запустить агента.",
-      "tabClosed": "Вкладка агента была закрыта, поэтому агент остановлен.",
-      "unconfirmed": "Не удалось подтвердить запуск агента. Проверьте рабочее пространство перед повторной попыткой."
-    },
-    "chatForkFeedback": {
-      "anchorChanged": "Выберите вкладку и попробуйте снова.",
-      "desktopTabHidden": "Агент {{agentName}} открылся в CLI, но его вкладку на десктопе не удалось показать. Проверьте открытые вкладки на хосте перед повтором.",
-      "mayHaveOpened": "Агент {{agentName}}, возможно, уже открылся. Переподключитесь и проверьте открытые вкладки на хосте перед повтором.",
-      "openFailed": "Не удалось открыть {{agentName}} в новом CLI. Проверьте настройки чата и хоста, затем попробуйте снова.",
-      "openFailedWithGuidance": "Не удалось открыть {{agentName}} в новом CLI. {{guidance}}",
-      "reconnectCheckTabs": "Переподключитесь и проверьте открытые вкладки на хосте перед повтором.",
-      "runtimeIncompatible": "Откройте чат в нативном рабочем пространстве на его хосте и попробуйте снова.",
-      "runtimeRepairRequired": "Проверьте настройки «Среда выполнения проекта» на хосте и восстановите нативное выполнение Windows для этого чата, затем попробуйте снова.",
-      "sourceUnavailable": "Убедитесь, что у чата есть сохранённая беседа, проверьте команду и настройки агента на хосте, затем попробуйте снова."
     }
   },
   "settings": {
@@ -9977,21 +10037,6 @@
     "stopping": "Дождитесь остановки агента, прежде чем отправлять сообщения из очереди.",
     "unavailable": "Дождитесь, пока чат будет готов, прежде чем отправлять сообщения из очереди.",
     "working": "Дождитесь, пока агент закончит работу, прежде чем отправлять сообщения из очереди."
-  },
-  "nativeChat": {
-    "hiddenCharacters": {
-      "kind": {
-        "tag": "теги Unicode",
-        "zeroWidth": "символы нулевой ширины",
-        "direction": "управляющие символы направления текста",
-        "variationSelector": "лишние селекторы вариантов",
-        "control": "управляющие символы",
-        "other": "другие невидимые символы"
-      },
-      "removedOne": "Удалён 1 скрытый символ ({{kinds}}). Скрытые символы могут содержать невидимые инструкции.",
-      "removedMany": "Удалено скрытых символов: {{count}} ({{kinds}}). Скрытые символы могут содержать невидимые инструкции.",
-      "listSeparator": ", "
-    }
   },
   "markdown": {
     "remoteImage": {

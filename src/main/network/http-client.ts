@@ -11,7 +11,7 @@ import { fetchWithNodeEnvProxy } from './node-env-proxy-fetch'
 
 export type MainHttpClient = {
   fetch(url: string, init?: RequestInit, beforeDispatch?: () => void): Promise<Response>
-  /** Desktop only: route one request through `proxy` instead of the app-wide proxy policy. */
+  appliesConfiguredProxy?: boolean
   fetchThroughProxy?(
     proxy: NetworkProxySettings,
     url: string,
@@ -54,6 +54,8 @@ const nodeHttpClient: MainHttpClient = {
     beforeDispatch?.()
     return fetchWithNodeEnvProxy(url, init)
   },
+  appliesConfiguredProxy: false,
+  fetchThroughProxy: fetchThroughNodeProxy,
   proxySession: () => null
 }
 

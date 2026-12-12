@@ -152,9 +152,8 @@ export function MobileNativeChatView({
 }: Props): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
-  const insets = useSafeAreaInsets()
-  const bottomPad = keyboardInset > 0 ? keyboardInset + insets.bottom : insets.bottom
-  const root = [styles.root, { paddingBottom: bottomPad }]
+  const { bottom } = useSafeAreaInsets()
+  const root = [styles.root, { paddingBottom: bottom + Math.max(0, keyboardInset) }]
   const { fontScale, pinchGesture } = useMobileNativeChatPinchGesture()
   const { font, lineSpacing } = useNativeChatTextSettings()
 
@@ -197,11 +196,10 @@ export function MobileNativeChatView({
       // Retire the previous notice before this action can report a new one.
       onClearSendError?.()
       const accepted = await sendQueued(...send)
-      if (!accepted) {
-        return false
+      if (accepted) {
+        jumpToTail()
       }
-      jumpToTail()
-      return true
+      return accepted
     },
     [sendQueued, onClearSendError, jumpToTail]
   )
@@ -259,16 +257,6 @@ export function MobileNativeChatView({
 
   const workerReceipts = useMobileWorkerApprovalReceiptPlacement(turns, workerApprovals?.receipts)
   const rowKeys = useMobileNativeChatRowKeys(folded, messages, sendSurfaceId, turns.presentation)
-  const itemJump = useMobileNativeChatItemNavigation({
-    navigation: itemNavigation,
-    rows: turns.listMessages,
-    rowKeys,
-    ready: status === 'ready',
-    hasMore,
-    olderPages,
-    loadEarlier,
-    tail
-  })
   const disclosures = useMobileNativeChatDisclosures(sendSurfaceId, tail.releaseFollow)
   const taskListPredecessors = useMemo(() => nativeChatTaskListPredecessors(data), [data])
   const renderItem = useMobileNativeChatRowRenderer({

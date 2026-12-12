@@ -1,13 +1,4 @@
 {
-  "accounts": {
-    "hostSignIn": {
-      "errors": {
-        "noPrompt": "The server's login command didn't show a sign-in link within a minute. Update Orca on the server, then try again.",
-        "ownerSilent": "The device that started this sign-in stopped answering.",
-        "superseded": "An account change on this host stopped the sign-in. Start it again."
-      }
-    }
-  },
   "agentHistory": {
     "interrupted": {
       "count_one": "{{count}} chat was interrupted",
@@ -133,16 +124,6 @@
       "catchUpHours_other": "Within {{count}} hours",
       "catchUpMinutes_one": "Within {{count}} minute",
       "catchUpMinutes_other": "Within {{count}} minutes"
-    },
-    "orphanIssues": {
-      "hostReselection": "Edit this automation and reselect its host before running it.",
-      "malformed": "Its stored host record is incomplete.",
-      "projectMissing": "Its project no longer exists, so its host cannot be resolved.",
-      "projectUnverified": "Its project could not be checked from here, so its host is unconfirmed.",
-      "scheduledElsewhere": "It is stored here but scheduled against a remote runtime.",
-      "targetMissing": "Its SSH host is no longer registered.",
-      "targetReplaced": "Its SSH host was removed and re-added, so it must be re-adopted.",
-      "workspaceHostAmbiguous": "Its workspace spans more than one host, so it has no single owner."
     },
     "runFailures": {
       "agentInterrupted": "The agent was interrupted before it finished this run.",
@@ -506,70 +487,6 @@
     }
   },
   "chat": {
-    "botCards": {
-      "memory": {
-        "added": "Added",
-        "indexChanged": "MEMORY.md changed",
-        "noteChanged": "Note changed",
-        "openMemory": "Open memory",
-        "removed": "Removed"
-      },
-      "offer": {
-        "agentUnavailable": "Asks for {{agent}} · {{reason}}. Edit to pick an agent.",
-        "askedMany": "Asked to take over {{count}} workspaces",
-        "askedOne": "Asked to take over 1 workspace",
-        "asksFor": "Asks for {{agent}}",
-        "create": "Create bot",
-        "created": "Created",
-        "createdAskedMany": "Created · asked to take over {{count}} workspaces",
-        "createdAskedOne": "Created · asked to take over 1 workspace",
-        "createdTookOverMany": "Created · took over {{count}} workspaces",
-        "createdTookOverOne": "Created · took over 1 workspace",
-        "createdTookOverSome": "Created · took over {{taken}} of {{count}} workspaces",
-        "deleted": "Created, then deleted",
-        "does": "Does",
-        "edit": "Edit",
-        "nameTaken": "You already have a bot named {{name}}.",
-        "open": "Open",
-        "openBot": "Open {{name}}",
-        "origin": "Proposed by {{bot}}",
-        "originTemplate": "From {{template}}, proposed by {{bot}}",
-        "rename": "Rename",
-        "reports": "Reports",
-        "runsOn": "Runs on {{agent}}",
-        "runsOnLike": "Runs on {{agent}}, like {{bot}}",
-        "takesOver": "Takes over",
-        "takesOverMany": "Takes over {{count}} workspaces",
-        "takesOverOne": "Takes over 1 workspace",
-        "template": "Template",
-        "tookOverMany": "Took over {{count}} workspaces",
-        "tookOverOne": "Took over 1 workspace",
-        "tookOverSome": "Took over {{taken}} of {{count}} workspaces",
-        "watches": "Watches",
-        "willPropose": "Will propose"
-      },
-      "request": {
-        "asked": "Asked",
-        "botsOff": "Bots are off.",
-        "couldNotTake": "{{bot}} couldn't take it.",
-        "handedTo": "Handed to",
-        "notSentTo": "Not sent to",
-        "paused": "{{bot}} is paused."
-      },
-      "toolAdded": {
-        "added": "Added",
-        "remove": "Remove",
-        "removed": "Removed"
-      },
-      "webhook": {
-        "sampleNote": "A sample starts a real run.",
-        "secretAdd": "Add signing secret…",
-        "secretChange": "Signing secret: {{sender}} · Change…",
-        "sendSample": "Send a sample call",
-        "starts": "Webhook · starts “{{automation}}”",
-        "title": "Webhook"
-      }
-    },
     "goal": {
       "checks_one": "{{count}} check",
       "checks_other": "{{count}} checks"
@@ -610,9 +527,6 @@
       "notConnected": "Orca couldn't reconnect this chat after the restart, so it didn't ask the agent to continue.",
       "refused": "Orca couldn't continue this chat after the restart. Send a message to continue it.",
       "unconfirmed": "Orca asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message."
-    },
-    "sessionOptionCopy": {
-      "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works."
     },
     "subagentGroup": {
       "ran_one": "Ran {{count}} subagent",

@@ -204,7 +204,8 @@
 2 src/main/filesystem/local-file-io/filesystem-path-containment.ts
 2 src/main/filesystem/rolling-file-backup.ts # +1 Windows-only chmod inside the existing sync backup copy: clears the read-only attribute so a later rename over the backup cannot fail (STA-16113)
 2 src/main/foreign-sqlite-readers/foreign-sqlite-reader-entry-path.ts
-5 src/main/git/repositories/discovery/repo-detection.ts
+1 src/main/foreign-sqlite-readers/foreign-sqlite-reader-spawn.ts
+4 src/main/git/repositories/discovery/repo-detection.ts
 13 src/main/git/repositories/discovery/repo-git-marker-scan.ts
 1 src/main/google/google-pdf-text-client.ts
 3 src/main/google/google-setup-runs.ts
@@ -276,8 +277,6 @@
 4 src/main/orca-profiles/project-transfer/profile-project-state-file.ts
 2 src/main/orca-profiles/storage/new-profile-state.ts
 5 src/main/orca-profiles/storage/profile-legacy-state-import.ts
-4 src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts
-2 src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts
 1 src/main/orcad/artifact-slots/orcad-artifact-identity.ts
 2 src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
 2 src/main/orcad/artifact-slots/orcad-daemon-slot-pins.ts
