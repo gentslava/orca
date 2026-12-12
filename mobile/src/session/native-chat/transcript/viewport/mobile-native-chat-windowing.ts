@@ -145,7 +145,11 @@ export function resolveMobileNativeChatWindow(
   const find = (k: string | null | undefined) =>
     k ? (indexOf.get(k) ?? indexOf.get(rowKeys.current(k) ?? '')) : undefined
   let first =
-    kept?.firstKey == null ? opening : (find(kept.firstKey) ?? Math.max(0, n - kept.count))
+    kept?.automatic
+      ? Math.max(0, n - kept.count)
+      : kept?.fromStart
+        ? 0
+        : kept?.firstKey == null ? opening : (find(kept.firstKey) ?? Math.max(0, n - kept.count))
   const rawLast =
     kept?.lastKey == null ? n : Math.min(n, (find(kept.lastKey) ?? first + FIRST_ROWS - 1) + 1)
   let last = n === 0 ? 0 : Math.min(n, Math.max(rawLast, first + 1))
