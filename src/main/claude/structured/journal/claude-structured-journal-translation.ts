@@ -135,7 +135,7 @@ export function createClaudeJournalTranslator(
     providerFallback,
     corrections,
     turn,
-    assistantFailures: new ClaudeAssistantFailures(deps.account, deps.model, deps.externalAuth),
+    assistantFailures: new ClaudeAssistantFailures(deps),
     usageLimits: new ClaudeUsageLimits(),
     threadGoal: new ClaudeThreadGoal(() => deps.sink.journalSnapshot?.()?.threadGoal),
     ...(deps.mcpApps ? { mcpApps: deps.mcpApps } : {})
@@ -206,16 +206,15 @@ export function createClaudeJournalTranslator(
       messageContext.usageLimits.observe(event.message, at, turn.command?.rejections)
       messageContext.assistantFailures.observe(event.message)
       messageContext.assistantFailures.authRetry(event.message, turn.command ? null : turn.id)
-      if (
-        !journalClaudeMessage(
-          messageContext,
-          event.message,
-          event.startsTurn === true,
-          at,
-          event.requestedAt,
-          event.clientMessageId
-        )
-      ) {
+      const journaled = journalClaudeMessage(
+        messageContext,
+        event.message,
+        event.startsTurn === true,
+        at,
+        event.requestedAt,
+        event.clientMessageId
+      )
+      if (!journaled && !messageContext.assistantFailures.foldsNoFallbackNotice(event.message)) {
         providerFallback.append(
           claudeProviderFrameKind(event.message),
           event.message,
