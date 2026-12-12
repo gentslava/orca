@@ -31,13 +31,20 @@ import { BotItemsHost, type BotItemsHostDeps } from '../../bots/bot-items-runtim
 import type { BotItemsRemote } from '../../bots/bot-items-ops'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { WorkspaceLifecycleQueue } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-queue'
 import { workspaceLifecycleKey } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-commands'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { removeWorkspacesForCleanup } from './workspace-cleanup-removal-step'
+import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
+import { mergeWorktreeMetaForWrite } from '../../persistence/loading-store/worktree-metadata/worktree-meta-write-normalization'
+import { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import { LocalPtyProvider } from '../../providers/local-pty/local-pty-provider'
 import { collectWorkspaceCleanupWorkspaces } from './workspace-cleanup-run-evidence'
 import { WorkspaceCleanupRunner } from './workspace-cleanup-runner'
+import {
+  closeWorktreeRemovalRecords,
+  setWorktreeRemovalRecordsDirectory
+} from '../removal/worktree-removal-table'
 import { readWorkspaceCleanupRunHistory } from './workspace-cleanup-run-history'
 import { peekWorktreeMetaForHost } from '../../persistence/loading-store/worktree-metadata/worktree-identity-metadata'
 import { deleteBranchAfterWorktreeRemoval } from '../../git/worktrees/removal/worktree-branch-removal'
@@ -250,7 +257,17 @@ describe('bot worktree auto-cleanup policy defaults and opt-out preservation', (
     expect(defaults.inactive).toEqual({ enabled: false, afterDays: 30, action: 'delete' })
     expect(defaults.automationRuns.enabled).toBe(false)
     expect(defaults.orchestrationWorkers.enabled).toBe(false)
-    expect(defaults.keepWhen).toBe('uncommitted')
+    expect(defaults.keepWhen).toBe('any-local-files')
+    expect(defaults.includeHiddenExternalWorktrees).toBe(false)
+  })
+
+  it('preserves external cleanup opt-in across old client writes and supports turning it off', () => {
+    const enabled = normalizeWorkspaceCleanupRules({ includeHiddenExternalWorktrees: true })
+    expect(mergeWorkspaceCleanupRulesInput(enabled, {}).includeHiddenExternalWorktrees).toBe(true)
+    expect(
+      mergeWorkspaceCleanupRulesInput(enabled, { includeHiddenExternalWorktrees: false })
+        .includeHiddenExternalWorktrees
+    ).toBe(false)
   })
 
   it('preserves explicit botWorkspaces opt-out across normalization and 5-rule paired-client writes', () => {
@@ -265,34 +282,50 @@ describe('bot worktree auto-cleanup policy defaults and opt-out preservation', (
       orchestrationWorkers: { enabled: false },
       keepWhen: 'any-local-files' as const
     }
-    const expectedLegacyRules = {
-      ...legacyWrite,
-      inactive: { enabled: false, afterDays: 30, action: 'delete' as const },
-      botWorkspaces: { enabled: false }
-    }
-    const expectedRepo = { mode: 'custom' as const, rules: expectedLegacyRules }
-    expect(mergeWorkspaceCleanupRulesInput(optedOut, legacyWrite)).toEqual(expectedLegacyRules)
-    expect(
-      normalizeRepoWorkspaceCleanupPolicy(
-        { mode: 'custom', rules: legacyWrite },
-        { mode: 'custom', rules: optedOut }
-      )
-    ).toEqual(expectedRepo)
+    const mergedGlobal = mergeWorkspaceCleanupRulesInput(optedOut, legacyWrite)
+    expect(mergedGlobal.botWorkspaces.enabled).toBe(false)
+    expect(mergedGlobal.merged.enabled).toBe(true)
+
+    const mergedRepo = normalizeRepoWorkspaceCleanupPolicy(
+      { mode: 'custom', rules: legacyWrite },
+      { mode: 'custom', rules: optedOut }
+    )
+    expect(mergedRepo).toEqual({
+      mode: 'custom',
+      rules: {
+        ...legacyWrite,
+        botWorkspaces: { enabled: false },
+        includeHiddenExternalWorktrees: false
+      }
+    })
+
     // Older 5-rule client switching from inherited global opt-out or from 'off' must NOT silently re-enable botWorkspaces.
-    expect(
-      normalizeRepoWorkspaceCleanupPolicy(
-        { mode: 'custom', rules: legacyWrite },
-        undefined,
-        optedOut
-      )
-    ).toEqual(expectedRepo)
-    expect(
-      normalizeRepoWorkspaceCleanupPolicy(
-        { mode: 'custom', rules: legacyWrite },
-        { mode: 'off' },
-        getDefaultWorkspaceCleanupRules()
-      )
-    ).toEqual(expectedRepo)
+    const fromGlobalOptOut = normalizeRepoWorkspaceCleanupPolicy(
+      { mode: 'custom', rules: legacyWrite },
+      undefined,
+      optedOut
+    )
+    expect(fromGlobalOptOut).toEqual({
+      mode: 'custom',
+      rules: {
+        ...legacyWrite,
+        botWorkspaces: { enabled: false },
+        includeHiddenExternalWorktrees: false
+      }
+    })
+    const fromOff = normalizeRepoWorkspaceCleanupPolicy(
+      { mode: 'custom', rules: legacyWrite },
+      { mode: 'off' },
+      getDefaultWorkspaceCleanupRules()
+    )
+    expect(fromOff).toEqual({
+      mode: 'custom',
+      rules: {
+        ...legacyWrite,
+        botWorkspaces: { enabled: false },
+        includeHiddenExternalWorktrees: false
+      }
+    })
   })
 
   it('allows ignored files and named-branch unpushed commits for botWorkspaces while keeping human rules protected', () => {
@@ -331,6 +364,86 @@ describe('bot worktree auto-cleanup policy defaults and opt-out preservation', (
 })
 
 describe('dedicated bot worktree qualification and human-only fast path', () => {
+  it('previews an inactive external checkout without showing it in the sidebar or dropping dirty-file protection', async () => {
+    const clean = createRealGitRepoAndWorktree({ branch: 'external-clean' })
+    const dirty = join(clean.worktreePath, '..', 'external-dirty')
+    git(clean.repo.path, ['worktree', 'add', '-b', 'external-dirty', dirty, 'main'])
+    writeFileSync(join(dirty, 'README.md'), 'local change\n')
+    const repo: Repo = {
+      ...clean.repo,
+      externalWorktreeVisibility: 'hide',
+      externalWorktreeVisibilityLegacy: false
+    }
+    const rules = {
+      ...getDefaultWorkspaceCleanupRules(),
+      botWorkspaces: { enabled: false },
+      inactive: { enabled: true, afterDays: 14, action: 'delete' as const }
+    }
+    const meta = new Map<string, WorktreeMeta>()
+    const store = partialRuntimeStore({
+      getRepos: () => [repo],
+      getRepo: (id) => (id === repo.id ? repo : undefined),
+      getSettings: () => ({ workspaceCleanupPolicy: rules }),
+      getWorktreeMeta: (id) => meta.get(id),
+      getAllWorktreeMeta: () => Object.fromEntries(meta),
+      removeWorktreeMeta: (target) => {
+        meta.delete(target.id)
+      },
+      setWorktreeMeta: (target, updates) => {
+        const row = mergeWorktreeMetaForWrite(meta.get(target.id), {
+          ...updates,
+          hostId: target.hostId
+        })
+        meta.set(target.id, row)
+        return row
+      }
+    })
+    const provider = new LocalPtyProvider()
+    const runtime = new OrcaRuntimeService(store, undefined, { getLocalProvider: () => provider })
+    runtime.setPtyController({
+      write: () => false,
+      kill: () => false,
+      getForegroundProcess: async () => null,
+      listProcesses: async () => []
+    })
+    const historyDirectory = makeTempDir('orca-cleanup-preview-')
+    const runner = new WorkspaceCleanupRunner({ store, runtime, historyDirectory })
+    setWorktreeRemovalRecordsDirectory(historyDirectory)
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(Date.now() + 20 * 24 * 60 * 60 * 1000)
+    try {
+      const byPath = (preview: Awaited<ReturnType<typeof runner.preview>>) =>
+        Object.fromEntries(preview.rows.map((row) => [row.path, row.evaluation]))
+      const off = byPath(await runner.preview())
+      expect(off[clean.worktreePath]).toBeUndefined()
+      expect(off[dirty]).toBeUndefined()
+      const on = byPath(await runner.preview({ ...rules, includeHiddenExternalWorktrees: true }))
+      expect(on[clean.worktreePath]).toEqual({ action: 'delete', reason: 'inactive' })
+      expect(on[dirty]).toEqual({
+        action: 'keep',
+        cause: 'uncommitted-changes',
+        reason: 'inactive'
+      })
+      const sidebar = await runtime.getWorktreePs()
+      expect(sidebar.worktrees.map((row) => row.path)).not.toContain(clean.worktreePath)
+      rules.includeHiddenExternalWorktrees = true
+      runner.start()
+      const run = await runner.runNow('run-now')
+      const removed = run.rows.find((row) => row.path === clean.worktreePath)
+      expect(removed, removed?.error).toMatchObject({
+        outcome: 'removed',
+        reason: 'inactive'
+      })
+      expect(existsSync(clean.worktreePath)).toBe(false)
+      expect(existsSync(join(dirty, 'README.md'))).toBe(true)
+    } finally {
+      runner.stop()
+      await closeWorktreeRemovalRecords()
+      setWorktreeRemovalRecordsDirectory(null)
+      vi.useRealTimers()
+    }
+  })
+
   it('qualifies clean no-change and closed-pushed bot workers while excluding human and handed-over worktrees', async () => {
     const cleanNoChange = createRealGitRepoAndWorktree({ branch: 'bot/clean' })
     const closedPushed = createRealGitRepoAndWorktree({
