@@ -3,6 +3,7 @@
 import { stageBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { elementScroll, useVirtualizer } from '@tanstack/react-virtual'
+import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { createProgrammaticScrollMarks } from '@/lib/list-interaction/virtualized-scrolling/programmatic-scroll-marks'
 import {
   NATIVE_CHAT_ROW_GAP_PX,
@@ -10,6 +11,7 @@ import {
   DEFAULT_ROW_TYPOGRAPHY
 } from './native-chat-row-height-estimate'
 import { nativeChatPinnedRowIndexes, nativeChatTranscriptRange } from './native-chat-pinned-rows'
+import { useNativeChatTranscriptRowKeys } from '../../use-native-chat-transcript-row-keys'
 import { useNativeChatRowMeasure } from './use-native-chat-row-measure'
 import { nativeChatSlotKey } from '../../conversation/slots/native-chat-transcript-slot-selection'
 import { useNativeChatRestoreFindAnchor } from '../find/NativeChatFindLayoutAnchor'
@@ -29,6 +31,7 @@ import {
 import { useNativeChatFallbackAnchor } from './use-native-chat-fallback-anchor'
 import { nextKeyedTranscriptState } from '../keyed-transcript-state'
 import { geometryOf, type ScrollGeometry } from '../scroll/native-chat-autoscroll'
+export type { NativeChatTranscriptWindow } from './native-chat-transcript-window-types'
 
 /** Overscan by row because chat rows vary widely in height and rendering cost. */
 export const NATIVE_CHAT_WINDOW_OVERSCAN = 6
@@ -38,6 +41,7 @@ const FALLBACK_ROW_PX = 48
 export function useNativeChatTranscriptWindow({
   scrollRef,
   slots,
+  messages,
   isVisible,
   revealIndex,
   newRowsMarkerIndex,
@@ -47,6 +51,7 @@ export function useNativeChatTranscriptWindow({
 }: {
   scrollRef: React.RefObject<HTMLDivElement | null>
   slots: readonly NativeChatTranscriptSlot[]
+  messages?: readonly NativeChatMessage[]
   isVisible: boolean
   /** Slot the transcript was asked to reveal, or -1. */
   revealIndex: number
@@ -72,11 +77,10 @@ export function useNativeChatTranscriptWindow({
     () => nativeChatPinnedRowIndexes({ count: slots.length, revealIndex, newRowsMarkerIndex }),
     [slots.length, revealIndex, newRowsMarkerIndex]
   )
-  // Keep measured offsets through content-only growth to preserve the end anchor; rebuild only on structural changes.
-  // Encoded only when the slots change: scroll and range renders reuse it.
-  const keySlots = stageBesideStreamedText(slots)
-  const encodedItemKeys = useMemo(() => JSON.stringify(keySlots.map(nativeChatSlotKey)), [keySlots])
-  const itemKeys = useMemo(() => JSON.parse(encodedItemKeys) as string[], [encodedItemKeys])
+  const { itemKeys, prepending } = useNativeChatTranscriptRowKeys(
+    stageBesideStreamedText(slots),
+    messages && stageBesideStreamedText(messages)
+  )
   const estimateSize = useCallback(
     (index: number) => slots[index]?.estimatedHeight ?? FALLBACK_ROW_PX,
     [slots]
@@ -187,7 +191,7 @@ export function useNativeChatTranscriptWindow({
   // Compensate rows above the reader, excluding visible/first jump-target measurements, unseen scroll writes and backward-reader scrolling (except a diagram swapping with its source or a row reflowing at a new width); preserve landed jumps.
   virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, _delta, instance) => {
     const offset = instance.scrollOffset ?? 0
-    if (hasUnseenScrollWrite(offset, scrollRef.current)) {
+    if (!prepending && hasUnseenScrollWrite(offset, scrollRef.current)) {
       return false
     }
     if (pinsEndGrowth(item.index, instance.measurementsCache)) {
