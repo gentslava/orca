@@ -86,7 +86,8 @@ export function RepositoryWorkspaceCleanupSection({
           rules: serializeWorkspaceCleanupRulesForHost(
             next.rules,
             supportsBotWorkspaces,
-            hostRules.state === 'ready' && hostRules.supportsHiddenExternalWorktrees
+            hostRules.state === 'ready' && hostRules.supportsHiddenExternalWorktrees,
+            hostRules.state === 'ready' && hostRules.supportsDiscardLocalChanges
           )
         } as RepoWorkspaceCleanupPolicy)
       : next

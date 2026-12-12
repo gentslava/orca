@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -7,6 +7,7 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import {
   getDefaultWorkspaceCleanupRules,
   normalizeWorkspaceCleanupRules,
+  WORKSPACE_CLEANUP_RULES_CHANGED,
   type WorkspaceCleanupRules,
   type WorkspaceCleanupRulesInput
 } from '../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
@@ -22,23 +23,27 @@ export type WorkspaceCleanupHostRules =
       rules: WorkspaceCleanupRules
       supportsBotWorkspaces: boolean
       supportsHiddenExternalWorktrees: boolean
+      supportsDiscardLocalChanges: boolean
     }
 
 type HostSettings = { settings: Partial<GlobalSettings> }
 
 const HOST_SETTINGS_TIMEOUT_MS = 15_000
 
-/** Omit newer keys when the owning host has a strict older schema. */
+/** Omit fields rejected by the owning host's older strict schema. */
 export function serializeWorkspaceCleanupRulesForHost(
   rules: WorkspaceCleanupRules,
   supportsBotWorkspaces: boolean,
-  supportsHiddenExternalWorktrees: boolean
+  supportsHiddenExternalWorktrees = false,
+  supportsDiscardLocalChanges = false
 ): WorkspaceCleanupRulesInput {
   const { botWorkspaces, includeHiddenExternalWorktrees, ...legacyRules } = rules
+  const { discardLocalChanges: _discard, ...legacyInactive } = rules.inactive
   return {
     ...legacyRules,
     ...(supportsBotWorkspaces ? { botWorkspaces } : {}),
-    ...(supportsHiddenExternalWorktrees ? { includeHiddenExternalWorktrees } : {})
+    ...(supportsHiddenExternalWorktrees ? { includeHiddenExternalWorktrees } : {}),
+    inactive: supportsDiscardLocalChanges ? rules.inactive : legacyInactive
   }
 }
 
@@ -72,6 +77,10 @@ export function readWorkspaceCleanupHostRules(
     supportsHiddenExternalWorktrees: Object.hasOwn(
       settings.workspaceCleanupPolicy,
       'includeHiddenExternalWorktrees'
+    ),
+    supportsDiscardLocalChanges: Object.hasOwn(
+      settings.workspaceCleanupPolicy.inactive ?? {},
+      'discardLocalChanges'
     )
   }
 }
@@ -103,10 +112,12 @@ export function useWorkspaceCleanupHostRules(
   /** The host's rules as they are now; another client may have changed them since the last read. */
   readLatest: () => Promise<WorkspaceCleanupRules | null>
   reload: () => void
-  update: (rules: WorkspaceCleanupRules) => Promise<boolean>
+  update: (rules: WorkspaceCleanupRules, expected?: WorkspaceCleanupRules) => Promise<boolean>
 } {
   const t = useTranslate()
   const environmentId = owner?.kind === 'environment' ? owner.environmentId : null
+  const currentEnvironment = useRef(environmentId)
+  currentEnvironment.current = environmentId
   const [remote, setRemote] = useState<{
     environmentId: string
     hostRules: WorkspaceCleanupHostRules
@@ -154,17 +165,30 @@ export function useWorkspaceCleanupHostRules(
             state: 'ready',
             rules: localRules,
             supportsBotWorkspaces: true,
-            supportsHiddenExternalWorktrees: true
+            supportsHiddenExternalWorktrees: true,
+            supportsDiscardLocalChanges: true
           }
         : { state: 'loading' },
-      // The store follows this app's settings as they change, so its copy is current.
-      readLatest: () => Promise.resolve(localRules),
+      // Read the host immediately; the renderer's last settings projection may be stale.
+      readLatest: async () => {
+        const result = await callRuntimeRpc<HostSettings>(owner, 'settings.get')
+        const latest = readHostRules(result.settings)
+        return latest.state === 'ready' ? latest.rules : null
+      },
       reload,
-      update: async (rules) => {
+      update: async (rules, expected) => {
         try {
-          await updateLocalSettings({ workspaceCleanupPolicy: rules })
+          await (expected
+            ? callRuntimeRpc(owner, 'settings.update', {
+                workspaceCleanupPolicy: rules,
+                expectedWorkspaceCleanupPolicy: expected
+              })
+            : updateLocalSettings({ workspaceCleanupPolicy: rules }))
           return true
         } catch (error) {
+          if (errorMessage(error).includes(WORKSPACE_CLEANUP_RULES_CHANGED)) {
+            throw error
+          }
           reportFailure(error)
           return false
         }
@@ -176,10 +200,16 @@ export function useWorkspaceCleanupHostRules(
     currentRemote?.state === 'ready' ? currentRemote.supportsBotWorkspaces : true
   const supportsHiddenExternalWorktrees =
     currentRemote?.state === 'ready' && currentRemote.supportsHiddenExternalWorktrees
+  const supportsDiscardLocalChanges =
+    currentRemote?.state === 'ready' && currentRemote.supportsDiscardLocalChanges
+
   return {
     hostRules: currentRemote ?? { state: 'loading' },
     readLatest: async () => {
       const hostRules = await readEnvironmentRules(environmentId)
+      if (currentEnvironment.current !== environmentId) {
+        return null
+      }
       if (hostRules.state === 'error' && currentRemote?.state === 'ready') {
         toast.error(
           t(
@@ -194,7 +224,7 @@ export function useWorkspaceCleanupHostRules(
       return hostRules.state === 'ready' ? hostRules.rules : null
     },
     reload,
-    update: async (rules) => {
+    update: async (rules, expected) => {
       try {
         const result = await callRuntimeRpc<HostSettings>(
           { kind: 'environment', environmentId },
@@ -203,14 +233,21 @@ export function useWorkspaceCleanupHostRules(
             workspaceCleanupPolicy: serializeWorkspaceCleanupRulesForHost(
               rules,
               supportsBotWorkspaces,
-              supportsHiddenExternalWorktrees
-            )
+              supportsHiddenExternalWorktrees,
+              supportsDiscardLocalChanges
+            ),
+            ...(expected ? { expectedWorkspaceCleanupPolicy: expected } : {})
           },
           { timeoutMs: HOST_SETTINGS_TIMEOUT_MS }
         )
-        setRemote({ environmentId, hostRules: readWorkspaceCleanupHostRules(result.settings) })
+        if (currentEnvironment.current === environmentId) {
+          setRemote({ environmentId, hostRules: readHostRules(result.settings) })
+        }
         return true
       } catch (error) {
+        if (errorMessage(error).includes(WORKSPACE_CLEANUP_RULES_CHANGED)) {
+          throw error
+        }
         reportFailure(error)
         return false
       }
