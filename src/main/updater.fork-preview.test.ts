@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events'
 import { BrowserWindow } from 'electron'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { UpdaterSetup } from './updater/lifecycle/updater-setup'
@@ -40,7 +41,12 @@ vi.mock('electron', () => ({
       return false
     }
 
-    webContents = { isDestroyed: () => false, downloadURL: mocks.downloadURL, send: mocks.send }
+    webContents = Object.assign(new EventEmitter(), {
+      session: new EventEmitter(),
+      isDestroyed: () => false,
+      downloadURL: mocks.downloadURL,
+      send: mocks.send
+    })
   },
   autoUpdater: { on: vi.fn() },
   powerMonitor: { on: vi.fn() },
@@ -133,7 +139,8 @@ describe('fork preview updater isolation', () => {
     expect(mocks.load).toHaveBeenCalledOnce()
     expect(mocks.autoUpdater.setFeedURL).toHaveBeenCalledWith({
       provider: 'generic',
-      url: 'https://github.com/stablyai/orca/releases/latest/download'
+      url: 'https://github.com/stablyai/orca/releases/latest/download',
+      useMultipleRangeRequest: false
     })
     expect(mocks.list).toHaveBeenCalledWith('stable')
     expect(updater.getUpdateStatus()).toEqual({ state: 'idle' })
@@ -177,7 +184,8 @@ describe.runIf(process.env.ORCA_TEST_COMPOSED_FORK_UPDATER === '1')('macOS fork 
 
   it('checks automatically and downloads the DMG on request without initializing native install', async () => {
     offerRelease(false)
-    updater.setupAutoUpdater(new BrowserWindow({ show: false }))
+    const window = new BrowserWindow({ show: false })
+    updater.setupAutoUpdater(window)
     await vi.advanceTimersByTimeAsync(0)
     expect(updater.getUpdateStatus()).toMatchObject({
       state: 'available',
@@ -188,10 +196,83 @@ describe.runIf(process.env.ORCA_TEST_COMPOSED_FORK_UPDATER === '1')('macOS fork 
     updater.downloadUpdate(true)
     expect(mocks.downloadURL).not.toHaveBeenCalled()
     updater.downloadUpdate()
-    expect(mocks.downloadURL).toHaveBeenCalledExactlyOnceWith(`${download}/orca-macos-arm64.dmg`)
+    updater.checkForUpdatesFromMenu()
+    updater.downloadUpdate()
+    const url = `${download}/orca-macos-arm64.dmg`
+    expect(mocks.downloadURL).toHaveBeenCalledExactlyOnceWith(url)
+    expect(updater.getUpdateStatus()).toMatchObject({
+      state: 'downloading',
+      manualProgress: { totalBytes: 0 }
+    })
+    const owner = window.webContents
+    let received = 25
+    let total = 0
+    const item = Object.assign(new EventEmitter(), {
+      getURLChain: () => [url, 'https://example.com/redirect'],
+      getReceivedBytes: () => received,
+      getTotalBytes: () => total,
+      getSavePath: () => '/private/downloads/orca (1).dmg'
+    })
+    owner.session.emit('will-download', {}, item, null)
+    owner.session.emit(
+      'will-download',
+      {},
+      { getURLChain: () => ['https://example.com/other'] },
+      owner
+    )
+    owner.session.emit('will-download', {}, item, owner)
+    expect(updater.getUpdateStatus()).toMatchObject({
+      state: 'downloading',
+      manualProgress: { receivedBytes: 25, totalBytes: 0 }
+    })
+    total = 1000
+    received = 425
+    item.emit('updated', {}, 'progressing')
+    received++
+    item.emit('updated', {}, 'progressing')
+    expect(updater.getUpdateStatus()).toMatchObject({
+      state: 'downloading',
+      percent: 42,
+      manualProgress: { receivedBytes: 426, totalBytes: 1000 }
+    })
+    item.emit('done', {}, 'completed')
+    expect(updater.getUpdateStatus()).toMatchObject({
+      state: 'available',
+      manualDownloadResult: { state: 'completed', filename: 'orca (1).dmg' }
+    })
+    expect(owner.session.listenerCount('will-download')).toBe(0)
     updater.quitAndInstall('manual')
     expect(mocks.load).not.toHaveBeenCalled()
     expect(mocks.autoUpdater.quitAndInstall).not.toHaveBeenCalled()
+  })
+
+  it('releases the manual offer for retry after a missing start, cancellation or failure', async () => {
+    offerRelease(false)
+    const window = new BrowserWindow({ show: false })
+    updater.setupAutoUpdater(window)
+    await vi.advanceTimersByTimeAsync(0)
+    updater.downloadUpdate()
+    await vi.advanceTimersByTimeAsync(31_000)
+    expect(updater.getUpdateStatus()).toMatchObject({
+      state: 'available',
+      manualDownloadResult: { state: 'interrupted' }
+    })
+    const owner = window.webContents
+    for (const state of ['cancelled', 'interrupted']) {
+      updater.downloadUpdate()
+      const item = Object.assign(new EventEmitter(), {
+        getURLChain: () => [`${download}/orca-macos-arm64.dmg`],
+        getReceivedBytes: () => 0,
+        getTotalBytes: () => 100
+      })
+      owner.session.emit('will-download', {}, item, owner)
+      item.emit('done', {}, state)
+      expect(updater.getUpdateStatus()).toMatchObject({
+        state: 'available',
+        manualDownloadResult: { state }
+      })
+      expect(owner.session.listenerCount('will-download')).toBe(0)
+    }
   })
 
   it('pins the native updater to a signed fork tag and ignores alternate upstream selectors', async () => {

@@ -133,7 +133,12 @@ export function UpdateStatusRow({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const [detailsOpen, setDetailsOpen] = useState(false)
-  const copy = lineCopy(model.line, t, intlLocale)
+  const copy: LineCopy | null =
+    status.state === 'available' && status.manualDownloadResult?.state === 'completed'
+      ? { full: t('auto.components.UpdateCard.aria.statusDownloaded', 'Update ready to install') }
+      : status.state === 'downloading' && status.manualProgress
+        ? { full: t('auto.components.UpdateCard.aria.statusDownloading', 'Downloading update') }
+        : lineCopy(model.line, t, intlLocale)
   const details = detailsText(model, status, t)
   const showDetails = detailsOpen && details !== null
   const version = splitVersion(appVersion)

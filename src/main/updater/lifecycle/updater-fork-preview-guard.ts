@@ -18,6 +18,7 @@ import {
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
 import type { UpdateCheckOptions, UpdateStatus } from '../../../shared/updater/update-status-types'
 import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
+import { downloadForkDmg } from './updater-fork-download'
 import { UpdaterDownloadInstall } from './updater-download-install'
 import { AUTO_UPDATE_CHECK_INTERVAL_MS, type UpdateInstallTrigger } from './updater-state'
 import type { UpdateCheckVariant } from './updater-types'
@@ -67,6 +68,9 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
   }
 
   private checkForkPreview(userInitiated: boolean, ignoreDelay = false): boolean {
+    if (this.currentStatus.state === 'downloading') {
+      return false
+    }
     if (this.isTeamUpdatesDisabled()) {
       if (userInitiated) {
         this.sendStatus({
@@ -187,9 +191,13 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
         status.manualDownloadUrl
       ) {
         const window = this.getMainWindow()
-        if (window && !window.isDestroyed() && !window.webContents.isDestroyed()) {
-          window.webContents.downloadURL(status.manualDownloadUrl)
+        if (!window || window.isDestroyed() || window.webContents.isDestroyed()) {
+          this.sendStatus({ ...status, manualDownloadResult: { state: 'interrupted' } })
+          return
         }
+        downloadForkDmg(window.webContents, status.manualDownloadUrl, status, (next) =>
+          this.sendStatus(next)
+        )
       }
       return
     }

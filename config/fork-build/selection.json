@@ -446,7 +446,10 @@
     "linux-arm64-rpm"
   ],
   "statusIssue": 12,
-  "compatibilityPatches": ["reviewed-dec11-upstream-compatibility.patch"],
+  "compatibilityPatches": [
+    "reviewed-dec11-upstream-compatibility.patch",
+    "fork-download-progress.patch"
+  ],
   "retainClosed": {
     "34365": "Owner retains bounded photo-picker refusal diagnostics; upstream issue 34351 was closed as not reproducible.",
     "36634": "Owner retains full tool invocation details in expanded chat rows; upstream issue 36633 was closed as not planned and the maintainer alternative 36958 was closed unmerged.",

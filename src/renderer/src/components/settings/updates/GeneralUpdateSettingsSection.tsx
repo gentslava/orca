@@ -1,3 +1,7 @@
+import {
+  ManualUpdateProgress,
+  manualDownloadMessage
+} from '../../maintenance/update-card/ManualUpdateProgress'
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -161,9 +165,22 @@ export function GeneralUpdateSettingsSection({
           onDownload={handleDownload}
           onRestart={handleRestartToUpdate}
         />
-        {updateStatus.state === 'available' && updateStatus.manualDownloadUrl && (
-          <p className="px-5 pb-3 text-settings-detail text-muted-foreground">
-            {t('updates.forkPreview.manualInstall', 'Install the downloaded update manually.')}
+        {updateStatus.state === 'downloading' && updateStatus.manualProgress && (
+          <div className="px-5 pb-3">
+            <ManualUpdateProgress
+              progress={updateStatus.manualProgress}
+              percent={updateStatus.percent}
+            />
+          </div>
+        )}
+        {updateStatus.state === 'available' && updateStatus.manualDownloadResult && (
+          <p
+            role="status"
+            className="px-5 pb-3 text-settings-detail text-muted-foreground wrap-anywhere"
+          >
+            {manualDownloadMessage(updateStatus.manualDownloadResult, t)}{' '}
+            {updateStatus.manualDownloadResult.state === 'completed' &&
+              t('updates.forkPreview.manualInstall', 'Install the downloaded update manually.')}
           </p>
         )}
       </SearchableSetting>
