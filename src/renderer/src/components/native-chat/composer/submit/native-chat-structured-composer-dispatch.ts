@@ -99,10 +99,7 @@ export async function dispatchNativeChatStructuredComposerText(
   draftText: string,
   attachments: readonly NativeChatComposerImageAttachment[] = [],
   skills: readonly AgentJournalSkillRef[] = [],
-  intent: Pick<
-    StructuredAgentSessionSendRequest,
-    'alternate' | 'prepareAttachments' | 'onSettled' | 'replyCustody' | 'targetSelection'
-  > & { interactionModeCommand?: string } = {},
+  request?: StructuredAgentSessionSendRequest,
   onPending?: () => void
 ): Promise<Omit<StructuredAgentSessionCommandOutcome, 'handled'> & { revealsTranscript: boolean }> {
   const prompt = nativeChatStructuredPrompt(draftText, attachments)
@@ -133,23 +130,10 @@ export async function dispatchNativeChatStructuredComposerText(
       revealsTranscript: false
     }
   }
-  if (interactionModeCommand) {
-    const modeCommand = await transport.dispatchCommand(interactionModeCommand, undefined, {
-      requireConfirmed: true
-    })
-    if (!modeCommand.handled || !modeCommand.accepted) {
-      return {
-        accepted: false,
-        error: modeCommand.error,
-        ...(modeCommand.refusedWhile ? { refusedWhile: modeCommand.refusedWhile } : {}),
-        revealsTranscript: false
-      }
-    }
-  }
-  const request = { ...(skills.length > 0 ? { skills } : {}), ...sendIntent }
+  const sendRequest = { ...request, ...(skills.length > 0 ? { skills } : {}) }
   const admission =
-    Object.keys(request).length > 0
-      ? transport.send(prompt, attachments, request)
+    Object.keys(sendRequest).length > 0
+      ? transport.send(prompt, attachments, sendRequest)
       : transport.send(prompt, attachments)
   if (admission instanceof Promise) {
     onPending?.()
