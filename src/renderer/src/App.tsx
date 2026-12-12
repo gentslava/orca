@@ -52,6 +52,8 @@ import { AddToChatPointMenuHost } from './components/native-chat/selection-quote
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
 import { isManagedAuthBlocked } from '../../shared/orca-profiles/orca-managed-auth-gate'
 import { ManagedSignInGate } from './components/orca-profiles/ManagedSignInGate'
+import { useHoldQuitActivity } from './app-shell/use-hold-quit-activity'
+import { HoldQuitNotice } from './components/HoldQuitNotice'
 import { useAppStore } from './store'
 
 // Local browser pages and the Space window have no event source on paired web clients.
@@ -105,6 +107,7 @@ function App(): React.JSX.Element {
   const onboardingGate = useOnboardingAndFeatureTips()
 
   useAppShellServices()
+  useHoldQuitActivity()
   // Load drafts before the startup chain so no failed step can skip them.
   useEffect(startNativeChatDraftLoad, [])
   // Committed WSL moves only: the list is empty otherwise, and always with the internal gate closed.
@@ -180,6 +183,7 @@ function App(): React.JSX.Element {
           document.body
         )}
       </TooltipProvider>
+      <HoldQuitNotice />
       {!managedAuthBlocked && (
         <>
           <SkillFreshnessNudge />
