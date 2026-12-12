@@ -1,0 +1,22 @@
+--- a/src/renderer/src/i18n/locales/ru.json
++++ b/src/renderer/src/i18n/locales/ru.json
+@@ -11891,7 +11891,8 @@
+               "description": "Настройте с помощью плейсхолдеров, как использование каждого провайдера отображается в строке состояния.",
+               "format": "формат",
+               "template": "шаблон",
+-              "placeholder": "плейсхолдер"
++              "placeholder": "плейсхолдер",
++              "resetCountdown": "время до сброса"
+             },
+             "e8d2710689": "Использование Muse",
+             "ba1f9d39a6": "Использование Antigravity",
+@@ -15621,7 +15622,8 @@
+             "resetAt": "время сброса по часам, например 20:50",
+             "optional": "опускается, если плейсхолдер внутри пуст",
+             "namedUsagePools": "именованные пулы использования, например пулы тарифов Antigravity и Cursor"
+-          }
++          },
++          "compactResetCountdown": "Показывать время до сброса в компактном режиме"
+         },
+         "editorTypography": {
+           "fontSizeUnit": "px",
