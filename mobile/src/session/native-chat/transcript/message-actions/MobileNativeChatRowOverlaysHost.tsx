@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { AgentSessionRewindSurface } from '../../../../../../src/shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { triggerMediumImpact } from '../../../../platform/haptics/haptics'
@@ -65,12 +65,28 @@ export function MobileNativeChatRowOverlaysHost({
   // Keep pressed message text with its conversation so streaming cannot rewrite an open sheet.
   const [shown, setShown] = useMobileNativeChatConversationState<{
     image?: MobileNativeChatViewedImage
+    imageOwner?: MobileNativeChatImageSource
     actionsFor?: { message: NativeChatMessage; rewindable?: true }
     link?: string
   }>(conversation)
+  const client = imageSource?.client
+  const worktreeId = imageSource?.worktreeId
+  const ownsImage =
+    !shown?.imageOwner ||
+    (shown.imageOwner.client === client && shown.imageOwner.worktreeId === worktreeId)
+  useEffect(() => {
+    if (!ownsImage) {
+      setShown(null)
+    }
+  }, [ownsImage, setShown])
   const overlays = useMemo(
     () => ({
-      openImage: (image: MobileNativeChatViewedImage) => setShown({ image }),
+      imageSource,
+      openImage: (image: MobileNativeChatViewedImage) =>
+        setShown({
+          image,
+          ...(imageSource ? { imageOwner: imageSource } : {})
+        }),
       openActions: (
         message: NativeChatMessage,
         via: 'longPress' | 'press' = 'longPress',
@@ -81,8 +97,7 @@ export function MobileNativeChatRowOverlaysHost({
         }
         setShown({ actionsFor: { message, ...(options?.rewindable ? { rewindable: true } : {}) } })
       },
-      openRewind,
-      imageSource
+      openRewind
     }),
     [setShown, openRewind, imageSource]
   )
@@ -103,7 +118,7 @@ export function MobileNativeChatRowOverlaysHost({
   // Memoize overlay callbacks so streamed words cannot rebuild them.
   const opened = useMemo(() => {
     const close = () => setShown(null)
-    return shown?.image ? (
+    return shown?.image && ownsImage ? (
       <MobileImageViewer {...shown.image} actions={MobileImageViewerActions} onClose={close} />
     ) : shown?.actionsFor ? (
       <MobileNativeChatMessageActionsSheet
@@ -115,7 +130,7 @@ export function MobileNativeChatRowOverlaysHost({
     ) : shown?.link ? (
       <MobileLinkActionSheet url={shown.link} onClose={close} openInOrca={onOpenUrlInOrca} />
     ) : null
-  }, [shown, setShown, onOpenUrlInOrca, unavailableLine])
+  }, [shown, ownsImage, setShown, onOpenUrlInOrca, unavailableLine])
   return (
     <MobileNativeChatRowOverlaysContext.Provider value={overlays}>
       <MarkdownLinkHandlerContext.Provider value={openLink}>
