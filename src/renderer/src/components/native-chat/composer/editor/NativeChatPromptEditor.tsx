@@ -58,7 +58,7 @@ export const NativeChatPromptEditor = memo(
 function NativePromptEditor({
   scopeKey,
   positionTarget,
-  imageRow = NO_IMAGES,
+  imageRow,
   inputRef,
   isComposing = NOT_COMPOSING,
   initialValue,
@@ -70,9 +70,11 @@ function NativePromptEditor({
   className,
   ...events
 }: NativeChatPromptEditorProps): React.JSX.Element {
+  const imageChips = imageRow !== undefined
   const { textPositions, snapshot, initialContent } = useNativeChatPromptOpeningState(
     scopeKey,
-    initialValue
+    initialValue,
+    imageChips
   )
   const adopted = useRef(snapshot)
   useLayoutEffect(() => {
@@ -89,7 +91,7 @@ function NativePromptEditor({
   const addedSlice = useMemo(() => nativeChatAddedSliceProps(scopeKey), [scopeKey])
   const { editor, historyPaths, selection } = useNativeChatComposerEditor(scopeKey ?? '', {
     extensions: [
-      ...nativeChatPromptExtensions(),
+      ...nativeChatPromptExtensions(imageChips),
       // A disabled box still says why it is disabled, as the plain text box's placeholder does.
       Placeholder.configure({
         placeholder: ({ editor }) => {
@@ -130,11 +132,8 @@ function NativePromptEditor({
           return addedSlice.settlePaste(true)
         }
         addedSlice.settlePaste(false)
-        if (isNativeChatComposerEditorDisposed(editor)) {
-          return false
-        }
-        const content = editor.schema.nodeFromJSON(
-          promptTextContent(stripNativeChatAddedText(scopeKey, toLfPastedText(text)))
+        const content = editor?.schema.nodeFromJSON(
+          promptTextContent(stripNativeChatAddedText(scopeKey, toLfPastedText(text)), imageChips)
         )
         if (!content) {
           return false
@@ -254,9 +253,144 @@ function NativePromptEditor({
   const input = useMemo<NativeChatComposerInput | null>(
     () =>
       editor
-        ? createNativeChatPromptInput({ editor, scopeKey, adopted, applyPosition, textPositions })
+        ? {
+            trackTextPosition: (offset, changed) =>
+              textPositions.track(editor.state.doc, offset, changed),
+            insertAgentReferences: (references) => insertAgentReferences(editor, references),
+            // Pastes and dictation come through here; each undoes on its own.
+            insertText: (text) =>
+              pastePromptContent(editor.view, editor.schema.nodeFromJSON(promptTextContent(text, imageChips))),
+            get value() {
+              return promptText(editor.state.doc)
+            },
+            set value(value: string) {
+              const { doc } = editor.state
+              const old = promptText(doc)
+              if (old === value) {
+                return
+              }
+              // A draft loaded or adopted whole keeps its skill chips: its stored document wins.
+              const previousRange = {
+                from: promptTextOffset(doc, editor.state.selection.from),
+                to: promptTextOffset(doc, editor.state.selection.to)
+              }
+              adopted.current = readNativeChatDraftSnapshot(scopeKey, value)
+              const stored = adopted.current?.document
+              if (stored || !value) {
+                editor.commands.setContent(openingPromptContent(stored, '', imageChips), {
+                  emitUpdate: false
+                })
+                syncSideChatPill(editor, sideChatEnabled(editor))
+                applyPosition(previousRange)
+                return
+              }
+              let start = 0
+              while (start < old.length && start < value.length && old[start] === value[start]) {
+                start++
+              }
+              let end = 0
+              while (
+                end < old.length - start &&
+                end < value.length - start &&
+                old[old.length - 1 - end] === value[value.length - 1 - end]
+              ) {
+                end++
+              }
+              // A text replacement intersecting an atom replaces its entire serialized token.
+              const from = promptTextPosition(doc, start, 'before')
+              const to = promptTextPosition(doc, old.length - end, 'after')
+              start = promptTextOffset(doc, from)
+              end = old.length - promptTextOffset(doc, to)
+              const content = editor.schema.nodeFromJSON(
+                promptTextContent(value.slice(start, value.length - end), imageChips)
+              )
+              editor.commands.command(({ tr }) => {
+                tr.replaceRange(from, to, new Slice(content.content, 1, 1))
+                tr.setMeta('preventUpdate', true)
+                return true
+              })
+              applyPosition(previousRange)
+            },
+            get disabled() {
+              return !editor.isEditable
+            },
+            set disabled(value: boolean) {
+              editor.setEditable(!value)
+            },
+            get selectionStart() {
+              return promptTextOffset(editor.state.doc, editor.state.selection.from)
+            },
+            get selectionEnd() {
+              return promptTextOffset(editor.state.doc, editor.state.selection.to)
+            },
+            focus: () => focusMountedNativeChatEditor(editor),
+            contains: (node) => mountedEditorView(editor)?.dom.contains(node) === true,
+            isCaretOnVisualEdge: (edge) => nativeChatCaretOnVisualEdge(editor, edge),
+            select: () => editor.commands.selectAll(),
+            setSelectionRange: (from, to) => {
+              const { doc } = editor.state
+              editor.commands.setTextSelection({
+                from: promptTextPosition(doc, from ?? 0),
+                to: promptTextPosition(doc, to ?? 0)
+              })
+            },
+            applyTextEdit: (edit) => applyPromptTextChanges(editor, edit),
+            insertSkill: (from, to, token, path) => {
+              const { doc } = editor.state
+              const range = { from: promptTextPosition(doc, from), to: promptTextPosition(doc, to) }
+              editor.view.dispatch(closeHistory(editor.state.tr))
+              editor
+                .chain()
+                .insertContentAt(range, [
+                  { type: 'nativeChatSkill', attrs: { token, path: path ?? '' } },
+                  { type: 'text', text: ' ' }
+                ])
+                .run()
+              editor.view.dispatch(closeHistory(editor.state.tr))
+            },
+            insertMention: (from, to, token, agent) =>
+              insertPromptMention(editor, from, to, token, agent),
+            pillSideChatCommand: () => {
+              const tr = pillLeadingSideChatCommand(editor)
+              if (tr) {
+                editor.view.dispatch(closeHistory(tr))
+              }
+            },
+            removeImageReferences: (attachmentId) => {
+              const { tr } = editor.state
+              editor.state.doc.descendants((node, position) => {
+                if (
+                  node.type.name === NativeChatImageReference.name &&
+                  node.attrs.attachmentId === attachmentId
+                ) {
+                  // With the space inserted after it, so no gap is left where it sat.
+                  const from = tr.mapping.map(position)
+                  const to = from + node.nodeSize
+                  tr.delete(from, tr.doc.textBetween(to, to + 1) === ' ' ? to + 1 : to)
+                }
+              })
+              // Undo must not bring back a chip whose image is gone.
+              if (tr.docChanged) {
+                editor.view.dispatch(tr.setMeta('addToHistory', false))
+              }
+            },
+            stagePastedText: (token) => {
+              const pill = { type: NativeChatFileReference.name, attrs: { token } }
+              editor.view.dispatch(closeHistory(editor.state.tr))
+              editor.view.dispatch(
+                editor.state.tr.replaceSelectionWith(editor.schema.nodeFromJSON(pill), false)
+              )
+              editor.view.dispatch(closeHistory(editor.state.tr))
+            },
+            insertFileReferences: (paths) => {
+              editor.commands.insertContentAt(
+                editor.state.selection.from,
+                paths.flatMap((path) => [fileReferenceContent(path), { type: 'text', text: ' ' }])
+              )
+            }
+          }
         : null,
-    [editor, scopeKey, applyPosition, textPositions]
+    [editor, scopeKey, applyPosition, imageChips, textPositions]
   )
   useNativeChatPromptEditorHandle(inputRef, editor, input)
   const languagePicker = useNativeChatComposerMarkdown(editor)
@@ -264,7 +398,7 @@ function NativePromptEditor({
 
   return (
     <NativeChatPastedTextScopeProvider value={scopeKey ?? ''}>
-      <NativeChatImageRowProvider value={imageRow}>
+      <NativeChatImageRowProvider value={imageRow ?? NO_IMAGES}>
         <NativeChatComposerEditorView editor={editor} />
         {languagePicker}
         <EditorContent
