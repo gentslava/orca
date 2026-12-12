@@ -228,9 +228,14 @@ export class UsagePollScheduler {
     nextFailureRetryAt: (now: number) => number | null
     onRegularPoll: () => Promise<void>
     onFailureRetry: () => Promise<void>
+    nextBackgroundTaskAt?: (now: number) => number | null
+    onBackgroundTask?: () => Promise<void>
     resync: () => void
   }): void {
-    if (!this.started || args.isStopped() || !args.isWatched()) {
+    const now = Date.now()
+    const watched = args.isWatched()
+    const backgroundAt = args.nextBackgroundTaskAt?.(now) ?? null
+    if (!this.started || args.isStopped() || (!watched && backgroundAt === null)) {
       this.wasWatched = false
       this.clear()
       return
@@ -238,9 +243,8 @@ export class UsagePollScheduler {
     if (this.tickInFlight) {
       return
     }
-    const now = Date.now()
-    const rearmedFromUnwatched = !this.wasWatched
-    this.wasWatched = true
+    const rearmedFromUnwatched = watched && !this.wasWatched
+    this.wasWatched = watched
     if (
       rearmedFromUnwatched &&
       (this.lastRegularPollAt === 0 ||
@@ -249,10 +253,13 @@ export class UsagePollScheduler {
     ) {
       this.lastRegularPollAt = now
     }
-    const regularDueAt = this.lastRegularPollAt + args.pollInterval
-    const failureRetryAt = args.nextFailureRetryAt(now)
-    const targetAt =
-      failureRetryAt !== null && failureRetryAt < regularDueAt ? failureRetryAt : regularDueAt
+    const regularDueAt = watched ? this.lastRegularPollAt + args.pollInterval : Infinity
+    const failureRetryAt = watched ? args.nextFailureRetryAt(now) : null
+    const targetAt = Math.min(regularDueAt, failureRetryAt ?? Infinity, backgroundAt ?? Infinity)
+    if (!Number.isFinite(targetAt)) {
+      this.clear()
+      return
+    }
     if (this.timer && this.timerTargetAt === targetAt) {
       return
     }
@@ -262,15 +269,21 @@ export class UsagePollScheduler {
       () => {
         this.timer = null
         this.timerTargetAt = null
-        if (!this.started || args.isStopped() || !args.isWatched()) {
+        if (!this.started || args.isStopped()) {
           return
         }
         const fireNow = Date.now()
+        const fireWatched = args.isWatched()
+        const fireBackgroundAt = args.nextBackgroundTaskAt?.(fireNow) ?? null
         this.tickInFlight = true
         const run =
-          fireNow >= regularDueAt
+          fireWatched && fireNow >= regularDueAt
             ? ((this.lastRegularPollAt = fireNow), args.onRegularPoll())
-            : args.onFailureRetry()
+            : fireBackgroundAt !== null && fireNow >= fireBackgroundAt
+              ? (args.onBackgroundTask?.() ?? Promise.resolve())
+              : fireWatched
+                ? args.onFailureRetry()
+                : Promise.resolve()
         void run
           .catch(() => {})
           .finally(() => {
