@@ -20,13 +20,14 @@ export function linuxCommonManifest(manifest, format) {
   return manifest.filter(
     ({ path, type }) =>
       type !== 'directory' &&
+      path !== 'AppRun' &&
       path !== 'resources/package-type' &&
       path !== 'resources/app-update.yml' &&
       (!['deb', 'rpm'].includes(format) || path !== 'resources/apparmor-profile') &&
       path !== 'resources/node-runtime' &&
       !path.startsWith('resources/node-runtime/') &&
       (format !== 'AppImage' ||
-        (!['AppRun', '.DirIcon', 'orca-ide.desktop', 'orca-ide.png', 'usr'].includes(path) &&
+        (!['.DirIcon', 'orca-ide.desktop', 'orca-ide.png', 'usr'].includes(path) &&
           !path.startsWith('usr/')))
   )
 }
@@ -50,12 +51,21 @@ function measureLinuxApp(app, expected, format) {
   }
   floor.verifyLinuxGlibcFloor(app, { targetArch: expected.architecture })
   const manifest = appManifest(app)
+  const launcher = manifest.find((entry) => entry.path === 'AppRun')
+  if (format === 'AppImage' || format === 'unpacked') {
+    if (launcher?.type !== 'file' || !launcher.executable) {
+      throw new Error('Missing executable AppRun launcher')
+    }
+  } else if (launcher) {
+    throw new Error('Unexpected AppRun launcher in ' + format)
+  }
   const common = linuxCommonManifest(manifest, format)
   const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
   return {
     identity,
     format,
     packageType: marker,
+    launcher: launcher ?? null,
     executableSha256: hashFile(join(app, 'orca-ide')),
     appAsarSha256: hashFile(join(resources, 'app.asar')),
     commonTreeSha256: hash(common),
@@ -96,6 +106,9 @@ export function stageLinuxPackages(plan, application, architecture) {
     'unpacked'
   )
   for (const app of apps) {
+    if (app.format === 'AppImage' && !isDeepStrictEqual(app.launcher, unpacked.launcher)) {
+      throw new Error('AppImage launcher differs from the frozen unpacked AppRun')
+    }
     if (app.commonTreeSha256 === unpacked.commonTreeSha256) {
       continue
     }

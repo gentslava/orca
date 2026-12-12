@@ -29787,6 +29787,54 @@ index 7f8eafbf42c..cef1ed6ac0d 100644
    head: QueuedMessageCard | null
    last: QueuedMessageCard | null
  }) {
+diff --git a/src/renderer/src/components/native-chat/session/options/controls/NativeChatHarnessSwitcherPopover.tsx b/src/renderer/src/components/native-chat/session/options/controls/NativeChatHarnessSwitcherPopover.tsx
+index 55b208a5273..f902dd3c1dd 100644
+--- a/src/renderer/src/components/native-chat/session/options/controls/NativeChatHarnessSwitcherPopover.tsx
++++ b/src/renderer/src/components/native-chat/session/options/controls/NativeChatHarnessSwitcherPopover.tsx
+@@ -13,7 +13,10 @@ import { useAgentPickerDraftScope } from '../../../../agent/agent-launch-picker-
+ import { agentLaunchSetupShownChoices } from '../../../../agent/agent-launch-setup-state'
+ import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
+ import type { AgentPickerEntry } from '../../../../../../../shared/agent-launch/picker/agent-launch-picker'
+-import { agentPickerEffectiveChoices } from '../../../../../../../shared/agent-launch/picker/agent-launch-picker-effective-choices'
++import {
++  agentPickerEffectiveChoices,
++  codexChatPickDefaults
++} from '../../../../../../../shared/agent-launch/picker/agent-launch-picker-effective-choices'
+ import type {
+   SessionOptionDescriptor,
+   SessionOptionsCliUpdate,
+@@ -192,15 +195,27 @@ function HarnessSwitcherBody({
+     }
+     onNotePick()
+     const chat = draft && { ...draft, surface: 'chat' as const }
++    const choices =
++      chat && entry
++        ? agent !== activeAgent
++          ? agentLaunchSetupShownChoices(entry, chat)
++          : agentPickerEffectiveChoices(entry, chat)
++        : chat?.choices
++    const defaults =
++      chat &&
++      entry &&
++      (agent !== activeAgent ||
++        (model.kind.type === 'select' && model.kind.currentValue !== chat.choices.model))
++        ? codexChatPickDefaults(entry, chat)
++        : {}
++    const picked = choices
++      ? switchOptionsFromChoices({ ...choices, options: { ...defaults, ...choices.options } })
++      : undefined
+     if (agent !== activeAgent) {
+-      const choices = chat && entry ? agentLaunchSetupShownChoices(entry, chat) : chat?.choices
+-      const picked = choices ? switchOptionsFromChoices(choices) : undefined
+       const label = entry && choices ? switchModelLabel(entry, choices) : undefined
+       lastSwitch.current = harnessSwitch.switchTo(agent, picked, label)
+       return
+     }
+-    const choices = chat && entry ? agentPickerEffectiveChoices(entry, chat) : chat?.choices
+-    const picked = choices ? switchOptionsFromChoices(choices) : undefined
+     // Applied once the pick is saved, so a refused one changes nothing.
+     const writes = liveHarnessPick(picked, live)
+     lastSwitch.current = harnessSwitch.switchTo(agent).then((saved) => {
 diff --git a/src/renderer/src/components/native-chat/session/options/controls/NativeChatModelCombobox.tsx b/src/renderer/src/components/native-chat/session/options/controls/NativeChatModelCombobox.tsx
 index 80df5b3ca8f..09352af72e8 100644
 --- a/src/renderer/src/components/native-chat/session/options/controls/NativeChatModelCombobox.tsx
@@ -93560,6 +93608,70 @@ index 0e2f2a3b95a..00000000000
 -    expect(fixture.calls).toEqual([{ method: 'status.get', params: undefined }])
 -  })
 -})
+diff --git a/src/shared/agent-launch/picker/agent-launch-picker-effective-choices.ts b/src/shared/agent-launch/picker/agent-launch-picker-effective-choices.ts
+index 708883ed2a0..9f79952c507 100644
+--- a/src/shared/agent-launch/picker/agent-launch-picker-effective-choices.ts
++++ b/src/shared/agent-launch/picker/agent-launch-picker-effective-choices.ts
+@@ -1,5 +1,5 @@
+ import { textActionPickerEffectiveChoices } from './agent-launch-picker-text-action'
+-import { agentPickerOptions } from './agent-launch-picker-catalog'
++import { agentPickerModelMenu, agentPickerOptions } from './agent-launch-picker-catalog'
+ import { terminalAgentChoices, type AgentDedicatedChoices } from '../choices/agent-launch-choices'
+ import {
+   reconcileAgentChoiceArgs,
+@@ -105,3 +105,52 @@ export function agentPickerLaunchChoices(draft: AgentPickerDraft) {
+   })
+   return result
+ }
++
++// Codex inherits process-wide effort and speed on omission, even for a different model.
++export function codexChatPickDefaults(
++  entry: AgentPickerEntry,
++  draft: AgentPickerDraft
++): Record<string, string> {
++  const model = draft.choices.model
++  if (
++    entry.agent !== 'codex' ||
++    !model ||
++    entry.textGeneration ||
++    entry.structuredDefaultsPending ||
++    entry.catalogRead === 'pending' ||
++    entry.catalog.origin === 'unknown' ||
++    draft.delegated?.includes('model')
++  ) {
++    return {}
++  }
++  const listed = entry.catalog.models.find((row) => row.id === model)
++  if (!listed) {
++    return {}
++  }
++  const effective = agentPickerEffectiveChoices(entry, draft).options
++  const defaults: Record<string, string> = {}
++  if (!draft.delegated?.includes('effort') && effective?.effort === undefined) {
++    const effort = agentPickerModelMenu(entry, 'chat', { model }).descriptors.find(
++      (row) => row.id === 'effort'
++    )
++    if (
++      effort?.valueSource === 'default' &&
++      effort.kind.type === 'select' &&
++      effort.kind.currentValue &&
++      effort.settable
++    ) {
++      defaults.effort = effort.kind.currentValue
++    }
++  }
++  if (
++    listed.serviceTiers?.length &&
++    !listed.defaultFastMode &&
++    effective?.serviceTier === undefined &&
++    effective?.fastMode === undefined &&
++    !draft.delegated?.includes('serviceTier') &&
++    !draft.delegated?.includes('fastMode')
++  ) {
++    defaults.serviceTier = 'default'
++  }
++  return defaults
++}
 diff --git a/src/shared/agent-launch/picker/agent-launch-picker-installed-programs.test.ts b/src/shared/agent-launch/picker/agent-launch-picker-installed-programs.test.ts
 new file mode 100644
 index 00000000000..6a88038dae8
@@ -93674,6 +93786,40 @@ index 369d0fa4108..77015220ce9 100644
    }))
    return [
      // Chats the host runs now lead the ones that install their agent first.
+diff --git a/src/shared/agent-launch/picker/agent-launch-picker.ts b/src/shared/agent-launch/picker/agent-launch-picker.ts
+index decf17a5750..eb5108ce899 100644
+--- a/src/shared/agent-launch/picker/agent-launch-picker.ts
++++ b/src/shared/agent-launch/picker/agent-launch-picker.ts
+@@ -1,6 +1,9 @@
+ import { parseExecutionHostId, type ExecutionHostId } from '../../execution-host/execution-host'
+ import type { TextActionPickerCatalog } from './agent-launch-picker-text-action'
+-import { agentPickerLaunchChoices } from './agent-launch-picker-effective-choices'
++import {
++  agentPickerLaunchChoices,
++  codexChatPickDefaults
++} from './agent-launch-picker-effective-choices'
+ import { agentPickerPanelArguments } from './agent-launch-picker-arguments'
+ import { agentPickerArgumentsKnown } from './agent-launch-picker-authority'
+ 
+@@ -191,6 +194,18 @@ export function agentPickerFreshLaunchInputs(
+     // Why: choosing a control can materialize settings text without authoring Arguments.
+     return agentPickerLaunchInputs({ ...draft, arguments: undefined })
+   }
++  if (destination.surface === 'chat' && entry && draft.agent === 'codex' && draft.choices.model) {
++    const defaults = codexChatPickDefaults(entry, { ...draft, surface: 'chat' })
++    if (Object.keys(defaults).length) {
++      return agentPickerLaunchInputs(
++        {
++          ...draft,
++          choices: { ...draft.choices, options: { ...defaults, ...draft.choices.options } }
++        },
++        entry
++      )
++    }
++  }
+   return agentPickerLaunchInputs(draft, entry)
+ }
+ 
 diff --git a/src/shared/agent-session/agent-session-foreground-task.ts b/src/shared/agent-session/agent-session-foreground-task.ts
 index 21c607f9dab..a620e5a9aa7 100644
 --- a/src/shared/agent-session/agent-session-foreground-task.ts
