@@ -209,6 +209,7 @@ export async function registerCoreHandlers(
     }
     registerLazyAiVaultHandlers({
       ensureStructuredSessionOwnership,
+      getExistingOrchestrationDb: () => runtime.getExistingOrchestrationDb(),
       getAdditionalCodexHomePaths: lifecycleOptions.getAdditionalAiVaultCodexHomePaths,
       getFolderWorkspacePathsById: () => folderWorkspacePathsFromList(store.getFolderWorkspaces()),
       prepareSessionResume: lifecycleOptions.prepareAiVaultSessionResume
