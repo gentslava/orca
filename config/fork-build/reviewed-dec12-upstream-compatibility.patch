@@ -285,7 +285,7 @@ index 9e4a0ce0fe1..b33c7bacf01 100644
 +2 src/renderer/src/components/native-chat/conversation/slots/use-native-chat-transcript-slots.ts
 +12 src/renderer/src/components/native-chat/use-native-chat-transcript-row-keys.ts
 diff --git a/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs b/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
-index ed5e699a21b..6192b400da2 100644
+index ed5e699a21b..0035023beb5 100644
 --- a/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
 +++ b/config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
 @@ -1,3 +1,4 @@
@@ -293,12 +293,15 @@ index ed5e699a21b..6192b400da2 100644
  import { readFile } from 'node:fs/promises'
  import { readRouteSnapshot } from '../../mobile-web-app/mobile-web-app-route-snapshot.mjs'
  import { MOBILE_WEB_APP_DEPENDENCY_PATH } from '../../mobile-web-app/mobile-web-app-bundle-dependencies.mjs'
-@@ -547,7 +548,8 @@ export async function bundleMobileWebApp({ appDir = defaultAppDir } = {}) {
+@@ -547,7 +548,11 @@ export async function bundleMobileWebApp({ appDir = defaultAppDir } = {}) {
    const result = await buildMobileWebAppScripts(routes)
    assertNoZodLocaleTables(result.metafile)
    const entryOutputPath = entryOutput(result.metafile)
 -  const outputFiles = bannerOnlyWhereScriptsRunFirst(result.metafile, result.outputFiles)
-+  const minified = await minifyLargeMobileWebScripts(result.outputFiles, localeCatalogOutputs(result.metafile))
++  const minified = await minifyLargeMobileWebScripts(
++    result.outputFiles,
++    localeCatalogOutputs(result.metafile)
++  )
 +  const outputFiles = bannerOnlyWhereScriptsRunFirst(result.metafile, minified)
    const renamed = renameOutputsByContent(result.metafile, outputFiles)
    const entry = renamed.get(basename(entryOutputPath))
@@ -22286,6 +22289,18 @@ index 08675bf2f47..cc34555a8be 100644
      permission: 'workspace',
      params: WorkspaceCleanupScheduleParams,
      handler: async (params, { runtime }) => {
+diff --git a/src/main/runtime/rpc/server/runtime-rpc-mobile-method-allowlist-fixtures.ts b/src/main/runtime/rpc/server/runtime-rpc-mobile-method-allowlist-fixtures.ts
+index f22c711c5c7..1a826798353 100644
+--- a/src/main/runtime/rpc/server/runtime-rpc-mobile-method-allowlist-fixtures.ts
++++ b/src/main/runtime/rpc/server/runtime-rpc-mobile-method-allowlist-fixtures.ts
+@@ -180,6 +180,7 @@ export function createMobileRpcSurfaceRuntime() {
+     updateClientSettings: vi.fn(() => ({ defaultTaskSource: 'linear' }))
+   }
+   return {
++    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The paired-phone fixture supplies only the RPC methods exercised by the isolated test.
+     runtime: runtime as unknown as OrcaRuntimeService,
+     mocks: runtime,
+     expectedCodexResetScope
 diff --git a/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts b/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
 index 7bb239c0f16..de131ec5c45 100644
 --- a/src/main/runtime/rpc/server/runtime-rpc-mobile-project-name.test.ts
@@ -25663,7 +25678,7 @@ index b0335445e8b..c9f50d3039b 100644
      await configure()
 diff --git a/src/renderer/src/components/maintenance/update-card/ManualUpdateProgress.tsx b/src/renderer/src/components/maintenance/update-card/ManualUpdateProgress.tsx
 new file mode 100644
-index 00000000000..77cbf2c9c63
+index 00000000000..a5d799616b8
 --- /dev/null
 +++ b/src/renderer/src/components/maintenance/update-card/ManualUpdateProgress.tsx
 @@ -0,0 +1,62 @@
@@ -25713,7 +25728,7 @@ index 00000000000..77cbf2c9c63
 +      <Progress
 +        aria-label={t('auto.components.UpdateCard.aria.statusDownloading', 'Downloading update')}
 +        value={totalBytes ? percent : null}
-+        className={totalBytes ? 'h-1.5' : 'h-1.5 motion-safe:animate-pulse'}
++        className="h-1.5"
 +      />
 +      <div className="flex justify-between gap-2 text-xs tabular-nums text-muted-foreground">
 +        <span>
@@ -92253,7 +92268,7 @@ index 22ab21dda1b..e953c890369 100644
          force: args?.force,
 diff --git a/src/renderer/src/web/testing/web-preload-api-test-harness.ts b/src/renderer/src/web/testing/web-preload-api-test-harness.ts
 new file mode 100644
-index 00000000000..90832c4e9f7
+index 00000000000..0b1170eff7f
 --- /dev/null
 +++ b/src/renderer/src/web/testing/web-preload-api-test-harness.ts
 @@ -0,0 +1,106 @@
@@ -92305,10 +92320,10 @@ index 00000000000..90832c4e9f7
 +    removeEventListener: vi.fn(),
 +    atob: (value: string) => Buffer.from(value, 'base64').toString('binary'),
 +    btoa: (value: string) => Buffer.from(value, 'binary').toString('base64')
-+  } as unknown as Window & typeof globalThis
++  }
 +  vi.stubGlobal('window', windowStub)
 +  vi.stubGlobal('navigator', { userAgent, hardwareConcurrency: 8 })
-+  return { window: windowStub, storage }
++  return { window, storage }
 +}
 +
 +export async function installApi(userAgent?: string): Promise<{
