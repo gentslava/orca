@@ -5,6 +5,7 @@ import {
   BACKEND_STALL_REPORT,
   type AutomationUsageClient,
   type BackendConnectionState,
+  type BackendConnectionPurpose,
   type BackendSupervisorRole
 } from '../../shared/backend/backend-service-contract'
 import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../shared/backend/desktop-core-owner-switch'
@@ -130,6 +131,11 @@ export class BackendSupervisor {
   ): Promise<unknown> => this.invokeControl(method, params, signal, false, options)
   callControl = (method: string, params: unknown, signal?: AbortSignal): Promise<unknown> =>
     this.invokeControl(method, params, signal, true)
+  invokeUsage = (
+    method: string,
+    params: unknown,
+    purpose?: BackendConnectionPurpose
+  ): Promise<unknown> => this.invokeControl(method, params, undefined, purpose !== 'recovery')
   private async invokeControl(
     method: string,
     params: unknown,
