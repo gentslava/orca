@@ -50,6 +50,10 @@ import {
 } from '../../../../../orchestration/workers/launch/worker-start-card'
 import { rebindReusedStructuredWorker } from '../../structured-workers/orchestration-structured-worker-session'
 import { placedWorkerParty, type WorkerFollowUp } from '../follow-up/worker-follow-up-placement'
+import {
+  preflightLocalWorkerStartLaunch,
+  preflightWorkerLaunchPreferencesOnHost
+} from '../worker-start-launch-preflight'
 
 export async function startLocalWorker(args: {
   params: WorkerStartInput
@@ -91,26 +95,27 @@ export async function startLocalWorker(args: {
   const existingWorktree =
     requestedWorktree === 'current' ? `id:${coordinatorWorktreeId}` : requestedWorktree
   const targetLabel = workerStartTargetLabel({ ...args.params, createsWorktree, requestedWorktree })
-  const resolvedLaunch = await resolveLocalWorkerStartLaunch({
+  const launchStart = await preflightLocalWorkerStartLaunch({
+    runtime,
     params,
-    createsWorktree,
     existingWorktree,
     reopensTerminal: followUp?.reopensTerminal,
     targetLabel,
-    runtime,
-    resolveTarget: async () =>
-      createsWorktree
-        ? { repo: (await creationTargetFor(coordinatorWorktreeId)).repoSelector }
-        : { worktree: existingWorktree }
+    createsWorktree,
+    creationTargetFor: () => creationTargetFor(coordinatorWorktreeId),
+    mode: args.mode,
+    chatLineage: args.chatLineage
   })
-  const { agent } = resolvedLaunch
+  const { agent, fastWorkspace } = launchStart
+
   const creationTarget = createsWorktree
     ? await creationTargetFor(coordinatorWorktreeId)
     : undefined
-  let resolvedWorktree: { id: string; repoId: string } | undefined =
-    await refuseUnmatchedWorkerSelector(targetLabel, () =>
+  let resolvedWorktree: Awaited<ReturnType<typeof placeWorkerAgent>>['worktree'] | undefined =
+    fastWorkspace ??
+    (await refuseUnmatchedWorkerSelector(targetLabel, () =>
       resolveExistingWorkerWorkspace(runtime, creationTarget, existingWorktree)
-    )
+    ))
   if (terminal) {
     await assertExplicitWorkerUsable({
       runtime,
@@ -123,16 +128,20 @@ export async function startLocalWorker(args: {
   }
   const preflight = await preflightWorkerLaunchMode({
     ...args,
+    mode: launchStart.fastWorkerMode ?? args.mode,
     params,
     agent,
     resolvedWorktree,
     creationTarget,
     chat,
-    reopensTerminal: followUp?.reopensTerminal,
-    resolvedLaunch
+    resolvedLaunch: launchStart
   })
   let { mode } = preflight
   const { launch, warning: retryLaunchWarning } = preflight
+  await preflightWorkerLaunchPreferencesOnHost(
+    { runtime, agent, mode, createsWorktree, creationTarget, resolvedWorktree },
+    { ...launchStart, launch }
+  )
   if (followUp?.retainedChat) {
     await runtime.ensureStructuredAgentSessionHost()
   }
