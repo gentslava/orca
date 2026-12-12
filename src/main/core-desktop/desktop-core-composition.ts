@@ -53,6 +53,7 @@ import { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktr
 import { feedAgentSessionStats } from '../stats/agent-session-stats-feed'
 import { feedPRRefreshStats } from '../stats/pr-refresh-stats-feed'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
+import type { UsageHistoryInvoker } from '../usage/usage-provider-facade'
 
 export type DesktopCorePaths = {
   userData: string
@@ -73,6 +74,7 @@ export type DesktopCoreNative = {
   startUsageBackend(history: UsageWorktreeHistory): {
     claudeUsage: AutomationUsageClient
     codexUsage: AutomationUsageClient
+    invokeUsage: UsageHistoryInvoker
   }
   desktopHost: RuntimeDesktopHostPorts
   createAgentBrowserBridge(
@@ -139,6 +141,7 @@ function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreCo
   const usage = native.startUsageBackend(usageWorktrees)
   core.claudeUsage = usage.claudeUsage
   core.codexUsage = usage.codexUsage
+  core.invokeUsage = usage.invokeUsage
 }
 
 async function sweepOrphanedAgentBrowserSessionsIfPresent(
