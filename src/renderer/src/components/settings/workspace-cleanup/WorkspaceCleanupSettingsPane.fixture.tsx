@@ -1,3 +1,4 @@
+import type { WorkspaceCleanupScheduleStatus } from '../../../../../shared/workspace-cleanup/workspace-cleanup-schedule'
 import type { WorkspaceCleanupProfileStorageStatus } from '../../../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
 import { setRendererUiLanguage } from '@/i18n/i18n'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
@@ -62,6 +63,13 @@ const storageStatus: WorkspaceCleanupProfileStorageStatus = {
   }
 }
 
+const scheduleStatus: WorkspaceCleanupScheduleStatus = {
+  schedule: { mode: 'daily', dailyTime: '03:00', onlyWhenIdle: true, idleMinutes: 10 },
+  idleSupported: true,
+  waitingFor: 'idle',
+  nextRunAt: report.nextRunAt
+}
+
 function setup(): void {
   Object.assign(window.api, {
     runtime: {
@@ -70,11 +78,13 @@ function setup(): void {
         id: 'fixture',
         ok: true,
         result:
-          method === 'workspaceCleanup.profileStorage.status'
-            ? measuredStorageStatus()
-            : method === 'workspaceCleanup.report'
-              ? report
-              : { evaluatedAt: 0, rows: [] }
+          method === 'workspaceCleanup.schedule'
+            ? scheduleStatus
+            : method === 'workspaceCleanup.profileStorage.status'
+              ? measuredStorageStatus()
+              : method === 'workspaceCleanup.report'
+                ? report
+                : { evaluatedAt: 0, rows: [] }
       })
     }
   })
@@ -155,6 +165,14 @@ function measuredStorageStatus(): WorkspaceCleanupProfileStorageStatus {
 export const profileStorageLoaded = defineFixture({
   width: 1000,
   store: { settings, settingsSearchQuery: 'storage' },
+  setup,
+  render: () => <ProofPane />,
+  interact: english
+})
+
+export const scheduleNightIdle = defineFixture({
+  width: 1000,
+  store: { settings, settingsSearchQuery: 'schedule' },
   setup,
   render: () => <ProofPane />,
   interact: english
