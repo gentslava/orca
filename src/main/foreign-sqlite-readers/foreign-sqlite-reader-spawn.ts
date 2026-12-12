@@ -204,5 +204,5 @@ export async function readOpenCodeBinderSessions(
 }
 
 export function readCodexRolloutPath(codexHome: string, threadId: string): Promise<string | null> {
-  return getSharedClient().readCodexRolloutPath(codexHome, threadId)
+  return sharedClient.readCodexRolloutPath(codexHome, threadId)
 }

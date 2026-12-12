@@ -124,7 +124,7 @@ export function fakeCodex() {
         return {}
       },
       notify: () => {},
-      respond: () => {},
+      respond: () => true,
       respondWithError: () => {},
       close: async () => {
         connection.closed = true

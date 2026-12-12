@@ -6867,7 +6867,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "사용 분석 공급자: {{value0}}",
-          "c79f073d4c": "사용량 분석",
           "a58aba506f": "생성된 PR",
           "1c96f433e2": "에이전트 작업 시간",
           "9dbec9e675": "시작된 에이전트",
@@ -6880,25 +6879,7 @@
           "trackingSince": "{{value0}} 이후 추적 중"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "공급자",
-          "70f36452d4": "캐시 비율",
-          "327603fe8b": "활성 일수",
-          "0eaf937335": "예상 비용",
-          "3887b94ce5": "총 토큰",
-          "2d13e57f72": "OpenCode 활성화",
-          "2f1ee2878b": "Codex 활성화",
-          "0ea0cae435": "Claude 활성화",
-          "6c00c46815": "공급자를 활성화해 로컬 에이전트 로그를 스캔하고 통합 토큰 원장을 만드세요.",
-          "49405ccc8d": "토큰 추적 시작",
-          "ca6bc5fded": "새로고침",
-          "e06d1baf5c": "사용량 개요 새로고침",
-          "c760c481c5": "사용량 개요",
-          "55c910f4f1": "- 일부 모델 가격 확인 불가",
-          "enableMuse": "Muse 활성화",
-          "noLocalUsageYet": "아직 로컬 Claude, Codex, OpenCode 또는 Muse 사용량을 찾지 못했습니다. 다음 에이전트 세션이 토큰 로그를 기록하면 개요가 채워집니다.",
-          "providersEnabledWithData": "{{enabled}}개 활성화 - {{withData}}개에 데이터 있음",
-          "sessionCount_one": "세션 {{formatted}}개",
-          "sessionCount_other": "세션 {{formatted}}개"
+          "3887b94ce5": "총 토큰"
         },
         "share": {
           "card": {
@@ -10341,10 +10322,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "{{value0}} 저장소 색상 사용",
           "useRepoIcon": "{{value0}} 저장소 아이콘 사용",
-          "fde066a63b": "PNG 업로드는 256KB 이하여야 합니다.",
+          "fde066a63b": "PNG, JPEG, SVG, WebP, GIF, BMP, ICO 또는 AVIF. 최대 10MB 및 3,200만 화소.",
           "cc1286e263": "파비콘",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "PNG 업로드",
+          "381b4844fd": "이미지 업로드",
           "7da623abcc": "기본적으로 사용됨 — GitHub는 소유자가 사용자 지정 이미지를 설정하지 않은 경우에도 항상 하나를 제공합니다.",
           "c490787d24": "이모지",
           "b2d7fd2116": "아이콘",
@@ -10369,6 +10350,7 @@
           "defaultIcon": "기본값",
           "cc76342291": "GitHub 아바타 사용",
           "43bf3709dd": "저장소 아이콘",
+          "imageTooLarge": "이미지가 10MB 또는 3,200만 화소 제한을 초과합니다.",
           "autoColor": "자동 색상(다른 프로젝트와 구분되게 유지)",
           "lettersDescription": "글자 “{{text}}”"
         },
@@ -17230,7 +17212,6 @@
           "githubAvatar": "GitHub 아바타",
           "websiteIcon": "웹사이트 아이콘",
           "fetchIcon": "가져오기",
-          "uploadTooLarge": "256KB 초과",
           "options": "옵션"
         }
       },
@@ -24304,7 +24285,6 @@
           "mainCheckout": "프로젝트의 기본 체크아웃은 삭제할 수 없습니다.",
           "uncommittedFiles_one": "커밋되지 않은 파일 {{count}}개",
           "uncommittedFiles_other": "커밋되지 않은 파일 {{count}}개",
-          "couldntCheck": "변경 사항을 확인하지 못했습니다",
           "unreachableReconnectOnly": "{{host}}에 연결할 수 없습니다. 삭제하려면 다시 연결하세요."
         },
         "group": {
@@ -24839,8 +24819,6 @@
         "title": "워크스페이스 정리",
         "description": "다 쓴 워크스페이스를 제거합니다. 제거하기 전에 Orca가 저장하지 않은 작업이 있는지 다시 확인합니다.",
         "unsupportedHost": "이 호스트의 Orca 버전은 자동 정리를 지원하지 않습니다. 이 설정을 쓰려면 해당 호스트의 Orca를 업데이트하세요.",
-        "previewFailed": "이 변경에 해당하는 워크스페이스를 확인할 수 없습니다.",
-        "pinFailed": "{{name}}을(를) 유지할 수 없습니다.",
         "rules": {
           "previewRuleAria": "‘{{rule}}’ 규칙 미리 보기",
           "workspaceCountWithSize_other": "워크스페이스 {{count}}개 · {{size}}",
@@ -24853,23 +24831,19 @@
           "previewEmpty": "현재 이 규칙에 해당하는 워크스페이스가 없습니다.",
           "dryRunNote": "미리 보기입니다. 이 규칙을 켜야 이 규칙에 따른 삭제가 이루어집니다.",
           "nextRunNote": "다음 정리 때 제거됩니다.",
-          "branchNote": "병합된 브랜치는 워크스페이스와 함께 삭제됩니다. 병합되지 않은 브랜치는 유지됩니다.",
           "recommended": "권장",
           "inactiveDescription": "{{count}}일 동안 활동이 없습니다.",
           "advancedDescription": "자동화 및 오케스트레이션 워커 워크스페이스",
           "inactiveFor": "비활성 기간",
           "days": "일",
           "then": "이후",
-          "archiveDescription": "보관하면 디스크 공간이 확보되고 워크스페이스는 사이드바에 남습니다.",
           "deleteDescription": "삭제하면 워크스페이스와 해당 폴더가 제거됩니다.",
-          "archive": "보관",
           "delete": "삭제",
           "merged": "병합된 워크스페이스 삭제",
           "mergedDescription": "PR이 병합되었고 워크스페이스의 모든 내용이 PR에 포함된 경우입니다.",
           "unchanged": "변경 없는 워크스페이스 삭제",
           "unchangedDescription": "기본 브랜치보다 앞선 커밋과 수정 사항이 없는 경우입니다.",
           "inactiveCleanUp": "비활성 워크스페이스 정리",
-          "inactive": "비활성 워크스페이스 삭제",
           "automationRuns": "완료된 자동화 워크스페이스 삭제",
           "automationRunsDescription": "자동화 실행이 만든 워크스페이스 중 실행이 끝난 것입니다.",
           "orchestrationWorkers": "해제된 오케스트레이션 워커 워크스페이스 삭제",
@@ -24889,8 +24863,7 @@
           "title": "보호",
           "keepIgnoredFiles": "무시된 파일이 있는 워크스페이스 유지",
           "keepIgnoredFilesDescription": "이 보호 기능은 ‘완료된 봇 워크스페이스 삭제’ 규칙에 적용되지 않습니다. .env, 로컬 설정 같은 파일은 복구할 수 없습니다. node_modules와 빌드 결과물은 포함되지 않습니다.",
-          "alwaysKeptLabel": "항상 유지",
-          "alwaysKeptList": "고정한 워크스페이스, 실행 중인 에이전트 또는 터미널, 저장하지 않은 편집기 변경, 커밋하지 않은 변경, 푸시하지 않은 커밋."
+          "alwaysKeptLabel": "항상 유지"
         },
         "activity": {
           "loadFailed": "활동을 불러올 수 없습니다: {{error}}",
@@ -24997,8 +24970,6 @@
         "status": {
           "lastRunFailed": "{{when}}의 마지막 실행을 완료하지 못했습니다: {{error}}",
           "lastRunNothing": "{{when}}의 마지막 실행에서 제거한 항목이 없습니다.",
-          "lastRunFreed_one": "{{when}}의 마지막 실행에서 워크스페이스 1개를 제거하고 {{size}}을(를) 확보했습니다.",
-          "lastRunFreed_other": "{{when}}의 마지막 실행에서 워크스페이스 {{count}}개를 제거하고 {{size}}을(를) 확보했습니다.",
           "lastRunRemoved_one": "{{when}}의 마지막 실행에서 워크스페이스 1개를 제거했습니다.",
           "lastRunRemoved_other": "{{when}}의 마지막 실행에서 워크스페이스 {{count}}개를 제거했습니다.",
           "nextRun": "다음 실행: {{when}}.",
@@ -25029,8 +25000,6 @@
         "disableIgnoredFiles": {
           "title": "무시된 파일 보호를 끌까요?",
           "description": "이 정리 규칙을 사용하는 프로젝트에서는 무시된 파일이 있어도 자동 정리가 진행됩니다. .env, 로컬 설정 같은 파일이 삭제될 수 있으며 복구할 수 없습니다.",
-          "matches_one": "고정하지 않으면 보호를 끈 뒤 몇 초 후에 워크스페이스 {{count}}개가 추가로 삭제됩니다.",
-          "matches_other": "고정하지 않으면 보호를 끈 뒤 몇 초 후에 워크스페이스 {{count}}개가 추가로 삭제됩니다.",
           "noMatches": "지금 추가로 조건에 맞는 워크스페이스는 없습니다. 이 설정은 이 규칙을 사용하는 프로젝트의 이후 정리에 영향을 줍니다.",
           "turnOff": "보호 끄기"
         },
@@ -28399,6 +28368,12 @@
         "provisionFailed": "VM이 만들어지지 않았거나 생성이 중단되었습니다. 설정을 열어 삭제하거나 제거하세요."
       },
       "suspendFailed": "VM 워크스페이스를 일시 중지하지 못했습니다"
+    },
+    "start": {
+      "title": "무엇을 여시겠어요?",
+      "description": "이 프로젝트에서 사용할 에이전트나 도구를 선택하세요.",
+      "agents": "에이전트",
+      "manageAgents": "에이전트 관리"
     }
   },
   "tabHoverCard": {

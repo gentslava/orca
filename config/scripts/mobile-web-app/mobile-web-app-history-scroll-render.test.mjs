@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url'
 import { beforeAll, afterAll, describe, expect, it } from 'vitest'
 import * as esbuild from 'esbuild'
 import { chromium } from 'playwright-core'
+import { mobileWebAppBuildOptions } from '../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
 import {
-  mobileWebAppBuildOptions,
-  MOBILE_WEB_APP_ROOT_RESET,
-  MOBILE_WEB_APP_NATIVE_PARITY_STYLE
-} from '../build/mobile-web-app/build-mobile-web-app-bundle.mjs'
+  MOBILE_WEB_APP_NATIVE_PARITY_STYLE,
+  MOBILE_WEB_APP_ROOT_RESET
+} from '../build/mobile-web-app/mobile-web-app-page-styles.mjs'
 import { mobileWebAppDependenciesPresent } from './mobile-web-app-bundle-dependencies.mjs'
 import { createBundleServer, readShellCsp } from './preview/mobile-web-app-render-harness.mjs'
 const mobileDir = fileURLToPath(new URL('../../../mobile', import.meta.url))

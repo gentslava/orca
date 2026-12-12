@@ -116,7 +116,6 @@ export function useMobileNativeChatPlaceKeeper<S extends MobileNativeChatScrollN
           ...tailKey,
           ...savedHeights,
           place: place.current
-
         }
         if (keys[first] !== undefined) {
           // Runs before the anchor below: appends may slide the opening tail window only until the

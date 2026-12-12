@@ -4,7 +4,10 @@ import {
   isStructuredOnlyWorkerLaunchPreferences,
   structuredOnlyModelLaunchRefusal
 } from '../../../../../../../../shared/agent-launch/choices/agent-launch-model-preferences'
-import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY, ORCHESTRATION_WORKER_ROLE_ROUTING_RUNTIME_CAPABILITY } from '../../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
+import {
+  ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY,
+  ORCHESTRATION_WORKER_ROLE_ROUTING_RUNTIME_CAPABILITY
+} from '../../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { AgentLaunchSurface } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-surface'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
@@ -29,7 +32,7 @@ export {
   type OrchestrationWorkerLaunchSelection
 } from './worker-launch-receipt'
 
-export function formatDroppedInheritedLaunchWarning(
+export function formatDroppedRetryLaunchWarning(
   dropped: { model?: string; effort?: string },
   reason: string
 ): string {
@@ -38,7 +41,7 @@ export function formatDroppedInheritedLaunchWarning(
     dropped.effort ? `effort ${dropped.effort}` : undefined
   ].filter((part): part is string => Boolean(part))
   const detail = reason.replace(/\s+/g, ' ').trim()
-  return `not carrying over ${parts.join(' / ')} from the earlier worker: ${detail}`
+  return `not carrying over ${parts.join(' / ')} from the retried worker: ${detail}`
 }
 
 export function joinWorkerStartWarnings(
@@ -74,7 +77,7 @@ export function settleWorkerLaunchPreferencesForMode(
     launch: { preferences: undefined, receipt: createWorkerLaunchReceipt({ agent }) },
     warning: joinWorkerStartWarnings(
       warning,
-      formatDroppedInheritedLaunchWarning(launch.preferences, message)
+      formatDroppedRetryLaunchWarning(launch.preferences, message)
     )
   }
 }
@@ -156,7 +159,7 @@ export function assertWorkerLaunchPreferencesCreateTerminal(args: {
   if (args.terminal && (args.role || args.model || args.effort || args.fastMode !== undefined)) {
     throw new OrchestrationError(
       'invalid_argument',
-      '--role, --model and --effort or --fast cannot be applied when reusing an existing terminal.'
+      '--role, --model, --effort, and --fast cannot be applied when reusing an existing terminal.'
     )
   }
 }
@@ -221,7 +224,7 @@ export function resolveFederatedWorkerLaunchPreferences(args: {
       if (!params.inheritedLaunchPreferences) {
         throw new OrchestrationError(checked.refusal.code, checked.refusal.message)
       }
-      warning = formatDroppedInheritedLaunchWarning({ model, effort }, checked.refusal.message)
+      warning = formatDroppedRetryLaunchWarning({ model, effort }, checked.refusal.message)
       model = undefined
       effort = undefined
     }
@@ -233,7 +236,7 @@ export function resolveFederatedWorkerLaunchPreferences(args: {
     if (!params.inheritedLaunchPreferences) {
       assertWorkerLaunchPreferencesRuntimeSupported({ model, effort, capabilities, serverName })
     }
-    warning = formatDroppedInheritedLaunchWarning(
+    warning = formatDroppedRetryLaunchWarning(
       { model, effort },
       `Connected server ${serverName} does not support worker model or effort overrides.`
     )

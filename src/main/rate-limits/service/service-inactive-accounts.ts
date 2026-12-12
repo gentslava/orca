@@ -1,3 +1,4 @@
+import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
 import { RateLimitServicePolling } from './service-polling'
 import {
   INACTIVE_CODEX_PROBE_STAGGER_MS,
@@ -17,6 +18,14 @@ import { delayUnlessAborted } from '../../../shared/concurrency/abort-aware-dela
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 
 export abstract class RateLimitServiceInactiveAccounts extends RateLimitServicePolling {
+  protected pendingOrDisabledSnapshot(
+    provider: 'opencode-go' | 'minimax' | 'zcode'
+  ): ProviderRateLimits {
+    return this.isProviderUsageEnabled(provider)
+      ? this.withFetchingStatus(null, provider)
+      : providerDisabledUsageSnapshot(provider)
+  }
+
   protected abstract claudeReadsByHome(): Map<string, Promise<ProviderRateLimits>>
 
   async fetchInactiveClaudeAccountsOnOpen(nativeChatPreview = false, force = false): Promise<void> {

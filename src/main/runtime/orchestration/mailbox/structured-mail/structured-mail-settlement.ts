@@ -1,4 +1,5 @@
 import type { OrchestrationDb } from '../../db/orchestration-db'
+import type { MessageRow } from '../../db/orchestration-records'
 import type { OrchestrationCliCommand } from '../../workers/launch/orchestration-cli-command'
 import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
 import type { StructuredMailboxPointerHost } from '../structured-pointer/structured-mailbox-pointer-host-contract'
@@ -8,6 +9,7 @@ import { structuredMailCardIdOf } from '../structured-pointer/structured-pointer
 import {
   observeStructuredMailAttempt,
   settleStructuredMailAttempt,
+  type StructuredMailAuthority,
   type StructuredMailResend
 } from './structured-mail-custody'
 
@@ -19,6 +21,7 @@ export async function settleStructuredMailSends(input: {
   mailboxHandle: string
   host: Pick<StructuredMailboxPointerHost, 'observe' | 'observeMail' | 'withdraw' | 'wakeQueue'>
   cliCommand: OrchestrationCliCommand
+  scope?: { sessionId: string; cardIds: ReadonlySet<string> }
   owed: (sessionId: string, messageIds: readonly string[]) => QueuedMessageOwed
   repoint?: (row: StructuredMailSendRow) => boolean
   /** Whether a send the chat still holds as waiting is overdue, so in doubt; and, after the settle,
@@ -45,6 +48,13 @@ export async function settleStructuredMailSends(input: {
   // A card's rows settle together, against one observation taken after any withdrawal.
   const cards = new Map<string, StructuredMailSendRow[]>()
   for (const row of db.getStructuredMailSends(mailboxHandle)) {
+    if (
+      input.scope &&
+      (row.session_id !== input.scope.sessionId ||
+        !input.scope.cardIds.has(structuredMailCardIdOf(row.operation_id)))
+    ) {
+      continue
+    }
     const key = `${row.session_id}\0${row.operation_id}`
     const card = cards.get(key)
     if (card) {
@@ -139,6 +149,56 @@ export async function settleStructuredMailSends(input: {
     [...wake].map((sessionId) => Promise.resolve(host.wakeQueue(sessionId, mailboxHandle)))
   )
   return { outstanding, resend, released }
+}
+
+/** Reconcile a previous mailbox's whole offer before a moved message is offered here. */
+export async function settleMovedWholeMail(
+  ctx: {
+    deps: { host: StructuredMailboxPointerHost; getCliCommand: () => OrchestrationCliCommand }
+    authority: StructuredMailAuthority
+    redeliver: (mailboxHandle: string) => void
+  },
+  db: OrchestrationDb,
+  mailboxHandle: string,
+  sessionId: string,
+  members: readonly MessageRow[]
+): Promise<ReadonlySet<string>> {
+  const markers = new Map<string, string>()
+  for (const member of members) {
+    const marker = db.getMessageById(member.id)?.whole_offer_operation_id
+    if (marker != null) {
+      markers.set(member.id, marker)
+    }
+  }
+  const previousCards = new Map<string, Set<string>>()
+  if (markers.size > 0) {
+    for (const row of db.getStructuredMailSendsForMessages([...markers.keys()])) {
+      if (
+        row.mailbox_handle !== mailboxHandle &&
+        row.session_id === sessionId &&
+        markers.get(row.message_id) === row.operation_id &&
+        ctx.authority.owedTo(sessionId, row.mailbox_handle, [row.message_id]) === 'stale'
+      ) {
+        const cardIds = previousCards.get(row.mailbox_handle) ?? new Set<string>()
+        cardIds.add(structuredMailCardIdOf(row.operation_id))
+        previousCards.set(row.mailbox_handle, cardIds)
+      }
+    }
+  }
+  for (const [previousMailbox, cardIds] of previousCards) {
+    const result = await settleStructuredMailSends({
+      db,
+      mailboxHandle: previousMailbox,
+      host: ctx.deps.host,
+      cliCommand: ctx.deps.getCliCommand(),
+      scope: { sessionId, cardIds },
+      owed: (id, ids) => ctx.authority.owedTo(id, previousMailbox, ids)
+    })
+    if (result.released) {
+      queueMicrotask(() => ctx.redeliver(previousMailbox))
+    }
+  }
+  return new Set(members.filter(({ id }) => db.getMessageById(id)?.read).map(({ id }) => id))
 }
 
 /** A message whose own id the chat never saw, of a card the chat's journal has: the lane stopped

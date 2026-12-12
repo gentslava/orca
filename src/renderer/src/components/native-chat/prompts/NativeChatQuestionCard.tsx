@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useNativeChatQuestionAnswerGuard } from './use-native-chat-question-answer-guard'
+import { useLayoutEffect, useRef } from 'react'
 import { useNativeChatQuestionForm } from './use-native-chat-question-form'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -23,15 +24,7 @@ import {
   type NativeChatQuestionCardProps
 } from './NativeChatQuestionCardParts'
 import { useNativeChatDockRefit } from '../pane/dock/use-native-chat-dock-fit'
-import {
-  askAcceptsEmptyAnswer,
-  askConfirmAction,
-  askQuestionShowsPreviews,
-  askConfirmLabel,
-  askTypedText,
-  askUnansweredRequired,
-  toggleAskOption
-} from '../../../../../shared/native-chat/input/questions/native-chat-ask-card-rules'
+import * as ask from '../../../../../shared/native-chat/input/questions/native-chat-ask-card-rules'
 
 export type { NativeChatQuestionCardProps } from './NativeChatQuestionCardParts'
 
@@ -72,15 +65,10 @@ export function NativeChatQuestionCard({
   useNativeChatQuestionStepHeight(surfaceRef, index)
   // Holds a sent answer until the next commit, which carries the caller's own pending state;
   // after it, isSubmitting decides, so a refused, thrown or failed send leaves the card retryable.
-  const latchRef = useRef(false)
-  const blockedRef = useRef(blocked)
-  const [attempt, setAttempt] = useState(0)
-  useLayoutEffect(() => {
-    latchRef.current = false
-  }, [attempt])
-  useLayoutEffect(() => {
-    blockedRef.current = blocked || waitsOnFiles
-  }, [blocked, waitsOnFiles])
+  const { latchRef, blockedRef, setAttempt } = useNativeChatQuestionAnswerGuard(
+    blocked,
+    waitsOnFiles
+  )
   useNativeChatDockRefit(cardRef, true, [index, attachments?.list(index).length ?? 0])
 
   const total = prompt.questions.length
@@ -94,14 +82,14 @@ export function NativeChatQuestionCard({
     () => attachments?.setQuestion(index, takesFiles),
     [attachments, index, takesFiles]
   )
-  const showsPreviews = askQuestionShowsPreviews(q)
+  const showsPreviews = ask.askQuestionShowsPreviews(q)
   const answerPlaceholder =
     freeTextInput?.placeholder ??
     t('components.native-chat.question.otherPlaceholder', 'Type your answer')
   const acceptsEmpty = (qi: number): boolean =>
-    askAcceptsEmptyAnswer(prompt.questions[qi], freeTextInputs?.[qi])
+    ask.askAcceptsEmptyAnswer(prompt.questions[qi], freeTextInputs?.[qi])
   const typedText = (qi: number, oth = otherText): string =>
-    askTypedText(oth[qi] ?? '', freeTextInputs?.[qi])
+    ask.askTypedText(oth[qi] ?? '', freeTextInputs?.[qi])
 
   // Picking an option deselects typed text without erasing it from the field.
   const typedAnswerChosen = (qi: number, sel = selections, oth = otherText): boolean =>
@@ -146,14 +134,14 @@ export function NativeChatQuestionCard({
   // With nothing to dismiss (an item's ask), only a whole answer goes: Submit waits for every step.
   const nothingToSend = !onCancel && isLast && prompt.questions.some((_, i) => !answeredAt(i))
   const waitsForAnswer = q.required === true && !currentAnswered
-  const unansweredRequired = askUnansweredRequired(prompt.questions, (i) => answeredAt(i))
-  const confirmLabel = askConfirmLabel(
+  const unansweredRequired = ask.askUnansweredRequired(prompt.questions, (i) => answeredAt(i))
+  const confirmLabel = ask.askConfirmLabel(
     currentAnswered || waitsForAnswer,
     isLast,
     anyAnswered || nothingToSend,
     unansweredRequired !== -1 && unansweredRequired !== index
   )
-  const confirmBlocked = askConfirmAction({ isLast, anyAnswered, waitsForAnswer }) === 'stay'
+  const confirmBlocked = ask.askConfirmAction({ isLast, anyAnswered, waitsForAnswer }) === 'stay'
   // A caller that needs every answer sends Submit to the open step instead of skipping it.
   const canSkipSteps = !nothingToSend && !requiresEveryAnswer && !waitsForAnswer
   const skipAndSubmit = confirmLabel === 'submit' && !currentAnswered && total > 1 && canSkipSteps
@@ -189,7 +177,7 @@ export function NativeChatQuestionCard({
   // Submit from an explicit snapshot so the latest pick cannot be lost to asynchronous state updates.
   const advanceOrSubmit = (sel: number[][], oth: string[]): void => {
     if (isLast) {
-      const unanswered = askUnansweredRequired(prompt.questions, (i) => answeredAt(i, sel, oth))
+      const unanswered = ask.askUnansweredRequired(prompt.questions, (i) => answeredAt(i, sel, oth))
       if (unanswered === -1) {
         submitAll(sel, oth)
       } else {
@@ -224,7 +212,7 @@ export function NativeChatQuestionCard({
       return
     }
     const picked = !cur.includes(optionIndex)
-    const chosen = toggleAskOption(cur, optionIndex, q.multiSelect)
+    const chosen = ask.toggleAskOption(cur, optionIndex, q.multiSelect)
     const next = selections.map((s, i) => (i === index ? chosen : s))
     setSelections(next)
     autoAdvance.cancel()
@@ -238,7 +226,7 @@ export function NativeChatQuestionCard({
     if (blocked) {
       return
     }
-    const action = askConfirmAction({ isLast, anyAnswered, fromKeyboard, waitsForAnswer })
+    const action = ask.askConfirmAction({ isLast, anyAnswered, fromKeyboard, waitsForAnswer })
     if (action === 'proceed') {
       advanceOrSubmit(selections, otherText)
     } else if (action === 'cancel') {

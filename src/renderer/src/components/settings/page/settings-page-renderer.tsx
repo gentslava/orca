@@ -1,4 +1,4 @@
-import { nativeChatContentMaxWidth } from '../../../../../shared/native-chat/native-chat-appearance-settings'
+import { nativeChatContentMaxWidth } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { SettingsHeader } from '../navigation/SettingsHeader'
 import { PROJECT_SETTINGS_SECTION_ID } from '../navigation/settings-navigation-types'
 import { getSettingsCheckoutHostId } from '../navigation/settings-checkout-list'

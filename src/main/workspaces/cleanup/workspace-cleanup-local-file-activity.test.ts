@@ -32,7 +32,8 @@ it('finds a recent edit inside an old checkout and refuses to age an untracked n
     { cwd: root }
   )
   const old = new Date('2026-01-01T00:00:00Z')
-  const fresh = new Date(Date.now() + 86_400_000)
+  const fresh = new Date(Date.parse('2026-12-07T12:00:00Z') + 86_400_000)
+
   await writeFile(join(root, 'tracked.txt'), 'fresh local edit')
   await utimes(join(root, 'tracked.txt'), fresh, fresh)
   await utimes(root, old, old)
@@ -46,6 +47,7 @@ it('finds a recent edit inside an old checkout and refuses to age an untracked n
   expect(await readWorkspaceCleanupLocalFileActivity(root, noIgnoredFiles)).toBeLessThan(
     fresh.getTime()
   )
+
   expect(
     await readWorkspaceCleanupLocalFileActivity(root, {
       count: 1,
@@ -103,7 +105,7 @@ it('keeps recent committed edits after they disappear from status in an old link
   ]
   await git(root, commit)
   await git(root, ['worktree', 'add', '-b', 'abandoned', checkout])
-  const fresh = new Date(Date.now() + 60 * 86_400_000)
+  const fresh = new Date(Date.parse('2026-12-07T12:00:00Z') + 60 * 86_400_000)
   await writeFile(join(checkout, 'tracked.txt'), 'recent committed edit')
   await git(checkout, ['add', 'tracked.txt'])
   await git(checkout, commit, {

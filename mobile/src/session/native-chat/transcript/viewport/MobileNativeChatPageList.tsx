@@ -1,4 +1,5 @@
-import type { MobileNativeChatItemJump } from './use-mobile-native-chat-item-navigation'
+import type { MobileNativeChatPageListProps } from './mobile-native-chat-page-list-props'
+
 import { useMobileNativeChatPageItemJump } from './use-mobile-native-chat-page-item-jump'
 import {
   Fragment,
@@ -9,26 +10,18 @@ import {
   useMemo,
   useRef,
   useState,
-  type ReactElement,
-  type Ref
+  type ReactElement
 } from 'react'
-import type {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  StyleProp,
-  ViewStyle,
-  ScrollViewInstance
-} from 'react-native'
+import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from 'react-native'
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
-import type { MobileNativeChatRowKeys } from '../projection/mobile-native-chat-row-keys'
+
 import { MobileNativeChatPageScroll } from './MobileNativeChatPageScroll'
 import {
   mobileNativeChatRowBoxProps,
   type MobileNativeChatScrollNode
 } from './mobile-native-chat-reading-place'
 import * as chatWindow from './mobile-native-chat-windowing'
-import type { MobileNativeChatListHandle } from './use-mobile-native-chat-tail-follow'
-import type { MobileNativeChatScrollRoots } from './mobile-native-chat-scroll-roots'
+
 import { scrollWritesStopMomentum } from './mobile-native-chat-scroll-motion'
 import {
   connectMobileNativeChatScrollContact,
@@ -64,29 +57,6 @@ type Held = {
   layoutKey: string
 }
 
-type Props = {
-  itemJump?: MobileNativeChatItemJump
-  roots?: MobileNativeChatScrollRoots
-  ref: Ref<MobileNativeChatListHandle>
-  isFollowing: () => boolean
-  onEndDistance: (fromEnd: number, byReader: boolean) => void
-  /** The reader is back where they left `scope`, away from its tail. */
-  onPlaceRestored: (scope: string) => void
-  rows: readonly NativeChatMessage[]
-  rowKeys: Pick<MobileNativeChatRowKeys, 'scope' | 'keyOf' | 'current' | 'placement'>
-  renderItem: (row: Row) => ReactElement
-  runs?: ReadonlyMap<number, readonly NativeChatMessage[]>
-  resolveRow?: chatWindow.ResolveRowDisclosure
-  // Regrouping changes layout, so preserve the reading place through the update.
-  layoutKey: string
-  contentContainerStyle: StyleProp<ViewStyle>
-  header: ReactElement | null
-  footer: ReactElement | null
-  emptyStateView: ReactElement | null
-  onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void
-  onNearTop?: () => void
-}
-
 // End anchoring preserves position when history prepends; restore after below-reader changes only at rest or on regroup.
 export function MobileNativeChatPageList({
   ref,
@@ -107,7 +77,7 @@ export function MobileNativeChatPageList({
   emptyStateView,
   onScroll,
   onNearTop
-}: Props): ReactElement {
+}: MobileNativeChatPageListProps): ReactElement {
   const scroll = useRef<ScrollViewInstance>(null)
   const scroller = useCallback((): Scroller | null => {
     const node: unknown = scroll.current?.getScrollableNode()
@@ -154,7 +124,14 @@ export function MobileNativeChatPageList({
   const touching = useRef(false)
   const readerScrolledAt = useRef(0)
   const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const liveSnap: Held = { rows: liveRows, header: liveHeader, footer: liveFooter, renderItem, resolveRow, layoutKey }
+  const liveSnap: Held = {
+    rows: liveRows,
+    header: liveHeader,
+    footer: liveFooter,
+    renderItem,
+    resolveRow,
+    layoutKey
+  }
   const live = useRef(liveSnap)
   const ask = useRef(onNearTop)
   // Read latest committed geometry from event handlers between renders.
