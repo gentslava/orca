@@ -61,6 +61,11 @@ export function mobileNativeChatSessionOptionSay(t: Translate): NativeChatSessio
           'chat.sessionOptionCopy.availableAfterSessionStarts',
           'Available after the session starts.'
         )
+      case 'futureOptionsRequireUpdate':
+        return t(
+          'chat.sessionOptionCopy.futureOptionsRequireUpdate',
+          'Update Orca on this host to change future-turn choices while the agent works.'
+        )
       case 'modelsLoading':
         return t('chat.sessionOptionCopy.modelsLoading', 'Loading models…')
       case 'signInForModels':
