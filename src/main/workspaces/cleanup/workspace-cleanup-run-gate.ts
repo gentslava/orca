@@ -81,7 +81,7 @@ export class WorkspaceCleanupRunGate {
   current: Promise<WorkspaceCleanupRun> | null = null
   pending: Promise<WorkspaceCleanupApplyResult> | null = null
   reportedRunning = false
-  private currentTrigger: WorkspaceCleanupRunTrigger | null = null
+  currentTrigger: WorkspaceCleanupRunTrigger | null = null
 
   constructor(
     private readonly store: RuntimeStore,

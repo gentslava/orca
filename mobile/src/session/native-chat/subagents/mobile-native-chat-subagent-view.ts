@@ -19,7 +19,7 @@ import {
 } from '../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-ending'
 import { subagentEntryOf } from '../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-items'
 import { foldMobileNativeChatMessages } from '../transcript/projection/mobile-native-chat-render-data'
-import { translate } from '../../../i18n/mobile-i18n'
+import type { Translate } from '../../../i18n/mobile-i18n'
 
 /** A structured chat's journal and named subagents; a terminal chat has neither. */
 export type MobileNativeChatSubagentSource = {
@@ -35,19 +35,16 @@ export type MobileNativeChatSubagentView = {
   rows: readonly NativeChatMessage[]
 }
 
-function asideText(aside: NativeChatSubagentAside): string {
+function asideText(aside: NativeChatSubagentAside, t: Translate): string {
   switch (aside) {
     case 'no-steps':
-      return translate('chat.subagentView.noSteps', 'No steps yet')
+      return t('chat.subagentView.noSteps', 'No steps yet')
     case 'cleared':
-      return translate(
-        'chat.subagentView.beforeClear',
-        'This subagent ran before the chat was cleared'
-      )
+      return t('chat.subagentView.beforeClear', 'This subagent ran before the chat was cleared')
     case 'stopped':
-      return translate('chat.subagentView.stoppedBeforeReply', 'Stopped before replying')
+      return t('chat.subagentView.stoppedBeforeReply', 'Stopped before replying')
     case 'no-reply':
-      return translate('chat.subagentView.noReply', 'Ended without a reply')
+      return t('chat.subagentView.noReply', 'Ended without a reply')
   }
 }
 
@@ -74,7 +71,8 @@ export function mobileNativeChatSubagentView({
   messages,
   folded,
   agent,
-  source
+  source,
+  t
 }: {
   agentId: string
   /** The chat's rows before projection, every producer's. */
@@ -83,6 +81,7 @@ export function mobileNativeChatSubagentView({
   folded: readonly NativeChatMessage[]
   agent: AgentType
   source: MobileNativeChatSubagentSource | undefined
+  t: Translate
 }): MobileNativeChatSubagentView {
   // A nested subagent's spawn call sits in its parent's own rows.
   const subagentRows = new Map<string, NativeChatSubagentRow[]>()
@@ -114,7 +113,7 @@ export function mobileNativeChatSubagentView({
             nativeChatSubagentEndingMessage(
               agentId,
               ending,
-              ending.kind === 'aside' ? asideText(ending.aside) : '',
+              ending.kind === 'aside' ? asideText(ending.aside, t) : '',
               entry?.settledAt
             )
           ]

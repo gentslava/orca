@@ -1090,11 +1090,10 @@
       "applying": "적용 중…",
       "onAttach": "채팅이 연결될 때 적용됩니다",
       "heldPickRefused": "이 채팅에서는 {{picked}}을(를) 사용할 수 없습니다. {{kept}}을(를) 유지했습니다.",
-      "searchModels": "모델 검색",
-      "noModelsMatch": "“{{query}}”과(와) 일치하는 모델 없음",
       "permissionsLabel": "권한, {{value}}",
       "settingsLocked": "이번 턴이 끝나면 모델 설정을 변경할 수 있습니다.",
-      "workingAnnouncement": "에이전트가 작업 중입니다. 이번 턴이 끝나면 모델 설정을 변경할 수 있습니다.",
+      "searchModels": "모델 검색",
+      "noModelsMatch": "“{{query}}”과(와) 일치하는 모델 없음",
       "title": "채팅 옵션"
     },
     "sessionOptionRows": {
@@ -2797,6 +2796,10 @@
       "minutes": "{{minutes}}분",
       "prsCreated": "생성된 PR"
     },
+    "tabBar": {
+      "usage": "사용량",
+      "automations": "자동화"
+    },
     "tabs": {
       "bots": "Bots",
       "automations": "자동화",
@@ -3046,7 +3049,6 @@
       "prMrLink": "PR/MR 링크",
       "project": "프로젝트",
       "recent": "최근",
-      "recentProjectOrderDescription": "가장 최근의 워크스페이스 활동",
       "searchProjects": "프로젝트 검색",
       "searchProjectsPlaceholder": "프로젝트 검색…",
       "selectedCount": "{{total}}개 중 {{count}}개",

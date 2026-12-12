@@ -755,11 +755,10 @@
       "permissions": "Permissões",
       "permissionsLabel": "Permissões, {{value}}",
       "settingsLocked": "As configurações do modelo serão desbloqueadas quando este turno terminar.",
-      "workingAnnouncement": "O agente está trabalhando. As configurações do modelo serão desbloqueadas quando este turno terminar.",
-      "title": "Opções do chat",
       "applying": "Aplicando…",
       "onAttach": "Aplica-se quando o chat se conectar",
       "heldPickRefused": "{{picked}} não está disponível neste chat. {{kept}} foi mantido.",
+      "title": "Opções do chat",
       "searchModels": "Buscar modelos",
       "noModelsMatch": "Nenhum modelo corresponde a “{{query}}”"
     },
@@ -2831,6 +2830,10 @@
       "minutes": "{{minutes}}min",
       "prsCreated": "PRs criados"
     },
+    "tabBar": {
+      "usage": "Uso",
+      "automations": "Autom."
+    },
     "tabs": {
       "automations": "Automações",
       "feed": "Atividade",
@@ -3117,7 +3120,6 @@
       "prMrLink": "Link de PR/MR",
       "project": "Projeto",
       "recent": "Recente",
-      "recentProjectOrderDescription": "Atividade mais recente do espaço de trabalho",
       "searchProjects": "Buscar projetos",
       "searchProjectsPlaceholder": "Buscar projetos…",
       "selectedCount": "{{count}} de {{total}}",

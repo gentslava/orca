@@ -1,3 +1,4 @@
+import { minifyLargeMobileWebScripts } from './minify-large-mobile-web-scripts.mjs'
 import { readFile } from 'node:fs/promises'
 import { readRouteSnapshot } from '../../mobile-web-app/mobile-web-app-route-snapshot.mjs'
 import { MOBILE_WEB_APP_DEPENDENCY_PATH } from '../../mobile-web-app/mobile-web-app-bundle-dependencies.mjs'
@@ -547,7 +548,8 @@ export async function bundleMobileWebApp({ appDir = defaultAppDir } = {}) {
   const result = await buildMobileWebAppScripts(routes)
   assertNoZodLocaleTables(result.metafile)
   const entryOutputPath = entryOutput(result.metafile)
-  const outputFiles = bannerOnlyWhereScriptsRunFirst(result.metafile, result.outputFiles)
+  const minified = await minifyLargeMobileWebScripts(result.outputFiles, localeCatalogOutputs(result.metafile))
+  const outputFiles = bannerOnlyWhereScriptsRunFirst(result.metafile, minified)
   const renamed = renameOutputsByContent(result.metafile, outputFiles)
   const entry = renamed.get(basename(entryOutputPath))
   const byName = (left, right) => (left.name < right.name ? -1 : 1)

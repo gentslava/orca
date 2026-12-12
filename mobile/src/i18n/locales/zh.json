@@ -746,11 +746,10 @@
       "applying": "正在应用…",
       "onAttach": "聊天连接后生效",
       "heldPickRefused": "{{picked}} 在此聊天中不可用，已保留 {{kept}}",
-      "searchModels": "搜索模型",
-      "noModelsMatch": "没有与“{{query}}”匹配的模型",
       "permissionsLabel": "权限，{{value}}",
       "settingsLocked": "本轮结束后将解锁模型设置",
-      "workingAnnouncement": "智能体正在工作。本轮结束后将解锁模型设置",
+      "searchModels": "搜索模型",
+      "noModelsMatch": "没有与“{{query}}”匹配的模型",
       "title": "聊天选项"
     },
     "sessionOptionRows": {
@@ -2826,6 +2825,10 @@
       "workspaceCount_one": "{{count}} 个工作区",
       "workspaceCount_other": "{{count}} 个工作区",
       "workspaceListUnavailable": "无法获取工作区列表"
+    },
+    "tabBar": {
+      "usage": "用量",
+      "automations": "自动化"
     }
   },
   "hooks": {
@@ -3040,7 +3043,6 @@
       "prMrLink": "PR/MR链接",
       "project": "项目",
       "recent": "最近",
-      "recentProjectOrderDescription": "最近的工作区活动",
       "searchProjects": "搜索项目",
       "searchProjectsPlaceholder": "搜索项目…",
       "selectedCount": "{{count}} / {{total}}",

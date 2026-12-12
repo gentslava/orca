@@ -1,3 +1,4 @@
+import { scanTargets } from './workspace-cleanup-target-scan'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { worktreeIdentityKey } from '../../../shared/worktree/id'
@@ -12,17 +13,10 @@ import {
   pairedFolderChildrenOnce,
   type PairedFolderChildren
 } from './workspace-cleanup-paired-folder-children'
-import { scanWorkspaceCleanup } from '../../ipc/workspace-cleanup/workspace-cleanup-scan'
+
 import { backfillWorkspaceCleanupPRCache } from '../../ipc/workspace-cleanup/workspace-cleanup-pr-backfill'
 import type { Repo } from '../../../shared/repository/repo-types'
-import {
-  LOCAL_EXECUTION_HOST_ID,
-  normalizeExecutionHostId
-} from '../../../shared/execution-host/execution-host'
-import {
-  WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT,
-  type WorkspaceCleanupCandidate
-} from '../../../shared/workspace-cleanup/workspace-cleanup'
+
 import {
   hasEnabledGeneralWorkspaceCleanupRule,
   type ResolvedWorkspaceCleanupPolicy,
@@ -79,42 +73,6 @@ export type WorkspaceCleanupWorkspace = {
   localFolderKey: string | null
   findPairedHeldFolders: FolderMembershipIndex['findPairedHeldFolders']
   readPairedFolderChildren: () => Promise<PairedFolderChildren>
-}
-
-async function scanTargets(
-  store: RuntimeStore,
-  runtime: OrcaRuntimeService,
-  worktreeIds: string[],
-  signal: AbortSignal | undefined,
-  readAutomationIndex: () => BotAutomationIndex,
-  gitEvidenceReuse: WorkspaceCleanupGitEvidencePass | undefined
-): Promise<Map<string, WorkspaceCleanupCandidate>> {
-  const candidates = new Map<string, WorkspaceCleanupCandidate>()
-  for (let start = 0; start < worktreeIds.length; start += WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT) {
-    const batch = worktreeIds.slice(start, start + WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT)
-    // Re-stat activity: a time rule must not fire on a stale persisted stamp.
-    const result = await scanWorkspaceCleanup(
-      store,
-      { worktreeIds: batch, refreshActivity: true },
-      // Without the orchestration store the scan can't prove a worker was released.
-      {
-        signal,
-        getOrchestrationDb: () => runtime.getExistingOrchestrationDb(),
-        findAutomationRun: (runId) => {
-          const runRead = readAutomationIndex().readRun(runId)
-          return runRead.status === 'ok' ? runRead.run : undefined
-        },
-        gitEvidenceReuse
-      }
-    )
-    for (const candidate of result.candidates) {
-      // A same-id repo row on another host scans too; only this host's checkout is evidence here.
-      if (normalizeExecutionHostId(candidate.executionHostId) === LOCAL_EXECUTION_HOST_ID) {
-        candidates.set(candidate.worktreeId, candidate)
-      }
-    }
-  }
-  return candidates
 }
 
 /** Every workspace this process owns, with the evidence the evaluator reads; one id narrows it for a

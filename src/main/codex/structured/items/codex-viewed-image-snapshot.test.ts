@@ -6,7 +6,11 @@ import { expect, it, vi } from 'vitest'
 import { agentSessionAttachmentStoreRoot } from '../../../native-chat/agent-session-attachments/agent-session-attachment-references'
 import { AgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store'
 import { setAgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
-import { nativeChatScratchFolderFor } from '../../../native-chat/conversation-files/native-chat-scratch-folder'
+import {
+  nativeChatScratchFolderFor,
+  nativeChatScratchFolderName
+} from '../../../native-chat/conversation-files/native-chat-scratch-folder'
+import { chatTemporaryRoot } from '../../../native-chat/conversation-files/native-chat-temporary-storage'
 import { readRecord, readString } from '../../app-server/codex-item-field-readers'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
 import { codexAcquisitionNotificationHandler } from '../acquisition/codex-structured-acquisition-notification'
@@ -19,10 +23,13 @@ const RED_PNG =
 const BLUE_PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC'
 
-it('preserves each viewed image when a chat reuses and then removes the original filename', async () => {
+it.each(['scratch', 'temporary'])('retains overwritten images in %s storage', async (kind) => {
   const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-codex-viewed-image-'))
   const sessionId = 'session-a'
-  const scope = nativeChatScratchFolderFor(stateDirectory, sessionId)
+  const scope =
+    kind === 'scratch'
+      ? nativeChatScratchFolderFor(stateDirectory, sessionId)
+      : join(chatTemporaryRoot(stateDirectory), nativeChatScratchFolderName(sessionId))
   const original = join(scope, 'screenshot.png')
   const store = new AgentSessionAttachmentStore(agentSessionAttachmentStoreRoot(stateDirectory), {
     hasSession: (id) => id === sessionId
@@ -37,7 +44,7 @@ it('preserves each viewed image when a chat reuses and then removes the original
       closed: false,
       request: async () => {},
       notify: () => {},
-      respond: () => {},
+      respond: () => true,
       respondWithError: () => {},
       pauseReading,
       resumeReading,

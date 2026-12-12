@@ -1,23 +1,22 @@
+import type {
+  NativeChatTranscriptWindowInput,
+  NativeChatTranscriptWindow
+} from './native-chat-transcript-window-types'
 // Virtualizer owns row anchoring (the fallback anchor covers rows it drops); scroll hook owns follow intent. Use container coordinates and never reattach a parked reader from geometry alone.
 
+// Virtualizer owns row anchoring (the fallback anchor covers rows it drops); scroll hook owns follow intent. Use container coordinates and never reattach a parked reader from geometry alone.
 import { stageBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { elementScroll, useVirtualizer } from '@tanstack/react-virtual'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+
 import { createProgrammaticScrollMarks } from '@/lib/list-interaction/virtualized-scrolling/programmatic-scroll-marks'
-import {
-  NATIVE_CHAT_ROW_GAP_PX,
-  type NativeChatRowTypography,
-  DEFAULT_ROW_TYPOGRAPHY
-} from './native-chat-row-height-estimate'
+import { NATIVE_CHAT_ROW_GAP_PX, DEFAULT_ROW_TYPOGRAPHY } from './native-chat-row-height-estimate'
 import { nativeChatPinnedRowIndexes, nativeChatTranscriptRange } from './native-chat-pinned-rows'
 import { useNativeChatTranscriptRowKeys } from '../../use-native-chat-transcript-row-keys'
 import { useNativeChatRowMeasure } from './use-native-chat-row-measure'
-import { nativeChatSlotKey } from '../../conversation/slots/native-chat-transcript-slot-selection'
 import { useNativeChatRestoreFindAnchor } from '../find/NativeChatFindLayoutAnchor'
-import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
+
 import { useNativeChatViewportAlign } from './use-native-chat-viewport-align'
-import type { NativeChatTranscriptWindow } from './native-chat-transcript-window-types'
 import { hasUnseenScrollWrite, useNativeChatScrollMargin } from './use-native-chat-scroll-margin'
 import { useNativeChatRetiredMeasurements } from './use-native-chat-retired-measurements'
 import {
@@ -48,21 +47,7 @@ export function useNativeChatTranscriptWindow({
   unfoldedForFind = false,
   typography = DEFAULT_ROW_TYPOGRAPHY,
   transcriptKey
-}: {
-  scrollRef: React.RefObject<HTMLDivElement | null>
-  slots: readonly NativeChatTranscriptSlot[]
-  messages?: readonly NativeChatMessage[]
-  isVisible: boolean
-  /** Slot the transcript was asked to reveal, or -1. */
-  revealIndex: number
-  /** Slot drawing the "New" marker, or -1. */
-  newRowsMarkerIndex?: number
-  unfoldedForFind?: boolean
-  /** Chat text scale; gap scales with the text size. */
-  typography?: NativeChatRowTypography
-  /** Identifies the chat/transcript shown; changing it swaps kept heights and resets measurements. */
-  transcriptKey?: string
-}): NativeChatTranscriptWindow {
+}: NativeChatTranscriptWindowInput): NativeChatTranscriptWindow {
   const [programmaticScrollMarks] = useState(createProgrammaticScrollMarks)
   const pendingApplicationGeometryRef = useRef<ScrollGeometry | null>(null)
   const virtualizerScrollOffset = useRef<(() => number | null | undefined) | null>(null)
@@ -77,8 +62,9 @@ export function useNativeChatTranscriptWindow({
     () => nativeChatPinnedRowIndexes({ count: slots.length, revealIndex, newRowsMarkerIndex }),
     [slots.length, revealIndex, newRowsMarkerIndex]
   )
+  const keySlots = stageBesideStreamedText(slots)
   const { itemKeys, prepending } = useNativeChatTranscriptRowKeys(
-    stageBesideStreamedText(slots),
+    keySlots,
     messages && stageBesideStreamedText(messages)
   )
   const estimateSize = useCallback(

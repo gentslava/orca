@@ -1,4 +1,8 @@
-import type { ChangelogData } from '../../../../../shared/updater/update-status-types'
+import { manualDownloadMessage, ManualUpdateVersion } from './ManualUpdateProgress'
+import type {
+  ChangelogData,
+  ManualDownloadResult
+} from '../../../../../shared/updater/update-status-types'
 import { Button } from '../../ui/button'
 import { NoticeCloseButton } from '../../ui/notice-close-button'
 import { useAppStore } from '../../../store/index'
@@ -115,12 +119,16 @@ export function UpdateAvailableRichContent({
 export function UpdateAvailableSimpleContent({
   version,
   releaseUrl,
+  manualInstall = false,
+  result,
   onUpdate,
   onClose,
   externallyManaged = false
 }: {
   version: string
   releaseUrl?: string
+  manualInstall?: boolean
+  result?: ManualDownloadResult
   onUpdate: () => void
   onClose: () => void
   externallyManaged?: boolean
@@ -134,23 +142,31 @@ export function UpdateAvailableSimpleContent({
         label={t('auto.components.UpdateCard.318d3b4bc7', 'Dismiss update')}
         onClick={onClose}
       />
-      <h3 className="text-sm font-semibold">
-        {t('auto.components.UpdateCard.9abc59f814', 'Update Available')}
+      <h3 className="text-sm font-semibold pr-5 wrap-anywhere" role="status">
+        {result
+          ? manualDownloadMessage(result, t)
+          : t('auto.components.UpdateCard.9abc59f814', 'Update Available')}
       </h3>
-      <p className="text-sm text-muted-foreground">
-        {t('auto.components.UpdateCard.05ad78a6d1', 'Orca v{{value0}} is ready.', {
-          value0: version
-        })}
-      </p>
+      {manualInstall ? (
+        <ManualUpdateVersion version={version} />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {t('auto.components.UpdateCard.05ad78a6d1', 'Orca v{{value0}} is ready.', {
+            value0: version
+          })}
+        </p>
+      )}
       {externallyManaged ? (
         <ExternallyManagedNote />
       ) : (
-        reassuranceSeen && (
+        (manualInstall ? result?.state === 'completed' : reassuranceSeen) && (
           <p className="text-xs leading-relaxed text-muted-foreground">
-            {t(
-              'auto.components.UpdateCard.b1d867f4fb',
-              "Your terminal sessions won't be interrupted during the update."
-            )}
+            {manualInstall
+              ? t('updates.forkPreview.manualInstall', 'Install the downloaded update manually.')
+              : t(
+                  'auto.components.UpdateCard.b1d867f4fb',
+                  "Your terminal sessions won't be interrupted during the update."
+                )}
           </p>
         )
       )}
@@ -163,14 +179,16 @@ export function UpdateAvailableSimpleContent({
           {t('auto.components.UpdateCard.44324ef542', 'Release notes')}
         </button>
       )}
-      {!externallyManaged && (
+      {!externallyManaged && result?.state !== 'completed' && (
         <Button
           variant="default"
           size="sm"
           onClick={onUpdate}
           className="mt-0.5 w-full cursor-pointer"
         >
-          {t('auto.components.UpdateCard.ec8fe71cfc', 'Update')}
+          {manualInstall
+            ? t('updates.forkPreview.downloadUpdate', 'Download update')
+            : t('auto.components.UpdateCard.ec8fe71cfc', 'Update')}
         </Button>
       )}
     </div>
