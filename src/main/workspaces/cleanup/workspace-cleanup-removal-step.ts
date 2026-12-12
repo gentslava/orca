@@ -28,6 +28,7 @@ import {
 } from './workspace-cleanup-terminal-activity'
 import { evaluateWithCleanupBlocker } from './workspace-cleanup-host-evidence'
 import { keptRunOutcome } from './workspace-cleanup-run-summary'
+import { createWorkspaceCleanupDiscardGuard } from './workspace-cleanup-discard-guard'
 import {
   createBotUsageLimitHoldChecker,
   type BotUsageLimitHoldChecker
@@ -298,7 +299,31 @@ export async function removeWorkspacesForCleanup<TRef>(args: {
         recheck: entry.evaluation,
         readAutomationIndex,
         now: args.now,
-        signal
+        signal,
+        verifyDiscard: createWorkspaceCleanupDiscardGuard({
+          workspace: entry.workspace,
+          now: args.now,
+          signal,
+          readCurrent: () =>
+            collectWorkspaceCleanupWorkspaces({
+              store,
+              runtime,
+              globalRules: args.globalRules(),
+              now: args.now(),
+              reviewNow: args.now,
+              worktreeId: workspace.ref.worktreeId,
+              withFolderSiblings: true,
+              readPairedFolderChildren: () => readPairedFolderChildren(runtime),
+              readAutomationIndex,
+              signal
+            }),
+          decide: (current) =>
+            decideWorkspaceCleanups(runtime, current, args.now(), {
+              store,
+              signal,
+              usageLimitChecker
+            })
+        })
       })
       if (folderKey && outcome.outcome !== 'removed' && outcome.outcome !== 'archived') {
         folderRechecks.delete(folderKey)

@@ -1763,6 +1763,11 @@
     "components.settings.workspaceCleanup.disableIgnoredFiles.noMatches",
     "components.settings.workspaceCleanup.disableIgnoredFiles.title",
     "components.settings.workspaceCleanup.disableIgnoredFiles.turnOff",
+    "components.settings.workspaceCleanup.discard.confirm",
+    "components.settings.workspaceCleanup.discard.description",
+    "components.settings.workspaceCleanup.discard.title",
+    "components.settings.workspaceCleanup.draft.reviewDescription",
+    "components.settings.workspaceCleanup.draft.reviewTitle",
     "components.settings.workspaceCleanup.enable.cancel",
     "components.settings.workspaceCleanup.enable.description",
     "components.settings.workspaceCleanup.enable.summary",
@@ -1778,6 +1783,8 @@
     "components.settings.workspaceCleanup.pinAndKeep.named",
     "components.settings.workspaceCleanup.pinAndKeep.pinned",
     "components.settings.workspaceCleanup.pinAndKeep.short",
+    "components.settings.workspaceCleanup.protection.discardLocalChanges",
+    "components.settings.workspaceCleanup.protection.discardLocalChangesDescription",
     "components.settings.workspaceCleanup.protection.includeHiddenWorktrees",
     "components.settings.workspaceCleanup.protection.includeHiddenWorktreesDescription",
     "components.settings.workspaceCleanup.protection.keepIgnoredFiles",
@@ -1786,6 +1793,7 @@
     "components.settings.workspaceCleanup.rules.automationRunsDescription",
     "components.settings.workspaceCleanup.rules.botWorkspaces",
     "components.settings.workspaceCleanup.rules.botWorkspacesDescription",
+    "components.settings.workspaceCleanup.rules.inactive",
     "components.settings.workspaceCleanup.rules.inactiveCleanUp",
     "components.settings.workspaceCleanup.rules.merged",
     "components.settings.workspaceCleanup.rules.mergedDescription",
@@ -2485,8 +2493,5 @@
     "wslMove.orchestrator.removeNotFound",
     "wslMove.orchestrator.removeNotFoundBody",
     "wslMove.orchestrator.removeNotFoundTitle"
-  ],
-  "prefixes": [
-    "bots.access."
   ]
 }
