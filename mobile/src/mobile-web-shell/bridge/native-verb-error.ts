@@ -34,7 +34,7 @@ export const NATIVE_VERB_REASONS = [
   'bridge_host_disposed',
   'reply-too-large',
   'unreported',
-  'native_document_no_viewer',
+  'native_document_no_viewer'
 ] as const
 
 export type NativeVerbReason = (typeof NATIVE_VERB_REASONS)[number]

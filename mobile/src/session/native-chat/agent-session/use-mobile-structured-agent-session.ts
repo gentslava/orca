@@ -10,7 +10,7 @@ import {
   structuredAgentSessionQueueSendsNext
 } from '../../../../../src/shared/agent-session/view/structured-agent-session-live-turn'
 import { mobileStructuredLinkedPrompts } from '../input/prompts/mobile-structured-linked-prompts'
-import * as promptProjection from '../input/prompts/mobile-structured-agent-prompts'
+import * as prompts from '../input/prompts/mobile-structured-agent-prompts'
 import type {
   MobileStructuredAgentSessionArgs,
   StructuredMobileSession
@@ -252,10 +252,11 @@ export function useMobileStructuredAgentSession(
     stateRef
   })
 
+  const answerAgent = args.appendComposerText && agent
   return {
     ...optionFields,
     journal: { items: state.items, submissions: state.submissions },
-    continuationEpoch: savedAt === null ? (epoch ?? undefined) : undefined,
+    continuationEpoch: savedAt === null ? (state.epoch ?? undefined) : undefined,
     contextUsage: useMobileStructuredContextUsage(state, contextUsageSupport),
     visualSource: useMobileNativeChatVisualSource(client, sessionId),
     ...useMobileStructuredAsyncQuestions(args, state.epoch),
@@ -289,8 +290,8 @@ export function useMobileStructuredAgentSession(
       requestCancel(prompt ?? promptIdentity),
     receipts,
     actionablePromptIds: state.actionablePromptIds,
-    permission: projectStructuredPermission(approvalPrompt, args.appendComposerText && agent),
-    question: projectStructuredQuestion(questionPrompt),
+    permission: prompts.projectStructuredPermission(approvalPrompt, answerAgent),
+    question: prompts.projectStructuredQuestion(questionPrompt),
     ...promptResponses,
     queued,
     commandRefusalCauses,

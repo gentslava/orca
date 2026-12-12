@@ -1,3 +1,4 @@
+import { readStructuredAgentSessionDefaultModel } from './structured-agent-session-default-model-preview'
 import { readAcpForkSupport } from '../../../acp/capabilities/acp-fork-support'
 import { supportsSessionAccountUsage } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-usage'
 import { structuredAgentSessionCatalogScopeOwned } from './structured-agent-session-catalog-reads'
@@ -16,13 +17,11 @@ import {
 import { structuredAgentSessionThreadGoalReport } from '../operations/structured-agent-session-thread-goal'
 // Saved choices, catalog defaults and actual execution reports remain separate facts.
 
-import type {
-  AgentSessionOptionsResult,
-  AgentSessionAcceptedInputSources
-} from '../../../../shared/agent-session/options/protocol/agent-session-options-result'
+import type { AgentSessionOptionsResult } from '../../../../shared/agent-session/options/protocol/agent-session-options-result'
 import { journalOpenReadRefusal } from '../../agent-session-journal/replay/journal-open-failure'
 import {
   confirmedCurrentOptions,
+  acceptedSavedInputSources,
   structuredAgentSessionCapabilityView,
   type StructuredAgentSessionLiveOptions,
   type StructuredAgentSessionRestingOptions as RestingOptions
@@ -133,6 +132,7 @@ export async function readStructuredAgentSessionOptions(
   const capabilities = agents.capabilities(agent)
   const restingOptions = await atRest()
   const recovery = await readStructuredSessionRecovery(session, context, sessionId)
+  const defaultModel = await readStructuredAgentSessionDefaultModel(context.deps, sessionId)
   const [floor, goalSource, contextUsage] = await Promise.all([
     session.journal.reads.contextFloor(),
     session.journal.reads.threadGoalSource(),
@@ -207,15 +207,7 @@ export async function readStructuredAgentSessionOptions(
   const defaulted = (['model', 'effort'] as const).filter(
     (key) => saved[key] === undefined && defaultedBy(key)
   )
-  const acceptedInputSources: AgentSessionAcceptedInputSources = {}
-  for (const key of ['model', 'effort', 'fastMode', 'serviceTier', 'interactionMode'] as const) {
-    if (current[key] !== undefined && saved[key] !== undefined) {
-      acceptedInputSources[key] = 'saved'
-    }
-  }
-  if (saved.fastMode === undefined && selected.current.fastMode === false) {
-    acceptedInputSources.fastMode = 'policy'
-  }
+  const acceptedInputSources = acceptedSavedInputSources(current, saved, selected.current)
   const confirmed = confirmedCurrentOptions(current, projected ?? options.current)
   if (independent) {
     const { inventory, fallback, listedModelIds } = restingOptions
@@ -265,6 +257,7 @@ export async function readStructuredAgentSessionOptions(
           ? (live?.forkSupport ?? readAcpForkSupport(agent))
           : 'unsupported',
     ...(supportsSessionAccountUsage(record) ? { accountUsage: true as const } : {}),
+    ...(defaultModel ? { defaultModel } : {}),
     ...(live?.effortFixed
       ? {
           models: options.models.map(({ effortsKnown: _unknown, ...row }) => ({

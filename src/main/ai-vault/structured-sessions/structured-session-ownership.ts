@@ -52,7 +52,9 @@ export function projectStructuredAiVaultSessions(
     journalPreviews?: ReadonlyMap<string, StructuredConversationJournalPreview>
   }
 ): AiVaultListResult {
-  const listed = listsChatOnce ? mergeCodexPaginatedSessionRows(result.sessions) : result.sessions
+  const listed = options?.listsChatOnce
+    ? mergeCodexPaginatedSessionRows(result.sessions)
+    : result.sessions
   const owner = historyRowOwnershipLookup()
   const deleted = historyRowOfDeletedChat()
   if (!owner) {

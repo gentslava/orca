@@ -746,11 +746,10 @@
       "applying": "正在套用…",
       "onAttach": "聊天連線後套用",
       "heldPickRefused": "此聊天無法使用 {{picked}}。已保留 {{kept}}。",
-      "searchModels": "搜尋模型",
-      "noModelsMatch": "沒有符合「{{query}}」的模型",
       "permissionsLabel": "權限，{{value}}",
       "settingsLocked": "本回合結束後即可變更模型設定。",
-      "workingAnnouncement": "代理程式正在執行。本回合結束後即可變更模型設定。",
+      "searchModels": "搜尋模型",
+      "noModelsMatch": "沒有符合「{{query}}」的模型",
       "title": "聊天選項"
     },
     "sessionOptionRows": {
@@ -2768,6 +2767,10 @@
       "minutes": "{{minutes}} 分鐘",
       "prsCreated": "已建立 PR"
     },
+    "tabBar": {
+      "usage": "用量",
+      "automations": "自動化"
+    },
     "tabs": {
       "automations": "自動化",
       "feed": "動態",
@@ -3041,7 +3044,6 @@
       "prMrLink": "PR/MR 連結",
       "project": "專案",
       "recent": "最近活動",
-      "recentProjectOrderDescription": "最近的工作區活動",
       "searchProjects": "搜尋專案",
       "searchProjectsPlaceholder": "搜尋專案…",
       "selectedCount": "{{count}} / {{total}}",

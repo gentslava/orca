@@ -1,3 +1,4 @@
+import type { Editor } from '@tiptap/react'
 // Update image chips by id in the current editor or its stored draft when hidden.
 
 import type { NativeChatComposerInput } from './native-chat-composer-input'
@@ -20,7 +21,10 @@ import {
   imageReferenceToken,
   withoutImageReference
 } from '../../../../../../shared/native-chat/attachments/native-chat-image-reference'
-import { withoutImageReferenceNodes } from './native-chat-prompt-document-text'
+import {
+  withoutImageReferenceNodes,
+  IMAGE_REFERENCE_NODE
+} from './native-chat-prompt-document-text'
 
 /** A chip for each image at the caret, or after the draft when the editor takes no input. */
 export function insertImageReferences(
@@ -119,4 +123,20 @@ export function removeImageWithReferences(
     { images: images.filter((image) => image.id !== id) },
     'immediate'
   )
+}
+
+export function removePromptImageReferences(editor: Editor, attachmentId: string): void {
+  const { tr } = editor.state
+  editor.state.doc.descendants((node, position) => {
+    if (node.type.name === IMAGE_REFERENCE_NODE && node.attrs.attachmentId === attachmentId) {
+      // With the space inserted after it, so no gap is left where it sat.
+      const from = tr.mapping.map(position)
+      const to = from + node.nodeSize
+      tr.delete(from, tr.doc.textBetween(to, to + 1) === ' ' ? to + 1 : to)
+    }
+  })
+  // Undo must not bring back a chip whose image is gone.
+  if (tr.docChanged) {
+    editor.view.dispatch(tr.setMeta('addToHistory', false))
+  }
 }

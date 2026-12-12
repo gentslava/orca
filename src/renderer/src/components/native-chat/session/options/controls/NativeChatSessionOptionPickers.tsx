@@ -54,7 +54,6 @@ export type NativeChatSessionOptionPickersProps = {
 
 const NO_PENDING_PICKS: ReadonlyMap<string, PendingPick> = new Map()
 
-
 function SessionOptionPopover(props: {
   demandModelCatalog?: () => void
   cliUpdate?: SessionOptionsCliUpdate
