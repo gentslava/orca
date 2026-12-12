@@ -136,14 +136,16 @@ type BrowserHistoryRequest = {
   format: BrowserHistorySqliteFormat
 }
 
-type BrowserSiteCookieSourceRequest = {
+type CodexRolloutPathRequest = {
   id: number
-  kind: 'browserSiteCookieSource'
-  site: string
-  nowMs: number
+  kind: 'codexRolloutPath'
+  codexHome: string
+  sqliteHomeEnv: string | null
+  threadId: string
 }
 
 export type ForeignSqliteReaderRequest =
+  | CodexRolloutPathRequest
   | CursorProfileRequest
   | OpenCodeBinderSessionsRequest
   | OpenCodePromptFailureRequest
