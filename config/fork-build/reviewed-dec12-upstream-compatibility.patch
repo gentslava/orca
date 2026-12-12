@@ -57,7 +57,7 @@ index 9bf204af683..fcfab08b7bd 100644
    { name: `${UNPACKED_CHUNK_PREFIX}session-scanner`, priority: 62 },
    { name: `${UNPACKED_CHUNK_PREFIX}daemon-zodfree-shared`, priority: 61.5 },
 diff --git a/config/build-plugins/main-chunk-groups.ts b/config/build-plugins/main-chunk-groups.ts
-index c9a8aa1e02a..7fc51588ce8 100644
+index c9a8aa1e02a..ea5cc144ce3 100644
 --- a/config/build-plugins/main-chunk-groups.ts
 +++ b/config/build-plugins/main-chunk-groups.ts
 @@ -40,9 +40,12 @@ export {
@@ -67,7 +67,7 @@ index c9a8aa1e02a..7fc51588ce8 100644
 -export const MAX_UNPACKED_MAIN_CHUNKS = 26
 -export const MAX_PRE_WHEN_READY_CHUNKS = 24
 -export const MAX_TOTAL_MAIN_CHUNKS = 45
-+export const MAX_UNPACKED_MAIN_CHUNKS = 27
++export const MAX_UNPACKED_MAIN_CHUNKS = 28
 +export const MAX_PRE_WHEN_READY_CHUNKS = 26
 +// One packed catalog per non-English language. English uses caller fallbacks.
 +const LAZY_CATALOG_COUNT = SUPPORTED_UI_LOCALES.filter((locale) => locale !== 'en').length
@@ -450,7 +450,7 @@ index 3961b3169ad..6e62a06d2f0 100644
        return null
      }
 diff --git a/config/scripts/desktop-distribution/runtime-verification/verify-packaged-main-chunks.cjs b/config/scripts/desktop-distribution/runtime-verification/verify-packaged-main-chunks.cjs
-index 3fa63193726..e2c6951c44b 100644
+index 3fa63193726..7d825121b75 100644
 --- a/config/scripts/desktop-distribution/runtime-verification/verify-packaged-main-chunks.cjs
 +++ b/config/scripts/desktop-distribution/runtime-verification/verify-packaged-main-chunks.cjs
 @@ -11,7 +11,7 @@ const { dirname, join, relative, resolve, sep } = require('node:path')
@@ -458,7 +458,7 @@ index 3fa63193726..e2c6951c44b 100644
  // Must stay aligned with config/build-plugins/main-chunk-groups.ts.
  const UNPACKED_CHUNK_PREFIX = 'node-'
 -const MAX_UNPACKED_MAIN_CHUNKS = 26
-+const MAX_UNPACKED_MAIN_CHUNKS = 27
++const MAX_UNPACKED_MAIN_CHUNKS = 28
  
  const RELATIVE_LOAD_RE = /\b(?:require|import)\(\s*([`'"])(\.[^`'"]+)\1\s*\)/g
  
