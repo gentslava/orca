@@ -84,6 +84,11 @@ export type TeamUpdateRestart = { deadlineAt: number } & (
   | { phase: 'countdown'; countdownEndsAt: number }
 )
 
+export type ManualDownloadProgress = { receivedBytes: number; totalBytes: number }
+export type ManualDownloadResult =
+  | { state: 'completed'; filename: string }
+  | { state: 'cancelled' | 'interrupted'; filename?: never }
+
 export type UpdateStatus = (
   | { state: 'idle' }
   | { state: 'checking'; userInitiated?: boolean }
@@ -100,6 +105,7 @@ export type UpdateStatus = (
       externallyManaged?: boolean
       /** Verified fork release asset that downloads for manual installation. */
       manualDownloadUrl?: string
+      manualDownloadResult?: ManualDownloadResult
     }
   | {
       state: 'not-available'
@@ -109,7 +115,13 @@ export type UpdateStatus = (
       /** Optional so older paired clients keep rendering "up to date". */
       unsupportedSystemUpdate?: UnsupportedSystemUpdate
     }
-  | { state: 'downloading'; percent: number; version: string; activeNudgeId?: string }
+  | {
+      state: 'downloading'
+      percent: number
+      version: string
+      activeNudgeId?: string
+      manualProgress?: ManualDownloadProgress
+    }
   | {
       state: 'downloaded'
       version: string
