@@ -10,10 +10,8 @@ import { fetchWithNodeEnvProxy } from './node-env-proxy-fetch'
  * Callers must consume or cancel response bodies: unread undici bodies can crash the process. */
 
 export type MainHttpClient = {
-  fetch(url: string, init?: RequestInit): Promise<Response>
-  /** True when `fetch()` applies app-configured `networkProxySettings` (desktop Chromium session). */
-  appliesConfiguredProxy?: boolean
-  /** Route one request through `proxy` instead of the app-wide/environment proxy policy. */
+  fetch(url: string, init?: RequestInit, beforeDispatch?: () => void): Promise<Response>
+  /** Desktop only: route one request through `proxy` instead of the app-wide proxy policy. */
   fetchThroughProxy?(
     proxy: NetworkProxySettings,
     url: string,
@@ -52,9 +50,10 @@ async function fetchThroughNodeProxy(
 }
 
 const nodeHttpClient: MainHttpClient = {
-  fetch: (url, init) => fetchWithNodeEnvProxy(url, init),
-  appliesConfiguredProxy: false,
-  fetchThroughProxy: fetchThroughNodeProxy,
+  fetch: (url, init, beforeDispatch) => {
+    beforeDispatch?.()
+    return fetchWithNodeEnvProxy(url, init)
+  },
   proxySession: () => null
 }
 
