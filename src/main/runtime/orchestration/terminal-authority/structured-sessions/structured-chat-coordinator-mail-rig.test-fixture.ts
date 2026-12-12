@@ -254,6 +254,7 @@ beforeEach(async () => {
     logger: createStructuredAgentSessionLogger(),
     stateDirectory: root,
     hostId: 'local',
+    teammateHomeBots: () => [],
     claimKeyId: 'key-1',
     resolveWorkspacePath: async () => root,
     resolveCodexCommand: () => ({ command: '/usr/local/bin/codex', prefixArgs: [] }),

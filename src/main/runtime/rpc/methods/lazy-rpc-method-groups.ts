@@ -1,10 +1,10 @@
 import { ORCAD_TERMINAL_CENSUS_METHOD } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
-import { ACCOUNT_STREAMING_METHOD_NAMES } from './accounts/account-streaming-method-names'
 import { AUTO_NAME_RPC_METHODS } from '../../../../shared/worktree/branch-auto-rename-attempt'
 import { AGENT_SESSION_AGENTS_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-registered-agents'
 import { AGENT_SESSION_AVAILABILITY_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-agent-availability'
 import { AGENT_SESSION_ATTACHMENT_STREAM_METHOD } from '../../../../shared/agent-session/agent-session-attachment-upload-stream'
 import { prefixRpcMethodGroup as group, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
+import { LAZY_ACCOUNT_RPC_METHOD_GROUPS } from './lazy-account-rpc-method-groups'
 import { LAZY_BROWSER_RPC_METHOD_GROUPS } from './lazy-browser-rpc-method-groups'
 import { LAZY_HOST_RPC_METHOD_GROUPS } from './lazy-host-rpc-method-groups'
 import { LAZY_INTEGRATION_RPC_METHOD_GROUPS } from './lazy-integration-rpc-method-groups'
@@ -95,28 +95,16 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     }
   ),
   ...LAZY_BROWSER_RPC_METHOD_GROUPS,
-  group(
-    ['accounts.'],
-    async () => {
-      const [{ ACCOUNT_METHODS }, { ANTIGRAVITY_ACCOUNT_METHODS }, { USAGE_CREDENTIAL_METHODS }] =
-        await Promise.all([
-          import('./accounts/accounts'),
-          import('./accounts/antigravity-accounts'),
-          import('./accounts/usage-credentials')
-        ])
-      return [...ACCOUNT_METHODS, ...ANTIGRAVITY_ACCOUNT_METHODS, ...USAGE_CREDENTIAL_METHODS]
-    },
-    { streamingNames: ACCOUNT_STREAMING_METHOD_NAMES }
-  ),
-  group(['orcaAccount.'], async () => (await import('./orca-account')).ORCA_ACCOUNT_METHODS, {
-    streamingNames: ['orcaAccount.subscribe']
-  }),
+  ...LAZY_ACCOUNT_RPC_METHOD_GROUPS,
   group(['github.'], async () => (await import('./source-control/github/github')).GITHUB_METHODS),
   group(['stats.'], async () => (await import('./host-management/stats')).STATS_METHODS),
-  group(
-    ['usage.'],
-    async () => (await import('./host-management/usage-analytics')).USAGE_ANALYTICS_METHODS
-  ),
+  group(['usage.'], async () => {
+    const [{ USAGE_ANALYTICS_METHODS }, { USAGE_HISTORY_METHODS }] = await Promise.all([
+      import('./host-management/usage-analytics'),
+      import('./usage-history')
+    ])
+    return [...USAGE_ANALYTICS_METHODS, ...USAGE_HISTORY_METHODS]
+  }),
   group(
     ['pairedServerAsks.'],
     async () =>

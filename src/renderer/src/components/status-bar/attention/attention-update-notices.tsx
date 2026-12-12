@@ -1,3 +1,4 @@
+import { formatBytes } from '../../../../../shared/text/format-bytes'
 import type React from 'react'
 import { AlertCircle, CheckCircle2, Clock3, Download, Loader2, RefreshCw } from 'lucide-react'
 import type { Translate } from '@/i18n/use-translate'
@@ -38,17 +39,21 @@ export function appUpdateNotice(
   }
   const name = t('statusBar.attention.orca', 'Orca')
   if (status.state === 'downloading') {
+    const progress = status.manualProgress
+    const unknownSize = progress?.totalBytes === 0
     const pct = Math.max(0, Math.min(100, Math.round(status.percent)))
     return {
       id: 'app',
       name,
       icon: <Download className={`${ICON} text-muted-foreground`} />,
-      status: `${pct}%`,
-      tooltip: t(
-        'auto.components.status.bar.UpdateStatusSegment.248ee5d8ef',
-        'Orca v{{value0}} downloading… {{value1}}%',
-        { value0: status.version, value1: pct }
-      ),
+      status: unknownSize ? formatBytes(progress.receivedBytes) : `${pct}%`,
+      tooltip: unknownSize
+        ? t('auto.components.UpdateCard.aria.statusDownloading', 'Downloading update')
+        : t(
+            'auto.components.status.bar.UpdateStatusSegment.248ee5d8ef',
+            'Orca v{{value0}} downloading… {{value1}}%',
+            { value0: status.version, value1: pct }
+          ),
       attention: false,
       count: 1
     }

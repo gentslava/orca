@@ -6867,7 +6867,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "使用状況分析プロバイダー: {{value0}}",
-          "c79f073d4c": "使用状況分析",
           "a58aba506f": "作成された PR",
           "1c96f433e2": "Agent 作業時間",
           "9dbec9e675": "Agent が生成されました",
@@ -6880,25 +6879,7 @@
           "trackingSince": "{{value0}} 以降の追跡"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "プロバイダー",
-          "70f36452d4": "キャッシュシェア",
-          "327603fe8b": "アクティブ日数",
-          "0eaf937335": "推定コスト",
-          "3887b94ce5": "総トークン数",
-          "2d13e57f72": "OpenCode を有効にする",
-          "2f1ee2878b": "Codex を有効にする",
-          "0ea0cae435": "Claude を有効にする",
-          "6c00c46815": "プロバイダーがローカル Agent ログをスキャンし、結合されたトークン台帳を構築できるようにします。",
-          "49405ccc8d": "トークンの追跡を開始する",
-          "ca6bc5fded": "更新",
-          "e06d1baf5c": "使用量の概要を更新",
-          "c760c481c5": "使用方法の概要",
-          "55c910f4f1": "- 一部のモデルの価格は利用できません",
-          "enableMuse": "Muse を有効にする",
-          "noLocalUsageYet": "ローカルの Claude、Codex、OpenCode、Muse の使用状況はまだ見つかりません。次の Agent セッションがトークンログを書き込むと、概要に反映されます。",
-          "providersEnabledWithData": "{{enabled}} 件が有効 - {{withData}} 件にデータあり",
-          "sessionCount_other": "{{formatted}} セッション",
-          "sessionCount_one": "{{formatted}} 件のセッション"
+          "3887b94ce5": "総トークン数"
         },
         "share": {
           "card": {
@@ -10380,10 +10361,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "{{value0}} リポジトリカラーを使用する",
           "useRepoIcon": "{{value0}} リポジトリアイコンを使用する",
-          "fde066a63b": "PNG アップロードは 256KB 以下である必要があります。",
+          "fde066a63b": "PNG、JPEG、SVG、WebP、GIF、BMP、ICO、AVIF。最大10MB、3200万画素。",
           "cc1286e263": "ファビコン",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "PNG をアップロードする",
+          "381b4844fd": "画像をアップロード",
           "7da623abcc": "デフォルトで使用 — 所有者がカスタムイメージを設定していない場合でも、GitHub は常にイメージを提供します。",
           "c490787d24": "絵文字",
           "b2d7fd2116": "アイコン",
@@ -10409,7 +10390,8 @@
           "cc76342291": "GitHub アバターを使用する",
           "43bf3709dd": "リポジトリアイコン",
           "autoColor": "自動の色（他のプロジェクトと区別できる色）",
-          "lettersDescription": "文字「{{text}}」"
+          "lettersDescription": "文字「{{text}}」",
+          "imageTooLarge": "画像が10MBまたは3200万画素の上限を超えています。"
         },
         "RepositoryPane": {
           "15a99d9b9f": "相対パスは、このプロジェクトのルートから解決されます。",
@@ -17230,7 +17212,6 @@
           "githubAvatar": "GitHub アバター",
           "websiteIcon": "Web サイトのアイコン",
           "fetchIcon": "取得",
-          "uploadTooLarge": "256 KB を超えています",
           "options": "オプション"
         }
       },
@@ -24303,7 +24284,6 @@
           "unreachable": "{{host}} に接続できません。削除するには再接続するか、Orca から削除してください。",
           "mainCheckout": "プロジェクトのメインチェックアウトは削除できません。",
           "uncommittedFiles_other": "未コミットのファイル {{count}} 件",
-          "couldntCheck": "変更を確認できませんでした",
           "unreachableReconnectOnly": "{{host}} に接続できません。削除するには再接続してください。",
           "uncommittedFiles_one": "未コミットのファイル {{count}} 個"
         },
@@ -24923,8 +24903,6 @@
         "title": "ワークスペースのクリーンアップ",
         "description": "使い終わったワークスペースを削除します。削除する前に、Orca は未保存の作業がないか再度確認します。",
         "unsupportedHost": "このホストでは自動クリーンアップのない Orca バージョンが動作しています。これらの設定を使用するには、このホストの Orca を更新してください。",
-        "previewFailed": "この変更に一致するワークスペースを確認できませんでした。",
-        "pinFailed": "{{name}} を保持できませんでした。",
         "rules": {
           "previewRuleAria": "「{{rule}}」の対象をプレビュー",
           "workspaceCountWithSize_other": "{{count}} 件のワークスペース · {{size}}",
@@ -24937,23 +24915,19 @@
           "previewEmpty": "現在、このルールに該当するワークスペースはありません。",
           "dryRunNote": "プレビューのみ。このルールによる削除は、ルールをオンにしてから行われます。",
           "nextRunNote": "次回のクリーンアップで削除されます。",
-          "branchNote": "マージ済みのブランチはワークスペースと一緒に削除されます。未マージのブランチは保持されます。",
           "recommended": "推奨",
           "inactiveDescription": "{{count}} 日間アクティビティがありません。",
           "advancedDescription": "オートメーションとオーケストレーションのワーカーのワークスペース",
           "inactiveFor": "非アクティブの期間",
           "days": "日",
           "then": "その後",
-          "archiveDescription": "アーカイブするとディスク容量を解放し、ワークスペースはサイドバーに残ります。",
           "deleteDescription": "削除するとワークスペースとそのフォルダーを削除します。",
-          "archive": "アーカイブ",
           "delete": "削除",
           "merged": "マージ済みのワークスペースを削除",
           "mergedDescription": "PR がマージされ、ワークスペースのすべての内容がそれに含まれています。",
           "unchanged": "変更のないワークスペースを削除",
           "unchangedDescription": "デフォルトブランチに含まれないコミットや未コミットの変更がありません。",
           "inactiveCleanUp": "非アクティブなワークスペースをクリーンアップ",
-          "inactive": "非アクティブなワークスペースを削除",
           "automationRuns": "完了したオートメーションのワークスペースを削除",
           "automationRunsDescription": "オートメーションの実行で作成されたワークスペース（実行の完了後）。",
           "orchestrationWorkers": "解放されたオーケストレーションワーカーのワークスペースを削除",
@@ -24973,8 +24947,7 @@
           "title": "保護",
           "keepIgnoredFiles": "Git の無視対象ファイルがあるワークスペースを保持",
           "keepIgnoredFilesDescription": "「完了したボットのワークスペースを削除」ルールには適用されません。.env やローカル設定などのファイルは復元できません。node_modules やビルド出力は対象外です。",
-          "alwaysKeptLabel": "常に保持",
-          "alwaysKeptList": "ピン留めしたワークスペース、実行中の Agent やターミナル、エディターの未保存の変更、未コミットの変更、未プッシュのコミット。"
+          "alwaysKeptLabel": "常に保持"
         },
         "keep": {
           "folderWorkspaceSibling": "このワークスペースの別のリポジトリが使用中",
@@ -25036,13 +25009,11 @@
         "status": {
           "lastRunFailed": "前回の実行（{{when}}）を完了できませんでした: {{error}}",
           "lastRunNothing": "前回の実行（{{when}}）では何も削除されませんでした。",
-          "lastRunFreed_other": "前回の実行（{{when}}）で {{count}} 個のワークスペースを削除し、{{size}} を解放しました。",
           "lastRunRemoved_other": "前回の実行（{{when}}）で {{count}} 個のワークスペースを削除しました。",
           "nextRun": "次回の実行: {{when}}。",
           "justNow": "たった今",
           "inUnderAMinute": "1 分以内",
           "lastRunChats_other": "前回の実行（{{when}}）で、削除されたワークスペースのチャット {{count}} 件を削除しました。",
-          "lastRunFreed_one": "前回の実行（{{when}}）で 1 件のワークスペースを削除し、{{size}} を解放しました。",
           "lastRunRemoved_one": "前回の実行（{{when}}）で 1 件のワークスペースを削除しました。",
           "lastRunChats_one": "前回の実行（{{when}}）で削除済みワークスペースから 1 件のチャットを削除しました。"
         },
@@ -25068,10 +25039,8 @@
         "disableIgnoredFiles": {
           "title": "Git の無視対象ファイルの保護をオフにしますか？",
           "description": "これらのクリーンアップのルールを使用するプロジェクトでは、Git の無視対象ファイルがあっても自動クリーンアップが止まらなくなります。.env やローカル設定などのファイルが削除される可能性があり、復元できません。",
-          "matches_other": "ピン留めしない場合、保護をオフにした数秒後に、さらに {{count}} 個のワークスペースが削除されます。",
           "noMatches": "現在、追加で一致するワークスペースはありません。この設定は、これらのルールを使用するプロジェクトの今後のクリーンアップに影響します。",
-          "turnOff": "保護をオフにする",
-          "matches_one": "ピン留めしないと、保護をオフにして数秒後にさらに {{count}} 件のワークスペースが削除されます。"
+          "turnOff": "保護をオフにする"
         },
         "pinAndKeep": {
           "keptWithFolder": "フォルダーとともに保持",
@@ -28399,6 +28368,12 @@
         "provisionFailed": "VM が作成されなかったか、作成が中断されました。設定を開いて、破棄または削除してください。"
       },
       "suspendFailed": "VM ワークスペースの一時停止に失敗しました"
+    },
+    "start": {
+      "title": "何を開きますか？",
+      "description": "このプロジェクトで使う Agent やツールを選択してください。",
+      "agents": "Agent",
+      "manageAgents": "Agent を管理"
     }
   },
   "tabHoverCard": {

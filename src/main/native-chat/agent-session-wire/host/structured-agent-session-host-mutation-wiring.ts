@@ -9,6 +9,7 @@ import {
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import type { RemovedStatusSession } from '../observations/structured-agent-session-status-feed-deps'
 import type {
+  StructuredAgentSessionLifetimeContext,
   StructuredAgentSessionCaller,
   StructuredAgentSessionHostDeps,
   StructuredAgentSessionConversationLifetime
@@ -179,4 +180,23 @@ export function structuredAgentSessionMutationDelegates(
       settleStructuredAgentSessionLateDispatch(context(), input),
     removeStatus: (sessions: readonly RemovedStatusSession[]) => context().removeStatus(sessions)
   }
+}
+
+export function createStructuredAgentSessionLifetimeContext(
+  input: Pick<
+    Inputs,
+    'deps' | 'sessions' | 'runtimeState' | 'clientDelivery' | 'conversationDelivery' | 'now'
+  >,
+  endExitedChild: StructuredAgentSessionLifetimeContext['endExitedChild']
+) {
+  return {
+    deps: input.deps,
+    runtimeState: input.runtimeState,
+    sessions: input.sessions,
+    now: input.now,
+    publishStatus: input.clientDelivery.publishStatus,
+    generationEnded: input.clientDelivery.publishGenerationEnded,
+    wakeDelivery: (sessionId: string) => input.conversationDelivery.loop.wake(sessionId),
+    endExitedChild
+  } satisfies StructuredAgentSessionLifetimeContext
 }

@@ -756,11 +756,10 @@
       "applying": "Application en cours…",
       "onAttach": "S'applique quand le chat se connecte",
       "heldPickRefused": "{{picked}} n'est pas disponible dans ce chat. {{kept}} est conservé.",
-      "searchModels": "Rechercher des modèles",
-      "noModelsMatch": "Aucun modèle ne correspond à « {{query}} »",
       "permissionsLabel": "Autorisations, {{value}}",
       "settingsLocked": "Les paramètres du modèle seront déverrouillés à la fin de ce tour.",
-      "workingAnnouncement": "L'agent travaille. Les paramètres du modèle seront déverrouillés à la fin de ce tour.",
+      "searchModels": "Rechercher des modèles",
+      "noModelsMatch": "Aucun modèle ne correspond à « {{query}} »",
       "title": "Options du chat"
     },
     "sessionOptionRows": {
@@ -2837,6 +2836,10 @@
       "minutes": "{{minutes}} min",
       "prsCreated": "PRs créées"
     },
+    "tabBar": {
+      "usage": "Usage",
+      "automations": "Autom."
+    },
     "tabs": {
       "automations": "Automatisations",
       "feed": "Activité",
@@ -3117,7 +3120,6 @@
       "prMrLink": "Lien PR/MR",
       "project": "Projet",
       "recent": "Récents",
-      "recentProjectOrderDescription": "Activité d'espace de travail la plus récente",
       "searchProjects": "Rechercher des projets",
       "searchProjectsPlaceholder": "Rechercher des projets…",
       "selectedCount": "{{count}} sur {{total}}",

@@ -1,8 +1,11 @@
+import { aiVaultWorkspaceScopeRoot } from '../../../../../../shared/ai-vault/scanning/ai-vault-workspace-scope-root'
+import type { AiVaultProjectContext, ProjectResolverArgs } from './ai-vault-project-context'
+export type { AiVaultProjectContext } from './ai-vault-project-context'
 import {
   getRepoHostIdentity,
   getRepoHostIdentityForParts
 } from '../../../../../../shared/repository/repo-host-identity'
-import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
+
 import { managedWorktreeDirectories } from '../../../../../../shared/worktree/visibility/ownership'
 import { splitWorktreeIdForFilesystem } from '../../../../../../shared/worktree/id'
 import { resolveActiveProjectKey } from './ai-vault-project-key'
@@ -17,9 +20,8 @@ import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts
 import { getProjectHostSetupLookup } from '../../../../../../shared/project/host-setup/project-host-setup-lookup'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
-import type { FolderWorkspace } from '../../../../../../shared/folder-workspaces/folder-workspace-types'
+
 import { normalizeRuntimePathForComparison } from '../../../../../../shared/file-access/cross-platform-path'
-import { aiVaultWorkspaceScopeRoot } from '../../../../../../shared/ai-vault/scanning/ai-vault-workspace-scope-root'
 import {
   compareAiVaultProjectCandidates,
   folderProject,
@@ -39,24 +41,6 @@ import {
 } from './ai-vault-structured-session-project'
 
 export type { AiVaultSessionProject } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
-
-export type AiVaultProjectContext = {
-  activeProjectKey: string | null
-  activeRepoId: string | null
-  projectLabelByKey: Map<string, string>
-  sessionProjectById: Map<string, AiVaultSessionProject>
-}
-
-type ProjectResolverArgs = {
-  folderWorkspaces?: readonly FolderWorkspace[]
-  repos: readonly Repo[]
-  worktrees: readonly Worktree[]
-  projectHostSetupProjection: ProjectHostSetupProjection
-  activeRepo: Repo | null
-  activeWorktree: Worktree | null
-  sessions: readonly AiVaultSession[]
-  settings?: Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces' | 'workspaceDirHistory'>
-}
 
 export function buildAiVaultProjectContext({
   folderWorkspaces,
@@ -208,7 +192,7 @@ function buildProjectCandidates(
     const candidate = makeProjectCandidate({
       workspaceId: worktree.id,
       source: 'worktree',
-      path: worktree.path,
+      path: root,
       hostKey: resolveCandidateHostId(
         worktree.hostId,
         setup?.hostId,
