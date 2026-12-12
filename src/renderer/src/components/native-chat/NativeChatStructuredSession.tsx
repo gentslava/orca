@@ -1,3 +1,11 @@
+import { useRef } from 'react'
+import { NativeChatPaneFileDropScope } from './attachments/intake/NativeChatPaneFileDropSurface'
+import type { NativeChatComposerHandle } from './composer/native-chat-composer-types'
+import { NativeChatChildTranscriptStack } from './NativeChatChildTranscript'
+import {
+  NativeChatChildNavigationContext,
+  useNativeChatChildNavigator
+} from './native-chat-child-navigation'
 import { useNativeChatStructuredSessionController } from './use-native-chat-structured-session-controller'
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
 import { NativeChatPairedServerAskStack } from './paired-server-asks/NativeChatPairedServerAskStack'
@@ -80,6 +88,11 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const provisionalLaunch = useNativeChatProvisionalLaunch(ownerWorktreeId, props.sessionId)
   const { hostExecution, paneKey, composerRef, questionAnswerInputRef, focusComposer, controller } =
     useNativeChatStructuredSessionController(props, provisionalLaunch)
+  const childNavigator = useNativeChatChildNavigator(JSON.stringify([paneKey, props.target]))
+  const { messageListRef: childMessageListRef } = childNavigator
+  const readOnlyComposerRef = useRef<NativeChatComposerHandle>(null)
+  const childAnswerInputRef = useRef<HTMLTextAreaElement>(null)
+  const parentShown = props.isVisible && childNavigator.child === null
   const activeAgent = hostExecution.agent ?? props.agent
   const activeProps = activeAgent === props.agent ? props : { ...props, agent: activeAgent }
   useRecheckNativeChatFileLinksWhenTurnEnds(controller.isWorking)
@@ -126,7 +139,9 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
       ? structuredAgentSessionReadFailureNotice(controller.readRefusal)
       : null
   // Final read refusal replaces the pane because no existing action can succeed.
-  const viewState = selectNativeChatViewState(session, { readRetries: readFailure?.final !== true })
+  const viewState = selectNativeChatViewState(session, {
+    readRetries: readFailure?.final !== true
+  })
   const imageRuntimeContext = useNativeChatImageRuntimeContext(props.tabId)
   const handOff = useNativeChatHandOff({
     pane: activeProps,
@@ -161,12 +176,13 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     sessionId: props.sessionId,
     isVisible: props.isVisible,
     isFocusedGroup: props.isFocusedGroup,
-    composerRef,
-    questionAnswerInputRef,
-    transcriptRef: submits.messageListRef,
+    composerRef: childNavigator.child ? readOnlyComposerRef : composerRef,
+    questionAnswerInputRef: childNavigator.child ? childAnswerInputRef : questionAnswerInputRef,
+    transcriptRef: childNavigator.child ? childMessageListRef : submits.messageListRef,
     fileLinkContext,
-    composerReady: composerShown && install.slot.kind !== 'install',
-    surfaceReady: !composerShown || install.slot.kind === 'install',
+    composerReady: parentShown && composerShown && install.slot.kind !== 'install',
+    surfaceReady:
+      !composerShown || install.slot.kind === 'install' || childNavigator.child !== null,
     conversationShown: viewState.kind === 'ready',
     ...paneCommands
   })
@@ -243,7 +259,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   }
   const usageProviderProps = {
     recovery: controller,
-    pane: activeProps,
+    pane: { ...activeProps, isVisible: parentShown },
     directory: fileLinkContext,
     view: continuation.view,
     dock: usageDock
@@ -251,11 +267,18 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   return (
     <NativeChatAntigravityAuthProvider target={install.antigravityAuth}>
       <NativeChatSlackMirrorContext.Provider value={slackMirror}>
+        <NativeChatChildNavigationContext.Provider value={childNavigator.navigation}>
         <NativeChatSurface
           surface={surface}
           working={controller.isWorking}
           className="relative [container-type:size]"
         >
+          <NativeChatPaneFileDropScope
+            enabled={childNavigator.child === null}
+            hidden={childNavigator.child !== null}
+            inert={childNavigator.child !== null}
+            className={childNavigator.child ? 'hidden' : 'flex min-h-0 flex-1 flex-col'}
+          >
           <NativeChatSubagentSheetLayer {...subagents.layer}>
             {nativeChatPaneHeader(
               activeProps,
@@ -270,7 +293,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   clearing={controller.contextClear.clearing && viewState.kind !== 'error'}
                   overlay={
                     <NativeChatHostFindContext value={hostFind}>
-                      <NativeChatSurfaceFindBar surface={surface} isVisible={props.isVisible} />
+                      <NativeChatSurfaceFindBar key={props.sessionId} surface={surface} isVisible={parentShown} />
                     </NativeChatHostFindContext>
                   }
                 >
@@ -307,7 +330,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                 journalHostWork={controller.hostWork}
                                 subagentRoster={controller.subagentRoster}
                                 railOutline={controller.railOutline}
-                                isVisible={props.isVisible}
+                                isVisible={parentShown}
                                 isWorking={controller.isWorking}
                                 expandSignal={false}
                                 workingStartedAt={controller.workingStartedAt}
@@ -339,7 +362,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   threadGoal={controller.threadGoal}
                   transport={transport}
                   isWorking={controller.isWorking}
-                  isVisible={props.isVisible}
+                  isVisible={parentShown}
                   turnId={controller.turnId}
                   workingStartedAt={controller.workingStartedAt}
                   target={props.target}
@@ -354,7 +377,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   awaitingAuthority={controller.awaitingPromptAuthority}
                   declineReply={{ send: transport.send, sessionId: props.sessionId, agentLabel }}
                   onCancel={() => cancelStructuredPrompt(controller, prompt)}
-                  shouldFocus={!promptsUnanswerable && props.isVisible && props.isFocusedGroup}
+                  shouldFocus={!promptsUnanswerable && parentShown && props.isFocusedGroup}
                   answerInputRef={questionAnswerInputRef}
                   attachTo={{
                     target: props.target,
@@ -400,9 +423,23 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
               />
             </NativeChatUsageLimitActionsProvider>
           </NativeChatSubagentSheetLayer>
+          </NativeChatPaneFileDropScope>
+          {childNavigator.child ? (
+            <NativeChatChildTranscriptStack
+              messageListRef={childMessageListRef}
+              path={childNavigator.path}
+              onBack={childNavigator.back}
+              session={session}
+              roster={controller.subagentRoster}
+              isVisible={props.isVisible}
+              onLinkClick={surface.onLinkClick}
+              runtimeContext={imageRuntimeContext}
+            />
+          ) : null}
           {handOff.dialog}
           <NativeChatRewindDialogHost controller={controller.rewind.dialogController} />
         </NativeChatSurface>
+        </NativeChatChildNavigationContext.Provider>
       </NativeChatSlackMirrorContext.Provider>
     </NativeChatAntigravityAuthProvider>
   )
