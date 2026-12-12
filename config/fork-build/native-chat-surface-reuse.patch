@@ -1,0 +1,39 @@
+diff --git a/src/renderer/src/components/native-chat/composer/editor/use-native-chat-prompt-opening-state.ts b/src/renderer/src/components/native-chat/composer/editor/use-native-chat-prompt-opening-state.ts
+index 76ff89c826..758051ced3 100644
+--- a/src/renderer/src/components/native-chat/composer/editor/use-native-chat-prompt-opening-state.ts
++++ b/src/renderer/src/components/native-chat/composer/editor/use-native-chat-prompt-opening-state.ts
+@@ -7,7 +7,8 @@
+ /** Resets prompt text-position tracking and opening draft snapshot when a surviving editor swaps scopes. */
+ export function useNativeChatPromptOpeningState(
+   scopeKey: string | undefined,
+-  initialValue: string
++  initialValue: string,
++  imageChips: boolean
+ ): {
+   textPositions: ReturnType<typeof createPromptTextPositionTracking>
+   snapshot: ReturnType<typeof readNativeChatDraftSnapshot>
+@@ -17,19 +18,21 @@
+     const snapshot = readNativeChatDraftSnapshot(scopeKey, initialValue)
+     return {
+       scopeKey,
++      imageChips,
+       tracking: createPromptTextPositionTracking(),
+       snapshot,
+-      content: openingPromptContent(snapshot?.document, initialValue)
++      content: openingPromptContent(snapshot?.document, initialValue, imageChips)
+     }
+   })
+   let current = state
+-  if (state.scopeKey !== scopeKey) {
++  if (state.scopeKey !== scopeKey || state.imageChips !== imageChips) {
+     const snapshot = readNativeChatDraftSnapshot(scopeKey, initialValue)
+     current = {
+       scopeKey,
++      imageChips,
+       tracking: createPromptTextPositionTracking(),
+       snapshot,
+-      content: openingPromptContent(snapshot?.document, initialValue)
++      content: openingPromptContent(snapshot?.document, initialValue, imageChips)
+     }
+     setState(current)
+   }
