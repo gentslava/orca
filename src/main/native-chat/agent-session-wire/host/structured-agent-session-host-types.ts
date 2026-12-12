@@ -1,3 +1,4 @@
+export type { AgentSessionSubscribeInput as SubscribeInput } from '../publication/subscribers/agent-session-subscribe-input'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type * as usageLimitAccounts from '../recovery/structured-agent-session-usage-limit-account-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'

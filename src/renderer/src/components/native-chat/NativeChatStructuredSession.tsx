@@ -1,3 +1,4 @@
+import { nativeChatForegroundTasks } from './NativeChatForegroundTaskAction'
 import { sessionLinkOwnerQuestion } from './SessionLinkOwnerQuestion'
 import { useRef } from 'react'
 import { NativeChatPaneFileDropScope } from './attachments/intake/NativeChatPaneFileDropSurface'
@@ -265,7 +266,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     view: continuation.view,
     dock: usageDock
   }
-  return (
+  const content = (
     <NativeChatAntigravityAuthProvider target={install.antigravityAuth}>
       <NativeChatSlackMirrorContext.Provider value={slackMirror}>
         <NativeChatChildNavigationContext.Provider value={childNavigator.navigation}>
@@ -445,4 +446,5 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
       </NativeChatSlackMirrorContext.Provider>
     </NativeChatAntigravityAuthProvider>
   )
+  return nativeChatForegroundTasks(props.sessionId, controller, content)
 }
