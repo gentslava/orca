@@ -213,6 +213,20 @@ index a31068c69e5..31fde17807f 100644
  1 test-no-wall-clock:src/shared/__tests__/process-host/windows-cmd-shim-resolution.test.ts
  7 test-no-wall-clock:src/shared/__tests__/process-host/windows-tree-kill-late-taskkill.win32.test.ts
  1 test-no-wall-clock:src/shared/agent-hook-listener/transport/agent-hook-spool-drain.test.ts
+diff --git a/config/focus-setting-read-baseline.txt b/config/focus-setting-read-baseline.txt
+index c91b0a5984b..26c67f31f5d 100644
+--- a/config/focus-setting-read-baseline.txt
++++ b/config/focus-setting-read-baseline.txt
+@@ -134,9 +134,6 @@
+ 1 src/renderer/src/components/status-bar/workspace-storage/decisions/use-workspace-space-git-refresh-action.ts
+ 1 src/renderer/src/components/status-bar/workspace-storage/decisions/workspace-space-decision-details.ts
+ 1 src/renderer/src/components/status-bar/workspace-storage/manager/use-workspace-space-manager-panel.ts
+-1 src/renderer/src/components/tab-bar/TabBar.tsx
+-1 src/renderer/src/components/tab-bar/create-menu/windows-shell-menu-visibility.ts
+-2 src/renderer/src/components/tab-bar/model/use-tab-bar-runtime-model.ts
+ 2 src/renderer/src/components/tab-group/workspace-model/useTabGroupCreationCommands.ts
+ 11 src/renderer/src/components/task-page/TaskPage.tsx
+ 2 src/renderer/src/components/task-page/jira/creation/IssueAssigneeField.tsx
 diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
 index 2933e3199a4..0bcd3f564ae 100644
 --- a/config/main-blocking-helper-baseline.txt
@@ -252,20 +266,19 @@ index 2933e3199a4..0bcd3f564ae 100644
  2 src/shared/remote-runtime/host-store/runtime-environment-store-records.ts
  1 src/shared/remote-runtime/host-store/runtime-environment-store-worker-entry.ts
 diff --git a/config/main-sync-fs-baseline.txt b/config/main-sync-fs-baseline.txt
-index 32c0fa62f5a..bc55c00ee74 100644
+index 32c0fa62f5a..0f0ebffc1c6 100644
 --- a/config/main-sync-fs-baseline.txt
 +++ b/config/main-sync-fs-baseline.txt
-@@ -204,7 +204,8 @@
+@@ -204,7 +204,7 @@
  2 src/main/filesystem/local-file-io/filesystem-path-containment.ts
  2 src/main/filesystem/rolling-file-backup.ts # +1 Windows-only chmod inside the existing sync backup copy: clears the read-only attribute so a later rename over the backup cannot fail (STA-16113)
  2 src/main/foreign-sqlite-readers/foreign-sqlite-reader-entry-path.ts
 -5 src/main/git/repositories/discovery/repo-detection.ts
-+1 src/main/foreign-sqlite-readers/foreign-sqlite-reader-spawn.ts
 +4 src/main/git/repositories/discovery/repo-detection.ts
  13 src/main/git/repositories/discovery/repo-git-marker-scan.ts
  1 src/main/google/google-pdf-text-client.ts
  3 src/main/google/google-setup-runs.ts
-@@ -276,8 +277,6 @@
+@@ -276,8 +276,6 @@
  4 src/main/orca-profiles/project-transfer/profile-project-state-file.ts
  2 src/main/orca-profiles/storage/new-profile-state.ts
  5 src/main/orca-profiles/storage/profile-legacy-state-import.ts
@@ -901,6 +914,74 @@ index fcac0ccbd4f..0c0b2b2604f 100644
  
  const AutomaticResetStatusSchema = z
    .enum(['reset', 'nothingToReset', 'noCredit', 'alreadyRedeemed', 'retrying', 'offerChanged'])
+diff --git a/mobile/src/components/markdown/blocks/MobileMarkdownRemoteImageGate.tsx b/mobile/src/components/markdown/blocks/MobileMarkdownRemoteImageGate.tsx
+index fa4a450cd6c..b16eb3b3d9d 100644
+--- a/mobile/src/components/markdown/blocks/MobileMarkdownRemoteImageGate.tsx
++++ b/mobile/src/components/markdown/blocks/MobileMarkdownRemoteImageGate.tsx
+@@ -16,11 +16,13 @@ import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
+ export function MobileMarkdownRemoteImageGate({
+   remote,
+   alt,
+-  renderLoaded
++  renderLoaded,
++  failed = false
+ }: {
+   remote: RemoteChatImageUrl
+   alt?: string
+   renderLoaded: () => ReactNode
++  failed?: boolean
+ }): React.JSX.Element {
+   const colors = useMobileColors()
+   const styles = useThemedStyles(gateStylesSheet)
+@@ -41,18 +43,15 @@ export function MobileMarkdownRemoteImageGate({
+     }
+   }, [])
+ 
+-  if (
+-    remote.kind === 'https' &&
+-    (loadedUrl === remote.url || isApprovedRemoteChatImageUrl(remote.url))
+-  ) {
++  const canLoad = remote.kind === 'https' && !failed
++  if (canLoad && (loadedUrl === remote.url || isApprovedRemoteChatImageUrl(remote.url))) {
+     return <>{renderLoaded()}</>
+   }
+ 
+   const trimmedAlt = alt?.trim() ?? ''
+-  const actionLabel =
+-    remote.kind === 'https'
+-      ? t('markdown.remoteImage.load', 'Load image')
+-      : t('markdown.remoteImage.openInBrowser', 'Open in browser')
++  const actionLabel = canLoad
++    ? t('markdown.remoteImage.load', 'Load image')
++    : t('markdown.remoteImage.openInBrowser', 'Open in browser')
+   const copyLabel = copied
+     ? t('markdown.remoteImage.copied', 'Copied URL')
+     : t('markdown.remoteImage.copyUrl', 'Copy image URL')
+@@ -79,11 +78,11 @@ export function MobileMarkdownRemoteImageGate({
+   return (
+     <View style={styles.chip}>
+       <Pressable
+-        accessibilityRole={remote.kind === 'https' ? 'button' : 'link'}
++        accessibilityRole={canLoad ? 'button' : 'link'}
+         accessibilityLabel={accessibilityLabel}
+         style={({ pressed }) => [styles.primary, pressed && pressedStyle]}
+         onPress={() => {
+-          if (remote.kind === 'https') {
++          if (canLoad) {
+             approveRemoteChatImageUrl(remote.url)
+             setLoadedUrl(remote.url)
+           } else {
+@@ -103,9 +102,7 @@ export function MobileMarkdownRemoteImageGate({
+           </Text>
+         </View>
+         <View style={styles.action}>
+-          {remote.kind === 'http' ? (
+-            <ExternalLink size={12} color={colors.textPrimary} strokeWidth={2} />
+-          ) : null}
++          {!canLoad ? <ExternalLink size={12} color={colors.textPrimary} strokeWidth={2} /> : null}
+           <Text style={styles.actionText}>{actionLabel}</Text>
+         </View>
+       </Pressable>
 diff --git a/mobile/src/files/MobileFilePreviewScreen.tsx b/mobile/src/files/MobileFilePreviewScreen.tsx
 index 7716ac04d03..7981d6e0ece 100644
 --- a/mobile/src/files/MobileFilePreviewScreen.tsx
@@ -1611,6 +1692,81 @@ index 68aa3336b4f..f17cbfaf23e 100644
        } finally {
          running = false
          if (current()) {
+diff --git a/mobile/src/host-screen/view-settings/use-host-view-settings.ts b/mobile/src/host-screen/view-settings/use-host-view-settings.ts
+index 9869d716a49..d913bb9993b 100644
+--- a/mobile/src/host-screen/view-settings/use-host-view-settings.ts
++++ b/mobile/src/host-screen/view-settings/use-host-view-settings.ts
+@@ -12,15 +12,8 @@ import {
+   type MobileViewState,
+   type WorkspaceViewSettings
+ } from '../../worktree/workspace-list/workspace-view-settings'
+-import {
+-  changedWorkspaceRowFilters,
+-  NO_WORKSPACE_ROW_FILTERS
+-} from '../../../../src/shared/workspace-view/workspace-row-filters'
+-import {
+-  hostCardLayoutWrite,
+-  hostViewSettingsRead,
+-  hostViewSettingsWrite
+-} from '../host-screen-operations'
++import * as rowFilters from '../../../../src/shared/workspace-view/workspace-row-filters'
++import * as hostOps from '../host-screen-operations'
+ import { hostListSettingsRead } from './host-list-settings-operations'
+ import type {
+   AgentActivityDisplayMode,
+@@ -83,7 +76,7 @@ export function useHostViewSettings(args: {
+       const opsAtRequest = pendingChanges?.lastOpId() ?? 0
+       try {
+         const [uiReply, settingsReply] = await Promise.all([
+-          hostViewSettingsRead.request(requestClient).catch(() => null),
++          hostOps.hostViewSettingsRead.request(requestClient).catch(() => null),
+           hostListSettingsRead.request(requestClient).catch(() => null)
+         ])
+         // Why the client, not the host id: a new host always arrives with a new client.
+@@ -96,7 +89,7 @@ export function useHostViewSettings(args: {
+         if (hostSettings.accepted) {
+           setShowPinnedInGroups(hostSettings.value.showPinnedWorktreesInGroups)
+         }
+-        const uiRead = uiReply ? hostViewSettingsRead.interpret(uiReply) : null
++        const uiRead = uiReply ? hostOps.hostViewSettingsRead.interpret(uiReply) : null
+         const read = uiRead?.accepted ? uiRead.value : undefined
+         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Preserve the established response shape at this boundary.
+         const ui = read as WorkspaceViewSettings | undefined
+@@ -174,7 +167,7 @@ export function useHostViewSettings(args: {
+           .then((outcome) => outcome === 'refused' && refused())
+         return
+       }
+-      void hostViewSettingsWrite.request(client, payload).catch(() => {})
++      void hostOps.hostViewSettingsWrite.request(client, payload).catch(() => {})
+     },
+     [client, applyViewState, pendingChanges, refused]
+   )
+@@ -208,7 +201,10 @@ export function useHostViewSettings(args: {
+   const clearFilters = useCallback(() => {
+     persistViewSettings({
+       // Only what differs: an older host's strict ui.set refuses a key it does not know.
+-      filters: changedWorkspaceRowFilters(viewRef.current.filters, NO_WORKSPACE_ROW_FILTERS)
++      filters: rowFilters.changedWorkspaceRowFilters(
++        viewRef.current.filters,
++        rowFilters.NO_WORKSPACE_ROW_FILTERS
++      )
+     })
+   }, [persistViewSettings])
+ 
+@@ -254,8 +250,11 @@ export function useHostViewSettings(args: {
+       const updates = getWorktreeCardModeUpdates(layout === 'compact' ? 'Compact' : 'Default')
+       void (async () => {
+         try {
+-          const reply = await hostCardLayoutWrite.request(client, updates.settings)
+-          if (!hostCardLayoutWrite.interpret(reply).accepted || clientRef.current !== client) {
++          const reply = await hostOps.hostCardLayoutWrite.request(client, updates.settings)
++          if (
++            !hostOps.hostCardLayoutWrite.interpret(reply).accepted ||
++            clientRef.current !== client
++          ) {
+             return
+           }
+         } catch {
 diff --git a/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts b/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
 index 1ea406baf35..5fc7ff7a751 100644
 --- a/mobile/src/host-screen/workspace-actions/use-host-worktree-actions.ts
@@ -2415,10 +2571,10 @@ index b922735bf35..0597b5b1602 100644
        "searchProjectsPlaceholder": "Buscar projetos…",
        "selectedCount": "{{count}} de {{total}}",
 diff --git a/mobile/src/i18n/locales/ru.json b/mobile/src/i18n/locales/ru.json
-index ca0ffd3dc12..1538a7b291b 100644
+index ca0ffd3dc12..1f5185ce169 100644
 --- a/mobile/src/i18n/locales/ru.json
 +++ b/mobile/src/i18n/locales/ru.json
-@@ -1,4877 +1,4937 @@
+@@ -1,4877 +1,4939 @@
  {
 -  "accounts": {
 -    "screen": {
@@ -3495,9 +3651,7 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "deliveryUnconfirmedRestored": "Не подтверждено. Текст восстановлен в поле ввода.",
 -      "notSentDisconnected": "Сообщение не отправлено (нет соединения)",
 -      "skillFileLimit": "Сообщение не отправлено. Выберите не более {{max}} файлов навыков и попробуйте снова."
-+    "prSidebarState": {
-+      "loadFailed": "Не удалось загрузить пул-реквест"
-     },
+-    },
 -    "permission": {
 -      "needsAccessTo": "Требуется доступ: ",
 -      "newerVersionRequired": "Для этого запроса нужна более новая версия Orca.",
@@ -3508,10 +3662,7 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "declineWords": "Или укажите агенту {{agent}}, что сделать вместо этого…",
 -      "declineWordsPlan": "Или укажите агенту {{agent}}, что изменить…",
 -      "declineWordsHint": "Ваше примечание будет отправлено вместе с «{{option}}»"
-+    "queuedCardText": {
-+      "showLessHint": "Сворачивает сообщение",
-+      "showMoreHint": "Показывает сообщение целиком"
-     },
+-    },
 -    "promptCard": {
 -      "answerInTerminal": "Ответить в терминале",
 -      "asks": "{{name}} спрашивает",
@@ -3520,26 +3671,10 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "stop": "Остановить",
 -      "terminalExplanation": "Ответьте на этот вопрос OMP в терминале.",
 -      "collapse": "Свернуть"
-+    "queuedMessageCardRow": {
-+      "images_few": "{{count}} изображения",
-+      "images_many": "{{count}} изображений",
-+      "images_one": "{{count}} изображение",
-+      "images_other": "{{count}} изображения",
-+      "moreActions": "Другие действия",
-+      "you": "Вы",
-+      "sendAgainHint": "Отправить это сообщение ещё раз",
-+      "steerHint": "Отправить сообщение, не прерывая работу модели",
-+      "interrupt": "Прервать и отправить",
-+      "interruptHint": "Остановить текущий ход агента и отправить это сообщение сейчас",
-+      "sendNow": "Отправить сейчас",
-+      "switchesTo": "Переключит чат на агента {{agent}}"
-     },
+-    },
 -    "promptStrip": {
 -      "expand": "Развернуть"
-+    "queuedMessageComposer": {
-+      "commandsNotAllowed": "Команды нельзя сохранять в сообщении в очереди.",
-+      "editing": "Редактирование сообщения"
-     },
+-    },
 -    "queuedMessages": {
 -      "deleteAll": "Удалить все",
 -      "editMessage": "Изменить сообщение",
@@ -3562,40 +3697,14 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "reconnectToEdit": "Переподключитесь, чтобы редактировать.",
 -      "sendFailedWaitForAgent": "Не удалось отправить — нажмите «Отправить», чтобы повторить, когда агент закончит",
 -      "stoppedBeforeSent": "Остановлено до отправки"
-+    "quickCommandEditorForm": {
-+      "action": "Действие",
-+      "advanced": "Дополнительно",
-+      "agent": "Агент",
-+      "agentPrompt": "Запрос агенту",
-+      "appendEnter": "Добавить Enter",
-+      "appendEnterDescription": "Отправлять сразу вместо простой вставки текста.",
-+      "chooseAgent": "Выбрать агента",
-+      "commandText": "Текст команды",
-+      "globalScope": "Для всех проектов",
-+      "label": "Название",
-+      "labelPlaceholder": "Запустить сервер разработки",
-+      "projectScope": "Проект",
-+      "prompt": "Запрос",
-+      "promptHint": "Поддерживаются навыки, пути к файлам и встроенные команды.",
-+      "promptPlaceholder": "Попросить агента исследовать это рабочее пространство",
-+      "promptSizeCharacters": "{{used}} / {{max}} символов",
-+      "promptSizeKilobytes": "{{used}} КБ / {{max}} КБ",
-+      "promptTooLong": "Текст слишком длинный для сохранения.",
-+      "terminalCommand": "Команда терминала",
-+      "longerPromptsNeedNewerOrca": "Слишком длинно для этого компьютера. Для более длинных промптов нужна новая версия."
-     },
+-    },
 -    "offlineQueue": {
 -      "failed": "Не отправлено — нажмите «Отправить», чтобы повторить",
 -      "waitingFor": "Отправится, когда {{host}} снова будет на связи",
 -      "waiting": "Отправится, когда компьютер снова будет на связи",
 -      "behind": "Ожидает — предыдущее сообщение требует внимания",
 -      "closed": "Не отправлено до закрытия Orca"
-+    "quickCommandLaunch": {
-+      "defaultLabel": "Быстрая команда",
-+      "editBeforeRunning": "Измените эту быструю команду перед выполнением",
-+      "runFailed": "Не удалось выполнить «{{label}}»",
-+      "inserted": "Вставлено: {{label}}"
-     },
+-    },
 -    "receipt": {
 -      "cancelled": "Отменено",
 -      "cancelledBy": "Отменено на {{device}}",
@@ -3614,14 +3723,7 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "answeredCount_many": "Вы ответили на <answer>{{count}} вопросов</answer>",
 -      "answeredCount_other": "Вы ответили на <answer>{{count}} вопроса</answer>",
 -      "attachedFiles": "Прикреплено: {{names}}"
-+    "quickCommandRow": {
-+      "copyCommand": "Скопировать «{{label}}»",
-+      "copyFailed": "Не удалось скопировать",
-+      "deleteCommand": "Удалить «{{label}}»",
-+      "editCommand": "Изменить «{{label}}»",
-+      "nothingToCopy": "Копировать нечего",
-+      "runCommand": "Запустить «{{label}}»"
-     },
+-    },
 -    "sessionOptionCopy": {
 -      "none": "Нет",
 -      "availableAfterSessionStarts": "Доступно после запуска сессии.",
@@ -3657,14 +3759,7 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "permissionAppliesNextMessageTiming": "Применится к следующему сообщению · сейчас действует {{active}}",
 -      "modelsLoading": "Загрузка моделей…",
 -      "signInForModels": "Войдите, чтобы увидеть доступные вам модели."
-+    "quickCommandsList": {
-+      "emptyState": "Быстрых команд пока нет.",
-+      "globalGroup": "Для всех проектов",
-+      "newCommand": "Создать быструю команду",
-+      "noMatches": "Подходящих быстрых команд нет.",
-+      "projectGroup": "Этот проект",
-+      "searchPlaceholder": "Поиск быстрых команд…"
-     },
+-    },
 -    "sessionOptionPickers": {
 -      "dispatchUnconfirmed": "Отправлено агенту — получение не подтверждено",
 -      "modelFullAccessLabel": "Модель: {{value}}, полный доступ",
@@ -3679,15 +3774,7 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "heldPickRefused": "{{picked}} недоступно в этом чате. Оставлено: {{kept}}.",
 -      "searchModels": "Поиск моделей",
 -      "noModelsMatch": "Нет моделей по запросу «{{query}}»"
-+    "quickCommandsSheet": {
-+      "addTitle": "Добавить быструю команду",
-+      "chooseAgentTitle": "Выбрать агента",
-+      "deleteConfirmMessage": "Эта быстрая команда будет удалена из сохранённого списка.",
-+      "editTitle": "Изменить быструю команду",
-+      "title": "Быстрые команды",
-+      "untitled": "Без названия",
-+      "add": "Добавить"
-     },
+-    },
 -    "sessionOptionRows": {
 -      "defaultMarker": "По умолчанию",
 -      "notReportedMarker": "Нет данных",
@@ -3695,64 +3782,15 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "fewerModels": "Меньше моделей",
 -      "permissionModesNeedNewerOrca": "Все чаты здесь используют одни и те же разрешения. Чтобы выбирать режим для каждого чата, нужна более новая версия.",
 -      "legacyTag": "Устаревшее"
-+    "routeHelpers": {
-+      "connected": "Подключён",
-+      "connecting": "Подключение",
-+      "disconnected": "Отключён",
-+      "pairingInvalid": "Сопряжение недействительно",
-+      "reconnecting": "Повторное подключение",
-+      "securing": "Защита соединения"
-     },
+-    },
 -    "stopButton": {
 -      "stopAgent": "Остановить агента",
 -      "stoppingState": "Останавливается…"
-+    "routeScreen": {
-+      "openingWorkspace": "Открытие рабочего пространства"
-     },
+-    },
 -    "streamFrame": {
 -      "streamEnded": "Поток сообщений завершён",
 -      "streamFailed": "Ошибка потока сообщений"
-+    "sheets": {
-+      "browser": "Браузер",
-+      "chat": "Чат",
-+      "copyNotes": "Копировать заметки",
-+      "copyNotesFailed": "Не удалось скопировать заметки",
-+      "copyPath": "Копировать путь",
-+      "discard": "Отменить изменения",
-+      "discardChanges": "Отменить изменения",
-+      "discardMessage": "Заменить черновик на телефоне последней версией файла с компьютера?",
-+      "markdownNote": "Заметка Markdown",
-+      "newTab": "Новая вкладка",
-+      "notesCopied": "Заметки скопированы",
-+      "notesHint": "Выберите сессию агента для текущих заметок.",
-+      "removeShortcutMessage": "Удалить это пользовательское сочетание клавиш?",
-+      "renameTerminal": "Переименовать терминал",
-+      "sendReviewNotes": "Отправить заметки по проверке",
-+      "shortcut": "Сочетание клавиш",
-+      "terminal": "Терминал",
-+      "terminalWithShell": "Терминал: {{shell}}",
-+      "shellPowerShell": "PowerShell",
-+      "shellCmd": "Командная строка CMD",
-+      "shellGitBash": "Git Bash",
-+      "shellWsl": "WSL",
-+      "terminalName": "Название терминала",
-+      "allowAutoClose": "Разрешить автоматическое закрытие",
-+      "agents": "Агенты",
-+      "renameTerminalFailed": "Не удалось переименовать терминал. {{reason}}",
-+      "renameChat": "Переименовать чат",
-+      "chatName": "Название чата",
-+      "renameChatFailed": "Не удалось переименовать чат. {{reason}}",
-+      "cli": "CLI",
-+      "cliOnly": "Только CLI",
-+      "saveChangesTo": "Сохранить изменения в заметке «{{name}}»?",
-+      "saveChangesToNotes": "Сохранить изменения в заметках ({{count}})?",
-+      "editsOnPhone": "Ваши правки есть только на этом телефоне.",
-+      "saveAll": "Сохранить все",
-+      "dontSave": "Не сохранять",
-+      "more": "Ещё",
-+      "linkCopied": "Ссылка скопирована",
-+      "copyLinkFailed": "Не удалось скопировать ссылку"
-     },
+-    },
 -    "subagentGroup": {
 -      "ran_few": "Работали {{count}} дочерних агента",
 -      "ran_many": "Работало {{count}} дочерних агентов",
@@ -3810,9 +3848,8 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "failed": "Ошибка",
 -      "skippedTask": "Пропущено: {{task}}",
 -      "failedTask": "Ошибка: {{task}}"
-+    "sourceControlLaunchAgent": {
-+      "noEnabledAgent": "На сервере этого рабочего пространства не найдено включённых ИИ-агентов.",
-+      "savedAgentUnavailable": "Агент, выбранный для этого действия, недоступен на сервере этого рабочего пространства."
++    "prSidebarState": {
++      "loadFailed": "Не удалось загрузить пул-реквест"
      },
 -    "toolActivity": {
 -      "count_few": "{{count}} вызова инструментов",
@@ -3829,9 +3866,9 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "runningNamed": "Выполняется {{toolName}}",
 -      "runningNamedPreview": "Выполняется {{toolName}} {{preview}}",
 -      "runningPreview": "Выполняется {{preview}}"
-+    "structuredComposerCommand": {
-+      "operationUnconfirmed": "Не удалось подтвердить выполнение команды чата.",
-+      "removeAttachments": "Уберите вложения перед выполнением команды сессии чата."
++    "queuedCardText": {
++      "showLessHint": "Сворачивает сообщение",
++      "showMoreHint": "Показывает сообщение целиком"
      },
 -    "toolRun": {
 -      "list": "{{value0}} и {{value1}}",
@@ -3929,9 +3966,7 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "settledWebSearch_many": "Выполнено {{count}} поисков в интернете",
 -      "settledWebSearch_one": "Выполнен {{count}} поиск в интернете",
 -      "settledWebSearch_other": "Выполнено {{count}} поиска в интернете"
-+    "structuredSendDelivery": {
-+      "messageNotSent": "Сообщение не отправлено"
-     },
+-    },
 -    "turnStatus": {
 -      "failedAfter": "Ошибка через {{value0}}",
 -      "hoursMinutesSeconds": "{{hours}} ч {{minutes}} мин {{seconds}} с",
@@ -3960,9 +3995,7 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "serverBusyRetryingIn": "Сервер занят · повтор через {{duration}}",
 -      "serverBusyRetryingAttempts": "Сервер занят · повтор ({{attempt}}/{{maxAttempts}})",
 -      "serverBusyRetrying": "Сервер занят · повтор"
-+    "tabStrip": {
-+      "checkingCapabilities": "Проверяем возможности Orca на компьютере — повторите попытку чуть позже"
-     },
+-    },
 -    "usageLimit": {
 -      "reached": "{{agent}} достиг лимита использования.",
 -      "reachedNamed": "{{agent}} достиг лимита: {{window}}.",
@@ -3981,26 +4014,14 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "statusContinuesShortly": "Orca скоро продолжит",
 -      "statusContinuesThen": "Orca продолжит тогда",
 -      "statusWontContinue": "Orca не продолжит автоматически"
-+    "terminalActionSheetActions": {
-+      "clearTerminal": "Очистить терминал",
-+      "rename": "Переименовать",
-+      "switchToDesktop": "Включить режим компьютера",
-+      "switchToPhone": "Включить режим телефона"
-     },
+-    },
 -    "useImageUpload": {
 -      "attachFailed": "Не удалось прикрепить",
 -      "imageCountLimit": "В одном сообщении можно прикрепить до {{max}} изображений. Удалите другие изображения или разделите снимок экрана.",
 -      "disconnected": "Не удалось прикрепить (нет соединения)",
 -      "imageTooLarge": "Изображение слишком большое для прикрепления",
 -      "permissionDenied": "Нет доступа к фото"
-+    "terminalLiveInputStatus": {
-+      "listening": "Прослушивание",
-+      "preparingMic": "Подготовка микрофона",
-+      "uploading": "Загрузка…",
-+      "processing": "Обработка",
-+      "releaseMicHint": "Отпустите кнопку микрофона, чтобы остановить запись",
-+      "startingMic": "Включение микрофона"
-     },
+-    },
 -    "textAttachmentPreview": {
 -      "unreadableReply": "Не удалось прочитать ответ для вложения. Повторите попытку.",
 -      "incompleteReply": "Вложение изменилось или ответ был неполным. Закройте его и повторите попытку.",
@@ -4018,9 +4039,7 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "saveUpdate": "Сохранение станет доступно после обновления приложения на телефоне.",
 -      "fullCopySaveUpdate": "Полное копирование и сохранение этого вложения станут доступны после обновления приложения на телефоне.",
 -      "hostUpdateFeature": "Для текстовых вложений нужна более новая версия."
-+    "terminalRecords": {
-+      "defaultTitle": "Терминал"
-     },
+-    },
 -    "newChat": {
 -      "busy": "Открывается другой чат или терминал. Подождите и снова попробуйте начать чат с {{agent}}.",
 -      "fullMessageUnavailable": "Не удалось загрузить сообщение целиком.",
@@ -4029,23 +4048,14 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "terminalImagesNotCopied": "Не удалось скопировать изображения в терминал.",
 -      "draftAdded": "Сообщение добавлено в новый чат.",
 -      "draftNotAdded": "В новом чате поле ввода уже не пусто. Сообщение не добавлено."
-+    "terminalTabAgent": {
-+      "browser": "Браузер",
-+      "chat": "Чат",
-+      "file": "Файл",
-+      "markdown": "Markdown",
-+      "newBrowser": "Новый браузер",
-+      "terminal": "Терминал"
-     },
+-    },
 -    "hostOutage": {
 -      "offlineAsOf": "{{host}} не в сети · на {{time}}",
 -      "reconnecting": "{{hostName}} переподключается…",
 -      "stopped": "{{hostName}} остановлен. Запустите его на компьютере.",
 -      "server": "Сервер",
 -      "unavailable": "{{hostName}} недоступен с телефона. Откройте один из его проектов на компьютере."
-+    "terminalViewportResubscribe": {
-+      "fitFailed": "Не удалось подогнать терминал под размер экрана"
-     },
+-    },
 -    "goal": {
 -      "chip": "Цель",
 -      "exitMode": "Выйти из режима цели",
@@ -4066,10 +4076,7 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "checks_few": "{{count}} проверки",
 -      "checks_many": "{{count}} проверок",
 -      "last-check": "Последняя проверка цели"
-+    "useAccessorySelection": {
-+      "copyFailed": "Не удалось скопировать",
-+      "selectionCleared": "Выделение снято (текст вышел за пределы буфера)"
-     },
+-    },
 -    "rewind": {
 -      "title": "Вернуться к этому сообщению?",
 -      "confirmation": "Убрать это сообщение и всё после него? Оно вернётся в поле ввода для правки и повторной отправки. Изменённые файлы на диске сохранятся.",
@@ -4104,9 +4111,7 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "checkingSnapshot": "Проверка снимка файлов…",
 -      "filesRestoreFailedAfterRewind": "Чат вернулся к выбранному сообщению. Восстановить файлы рабочего пространства не удалось. Изменения в файлах сохранены на диске.",
 -      "filesRestorePartialAfterRewind": "Чат вернулся к выбранному сообщению. Восстановление файлов рабочего пространства и возврат к их прежнему состоянию завершились с ошибками. Резервная копия прежних файлов сохранена на диске."
-+    "useAttachmentInputLeaseGate": {
-+      "reconnecting": "Не удалось прикрепить (повторное подключение)"
-     },
+-    },
 -    "fork": {
 -      "busy": "Открывается другой чат или терминал. Подождите и повторите создание ответвления чата {{agent}}.",
 -      "unconfirmed": "{{agent}} не удалось подтвердить создание ответвления. Возможно, оно всё же открылось; проверьте историю сеансов, прежде чем повторить попытку.",
@@ -4114,36 +4119,15 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "mark": "Форк ·",
 -      "markedName": "{{mark}} {{name}}",
 -      "accessibleName": "Форк: {{name}}"
-+    "useCloseActions": {
-+      "closeFailed": "Не удалось закрыть вкладку. Попробуйте ещё раз.",
-+      "closeFailedDesktopNotReady": "Не удалось закрыть вкладку. Orca на компьютере ещё загружается. Попробуйте ещё раз через минуту.",
-+      "chatNameEmpty": "Название чата не может быть пустым",
-+      "chatRenameChangedElsewhere": "Чат был переименован на другом устройстве.",
-+      "chatRenameNotConfirmed": "Попробуйте снова."
-     },
+-    },
 -    "selectionQuote": {
 -      "action": "Цитировать",
 -      "hint": "Добавляет выделенный текст в сообщение как цитату"
-+    "useContentCreateActions": {
-+      "browserCommandFailed": "Не удалось выполнить команду браузера",
-+      "browserCreateFailed": "Не удалось создать вкладку браузера",
-+      "browserUnavailable": "Страница браузера пока недоступна.",
-+      "invalidUrl": "Введите корректный URL",
-+      "noteCreateFailed": "Не удалось создать заметку Markdown",
-+      "untitledNoteCreateFailed": "Не удалось создать заметку Markdown без названия",
-+      "browserStreamingUnavailable": "Этот сервер не может транслировать вкладки браузера"
-     },
+-    },
 -    "messageTime": {
 -      "today": "Сегодня {{time}}",
 -      "yesterday": "Вчера {{time}}"
-+    "useDiffComments": {
-+      "copyNotesFailed": "Не удалось скопировать заметки",
-+      "deleteNoteFailed": "Не удалось удалить заметку",
-+      "noteAdded": "Заметка добавлена",
-+      "notesCopied": "Заметки скопированы",
-+      "saveNoteFailed": "Не удалось сохранить заметку",
-+      "saveNotesFailed": "Не удалось сохранить заметки по проверке"
-     },
+-    },
 -    "mcp": {
 -      "status": {
 -        "notStarted": "Не запущен",
@@ -4205,20 +4189,13 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "stillFailing": "После переподключения ошибка не исчезла.",
 -      "needsNewerOrca": "Обновите Orca на {{host}}, чтобы управлять здесь серверами MCP.",
 -      "pasteHintCopyLink": "Не удалось автоматически открыть браузер. Нажмите «Копировать ссылку», откройте её в браузере, затем вставьте сюда итоговый адрес."
-+    "useDiffReviewCommentActions": {
-+      "saveFailed": "Не удалось сохранить проверку",
-+      "saveStateFailed": "Не удалось сохранить состояние проверки"
-     },
+-    },
 -    "restartNote": {
 -      "continued": "Orca попросила этого агента продолжить после перезапуска. Ваш собственный запрос повторно не отправлялся.",
 -      "refused": "Orca не смогла продолжить этот чат после перезапуска. Отправьте сообщение, чтобы продолжить его.",
 -      "unconfirmed": "Orca попросила этого агента продолжить после перезапуска, но не смогла подтвердить, что он продолжил. Проверьте его последний ответ, прежде чем отправлять ещё одно сообщение.",
 -      "notConnected": "Orca не смогла заново подключить этот чат после перезапуска, поэтому не просила агента продолжить."
-+    "useDiffReviewController": {
-+      "loadFailed": "Не удалось загрузить проверку",
-+      "missingWorktree": "Не указано рабочее дерево",
-+      "commitMissing": "Обновите приложение Orca, чтобы открывать здесь файлы коммитов."
-     },
+-    },
 -    "agentMessage": {
 -      "open": "Открыть {{name}}",
 -      "foldedCount": "Сообщений: {{count}}",
@@ -4250,9 +4227,7 @@ index ca0ffd3dc12..1538a7b291b 100644
 -        "handedOff": "Работа передана",
 -        "task": "Задача"
 -      }
-+    "useDiffReviewDiffLoading": {
-+      "loadFailed": "Не удалось загрузить изменения"
-     },
+-    },
 -    "urlRequest": {
 -      "title": "Запрошен вход",
 -      "open": "Открыть страницу входа",
@@ -4261,9 +4236,7 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "openAgain": "Открыть снова",
 -      "finished": "Вход завершён",
 -      "finishedWith": "Вход завершён · {{message}}"
-+    "useDiffReviewGitActions": {
-+      "actionFailed": "Не удалось выполнить действие управления версиями"
-     },
+-    },
 -    "botCards": {
 -      "request": {
 -        "notSentTo": "Не отправлено",
@@ -4592,12 +4565,26 @@ index ca0ffd3dc12..1538a7b291b 100644
 -        "sampleNote": "Запускает реальное выполнение",
 -        "copiedReceipt": "✓ URL скопирован"
 -      }
--    },
++    "queuedMessageCardRow": {
++      "images_few": "{{count}} изображения",
++      "images_many": "{{count}} изображений",
++      "images_one": "{{count}} изображение",
++      "images_other": "{{count}} изображения",
++      "moreActions": "Другие действия",
++      "you": "Вы",
++      "sendAgainHint": "Отправить это сообщение ещё раз",
++      "steerHint": "Отправить сообщение, не прерывая работу модели",
++      "interrupt": "Прервать и отправить",
++      "interruptHint": "Остановить текущий ход агента и отправить это сообщение сейчас",
++      "sendNow": "Отправить сейчас",
++      "switchesTo": "Переключит чат на агента {{agent}}"
+     },
 -    "eventRow": {
 -      "running": "Выполняется",
 -      "failed": "Сбой"
-+    "useDiffReviewInteractions": {
-+      "openFailed": "Не удалось открыть в сессии"
++    "queuedMessageComposer": {
++      "commandsNotAllowed": "Команды нельзя сохранять в сообщении в очереди.",
++      "editing": "Редактирование сообщения"
      },
 -    "workerApproval": {
 -      "title": "{{worker}} · {{title}}",
@@ -4623,6 +4610,217 @@ index ca0ffd3dc12..1538a7b291b 100644
 -        "reasonSentAsMessage": "Причина, отправленная сообщением",
 -        "coordinatorReason": "Причина координатора"
 -      }
++    "quickCommandEditorForm": {
++      "action": "Действие",
++      "advanced": "Дополнительно",
++      "agent": "Агент",
++      "agentPrompt": "Запрос агенту",
++      "appendEnter": "Добавить Enter",
++      "appendEnterDescription": "Отправлять сразу вместо простой вставки текста.",
++      "chooseAgent": "Выбрать агента",
++      "commandText": "Текст команды",
++      "globalScope": "Для всех проектов",
++      "label": "Название",
++      "labelPlaceholder": "Запустить сервер разработки",
++      "projectScope": "Проект",
++      "prompt": "Запрос",
++      "promptHint": "Поддерживаются навыки, пути к файлам и встроенные команды.",
++      "promptPlaceholder": "Попросить агента исследовать это рабочее пространство",
++      "promptSizeCharacters": "{{used}} / {{max}} символов",
++      "promptSizeKilobytes": "{{used}} КБ / {{max}} КБ",
++      "promptTooLong": "Текст слишком длинный для сохранения.",
++      "terminalCommand": "Команда терминала",
++      "longerPromptsNeedNewerOrca": "Слишком длинно для этого компьютера. Для более длинных промптов нужна новая версия."
+     },
+-    "pairedServerAsk": {
+-      "deny": "Отклонить",
+-      "thisServer": "этому серверу",
+-      "onThisServer": "этом сервере",
+-      "title": "{{from}} хочет написать {{to}} на этом компьютере",
+-      "once": "Разрешить один раз",
+-      "alwaysAllow": "Всегда разрешать",
+-      "always": "Всегда разрешать {{server}}",
+-      "serverAccess": "Разрешить агентам на {{server}} отправлять сообщения ботам здесь?",
+-      "notNow": "Не сейчас"
++    "quickCommandLaunch": {
++      "defaultLabel": "Быстрая команда",
++      "editBeforeRunning": "Измените эту быструю команду перед выполнением",
++      "runFailed": "Не удалось выполнить «{{label}}»",
++      "inserted": "Вставлено: {{label}}"
+     },
+-    "tidyUpOff": {
+-      "turnedOff_one": "Уборка отключена после {{count}} неудачной уборки подряд. {{error}}",
+-      "turnedOff_few": "Уборка отключена после {{count}} неудачных уборок подряд. {{error}}",
+-      "turnedOff_many": "Уборка отключена после {{count}} неудачных уборок подряд. {{error}}",
+-      "turnedOff_other": "Уборка отключена после {{count}} неудачной уборки подряд. {{error}}"
++    "quickCommandRow": {
++      "copyCommand": "Скопировать «{{label}}»",
++      "copyFailed": "Не удалось скопировать",
++      "deleteCommand": "Удалить «{{label}}»",
++      "editCommand": "Изменить «{{label}}»",
++      "nothingToCopy": "Копировать нечего",
++      "runCommand": "Запустить «{{label}}»"
++    },
++    "quickCommandsList": {
++      "emptyState": "Быстрых команд пока нет.",
++      "globalGroup": "Для всех проектов",
++      "newCommand": "Создать быструю команду",
++      "noMatches": "Подходящих быстрых команд нет.",
++      "projectGroup": "Этот проект",
++      "searchPlaceholder": "Поиск быстрых команд…"
++    },
++    "quickCommandsSheet": {
++      "addTitle": "Добавить быструю команду",
++      "chooseAgentTitle": "Выбрать агента",
++      "deleteConfirmMessage": "Эта быстрая команда будет удалена из сохранённого списка.",
++      "editTitle": "Изменить быструю команду",
++      "title": "Быстрые команды",
++      "untitled": "Без названия",
++      "add": "Добавить"
++    },
++    "routeHelpers": {
++      "connected": "Подключён",
++      "connecting": "Подключение",
++      "disconnected": "Отключён",
++      "pairingInvalid": "Сопряжение недействительно",
++      "reconnecting": "Повторное подключение",
++      "securing": "Защита соединения"
++    },
++    "routeScreen": {
++      "openingWorkspace": "Открытие рабочего пространства"
++    },
++    "sheets": {
++      "browser": "Браузер",
++      "chat": "Чат",
++      "copyNotes": "Копировать заметки",
++      "copyNotesFailed": "Не удалось скопировать заметки",
++      "copyPath": "Копировать путь",
++      "discard": "Отменить изменения",
++      "discardChanges": "Отменить изменения",
++      "discardMessage": "Заменить черновик на телефоне последней версией файла с компьютера?",
++      "markdownNote": "Заметка Markdown",
++      "newTab": "Новая вкладка",
++      "notesCopied": "Заметки скопированы",
++      "notesHint": "Выберите сессию агента для текущих заметок.",
++      "removeShortcutMessage": "Удалить это пользовательское сочетание клавиш?",
++      "renameTerminal": "Переименовать терминал",
++      "sendReviewNotes": "Отправить заметки по проверке",
++      "shortcut": "Сочетание клавиш",
++      "terminal": "Терминал",
++      "terminalWithShell": "Терминал: {{shell}}",
++      "shellPowerShell": "PowerShell",
++      "shellCmd": "Командная строка CMD",
++      "shellGitBash": "Git Bash",
++      "shellWsl": "WSL",
++      "terminalName": "Название терминала",
++      "allowAutoClose": "Разрешить автоматическое закрытие",
++      "agents": "Агенты",
++      "renameTerminalFailed": "Не удалось переименовать терминал. {{reason}}",
++      "renameChat": "Переименовать чат",
++      "chatName": "Название чата",
++      "renameChatFailed": "Не удалось переименовать чат. {{reason}}",
++      "cli": "CLI",
++      "cliOnly": "Только CLI",
++      "saveChangesTo": "Сохранить изменения в заметке «{{name}}»?",
++      "saveChangesToNotes": "Сохранить изменения в заметках ({{count}})?",
++      "editsOnPhone": "Ваши правки есть только на этом телефоне.",
++      "saveAll": "Сохранить все",
++      "dontSave": "Не сохранять",
++      "more": "Ещё",
++      "linkCopied": "Ссылка скопирована",
++      "copyLinkFailed": "Не удалось скопировать ссылку"
++    },
++    "sourceControlLaunchAgent": {
++      "noEnabledAgent": "На сервере этого рабочего пространства не найдено включённых ИИ-агентов.",
++      "savedAgentUnavailable": "Агент, выбранный для этого действия, недоступен на сервере этого рабочего пространства."
++    },
++    "structuredComposerCommand": {
++      "operationUnconfirmed": "Не удалось подтвердить выполнение команды чата.",
++      "removeAttachments": "Уберите вложения перед выполнением команды сессии чата."
++    },
++    "structuredSendDelivery": {
++      "messageNotSent": "Сообщение не отправлено"
++    },
++    "tabStrip": {
++      "checkingCapabilities": "Проверяем возможности Orca на компьютере — повторите попытку чуть позже"
++    },
++    "terminalActionSheetActions": {
++      "clearTerminal": "Очистить терминал",
++      "rename": "Переименовать",
++      "switchToDesktop": "Включить режим компьютера",
++      "switchToPhone": "Включить режим телефона"
++    },
++    "terminalLiveInputStatus": {
++      "listening": "Прослушивание",
++      "preparingMic": "Подготовка микрофона",
++      "uploading": "Загрузка…",
++      "processing": "Обработка",
++      "releaseMicHint": "Отпустите кнопку микрофона, чтобы остановить запись",
++      "startingMic": "Включение микрофона"
++    },
++    "terminalRecords": {
++      "defaultTitle": "Терминал"
++    },
++    "terminalTabAgent": {
++      "browser": "Браузер",
++      "chat": "Чат",
++      "file": "Файл",
++      "markdown": "Markdown",
++      "newBrowser": "Новый браузер",
++      "terminal": "Терминал"
++    },
++    "terminalViewportResubscribe": {
++      "fitFailed": "Не удалось подогнать терминал под размер экрана"
++    },
++    "useAccessorySelection": {
++      "copyFailed": "Не удалось скопировать",
++      "selectionCleared": "Выделение снято (текст вышел за пределы буфера)"
++    },
++    "useAttachmentInputLeaseGate": {
++      "reconnecting": "Не удалось прикрепить (повторное подключение)"
++    },
++    "useCloseActions": {
++      "closeFailed": "Не удалось закрыть вкладку. Попробуйте ещё раз.",
++      "closeFailedDesktopNotReady": "Не удалось закрыть вкладку. Orca на компьютере ещё загружается. Попробуйте ещё раз через минуту.",
++      "chatNameEmpty": "Название чата не может быть пустым",
++      "chatRenameChangedElsewhere": "Чат был переименован на другом устройстве.",
++      "chatRenameNotConfirmed": "Попробуйте снова."
++    },
++    "useContentCreateActions": {
++      "browserCommandFailed": "Не удалось выполнить команду браузера",
++      "browserCreateFailed": "Не удалось создать вкладку браузера",
++      "browserUnavailable": "Страница браузера пока недоступна.",
++      "invalidUrl": "Введите корректный URL",
++      "noteCreateFailed": "Не удалось создать заметку Markdown",
++      "untitledNoteCreateFailed": "Не удалось создать заметку Markdown без названия",
++      "browserStreamingUnavailable": "Этот сервер не может транслировать вкладки браузера"
++    },
++    "useDiffComments": {
++      "copyNotesFailed": "Не удалось скопировать заметки",
++      "deleteNoteFailed": "Не удалось удалить заметку",
++      "noteAdded": "Заметка добавлена",
++      "notesCopied": "Заметки скопированы",
++      "saveNoteFailed": "Не удалось сохранить заметку",
++      "saveNotesFailed": "Не удалось сохранить заметки по проверке"
++    },
++    "useDiffReviewCommentActions": {
++      "saveFailed": "Не удалось сохранить проверку",
++      "saveStateFailed": "Не удалось сохранить состояние проверки"
++    },
++    "useDiffReviewController": {
++      "loadFailed": "Не удалось загрузить проверку",
++      "missingWorktree": "Не указано рабочее дерево",
++      "commitMissing": "Обновите приложение Orca, чтобы открывать здесь файлы коммитов."
++    },
++    "useDiffReviewDiffLoading": {
++      "loadFailed": "Не удалось загрузить изменения"
++    },
++    "useDiffReviewGitActions": {
++      "actionFailed": "Не удалось выполнить действие управления версиями"
++    },
++    "useDiffReviewInteractions": {
++      "openFailed": "Не удалось открыть в сессии"
++    },
 +    "useDiffReviewSendActions": {
 +      "sending": "Отправка…",
 +      "copyFailed": "Не удалось скопировать заметки к проверке",
@@ -4635,36 +4833,6 @@ index ca0ffd3dc12..1538a7b291b 100644
 +      "sendFailed": "Не удалось отправить заметки",
 +      "startingAgent": "Запуск агента…"
      },
--    "pairedServerAsk": {
--      "deny": "Отклонить",
--      "thisServer": "этому серверу",
--      "onThisServer": "этом сервере",
--      "title": "{{from}} хочет написать {{to}} на этом компьютере",
--      "once": "Разрешить один раз",
--      "alwaysAllow": "Всегда разрешать",
--      "always": "Всегда разрешать {{server}}",
--      "serverAccess": "Разрешить агентам на {{server}} отправлять сообщения ботам здесь?",
--      "notNow": "Не сейчас"
-+    "useImageAttachment": {
-+      "attachFailed": "Не удалось прикрепить изображение",
-+      "disconnected": "Не удалось прикрепить (нет подключения)",
-+      "imageTooLarge": "Изображение слишком большое для прикрепления",
-+      "permissionDenied": "Нет доступа к фото"
-     },
--    "tidyUpOff": {
--      "turnedOff_one": "Уборка отключена после {{count}} неудачной уборки подряд. {{error}}",
--      "turnedOff_few": "Уборка отключена после {{count}} неудачных уборок подряд. {{error}}",
--      "turnedOff_many": "Уборка отключена после {{count}} неудачных уборок подряд. {{error}}",
--      "turnedOff_other": "Уборка отключена после {{count}} неудачной уборки подряд. {{error}}"
-+    "useMarkdownActions": {
-+      "copyFailed": "Не удалось скопировать",
-+      "markdownTitle": "Markdown",
-+      "pathCopied": "Путь скопирован",
-+      "saveFailed": "Не удалось сохранить",
-+      "saveNoteFailed": "Не удалось сохранить заметку «{{name}}»",
-+      "saveNotesFailed": "Не удалось сохранить заметки: {{count}}",
-+      "saved": "Сохранено"
-     },
 -    "approvalRecord": {
 -      "cancelled": "Запрос на <tool>{{tool}}</tool> отменён",
 -      "coordinatorAllowed": "Координатор разрешил <tool>{{tool}}</tool>",
@@ -4675,22 +4843,25 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "youAllowedForSession": "Вы разрешили <tool>{{tool}}</tool> на эту сессию",
 -      "youDenied": "Вы отклонили <tool>{{tool}}</tool>",
 -      "youAnswered": "Ваш ответ на <tool>{{tool}}</tool>: <answer>{{answer}}</answer>"
-+    "useNativeChatDictation": {
-+      "insertFailed": "Не удалось вставить текст диктовки",
-+      "insertFailedCopied": "Не удалось вставить текст диктовки — он скопирован в буфер обмена",
-+      "inserted": "Текст диктовки вставлен",
-+      "stoppedAtCloudLimit": "Диктовка остановлена: достигнут 10-минутный облачный лимит.",
-+      "stoppedAfterSilenceSeconds": "Остановлено после {{seconds}} с тишины"
++    "useImageAttachment": {
++      "attachFailed": "Не удалось прикрепить изображение",
++      "disconnected": "Не удалось прикрепить (нет подключения)",
++      "imageTooLarge": "Изображение слишком большое для прикрепления",
++      "permissionDenied": "Нет доступа к фото"
      },
 -    "lookAroundOff": {
 -      "turnedOff_one": "Осмотр отключён: последний {{count}} осмотр не удался. Включите его снова в настройках.",
 -      "turnedOff_few": "Осмотр отключён: последние {{count}} осмотра не удались. Включите его снова в настройках.",
 -      "turnedOff_many": "Осмотр отключён: последние {{count}} осмотров не удались. Включите его снова в настройках.",
 -      "turnedOff_other": "Осмотр отключён: последние {{count}} осмотра не удались. Включите его снова в настройках."
-+    "useNativeChatStop": {
-+      "stopNotSent": "Команда остановки не отправлена",
-+      "stopUnconfirmed": "Остановка не подтверждена — проверьте чат перед повторной попыткой",
-+      "terminalNotReady": "Команда остановки не отправлена (терминал не готов)"
++    "useMarkdownActions": {
++      "copyFailed": "Не удалось скопировать",
++      "markdownTitle": "Markdown",
++      "pathCopied": "Путь скопирован",
++      "saveFailed": "Не удалось сохранить",
++      "saveNoteFailed": "Не удалось сохранить заметку «{{name}}»",
++      "saveNotesFailed": "Не удалось сохранить заметки: {{count}}",
++      "saved": "Сохранено"
      },
 -    "sharedHeld": {
 -      "waiting": "Ожидание компьютера {{owner}}",
@@ -4698,6 +4869,27 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "notHeld": "Не удалось отправить снова",
 -      "waitingShort": "Ожидание",
 -      "sendAgain": "Отправить снова"
++    "useNativeChatDictation": {
++      "insertFailed": "Не удалось вставить текст диктовки",
++      "insertFailedCopied": "Не удалось вставить текст диктовки — он скопирован в буфер обмена",
++      "inserted": "Текст диктовки вставлен",
++      "stoppedAtCloudLimit": "Диктовка остановлена: достигнут 10-минутный облачный лимит.",
++      "stoppedAfterSilenceSeconds": "Остановлено после {{seconds}} с тишины"
+     },
+-    "attachmentPreview": {
+-      "tooLarge": "Файл слишком велик для предпросмотра.",
+-      "openOnComputer": "Этот тип файла нельзя просмотреть на телефоне. Откройте {{name}} на компьютере.",
+-      "hostUpdateFeature": "Для предпросмотра вложений нужна более новая версия.",
+-      "loading": "Загрузка вложения…",
+-      "markdownTruncated": "Показаны первые {{loaded}} из {{total}}. Нажмите «Исходник», чтобы увидеть остальное."
++    "useNativeChatStop": {
++      "stopNotSent": "Команда остановки не отправлена",
++      "stopUnconfirmed": "Остановка не подтверждена — проверьте чат перед повторной попыткой",
++      "terminalNotReady": "Команда остановки не отправлена (терминал не готов)"
+     },
+-    "agentSession": {
+-      "launchFailed": "Не удалось открыть чат {{agent}}.",
+-      "launchUnconfirmed": "Не удалось подтвердить результат открытия чата {{agent}}."
 +    "usePanelRouteActions": {
 +      "checkHostHint": "Проверьте подключение к серверу",
 +      "copyNotesHint": "Вместо этого скопируйте заметки",
@@ -4708,26 +4900,11 @@ index ca0ffd3dc12..1538a7b291b 100644
 +      "pairServerHint": "Подключите этот сервер напрямую",
 +      "presetsUnavailable": "Предустановки агентов недоступны"
      },
--    "attachmentPreview": {
--      "tooLarge": "Файл слишком велик для предпросмотра.",
--      "openOnComputer": "Этот тип файла нельзя просмотреть на телефоне. Откройте {{name}} на компьютере.",
--      "hostUpdateFeature": "Для предпросмотра вложений нужна более новая версия.",
--      "loading": "Загрузка вложения…",
--      "markdownTruncated": "Показаны первые {{loaded}} из {{total}}. Нажмите «Исходник», чтобы увидеть остальное."
-+    "usePrAiTriage": {
-+      "launchFailed": "Не удалось запустить агента"
-     },
--    "agentSession": {
--      "launchFailed": "Не удалось открыть чат {{agent}}.",
--      "launchUnconfirmed": "Не удалось подтвердить результат открытия чата {{agent}}."
-+    "usePrCommentActions": {
-+      "actionFailed": "Не удалось выполнить действие с комментарием"
-     },
 -    "fileAttachment": {
 -      "attachFailed": "Не удалось прикрепить этот файл",
 -      "uploadFailed": "Не удалось загрузить {{name}}"
-+    "usePrTitleAction": {
-+      "disconnected": "Нет подключения к компьютеру."
++    "usePrAiTriage": {
++      "launchFailed": "Не удалось запустить агента"
      },
 -    "promptSend": {
 -      "answerInTerminalView": "Ответьте на этот вопрос в режиме терминала",
@@ -4771,30 +4948,43 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "title": "Не удалось загрузить",
 -      "generic": "Что-то пошло не так. Повторите попытку.",
 -      "unreachable": "Не удалось связаться с компьютером. Повторите попытку."
-+    "useQuickCommands": {
-+      "loadFailed": "Не удалось загрузить быстрые команды",
-+      "saveFailed": "Не удалось сохранить быструю команду"
++    "usePrCommentActions": {
++      "actionFailed": "Не удалось выполнить действие с комментарием"
      },
 -    "offline": {
 -      "waitingFor": "Ожидание {{host}}",
 -      "waiting": "Ожидание сервера",
 -      "message": "Убедитесь, что сервер не спит и Orca запущена.",
 -      "reconnect": "Подключиться заново"
-+    "useSessionTerminalSendActions": {
-+      "inputTooLarge": "Слишком большой объём ввода (макс. 256 КиБ)",
-+      "liveInputInterrupted": "Ввод в реальном времени прерван. Поле очищено; проверьте терминал, прежде чем продолжить."
++    "usePrTitleAction": {
++      "disconnected": "Нет подключения к компьютеру."
      },
 -    "noMatch": {
 -      "title": "Ничего не найдено",
 -      "clearSearch": "Очистить поиск"
-+    "useStartup": {
-+      "wakeAgents": "Откройте Orca на сервере, чтобы разбудить спящих агентов."
++    "useQuickCommands": {
++      "loadFailed": "Не удалось загрузить быстрые команды",
++      "saveFailed": "Не удалось сохранить быструю команду"
      },
 -    "loading": "Загрузка…"
 -  },
 -  "components": {
 -    "accountsSnapshot": {
 -      "invalidSnapshot": "Сервер передал некорректные данные учётных записей"
++    "useSessionTerminalSendActions": {
++      "inputTooLarge": "Слишком большой объём ввода (макс. 256 КиБ)",
++      "liveInputInterrupted": "Ввод в реальном времени прерван. Поле очищено; проверьте терминал, прежде чем продолжить."
+     },
+-    "agentLaunchNotice": {
+-      "copyFailed": "Не удалось скопировать",
+-      "copyPrompt": "Копировать запрос",
+-      "statusUnreadable": "Не удалось получить статус этого сервера. Повторная попытка…"
++    "useStartup": {
++      "wakeAgents": "Откройте Orca на сервере, чтобы разбудить спящих агентов."
+     },
+-    "agentSpinner": {
+-      "monitoring": "Наблюдает за фоновыми задачами",
+-      "unconfirmed": "Не удалось подтвердить"
 +    "useTerminalCreateActions": {
 +      "createFailed": "Не удалось создать терминал",
 +      "forkBusy": "Открывается другой терминал. Подождите и повторите попытку открыть чат {{agentName}}.",
@@ -4805,17 +4995,15 @@ index ca0ffd3dc12..1538a7b291b 100644
 +      "terminalTitle": "Терминал",
 +      "forkUnavailableConnected": "Откройте чат {{agentName}} на подключённом хосте и попробуйте снова."
      },
--    "agentLaunchNotice": {
--      "copyFailed": "Не удалось скопировать",
--      "copyPrompt": "Копировать запрос",
--      "statusUnreadable": "Не удалось получить статус этого сервера. Повторная попытка…"
+-    "agentStateDot": {
+-      "monitoring": "Наблюдает за фоновыми задачами",
+-      "unverifiable": "Давно не было обновлений"
 +    "useTerminalInput": {
 +      "clearFailed": "Не удалось очистить терминал",
 +      "cleared": "Терминал очищен"
      },
--    "agentSpinner": {
--      "monitoring": "Наблюдает за фоновыми задачами",
--      "unconfirmed": "Не удалось подтвердить"
+-    "authFailedBannerActions": {
+-      "repair": "Повторить сопряжение"
 +    "useTerminalPaste": {
 +      "clipboardReadFailed": "Не удалось прочитать буфер обмена",
 +      "disconnected": "Не удалось вставить (нет подключения)",
@@ -4824,14 +5012,38 @@ index ca0ffd3dc12..1538a7b291b 100644
 +      "pasteTooLarge": "Вставляемый текст слишком большой.",
 +      "terminalChanged": "Вставка отменена (выбран другой терминал)"
      },
--    "agentStateDot": {
--      "monitoring": "Наблюдает за фоновыми задачами",
--      "unverifiable": "Давно не было обновлений"
+-    "desktopLinkPairing": {
+-      "message": "Этот телефон сопряжён по ссылке для другого приложения Orca, поэтому чаты скрыты. Повторите сопряжение с кодом в «Настройки → Мобильный доступ» на компьютере или выполните orca pair --mobile на сервере.",
+-      "repair": "Повторить сопряжение",
+-      "title": "Чаты скрыты на этом телефоне"
 +    "worktreeLabel": {
 +      "fallback": "Рабочее дерево"
      },
--    "authFailedBannerActions": {
--      "repair": "Повторить сопряжение"
+-    "codexResetCredit": {
+-      "alreadyAppliedTitle": "Сброс уже выполнен",
+-      "available_few": "Доступно {{count}} сброса",
+-      "available_many": "Доступно {{count}} сбросов",
+-      "available_one": "Доступен {{count}} сброс",
+-      "available_other": "Доступно {{count}} сброса",
+-      "expiryDaysHoursMultiple": "Ближайший срок истекает через {{days}} дн. {{hours}} ч",
+-      "expiryDaysHoursSingle": "Срок истекает через {{days}} дн. {{hours}} ч",
+-      "expiryDaysMultiple": "Ближайший срок истекает через {{days}} дн.",
+-      "expiryDaysSingle": "Срок истекает через {{days}} дн.",
+-      "expiryHoursMinutesMultiple": "Ближайший срок истекает через {{hours}} ч {{minutes}} мин",
+-      "expiryHoursMinutesSingle": "Срок истекает через {{hours}} ч {{minutes}} мин",
+-      "expiryHoursMultiple": "Ближайший срок истекает через {{hours}} ч",
+-      "expiryHoursSingle": "Срок истекает через {{hours}} ч",
+-      "expiryMinutesMultiple": "Ближайший срок истекает через {{minutes}} мин",
+-      "expiryMinutesSingle": "Срок истекает через {{minutes}} мин",
+-      "expiryNowMultiple": "Ближайший срок истекает сейчас",
+-      "expiryNowSingle": "Срок истекает сейчас",
+-      "invalidResponse": "Некорректный ответ сервера на запрос сброса",
+-      "noResetMessage": "У этой учётной записи нет доступных бонусных сбросов лимитов.",
+-      "noResetTitle": "Сброс недоступен",
+-      "nothingToResetMessage": "Ни один из доступных для сброса лимитов Codex не исчерпан.",
+-      "nothingToResetTitle": "Нечего сбрасывать",
+-      "refresh": "Данные об использовании Codex обновлены.",
+-      "resetTitle": "Лимиты сброшены"
 +    "writeNotice": {
 +      "agentRefused": "Агент отклонил запрос.",
 +      "agentStarting": "Агент ещё запускается.",
@@ -4918,48 +5130,6 @@ index ca0ffd3dc12..1538a7b291b 100644
 +      "pickDropsApprovals": "Выбранный агент не может запрашивать разрешение перед действием, а в этом чате оно требуется. В чате останется прежний агент.",
 +      "pickUnavailable": "Выбранный агент недоступен на компьютере, где запущен этот чат, поэтому в чате остаётся прежний агент. Установите выбранного агента на этом компьютере или выберите другого."
      },
--    "desktopLinkPairing": {
--      "message": "Этот телефон сопряжён по ссылке для другого приложения Orca, поэтому чаты скрыты. Повторите сопряжение с кодом в «Настройки → Мобильный доступ» на компьютере или выполните orca pair --mobile на сервере.",
--      "repair": "Повторить сопряжение",
--      "title": "Чаты скрыты на этом телефоне"
-+    "workerAutoClose": {
-+      "keepOpen": "Оставить открытым",
-+      "running": "Закроется через 2 мин после завершения",
-+      "finished": "Закроется через {{countdown}}"
-     },
--    "codexResetCredit": {
--      "alreadyAppliedTitle": "Сброс уже выполнен",
--      "available_few": "Доступно {{count}} сброса",
--      "available_many": "Доступно {{count}} сбросов",
--      "available_one": "Доступен {{count}} сброс",
--      "available_other": "Доступно {{count}} сброса",
--      "expiryDaysHoursMultiple": "Ближайший срок истекает через {{days}} дн. {{hours}} ч",
--      "expiryDaysHoursSingle": "Срок истекает через {{days}} дн. {{hours}} ч",
--      "expiryDaysMultiple": "Ближайший срок истекает через {{days}} дн.",
--      "expiryDaysSingle": "Срок истекает через {{days}} дн.",
--      "expiryHoursMinutesMultiple": "Ближайший срок истекает через {{hours}} ч {{minutes}} мин",
--      "expiryHoursMinutesSingle": "Срок истекает через {{hours}} ч {{minutes}} мин",
--      "expiryHoursMultiple": "Ближайший срок истекает через {{hours}} ч",
--      "expiryHoursSingle": "Срок истекает через {{hours}} ч",
--      "expiryMinutesMultiple": "Ближайший срок истекает через {{minutes}} мин",
--      "expiryMinutesSingle": "Срок истекает через {{minutes}} мин",
--      "expiryNowMultiple": "Ближайший срок истекает сейчас",
--      "expiryNowSingle": "Срок истекает сейчас",
--      "invalidResponse": "Некорректный ответ сервера на запрос сброса",
--      "noResetMessage": "У этой учётной записи нет доступных бонусных сбросов лимитов.",
--      "noResetTitle": "Сброс недоступен",
--      "nothingToResetMessage": "Ни один из доступных для сброса лимитов Codex не исчерпан.",
--      "nothingToResetTitle": "Нечего сбрасывать",
--      "refresh": "Данные об использовании Codex обновлены.",
--      "resetTitle": "Лимиты сброшены"
-+    "terminalLayoutSheet": {
-+      "title": "Расположение терминалов",
-+      "oneTerminal": "Один терминал",
-+      "auto": "Авто",
-+      "sideBySide": "Рядом",
-+      "stacked": "Друг над другом",
-+      "needsSecondTerminal": "Сначала откройте второй терминал"
-     },
 -    "codexResetCreditAction": {
 -      "activeAccountHint": "Использует один бонусный сброс для активной учётной записи Codex",
 -      "earnedReset": "Бонусный сброс лимитов Codex",
@@ -4968,9 +5138,10 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "scopedHint": "Использует один бонусный сброс для {{scopeLabel}}",
 -      "useReset": "Сбросить",
 -      "useResetLabel": "Использовать сброс лимитов Codex"
-+    "terminalSplitLayout": {
-+      "saveFailedTitle": "Не удалось сохранить расположение",
-+      "saveFailedMessage": "Пока применяется это расположение. Выберите его ещё раз, чтобы повторить сохранение."
++    "workerAutoClose": {
++      "keepOpen": "Оставить открытым",
++      "running": "Закроется через 2 мин после завершения",
++      "finished": "Закроется через {{countdown}}"
      },
 -    "customKeyModal": {
 -      "add": "Добавить",
@@ -4986,6 +5157,57 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "keyCombo": "Сочетание клавиш",
 -      "text": "Текст",
 -      "name": "Надпись на клавише"
++    "terminalLayoutSheet": {
++      "title": "Расположение терминалов",
++      "oneTerminal": "Один терминал",
++      "auto": "Авто",
++      "sideBySide": "Рядом",
++      "stacked": "Друг над другом",
++      "needsSecondTerminal": "Сначала откройте второй терминал"
+     },
+-    "dictationSetupSheet": {
+-      "description": "Скачайте или выберите модель и включите диктовку на сопряжённом компьютере прямо здесь.",
+-      "download": "Скачать",
+-      "hostUpdateFeature": "Для диктовки нужна более новая версия.",
+-      "downloadFailed": "Не удалось скачать",
+-      "downloadModel": "Скачать {{model}}",
+-      "enabled": "Диктовка включена",
+-      "inUse": "Используется",
+-      "loadFailed": "Не удалось загрузить",
+-      "modelExtracting": "{{details}} · распаковка…",
+-      "modelProgress": "{{details}} · {{progress}}%",
+-      "modelSize": "{{size}} МБ",
+-      "recommended": "Рекомендуется",
+-      "selectFailed": "Не удалось выбрать модель",
+-      "title": "Настройка диктовки",
+-      "updateFailed": "Не удалось обновить",
+-      "use": "Использовать",
+-      "useModel": "Использовать {{model}}"
++    "terminalSplitLayout": {
++      "saveFailedTitle": "Не удалось сохранить расположение",
++      "saveFailedMessage": "Пока применяется это расположение. Выберите его ещё раз, чтобы повторить сохранение."
+     },
+-    "diffReviewBody": {
+-      "binaryDiff": "Различия двоичных файлов",
+-      "binaryMessage": "Этот файл нельзя отобразить как текст на мобильном устройстве.",
+-      "deletedFile": "Файл удалён",
+-      "deletedMessage": "Этот файл удалён. Добавьте заметку к файлу или отметьте его как проверенный.",
+-      "diffTooLarge": "Слишком большой объём различий",
+-      "diffTruncated": "В мобильном предпросмотре показана только часть различий.",
+-      "diffUnavailable": "Сравнение недоступно",
+-      "loadFailed": "Не удалось загрузить данные проверки",
+-      "loadingDiff": "Загрузка различий…",
+-      "loadingReview": "Загрузка данных проверки…",
+-      "noReviewableChanges": "Нет изменений для проверки",
+-      "reviewUnavailable": "Проверка недоступна",
+-      "selectFile": "Выберите файл для проверки.",
+-      "tooLargeMessage": "Объём изменений слишком велик для предпросмотра на мобильном устройстве.",
+-      "showUnchangedLines": "Показать неизменённые строки: {{count}}",
+-      "unchangedLines_one": "{{count}} неизменённая строка",
+-      "unchangedLines_other": "{{count}} неизменённые строки",
+-      "unchangedLines_few": "{{count}} неизменённые строки",
+-      "unchangedLines_many": "{{count}} неизменённых строк",
+-      "allStaged": "Всё в индексе"
 +    "terminalMoreKeys": {
 +      "sendKey": "Отправить {{label}}",
 +      "paste": "Вставить",
@@ -5010,64 +5232,6 @@ index ca0ffd3dc12..1538a7b291b 100644
 +      "shortcuts": "Сочетания клавиш",
 +      "add": "Добавить"
      },
--    "dictationSetupSheet": {
--      "description": "Скачайте или выберите модель и включите диктовку на сопряжённом компьютере прямо здесь.",
--      "download": "Скачать",
--      "hostUpdateFeature": "Для диктовки нужна более новая версия.",
--      "downloadFailed": "Не удалось скачать",
--      "downloadModel": "Скачать {{model}}",
--      "enabled": "Диктовка включена",
--      "inUse": "Используется",
--      "loadFailed": "Не удалось загрузить",
--      "modelExtracting": "{{details}} · распаковка…",
--      "modelProgress": "{{details}} · {{progress}}%",
--      "modelSize": "{{size}} МБ",
--      "recommended": "Рекомендуется",
--      "selectFailed": "Не удалось выбрать модель",
--      "title": "Настройка диктовки",
--      "updateFailed": "Не удалось обновить",
--      "use": "Использовать",
--      "useModel": "Использовать {{model}}"
-+    "terminalPaneView": {
-+      "focusedPane": "{{title}}, в фокусе",
-+      "terminal": "Терминал",
-+      "tapToFocusPane": "{{title}}, нажмите для фокусировки"
-     },
--    "diffReviewBody": {
--      "binaryDiff": "Различия двоичных файлов",
--      "binaryMessage": "Этот файл нельзя отобразить как текст на мобильном устройстве.",
--      "deletedFile": "Файл удалён",
--      "deletedMessage": "Этот файл удалён. Добавьте заметку к файлу или отметьте его как проверенный.",
--      "diffTooLarge": "Слишком большой объём различий",
--      "diffTruncated": "В мобильном предпросмотре показана только часть различий.",
--      "diffUnavailable": "Сравнение недоступно",
--      "loadFailed": "Не удалось загрузить данные проверки",
--      "loadingDiff": "Загрузка различий…",
--      "loadingReview": "Загрузка данных проверки…",
--      "noReviewableChanges": "Нет изменений для проверки",
--      "reviewUnavailable": "Проверка недоступна",
--      "selectFile": "Выберите файл для проверки.",
--      "tooLargeMessage": "Объём изменений слишком велик для предпросмотра на мобильном устройстве.",
--      "showUnchangedLines": "Показать неизменённые строки: {{count}}",
--      "unchangedLines_one": "{{count}} неизменённая строка",
--      "unchangedLines_other": "{{count}} неизменённые строки",
--      "unchangedLines_few": "{{count}} неизменённые строки",
--      "unchangedLines_many": "{{count}} неизменённых строк",
--      "allStaged": "Всё в индексе"
-+    "structuredOpen": {
-+      "worktreeDeleted": "Рабочее дерево удалено.",
-+      "projectRemoved": "Проект удалён из Orca.",
-+      "folderWorkspaceRemoved": "Рабочее пространство папки удалено.",
-+      "goneGeneric": "Чата агента больше нет на этом сервере, поэтому открыть его здесь заново нельзя.",
-+      "unknownGeneric": "Чат агента не найден на этом сервере. Подключитесь к его компьютеру и повторите попытку.",
-+      "unsupportedGeneric": "Чат агента нельзя открыть заново, пока Orca не будет обновлена.",
-+      "unreachableGeneric": "Чат агента пока недоступен. Повторите через минуту.",
-+      "gone": "Чата агента {{agent}} больше нет на этом сервере, поэтому открыть его здесь заново нельзя.",
-+      "unknown": "Чат агента {{agent}} не найден на этом сервере. Подключитесь к его компьютеру и повторите попытку.",
-+      "unsupported": "Чат агента {{agent}} нельзя открыть заново, пока Orca не будет обновлена.",
-+      "unreachable": "Чат агента {{agent}} пока недоступен. Повторите через минуту.",
-+      "paneUnavailable": "Панели агента больше нет."
-     },
 -    "diffReviewDrawers": {
 -      "clearSentNotes": "Удалить отправленные заметки",
 -      "copyNotes": "Скопировать заметки",
@@ -5085,7 +5249,9 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "sendNotesLabel": "Отправить заметки агенту",
 -      "sendUnsentNotes": "Отправить неотправленные заметки",
 -      "statusUnreadable": "Не удалось получить статус этого сервера. Повторная попытка…",
--      "terminal": "Терминал",
++    "terminalPaneView": {
++      "focusedPane": "{{title}}, в фокусе",
+       "terminal": "Терминал",
 -      "terminalLabel": "{{title}} ({{id}})",
 -      "unsentNotes_few": "{{count}} неотправленные заметки",
 -      "unsentNotes_many": "{{count}} неотправленных заметок",
@@ -5113,9 +5279,7 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "anAgentInWorkspace": "Агент в этом рабочем пространстве",
 -      "gitHubOnPr": "GitHub, в PR #{{number}}",
 -      "mergeRequest": "Запрос на слияние"
-+    "nativeChatView": {
-+      "linkedMessageMissing": "Не удалось найти это сообщение.",
-+      "loading": "Загрузка разговора…"
++      "tapToFocusPane": "{{title}}, нажмите для фокусировки"
      },
 -    "diffReviewFileSummary": {
 -      "changed": "Изменён",
@@ -5128,6 +5292,37 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "threadsWhenInSync_other": "Здесь появятся {{count}} комментария GitHub, когда эта ветка совпадёт с пул-реквестом.",
 -      "threadsWhenInSync_few": "Здесь появятся {{count}} комментария GitHub, когда эта ветка совпадёт с пул-реквестом.",
 -      "threadsWhenInSync_many": "Здесь появятся {{count}} комментариев GitHub, когда эта ветка совпадёт с пул-реквестом."
++    "structuredOpen": {
++      "worktreeDeleted": "Рабочее дерево удалено.",
++      "projectRemoved": "Проект удалён из Orca.",
++      "folderWorkspaceRemoved": "Рабочее пространство папки удалено.",
++      "goneGeneric": "Чата агента больше нет на этом сервере, поэтому открыть его здесь заново нельзя.",
++      "unknownGeneric": "Чат агента не найден на этом сервере. Подключитесь к его компьютеру и повторите попытку.",
++      "unsupportedGeneric": "Чат агента нельзя открыть заново, пока Orca не будет обновлена.",
++      "unreachableGeneric": "Чат агента пока недоступен. Повторите через минуту.",
++      "gone": "Чата агента {{agent}} больше нет на этом сервере, поэтому открыть его здесь заново нельзя.",
++      "unknown": "Чат агента {{agent}} не найден на этом сервере. Подключитесь к его компьютеру и повторите попытку.",
++      "unsupported": "Чат агента {{agent}} нельзя открыть заново, пока Orca не будет обновлена.",
++      "unreachable": "Чат агента {{agent}} пока недоступен. Повторите через минуту.",
++      "paneUnavailable": "Панели агента больше нет."
+     },
+-    "diffReviewFooter": {
+-      "nextFile": "Следующий файл",
+-      "previousFile": "Предыдущий файл",
+-      "stageNext": "В индекс · следующий файл",
+-      "viewedNext": "Просмотрено · следующий файл",
+-      "nextFileButton": "Следующий файл",
+-      "commentOnLine": "Комментировать строку {{line}}",
+-      "commentOnLines": "Комментировать строки {{startLine}}–{{line}}",
+-      "clearSelection": "Снять выделение"
++    "nativeChatView": {
++      "linkedMessageMissing": "Не удалось найти это сообщение.",
++      "loading": "Загрузка разговора…"
+     },
+-    "diffReviewHeader": {
+-      "openReviewActions": "Открыть меню проверки",
+-      "title": "Изменения",
+-      "jumpToFile": "{{fileName}}, перейти к другому файлу"
 +    "tabsSheet": {
 +      "needsYou": "Требуют вашего внимания",
 +      "working": "В работе",
@@ -5151,28 +5346,6 @@ index ca0ffd3dc12..1538a7b291b 100644
 +      "closeFinishedTitle_one": "Закрыть {{count}} завершённую вкладку?",
 +      "closeFinishedTitle_other": "Закрыть {{count}} завершённой вкладки?"
      },
--    "diffReviewFooter": {
--      "nextFile": "Следующий файл",
--      "previousFile": "Предыдущий файл",
--      "stageNext": "В индекс · следующий файл",
--      "viewedNext": "Просмотрено · следующий файл",
--      "nextFileButton": "Следующий файл",
--      "commentOnLine": "Комментировать строку {{line}}",
--      "commentOnLines": "Комментировать строки {{startLine}}–{{line}}",
--      "clearSelection": "Снять выделение"
-+    "tabRows": {
-+      "asks": "Спрашивает",
-+      "allowTool": "Разрешить {{tool}}?"
-     },
--    "diffReviewHeader": {
--      "openReviewActions": "Открыть меню проверки",
--      "title": "Изменения",
--      "jumpToFile": "{{fileName}}, перейти к другому файлу"
-+    "browserProfile": {
-+      "default": "По умолчанию",
-+      "title": "Профиль",
-+      "workspaceDefault": "По умолчанию для рабочего пространства"
-     },
 -    "diffReviewLine": {
 -      "addedLine": "Добавленная строка",
 -      "addedLineNumber": "Добавленная строка {{number}}",
@@ -5183,6 +5356,20 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "editNoteOnLine": "Изменить заметку к строке {{number}}",
 -      "selectLine": "Выделить строку {{number}}",
 -      "fileLine": "Строка {{number}}, {{text}}"
++    "tabRows": {
++      "asks": "Спрашивает",
++      "allowTool": "Разрешить {{tool}}?"
++    },
++    "browserProfile": {
++      "default": "По умолчанию",
++      "title": "Профиль",
++      "workspaceDefault": "По умолчанию для рабочего пространства"
+     },
+-    "dragReorderRow": {
+-      "dragToReorder": "Перетащите, чтобы изменить порядок",
+-      "moveDown": "Переместить вниз",
+-      "moveUp": "Переместить вверх",
+-      "reorderHint": "Чтобы изменить порядок без перетаскивания, используйте действия «Переместить вверх» и «Переместить вниз»"
 +    "tabBar": {
 +      "oneTab": "1 вкладка",
 +      "tabCount": "Вкладок: {{count}}",
@@ -5192,17 +5379,6 @@ index ca0ffd3dc12..1538a7b291b 100644
 +      "needYou_many": "{{count}} ждут вас",
 +      "needYou_one": "{{count}} ждёт вас",
 +      "needYou_other": "{{count}} ждут вас"
-     },
--    "dragReorderRow": {
--      "dragToReorder": "Перетащите, чтобы изменить порядок",
--      "moveDown": "Переместить вниз",
--      "moveUp": "Переместить вверх",
--      "reorderHint": "Чтобы изменить порядок без перетаскивания, используйте действия «Переместить вверх» и «Переместить вниз»"
-+    "contentState": {
-+      "connectingTo": "Подключение к {{host}}…",
-+      "connecting": "Подключение…",
-+      "tabsStalled": "Вкладки загружаются дольше обычного",
-+      "tabsAsOf": "Вкладки на {{time}}"
      },
 -    "hostCard": {
 -      "hostActions": "Действия для {{title}}",
@@ -5218,31 +5394,34 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "worktreeAccessibilitySummary": "{{summary}}, активных: {{activeCount}}",
 -      "tapToPairAgain": "Нажмите для повторного сопряжения",
 -      "serverTooLarge": "{{name}}: слишком много рабочих пространств для списка"
++    "contentState": {
++      "connectingTo": "Подключение к {{host}}…",
++      "connecting": "Подключение…",
++      "tabsStalled": "Вкладки загружаются дольше обычного",
++      "tabsAsOf": "Вкладки на {{time}}"
+     },
+-    "hostProtocolGate": {
+-      "checkingCompatibility": "Проверка совместимости сервера"
 +    "presentation": {
 +      "loadingTabs": "Загрузка вкладок",
 +      "tapToRetry": "{{status}} — нажмите, чтобы повторить"
      },
--    "hostProtocolGate": {
--      "checkingCompatibility": "Проверка совместимости сервера"
+-    "hostRouteNoticeBanner": {
+-      "dismissNotice": "Закрыть сообщение"
 +    "documentReaders": {
 +      "markdownFailed": "Не удалось загрузить markdown",
 +      "diffFailed": "Не удалось загрузить предпросмотр diff",
 +      "fileFailed": "Не удалось загрузить предпросмотр файла",
 +      "outsideWorkspace": "Этот файл находится за пределами рабочего пространства. Откройте его на компьютере, чтобы просмотреть."
      },
--    "hostRouteNoticeBanner": {
--      "dismissNotice": "Закрыть сообщение"
-+    "linkActionSheet": {
-+      "openInOrca": "Открыть в браузере Orca",
-+      "openInBrowser": "Открыть в системном браузере",
-+      "copyLink": "Скопировать ссылку"
-     },
 -    "htmlPreview": {
 -      "previewRenderedHtml": "Предпросмотр HTML-страницы",
 -      "title": "Предпросмотр HTML",
 -      "viewHtmlSource": "Показать исходный код HTML"
-+    "usePrTextAction": {
-+      "updateFailed": "Не удалось обновить пул-реквест."
++    "linkActionSheet": {
++      "openInOrca": "Открыть в браузере Orca",
++      "openInBrowser": "Открыть в системном браузере",
++      "copyLink": "Скопировать ссылку"
      },
 -    "jiraConnectPrompt": {
 -      "checkAgain": "Проверить снова",
@@ -5253,6 +5432,15 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "connectMessage": "Просматривайте назначенные вам задачи Jira и начинайте работу прямо из раздела «Задачи».",
 -      "connect": "Подключить Jira",
 -      "needsNewerOrca": "Для Jira нужна более новая версия."
++    "usePrTextAction": {
++      "updateFailed": "Не удалось обновить пул-реквест."
+     },
+-    "markdownBlocks": {
+-      "copyCode": "Копировать код",
+-      "openImage": "Открыть изображение",
+-      "wrapLines": "Переносить строки",
+-      "disableLineWrap": "Выключить перенос строк",
+-      "codeLabel": "Код"
 +    "smartKeys": {
 +      "always": "Всегда",
 +      "answer": "Ответ",
@@ -5272,21 +5460,12 @@ index ca0ffd3dc12..1538a7b291b 100644
 +      "stop": "Стоп",
 +      "yes": "Да"
      },
--    "markdownBlocks": {
--      "copyCode": "Копировать код",
--      "openImage": "Открыть изображение",
--      "wrapLines": "Переносить строки",
--      "disableLineWrap": "Выключить перенос строк",
--      "codeLabel": "Код"
-+    "orcaCommands": {
-+      "desktopOnly": "Доступно в приложении на компьютере"
-     },
 -    "markdownCarousel": {
 -      "label": "Карусель изображений",
 -      "previous": "Предыдущее изображение",
 -      "next": "Следующее изображение"
-+    "terminalInputActions": {
-+      "attach": "Прикрепить фото или файл"
++    "orcaCommands": {
++      "desktopOnly": "Доступно в приложении на компьютере"
      },
 -    "markdownCallout": {
 -      "note": "Заметка",
@@ -5294,16 +5473,16 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "important": "Важно",
 -      "warning": "Предупреждение",
 -      "caution": "Осторожно"
++    "terminalInputActions": {
++      "attach": "Прикрепить фото или файл"
+     },
+-    "mountedBottomDrawer": {
+-      "dismissDrawer": "Закрыть панель"
 +    "sidebar": {
 +      "backTo": "Назад: {{title}}",
 +      "needsYou": "Ждёт вас",
 +      "files": "Файлы",
 +      "otherWorkspaces": "Другие рабочие пространства"
-     },
--    "mountedBottomDrawer": {
--      "dismissDrawer": "Закрыть панель"
-+    "tabMenu": {
-+      "closeTab": "Закрыть вкладку"
      },
 -    "newWorkspaceSetupScriptField": {
 -      "label": "Скрипт настройки",
@@ -5311,6 +5490,14 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "skip": "Пропустить",
 -      "startAgentAfterSetup": "Запускать агента после настройки",
 -      "waitForSetupSaveFailed": "Не удалось сохранить поведение при запуске настройки."
++    "tabMenu": {
++      "closeTab": "Закрыть вкладку"
+     },
+-    "newWorkspaceSshConnectionField": {
+-      "connect": "Подключиться",
+-      "connecting": "Подключение…",
+-      "label": "Подключение по SSH",
+-      "serverRecovery": "Восстановите сервер в Orca на компьютере: Настройки → SSH-серверы → Восстановить сервер."
 +    "terminalChatContinuation": {
 +      "busy": "Открывается другой чат или терминал. Подождите и повторите попытку.",
 +      "continueInChat": "Продолжить в чате",
@@ -5323,33 +5510,12 @@ index ca0ffd3dc12..1538a7b291b 100644
 +      "uncheckable": "Orca не удалось проверить, что запущено в этом терминале. Повторите попытку.",
 +      "unconfirmed": "Orca не удалось подтвердить, что чат открылся. Проверьте вкладки, прежде чем пробовать снова."
      },
--    "newWorkspaceSshConnectionField": {
--      "connect": "Подключиться",
--      "connecting": "Подключение…",
--      "label": "Подключение по SSH",
--      "serverRecovery": "Восстановите сервер в Orca на компьютере: Настройки → SSH-серверы → Восстановить сервер."
+-    "newWorktreeAgentSelection": {
+-      "blankTerminal": "Пустой терминал"
 +    "textSizeSheet": {
 +      "chatTitle": "Текст чата",
 +      "size": "Размер",
 +      "moreChat": "Другие настройки текста"
-     },
--    "newWorktreeAgentSelection": {
--      "blankTerminal": "Пустой терминал"
-+    "terminalToolbar": {
-+      "directionPad": "Крестовина",
-+      "moveDirectionPad": "Переместить крестовину",
-+      "unlockDirectionPad": "Разблокировать положение крестовины",
-+      "lockDirectionPad": "Закрепить положение крестовины",
-+      "shortcuts": "Сочетания клавиш",
-+      "history": "История",
-+      "modifierHint": "Двойное нажатие — закрепить. Долгое нажатие — сочетания клавиш.",
-+      "showKeyboard": "Показать клавиатуру",
-+      "interrupt": "Прервать",
-+      "clearScreen": "Очистить экран",
-+      "searchHistory": "Поиск по истории",
-+      "endInput": "Завершить ввод",
-+      "suspend": "Приостановить",
-+      "deleteWord": "Удалить слово"
      },
 -    "newWorktreeFormSheet": {
 -      "agent": "Агент",
@@ -5366,6 +5532,24 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "create": "Создать",
 -      "branchChoiceNeedsNewerOrca": "Для выбора ветки нужна более новая версия.",
 -      "noProjectsYet": "Проектов пока нет"
++    "terminalToolbar": {
++      "directionPad": "Крестовина",
++      "moveDirectionPad": "Переместить крестовину",
++      "unlockDirectionPad": "Разблокировать положение крестовины",
++      "lockDirectionPad": "Закрепить положение крестовины",
++      "shortcuts": "Сочетания клавиш",
++      "history": "История",
++      "modifierHint": "Двойное нажатие — закрепить. Долгое нажатие — сочетания клавиш.",
++      "showKeyboard": "Показать клавиатуру",
++      "interrupt": "Прервать",
++      "clearScreen": "Очистить экран",
++      "searchHistory": "Поиск по истории",
++      "endInput": "Завершить ввод",
++      "suspend": "Приостановить",
++      "deleteWord": "Удалить слово"
+     },
+-    "newWorktreeModal": {
+-      "remoteRepository": "Удалённый репозиторий"
 +    "terminalHistory": {
 +      "title": "История",
 +      "subtitle": "Нажмите на запись, чтобы сразу отправить её в терминал.",
@@ -5382,19 +5566,23 @@ index ca0ffd3dc12..1538a7b291b 100644
 +      "multilineConfirmAction": "Всё равно отправить",
 +      "unbracketedBlocked": "Не отправлено — проверьте многострочную запись перед отправкой"
      },
--    "newWorktreeModal": {
--      "remoteRepository": "Удалённый репозиторий"
+-    "newWorktreeModalDrawers": {
+-      "agent": "Агент",
+-      "project": "Проект",
+-      "runOn": "Запустить на",
+-      "addProject": "Добавить проект…"
 +    "agentLaunch": {
 +      "reservationTaken": "Не удалось запустить агента. Попробуйте снова.",
 +      "startFailed": "Не удалось запустить агента.",
 +      "tabClosed": "Вкладка агента была закрыта, поэтому агент остановлен.",
 +      "unconfirmed": "Не удалось подтвердить запуск агента. Проверьте рабочее пространство перед повторной попыткой."
      },
--    "newWorktreeModalDrawers": {
--      "agent": "Агент",
+-    "newWorktreeProjectTargetFields": {
 -      "project": "Проект",
 -      "runOn": "Запустить на",
--      "addProject": "Добавить проект…"
+-      "selectProject": "Выберите проект",
+-      "selectRunTarget": "Выберите сервер для запуска",
+-      "where": "Где"
 +    "chatForkFeedback": {
 +      "anchorChanged": "Выберите вкладку и попробуйте снова.",
 +      "desktopTabHidden": "Агент {{agentName}} открылся в CLI, но его вкладку на десктопе не удалось показать. Проверьте открытые вкладки на хосте перед повтором.",
@@ -5444,16 +5632,6 @@ index ca0ffd3dc12..1538a7b291b 100644
 +      "autoUseLowQuotaReset": "Использовать бесплатный сброс при остатке 1%",
 +      "autoUseLowQuotaResetDescription": "Пока выбран этот аккаунт, использует бесплатный сброс при остатке 1% или меньше в сессионном или недельном лимите."
      },
--    "newWorktreeProjectTargetFields": {
--      "project": "Проект",
--      "runOn": "Запустить на",
--      "selectProject": "Выберите проект",
--      "selectRunTarget": "Выберите сервер для запуска",
--      "where": "Где"
-+    "claude": {
-+      "usageSignInLabel": "Войти снова",
-+      "usageSignInMessage": "Для этой учётной записи нужен повторный вход."
-     },
 -    "prSidebar": {
 -      "loading": "Загрузка пул-реквеста…",
 -      "notPermitted": "Доступ запрещён — ваша учётная запись GitHub не подключена.",
@@ -5461,6 +5639,10 @@ index ca0ffd3dc12..1538a7b291b 100644
 -      "notPermittedGitLab": "Нет доступа — ваша учётная запись GitLab не подключена.",
 -      "loadingMr": "Загрузка запроса на слияние…",
 -      "retryLoadingMr": "Повторить загрузку запроса на слияние"
++    "claude": {
++      "usageSignInLabel": "Войти снова",
++      "usageSignInMessage": "Для этой учётной записи нужен повторный вход."
++    },
 +    "usage": {
 +      "percentLeft": "Осталось {{value}}%",
 +      "balance": "Баланс",
@@ -6315,7 +6497,9 @@ index ca0ffd3dc12..1538a7b291b 100644
 +      "attachedImage": "Прикреплённое изображение",
 +      "openImageHint": "Открывает изображение в полном размере",
 +      "pastedImage": "Вставленное изображение",
-+      "imageCount": "Изображений: {{count}}"
++      "imageCount": "Изображений: {{count}}",
++      "retryImageHint": "Повторить загрузку изображения",
++      "retryImage": "Изображение недоступно. Нажмите, чтобы попробовать ещё раз"
      },
 -    "connectionPathLabel": {
 -      "directLan": "Напрямую · LAN",
@@ -11872,7 +12056,7 @@ index ca0ffd3dc12..1538a7b291b 100644
      }
    },
    "settings": {
-@@ -9978,21 +10038,6 @@
+@@ -9978,21 +10040,6 @@
      "unavailable": "Дождитесь, пока чат будет готов, прежде чем отправлять сообщения из очереди.",
      "working": "Дождитесь, пока агент закончит работу, прежде чем отправлять сообщения из очереди."
    },
@@ -13217,6 +13401,518 @@ index 00000000000..f9a55f0590b
 +  // An older host refuses a send body carrying `skills`; there the `$name` text stands alone.
 +  hostSupport?: Pick<StructuredAgentSessionHostSupport, 'sendSkills' | 'sendsWithoutFence'> | null
 +}
+diff --git a/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermission.styles.ts b/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermission.styles.ts
+new file mode 100644
+index 00000000000..7f85943814f
+--- /dev/null
++++ b/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermission.styles.ts
+@@ -0,0 +1,59 @@
++import { LIST_ROW_PADDING } from '../../../../components/list/ListGroup'
++import { radii, spacing, type } from '../../../../theme/mobile-theme'
++import { themedStyleSheet } from '../../../../theme/themed-styles'
++
++import { ASK_CARD_PADDING, PROMPT_CARD_TEXT_INSET } from './MobileNativeChatAsk.styles'
++export const stylesSheet = themedStyleSheet((colors) => ({
++  // A full edge and its own surface, so the card reads apart from the chat behind it.
++  card: {
++    backgroundColor: colors.answerCardSurface,
++    borderWidth: 1,
++    borderColor: colors.answerCardBorder
++  },
++  content: { gap: spacing.xsm, marginTop: spacing.xxs },
++  // Words sit on the title's text edge; the command and a plan take the card's width.
++  line: {
++    ...type.rowSubtitle,
++    color: colors.answerCardTextSecondary,
++    paddingLeft: PROMPT_CARD_TEXT_INSET,
++    paddingRight: LIST_ROW_PADDING
++  },
++  lineLabel: { color: colors.textPrimary, fontWeight: '600' },
++  plan: { paddingHorizontal: LIST_ROW_PADDING },
++  note: { paddingLeft: PROMPT_CARD_TEXT_INSET, paddingRight: LIST_ROW_PADDING },
++  codeBox: {
++    paddingVertical: spacing.sm,
++    paddingHorizontal: spacing.md,
++    borderRadius: radii.control,
++    backgroundColor: colors.answerCardInset
++  },
++  code: { ...type.codeDense, color: colors.textPrimary },
++  otherArguments: { ...type.codeDense, color: colors.textMuted },
++  planFile: {
++    ...type.codeDense,
++    marginTop: spacing.sm,
++    color: colors.textSecondary
++  },
++  detailsRow: {
++    flexDirection: 'row',
++    alignItems: 'center',
++    gap: spacing.xxs,
++    alignSelf: 'flex-start',
++    marginLeft: PROMPT_CARD_TEXT_INSET
++  },
++  detailsText: { ...type.buttonCompact, color: colors.textSecondary },
++  chevronOpen: { transform: [{ rotate: '180deg' }] },
++  openWorker: { ...type.buttonCompact, color: colors.textPrimary },
++  answersScroll: { flexGrow: 0, flexShrink: 1 },
++  answers: { paddingHorizontal: ASK_CARD_PADDING },
++  // Separate filled rows: gaps, not hairlines, keep the choices apart.
++  options: { marginTop: spacing.sm, gap: spacing.xsm },
++  option: { borderRadius: radii.control, backgroundColor: colors.answerCardRow },
++  optionPrimary: { backgroundColor: colors.surfaceBright },
++  optionTitle: { textAlign: 'center' },
++  optionTitlePrimary: { color: colors.bgBase, fontWeight: '600' },
++  optionTitleDestructive: { color: colors.answerCardDestructiveText },
++  // The bar's own gap above the rows' group is the answers' scroll edge.
++  footer: { marginTop: spacing.sm },
++  bottomPad: { height: ASK_CARD_PADDING }
++}))
+diff --git a/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermission.tsx b/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermission.tsx
+index da4f9159a6d..d992434dcc4 100644
+--- a/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermission.tsx
++++ b/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermission.tsx
+@@ -1,44 +1,31 @@
+-import { approvalDecisionReason } from '../../../../../../src/shared/agent-session/requests/prompts/approval-auto-review'
+ import { memo, useState, type ReactNode } from 'react'
+ import { Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native'
+-import { ChevronDown, ShieldQuestion } from 'lucide-react-native'
+-import { approvalDetailPreview } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-detail-preview'
+-import { approvalBlockedPathToShow } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-blocked-path'
+-import { readShellApprovalDetail } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-shell-detail'
++import { ShieldQuestion } from 'lucide-react-native'
++
+ import { MobilePendingButton } from '../../../../components/controls/MobilePendingButton'
+ import { useMobilePendingControl } from '../../../../components/controls/use-mobile-pending-control'
+-import { MobileNativeChatMarkdown } from '../../transcript/message-content/MobileNativeChatMarkdown'
+-import { LIST_ROW_PADDING } from '../../../../components/list/ListGroup'
+-import { pressedStyle, radii, spacing, type } from '../../../../theme/mobile-theme'
+-import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
++
++import { pressedStyle } from '../../../../theme/mobile-theme'
++import { useThemedStyles } from '../../../../theme/themed-styles'
+ import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
+ import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
+ import {
+   isNewerApprovalSubject,
+-  isPlanApprovalSubject,
+   isUrlApprovalSubject,
+   URL_APPROVAL_DECLINE_OPTION_ID,
+   URL_APPROVAL_OPEN_OPTION_ID
+ } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-subject'
+ import type { MobileChatPermission } from './mobile-native-chat-permission'
+-import {
+-  canOpenUrlRequestPage,
+-  MobileNativeChatUrlTarget,
+-  openUrlRequestPage
+-} from './MobileNativeChatUrlRequest'
++import { canOpenUrlRequestPage, openUrlRequestPage } from './MobileNativeChatUrlRequest'
+ import { structuredApprovalOptionId } from './mobile-structured-agent-prompts'
+-import {
+-  ASK_CARD_PADDING,
+-  mobileNativeChatAskStylesSheet,
+-  PROMPT_CARD_TEXT_INSET,
+-  TITLE_GLYPH_SIZE
+-} from './MobileNativeChatAsk.styles'
++import { mobileNativeChatAskStylesSheet, TITLE_GLYPH_SIZE } from './MobileNativeChatAsk.styles'
+ import { useMobileNativeChatPermissionDeclineWords } from './MobileNativeChatPermissionDeclineWords'
+ import {
+   MobileNativeChatPromptCardNotNow,
+   MobileNativeChatPromptCardTitle
+ } from './MobileNativeChatPromptCardTitle'
+-
++import { stylesSheet } from './MobileNativeChatPermission.styles'
++import { MobileNativeChatPermissionContext } from './MobileNativeChatPermissionContext'
+ // Option sends are keyed by their payload; the footer's cancel by a key no payload can take.
+ const CANCEL = '\0cancel'
+ 
+@@ -223,210 +210,3 @@ function useAnswersHalfCardFloor() {
+     onAnswersSize: (_width: number, height: number) => setAnswersHeight(height)
+   }
+ }
+-
+-function MobileNativeChatPermissionContext({
+-  permission,
+-  newerSubject,
+-  onOpenWorker,
+-  note
+-}: {
+-  permission: MobileChatPermission
+-  newerSubject: boolean
+-  onOpenWorker?: () => void
+-  note?: ReactNode
+-}): React.JSX.Element | null {
+-  const styles = useThemedStyles(stylesSheet)
+-  const t = useMobileTranslation()
+-  const reasonText = approvalDecisionReason(permission, t)
+-  const neededPath = approvalBlockedPathToShow(permission)
+-  if (
+-    !permission.description &&
+-    !reasonText &&
+-    !neededPath &&
+-    !permission.subject &&
+-    !permission.detail &&
+-    !onOpenWorker &&
+-    !note
+-  ) {
+-    return null
+-  }
+-  return (
+-    <View testID="native-chat-approval-content" style={styles.content}>
+-      {permission.description ? <Text style={styles.line}>{permission.description}</Text> : null}
+-      {reasonText ? (
+-        <Text style={styles.line}>
+-          <Text style={styles.lineLabel}>{t('chat.permission.reason', 'Reason: ')}</Text>
+-          {reasonText}
+-        </Text>
+-      ) : null}
+-      {neededPath ? (
+-        <Text style={styles.line}>
+-          <Text style={styles.lineLabel}>
+-            {t('chat.permission.needsAccessTo', 'Needs access to: ')}
+-          </Text>
+-          {neededPath}
+-        </Text>
+-      ) : null}
+-      {isPlanApprovalSubject(permission.subject) ? (
+-        <View style={styles.plan}>
+-          <MobileNativeChatMarkdown content={permission.subject.text} />
+-          {permission.subject.filePath ? (
+-            <Text style={styles.planFile}>
+-              {t('chat.permission.planFile', 'Plan file: {{filePath}}', {
+-                filePath: permission.subject.filePath
+-              })}
+-            </Text>
+-          ) : null}
+-        </View>
+-      ) : isUrlApprovalSubject(permission.subject) ? (
+-        <MobileNativeChatUrlTarget url={permission.subject.url} />
+-      ) : permission.detail || onOpenWorker ? (
+-        <MobileNativeChatPermissionDetail
+-          detail={permission.detail}
+-          toolName={permission.toolName}
+-          description={permission.description}
+-          onOpenWorker={onOpenWorker}
+-          note={note}
+-        />
+-      ) : note ? (
+-        <View style={styles.note}>{note}</View>
+-      ) : null}
+-      {newerSubject ? (
+-        <Text testID="native-chat-approval-needs-newer-orca" style={styles.line}>
+-          {t('chat.permission.newerVersionRequired', 'This request needs a newer version of Orca.')}
+-        </Text>
+-      ) : null}
+-    </View>
+-  )
+-}
+-
+-/** The request as the chat shows code; the rest of its input and the worker link wait behind Details. */
+-function MobileNativeChatPermissionDetail({
+-  detail,
+-  toolName,
+-  description,
+-  onOpenWorker,
+-  note
+-}: {
+-  detail: string | undefined
+-  toolName: string | undefined
+-  description: string | undefined
+-  onOpenWorker?: () => void
+-  note?: ReactNode
+-}): React.JSX.Element {
+-  const colors = useMobileColors()
+-  const styles = useThemedStyles(stylesSheet)
+-  const t = useMobileTranslation()
+-  const [expanded, setExpanded] = useState(false)
+-  const shell = detail ? readShellApprovalDetail(detail, toolName, description) : null
+-  const text = shell?.command ?? detail
+-  const preview = text ? approvalDetailPreview(text) : undefined
+-  // Allow grants the sandbox opt-out too, so it never waits behind Details (the reader writes it first).
+-  const unsandboxed =
+-    shell?.otherArguments?.startsWith('{"dangerouslyDisableSandbox":true') === true
+-  const otherArguments = expanded || unsandboxed ? shell?.otherArguments : null
+-  const hasMore =
+-    preview !== text || (Boolean(shell?.otherArguments) && !unsandboxed) || Boolean(onOpenWorker)
+-  return (
+-    <>
+-      {text ? (
+-        <View style={styles.codeBox}>
+-          <Text selectable style={styles.code}>
+-            {expanded ? text : preview}
+-          </Text>
+-        </View>
+-      ) : null}
+-      {otherArguments ? (
+-        <Text selectable style={styles.otherArguments}>
+-          {otherArguments}
+-        </Text>
+-      ) : null}
+-      {note ? <View style={styles.note}>{note}</View> : null}
+-      {hasMore ? (
+-        <Pressable
+-          accessibilityRole="button"
+-          accessibilityState={{ expanded }}
+-          onPress={() => setExpanded((open) => !open)}
+-          hitSlop={8}
+-          style={({ pressed }) => [styles.detailsRow, pressed && pressedStyle]}
+-        >
+-          <Text style={styles.detailsText}>
+-            {expanded ? t('common.hideDetails', 'Hide details') : t('common.details', 'Details')}
+-          </Text>
+-          <ChevronDown
+-            size={14}
+-            color={colors.textSecondary}
+-            style={expanded ? styles.chevronOpen : undefined}
+-          />
+-        </Pressable>
+-      ) : null}
+-      {expanded && onOpenWorker ? (
+-        <Pressable
+-          accessibilityRole="button"
+-          onPress={onOpenWorker}
+-          hitSlop={8}
+-          style={({ pressed }) => [styles.detailsRow, pressed && pressedStyle]}
+-        >
+-          <Text style={styles.openWorker}>
+-            {t('chat.workerApproval.openWorker', 'Open worker')}
+-          </Text>
+-        </Pressable>
+-      ) : null}
+-    </>
+-  )
+-}
+-
+-const stylesSheet = themedStyleSheet((colors) => ({
+-  // A full edge and its own surface, so the card reads apart from the chat behind it.
+-  card: {
+-    backgroundColor: colors.answerCardSurface,
+-    borderWidth: 1,
+-    borderColor: colors.answerCardBorder
+-  },
+-  content: { gap: spacing.xsm, marginTop: spacing.xxs },
+-  // Words sit on the title's text edge; the command and a plan take the card's width.
+-  line: {
+-    ...type.rowSubtitle,
+-    color: colors.answerCardTextSecondary,
+-    paddingLeft: PROMPT_CARD_TEXT_INSET,
+-    paddingRight: LIST_ROW_PADDING
+-  },
+-  lineLabel: { color: colors.textPrimary, fontWeight: '600' },
+-  plan: { paddingHorizontal: LIST_ROW_PADDING },
+-  note: { paddingLeft: PROMPT_CARD_TEXT_INSET, paddingRight: LIST_ROW_PADDING },
+-  codeBox: {
+-    paddingVertical: spacing.sm,
+-    paddingHorizontal: spacing.md,
+-    borderRadius: radii.control,
+-    backgroundColor: colors.answerCardInset
+-  },
+-  code: { ...type.codeDense, color: colors.textPrimary },
+-  otherArguments: { ...type.codeDense, color: colors.textMuted },
+-  planFile: {
+-    ...type.codeDense,
+-    marginTop: spacing.sm,
+-    color: colors.textSecondary
+-  },
+-  detailsRow: {
+-    flexDirection: 'row',
+-    alignItems: 'center',
+-    gap: spacing.xxs,
+-    alignSelf: 'flex-start',
+-    marginLeft: PROMPT_CARD_TEXT_INSET
+-  },
+-  detailsText: { ...type.buttonCompact, color: colors.textSecondary },
+-  chevronOpen: { transform: [{ rotate: '180deg' }] },
+-  openWorker: { ...type.buttonCompact, color: colors.textPrimary },
+-  answersScroll: { flexGrow: 0, flexShrink: 1 },
+-  answers: { paddingHorizontal: ASK_CARD_PADDING },
+-  // Separate filled rows: gaps, not hairlines, keep the choices apart.
+-  options: { marginTop: spacing.sm, gap: spacing.xsm },
+-  option: { borderRadius: radii.control, backgroundColor: colors.answerCardRow },
+-  optionPrimary: { backgroundColor: colors.surfaceBright },
+-  optionTitle: { textAlign: 'center' },
+-  optionTitlePrimary: { color: colors.bgBase, fontWeight: '600' },
+-  optionTitleDestructive: { color: colors.answerCardDestructiveText },
+-  // The bar's own gap above the rows' group is the answers' scroll edge.
+-  footer: { marginTop: spacing.sm },
+-  bottomPad: { height: ASK_CARD_PADDING }
+-}))
+diff --git a/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermissionContext.tsx b/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermissionContext.tsx
+new file mode 100644
+index 00000000000..ae363bb0d44
+--- /dev/null
++++ b/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermissionContext.tsx
+@@ -0,0 +1,172 @@
++import { approvalDecisionReason } from '../../../../../../src/shared/agent-session/requests/prompts/approval-auto-review'
++import { useState, type ReactNode } from 'react'
++import { Pressable, Text, View } from 'react-native'
++import { ChevronDown } from 'lucide-react-native'
++import { approvalDetailPreview } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-detail-preview'
++import { approvalBlockedPathToShow } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-blocked-path'
++import { readShellApprovalDetail } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-shell-detail'
++
++import { MobileNativeChatMarkdown } from '../../transcript/message-content/MobileNativeChatMarkdown'
++
++import { pressedStyle } from '../../../../theme/mobile-theme'
++import { useThemedStyles } from '../../../../theme/themed-styles'
++import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
++import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
++import {
++  isPlanApprovalSubject,
++  isUrlApprovalSubject
++} from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-subject'
++import type { MobileChatPermission } from './mobile-native-chat-permission'
++import { MobileNativeChatUrlTarget } from './MobileNativeChatUrlRequest'
++import { stylesSheet } from './MobileNativeChatPermission.styles'
++export function MobileNativeChatPermissionContext({
++  permission,
++  newerSubject,
++  onOpenWorker,
++  note
++}: {
++  permission: MobileChatPermission
++  newerSubject: boolean
++  onOpenWorker?: () => void
++  note?: ReactNode
++}): React.JSX.Element | null {
++  const styles = useThemedStyles(stylesSheet)
++  const t = useMobileTranslation()
++  const reasonText = approvalDecisionReason(permission, t)
++  const neededPath = approvalBlockedPathToShow(permission)
++  if (
++    !permission.description &&
++    !reasonText &&
++    !neededPath &&
++    !permission.subject &&
++    !permission.detail &&
++    !onOpenWorker &&
++    !note
++  ) {
++    return null
++  }
++  return (
++    <View testID="native-chat-approval-content" style={styles.content}>
++      {permission.description ? <Text style={styles.line}>{permission.description}</Text> : null}
++      {reasonText ? (
++        <Text style={styles.line}>
++          <Text style={styles.lineLabel}>{t('chat.permission.reason', 'Reason: ')}</Text>
++          {reasonText}
++        </Text>
++      ) : null}
++      {neededPath ? (
++        <Text style={styles.line}>
++          <Text style={styles.lineLabel}>
++            {t('chat.permission.needsAccessTo', 'Needs access to: ')}
++          </Text>
++          {neededPath}
++        </Text>
++      ) : null}
++      {isPlanApprovalSubject(permission.subject) ? (
++        <View style={styles.plan}>
++          <MobileNativeChatMarkdown content={permission.subject.text} />
++          {permission.subject.filePath ? (
++            <Text style={styles.planFile}>
++              {t('chat.permission.planFile', 'Plan file: {{filePath}}', {
++                filePath: permission.subject.filePath
++              })}
++            </Text>
++          ) : null}
++        </View>
++      ) : isUrlApprovalSubject(permission.subject) ? (
++        <MobileNativeChatUrlTarget url={permission.subject.url} />
++      ) : permission.detail || onOpenWorker ? (
++        <MobileNativeChatPermissionDetail
++          detail={permission.detail}
++          toolName={permission.toolName}
++          description={permission.description}
++          onOpenWorker={onOpenWorker}
++          note={note}
++        />
++      ) : note ? (
++        <View style={styles.note}>{note}</View>
++      ) : null}
++      {newerSubject ? (
++        <Text testID="native-chat-approval-needs-newer-orca" style={styles.line}>
++          {t('chat.permission.newerVersionRequired', 'This request needs a newer version of Orca.')}
++        </Text>
++      ) : null}
++    </View>
++  )
++}
++
++/** The request as the chat shows code; the rest of its input and the worker link wait behind Details. */
++function MobileNativeChatPermissionDetail({
++  detail,
++  toolName,
++  description,
++  onOpenWorker,
++  note
++}: {
++  detail: string | undefined
++  toolName: string | undefined
++  description: string | undefined
++  onOpenWorker?: () => void
++  note?: ReactNode
++}): React.JSX.Element {
++  const colors = useMobileColors()
++  const styles = useThemedStyles(stylesSheet)
++  const t = useMobileTranslation()
++  const [expanded, setExpanded] = useState(false)
++  const shell = detail ? readShellApprovalDetail(detail, toolName, description) : null
++  const text = shell?.command ?? detail
++  const preview = text ? approvalDetailPreview(text) : undefined
++  // Allow grants the sandbox opt-out too, so it never waits behind Details (the reader writes it first).
++  const unsandboxed =
++    shell?.otherArguments?.startsWith('{"dangerouslyDisableSandbox":true') === true
++  const otherArguments = expanded || unsandboxed ? shell?.otherArguments : null
++  const hasMore =
++    preview !== text || (Boolean(shell?.otherArguments) && !unsandboxed) || Boolean(onOpenWorker)
++  return (
++    <>
++      {text ? (
++        <View style={styles.codeBox}>
++          <Text selectable style={styles.code}>
++            {expanded ? text : preview}
++          </Text>
++        </View>
++      ) : null}
++      {otherArguments ? (
++        <Text selectable style={styles.otherArguments}>
++          {otherArguments}
++        </Text>
++      ) : null}
++      {note ? <View style={styles.note}>{note}</View> : null}
++      {hasMore ? (
++        <Pressable
++          accessibilityRole="button"
++          accessibilityState={{ expanded }}
++          onPress={() => setExpanded((open) => !open)}
++          hitSlop={8}
++          style={({ pressed }) => [styles.detailsRow, pressed && pressedStyle]}
++        >
++          <Text style={styles.detailsText}>
++            {expanded ? t('common.hideDetails', 'Hide details') : t('common.details', 'Details')}
++          </Text>
++          <ChevronDown
++            size={14}
++            color={colors.textSecondary}
++            style={expanded ? styles.chevronOpen : undefined}
++          />
++        </Pressable>
++      ) : null}
++      {expanded && onOpenWorker ? (
++        <Pressable
++          accessibilityRole="button"
++          onPress={onOpenWorker}
++          hitSlop={8}
++          style={({ pressed }) => [styles.detailsRow, pressed && pressedStyle]}
++        >
++          <Text style={styles.openWorker}>
++            {t('chat.workerApproval.openWorker', 'Open worker')}
++          </Text>
++        </Pressable>
++      ) : null}
++    </>
++  )
++}
 diff --git a/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.chord.test.tsx b/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.chord.test.tsx
 index a822439589f..6c725f0ef6e 100644
 --- a/mobile/src/session/native-chat/input/queued-messages/MobileNativeChatQueuedMessages.chord.test.tsx
@@ -13857,6 +14553,36 @@ index 4666a06f693..4f14481c393 100644
          }
          if (keys[first] !== undefined) {
            // Runs before the anchor below: appends may slide the opening tail window only until the
+diff --git a/mobile/src/session/native-chat/visual/MobileNativeChatImageAttachment.tsx b/mobile/src/session/native-chat/visual/MobileNativeChatImageAttachment.tsx
+index 8fe9db94e35..cf834322e28 100644
+--- a/mobile/src/session/native-chat/visual/MobileNativeChatImageAttachment.tsx
++++ b/mobile/src/session/native-chat/visual/MobileNativeChatImageAttachment.tsx
+@@ -150,7 +150,7 @@ function MobileNativeChatImageAttachmentContent({
+     )
+   }
+   if (readable || directUri) {
+-    return (
++    const retry = (
+       <Pressable
+         style={({ pressed }) => [
+           compact && styles.imageThumb,
+@@ -179,6 +179,16 @@ function MobileNativeChatImageAttachmentContent({
+         </Text>
+       </Pressable>
+     )
++    const remote = classifyRemoteImageRefBlock(block)
++    if (!compact && remote?.kind === 'https' && remote.url === directUri) {
++      return (
++        <View>
++          {retry}
++          <MobileMarkdownRemoteImageGate remote={remote} failed renderLoaded={() => null} />
++        </View>
++      )
++    }
++    return retry
+   }
+   return (
+     <Text style={[styles.imageRef, { fontSize: TEXT_SIZE * fontScale }]}>
 diff --git a/mobile/src/session/structured-agent-send-result.test-fixture.ts b/mobile/src/session/structured-agent-send-result.test-fixture.ts
 new file mode 100644
 index 00000000000..e01d70af515
@@ -16667,6 +17393,61 @@ index 1b5720a4287..53cedd822e9 100644
  /** The host owns the open promise and closes the spawned child if this rejects. */
  export async function openCodexStructuredSession(
    start: CodexOpenContext,
+diff --git a/src/main/core-desktop/desktop-core-composition.ts b/src/main/core-desktop/desktop-core-composition.ts
+index fdee6bea142..cebe7194a22 100644
+--- a/src/main/core-desktop/desktop-core-composition.ts
++++ b/src/main/core-desktop/desktop-core-composition.ts
+@@ -10,10 +10,7 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+ import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-bridge'
+ import type { BrowserClientPageAutomationRpc } from '../browser/client-pages/execution/browser-client-page-automation-runtime'
+ import { RpcDispatcher } from '../runtime/rpc/dispatcher'
+-import {
+-  DESKTOP_RPC_CALLER,
+-  LOCAL_CLI_RPC_CALLER
+-} from '../runtime/rpc/callers/rpc-caller-identity'
++import * as rpcCaller from '../runtime/rpc/callers/rpc-caller-identity'
+ import { BrowserExpectedUrlMismatch } from '../../shared/browser/client-hosting/browser-expected-url'
+ import { BrowserClientPageCommandError } from '../browser/client-pages/execution/browser-client-page-command-failure'
+ import { startCodexHooks } from '../codex/hooks/reconciliation/codex-hook-reconcile'
+@@ -25,10 +22,7 @@ import { installFirstWorkRenameHookSubscription } from '../agent-hooks/first-wor
+ import { installAgentTurnWorktreeActivity } from '../agent-hooks/runtime/agent-turn-worktree-activity'
+ import { firstWorkRenameDeps } from '../agent-hooks/first-work/first-work-rename-runtime'
+ import { initializeMainProcessAccountServices } from '../startup/agent-accounts/main-process-account-services'
+-import {
+-  initializeMainProcessRuntime,
+-  configureRuntimeServices
+-} from '../startup/runtime-startup/main-process-runtime-service'
++import * as runtimeSetup from '../startup/runtime-startup/main-process-runtime-service'
+ import { createRuntimeAutomationService } from '../automations/runtime-automation-service'
+ import { createRendererShutdownCheckpointService } from './renderer-shutdown-checkpoint-service'
+ import { initializeMainProcessPlugins } from '../startup/plugin-startup/main-process-plugins'
+@@ -189,7 +183,7 @@ function startBrowserAutomation(
+     const response = await dispatcher.dispatch(
+       { id: randomUUID(), authToken: 'local-browser-client-automation', method, params },
+       // Why: the cursor, glow and tab badge key off an agent caller; relayed people are not one.
+-      { signal, caller: agent ? LOCAL_CLI_RPC_CALLER : DESKTOP_RPC_CALLER }
++      { signal, caller: agent ? rpcCaller.LOCAL_CLI_RPC_CALLER : rpcCaller.DESKTOP_RPC_CALLER }
+     )
+     if (!response.ok) {
+       const mismatch = BrowserExpectedUrlMismatch.safeParse(response.error.data)
+@@ -225,7 +219,7 @@ export async function composeDesktopCore(
+     isQuitting: native.isQuitting,
+     openExternal: native.openExternal
+   })
+-  const runtime = initializeMainProcessRuntime(core, {
++  const runtime = runtimeSetup.initializeMainProcessRuntime(core, {
+     store,
+     stats: core.stats!,
+     userDataPath: paths.userData,
+@@ -255,7 +249,7 @@ export async function composeDesktopCore(
+     // A macOS update closes windows long before will-quit.
+     isHostQuitting: () => native.isQuitting() || native.isNativeUpdateInstallUnderWay()
+   })
+-  configureRuntimeServices(core, runtime, {
++  runtimeSetup.configureRuntimeServices(core, runtime, {
+     store,
+     userDataPath: paths.userData,
+     isPackaged: paths.isPackaged
 diff --git a/src/main/foreign-sqlite-readers/foreign-sqlite-reader-client.ts b/src/main/foreign-sqlite-readers/foreign-sqlite-reader-client.ts
 index 7d5922b7dc9..53ba48b5a5b 100644
 --- a/src/main/foreign-sqlite-readers/foreign-sqlite-reader-client.ts
@@ -17012,10 +17793,71 @@ index 3ba881f77d5..a965b55ea52 100644
  
  afterEach(async () => {
 diff --git a/src/main/ipc/ai-vault/ai-vault.ts b/src/main/ipc/ai-vault/ai-vault.ts
-index 7460e14dc33..d97802b8780 100644
+index 7460e14dc33..f42191c0293 100644
 --- a/src/main/ipc/ai-vault/ai-vault.ts
 +++ b/src/main/ipc/ai-vault/ai-vault.ts
-@@ -125,16 +125,14 @@ async function listAiVaultSessions(
+@@ -1,8 +1,5 @@
+ import { scanLocalAiVaultSessionsAsIssue } from './ai-vault-local-scan'
+-import {
+-  captureRuntimeAiVaultProjectionDependency,
+-  type AiVaultProjectionDependency
+-} from './ai-vault-projection-dependency'
++import * as projectionDependency from './ai-vault-projection-dependency'
+ import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
+ import type {
+   AiVaultScanPartialSessionsUpdate,
+@@ -14,23 +11,10 @@ import { resetAiVaultSessionListCacheForTests } from '../../ai-vault/listing/cac
+ import type { AiVaultSessionSources } from '../../ai-vault/discovery/ai-vault-scan-roots'
+ import { deleteAiVaultSession, registerAiVaultDeleteHandler } from './ai-vault-delete'
+ import { listAiVaultSubagentSessions } from './ai-vault-subagent-list'
+-import {
+-  aiVaultScanIssueResult,
+-  cancelledAiVaultListResult,
+-  mergeAiVaultListResults
+-} from '../../ai-vault/listing/session-list-results'
++import * as scanResults from '../../ai-vault/listing/session-list-results'
+ import type { AiVaultDeleteSessionArgs } from '../../../shared/ai-vault/contracts/ai-vault-session-deletion'
+ 
+-import {
+-  AI_VAULT_SCOPE_PATHS_MAX_COUNT,
+-  AI_VAULT_SINGLE_HOST_LIST_TIMEOUT_MS,
+-  isAiVaultScanCancelledError,
+-  type AiVaultFirstUserPromptArgs,
+-  type AiVaultListArgs,
+-  type AiVaultListResult,
+-  type AiVaultSubagentListArgs,
+-  type AiVaultSubagentListResult
+-} from '../../../shared/ai-vault/contracts/ai-vault-types'
++import * as scanScope from '../../../shared/ai-vault/contracts/ai-vault-types'
+ import { handleAiVaultGetFirstUserPrompt } from '../../ai-vault/prompts/session-first-user-prompt-handler'
+ import { registerAiVaultResumeHandler, type AiVaultResumeHandlerOptions } from './ai-vault-resume'
+ import {
+@@ -100,16 +84,16 @@ const resolveAiVaultSessionTitles = (
+   resolveAiVaultSessionTitlesByHost(args, handlerOptions.resolveRuntimeAiVaultSessionTitles)
+ 
+ async function listAiVaultSessions(
+-  args?: AiVaultListArgs,
++  args?: scanScope.AiVaultListArgs,
+   options: { signal?: AbortSignal } = {}
+-): Promise<AiVaultListResult> {
++): Promise<scanScope.AiVaultListResult> {
+   const executionHostScope = requestedExecutionHostScope(args?.executionHostScope)
+   const hostScope: AiVaultScanHostScope =
+     executionHostScope === 'all'
+       ? { scope: executionHostScope, runtimeHosts: await getActiveRuntimeAiVaultHostInfosResult() }
+       : { scope: executionHostScope }
+   const parsedHost = parseRoutableExecutionHostId(executionHostScope)
+-  const dependency = await captureRuntimeAiVaultProjectionDependency(
++  const dependency = await projectionDependency.captureRuntimeAiVaultProjectionDependency(
+     hostScope.scope === 'all'
+       ? hostScope.runtimeHosts.hostInfos.map((host) => host.environmentId)
+       : parsedHost?.kind === 'runtime'
+@@ -121,20 +105,18 @@ async function listAiVaultSessions(
+   const scopePaths = args?.scopePaths ?? []
+   const key = JSON.stringify({
+     scopePaths:
+-      scopePaths.length <= AI_VAULT_SCOPE_PATHS_MAX_COUNT
++      scopePaths.length <= scanScope.AI_VAULT_SCOPE_PATHS_MAX_COUNT
          ? [...new Set(scopePaths)].sort()
          : scopePaths,
      executionHostScope,
@@ -17034,6 +17876,84 @@ index 7460e14dc33..d97802b8780 100644
    // Why: every renderer request carries its own cancellation signal, so
    // coalescing has to survive them — the coordinator hands all same-key callers
    // one scan and only aborts it once every one of them has cancelled.
+@@ -165,12 +147,12 @@ async function listAiVaultSessions(
+ }
+ 
+ async function scanAiVaultSessionsByHostScope(
+-  args: AiVaultListArgs | undefined,
++  args: scanScope.AiVaultListArgs | undefined,
+   hostScope: AiVaultScanHostScope,
+   signal?: AbortSignal,
+   cacheKey = '',
+-  dependency?: AiVaultProjectionDependency
+-): Promise<AiVaultListResult> {
++  dependency?: projectionDependency.AiVaultProjectionDependency
++): Promise<scanScope.AiVaultListResult> {
+   const depth = requestedAiVaultSessionDepth(args)
+   const scopePaths = args?.scopePaths ?? []
+   if (hostScope.scope === LOCAL_EXECUTION_HOST_ID) {
+@@ -202,7 +184,7 @@ async function scanAiVaultSessionsByHostScope(
+             })
+       })
+     ])
+-    return mergeAiVaultListResults(
++    return scanResults.mergeAiVaultListResults(
+       [...scannedResults, ...runtimeResults],
+       args?.limit,
+       args?.unlimited,
+@@ -221,12 +203,12 @@ async function scanAiVaultSessionsByHostScope(
+       },
+       scanner: handlerOptions.scanRuntimeAiVaultSessions,
+       listArgs: args,
+-      options: { signal, responseTimeoutMs: AI_VAULT_SINGLE_HOST_LIST_TIMEOUT_MS }
++      options: { signal, responseTimeoutMs: scanScope.AI_VAULT_SINGLE_HOST_LIST_TIMEOUT_MS }
+     })
+   }
+ 
+   const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
+-  return aiVaultScanIssueResult({
++  return scanResults.aiVaultScanIssueResult({
+     executionHostId: executionHostScope,
+     path: executionHostScope,
+     message: translate(
+@@ -256,7 +238,7 @@ export function registerAiVaultHandlers(
+   handlerOptions = options
+   // Configure the same source/cache instance used by runtime RPC and headless serve.
+   configureAiVaultSessionSources(options)
+-  ipc.handle('aiVault:listSessions', async (event, args?: AiVaultListArgs) => {
++  ipc.handle('aiVault:listSessions', async (event, args?: scanScope.AiVaultListArgs) => {
+     const requestToken =
+       typeof args?.requestToken === 'string' && args.requestToken.length <= 128
+         ? args.requestToken
+@@ -274,10 +256,10 @@ export function registerAiVaultHandlers(
+       )
+     } catch (error) {
+       // Expected cancellation is a result so Electron does not log rejected IPC as an error.
+-      if (!isAiVaultScanCancelledError(error)) {
++      if (!scanScope.isAiVaultScanCancelledError(error)) {
+         throw error
+       }
+-      return cancelledAiVaultListResult()
++      return scanResults.cancelledAiVaultListResult()
+     } finally {
+       listCancellations.finish(event, requestToken, controller)
+     }
+@@ -298,10 +280,12 @@ export function registerAiVaultHandlers(
+   registerAiVaultResumeHandler(options, ipc)
+   ipc.handle(
+     'aiVault:listSubagentSessions',
+-    (_event, args?: AiVaultSubagentListArgs): Promise<AiVaultSubagentListResult> =>
+-      listAiVaultSubagentSessions(args)
++    (
++      _event,
++      args?: scanScope.AiVaultSubagentListArgs
++    ): Promise<scanScope.AiVaultSubagentListResult> => listAiVaultSubagentSessions(args)
+   )
+-  ipc.handle('aiVault:getFirstUserPrompt', (_event, args?: AiVaultFirstUserPromptArgs) =>
++  ipc.handle('aiVault:getFirstUserPrompt', (_event, args?: scanScope.AiVaultFirstUserPromptArgs) =>
+     handleAiVaultGetFirstUserPrompt(args)
+   )
+   registerAiVaultDeleteHandler({ ...aiVaultDeleteDeps, removePath: options.removePath }, ipc)
 diff --git a/src/main/ipc/shell-repo-icon-image.test.ts b/src/main/ipc/shell-repo-icon-image.test.ts
 index 944979887c1..cd0f739033b 100644
 --- a/src/main/ipc/shell-repo-icon-image.test.ts
@@ -17080,6 +18000,54 @@ index 00f1d23c395..eecdb698d64 100644
    // Discover all targeted/full-list rows upfront so progress does not stay near 100%.
    const reportDiscoveredUpfront = targetWorktreeIds !== undefined || includeAllWorkspaces
    if (reportDiscoveredUpfront && candidateWorktrees.length > 0) {
+diff --git a/src/main/native-chat/agent-model-catalog/agent-model-catalog-entry-lifetime.ts b/src/main/native-chat/agent-model-catalog/agent-model-catalog-entry-lifetime.ts
+index 02384d43fc8..070f9e0627e 100644
+--- a/src/main/native-chat/agent-model-catalog/agent-model-catalog-entry-lifetime.ts
++++ b/src/main/native-chat/agent-model-catalog/agent-model-catalog-entry-lifetime.ts
+@@ -1,12 +1,10 @@
++import { agentModelListingExpired } from './agent-model-listing-expiry'
++export { agentModelCatalogEntryIsStale } from './agent-model-listing-expiry'
+ import {
+   isPersistedAgentModelCatalogEntryFresh,
+   withAgentModelCatalogVerification
+ } from './agent-model-catalog-hydration'
+-import {
+-  EXPIRING_AGENT_MODEL_LISTING_TTL_MS,
+-  expiresAgentModelListing,
+-  independentAgentModelCatalog
+-} from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
++import { independentAgentModelCatalog } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
+ import { seenAgentModelRows, seenRowsTiebreak, withSeenRows } from './agent-model-catalog-seen-rows'
+ import type { AgentModelCatalogFailures } from './agent-model-catalog-failures'
+ import type { AgentModelCatalogPersistence } from './agent-model-catalog-persistence'
+@@ -21,27 +19,6 @@ import {
+   type AgentModelCatalogSource
+ } from './agent-model-catalog-entry'
+ 
+-function agentModelListingExpired(entry: AgentModelCatalogEntry, now: number): boolean {
+-  if (!expiresAgentModelListing(entry.agent) || !entry.discovered) {
+-    return false
+-  }
+-  const age = now - (entry.verifiedAt ?? entry.discovered.at)
+-  return age < 0 || age >= EXPIRING_AGENT_MODEL_LISTING_TTL_MS
+-}
+-
+-export function agentModelCatalogEntryIsStale(
+-  entry: AgentModelCatalogEntry,
+-  due: boolean,
+-  now: number
+-): boolean {
+-  return (
+-    due ||
+-    !entry.discovered ||
+-    now >= (entry.seen?.relistAfter ?? Infinity) ||
+-    agentModelListingExpired(entry, now)
+-  )
+-}
+-
+ export function evictAgentModelCatalogEntries(
+   entries: Map<string, AgentModelCatalogEntry>,
+   dueEntries: Set<string>,
 diff --git a/src/main/native-chat/agent-model-catalog/agent-model-catalog-entry.ts b/src/main/native-chat/agent-model-catalog/agent-model-catalog-entry.ts
 index 233a1976e51..c48a66d222e 100644
 --- a/src/main/native-chat/agent-model-catalog/agent-model-catalog-entry.ts
@@ -17194,6 +18162,37 @@ index 42ce38751df..1afc63d82b9 100644
      }
      refreshes.set(key, held)
      held.done = run()
+diff --git a/src/main/native-chat/agent-model-catalog/agent-model-listing-expiry.ts b/src/main/native-chat/agent-model-catalog/agent-model-listing-expiry.ts
+new file mode 100644
+index 00000000000..80bebec424c
+--- /dev/null
++++ b/src/main/native-chat/agent-model-catalog/agent-model-listing-expiry.ts
+@@ -0,0 +1,25 @@
++import type { AgentModelCatalogEntry } from './agent-model-catalog-entry'
++import {
++  EXPIRING_AGENT_MODEL_LISTING_TTL_MS,
++  expiresAgentModelListing
++} from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
++export function agentModelListingExpired(entry: AgentModelCatalogEntry, now: number): boolean {
++  if (!expiresAgentModelListing(entry.agent) || !entry.discovered) {
++    return false
++  }
++  const age = now - (entry.verifiedAt ?? entry.discovered.at)
++  return age < 0 || age >= EXPIRING_AGENT_MODEL_LISTING_TTL_MS
++}
++
++export function agentModelCatalogEntryIsStale(
++  entry: AgentModelCatalogEntry,
++  due: boolean,
++  now: number
++): boolean {
++  return (
++    due ||
++    !entry.discovered ||
++    now >= (entry.seen?.relistAfter ?? Infinity) ||
++    agentModelListingExpired(entry, now)
++  )
++}
 diff --git a/src/main/native-chat/agent-session-wire/host/structured-agent-session-admitted-message.ts b/src/main/native-chat/agent-session-wire/host/structured-agent-session-admitted-message.ts
 new file mode 100644
 index 00000000000..1e8b8dc5c12
@@ -17886,33 +18885,30 @@ index 00000000000..405c1f712cc
 +  }
 +}
 diff --git a/src/main/native-chat/chat-files/chat-file-cleanup.ts b/src/main/native-chat/chat-files/chat-file-cleanup.ts
-index 2d673213867..b87907a2e4c 100644
+index 2d673213867..86a510681ae 100644
 --- a/src/main/native-chat/chat-files/chat-file-cleanup.ts
 +++ b/src/main/native-chat/chat-files/chat-file-cleanup.ts
-@@ -7,8 +7,12 @@ import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
+@@ -7,8 +7,9 @@ import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
  import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
  import type { StructuredAgentSessionLogger } from '../agent-session-wire/host/structured-agent-session-logger'
  import { nativeChatScratchFolderName } from '../conversation-files/native-chat-scratch-folder'
 -import { sweepChatTemporaryFolders, type ChatTemporarySweepDeps } from '../conversation-files/native-chat-temporary-sweep'
-+import {
-+  sweepChatTemporaryFolders,
-+  type ChatTemporarySweepHooks
-+} from '../conversation-files/native-chat-temporary-sweep'
++import * as temporaryFiles from '../conversation-files/native-chat-temporary-sweep'
  import type { ChatTemporaryBudgetCursor } from '../conversation-files/native-chat-temporary-budget'
 +import { scheduleChatFileCleanupSweep } from './chat-file-cleanup-schedule'
  import { createOrcaDataChatFileEntries } from './chat-file-cleanup-entries'
  
  export type ChatFileCleanupRecord = Pick<AgentSessionRecord, 'sessionId' | 'provider' | 'lease'> &
-@@ -31,7 +35,7 @@ export type ChatFileCleanupEntry = {
+@@ -31,7 +32,7 @@ export type ChatFileCleanupEntry = {
  
  export type ChatFileCleanupDeps = {
    stateDirectory: string
 -  temporaryStorage?: Pick<ChatTemporarySweepDeps, 'temporaryDependencyRoots' | 'protectedTemporaryPaths' | 'canRemoveSession' | 'temporaryGitExpiry'> & { canRemoveTemporarySession?: ChatTemporarySweepDeps['canRemoveSession'] }
-+  temporaryStorage?: ChatTemporarySweepHooks
++  temporaryStorage?: temporaryFiles.ChatTemporarySweepHooks
    /** Include unreadable chats; null means the roster cannot be trusted. */
    listHeldSessionIds: () => readonly string[] | null
    /** Null when the store is read-only or unavailable. */
-@@ -78,9 +82,6 @@ export async function forgetHostChatFiles(
+@@ -78,9 +79,6 @@ export async function forgetHostChatFiles(
  const MAX_OPERATIONS_PER_RUN = 200
  const MAX_FAILURES_PER_ENTRY = 32
  const YIELD_EVERY = 32
@@ -17922,7 +18918,7 @@ index 2d673213867..b87907a2e4c 100644
  
  const defaultRemove = (path: string): Promise<void> =>
    rm(path, { recursive: true, force: true, maxRetries: 3 })
-@@ -195,13 +196,19 @@ export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanu
+@@ -195,13 +193,19 @@ export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanu
        return result
      }
      if (deps.temporaryStorage && !isStopped()) {
@@ -17933,7 +18929,7 @@ index 2d673213867..b87907a2e4c 100644
 -        canRemoveSession: deps.temporaryStorage.canRemoveTemporarySession,
 -        logger: deps.logger
 -      }, recentUntil, isStopped, budgetCursor, signal)
-+      const temporary = await sweepChatTemporaryFolders(
++      const temporary = await temporaryFiles.sweepChatTemporaryFolders(
 +        {
 +          ...deps.temporaryStorage,
 +          stateDirectory: deps.stateDirectory,
@@ -17949,7 +18945,7 @@ index 2d673213867..b87907a2e4c 100644
        result.removed += temporary.removed
        result.failed += temporary.failed
      }
-@@ -318,33 +325,8 @@ export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanu
+@@ -318,33 +322,8 @@ export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanu
      return result
    }
  
@@ -25678,10 +26674,10 @@ index b0335445e8b..c9f50d3039b 100644
      await configure()
 diff --git a/src/renderer/src/components/maintenance/update-card/ManualUpdateProgress.tsx b/src/renderer/src/components/maintenance/update-card/ManualUpdateProgress.tsx
 new file mode 100644
-index 00000000000..a5d799616b8
+index 00000000000..e88f0be22f2
 --- /dev/null
 +++ b/src/renderer/src/components/maintenance/update-card/ManualUpdateProgress.tsx
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,65 @@
 +import { Loader2 } from 'lucide-react'
 +import type {
 +  ManualDownloadProgress,
@@ -25705,10 +26701,13 @@ index 00000000000..a5d799616b8
 +}
 +
 +export function ManualUpdateVersion({ version }: { version: string }): React.JSX.Element {
++  const t = useTranslate()
 +  const suffix = version.match(/^.*\.forkpreview\./)?.[0].length ?? version.length
 +  return (
 +    <p className="text-sm text-muted-foreground wrap-anywhere">
-+      Orca v{version.slice(0, suffix)}
++      {t('sessionHistory.settings.serverVersion', 'Orca v{{version}}', {
++        version: version.slice(0, suffix)
++      })}
 +      <wbr />
 +      {version.slice(suffix)}
 +    </p>
@@ -39939,7 +40938,7 @@ index 0dc75e493c3..647f6de03d7 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/ja.json b/src/renderer/src/i18n/locales/ja.json
-index a634eeca55a..dacab5d1f76 100644
+index a634eeca55a..31e5fad8bf7 100644
 --- a/src/renderer/src/i18n/locales/ja.json
 +++ b/src/renderer/src/i18n/locales/ja.json
 @@ -6867,7 +6867,6 @@
@@ -39950,7 +40949,7 @@ index a634eeca55a..dacab5d1f76 100644
            "a58aba506f": "作成された PR",
            "1c96f433e2": "Agent 作業時間",
            "9dbec9e675": "Agent が生成されました",
-@@ -6880,24 +6879,7 @@
+@@ -6880,25 +6879,7 @@
            "trackingSince": "{{value0}} 以降の追跡"
          },
          "UsageOverviewPane": {
@@ -39958,7 +40957,7 @@ index a634eeca55a..dacab5d1f76 100644
 -          "70f36452d4": "キャッシュシェア",
 -          "327603fe8b": "アクティブ日数",
 -          "0eaf937335": "推定コスト",
-           "3887b94ce5": "総トークン数",
+-          "3887b94ce5": "総トークン数",
 -          "2d13e57f72": "OpenCode を有効にする",
 -          "2f1ee2878b": "Codex を有効にする",
 -          "0ea0cae435": "Claude を有効にする",
@@ -39972,10 +40971,12 @@ index a634eeca55a..dacab5d1f76 100644
 -          "noLocalUsageYet": "ローカルの Claude、Codex、OpenCode、Muse の使用状況はまだ見つかりません。次の Agent セッションがトークンログを書き込むと、概要に反映されます。",
 -          "providersEnabledWithData": "{{enabled}} 件が有効 - {{withData}} 件にデータあり",
 -          "sessionCount_other": "{{formatted}} セッション",
-           "sessionCount_one": "{{formatted}} 件のセッション"
+-          "sessionCount_one": "{{formatted}} 件のセッション"
++          "3887b94ce5": "総トークン数"
          },
          "share": {
-@@ -10380,10 +10362,10 @@
+           "card": {
+@@ -10380,10 +10361,10 @@
          "RepositoryIconPicker": {
            "2b7d27b93c": "{{value0}} リポジトリカラーを使用する",
            "useRepoIcon": "{{value0}} リポジトリアイコンを使用する",
@@ -39988,7 +40989,7 @@ index a634eeca55a..dacab5d1f76 100644
            "7da623abcc": "デフォルトで使用 — 所有者がカスタムイメージを設定していない場合でも、GitHub は常にイメージを提供します。",
            "c490787d24": "絵文字",
            "b2d7fd2116": "アイコン",
-@@ -10409,7 +10391,8 @@
+@@ -10409,7 +10390,8 @@
            "cc76342291": "GitHub アバターを使用する",
            "43bf3709dd": "リポジトリアイコン",
            "autoColor": "自動の色（他のプロジェクトと区別できる色）",
@@ -39998,7 +40999,7 @@ index a634eeca55a..dacab5d1f76 100644
          },
          "RepositoryPane": {
            "15a99d9b9f": "相対パスは、このプロジェクトのルートから解決されます。",
-@@ -17230,7 +17213,6 @@
+@@ -17230,7 +17212,6 @@
            "githubAvatar": "GitHub アバター",
            "websiteIcon": "Web サイトのアイコン",
            "fetchIcon": "取得",
@@ -40006,7 +41007,7 @@ index a634eeca55a..dacab5d1f76 100644
            "options": "オプション"
          }
        },
-@@ -24303,7 +24285,6 @@
+@@ -24303,7 +24284,6 @@
            "unreachable": "{{host}} に接続できません。削除するには再接続するか、Orca から削除してください。",
            "mainCheckout": "プロジェクトのメインチェックアウトは削除できません。",
            "uncommittedFiles_other": "未コミットのファイル {{count}} 件",
@@ -40014,7 +41015,7 @@ index a634eeca55a..dacab5d1f76 100644
            "unreachableReconnectOnly": "{{host}} に接続できません。削除するには再接続してください。",
            "uncommittedFiles_one": "未コミットのファイル {{count}} 個"
          },
-@@ -24923,8 +24904,6 @@
+@@ -24923,8 +24903,6 @@
          "title": "ワークスペースのクリーンアップ",
          "description": "使い終わったワークスペースを削除します。削除する前に、Orca は未保存の作業がないか再度確認します。",
          "unsupportedHost": "このホストでは自動クリーンアップのない Orca バージョンが動作しています。これらの設定を使用するには、このホストの Orca を更新してください。",
@@ -40023,7 +41024,7 @@ index a634eeca55a..dacab5d1f76 100644
          "rules": {
            "previewRuleAria": "「{{rule}}」の対象をプレビュー",
            "workspaceCountWithSize_other": "{{count}} 件のワークスペース · {{size}}",
-@@ -24937,23 +24916,19 @@
+@@ -24937,23 +24915,19 @@
            "previewEmpty": "現在、このルールに該当するワークスペースはありません。",
            "dryRunNote": "プレビューのみ。このルールによる削除は、ルールをオンにしてから行われます。",
            "nextRunNote": "次回のクリーンアップで削除されます。",
@@ -40047,7 +41048,7 @@ index a634eeca55a..dacab5d1f76 100644
            "automationRuns": "完了したオートメーションのワークスペースを削除",
            "automationRunsDescription": "オートメーションの実行で作成されたワークスペース（実行の完了後）。",
            "orchestrationWorkers": "解放されたオーケストレーションワーカーのワークスペースを削除",
-@@ -24973,8 +24948,7 @@
+@@ -24973,8 +24947,7 @@
            "title": "保護",
            "keepIgnoredFiles": "Git の無視対象ファイルがあるワークスペースを保持",
            "keepIgnoredFilesDescription": "「完了したボットのワークスペースを削除」ルールには適用されません。.env やローカル設定などのファイルは復元できません。node_modules やビルド出力は対象外です。",
@@ -40057,7 +41058,7 @@ index a634eeca55a..dacab5d1f76 100644
          },
          "keep": {
            "folderWorkspaceSibling": "このワークスペースの別のリポジトリが使用中",
-@@ -25036,7 +25010,6 @@
+@@ -25036,13 +25009,11 @@
          "status": {
            "lastRunFailed": "前回の実行（{{when}}）を完了できませんでした: {{error}}",
            "lastRunNothing": "前回の実行（{{when}}）では何も削除されませんでした。",
@@ -40065,15 +41066,25 @@ index a634eeca55a..dacab5d1f76 100644
            "lastRunRemoved_other": "前回の実行（{{when}}）で {{count}} 個のワークスペースを削除しました。",
            "nextRun": "次回の実行: {{when}}。",
            "justNow": "たった今",
-@@ -25068,7 +25041,6 @@
+           "inUnderAMinute": "1 分以内",
+           "lastRunChats_other": "前回の実行（{{when}}）で、削除されたワークスペースのチャット {{count}} 件を削除しました。",
+-          "lastRunFreed_one": "前回の実行（{{when}}）で 1 件のワークスペースを削除し、{{size}} を解放しました。",
+           "lastRunRemoved_one": "前回の実行（{{when}}）で 1 件のワークスペースを削除しました。",
+           "lastRunChats_one": "前回の実行（{{when}}）で削除済みワークスペースから 1 件のチャットを削除しました。"
+         },
+@@ -25068,10 +25039,8 @@
          "disableIgnoredFiles": {
            "title": "Git の無視対象ファイルの保護をオフにしますか？",
            "description": "これらのクリーンアップのルールを使用するプロジェクトでは、Git の無視対象ファイルがあっても自動クリーンアップが止まらなくなります。.env やローカル設定などのファイルが削除される可能性があり、復元できません。",
 -          "matches_other": "ピン留めしない場合、保護をオフにした数秒後に、さらに {{count}} 個のワークスペースが削除されます。",
            "noMatches": "現在、追加で一致するワークスペースはありません。この設定は、これらのルールを使用するプロジェクトの今後のクリーンアップに影響します。",
-           "turnOff": "保護をオフにする",
-           "matches_one": "ピン留めしないと、保護をオフにして数秒後にさらに {{count}} 件のワークスペースが削除されます。"
-@@ -28399,6 +28371,12 @@
+-          "turnOff": "保護をオフにする",
+-          "matches_one": "ピン留めしないと、保護をオフにして数秒後にさらに {{count}} 件のワークスペースが削除されます。"
++          "turnOff": "保護をオフにする"
+         },
+         "pinAndKeep": {
+           "keptWithFolder": "フォルダーとともに保持",
+@@ -28399,6 +28368,12 @@
          "provisionFailed": "VM が作成されなかったか、作成が中断されました。設定を開いて、破棄または削除してください。"
        },
        "suspendFailed": "VM ワークスペースの一時停止に失敗しました"
@@ -91203,7 +92214,7 @@ index d1adc60dcc4..4a6f34fe543 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/zh-Hant.json b/src/renderer/src/i18n/locales/zh-Hant.json
-index 73ccf38cbfc..0519c0b1f80 100644
+index 73ccf38cbfc..dad460bbf82 100644
 --- a/src/renderer/src/i18n/locales/zh-Hant.json
 +++ b/src/renderer/src/i18n/locales/zh-Hant.json
 @@ -7869,7 +7869,6 @@
@@ -91214,7 +92225,7 @@ index 73ccf38cbfc..0519c0b1f80 100644
            "a58aba506f": "已建立 PR",
            "1c96f433e2": "代理程式工作時間",
            "9dbec9e675": "已啟動代理程式",
-@@ -7882,24 +7881,7 @@
+@@ -7882,25 +7881,7 @@
            "trackingSince": "自 {{value0}} 開始追蹤"
          },
          "UsageOverviewPane": {
@@ -91222,7 +92233,7 @@ index 73ccf38cbfc..0519c0b1f80 100644
 -          "70f36452d4": "快取占比",
 -          "327603fe8b": "活躍天數",
 -          "0eaf937335": "預計成本",
-           "3887b94ce5": "token 總數",
+-          "3887b94ce5": "token 總數",
 -          "2d13e57f72": "啟用 OpenCode",
 -          "2f1ee2878b": "啟用 Codex",
 -          "0ea0cae435": "啟用 Claude",
@@ -91236,10 +92247,12 @@ index 73ccf38cbfc..0519c0b1f80 100644
 -          "noLocalUsageYet": "目前尚未找到本機 Claude、Codex、OpenCode 或 Muse 用量。下一次代理程式工作階段寫入 Token 記錄後，這裡就會顯示資料。",
 -          "providersEnabledWithData": "{{enabled}} 個已啟用 - {{withData}} 個有資料",
 -          "sessionCount_other": "{{formatted}} 個工作階段",
-           "sessionCount_one": "{{formatted}} 個工作階段"
+-          "sessionCount_one": "{{formatted}} 個工作階段"
++          "3887b94ce5": "token 總數"
          },
          "share": {
-@@ -11403,10 +11385,10 @@
+           "card": {
+@@ -11403,10 +11384,10 @@
          "RepositoryIconPicker": {
            "2b7d27b93c": "使用 {{value0}} 存放庫顏色",
            "useRepoIcon": "使用 {{value0}} 存放庫圖示",
@@ -91252,7 +92265,7 @@ index 73ccf38cbfc..0519c0b1f80 100644
            "7da623abcc": "預設使用 — GitHub 始終提供一個，即使所有者尚未設定自訂影像。",
            "c490787d24": "表情符號",
            "b2d7fd2116": "圖示",
-@@ -18232,7 +18214,6 @@
+@@ -18232,7 +18213,6 @@
            "githubAvatar": "GitHub 頭像",
            "websiteIcon": "網站圖示",
            "fetchIcon": "取得",
@@ -91260,7 +92273,7 @@ index 73ccf38cbfc..0519c0b1f80 100644
            "options": "選項"
          }
        },
-@@ -25301,7 +25282,6 @@
+@@ -25301,7 +25281,6 @@
            "unreachable": "無法連線 {{host}}。重新連線後即可刪除，或將其從 Orca 中移除。",
            "mainCheckout": "無法刪除專案的主檢出目錄。",
            "uncommittedFiles_other": "{{count}} 個未提交的檔案",
@@ -91268,7 +92281,7 @@ index 73ccf38cbfc..0519c0b1f80 100644
            "unreachableReconnectOnly": "無法連線至 {{host}}。請重新連線以刪除。",
            "uncommittedFiles_one": "{{count}} 個未提交的檔案"
          },
-@@ -25811,8 +25791,6 @@
+@@ -25811,8 +25790,6 @@
          "title": "工作區清理",
          "description": "移除你已用完的工作區。移除任何內容之前，Orca 會再次檢查是否有未儲存的工作。",
          "unsupportedHost": "此主機執行的 Orca 版本不支援自動清理。請更新該主機上的 Orca 以使用這些設定。",
@@ -91277,7 +92290,7 @@ index 73ccf38cbfc..0519c0b1f80 100644
          "rules": {
            "previewRuleAria": "預覽「{{rule}}」規則",
            "workspaceCountWithSize_other": "{{count}} 個工作區 · {{size}}",
-@@ -25825,23 +25803,19 @@
+@@ -25825,23 +25802,19 @@
            "previewEmpty": "目前沒有工作區符合這項規則。",
            "dryRunNote": "僅供預覽。這項規則只有啟用後才會刪除項目。",
            "nextRunNote": "將在下次清理時移除。",
@@ -91301,7 +92314,7 @@ index 73ccf38cbfc..0519c0b1f80 100644
            "automationRuns": "刪除執行已結束的自動化工作區",
            "automationRunsDescription": "自動化執行所建立的工作區，於該次執行結束後刪除。",
            "orchestrationWorkers": "刪除已釋放的編排工作者工作區",
-@@ -25861,8 +25835,7 @@
+@@ -25861,8 +25834,7 @@
            "title": "保護",
            "keepIgnoredFiles": "有 Git 忽略的檔案時保留工作區",
            "keepIgnoredFilesDescription": "這項保護不適用於「刪除工作已結束的機器人工作區」規則。.env 和本機設定之類的檔案無法復原。node_modules 和建置輸出不算在內。",
@@ -91311,7 +92324,7 @@ index 73ccf38cbfc..0519c0b1f80 100644
          },
          "activity": {
            "loadFailed": "無法載入活動記錄：{{error}}",
-@@ -25969,7 +25942,6 @@
+@@ -25969,13 +25941,11 @@
          "status": {
            "lastRunFailed": "上次執行（{{when}}）未能完成：{{error}}",
            "lastRunNothing": "上次執行（{{when}}）沒有移除任何工作區。",
@@ -91319,15 +92332,25 @@ index 73ccf38cbfc..0519c0b1f80 100644
            "lastRunRemoved_other": "上次執行（{{when}}）移除了 {{count}} 個工作區。",
            "nextRun": "下次執行：{{when}}。",
            "justNow": "剛剛",
-@@ -26001,7 +25973,6 @@
+           "inUnderAMinute": "不到一分鐘後",
+           "lastRunChats_other": "上次執行（{{when}}）從已刪除的工作區中刪除了 {{count}} 個聊天。",
+-          "lastRunFreed_one": "上次執行（{{when}}）移除了 1 個工作區，釋放 {{size}}。",
+           "lastRunRemoved_one": "上次執行（{{when}}）移除了 1 個工作區。",
+           "lastRunChats_one": "上次執行（{{when}}）從已刪除的工作區中刪除了 1 個聊天。"
+         },
+@@ -26001,10 +25971,8 @@
          "disableIgnoredFiles": {
            "title": "不再保護 Git 忽略的檔案？",
            "description": "使用這些清理規則的專案中，Git 忽略的檔案將不再阻止自動清理。.env 和本機設定之類的檔案可能會被刪除，且無法復原。",
 -          "matches_other": "若不固定，關閉保護幾秒後將額外刪除 {{count}} 個工作區。",
            "noMatches": "目前沒有額外符合的工作區。此設定會影響使用這些規則的專案日後的清理。",
-           "turnOff": "關閉保護",
-           "matches_one": "若不固定，關閉保護幾秒後將額外刪除 {{count}} 個工作區。"
-@@ -28406,6 +28377,12 @@
+-          "turnOff": "關閉保護",
+-          "matches_one": "若不固定，關閉保護幾秒後將額外刪除 {{count}} 個工作區。"
++          "turnOff": "關閉保護"
+         },
+         "pinAndKeep": {
+           "keptWithFolder": "隨資料夾保留",
+@@ -28406,6 +28374,12 @@
          "provisionFailed": "虛擬機器未建立，或建立過程中斷。請開啟「設定」將其銷毀或移除。"
        },
        "suspendFailed": "無法暫停虛擬機器工作區"
@@ -91341,7 +92364,7 @@ index 73ccf38cbfc..0519c0b1f80 100644
    },
    "tabHoverCard": {
 diff --git a/src/renderer/src/i18n/locales/zh.json b/src/renderer/src/i18n/locales/zh.json
-index 19194b0f73e..9da5214c4d5 100644
+index 19194b0f73e..59cbd796976 100644
 --- a/src/renderer/src/i18n/locales/zh.json
 +++ b/src/renderer/src/i18n/locales/zh.json
 @@ -6867,7 +6867,6 @@
@@ -91352,7 +92375,7 @@ index 19194b0f73e..9da5214c4d5 100644
            "a58aba506f": "已创建 PR",
            "1c96f433e2": "智能体工作时间",
            "9dbec9e675": "已启动智能体",
-@@ -6880,24 +6879,8 @@
+@@ -6880,25 +6879,7 @@
            "trackingSince": "自 {{value0}} 起跟踪"
          },
          "UsageOverviewPane": {
@@ -91360,11 +92383,11 @@ index 19194b0f73e..9da5214c4d5 100644
 -          "70f36452d4": "缓存共享",
 -          "327603fe8b": "活跃天数",
 -          "0eaf937335": "预计成本",
-           "3887b94ce5": "Token 总数",
+-          "3887b94ce5": "Token 总数",
 -          "2d13e57f72": "启用 OpenCode",
 -          "2f1ee2878b": "启用 Codex",
 -          "0ea0cae435": "启用 Claude",
-           "6c00c46815": "启用提供商以扫描本地智能体日志并构建组合的 Token 账本",
+-          "6c00c46815": "启用提供商以扫描本地智能体日志并构建组合的 Token 账本",
 -          "49405ccc8d": "开始跟踪 Token",
 -          "ca6bc5fded": "刷新",
 -          "e06d1baf5c": "刷新使用概览",
@@ -91374,10 +92397,12 @@ index 19194b0f73e..9da5214c4d5 100644
 -          "noLocalUsageYet": "尚未找到本地 Claude、Codex、OpenCode 或 Muse 使用情况，概览将在下一个智能体会话写入token日志后填充",
 -          "providersEnabledWithData": "{{enabled}} 个已启用 - {{withData}} 个有数据",
 -          "sessionCount_other": "{{formatted}} 个会话",
-           "sessionCount_one": "{{formatted}} 个会话"
+-          "sessionCount_one": "{{formatted}} 个会话"
++          "3887b94ce5": "Token 总数"
          },
          "share": {
-@@ -10341,10 +10324,10 @@
+           "card": {
+@@ -10341,10 +10322,10 @@
          "RepositoryIconPicker": {
            "2b7d27b93c": "使用 {{value0}} 仓库颜色",
            "useRepoIcon": "使用 {{value0}} 仓库图标",
@@ -91390,7 +92415,7 @@ index 19194b0f73e..9da5214c4d5 100644
            "7da623abcc": "默认使用 — GitHub 始终提供一个，即使所有者尚未设置自定义图像",
            "c490787d24": "表情符号",
            "b2d7fd2116": "图标",
-@@ -10368,6 +10351,7 @@
+@@ -10368,6 +10349,7 @@
            "lucideDescription": "使用仓库颜色的{{label}}图标",
            "defaultIcon": "默认",
            "cc76342291": "使用 GitHub 头像",
@@ -91398,7 +92423,7 @@ index 19194b0f73e..9da5214c4d5 100644
            "43bf3709dd": "仓库图标",
            "autoColor": "自动颜色（与其他项目区分开）",
            "lettersDescription": "字母“{{text}}”"
-@@ -17230,7 +17214,6 @@
+@@ -17230,7 +17212,6 @@
            "githubAvatar": "GitHub 头像",
            "websiteIcon": "网站图标",
            "fetchIcon": "获取",
@@ -91406,7 +92431,7 @@ index 19194b0f73e..9da5214c4d5 100644
            "options": "选项"
          }
        },
-@@ -24180,7 +24163,6 @@
+@@ -24180,7 +24161,6 @@
            "unreachable": "无法连接 {{host}}。重新连接后即可删除，或将其从 Orca 中移除",
            "mainCheckout": "无法删除项目的主工作树",
            "uncommittedFiles_other": "{{count}} 个未提交的文件",
@@ -91414,7 +92439,7 @@ index 19194b0f73e..9da5214c4d5 100644
            "unreachableReconnectOnly": "无法连接到 {{host}}。请重新连接后再删除。",
            "uncommittedFiles_one": "{{count}} 个未提交的文件"
          },
-@@ -24839,8 +24821,6 @@
+@@ -24839,8 +24819,6 @@
          "title": "工作区清理",
          "description": "移除你已不再需要的工作区。在移除任何内容之前，Orca 会再次检查是否有未保存的工作",
          "unsupportedHost": "此主机上的 Orca 版本不支持自动清理，请更新该主机上的 Orca 以使用这些设置",
@@ -91423,7 +92448,7 @@ index 19194b0f73e..9da5214c4d5 100644
          "rules": {
            "previewRuleAria": "预览“{{rule}}”规则",
            "workspaceCountWithSize_other": "{{count}} 个工作区 · {{size}}",
-@@ -24853,23 +24833,19 @@
+@@ -24853,23 +24831,19 @@
            "previewEmpty": "目前没有工作区符合此规则。",
            "dryRunNote": "仅供预览。此规则只有启用后才会删除内容。",
            "nextRunNote": "将在下次清理时移除。",
@@ -91447,7 +92472,7 @@ index 19194b0f73e..9da5214c4d5 100644
            "automationRuns": "删除已完成的自动化工作区",
            "automationRunsDescription": "自动化运行创建的工作区，在运行结束后删除",
            "orchestrationWorkers": "删除已释放的编排工作者工作区",
-@@ -24889,8 +24865,7 @@
+@@ -24889,8 +24863,7 @@
            "title": "保护",
            "keepIgnoredFiles": "保留含有被忽略文件的工作区",
            "keepIgnoredFilesDescription": "不适用于“删除已完成的 bot 工作区”规则。.env 和本地配置这类文件无法恢复，node_modules 和构建产物不算在内。",
@@ -91457,7 +92482,7 @@ index 19194b0f73e..9da5214c4d5 100644
          },
          "activity": {
            "loadFailed": "无法加载活动记录：{{error}}",
-@@ -24997,7 +24972,6 @@
+@@ -24997,13 +24970,11 @@
          "status": {
            "lastRunFailed": "上次运行（{{when}}）未能完成：{{error}}",
            "lastRunNothing": "上次运行（{{when}}）没有移除任何工作区",
@@ -91465,15 +92490,25 @@ index 19194b0f73e..9da5214c4d5 100644
            "lastRunRemoved_other": "上次运行（{{when}}）移除了 {{count}} 个工作区",
            "nextRun": "下次运行：{{when}}",
            "justNow": "刚刚",
-@@ -25029,7 +25003,6 @@
+           "inUnderAMinute": "不到一分钟后",
+           "lastRunChats_other": "上次运行（{{when}}）从已删除的工作区中删除了 {{count}} 个聊天",
+-          "lastRunFreed_one": "上次运行（{{when}}）移除了 1 个工作区，释放了 {{size}}。",
+           "lastRunRemoved_one": "上次运行（{{when}}）移除了 1 个工作区。",
+           "lastRunChats_one": "上次运行（{{when}}）从已删除的工作区中删除了 1 个聊天。"
+         },
+@@ -25029,10 +25000,8 @@
          "disableIgnoredFiles": {
            "title": "关闭被忽略文件保护？",
            "description": "对于使用这些清理规则的项目，被忽略的文件将不再阻止自动清理。.env 和本地配置这类文件可能会被删除，且无法恢复",
 -          "matches_other": "如果不固定，关闭保护几秒后将额外删除 {{count}} 个工作区",
            "noMatches": "当前没有额外匹配的工作区，此设置会影响使用这些规则的项目今后的清理",
-           "turnOff": "关闭保护",
-           "matches_one": "取消固定后，关闭保护的几秒内还将删除 {{count}} 个工作区。"
-@@ -28399,6 +28372,12 @@
+-          "turnOff": "关闭保护",
+-          "matches_one": "取消固定后，关闭保护的几秒内还将删除 {{count}} 个工作区。"
++          "turnOff": "关闭保护"
+         },
+         "pinAndKeep": {
+           "keptWithFolder": "随文件夹保留",
+@@ -28399,6 +28368,12 @@
          "provisionFailed": "虚拟机未创建，或创建过程被中断，请打开设置将其销毁或移除"
        },
        "suspendFailed": "挂起虚拟机工作区失败"
@@ -92241,6 +93276,52 @@ index 5d96516c71e..c8212f1c8af 100644
    )
  }
  
+diff --git a/src/renderer/src/store/slices/ui/ui-slice-preference-actions.ts b/src/renderer/src/store/slices/ui/ui-slice-preference-actions.ts
+index 9515ea95460..e4a133a2945 100644
+--- a/src/renderer/src/store/slices/ui/ui-slice-preference-actions.ts
++++ b/src/renderer/src/store/slices/ui/ui-slice-preference-actions.ts
+@@ -1,15 +1,9 @@
+-import {
+-  DEFAULT_STATUS_BAR_USAGE_FORMAT,
+-  normalizeStatusBarUsageFormat
+-} from '../../../../../shared/status-bar/status-bar-usage-format'
++import * as usageFormat from '../../../../../shared/status-bar/status-bar-usage-format'
+ import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
+ import { normalizeUsageMachine } from '../../../../../shared/agent-usage/display/usage-machine'
+ import { workspaceHostScopeForVisibleHosts } from '../../../../../shared/workspace-view/workspace-host-visibility'
+ import { createAgentsViewPreferenceActions } from './ui-slice-agents-view-preference-actions'
+-import {
+-  DEFAULT_AGENT_ACTIVITY_DISPLAY_MODE,
+-  normalizeAgentActivityDisplayMode
+-} from '../../../../../shared/agent-status/presentation/agent-activity-display-mode'
++import * as activityDisplay from '../../../../../shared/agent-status/presentation/agent-activity-display-mode'
+ import { DEFAULT_SHOW_SLEEPING_WORKSPACES } from '../../../../../shared/workspace-view/sleeping-workspace-visibility'
+ import { DEFAULT_STATUS_BAR_ITEMS } from '../../../../../shared/status-bar/status-bar-defaults'
+ import {
+@@ -233,9 +227,9 @@ export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Par
+       set({ showAgentModels: show })
+       window.api.ui.set({ showAgentModels: show }).catch(console.error)
+     },
+-    agentActivityDisplayMode: DEFAULT_AGENT_ACTIVITY_DISPLAY_MODE,
++    agentActivityDisplayMode: activityDisplay.DEFAULT_AGENT_ACTIVITY_DISPLAY_MODE,
+     setAgentActivityDisplayMode: (mode) => {
+-      const normalized = normalizeAgentActivityDisplayMode(mode)
++      const normalized = activityDisplay.normalizeAgentActivityDisplayMode(mode)
+       window.api.ui.set({ agentActivityDisplayMode: normalized }).catch(console.error)
+       set({ agentActivityDisplayMode: normalized })
+     },
+@@ -302,9 +296,9 @@ export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Par
+         usagePercentageDisplayChangeNoticeDismissed: true
+       })
+     },
+-    statusBarUsageFormat: { ...DEFAULT_STATUS_BAR_USAGE_FORMAT },
++    statusBarUsageFormat: { ...usageFormat.DEFAULT_STATUS_BAR_USAGE_FORMAT },
+     setStatusBarUsageFormat: (format) => {
+-      const normalized = normalizeStatusBarUsageFormat(format)
++      const normalized = usageFormat.normalizeStatusBarUsageFormat(format)
+       window.api.ui.set({ statusBarUsageFormat: normalized }).catch(console.error)
+       set({ statusBarUsageFormat: normalized })
+     },
 diff --git a/src/renderer/src/store/slices/ui/ui-slice-update-actions.ts b/src/renderer/src/store/slices/ui/ui-slice-update-actions.ts
 index 27445042cce..6b39b37887b 100644
 --- a/src/renderer/src/store/slices/ui/ui-slice-update-actions.ts
@@ -94844,6 +95925,42 @@ index 00000000000..76e3c4ae654
 +  | 'geminiCliOAuthEnabled'
 +  | 'claudeOAuthUsageEnabled'
 +>
+diff --git a/src/shared/settings/global-settings-types.ts b/src/shared/settings/global-settings-types.ts
+index edc885934fd..c39ae9460c9 100644
+--- a/src/shared/settings/global-settings-types.ts
++++ b/src/shared/settings/global-settings-types.ts
+@@ -19,12 +19,7 @@ import type { AgentChatPermissionMode } from '../agent-launch/permissions/agent-
+ import type { ComputerAwakeMode } from '../app-lifecycle/computer-awake-mode'
+ import type { CommitMessageAiSettings } from '../source-control/ai/generation/commit-message-ai-types'
+ import type { HostSettingOverrides } from '../execution-host/host-setting-overrides'
+-import type {
+-  ClaudeManagedAccount,
+-  ClaudeManagedAccountRuntimeSelection,
+-  CodexManagedAccount,
+-  CodexManagedAccountRuntimeSelection
+-} from '../agent-accounts/managed-account-types'
++import type * as accounts from '../agent-accounts/managed-account-types'
+ import type { NotificationSettings } from '../notifications/notification-settings-types'
+ import type { CtrlTabOrderMode } from '../workspace-layout/tab-groups/tab-types'
+ import type { TerminalQuickCommand } from '../terminal/quick-commands/terminal-quick-command-types'
+@@ -309,13 +304,13 @@ export type GlobalSettings = GlobalSettingsBase & {
+   /** Prompt-cache TTL (ms); only 300000 (5 min standard) or 3600000 (1 hr, extended-TTL plans). */
+   promptCacheTtlMs: number
+   /** Why: durable main-owned pref so Orca can prepare shared ~/.codex before the renderer hydrates. */
+-  codexManagedAccounts: CodexManagedAccount[]
++  codexManagedAccounts: accounts.CodexManagedAccount[]
+   activeCodexManagedAccountId: string | null
+-  activeCodexManagedAccountIdsByRuntime?: CodexManagedAccountRuntimeSelection
++  activeCodexManagedAccountIdsByRuntime?: accounts.CodexManagedAccountRuntimeSelection
+   /** Why: persist only per-account auth (not a CLAUDE_CONFIG_DIR swap) so switching accounts doesn't fork Claude's shared chat/session context. */
+-  claudeManagedAccounts: ClaudeManagedAccount[]
++  claudeManagedAccounts: accounts.ClaudeManagedAccount[]
+   activeClaudeManagedAccountId: string | null
+-  activeClaudeManagedAccountIdsByRuntime?: ClaudeManagedAccountRuntimeSelection
++  activeClaudeManagedAccountIdsByRuntime?: accounts.ClaudeManagedAccountRuntimeSelection
+   /** Dismissed the "System default may hold a copied login" notice in Settings > Accounts. */
+   claudeCopiedSystemDefaultNoticeDismissed?: boolean
+   /** Scope bash/zsh HISTFILE and fish_history by worktree so ArrowUp does not expose other worktrees’ commands; default true. */
 diff --git a/src/shared/settings/host-owned-settings.ts b/src/shared/settings/host-owned-settings.ts
 index 8859e980325..04a8e3fbe0f 100644
 --- a/src/shared/settings/host-owned-settings.ts
