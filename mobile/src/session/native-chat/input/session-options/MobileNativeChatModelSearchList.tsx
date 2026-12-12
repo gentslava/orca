@@ -21,6 +21,7 @@ import { mobileNativeChatSessionOptionSay } from './native-chat-session-option-c
 import {
   browsedSelectItems,
   selectItemRow,
+  selectItemsWithDefault,
   selectListItemKey,
   type SelectListItem
 } from './MobileNativeChatSessionOptionRows'
@@ -45,12 +46,14 @@ export function MobileNativeChatModelSearchList({
   model,
   disabled,
   moreChoices,
-  onSetOption
+  onSetOption,
+  onReset
 }: {
   model: SessionOptionDescriptor
   disabled: boolean
   moreChoices: { shown: boolean; onToggle: () => void }
   onSetOption: (value: SessionOptionValue) => void
+  onReset?: () => void
 }): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
   const colorScheme = useMobileColorScheme()
@@ -83,6 +86,13 @@ export function MobileNativeChatModelSearchList({
     Keyboard.dismiss()
     onSetOption(value)
   }
+  const reset =
+    onReset &&
+    (() => {
+      Keyboard.dismiss()
+      onReset()
+    })
+  const visibleItems = matches ? items : selectItemsWithDefault(model, items, reset)
   const only = matches && items.length === 1 ? items[0] : undefined
   return (
     <>
@@ -99,7 +109,7 @@ export function MobileNativeChatModelSearchList({
         }}
         style={styles.search}
       />
-      {items.length === 0 ? (
+      {visibleItems.length === 0 ? (
         <MobileNoMatchState
           message={t('chat.sessionOptionPickers.noModelsMatch', 'No models match “{{query}}”', {
             query: query.trim()
@@ -108,7 +118,7 @@ export function MobileNativeChatModelSearchList({
         />
       ) : (
         <FlatList
-          data={items}
+          data={visibleItems}
           extraData={`${colorScheme}:${Boolean(matches)}`}
           keyExtractor={selectListItemKey}
           // Rows are built as they scroll in, so a broad search over hundreds of models stays cheap.
@@ -116,7 +126,7 @@ export function MobileNativeChatModelSearchList({
             selectItemRow(
               model,
               item,
-              { disabled, onSetOption: pick, moreChoices, showLegacyTag: Boolean(matches) },
+              { disabled, onSetOption: pick, moreChoices, onReset: reset, showLegacyTag: Boolean(matches) },
               t
             )
           }
