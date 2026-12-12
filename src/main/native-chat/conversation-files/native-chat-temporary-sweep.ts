@@ -4,8 +4,14 @@ import { join } from 'node:path'
 import type { ChatTemporaryGitExpiry } from './native-chat-temporary-expiry'
 import type { StructuredAgentSessionLogger } from '../agent-session-wire/host/structured-agent-session-logger'
 import { sweepChatTemporaryStorage } from './native-chat-temporary-storage'
-import { runTemporaryStorageGit, proveTemporaryGeneratedOutput } from './native-chat-temporary-git-output-proof'
-import { reclaimChatTemporaryBudget, type ChatTemporaryBudgetCursor } from './native-chat-temporary-budget'
+import {
+  runTemporaryStorageGit,
+  proveTemporaryGeneratedOutput
+} from './native-chat-temporary-git-output-proof'
+import {
+  reclaimChatTemporaryBudget,
+  type ChatTemporaryBudgetCursor
+} from './native-chat-temporary-budget'
 import { createTemporaryGeneratedOutputGate } from './native-chat-temporary-process-paths'
 import { nativeChatScratchFolderName } from './native-chat-scratch-folder'
 
@@ -23,6 +29,10 @@ export type ChatTemporarySweepDeps = {
   logger: StructuredAgentSessionLogger
 }
 
+export type ChatTemporarySweepHooks = Pick<
+  ChatTemporarySweepDeps,
+  'temporaryDependencyRoots' | 'protectedTemporaryPaths' | 'temporaryGitExpiry'
+> & { canRemoveTemporarySession?: ChatTemporarySweepDeps['canRemoveSession'] }
 
 export async function sweepChatTemporaryFolders(
   deps: ChatTemporarySweepDeps,
@@ -112,4 +122,3 @@ export async function sweepChatTemporaryFolders(
     failed: aged.failed + reclaimed.failed
   }
 }
-

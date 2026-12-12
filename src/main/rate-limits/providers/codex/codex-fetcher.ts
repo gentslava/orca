@@ -130,7 +130,12 @@ export async function consumeCodexRateLimitResetCredit(options: {
             networkProxySettings: options.networkProxySettings,
             rpcTimeoutMs: REDEEM_RPC_TIMEOUT_MS
           },
-          (ctx) => consumeCodexResetCreditViaRpc({ ...ctx, idempotencyKey: options.idempotencyKey, beforeDispatch: options.beforeDispatch })
+          (ctx) =>
+            consumeCodexResetCreditViaRpc({
+              ...ctx,
+              idempotencyKey: options.idempotencyKey,
+              beforeDispatch: options.beforeDispatch
+            })
         )
       }
     )

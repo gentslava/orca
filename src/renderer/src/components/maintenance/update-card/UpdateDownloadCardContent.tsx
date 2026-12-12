@@ -1,5 +1,9 @@
 import { Minus } from 'lucide-react'
-import type { ChangelogData } from '../../../../../shared/updater/update-status-types'
+import { ManualUpdateProgress, ManualUpdateVersion } from './ManualUpdateProgress'
+import type {
+  ChangelogData,
+  ManualDownloadProgress
+} from '../../../../../shared/updater/update-status-types'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
 import { UPDATER_FAILURE_COPY } from '../../../../../shared/updater/updater-failure-copy'
 import { Button } from '../../ui/button'
@@ -14,6 +18,7 @@ function isAnimatedGif(url: string | undefined): boolean {
 export function UpdateDownloadingContent({
   version,
   percent,
+  manualProgress,
   changelog,
   prefersReducedMotion,
   mediaFailed,
@@ -25,6 +30,7 @@ export function UpdateDownloadingContent({
 }: {
   version: string
   percent: number
+  manualProgress?: ManualDownloadProgress
   changelog: ChangelogData | null
   prefersReducedMotion: boolean
   mediaFailed: boolean
@@ -79,13 +85,17 @@ export function UpdateDownloadingContent({
           />
         </div>
       )}
-      <p className="text-sm text-muted-foreground">
-        {release
-          ? release.description
-          : t('auto.components.UpdateCard.93794ea932', 'Orca v{{value0}} is downloading.', {
-              value0: version
-            })}
-      </p>
+      {manualProgress ? (
+        <ManualUpdateVersion version={version} />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {release
+            ? release.description
+            : t('auto.components.UpdateCard.93794ea932', 'Orca v{{value0}} is downloading.', {
+                value0: version
+              })}
+        </p>
+      )}
       {showReleaseNotes && releaseNotesUrl && (
         <button
           type="button"
@@ -97,14 +107,18 @@ export function UpdateDownloadingContent({
             : t('auto.components.UpdateCard.44324ef542', 'Release notes')}
         </button>
       )}
-      <div className="flex flex-col gap-2 mt-1">
-        <Progress value={percent} className="h-1.5" />
-        <p className="text-xs text-muted-foreground">
-          {t('auto.components.UpdateCard.downloadingPercent', 'Downloading... {{percent}}%', {
-            percent
-          })}
-        </p>
-      </div>
+      {manualProgress ? (
+        <ManualUpdateProgress progress={manualProgress} percent={percent} />
+      ) : (
+        <div className="flex flex-col gap-2 mt-1">
+          <Progress value={percent} className="h-1.5" />
+          <p className="text-xs text-muted-foreground">
+            {t('auto.components.UpdateCard.downloadingPercent', 'Downloading... {{percent}}%', {
+              percent
+            })}
+          </p>
+        </div>
+      )}
     </div>
   )
 }

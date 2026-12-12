@@ -1,3 +1,4 @@
+import { createProviderAccountsSnapshotReader } from './provider-accounts-snapshot-read'
 import type {
   ClaudeRateLimitAccountsState,
   CodexRateLimitAccountsState,
@@ -13,6 +14,7 @@ import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rp
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import { openProviderAccountsStream } from './provider-accounts-subscription-stream'
+export { getProviderAccountsOwnerKey } from './provider-accounts-subscription-stream'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { translate } from '@/i18n/i18n'
 
@@ -34,12 +36,6 @@ type ProviderAccountsSubscriptionMessage = {
 const REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS = 15_000
 // Selection applies before slow usage refreshes; allow time so broken auth does not report an already-applied switch as failed.
 export const REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS = 30_000
-const pendingProviderAccountsSnapshots = new Map<string, Promise<ProviderAccountsSnapshot>>()
-
-export function getProviderAccountsOwnerKey(target: RuntimeClientTarget): string {
-  // Prefix target kinds because user-chosen remote IDs such as local can collide with desktop pending reads.
-  return target.kind === 'local' ? 'local' : `environment:${target.environmentId}`
-}
 
 export type ProviderAccountsWatcher = {
   close: () => void
@@ -208,37 +204,8 @@ export function watchProviderAccounts(
 }
 
 // One-shot account snapshot for status-bar switcher menus.
-export function fetchProviderAccountsSnapshot(
-  target: RuntimeClientTarget
-): Promise<ProviderAccountsSnapshot> {
-  const ownerKey = getProviderAccountsOwnerKey(target)
-  const pending = pendingProviderAccountsSnapshots.get(ownerKey)
-  if (pending) {
-    return pending
-  }
-
-  const request = new Promise<ProviderAccountsSnapshot>((resolve, reject) => {
-    const watcher = watchProviderAccounts(target, {
-      onSnapshot: (snapshot) => {
-        watcher.close()
-        resolve(snapshot)
-      },
-      onError: (error) => {
-        watcher.close()
-        reject(error instanceof Error ? error : new Error(String(error)))
-      }
-    })
-  })
-  pendingProviderAccountsSnapshots.set(ownerKey, request)
-  const clearPending = (): void => {
-    if (pendingProviderAccountsSnapshots.get(ownerKey) === request) {
-      pendingProviderAccountsSnapshots.delete(ownerKey)
-    }
-  }
-  // Share simultaneous switcher reads, never completed results or different owners’ requests.
-  void request.then(clearPending, clearPending)
-  return request
-}
+export const fetchProviderAccountsSnapshot =
+  createProviderAccountsSnapshotReader(watchProviderAccounts)
 
 export async function removeClaudeProviderAccount(
   target: RuntimeClientTarget,

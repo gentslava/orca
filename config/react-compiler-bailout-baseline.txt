@@ -574,3 +574,5 @@
 1 src/renderer/src/store/plugins/appearance/plugin-icon-themes.ts
 5 src/renderer/src/store/retained-views/app-state-view.ts
 2 src/renderer/src/web/pairing/WebConnect.tsx
+2 src/renderer/src/components/native-chat/conversation/slots/use-native-chat-transcript-slots.ts
+12 src/renderer/src/components/native-chat/use-native-chat-transcript-row-keys.ts

@@ -9814,10 +9814,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "Usar cor {{value0}} do repositório",
           "useRepoIcon": "Usar ícone {{value0}} do repositório",
-          "fde066a63b": "Envios de PNG devem ter 256KB ou menos.",
+          "fde066a63b": "PNG, JPEG, SVG, WebP, GIF, BMP, ICO ou AVIF. Até 10 MB e 32 megapixels.",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "Enviar PNG",
+          "381b4844fd": "Enviar imagem",
           "7da623abcc": "Usado por padrão — o GitHub sempre fornece um, mesmo quando o proprietário não definiu uma imagem personalizada.",
           "c490787d24": "Emoji",
           "b2d7fd2116": "Ícone",
@@ -9843,7 +9843,8 @@
           "lucideDescription": "Ícone {{label}} com a cor do repositório",
           "defaultIcon": "Padrão",
           "autoColor": "Cor automática (diferente dos outros projetos)",
-          "lettersDescription": "Letras “{{text}}”"
+          "lettersDescription": "Letras “{{text}}”",
+          "imageTooLarge": "A imagem excede o limite de 10 MB ou 32 megapixels."
         },
         "ComputerUsePane": {
           "1735461723": "Permite que agentes inspecionem e operem apps de desktop locais.",
@@ -19222,30 +19223,10 @@
           }
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "Provedores",
-          "70f36452d4": "Parcela de cache",
-          "327603fe8b": "Dias ativos",
-          "0eaf937335": "Custo est.",
-          "3887b94ce5": "Total de tokens",
-          "2d13e57f72": "Ativar OpenCode",
-          "2f1ee2878b": "Ativar Codex",
-          "0ea0cae435": "Ativar Claude",
-          "6c00c46815": "Ative um provedor para escanear os logs locais de agente e construir o registro combinado de tokens.",
-          "49405ccc8d": "Começar a rastrear tokens",
-          "ca6bc5fded": "Atualizar",
-          "e06d1baf5c": "Atualizar visão geral de uso",
-          "c760c481c5": "Visão Geral de Uso",
-          "55c910f4f1": "- alguns preços de modelo não estão disponíveis",
-          "enableMuse": "Ativar Muse",
-          "noLocalUsageYet": "Nenhum uso local de Claude, Codex, OpenCode ou Muse encontrado ainda. A visão geral será preenchida quando a próxima sessão de agente gravar registros de tokens.",
-          "providersEnabledWithData": "Habilitados: {{enabled}} - com dados: {{withData}}",
-          "sessionCount_one": "{{formatted}} sessão",
-          "sessionCount_other": "{{formatted}} sessões",
-          "sessionCount_many": "{{formatted}} sessões"
+          "3887b94ce5": "Total de tokens"
         },
         "StatsPane": {
           "42d3e0bdf7": "Provedor de análise de uso: {{value0}}",
-          "c79f073d4c": "Análise de Uso",
           "a58aba506f": "PRs criados",
           "1c96f433e2": "Tempo que os agentes trabalharam",
           "9dbec9e675": "Agentes iniciados",
@@ -22402,7 +22383,6 @@
           "githubAvatar": "Avatar do GitHub",
           "websiteIcon": "Ícone do site",
           "fetchIcon": "Buscar",
-          "uploadTooLarge": "Mais de 256 KB",
           "options": "Opções"
         }
       },
@@ -26551,7 +26531,6 @@
           "uncommittedFiles_one": "{{count}} arquivo não confirmado",
           "uncommittedFiles_other": "{{count}} arquivos não confirmados",
           "uncommittedFiles_many": "{{count}} arquivos não confirmados",
-          "couldntCheck": "Não foi possível verificar alterações",
           "unreachableReconnectOnly": "Não é possível alcançar {{host}}. Reconecte para excluir."
         },
         "group": {
@@ -27091,8 +27070,6 @@
         "title": "Limpeza de Espaços de Trabalho",
         "description": "Remova os espaços de trabalho com os quais você já terminou. Antes de remover qualquer coisa, o Orca verifica novamente se há trabalho não salvo.",
         "unsupportedHost": "Este host executa uma versão do Orca sem limpeza automática. Atualize o Orca nele para usar estas configurações.",
-        "previewFailed": "Não foi possível verificar a quais espaços de trabalho esta alteração se aplica.",
-        "pinFailed": "Não foi possível manter {{name}}.",
         "rules": {
           "previewRuleAria": "Prévia da regra “{{rule}}”",
           "workspaceCountWithSize_one": "1 espaço de trabalho · {{size}}",
@@ -27113,23 +27090,19 @@
           "previewEmpty": "No momento, nenhum espaço de trabalho atende a esta regra.",
           "dryRunNote": "Apenas uma simulação. Esta regra só pode excluir itens depois de ativada.",
           "nextRunNote": "A remoção ocorrerá na próxima limpeza.",
-          "branchNote": "As branches com merge são excluídas com o espaço de trabalho. As branches sem merge são mantidas.",
           "recommended": "Recomendado",
           "inactiveDescription": "Sem atividade há {{count}} dias.",
           "advancedDescription": "Espaços de trabalho de automações e de workers de orquestração",
           "inactiveFor": "Inativo há",
           "days": "dias",
           "then": "Depois",
-          "archiveDescription": "Arquivar libera espaço em disco e mantém o espaço de trabalho na barra lateral.",
           "deleteDescription": "Excluir remove o espaço de trabalho e a pasta dele.",
-          "archive": "Arquivar",
           "delete": "Excluir",
           "merged": "Excluir espaços de trabalho com merge",
           "mergedDescription": "O pull request teve merge e tudo o que está no espaço de trabalho faz parte dele.",
           "unchanged": "Excluir espaços de trabalho sem alterações",
           "unchangedDescription": "Nenhum commit além da branch padrão e nenhuma edição.",
           "inactiveCleanUp": "Limpar espaços de trabalho inativos",
-          "inactive": "Excluir espaços de trabalho inativos",
           "automationRuns": "Excluir espaços de trabalho de automações concluídas",
           "automationRunsDescription": "Espaços de trabalho criados por uma execução de automação, depois que a execução termina.",
           "orchestrationWorkers": "Excluir espaços de trabalho de workers de orquestração liberados",
@@ -27146,8 +27119,7 @@
           "title": "Proteção",
           "keepIgnoredFiles": "Manter espaços de trabalho com arquivos ignorados",
           "keepIgnoredFilesDescription": "Esta proteção não se aplica à regra “Excluir espaços de trabalho de bots concluídos”. Arquivos como .env e configurações locais não podem ser recuperados. node_modules e saídas de build não contam.",
-          "alwaysKeptLabel": "Sempre mantidos",
-          "alwaysKeptList": "Espaços de trabalho fixados, agentes ou terminais em execução, alterações não salvas no editor, alterações não commitadas, commits não enviados."
+          "alwaysKeptLabel": "Sempre mantidos"
         },
         "activity": {
           "loadFailed": "Não foi possível carregar a atividade: {{error}}",
@@ -27259,9 +27231,6 @@
         "status": {
           "lastRunFailed": "A última execução {{when}} não pôde ser concluída: {{error}}",
           "lastRunNothing": "A última execução {{when}} não removeu nada.",
-          "lastRunFreed_one": "A última execução {{when}} removeu {{count}} espaço de trabalho e liberou {{size}}.",
-          "lastRunFreed_other": "A última execução {{when}} removeu {{count}} espaços de trabalho e liberou {{size}}.",
-          "lastRunFreed_many": "A última execução {{when}} removeu {{count}} espaços de trabalho e liberou {{size}}.",
           "lastRunRemoved_one": "A última execução {{when}} removeu {{count}} espaço de trabalho.",
           "lastRunRemoved_other": "A última execução {{when}} removeu {{count}} espaços de trabalho.",
           "lastRunRemoved_many": "A última execução {{when}} removeu {{count}} espaços de trabalho.",
@@ -27295,9 +27264,6 @@
         "disableIgnoredFiles": {
           "title": "Desativar a proteção de arquivos ignorados?",
           "description": "Nos projetos que usam estas regras de limpeza, os arquivos ignorados deixarão de impedir a limpeza automática. Arquivos como .env e configurações locais podem ser excluídos e não poderão ser recuperados.",
-          "matches_one": "Sem fixar, {{count}} espaço de trabalho adicional será excluído alguns segundos depois que você desativar a proteção.",
-          "matches_other": "Sem fixar, {{count}} espaços de trabalho adicionais serão excluídos alguns segundos depois que você desativar a proteção.",
-          "matches_many": "Sem fixar, {{count}} espaços de trabalho adicionais serão excluídos alguns segundos depois que você desativar a proteção.",
           "noMatches": "Nenhum espaço de trabalho adicional corresponde agora. Esta configuração afeta limpezas futuras nos projetos que usam estas regras.",
           "turnOff": "Desativar proteção"
         },
@@ -28911,6 +28877,12 @@
         "provisionFailed": "A VM não foi criada ou a criação foi interrompida. Abra as Configurações para destruí-la ou removê-la."
       },
       "suspendFailed": "Falha ao suspender o espaço de trabalho da VM"
+    },
+    "start": {
+      "title": "O que você quer abrir?",
+      "description": "Escolha um agente ou uma ferramenta para este projeto.",
+      "agents": "Agentes",
+      "manageAgents": "Gerenciar agentes"
     }
   },
   "tabHoverCard": {

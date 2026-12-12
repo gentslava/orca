@@ -2,8 +2,10 @@
 
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
-import type { StructuredMailboxPointerHost } from '../structured-pointer/structured-mailbox-pointer-host-contract'
-import type { StructuredPointerTarget } from '../structured-pointer/structured-mailbox-pointer-delivery'
+import type {
+  StructuredMailboxPointerHost,
+  StructuredPointerTarget
+} from '../structured-pointer/structured-mailbox-pointer-host-contract'
 import { structuredMailboxCustody } from '../routing/structured-session-mail-target'
 import { structuredMailWasDeliveredWhole } from './structured-mail-whole'
 import type { JournalMailObservation } from '../../../../native-chat/agent-session-journal/journal-mail-observation'

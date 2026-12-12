@@ -5,9 +5,7 @@ import { Text } from 'react-native'
 import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
 import { MobileNativeChatMarkdown } from './MobileNativeChatMarkdown'
 import { MobileMarkdownRemoteImageGate } from '../../../../components/markdown/blocks/MobileMarkdownRemoteImageGate'
-import {
-  classifyRemoteChatImageUrl
-} from '../../../../../../src/shared/native-chat/media/remote-chat-image-url'
+import { classifyRemoteChatImageUrl } from '../../../../../../src/shared/native-chat/media/remote-chat-image-url'
 import {
   isImageRefBlock,
   isTextBlock,
@@ -17,7 +15,6 @@ import {
 import { isAgentSessionHostStatusPresentation } from '../../../../../../src/shared/agent-session/view/agent-session-host-status-rows'
 import { withoutPendingNativeChatVisualDirectiveTail } from '../../../../../../src/shared/native-chat/visuals/native-chat-visual-directive'
 import { stripNativeChatAttachmentTokens } from '../../../../../../src/shared/native-chat/attachments/native-chat-text-attachment-references'
-import { MobileNativeChatRowOverlaysContext } from '../message-actions/mobile-native-chat-row-overlays'
 import { MobileNativeChatMarkdownRowKeyContext } from '../viewport/mobile-native-chat-disclosure-store'
 import { MobileNativeChatImageAttachment } from '../../visual/MobileNativeChatImageAttachment'
 import { scaledType, stylesSheet, TEXT_SIZE } from '../messages/mobile-native-chat-message-styles'
@@ -160,7 +157,6 @@ export function Prose({
     )
   }
   if (isImageRefBlock(block)) {
-
     return (
       <MobileNativeChatImageAttachment
         block={block}

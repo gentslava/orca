@@ -12,9 +12,9 @@ export function useQueuedMessageSteerShortcuts({
 }: {
   enabled: boolean
   editingMessageId: string | undefined
-  inFlight: ReadonlySet<string>
-  readInFlight: () => ReadonlySet<string>
-  steer: (id: string) => Promise<boolean>
+  inFlight: Pick<ReadonlySet<string>, 'has'>
+  readInFlight: () => Pick<ReadonlySet<string>, 'has'>
+  steer: (id: string) => Promise<void>
   head: QueuedMessageCard | null
   last: QueuedMessageCard | null
 }) {

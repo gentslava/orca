@@ -10,10 +10,7 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-bridge'
 import type { BrowserClientPageAutomationRpc } from '../browser/client-pages/execution/browser-client-page-automation-runtime'
 import { RpcDispatcher } from '../runtime/rpc/dispatcher'
-import {
-  DESKTOP_RPC_CALLER,
-  LOCAL_CLI_RPC_CALLER
-} from '../runtime/rpc/callers/rpc-caller-identity'
+import * as rpcCaller from '../runtime/rpc/callers/rpc-caller-identity'
 import { BrowserExpectedUrlMismatch } from '../../shared/browser/client-hosting/browser-expected-url'
 import { BrowserClientPageCommandError } from '../browser/client-pages/execution/browser-client-page-command-failure'
 import { startCodexHooks } from '../codex/hooks/reconciliation/codex-hook-reconcile'
@@ -25,10 +22,7 @@ import { installFirstWorkRenameHookSubscription } from '../agent-hooks/first-wor
 import { installAgentTurnWorktreeActivity } from '../agent-hooks/runtime/agent-turn-worktree-activity'
 import { firstWorkRenameDeps } from '../agent-hooks/first-work/first-work-rename-runtime'
 import { initializeMainProcessAccountServices } from '../startup/agent-accounts/main-process-account-services'
-import {
-  initializeMainProcessRuntime,
-  configureRuntimeServices
-} from '../startup/runtime-startup/main-process-runtime-service'
+import * as runtimeSetup from '../startup/runtime-startup/main-process-runtime-service'
 import { createRuntimeAutomationService } from '../automations/runtime-automation-service'
 import { createRendererShutdownCheckpointService } from './renderer-shutdown-checkpoint-service'
 import { initializeMainProcessPlugins } from '../startup/plugin-startup/main-process-plugins'
@@ -189,7 +183,7 @@ function startBrowserAutomation(
     const response = await dispatcher.dispatch(
       { id: randomUUID(), authToken: 'local-browser-client-automation', method, params },
       // Why: the cursor, glow and tab badge key off an agent caller; relayed people are not one.
-      { signal, caller: agent ? LOCAL_CLI_RPC_CALLER : DESKTOP_RPC_CALLER }
+      { signal, caller: agent ? rpcCaller.LOCAL_CLI_RPC_CALLER : rpcCaller.DESKTOP_RPC_CALLER }
     )
     if (!response.ok) {
       const mismatch = BrowserExpectedUrlMismatch.safeParse(response.error.data)
@@ -225,7 +219,7 @@ export async function composeDesktopCore(
     isQuitting: native.isQuitting,
     openExternal: native.openExternal
   })
-  const runtime = initializeMainProcessRuntime(core, {
+  const runtime = runtimeSetup.initializeMainProcessRuntime(core, {
     store,
     stats: core.stats!,
     userDataPath: paths.userData,
@@ -255,7 +249,7 @@ export async function composeDesktopCore(
     // A macOS update closes windows long before will-quit.
     isHostQuitting: () => native.isQuitting() || native.isNativeUpdateInstallUnderWay()
   })
-  configureRuntimeServices(core, runtime, {
+  runtimeSetup.configureRuntimeServices(core, runtime, {
     store,
     userDataPath: paths.userData,
     isPackaged: paths.isPackaged

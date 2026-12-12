@@ -1,9 +1,6 @@
 import { normalizeJiraQuickFilterState } from '../../../../../shared/jira/jira-quick-filters'
 import { JiraQuickFilterStateParam } from '../../../../../shared/rpc-contract/jira/jira-quick-filter-params'
-import {
-  RecordProjectOpenParams,
-  SetProjectPinnedParams
-} from '../../../../../shared/rpc-contract/personal-project-order-params'
+import * as projectOrderParams from '../../../../../shared/rpc-contract/personal-project-order-params'
 import { mutatePersonalProjectOrder } from '../../../../../shared/personal-project-order-writes'
 import {
   SetConversationPreferenceParams,
@@ -28,11 +25,7 @@ import { assertTeamAllowsBots, botsBlockedByTeam } from '../../../../bots/bot-te
 import { withoutSendCheckedEffortPicks } from '../../../../native-chat/agent-session-wire/options/send-checked-effort-picks'
 import { isHostOwnPhone } from '../../callers/host-own-phone'
 import { isAgentRpcCaller } from '../../callers/rpc-caller-identity'
-import {
-  NativeChatSessionOptionsMutation,
-  PRBotAuthorOverrideUpdate,
-  SettingsUpdate
-} from '../../../../../shared/rpc-contract/client-ui/client-settings-params'
+import * as clientSettings from '../../../../../shared/rpc-contract/client-ui/client-settings-params'
 import {
   FeatureInteractionIdParam,
   UiUpdate
@@ -61,8 +54,9 @@ function uiForCaller(
 export const CLIENT_UI_METHODS = [
   defineMethod({
     name: 'ui.recordProjectOpen',
+    share: 'not-shared',
     permission: 'workspace',
-    params: RecordProjectOpenParams,
+    params: projectOrderParams.RecordProjectOpenParams,
     handler: (params, context) => {
       const result = mutatePersonalProjectOrder(context.runtime, params)
       return { ...result, ui: uiForCaller(result.ui, context) }
@@ -70,8 +64,9 @@ export const CLIENT_UI_METHODS = [
   }),
   defineMethod({
     name: 'ui.setProjectPinned',
+    share: 'not-shared',
     permission: 'workspace',
-    params: SetProjectPinnedParams,
+    params: projectOrderParams.SetProjectPinnedParams,
     handler: (params, context) => {
       const result = mutatePersonalProjectOrder(context.runtime, params)
       return { ...result, ui: uiForCaller(result.ui, context) }
@@ -79,6 +74,7 @@ export const CLIENT_UI_METHODS = [
   }),
   defineMethod({
     name: 'ui.setConversationPreference',
+    share: 'not-shared',
     permission: 'workspace',
     params: SetConversationPreferenceParams,
     handler: (params, { runtime }) => ({
@@ -158,7 +154,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.update',
     permission: 'settings-write',
     share: 'not-shared',
-    params: SettingsUpdate,
+    params: clientSettings.SettingsUpdate,
     handler: async (params, context) => {
       const { runtime, callerScope, clientKind, caller, plugin } = context
       // A person at a paired desktop app: never the orca CLI (this host's or a pairing's), a phone or a browser.
@@ -230,7 +226,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.updatePRBotAuthorOverride',
     permission: 'settings-write',
     share: 'not-shared',
-    params: PRBotAuthorOverrideUpdate,
+    params: clientSettings.PRBotAuthorOverrideUpdate,
     handler: (params, { runtime }) => ({
       settings: runtime.updateClientPRBotAuthorOverride(params)
     })
@@ -239,7 +235,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.mutateNativeChatSessionOptions',
     permission: 'settings-write',
     share: 'not-shared',
-    params: NativeChatSessionOptionsMutation,
+    params: clientSettings.NativeChatSessionOptionsMutation,
     handler: async (params, { runtime }) => {
       const mutation = withoutSendCheckedEffortPicks(params)
       if (mutation.type === 'apply-picks' && mutation.picks.length === 0) {

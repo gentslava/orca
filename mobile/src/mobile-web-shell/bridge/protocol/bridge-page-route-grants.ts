@@ -20,3 +20,7 @@ export const BridgePageRouteGrantsSchema = z
   .max(BRIDGE_MAX_PAGE_ROUTES)
 
 export type BridgePageRouteGrants = z.infer<typeof BridgePageRouteGrantsSchema>
+
+export function readBridgePageRouteGrants(value: unknown) {
+  return value === undefined ? null : BridgePageRouteGrantsSchema.safeParse(value)
+}

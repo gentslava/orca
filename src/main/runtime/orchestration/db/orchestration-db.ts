@@ -11,11 +11,7 @@ import {
   installRemovedWorkCapture,
   isRemovedWorkCaptureIntact
 } from './reset/removed-orchestration-work-store'
-import {
-  createCoordinatorMailRoutingTrigger,
-  createRunCoordinatorAddressTriggers,
-  rememberCurrentRunCoordinatorHandles
-} from './runs/run-coordinator-mail-routing'
+import * as coordinatorMail from './runs/run-coordinator-mail-routing'
 import { createTables } from './schema/create-tables'
 import { createPeerRunQueueTriggers } from './peer-runs/peer-run-queue-sql'
 import { migrate } from './schema/migrate'
@@ -146,7 +142,7 @@ class OrchestrationDbCore {
         }
       }
     }
-    createRunCoordinatorAddressTriggers(this.db)
+    coordinatorMail.createRunCoordinatorAddressTriggers(this.db)
     createPeerRunQueueTriggers(this.db)
     backfillFederatedStubHomeRuns(this.db)
     // After every open step that creates Runs, before any step that deletes work.
@@ -235,8 +231,8 @@ class OrchestrationDbCore {
     installUnreadWorkerReportDispatchesSchema(this.db)
     installOpenBotRequestsSchema(this.db)
     reconcileSettledWorkerDispatches(this.db)
-    createCoordinatorMailRoutingTrigger.call(this as unknown as OrchestrationDb)
-    rememberCurrentRunCoordinatorHandles.call(this as unknown as OrchestrationDb)
+    coordinatorMail.createCoordinatorMailRoutingTrigger.call(this as unknown as OrchestrationDb)
+    coordinatorMail.rememberCurrentRunCoordinatorHandles.call(this as unknown as OrchestrationDb)
     installOrchestrationCacheRevisions(this.db)
     installWorkerStatusNotice(
       this.db,

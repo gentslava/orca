@@ -1,3 +1,13 @@
+import type {
+  TranscriptSessionEnrichment,
+  TranscriptReadStats,
+  ResumableTranscriptRead
+} from './session-transcript-read-contract'
+export type {
+  TranscriptReadStats,
+  ResumableTranscriptRead
+} from './session-transcript-read-contract'
+const NEWLINE_BYTE = 0x0a
 import {
   throwIfAiVaultScanCancelled,
   waitForAiVaultScan
@@ -30,27 +40,6 @@ import {
   mergeSkippedTranscriptRecords,
   type SkippedTranscriptRecord
 } from './session-transcript-record-budget'
-
-type TranscriptSessionEnrichment = {
-  /** Complete consumer metadata before committing; the returned fold stays unmodified. */
-  indexing?: boolean
-  sessionForConsumers?: (session: AiVaultSession | null) => Promise<AiVaultSession | null>
-}
-
-const NEWLINE_BYTE = 0x0a
-
-export type TranscriptReadStats = {
-  incremental: number
-  fullParses: number
-  // Count excluded transcripts separately from incremental reads; no bytes were consumed.
-  earlyStopped: number
-  bytesRead: number
-}
-
-export type ResumableTranscriptRead = {
-  session: AiVaultSession | null
-  resume: SessionParseResumePoint | null
-}
 
 /** Drop the reader-owned resume point so lagging consumers can receive a full replacement stream. */
 export function requestWholeTranscriptRead(path: string): void {

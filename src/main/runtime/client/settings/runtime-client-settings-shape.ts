@@ -168,6 +168,7 @@ export type RuntimeClientSettingsUpdate = Pick<
 > & {
   workspaceCleanupPolicy?: WorkspaceCleanupRulesInput
   expectedWorkspaceCleanupPolicy?: WorkspaceCleanupRulesInput
+  workspaceCleanupKeepWorktreeIds?: string[]
   hostNotifications?: Partial<HostNotificationSettings>
 } & Partial<HostOwnedSettings>
 
@@ -190,6 +191,7 @@ export function buildRuntimeClientSettingsPatch(
     hostNotifications,
     workspaceCleanupPolicy,
     expectedWorkspaceCleanupPolicy,
+    workspaceCleanupKeepWorktreeIds: _keep,
     ...otherUpdates
   } = updates
   if (

@@ -32,106 +32,110 @@ import { WorkspaceSpaceCompactPanel } from '../workspace-storage/WorkspaceSpaceC
 import { HeavyCommandPanel } from '../../host-workloads/HeavyCommandPanel'
 import { LOCAL_SETTINGS_HOST_SCOPE } from '../../settings/host-scope/settings-host-scope'
 
-export const ResourceUsageStatusSegment = React.memo(
-  function ResourceUsageStatusSegment(): React.JSX.Element {
-    const t = useTranslate()
-    const intlLocale = useIntlLocale()
-    const controller = useResourceUsageStatusController()
-    const popoverRef = useRef<HTMLDivElement>(null)
-    const [endAllConfirmation, setEndAllConfirmation] =
-      useState<ResourcePtyEndAllConfirmation | null>(null)
-    const {
-      open,
-      setOpen,
-      sortOption,
-      setSortOption,
-      collapsedRepos,
-      collapsedWorktrees,
-      appCollapsed,
-      setAppCollapsed,
-      activeWorktreeId,
-      killConfirm,
-      setKillConfirm,
-      killing,
-      setPopoverBodyNode,
-      daemonActions,
-      resourceSnapshot,
-      memoryUnavailable,
-      runtimeHostResources,
-      runtimeHostNotices,
-      spaceScanReady,
-      recordFeatureInteraction,
-      unifiedRepos,
-      teammateRows,
-      orphanCount,
-      triggerSessionCount,
-      memoryMetricCopy,
-      ownerSplit,
-      commitToneClass,
-      commitBadgeLabel,
-      daemonUnreachable,
-      sessionsOnlyError,
-      resourceManagerTooltipLines,
-      resourceManagerAriaLabel,
-      toggleRepo,
-      toggleWorktree,
-      navigateToWorktree,
-      navigateToTab,
-      openChat,
-      takeChatOpenedClose,
-      sharedAgentUsage,
-      deleteWorktree,
-      handleOpenWorkspaceCleanup,
-      handleKillSession,
-      handleKillOrphans,
-      runKillConfirmed,
-      openSpaceResults
-    } = controller
+export function ResourceUsageStatusSegment(): React.JSX.Element {
+  const t = useTranslate()
+  const intlLocale = useIntlLocale()
+  const controller = useResourceUsageStatusController()
+  const popoverRef = useRef<HTMLDivElement>(null)
+  const [endAllConfirmation, setEndAllConfirmation] =
+    useState<ResourcePtyEndAllConfirmation | null>(null)
+  const {
+    open,
+    setOpen,
+    sortOption,
+    setSortOption,
+    collapsedRepos,
+    collapsedWorktrees,
+    appCollapsed,
+    setAppCollapsed,
+    activeWorktreeId,
+    killConfirm,
+    setKillConfirm,
+    killing,
+    setPopoverBodyNode,
+    daemonActions,
+    resourceSnapshot,
+    memoryUnavailable,
+    runtimeHostResources,
+    runtimeHostNotices,
+    spaceScanReady,
+    recordFeatureInteraction,
+    unifiedRepos,
+    teammateRows,
+    orphanCount,
+    triggerSessionCount,
+    memoryMetricCopy,
+    ownerSplit,
+    commitToneClass,
+    commitBadgeLabel,
+    daemonUnreachable,
+    sessionsOnlyError,
+    resourceManagerTooltipLines,
+    resourceManagerAriaLabel,
+    toggleRepo,
+    toggleWorktree,
+    navigateToWorktree,
+    navigateToTab,
+    openChat,
+    takeChatOpenedClose,
+    sharedAgentUsage,
+    deleteWorktree,
+    handleOpenWorkspaceCleanup,
+    handleKillSession,
+    handleKillOrphans,
+    runKillConfirmed,
+    openSpaceResults
+  } = controller
 
-    return (
-      <Popover
-        open={open}
-        onOpenChange={(nextOpen) => {
-          if (nextOpen) {
-            takeChatOpenedClose()
-            recordFeatureInteraction('resource-manager')
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (nextOpen) {
+          takeChatOpenedClose()
+          recordFeatureInteraction('resource-manager')
+        }
+        setOpen(nextOpen)
+      }}
+    >
+      {renderResourceUsageStatusTrigger(
+        {
+          daemonUnreachable,
+          resourceManagerAriaLabel,
+          spaceScanReady,
+          commitToneClass,
+          triggerSessionCount,
+          orphanCount,
+          resourceManagerTooltipLines
+        },
+        t
+      )}
+
+      <PopoverContent
+        ref={popoverRef}
+        side="top"
+        align="end"
+        sideOffset={8}
+        {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
+        className="flex h-[min(40rem,var(--radix-popover-content-available-height))] w-[26rem] max-w-[calc(100vw-2rem)] flex-col"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => {
+          if (takeChatOpenedClose()) {
+            event.preventDefault()
           }
-          setOpen(nextOpen)
+        }}
+        // Why: activating a tab focuses xterm's DOM node; Radix would read that as focus-outside and close. Outside-click and Escape still close.
+        onFocusOutside={(event) => event.preventDefault()}
+        onInteractOutside={(event) => {
+          if (killConfirm || endAllConfirmation) {
+            event.preventDefault()
+          }
         }}
       >
-        {renderResourceUsageStatusTrigger(
-          {
-            daemonUnreachable,
-            resourceManagerAriaLabel,
-            spaceScanReady,
-            commitToneClass,
-            triggerSessionCount,
-            orphanCount,
-            resourceManagerTooltipLines
-          },
-          t
-        )}
-
-        <PopoverContent
-          ref={popoverRef}
-          side="top"
-          align="end"
-          sideOffset={8}
-          {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
-          className="flex h-[min(40rem,var(--radix-popover-content-available-height))] w-[26rem] max-w-[calc(100vw-2rem)] flex-col"
-          onOpenAutoFocus={(event) => event.preventDefault()}
-          onCloseAutoFocus={(event) => {
-            if (takeChatOpenedClose()) {
-              event.preventDefault()
-            }
-          }}
-          // Why: activating a tab focuses xterm's DOM node; Radix would read that as focus-outside and close. Outside-click and Escape still close.
-          onFocusOutside={(event) => event.preventDefault()}
-          onInteractOutside={(event) => {
-            if (killConfirm || endAllConfirmation) {
-              event.preventDefault()
-            }
-          }}
+        <Tabs
+          value={controller.selectedTab}
+          onValueChange={controller.setSelectedTab}
+          className="min-h-0 flex-1"
         >
           {/* Why: one child, so the header row sits flush on the content; the tabs are the header, with no separate title bar. */}
           <div className="flex min-h-0 flex-1 flex-col">
@@ -197,73 +201,50 @@ export const ResourceUsageStatusSegment = React.memo(
                 <div className="min-h-0 max-h-[40%] overflow-y-auto scrollbar-sleek">
                   {renderResourceUsageSummary(
                     {
-                      daemonActions,
-                      stale:
-                        controller.selectedTab === 'resources' &&
-                        !daemonUnreachable &&
-                        sessionsOnlyError,
-                      staleSince:
-                        controller.resourcesObservedAt === null
-                          ? null
-                          : new Date(controller.resourcesObservedAt).toLocaleTimeString(intlLocale),
-                      onRefresh:
-                        controller.selectedTab === 'ptys'
-                          ? () => void controller.localPtyInventory.refreshSessions()
-                          : controller.refreshResources
+                      ownerSplit,
+                      hostTotalMemory: resourceSnapshot?.host.totalMemory,
+                      commitBadgeLabel,
+                      commitToneClass
                     },
                     t
                   )}
                 </div>
-              </div>
-              <TabsContent
-                value="resources"
-                className="flex min-h-0 flex-col data-[state=inactive]:hidden"
-              >
-                {controller.actionError && (
-                  <p role="alert" className="px-3 py-2 text-xs text-destructive">
-                    {controller.actionError}
-                  </p>
-                )}
-                {daemonUnreachable && renderDaemonUnreachableBanner({ daemonActions }, t)}
-                {ownerSplit && (
-                  <div className="min-h-0 max-h-[40%] overflow-y-auto scrollbar-sleek">
-                    {renderResourceUsageSummary(
-                      {
-                        ownerSplit,
-                        hostTotalMemory: resourceSnapshot?.host.totalMemory,
-                        commitBadgeLabel,
-                        commitToneClass
-                      },
-                      t
-                    )}
-                  </div>
-                )}
-                {renderResourceUsagePopoverBody(
+              )}
+              {renderResourceUsagePopoverBody(
+                {
+                  setPopoverBodyNode,
+                  unifiedRepos,
+                  teammateRows,
+                  resourceSnapshot,
+                  memoryUnavailable,
+                  sortOption,
+                  setSortOption,
+                  memoryMetricCopy,
+                  collapsedRepos,
+                  toggleRepo,
+                  collapsedWorktrees,
+                  activeWorktreeId,
+                  toggleWorktree,
+                  navigateToWorktree,
+                  navigateToTab,
+                  openChat,
+                  sharedAgentUsage,
+                  deleteWorktree,
+                  handleKillSession,
+                  appCollapsed,
+                  setAppCollapsed,
+                  daemonUnreachable,
+                  runtimeHostNotices,
+                  runtimeHostResources
+                },
+                t
+              )}
+              <div className="shrink-0 border-t border-border p-1">
+                {renderResourceUsagePopoverFooter(
                   {
-                    setPopoverBodyNode,
-                    unifiedRepos,
-                    teammateRows,
-                    resourceSnapshot,
-                    memoryUnavailable,
-                    sortOption,
-                    setSortOption,
-                    memoryMetricCopy,
-                    collapsedRepos,
-                    toggleRepo,
-                    collapsedWorktrees,
-                    activeWorktreeId,
-                    toggleWorktree,
-                    navigateToWorktree,
-                    navigateToTab,
-                    openChat,
-                    sharedAgentUsage,
-                    deleteWorktree,
-                    handleKillSession,
-                    appCollapsed,
-                    setAppCollapsed,
-                    daemonUnreachable,
-                    runtimeHostNotices,
-                    runtimeHostResources
+                    handleOpenWorkspaceCleanup,
+                    orphanCount,
+                    handleKillOrphans
                   },
                   t
                 )}
@@ -326,77 +307,62 @@ export const ResourceUsageStatusSegment = React.memo(
               ?.focus({ preventScroll: true })
           }}
         >
-          <DialogContent
-            size="confirm"
-            initialFocus="cancel"
-            className="z-[80]"
-            overlayClassName="z-[80]"
-            onCloseAutoFocus={(event) => {
-              event.preventDefault()
-              popoverRef.current
-                ?.querySelector<HTMLElement>('[data-resource-pty-body]')
-                ?.focus({ preventScroll: true })
-            }}
-          >
-            <DialogHeader>
-              <DialogTitle>
-                {t('resourceManager.pty.endAllConfirmTitle', 'End all terminals?')}
-              </DialogTitle>
-              <DialogDescription>
-                {!!endAllConfirmation?.runningCount && (
-                  <>
-                    {t(
-                      'resourceManager.pty.endAllRunningCount',
-                      '{{count}} sessions are running agents or other programs.',
-                      {
-                        count: endAllConfirmation.runningCount,
-                        defaultValue_one:
-                          '{{count}} session is running an agent or another program.'
-                      }
-                    )}{' '}
-                  </>
-                )}
-                {!!endAllConfirmation?.unverifiableCount && (
-                  <>
-                    {t(
-                      'resourceManager.pty.endAllUnverifiableCount',
-                      "Couldn't check for running work in {{count}} terminals.",
-                      {
-                        count: endAllConfirmation.unverifiableCount,
-                        defaultValue_one: "Couldn't check for running work in {{count}} terminal."
-                      }
-                    )}{' '}
-                  </>
-                )}
-                {t(
-                  'resourceManager.pty.endAllConfirmWarning',
-                  'Ending these terminals stops their processes and can lose unsaved work.'
-                )}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <DialogCancel />
-              <Button
-                variant="destructive"
-                size="sm"
-                disabled={
-                  controller.localPtyInventory.sessionsError ||
-                  controller.localPtyInventory.rereading
+          <DialogHeader>
+            <DialogTitle>
+              {t('resourceManager.pty.endAllConfirmTitle', 'End all terminals?')}
+            </DialogTitle>
+            <DialogDescription>
+              {!!endAllConfirmation?.runningCount && (
+                <>
+                  {t(
+                    'resourceManager.pty.endAllRunningCount',
+                    '{{count}} sessions are running agents or other programs.',
+                    {
+                      count: endAllConfirmation.runningCount,
+                      defaultValue_one: '{{count}} session is running an agent or another program.'
+                    }
+                  )}{' '}
+                </>
+              )}
+              {!!endAllConfirmation?.unverifiableCount && (
+                <>
+                  {t(
+                    'resourceManager.pty.endAllUnverifiableCount',
+                    "Couldn't check for running work in {{count}} terminals.",
+                    {
+                      count: endAllConfirmation.unverifiableCount,
+                      defaultValue_one: "Couldn't check for running work in {{count}} terminal."
+                    }
+                  )}{' '}
+                </>
+              )}
+              {t(
+                'resourceManager.pty.endAllConfirmWarning',
+                'Ending these terminals stops their processes and can lose unsaved work.'
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogCancel />
+            <Button
+              variant="destructive"
+              size="sm"
+              disabled={
+                controller.localPtyInventory.sessionsError || controller.localPtyInventory.rereading
+              }
+              onClick={() => {
+                if (endAllConfirmation) {
+                  setEndAllConfirmation(null)
+                  endAllConfirmation.confirm()
                 }
-                onClick={() => {
-                  if (endAllConfirmation) {
-                    setEndAllConfirmation(null)
-                    endAllConfirmation.confirm()
-                  }
-                }}
-              >
-                {t('resourceManager.pty.endAll', 'End all')}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-        <DaemonActionDialog api={daemonActions} />
-      </Popover>
-    )
-  }
-)
+              }}
+            >
+              {t('resourceManager.pty.endAll', 'End all')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <DaemonActionDialog api={daemonActions} />
+    </Popover>
+  )
+}

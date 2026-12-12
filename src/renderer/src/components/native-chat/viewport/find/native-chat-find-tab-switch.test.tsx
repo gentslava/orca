@@ -62,6 +62,7 @@ function mountSurface(queryA: string | null, initialTab = B) {
     const scrollRef = useRef<HTMLDivElement | null>(null)
     const history = useNativeChatOlderHistoryAutoload({
       scrollRef,
+      contentRef: scrollRef,
       historyKey: tab.conversation,
       isVisible: true,
       hasMore: true,

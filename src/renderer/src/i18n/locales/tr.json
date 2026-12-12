@@ -7863,7 +7863,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "Kullanım analizi sağlayıcısı: {{value0}}",
-          "c79f073d4c": "Kullanım Analizleri",
           "a58aba506f": "Oluşturulan PR'lar",
           "1c96f433e2": "Ajanların çalıştığı süre",
           "9dbec9e675": "Başlatılan ajanlar",
@@ -7876,25 +7875,7 @@
           "trackingSince": "{{value0}} tarihinden beri takip ediliyor"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "Sağlayıcılar",
-          "70f36452d4": "Önbellek payı",
-          "327603fe8b": "Etkin gün",
-          "0eaf937335": "Tahmini maliyet",
-          "3887b94ce5": "Toplam token",
-          "2d13e57f72": "OpenCode'u etkinleştir",
-          "2f1ee2878b": "Codex'i etkinleştir",
-          "0ea0cae435": "Claude'u etkinleştir",
-          "6c00c46815": "Yerel ajan günlüklerini taramak ve birleşik token defterini oluşturmak için bir sağlayıcı etkinleştirin.",
-          "49405ccc8d": "Token takibini başlat",
-          "ca6bc5fded": "Yenile",
-          "e06d1baf5c": "Kullanım genel bakışını yenile",
-          "c760c481c5": "Kullanım Genel Bakışı",
-          "55c910f4f1": "- bazı model fiyatları kullanılamıyor",
-          "enableMuse": "Muse'u etkinleştir",
-          "noLocalUsageYet": "Henüz yerel Claude, Codex, OpenCode veya Muse kullanımı bulunamadı. Bir sonraki ajan oturumu token günlüklerini yazdığında genel görünüm doldurulacak.",
-          "providersEnabledWithData": "{{enabled}} etkin - {{withData}} tanesinde veri var",
-          "sessionCount_other": "{{formatted}} oturum",
-          "sessionCount_one": "{{formatted}} oturum"
+          "3887b94ce5": "Toplam token"
         },
         "share": {
           "card": {
@@ -11400,10 +11381,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "{{value0}} reposunun rengini kullan",
           "useRepoIcon": "{{value0}} repo simgesini kullan",
-          "fde066a63b": "PNG yüklemeleri 256KB veya daha küçük olmalıdır.",
+          "fde066a63b": "PNG, JPEG, SVG, WebP, GIF, BMP, ICO veya AVIF. En fazla 10 MB ve 32 megapiksel.",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "PNG Yükle",
+          "381b4844fd": "Görsel yükle",
           "7da623abcc": "Varsayılan olarak kullanılır - sahibi özel bir görsel ayarlamamış olsa bile GitHub her zaman bir tane sağlar.",
           "c490787d24": "Emoji",
           "b2d7fd2116": "Simge",
@@ -18226,7 +18207,6 @@
           "githubAvatar": "GitHub avatarı",
           "websiteIcon": "Web sitesi simgesi",
           "fetchIcon": "Getir",
-          "uploadTooLarge": "256 KB'tan büyük",
           "options": "Seçenekler"
         }
       },
@@ -25296,7 +25276,6 @@
           "mainCheckout": "Projenin ana checkout’u silinemez.",
           "uncommittedFiles_one": "{{count}} commit edilmemiş dosya",
           "uncommittedFiles_other": "{{count}} commit edilmemiş dosya",
-          "couldntCheck": "Değişiklikler kontrol edilemedi",
           "unreachableReconnectOnly": "{{host}} ile bağlantı kurulamıyor. Silmek için yeniden bağlanın."
         },
         "group": {
@@ -25848,8 +25827,6 @@
         "title": "Çalışma Alanı Temizliği",
         "description": "İşinizin bittiği çalışma alanlarını kaldırın. Orca herhangi bir şeyi kaldırmadan önce kaydedilmemiş çalışma olup olmadığını yeniden denetler.",
         "unsupportedHost": "Bu bilgisayardaki Orca sürümü otomatik temizlemeyi desteklemiyor. Bu ayarları kullanmak için o bilgisayarda Orca’yı güncelleyin.",
-        "previewFailed": "Bu değişiklikten hangi çalışma alanlarının etkileneceği denetlenemedi.",
-        "pinFailed": "{{name}} korunamadı.",
         "rules": {
           "previewRuleAria": "{{rule}} kuralını önizle",
           "workspaceCountWithSize_one": "1 çalışma alanı · {{size}}",
@@ -25866,23 +25843,19 @@
           "previewEmpty": "Şu anda hiçbir çalışma alanı bu kuralla eşleşmiyor.",
           "dryRunNote": "Yalnızca önizleme. Bu kural ancak açıldığında silme yapabilir.",
           "nextRunNote": "Bir sonraki temizlikte kaldırılır.",
-          "branchNote": "Merge edilmiş branch'ler çalışma alanlarıyla birlikte silinir. Merge edilmemiş branch'ler korunur.",
           "recommended": "Önerilen",
           "inactiveDescription": "{{count}} gündür etkinlik yok.",
           "advancedDescription": "Otomasyonlara ve orkestrasyon alt ajanlarına ait çalışma alanları",
           "inactiveFor": "Etkin olmadığı süre",
           "days": "gün",
           "then": "Ardından",
-          "archiveDescription": "Arşivleme diskte yer açar; çalışma alanı kenar çubuğunda kalır.",
           "deleteDescription": "Silme işlemi hem çalışma alanını hem de klasörünü kaldırır.",
-          "archive": "Arşivle",
           "delete": "Sil",
           "merged": "Merge edilmiş çalışma alanlarını sil",
           "mergedDescription": "Pull request merge edilmiş ve çalışma alanındaki tüm değişiklikleri içeriyor.",
           "unchanged": "Değişiklik yapılmamış çalışma alanlarını sil",
           "unchangedDescription": "Varsayılan branch'e göre ek commit veya dosya değişikliği yok.",
           "inactiveCleanUp": "Etkin olmayan çalışma alanlarını temizle",
-          "inactive": "Etkin olmayan çalışma alanlarını sil",
           "automationRuns": "Tamamlanmış otomasyonların çalışma alanlarını sil",
           "automationRunsDescription": "Otomasyonun oluşturduğu çalışma alanları, çalıştırma tamamlandıktan sonra silinir.",
           "orchestrationWorkers": "Görevi sona eren orkestrasyon alt ajanlarının çalışma alanlarını sil",
@@ -25898,8 +25871,7 @@
           "title": "Koruma",
           "keepIgnoredFiles": "Yok sayılan dosyalar içeren çalışma alanlarını koru",
           "keepIgnoredFilesDescription": "Bu koruma “Tamamlanmış bot çalışma alanlarını sil” kuralı için geçerli değildir. .env ve yerel yapılandırma gibi dosyalar kurtarılamaz. node_modules ve derleme çıktıları sayılmaz.",
-          "alwaysKeptLabel": "Her zaman korunur",
-          "alwaysKeptList": "Sabitlenmiş çalışma alanları, çalışan ajan veya terminaller, düzenleyicide kaydedilmemiş değişiklikler, commit edilmemiş değişiklikler ve push edilmemiş commit’ler."
+          "alwaysKeptLabel": "Her zaman korunur"
         },
         "activity": {
           "loadFailed": "Etkinlik yüklenemedi: {{error}}",
@@ -26006,8 +25978,6 @@
         "status": {
           "lastRunFailed": "Son temizleme ({{when}}) tamamlanamadı: {{error}}",
           "lastRunNothing": "Son temizlemede ({{when}}) hiçbir şey kaldırılmadı.",
-          "lastRunFreed_one": "Son temizlemede ({{when}}) 1 çalışma alanı kaldırıldı ve diskte {{size}} yer açıldı.",
-          "lastRunFreed_other": "Son temizlemede ({{when}}) {{count}} çalışma alanı kaldırıldı ve diskte {{size}} yer açıldı.",
           "lastRunRemoved_one": "Son temizlemede ({{when}}) 1 çalışma alanı kaldırıldı.",
           "lastRunRemoved_other": "Son temizlemede ({{when}}) {{count}} çalışma alanı kaldırıldı.",
           "nextRun": "Sonraki temizleme: {{when}}.",
@@ -26038,8 +26008,6 @@
         "disableIgnoredFiles": {
           "title": "Yok sayılan dosyaların korunması kapatılsın mı?",
           "description": "Bu kuralları kullanan projelerde, yok sayılan dosyaların bulunması artık otomatik temizlemeyi engellemeyecek. .env ve yerel yapılandırma dosyaları gibi dosyalar silinebilir. Silinen dosyalar kurtarılamaz.",
-          "matches_one": "Sabitlenmezse {{count}} çalışma alanı daha, korumayı kapattıktan birkaç saniye sonra silinecek.",
-          "matches_other": "Sabitlenmezse {{count}} çalışma alanı daha, korumayı kapattıktan birkaç saniye sonra silinecek.",
           "noMatches": "Şu anda eşleşen başka çalışma alanı yok. Bu ayar, bu kuralları kullanan projelerde bundan sonraki temizlemeleri etkiler.",
           "turnOff": "Korumayı kapat"
         },
@@ -28399,6 +28367,12 @@
         "provisionFailed": "Sanal makine oluşturulamadı veya oluşturma işlemi yarıda kesildi. Makineyi yok etmek veya kaydını kaldırmak için Ayarlar’ı açın."
       },
       "suspendFailed": "Sanal makinedeki çalışma alanı askıya alınamadı"
+    },
+    "start": {
+      "title": "Ne açmak istersiniz?",
+      "description": "Bu proje için bir aracı veya araç seçin.",
+      "agents": "Aracılar",
+      "manageAgents": "Aracıları yönet"
     }
   },
   "tabHoverCard": {

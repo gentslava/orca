@@ -4,11 +4,8 @@ import {
   CommandEmpty,
   CommandGroup,
   CommandInput,
-  CommandList,
-  CommandItem
+  CommandList
 } from '@/components/ui/command'
-import { Check } from 'lucide-react'
-import { NativeChatSessionOptionChoiceBody } from './NativeChatSessionOptionChoiceBody'
 import { useTranslate } from '@/i18n/use-translate'
 import type {
   SessionOptionsCliUpdate,
@@ -41,7 +38,12 @@ type NativeChatModelComboboxProps = {
   /** Called for a model other than the current one; the list stays as it is. */
   onSelect: (value: string) => void
   /** Offered where the host can return the chat to the agent's own model. */
-  defaultChoice?: { selected: boolean; modelLabel: string | undefined; onSelect: () => void }
+  defaultChoice?: {
+    selected: boolean
+    modelLabel: string | undefined
+    model?: SessionOptionSelectChoice
+    onSelect: () => void
+  }
   /** The chat host's own CLI, too old for models on Orca's list. */
   cliUpdate?: SessionOptionsCliUpdate
   /** Override search placeholder, e.g. "Search Claude models…" inside the many-harness switcher. */
@@ -94,9 +96,16 @@ export function NativeChatModelCombobox({
     expanded: legacyExpanded
   })
   const defaultLabel = t('components.native-chat.composer.defaultModel', 'Default')
-  const defaultDescription =
-    defaultChoice?.modelLabel ??
-    t('components.native-chat.composer.defaultModelDescription', "Use the agent's configured model")
+  const defaultModel = defaultChoice?.model
+  const defaultDescription = defaultModel
+    ? [nativeChatSessionChoiceLabel(defaultModel, say), defaultModel.description]
+        .filter(Boolean)
+        .join(' · ')
+    : (defaultChoice?.modelLabel ??
+      t(
+        'components.native-chat.composer.defaultModelDescription',
+        "Use the agent's configured model"
+      ))
   // A model the CLI already lists is pickable, whatever the list says it needs.
   const needsUpdate = cliUpdate
     ? cliUpdate.models.filter((model) => !choices.some((choice) => choice.value === model.id))
@@ -125,10 +134,11 @@ export function NativeChatModelCombobox({
       />
     )
   }
-  const start = defaultChoice?.selected ? DEFAULT_MODEL_ROW :
-    currentValue !== undefined &&
-    (sections.rows.some((choice) => choice.value === currentValue) ||
-      sections.legacy?.rows.some((choice) => choice.value === currentValue))
+  const start = defaultChoice?.selected
+    ? DEFAULT_MODEL_ROW
+    : currentValue !== undefined &&
+        (sections.rows.some((choice) => choice.value === currentValue) ||
+          sections.legacy?.rows.some((choice) => choice.value === currentValue))
       ? currentValue
       : undefined
   const highlight = useSetupModelHighlight(list, start, searching ? query : '', choices.length)
@@ -170,24 +180,20 @@ export function NativeChatModelCombobox({
           </CommandEmpty>
           <NativeChatSessionOptionWriteGroup busy={busy}>
             <CommandGroup>
-            {defaultChoice ? (
-              <CommandItem
-                value={DEFAULT_MODEL_ROW}
-                keywords={[defaultLabel, defaultDescription]}
-                selection="palette"
-                disabled={readOnly}
-                aria-current={defaultChoice.selected || undefined}
-                onSelect={() => {
-                  if (!defaultChoice.selected) {
-                    defaultChoice.onSelect()
-                  }
-                }}
-              >
-                <NativeChatSessionOptionChoiceBody label={defaultLabel} description={defaultDescription} />
-                <span className="ml-auto flex size-3.5 shrink-0 items-center justify-center">
-                  {defaultChoice.selected ? (
-                    <Check className="size-3.5 text-muted-foreground" />
-                  ) : null}
+              {defaultChoice ? (
+                <AgentPickerModelRow
+                  value={DEFAULT_MODEL_ROW}
+                  label={defaultLabel}
+                  detail={defaultDescription}
+                  current={defaultChoice.selected}
+                  disabled={readOnly}
+                  onSelect={() => {
+                    if (!defaultChoice.selected) {
+                      defaultChoice.onSelect()
+                    }
+                  }}
+                />
+              ) : null}
               {/* One keyed array, so a row moving between sections keeps its highlight. */}
               {[
                 ...(cliUpdate

@@ -16,11 +16,13 @@ import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 export function MobileMarkdownRemoteImageGate({
   remote,
   alt,
-  renderLoaded
+  renderLoaded,
+  failed = false
 }: {
   remote: RemoteChatImageUrl
   alt?: string
   renderLoaded: () => ReactNode
+  failed?: boolean
 }): React.JSX.Element {
   const colors = useMobileColors()
   const styles = useThemedStyles(gateStylesSheet)
@@ -41,18 +43,15 @@ export function MobileMarkdownRemoteImageGate({
     }
   }, [])
 
-  if (
-    remote.kind === 'https' &&
-    (loadedUrl === remote.url || isApprovedRemoteChatImageUrl(remote.url))
-  ) {
+  const canLoad = remote.kind === 'https' && !failed
+  if (canLoad && (loadedUrl === remote.url || isApprovedRemoteChatImageUrl(remote.url))) {
     return <>{renderLoaded()}</>
   }
 
   const trimmedAlt = alt?.trim() ?? ''
-  const actionLabel =
-    remote.kind === 'https'
-      ? t('markdown.remoteImage.load', 'Load image')
-      : t('markdown.remoteImage.openInBrowser', 'Open in browser')
+  const actionLabel = canLoad
+    ? t('markdown.remoteImage.load', 'Load image')
+    : t('markdown.remoteImage.openInBrowser', 'Open in browser')
   const copyLabel = copied
     ? t('markdown.remoteImage.copied', 'Copied URL')
     : t('markdown.remoteImage.copyUrl', 'Copy image URL')
@@ -79,11 +78,11 @@ export function MobileMarkdownRemoteImageGate({
   return (
     <View style={styles.chip}>
       <Pressable
-        accessibilityRole={remote.kind === 'https' ? 'button' : 'link'}
+        accessibilityRole={canLoad ? 'button' : 'link'}
         accessibilityLabel={accessibilityLabel}
         style={({ pressed }) => [styles.primary, pressed && pressedStyle]}
         onPress={() => {
-          if (remote.kind === 'https') {
+          if (canLoad) {
             approveRemoteChatImageUrl(remote.url)
             setLoadedUrl(remote.url)
           } else {
@@ -103,9 +102,7 @@ export function MobileMarkdownRemoteImageGate({
           </Text>
         </View>
         <View style={styles.action}>
-          {remote.kind === 'http' ? (
-            <ExternalLink size={12} color={colors.textPrimary} strokeWidth={2} />
-          ) : null}
+          {!canLoad ? <ExternalLink size={12} color={colors.textPrimary} strokeWidth={2} /> : null}
           <Text style={styles.actionText}>{actionLabel}</Text>
         </View>
       </Pressable>

@@ -1,3 +1,4 @@
+import type { AgentSessionTurnRetryActivity } from '../../../../../../shared/agent-session/agent-session-wire'
 import type { NativeChatTurnFoldHistory } from '../../../../../../shared/native-chat/transcript/folding/native-chat-turn-fold'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import type { NativeChatTurnStatus } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
@@ -54,4 +55,14 @@ export type NativeChatTranscriptSlotsInput = {
   inSubagentSheet?: boolean
   foldedRequestMail?: ReadonlySet<string>
   timedRows?: readonly { key: string; at: number }[]
+}
+
+export type NativeChatTranscriptLine = {
+  tailRow: 'awaiting-input' | 'activity' | null
+  thinking: boolean
+  stopping?: boolean
+  activityText?: string | null
+  retry?: AgentSessionTurnRetryActivity | null
+  waitingFor?: string | null
+  delivering?: boolean
 }
