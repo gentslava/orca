@@ -1,4 +1,4 @@
-import type { AgentJournalMcpApp } from '../../native-chat/mcp-apps/native-chat-mcp-app'
+import type { ApprovalAutoReview } from '../requests/prompts/approval-auto-review'
 import type { AgentJournalBotMessageFields } from './agent-journal-bot-message-fields'
 import type { AgentJournalTypedBy } from './agent-journal-typed-by'
 import type { AgentJournalStatusItemFields } from './agent-journal-status-item-fields'
@@ -230,6 +230,7 @@ export type AgentJournalApprovalItem = {
   toolName?: string
   description?: string
   decisionReason?: string
+  automaticReview?: ApprovalAutoReview
   blockedPath?: string
   matchedAskRule?: AgentJournalApprovalMatchedAskRule
   subject?: AgentJournalApprovalSubject
