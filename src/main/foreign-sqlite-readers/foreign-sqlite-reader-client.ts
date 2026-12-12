@@ -1,3 +1,7 @@
+import {
+  parseCodexRolloutPathResult,
+  type CodexRolloutPathResult
+} from './codex-rollout-path-result'
 import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'
 import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
 import {
@@ -56,6 +60,7 @@ import {
 // Foreign SQLite opens can block on WAL rebuilds; isolate each reader so slow databases cannot stall main or peers.
 
 const READ_TIMEOUT_MS: Record<ForeignSqliteReaderKind, number> = {
+  codexRolloutPath: 2_000,
   // Allow margin beyond observed 4–6s WAL-index rebuilds.
   cursorProfile: 10_000,
   openCodeBinderSessions: 60_000,
@@ -74,6 +79,7 @@ const READ_TIMEOUT_MS: Record<ForeignSqliteReaderKind, number> = {
 }
 // Keep workers alive across nearby reads without pinning an idle isolate permanently.
 const DEFAULT_IDLE_TEARDOWN_MS: Record<ForeignSqliteReaderKind, number> = {
+  codexRolloutPath: 30_000,
   cursorProfile: 30_000,
   // Unchanged binder polls skip the worker via file stats, so 30s covers active bursts.
   openCodeBinderSessions: 30_000,
@@ -87,6 +93,7 @@ const DEFAULT_IDLE_TEARDOWN_MS: Record<ForeignSqliteReaderKind, number> = {
   browserSiteCookieSource: 30_000
 }
 export class ForeignSqliteReaderClient {
+  private readonly codexRolloutPath: ForeignSqliteReaderLane<CodexRolloutPathResult>
   private readonly cursorProfile: ForeignSqliteReaderLane<CursorDesktopProfileReadResult>
   private readonly openCodeBinderSessions: ForeignSqliteReaderLane<BinderSessionRow[]>
   private readonly openCodePromptFailure: ForeignSqliteReaderLane<OpenCodePromptFailureResult>
@@ -114,6 +121,12 @@ export class ForeignSqliteReaderClient {
       timeoutMs: options.timeoutMs ?? READ_TIMEOUT_MS[kind],
       idleTeardownMs: options.idleTeardownMs?.[kind] ?? DEFAULT_IDLE_TEARDOWN_MS[kind]
     })
+    this.codexRolloutPath = new ForeignSqliteReaderLane(
+      'codexRolloutPath',
+      parseCodexRolloutPathResult,
+      () => ({ path: null }),
+      settings('codexRolloutPath')
+    )
     this.cursorProfile = new ForeignSqliteReaderLane(
       'cursorProfile',
       parseCursorProfileReadResult,
@@ -183,6 +196,20 @@ export class ForeignSqliteReaderClient {
     )
   }
 
+  async readCodexRolloutPath(codexHome: string, threadId: string): Promise<string | null> {
+    const sqliteHomeEnv = parseWslUncPath(codexHome)
+      ? null
+      : (process.env.CODEX_SQLITE_HOME ?? null)
+    const result = await this.codexRolloutPath.readWithStatus(
+      JSON.stringify([codexHome, threadId, sqliteHomeEnv]),
+      (id) => ({ id, kind: 'codexRolloutPath', codexHome, threadId, sqliteHomeEnv })
+    )
+    if (!result.ok) {
+      throw new Error('Codex rollout index is unavailable')
+    }
+    return result.value.path
+  }
+
   readCursorProfile(dbPath: string): Promise<CursorDesktopProfileReadResult> {
     return this.cursorProfile.read(dbPath, (id) => ({
       id,
@@ -214,6 +241,7 @@ export class ForeignSqliteReaderClient {
   }
 
   dispose(): void {
+    this.codexRolloutPath.dispose()
     this.cursorProfile.dispose()
     this.openCodeBinderSessions.dispose()
     this.openCodePromptFailure.dispose()
