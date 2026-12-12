@@ -33,20 +33,25 @@ async function hasConfiguredProxyCredentials(
 async function fetchFromSession(
   proxySession: Session,
   url: string,
-  init: RequestInit | undefined
+  init: RequestInit | undefined,
+  beforeDispatch?: () => void
 ): Promise<Response> {
-  if (
-    isHttpUrl(url) &&
-    (await hasConfiguredProxyCredentials(proxySession, init?.signal ?? undefined))
-  ) {
-    return fetchWithProxyLogin(new Request(url, init), proxySession, init?.credentials)
+  const useProxyLogin =
+    isHttpUrl(url) && (await hasConfiguredProxyCredentials(proxySession, init?.signal ?? undefined))
+  beforeDispatch?.()
+  if (useProxyLogin) {
+    return fetchWithProxyLogin(new Request(url, init), proxySession)
   }
   return proxySession.fetch(url, init)
 }
 
-async function fetchFromDefaultSession(url: string, init?: RequestInit): Promise<Response> {
-  // Not ready falls through (default-session guard cancels it); omit cookies so main fetch stays stateless like headless Node.
-  return fetchFromSession(session.defaultSession, url, { ...init, credentials: 'omit' })
+async function fetchFromDefaultSession(
+  url: string,
+  init?: RequestInit,
+  beforeDispatch?: () => void
+): Promise<Response> {
+  // Not ready falls through too: the default-session request guard cancels it.
+  return fetchFromSession(session.defaultSession, url, init, beforeDispatch)
 }
 
 /** One in-memory partition per proxy so concurrent requests through different proxies never share a session. */

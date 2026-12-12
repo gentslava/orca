@@ -50,6 +50,7 @@ export function AccountCard({
   tooltip,
   usage,
   actions,
+  footer,
   onSelect,
   selectDisabled = false
 }: {
@@ -68,6 +69,7 @@ export function AccountCard({
   tooltip?: string
   usage?: React.ReactNode
   actions?: React.ReactNode
+  footer?: React.ReactNode
   onSelect?: () => void
   selectDisabled?: boolean
 }): React.JSX.Element {
@@ -193,6 +195,7 @@ export function AccountCard({
       ) : (
         content
       )}
+      {footer ? <div className="relative mt-2 border-t border-border pt-2">{footer}</div> : null}
     </div>
   )
 }
