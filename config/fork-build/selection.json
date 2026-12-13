@@ -415,10 +415,6 @@
       "reason": "Use the displayed reasoning and service tier for explicit Codex model selections on first send."
     },
     {
-      "number": 66420,
-      "reason": "Complete Russian translations for bot schedules, connector errors and agent version messages."
-    },
-    {
       "number": 66435,
       "reason": "Show only reported mobile quota windows when usage data is available."
     }
@@ -428,7 +424,8 @@
     "36572": "Retired: shipped iOS and Android shells install their native channel per document; the injected live-document replacement is not a supported production lifecycle.",
     "36980": "Retired: Mobile Home redesigned and bottom quick-actions bar removed in upstream PR 38206; original layout request obsolete per owner decision.",
     "40831": "Obsolete test-only seed-read repair: upstream 41350 at e902c9a65b69 retired the entire legacy-leaf E2E after failing pristine-main/branch controls; no replacement coverage or resolution of separate tab-restoration issues40841/40842 is claimed. PR closed, source branch retained.",
-    "40980": "Upstream 48304, 48305 and 49165 discover the actual account-scoped agy session models, refresh the catalog on sign-in and avoid background listing. That replaces the older agy models probe."
+    "40980": "Upstream 48304, 48305 and 49165 discover the actual account-scoped agy session models, refresh the catalog on sign-in and avoid background listing. That replaces the older agy models probe.",
+    "66420": "Superseded by upstream 66454, including iMessage keys beyond this baseline. Keep translations for existing English keys in the fork localization layer until upstream lands."
   },
   "replacements": {
     "33360": 45985,
@@ -838,11 +835,6 @@
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec13-reviewed-pr-65460",
       "integrationBase": "e7e21036dcbf64674737e660608fea5eea1c4e4d"
-    },
-    "66420": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec13-reviewed-pr-66420",
-      "integrationBase": "8fbdd0db831f64dcd04a49312cd523d04121b4af"
     },
     "66435": {
       "repository": "gentslava/orca",
