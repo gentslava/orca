@@ -26,7 +26,7 @@ function drawn(state: EditorState): string[] {
 
 describe('composer Markdown styling state', () => {
   it('redraws only what an edit touched, ending exactly where a full redraw would', () => {
-    const editor = new Editor({ extensions: nativeChatPromptExtensions() })
+    const editor = new Editor({ extensions: nativeChatPromptExtensions(true) })
     configureComposerMarkdown(editor, { enabled: true, onPickLanguage: null })
     const start =
       '# Plan\nFix **this** and _that_.\n\n- [ ] one\n- two\n\n```\ncode **not bold**\n```\n~~~\n~~~\n~~~\n\n> quote\n---\ntail `x`'

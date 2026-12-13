@@ -243,6 +243,11 @@ export function runMainCompileCacheGenerationPreflight(
   } catch {
     // Headless or non-macOS environments have no dock.
   }
+  if ((options.platform ?? process.platform) === 'win32') {
+    // The windowless build must stay alive until the portable cache has been flushed.
+    app.on('window-all-closed', () => {})
+    console.info('[compile-cache] waiting for Windows application readiness')
+  }
   const exit = options.exit ?? ((code: number) => app.exit(code))
   const timeoutMs = options.timeoutMs ?? MAIN_COMPILE_CACHE_GENERATE_TIMEOUT_MS
   let settled = false
@@ -262,6 +267,9 @@ export function runMainCompileCacheGenerationPreflight(
   const generate = options.generate ?? ((dir) => generateMainCompileCache({ mainDir: dir }))
   void whenReady()
     .then(async () => {
+      if (process.platform === 'win32') {
+        console.info('[compile-cache] warming Windows main chunks')
+      }
       await generate(mainDir)
       finish(0)
     })
