@@ -16,6 +16,9 @@ it('admits a custom Gemini root only for a running distro and preserves Linux pa
     '/home/alice/.gemini',
     '/home/alice/Custom Gemini'
   ])
+  const extended = '//?/UNC/wsl.localhost/Ubuntu/home/alice/Custom Gemini'
+  expect(wslGeminiHomes(homes, extended)).toEqual(roots)
+  expect(wslGeminiHomes([], extended)).toEqual([])
   expect(wslGeminiHomes(homes, '//wsl$/Debian/elsewhere')).toEqual([
     '\\\\wsl.localhost\\Ubuntu\\home\\alice\\.gemini'
   ])

@@ -12,6 +12,25 @@ function binary(value: unknown): Uint8Array {
   return value
 }
 
+type Details = Pick<MeasuredCall, 'timestamp' | 'model'>
+
+function unanimous(values: (string | null)[]) {
+  const present = new Set(values.filter((value) => value !== null))
+  return present.size === 1 ? present.values().next().value! : null
+}
+
+// Metadata-only rows can date or identify a linked meter, but never produce events themselves.
+function linkDetails(steps: Map<number, MeasuredCall>, generation: MeasuredCall) {
+  const linked = (generation.stepIndices ?? []).flatMap((i) => steps.get(i) ?? [])
+  if (!linked.length) {
+    return
+  }
+  if (linked.every((step) => !step.primary && !step.attempts.length)) {
+    generation.timestamp ??= unanimous(linked.map((step) => step.timestamp))
+    generation.model ??= unanimous(linked.map((step) => step.model))
+  }
+}
+
 export function readConversationDatabase(path: string): ConversationReadings {
   if (!isSqliteAvailable()) {
     throw new Error('SQLite is unavailable in this runtime')
@@ -20,6 +39,8 @@ export function readConversationDatabase(path: string): ConversationReadings {
   try {
     db.exec('BEGIN DEFERRED')
     const calls: MeasuredCall[] = []
+    const steps = new Map<number, MeasuredCall>()
+    const details = new Map<number, Details[]>()
     let supported = false
     for (const [table, column, kind] of [
       ['steps', 'metadata', 'step'],
@@ -40,9 +61,27 @@ export function readConversationDatabase(path: string): ConversationReadings {
             ? row.idx
             : undefined
         const call = decodeMetadata(binary(row.blob), kind, index)
-        if (call) {
+        if (kind === 'step' && index !== undefined) {
+          steps.set(index, call)
+        } else if (!call.primary && !call.attempts.length && call.stepIndices?.length === 1) {
+          const id = call.stepIndices[0]!
+          const rows = details.get(id) ?? []
+          rows.push(call)
+          details.set(id, rows)
+        }
+        if (call.primary || call.attempts.length) {
+          if (kind === 'generation') {
+            linkDetails(steps, call)
+          }
           calls.push(call)
         }
+      }
+    }
+    for (const [index, rows] of details) {
+      const step = steps.get(index)
+      if (step && (step.primary || step.attempts.length)) {
+        step.timestamp ??= unanimous(rows.map((row) => row.timestamp))
+        step.model ??= unanimous(rows.map((row) => row.model))
       }
     }
     if (!supported) {

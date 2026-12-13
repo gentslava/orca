@@ -7138,8 +7138,7 @@
           "trackingSince": "Seguimiento desde {{value0}}"
         },
         "UsageOverviewPane": {
-          "3887b94ce5": "Tokens totales",
-          "noLocalUsageYet": "Aún no se encontró uso local de Antigravity, Claude, Codex, OpenCode ni Muse. El resumen se completará después de que la próxima sesión de agente escriba registros de tokens."
+          "3887b94ce5": "Tokens totales"
         },
         "share": {
           "card": {
@@ -34978,7 +34977,8 @@
     "antigravity": {
       "beforeFilters": "Antes de aplicar filtros",
       "logs": "Sesiones contabilizadas a partir de registros ({{value}})",
-      "conflicts": "Sesiones con cifras contradictorias ({{value}}), solo se incluye el uso confirmado",
+      "conflicts": "Sesiones con recuentos contradictorios ({{value}}). El uso se estima a partir de los registros que selecciona Orca.",
+      "disabledDescription": "Lee las bases de datos y los registros de las sesiones de Antigravity almacenados localmente en el host seleccionado para mostrar estadísticas de tokens, modelos y sesiones.",
       "undated": "Eventos sin fecha excluidos ({{value}})",
       "reasoningIncomplete": "Algunos eventos no indicaron cuántos tokens de razonamiento usaron. Solo se muestran las cifras registradas."
     },
@@ -34991,8 +34991,7 @@
       "optionsLabel": "Opciones de uso de {{provider}}",
       "refreshAriaLabel": "Actualizar uso de {{provider}}",
       "emptyMessage": "Aún no se encontró uso local de {{provider}} para este ámbito.",
-      "recentSessionsDescription": "Sesiones locales de {{provider}} más recientes en este ámbito.",
-      "enableProvider": "Activar {{provider}}"
+      "recentSessionsDescription": "Sesiones locales de {{provider}} más recientes en este ámbito."
     },
     "failure": {
       "unavailable": "El uso no está disponible. Pulsa Actualizar para reconectar.",

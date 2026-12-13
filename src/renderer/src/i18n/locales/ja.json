@@ -7002,8 +7002,7 @@
           "trackingSince": "{{value0}} 以降の追跡"
         },
         "UsageOverviewPane": {
-          "3887b94ce5": "総トークン数",
-          "noLocalUsageYet": "ローカルの Antigravity、Claude、Codex、OpenCode、Muse の使用状況はまだ見つかりません。次の Agent セッションがトークンログを書き込むと、概要に反映されます。"
+          "3887b94ce5": "総トークン数"
         },
         "share": {
           "card": {
@@ -34396,7 +34395,8 @@
     "antigravity": {
       "beforeFilters": "絞り込み前",
       "logs": "ログから集計したセッション数（{{value}}）",
-      "conflicts": "カウントが一致しないセッション数（{{value}}）、確認済みの使用量のみ集計",
+      "conflicts": "集計値が一致しないセッション数（{{value}}）。該当セッションの使用量は Orca が選んだ記録から推定しています。",
+      "disabledDescription": "選択したホストにローカル保存された Antigravity のセッションデータベースとログを読み取り、トークン、モデル、セッションの統計を表示します。",
       "undated": "日付がないため除外したイベント数（{{value}}）",
       "reasoningIncomplete": "一部のイベントでは推論トークン数が報告されていません。報告された数値のみを表示しています。"
     },
@@ -34409,8 +34409,7 @@
       "optionsLabel": "{{provider}} 使用状況のオプション",
       "refreshAriaLabel": "{{provider}} の使用状況を更新",
       "emptyMessage": "このスコープではローカルの {{provider}} 使用状況がまだ見つかりません。",
-      "recentSessionsDescription": "このスコープ内の最新のローカル {{provider}} セッション。",
-      "enableProvider": "{{provider}} を有効にする"
+      "recentSessionsDescription": "このスコープ内の最新のローカル {{provider}} セッション。"
     },
     "failure": {
       "unavailable": "使用量を取得できません。[更新] で再接続をお試しください。",

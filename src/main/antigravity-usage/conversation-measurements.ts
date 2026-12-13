@@ -101,15 +101,16 @@ function linkSteps(items: Observation[]) {
     const time =
       item.row.timestamp ??
       target?.timestamp ??
-      linked.flatMap((step) => step.row.timestamp ?? []).sort()[0] ??
-      null
-    for (const attempt of item.attempts) {
-      attempt.timestamp ??= time
+      (target?.trajectoryTimestamp
+        ? null
+        : (linked.flatMap((step) => step.row.timestamp ?? []).sort()[0] ?? null))
+    for (const reading of item.primary ? [item.primary, ...item.attempts] : item.attempts) {
+      reading.timestamp ??= time
+      reading.trajectoryTimestamp ??= target?.trajectoryTimestamp
     }
     if (!item.primary) {
       continue
     }
-    item.primary.timestamp ??= time
     conflict ||= ambiguous
     if (
       (ambiguous && (!target || linked.some((entry) => entry.attempts.length))) ||
@@ -125,6 +126,9 @@ function linkSteps(items: Observation[]) {
       mirror(target, item.primary)
     ) {
       target.timestamp = item.row.timestamp
+      for (const retry of linked.find((step) => step.primary === target)?.attempts ?? []) {
+        retry.timestamp = item.row.timestamp
+      }
       explicitlyDated.add(target)
       explicitlyDated.add(item.primary)
     }
@@ -203,10 +207,12 @@ function includedReadings(
         included.push({ part, parent: owner, reasoning: attempt.reasoningOutputTokens })
         continue
       }
-      owner.knownReasoning = Math.max(
-        owner.knownReasoning,
-        attempt.reasoningOutputTokens ?? attempt.knownReasoning
-      )
+      if (attempt.responseId) {
+        // A standalone reading may exist only in another copy of the conversation.
+        included.push({ part: attempt, parent: owner, reasoning: attempt.reasoningOutputTokens })
+      } else {
+        owner.knownReasoning = Math.max(owner.knownReasoning, attempt.reasoningOutputTokens ?? 0)
+      }
     }
   }
   return included
@@ -308,5 +314,5 @@ export function measureConversation(calls: MeasuredCall[]) {
     stepOwners,
     independent
   )
-  return { events: [...events], included, conflict }
+  return { events: [...events], included, independent, conflict }
 }

@@ -75,7 +75,9 @@ Orca reads the selected host's local conversation databases. A response copied i
 
 When no database reading in a conversation has a usable date, Orca can use a single transcript instead. These estimates can include copied history or omit retries. Orca reports fallback sessions, conflicts and records excluded for missing dates. It doesn't combine transcript totals with database totals for the same conversation. Antigravity contributes tokens to the overview without a cost estimate.
 
-On Windows, the desktop app and standalone Orca hosts can also read history from running WSL distributions, including a configured `GEMINI_HOME` on a running distribution. Local totals can appear while Orca prepares the WSL reader. The view updates when the reader is ready. If a source is temporarily unavailable, its last readable counts can remain visible. Use **Refresh** after reconnecting.
+On Windows, the desktop app and standalone Orca hosts can also read history from running WSL distributions. To use a custom history directory, set `GEMINI_HOME` in the Windows environment that launches the desktop app or standalone host. Use a UNC path to a running distribution, such as `\\wsl.localhost\Ubuntu\custom\history`. Orca can't discover a value set only inside WSL.
+
+Local totals can appear while Orca prepares the WSL reader. The view updates when the reader is ready. If a scan fails or a source is incomplete, Orca keeps the last complete report. New activity across projects can stay hidden until the next successful scan. On the first scan, Orca can show the records it could read. Use **Refresh** after reconnecting or fixing a damaged log.
 
 ## Estimated cost (Stats)
 

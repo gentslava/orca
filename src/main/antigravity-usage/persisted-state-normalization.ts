@@ -6,7 +6,7 @@ import type {
   AntigravityUsageDailyAggregate
 } from './types'
 
-const SCHEMA_VERSION = 14
+const SCHEMA_VERSION = 15
 
 export function getDefaultAntigravityUsageState(): AntigravityUsagePersistedState {
   return {
@@ -99,7 +99,7 @@ function dailyKey(day: string, location: string, model: string, sessionId: strin
 // Each cached session fragment belongs to exactly one day and project.
 function validBreakdowns(
   session: AntigravityUsageSession,
-  daily: Map<string, AntigravityUsageDailyAggregate & { hasMissing?: boolean }>
+  daily: Map<string, AntigravityUsageDailyAggregate & { hasMissing: boolean }>
 ) {
   const { locationBreakdown, locationModelBreakdown, modelBreakdown } = session
   if (
@@ -171,7 +171,7 @@ function validBreakdowns(
 }
 
 function validRollups({ sessions, dailyAggregates }: AntigravityUsagePersistedState) {
-  const daily = new Map<string, AntigravityUsageDailyAggregate & { hasMissing?: boolean }>()
+  const daily = new Map<string, AntigravityUsageDailyAggregate & { hasMissing: boolean }>()
   let totalTokens = 0
   for (const row of dailyAggregates) {
     if (
@@ -192,7 +192,7 @@ function validRollups({ sessions, dailyAggregates }: AntigravityUsagePersistedSt
     if (daily.has(key)) {
       return false
     }
-    daily.set(key, { ...row })
+    daily.set(key, { ...row, hasMissing: false })
   }
   for (const row of sessions) {
     if (
@@ -208,8 +208,7 @@ function validRollups({ sessions, dailyAggregates }: AntigravityUsagePersistedSt
     }
   }
   return [...daily.values()].every(
-    (row) =>
-      !!row.hasMissing === !!row.reasoningIncomplete && counters.every((key) => row[key] === 0)
+    (row) => row.hasMissing === !!row.reasoningIncomplete && counters.every((key) => row[key] === 0)
   )
 }
 

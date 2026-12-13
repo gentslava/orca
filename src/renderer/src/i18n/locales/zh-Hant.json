@@ -8000,8 +8000,7 @@
           "trackingSince": "自 {{value0}} 開始追蹤"
         },
         "UsageOverviewPane": {
-          "3887b94ce5": "token 總數",
-          "noLocalUsageYet": "目前尚未找到本機 Antigravity、Claude、Codex、OpenCode 或 Muse 用量。下一次代理程式工作階段寫入 Token 記錄後，這裡就會顯示資料。"
+          "3887b94ce5": "token 總數"
         },
         "share": {
           "card": {
@@ -34404,7 +34403,8 @@
     "antigravity": {
       "beforeFilters": "篩選前",
       "logs": "從記錄統計的工作階段數（{{value}}）",
-      "conflicts": "計數衝突的工作階段數（{{value}}），僅計入可確認的用量",
+      "conflicts": "計數不一致的工作階段數（{{value}}），這些工作階段的用量依 Orca 選取的記錄估算",
+      "disabledDescription": "讀取儲存在所選主機上的 Antigravity 工作階段資料庫與日誌，顯示 Token、模型與工作階段統計。",
       "undated": "已排除的無日期事件數（{{value}}）",
       "reasoningIncomplete": "部分事件未回報推理 Token 數，這裡僅顯示已回報的數量。"
     },
@@ -34417,8 +34417,7 @@
       "optionsLabel": "{{provider}} 用量選項",
       "refreshAriaLabel": "重新整理 {{provider}} 用量",
       "emptyMessage": "此範圍目前沒有本機 {{provider}} 用量資料。",
-      "recentSessionsDescription": "此範圍內最近的本機 {{provider}} 工作階段。",
-      "enableProvider": "啟用 {{provider}}"
+      "recentSessionsDescription": "此範圍內最近的本機 {{provider}} 工作階段。"
     },
     "failure": {
       "unavailable": "用量目前無法使用。請嘗試按「重新整理」以重新連線。",

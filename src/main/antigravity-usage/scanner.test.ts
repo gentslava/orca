@@ -220,15 +220,18 @@ it('keeps known reasoning across repeated named rows and unindexed transcript co
   }
   const named = { ...row, step_index: 1, response_id: 'a', output_tokens: 30 }
   const lines = [
-    { ...named, thinking_output_tokens: 7 },
-    named,
+    { ...named, model: 'gemini', thinking_output_tokens: 7 },
+    { ...named, created_at: undefined },
     { ...row, thinking_output_tokens: 5 }
   ]
   writeFileSync(full, lines.map((item) => JSON.stringify(item)).join('\n'))
   writeFileSync(compact, JSON.stringify(row))
   const result = await scan([root])
   expect(result.sessions[0]?.totalTokens).toBe(50)
-  expect(result.dailyAggregates[0]?.reasoningOutputTokens).toBe(12)
+  expect(result.dailyAggregates.find((item) => item.model === 'gemini')).toMatchObject({
+    totalTokens: 30,
+    reasoningOutputTokens: 7
+  })
   writeFileSync(compact, JSON.stringify({ ...row, thinking_output_tokens: 0 }))
   expect((await scan([root])).sessions[0]?.totalTokens).toBe(50)
 })
@@ -737,5 +740,63 @@ it('accepts a copied reasoning count only after accounting for the selected desc
         { totalTokens: 10, reasoningOutputTokens: Math.max(3, hint), reasoningIncomplete: true }
       ])
     }
+  }
+})
+
+it('accepts a new fork summary without reinterpreting two independent ancestor readings', async () => {
+  const a = output('a', 60)
+  const copy: MeasuredCall = { ...base, kind: 'generation', primary: a, attempts: [] }
+  const summary = { ...copy, primary: output('p', 100), attempts: [a, output('b', 40)] }
+  const original = await replay([copy])
+  const parent = original.sources[0]!
+  const fork = {
+    ...parent,
+    id: 'fork',
+    path: 'fork.db',
+    ancestorIds: [parent.id],
+    calls: [copy, summary]
+  }
+  expect((await scan([], [fork, parent])).sessions).toMatchObject([{ totalTokens: 100 }])
+  const independent = { ...parent, calls: [copy, { ...summary, attempts: [] }] }
+  expect((await scan([], [independent, fork])).sessions).toMatchObject([{ totalTokens: 160 }])
+})
+
+it('reserves remaining summary capacity once per distinct response', async () => {
+  const a = output('a', 8, 6)
+  const b = output('b', 8, 6)
+  const row: MeasuredCall = { ...base, kind: 'generation', primary: a, attempts: [] }
+  const measure = async (limit: number | null) => {
+    const summary = { ...row, primary: output('p', 20, limit), attempts: [a, b] }
+    return (await replay([row, { ...row, primary: b }, summary])).dailyAggregates
+  }
+  expect(await measure(10)).toMatchObject([{ totalTokens: 28, reasoningOutputTokens: 16 }])
+  expect(await measure(null)).toMatchObject([
+    { totalTokens: 20, reasoningOutputTokens: 12, reasoningIncomplete: true }
+  ])
+})
+
+it('retains retry evidence when an ancestor already owns the response', async () => {
+  const a = output('a', 6)
+  const p = output('p', 10)
+  const copy: MeasuredCall = { ...base, kind: 'generation', primary: a, attempts: [] }
+  const parent = (await replay([copy])).sources[0]!
+  const retry = { ...copy, primary: p, attempts: [p, a] }
+  const summary = { ...copy, primary: output('q', 20), attempts: [a, output('b', 14)] }
+  for (const [first, last] of [
+    [retry, summary],
+    [summary, retry]
+  ] as const) {
+    const fork = {
+      ...parent,
+      id: 'fork',
+      path: 'fork.db',
+      ancestorIds: [parent.id],
+      calls: [first]
+    }
+    const leaf = { ...parent, id: 'leaf', path: 'leaf.db', ancestorIds: ['fork'], calls: [last] }
+    const result = await scan([], [leaf, fork, parent])
+    expect(result.sessions.map((session) => session.totalTokens).sort((a, b) => a - b)).toEqual([
+      6, 10, 20
+    ])
   }
 })

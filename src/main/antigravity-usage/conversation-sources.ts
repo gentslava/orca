@@ -1,3 +1,4 @@
+import { normalizeWindowsTranscriptPath } from '../../shared/file-access/wsl-paths'
 import { waitForPromiseWithSignal } from '../../shared/concurrency/abort-signal-reason'
 import type { ConversationReadings } from './measured-calls'
 import { createHash } from 'node:crypto'
@@ -15,6 +16,7 @@ import {
   compareAntigravityChunkFileNames,
   isAntigravityChunkFileName
 } from '../ai-vault/scanners/antigravity/session-scanner-antigravity-paths'
+import { resolveLegacyWorkspaces } from './conversation-workspaces'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -70,7 +72,7 @@ export async function conversationRoots(
 ): Promise<ConversationRoots> {
   // WSL paths are authorized before the worker starts, including custom GEMINI_HOME.
   const local = [process.env.GEMINI_HOME, join(homedir(), '.gemini')].filter(
-    (home): home is string => !!home && !openCodeWslPath(home)
+    (home): home is string => !!home && !openCodeWslPath(normalizeWindowsTranscriptPath(home))
   )
   const homes = [...new Set([...local, ...wslGeminiHomes])]
   const managed = [join(userData, 'antigravity-agy-chat'), join(userData, 'antigravity-chat')]
@@ -251,6 +253,9 @@ export async function discoverSources(
         signal?.throwIfAborted()
         workspaceUnavailable = !isMissingTranscriptPathError(error)
       }
+    }
+    if (await resolveLegacyWorkspaces(root, candidates, workspaces, signal)) {
+      workspaceUnavailable = true
     }
     for (const source of candidates) {
       source.workspaceUnavailable = workspaceUnavailable

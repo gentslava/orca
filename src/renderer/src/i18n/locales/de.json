@@ -7997,8 +7997,7 @@
           "trackingSince": "Erfassung seit {{value0}}"
         },
         "UsageOverviewPane": {
-          "3887b94ce5": "Token insgesamt",
-          "noLocalUsageYet": "Bisher wurde keine lokale Nutzung von Antigravity, Claude, Codex, OpenCode oder Muse gefunden. Die Übersicht wird gefüllt, sobald die nächste Agentensitzung Token-Protokolle schreibt."
+          "3887b94ce5": "Token insgesamt"
         },
         "share": {
           "card": {
@@ -34392,7 +34391,8 @@
     "antigravity": {
       "beforeFilters": "Vor dem Filtern",
       "logs": "Aus Protokollen erfasste Sitzungen ({{value}})",
-      "conflicts": "Sitzungen mit widersprüchlichen Angaben ({{value}}), nur bestätigte Nutzung berücksichtigt",
+      "conflicts": "Sitzungen mit widersprüchlichen Angaben ({{value}}) – Nutzung anhand der von Orca ausgewählten Einträge geschätzt",
+      "disabledDescription": "Liest auf dem ausgewählten Host die lokalen Sitzungsdatenbanken und Protokolle von Antigravity, um Statistiken zu Token, Modellen und Sitzungen anzuzeigen.",
       "undated": "Ausgeschlossene Ereignisse ohne Datum ({{value}})",
       "reasoningIncomplete": "Für einige Ereignisse fehlen Angaben zu Reasoning-Tokens. Nur gemeldete Werte werden angezeigt."
     },
@@ -34405,8 +34405,7 @@
       "optionsLabel": "Optionen zur {{provider}}-Nutzung",
       "refreshAriaLabel": "{{provider}}-Nutzungsdaten aktualisieren",
       "emptyMessage": "Bisher wurde keine lokale {{provider}}-Nutzung in diesem Geltungsbereich gefunden.",
-      "recentSessionsDescription": "Neueste lokale {{provider}}-Sitzungen in diesem Geltungsbereich.",
-      "enableProvider": "{{provider}} aktivieren"
+      "recentSessionsDescription": "Neueste lokale {{provider}}-Sitzungen in diesem Geltungsbereich."
     },
     "failure": {
       "unavailable": "Die Nutzung ist nicht verfügbar. Zum erneuten Verbinden „Aktualisieren“ versuchen.",

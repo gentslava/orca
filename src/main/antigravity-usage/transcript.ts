@@ -95,9 +95,11 @@ export async function readTranscript(source: Source, signal?: AbortSignal) {
     if (id) {
       const index = responses.get(id)
       if (index !== undefined) {
-        const previous = calls[index].primary
-        if (previous && reading.outputTokens === previous.outputTokens) {
-          reading.reasoningOutputTokens ??= previous.reasoningOutputTokens
+        const previous = calls[index]!
+        call.timestamp ??= previous.timestamp
+        call.model ??= previous.model
+        if (previous.primary && reading.outputTokens === previous.primary.outputTokens) {
+          reading.reasoningOutputTokens ??= previous.primary.reasoningOutputTokens
         }
         calls[index] = call
         continue

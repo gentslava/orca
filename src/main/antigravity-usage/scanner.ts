@@ -1,17 +1,10 @@
 import { waitForPromiseWithSignal } from '../../shared/concurrency/abort-signal-reason'
-import { isMissingTranscriptPathError } from '../ai-vault/discovery/session-path-absence'
-import { realpath } from 'node:fs/promises'
-import { parseWslUncPath, toWindowsWslUncPath } from '../../shared/file-access/wsl-paths'
-import {
-  wslGatedLstat,
-  wslGatedReadFile
-} from '../native-chat/transcript-filesystem/wsl-transcript-fs-access'
+import { conversationCwd } from './conversation-workspaces'
 import {
   openCodeWslPath,
   openCodeWslClient
 } from '../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-wsl-client'
 import { dirname, join, sep } from 'node:path'
-import { parseJsonObject } from '../ai-vault/parsing/session-json-object'
 import type { UsageScanWorktreeRef } from '../usage/provider-lifecycle/usage-provider-contract'
 import { attributeUsageEvent } from '../usage/worktree-attribution/usage-event-attribution'
 import { createUsageWorktreeResolver } from '../usage/worktree-attribution/usage-worktree-resolver'
@@ -71,44 +64,6 @@ async function readSource(
   signal?.throwIfAborted()
   await waitForPromiseWithSignal(budget.consume(stamp.size + stamp.walSize), signal)
   return { ...source, ...stamp, ...readings }
-}
-
-// An unavailable lookup can reuse the last workspace, but cannot certify a fresh scan.
-async function conversationCwd(source: Source, signal?: AbortSignal) {
-  const absent = source.workspaceUnavailable ? undefined : null
-  let cwd = source.cwd
-  if (!cwd) {
-    let foundMeta = false
-    try {
-      const directory = join(source.root, 'conversations')
-      if (!(await wslGatedLstat(directory, 'scan', signal)).isDirectory()) {
-        return absent
-      }
-      const meta = join(directory, `${source.id}.meta`)
-      const stat = await wslGatedLstat(meta, 'scan', signal)
-      if (!stat.isFile() || stat.size > 65536) {
-        return undefined
-      }
-      foundMeta = true
-      const data = parseJsonObject(await wslGatedReadFile(meta, 'utf8', 'scan', signal))
-      if (!data || (data.cwd != null && typeof data.cwd !== 'string')) {
-        return undefined
-      }
-      cwd = data.cwd ?? null
-    } catch (error) {
-      signal?.throwIfAborted()
-      return !foundMeta && isMissingTranscriptPathError(error) ? absent : undefined
-    }
-  }
-  if (!cwd) {
-    return absent
-  }
-  const share = parseWslUncPath(source.root)
-  if (share && cwd.startsWith('/')) {
-    return toWindowsWslUncPath(cwd, share.distro)
-  }
-  const resolved = realpath(cwd).catch(() => cwd)
-  return waitForPromiseWithSignal(resolved, signal)
 }
 
 function validSnapshot(entry: CachedConversation) {
