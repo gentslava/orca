@@ -40,14 +40,13 @@ export function hasDatedUsage({ calls }: CachedConversation) {
   if (calls.every(dated)) {
     return true
   }
-  const { events, included } = measureConversation(calls)
-  return events.some(dated) || Array.from(included.keys()).some(dated)
+  return measureConversation(calls).events.some(dated)
 }
 
 export function conversationUsage(sources: Iterable<CachedConversation>, signal?: AbortSignal) {
   const coverage = { logSessions: 0, conflicts: 0, undated: 0 }
   const responses = new Map<string, Measurement>()
-  const containers = new Map<Measurement, Measurement>()
+  const links: [Measurement, Measurement][] = []
   const owned = new Map<Measurement, { call: Measurement; sessionId: string; cwd: string | null }>()
   for (const { sessionId, records } of orderConversations(sources)) {
     signal?.throwIfAborted()
@@ -77,7 +76,7 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
         candidates.some((r) => r !== source && r.database && !sameSnapshot(source, r)))
     // Only a response first seen here can be absorbed by this conversation's own summary.
     const accepted = new Map<Measurement, Measurement>()
-    for (const call of [...result.events, ...result.included.keys()]) {
+    for (const call of result.events) {
       const id = call.responseId
       const prior = id && responses.get(id)
       if (prior) {
@@ -91,7 +90,6 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
         }
         // An undated conflicting meter cannot count or absorb other responses.
         owned.delete(prior)
-        containers.delete(prior)
       }
       if (id) {
         responses.set(id, call)
@@ -102,7 +100,7 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
     for (const [part, parent] of result.included) {
       const owner = accepted.get(parent)
       if (owner && accepted.get(part) === part) {
-        containers.set(part, owner)
+        links.push([part, owner])
       }
     }
     if (conflict) {
@@ -110,26 +108,42 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
     }
   }
 
-  const covered = coveredReadings(containers)
+  const covered = coveredReadings(
+    links.filter(([part, parent]) => owned.has(part) && owned.has(parent))
+  )
   return { owned: [...owned.values()].filter(({ call }) => !covered.has(call)), coverage }
 }
 
-// Copies may have supplied dates or reasoning since the local containment pass.
-function coveredReadings(containers: Map<Measurement, Measurement>) {
-  const links = [...containers].sort(([, a], [, b]) => total(a) - total(b))
-  const accepted: [Measurement, Measurement][] = []
-  for (const [part, parent] of links) {
-    const known = part.reasoningOutputTokens ?? part.knownReasoning
-    if (parent.reasoningOutputTokens !== null && known > parent.reasoningOutputTokens) {
-      continue
+// A part can fit multiple summaries. Keep all valid paths until dates on copies are resolved.
+function coveredReadings(links: [Measurement, Measurement][]) {
+  const bounds = new Map<Measurement, number>()
+  const candidates = links
+    .sort(([, a], [, b]) => total(a) - total(b))
+    .filter(([part, parent]) => {
+      const known = part.reasoningOutputTokens ?? bounds.get(part) ?? part.knownReasoning
+      if (parent.reasoningOutputTokens !== null && known > parent.reasoningOutputTokens) {
+        return false
+      }
+      bounds.set(parent, Math.max(bounds.get(parent) ?? parent.knownReasoning, known))
+      return true
+    })
+
+  // Parents are strictly larger. Prefer a reported breakdown over inferring the same lower bound twice.
+  const covered = new Map<Measurement, Measurement>()
+  for (const [part, parent] of candidates.toReversed()) {
+    if (
+      (dated(parent) || covered.has(parent)) &&
+      (!covered.has(part) || parent.reasoningOutputTokens !== null)
+    ) {
+      covered.set(part, parent)
     }
-    parent.knownReasoning = Math.max(parent.knownReasoning, known)
-    accepted.push([part, parent])
   }
-  const covered = new Set<Measurement>()
-  for (const [part, parent] of accepted.toReversed()) {
-    if (dated(parent) || covered.has(parent)) {
-      covered.add(part)
+  for (const [part, parent] of candidates) {
+    if (covered.get(part) === parent) {
+      parent.knownReasoning = Math.max(
+        parent.knownReasoning,
+        part.reasoningOutputTokens ?? part.knownReasoning
+      )
     }
   }
   return covered

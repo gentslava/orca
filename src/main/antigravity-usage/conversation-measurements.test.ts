@@ -72,3 +72,45 @@ it('discards the containment claim of an undated reading replaced by a dated con
   expect(result.conflict).toBe(true)
   expect(result.events.map((event) => event.outputTokens).sort((a, b) => a - b)).toEqual([6, 10])
 })
+
+it('promotes a retry ID only when the entire linked group agrees', () => {
+  const p = output(100, 'p')
+  const weak = { ...output(20), providerMessageId: 'x', reasoningOutputTokens: 3 }
+  const retry = { ...output(20, 'r'), providerMessageId: 'x' }
+  for (const [a, b] of [
+    [weak, retry],
+    [retry, weak]
+  ] as const) {
+    const result = measureConversation([step(p, [p, a]), generation(p, [p, b])])
+    expect(result.conflict).toBe(false)
+    expect(result.events).toMatchObject([
+      { responseId: 'p' },
+      { responseId: 'r', outputTokens: 20, reasoningOutputTokens: 3 }
+    ])
+  }
+
+  const ambiguous = measureConversation([
+    step(p, [p, weak]),
+    generation(p, [p, retry, { ...retry, responseId: 's' }])
+  ])
+  expect(ambiguous.conflict).toBe(true)
+  expect(ambiguous.events.map((event) => event.responseId).sort()).toEqual([
+    'p',
+    'r',
+    's',
+    undefined
+  ])
+})
+
+it('binds a generation to at most one compatible step', () => {
+  const linked = { ...generation(output(100)), stepIndices: [1, 2] }
+  const first = step(output(100))
+  const second = { ...step(output(100)), index: 2 }
+  const ambiguous = measureConversation([first, second, linked])
+  expect(ambiguous.conflict).toBe(true)
+  expect(ambiguous.events.map((event) => event.outputTokens)).toEqual([100, 100])
+
+  const unique = measureConversation([first, { ...second, primary: output(20) }, linked])
+  expect(unique.conflict).toBe(false)
+  expect(unique.events.map((event) => event.outputTokens)).toEqual([100, 20])
+})

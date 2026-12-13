@@ -187,7 +187,13 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
       readers: wsl.readers.filter((reader) => !reader.pending)
     })
     signal.throwIfAborted()
-    this.keepPartial(available)
+    // A failed second pass must not persist the local preview over a completed report.
+    if (
+      this.state.scanState.lastScanCompletedAt === null ||
+      this.state.worktreeFingerprint === null
+    ) {
+      this.keepPartial(available)
+    }
     for (const [publish, requiresForce] of this.partialSnapshotListeners) {
       if (!requiresForce || force) {
         publish()

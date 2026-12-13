@@ -26,6 +26,10 @@ export function matchingIds(primary: UsageReading, attempt: UsageReading) {
   if (primary.responseId && attempt.responseId) {
     return primary.responseId === attempt.responseId
   }
+  return compatibleMessages(primary, attempt)
+}
+
+function compatibleMessages(primary: UsageReading, attempt: UsageReading) {
   return (
     (!primary.messageId || !attempt.messageId || primary.messageId === attempt.messageId) &&
     (!primary.providerMessageId ||
@@ -49,6 +53,44 @@ export function identity(reading: UsageReading) {
     return `message:${reading.messageId}`
   }
   return null
+}
+
+export function selectStep(primary: Measurement, candidates: Measurement[]) {
+  if (candidates.length < 2) {
+    return { target: candidates[0], ambiguous: false }
+  }
+  const exact =
+    primary.responseId && candidates.find((step) => step.responseId === primary.responseId)
+  if (exact) {
+    return { target: exact, ambiguous: false }
+  }
+  const matches = candidates.filter((step) => mirror(primary, step))
+  const shared = matches.filter(
+    (step) =>
+      (primary.providerMessageId && primary.providerMessageId === step.providerMessageId) ||
+      (primary.messageId && primary.messageId === step.messageId)
+  )
+  const choices = shared.length ? shared : matches
+  const target = choices[0]
+  if (!target) {
+    return { target, ambiguous: false }
+  }
+  const id = identity(target)
+  const ambiguous = choices.some(
+    (step) => step !== target && (!id || identity(step) !== id || !matchingIds(step, target))
+  )
+  // A named copy may replace one interchangeable meter without absorbing the others.
+  const interchangeable =
+    primary.responseId &&
+    choices.every(
+      (step) =>
+        !identity(step) &&
+        step.model === target.model &&
+        step.timestamp === target.timestamp &&
+        step.trajectoryTimestamp === target.trajectoryTimestamp &&
+        step.reasoningOutputTokens === target.reasoningOutputTokens
+    )
+  return { target: ambiguous && !interchangeable ? undefined : target, ambiguous }
 }
 
 export function measure(row: MeasuredCall, value: UsageReading): Measurement {
@@ -95,11 +137,84 @@ export function readingOrder(a: UsageReading, b: UsageReading) {
   )
 }
 
+function retryKeys(value: Measurement) {
+  const keys: string[] = []
+  if (value.responseId) {
+    keys.push(`response:${value.responseId}`)
+  }
+  if (value.providerMessageId) {
+    keys.push(`provider:${value.providerMessageId}`)
+  }
+  if (value.messageId) {
+    keys.push(`message:${value.messageId}`)
+  }
+  return keys
+}
+
+// Validate every connected copy before promoting any weak ID, regardless of list order.
+function resolveRetryIds(lists: Measurement[][]) {
+  if (!lists.some((list) => list.some((value) => !value.responseId && identity(value)))) {
+    return false
+  }
+  type Copy = { retry: Measurement; list: Measurement[] }
+  const aliases = new Map<string, Copy[]>()
+  const weak: Copy[] = []
+  for (const list of lists) {
+    for (const retry of list) {
+      const copy = { retry, list }
+      if (!retry.responseId && identity(retry)) {
+        weak.push(copy)
+      }
+      for (const key of retryKeys(retry)) {
+        const copies = aliases.get(key) ?? []
+        copies.push(copy)
+        aliases.set(key, copies)
+      }
+    }
+  }
+  let conflict = false
+  for (const first of weak) {
+    if (!aliases.has(identity(first.retry)!)) {
+      continue
+    }
+    const group = new Set([first])
+    const merged = { ...first.retry }
+    const seen = new Map<Measurement[], string>()
+    let valid = true
+    for (const { retry, list } of group) {
+      for (const key of retryKeys(retry)) {
+        for (const peer of aliases.get(key) ?? []) {
+          group.add(peer)
+        }
+        aliases.delete(key)
+      }
+      const id = identity(retry)!
+      valid &&=
+        (!seen.has(list) || seen.get(list) === id) &&
+        compatibleMessages(merged, retry) &&
+        bind(merged, retry)
+      seen.set(list, id)
+    }
+    if (seen.size < 2) {
+      continue
+    }
+    if (!valid) {
+      conflict = true
+      continue
+    }
+    for (const { retry } of group) {
+      bind(retry, merged)
+    }
+  }
+  return conflict
+}
+
 // Keep all identified attempts. Anonymous attempts are meaningful only as a list.
 export function selectRetries(lists: Measurement[][]) {
   if (lists.length === 1) {
     return { readings: lists[0]!, conflict: false }
   }
+  const conflict = resolveRetryIds(lists)
   const identified: Measurement[] = []
   const ids = new Set<string>()
   const copies = lists.map((list) => {
@@ -136,6 +251,6 @@ export function selectRetries(lists: Measurement[][]) {
   // Without a complete copy or agreement, the unnamed entries may already have IDs elsewhere.
   return {
     readings: identified.concat(agrees || complete ? reference : []),
-    conflict: !agrees
+    conflict: conflict || !agrees
   }
 }

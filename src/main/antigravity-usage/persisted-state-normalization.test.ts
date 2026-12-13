@@ -11,33 +11,53 @@ import {
 } from './persisted-state-normalization'
 import { AntigravityUsageStore } from './store'
 
+const today = new Date('2026-04-25T12:00:00')
+
+function event(sessionId: string, model: string, daysAgo: number, inputTokens = 10) {
+  const date = new Date(today)
+  date.setDate(date.getDate() - daysAgo)
+  return {
+    sessionId,
+    model,
+    day: formatLocalDay(date),
+    timestamp: date.toISOString(),
+    projectKey: 'worktree:w',
+    projectLabel: 'project',
+    repoId: null,
+    worktreeId: 'w',
+    inputTokens,
+    cachedInputTokens: 0,
+    outputTokens: 0,
+    reasoningOutputTokens: 0,
+    totalTokens: inputTokens
+  }
+}
+
+it('bounds the whole report across days before folding events or restoring a cache', () => {
+  const accumulator = aggregation.createAccumulator()
+  accumulator.add(event('a', 'X', 0, Number.MAX_SAFE_INTEGER))
+  const excess = event('a', 'X', 1, 1)
+  expect(() => accumulator.add(excess)).toThrow(RangeError)
+  const state = { ...getDefaultAntigravityUsageState(), ...accumulator.finalize() }
+  expect(normalizeAntigravityUsageState(state).sessions[0]?.totalTokens).toBe(
+    Number.MAX_SAFE_INTEGER
+  )
+
+  const other = aggregation.createAccumulator()
+  other.add(excess)
+  const additionalDay = other.finalize()
+  state.sessions.push(...additionalDay.sessions)
+  state.dailyAggregates.push(...additionalDay.dailyAggregates)
+  expect(normalizeAntigravityUsageState(state)).toMatchObject({ sessions: [], dailyAggregates: [] })
+})
+
 it('restores dated model membership and rejects a report missing its session breakdown', async () => {
   const userDataPath = mkdtempSync(join(tmpdir(), 'orca-usage-'))
   onTestFinished(() => rmSync(userDataPath, { recursive: true, force: true }))
-  const today = new Date('2026-04-25T12:00:00')
   vi.useFakeTimers({ toFake: ['Date'], now: today })
   onTestFinished(() => {
     vi.useRealTimers()
   })
-  const event = (sessionId: string, model: string, daysAgo: number) => {
-    const date = new Date(today)
-    date.setDate(date.getDate() - daysAgo)
-    return {
-      sessionId,
-      model,
-      day: formatLocalDay(date),
-      timestamp: date.toISOString(),
-      projectKey: 'worktree:w',
-      projectLabel: 'project',
-      repoId: null,
-      worktreeId: 'w',
-      inputTokens: 10,
-      cachedInputTokens: 0,
-      outputTokens: 0,
-      reasoningOutputTokens: 0,
-      totalTokens: 10
-    }
-  }
   const accumulator = aggregation.createAccumulator()
   for (const row of [
     event('a', 'Y', 0),

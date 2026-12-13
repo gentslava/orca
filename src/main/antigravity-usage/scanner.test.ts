@@ -670,3 +670,26 @@ it('reports the first dated meter when a fork contradicts an undated response', 
     { sessionId: 'session', totalTokens: 10 }
   ])
 })
+
+it('counts a retry and its reasoning once across alternative containing summaries', async () => {
+  const part = output('a', 20)
+  const child: MeasuredCall = {
+    ...base,
+    kind: 'generation',
+    primary: output('a', 20, 2),
+    attempts: []
+  }
+  const parent = (id: string, tokens: number, timed: boolean): MeasuredCall => ({
+    ...child,
+    timestamp: timed ? base.timestamp : null,
+    primary: output(id, tokens),
+    attempts: [part, output(`${id}-other`, tokens - 20)]
+  })
+  const measure = async (s: boolean, p: boolean) => {
+    const result = await replay([parent('s', 50, s), parent('p', 100, p), child])
+    return result.dailyAggregates.map((row) => [row.totalTokens, row.reasoningOutputTokens])
+  }
+  expect(await measure(false, true)).toEqual([[100, 2]])
+  expect(await measure(false, false)).toEqual([[20, 2]])
+  expect(await measure(true, true)).toEqual([[150, 2]])
+})

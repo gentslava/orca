@@ -72,7 +72,7 @@ function validCounts(row: Counts) {
   return (
     count(row.eventCount) &&
     row.eventCount > 0 &&
-    row.totalTokens > 0 &&
+    row.eventCount <= row.totalTokens &&
     (row.reasoningIncomplete === undefined || typeof row.reasoningIncomplete === 'boolean') &&
     validTotals(
       row.inputTokens,
@@ -169,6 +169,7 @@ function validBreakdowns(
 
 function validRollups({ sessions, dailyAggregates }: AntigravityUsagePersistedState) {
   const daily = new Map<string, AntigravityUsageDailyAggregate & { hasMissing?: boolean }>()
+  let totalTokens = 0
   for (const row of dailyAggregates) {
     if (
       !validDay(row?.day) ||
@@ -177,10 +178,12 @@ function validRollups({ sessions, dailyAggregates }: AntigravityUsagePersistedSt
       !nullableText(row.model) ||
       !nullableText(row.repoId) ||
       !nullableText(row.worktreeId) ||
-      !validCounts(row)
+      !validCounts(row) ||
+      row.totalTokens > Number.MAX_SAFE_INTEGER - totalTokens
     ) {
       return false
     }
+    totalTokens += row.totalTokens
     const key = dailyKey(row.day, row.projectKey, row.model ?? 'unknown')
     if (daily.has(key)) {
       return false

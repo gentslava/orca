@@ -27,7 +27,18 @@ const rollups = createUsageEventAggregation<Event, AntigravityUsageMetric>({
 // Day and project are the two filters that can split a session.
 function createAccumulator() {
   const groups = new Map<string, ReturnType<typeof rollups.createAccumulator>>()
+  let totalTokens = 0
   function add(event: Event) {
+    // Every counter is nonnegative and bounded by the total across all days and projects.
+    const next = totalTokens + event.totalTokens
+    if (
+      !Number.isSafeInteger(event.totalTokens) ||
+      event.totalTokens <= 0 ||
+      !Number.isSafeInteger(next)
+    ) {
+      throw new RangeError('Antigravity token usage is outside the safe integer range.')
+    }
+    totalTokens = next
     const key = `${event.day}:${event.projectKey}`
     let group = groups.get(key)
     if (!group) {

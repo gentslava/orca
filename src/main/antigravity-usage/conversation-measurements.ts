@@ -9,7 +9,7 @@ import {
   mirror,
   readingOrder,
   selectRetries,
-  supplement,
+  selectStep,
   type Measurement
 } from './response-measurement'
 
@@ -74,15 +74,15 @@ function linkSteps(items: Observation[]) {
   const steps = new Map<number, Observation>()
   const rejected = new Set<Observation>()
   let conflict = false
-  const generations: Observation[] = []
+  const generations: { item: Observation; indices: number[] }[] = []
   const singleGeneration = new Map<number, Observation | null>()
   for (const item of items) {
     if (item.row.kind === 'generation') {
-      generations.push(item)
+      const indices = [...new Set(item.row.stepIndices)].sort((a, b) => a - b)
+      generations.push({ item, indices })
       if (item.row.primary) {
-        const indices = new Set(item.row.stepIndices)
         for (const i of indices) {
-          singleGeneration.set(i, indices.size === 1 && !singleGeneration.has(i) ? item : null)
+          singleGeneration.set(i, indices.length === 1 && !singleGeneration.has(i) ? item : null)
         }
       }
     }
@@ -96,9 +96,13 @@ function linkSteps(items: Observation[]) {
       attachRetries(step, generation)
     }
   }
-  generations.sort((a, b) => Number(!!b.primary?.responseId) - Number(!!a.primary?.responseId))
-  for (const item of generations) {
-    const linked = [...new Set(item.row.stepIndices)].flatMap((i) => steps.get(i) ?? [])
+  generations.sort(
+    (a, b) =>
+      Number(!!b.item.primary?.responseId) - Number(!!a.item.primary?.responseId) ||
+      a.indices.length - b.indices.length
+  )
+  for (const { item, indices } of generations) {
+    const linked = indices.flatMap((i) => steps.get(i) ?? [])
     const time = linked.flatMap((step) => step.row.timestamp ?? []).sort()[0]
     for (const value of [item.primary, ...item.attempts]) {
       if (value) {
@@ -111,38 +115,37 @@ function linkSteps(items: Observation[]) {
     if (!item.primary) {
       continue
     }
-    if (!item.primary.responseId) {
-      const candidates = linked.filter(
-        (step) => !step.primary || matchingIds(step.primary, item.primary!)
-      )
-      conflict ||= candidates.length !== linked.length
-      const named = candidates.flatMap((step) => (step.primary?.responseId ? [step.primary] : []))
-      const target = named[0] ?? candidates.find((step) => step.anchor !== step.row)?.primary
-      if (target) {
-        if (
-          named.some((value) => value.responseId !== target.responseId) ||
-          !bind(target, item.primary)
-        ) {
-          rejected.add(item)
-          continue
-        }
-        item.primary = target
-      }
+    const candidates = linked.flatMap((step) =>
+      step.primary && !rejected.has(step) ? [step.primary] : []
+    )
+    const { target, ambiguous } = selectStep(item.primary, candidates)
+    conflict ||= ambiguous
+    if (
+      (ambiguous && (!target || linked.some((entry) => entry.attempts.length))) ||
+      (!target && candidates.length && !identity(item.primary))
+    ) {
+      rejected.add(item)
+      continue
     }
-    for (const step of linked) {
-      if (!step.primary || step.primary.responseId || rejected.has(step)) {
-        continue
+    if (!target || (item.primary.responseId && target.responseId)) {
+      continue
+    }
+    if (!matchingIds(item.primary, target)) {
+      conflict = true
+      continue
+    }
+    const step = linked.find((entry) => entry.primary === target)!
+    if (!item.primary.responseId && (target.responseId || step.anchor !== step.row)) {
+      if (bind(target, item.primary)) {
+        item.primary = target
+      } else {
+        rejected.add(item)
       }
-      if (!matchingIds(item.primary, step.primary)) {
-        conflict = true
-        continue
-      }
-      if (!bind(item.primary, step.primary)) {
-        rejected.add(step)
-        continue
-      }
+    } else if (bind(item.primary, target)) {
       step.primary = item.primary
       step.anchor = item.row
+    } else {
+      rejected.add(step)
     }
   }
   return { steps, rejected, conflict }
@@ -173,7 +176,7 @@ function includedReadings(
   independent: Set<Measurement>
 ) {
   // Strictly smaller children are complete before their parent. Do not infer sums from attempts.
-  const included = new Map<Measurement, Measurement>()
+  const included: [Measurement, Measurement][] = []
   for (const { owner, item } of summaries.sort((a, b) => total(a.owner) - total(b.owner))) {
     if (!item.attempts.every((attempt) => fits(owner, attempt))) {
       continue
@@ -194,10 +197,9 @@ function includedReadings(
         if (stepOwners.has(part) && (stepOwners.has(owner) || !linked.has(part.responseId))) {
           continue
         }
-        if (!included.has(part)) {
-          included.set(part, owner)
-        }
-        supplement(attempt, part)
+        included.push([part, owner])
+        part.reasoningOutputTokens ??= attempt.reasoningOutputTokens
+        continue
       }
       owner.knownReasoning = Math.max(
         owner.knownReasoning,
@@ -295,5 +297,5 @@ export function measureConversation(calls: MeasuredCall[]) {
     stepOwners,
     independent
   )
-  return { events: [...events].filter((event) => !included.has(event)), included, conflict }
+  return { events: [...events], included, conflict }
 }
