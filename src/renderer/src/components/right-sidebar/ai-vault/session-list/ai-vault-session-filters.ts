@@ -45,6 +45,7 @@ export function useAiVaultPanelSessions(
     sessionProjectById,
     projectLabelByKey,
     hideEmptySessions,
+    preserveStructuredSessions,
     alwaysHideEmptySessions = false,
     searchHits,
     titleFallback = null,
@@ -72,7 +73,8 @@ export function useAiVaultPanelSessions(
         activeProjectKey,
         sessionProjectById,
         projectLabelByKey,
-        hideEmptySessions: alwaysHideEmptySessions || hideEmptySessions
+        hideEmptySessions: alwaysHideEmptySessions || hideEmptySessions,
+        preserveStructuredSessions: !alwaysHideEmptySessions && preserveStructuredSessions
       })
     if (mode !== 'search-hits') {
       return roomRows.fold(titleMatches(sessions))
@@ -109,7 +111,7 @@ export function useAiVaultPanelSessions(
     hideEmptySessions,
     alwaysHideEmptySessions,
     hitEvidence,
-    titleFallback,
+    preserveStructuredSessions,
     roomRows
   ])
   const groups = useMemo<AiVaultSessionListGroup[]>(
