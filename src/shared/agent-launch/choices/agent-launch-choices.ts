@@ -82,6 +82,7 @@ export function normalizeAgentModelOptionChoices(
 export const AGENT_LAUNCH_CHOICE_KEYS: ReadonlySet<string> = new Set([
   'model',
   'effort',
+  'serviceTier',
   'permissionMode'
 ])
 

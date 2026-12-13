@@ -82,9 +82,15 @@ vi.mock('../../../../antigravity/native-account-host', async (original) => ({
 }))
 const { ANTIGRAVITY_ACCOUNT_METHODS } = await import('./antigravity-accounts')
 
+const discardUsage = vi.fn()
+const runtime = {
+  getUsageRateLimits: () => ({ discardAntigravityUsage: discardUsage }),
+  requireStore: () => ({ getSettings: () => ({}) }),
+  onAntigravityAccountSwitched: async () => ({})
+}
 const context: RpcContext = {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reaches the runtime only to show the chat backend, which catches a failed read, and to hand it the switch.
-  runtime: { onAntigravityAccountSwitched: async () => ({}) } as unknown as RpcContext['runtime'],
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handlers read settings, discard old usage and hand off the switch.
+  runtime: runtime as unknown as RpcContext['runtime'],
   caller: { kind: 'local-cli' }
 }
 const select = eraseRpcMethods(ANTIGRAVITY_ACCOUNT_METHODS).find(
@@ -124,6 +130,7 @@ it("selecting another host account lists the host agy catalog again and leaves O
 it("selecting a WSL distro's account reads its agy login only as the switch needs", async () => {
   const wsl = await accounts()
   agy.set('wsl', wsl.service)
+  discardUsage.mockClear()
   vi.mocked(wsl.backend.read).mockClear()
   if ('stream' in select) {
     throw new Error('select streams')
@@ -133,6 +140,7 @@ it("selecting a WSL distro's account reads its agy login only as the switch need
     context
   )
   expect(vi.mocked(wsl.backend.read).mock.calls.length).toBe(2)
+  expect(discardUsage).toHaveBeenCalledOnce()
 })
 
 it('a person switching the host login dismisses the quota stops up to that switch', async () => {
@@ -216,20 +224,15 @@ it('a switch lists again a catalog under a launch HOME sharing the login, not on
     accountHome: antigravityHostAccountHome('/Users/shell-home'),
     wslDistro: null
   })
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
-  const runtime = {
-    requireStore: () => ({ getSettings: () => ({}) }),
-    onAntigravityAccountSwitched: async () => ({})
-  } as unknown as RpcContext['runtime']
   if ('stream' in select) {
     throw new Error('select streams')
   }
   saveCatalog(shellHome)
   login.shared = false
-  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, { ...context, runtime })
+  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
   expect(store.shouldRefresh(shellHome)).toBe(false)
   login.shared = true
-  await select.handler({ target: { runtime: 'host' }, accountId: host.a }, { ...context, runtime })
+  await select.handler({ target: { runtime: 'host' }, accountId: host.a }, context)
   expect(store.shouldRefresh(shellHome)).toBe(true)
 })
 
@@ -241,11 +244,6 @@ it('a switch never waits for the launch environment, and still lists its HOME ag
     accountHome: antigravityHostAccountHome('/Users/shell-home'),
     wslDistro: null
   })
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
-  const runtime = {
-    requireStore: () => ({ getSettings: () => ({}) }),
-    onAntigravityAccountSwitched: async () => ({})
-  } as unknown as RpcContext['runtime']
   if ('stream' in select) {
     throw new Error('select streams')
   }
@@ -253,10 +251,7 @@ it('a switch never waits for the launch environment, and still lists its HOME ag
   vi.mocked(host.backend.read).mockClear()
   const held = Promise.withResolvers<NodeJS.ProcessEnv>()
   login.env = held.promise
-  const selecting = select.handler(
-    { target: { runtime: 'host' }, accountId: host.b },
-    { ...context, runtime }
-  )
+  const selecting = select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
   // Switched, reading agy's login only as the switch itself does.
   await vi.waitFor(() => expect(host.getNative()).toBe(credential('b')))
   expect(vi.mocked(host.backend.read).mock.calls.length).toBe(2)
@@ -274,11 +269,6 @@ it('a switch leaves a launch HOME with its own credential file alone, its listin
     accountHome: antigravityHostAccountHome('/Users/file-home'),
     wslDistro: null
   })
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
-  const runtime = {
-    requireStore: () => ({ getSettings: () => ({}) }),
-    onAntigravityAccountSwitched: async () => ({})
-  } as unknown as RpcContext['runtime']
   if ('stream' in select) {
     throw new Error('select streams')
   }
@@ -287,7 +277,7 @@ it('a switch leaves a launch HOME with its own credential file alone, its listin
   void store.refresh(fileHome, 'antigravity', () => new Promise(() => {}))
   login.shared = true
   login.env = Promise.resolve({ HOME: '/Users/file-home', SSH_TTY: '/dev/ttys001' })
-  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, { ...context, runtime })
+  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
   expect(store.isListing(fileHome)).toBe(true)
   expect(store.get(fileHome)?.seen?.models.map((model) => model.id)).toEqual(['gemini-4-neon-high'])
 })
@@ -300,11 +290,6 @@ it("a Refresh started after a switch lists the new account, even as the launch H
     accountHome: antigravityHostAccountHome('/Users/shell-home'),
     wslDistro: null
   })
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reads only the settings from the runtime's store and hands it the switch.
-  const runtime = {
-    requireStore: () => ({ getSettings: () => ({}) }),
-    onAntigravityAccountSwitched: async () => ({})
-  } as unknown as RpcContext['runtime']
   if ('stream' in select) {
     throw new Error('select streams')
   }
@@ -312,7 +297,7 @@ it("a Refresh started after a switch lists the new account, even as the launch H
   login.env = Promise.resolve({ HOME: '/Users/shell-home' })
   const check = Promise.withResolvers<boolean>()
   login.launchStore = check.promise
-  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, { ...context, runtime })
+  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
   const b = parseAgyModelListing('gemini-5-b-high\tGemini 5 B (high)')
   const listed = Promise.withResolvers<{ models: typeof b; origin: 'probe' }>()
   let probes = 0
