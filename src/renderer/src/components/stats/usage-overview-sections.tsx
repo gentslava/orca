@@ -1,8 +1,8 @@
 import { AlertCircle } from 'lucide-react'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
-import { formatUsageCost, formatUsageTokens } from './usage-overview-model'
-import { formatUsageDayLabel } from './usage-formatters'
+import { formatUsageCost } from './usage-overview-model'
+import { formatUsageDayLabel, formatTokens } from './usage-formatters'
 import type {
   UsageOverviewDailyPoint,
   UsageOverviewModel,

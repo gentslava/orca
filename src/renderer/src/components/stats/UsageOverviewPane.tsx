@@ -1,9 +1,9 @@
+import { appStoreActions } from '@/store/actions'
 import { usageFailureMessage } from './usage-failure-message'
 import { useMemo, useState } from 'react'
 import { CalendarDays, Coins, DatabaseZap, RefreshCw, Sparkles } from 'lucide-react'
 import type { UsageHistoryProvider } from '../../../../shared/usage-history-types'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { useAppStore } from '../../store'
 import { Button } from '../ui/button'
 import { StatCard } from './StatCard'
 import { UsageHistoryFilters } from './UsageHistoryFilters'
@@ -63,7 +63,7 @@ export function UsageOverviewPane({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const { sources, accounts, isRefreshing, refresh, enable } = useUsageHistory(target)
-  const recordFeatureInteraction = useAppStore((state) => state.recordFeatureInteraction)
+  const recordFeatureInteraction = appStoreActions.recordFeatureInteraction
   const [selection, setSelection] = useState<UsageHistorySelection>({
     range: '30d',
     scope: 'all',
@@ -116,12 +116,21 @@ export function UsageOverviewPane({
           size="sm"
           onClick={() => void refresh()}
           disabled={isRefreshing}
+          aria-busy={isRefreshing}
           aria-label={t('stats.usage.history.refresh', 'Refresh historical usage')}
         >
-          <RefreshCw className="size-3.5" />
+          <RefreshCw className={isRefreshing ? 'size-3.5 motion-safe:animate-spin' : 'size-3.5'} />
           {t('stats.usage.refresh', 'Refresh')}
         </Button>
       </div>
+      {isRefreshing ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {t(
+            'stats.usage.history.refreshing',
+            'Updating historical usage… Recorded totals stay visible while logs are scanned.'
+          )}
+        </p>
+      ) : null}
       <UsageHistoryFilters
         allRows={allRows}
         selection={datedSelection}
@@ -245,7 +254,7 @@ export function UsageOverviewPane({
                     ? t('stats.usage.source.failed', 'Historical source unavailable')
                     : !source.enabled
                       ? t('stats.usage.source.disabled', 'Tracking disabled')
-                      : source.isScanning || isRefreshing
+                      : source.isScanning
                         ? t('stats.usage.source.scanning', 'Scanning logs…')
                         : source.lastScanCompletedAt === null
                           ? t('stats.usage.source.neverScanned', 'Not scanned yet')
@@ -306,6 +315,7 @@ export function UsageOverviewPane({
             range={selection.range}
             selectedDay={selection.day}
             today={today}
+            updating={isRefreshing}
             onDay={(day) => setSelection((current) => ({ ...current, day }))}
           />
           <UsageHistoryBreakdowns

@@ -1,3 +1,4 @@
+import { bindHostUsageHistory } from '../../usage/host-usage-analytics'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
@@ -67,6 +68,7 @@ export async function attachOrcadRuntimeServices(args: {
   const { configureSharedBotShareClient } =
     await import('../../backend/shared-runtime-construction')
   const appEnv = getAppEnvironment()
+  bindHostUsageHistory(runtime.usageHistory)
   configureSharedBotShareClient(runtime, {
     userDataPath: appEnv.getPath('userData'),
     isPackaged: appEnv.isPackaged()

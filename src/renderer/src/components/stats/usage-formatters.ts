@@ -13,11 +13,8 @@ export function formatTokens(value: number, intlLocale: string = getIntlLocale()
       maximumFractionDigits: 1
     }).format(value)
   }
-  if (value >= 1_000_000_000) {
-    return `${(value / 1_000_000_000).toFixed(1)}B`
-  }
-  if (value >= 1_000_000) {
-    return `${(value / 1_000_000).toFixed(1)}M`
+  if (value < 1_000) {
+    return value.toLocaleString(intlLocale)
   }
   // Why: pick each unit from the printed value so 999,960 reads "1.0M", not "1000.0k".
   for (const { divisor, suffix } of TOKEN_UNITS_BELOW_BILLION) {
