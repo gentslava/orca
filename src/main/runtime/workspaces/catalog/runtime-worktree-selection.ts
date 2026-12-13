@@ -86,6 +86,7 @@ export function getRuntimeWorktreeRemovalOptionsKey(
     | 'requireMissingCheckout'
     | 'verifiedMergedBranch'
     | 'beforePtyStop'
+    | 'beforeCallerStop'
     | 'cleanupDiscardGuard'
   >
 ): string {

@@ -41,7 +41,11 @@ export function getClaudeFlaggedRequestUpdateFailed(host: string): string {
 
 export function getClaudeFlaggedRequestSearchKeywords(): string[] {
   return searchKeywords([
-    'claude',
+    {
+      key: 'auto.components.settings.agents.search.f412abbba5',
+      fallback: 'claude',
+      englishOnly: true
+    },
     { key: 'settings.agents.claudeFlaggedRequest.searchFallback', fallback: 'fallback' },
     { key: 'settings.agents.claudeFlaggedRequest.searchModel', fallback: 'model' },
     { key: 'settings.agents.claudeFlaggedRequest.searchRefusal', fallback: 'refusal' },

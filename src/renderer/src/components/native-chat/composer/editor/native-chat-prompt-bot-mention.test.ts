@@ -3,7 +3,7 @@ import { Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { afterEach, describe, expect, it } from 'vitest'
 import { applyNativeChatMention } from './native-chat-composer-input'
-import { nativeChatPromptPills, promptText } from './native-chat-prompt-document'
+import { nativeChatPromptPillsFor, promptText } from './native-chat-prompt-document'
 import {
   BOT_MENTION_NODE,
   promptTextContent,
@@ -31,7 +31,7 @@ function mentions(doc: Editor['state']['doc']): Record<string, unknown>[] {
 describe('a bot mention on a paired computer in the composer', () => {
   it('becomes a pill and reads back as the exact token', () => {
     editor = new Editor({
-      extensions: [StarterKit, ...nativeChatPromptPills],
+      extensions: [StarterKit, ...nativeChatPromptPillsFor(true)],
       content: promptTextContent(TEXT)
     })
     expect(mentions(editor.state.doc)).toEqual([
@@ -47,7 +47,10 @@ describe('a bot mention on a paired computer in the composer', () => {
       type: 'doc',
       content: [{ type: 'paragraph', content: [{ type: 'text', text: TEXT }] }]
     })
-    editor = new Editor({ extensions: [StarterKit, ...nativeChatPromptPills], content: restored })
+    editor = new Editor({
+      extensions: [StarterKit, ...nativeChatPromptPillsFor(true)],
+      content: restored
+    })
     expect(mentions(editor.state.doc)[0]).toMatchObject({ client: 'dd185177-ed26' })
     expect(promptText(editor.state.doc)).toBe(TEXT)
   })
@@ -56,7 +59,7 @@ describe('a bot mention on a paired computer in the composer', () => {
 describe('a bot picked under @ right after a CJK word', () => {
   it('goes in with its separating space as one undo step', () => {
     const typed = '请@Lo'
-    editor = new Editor({ extensions: [StarterKit, ...nativeChatPromptPills] })
+    editor = new Editor({ extensions: [StarterKit, ...nativeChatPromptPillsFor(true)] })
     editor.commands.insertContent(typed)
     const input = createNativeChatPromptInput({
       editor,
