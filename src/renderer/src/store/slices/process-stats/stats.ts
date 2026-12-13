@@ -8,6 +8,7 @@ import {
 } from '../../../../../shared/remote-runtime/protocol/host-runtime-capabilities'
 import { callRuntimeRpc } from '../../../runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentSupportsCapabilities } from '../../../runtime/rpc/compatibility/runtime-capability-proof'
+import { isWebClientLocation } from '../../../app-shell/platform/web-client-location'
 import { usageHostKey } from '../usage/usage-host'
 import { clearUsageProviderData } from '../usage/usage-provider-slices'
 
@@ -31,6 +32,11 @@ export type StatsSlice = {
 }
 
 export const createStatsSlice: StateCreator<AppState, [], [], StatsSlice> = (set, get) => {
+  const web = isWebClientLocation()
+  const initialSupport = {
+    statsHostUsageSupport: web ? 'checking' : 'supported',
+    statsHostSupportsAntigravity: !web
+  } as const
   // A contact notification can supersede the probe that a manual refresh started.
   let refreshAfterProbe: RefreshUsage | undefined
   const startView = (host: RuntimeClientTarget, patch: Partial<AppState>): void => {
@@ -39,9 +45,9 @@ export const createStatsSlice: StateCreator<AppState, [], [], StatsSlice> = (set
       ...patch,
       statsHost: host,
       statsHostEpoch: epoch,
-      // A renewed view keeps a real answer so the panes stay up while the host is asked again.
-      ...(host.kind === 'local'
-        ? { statsHostUsageSupport: 'supported', statsHostSupportsAntigravity: true }
+      // A browser can reconnect to an older runtime under the same pairing.
+      ...(host.kind === 'local' || web
+        ? initialSupport
         : get().statsHostUsageSupport === 'unknown'
           ? { statsHostUsageSupport: 'checking' }
           : {})
@@ -88,8 +94,7 @@ export const createStatsSlice: StateCreator<AppState, [], [], StatsSlice> = (set
     statsSummary: null,
     statsHost: { kind: 'local' },
     statsHostEpoch: 0,
-    statsHostSupportsAntigravity: true,
-    statsHostUsageSupport: 'supported',
+    ...initialSupport,
 
     setStatsHost: (host) => {
       if (usageHostKey(get().statsHost) === usageHostKey(host)) {

@@ -68,7 +68,8 @@ export type ConversationRoots = {
 export async function conversationRoots(
   userData: string,
   wslGeminiHomes: string[],
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  onProgress?: () => void
 ): Promise<ConversationRoots> {
   // WSL paths are authorized before the worker starts, including custom GEMINI_HOME.
   const local = [process.env.GEMINI_HOME, join(homedir(), '.gemini')].filter(
@@ -85,15 +86,11 @@ export async function conversationRoots(
   ]
   for (const parent of parents) {
     const slots = await entries(parent, scan)
+    onProgress?.()
     if (!scan.unavailable.has(parent)) {
       listedSlotParents.add(parent)
     }
-    roots.push(
-      ...slots
-        .filter((slot) => slot.isDirectory())
-        .map((slot) => join(parent, slot.name))
-        .sort()
-    )
+    roots.push(...slots.flatMap((s) => (s.isDirectory() ? join(parent, s.name) : [])).sort())
   }
   for (const home of homes) {
     roots.push(...ANTIGRAVITY_USAGE_ROOTS.map((name) => join(home, name)))
@@ -108,7 +105,7 @@ export async function conversationRoots(
 
 export type CachedConversation = Awaited<ReturnType<typeof fingerprint>> &
   Source &
-  ConversationReadings & { incomplete?: boolean }
+  ConversationReadings & { incomplete?: boolean; failedRead?: boolean }
 
 export type Source = {
   id: string
@@ -191,14 +188,14 @@ export async function fallbackChunks(
 
 export async function discoverSources(
   roots: string[],
-  unavailable: Set<string>,
-  signal?: AbortSignal
+  scan: Discovery & { onProgress: () => void }
 ): Promise<Map<string, Source[]>> {
-  const scan = { unavailable, signal }
+  const { signal, onProgress } = scan
   const sources = new Map<string, Source[]>()
   for (const root of roots) {
     signal?.throwIfAborted()
     if (!(await isDirectory(root, scan))) {
+      onProgress()
       continue
     }
     const dbDir = join(root, 'conversations')
@@ -212,11 +209,11 @@ export async function discoverSources(
       }
     }
     for (const entry of await entries(brain, scan)) {
-      if (!entry.isDirectory()) {
-        continue
+      if (entry.isDirectory()) {
+        signal?.throwIfAborted()
+        candidates.push(...(await transcriptSources(root, entry.name, scan)))
+        onProgress()
       }
-      signal?.throwIfAborted()
-      candidates.push(...(await transcriptSources(root, entry.name, scan)))
     }
     const ids = [...new Set(candidates.map((source) => source.id))]
     let workspaceUnavailable = false
@@ -237,6 +234,7 @@ export async function discoverSources(
                 { dbPath: wsl.linuxPath, conversationIds },
                 signal
               )
+              onProgress()
               for (const [id, cwd] of rows ?? []) {
                 workspaces.set(id, cwd)
               }
@@ -254,9 +252,10 @@ export async function discoverSources(
         workspaceUnavailable = !isMissingTranscriptPathError(error)
       }
     }
-    if (await resolveLegacyWorkspaces(root, candidates, workspaces, signal)) {
+    if (await resolveLegacyWorkspaces(root, candidates, workspaces, signal, onProgress)) {
       workspaceUnavailable = true
     }
+    onProgress()
     for (const source of candidates) {
       source.workspaceUnavailable = workspaceUnavailable
       source.cwd = workspaces.get(source.id) ?? null

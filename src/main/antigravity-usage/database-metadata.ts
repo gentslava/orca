@@ -63,7 +63,7 @@ export function decodeMetadata(
   return {
     kind,
     index,
-    stepIndices: generation ? repeatedNumbers(root, 2) : undefined,
+    stepIndices: generation ? [...new Set(repeatedNumbers(root, 2))] : undefined,
     model: textAt(model, generation ? 19 : 12) ?? textAt(model, generation ? 21 : 8),
     timestamp: generation
       ? timestamp(child(child(data, 9), 4))

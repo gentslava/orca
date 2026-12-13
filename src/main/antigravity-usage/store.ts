@@ -13,15 +13,13 @@ import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
 import type { AntigravityWslSources, UsageStoreHost } from '../usage/usage-store-host'
 import { UsageProviderStoreLifecycle } from '../usage/provider-lifecycle/usage-provider-store-lifecycle'
 import { combineSessions } from './aggregation'
-import {
-  formatLocalDay,
-  getUsageRangeCutoff
-} from '../usage/reporting/range-query/usage-calendar-range'
+import { getUsageRangeCutoff } from '../usage/reporting/range-query/usage-calendar-range'
 import {
   scanAntigravityUsageViaWorker,
   splitUsageCacheFileViaWorker
 } from '../usage/scan-worker/usage-scan-worker-spawn'
 import {
+  getAntigravityReportDay,
   getDefaultAntigravityUsageState,
   normalizeAntigravityUsageState
 } from './persisted-state-normalization'
@@ -33,13 +31,6 @@ import {
 } from '../usage/rollups/token-usage-projections'
 import type { AntigravityUsagePersistedState } from './types'
 
-function inRange(range: AntigravityUsageRange) {
-  const now = new Date()
-  const cutoff = getUsageRangeCutoff(range, now)
-  const today = formatLocalDay(now)
-  return (day: string) => !cutoff || (day >= cutoff && day <= today)
-}
-
 type ScanResult = Awaited<ReturnType<typeof scanAntigravityUsageViaWorker>>
 
 export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
@@ -47,8 +38,6 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
   AntigravityUsagePersistedState,
   'hasAnyAntigravityData'
 > {
-  private readonly partialSnapshotListeners = new Map<() => void, boolean>()
-
   constructor(host: UsageStoreHost) {
     super(host, {
       logTag: '[antigravity-usage]',
@@ -57,13 +46,14 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
       normalizeState: normalizeAntigravityUsageState,
       sourceKey: 'processedFiles',
       dataPresenceKey: 'hasAnyAntigravityData',
+      readCatalog: (force) => this.readCatalog(force),
       forceRereadsSources: true,
       publishesScanPreview: true,
       scan: async (worktrees, sourceCache, signal, force) => {
         // Only a successful scan restores freshness, even when a forced refresh fails.
         this.state.worktreeFingerprint = null
-        const result = await this.scanSources(signal, force, (wsl) =>
-          scanAntigravityUsageViaWorker({
+        const result = await this.scanSources(signal, force, async (wsl) => {
+          const pass = await scanAntigravityUsageViaWorker({
             operation: 'scan',
             providerId: 'antigravity',
             worktrees,
@@ -73,7 +63,9 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
             signal,
             wsl
           })
-        )
+          signal.throwIfAborted()
+          return this.trackFailedDistros(wsl, pass)
+        })
         signal.throwIfAborted()
         if (result.incomplete || result.wslReadFailed) {
           this.keepPartial(result)
@@ -83,24 +75,20 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
               : 'Could not read all Antigravity usage. Refresh to retry.'
           )
         }
-        this.state.scanState.coverage = result.coverage
-        return result
+        return { ...result, applyMetadata: () => this.applyMetadata(result) }
       },
       splitCacheFile: splitUsageCacheFileViaWorker
     })
   }
 
-  override async refresh(force = false) {
-    if (force) {
-      await this.ensureLoaded()
-    }
+  private async readCatalog(force: boolean) {
     const report = this.state.sessions
-    const partial = Promise.withResolvers<void>()
-    this.partialSnapshotListeners.set(partial.resolve, force)
     try {
-      // The first refresh can publish local totals while the same scan continues in WSL.
-      await Promise.race([super.refresh(force), partial.promise])
-      return this.getScanState()
+      const catalog = await this.host.readCatalog()
+      if (this.state.reportTimeZone !== Intl.DateTimeFormat().resolvedOptions().timeZone) {
+        this.state.worktreeFingerprint = null
+      }
+      return catalog
     } catch (error) {
       // Catalog reads precede scan admission. A late failure must not invalidate a newer report.
       if (force && this.state.sessions === report && this.state.worktreeFingerprint !== null) {
@@ -108,8 +96,6 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
         await this.writeToDisk().catch(() => {})
       }
       throw error
-    } finally {
-      this.partialSnapshotListeners.delete(partial.resolve)
     }
   }
 
@@ -143,7 +129,7 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
     range: AntigravityUsageRange
   ): Promise<AntigravityUsageDailyPoint[]> {
     await this.refresh(false)
-    return buildTokenUsageDailyPoints(this.getFilteredDaily(scope, inRange(range)))
+    return buildTokenUsageDailyPoints(this.getFilteredDaily(scope, this.inRange(range)))
   }
 
   async getBreakdown(
@@ -162,16 +148,43 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
     limit = 10
   ): Promise<AntigravityUsageSessionRow[]> {
     await this.refresh(false)
-    return buildTokenUsageRecentSessions(this.getFilteredSessions(scope, inRange(range)), limit)
+    return buildTokenUsageRecentSessions(
+      this.getFilteredSessions(scope, this.inRange(range)),
+      limit
+    )
+  }
+
+  private applyMetadata(result: ScanResult) {
+    this.state.scanState.coverage = result.coverage
+    this.state.reportTimeZone = result.reportTimeZone
   }
 
   private keepPartial(result: ScanResult) {
     if (this.state.scanState.lastScanCompletedAt !== null) {
       return
     }
-    this.state.scanState.coverage = result.coverage
+    this.applyMetadata(result)
     this.state.sessions = result.sessions
     this.state.dailyAggregates = result.dailyAggregates
+  }
+
+  private trackFailedDistros(wsl: AntigravityWslSources, result: ScanResult): ScanResult {
+    // A cold read failure can leave no source cache entry to retry.
+    const failed = new Set(this.state.failedWslDistros)
+    for (const distro of wsl.unregisteredDistros ?? []) {
+      failed.delete(distro)
+    }
+    for (const home of wsl.geminiHomes) {
+      const path = parseWslUncPath(home)
+      if (path) {
+        failed.delete(path.distro.toLowerCase())
+      }
+    }
+    for (const distro of result.failedWslDistros) {
+      failed.add(distro.toLowerCase())
+    }
+    this.state.failedWslDistros = [...failed]
+    return failed.size ? { ...result, wslReadFailed: true } : result
   }
 
   private async scanSources(
@@ -188,7 +201,10 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
       })
       return process.platform === 'win32' ? { ...result, wslReadFailed: true } : result
     }
-    const wsl = await host.antigravityWslSources({ waitForReady: false, force }, signal)
+    const wsl = await host.antigravityWslSources(
+      { waitForReady: false, force, retryDistros: this.state.failedWslDistros },
+      signal
+    )
     signal.throwIfAborted()
     const pending = wsl.readers.filter((reader) => reader.pending)
     if (wsl.confirmed && !pending.length) {
@@ -196,7 +212,7 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
     }
     const waiting = new Set(pending.map((reader) => reader.distro.toLowerCase()))
     const available = await scan({
-      confirmed: wsl.confirmed,
+      ...wsl,
       geminiHomes: wsl.geminiHomes.filter(
         (home) => !waiting.has(parseWslUncPath(home)?.distro.toLowerCase() ?? '')
       ),
@@ -204,11 +220,7 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
     })
     signal.throwIfAborted()
     this.keepPartial(available)
-    for (const [publish, requiresForce] of this.partialSnapshotListeners) {
-      if (!requiresForce || force) {
-        publish()
-      }
-    }
+    this.publishScanPreview(signal)
     const ready = await host.antigravityWslSources({ waitForReady: true, force }, signal)
     signal.throwIfAborted()
     if (!ready.confirmed) {
@@ -247,8 +259,17 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
     }
   }
 
+  private inRange(range: AntigravityUsageRange) {
+    if (range === 'all') {
+      return () => true
+    }
+    const today = getAntigravityReportDay(new Date(), this.state.reportTimeZone)
+    const cutoff = getUsageRangeCutoff(range, new Date(`${today}T12:00:00`))
+    return (day: string) => (!cutoff || day >= cutoff) && day <= today
+  }
+
   private filtered(scope: AntigravityUsageScope, range: AntigravityUsageRange) {
-    const includes = inRange(range)
+    const includes = this.inRange(range)
     return {
       daily: this.getFilteredDaily(scope, includes),
       sessions: this.getFilteredSessions(scope, includes)

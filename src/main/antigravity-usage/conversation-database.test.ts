@@ -138,7 +138,7 @@ it('uses metadata-only links without creating empty usage events', () => {
   const { calls } = conversation((db) => {
     db.exec(`
       INSERT INTO steps VALUES (1, X'420608808bd2bb06'), (2, X'420608808bd2bb064a021028');
-      INSERT INTO gen_metadata VALUES (1, X'0a04220210281001'), (2, X'0a099a010667656d696e691002');
+      INSERT INTO gen_metadata VALUES (1, X'0a04220210281001'), (2, X'0a099a010667656d696e691002120102');
     `)
   })
   expect(calls).toMatchObject([

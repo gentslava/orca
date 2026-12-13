@@ -39,11 +39,27 @@ export async function readAntigravityWslSources(
   signal.throwIfAborted()
   const confirmed = listed && !missingHomes
   const geminiHomes = wslGeminiHomes(homes, process.env.GEMINI_HOME)
+  const unregisteredDistros: string[] = []
+  if (confirmed && request.retryDistros?.length) {
+    const running = new Set(geminiHomes.map((home) => parseWslUncPath(home)?.distro.toLowerCase()))
+    const missing = request.retryDistros.filter((name) => !running.has(name.toLowerCase()))
+    if (missing.length) {
+      const { isWslDistroKnownUnregistered, readWslDistroRegistrationsShared } =
+        await import('../wsl/discovery/wsl-distro-registration-check')
+      const fresh = readWslDistroRegistrationsShared(Date.now, undefined, 0)
+      for (const name of missing) {
+        if (await isWslDistroKnownUnregistered(name, () => fresh)) {
+          unregisteredDistros.push(name.toLowerCase())
+        }
+      }
+      signal.throwIfAborted()
+    }
+  }
   if (!geminiHomes.length) {
-    return { confirmed, geminiHomes, readers: [] }
+    return { confirmed, geminiHomes, readers: [], unregisteredDistros }
   }
   const { prepareOpenCodeWslReaders } =
     await import('../ai-vault/scanners/opencode/reader-transport/opencode-wsl-runtime-preparation')
   const readers = await prepareOpenCodeWslReaders(homes, geminiHomes, { ...request, signal })
-  return { confirmed, geminiHomes, readers }
+  return { confirmed, geminiHomes, readers, unregisteredDistros }
 }

@@ -1,5 +1,5 @@
 import { waitForPromiseWithSignal } from '../../shared/concurrency/abort-signal-reason'
-import { conversationCwd } from './conversation-workspaces'
+import { alignHistoryRoots, conversationCwd, historyPathKey } from './conversation-workspaces'
 import {
   openCodeWslPath,
   openCodeWslClient
@@ -43,6 +43,7 @@ async function readSource(
     !force &&
     cached &&
     !cached.incomplete &&
+    !cached.failedRead &&
     cached.fileIdentity === stamp.fileIdentity &&
     cached.mtimeMs === stamp.mtimeMs &&
     cached.size === stamp.size &&
@@ -80,6 +81,7 @@ function validSnapshot(entry: CachedConversation) {
     [entry.size, entry.walSize].every((value) => Number.isSafeInteger(value) && value >= 0) &&
     (entry.fileIdentity === undefined || typeof entry.fileIdentity === 'string') &&
     (entry.incomplete === undefined || typeof entry.incomplete === 'boolean') &&
+    (entry.failedRead === undefined || typeof entry.failedRead === 'boolean') &&
     Array.isArray(entry.ancestorIds) &&
     entry.ancestorIds.every((id) => typeof id === 'string') &&
     Array.isArray(entry.calls) &&
@@ -89,7 +91,7 @@ function validSnapshot(entry: CachedConversation) {
 
 type SourceRead =
   | { status: 'complete'; record: CachedConversation }
-  | { status: 'partial'; record?: CachedConversation }
+  | { status: 'partial'; record?: CachedConversation; observed?: CachedConversation }
 
 async function readCandidate(
   source: Source,
@@ -101,7 +103,11 @@ async function readCandidate(
     if (record && !record.incomplete) {
       return { status: 'complete', record }
     }
-    return { status: 'partial', record: cached && !cached.incomplete ? cached : (record ?? cached) }
+    return {
+      status: 'partial',
+      record: cached && !cached.incomplete ? cached : (record ?? cached),
+      observed: record ?? undefined
+    }
   } catch {
     // Discovery saw this source. Even ENOENT here can be a replacement in progress.
     options.signal?.throwIfAborted()
@@ -128,15 +134,21 @@ async function readWithFallback(
       ? { status: 'partial', record: last }
       : await readCandidate(chunks, last, options)
   // Only a successful primary read can confirm that history was cleared.
-  const { record } = backup
-  if (!record || !hasDatedUsage(record)) {
-    return last && hasDatedUsage(last) ? { status: 'partial', record: last } : primary
-  }
+  const candidate: SourceRead =
+    backup.record && hasDatedUsage(backup.record)
+      ? backup
+      : { status: 'partial', record: last && hasDatedUsage(last) ? last : undefined }
+  const { record } = candidate
   const prior = primary.record
-  if (prior && !prior.incomplete && (record.incomplete || record.mtimeMs < prior.mtimeMs)) {
+  const observed = primary.observed
+  if (
+    !record ||
+    (observed && record.mtimeMs < observed.mtimeMs) ||
+    (prior && (record.mtimeMs < prior.mtimeMs || (!prior.incomplete && record.incomplete)))
+  ) {
     return primary
   }
-  return backup
+  return candidate
 }
 
 export async function scanAntigravityUsage(
@@ -146,11 +158,18 @@ export async function scanAntigravityUsage(
   progress: (count: number) => void,
   checkpoint: (sources: CachedConversation[]) => Promise<void>,
   force = false,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  unregisteredDistros: readonly string[] = []
 ) {
   const unavailable = new Set(unavailableSlotParents)
-  const remaining = await discoverSources(roots, unavailable, signal)
-  const cached = new Map(previous.filter(validSnapshot).map((entry) => [entry.path, entry]))
+  const due = createUsageScanCheckpointClock()
+  const remaining = await discoverSources(roots, {
+    unavailable,
+    signal,
+    onProgress: () => progress(0)
+  })
+  const cached = alignHistoryRoots(previous.filter(validSnapshot), roots, unregisteredDistros)
+  const listed = new Set([...listedSlotParents].map(historyPathKey))
   const pastWorkspaces = new Map<string, string>()
   const offline = new Set<string>()
   const onlineRoots = new Set(roots)
@@ -158,7 +177,7 @@ export async function scanAntigravityUsage(
     if (entry.cwd) {
       pastWorkspaces.set(join(entry.root, entry.id), entry.cwd)
     }
-    if (!onlineRoots.has(entry.root) && listedSlotParents.has(dirname(entry.root))) {
+    if (!onlineRoots.has(entry.root) && listed.has(historyPathKey(dirname(entry.root)))) {
       continue
     }
     if (
@@ -174,7 +193,6 @@ export async function scanAntigravityUsage(
   const current = new Map<string, CachedConversation>()
   const resolver = await waitForPromiseWithSignal(createUsageWorktreeResolver(worktrees), signal)
   const options = { budget: new UsageScanReadBudget(), force, signal }
-  const due = createUsageScanCheckpointClock()
   async function saveProgress() {
     const snapshot = [...current.values()]
     for (const pending of Array.from(remaining.values()).flat()) {
@@ -203,7 +221,7 @@ export async function scanAntigravityUsage(
       const isOffline = offline.has(source.path)
       const result = isOffline ? null : await readWithFallback(source, cached, options)
       let record = result ? result.record : cached.get(source.path)
-      if (result?.status === 'partial' || record?.incomplete) {
+      if (result?.status === 'partial' || record?.incomplete || (isOffline && record?.failedRead)) {
         unavailable.add(source.path)
       }
       if (!record) {
@@ -221,6 +239,9 @@ export async function scanAntigravityUsage(
         }
         record = { ...record, cwd: workspaces.get(source.root) ?? null }
       }
+      if (unavailable.has(source.path)) {
+        record = { ...record, failedRead: true }
+      }
       current.set(record.path, record)
       if (record.database && hasDatedUsage(record)) {
         hasDatabase = true
@@ -234,6 +255,7 @@ export async function scanAntigravityUsage(
   }
 
   const { owned, coverage } = conversationUsage(current.values(), signal)
+  const reportTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const accumulator = aggregation.createAccumulator()
   // Only finalize after copies have supplied any missing model, time or reasoning.
   for (const { call, sessionId, cwd } of owned) {
@@ -258,11 +280,20 @@ export async function scanAntigravityUsage(
       accumulator.add(event)
     }
   }
+  const failedWslDistros = new Set<string>()
+  for (const path of unavailable) {
+    const wsl = openCodeWslPath(path)
+    if (wsl) {
+      failedWslDistros.add(wsl.distro.toLowerCase())
+    }
+  }
   return {
     ...accumulator.finalize(),
+    reportTimeZone,
+    failedWslDistros: [...failedWslDistros],
     sources: [...current.values()],
     coverage,
     incomplete: unavailable.size > 0,
-    wslReadFailed: [...unavailable].some((path) => openCodeWslPath(path) !== null)
+    wslReadFailed: failedWslDistros.size > 0
   }
 }

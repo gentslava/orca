@@ -100,7 +100,14 @@ export function createBackendDesktopCapabilities(
         throw new Error('Invalid Antigravity WSL source request.')
       }
       return readAntigravityWslSources(
-        { waitForReady: params.waitForReady === true, force: params.force === true },
+        {
+          waitForReady: params.waitForReady === true,
+          force: params.force === true,
+          retryDistros:
+            'retryDistros' in params && Array.isArray(params.retryDistros)
+              ? params.retryDistros.filter((distro): distro is string => typeof distro === 'string')
+              : undefined
+        },
         signal
       )
     }

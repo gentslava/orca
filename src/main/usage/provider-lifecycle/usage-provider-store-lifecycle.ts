@@ -1,7 +1,7 @@
 import { readFile, stat } from 'node:fs/promises'
 import { AgentTokenUsageReporter } from '../reporting/token-usage/agent-token-usage-reporter'
 import { join, parse } from 'node:path'
-import type { UsageStoreHost } from '../usage-store-host'
+import type { UsageStoreHost, UsageWorktreeCatalog } from '../usage-store-host'
 import { UsageCacheSnapshotWriter } from '../cache/usage-cache-snapshot-writer'
 import {
   createWorktreeRefs,
@@ -11,6 +11,7 @@ import { UsageInlineCachePreservation } from '../cache/usage-inline-cache-preser
 import { usageSourceCachePath } from '../cache/usage-source-cache-file'
 import { readUsageCacheJson } from '../cache/usage-cache-json'
 import type {
+  ActiveUsageScan,
   UsageProviderStoreState,
   UsageProviderStoreLifecycleConfig,
   PublicUsageProviderScanState
@@ -30,7 +31,7 @@ export abstract class UsageProviderStoreLifecycle<
   private loadPromise: Promise<void> | null = null
   private readonly schemaVersion: number
   private tracking = new AbortController()
-  private activeScan: { signal: AbortSignal; force: boolean; promise: Promise<void> } | null = null
+  private activeScan: ActiveUsageScan | null = null
   private stopping = false
   private tokenReporter: AgentTokenUsageReporter | null = null
   private readonly writer: UsageCacheSnapshotWriter
@@ -103,8 +104,7 @@ export abstract class UsageProviderStoreLifecycle<
       return this.getScanState()
     }
     const signal = AbortSignal.any([this.tracking.signal, this.host.signal])
-    const catalog = await this.host.readCatalog()
-    const bypass = force && this.config.forceRereadsSources
+    const catalog = await (this.config.readCatalog?.(force) ?? this.host.readCatalog())
     while (!signal.aborted) {
       const active = this.activeScan
       const completedAt = this.state.scanState.lastScanCompletedAt
@@ -115,16 +115,23 @@ export abstract class UsageProviderStoreLifecycle<
           break
         }
       }
-      if (!active) {
-        await this.runScan(catalog, signal, force)
-        break
-      }
-      await active.promise
-      if (!active.signal.aborted && (!bypass || active.force)) {
+      const scan = active ?? this.startScan(catalog, signal, force)
+      const canJoin = !force || !this.config.forceRereadsSources || scan.force
+      const preview = canJoin && scan.preview?.promise
+      await (preview ? Promise.race([scan.promise, preview]) : scan.promise)
+      if (!scan.signal.aborted && canJoin) {
         break
       }
     }
     return this.getScanState()
+  }
+
+  protected publishScanPreview(signal: AbortSignal): void {
+    if (this.activeScan?.signal === signal) {
+      this.activeScan.preview?.resolve()
+      // Later refreshes must wait for the final report.
+      this.activeScan.preview = null
+    }
   }
 
   protected writeToDisk(): Promise<void> {
@@ -248,11 +255,7 @@ export abstract class UsageProviderStoreLifecycle<
     })
   }
 
-  private async runScan(
-    catalog: Awaited<ReturnType<UsageStoreHost['readCatalog']>>,
-    signal: AbortSignal,
-    force: boolean
-  ): Promise<void> {
+  private startScan(catalog: UsageWorktreeCatalog, signal: AbortSignal, force: boolean) {
     this.state.scanState.lastScanStartedAt = Date.now()
     this.state.scanState.lastScanError = null
 
@@ -260,10 +263,9 @@ export abstract class UsageProviderStoreLifecycle<
     const promise = Promise.resolve().then(async () => {
       try {
         signal.throwIfAborted()
-        const { repoIds, worktreesByRepo: entries } = catalog
-        const worktreesByRepo = new Map(entries)
+        const worktreesByRepo = new Map(catalog.worktreesByRepo)
         const worktreeFingerprint = getUsageWorktreeFingerprint(worktreesByRepo)
-        const repos = repoIds.map((id) => ({ id }))
+        const repos = catalog.repoIds.map((id) => ({ id }))
         const result = await this.config.scan(
           createWorktreeRefs(repos, worktreesByRepo),
           {
@@ -275,6 +277,7 @@ export abstract class UsageProviderStoreLifecycle<
           force
         )
         signal.throwIfAborted()
+        result.applyMetadata?.()
         this.state.sessions = result.sessions
         this.state.dailyAggregates = result.dailyAggregates
         this.state.worktreeFingerprint = worktreeFingerprint
@@ -295,8 +298,9 @@ export abstract class UsageProviderStoreLifecycle<
         this.activeScan = null
       }
     })
-    this.activeScan = { signal, force, promise }
-    await promise
+    const preview = this.config.publishesScanPreview ? Promise.withResolvers<void>() : null
+    this.activeScan = { signal, force, promise, preview }
+    return this.activeScan
   }
 
   private async reportTokenUsage(): Promise<void> {

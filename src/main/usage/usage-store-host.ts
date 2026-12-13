@@ -12,12 +12,17 @@ export type UsageTelemetryHost = {
   capture(totals: AgentTokenUsageDaily): Promise<boolean>
 }
 
-export type AntigravityWslRequest = { waitForReady: boolean; force: boolean }
+export type AntigravityWslRequest = {
+  waitForReady: boolean
+  force: boolean
+  retryDistros?: string[]
+}
 
 export type AntigravityWslSources = {
   confirmed: boolean
   geminiHomes: string[]
   readers: OpenCodeWslRuntime[]
+  unregisteredDistros?: string[]
 }
 
 export type UsageStoreHost = {

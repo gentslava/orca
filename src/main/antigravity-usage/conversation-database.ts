@@ -12,7 +12,16 @@ function binary(value: unknown): Uint8Array {
   return value
 }
 
-type Details = Pick<MeasuredCall, 'timestamp' | 'model'>
+function metered(row: MeasuredCall) {
+  return !!row.primary || row.attempts.length > 0
+}
+
+function fallbackDetail(rows: MeasuredCall[], field: 'timestamp' | 'model') {
+  if (!rows.some((row) => !metered(row) && row[field] !== null)) {
+    return null
+  }
+  return unanimous(rows.map((row) => row[field]))
+}
 
 function unanimous(values: (string | null)[]) {
   const present = new Set(values.filter((value) => value !== null))
@@ -25,7 +34,7 @@ function linkDetails(steps: Map<number, MeasuredCall>, generation: MeasuredCall)
   if (!linked.length) {
     return
   }
-  if (linked.every((step) => !step.primary && !step.attempts.length)) {
+  if (linked.every((step) => !metered(step))) {
     generation.timestamp ??= unanimous(linked.map((step) => step.timestamp))
     generation.model ??= unanimous(linked.map((step) => step.model))
   }
@@ -40,7 +49,7 @@ export function readConversationDatabase(path: string): ConversationReadings {
     db.exec('BEGIN DEFERRED')
     const calls: MeasuredCall[] = []
     const steps = new Map<number, MeasuredCall>()
-    const details = new Map<number, Details[]>()
+    const details = new Map<number, MeasuredCall[]>()
     let supported = false
     for (const [table, column, kind] of [
       ['steps', 'metadata', 'step'],
@@ -63,13 +72,14 @@ export function readConversationDatabase(path: string): ConversationReadings {
         const call = decodeMetadata(binary(row.blob), kind, index)
         if (kind === 'step' && index !== undefined) {
           steps.set(index, call)
-        } else if (!call.primary && !call.attempts.length && call.stepIndices?.length === 1) {
-          const id = call.stepIndices[0]!
-          const rows = details.get(id) ?? []
-          rows.push(call)
-          details.set(id, rows)
+        } else if (call.stepIndices && (metered(call) || call.stepIndices.length === 1)) {
+          for (const id of call.stepIndices) {
+            const rows = details.get(id) ?? []
+            rows.push(call)
+            details.set(id, rows)
+          }
         }
-        if (call.primary || call.attempts.length) {
+        if (metered(call)) {
           if (kind === 'generation') {
             linkDetails(steps, call)
           }
@@ -79,9 +89,9 @@ export function readConversationDatabase(path: string): ConversationReadings {
     }
     for (const [index, rows] of details) {
       const step = steps.get(index)
-      if (step && (step.primary || step.attempts.length)) {
-        step.timestamp ??= unanimous(rows.map((row) => row.timestamp))
-        step.model ??= unanimous(rows.map((row) => row.model))
+      if (step && metered(step)) {
+        step.timestamp ??= fallbackDetail(rows, 'timestamp')
+        step.model ??= fallbackDetail(rows, 'model')
       }
     }
     if (!supported) {

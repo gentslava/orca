@@ -145,6 +145,19 @@ it('dates the generation and its retries from the matched step unless explicitly
     { ...generation(main, attempts), timestamp: explicit }
   ])
   expect(copied.events.map((event) => event.timestamp)).toEqual([explicit, explicit])
+  const list = generation(null, [output(3, 'r'), output(4, 's')])
+  for (const timestamp of [null, matched]) {
+    const linked = measureConversation([
+      step(main),
+      { ...generation(main), timestamp: explicit },
+      { ...list, timestamp }
+    ])
+    expect(linked.events.map((event) => event.timestamp)).toEqual([
+      explicit,
+      timestamp ?? explicit,
+      timestamp ?? explicit
+    ])
+  }
   for (const id of [undefined, 'p']) {
     const first = step(output(10))
     const second = { ...step(output(20, id)), index: 2, timestamp: matched }

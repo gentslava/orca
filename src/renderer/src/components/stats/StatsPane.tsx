@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BarChart3, Bot, Check, ChevronDown, Clock, GitPullRequest } from 'lucide-react'
+import { isWebClientLocation } from '../../app-shell/platform/web-client-location'
 import { useAppStore } from '../../store'
 import { StatCard } from './StatCard'
 import { ClaudeUsagePane } from './ClaudeUsagePane'
@@ -124,14 +125,29 @@ function UsageAnalyticsOptionIcon({ tab }: { tab: UsageTab }): React.JSX.Element
 
 const LOCAL_STATS_HOST: StatsHost = { target: { kind: 'local' }, name: null }
 
-/** Stats & Usage for the host picked in Settings; this computer when none is. */
-export function StatsPane({ host = LOCAL_STATS_HOST }: { host?: StatsHost }): React.JSX.Element {
+export function StatsPane({
+  host: selected = LOCAL_STATS_HOST
+}: {
+  host?: StatsHost
+}): React.JSX.Element | null {
+  // Web's local usage API reads its sole paired host, which must prove provider support too.
+  const needsPairedHost = selected.target.kind === 'local' && isWebClientLocation()
+  const paired = useAppStore((state) =>
+    needsPairedHost ? state.runtimeEnvironments[0] : undefined
+  )
+  if (needsPairedHost && !paired) {
+    return null
+  }
+  const host: StatsHost = paired
+    ? { target: { kind: 'environment', environmentId: paired.id }, name: paired.name || paired.id }
+    : selected
   return (
     <StatsHostScope host={host}>
       {(usageSupport, view) => (
         <StatsPaneContent
           key={usageHostKey(host.target)}
           hostName={host.name}
+          local={selected.target.kind === 'local'}
           usageSupport={usageSupport}
           view={view}
         />
@@ -142,10 +158,12 @@ export function StatsPane({ host = LOCAL_STATS_HOST }: { host?: StatsHost }): Re
 
 function StatsPaneContent({
   hostName,
+  local,
   usageSupport,
   view
 }: {
   hostName: string | null
+  local: boolean
   usageSupport: StatsHostUsageSupport
   /** The store's view of this host; a new one (contact returned) reads it again. */
   view: number
@@ -155,14 +173,15 @@ function StatsPaneContent({
   const summary = useAppStore((s) => s.statsSummary)
   const fetchStatsSummary = appStoreActions.fetchStatsSummary
   const recordFeatureInteraction = appStoreActions.recordFeatureInteraction
-  const [activeUsageTab, setActiveUsageTab] = useState<UsageTab>('overview')
+  const [selectedTab, setActiveUsageTab] = useState<UsageTab>('overview')
   // Grok credits come from this computer's status bar, so a remote host has no Grok tab.
   const supportsAntigravity = useAppStore((state) => state.statsHostSupportsAntigravity)
-  const usageOptions = hostName
-    ? USAGE_ANALYTICS_OPTIONS.filter((option) => option.id !== 'grok')
-    : USAGE_ANALYTICS_OPTIONS
+  const usageOptions = local
+    ? USAGE_ANALYTICS_OPTIONS
+    : USAGE_ANALYTICS_OPTIONS.filter((option) => option.id !== 'grok')
   const activeUsageOption =
-    usageOptions.find((option) => option.id === activeUsageTab) ?? usageOptions[0]
+    usageOptions.find((option) => option.id === selectedTab) ?? usageOptions[0]
+  const activeUsageTab = activeUsageOption.id
 
   useEffect(() => {
     recordFeatureInteraction('usage-tracking')
@@ -260,7 +279,9 @@ function StatsPaneContent({
 
         {/* Mount only the active panel to avoid hidden layout/focus churn jittering the scroll-tracked settings page. */}
         <div key={view}>
-          {usageSupport === 'checking' ? (
+          {activeUsageTab === 'grok' ? (
+            <GrokUsagePane />
+          ) : usageSupport === 'checking' ? (
             // Panes would start reads before the host says whether it can answer them.
             <ClaudeUsageLoadingState title={activeUsageOption.label} />
           ) : (usageSupport === 'unsupported' ||
@@ -281,9 +302,7 @@ function StatsPaneContent({
             <TokenUsagePane provider="Muse" />
           ) : activeUsageTab === 'antigravity' ? (
             <TokenUsagePane provider="Antigravity" />
-          ) : (
-            <GrokUsagePane />
-          )}
+          ) : null}
         </div>
       </div>
     </div>

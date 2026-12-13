@@ -449,6 +449,10 @@ function output(
   return { responseId, outputTokens, reasoningOutputTokens, inputTokens: 0, cachedInputTokens: 0 }
 }
 
+function forkSource(parent: CachedConversation, id: string, calls: MeasuredCall[]) {
+  return { ...parent, id, path: `${id}.db`, ancestorIds: [parent.id], calls }
+}
+
 function replay(calls: MeasuredCall[]) {
   return scan(
     [],
@@ -620,13 +624,7 @@ it('retains covered identities across forks only while the containing reading co
     copy
   ])
   const parent = original.sources[0]!
-  const fork = {
-    ...parent,
-    id: 'fork',
-    path: 'fork.db',
-    ancestorIds: [parent.id],
-    calls: [copy]
-  }
+  const fork = forkSource(parent, 'fork', [copy])
   const both = await scan([], [fork, parent])
   expect(both.sessions).toMatchObject([{ sessionId: 'session', totalTokens: 100 }])
   expect((await scan([], [fork])).sessions).toMatchObject([{ sessionId: 'fork', totalTokens: 60 }])
@@ -658,13 +656,7 @@ it('retains covered identities across forks only while the containing reading co
 it('reports the first dated meter when a fork contradicts an undated response', async () => {
   const call: MeasuredCall = { ...base, kind: 'generation', primary: output('p', 10), attempts: [] }
   const parent = (await replay([call])).sources[0]!
-  const fork = {
-    ...parent,
-    id: 'fork',
-    path: 'fork.db',
-    ancestorIds: [parent.id],
-    calls: [{ ...call, primary: output('p', 100) }]
-  }
+  const fork = forkSource(parent, 'fork', [{ ...call, primary: output('p', 100) }])
   const undated = { ...parent, calls: [{ ...call, timestamp: null }] }
   const recovered = await scan([], [fork, undated])
   expect(recovered.sessions).toMatchObject([{ sessionId: 'fork', totalTokens: 100 }])
@@ -748,16 +740,43 @@ it('accepts a new fork summary without reinterpreting two independent ancestor r
   const summary = { ...copy, primary: output('p', 100), attempts: [a, output('b', 40)] }
   const original = await replay([copy])
   const parent = original.sources[0]!
-  const fork = {
-    ...parent,
-    id: 'fork',
-    path: 'fork.db',
-    ancestorIds: [parent.id],
-    calls: [copy, summary]
-  }
+  const fork = forkSource(parent, 'fork', [copy, summary])
   expect((await scan([], [fork, parent])).sessions).toMatchObject([{ totalTokens: 100 }])
   const independent = { ...parent, calls: [copy, { ...summary, attempts: [] }] }
   expect((await scan([], [independent, fork])).sessions).toMatchObject([{ totalTokens: 160 }])
+})
+
+it('resolves a fork summary after all copies identify the child and its role', async () => {
+  const p = output('p', 100)
+  const a = output('a', 60)
+  const row: MeasuredCall = { ...base, kind: 'generation', primary: p, attempts: [] }
+  const parent = (await replay([row])).sources[0]!
+  const summary = { ...row, attempts: [output('a', 60, 5), output('b', 40)] }
+  const fork = forkSource(parent, 'fork', [summary])
+  const leaf = forkSource(fork, 'leaf', [{ ...row, primary: a }])
+  expect((await scan([], [leaf, fork, parent])).dailyAggregates).toMatchObject([
+    { totalTokens: 100, reasoningOutputTokens: 5 }
+  ])
+  const step: MeasuredCall = { ...row, kind: 'step', primary: a }
+  expect(
+    (await scan([], [parent, fork, { ...leaf, calls: [step] }])).dailyAggregates
+  ).toMatchObject([{ totalTokens: 160, reasoningOutputTokens: 5 }])
+})
+
+it('does not reserve nested responses twice when a copy flattens the same summary', async () => {
+  const p = output('p', 10)
+  const a = output('a', 6)
+  const b = output('b', 4)
+  const c = output('c', 5)
+  const d = output('d', 1)
+  const row: MeasuredCall = { ...base, kind: 'generation', primary: p, attempts: [a, b] }
+  const result = await replay([
+    row,
+    { ...row, primary: a, attempts: [c, d] },
+    { ...row, primary: c, attempts: [] },
+    { ...row, attempts: [c, d, b] }
+  ])
+  expect(result.sessions).toMatchObject([{ totalTokens: 10, eventCount: 1 }])
 })
 
 it('reserves remaining summary capacity once per distinct response', async () => {
@@ -785,14 +804,8 @@ it('retains retry evidence when an ancestor already owns the response', async ()
     [retry, summary],
     [summary, retry]
   ] as const) {
-    const fork = {
-      ...parent,
-      id: 'fork',
-      path: 'fork.db',
-      ancestorIds: [parent.id],
-      calls: [first]
-    }
-    const leaf = { ...parent, id: 'leaf', path: 'leaf.db', ancestorIds: ['fork'], calls: [last] }
+    const fork = forkSource(parent, 'fork', [first])
+    const leaf = forkSource(fork, 'leaf', [last])
     const result = await scan([], [leaf, fork, parent])
     expect(result.sessions.map((session) => session.totalTokens).sort((a, b) => a - b)).toEqual([
       6, 10, 20
