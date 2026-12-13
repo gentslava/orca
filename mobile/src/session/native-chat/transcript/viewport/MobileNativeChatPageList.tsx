@@ -56,6 +56,7 @@ const isScroller = (node: unknown): node is Scroller =>
   typeof node === 'object' && node !== null && 'addEventListener' in node
 type Held = {
   rows: readonly NativeChatMessage[]
+  header: ReactElement | null
   footer: ReactElement | null
   // Freeze renderItem too: grouping/turn context changes a row even if its message is unchanged.
   renderItem: (row: Row) => ReactElement
@@ -101,7 +102,7 @@ export function MobileNativeChatPageList({
   resolveRow,
   layoutKey,
   contentContainerStyle,
-  header,
+  header: liveHeader,
   footer: liveFooter,
   emptyStateView,
   onScroll,
@@ -123,6 +124,7 @@ export function MobileNativeChatPageList({
     () => resolveMobileNativeChatHeldRows(heldRows, liveRows, rowKeys.keyOf, runs),
     [heldRows, liveRows, rowKeys.keyOf, runs]
   )
+  const header = held ? held.header : liveHeader
   const keys = useMemo(() => rows.map(rowKeys.keyOf), [rows, rowKeys.keyOf])
   const indexOf = useMemo(() => new Map(keys.map((key, at) => [key, at])), [keys])
   const n = keys.length
@@ -152,7 +154,7 @@ export function MobileNativeChatPageList({
   const touching = useRef(false)
   const readerScrolledAt = useRef(0)
   const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const liveSnap: Held = { rows: liveRows, footer: liveFooter, renderItem, resolveRow, layoutKey }
+  const liveSnap: Held = { rows: liveRows, header: liveHeader, footer: liveFooter, renderItem, resolveRow, layoutKey }
   const live = useRef(liveSnap)
   const ask = useRef(onNearTop)
   // Read latest committed geometry from event handlers between renders.
@@ -252,9 +254,13 @@ export function MobileNativeChatPageList({
       )
       if (step.nextFirst !== cur.first || step.nextLast !== cur.last) {
         if (stepGate.allow(fromLayout, redraw)) {
-          setDrawn(
-            chatWindow.drawnStateFor(cur.rowKeys.scope, cur.keys, step.nextFirst, step.nextLast)
-          )
+          const automatic = freshTail || isFollowing()
+          setDrawn((previous) => ({
+            ...chatWindow.drawnStateFor(cur.rowKeys.scope, cur.keys, step.nextFirst, step.nextLast),
+            fromStart: step.nextFirst === 0,
+            detached: !automatic && previous.scope === cur.rowKeys.scope && previous.detached,
+            automatic
+          }))
         }
       } else {
         stepGate.reset()
