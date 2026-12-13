@@ -59,6 +59,7 @@ type CodexAppServerBaseOptions = {
   onSpawnError?: (error: Error) => void
   onContact?: (contact: CodexProbeContact) => void
   terminate: () => Promise<void>
+  beforeDispatch?: () => void
 }
 
 type CodexAppServerRpcResult =
@@ -183,6 +184,7 @@ function runCodexAppServerRequest(
               child.stdin.write(
                 `${JSON.stringify({ jsonrpc: '2.0', method: 'initialized', params: {} })}\n`
               )
+              options.beforeDispatch?.()
               requestId = sendRpc(options.method, options.params)
             } catch (error) {
               onStdinError(error instanceof Error ? error : new Error(String(error)))
@@ -283,11 +285,24 @@ export async function readCodexRateLimitsViaRpc(
 export async function consumeCodexResetCreditViaRpc(
   options: CodexAppServerBaseOptions & { idempotencyKey: string }
 ): Promise<CodexRateLimitResetOutcome> {
+  const dispatch: { refused: boolean; error?: unknown } = { refused: false }
   const response = await runCodexAppServerRequest({
     ...options,
+    beforeDispatch: () => {
+      try {
+        options.beforeDispatch?.()
+      } catch (error) {
+        dispatch.refused = true
+        dispatch.error = error
+        throw error
+      }
+    },
     method: 'account/rateLimitResetCredit/consume',
     params: { idempotencyKey: options.idempotencyKey }
   })
+  if (dispatch.refused) {
+    throw dispatch.error
+  }
   if (response.kind === 'ok') {
     return mapRpcConsumeOutcome(response.result)
   }
