@@ -6991,6 +6991,19 @@ index 481eb7d08c5..fbe44818d5b 100644
  /** Drop the reader-owned resume point so lagging consumers can receive a full replacement stream. */
  export function requestWholeTranscriptRead(path: string): void {
    invalidateSessionParseCacheEntry(path)
+diff --git a/src/main/antigravity-usage/store.ts b/src/main/antigravity-usage/store.ts
+index fb416bc12c7..ffc7c63514c 100644
+--- a/src/main/antigravity-usage/store.ts
++++ b/src/main/antigravity-usage/store.ts
+@@ -112,7 +112,7 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
+       scanState: this.getScanState(),
+       ...(includeHistory
+         ? {
+-            historyToday: formatLocalDay(new Date()),
++            historyToday: getAntigravityReportDay(new Date(), this.state.reportTimeZone),
+             history: projectEventUsageHistory('antigravity', daily)
+           }
+         : {}),
 diff --git a/src/main/backend-desktop/backend-automation-usage-client.ts b/src/main/backend-desktop/backend-automation-usage-client.ts
 new file mode 100644
 index 00000000000..294fd114d63
