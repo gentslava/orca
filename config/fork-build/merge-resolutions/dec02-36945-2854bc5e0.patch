@@ -1,0 +1,38 @@
+--- a/mobile/src/session/MobileSessionHeader.tsx
++++ b/mobile/src/session/MobileSessionHeader.tsx
+@@ -53,6 +53,7 @@
+     worktreeId,
+     forceReconnectHost,
+     worktreeName,
++    worktreeProjectName,
+     setHeaderMoreActionsTarget,
+     requestLeaveSession,
+     showConnectionRetry,
+@@ -106,9 +107,16 @@
+   }
+   const workspace = routeBot
+     ? routeBot.bot.name
+-    : worktreeName || t('session.header.terminalTitle', 'Terminal')
+-  // A bot's place line says how it's doing (Paused, Working…), as its header always has.
+-  const place = routeBot && botStatus ? `${routeBot.bot.name} · ${botStatus.line}` : workspace
++    : worktreeProjectName || worktreeName || t('session.header.terminalTitle', 'Terminal')
++  const workspacePlace =
++    worktreeName && worktreeProjectName && worktreeName !== worktreeProjectName
++      ? `${worktreeProjectName} · ${worktreeName}`
++      : workspace
++  const place = routeBot
++    ? botStatus
++      ? `${routeBot.bot.name} · ${botStatus.line}`
++      : workspace
++    : workspacePlace
+   const leading = (
+     <>
+       {revealSidebar ? (
+@@ -210,6 +218,7 @@
+             edges={topChrome.space ? [] : ['top']}
+           >
+             <NavBar
++              reserveTwoButtonSides
+               leading={leading}
+               center={title}
+               trailing={trailing}
