@@ -98,6 +98,10 @@ it('restores dated model membership and rejects a report missing its session bre
   session.lastTimestamp = session.lastTimestamp.replace('Z', '+00:00')
   expect(normalizeAntigravityUsageState(offset).sessions).toEqual([])
 
+  const forged = structuredClone(state)
+  Object.assign(forged.dailyAggregates[0]!, { reasoningIncomplete: true, hasMissing: true })
+  expect(normalizeAntigravityUsageState(forged).sessions).toEqual([])
+
   const inconsistent = structuredClone(state)
   inconsistent.sessions[0]!.locationModelBreakdown[0]!.worktreeId = null
   expect(normalizeAntigravityUsageState(inconsistent).sessions).toEqual([])

@@ -7982,7 +7982,7 @@
           "327603fe8b": "Active days",
           "0eaf937335": "Est. cost",
           "3887b94ce5": "Total tokens",
-          "6c00c46815": "Enable a provider to scan local agent logs and build the combined token ledger.",
+          "6c00c46815": "Enable a provider to count tokens from its local session databases or logs on the selected host.",
           "49405ccc8d": "Start tracking tokens",
           "ca6bc5fded": "Refresh",
           "e06d1baf5c": "Refresh usage overview",
@@ -34336,7 +34336,8 @@
     "antigravity": {
       "beforeFilters": "Before filters",
       "logs": "Sessions counted from logs ({{value}})",
-      "conflicts": "Sessions with conflicting counts ({{value}}), confirmed usage only",
+      "conflicts": "Sessions with conflicting counts ({{value}}) — usage estimated from records selected by Orca",
+      "disabledDescription": "Reads Antigravity session databases and logs stored locally on the selected host to show token, model, and session stats.",
       "undated": "Undated events excluded ({{value}})",
       "reasoningIncomplete": "Some events did not report reasoning tokens. Only reported counts are shown."
     },

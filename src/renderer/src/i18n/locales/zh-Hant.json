@@ -7968,7 +7968,7 @@
           "327603fe8b": "活躍天數",
           "0eaf937335": "預計成本",
           "3887b94ce5": "token 總數",
-          "6c00c46815": "啟用供應商以掃描本機代理程式日誌並建置組合的 token 帳本。",
+          "6c00c46815": "啟用供應商後，Orca 會讀取儲存在所選主機上的工作階段資料庫或日誌，統計該供應商的 Token 用量。",
           "49405ccc8d": "開始追蹤 token",
           "ca6bc5fded": "重新整理",
           "e06d1baf5c": "重新整理用量概覽",
@@ -34314,7 +34314,8 @@
     "antigravity": {
       "beforeFilters": "篩選前",
       "logs": "從記錄統計的工作階段數（{{value}}）",
-      "conflicts": "計數衝突的工作階段數（{{value}}），僅計入可確認的用量",
+      "conflicts": "計數不一致的工作階段數（{{value}}），這些工作階段的用量依 Orca 選取的記錄估算",
+      "disabledDescription": "讀取儲存在所選主機上的 Antigravity 工作階段資料庫與日誌，顯示 Token、模型與工作階段統計。",
       "undated": "已排除的無日期事件數（{{value}}）",
       "reasoningIncomplete": "部分事件未回報推理 Token 數，這裡僅顯示已回報的數量。"
     },

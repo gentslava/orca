@@ -7106,7 +7106,7 @@
           "327603fe8b": "Días activos",
           "0eaf937335": "Est. costo",
           "3887b94ce5": "Tokens totales",
-          "6c00c46815": "Habilita un proveedor para escanear registros locales de agentes y crear el historial combinado de tokens.",
+          "6c00c46815": "Habilita un proveedor para contar los tokens a partir de sus bases de datos o registros de sesiones locales en el host seleccionado.",
           "49405ccc8d": "Empezar a rastrear tokens",
           "ca6bc5fded": "Actualizar",
           "e06d1baf5c": "Actualizar resumen de uso",
@@ -34889,7 +34889,8 @@
     "antigravity": {
       "beforeFilters": "Antes de aplicar filtros",
       "logs": "Sesiones contabilizadas a partir de registros ({{value}})",
-      "conflicts": "Sesiones con cifras contradictorias ({{value}}), solo se incluye el uso confirmado",
+      "conflicts": "Sesiones con recuentos contradictorios ({{value}}). El uso se estima a partir de los registros que selecciona Orca.",
+      "disabledDescription": "Lee las bases de datos y los registros de las sesiones de Antigravity almacenados localmente en el host seleccionado para mostrar estadísticas de tokens, modelos y sesiones.",
       "undated": "Eventos sin fecha excluidos ({{value}})",
       "reasoningIncomplete": "Algunos eventos no indicaron cuántos tokens de razonamiento usaron. Solo se muestran las cifras registradas."
     },

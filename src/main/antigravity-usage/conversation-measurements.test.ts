@@ -138,18 +138,27 @@ it('counts identified attempts that cannot fit, without attributing their reason
 it('dates the generation and its retries from the matched step unless explicitly dated', () => {
   const matched = '2025-01-02T00:00:00.000Z'
   const explicit = '2025-01-03T00:00:00.000Z'
+  const main = output(20, 'main')
+  const attempts = [main, output(3, 'retry')]
+  const copied = measureConversation([
+    step(main, attempts),
+    { ...generation(main, attempts), timestamp: explicit }
+  ])
+  expect(copied.events.map((event) => event.timestamp)).toEqual([explicit, explicit])
   for (const id of [undefined, 'p']) {
     const first = step(output(10))
     const second = { ...step(output(20, id)), index: 2, timestamp: matched }
     const p = output(20)
     for (const timestamp of [null, explicit]) {
       const row = { ...generation(p, [p, output(3, 'r')]), stepIndices: [1, 2], timestamp }
-      const result = measureConversation([first, second, row])
-      expect(result.events.map((event) => event.timestamp)).toEqual([
-        base.timestamp,
-        timestamp ?? matched,
-        timestamp ?? matched
-      ])
+      for (const source of [second, { ...second, timestamp: null, trajectoryTimestamp: matched }]) {
+        const result = measureConversation([first, source, row])
+        expect(result.events.map((event) => event.timestamp ?? event.trajectoryTimestamp)).toEqual([
+          base.timestamp,
+          timestamp ?? matched,
+          timestamp ?? matched
+        ])
+      }
     }
   }
 })

@@ -1,10 +1,16 @@
 import { posix, win32 } from 'node:path'
-import { parseWslUncPath, toWindowsWslUncPath } from '../../shared/file-access/wsl-paths'
+import {
+  normalizeWindowsTranscriptPath,
+  parseWslUncPath,
+  toWindowsWslUncPath
+} from '../../shared/file-access/wsl-paths'
 import type { AntigravityWslRequest, AntigravityWslSources } from '../usage/usage-store-host'
 
 /** Only resolved, running distros may contribute a custom root or start a reader. */
 export function wslGeminiHomes(homes: readonly string[], configured: string | undefined): string[] {
-  const extra = configured && parseWslUncPath(win32.normalize(configured))
+  const extra =
+    configured &&
+    parseWslUncPath(win32.normalize(normalizeWindowsTranscriptPath(configured, 'win32')))
   const roots = new Set<string>()
   for (const home of homes) {
     const wsl = parseWslUncPath(home)

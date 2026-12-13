@@ -7968,7 +7968,7 @@
           "327603fe8b": "Etkin gün",
           "0eaf937335": "Tahmini maliyet",
           "3887b94ce5": "Toplam token",
-          "6c00c46815": "Yerel ajan günlüklerini taramak ve birleşik token defterini oluşturmak için bir sağlayıcı etkinleştirin.",
+          "6c00c46815": "Seçili ana makinedeki yerel oturum veritabanlarından veya günlüklerinden token sayısını hesaplamak için bir sağlayıcıyı etkinleştirin.",
           "49405ccc8d": "Token takibini başlat",
           "ca6bc5fded": "Yenile",
           "e06d1baf5c": "Kullanım genel bakışını yenile",
@@ -34226,7 +34226,8 @@
     "antigravity": {
       "beforeFilters": "Filtrelemeden önce",
       "logs": "Günlüklerden sayılan oturumlar ({{value}})",
-      "conflicts": "Sayımları çelişen oturumlar ({{value}}), yalnızca doğrulanan kullanım dahil",
+      "conflicts": "Sayımları çelişen oturumlar ({{value}}). Bu oturumların kullanımı Orca’nın seçtiği kayıtlara göre tahmin edilir.",
+      "disabledDescription": "Token, model ve oturum istatistiklerini göstermek için seçili ana makinedeki yerel Antigravity oturum veritabanlarını ve günlüklerini okur.",
       "undated": "Hariç tutulan tarihsiz olaylar ({{value}})",
       "reasoningIncomplete": "Bazı olaylar akıl yürütme token sayısını bildirmedi. Yalnızca bildirilen sayılar gösterilir."
     },

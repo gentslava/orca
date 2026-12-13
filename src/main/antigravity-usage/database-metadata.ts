@@ -47,7 +47,7 @@ export function decodeMetadata(
   bytes: Uint8Array,
   kind: 'generation' | 'step',
   index: number | undefined
-): MeasuredCall | null {
+): MeasuredCall {
   const root = fields(bytes)
   const generation = kind === 'generation'
   const data = generation ? child(root, 1) : root
@@ -58,9 +58,6 @@ export function decodeMetadata(
     if (attempt) {
       attempts.push(attempt)
     }
-  }
-  if (!primary && !attempts.length) {
-    return null
   }
   const model = generation ? data : child(data, 24)
   return {

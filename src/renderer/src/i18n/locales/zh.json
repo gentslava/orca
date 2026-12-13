@@ -6970,7 +6970,7 @@
           "327603fe8b": "活跃天数",
           "0eaf937335": "预计成本",
           "3887b94ce5": "Token 总数",
-          "6c00c46815": "启用提供商以扫描本地智能体日志并构建组合的 Token 账本",
+          "6c00c46815": "启用提供商后，Orca 会读取所选主机本地的会话数据库或日志，统计该提供商的 Token 用量",
           "49405ccc8d": "开始跟踪 Token",
           "ca6bc5fded": "刷新",
           "e06d1baf5c": "刷新使用概览",
@@ -34305,7 +34305,8 @@
     "antigravity": {
       "beforeFilters": "筛选前",
       "logs": "从日志统计的会话数（{{value}}）",
-      "conflicts": "计数冲突的会话数（{{value}}），仅计入可确认的用量",
+      "conflicts": "计数冲突的会话数（{{value}}），这些会话的用量按 Orca 选取的记录估算",
+      "disabledDescription": "读取所选主机本地的 Antigravity 会话数据库和日志，显示 Token、模型和会话统计信息",
       "undated": "已排除的无日期事件数（{{value}}）",
       "reasoningIncomplete": "部分事件未报告思考 token 数，此处仅显示已报告的数量。"
     },

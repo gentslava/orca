@@ -277,7 +277,7 @@ export function UsageOverviewPane({
                 <p className="mt-1 text-sm text-muted-foreground">
                   {t(
                     'auto.components.stats.UsageOverviewPane.6c00c46815',
-                    'Enable a provider to scan local agent logs and build the combined token ledger.'
+                    'Enable a provider to count tokens from its local session databases or logs on the selected host.'
                   )}
                 </p>
               </div>

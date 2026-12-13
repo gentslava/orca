@@ -227,6 +227,8 @@ const bunArgs = [
   `__ORCA_CLI_VERSION__=${JSON.stringify(rootPackageVersion)}`,
   '--define',
   `__ORCA_BUN_AOT__=${enableAot ? 'true' : 'false'}`,
+  '--define',
+  'process.env.ORCA_ORCAD_SLOT_BUNDLE="1"',
   ...(enableAot
     ? [
         '--aot',
@@ -304,6 +306,7 @@ await Promise.all([
       sourcemap: false,
       define: {
         ...ORCAD_COMMONJS_MODULE_OPTIONS.define,
+        __ORCA_BUN_AOT__: JSON.stringify(enableAot),
         'process.env.NODE_ENV': '"production"'
       },
       logLevel: 'error'

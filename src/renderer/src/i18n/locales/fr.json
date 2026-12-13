@@ -7725,7 +7725,7 @@
           "327603fe8b": "Jours actifs",
           "0eaf937335": "Coût estimé",
           "3887b94ce5": "Total de tokens",
-          "6c00c46815": "Activez un fournisseur pour analyser les journaux locaux des agents et construire le registre combiné de tokens.",
+          "6c00c46815": "Activez un fournisseur pour compter les tokens à partir de ses bases de données ou journaux de session locaux sur l’hôte sélectionné.",
           "49405ccc8d": "Commencer le suivi des tokens",
           "ca6bc5fded": "Actualiser",
           "e06d1baf5c": "Actualiser la vue d'ensemble de l'utilisation",
@@ -34889,7 +34889,8 @@
     "antigravity": {
       "beforeFilters": "Avant filtrage",
       "logs": "Sessions comptabilisées à partir des journaux ({{value}})",
-      "conflicts": "Sessions aux décomptes contradictoires ({{value}}), seule la consommation confirmée est incluse",
+      "conflicts": "Sessions aux décomptes contradictoires ({{value}}). La consommation est estimée à partir des données retenues par Orca.",
+      "disabledDescription": "Lit les bases de données et les journaux des sessions Antigravity stockés localement sur l’hôte sélectionné pour afficher les statistiques de tokens, de modèles et de sessions.",
       "undated": "Événements sans date exclus ({{value}})",
       "reasoningIncomplete": "Certains événements ne précisent pas le nombre de tokens de raisonnement. Seules les valeurs communiquées sont affichées."
     },

@@ -48,7 +48,7 @@ function ScanCoverage({ logSessions, conflicts, undated }: AntigravityUsageCover
     conflicts > 0 &&
       t(
         'usage.antigravity.conflicts',
-        'Sessions with conflicting counts ({{value}}), confirmed usage only',
+        'Sessions with conflicting counts ({{value}}) — usage estimated from records selected by Orca',
         {
           value: conflicts.toLocaleString(locale)
         }
@@ -129,11 +129,18 @@ export function TokenUsagePane({
         stateKnown={scanState !== null}
         retry={{ label: t('usage.failure.retry', 'Refresh'), onRefresh: handleRefresh }}
         title={title}
-        disabledDescription={t(
-          'usage.measured.disabledDescription',
-          'Reads local {{provider}} session logs to show token, model, and session stats.',
-          { provider }
-        )}
+        disabledDescription={
+          provider === 'Antigravity'
+            ? t(
+                'usage.antigravity.disabledDescription',
+                'Reads Antigravity session databases and logs stored locally on the selected host to show token, model, and session stats.'
+              )
+            : t(
+                'usage.measured.disabledDescription',
+                'Reads local {{provider}} session logs to show token, model, and session stats.',
+                { provider }
+              )
+        }
         enableLabel={enableLabel}
         onEnabledChange={handleSetEnabled}
       />
