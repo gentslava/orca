@@ -1,3 +1,4 @@
+import { verifyStableSignatures } from '../fork-build/macos-helper-signatures.mjs'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -147,6 +148,7 @@ export function measurePreviewApp(app, expected) {
       `identifier "com.stablyai.orca" and anchor apple generic and certificate leaf[subject.OU] = "${teamId}" ` +
       'and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
     macTool('/usr/bin/codesign', ['--verify', '--strict', '-R', requirement, app])
+    verifyStableSignatures(app, { teamId })
     macTool('/usr/bin/xcrun', ['stapler', 'validate', app])
     minimumMacosVersion = macTool('/usr/libexec/PlistBuddy', [
       '-c',

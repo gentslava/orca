@@ -1,3 +1,4 @@
+import { signVerifiedPreview, verifyStableSignatures } from './macos-helper-signatures.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -232,6 +233,24 @@ async function install(options) {
     const candidate = join(stage, 'Orca.app')
     tool('/usr/bin/ditto', ['--noqtn', application, candidate])
     verifyApplication(candidate, info)
+    const fingerprint = process.env.ORCA_FORK_LOCAL_SIGN_SHA1
+    if (!info.macosTeamId && fingerprint) {
+      if (existsSync(options.destination)) {
+        const dr = tool('/usr/bin/codesign', ['-d', '-r-', options.destination]).trim()
+        if (!/^#?\s*designated => cdhash /i.test(dr)) {
+          verifyStableSignatures(options.destination, { fingerprint })
+        }
+      }
+      signVerifiedPreview(candidate, fingerprint)
+      console.log('Verified local signing requirements for Orca and its helpers')
+    } else if (!info.macosTeamId && existsSync(options.destination)) {
+      const dr = tool('/usr/bin/codesign', ['-d', '-r-', options.destination]).trim()
+      if (!/^#?\s*designated => cdhash /i.test(dr)) {
+        throw new Error(
+          'Refusing to replace a stable signature with ad hoc signing. Set ORCA_FORK_LOCAL_SIGN_SHA1.'
+        )
+      }
+    }
     const attributes = tool('/usr/bin/xattr', ['-r', candidate])
     if (attributes.includes('com.apple.quarantine')) {
       throw new Error('Quarantine remained on the staged app')
