@@ -98,6 +98,20 @@ export function AgentsPane({
           updateSettings={updateSettings}
           hostScope={hostScope}
         />
+        <SearchableSetting
+          className="@container"
+          title={getAgentCliUpdateCheckTitle(t)}
+          description={getAgentCliUpdateCheckDescription(t)}
+          keywords={getAgentCliUpdateCheckSearchKeywords()}
+        >
+          {isPairedWebClientWindow() ? (
+            <AgentCliUpdateCheckSetting settings={settings} />
+          ) : (
+            <MachineUpdates settings={settings} hostScope={hostScope} />
+          )}
+        </SearchableSetting>
+      </SettingsGroup>
+      <SettingsGroup>
         <CodexHistorySharingSetting
           settings={settings}
           updateSettings={updateSettings}
