@@ -413,6 +413,14 @@
     {
       "number": 65460,
       "reason": "Use the displayed reasoning and service tier for explicit Codex model selections on first send."
+    },
+    {
+      "number": 66420,
+      "reason": "Complete Russian translations for bot schedules, connector errors and agent version messages."
+    },
+    {
+      "number": 66435,
+      "reason": "Show only reported mobile quota windows when usage data is available."
     }
   ],
   "exclude": {
@@ -830,6 +838,16 @@
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec13-reviewed-pr-65460",
       "integrationBase": "e7e21036dcbf64674737e660608fea5eea1c4e4d"
+    },
+    "66420": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec13-reviewed-pr-66420",
+      "integrationBase": "8fbdd0db831f64dcd04a49312cd523d04121b4af"
+    },
+    "66435": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec13-reviewed-pr-66435",
+      "integrationBase": "ff620d5b67df803cefdb391a98c416417d7e036c"
     }
   },
   "foreignHeadSources": {
