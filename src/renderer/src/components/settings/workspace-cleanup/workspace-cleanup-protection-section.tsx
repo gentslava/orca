@@ -1,5 +1,4 @@
-import type { WorkspaceCleanupRules } from '../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
-import type { WorkspaceCleanupRuleChangeRequest } from './workspace-cleanup-rule-change-dialog'
+import { Checkbox } from '../../ui/checkbox'
 import { useTranslate } from '@/i18n/use-translate'
 import { SettingsRow, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -8,23 +7,28 @@ import { getWorkspaceCleanupSettingsSearchParts } from './workspace-cleanup-sett
 
 /** What cleanup never removes, and whether ignored files also keep a workspace. */
 export function WorkspaceCleanupProtectionSection({
-  rules,
+  keepIgnoredFiles,
   disabled,
-  supportsHiddenExternal,
-  onChangeRules
+  onToggleKeepIgnoredFiles,
+  discardLocalChanges = false,
+  supportsDiscardLocalChanges = false,
+  includeHiddenExternalWorktrees = false,
+  supportsHiddenExternal = false,
+  onToggleIncludeHiddenExternalWorktrees,
+  onToggleDiscardLocalChanges
 }: {
-  rules: WorkspaceCleanupRules
+  keepIgnoredFiles: boolean
   disabled: boolean
-  supportsHiddenExternal: boolean
-  onChangeRules: (
-    change: (rules: WorkspaceCleanupRules) => WorkspaceCleanupRules,
-    request: Omit<WorkspaceCleanupRuleChangeRequest, 'rows'> | null
-  ) => Promise<unknown>
+  onToggleKeepIgnoredFiles: () => void
+  discardLocalChanges?: boolean
+  supportsDiscardLocalChanges?: boolean
+  includeHiddenExternalWorktrees?: boolean
+  supportsHiddenExternal?: boolean
+  onToggleIncludeHiddenExternalWorktrees?: () => void
+  onToggleDiscardLocalChanges?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const search = getWorkspaceCleanupSettingsSearchParts()
-  const keepIgnoredFiles = rules.keepWhen === 'any-local-files'
-  const includeHidden = rules.includeHiddenExternalWorktrees === true
   return (
     <SettingsGroup
       title={t('components.settings.workspaceCleanup.protection.title', 'Protection')}
@@ -33,8 +37,8 @@ export function WorkspaceCleanupProtectionSection({
       <SettingsRow
         label={t('components.settings.workspaceCleanup.protection.alwaysKeptLabel', 'Always kept')}
         description={t(
-          'components.settings.workspaceCleanup.protection.alwaysKeptList',
-          'Pinned workspaces, running agents or terminals, unsaved editor changes, uncommitted changes, and unpushed commits (bot workspaces on a named branch keep their branch).'
+          'components.settings.workspaceCleanup.protection.alwaysKeptCore',
+          'Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled.'
         )}
         control={null}
       />
@@ -44,40 +48,36 @@ export function WorkspaceCleanupProtectionSection({
           description={search.keepIgnoredFiles.description}
           checked={keepIgnoredFiles}
           disabled={disabled}
-          onChange={() =>
-            void onChangeRules(
-              (latest) => ({
-                ...latest,
-                keepWhen: keepIgnoredFiles ? 'uncommitted' : 'any-local-files'
-              }),
-              keepIgnoredFiles
-                ? { kind: 'disable-ignored-files', ruleTitle: search.keepIgnoredFiles.title }
-                : null
-            )
-          }
+          onChange={onToggleKeepIgnoredFiles}
         />
       </SearchableSetting>
-      {supportsHiddenExternal && (
+      {supportsHiddenExternal ? (
         <SearchableSetting {...search.includeHiddenWorktrees}>
           <SettingsSwitchRow
             label={search.includeHiddenWorktrees.title}
             description={search.includeHiddenWorktrees.description}
-            checked={includeHidden}
+            checked={includeHiddenExternalWorktrees}
             disabled={disabled}
-            onChange={() =>
-              void onChangeRules(
-                (latest) => ({ ...latest, includeHiddenExternalWorktrees: !includeHidden }),
-                includeHidden
-                  ? null
-                  : {
-                      kind: 'include-hidden-worktrees',
-                      ruleTitle: search.includeHiddenWorktrees.title
-                    }
-              )
+            onChange={onToggleIncludeHiddenExternalWorktrees}
+          />
+        </SearchableSetting>
+      ) : null}
+      {supportsDiscardLocalChanges ? (
+        <SearchableSetting {...search.discardLocalChanges}>
+          <SettingsRow
+            label={search.discardLocalChanges.title}
+            description={search.discardLocalChanges.description}
+            control={
+              <Checkbox
+                aria-label={search.discardLocalChanges.title}
+                checked={discardLocalChanges}
+                disabled={disabled}
+                onCheckedChange={onToggleDiscardLocalChanges}
+              />
             }
           />
         </SearchableSetting>
-      )}
+      ) : null}
     </SettingsGroup>
   )
 }
