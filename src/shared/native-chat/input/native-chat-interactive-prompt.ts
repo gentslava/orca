@@ -53,7 +53,7 @@ export function chatApprovalFromJournal(
     title: approvalJournalTitle(body, say),
     ...(body.displayName ? { displayName: body.displayName } : {}),
     ...(body.toolName ? { toolName: body.toolName } : {}),
-    ...(body.description ? { description: body.description } : {}),
+    ...(description ? { description } : {}),
     ...(body.automaticReview ? { automaticReview: body.automaticReview } : {}),
     ...(body.decisionReason ? { decisionReason: body.decisionReason } : {}),
     ...(body.blockedPath ? { blockedPath: body.blockedPath } : {}),
