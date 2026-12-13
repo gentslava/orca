@@ -4,6 +4,10 @@ import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import * as transcriptFs from '../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import { USAGE_SCAN_CHECKPOINT_INTERVAL_MS } from '../usage/source-input/usage-scan-pacing'
+import {
+  getDefaultAntigravityUsageState,
+  normalizeAntigravityUsageState
+} from './persisted-state-normalization'
 import { scanAntigravityUsage, type CachedConversation } from './scanner'
 
 function fixture() {
@@ -26,6 +30,35 @@ const first =
   '{"created_at":"2024-01-01T12:00:00Z","type":"PLANNER_RESPONSE","source":"MODEL","step_index":1,"input_tokens":10}'
 const second =
   '{"created_at":"2024-01-01T12:00:00Z","type":"PLANNER_RESPONSE","source":"MODEL","step_index":2,"input_tokens":20}'
+
+it('keeps supported transcript days through a report reload', async () => {
+  const { file, scan } = fixture()
+  const dated = first.replace('2024-01-01T12:00:00Z', '0999-01-01T12:00:00')
+  const undated = second.replace('2024', '+010000')
+  writeFileSync(file, `${dated}\n${undated}`)
+  const { sessions, dailyAggregates, coverage } = await scan()
+  expect(coverage.undated).toBe(1)
+  const restored = normalizeAntigravityUsageState({
+    ...getDefaultAntigravityUsageState(),
+    sessions,
+    dailyAggregates
+  })
+  expect(restored.sessions).toMatchObject([{ day: '0999-01-01', totalTokens: 10 }])
+})
+
+it('discards zero-token offline readings without blocking other history', async () => {
+  const { file, scan } = fixture()
+  writeFileSync(file, first)
+  const source = (await scan()).sources[0]!
+  const call = source.calls[0]!
+  const zero = { ...call.primary!, inputTokens: 0 }
+  const offline = { ...source, root: 'offline' }
+  const restored = await scan([
+    { ...offline, id: 'a', path: 'a', calls: [{ ...call, primary: zero }] },
+    { ...offline, id: 'b', path: 'b', calls: [{ ...call, primary: null, attempts: [zero] }] }
+  ])
+  expect(restored.sessions).toMatchObject([{ sessionId: 'session', totalTokens: 10 }])
+})
 
 it('keeps the last complete transcript across an interrupted rewrite', async () => {
   const { file, logs, scan } = fixture()
@@ -82,6 +115,7 @@ it('retains a fallback chunk series on I/O failure and releases it on confirmed 
       return list(path, ...args)
     })
   const failed = await scan(initial.sources).finally(() => fault.mockRestore())
+  expect(failed.incomplete).toBe(true)
   expect(failed.sessions[0]?.totalTokens).toBe(10)
   rmSync(join(chunks, '1.jsonl'))
   expect((await scan(failed.sources)).sessions).toEqual([])

@@ -114,3 +114,42 @@ it('binds a generation to at most one compatible step', () => {
   expect(unique.conflict).toBe(false)
   expect(unique.events.map((event) => event.outputTokens)).toEqual([100, 20])
 })
+
+it('counts identified attempts that cannot fit, without attributing their reasoning to the primary', () => {
+  const p = output(10, 'p')
+  const a = { ...output(20, 'a'), reasoningOutputTokens: 4 }
+  const b = output(30, 'b')
+  const result = measureConversation([step(p, [a, b]), generation(p, [b, a]), generation(a)])
+  expect(result.conflict).toBe(true)
+  expect(result.events).toHaveLength(3)
+  expect(result.events.find((event) => event.responseId === 'p')).toMatchObject({
+    knownReasoning: 0,
+    reasoningOutputTokens: null
+  })
+  expect(result.events.map((event) => event.outputTokens).sort((a, b) => a - b)).toEqual([
+    10, 20, 30
+  ])
+  const mirrored = measureConversation([step(p, [a, b]), generation(p, [p, a, b, output(5)])])
+  expect(mirrored.events.map((event) => event.outputTokens).sort((a, b) => a - b)).toEqual([
+    5, 10, 20, 30
+  ])
+})
+
+it('dates the generation and its retries from the matched step unless explicitly dated', () => {
+  const matched = '2025-01-02T00:00:00.000Z'
+  const explicit = '2025-01-03T00:00:00.000Z'
+  for (const id of [undefined, 'p']) {
+    const first = step(output(10))
+    const second = { ...step(output(20, id)), index: 2, timestamp: matched }
+    const p = output(20)
+    for (const timestamp of [null, explicit]) {
+      const row = { ...generation(p, [p, output(3, 'r')]), stepIndices: [1, 2], timestamp }
+      const result = measureConversation([first, second, row])
+      expect(result.events.map((event) => event.timestamp)).toEqual([
+        base.timestamp,
+        timestamp ?? matched,
+        timestamp ?? matched
+      ])
+    }
+  }
+})

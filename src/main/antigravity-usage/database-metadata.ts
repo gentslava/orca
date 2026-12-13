@@ -1,4 +1,4 @@
-import type { MeasuredCall, UsageReading } from './measured-calls'
+import { usageTimestamp, type MeasuredCall, type UsageReading } from './measured-calls'
 import {
   child,
   fields,
@@ -38,8 +38,8 @@ function usage(message: Fields): UsageReading | null {
 export function timestamp(message: Fields): string | null {
   const seconds = numberAt(message, 1)
   const nanos = numberAt(message, 2)
-  return seconds > 0 && seconds < 253402300800 && nanos < 1e9
-    ? new Date(seconds * 1000 + Math.floor(nanos / 1e6)).toISOString()
+  return seconds > 0 && nanos < 1e9
+    ? usageTimestamp(seconds * 1000 + Math.floor(nanos / 1e6))
     : null
 }
 

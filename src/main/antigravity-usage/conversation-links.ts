@@ -114,39 +114,54 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
   return { owned: [...owned.values()].filter(({ call }) => !covered.has(call)), coverage }
 }
 
-// A part can fit multiple summaries. Keep all valid paths until dates on copies are resolved.
+// A reading can reach a dated ancestor only if every summary on the path has room for its reasoning.
 function coveredReadings(links: [Measurement, Measurement][]) {
-  const bounds = new Map<Measurement, number>()
-  const candidates = links
-    .sort(([, a], [, b]) => total(a) - total(b))
-    .filter(([part, parent]) => {
-      const known = part.reasoningOutputTokens ?? bounds.get(part) ?? part.knownReasoning
-      if (parent.reasoningOutputTokens !== null && known > parent.reasoningOutputTokens) {
-        return false
-      }
-      bounds.set(parent, Math.max(bounds.get(parent) ?? parent.knownReasoning, known))
-      return true
-    })
-
-  // Parents are strictly larger. Prefer a reported breakdown over inferring the same lower bound twice.
-  const covered = new Map<Measurement, Measurement>()
-  for (const [part, parent] of candidates.toReversed()) {
-    if (
-      (dated(parent) || covered.has(parent)) &&
-      (!covered.has(part) || parent.reasoningOutputTokens !== null)
-    ) {
-      covered.set(part, parent)
+  const parents = Map.groupBy(links, ([part]) => part)
+  const parts = [...parents.keys()].sort((a, b) => total(a) - total(b))
+  const limits = new Map<Measurement, number>()
+  const capacity = (call: Measurement) =>
+    limits.get(call) ?? (dated(call) ? (call.reasoningOutputTokens ?? call.outputTokens) : -1)
+  for (const part of parts.toReversed()) {
+    if (dated(part)) {
+      continue
     }
+    let limit = -1
+    for (const [, parent] of parents.get(part)!) {
+      limit = Math.max(limit, capacity(parent))
+    }
+    const minimum = part.reasoningOutputTokens ?? part.knownReasoning
+    limits.set(
+      part,
+      minimum > limit ? -1 : Math.min(limit, part.reasoningOutputTokens ?? part.outputTokens)
+    )
   }
-  for (const [part, parent] of candidates) {
-    if (covered.get(part) === parent) {
-      parent.knownReasoning = Math.max(
-        parent.knownReasoning,
-        part.reasoningOutputTokens ?? part.knownReasoning
-      )
+
+  // Smaller readings settle first. Only the selected parent inherits the lower bound.
+  const covered = new Set<Measurement>()
+  for (const part of parts) {
+    const known = part.reasoningOutputTokens ?? part.knownReasoning
+    let selected: Measurement | undefined
+    for (const [, parent] of parents.get(part)!) {
+      if (capacity(parent) < known) {
+        continue
+      }
+      if (!selected || preferSummary(parent, selected)) {
+        selected = parent
+      }
+    }
+    if (selected) {
+      selected.knownReasoning = Math.max(selected.knownReasoning, known)
+      covered.add(part)
     }
   }
   return covered
+}
+
+function preferSummary(candidate: Measurement, current: Measurement) {
+  if (candidate.reasoningOutputTokens !== null) {
+    return current.reasoningOutputTokens === null || total(candidate) < total(current)
+  }
+  return current.reasoningOutputTokens === null && total(candidate) > total(current)
 }
 
 export function sourcePriority(a: Source, b: Source) {

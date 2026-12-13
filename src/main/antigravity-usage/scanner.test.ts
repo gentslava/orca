@@ -605,7 +605,7 @@ it('carries a reasoning lower bound only through contained readings, regardless 
     { ...rows[0]!, attempts: [output('a', 100, 9), output('b', 70, 8)] }
   ])
   expect(unrelated.dailyAggregates).toMatchObject([
-    { totalTokens: 10, reasoningOutputTokens: 0, reasoningIncomplete: true }
+    { totalTokens: 180, reasoningOutputTokens: 17, reasoningIncomplete: true }
   ])
 })
 
@@ -692,4 +692,26 @@ it('counts a retry and its reasoning once across alternative containing summarie
   expect(await measure(false, true)).toEqual([[100, 2]])
   expect(await measure(false, false)).toEqual([[20, 2]])
   expect(await measure(true, true)).toEqual([[150, 2]])
+})
+
+it('only constrains an outer summary with the retry assigned to its own path', async () => {
+  const a = output('a', 3)
+  const b = output('b', 6)
+  const nested: MeasuredCall[] = [
+    { ...base, kind: 'generation', primary: output('a', 3, 3), attempts: [] },
+    { ...base, kind: 'generation', primary: b, attempts: [a, output('b2', 3)] },
+    { ...base, kind: 'generation', primary: output('c', 10, 2), attempts: [b, output('c2', 4)] }
+  ]
+  const other: MeasuredCall = {
+    ...base,
+    kind: 'generation',
+    primary: output('d', 12, 3),
+    attempts: [a, output('d2', 9)]
+  }
+  expect((await replay([...nested, other])).dailyAggregates).toMatchObject([
+    { totalTokens: 22, reasoningOutputTokens: 5 }
+  ])
+  expect((await replay(nested)).dailyAggregates).toMatchObject([
+    { totalTokens: 16, reasoningOutputTokens: 5 }
+  ])
 })

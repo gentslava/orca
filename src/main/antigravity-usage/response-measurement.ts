@@ -127,6 +127,26 @@ export function bind(target: Measurement, copy: Measurement) {
   return true
 }
 
+export function observe(row: MeasuredCall) {
+  const attempts = row.attempts.map((value) => measure(row, value)).sort(readingOrder)
+  const primary = row.primary
+    ? measure(row, row.primary)
+    : attempts.length === 1
+      ? attempts.pop()!
+      : null
+  return { row, primary, attempts, anchor: row }
+}
+
+export function rowOrder(a: MeasuredCall, b: MeasuredCall) {
+  return (
+    Number(a.kind === 'generation') - Number(b.kind === 'generation') ||
+    (a.index ?? Infinity) - (b.index ?? Infinity) ||
+    (a.timestamp ?? '').localeCompare(b.timestamp ?? '') ||
+    (a.primary?.responseId ?? '').localeCompare(b.primary?.responseId ?? '') ||
+    JSON.stringify(a).localeCompare(JSON.stringify(b))
+  )
+}
+
 export function readingOrder(a: UsageReading, b: UsageReading) {
   return (
     (identity(a) ?? '').localeCompare(identity(b) ?? '') ||
@@ -209,13 +229,19 @@ function resolveRetryIds(lists: Measurement[][]) {
   return conflict
 }
 
-// Keep all identified attempts. Anonymous attempts are meaningful only as a list.
-export function selectRetries(lists: Measurement[][]) {
-  if (lists.length === 1) {
-    return { readings: lists[0]!, conflict: false }
+export type RetryGroup = { lists: Measurement[][]; partial: Measurement[][] }
+
+// A partial summary can identify a retry, but says nothing about the anonymous list.
+export function selectRetries({ lists, partial }: RetryGroup) {
+  const all = partial.length ? lists.concat(partial) : lists
+  if (all.length === 1) {
+    return { readings: all[0]!, conflict: false }
   }
-  const conflict = resolveRetryIds(lists)
-  const identified: Measurement[] = []
+  const conflict = resolveRetryIds(all)
+  const identified = partial.flat()
+  if (!lists.length) {
+    return { readings: identified, conflict }
+  }
   const ids = new Set<string>()
   const copies = lists.map((list) => {
     const local = new Set<string>()

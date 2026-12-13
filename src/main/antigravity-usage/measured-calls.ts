@@ -1,3 +1,5 @@
+import { isSupportedUsageDate } from '../usage/reporting/range-query/usage-calendar-range'
+
 export type UsageReading = {
   responseId?: string
   providerMessageId?: string
@@ -33,6 +35,7 @@ function validReading(reading: UsageReading) {
     !!reading &&
     count(reading.inputTokens) &&
     count(reading.outputTokens) &&
+    reading.inputTokens + reading.outputTokens > 0 &&
     Number.isSafeInteger(reading.inputTokens + reading.outputTokens) &&
     count(reading.cachedInputTokens) &&
     reading.cachedInputTokens <= reading.inputTokens &&
@@ -45,12 +48,13 @@ function validReading(reading: UsageReading) {
   )
 }
 
+export function usageTimestamp(milliseconds: number): string | null {
+  const date = new Date(milliseconds)
+  return isSupportedUsageDate(date) ? date.toISOString() : null
+}
+
 function validTimestamp(value: string) {
-  return (
-    typeof value === 'string' &&
-    Number.isFinite(Date.parse(value)) &&
-    new Date(value).toISOString() === value
-  )
+  return typeof value === 'string' && usageTimestamp(Date.parse(value)) === value
 }
 
 export function validCall(row: MeasuredCall) {

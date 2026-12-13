@@ -5,7 +5,7 @@ import { MAX_SESSION_TRANSCRIPT_RECORD_BYTES } from '../ai-vault/transcripts/ses
 import { openTranscriptReadStream } from '../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import { splitTranscriptStreamLines } from '../native-chat/transcript-streaming/transcript-stream-lines'
 import type { Source } from './conversation-sources'
-import type { MeasuredCall } from './measured-calls'
+import { usageTimestamp, type MeasuredCall } from './measured-calls'
 
 function tokens(value: unknown): number {
   if (value == null) {
@@ -37,13 +37,13 @@ function transcriptCall(row: Record<string, unknown>): MeasuredCall | null {
   if (inputTokens + outputTokens === 0) {
     return null
   }
-  const date = typeof row.created_at === 'string' ? Date.parse(row.created_at) : Number.NaN
   const index = row.step_index
   return {
     kind: 'transcript',
     index:
       typeof index === 'number' && Number.isSafeInteger(index) && index >= 0 ? index : undefined,
-    timestamp: Number.isFinite(date) ? new Date(date).toISOString() : null,
+    timestamp:
+      typeof row.created_at === 'string' ? usageTimestamp(Date.parse(row.created_at)) : null,
     model: extractString(row.model),
     primary: {
       responseId: extractString(row.response_id) ?? undefined,

@@ -59,6 +59,8 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
       forceRereadsSources: true,
       publishesScanPreview: true,
       scan: async (worktrees, sourceCache, signal, force) => {
+        // Only a successful scan restores freshness, even when a forced refresh fails.
+        this.state.worktreeFingerprint = null
         const result = await this.scanSources(signal, force, (wsl) =>
           scanAntigravityUsageViaWorker({
             operation: 'scan',
@@ -151,11 +153,12 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
   }
 
   private keepPartial(result: ScanResult) {
+    if (this.state.scanState.lastScanCompletedAt !== null) {
+      return
+    }
     this.state.scanState.coverage = result.coverage
     this.state.sessions = result.sessions
     this.state.dailyAggregates = result.dailyAggregates
-    // A previous successful scan cannot vouch for this partial snapshot.
-    this.state.worktreeFingerprint = null
   }
 
   private async scanSources(
@@ -187,13 +190,7 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
       readers: wsl.readers.filter((reader) => !reader.pending)
     })
     signal.throwIfAborted()
-    // A failed second pass must not persist the local preview over a completed report.
-    if (
-      this.state.scanState.lastScanCompletedAt === null ||
-      this.state.worktreeFingerprint === null
-    ) {
-      this.keepPartial(available)
-    }
+    this.keepPartial(available)
     for (const [publish, requiresForce] of this.partialSnapshotListeners) {
       if (!requiresForce || force) {
         publish()

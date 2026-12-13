@@ -64,7 +64,7 @@ export function openCodeWslDatabaseProbe(
       '  case "$db" in',
       '    */conversation_summaries.db)',
       '      brain="${db%/*}/brain"',
-      '      [ -d "$brain" ] || continue',
+      '      [ -d "$brain" ] && [ ! -L "$brain" ] || continue',
       `      [ -n "$(cd "$brain" 2>/dev/null && ${FIND_TRANSCRIPT} 2>/dev/null)" ] || continue ;;`,
       '  esac',
       '  printf present; exit 0',

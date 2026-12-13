@@ -5,33 +5,14 @@ import {
   dated,
   identity,
   matchingIds,
-  measure,
   mirror,
-  readingOrder,
+  observe,
+  rowOrder,
   selectRetries,
   selectStep,
-  type Measurement
+  type Measurement,
+  type RetryGroup
 } from './response-measurement'
-
-function rowOrder(a: MeasuredCall, b: MeasuredCall) {
-  return (
-    Number(a.kind === 'generation') - Number(b.kind === 'generation') ||
-    (a.index ?? Infinity) - (b.index ?? Infinity) ||
-    (a.timestamp ?? '').localeCompare(b.timestamp ?? '') ||
-    (a.primary?.responseId ?? '').localeCompare(b.primary?.responseId ?? '') ||
-    JSON.stringify(a).localeCompare(JSON.stringify(b))
-  )
-}
-
-function observe(row: MeasuredCall) {
-  const attempts = row.attempts.map((value) => measure(row, value)).sort(readingOrder)
-  const primary = row.primary
-    ? measure(row, row.primary)
-    : attempts.length === 1
-      ? attempts.pop()!
-      : null
-  return { row, primary, attempts, anchor: row }
-}
 
 type Observation = ReturnType<typeof observe>
 
@@ -101,24 +82,30 @@ function linkSteps(items: Observation[]) {
       Number(!!b.item.primary?.responseId) - Number(!!a.item.primary?.responseId) ||
       a.indices.length - b.indices.length
   )
+  const explicitlyDated = new Set<Measurement>()
   for (const { item, indices } of generations) {
     const linked = indices.flatMap((i) => steps.get(i) ?? [])
-    const time = linked.flatMap((step) => step.row.timestamp ?? []).sort()[0]
-    for (const value of [item.primary, ...item.attempts]) {
-      if (value) {
-        value.timestamp ??= time ?? null
-      }
-    }
     if (!item.row.primary && linked.length === 1) {
       attachRetries(item, linked[0]!)
-    }
-    if (!item.primary) {
-      continue
     }
     const candidates = linked.flatMap((step) =>
       step.primary && !rejected.has(step) ? [step.primary] : []
     )
-    const { target, ambiguous } = selectStep(item.primary, candidates)
+    const { target, ambiguous } = item.primary
+      ? selectStep(item.primary, candidates)
+      : { target: undefined, ambiguous: false }
+    const time =
+      item.row.timestamp ??
+      target?.timestamp ??
+      linked.flatMap((step) => step.row.timestamp ?? []).sort()[0] ??
+      null
+    for (const attempt of item.attempts) {
+      attempt.timestamp ??= time
+    }
+    if (!item.primary) {
+      continue
+    }
+    item.primary.timestamp ??= time
     conflict ||= ambiguous
     if (
       (ambiguous && (!target || linked.some((entry) => entry.attempts.length))) ||
@@ -126,6 +113,16 @@ function linkSteps(items: Observation[]) {
     ) {
       rejected.add(item)
       continue
+    }
+    if (
+      item.row.timestamp &&
+      target &&
+      !explicitlyDated.has(target) &&
+      mirror(target, item.primary)
+    ) {
+      target.timestamp = item.row.timestamp
+      explicitlyDated.add(target)
+      explicitlyDated.add(item.primary)
     }
     if (!target || (item.primary.responseId && target.responseId)) {
       continue
@@ -244,7 +241,7 @@ export function measureConversation(calls: MeasuredCall[]) {
 
   const stepOwners = new Set<Measurement>()
   const independent = new Set<Measurement>()
-  const retries = new Map<Measurement | MeasuredCall, Measurement[][]>()
+  const retries = new Map<Measurement | MeasuredCall, RetryGroup>()
   const summaries: Summary[] = []
   // Accept primary readings before registering any independent retries.
   const observations = items.map((item) => ({ item, separate: separateAttempts(item) }))
@@ -262,23 +259,26 @@ export function measureConversation(calls: MeasuredCall[]) {
     const { primary, attempts } = item
     const owner = owners.get(primary ? item.row : item.anchor)
     const accepted = owner && events.has(owner)
-    if (!separate) {
+    let usable = primary && !accepted ? attempts.filter(identity) : attempts
+    if (!separate && primary) {
       conflict = true
       if (accepted) {
         summaries.push({ owner, item })
       }
-      continue
+      usable = attempts.filter(
+        (attempt) => identity(attempt) && !fits(accepted ? owner : primary, attempt)
+      )
     }
-    const usable = primary && !accepted ? attempts.filter(identity) : attempts
     if (usable.length) {
       const key = accepted ? owner : item.anchor
-      const lists = retries.get(key) ?? []
-      lists.push(usable)
-      retries.set(key, lists)
+      const group: RetryGroup = retries.get(key) ?? { lists: [], partial: [] }
+      const bucket = separate ? group.lists : group.partial
+      bucket.push(usable)
+      retries.set(key, group)
     }
   }
-  for (const [owner, lists] of retries) {
-    const selected = selectRetries(lists)
+  for (const [owner, group] of retries) {
+    const selected = selectRetries(group)
     conflict ||= selected.conflict
     for (const retry of selected.readings) {
       retry.timestamp ??= owner.timestamp
