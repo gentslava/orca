@@ -36,8 +36,8 @@ export type ClaudeJournalTranslatorDeps = {
   onBackgroundTaskJournalFailure?: (error: Error) => void
   account?: () => AgentSessionAccountKind | undefined
   model?: () => string | undefined
-  /** True when Claude routes via a custom endpoint, 3P provider, or external credential. */
-  externalAuth?: () => boolean
+  /** True when the child runs with Claude's switch to another model for flagged requests off. */
+  stopsOnFlaggedRequest?: () => boolean
   goalBackgroundWork?: () => ClaudeGoalBackgroundWork
   /** The agent was handed to the terminal host at quit: its open tasks aren't settled. */
   handedOff?: () => boolean
