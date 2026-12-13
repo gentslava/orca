@@ -7757,8 +7757,7 @@
           "trackingSince": "Suivi depuis {{value0}}"
         },
         "UsageOverviewPane": {
-          "3887b94ce5": "Total de tokens",
-          "noLocalUsageYet": "Aucune utilisation locale d’Antigravity, de Claude, de Codex, d’OpenCode ou de Muse trouvée pour l’instant. L’aperçu se remplira dès que la prochaine session d’agent écrira des journaux de tokens."
+          "3887b94ce5": "Total de tokens"
         },
         "share": {
           "card": {
@@ -34991,8 +34990,7 @@
       "optionsLabel": "Options d’utilisation pour {{provider}}",
       "refreshAriaLabel": "Actualiser les statistiques pour {{provider}}",
       "emptyMessage": "Aucune utilisation locale trouvée pour {{provider}} dans cette portée.",
-      "recentSessionsDescription": "Sessions {{provider}} locales les plus récentes dans cette portée.",
-      "enableProvider": "Activer {{provider}}"
+      "recentSessionsDescription": "Sessions {{provider}} locales les plus récentes dans cette portée."
     },
     "failure": {
       "unavailable": "Les données d’utilisation sont indisponibles. Essayez Actualiser pour vous reconnecter.",

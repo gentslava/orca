@@ -7997,8 +7997,7 @@
           "trackingSince": "Erfassung seit {{value0}}"
         },
         "UsageOverviewPane": {
-          "3887b94ce5": "Token insgesamt",
-          "noLocalUsageYet": "Bisher wurde keine lokale Nutzung von Antigravity, Claude, Codex, OpenCode oder Muse gefunden. Die Übersicht wird gefüllt, sobald die nächste Agentensitzung Token-Protokolle schreibt."
+          "3887b94ce5": "Token insgesamt"
         },
         "share": {
           "card": {
@@ -34405,8 +34404,7 @@
       "optionsLabel": "Optionen zur {{provider}}-Nutzung",
       "refreshAriaLabel": "{{provider}}-Nutzungsdaten aktualisieren",
       "emptyMessage": "Bisher wurde keine lokale {{provider}}-Nutzung in diesem Geltungsbereich gefunden.",
-      "recentSessionsDescription": "Neueste lokale {{provider}}-Sitzungen in diesem Geltungsbereich.",
-      "enableProvider": "{{provider}} aktivieren"
+      "recentSessionsDescription": "Neueste lokale {{provider}}-Sitzungen in diesem Geltungsbereich."
     },
     "failure": {
       "unavailable": "Die Nutzung ist nicht verfügbar. Zum erneuten Verbinden „Aktualisieren“ versuchen.",

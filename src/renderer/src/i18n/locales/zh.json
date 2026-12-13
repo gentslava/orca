@@ -7002,8 +7002,7 @@
           "trackingSince": "自 {{value0}} 起跟踪"
         },
         "UsageOverviewPane": {
-          "3887b94ce5": "Token 总数",
-          "noLocalUsageYet": "尚未找到本地 Antigravity、Claude、Codex、OpenCode 或 Muse 使用情况，概览将在下一个智能体会话写入token日志后填充"
+          "3887b94ce5": "Token 总数"
         },
         "share": {
           "card": {
@@ -34409,8 +34408,7 @@
       "optionsLabel": "{{provider}} 使用情况选项",
       "refreshAriaLabel": "刷新 {{provider}} 使用情况",
       "emptyMessage": "尚未找到此范围内的本地 {{provider}} 使用情况",
-      "recentSessionsDescription": "此范围内最近的本地 {{provider}} 会话",
-      "enableProvider": "启用 {{provider}}"
+      "recentSessionsDescription": "此范围内最近的本地 {{provider}} 会话"
     },
     "failure": {
       "unavailable": "用量数据不可用，请点击“刷新”以重新连接",

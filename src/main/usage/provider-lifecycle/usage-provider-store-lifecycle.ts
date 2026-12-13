@@ -165,8 +165,7 @@ export abstract class UsageProviderStoreLifecycle<
         return
       }
       if ((await stat(cacheFile)).size > MAIN_THREAD_PARSE_MAX_BYTES) {
-        await this.loadOnWorker(cacheFile)
-        return
+        return await this.loadOnWorker(cacheFile)
       }
       const text = await readFile(cacheFile, 'utf-8')
       const parsed: State = JSON.parse(text)
@@ -174,8 +173,7 @@ export abstract class UsageProviderStoreLifecycle<
         Array.isArray(parsed[this.config.sourceKey]) &&
         parsed[this.config.sourceKey].length > 0
       ) {
-        await this.loadOnWorker(cacheFile)
-        return
+        return await this.loadOnWorker(cacheFile)
       }
       await this.applyReport(text, parsed)
     } catch (error) {
@@ -255,6 +253,7 @@ export abstract class UsageProviderStoreLifecycle<
     signal: AbortSignal,
     force: boolean
   ): Promise<void> {
+    const tracking = this.tracking
     this.state.scanState.lastScanStartedAt = Date.now()
     this.state.scanState.lastScanError = null
 
@@ -278,7 +277,10 @@ export abstract class UsageProviderStoreLifecycle<
           signal,
           force
         )
-        signal.throwIfAborted()
+        // A completed scan can still be flushed at shutdown, unless tracking was disabled.
+        if (!this.stopping || tracking !== this.tracking) {
+          signal.throwIfAborted()
+        }
         this.state.sessions = result.sessions
         this.state.dailyAggregates = result.dailyAggregates
         this.state.worktreeFingerprint = worktreeFingerprint

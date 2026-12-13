@@ -3351,8 +3351,19 @@
         },
         "modelsFailed": "Could not load models.",
         "modelErrorDetails": "Details",
-        "retryModels": "Retry"
+        "retryModels": "Retry",
+        "emptyHost": "No enabled agents found. Check Agents on this host.",
+        "startHere": "Select an agent first, then a model. Fast requires a verified model in an existing workspace.",
+        "retryHost": "Refresh agents",
+        "noModelChoice": "This agent uses its own model for workers."
       }
+    },
+    "agentDefaults": {
+      "newChats": "Defaults for new chats on this host. Changes in a chat apply only to that chat.",
+      "speed": "Chat speed",
+      "standard": "Standard (Fast off)",
+      "fallback": "Showing built-in models. Speed options require a host model list.",
+      "reload": "Refresh models"
     }
   },
   "menu": {
@@ -8087,8 +8098,7 @@
           "trackingSince": "Tracking since {{value0}}"
         },
         "UsageOverviewPane": {
-          "3887b94ce5": "Total tokens",
-          "noLocalUsageYet": "No local Antigravity, Claude, Codex, OpenCode, or Muse usage found yet. The overview will populate after the next agent session writes token logs."
+          "3887b94ce5": "Total tokens"
         },
         "share": {
           "card": {
@@ -34955,8 +34965,7 @@
       "optionsLabel": "{{provider}} usage options",
       "refreshAriaLabel": "Refresh {{provider}} usage",
       "emptyMessage": "No local {{provider}} usage found yet for this scope.",
-      "recentSessionsDescription": "Most recent local {{provider}} sessions in this scope.",
-      "enableProvider": "Enable {{provider}}"
+      "recentSessionsDescription": "Most recent local {{provider}} sessions in this scope."
     },
     "failure": {
       "unavailable": "Usage is unavailable. Try Refresh to reconnect.",

@@ -8000,8 +8000,7 @@
           "trackingSince": "{{value0}} tarihinden beri takip ediliyor"
         },
         "UsageOverviewPane": {
-          "3887b94ce5": "Toplam token",
-          "noLocalUsageYet": "Henüz yerel Antigravity, Claude, Codex, OpenCode veya Muse kullanımı bulunamadı. Bir sonraki ajan oturumu token günlüklerini yazdığında genel görünüm doldurulacak."
+          "3887b94ce5": "Toplam token"
         },
         "share": {
           "card": {
@@ -34329,8 +34328,7 @@
       "optionsLabel": "{{provider}} kullanım seçenekleri",
       "refreshAriaLabel": "{{provider}} kullanımını yenile",
       "emptyMessage": "Bu kapsam için henüz yerel {{provider}} kullanımı bulunamadı.",
-      "recentSessionsDescription": "Bu kapsamdaki en son yerel {{provider}} oturumları.",
-      "enableProvider": "{{provider}} kullanımını etkinleştir"
+      "recentSessionsDescription": "Bu kapsamdaki en son yerel {{provider}} oturumları."
     },
     "failure": {
       "unavailable": "Kullanım bilgileri kullanılamıyor. Yeniden bağlanmak için Yenile'yi deneyin.",

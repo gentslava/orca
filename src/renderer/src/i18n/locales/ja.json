@@ -7002,8 +7002,7 @@
           "trackingSince": "{{value0}} 以降の追跡"
         },
         "UsageOverviewPane": {
-          "3887b94ce5": "総トークン数",
-          "noLocalUsageYet": "ローカルの Antigravity、Claude、Codex、OpenCode、Muse の使用状況はまだ見つかりません。次の Agent セッションがトークンログを書き込むと、概要に反映されます。"
+          "3887b94ce5": "総トークン数"
         },
         "share": {
           "card": {
@@ -34409,8 +34408,7 @@
       "optionsLabel": "{{provider}} 使用状況のオプション",
       "refreshAriaLabel": "{{provider}} の使用状況を更新",
       "emptyMessage": "このスコープではローカルの {{provider}} 使用状況がまだ見つかりません。",
-      "recentSessionsDescription": "このスコープ内の最新のローカル {{provider}} セッション。",
-      "enableProvider": "{{provider}} を有効にする"
+      "recentSessionsDescription": "このスコープ内の最新のローカル {{provider}} セッション。"
     },
     "failure": {
       "unavailable": "使用量を取得できません。[更新] で再接続をお試しください。",
