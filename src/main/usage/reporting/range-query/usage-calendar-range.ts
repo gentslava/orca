@@ -14,12 +14,12 @@ export function shiftDay(day: string, days: number): string {
   return date.toISOString().slice(0, 10)
 }
 
-export function getUsageRangeCutoff(range: UsageCalendarRange): string | null {
+export function getUsageRangeCutoff(range: UsageCalendarRange, now?: Date): string | null {
   if (range === 'all') {
     return null
   }
   const days = range === '7d' ? 7 : range === '30d' ? 30 : 90
-  const cutoff = new Date()
+  const cutoff = now ? new Date(now) : new Date()
   cutoff.setHours(0, 0, 0, 0)
   cutoff.setDate(cutoff.getDate() - (days - 1))
   return formatLocalDay(cutoff)

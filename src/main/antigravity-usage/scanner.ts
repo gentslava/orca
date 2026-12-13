@@ -245,18 +245,16 @@ export async function scanAntigravityUsage(
       if (hasDatabase && !source.database) {
         break
       }
-      let record = cached.get(source.path)
-      if (!offline.has(source.path)) {
-        const result = await readWithFallback(source, cached, options)
-        if (result.status === 'partial') {
-          unavailable.add(source.path)
-        }
-        record = result.record
+      const isOffline = offline.has(source.path)
+      const result = isOffline ? null : await readWithFallback(source, cached, options)
+      let record = result ? result.record : cached.get(source.path)
+      if (result?.status === 'partial' || record?.incomplete) {
+        unavailable.add(source.path)
       }
       if (!record) {
         continue
       }
-      if (record.calls.length && !offline.has(source.path)) {
+      if (record.calls.length && !isOffline) {
         if (!workspaces.has(source.root)) {
           let cwd = await conversationCwd(source, signal)
           if (cwd === undefined) {

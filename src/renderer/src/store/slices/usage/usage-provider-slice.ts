@@ -35,7 +35,7 @@ export function createUsageProviderSlice<
         operation = null
         pending = null
       }
-      updateFailure(view, { read: false })
+      updateFailure(view, scanState.enabled ? { read: false } : { read: false, refresh: false })
       update(view, {
         scanState,
         summary: null,
@@ -240,12 +240,7 @@ export function createUsageProviderSlice<
           return
         }
         // Another client can change tracking while this write is being persisted.
-        updateFailure(
-          view,
-          nextScanState.enabled
-            ? { setting: false, read: false, terminal: false }
-            : { setting: false, read: false, terminal: false, refresh: false }
-        )
+        updateFailure(view, { setting: false, terminal: false })
         clearUsage(
           view,
           enabled && nextScanState.enabled

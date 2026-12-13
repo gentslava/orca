@@ -29,7 +29,7 @@ export function matchingIds(primary: UsageReading, attempt: UsageReading) {
   return compatibleMessages(primary, attempt)
 }
 
-function compatibleMessages(primary: UsageReading, attempt: UsageReading) {
+export function compatibleMessages(primary: UsageReading, attempt: UsageReading) {
   return (
     (!primary.messageId || !attempt.messageId || primary.messageId === attempt.messageId) &&
     (!primary.providerMessageId ||
@@ -134,6 +134,15 @@ export function observe(row: MeasuredCall) {
     : attempts.length === 1
       ? attempts.pop()!
       : null
+  // A unique mirror can identify the primary before a different linked response displaces it.
+  if (primary && attempts.length) {
+    const copies = attempts.filter((attempt) => mirror(primary, attempt))
+    const copy = copies.length === 1 ? copies[0] : undefined
+    if (copy && primary.responseId !== copy.responseId) {
+      bind(primary, copy)
+      bind(copy, primary)
+    }
+  }
   return { row, primary, attempts, anchor: row }
 }
 
@@ -155,128 +164,4 @@ export function readingOrder(a: UsageReading, b: UsageReading) {
     a.outputTokens - b.outputTokens ||
     (b.reasoningOutputTokens ?? -1) - (a.reasoningOutputTokens ?? -1)
   )
-}
-
-function retryKeys(value: Measurement) {
-  const keys: string[] = []
-  if (value.responseId) {
-    keys.push(`response:${value.responseId}`)
-  }
-  if (value.providerMessageId) {
-    keys.push(`provider:${value.providerMessageId}`)
-  }
-  if (value.messageId) {
-    keys.push(`message:${value.messageId}`)
-  }
-  return keys
-}
-
-// Validate every connected copy before promoting any weak ID, regardless of list order.
-function resolveRetryIds(lists: Measurement[][]) {
-  if (!lists.some((list) => list.some((value) => !value.responseId && identity(value)))) {
-    return false
-  }
-  type Copy = { retry: Measurement; list: Measurement[] }
-  const aliases = new Map<string, Copy[]>()
-  const weak: Copy[] = []
-  for (const list of lists) {
-    for (const retry of list) {
-      const copy = { retry, list }
-      if (!retry.responseId && identity(retry)) {
-        weak.push(copy)
-      }
-      for (const key of retryKeys(retry)) {
-        const copies = aliases.get(key) ?? []
-        copies.push(copy)
-        aliases.set(key, copies)
-      }
-    }
-  }
-  let conflict = false
-  for (const first of weak) {
-    if (!aliases.has(identity(first.retry)!)) {
-      continue
-    }
-    const group = new Set([first])
-    const merged = { ...first.retry }
-    const seen = new Map<Measurement[], string>()
-    let valid = true
-    for (const { retry, list } of group) {
-      for (const key of retryKeys(retry)) {
-        for (const peer of aliases.get(key) ?? []) {
-          group.add(peer)
-        }
-        aliases.delete(key)
-      }
-      const id = identity(retry)!
-      valid &&=
-        (!seen.has(list) || seen.get(list) === id) &&
-        compatibleMessages(merged, retry) &&
-        bind(merged, retry)
-      seen.set(list, id)
-    }
-    if (seen.size < 2) {
-      continue
-    }
-    if (!valid) {
-      conflict = true
-      continue
-    }
-    for (const { retry } of group) {
-      bind(retry, merged)
-    }
-  }
-  return conflict
-}
-
-export type RetryGroup = { lists: Measurement[][]; partial: Measurement[][] }
-
-// A partial summary can identify a retry, but says nothing about the anonymous list.
-export function selectRetries({ lists, partial }: RetryGroup) {
-  const all = partial.length ? lists.concat(partial) : lists
-  if (all.length === 1) {
-    return { readings: all[0]!, conflict: false }
-  }
-  const conflict = resolveRetryIds(all)
-  const identified = partial.flat()
-  if (!lists.length) {
-    return { readings: identified, conflict }
-  }
-  const ids = new Set<string>()
-  const copies = lists.map((list) => {
-    const local = new Set<string>()
-    const anonymous: Measurement[] = []
-    for (const retry of list) {
-      const id = identity(retry)
-      if (id) {
-        ids.add(id)
-        local.add(id)
-        identified.push(retry)
-      } else {
-        anonymous.push(retry)
-      }
-    }
-    return { count: local.size, anonymous }
-  })
-  const complete = copies.find((copy) => copy.count === ids.size)
-  const reference = (complete ?? copies[0]!).anonymous
-  let agrees = true
-  for (const { anonymous } of copies) {
-    if (anonymous === reference) {
-      continue
-    }
-    if (
-      anonymous.length !== reference.length ||
-      !anonymous.every((value, i) => compatible(reference[i]!, value))
-    ) {
-      agrees = false
-      continue
-    }
-    anonymous.forEach((value, i) => supplement(reference[i]!, value))
-  }
-  // Without a complete copy or agreement, the unnamed entries may already have IDs elsewhere.
-  return {
-    readings: identified.concat(agrees || complete ? reference : []),
-    conflict: conflict || !agrees
-  }
 }

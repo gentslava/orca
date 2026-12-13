@@ -1,4 +1,5 @@
 import { getLocalUsageDay } from '../usage/reporting/range-query/usage-calendar-range'
+import { validTimestamp } from './measured-calls'
 import type {
   AntigravityUsagePersistedState,
   AntigravityUsageSession,
@@ -193,8 +194,8 @@ function validRollups({ sessions, dailyAggregates }: AntigravityUsagePersistedSt
   for (const row of sessions) {
     if (
       typeof row?.sessionId !== 'string' ||
-      typeof row.firstTimestamp !== 'string' ||
-      typeof row.lastTimestamp !== 'string' ||
+      !validTimestamp(row.firstTimestamp) ||
+      !validTimestamp(row.lastTimestamp) ||
       !(Date.parse(row.firstTimestamp) <= Date.parse(row.lastTimestamp)) ||
       typeof row.primaryProjectLabel !== 'string' ||
       !nullableText(row.primaryModel) ||

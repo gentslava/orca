@@ -8,6 +8,10 @@ import { scanAntigravityUsage } from './scanner'
 import { AntigravityUsageStore } from './store'
 
 it('keeps a complete report through failed refreshes and retries after restart', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: 1000 })
+  onTestFinished(() => {
+    vi.useRealTimers()
+  })
   const root = mkdtempSync(join(tmpdir(), 'orca-agy-refresh-'))
   onTestFinished(() => rmSync(root, { recursive: true, force: true }))
   function write(id: string, tokens: number | null) {
@@ -51,14 +55,21 @@ it('keeps a complete report through failed refreshes and retries after restart',
   await store.refresh()
   expect(total()).toBe(30)
 
+  vi.setSystemTime(2000)
   confirmed = false
   write('b', 30)
   await store.refresh(true)
   await store.settleScansForShutdown()
   expect(total()).toBe(30)
+  expect(store.getScanState()).toMatchObject({
+    lastScanCompletedAt: 1000,
+    lastScanError: expect.any(String)
+  })
+  vi.setSystemTime(3000)
   confirmed = true
   await store.refresh()
   expect(total()).toBe(40)
+  expect(store.getScanState()).toMatchObject({ lastScanCompletedAt: 3000, lastScanError: null })
 
   write('b', null)
   await store.refresh(true)
@@ -70,4 +81,15 @@ it('keeps a complete report through failed refreshes and retries after restart',
   write('b', 40)
   await store.refresh()
   expect(total()).toBe(50)
+
+  const catalog = vi.spyOn(host, 'readCatalog').mockRejectedValueOnce(new Error('offline'))
+  await expect(store.refresh(true)).rejects.toThrow('offline')
+  catalog.mockRestore()
+  await store.flush()
+  store = new AntigravityUsageStore(host)
+  await store.whenLoaded()
+  expect(total()).toBe(50)
+  write('b', 50)
+  await store.refresh()
+  expect(total()).toBe(60)
 })

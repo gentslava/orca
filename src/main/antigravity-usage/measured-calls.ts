@@ -53,7 +53,7 @@ export function usageTimestamp(milliseconds: number): string | null {
   return isSupportedUsageDate(date) ? date.toISOString() : null
 }
 
-function validTimestamp(value: string) {
+export function validTimestamp(value: string) {
   return typeof value === 'string' && usageTimestamp(Date.parse(value)) === value
 }
 

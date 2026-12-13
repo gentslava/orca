@@ -15,9 +15,9 @@ function fixture() {
   onTestFinished(() => rmSync(root, { recursive: true, force: true }))
   const logs = join(root, 'brain', 'session', '.system_generated', 'logs')
   mkdirSync(logs, { recursive: true })
-  const scan = (previous: CachedConversation[] = []) =>
+  const scan = (previous: CachedConversation[] = [], roots = [root]) =>
     scanAntigravityUsage(
-      { roots: [root], listedSlotParents: new Set() },
+      { roots, listedSlotParents: new Set() },
       [],
       previous,
       () => {},
@@ -67,7 +67,11 @@ it('keeps the last complete transcript across an interrupted rewrite', async () 
   const initial = await scan()
   expect(initial.sessions[0]?.totalTokens).toBe(30)
   writeFileSync(file, `${first}\n${second.slice(0, -1)}`)
-  expect((await scan()).sessions[0]?.totalTokens).toBe(10)
+  const partial = await scan()
+  const offline = await scan(partial.sources, [])
+  expect(offline.sessions[0]?.totalTokens).toBe(10)
+  expect(offline.incomplete).toBe(true)
+  expect((await scan(initial.sources, [])).incomplete).toBe(false)
   const interrupted = await scan(initial.sources)
   expect(interrupted.sessions[0]?.totalTokens).toBe(30)
   const chunks = join(logs, 'chunks', 'transcript')

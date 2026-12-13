@@ -153,3 +153,42 @@ it('dates the generation and its retries from the matched step unless explicitly
     }
   }
 })
+
+it('reconciles mirror-confirmed anonymous retries even when their primary was rejected', () => {
+  const original = output(20)
+  const accepted = output(10, 'p')
+  const retry = { ...output(5), reasoningOutputTokens: 2 }
+  const rejected = step(original, [original, retry])
+  for (const calls of [
+    [rejected, generation(accepted)],
+    [rejected, generation(accepted, [accepted, output(5)]), generation(null, [output(5)])],
+    [step(accepted, [accepted, output(5)]), generation(original, [original, retry])]
+  ]) {
+    const result = measureConversation(calls)
+    expect(result.conflict).toBe(true)
+    expect(result.events).toMatchObject([
+      { outputTokens: 10 },
+      { outputTokens: 5, reasoningOutputTokens: 2 }
+    ])
+  }
+  expect(measureConversation([step(original, [retry]), generation(accepted)]).events).toHaveLength(
+    1
+  )
+})
+
+it('keeps one event per identified response across linked primaries and retries', () => {
+  const a = output(10, 'a')
+  const weak = { ...output(20), providerMessageId: 'x' }
+  const b = { ...weak, responseId: 'b' }
+  for (const rows of [
+    [step(output(20), [b]), generation(a, [a])],
+    [step(a, [a, weak]), generation(b, [b])],
+    [step(b, [b]), generation(a, [a, weak])]
+  ]) {
+    const result = measureConversation(rows)
+    expect(result.events.map((event) => event.responseId).sort()).toEqual(['a', 'b'])
+  }
+
+  const separate = { ...generation(b, [b]), stepIndices: [] }
+  expect(measureConversation([step(a, [a, weak]), separate]).events).toHaveLength(3)
+})

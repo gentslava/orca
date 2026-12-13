@@ -34,8 +34,9 @@ import {
 import type { AntigravityUsagePersistedState } from './types'
 
 function inRange(range: AntigravityUsageRange) {
-  const cutoff = getUsageRangeCutoff(range)
-  const today = formatLocalDay(new Date())
+  const now = new Date()
+  const cutoff = getUsageRangeCutoff(range, now)
+  const today = formatLocalDay(now)
   return (day: string) => !cutoff || (day >= cutoff && day <= today)
 }
 
@@ -90,12 +91,23 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
   }
 
   override async refresh(force = false) {
+    if (force) {
+      await this.ensureLoaded()
+    }
+    const report = this.state.sessions
     const partial = Promise.withResolvers<void>()
     this.partialSnapshotListeners.set(partial.resolve, force)
     try {
       // The first refresh can publish local totals while the same scan continues in WSL.
       await Promise.race([super.refresh(force), partial.promise])
       return this.getScanState()
+    } catch (error) {
+      // Catalog reads precede scan admission. A late failure must not invalidate a newer report.
+      if (force && this.state.sessions === report && this.state.worktreeFingerprint !== null) {
+        this.state.worktreeFingerprint = null
+        await this.writeToDisk().catch(() => {})
+      }
+      throw error
     } finally {
       this.partialSnapshotListeners.delete(partial.resolve)
     }
@@ -106,11 +118,11 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
     range: AntigravityUsageRange,
     recentSessionLimit = 10
   ): AntigravityUsageSnapshot {
-    const daily = this.getFilteredDaily(scope, range)
-    const sessions = this.getFilteredSessions(scope, range)
+    const rows = this.filtered(scope, range)
+    const { daily, sessions } = rows
     return {
       scanState: this.getScanState(),
-      summary: this.buildSummary(scope, range, daily, sessions),
+      summary: this.buildSummary(scope, range, rows),
       daily: buildTokenUsageDailyPoints(daily),
       modelBreakdown: buildTokenUsageBreakdownRows('model', scope, daily, sessions),
       projectBreakdown: buildTokenUsageBreakdownRows('project', scope, daily, sessions),
@@ -131,7 +143,7 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
     range: AntigravityUsageRange
   ): Promise<AntigravityUsageDailyPoint[]> {
     await this.refresh(false)
-    return buildTokenUsageDailyPoints(this.getFilteredDaily(scope, range))
+    return buildTokenUsageDailyPoints(this.getFilteredDaily(scope, inRange(range)))
   }
 
   async getBreakdown(
@@ -140,7 +152,8 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
     kind: AntigravityUsageBreakdownKind
   ): Promise<AntigravityUsageBreakdownRow[]> {
     await this.refresh(false)
-    return this.buildBreakdown(scope, range, kind)
+    const { daily, sessions } = this.filtered(scope, range)
+    return buildTokenUsageBreakdownRows(kind, scope, daily, sessions)
   }
 
   async getRecentSessions(
@@ -149,7 +162,7 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
     limit = 10
   ): Promise<AntigravityUsageSessionRow[]> {
     await this.refresh(false)
-    return buildTokenUsageRecentSessions(this.getFilteredSessions(scope, range), limit)
+    return buildTokenUsageRecentSessions(this.getFilteredSessions(scope, inRange(range)), limit)
   }
 
   private keepPartial(result: ScanResult) {
@@ -225,8 +238,7 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
   private buildSummary(
     scope: AntigravityUsageScope,
     range: AntigravityUsageRange,
-    daily = this.getFilteredDaily(scope, range),
-    sessions = this.getFilteredSessions(scope, range)
+    { daily, sessions } = this.filtered(scope, range)
   ): AntigravityUsageSummary {
     return {
       ...buildTokenUsageSummary(scope, range, daily, sessions, 'key'),
@@ -235,28 +247,21 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
     }
   }
 
-  private buildBreakdown(
-    scope: AntigravityUsageScope,
-    range: AntigravityUsageRange,
-    kind: AntigravityUsageBreakdownKind
-  ): AntigravityUsageBreakdownRow[] {
-    return buildTokenUsageBreakdownRows(
-      kind,
-      scope,
-      this.getFilteredDaily(scope, range),
-      this.getFilteredSessions(scope, range)
-    )
+  private filtered(scope: AntigravityUsageScope, range: AntigravityUsageRange) {
+    const includes = inRange(range)
+    return {
+      daily: this.getFilteredDaily(scope, includes),
+      sessions: this.getFilteredSessions(scope, includes)
+    }
   }
 
-  private getFilteredDaily(scope: AntigravityUsageScope, range: AntigravityUsageRange) {
-    const includes = inRange(range)
+  private getFilteredDaily(scope: AntigravityUsageScope, includes: (day: string) => boolean) {
     return this.state.dailyAggregates.filter(
       (row) => includes(row.day) && (scope === 'all' || row.worktreeId !== null)
     )
   }
 
-  private getFilteredSessions(scope: AntigravityUsageScope, range: AntigravityUsageRange) {
-    const includes = inRange(range)
+  private getFilteredSessions(scope: AntigravityUsageScope, includes: (day: string) => boolean) {
     return combineSessions(
       this.state.sessions.filter(
         (row) => includes(row.day) && (scope === 'all' || row.primaryWorktreeId !== null)

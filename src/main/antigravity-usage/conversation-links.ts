@@ -1,6 +1,6 @@
 import { basename } from 'node:path'
 import type { CachedConversation, Source } from './conversation-sources'
-import { measureConversation, total } from './conversation-measurements'
+import { measureConversation, total, type Containment } from './conversation-measurements'
 import { dated, supplement, type Measurement } from './response-measurement'
 
 // Follow the references themselves. A fork need not list every ancestor.
@@ -46,7 +46,7 @@ export function hasDatedUsage({ calls }: CachedConversation) {
 export function conversationUsage(sources: Iterable<CachedConversation>, signal?: AbortSignal) {
   const coverage = { logSessions: 0, conflicts: 0, undated: 0 }
   const responses = new Map<string, Measurement>()
-  const links: [Measurement, Measurement][] = []
+  const links: Containment[] = []
   const owned = new Map<Measurement, { call: Measurement; sessionId: string; cwd: string | null }>()
   for (const { sessionId, records } of orderConversations(sources)) {
     signal?.throwIfAborted()
@@ -97,10 +97,10 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
       accepted.set(call, call)
       owned.set(call, { call, sessionId, cwd })
     }
-    for (const [part, parent] of result.included) {
+    for (const { part, parent, reasoning } of result.included) {
       const owner = accepted.get(parent)
       if (owner && accepted.get(part) === part) {
-        links.push([part, owner])
+        links.push({ part, parent: owner, reasoning })
       }
     }
     if (conflict) {
@@ -109,14 +109,23 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
   }
 
   const covered = coveredReadings(
-    links.filter(([part, parent]) => owned.has(part) && owned.has(parent))
+    links.filter(({ part, parent }) => owned.has(part) && owned.has(parent))
   )
   return { owned: [...owned.values()].filter(({ call }) => !covered.has(call)), coverage }
 }
 
 // A reading can reach a dated ancestor only if every summary on the path has room for its reasoning.
-function coveredReadings(links: [Measurement, Measurement][]) {
-  const parents = Map.groupBy(links, ([part]) => part)
+function coveredReadings(links: Containment[]) {
+  const parents = Map.groupBy(links, (link) => link.part)
+  const hints = new Map<Measurement, number>()
+  for (const [part, group] of parents) {
+    if (part.reasoningOutputTokens === null) {
+      const counts = new Set(group.flatMap(({ reasoning }) => reasoning ?? []))
+      if (counts.size === 1) {
+        hints.set(part, counts.values().next().value!)
+      }
+    }
+  }
   const parts = [...parents.keys()].sort((a, b) => total(a) - total(b))
   const limits = new Map<Measurement, number>()
   const capacity = (call: Measurement) =>
@@ -126,10 +135,11 @@ function coveredReadings(links: [Measurement, Measurement][]) {
       continue
     }
     let limit = -1
-    for (const [, parent] of parents.get(part)!) {
+    for (const { parent } of parents.get(part)!) {
       limit = Math.max(limit, capacity(parent))
     }
-    const minimum = part.reasoningOutputTokens ?? part.knownReasoning
+    const minimum =
+      part.reasoningOutputTokens ?? Math.max(part.knownReasoning, hints.get(part) ?? 0)
     limits.set(
       part,
       minimum > limit ? -1 : Math.min(limit, part.reasoningOutputTokens ?? part.outputTokens)
@@ -139,9 +149,14 @@ function coveredReadings(links: [Measurement, Measurement][]) {
   // Smaller readings settle first. Only the selected parent inherits the lower bound.
   const covered = new Set<Measurement>()
   for (const part of parts) {
+    // A summary copy cannot override a stronger bound from an assigned child.
+    const hint = hints.get(part)
+    if (hint !== undefined) {
+      supplement(part, { ...part, reasoningOutputTokens: hint })
+    }
     const known = part.reasoningOutputTokens ?? part.knownReasoning
     let selected: Measurement | undefined
-    for (const [, parent] of parents.get(part)!) {
+    for (const { parent } of parents.get(part)!) {
       if (capacity(parent) < known) {
         continue
       }

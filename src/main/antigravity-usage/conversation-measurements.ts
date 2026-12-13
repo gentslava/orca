@@ -8,17 +8,16 @@ import {
   mirror,
   observe,
   rowOrder,
-  selectRetries,
   selectStep,
-  type Measurement,
-  type RetryGroup
+  type Measurement
 } from './response-measurement'
+import { resolveLinkedIds, selectRetries, type RetryGroup } from './retry-measurements'
 
 type Observation = ReturnType<typeof observe>
 
-function separateAttempts({ primary, attempts }: Observation) {
+function classifyAttempts({ primary, attempts }: Observation) {
   if (!primary || !attempts.length) {
-    return true
+    return 'list'
   }
   // Link first. A same-size anonymous attempt must not displace an exact mirror.
   const copies = attempts.filter((value) => mirror(primary, value))
@@ -26,10 +25,12 @@ function separateAttempts({ primary, attempts }: Observation) {
   if (copy) {
     attempts.splice(attempts.indexOf(copy), 1)
     bind(primary, copy)
-    return true
+    return 'mirror'
   }
   const other = attempts[0]!.responseId
-  return attempts.length === 1 && !!other && !!primary.responseId && other !== primary.responseId
+  return attempts.length === 1 && other && primary.responseId && other !== primary.responseId
+    ? 'list'
+    : 'summary'
 }
 
 function attachRetries(item: Observation, target: Observation) {
@@ -53,8 +54,9 @@ function attachRetries(item: Observation, target: Observation) {
 // Strong IDs stay distinct. Only an explicit step link can bind an anonymous copy.
 function linkSteps(items: Observation[]) {
   const steps = new Map<number, Observation>()
-  const rejected = new Set<Observation>()
-  let conflict = false
+  // A failed primary link still identifies which retry lists to reconcile.
+  const rejected = new Map<MeasuredCall, Observation | null>()
+  let conflict = resolveLinkedIds(items)
   const generations: { item: Observation; indices: number[] }[] = []
   const singleGeneration = new Map<number, Observation | null>()
   for (const item of items) {
@@ -84,12 +86,14 @@ function linkSteps(items: Observation[]) {
   )
   const explicitlyDated = new Set<Measurement>()
   for (const { item, indices } of generations) {
-    const linked = indices.flatMap((i) => steps.get(i) ?? [])
+    const linked = indices
+      .flatMap((i) => steps.get(i) ?? [])
+      .map((step) => rejected.get(step.row) ?? step)
     if (!item.row.primary && linked.length === 1) {
       attachRetries(item, linked[0]!)
     }
     const candidates = linked.flatMap((step) =>
-      step.primary && !rejected.has(step) ? [step.primary] : []
+      step.primary && !rejected.has(step.row) ? [step.primary] : []
     )
     const { target, ambiguous } = item.primary
       ? selectStep(item.primary, candidates)
@@ -111,7 +115,7 @@ function linkSteps(items: Observation[]) {
       (ambiguous && (!target || linked.some((entry) => entry.attempts.length))) ||
       (!target && candidates.length && !identity(item.primary))
     ) {
-      rejected.add(item)
+      rejected.set(item.row, null)
       continue
     }
     if (
@@ -136,13 +140,13 @@ function linkSteps(items: Observation[]) {
       if (bind(target, item.primary)) {
         item.primary = target
       } else {
-        rejected.add(item)
+        rejected.set(item.row, step)
       }
     } else if (bind(item.primary, target)) {
       step.primary = item.primary
       step.anchor = item.row
     } else {
-      rejected.add(step)
+      rejected.set(step.row, item)
     }
   }
   return { steps, rejected, conflict }
@@ -165,6 +169,8 @@ function fits(parent: Measurement, part: Measurement) {
 
 type Summary = { owner: Measurement; item: Observation }
 
+export type Containment = { part: Measurement; parent: Measurement; reasoning: number | null }
+
 function includedReadings(
   summaries: Summary[],
   named: Map<string, Measurement>,
@@ -173,7 +179,7 @@ function includedReadings(
   independent: Set<Measurement>
 ) {
   // Strictly smaller children are complete before their parent. Do not infer sums from attempts.
-  const included: [Measurement, Measurement][] = []
+  const included: Containment[] = []
   for (const { owner, item } of summaries.sort((a, b) => total(a.owner) - total(b.owner))) {
     if (!item.attempts.every((attempt) => fits(owner, attempt))) {
       continue
@@ -194,8 +200,7 @@ function includedReadings(
         if (stepOwners.has(part) && (stepOwners.has(owner) || !linked.has(part.responseId))) {
           continue
         }
-        included.push([part, owner])
-        part.reasoningOutputTokens ??= attempt.reasoningOutputTokens
+        included.push({ part, parent: owner, reasoning: attempt.reasoningOutputTokens })
         continue
       }
       owner.knownReasoning = Math.max(
@@ -244,10 +249,10 @@ export function measureConversation(calls: MeasuredCall[]) {
   const retries = new Map<Measurement | MeasuredCall, RetryGroup>()
   const summaries: Summary[] = []
   // Accept primary readings before registering any independent retries.
-  const observations = items.map((item) => ({ item, separate: separateAttempts(item) }))
+  const observations = items.map((item) => ({ item, evidence: classifyAttempts(item) }))
   const owners = new Map<MeasuredCall, Measurement>()
   for (const { item } of observations) {
-    const owner = item.primary && !rejected.has(item) && record(item.primary)
+    const owner = item.primary && !rejected.has(item.row) && record(item.primary)
     if (owner) {
       owners.set(item.row, owner)
       if (item.row.kind === 'step') {
@@ -255,12 +260,14 @@ export function measureConversation(calls: MeasuredCall[]) {
       }
     }
   }
-  for (const { item, separate } of observations) {
+  for (const { item, evidence } of observations) {
     const { primary, attempts } = item
-    const owner = owners.get(primary ? item.row : item.anchor)
+    const origin = primary ? item.row : item.anchor
+    const owner = owners.get(origin)
     const accepted = owner && events.has(owner)
-    let usable = primary && !accepted ? attempts.filter(identity) : attempts
-    if (!separate && primary) {
+    let usable =
+      primary && !accepted && evidence !== 'mirror' ? attempts.filter(identity) : attempts
+    if (evidence === 'summary' && primary) {
       conflict = true
       if (accepted) {
         summaries.push({ owner, item })
@@ -270,9 +277,13 @@ export function measureConversation(calls: MeasuredCall[]) {
       )
     }
     if (usable.length) {
-      const key = accepted ? owner : item.anchor
+      const anchor = rejected.get(origin)?.row ?? origin
+      const id = primary && identity(primary)
+      const key = accepted
+        ? owner
+        : ((id ? named.get(id) : undefined) ?? owners.get(anchor) ?? anchor)
       const group: RetryGroup = retries.get(key) ?? { lists: [], partial: [] }
-      const bucket = separate ? group.lists : group.partial
+      const bucket = evidence === 'summary' ? group.partial : group.lists
       bucket.push(usable)
       retries.set(key, group)
     }

@@ -715,3 +715,26 @@ it('only constrains an outer summary with the retry assigned to its own path', a
     { totalTokens: 16, reasoningOutputTokens: 5 }
   ])
 })
+
+it('accepts a copied reasoning count only after accounting for the selected descendants', async () => {
+  const generation = (
+    primary: NonNullable<MeasuredCall['primary']>,
+    attempts: MeasuredCall['attempts'] = []
+  ): MeasuredCall => ({ ...base, kind: 'generation', primary, attempts })
+  for (const registered of [false, true]) {
+    const rows = [
+      generation(output('b', 6), [output('a', 3, registered ? null : 3), output('x', 3)]),
+      ...(registered ? [generation(output('a', 3, 3))] : [])
+    ]
+    for (const hint of [2, 3, 4]) {
+      const result = await replay([
+        ...rows,
+        generation(output('c', 10), [output('b', 6, hint), output('y', 4)])
+      ])
+      expect(result.coverage.conflicts).toBe(1)
+      expect(result.dailyAggregates).toMatchObject([
+        { totalTokens: 10, reasoningOutputTokens: Math.max(3, hint), reasoningIncomplete: true }
+      ])
+    }
+  }
+})

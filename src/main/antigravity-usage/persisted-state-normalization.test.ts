@@ -93,6 +93,11 @@ it('restores dated model membership and rejects a report missing its session bre
   vi.setSystemTime(new Date('2026-04-26T12:00:00'))
   expect(model('7d')).toMatchObject({ sessions: 2, events: 3, totalTokens: 30 })
 
+  const offset = structuredClone(state)
+  const session = offset.sessions[0]!
+  session.lastTimestamp = session.lastTimestamp.replace('Z', '+00:00')
+  expect(normalizeAntigravityUsageState(offset).sessions).toEqual([])
+
   const inconsistent = structuredClone(state)
   inconsistent.sessions[0]!.locationModelBreakdown[0]!.worktreeId = null
   expect(normalizeAntigravityUsageState(inconsistent).sessions).toEqual([])

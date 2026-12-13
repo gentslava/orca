@@ -90,6 +90,9 @@ export function UsageOverviewPane({
   useUsageObservation(observeMuseUsage)
   useUsageObservation(observeAntigravityUsage, supportsAntigravity)
 
+  // A manual read can reach the host even after its capability probe failed.
+  const showAntigravity =
+    supportsAntigravity || (supportUnknown && !!(antigravityScanState || antigravityFailure))
   const overview = useMemo(
     () =>
       buildUsageOverview({
@@ -113,7 +116,7 @@ export function UsageOverviewPane({
           summary: museSummary,
           daily: museDaily
         },
-        ...(supportsAntigravity
+        ...(showAntigravity
           ? {
               antigravity: {
                 scanState: antigravityScanState,
@@ -130,7 +133,7 @@ export function UsageOverviewPane({
       codexDaily,
       codexScanState,
       codexSummary,
-      supportsAntigravity,
+      showAntigravity,
       antigravityDaily,
       antigravitySummary,
       antigravityScanState,
@@ -155,7 +158,7 @@ export function UsageOverviewPane({
     { name: 'Muse', message: usageFailureMessage(museFailure, t) },
     {
       name: 'Antigravity',
-      message: supportsAntigravity && usageFailureMessage(antigravityFailure, t)
+      message: showAntigravity && usageFailureMessage(antigravityFailure, t)
     }
   ]
   const failureGroups = new Map<string, string[]>()
@@ -168,7 +171,7 @@ export function UsageOverviewPane({
     claude: claudeScanState,
     codex: codexScanState,
     opencode: openCodeScanState,
-    ...(supportsAntigravity ? { antigravity: antigravityScanState } : {}),
+    ...(showAntigravity ? { antigravity: antigravityScanState } : {}),
     muse: museScanState
   }
   function enableProvider(id: UsageProviderId): void {
@@ -212,7 +215,9 @@ export function UsageOverviewPane({
 
   const handleRefresh = (): void => {
     if (supportUnknown) {
-      renewStatsHostView(refreshProviders)
+      renewStatsHostView((available, support) =>
+        refreshProviders(available || support === 'unknown')
+      )
     } else {
       refreshProviders(supportsAntigravity)
     }
