@@ -3,6 +3,44 @@ import { createStore } from 'zustand/vanilla'
 import type { AppState } from '../../types'
 import { createAntigravityUsageSlice } from './usage-provider-slices'
 
+function usageStore(antigravityUsage: object) {
+  vi.stubGlobal('window', { api: { antigravityUsage } })
+  onTestFinished(() => {
+    vi.unstubAllGlobals()
+  })
+  const store = createStore<AppState>()(
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only this host's usage slice is read.
+    (...args) => createAntigravityUsageSlice(...args) as AppState
+  )
+  store.setState({ statsHost: { kind: 'local' }, statsHostEpoch: 1 })
+  return store
+}
+
+it('uses the returned tracking state when another client re-enables usage during a disable', async () => {
+  const scanState = {
+    enabled: true,
+    isScanning: false,
+    lastScanStartedAt: 1,
+    lastScanCompletedAt: 2,
+    lastScanError: null,
+    hasAnyAntigravityData: true
+  }
+  const earlier = Promise.withResolvers<typeof scanState>()
+  const store = usageStore({
+    setEnabled: async ({ enabled }: { enabled: boolean }) =>
+      enabled ? earlier.promise : scanState,
+    getScanState: async () => scanState,
+    getSnapshot: async () => ({ scanState, summary: { totalTokens: 42 } }),
+    refresh: async () => scanState
+  })
+  const pending = store.getState().setAntigravityUsageEnabled(true)
+  await store.getState().setAntigravityUsageEnabled(false)
+  earlier.resolve({ ...scanState, enabled: false })
+  await pending
+  expect(store.getState().antigravityUsageScanState).toEqual(scanState)
+  expect(store.getState().antigravityUsageSummary?.totalTokens).toBe(42)
+})
+
 it('recovers a failed refresh even when a selection reads the preview before completion', async () => {
   const joined = Promise.withResolvers<void>()
   const finish = Promise.withResolvers<void>()
@@ -28,17 +66,8 @@ it('recovers a failed refresh even when a selection reads the preview before com
       return scanState
     }
   }
-  vi.stubGlobal('window', { api: { antigravityUsage } })
-  onTestFinished(() => {
-    vi.unstubAllGlobals()
-  })
-  const store = createStore<AppState>()(
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only this host's usage slice is read.
-    (...args) => createAntigravityUsageSlice(...args) as AppState
-  )
+  const store = usageStore(antigravityUsage)
   store.setState({
-    statsHost: { kind: 'local' },
-    statsHostEpoch: 1,
     antigravityUsageFailure: { read: true, refresh: true, setting: true, terminal: false }
   })
   const retry = store.getState().refreshAntigravityUsage()

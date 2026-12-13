@@ -12,8 +12,6 @@ import {
 import { dirname, join, sep } from 'node:path'
 import { parseJsonObject } from '../ai-vault/parsing/session-json-object'
 import type { UsageScanWorktreeRef } from '../usage/provider-lifecycle/usage-provider-contract'
-import { createUsageEventAggregation } from '../usage/rollups/usage-event-aggregation'
-import type { UsageAttributedEventFields } from '../usage/rollups/usage-rollup-records'
 import { attributeUsageEvent } from '../usage/worktree-attribution/usage-event-attribution'
 import { createUsageWorktreeResolver } from '../usage/worktree-attribution/usage-worktree-resolver'
 import {
@@ -32,26 +30,9 @@ import { readConversationDatabase } from './conversation-database'
 import { validCall, type ConversationReadings } from './measured-calls'
 import { conversationUsage, sourcePriority, hasDatedUsage } from './conversation-links'
 import { readTranscript } from './transcript'
+import { aggregation } from './aggregation'
 
 export type { CachedConversation } from './conversation-sources'
-
-type ReasoningCoverage = { reasoningIncomplete?: boolean }
-
-const aggregation = createUsageEventAggregation<
-  UsageAttributedEventFields & ReasoningCoverage,
-  ReasoningCoverage
->({
-  metric: {
-    empty: () => ({}),
-    fromEvent: (event) => (event.reasoningIncomplete ? { reasoningIncomplete: true } : {}),
-    fold: (target, source) => {
-      if (source.reasoningIncomplete) {
-        target.reasoningIncomplete = true
-      }
-    }
-  },
-  cloneSessionForMerge: (session) => structuredClone(session)
-})
 
 type ReadOptions = { budget: UsageScanReadBudget; force: boolean; signal?: AbortSignal }
 
@@ -91,13 +72,14 @@ async function readSource(
   return { ...source, ...stamp, ...readings }
 }
 
-async function conversationCwd(source: Source, previous: string | null): Promise<string | null> {
+// An unavailable lookup can reuse the last workspace, but cannot certify a fresh scan.
+async function conversationCwd(source: Source): Promise<string | null | undefined> {
   let cwd = source.cwd
   if (!cwd) {
     try {
       const directory = join(source.root, 'conversations')
       if (!(await wslGatedLstat(directory, 'scan')).isDirectory()) {
-        return source.workspaceUnavailable ? previous : null
+        return source.workspaceUnavailable ? undefined : null
       }
       const meta = join(directory, `${source.id}.meta`)
       const stat = await wslGatedLstat(meta, 'scan')
@@ -109,12 +91,12 @@ async function conversationCwd(source: Source, previous: string | null): Promise
       }
     } catch (error) {
       if (source.workspaceUnavailable || !isMissingTranscriptPathError(error)) {
-        return previous
+        return undefined
       }
     }
   }
   if (!cwd) {
-    return source.workspaceUnavailable ? previous : null
+    return source.workspaceUnavailable ? undefined : null
   }
   const share = parseWslUncPath(source.root)
   if (share && cwd.startsWith('/')) {
@@ -204,7 +186,7 @@ export async function scanAntigravityUsage(
   signal?: AbortSignal
 ) {
   const unavailable = new Set(unavailableSlotParents)
-  const groups = await discoverSources(roots, unavailable, signal)
+  const remaining = await discoverSources(roots, unavailable, signal)
   const cached = new Map(previous.filter(validSnapshot).map((entry) => [entry.path, entry]))
   const pastWorkspaces = new Map<string, string>()
   const offline = new Set<string>()
@@ -221,20 +203,33 @@ export async function scanAntigravityUsage(
       [...unavailable].some((dir) => entry.path === dir || entry.path.startsWith(dir + sep))
     ) {
       offline.add(entry.path)
-      const group = groups.get(entry.id) ?? []
+      const group = remaining.get(entry.id) ?? []
       group.push(entry)
-      groups.set(entry.id, group)
+      remaining.set(entry.id, group)
     }
   }
-  // Only still-discovered or offline sources can survive an interrupted scan.
-  const pending = new Set(
-    Array.from(groups.values()).flatMap((sources) => sources.map((source) => source.path))
-  )
   const current = new Map<string, CachedConversation>()
   const resolver = await createUsageWorktreeResolver(worktrees)
   const options = { budget: new UsageScanReadBudget(), force, signal }
   const due = createUsageScanCheckpointClock()
-  for (const sources of groups.values()) {
+  async function saveProgress() {
+    const snapshot = [...current.values()]
+    for (const pending of Array.from(remaining.values()).flat()) {
+      signal?.throwIfAborted()
+      const prior = cached.get(pending.path)
+      const backup = pending.fallbackPath && cached.get(pending.fallbackPath)
+      if (prior) {
+        snapshot.push(prior)
+      } else if (backup && (await fallbackChunks(pending))) {
+        // The last complete copy may live in chunks. Confirm it hasn't been removed.
+        snapshot.push(backup)
+      }
+    }
+    signal?.throwIfAborted()
+    await checkpoint(snapshot)
+  }
+
+  for (const [id, sources] of remaining) {
     const workspaces = new Map<string, string | null>()
     let hasDatabase = false
     for (const source of sources.sort(sourcePriority)) {
@@ -255,9 +250,15 @@ export async function scanAntigravityUsage(
       }
       if (record.calls.length && !offline.has(source.path)) {
         if (!workspaces.has(source.root)) {
-          const prior =
-            cached.get(record.path)?.cwd ?? pastWorkspaces.get(join(record.root, record.id)) ?? null
-          workspaces.set(source.root, await conversationCwd(source, prior))
+          let cwd = await conversationCwd(source)
+          if (cwd === undefined) {
+            unavailable.add(source.path)
+            cwd =
+              cached.get(record.path)?.cwd ??
+              pastWorkspaces.get(join(record.root, record.id)) ??
+              null
+          }
+          workspaces.set(source.root, cwd)
         }
         record = { ...record, cwd: workspaces.get(source.root) ?? null }
       }
@@ -266,14 +267,10 @@ export async function scanAntigravityUsage(
         hasDatabase = true
       }
     }
-    for (const source of sources) {
-      pending.delete(source.path)
-    }
+    remaining.delete(id)
     progress(1)
     if (due()) {
-      signal?.throwIfAborted()
-      const unread = [...pending].flatMap((path) => cached.get(path) ?? [])
-      await checkpoint([...current.values(), ...unread])
+      await saveProgress()
     }
   }
 

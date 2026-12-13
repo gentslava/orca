@@ -140,7 +140,7 @@ export async function publishGzipUsageCache(
     }
   }
   try {
-    return await writeFileDurableIfCurrent(
+    const published = await writeFileDurableIfCurrent(
       candidate,
       path,
       gzipChunks(),
@@ -151,6 +151,8 @@ export async function publishGzipUsageCache(
       },
       0o600
     )
+    signal?.throwIfAborted()
+    return published
   } catch (error) {
     if (error instanceof PlainSizeLimitError) {
       return false

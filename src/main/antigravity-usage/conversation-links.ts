@@ -46,7 +46,7 @@ export function hasDatedUsage({ calls }: CachedConversation) {
 
 export function conversationUsage(sources: Iterable<CachedConversation>, signal?: AbortSignal) {
   const coverage = { logSessions: 0, conflicts: 0, undated: 0 }
-  const responses = new Map<string, Measurement>()
+  const responses = new Map<string, { reading: Measurement; owner: Measurement }>()
   const owned: { call: Measurement; sessionId: string; cwd: string | null }[] = []
   for (const { sessionId, records } of orderConversations(sources)) {
     signal?.throwIfAborted()
@@ -74,18 +74,42 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
       result.conflict ||
       (source.database &&
         candidates.some((r) => r !== source && r.database && !sameSnapshot(source, r)))
-    for (const call of result.events) {
-      const prior = call.responseId && responses.get(call.responseId)
+    const accepted = new Map<Measurement, Measurement>()
+    function claim(reading: Measurement, owner: Measurement) {
+      const id = reading.responseId
+      const prior = id && responses.get(id)
       if (prior) {
-        if (!supplement(prior, call)) {
+        const lowerBound = reading.reasoningOutputTokens ?? reading.knownReasoning
+        if (
+          (prior.owner.reasoningOutputTokens !== null &&
+            lowerBound > prior.owner.reasoningOutputTokens) ||
+          !supplement(prior.reading, reading)
+        ) {
           conflict = true
+          return
         }
-        continue
+        prior.owner.knownReasoning = Math.max(prior.owner.knownReasoning, lowerBound)
+        accepted.set(reading, prior.owner)
+        return
       }
-      if (call.responseId) {
-        responses.set(call.responseId, call)
+      if (id) {
+        responses.set(id, { reading, owner })
       }
-      owned.push({ call, sessionId, cwd })
+      accepted.set(reading, owner)
+      if (reading === owner) {
+        owned.push({ call: reading, sessionId, cwd })
+      }
+    }
+
+    for (const call of result.events) {
+      claim(call, call)
+    }
+    // Containment was built smallest first. Only a credited outer reading can cover a fork.
+    for (const [part, container] of Array.from(result.included).toReversed()) {
+      const owner = accepted.get(container)
+      if (owner && dated(owner)) {
+        claim(part, owner)
+      }
     }
     if (conflict) {
       coverage.conflicts++

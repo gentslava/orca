@@ -20,6 +20,21 @@ export function formatTokens(value: number, intlLocale: string = getIntlLocale()
   return `${(value / 1_000_000_000).toFixed(1)}B`
 }
 
+export function formatReasoningTokens(
+  value: number,
+  incomplete: boolean,
+  t: Translate,
+  intlLocale: string
+): string {
+  if (!incomplete) {
+    return formatTokens(value, intlLocale)
+  }
+  // Rounding up a lower bound would overstate the known count.
+  return value > 0
+    ? `≥ ${value.toLocaleString(intlLocale)}`
+    : t('auto.components.stats.OpenCodeUsagePane.362231082f', 'Unknown')
+}
+
 export function formatCost(value: number | null): string {
   if (value === null) {
     return 'n/a'

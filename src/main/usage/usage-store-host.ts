@@ -12,6 +12,8 @@ export type UsageTelemetryHost = {
   capture(totals: AgentTokenUsageDaily): Promise<boolean>
 }
 
+export type AntigravityWslRequest = { waitForReady: boolean; force: boolean }
+
 export type AntigravityWslSources = {
   confirmed: boolean
   geminiHomes: string[]
@@ -23,7 +25,10 @@ export type UsageStoreHost = {
   userDataPath: string
   readCatalog(): Promise<UsageWorktreeCatalog>
   claudeProfileDirs(): Promise<string[]>
-  antigravityWslSources?(waitForReady: boolean, signal: AbortSignal): Promise<AntigravityWslSources>
+  antigravityWslSources?(
+    request: AntigravityWslRequest,
+    signal: AbortSignal
+  ): Promise<AntigravityWslSources>
   openCodeAccountDataDirs(): Promise<string[]>
   telemetry: UsageTelemetryHost
 }

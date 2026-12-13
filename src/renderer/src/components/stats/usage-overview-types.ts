@@ -42,6 +42,7 @@ export type UsageProviderOverview = {
   outputTokens: number
   cacheTokens: number
   reasoningTokens: number
+  reasoningIncomplete?: boolean
   estimatedCostUsd: number | null
   /** The provider priced some of its tokens but not all, so `estimatedCostUsd` understates the bill. */
   hasPartialCost: boolean
@@ -72,6 +73,7 @@ export type UsageOverviewModel = {
   outputTokens: number
   cacheTokens: number
   reasoningTokens: number
+  reasoningIncomplete: boolean
   sessions: number
   activityCount: number
   activeDays: number

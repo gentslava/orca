@@ -1,6 +1,6 @@
 import { posix, win32 } from 'node:path'
 import { parseWslUncPath, toWindowsWslUncPath } from '../../shared/file-access/wsl-paths'
-import type { AntigravityWslSources } from '../usage/usage-store-host'
+import type { AntigravityWslRequest, AntigravityWslSources } from '../usage/usage-store-host'
 
 /** Only resolved, running distros may contribute a custom root or start a reader. */
 export function wslGeminiHomes(homes: readonly string[], configured: string | undefined): string[] {
@@ -20,7 +20,7 @@ export function wslGeminiHomes(homes: readonly string[], configured: string | un
 }
 
 export async function readAntigravityWslSources(
-  waitForReady: boolean,
+  request: AntigravityWslRequest,
   signal: AbortSignal
 ): Promise<AntigravityWslSources> {
   signal.throwIfAborted()
@@ -38,6 +38,6 @@ export async function readAntigravityWslSources(
   }
   const { prepareOpenCodeWslReaders } =
     await import('../ai-vault/scanners/opencode/reader-transport/opencode-wsl-runtime-preparation')
-  const readers = await prepareOpenCodeWslReaders(homes, geminiHomes, { waitForReady, signal })
+  const readers = await prepareOpenCodeWslReaders(homes, geminiHomes, { ...request, signal })
   return { confirmed, geminiHomes, readers }
 }

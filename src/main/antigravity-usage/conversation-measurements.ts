@@ -175,7 +175,7 @@ function includedReadings(
   independent: Set<Measurement>
 ) {
   // Strictly smaller children are complete before their parent. Do not infer sums from attempts.
-  const included = new Set<Measurement>()
+  const included = new Map<Measurement, Measurement>()
   for (const { owner, item } of summaries.sort((a, b) => total(a.owner) - total(b.owner))) {
     if (!item.attempts.every((attempt) => fits(owner, attempt))) {
       continue
@@ -196,7 +196,16 @@ function includedReadings(
         if (stepOwners.has(part) && (stepOwners.has(owner) || !linked.has(part.responseId))) {
           continue
         }
-        included.add(part)
+        if (
+          !owner.timestamp &&
+          !owner.trajectoryTimestamp &&
+          (part.timestamp || part.trajectoryTimestamp)
+        ) {
+          continue
+        }
+        if (!included.has(part)) {
+          included.set(part, owner)
+        }
         supplement(attempt, part)
       }
       owner.knownReasoning = Math.max(
@@ -269,5 +278,5 @@ export function measureConversation(calls: MeasuredCall[]) {
   }
 
   const included = includedReadings(summaries, named, steps, stepOwners, independent)
-  return { events: [...events].filter((event) => !included.has(event)), conflict }
+  return { events: [...events].filter((event) => !included.has(event)), included, conflict }
 }

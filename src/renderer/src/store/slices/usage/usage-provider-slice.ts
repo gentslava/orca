@@ -37,7 +37,7 @@ export function createUsageProviderSlice<
       }
       updateFailure(view, { read: false })
       update(view, {
-        scanState: { ...scanState, isScanning: scanState.enabled },
+        scanState,
         summary: null,
         daily: [],
         modelBreakdown: [],
@@ -226,35 +226,43 @@ export function createUsageProviderSlice<
       return () => unsubscribe?.()
     }
 
+    let settingRevision = 0
     const setEnabled = async (enabled: boolean): Promise<void> => {
       const { statsHost: target, statsHostEpoch: view } = get()
+      const revision = ++settingRevision
+      const current = () => revision === settingRevision && view === shownView()
       try {
         const nextScanState: T['snapshot']['scanState'] | undefined = await config
           .getApi(target)
           .setEnabled({ enabled })
-        if (!nextScanState) {
+        if (!nextScanState || !current()) {
           return
         }
+        // Another client can change tracking while this write is being persisted.
         updateFailure(
           view,
-          enabled
+          nextScanState.enabled
             ? { setting: false, read: false, terminal: false }
             : { setting: false, read: false, terminal: false, refresh: false }
         )
         clearUsage(
           view,
-          enabled
+          enabled && nextScanState.enabled
             ? {
                 ...nextScanState,
+                isScanning: true,
                 lastScanCompletedAt: null,
                 lastScanError: null
               }
             : nextScanState
         )
-        if (enabled && view === shownView()) {
-          await fetchUsage({ forceRefresh: true })
+        if (nextScanState.enabled && current()) {
+          await fetchUsage({ forceRefresh: enabled })
         }
       } catch (error) {
+        if (!current()) {
+          return
+        }
         updateFailure(view, { setting: true })
         stopLoading(view)
         console.error(`Failed to update ${config.name} usage setting:`, error)

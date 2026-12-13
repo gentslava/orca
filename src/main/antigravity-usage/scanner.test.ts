@@ -608,3 +608,25 @@ it('carries a reasoning lower bound only through contained readings, regardless 
     { totalTokens: 10, reasoningOutputTokens: 0, reasoningIncomplete: true }
   ])
 })
+
+it('retains covered identities across forks only while the containing reading contributes', async () => {
+  const part = output('a', 60)
+  const copy: MeasuredCall = { ...base, kind: 'generation', index: 2, primary: part, attempts: [] }
+  const original = await replay([
+    { ...base, kind: 'generation', primary: output('p', 100), attempts: [part, output('b', 40)] },
+    copy
+  ])
+  const parent = original.sources[0]!
+  const fork = {
+    ...parent,
+    id: 'fork',
+    path: 'fork.db',
+    ancestorIds: [parent.id],
+    calls: [copy]
+  }
+  const both = await scan([], [fork, parent])
+  expect(both.sessions).toMatchObject([{ sessionId: 'session', totalTokens: 100 }])
+  expect((await scan([], [fork])).sessions).toMatchObject([{ sessionId: 'fork', totalTokens: 60 }])
+  const undated = { ...parent, calls: parent.calls.map((call) => ({ ...call, timestamp: null })) }
+  expect((await scan([], [undated, fork])).sessions).toMatchObject([{ totalTokens: 60 }])
+})

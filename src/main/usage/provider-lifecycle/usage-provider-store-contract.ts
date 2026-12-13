@@ -46,6 +46,7 @@ export type UsageProviderStoreLifecycleConfig<
     selectDays: (state: State) => AgentTokenDay[]
   }
   forceRereadsSources?: boolean
+  publishesScanPreview?: boolean
   scan: (
     worktrees: UsageScanWorktreeRef[],
     sourceCache: UsageSourceCacheRef,

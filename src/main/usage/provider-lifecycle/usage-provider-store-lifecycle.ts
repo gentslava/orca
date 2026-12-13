@@ -105,25 +105,25 @@ export abstract class UsageProviderStoreLifecycle<
     const signal = AbortSignal.any([this.tracking.signal, this.host.signal])
     const catalog = await this.host.readCatalog()
     const bypass = force && this.config.forceRereadsSources
-    // Another waiter can start a new scan as soon as the previous one drains.
-    while (!signal.aborted && this.activeScan) {
+    while (!signal.aborted) {
       const active = this.activeScan
+      const completedAt = this.state.scanState.lastScanCompletedAt
+      // Preview clients also use refresh(false) to wait for the final snapshot.
+      if (!force && completedAt && (!active || !this.config.publishesScanPreview)) {
+        const fingerprint = getUsageWorktreeFingerprint(new Map(catalog.worktreesByRepo))
+        if (Date.now() - completedAt < STALE_MS && this.state.worktreeFingerprint === fingerprint) {
+          break
+        }
+      }
+      if (!active) {
+        await this.runScan(catalog, signal, force)
+        break
+      }
       await active.promise
       if (!active.signal.aborted && (!bypass || active.force)) {
-        return this.getScanState()
+        break
       }
     }
-    if (signal.aborted) {
-      return this.getScanState()
-    }
-    const currentWorktreeFingerprint = getUsageWorktreeFingerprint(new Map(catalog.worktreesByRepo))
-    if (!force && this.state.scanState.lastScanCompletedAt) {
-      const ageMs = Date.now() - this.state.scanState.lastScanCompletedAt
-      if (ageMs < STALE_MS && this.state.worktreeFingerprint === currentWorktreeFingerprint) {
-        return this.getScanState()
-      }
-    }
-    await this.runScan(catalog, signal, force)
     return this.getScanState()
   }
 

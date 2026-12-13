@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import * as transcriptFs from '../native-chat/transcript-filesystem/wsl-transcript-fs-access'
+import { USAGE_SCAN_CHECKPOINT_INTERVAL_MS } from '../usage/source-input/usage-scan-pacing'
 import { scanAntigravityUsage, type CachedConversation } from './scanner'
 
 function fixture() {
@@ -18,7 +19,7 @@ function fixture() {
       () => {},
       async () => {}
     )
-  return { logs, file: join(logs, 'transcript.jsonl'), scan }
+  return { root, logs, file: join(logs, 'transcript.jsonl'), scan }
 }
 
 const first =
@@ -111,4 +112,65 @@ it('retains a chunk series if an enumerated member disappears before it can be o
   expect(raced.incomplete).toBe(true)
   expect(raced.sessions[0]?.totalTokens).toBe(30)
   expect((await scan(raced.sources)).incomplete).toBe(false)
+})
+
+it('keeps unavailable workspace metadata retryable while retaining metered events', async () => {
+  const { root, file, scan } = fixture()
+  writeFileSync(file, first)
+  const directory = join(root, 'conversations')
+  mkdirSync(directory)
+  expect((await scan()).incomplete).toBe(false)
+  const meta = join(directory, 'session.meta')
+  writeFileSync(meta, JSON.stringify({ cwd: root }))
+  const stat = transcriptFs.wslGatedLstat
+  const fault = vi
+    .spyOn(transcriptFs, 'wslGatedLstat')
+    .mockImplementation(async (path, ...args) => {
+      if (path === meta) {
+        throw Object.assign(new Error('I/O error'), { code: 'EIO' })
+      }
+      return stat(path, ...args)
+    })
+  const result = await scan().finally(() => fault.mockRestore())
+  expect(result.incomplete).toBe(true)
+  expect(result.sessions).toMatchObject([{ totalTokens: 10 }])
+  const recovered = await scan(result.sources)
+  expect(recovered.incomplete).toBe(false)
+  expect(recovered.sources[0]?.cwd).toBeTruthy()
+})
+
+it('recovers an unread chunk fallback offline after another session checkpoints', async () => {
+  const { root, file, logs, scan } = fixture()
+  writeFileSync(file, '{')
+  const chunks = join(logs, 'chunks', 'transcript')
+  mkdirSync(chunks, { recursive: true })
+  writeFileSync(join(chunks, '1.jsonl'), `${first}\n${second}`)
+  const previous = await scan()
+  const earlier = fixture()
+  const otherLogs = join(earlier.root, 'brain', 'other', '.system_generated', 'logs')
+  mkdirSync(otherLogs, { recursive: true })
+  writeFileSync(join(otherLogs, 'transcript.jsonl'), first)
+  let checkpoint: CachedConversation[] = []
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(0)
+  const interrupted = scanAntigravityUsage(
+    { roots: [earlier.root, root], listedSlotParents: new Set() },
+    [],
+    previous.sources,
+    () => clock.mockReturnValue(USAGE_SCAN_CHECKPOINT_INTERVAL_MS),
+    async (sources) => {
+      checkpoint = sources
+      throw new Error('interrupted')
+    }
+  )
+  await expect(interrupted.finally(() => clock.mockRestore())).rejects.toThrow('interrupted')
+  const recovered = await scanAntigravityUsage(
+    { roots: [], listedSlotParents: new Set() },
+    [],
+    checkpoint,
+    () => {},
+    async () => {}
+  )
+  expect(recovered.sessions.map((session) => session.totalTokens).sort((a, b) => a - b)).toEqual([
+    10, 30
+  ])
 })

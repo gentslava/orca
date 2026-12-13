@@ -153,6 +153,8 @@ export function createMeasuredProvider(
     outputTokens: summary?.outputTokens ?? 0,
     cacheTokens: summary?.cachedInputTokens ?? 0,
     reasoningTokens: summary?.reasoningOutputTokens ?? 0,
+    reasoningIncomplete:
+      !!summary && 'reasoningIncomplete' in summary && !!summary.reasoningIncomplete,
     estimatedCostUsd: null,
     hasPartialCost: false,
     topModel: summary?.topModel ?? null,

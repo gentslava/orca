@@ -91,7 +91,18 @@ export function createBackendDesktopCapabilities(
       return claudeProfileTranscriptDirs()
     }
     if (method === 'usage.antigravityWslSources') {
-      return readAntigravityWslSources(params === true, signal)
+      if (
+        !params ||
+        typeof params !== 'object' ||
+        !('waitForReady' in params) ||
+        !('force' in params)
+      ) {
+        throw new Error('Invalid Antigravity WSL source request.')
+      }
+      return readAntigravityWslSources(
+        { waitForReady: params.waitForReady === true, force: params.force === true },
+        signal
+      )
     }
     if (method === 'usage.openCodeAccountDataDirs') {
       return managedOpenCodeAccountDataDirs()

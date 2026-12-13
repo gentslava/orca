@@ -12,10 +12,8 @@ import type {
 import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
 import type { AntigravityWslSources, UsageStoreHost } from '../usage/usage-store-host'
 import { UsageProviderStoreLifecycle } from '../usage/provider-lifecycle/usage-provider-store-lifecycle'
-import {
-  filterUsageDaily,
-  filterUsageSessions
-} from '../usage/reporting/range-query/usage-scope-filters'
+import { filterUsageDaily } from '../usage/reporting/range-query/usage-scope-filters'
+import { getUsageRangeCutoff } from '../usage/reporting/range-query/usage-calendar-range'
 import {
   scanAntigravityUsageViaWorker,
   splitUsageCacheFileViaWorker
@@ -54,6 +52,7 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
       sourceKey: 'processedFiles',
       dataPresenceKey: 'hasAnyAntigravityData',
       forceRereadsSources: true,
+      publishesScanPreview: true,
       scan: async (worktrees, sourceCache, signal, force) => {
         const result = await this.scanSources(signal, force, (wsl) =>
           scanAntigravityUsageViaWorker({
@@ -168,7 +167,7 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
       })
       return process.platform === 'win32' ? { ...result, wslReadFailed: true } : result
     }
-    const wsl = await host.antigravityWslSources(false, signal)
+    const wsl = await host.antigravityWslSources({ waitForReady: false, force }, signal)
     signal.throwIfAborted()
     const pending = wsl.readers.filter((reader) => reader.pending)
     if (wsl.confirmed && !pending.length) {
@@ -189,7 +188,7 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
         publish()
       }
     }
-    const ready = await host.antigravityWslSources(true, signal)
+    const ready = await host.antigravityWslSources({ waitForReady: true, force }, signal)
     signal.throwIfAborted()
     if (!ready.confirmed) {
       throw new Error('Could not confirm running WSL distributions. Refresh to retry.')
@@ -252,6 +251,22 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
     scope: AntigravityUsageScope,
     range: AntigravityUsageRange
   ): AntigravityUsageSession[] {
-    return filterUsageSessions(this.state.sessions, scope, range)
+    const cutoff = getUsageRangeCutoff(range)
+    // All supported ranges end today. Membership needs only the last day for each key.
+    const active = (entry: { lastActiveDay: string; worktreeId: string | null }) =>
+      (!cutoff || entry.lastActiveDay >= cutoff) && (scope === 'all' || entry.worktreeId !== null)
+    return this.state.sessions.flatMap((session) => {
+      const locationBreakdown = session.locationBreakdown.filter(active)
+      if (!locationBreakdown.length) {
+        return []
+      }
+      return [
+        {
+          ...session,
+          locationBreakdown,
+          locationModelBreakdown: session.locationModelBreakdown.filter(active)
+        }
+      ]
+    })
   }
 }

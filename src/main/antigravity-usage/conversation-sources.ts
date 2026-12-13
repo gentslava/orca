@@ -109,6 +109,7 @@ export type Source = {
   database: boolean
   cwd: string | null
   chunks?: string[]
+  fallbackPath?: string
   workspaceUnavailable?: boolean
 }
 
@@ -134,7 +135,14 @@ async function transcriptSources(
   for (const kind of fallbackKind ? [fallbackKind] : ANTIGRAVITY_CHUNK_KINDS) {
     const name = `${kind}.jsonl`
     if (!fallbackKind && contents.some((item) => item.name === name && item.isFile())) {
-      sources.push({ id, root, path: join(logs, name), database: false, cwd: null })
+      sources.push({
+        id,
+        root,
+        path: join(logs, name),
+        database: false,
+        cwd: null,
+        fallbackPath: hasChunks ? join(chunks, kind) : undefined
+      })
       continue
     }
     const path = join(chunks, kind)
@@ -228,9 +236,6 @@ export async function discoverSources(
                 },
                 signal
               )
-              if (!rows) {
-                workspaceUnavailable = true
-              }
               for (const [id, cwd] of rows ?? []) {
                 workspaces.set(id, cwd)
               }
@@ -240,7 +245,6 @@ export async function discoverSources(
           }
         } else {
           const rows = readAntigravitySummaryWorkspacesByIds(dbPath, ids)
-          workspaceUnavailable = rows === null
           workspaces = new Map(rows)
         }
       } catch (error) {

@@ -94,7 +94,7 @@ function waitForReader(entry: WslPreparationEntry, signal: AbortSignal) {
 export async function prepareOpenCodeWslReaders(
   roots: readonly string[],
   extraDatabasePaths: readonly string[] = [],
-  analytics?: { waitForReady: boolean; signal: AbortSignal }
+  analytics?: { waitForReady: boolean; force: boolean; signal: AbortSignal }
 ): Promise<OpenCodeWslRuntime[]> {
   if (process.platform !== 'win32') {
     return []
@@ -143,6 +143,7 @@ export async function prepareOpenCodeWslReaders(
     const extraGuestPaths = extraPathsForDistro(key)
     if (
       previousActive &&
+      !analytics?.force &&
       (analytics || previous.background) &&
       extraGuestPaths.every((path) => previous.extraPaths.has(path))
     ) {

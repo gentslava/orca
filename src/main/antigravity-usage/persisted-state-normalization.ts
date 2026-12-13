@@ -1,6 +1,6 @@
-import type { AntigravityUsagePersistedState } from './types'
+import type { AntigravityUsagePersistedState, AntigravityUsageSession } from './types'
 
-const SCHEMA_VERSION = 12
+const SCHEMA_VERSION = 13
 
 export function getDefaultAntigravityUsageState(): AntigravityUsagePersistedState {
   return {
@@ -49,6 +49,47 @@ function validTotals(
   )
 }
 
+function validBreakdowns(session: AntigravityUsageSession) {
+  const { locationBreakdown, locationModelBreakdown } = session
+  if (!validDay(session.lastActiveDay) || !session.eventCount || !session.totalTokens) {
+    return false
+  }
+  for (const entries of [locationBreakdown, locationModelBreakdown]) {
+    if (!Array.isArray(entries)) {
+      return false
+    }
+    let events = 0
+    let tokens = 0
+    let lastDay = ''
+    for (const entry of entries) {
+      if (
+        typeof entry?.locationKey !== 'string' ||
+        !nullableText(entry.worktreeId) ||
+        !validDay(entry.lastActiveDay) ||
+        !count(entry.eventCount) ||
+        !entry.eventCount ||
+        !count(entry.totalTokens) ||
+        !entry.totalTokens
+      ) {
+        return false
+      }
+      events += entry.eventCount
+      tokens += entry.totalTokens
+      if (entry.lastActiveDay > lastDay) {
+        lastDay = entry.lastActiveDay
+      }
+    }
+    if (
+      events !== session.eventCount ||
+      tokens !== session.totalTokens ||
+      lastDay !== session.lastActiveDay
+    ) {
+      return false
+    }
+  }
+  return locationModelBreakdown.every((entry) => typeof entry.modelKey === 'string')
+}
+
 function validReport({
   scanState,
   worktreeFingerprint,
@@ -84,24 +125,20 @@ function validReport({
           row.totalReasoningOutputTokens,
           row.totalTokens
         ) &&
-        Array.isArray(row.locationBreakdown) &&
-        row.locationBreakdown.every(
-          (entry) => typeof entry?.locationKey === 'string' && nullableText(entry.worktreeId)
-        ) &&
-        Array.isArray(row.locationModelBreakdown) &&
-        row.locationModelBreakdown.every(
-          (entry) => typeof entry?.modelKey === 'string' && nullableText(entry.worktreeId)
-        )
+        validBreakdowns(row)
     ) &&
     dailyAggregates.every(
       (row) =>
         validDay(row?.day) &&
+        row.lastActiveDay === row.day &&
         typeof row.projectLabel === 'string' &&
         typeof row.projectKey === 'string' &&
         nullableText(row.model) &&
         nullableText(row.worktreeId) &&
         (row.reasoningIncomplete === undefined || typeof row.reasoningIncomplete === 'boolean') &&
         count(row.eventCount) &&
+        row.eventCount > 0 &&
+        row.totalTokens > 0 &&
         validTotals(
           row.inputTokens,
           row.cachedInputTokens,

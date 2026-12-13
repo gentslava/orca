@@ -11,7 +11,7 @@ import { ClaudeUsageLoadingState } from './ClaudeUsageLoadingState'
 import { TokenUsageDetails } from './TokenUsageDetails'
 import { StatCard } from './StatCard'
 import { UsageFilterRadioGroup, UsageTrackingPaneShell } from './UsageTrackingPaneShell'
-import { formatTokens, formatUpdatedAt } from './usage-formatters'
+import { formatReasoningTokens, formatTokens, formatUpdatedAt } from './usage-formatters'
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
@@ -242,13 +242,7 @@ export function TokenUsagePane({
           />
           <StatCard
             label={t('auto.components.stats.OpenCodeUsagePane.5a65d68b77', 'Reasoning output')}
-            value={
-              incompleteReasoning
-                ? reasoningTokens > 0
-                  ? `≥ ${reasoningTokens.toLocaleString(intlLocale)}`
-                  : t('auto.components.stats.OpenCodeUsagePane.362231082f', 'Unknown')
-                : formatTokens(reasoningTokens, intlLocale)
-            }
+            value={formatReasoningTokens(reasoningTokens, !!incompleteReasoning, t, intlLocale)}
             icon={<Brain className="size-4" />}
           />
           <StatCard

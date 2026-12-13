@@ -64,6 +64,7 @@ export function buildUsageOverview(input: UsageOverviewInput, t?: Translate): Us
     outputTokens,
     cacheTokens,
     reasoningTokens,
+    reasoningIncomplete: providers.some((provider) => provider.reasoningIncomplete),
     sessions,
     activityCount,
     activeDays: countActiveDays(
