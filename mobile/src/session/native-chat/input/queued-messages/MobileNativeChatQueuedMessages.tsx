@@ -16,7 +16,7 @@ import {
   useMobileQueuedCardActions,
   type MobileQueuedCardActions
 } from './mobile-queued-card-actions'
-import { headSteerableQueuedMessageCard } from '../../../../../../src/shared/agent-session/view/structured-agent-session-queued-cards'
+import { lastSteerableQueuedMessageCard } from '../../../../../../src/shared/agent-session/view/structured-agent-session-queued-cards'
 import { queuedMessageCardSendNowAction } from '../../../../../../src/shared/agent-session/view/queued-message-send-now-action'
 import {
   queueBatchBlockText,
@@ -64,7 +64,7 @@ export function mobileNativeChatChordHeadId(
   // Mid-turn only where the chord's other way is steer, or a second press would steer the card
   // the first one just queued; with no turn running the card's own Send (a paused queue after Stop).
   const steers = !steerHeld && (alternateSteers || !agentWorking)
-  const head = cards && steers ? headSteerableQueuedMessageCard(cards) : null
+  const head = cards && steers ? lastSteerableQueuedMessageCard(cards) : null
   return head && editor?.messageId !== head.messageId ? head.messageId : null
 }
 
@@ -87,7 +87,7 @@ export type MobileNativeChatQueuedMessagesProps = {
   pause?: AgentSessionQueuePause | null
   onResume?: () => Promise<boolean>
   steerHeld?: boolean
-  /** Lights the head card while the composer previews sending it (Steer queued). */
+  /** Lights the newest card while the composer previews sending it (Steer queued). */
   headLight?: MobileQueuedHeadLight
   /** The agent is working: a steerable card's Send steers into the turn. */
   agentWorking?: boolean
@@ -199,7 +199,7 @@ export function MobileNativeChatQueuedMessages({
   const actionReason =
     sendAll?.block && !sendingAll ? queueBatchBlockText(sendAll.block, t) : undefined
   // The card the steer shortcut presses.
-  const headId = headSteerableQueuedMessageCard(cards)?.messageId
+  const headId = lastSteerableQueuedMessageCard(cards)?.messageId
   const messageIds = cards.map((card) => card.messageId)
   const clearIds = heldIds ? [...heldIds] : messageIds
   // Clear all takes every held message, so it waits for any one's own action rather than skip it.
