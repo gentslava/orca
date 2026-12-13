@@ -7,6 +7,9 @@ import process from 'node:process'
 import ts from 'typescript-api'
 
 import { LOCALIZATION_SURFACES, readLocalizationSurface } from './localization-surfaces.mjs'
+import { collectConstantFallbacks } from './localization-constant-fallbacks.mjs'
+import { collectLocalizationKeyReferences } from './localization-key-references.mjs'
+export { collectLocalizationKeyReferences } from './localization-key-references.mjs'
 import {
   collectGenericTermRegressions,
   collectGlossaryViolations,
@@ -14,7 +17,6 @@ import {
 } from './locale-glossary-checks.mjs'
 import {
   interpolationVariablesMatch,
-  pluralFamilyDefaults,
   resolveLocaleSourceKey,
   syncLocalePluralForms
 } from '../../locale-catalog/locale-plural-forms.mjs'
@@ -28,12 +30,6 @@ import {
 
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts'])
 const SKIP_PATH_PARTS = new Set(['.git', 'dist', 'node_modules', 'out', '__snapshots__', 'assets'])
-const LOCALIZATION_FUNCTION_NAMES = new Set([
-  't',
-  'translate',
-  'translateMain',
-  'translateSearchKeyword'
-])
 const PLACEHOLDER_RE = /\{\{[^}]+\}\}/g
 export const LOCALIZATION_SOURCE_ROOTS = LOCALIZATION_SURFACES.desktop.sourceRoots
 
@@ -90,79 +86,6 @@ function flattenCatalogKeys(value, prefix = '') {
   return Object.entries(value).flatMap(([key, child]) =>
     flattenCatalogKeys(child, prefix ? `${prefix}.${key}` : key)
   )
-}
-
-function reportAt(root, filePath, sourceFile, node, key, fallback) {
-  const position = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile))
-  return {
-    filePath: normalizePath(root, filePath),
-    line: position.line + 1,
-    column: position.character + 1,
-    key,
-    fallback
-  }
-}
-
-function scanLocalizationFile(filePath, sourceText, root = process.cwd()) {
-  const sourceKind =
-    filePath.endsWith('.tsx') || filePath.endsWith('.jsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-  const sourceFile = ts.createSourceFile(
-    filePath,
-    sourceText,
-    ts.ScriptTarget.Latest,
-    true,
-    sourceKind
-  )
-  const references = []
-  const diagnostics = { translatorAliases: [], keywordSpecs: [] }
-  const tracker = createSearchKeywordImportTracker()
-
-  function visit(node) {
-    recordSearchKeywordImport(node, tracker)
-    if (ts.isCallExpression(node)) {
-      const name = expressionNameText(node.expression)
-      const functionName = name?.split('.').at(-1)
-      const firstArg = node.arguments[0]
-      if (
-        functionName &&
-        LOCALIZATION_FUNCTION_NAMES.has(functionName) &&
-        firstArg &&
-        ts.isStringLiteralLike(firstArg)
-      ) {
-        const secondArg = node.arguments[1]
-        const fallback = secondArg && ts.isStringLiteralLike(secondArg) ? secondArg.text : undefined
-        const keys = pluralFamilyDefaults(ts, firstArg.text, fallback, node.arguments[2]) ?? [
-          [firstArg.text, fallback]
-        ]
-        for (const [key, value] of keys) {
-          references.push(reportAt(root, filePath, sourceFile, firstArg, key, value))
-        }
-      } else {
-        const startLength = diagnostics.keywordSpecs.length
-        collectSearchKeywordFromCall(
-          node,
-          functionName,
-          tracker,
-          root,
-          filePath,
-          sourceFile,
-          diagnostics
-        )
-        for (let index = startLength; index < diagnostics.keywordSpecs.length; index += 1) {
-          references.push(diagnostics.keywordSpecs[index])
-        }
-      }
-    }
-
-    ts.forEachChild(node, visit)
-  }
-
-  visit(sourceFile)
-  return { references, translatorAliases: diagnostics.translatorAliases }
-}
-
-export function collectLocalizationKeyReferences(filePath, sourceText, root = process.cwd()) {
-  return scanLocalizationFile(filePath, sourceText, root).references
 }
 
 function formatMissingReferences(missing) {
@@ -507,7 +430,8 @@ async function reportPluginCatalog(root, catalog, pluginCatalogPath) {
   return interpolationMismatches.length > 0 ? 1 : 0
 }
 
-export async function collectLocalizationSourceScan(root, roots = LOCALIZATION_SOURCE_ROOTS) {
+export async function collectLocalizationReferences(root, roots = LOCALIZATION_SOURCE_ROOTS) {
+  const constantCache = new Map()
   const sourceRoots = roots.map((sourceRoot) => path.join(root, sourceRoot))
   const references = []
   const translatorAliases = []
@@ -515,9 +439,9 @@ export async function collectLocalizationSourceScan(root, roots = LOCALIZATION_S
   for (const sourceRoot of sourceRoots) {
     const files = await collectSourceFiles(root, sourceRoot)
     for (const filePath of files) {
-      const scan = scanLocalizationFile(filePath, await fs.readFile(filePath, 'utf8'), root)
-      references.push(...scan.references)
-      translatorAliases.push(...scan.translatorAliases)
+      const text = await fs.readFile(filePath, 'utf8')
+      const constants = await collectConstantFallbacks(filePath, text, constantCache)
+      references.push(...collectLocalizationKeyReferences(filePath, text, root, constants))
     }
   }
 
