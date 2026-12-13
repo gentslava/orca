@@ -11,11 +11,7 @@ import {
 import { PausedAccountsSchema } from './paused-accounts'
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
 import { NESTED_WORKER_MAX_DEPTH_DEFAULT } from '../orchestration/workers/nested-worker-depth'
-import {
-  DEFAULT_TERMINAL_THEME_DARK,
-  DEFAULT_TERMINAL_THEME_LIGHT,
-  TERMINAL_THEME_NAME_MAX_LENGTH
-} from '../terminal-themes/terminal-theme-defaults'
+import * as terminalThemes from '../terminal-themes/terminal-theme-defaults'
 
 /** Where a setting is saved: on the host the Settings picker names, or on the computer showing Settings. */
 export type SettingScope = 'host' | 'this-computer'
@@ -59,9 +55,8 @@ export function automaticAccountSwitchAfter(
     finiteTimestamp(settings.automaticAccountSwitchFloors?.[provider])
   )
 }
-function finiteTimestamp(value: unknown): number {
-  return typeof value === 'number' && Number.isFinite(value) ? value : 0
-}
+const finiteTimestamp = (value: unknown): number =>
+  typeof value === 'number' && Number.isFinite(value) ? value : 0
 /** A person decided what the host runs: quota stops that ended by `now` no longer move it. */
 export function dismissAutomaticAccountSwitchCuts(
   settings: Pick<AutomaticAccountSwitchSettings, 'automaticAccountSwitchFloors'>,
@@ -171,8 +166,8 @@ const HostOwnedSettingsSchema = z.object({
   // Claude launches on this host read it, chats and terminals alike.
   claudeFlaggedRequestAction: z.enum(CLAUDE_FLAGGED_REQUEST_ACTIONS),
   // Unbounded catalog check omitted so custom/plugin and newer-host theme IDs survive mixed versions.
-  terminalThemeDark: z.string().max(TERMINAL_THEME_NAME_MAX_LENGTH),
-  terminalThemeLight: z.string().max(TERMINAL_THEME_NAME_MAX_LENGTH),
+  terminalThemeDark: z.string().max(terminalThemes.TERMINAL_THEME_NAME_MAX_LENGTH),
+  terminalThemeLight: z.string().max(terminalThemes.TERMINAL_THEME_NAME_MAX_LENGTH),
   terminalUseSeparateLightTheme: z.boolean(),
   // Retired with Orca's Antigravity server; still accepted so older clients' updates don't fail.
   antigravityGoogleSignIn: z.enum(['auto', 'agy', 'orca']),
@@ -211,8 +206,8 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   nativeChatShellEnvironmentVariables: [],
   agentDefaultSurface: 'terminal',
   claudeFlaggedRequestAction: 'switch-model',
-  terminalThemeDark: DEFAULT_TERMINAL_THEME_DARK,
-  terminalThemeLight: DEFAULT_TERMINAL_THEME_LIGHT,
+  terminalThemeDark: terminalThemes.DEFAULT_TERMINAL_THEME_DARK,
+  terminalThemeLight: terminalThemes.DEFAULT_TERMINAL_THEME_LIGHT,
   terminalUseSeparateLightTheme: true,
   antigravityGoogleSignIn: 'auto',
   antigravityServerAutoUpdateEnabled: true,

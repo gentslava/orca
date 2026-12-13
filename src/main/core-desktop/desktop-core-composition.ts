@@ -7,10 +7,7 @@ import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-bridge'
 import { RpcDispatcher } from '../runtime/rpc/dispatcher'
-import {
-  DESKTOP_RPC_CALLER,
-  LOCAL_CLI_RPC_CALLER
-} from '../runtime/rpc/callers/rpc-caller-identity'
+import * as rpcCaller from '../runtime/rpc/callers/rpc-caller-identity'
 import { BrowserExpectedUrlMismatch } from '../../shared/browser/client-hosting/browser-expected-url'
 import { BrowserClientPageCommandError } from '../browser/client-pages/execution/browser-client-page-command-failure'
 import { startCodexHooks } from '../codex/hooks/reconciliation/codex-hook-reconcile'
@@ -22,10 +19,7 @@ import { installFirstWorkRenameHookSubscription } from '../agent-hooks/first-wor
 import { installAgentTurnWorktreeActivity } from '../agent-hooks/runtime/agent-turn-worktree-activity'
 import { firstWorkRenameDeps } from '../agent-hooks/first-work/first-work-rename-runtime'
 import { initializeMainProcessAccountServices } from '../startup/agent-accounts/main-process-account-services'
-import {
-  initializeMainProcessRuntime,
-  configureRuntimeServices
-} from '../startup/runtime-startup/main-process-runtime-service'
+import * as runtimeSetup from '../startup/runtime-startup/main-process-runtime-service'
 import { createRuntimeAutomationService } from '../automations/runtime-automation-service'
 import { createRendererShutdownCheckpointService } from './renderer-shutdown-checkpoint-service'
 import { initializeMainProcessPlugins } from '../startup/plugin-startup/main-process-plugins'
@@ -50,48 +44,13 @@ import { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktr
 import { feedAgentSessionStats } from '../stats/agent-session-stats-feed'
 import { feedPRRefreshStats } from '../stats/pr-refresh-stats-feed'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
-import type { UsageHistoryInvoker } from '../usage/usage-provider-facade'
 
-export type DesktopCorePaths = {
-  userData: string
-  home: string
-  isPackaged: boolean
-}
-
-/** What the composing process supplies: native effects and facts the core cannot own. */
-export type DesktopCoreNative = {
-  isQuitting(): boolean
-  isNativeUpdateInstallUnderWay(): boolean
-  isServeMode(): boolean
-  servedOrcaProfileId(): string | undefined
-  openExternal(url: string): Promise<void>
-  /** Power, presence, awake, telemetry and hang observers, started right after removal records load. */
-  startObservers(): void
-  getWorkingAgentCount(): number
-  startUsageBackend(history: UsageWorktreeHistory): {
-    claudeUsage: AutomationUsageClient
-    codexUsage: AutomationUsageClient
-    invokeUsage: UsageHistoryInvoker
-  }
-  desktopHost: RuntimeDesktopHostPorts
-  createAgentBrowserBridge(
-    onTabsChanged: (worktreeId?: string) => void
-  ): Promise<AgentBrowserBridge>
-  configureBrowserAutomation(executeRpc: BrowserClientPageAutomationRpc): void
-  afterFirstWindowShown(task: () => void, fallbackMs: number): void
-  /** Speech warmup, theme sync and theme source, at their place after core's deferred maintenance. */
-  startThemeAndSpeech(fallbackMs: number): void
-  /** Child-process crash sampling, registered before the duplicate-pane repair await. */
-  startCrashObservers(): void
-}
-
-export type DesktopCoreComposition = {
-  store: Store
-  paths: DesktopCorePaths
-  native: DesktopCoreNative
-  /** Runs at process quit; the composing process decides when that is. */
-  registerCleanup: (cleanup: () => void) => void
-}
+import type {
+  DesktopCoreComposition,
+  DesktopCoreNative,
+  DesktopCorePaths
+} from './desktop-core-composition-types'
+export type { DesktopCoreComposition, DesktopCoreNative, DesktopCorePaths }
 
 function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreComposition): void {
   const { native, paths } = deps
@@ -188,7 +147,7 @@ function startBrowserAutomation(
     const response = await dispatcher.dispatch(
       { id: randomUUID(), authToken: 'local-browser-client-automation', method, params },
       // Why: the cursor, glow and tab badge key off an agent caller; relayed people are not one.
-      { signal, caller: agent ? LOCAL_CLI_RPC_CALLER : DESKTOP_RPC_CALLER }
+      { signal, caller: agent ? rpcCaller.LOCAL_CLI_RPC_CALLER : rpcCaller.DESKTOP_RPC_CALLER }
     )
     if (!response.ok) {
       const mismatch = BrowserExpectedUrlMismatch.safeParse(response.error.data)
@@ -224,7 +183,7 @@ export async function composeDesktopCore(
     isQuitting: native.isQuitting,
     openExternal: native.openExternal
   })
-  const runtime = initializeMainProcessRuntime(core, {
+  const runtime = runtimeSetup.initializeMainProcessRuntime(core, {
     store,
     stats: core.stats!,
     userDataPath: paths.userData,
@@ -254,7 +213,7 @@ export async function composeDesktopCore(
     // A macOS update closes windows long before will-quit.
     isHostQuitting: () => native.isQuitting() || native.isNativeUpdateInstallUnderWay()
   })
-  configureRuntimeServices(core, runtime, {
+  runtimeSetup.configureRuntimeServices(core, runtime, {
     store,
     userDataPath: paths.userData,
     isPackaged: paths.isPackaged

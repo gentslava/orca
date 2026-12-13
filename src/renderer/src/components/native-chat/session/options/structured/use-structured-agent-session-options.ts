@@ -1,3 +1,5 @@
+import { useAppStore } from '@/store/index'
+import { isAgentCliUpdateAgent } from '../../../../../../../shared/agent-launch/installation/agent-cli-update'
 import { useNativeChatPaneLifetimeEffect } from '../../../pane/ownership/native-chat-pane-lifetime'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import {
@@ -10,8 +12,6 @@ import { useStructuredAgentSessionModelDefaultWrite } from './use-structured-age
 import type { StructuredAgentSessionOptionsArgs } from './structured-agent-session-options-contract'
 import { toast } from 'sonner'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
-import { useAppStore } from '@/store/index'
-import { isAgentCliUpdateAgent } from '../../../../../../../shared/agent-launch/installation/agent-cli-update'
 import { structuredAgentSessionSeedCatalog } from '../../../../../../../shared/agent-session/options/model-catalog/structured-agent-session-seed-catalog'
 import type { SessionOptionsSurface } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import {
@@ -250,17 +250,15 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
   const surfaceCliUpdate = useMemo(() => sessionOptionsCliUpdateFromView(cliUpdate), [cliUpdate])
   const optionSurface = useMemo<SessionOptionsSurface>(
     () => ({
-      ...(offersDefault
-        ? {
-            resetOption: async (id: string) => {
-              // A busy host that takes no per-message options would apply it to the running turn.
-              if (id === 'model' && acceptsTurnPicks) {
-                await resetModel()
-              }
-              return { snapshot: optionSnapshot }
+      resetOption: offersDefault
+        ? async (id: string) => {
+            // A busy host without per-message options would apply the reset to its running turn.
+            if (id === 'model' && acceptsTurnPicks) {
+              await resetModel()
             }
+            return { snapshot: optionSnapshot }
           }
-        : {}),
+        : undefined,
       getSnapshot: () => optionSnapshot,
       demandModelCatalog: demandCatalogAndCliUpdates,
       ...(surfaceCliUpdate ? { cliUpdate: surfaceCliUpdate } : {}),
@@ -277,12 +275,7 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
       offersDefault,
       acceptsTurnPicks,
       resetModel,
-      cliUpdateAgent,
-      cliUpdateModels,
-      cliUpdateRunnable,
-      cliUpdatePhase,
-      startCliUpdate,
-      openCliUpdateFailure
+      surfaceCliUpdate
     ]
   )
 

@@ -56,7 +56,6 @@ export function useWorkspaceCleanupHostActivity(
   supportsBotWorkspaces = true,
   supportsHiddenExternalWorktrees = false,
   supportsDiscardLocalChanges = false
-
 ): {
   hostReport: WorkspaceCleanupHostReport
   /** What the host's current rules match now; null until read or while no rule is on. */
@@ -221,13 +220,11 @@ export function useWorkspaceCleanupHostActivity(
             supportsBotWorkspaces,
             supportsHiddenExternalWorktrees,
             supportsDiscardLocalChanges
-
           )
         },
         { timeoutMs: EVALUATE_TIMEOUT_MS }
       ),
-[owner, supportsBotWorkspaces, supportsHiddenExternalWorktrees, supportsDiscardLocalChanges]
-
+    [owner, supportsBotWorkspaces, supportsHiddenExternalWorktrees, supportsDiscardLocalChanges]
   )
 
   return {
