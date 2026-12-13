@@ -15,6 +15,7 @@ import {
 import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
 import {
   DEFERRED_STARTUP_ACTIVE_REFRESH_MS,
+  MIN_REFETCH_MS,
   normalizePollingInterval,
   type ActiveProviderState,
   type ActiveRateLimitProvider,
@@ -23,6 +24,19 @@ import {
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 
 export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue {
+  private nextCodexAutoResetAt = Infinity
+  private lastCodexAutoResetAt = 0
+  private codexAutoResetPoller: (() => Promise<void>) | null = null
+
+  setCodexAutoResetPoller(poller: (() => Promise<void>) | null): void {
+    if (this.codexAutoResetPoller === poller) {
+      return
+    }
+    this.codexAutoResetPoller = poller
+    this.nextCodexAutoResetAt = poller ? Date.now() : Infinity
+    this.syncPollTimer()
+  }
+
   setPollingInterval(ms: number): void {
     this.pollInterval = normalizePollingInterval(ms)
     this.pollScheduler.clear()
@@ -53,6 +67,14 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
           streaks: this.activeFailureStreakByProvider,
           lastRetryAt: this.lastActiveFailureRetryAtByProvider
         }),
+      nextBackgroundTaskAt: (now) => this.codexAutoResetPoller
+        ? now < this.lastCodexAutoResetAt ? now : this.nextCodexAutoResetAt
+        : null,
+      onBackgroundTask: async () => {
+        this.lastCodexAutoResetAt = Date.now()
+        this.nextCodexAutoResetAt = this.lastCodexAutoResetAt + MIN_REFETCH_MS
+        await this.codexAutoResetPoller?.()
+      },
       onRegularPoll: () => this.fetchAll(),
       onFailureRetry: () => this.runScheduledFailureRetries(),
       resync: () => this.syncPollTimer()
