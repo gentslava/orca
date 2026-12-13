@@ -14,7 +14,8 @@ import {
 } from './structured-pointer-operation-id'
 import type {
   StructuredMailFollowUp,
-  StructuredPointerDeliveryDependencies
+  StructuredPointerDeliveryDependencies,
+  StructuredPointerTarget
 } from './structured-mailbox-pointer-host-contract'
 import { structuredMailCardBody } from '../structured-mail/structured-mail-batch'
 import {
@@ -25,10 +26,9 @@ import type { StructuredMailSendRow } from '../../db/messages/structured-mail-se
 import type { QueuedMessageOwed } from '../../../../native-chat/agent-session-journal/queued-messages/queued-message-consume-error'
 import type { AgentMessageSource } from '../../../../../shared/agent-session/journal/agent-session-message-source'
 import * as mailCustody from '../structured-mail/structured-mail-custody'
-import type { StructuredPointerTarget } from './structured-mailbox-pointer-delivery'
-import { readReportItems } from './structured-mail-report-items'
 import type { StructuredMailStartRetry } from '../structured-mail/structured-mail-start-retry'
 import { restoredMailNeedsRunningAgent } from './restored-mail-admission'
+import { prepareMailCardMembers } from './structured-mail-report-items'
 
 export type StructuredMailAdmitStep = 'next' | 'park' | 'split'
 
@@ -39,12 +39,6 @@ export type StructuredMailCardAdmission<TWaiter extends OrchestrationMessageWait
   redeliver: (mailboxHandle: string) => void
   invalidate?: (mailboxHandle: string) => void
   startRetry?: Pick<StructuredMailStartRetry, 'scheduleRefused' | 'clearDeadline' | 'forget'>
-}
-
-function isResend(
-  input: readonly MessageRow[] | readonly mailCustody.StructuredMailResend[]
-): input is readonly mailCustody.StructuredMailResend[] {
-  return input.length > 0 && 'row' in input[0]!
 }
 
 /** One card for these messages, each with its own reservation, under the card's one operation id once
@@ -61,12 +55,13 @@ export async function admitStructuredMailCard<TWaiter extends OrchestrationMessa
   admissionCache?: StructuredMailAdmissionCache
 ): Promise<StructuredMailAdmitStep> {
   const sessionId = target.sessionId
-  const again = isResend(input) ? input : null
-  const members = (
-    isResend(input)
-      ? input.flatMap(({ row }) => db.getMessageById(row.message_id) ?? [])
-      : [...input]
-  ).toSorted((a, b) => a.sequence - b.sequence)
+  const { again, members, reportItems } = await prepareMailCardMembers(
+    ctx,
+    db,
+    mailboxHandle,
+    sessionId,
+    input
+  )
   if (members.length === 0) {
     return 'next'
   }
@@ -74,8 +69,6 @@ export async function admitStructuredMailCard<TWaiter extends OrchestrationMessa
     !again && !restoredMailNeedsRunningAgent(mailboxHandle)
       ? ctx.deps.escalationAdmission
       : undefined
-  // Read before the fence, so a slow item read cannot leave the send a stale one; it never stops the send.
-  const reportItems = await readReportItems(ctx, db, members)
   const fence = ctx.deps.host.currentFence(sessionId)
   if (fence === null) {
     const retry = retryRefusal()

@@ -1,9 +1,9 @@
+import { CodexAutoResetSchedule } from './codex-auto-reset-schedule'
 import { RateLimitServiceFetchQueue } from './service-fetch-queue'
 import {
   collectActiveProviderStates,
   computeNextFailureRetryAt,
   dueScheduledFailureRetryProviders,
-  failureRetryThrottleMs,
   planActiveWindowRefresh,
   shouldRefreshAntigravityReading
 } from './service-poll-scheduler'
@@ -15,26 +15,18 @@ import {
 import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
 import {
   DEFERRED_STARTUP_ACTIVE_REFRESH_MS,
-  MIN_REFETCH_MS,
   normalizePollingInterval,
   type ActiveProviderState,
   type ActiveRateLimitProvider,
   type ActiveWindowRefreshPlan
 } from './service-types'
-import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 
 export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue {
-  private nextCodexAutoResetAt = Infinity
-  private lastCodexAutoResetAt = 0
-  private codexAutoResetPoller: (() => Promise<void>) | null = null
-
+  private readonly codexAutoReset = new CodexAutoResetSchedule()
   setCodexAutoResetPoller(poller: (() => Promise<void>) | null): void {
-    if (this.codexAutoResetPoller === poller) {
-      return
+    if (this.codexAutoReset.set(poller)) {
+      this.syncPollTimer()
     }
-    this.codexAutoResetPoller = poller
-    this.nextCodexAutoResetAt = poller ? Date.now() : Infinity
-    this.syncPollTimer()
   }
 
   setPollingInterval(ms: number): void {
@@ -67,14 +59,8 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
           streaks: this.activeFailureStreakByProvider,
           lastRetryAt: this.lastActiveFailureRetryAtByProvider
         }),
-      nextBackgroundTaskAt: (now) => this.codexAutoResetPoller
-        ? now < this.lastCodexAutoResetAt ? now : this.nextCodexAutoResetAt
-        : null,
-      onBackgroundTask: async () => {
-        this.lastCodexAutoResetAt = Date.now()
-        this.nextCodexAutoResetAt = this.lastCodexAutoResetAt + MIN_REFETCH_MS
-        await this.codexAutoResetPoller?.()
-      },
+      nextBackgroundTaskAt: (now) => this.codexAutoReset.dueAt(now),
+      onBackgroundTask: () => this.codexAutoReset.run(),
       onRegularPoll: () => this.fetchAll(),
       onFailureRetry: () => this.runScheduledFailureRetries(),
       resync: () => this.syncPollTimer()
@@ -114,24 +100,6 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
       (provider) => this.isProviderActiveForPolling(provider),
       this.isClaudeOAuthUsageEnabled()
     )
-  }
-
-  /** When a provider's reading was last checked; Claude counts its last completed check. */
-  protected providerCheckedAt(
-    provider: ActiveRateLimitProvider,
-    limits: ProviderRateLimits
-  ): number | null {
-    return provider === 'claude' ? this.lastClaudeCheckCompletedAt : limits.updatedAt
-  }
-
-  /** Whether a failing provider's backoff allows another automatic read now. */
-  protected failureRetryDue(provider: ActiveRateLimitProvider, now: number): boolean {
-    const throttleMs = failureRetryThrottleMs(
-      provider,
-      this.activeFailureStreakByProvider[provider]
-    )
-    const elapsed = now - this.lastActiveFailureRetryAtByProvider[provider]
-    return elapsed < 0 || elapsed >= throttleMs
   }
 
   protected getActiveWindowRefreshPlan(now: number): ActiveWindowRefreshPlan {
