@@ -133,7 +133,7 @@ export function useAiVaultPanelSearchSessions(
   return {
     listMode,
     searchSessions,
-    stale: waitingForHits && search.hits.length > 0,
+    stale: showHits && waitingForHits && search.hits.length > 0,
     sessions: showHits ? searchSessions : history,
     titleFallback: titlesToo ? history : null,
     // Project and worktree lookups scan sessions against every worktree. Keep them on history

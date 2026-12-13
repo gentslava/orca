@@ -11,6 +11,12 @@ import {
 } from './MobileNativeChatSessionOptionPickers'
 import type { MobileNativeChatSessionOptionsController } from './use-mobile-native-chat-session-options'
 
+vi.mock('../../../../components/feedback/MobileStateView', () => ({
+  MobileNoMatchState: 'MobileNoMatchState'
+}))
+vi.mock('../../../../host-update-notice/HostUpdateNotice', () => ({
+  HostUpdateNotice: 'HostUpdateNotice'
+}))
 vi.mock('../../../../components/controls/MobileSwitch', () => ({ MobileSwitch: 'Switch' }))
 vi.mock('react-native', () => ({
   AccessibilityInfo: { announceForAccessibilityWithOptions: vi.fn() },
