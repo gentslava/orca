@@ -30023,20 +30023,10 @@ index 00000000000..2684e682449
 +  })
 +})
 diff --git a/src/renderer/src/i18n/en-runtime-required.json b/src/renderer/src/i18n/en-runtime-required.json
-index c7164f49f81..7e827ebda77 100644
+index c7164f49f81..75ec1d91b56 100644
 --- a/src/renderer/src/i18n/en-runtime-required.json
 +++ b/src/renderer/src/i18n/en-runtime-required.json
-@@ -1136,6 +1136,9 @@
-         }
-       },
-       "stats": {
-+        "UsageOverviewPane": {
-+          "noLocalUsageYet": "No local Antigravity, Claude, Codex, OpenCode, or Muse usage found yet. The overview will populate after the next agent session writes token logs."
-+        },
-         "usage": {
-           "overview": {
-             "sections": {
-@@ -2585,6 +2588,7 @@
+@@ -2585,6 +2585,7 @@
          "couldNotStopTheAgent": "Couldn't stop the agent.",
          "editSavedArguments": "Edit them in Settings > Agents > Arguments.",
          "emptyMessage": "This message is empty, so it was not sent.",
@@ -30044,7 +30034,7 @@ index c7164f49f81..7e827ebda77 100644
          "forkOriginalLatestOnly": "{{agent}} can only fork the latest response in the original chat. Open that chat and fork its latest response once it has finished.",
          "forkOriginalLatestOnlyNamed": "{{agent}} can only fork the latest response in \"{{detail}}\". Open that chat and fork its latest response once it has finished.",
          "forkOriginalMissing": "{{agent}} could not find this response in the original chat. Open it and fork from there.",
-@@ -3092,10 +3096,6 @@
+@@ -3092,10 +3093,6 @@
            "description_one": "This change makes 1 more workspace match right now. It'll be deleted a few seconds after you apply it.",
            "description_other": "This change makes {{count}} more workspaces match right now. They'll be deleted a few seconds after you apply it."
          },
@@ -30055,7 +30045,7 @@ index c7164f49f81..7e827ebda77 100644
          "draft": {
            "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
            "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run.",
-@@ -3105,10 +3105,6 @@
+@@ -3105,10 +3102,6 @@
            "description_one": "1 workspace matches right now. It'll be deleted a few seconds after you turn this on.",
            "description_other": "{{count}} workspaces match right now. They'll be deleted a few seconds after you turn this on."
          },
@@ -30066,7 +30056,7 @@ index c7164f49f81..7e827ebda77 100644
          "rules": {
            "inactiveDescription": "No activity for {{count}} days.",
            "inactiveDescription_one": "No activity for 1 day.",
-@@ -3125,8 +3121,6 @@
+@@ -3125,8 +3118,6 @@
          "status": {
            "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
            "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
@@ -30075,20 +30065,32 @@ index c7164f49f81..7e827ebda77 100644
            "lastRunRemovedData": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
            "lastRunRemovedData_one": "Last run {{when}} removed 1 workspace containing approximately {{size}} of data.",
            "lastRunRemovedData_other": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
-@@ -4123,6 +4117,11 @@
-       "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes."
-     }
-   },
-+  "usage": {
-+    "measured": {
-+      "enableProvider": "Enable {{provider}}"
-+    }
-+  },
-   "workspace": {
-     "links": {
-       "linkedCount_one": "{{count}} linked",
+diff --git a/src/renderer/src/i18n/locales/de.json b/src/renderer/src/i18n/locales/de.json
+index 192c5f2a9f3..d8c617f5218 100644
+--- a/src/renderer/src/i18n/locales/de.json
++++ b/src/renderer/src/i18n/locales/de.json
+@@ -7997,8 +7997,7 @@
+           "trackingSince": "Erfassung seit {{value0}}"
+         },
+         "UsageOverviewPane": {
+-          "3887b94ce5": "Token insgesamt",
+-          "noLocalUsageYet": "Bisher wurde keine lokale Nutzung von Antigravity, Claude, Codex, OpenCode oder Muse gefunden. Die Übersicht wird gefüllt, sobald die nächste Agentensitzung Token-Protokolle schreibt."
++          "3887b94ce5": "Token insgesamt"
+         },
+         "share": {
+           "card": {
+@@ -34405,8 +34404,7 @@
+       "optionsLabel": "Optionen zur {{provider}}-Nutzung",
+       "refreshAriaLabel": "{{provider}}-Nutzungsdaten aktualisieren",
+       "emptyMessage": "Bisher wurde keine lokale {{provider}}-Nutzung in diesem Geltungsbereich gefunden.",
+-      "recentSessionsDescription": "Neueste lokale {{provider}}-Sitzungen in diesem Geltungsbereich.",
+-      "enableProvider": "{{provider}} aktivieren"
++      "recentSessionsDescription": "Neueste lokale {{provider}}-Sitzungen in diesem Geltungsbereich."
+     },
+     "failure": {
+       "unavailable": "Die Nutzung ist nicht verfügbar. Zum erneuten Verbinden „Aktualisieren“ versuchen.",
 diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
-index ff270579c16..62f77717504 100644
+index ff270579c16..24f48566232 100644
 --- a/src/renderer/src/i18n/locales/en.json
 +++ b/src/renderer/src/i18n/locales/en.json
 @@ -3351,8 +3351,19 @@
@@ -30112,8 +30114,148 @@ index ff270579c16..62f77717504 100644
      }
    },
    "menu": {
+@@ -8087,8 +8098,7 @@
+           "trackingSince": "Tracking since {{value0}}"
+         },
+         "UsageOverviewPane": {
+-          "3887b94ce5": "Total tokens",
+-          "noLocalUsageYet": "No local Antigravity, Claude, Codex, OpenCode, or Muse usage found yet. The overview will populate after the next agent session writes token logs."
++          "3887b94ce5": "Total tokens"
+         },
+         "share": {
+           "card": {
+@@ -34955,8 +34965,7 @@
+       "optionsLabel": "{{provider}} usage options",
+       "refreshAriaLabel": "Refresh {{provider}} usage",
+       "emptyMessage": "No local {{provider}} usage found yet for this scope.",
+-      "recentSessionsDescription": "Most recent local {{provider}} sessions in this scope.",
+-      "enableProvider": "Enable {{provider}}"
++      "recentSessionsDescription": "Most recent local {{provider}} sessions in this scope."
+     },
+     "failure": {
+       "unavailable": "Usage is unavailable. Try Refresh to reconnect.",
+diff --git a/src/renderer/src/i18n/locales/es.json b/src/renderer/src/i18n/locales/es.json
+index bd24666b188..c15daa48bb3 100644
+--- a/src/renderer/src/i18n/locales/es.json
++++ b/src/renderer/src/i18n/locales/es.json
+@@ -7138,8 +7138,7 @@
+           "trackingSince": "Seguimiento desde {{value0}}"
+         },
+         "UsageOverviewPane": {
+-          "3887b94ce5": "Tokens totales",
+-          "noLocalUsageYet": "Aún no se encontró uso local de Antigravity, Claude, Codex, OpenCode ni Muse. El resumen se completará después de que la próxima sesión de agente escriba registros de tokens."
++          "3887b94ce5": "Tokens totales"
+         },
+         "share": {
+           "card": {
+@@ -34991,8 +34990,7 @@
+       "optionsLabel": "Opciones de uso de {{provider}}",
+       "refreshAriaLabel": "Actualizar uso de {{provider}}",
+       "emptyMessage": "Aún no se encontró uso local de {{provider}} para este ámbito.",
+-      "recentSessionsDescription": "Sesiones locales de {{provider}} más recientes en este ámbito.",
+-      "enableProvider": "Activar {{provider}}"
++      "recentSessionsDescription": "Sesiones locales de {{provider}} más recientes en este ámbito."
+     },
+     "failure": {
+       "unavailable": "El uso no está disponible. Pulsa Actualizar para reconectar.",
+diff --git a/src/renderer/src/i18n/locales/fr.json b/src/renderer/src/i18n/locales/fr.json
+index da9c2cb7243..0eb559a52e8 100644
+--- a/src/renderer/src/i18n/locales/fr.json
++++ b/src/renderer/src/i18n/locales/fr.json
+@@ -7757,8 +7757,7 @@
+           "trackingSince": "Suivi depuis {{value0}}"
+         },
+         "UsageOverviewPane": {
+-          "3887b94ce5": "Total de tokens",
+-          "noLocalUsageYet": "Aucune utilisation locale d’Antigravity, de Claude, de Codex, d’OpenCode ou de Muse trouvée pour l’instant. L’aperçu se remplira dès que la prochaine session d’agent écrira des journaux de tokens."
++          "3887b94ce5": "Total de tokens"
+         },
+         "share": {
+           "card": {
+@@ -34991,8 +34990,7 @@
+       "optionsLabel": "Options d’utilisation pour {{provider}}",
+       "refreshAriaLabel": "Actualiser les statistiques pour {{provider}}",
+       "emptyMessage": "Aucune utilisation locale trouvée pour {{provider}} dans cette portée.",
+-      "recentSessionsDescription": "Sessions {{provider}} locales les plus récentes dans cette portée.",
+-      "enableProvider": "Activer {{provider}}"
++      "recentSessionsDescription": "Sessions {{provider}} locales les plus récentes dans cette portée."
+     },
+     "failure": {
+       "unavailable": "Les données d’utilisation sont indisponibles. Essayez Actualiser pour vous reconnecter.",
+diff --git a/src/renderer/src/i18n/locales/ja.json b/src/renderer/src/i18n/locales/ja.json
+index 0295bc73252..5161856560b 100644
+--- a/src/renderer/src/i18n/locales/ja.json
++++ b/src/renderer/src/i18n/locales/ja.json
+@@ -7002,8 +7002,7 @@
+           "trackingSince": "{{value0}} 以降の追跡"
+         },
+         "UsageOverviewPane": {
+-          "3887b94ce5": "総トークン数",
+-          "noLocalUsageYet": "ローカルの Antigravity、Claude、Codex、OpenCode、Muse の使用状況はまだ見つかりません。次の Agent セッションがトークンログを書き込むと、概要に反映されます。"
++          "3887b94ce5": "総トークン数"
+         },
+         "share": {
+           "card": {
+@@ -34409,8 +34408,7 @@
+       "optionsLabel": "{{provider}} 使用状況のオプション",
+       "refreshAriaLabel": "{{provider}} の使用状況を更新",
+       "emptyMessage": "このスコープではローカルの {{provider}} 使用状況がまだ見つかりません。",
+-      "recentSessionsDescription": "このスコープ内の最新のローカル {{provider}} セッション。",
+-      "enableProvider": "{{provider}} を有効にする"
++      "recentSessionsDescription": "このスコープ内の最新のローカル {{provider}} セッション。"
+     },
+     "failure": {
+       "unavailable": "使用量を取得できません。[更新] で再接続をお試しください。",
+diff --git a/src/renderer/src/i18n/locales/ko.json b/src/renderer/src/i18n/locales/ko.json
+index f5393266a61..a405a5b1d63 100644
+--- a/src/renderer/src/i18n/locales/ko.json
++++ b/src/renderer/src/i18n/locales/ko.json
+@@ -7002,8 +7002,7 @@
+           "trackingSince": "{{value0}} 이후 추적 중"
+         },
+         "UsageOverviewPane": {
+-          "3887b94ce5": "총 토큰",
+-          "noLocalUsageYet": "아직 로컬 Antigravity, Claude, Codex, OpenCode 또는 Muse 사용량을 찾지 못했습니다. 다음 에이전트 세션이 토큰 로그를 기록하면 개요가 채워집니다."
++          "3887b94ce5": "총 토큰"
+         },
+         "share": {
+           "card": {
+@@ -34409,8 +34408,7 @@
+       "optionsLabel": "{{provider}} 사용량 옵션",
+       "refreshAriaLabel": "{{provider}} 사용량 새로고침",
+       "emptyMessage": "이 범위에서 아직 로컬 {{provider}} 사용량을 찾지 못했습니다.",
+-      "recentSessionsDescription": "이 범위에서 가장 최근의 로컬 {{provider}} 세션입니다.",
+-      "enableProvider": "{{provider}} 활성화"
++      "recentSessionsDescription": "이 범위에서 가장 최근의 로컬 {{provider}} 세션입니다."
+     },
+     "failure": {
+       "unavailable": "사용량을 확인할 수 없습니다. 새로고침을 눌러 다시 연결하세요.",
+diff --git a/src/renderer/src/i18n/locales/pt.json b/src/renderer/src/i18n/locales/pt.json
+index 244bf22e660..6c6d0b5affe 100644
+--- a/src/renderer/src/i18n/locales/pt.json
++++ b/src/renderer/src/i18n/locales/pt.json
+@@ -19381,8 +19381,7 @@
+           }
+         },
+         "UsageOverviewPane": {
+-          "3887b94ce5": "Total de tokens",
+-          "noLocalUsageYet": "Nenhum uso local de Antigravity, Claude, Codex, OpenCode ou Muse encontrado ainda. A visão geral será preenchida quando a próxima sessão de agente gravar registros de tokens."
++          "3887b94ce5": "Total de tokens"
+         },
+         "StatsPane": {
+           "42d3e0bdf7": "Provedor de análise de uso: {{value0}}",
+@@ -34993,8 +34992,7 @@
+       "optionsLabel": "Opções de uso do {{provider}}",
+       "refreshAriaLabel": "Atualizar uso do {{provider}}",
+       "emptyMessage": "Nenhum uso local do {{provider}} encontrado ainda neste escopo.",
+-      "recentSessionsDescription": "Sessões locais mais recentes do {{provider}} neste escopo.",
+-      "enableProvider": "Ativar {{provider}}"
++      "recentSessionsDescription": "Sessões locais mais recentes do {{provider}} neste escopo."
+     },
+     "failure": {
+       "unavailable": "O uso está indisponível. Tente Atualizar para reconectar.",
 diff --git a/src/renderer/src/i18n/locales/ru.json b/src/renderer/src/i18n/locales/ru.json
-index c714c71aed5..17d19dfa363 100644
+index c714c71aed5..916cb77ac39 100644
 --- a/src/renderer/src/i18n/locales/ru.json
 +++ b/src/renderer/src/i18n/locales/ru.json
 @@ -3519,8 +3519,19 @@
@@ -30137,6 +30279,98 @@ index c714c71aed5..17d19dfa363 100644
      }
    },
    "menu": {
+@@ -8395,8 +8406,7 @@
+           "trackingSince": "Учёт с {{value0}}"
+         },
+         "UsageOverviewPane": {
+-          "3887b94ce5": "Всего токенов",
+-          "noLocalUsageYet": "Локальные данные Antigravity, Claude, Codex, OpenCode и Muse пока не найдены. Обзор заполнится, когда следующая сессия агента запишет журнал токенов."
++          "3887b94ce5": "Всего токенов"
+         },
+         "share": {
+           "card": {
+@@ -36091,8 +36101,7 @@
+       "optionsLabel": "Параметры использования {{provider}}",
+       "refreshAriaLabel": "Обновить данные {{provider}}",
+       "emptyMessage": "В выбранной области пока нет локальных данных использования {{provider}}.",
+-      "recentSessionsDescription": "Последние локальные сессии {{provider}} в выбранной области.",
+-      "enableProvider": "Включить {{provider}}"
++      "recentSessionsDescription": "Последние локальные сессии {{provider}} в выбранной области."
+     },
+     "failure": {
+       "unavailable": "Данные об использовании недоступны. Нажмите «Обновить», чтобы восстановить подключение.",
+diff --git a/src/renderer/src/i18n/locales/tr.json b/src/renderer/src/i18n/locales/tr.json
+index 1da257e004c..a1cf5678919 100644
+--- a/src/renderer/src/i18n/locales/tr.json
++++ b/src/renderer/src/i18n/locales/tr.json
+@@ -8000,8 +8000,7 @@
+           "trackingSince": "{{value0}} tarihinden beri takip ediliyor"
+         },
+         "UsageOverviewPane": {
+-          "3887b94ce5": "Toplam token",
+-          "noLocalUsageYet": "Henüz yerel Antigravity, Claude, Codex, OpenCode veya Muse kullanımı bulunamadı. Bir sonraki ajan oturumu token günlüklerini yazdığında genel görünüm doldurulacak."
++          "3887b94ce5": "Toplam token"
+         },
+         "share": {
+           "card": {
+@@ -34329,8 +34328,7 @@
+       "optionsLabel": "{{provider}} kullanım seçenekleri",
+       "refreshAriaLabel": "{{provider}} kullanımını yenile",
+       "emptyMessage": "Bu kapsam için henüz yerel {{provider}} kullanımı bulunamadı.",
+-      "recentSessionsDescription": "Bu kapsamdaki en son yerel {{provider}} oturumları.",
+-      "enableProvider": "{{provider}} kullanımını etkinleştir"
++      "recentSessionsDescription": "Bu kapsamdaki en son yerel {{provider}} oturumları."
+     },
+     "failure": {
+       "unavailable": "Kullanım bilgileri kullanılamıyor. Yeniden bağlanmak için Yenile'yi deneyin.",
+diff --git a/src/renderer/src/i18n/locales/zh-Hant.json b/src/renderer/src/i18n/locales/zh-Hant.json
+index 6acd3b8d195..0d1fd024f67 100644
+--- a/src/renderer/src/i18n/locales/zh-Hant.json
++++ b/src/renderer/src/i18n/locales/zh-Hant.json
+@@ -8000,8 +8000,7 @@
+           "trackingSince": "自 {{value0}} 開始追蹤"
+         },
+         "UsageOverviewPane": {
+-          "3887b94ce5": "token 總數",
+-          "noLocalUsageYet": "目前尚未找到本機 Antigravity、Claude、Codex、OpenCode 或 Muse 用量。下一次代理程式工作階段寫入 Token 記錄後，這裡就會顯示資料。"
++          "3887b94ce5": "token 總數"
+         },
+         "share": {
+           "card": {
+@@ -34417,8 +34416,7 @@
+       "optionsLabel": "{{provider}} 用量選項",
+       "refreshAriaLabel": "重新整理 {{provider}} 用量",
+       "emptyMessage": "此範圍目前沒有本機 {{provider}} 用量資料。",
+-      "recentSessionsDescription": "此範圍內最近的本機 {{provider}} 工作階段。",
+-      "enableProvider": "啟用 {{provider}}"
++      "recentSessionsDescription": "此範圍內最近的本機 {{provider}} 工作階段。"
+     },
+     "failure": {
+       "unavailable": "用量目前無法使用。請嘗試按「重新整理」以重新連線。",
+diff --git a/src/renderer/src/i18n/locales/zh.json b/src/renderer/src/i18n/locales/zh.json
+index 20eb41d8760..a830e3113f7 100644
+--- a/src/renderer/src/i18n/locales/zh.json
++++ b/src/renderer/src/i18n/locales/zh.json
+@@ -7002,8 +7002,7 @@
+           "trackingSince": "自 {{value0}} 起跟踪"
+         },
+         "UsageOverviewPane": {
+-          "3887b94ce5": "Token 总数",
+-          "noLocalUsageYet": "尚未找到本地 Antigravity、Claude、Codex、OpenCode 或 Muse 使用情况，概览将在下一个智能体会话写入token日志后填充"
++          "3887b94ce5": "Token 总数"
+         },
+         "share": {
+           "card": {
+@@ -34409,8 +34408,7 @@
+       "optionsLabel": "{{provider}} 使用情况选项",
+       "refreshAriaLabel": "刷新 {{provider}} 使用情况",
+       "emptyMessage": "尚未找到此范围内的本地 {{provider}} 使用情况",
+-      "recentSessionsDescription": "此范围内最近的本地 {{provider}} 会话",
+-      "enableProvider": "启用 {{provider}}"
++      "recentSessionsDescription": "此范围内最近的本地 {{provider}} 会话"
+     },
+     "failure": {
+       "unavailable": "用量数据不可用，请点击“刷新”以重新连接",
 diff --git a/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts b/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts
 index 670ac8e9164..d7c5fe6c0b5 100644
 --- a/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts
