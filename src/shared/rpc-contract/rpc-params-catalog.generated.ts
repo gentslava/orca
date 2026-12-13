@@ -856,6 +856,7 @@ import {
   PairedServerServersParams,
   PairedServerSetAccessParams
 } from './paired-server-asks-params'
+import { RecordProjectOpenParams, SetProjectPinnedParams } from './personal-project-order-params'
 import {
   PluginCatalogAddParams,
   PluginCatalogRemoveParams,
@@ -2548,10 +2549,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'ui.getJiraSavedFilters': null,
   'ui.mutateJiraSavedFilters': JiraSavedFilterMutationParam,
   'ui.recordFeatureInteraction': FeatureInteractionIdParam,
+  'ui.recordProjectOpen': RecordProjectOpenParams,
   'ui.set': UiUpdate,
   'ui.setCollapsed': SetCollapsedParams,
   'ui.setConversationPreference': SetConversationPreferenceParams,
   'ui.setJiraQuickFilters': JiraQuickFilterStateParam,
+  'ui.setProjectPinned': SetProjectPinnedParams,
   'ui.setWorkspaceNotificationMuted': UiSetWorkspaceNotificationMuted,
   'updater.check': UpdaterCheckParams,
   'updater.download': null,
