@@ -104,6 +104,8 @@ export type UsageScanWorkerScanValue =
       operation: 'scan'
       providerId: 'antigravity'
       wslReadFailed: boolean
+      failedWslDistros: string[]
+      reportTimeZone: string
       incomplete: boolean
       coverage: AntigravityUsageCoverage
       sessions: AntigravityUsageSession[]

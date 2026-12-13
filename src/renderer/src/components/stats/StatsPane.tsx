@@ -160,13 +160,14 @@ function OwnedStatsPane({
         remoteOwner?.label ??
         historyEnvironmentId)
       : t('stats.usage.localHost', 'This device')
-  const [activeUsageTab, setActiveUsageTab] = useState<UsageTab>('overview')
+  const [selectedTab, setActiveUsageTab] = useState<UsageTab>('overview')
   // Grok credits come from this computer's status bar, so a remote host has no Grok tab.
   const usageOptions = remoteHistory
     ? USAGE_ANALYTICS_OPTIONS.filter((option) => option.id !== 'grok')
     : USAGE_ANALYTICS_OPTIONS
   const activeUsageOption =
-    usageOptions.find((option) => option.id === activeUsageTab) ?? usageOptions[0]
+    usageOptions.find((option) => option.id === selectedTab) ?? usageOptions[0]
+  const activeUsageTab = activeUsageOption.id
 
   useEffect(() => {
     recordFeatureInteraction('usage-tracking')

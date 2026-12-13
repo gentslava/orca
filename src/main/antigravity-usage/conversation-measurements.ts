@@ -1,7 +1,6 @@
 import type { MeasuredCall, UsageReading } from './measured-calls'
 import {
   bind,
-  compatible,
   dated,
   identity,
   matchingIds,
@@ -92,6 +91,10 @@ function linkSteps(items: Observation[]) {
     if (!item.row.primary && linked.length === 1) {
       attachRetries(item, linked[0]!)
     }
+    if (!item.primary && item.anchor !== item.row) {
+      // An attached retry list inherits the final owner's date after all links have settled.
+      continue
+    }
     const candidates = linked.flatMap((step) =>
       step.primary && !rejected.has(step.row) ? [step.primary] : []
     )
@@ -173,49 +176,24 @@ function fits(parent: Measurement, part: Measurement) {
 
 type Summary = { owner: Measurement; item: Observation }
 
-export type Containment = { part: Measurement; parent: Measurement; reasoning: number | null }
+export type SummaryClaim = { parent: Measurement; attempt: Measurement; linkedStep: boolean }
 
-function includedReadings(
-  summaries: Summary[],
-  named: Map<string, Measurement>,
-  steps: Map<number, Observation>,
-  stepOwners: Set<Measurement>,
-  independent: Set<Measurement>
-) {
-  // Strictly smaller children are complete before their parent. Do not infer sums from attempts.
-  const included: Containment[] = []
-  for (const { owner, item } of summaries.sort((a, b) => total(a.owner) - total(b.owner))) {
+function summaryClaims(summaries: Summary[], steps: Map<number, Observation>) {
+  const claims: SummaryClaim[] = []
+  for (const { owner, item } of summaries) {
     if (!item.attempts.every((attempt) => fits(owner, attempt))) {
       continue
     }
     const linked = new Set(item.row.stepIndices?.map((i) => steps.get(i)?.primary?.responseId))
     for (const attempt of item.attempts) {
-      const part = attempt.responseId && named.get(`response:${attempt.responseId}`)
-      if (part) {
-        if (!compatible(part, attempt) || independent.has(part)) {
-          continue
-        }
-        if (
-          owner.reasoningOutputTokens !== null &&
-          (part.reasoningOutputTokens ?? part.knownReasoning) > owner.reasoningOutputTokens
-        ) {
-          continue
-        }
-        if (stepOwners.has(part) && (stepOwners.has(owner) || !linked.has(part.responseId))) {
-          continue
-        }
-        included.push({ part, parent: owner, reasoning: attempt.reasoningOutputTokens })
-        continue
-      }
       if (attempt.responseId) {
-        // A standalone reading may exist only in another copy of the conversation.
-        included.push({ part: attempt, parent: owner, reasoning: attempt.reasoningOutputTokens })
+        claims.push({ parent: owner, attempt, linkedStep: linked.has(attempt.responseId) })
       } else {
         owner.knownReasoning = Math.max(owner.knownReasoning, attempt.reasoningOutputTokens ?? 0)
       }
     }
   }
-  return included
+  return claims
 }
 
 export function measureConversation(calls: MeasuredCall[]) {
@@ -251,7 +229,7 @@ export function measureConversation(calls: MeasuredCall[]) {
   }
 
   const stepOwners = new Set<Measurement>()
-  const independent = new Set<Measurement>()
+  const independent: { retry: Measurement; primary?: Measurement }[] = []
   const retries = new Map<Measurement | MeasuredCall, RetryGroup>()
   const summaries: Summary[] = []
   // Accept primary readings before registering any independent retries.
@@ -299,20 +277,20 @@ export function measureConversation(calls: MeasuredCall[]) {
     conflict ||= selected.conflict
     for (const retry of selected.readings) {
       retry.timestamp ??= owner.timestamp
+      if (!retry.timestamp && owner.trajectoryTimestamp) {
+        retry.trajectoryTimestamp = owner.trajectoryTimestamp
+      }
       retry.model ??= owner.model
       const event = record(retry)
       if (event) {
-        independent.add(event)
+        independent.push({ retry: event, primary: 'knownReasoning' in owner ? owner : undefined })
       }
     }
   }
 
-  const included = includedReadings(
+  const claims = summaryClaims(
     summaries.filter(({ owner }) => events.has(owner)),
-    named,
-    steps,
-    stepOwners,
-    independent
+    steps
   )
-  return { events: [...events], included, independent, conflict }
+  return { events: [...events], claims, stepOwners, independent, conflict }
 }

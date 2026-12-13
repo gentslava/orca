@@ -1,6 +1,7 @@
-import { basename } from 'node:path'
+import { basename, dirname } from 'node:path'
+import { ANTIGRAVITY_USAGE_ROOTS } from '../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import type { CachedConversation, Source } from './conversation-sources'
-import { measureConversation, type Containment } from './conversation-measurements'
+import { measureConversation, type SummaryClaim } from './conversation-measurements'
 import { compatible, dated, supplement, type Measurement } from './response-measurement'
 import { coveredReadings } from './summary-coverage'
 
@@ -44,11 +45,65 @@ export function hasDatedUsage({ calls }: CachedConversation) {
   return measureConversation(calls).events.some(dated)
 }
 
+function sourceDetails(source: CachedConversation, records: CachedConversation[]) {
+  const cwd = source.cwd ?? records.find((r) => r.root === source.root && r.cwd)?.cwd
+  const locations = new Set<string>()
+  let conflict = false
+  if (source.database) {
+    const home = dirname(source.root)
+    for (const other of records) {
+      if (other === source || !other.database || !other.calls.length) {
+        continue
+      }
+      if (!sameSnapshot(source, other)) {
+        conflict = true
+      } else if (
+        !cwd &&
+        other.cwd &&
+        dirname(other.root) === home &&
+        ANTIGRAVITY_USAGE_ROOTS.some((name) => name === basename(source.root)) &&
+        ANTIGRAVITY_USAGE_ROOTS.some((name) => name === basename(other.root))
+      ) {
+        locations.add(other.cwd)
+      }
+    }
+  }
+  return { cwd: cwd ?? (locations.size === 1 ? locations.values().next().value! : null), conflict }
+}
+
+// Only a unique primary can supply missing metadata. Resolve chains from the top down.
+function completeRetries(
+  retries: Map<Measurement, Measurement | null>,
+  owned: ReadonlyMap<Measurement, unknown>
+) {
+  const done = new Set<Measurement>()
+  for (const retry of retries.keys()) {
+    const path: Measurement[] = []
+    let current: Measurement | null | undefined = retry
+    while (current && owned.has(current) && !done.has(current)) {
+      done.add(current)
+      path.push(current)
+      current = retries.get(current)
+    }
+    for (const child of path.toReversed()) {
+      const parent = retries.get(child)
+      if (parent && owned.has(parent)) {
+        child.model ??= parent.model
+        if (!dated(child)) {
+          child.timestamp = parent.timestamp
+          child.trajectoryTimestamp = parent.trajectoryTimestamp
+        }
+      }
+    }
+  }
+}
+
 export function conversationUsage(sources: Iterable<CachedConversation>, signal?: AbortSignal) {
   const coverage = { logSessions: 0, conflicts: 0, undated: 0 }
   const responses = new Map<string, Measurement>()
-  const links: Containment[] = []
-  const independent = new Set<Measurement>()
+  const claims: (SummaryClaim & { sessionId: string })[] = []
+  const stepOwners = new Set<Measurement>()
+  const retries = new Map<Measurement, Measurement | null>()
   const owned = new Map<Measurement, { call: Measurement; sessionId: string; cwd: string | null }>()
   for (const { sessionId, records } of orderConversations(sources)) {
     signal?.throwIfAborted()
@@ -71,11 +126,8 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
       coverage.logSessions++
     }
     const result = measureConversation(source.calls)
-    const cwd = source.cwd ?? records.find((r) => r.root === source.root && r.cwd)?.cwd ?? null
-    let conflict =
-      result.conflict ||
-      (source.database &&
-        candidates.some((r) => r !== source && r.database && !sameSnapshot(source, r)))
+    const { cwd, conflict: snapshotConflict } = sourceDetails(source, records)
+    let conflict = result.conflict || snapshotConflict
     const accepted = new Map<Measurement, Measurement>()
     for (const call of result.events) {
       const id = call.responseId
@@ -98,18 +150,24 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
       accepted.set(call, call)
       owned.set(call, { call, sessionId, cwd })
     }
-    // A later copy can identify an earlier reading as an independent retry.
-    for (const retry of result.independent) {
-      const owner = accepted.get(retry)
+    for (const step of result.stepOwners) {
+      const owner = accepted.get(step)
       if (owner) {
-        independent.add(owner)
+        stepOwners.add(owner)
       }
     }
-    for (const { part, parent, reasoning } of result.included) {
-      const owner = accepted.get(parent)
-      // A fork can supply either endpoint, but cannot reinterpret two previously owned readings.
-      if (owner && (owner === parent || accepted.get(part) === part)) {
-        links.push({ part, parent: owner, reasoning })
+    for (const { retry, primary } of result.independent) {
+      const child = accepted.get(retry)
+      if (!child) {
+        continue
+      }
+      const parent = (primary && accepted.get(primary)) ?? null
+      retries.set(child, !retries.has(child) || retries.get(child) === parent ? parent : null)
+    }
+    for (const claim of result.claims) {
+      const parent = accepted.get(claim.parent)
+      if (parent) {
+        claims.push({ ...claim, parent, sessionId })
       }
     }
     if (conflict) {
@@ -117,22 +175,38 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
     }
   }
 
-  const resolved: Containment[] = []
-  for (const { part, parent, reasoning } of links) {
-    if (!owned.has(parent)) {
+  completeRetries(retries, owned)
+  const resolved: { part: Measurement; parent: Measurement }[] = []
+  const hints = new Map<Measurement, number | null>()
+  for (const { attempt, parent, sessionId, linkedStep } of claims) {
+    const origin = owned.get(parent)
+    if (!origin) {
       continue
     }
-    const child = responses.get(part.responseId!)
+    const child = responses.get(attempt.responseId!)
+    const reasoning = attempt.reasoningOutputTokens
     if (!child) {
-      // A list entry without an independent meter only establishes a lower bound.
       if (parent.reasoningOutputTokens === null) {
         parent.knownReasoning = Math.max(parent.knownReasoning, reasoning ?? 0)
       }
-    } else if (compatible(child, part) && !independent.has(child)) {
-      resolved.push({ part: child, parent, reasoning })
+      continue
+    }
+    if (!compatible(child, attempt)) {
+      continue
+    }
+    // The ID can identify a reasoning count even when the meter must count separately.
+    if (reasoning !== null) {
+      hints.set(child, !hints.has(child) || hints.get(child) === reasoning ? reasoning : null)
+    }
+    const separateStep = stepOwners.has(child) && (stepOwners.has(parent) || !linkedStep)
+    // A fork cannot reinterpret two meters recorded separately in the same earlier conversation.
+    const separate =
+      sessionId !== origin.sessionId && owned.get(child)?.sessionId === origin.sessionId
+    if (!separate && !separateStep && !retries.has(child)) {
+      resolved.push({ part: child, parent })
     }
   }
-  const covered = coveredReadings(resolved)
+  const covered = coveredReadings(resolved, hints)
   return { owned: [...owned.values()].filter(({ call }) => !covered.has(call)), coverage }
 }
 

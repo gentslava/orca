@@ -11,6 +11,8 @@ export type AntigravityUsagePersistedState = Omit<
   UsageProviderStoreState<'processedFiles'>,
   'sessions' | 'dailyAggregates'
 > & {
+  reportTimeZone?: string
+  failedWslDistros?: string[]
   scanState: { coverage?: AntigravityUsageCoverage }
   sessions: AntigravityUsageSession[]
   dailyAggregates: AntigravityUsageDailyAggregate[]

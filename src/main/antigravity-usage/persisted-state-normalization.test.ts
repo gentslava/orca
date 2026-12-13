@@ -12,6 +12,7 @@ import {
 import { AntigravityUsageStore } from './store'
 
 const today = new Date('2026-04-25T12:00:00')
+const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
 function event(sessionId: string, model: string, daysAgo: number, inputTokens = 10) {
   const date = new Date(today)
@@ -38,7 +39,11 @@ it('bounds the whole report across days before folding events or restoring a cac
   accumulator.add(event('a', 'X', 0, Number.MAX_SAFE_INTEGER))
   const excess = event('a', 'X', 1, 1)
   expect(() => accumulator.add(excess)).toThrow(RangeError)
-  const state = { ...getDefaultAntigravityUsageState(), ...accumulator.finalize() }
+  const state = {
+    ...getDefaultAntigravityUsageState(),
+    reportTimeZone: localTimeZone,
+    ...accumulator.finalize()
+  }
   expect(normalizeAntigravityUsageState(state).sessions[0]?.totalTokens).toBe(
     Number.MAX_SAFE_INTEGER
   )
@@ -49,6 +54,32 @@ it('bounds the whole report across days before folding events or restoring a cac
   state.sessions.push(...additionalDay.sessions)
   state.dailyAggregates.push(...additionalDay.dailyAggregates)
   expect(normalizeAntigravityUsageState(state)).toMatchObject({ sessions: [], dailyAggregates: [] })
+})
+
+it('keeps the last complete report on its original calendar until a scan in the new zone', () => {
+  const accumulator = aggregation.createAccumulator()
+  accumulator.add({
+    ...event('a', 'X', 0),
+    timestamp: '2026-04-25T02:00:00.000Z',
+    day: '2026-04-25'
+  })
+  const report = {
+    ...getDefaultAntigravityUsageState(),
+    ...accumulator.finalize(),
+    worktreeFingerprint: 'catalog',
+    reportTimeZone: localTimeZone === 'UTC' ? 'Asia/Shanghai' : 'UTC'
+  }
+  report.scanState.lastScanCompletedAt = 1000
+  const restored = normalizeAntigravityUsageState(report)
+  expect(restored).toMatchObject({
+    worktreeFingerprint: null,
+    sessions: [{ day: '2026-04-25', totalTokens: 10 }],
+    dailyAggregates: [{ day: '2026-04-25', totalTokens: 10 }],
+    scanState: { lastScanCompletedAt: 1000 }
+  })
+  for (const reportTimeZone of ['America/Los_Angeles', 'unknown', undefined]) {
+    expect(normalizeAntigravityUsageState({ ...report, reportTimeZone }).sessions).toEqual([])
+  }
 })
 
 it('restores dated model membership and rejects a report missing its session breakdown', async () => {
@@ -70,6 +101,7 @@ it('restores dated model membership and rejects a report missing its session bre
   }
   const state = {
     ...getDefaultAntigravityUsageState(),
+    reportTimeZone: localTimeZone,
     ...accumulator.finalize()
   }
   state.scanState.enabled = true

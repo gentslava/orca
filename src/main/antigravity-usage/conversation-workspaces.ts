@@ -1,4 +1,4 @@
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, join, sep } from 'node:path'
 import {
   ANTIGRAVITY_ACP_HOME,
   ANTIGRAVITY_HISTORY_ROOTS
@@ -11,7 +11,11 @@ import {
 import { isMissingTranscriptPathError } from '../ai-vault/discovery/session-path-absence'
 import { waitForPromiseWithSignal } from '../../shared/concurrency/abort-signal-reason'
 import { isPosixAbsolutePath } from '../../shared/file-access/cross-platform-path'
-import { toWindowsWslUncPath } from '../../shared/file-access/wsl-paths'
+import {
+  foldWslUncPathCaseInsensitiveParts,
+  parseWslUncPath,
+  toWindowsWslUncPath
+} from '../../shared/file-access/wsl-paths'
 import { openCodeWslPath } from '../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-wsl-client'
 import { parseJsonObject } from '../ai-vault/parsing/session-json-object'
 import { resolveUsagePath } from '../usage/worktree-attribution/usage-worktree-resolver'
@@ -19,14 +23,15 @@ import {
   wslGatedLstat,
   wslGatedReadFile
 } from '../native-chat/transcript-filesystem/wsl-transcript-fs-access'
-import type { Source } from './conversation-sources'
+import type { CachedConversation, Source } from './conversation-sources'
 
 // Older CLI histories may keep the workspace only in history.jsonl or the metadata index.
 export async function resolveLegacyWorkspaces(
   root: string,
   sources: Source[],
   workspaces: Map<string, string>,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  onProgress?: () => void
 ) {
   if (!ANTIGRAVITY_HISTORY_ROOTS.some((name) => name === basename(root))) {
     return false
@@ -42,9 +47,14 @@ export async function resolveLegacyWorkspaces(
       if (!(await wslGatedLstat(path, 'scan', signal)).isFile()) {
         return null
       }
-      return await readLocalAntigravityHistory(path, signal, () => {
-        unavailable = true
-      })
+      return await readLocalAntigravityHistory(
+        path,
+        signal,
+        () => {
+          unavailable = true
+        },
+        { retryDenied: true }
+      )
     } catch (error) {
       signal?.throwIfAborted()
       if (!isMissingTranscriptPathError(error)) {
@@ -62,6 +72,7 @@ export async function resolveLegacyWorkspaces(
       { agent: 'antigravity', filePath: source.path, sessionId: source.id, cwd: null },
       history
     )
+    onProgress?.()
     if (cwd) {
       workspaces.set(source.id, cwd)
     }
@@ -116,4 +127,36 @@ export async function conversationCwd(source: Source, signal?: AbortSignal) {
     return toWindowsWslUncPath(cwd, share.distro)
   }
   return waitForPromiseWithSignal(resolveUsagePath(cwd), signal)
+}
+
+export function historyPathKey(path: string) {
+  return foldWslUncPathCaseInsensitiveParts(path) ?? path
+}
+
+// Reuse the current UNC spelling without folding case in a Linux path.
+export function alignHistoryRoots(
+  records: CachedConversation[],
+  roots: string[],
+  unregistered: readonly string[]
+) {
+  const current = new Map(roots.map((root) => [historyPathKey(root), root]))
+  const removed = new Set(unregistered)
+  const cached = new Map<string, CachedConversation>()
+  for (const entry of records) {
+    const root = current.get(historyPathKey(entry.root))
+    if (
+      !root &&
+      removed.size &&
+      removed.has(parseWslUncPath(entry.root)?.distro.toLowerCase() ?? '')
+    ) {
+      continue
+    }
+    if (!root || root === entry.root) {
+      cached.set(entry.path, entry)
+    } else if (entry.path.startsWith(entry.root + sep)) {
+      const path = root + entry.path.slice(entry.root.length)
+      cached.set(path, { ...entry, root, path })
+    }
+  }
+  return cached
 }

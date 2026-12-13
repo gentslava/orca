@@ -1,12 +1,11 @@
-import { getLocalUsageDay } from '../usage/reporting/range-query/usage-calendar-range'
-import { validTimestamp } from './measured-calls'
+import { formatLocalDay } from '../usage/reporting/range-query/usage-calendar-range'
 import type {
   AntigravityUsagePersistedState,
   AntigravityUsageSession,
   AntigravityUsageDailyAggregate
 } from './types'
 
-const SCHEMA_VERSION = 15
+const SCHEMA_VERSION = 16
 
 export function getDefaultAntigravityUsageState(): AntigravityUsagePersistedState {
   return {
@@ -38,6 +37,49 @@ function validDay(value: string) {
   }
   const date = new Date(value)
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+
+function calendarForZone(
+  timeZone: string,
+  localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+) {
+  if (timeZone === localTimeZone) {
+    return formatLocalDay
+  }
+  if (typeof timeZone !== 'string') {
+    return null
+  }
+  try {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      era: 'short',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    })
+    return (date: Date) => {
+      const parts = formatter.formatToParts(date)
+      const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+      // Intl uses 1 BC for ISO year zero.
+      const year = part('era') === 'BC' ? 1 - Number(part('year')) : part('year')
+      return [String(year).padStart(4, '0'), part('month'), part('day')].join('-')
+    }
+  } catch {
+    return null
+  }
+}
+
+export function getAntigravityReportDay(now: Date, reportTimeZone?: string): string {
+  const formatDay = reportTimeZone && calendarForZone(reportTimeZone)
+  return formatDay ? formatDay(now) : formatLocalDay(now)
+}
+
+function timestampOnDay(value: string, day: string, formatDay: (date: Date) => string) {
+  if (typeof value !== 'string' || value.length !== 24) {
+    return false
+  }
+  const date = new Date(value)
+  return date.toJSON() === value && formatDay(date) === day
 }
 
 function validTotals(
@@ -103,9 +145,6 @@ function validBreakdowns(
 ) {
   const { locationBreakdown, locationModelBreakdown, modelBreakdown } = session
   if (
-    !validDay(session.day) ||
-    getLocalUsageDay(session.firstTimestamp) !== session.day ||
-    getLocalUsageDay(session.lastTimestamp) !== session.day ||
     !Array.isArray(locationBreakdown) ||
     locationBreakdown.length !== 1 ||
     !Array.isArray(locationModelBreakdown) ||
@@ -170,7 +209,17 @@ function validBreakdowns(
   )
 }
 
-function validRollups({ sessions, dailyAggregates }: AntigravityUsagePersistedState) {
+function validRollups(
+  { sessions, dailyAggregates, reportTimeZone, scanState }: AntigravityUsagePersistedState,
+  localTimeZone: string
+) {
+  if (reportTimeZone === undefined) {
+    return !sessions.length && !dailyAggregates.length && scanState.lastScanCompletedAt === null
+  }
+  const formatDay = calendarForZone(reportTimeZone, localTimeZone)
+  if (!formatDay) {
+    return false
+  }
   const daily = new Map<string, AntigravityUsageDailyAggregate & { hasMissing: boolean }>()
   let totalTokens = 0
   for (const row of dailyAggregates) {
@@ -197,9 +246,10 @@ function validRollups({ sessions, dailyAggregates }: AntigravityUsagePersistedSt
   for (const row of sessions) {
     if (
       typeof row?.sessionId !== 'string' ||
-      !validTimestamp(row.firstTimestamp) ||
-      !validTimestamp(row.lastTimestamp) ||
-      !(Date.parse(row.firstTimestamp) <= Date.parse(row.lastTimestamp)) ||
+      !validDay(row.day) ||
+      !timestampOnDay(row.firstTimestamp, row.day, formatDay) ||
+      !timestampOnDay(row.lastTimestamp, row.day, formatDay) ||
+      row.firstTimestamp > row.lastTimestamp ||
       typeof row.primaryProjectLabel !== 'string' ||
       !nullableText(row.primaryModel) ||
       !validBreakdowns(row, daily)
@@ -212,8 +262,17 @@ function validRollups({ sessions, dailyAggregates }: AntigravityUsagePersistedSt
   )
 }
 
-function validReport(state: AntigravityUsagePersistedState) {
-  const { scanState, worktreeFingerprint, sessions, dailyAggregates } = state
+function validDistro(name: string) {
+  return (
+    typeof name === 'string' &&
+    name.trim().length > 0 &&
+    !/[\\/]/.test(name) &&
+    !name.includes('\0')
+  )
+}
+
+function validReport(state: AntigravityUsagePersistedState, localTimeZone: string) {
+  const { scanState, worktreeFingerprint, sessions, dailyAggregates, failedWslDistros } = state
   const coverage = scanState?.coverage
   return (
     typeof scanState?.enabled === 'boolean' &&
@@ -222,24 +281,36 @@ function validReport(state: AntigravityUsagePersistedState) {
     ) &&
     nullableText(scanState.lastScanError) &&
     nullableText(worktreeFingerprint) &&
+    (failedWslDistros === undefined ||
+      (Array.isArray(failedWslDistros) && failedWslDistros.every(validDistro))) &&
     (coverage === undefined ||
       (coverage && [coverage.logSessions, coverage.conflicts, coverage.undated].every(count))) &&
     Array.isArray(sessions) &&
     Array.isArray(dailyAggregates) &&
-    validRollups(state)
+    validRollups(state, localTimeZone)
   )
 }
 
 export function normalizeAntigravityUsageState(
   state: AntigravityUsagePersistedState
 ): AntigravityUsagePersistedState {
+  const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   // Rescan incompatible caches while preserving the user's opt-in.
-  if (state.schemaVersion !== SCHEMA_VERSION || !validReport(state)) {
+  if (state.schemaVersion !== SCHEMA_VERSION || !validReport(state, localTimeZone)) {
     const defaults = getDefaultAntigravityUsageState()
     return {
       ...defaults,
       scanState: { ...defaults.scanState, enabled: state.scanState?.enabled === true }
     }
   }
-  return { ...state, processedFiles: [] }
+  const failedWslDistros = state.failedWslDistros?.map((name) => name.toLowerCase())
+  return {
+    ...state,
+    processedFiles: [],
+    failedWslDistros,
+    worktreeFingerprint:
+      failedWslDistros?.length || state.reportTimeZone !== localTimeZone
+        ? null
+        : state.worktreeFingerprint
+  }
 }
