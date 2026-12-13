@@ -111,11 +111,6 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
     this.deepSeekConfigResolver = resolver
   }
 
-  async refreshDeepSeek(): Promise<RateLimitState> {
-    await this.fetchDeepSeekOnly({ force: true })
-    return this.getState()
-  }
-
   setClaudeOAuthUsageEnabledResolver(resolver: ClaudeOAuthUsageEnabledResolver): void {
     this.claudeOAuthUsageEnabledResolver = resolver
   }
@@ -160,6 +155,10 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
     if (!changed) {
       return
     }
+    this.discardAntigravityUsage()
+  }
+
+  discardAntigravityUsage(): void {
     this.abortAntigravityUsageFetch()
     this.antigravityFetchGeneration += 1
     this.antigravitySnapshotGeneration += 1

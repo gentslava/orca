@@ -62,7 +62,6 @@ export function useResourceUsageStatusController() {
   const windowVisible = useResourceViewVisible()
   const resourceViewActive = windowVisible && open && selectedTab === 'resources'
   const ptyViewActive = windowVisible && open && selectedTab === 'ptys'
-  const commandViewActive = windowVisible && open && selectedTab === 'commands'
   const viewActive = resourceViewActive || ptyViewActive
   const fetchSnapshot = useResourceMemorySnapshot(resourceViewActive)
   const localPtyInventory = useResourceSessionInventory(workspaceSessionReady, ptyViewActive, true)
@@ -282,7 +281,7 @@ export function useResourceUsageStatusController() {
     selectedTab,
     setSelectedTab,
     ptyViewActive,
-    commandViewActive,
+    commandViewActive: windowVisible && open && selectedTab === 'commands',
     resourceViewActive,
     localPtyInventory,
     resourcesObservedAt,
