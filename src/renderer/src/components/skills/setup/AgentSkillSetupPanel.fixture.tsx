@@ -1,10 +1,11 @@
+import { appStoreActions } from '@/store/actions'
 import { useTranslation } from 'react-i18next'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { i18n, loadRendererUiLanguage } from '@/i18n/i18n'
 import { planOf, sharedEntry } from '../bundled-skill-plan-fixtures.test-support'
 import { AgentSkillSetupPanel } from './AgentSkillSetupPanel'
 import { useAppStore } from '@/store'
-import { ConfirmationDialogProvider } from '@/components/confirmation-dialog'
+import { ConfirmationDialogProvider } from '@/components/dismiss/confirmation/confirmation-dialog'
 import { CliSetupTipDialog } from '../../feature-tips/CliSetupTipDialog'
 import SkillsPage from '../SkillsPage'
 import { FEATURE_TIPS } from '../../../../../shared/feature-education/feature-tips'
@@ -81,7 +82,7 @@ async function setupTipSkills() {
 function SkillManagerNavigation(): React.JSX.Element {
   const activeView = useAppStore((state) => state.activeView)
   const activeModal = useAppStore((state) => state.activeModal)
-  const closeModal = useAppStore((state) => state.closeModal)
+  const closeModal = appStoreActions.closeModal
   const tip = FEATURE_TIPS.find((entry) => entry.id === 'orca-cli')
   if (!tip) {
     throw new Error('Missing CLI feature tip')
