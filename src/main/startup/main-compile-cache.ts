@@ -169,11 +169,19 @@ export async function generateMainCompileCache(options: {
   const prepareLazyLoad = options.prepareLazyLoad ?? enableLinearRegexpFallback
   prepareLazyLoad()
   const loadChunk = options.loadChunk ?? createRequire(join(options.mainDir, 'index.js'))
+  const windowsBuild = process.platform === 'win32' && !options.api
   for (const name of lazyChunks) {
+    if (windowsBuild) {
+      console.info('[compile-cache] loading', name)
+      await new Promise<void>((resolve) => setImmediate(resolve))
+    }
     loadChunk(join(chunksDir, name))
   }
   if (typeof api.flushCompileCache !== 'function') {
     throw new Error('node:module.flushCompileCache is unavailable')
+  }
+  if (windowsBuild) {
+    console.info('[compile-cache] flushing')
   }
   api.flushCompileCache()
   // Node renames temporary writes to eight-digit hex filenames after persisting them.
@@ -206,6 +214,9 @@ export async function generateMainCompileCache(options: {
     )
   }
   const writeReadyMarker = options.writeReadyMarker ?? ((filePath) => writeFile(filePath, ''))
+  if (windowsBuild) {
+    console.info('[compile-cache] writing marker', cacheEntries.length)
+  }
   await writeReadyMarker(join(cacheDir, MAIN_COMPILE_CACHE_READY_MARKER))
   return lazyChunks.length
 }
@@ -236,6 +247,7 @@ export function runMainCompileCacheGenerationPreflight(
   ) {
     return false
   }
+  let settled = false
   env.ORCA_BACKGROUND_LAUNCH = '1'
   const hideDock = options.hideDock ?? (() => app.dock?.hide())
   try {
@@ -243,9 +255,20 @@ export function runMainCompileCacheGenerationPreflight(
   } catch {
     // Headless or non-macOS environments have no dock.
   }
+  if ((options.platform ?? process.platform) === 'win32') {
+    process.once('exit', () => {
+      if (!settled) {
+        console.error(new Error('[compile-cache] unexpected process exit'))
+      }
+    })
+    app.once('before-quit', (event) => {
+      console.info('[compile-cache] deferring quit during generation')
+      event.preventDefault()
+    })
+    console.info('[compile-cache] waiting for Windows application readiness')
+  }
   const exit = options.exit ?? ((code: number) => app.exit(code))
   const timeoutMs = options.timeoutMs ?? MAIN_COMPILE_CACHE_GENERATE_TIMEOUT_MS
-  let settled = false
   const finish = (code: number): void => {
     if (settled) {
       return
@@ -262,6 +285,9 @@ export function runMainCompileCacheGenerationPreflight(
   const generate = options.generate ?? ((dir) => generateMainCompileCache({ mainDir: dir }))
   void whenReady()
     .then(async () => {
+      if (process.platform === 'win32') {
+        console.info('[compile-cache] warming Windows main chunks')
+      }
       await generate(mainDir)
       finish(0)
     })

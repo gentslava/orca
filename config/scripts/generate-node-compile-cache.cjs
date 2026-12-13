@@ -314,6 +314,14 @@ function runGenerationProcess(
         )
         return
       }
+      if (process.platform === 'win32' && !existsSync(join(cacheDir, READY_MARKER))) {
+        finish(
+          new Error(
+            `[generate-node-compile-cache] Windows exited successfully without ${READY_MARKER}.\n${output}`
+          )
+        )
+        return
+      }
       finish(null)
     })
   })
@@ -426,7 +434,8 @@ async function generateNodeCompileCache({
   const baseArgs = [
     `--user-data-dir=${userDataDir}`,
     '--password-store=basic',
-    '--use-mock-keychain'
+    '--use-mock-keychain',
+    ...(platform === 'win32' ? ['--enable-logging=stderr'] : [])
   ]
   const onCancel = () => {
     removeCompileCacheDir(cacheDir)

@@ -55,12 +55,12 @@ const SidebarHeader = React.memo(function SidebarHeader({
 }: SidebarHeaderProps) {
   const t = useTranslate()
   const sidebarBody = useAppStore((s) => s.sidebarBody ?? 'workspaces')
-  const groupBy = useAppStore(resolveWorkspaceGroupBy)
+  const groupBy = useAppStore((s) => s.groupBy)
+  const setSidebarBody = appStoreActions.setSidebarBody
+  const updateSettings = appStoreActions.updateSettings
   const sidebarView = useAppStore((s) => s.sidebarView)
-  const chooseSidebarView = useAppStore((s) => s.chooseSidebarView)
-  const setSidebarBody = useAppStore((s) => s.setSidebarBody)
+  const chooseSidebarView = appStoreActions.chooseSidebarView
   const titles = useSidebarBodyTitles()
-  const updateSettings = useAppStore((s) => s.updateSettings)
   const agentsViewActive = sidebarBody === 'agents'
   const activityBadgeId = useId()
   const agentsSidebarIntroShown = useAppStore((s) => s.settings?.agentsSidebarIntroShown === true)
@@ -78,7 +78,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
   const projectsCollapsed = useAppStore(
     (s) => collapsible && s.collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
   )
-  const toggleCollapsedGroup = useAppStore((s) => s.toggleCollapsedGroup)
+  const toggleCollapsedGroup = appStoreActions.toggleCollapsedGroup
   const sectionId = groupBy === 'repo' ? 'projects' : 'workspaces'
   const inboxShowing = activityInbox && agentsViewActive
   const sidebarTitle = inboxShowing ? t('appRail.activity', 'Activity') : titles[sidebarBody]
