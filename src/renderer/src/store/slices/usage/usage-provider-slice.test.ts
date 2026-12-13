@@ -42,6 +42,8 @@ it('uses the returned tracking state when another client re-enables usage during
 })
 
 it('recovers a failed refresh even when a selection reads the preview before completion', async () => {
+  const started = Promise.withResolvers<void>()
+  const publish = Promise.withResolvers<void>()
   const joined = Promise.withResolvers<void>()
   const finish = Promise.withResolvers<void>()
   let scanState = {
@@ -57,6 +59,8 @@ it('recovers a failed refresh even when a selection reads the preview before com
     getSnapshot: async ({ range }: { range: string }) => ({ scanState, summary: { range } }),
     refresh: async ({ force }: { force: boolean }) => {
       if (force) {
+        started.resolve()
+        await publish.promise
         scanState = { ...scanState, isScanning: true, lastScanStartedAt: 3 }
       } else if (scanState.isScanning) {
         joined.resolve()
@@ -71,11 +75,19 @@ it('recovers a failed refresh even when a selection reads the preview before com
     antigravityUsageFailure: { read: true, refresh: true, setting: true, terminal: false }
   })
   const retry = store.getState().refreshAntigravityUsage()
+  await started.promise
+  await store.getState().setAntigravityUsageRange('7d')
+  expect(store.getState().antigravityUsageSummary?.range).toBe('7d')
+  expect(store.getState().antigravityUsageScanState?.isScanning).toBe(true)
+  publish.resolve()
   await joined.promise
   await store.getState().setAntigravityUsageRange('90d')
+  expect(store.getState().antigravityUsageSummary?.range).toBe('90d')
   expect(store.getState().antigravityUsageFailure).toMatchObject({ read: false, refresh: true })
   finish.resolve()
   await retry
+  expect(store.getState().antigravityUsageSummary?.range).toBe('90d')
+  expect(store.getState().antigravityUsageScanState?.isScanning).toBe(false)
   expect(store.getState().antigravityUsageFailure).toEqual({
     read: false,
     refresh: false,

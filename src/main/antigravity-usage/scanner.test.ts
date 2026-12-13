@@ -651,3 +651,22 @@ it('retains covered identities across forks only while the containing reading co
     { totalTokens: 70 }
   ])
 })
+
+it('reports the first dated meter when a fork contradicts an undated response', async () => {
+  const call: MeasuredCall = { ...base, kind: 'generation', primary: output('p', 10), attempts: [] }
+  const parent = (await replay([call])).sources[0]!
+  const fork = {
+    ...parent,
+    id: 'fork',
+    path: 'fork.db',
+    ancestorIds: [parent.id],
+    calls: [{ ...call, primary: output('p', 100) }]
+  }
+  const undated = { ...parent, calls: [{ ...call, timestamp: null }] }
+  const recovered = await scan([], [fork, undated])
+  expect(recovered.sessions).toMatchObject([{ sessionId: 'fork', totalTokens: 100 }])
+  expect(recovered.coverage).toMatchObject({ conflicts: 1, undated: 0 })
+  expect((await scan([], [fork, parent])).sessions).toMatchObject([
+    { sessionId: 'session', totalTokens: 10 }
+  ])
+})

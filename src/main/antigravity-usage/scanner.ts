@@ -1,3 +1,4 @@
+import { waitForPromiseWithSignal } from '../../shared/concurrency/abort-signal-reason'
 import { isMissingTranscriptPathError } from '../ai-vault/discovery/session-path-absence'
 import { realpath } from 'node:fs/promises'
 import { parseWslUncPath, toWindowsWslUncPath } from '../../shared/file-access/wsl-paths'
@@ -41,7 +42,7 @@ async function readSource(
   cached: CachedConversation | undefined,
   { budget, force, signal }: ReadOptions
 ): Promise<CachedConversation | null> {
-  const stamp = await fingerprint(source)
+  const stamp = await fingerprint(source, signal)
   if (!stamp) {
     return null
   }
@@ -68,41 +69,46 @@ async function readSource(
     readings = { ...(await readTranscript(source, signal)), ancestorIds: [] }
   }
   signal?.throwIfAborted()
-  await budget.consume(stamp.size + stamp.walSize)
+  await waitForPromiseWithSignal(budget.consume(stamp.size + stamp.walSize), signal)
   return { ...source, ...stamp, ...readings }
 }
 
 // An unavailable lookup can reuse the last workspace, but cannot certify a fresh scan.
-async function conversationCwd(source: Source): Promise<string | null | undefined> {
+async function conversationCwd(source: Source, signal?: AbortSignal) {
+  const absent = source.workspaceUnavailable ? undefined : null
   let cwd = source.cwd
   if (!cwd) {
+    let foundMeta = false
     try {
       const directory = join(source.root, 'conversations')
-      if (!(await wslGatedLstat(directory, 'scan')).isDirectory()) {
-        return source.workspaceUnavailable ? undefined : null
+      if (!(await wslGatedLstat(directory, 'scan', signal)).isDirectory()) {
+        return absent
       }
       const meta = join(directory, `${source.id}.meta`)
-      const stat = await wslGatedLstat(meta, 'scan')
-      if (stat.isFile() && stat.size <= 65536) {
-        const value = parseJsonObject(await wslGatedReadFile(meta, 'utf8', 'scan'))?.cwd
-        if (typeof value === 'string') {
-          cwd = value
-        }
-      }
-    } catch (error) {
-      if (source.workspaceUnavailable || !isMissingTranscriptPathError(error)) {
+      const stat = await wslGatedLstat(meta, 'scan', signal)
+      if (!stat.isFile() || stat.size > 65536) {
         return undefined
       }
+      foundMeta = true
+      const data = parseJsonObject(await wslGatedReadFile(meta, 'utf8', 'scan', signal))
+      if (!data || (data.cwd != null && typeof data.cwd !== 'string')) {
+        return undefined
+      }
+      cwd = data.cwd ?? null
+    } catch (error) {
+      signal?.throwIfAborted()
+      return !foundMeta && isMissingTranscriptPathError(error) ? absent : undefined
     }
   }
   if (!cwd) {
-    return source.workspaceUnavailable ? undefined : null
+    return absent
   }
   const share = parseWslUncPath(source.root)
   if (share && cwd.startsWith('/')) {
     return toWindowsWslUncPath(cwd, share.distro)
   }
-  return realpath(cwd).catch(() => cwd)
+  const resolved = realpath(cwd).catch(() => cwd)
+  return waitForPromiseWithSignal(resolved, signal)
 }
 
 function validSnapshot(entry: CachedConversation) {
@@ -157,23 +163,25 @@ async function readWithFallback(
   if (primary.status === 'complete') {
     return primary
   }
-  const chunks = await fallbackChunks(source)
+  const chunks = await fallbackChunks(source, options.signal)
   if (!chunks) {
     return primary
   }
+  const last = cached.get('unavailablePath' in chunks ? chunks.unavailablePath : chunks.path)
   const backup: SourceRead =
     'unavailablePath' in chunks
-      ? { status: 'partial', record: cached.get(chunks.unavailablePath) }
-      : await readCandidate(chunks, cached.get(chunks.path), options)
+      ? { status: 'partial', record: last }
+      : await readCandidate(chunks, last, options)
+  // Only a successful primary read can confirm that history was cleared.
+  const { record } = backup
+  if (!record || !hasDatedUsage(record)) {
+    return last && hasDatedUsage(last) ? { status: 'partial', record: last } : primary
+  }
   const prior = primary.record
-  if (
-    prior &&
-    !prior.incomplete &&
-    (!backup.record || backup.record.incomplete || backup.record.mtimeMs < prior.mtimeMs)
-  ) {
+  if (prior && !prior.incomplete && (record.incomplete || record.mtimeMs < prior.mtimeMs)) {
     return primary
   }
-  return backup.record ? backup : primary
+  return backup
 }
 
 export async function scanAntigravityUsage(
@@ -209,7 +217,7 @@ export async function scanAntigravityUsage(
     }
   }
   const current = new Map<string, CachedConversation>()
-  const resolver = await createUsageWorktreeResolver(worktrees)
+  const resolver = await waitForPromiseWithSignal(createUsageWorktreeResolver(worktrees), signal)
   const options = { budget: new UsageScanReadBudget(), force, signal }
   const due = createUsageScanCheckpointClock()
   async function saveProgress() {
@@ -220,7 +228,7 @@ export async function scanAntigravityUsage(
       const backup = pending.fallbackPath && cached.get(pending.fallbackPath)
       if (prior) {
         snapshot.push(prior)
-      } else if (backup && (await fallbackChunks(pending))) {
+      } else if (backup && (await fallbackChunks(pending, signal))) {
         // The last complete copy may live in chunks. Confirm it hasn't been removed.
         snapshot.push(backup)
       }
@@ -250,13 +258,11 @@ export async function scanAntigravityUsage(
       }
       if (record.calls.length && !offline.has(source.path)) {
         if (!workspaces.has(source.root)) {
-          let cwd = await conversationCwd(source)
+          let cwd = await conversationCwd(source, signal)
           if (cwd === undefined) {
             unavailable.add(source.path)
-            cwd =
-              cached.get(record.path)?.cwd ??
-              pastWorkspaces.get(join(record.root, record.id)) ??
-              null
+            const key = join(record.root, record.id)
+            cwd = cached.get(record.path)?.cwd ?? pastWorkspaces.get(key) ?? null
           }
           workspaces.set(source.root, cwd)
         }

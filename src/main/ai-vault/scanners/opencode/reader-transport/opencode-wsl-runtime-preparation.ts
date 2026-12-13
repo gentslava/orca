@@ -114,6 +114,15 @@ export async function prepareOpenCodeWslReaders(
       preparation.delete(key)
     }
   }
+  const preparingError = AI_VAULT_SCAN_ISSUE_COPY.openCodeWslReaderPreparing
+  // A forced preview must not offer a stale executable as fallback if the fresh probe fails.
+  if (preview && analytics.force) {
+    return [...distros.values()].map((distro): OpenCodeWslRuntime => ({
+      distro,
+      pending: true,
+      error: preparingError
+    }))
+  }
   const now = Date.now()
   const extraPathsForDistro = openCodeWslProbePaths(extraDatabasePaths)
 
@@ -137,7 +146,7 @@ export async function prepareOpenCodeWslReaders(
       }
       return previous
     }
-    if (previousActive && previous.value.executable) {
+    if (previousActive && !analytics?.force && previous.value.executable) {
       return previous
     }
     const extraGuestPaths = extraPathsForDistro(key)
@@ -160,12 +169,7 @@ export async function prepareOpenCodeWslReaders(
       controller: new AbortController(),
       background: !analytics,
       pendingExtraPaths: null,
-      value: previous?.value.executable
-        ? previous.value
-        : {
-            distro,
-            error: AI_VAULT_SCAN_ISSUE_COPY.openCodeWslReaderPreparing
-          }
+      value: previous?.value.executable ? previous.value : { distro, error: preparingError }
     }
     if (preview) {
       entry.value = { ...entry.value, pending: true }

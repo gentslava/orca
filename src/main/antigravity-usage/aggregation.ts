@@ -1,21 +1,21 @@
 import { createUsageEventAggregation } from '../usage/rollups/usage-event-aggregation'
-import type { UsageAttributedEventFields } from '../usage/rollups/usage-rollup-records'
-import type { AntigravityUsageMetric } from './types'
+import type {
+  UsageAttributedEventFields,
+  UsageSession
+} from '../usage/rollups/usage-rollup-records'
+import type {
+  AntigravityUsageMetric,
+  AntigravityUsageSession,
+  AntigravityUsageDailyAggregate
+} from './types'
 
-export const aggregation = createUsageEventAggregation<
-  UsageAttributedEventFields & { reasoningIncomplete?: boolean },
-  AntigravityUsageMetric
->({
+type Event = UsageAttributedEventFields & AntigravityUsageMetric
+
+const rollups = createUsageEventAggregation<Event, AntigravityUsageMetric>({
   metric: {
-    empty: () => ({ lastActiveDay: '' }),
-    fromEvent: (event) => ({
-      lastActiveDay: event.day,
-      ...(event.reasoningIncomplete ? { reasoningIncomplete: true } : {})
-    }),
+    empty: () => ({}),
+    fromEvent: (event) => (event.reasoningIncomplete ? { reasoningIncomplete: true } : {}),
     fold: (target, source) => {
-      if (source.lastActiveDay > target.lastActiveDay) {
-        target.lastActiveDay = source.lastActiveDay
-      }
       if (source.reasoningIncomplete) {
         target.reasoningIncomplete = true
       }
@@ -23,3 +23,44 @@ export const aggregation = createUsageEventAggregation<
   },
   cloneSessionForMerge: (session) => structuredClone(session)
 })
+
+// Day and project are the two filters that can split a session.
+function createAccumulator() {
+  const groups = new Map<string, ReturnType<typeof rollups.createAccumulator>>()
+  function add(event: Event) {
+    const key = `${event.day}:${event.projectKey}`
+    let group = groups.get(key)
+    if (!group) {
+      group = rollups.createAccumulator()
+      groups.set(key, group)
+    }
+    group.add(event)
+  }
+  function finalize() {
+    const sessions: AntigravityUsageSession[] = []
+    const dailyAggregates: AntigravityUsageDailyAggregate[] = []
+    for (const group of groups.values()) {
+      const result = group.finalize()
+      const day = result.dailyAggregates[0]!.day
+      for (const session of result.sessions) {
+        sessions.push({ ...session, day })
+      }
+      for (const row of result.dailyAggregates) {
+        dailyAggregates.push(row)
+      }
+    }
+    dailyAggregates.sort(
+      (a, b) => a.day.localeCompare(b.day) || a.projectLabel.localeCompare(b.projectLabel)
+    )
+    return { sessions, dailyAggregates }
+  }
+  return { add, finalize }
+}
+
+export function combineSessions(parts: AntigravityUsageSession[]) {
+  const bySession = new Map<string, UsageSession<AntigravityUsageMetric>>()
+  rollups.mergeSessions(bySession, parts)
+  return rollups.finalizeSessions(bySession)
+}
+
+export const aggregation = { createAccumulator }

@@ -27,7 +27,7 @@ export function createUsageProjection<T extends UsageProviderTypes<string, strin
   }
 ) {
   const project = async (
-    beforeRefresh: boolean,
+    stage: 'before' | 'selection' | 'final',
     active = () => true
   ): Promise<T['snapshot']['scanState'] | undefined> => {
     while (!ended()) {
@@ -46,9 +46,9 @@ export function createUsageProjection<T extends UsageProviderTypes<string, strin
       if (scope !== read().scope || range !== read().range) {
         continue
       }
-      const loading = forcePending() || (beforeRefresh && current.intent === 2)
+      const loading = forcePending() || (stage !== 'final' && current.intent === 2)
       if (
-        beforeRefresh &&
+        stage === 'before' &&
         current.intent > 0 &&
         snapshot.scanState.lastScanCompletedAt === null &&
         !config.hasCachedData(snapshot.scanState)
@@ -66,13 +66,13 @@ export function createUsageProjection<T extends UsageProviderTypes<string, strin
     }
     return undefined
   }
-  const joinScan = async () => {
+  const refresh = async (force: boolean) => {
     let selection = 0
     const preview = async () => {
       const request = ++selection
       const active = () => request === selection && current.projectSelection === preview && !ended()
       try {
-        const projected = await project(false, active)
+        const projected = await project('selection', active)
         if (projected && active()) {
           updateFailure(current.view, { read: false })
         }
@@ -85,13 +85,13 @@ export function createUsageProjection<T extends UsageProviderTypes<string, strin
     }
     current.projectSelection = preview
     try {
-      await api.refresh({ force: false })
+      return await api.refresh({ force })
     } finally {
       current.projectSelection = undefined
     }
   }
   const projectUntilIdle = async () => {
-    let latest = await project(false)
+    let latest = await project('final')
     let joins = 0
     while (
       config.publishesScanPreview &&
@@ -105,11 +105,11 @@ export function createUsageProjection<T extends UsageProviderTypes<string, strin
         throw new Error('Usage scan did not finish after its preview.')
       }
       const startedAt = latest.lastScanStartedAt
-      await joinScan()
-      latest = await project(false)
+      await refresh(false)
+      latest = await project('final')
       joins = latest?.lastScanStartedAt === startedAt ? joins + 1 : 0
     }
     return latest
   }
-  return { projectBeforeRefresh: () => project(true), projectUntilIdle }
+  return { projectBeforeRefresh: () => project('before'), refresh, projectUntilIdle }
 }

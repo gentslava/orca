@@ -1,10 +1,14 @@
 import type { MeasuredCall, UsageReading } from './measured-calls'
 import {
+  bind,
   compatible,
+  dated,
   identity,
+  matchingIds,
   measure,
   mirror,
   readingOrder,
+  selectRetries,
   supplement,
   type Measurement
 } from './response-measurement'
@@ -40,56 +44,28 @@ function separateAttempts({ primary, attempts }: Observation) {
   const copy = copies.find((value) => identity(value) === identity(primary)) ?? copies[0]
   if (copy) {
     attempts.splice(attempts.indexOf(copy), 1)
-    primary.responseId ??= copy.responseId
-    primary.providerMessageId ??= copy.providerMessageId
-    primary.messageId ??= copy.messageId
-    supplement(primary, copy)
+    bind(primary, copy)
     return true
   }
   const other = attempts[0]!.responseId
   return attempts.length === 1 && !!other && !!primary.responseId && other !== primary.responseId
 }
 
-// Keep all identified attempts. Anonymous attempts are meaningful only as a list.
-function selectRetries(lists: Measurement[][]) {
-  if (lists.length === 1) {
-    return { readings: lists[0]!, conflict: false }
+function attachRetries(item: Observation, target: Observation) {
+  const { primary, attempts } = target
+  // A singleton can still be the step's own reading inside a generation summary.
+  if (
+    item.primary &&
+    primary &&
+    (mirror(item.primary, primary) ||
+      (attempts.length && !attempts.some((value) => mirror(primary, value))))
+  ) {
+    return
   }
-  const identified: Measurement[] = []
-  const ids = new Set<string>()
-  const copies = lists.map((list) => {
-    const local = new Set<string>()
-    const anonymous: Measurement[] = []
-    for (const retry of list) {
-      const id = identity(retry)
-      if (id) {
-        ids.add(id)
-        local.add(id)
-        identified.push(retry)
-      } else {
-        anonymous.push(retry)
-      }
-    }
-    return { count: local.size, anonymous }
-  })
-  const complete = copies.find((copy) => copy.count === ids.size)
-  const reference = (complete ?? copies[0]!).anonymous
-  let agrees = true
-  for (const { anonymous } of copies) {
-    if (anonymous.length !== reference.length) {
-      agrees = false
-      continue
-    }
-    for (const [i, value] of anonymous.entries()) {
-      if (!supplement(reference[i]!, value)) {
-        agrees = false
-      }
-    }
-  }
-  // Without a complete copy or agreement, the unnamed entries may already have IDs elsewhere.
-  return {
-    readings: identified.concat(agrees || complete ? reference : []),
-    conflict: !agrees
+  item.anchor = primary ? target.row : target.anchor
+  if (item.primary) {
+    item.attempts.push(item.primary)
+    item.primary = null
   }
 }
 
@@ -97,13 +73,27 @@ function selectRetries(lists: Measurement[][]) {
 function linkSteps(items: Observation[]) {
   const steps = new Map<number, Observation>()
   const rejected = new Set<Observation>()
+  let conflict = false
   const generations: Observation[] = []
+  const singleGeneration = new Map<number, Observation | null>()
   for (const item of items) {
     if (item.row.kind === 'generation') {
       generations.push(item)
+      if (item.row.primary) {
+        const indices = new Set(item.row.stepIndices)
+        for (const i of indices) {
+          singleGeneration.set(i, indices.size === 1 && !singleGeneration.has(i) ? item : null)
+        }
+      }
     }
     if (item.row.kind === 'step' && item.row.index !== undefined) {
       steps.set(item.row.index, item)
+    }
+  }
+  for (const [i, generation] of singleGeneration) {
+    const step = steps.get(i)
+    if (generation && step && !step.row.primary) {
+      attachRetries(step, generation)
     }
   }
   generations.sort((a, b) => Number(!!b.primary?.responseId) - Number(!!a.primary?.responseId))
@@ -115,19 +105,23 @@ function linkSteps(items: Observation[]) {
         value.timestamp ??= time ?? null
       }
     }
+    if (!item.row.primary && linked.length === 1) {
+      attachRetries(item, linked[0]!)
+    }
     if (!item.primary) {
-      if (linked.length === 1) {
-        item.anchor = linked[0]!.anchor
-      }
       continue
     }
     if (!item.primary.responseId) {
-      const named = linked.flatMap((step) => (step.primary?.responseId ? [step.primary] : []))
-      const target = named[0] ?? linked.find((step) => step.anchor !== step.row)?.primary
+      const candidates = linked.filter(
+        (step) => !step.primary || matchingIds(step.primary, item.primary!)
+      )
+      conflict ||= candidates.length !== linked.length
+      const named = candidates.flatMap((step) => (step.primary?.responseId ? [step.primary] : []))
+      const target = named[0] ?? candidates.find((step) => step.anchor !== step.row)?.primary
       if (target) {
         if (
           named.some((value) => value.responseId !== target.responseId) ||
-          !supplement(target, item.primary)
+          !bind(target, item.primary)
         ) {
           rejected.add(item)
           continue
@@ -139,7 +133,11 @@ function linkSteps(items: Observation[]) {
       if (!step.primary || step.primary.responseId || rejected.has(step)) {
         continue
       }
-      if (!supplement(item.primary, step.primary)) {
+      if (!matchingIds(item.primary, step.primary)) {
+        conflict = true
+        continue
+      }
+      if (!bind(item.primary, step.primary)) {
         rejected.add(step)
         continue
       }
@@ -147,7 +145,7 @@ function linkSteps(items: Observation[]) {
       step.anchor = item.row
     }
   }
-  return { steps, rejected }
+  return { steps, rejected, conflict }
 }
 
 export function total(value: UsageReading) {
@@ -212,19 +210,28 @@ function includedReadings(
 
 export function measureConversation(calls: MeasuredCall[]) {
   const items = calls.toSorted(rowOrder).map(observe)
-  const { steps, rejected } = linkSteps(items)
+  const { steps, rejected, conflict: linkConflict } = linkSteps(items)
   const named = new Map<string, Measurement>()
   const events = new Set<Measurement>()
-  let conflict = rejected.size > 0
+  let conflict = linkConflict || rejected.size > 0
 
   function record(value: Measurement) {
-    const id = identity(value)
-    const prior = id && named.get(id)
+    let id = identity(value)
+    let prior = id && named.get(id)
+    if (prior && !matchingIds(prior, value)) {
+      conflict = true
+      id = JSON.stringify([id, value.messageId])
+      prior = named.get(id)
+    }
     if (prior) {
-      if (!supplement(prior, value)) {
-        conflict = true
+      if (bind(prior, value)) {
+        return prior
       }
-      return prior
+      conflict = true
+      if (dated(prior) || !dated(value)) {
+        return null
+      }
+      events.delete(prior)
     }
     if (id) {
       named.set(id, value)
@@ -239,22 +246,30 @@ export function measureConversation(calls: MeasuredCall[]) {
   const summaries: Summary[] = []
   // Accept primary readings before registering any independent retries.
   const observations = items.map((item) => ({ item, separate: separateAttempts(item) }))
+  const owners = new Map<MeasuredCall, Measurement>()
+  for (const { item } of observations) {
+    const owner = item.primary && !rejected.has(item) && record(item.primary)
+    if (owner) {
+      owners.set(item.row, owner)
+      if (item.row.kind === 'step') {
+        stepOwners.add(owner)
+      }
+    }
+  }
   for (const { item, separate } of observations) {
     const { primary, attempts } = item
-    const owner = primary && !rejected.has(item) ? record(primary) : null
-    if (owner && item.row.kind === 'step') {
-      stepOwners.add(owner)
-    }
+    const owner = owners.get(primary ? item.row : item.anchor)
+    const accepted = owner && events.has(owner)
     if (!separate) {
       conflict = true
-      if (owner && primary && compatible(owner, primary)) {
+      if (accepted) {
         summaries.push({ owner, item })
       }
       continue
     }
-    const usable = rejected.has(item) ? attempts.filter(identity) : attempts
+    const usable = primary && !accepted ? attempts.filter(identity) : attempts
     if (usable.length) {
-      const key = owner ?? item.anchor
+      const key = accepted ? owner : item.anchor
       const lists = retries.get(key) ?? []
       lists.push(usable)
       retries.set(key, lists)
@@ -266,10 +281,19 @@ export function measureConversation(calls: MeasuredCall[]) {
     for (const retry of selected.readings) {
       retry.timestamp ??= owner.timestamp
       retry.model ??= owner.model
-      independent.add(record(retry))
+      const event = record(retry)
+      if (event) {
+        independent.add(event)
+      }
     }
   }
 
-  const included = includedReadings(summaries, named, steps, stepOwners, independent)
+  const included = includedReadings(
+    summaries.filter(({ owner }) => events.has(owner)),
+    named,
+    steps,
+    stepOwners,
+    independent
+  )
   return { events: [...events].filter((event) => !included.has(event)), included, conflict }
 }

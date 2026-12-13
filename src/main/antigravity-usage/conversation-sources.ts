@@ -1,3 +1,4 @@
+import { waitForPromiseWithSignal } from '../../shared/concurrency/abort-signal-reason'
 import type { ConversationReadings } from './measured-calls'
 import { createHash } from 'node:crypto'
 import { isMissingTranscriptPathError } from '../ai-vault/discovery/session-path-absence'
@@ -24,29 +25,33 @@ import {
 import { isSqliteAvailable } from '../sqlite/sync-database'
 import { readAntigravitySummaryWorkspacesByIds } from '../ai-vault/scanners/antigravity/session-scanner-antigravity-summaries-db-query'
 
-async function isDirectory(path: string, unavailable: Set<string>, affectedPath = path) {
+type Discovery = { unavailable: Set<string>; signal?: AbortSignal }
+
+async function isDirectory(path: string, scan: Discovery, affectedPath = path) {
   try {
-    return (await wslGatedLstat(path, 'scan')).isDirectory()
+    return (await wslGatedLstat(path, 'scan', scan.signal)).isDirectory()
   } catch (error) {
+    scan.signal?.throwIfAborted()
     if (!isMissingTranscriptPathError(error)) {
-      unavailable.add(affectedPath)
+      scan.unavailable.add(affectedPath)
     }
     return false
   }
 }
 
-async function entries(path: string, unavailable: Set<string>) {
-  if (!(await isDirectory(path, unavailable))) {
+async function entries(path: string, scan: Discovery) {
+  if (!(await isDirectory(path, scan))) {
     return []
   }
   try {
-    return await wslGatedReaddir(path, 'scan')
+    return await wslGatedReaddir(path, 'scan', scan.signal)
   } catch (error) {
+    scan.signal?.throwIfAborted()
     if (!isMissingTranscriptPathError(error)) {
       if (!(error instanceof Error && 'code' in error)) {
         throw error
       }
-      unavailable.add(path)
+      scan.unavailable.add(path)
     }
     return []
   }
@@ -60,7 +65,8 @@ export type ConversationRoots = {
 
 export async function conversationRoots(
   userData: string,
-  wslGeminiHomes: string[]
+  wslGeminiHomes: string[],
+  signal?: AbortSignal
 ): Promise<ConversationRoots> {
   // WSL paths are authorized before the worker starts, including custom GEMINI_HOME.
   const local = [process.env.GEMINI_HOME, join(homedir(), '.gemini')].filter(
@@ -70,14 +76,14 @@ export async function conversationRoots(
   const managed = [join(userData, 'antigravity-agy-chat'), join(userData, 'antigravity-chat')]
   const roots: string[] = []
   const listedSlotParents = new Set<string>()
-  const unavailable = new Set<string>()
+  const scan = { unavailable: new Set<string>(), signal }
   const parents = [
     join(userData, 'agy-sessions'),
     ...[...homes, ...managed].map((home) => join(home, 'sessions'))
   ]
   for (const parent of parents) {
-    const slots = await entries(parent, unavailable)
-    if (!unavailable.has(parent)) {
+    const slots = await entries(parent, scan)
+    if (!scan.unavailable.has(parent)) {
       listedSlotParents.add(parent)
     }
     roots.push(
@@ -95,7 +101,7 @@ export async function conversationRoots(
       ...[...ANTIGRAVITY_HISTORY_ROOTS, ANTIGRAVITY_ACP_HOME].map((name) => join(home, name))
     )
   }
-  return { roots: [...new Set(roots)], listedSlotParents, unavailableSlotParents: unavailable }
+  return { roots: [...new Set(roots)], listedSlotParents, unavailableSlotParents: scan.unavailable }
 }
 
 export type CachedConversation = Awaited<ReturnType<typeof fingerprint>> &
@@ -116,20 +122,17 @@ export type Source = {
 async function transcriptSources(
   root: string,
   id: string,
-  unavailable: Set<string>,
+  scan: Discovery,
   fallbackKind?: string
 ): Promise<Source[]> {
   const conversation = join(root, 'brain', id)
   const system = join(conversation, '.system_generated')
   const logs = join(system, 'logs')
   const sources: Source[] = []
-  if (
-    !(await isDirectory(conversation, unavailable)) ||
-    !(await isDirectory(system, unavailable))
-  ) {
+  if (!(await isDirectory(conversation, scan)) || !(await isDirectory(system, scan))) {
     return sources
   }
-  const contents = await entries(logs, unavailable)
+  const contents = await entries(logs, scan)
   const chunks = join(logs, 'chunks')
   const hasChunks = contents.some((item) => item.name === 'chunks' && item.isDirectory())
   for (const kind of fallbackKind ? [fallbackKind] : ANTIGRAVITY_CHUNK_KINDS) {
@@ -147,10 +150,10 @@ async function transcriptSources(
     }
     const path = join(chunks, kind)
     // A sibling kind served by its current standalone log must not replay stale chunks.
-    if (!hasChunks || !(await isDirectory(chunks, unavailable, path))) {
+    if (!hasChunks || !(await isDirectory(chunks, scan, path))) {
       continue
     }
-    const files = (await entries(path, unavailable))
+    const files = (await entries(path, scan))
       .filter((item) => item.isFile() && isAntigravityChunkFileName(item.name))
       .map((item) => item.name)
       .sort(compareAntigravityChunkFileNames)
@@ -162,7 +165,8 @@ async function transcriptSources(
 }
 
 export async function fallbackChunks(
-  source: Source
+  source: Source,
+  signal?: AbortSignal
 ): Promise<Source | { unavailablePath: string } | null> {
   if (source.database || source.chunks) {
     return null
@@ -173,14 +177,14 @@ export async function fallbackChunks(
   if (!kind) {
     return null
   }
-  const unavailable = new Set<string>()
-  if ((await isDirectory(source.root, unavailable)) && (await isDirectory(brain, unavailable))) {
-    const [series] = await transcriptSources(source.root, source.id, unavailable, kind)
+  const scan = { unavailable: new Set<string>(), signal }
+  if ((await isDirectory(source.root, scan)) && (await isDirectory(brain, scan))) {
+    const [series] = await transcriptSources(source.root, source.id, scan, kind)
     if (series) {
       return { ...series, cwd: source.cwd }
     }
   }
-  return unavailable.size ? { unavailablePath: join(logs, 'chunks', kind) } : null
+  return scan.unavailable.size ? { unavailablePath: join(logs, 'chunks', kind) } : null
 }
 
 export async function discoverSources(
@@ -188,32 +192,29 @@ export async function discoverSources(
   unavailable: Set<string>,
   signal?: AbortSignal
 ): Promise<Map<string, Source[]>> {
+  const scan = { unavailable, signal }
   const sources = new Map<string, Source[]>()
   for (const root of roots) {
     signal?.throwIfAborted()
-    if (!(await isDirectory(root, unavailable))) {
+    if (!(await isDirectory(root, scan))) {
       continue
     }
     const dbDir = join(root, 'conversations')
     const brain = join(root, 'brain')
     const candidates: Source[] = []
-    for (const entry of await entries(dbDir, unavailable)) {
+    for (const entry of await entries(dbDir, scan)) {
       if (entry.isFile() && entry.name.endsWith('.db')) {
-        candidates.push({
-          id: entry.name.slice(0, -3),
-          root,
-          path: join(dbDir, entry.name),
-          database: true,
-          cwd: null
-        })
+        const id = entry.name.slice(0, -3)
+        const path = join(dbDir, entry.name)
+        candidates.push({ id, root, path, database: true, cwd: null })
       }
     }
-    for (const entry of await entries(brain, unavailable)) {
+    for (const entry of await entries(brain, scan)) {
       if (!entry.isDirectory()) {
         continue
       }
       signal?.throwIfAborted()
-      candidates.push(...(await transcriptSources(root, entry.name, unavailable)))
+      candidates.push(...(await transcriptSources(root, entry.name, scan)))
     }
     const ids = [...new Set(candidates.map((source) => source.id))]
     let workspaceUnavailable = false
@@ -222,18 +223,16 @@ export async function discoverSources(
     const wsl = openCodeWslPath(dbPath)
     if (ids.length && (wsl || isSqliteAvailable())) {
       try {
-        if (!(await wslGatedLstat(dbPath, 'scan')).isFile()) {
+        if (!(await wslGatedLstat(dbPath, 'scan', signal)).isFile()) {
           throw new Error('Expected a regular summary database')
         }
         if (wsl) {
           const client = await openCodeWslClient(wsl.distro, dbPath, signal)
           try {
             for (let offset = 0; offset < ids.length; offset += 2000) {
+              const conversationIds = ids.slice(offset, offset + 2000)
               const rows = await client.readAntigravitySummaryWorkspaces(
-                {
-                  dbPath: wsl.linuxPath,
-                  conversationIds: ids.slice(offset, offset + 2000)
-                },
+                { dbPath: wsl.linuxPath, conversationIds },
                 signal
               )
               for (const [id, cwd] of rows ?? []) {
@@ -241,7 +240,8 @@ export async function discoverSources(
               }
             }
           } finally {
-            await client.closeAntigravitySummaryWorkspaces(wsl.linuxPath)
+            const close = client.closeAntigravitySummaryWorkspaces(wsl.linuxPath)
+            await waitForPromiseWithSignal(close, signal)
           }
         } else {
           const rows = readAntigravitySummaryWorkspacesByIds(dbPath, ids)
@@ -263,8 +263,8 @@ export async function discoverSources(
   return sources
 }
 
-export async function fingerprint(source: Source) {
-  const main = await wslGatedLstat(source.path, 'scan')
+export async function fingerprint(source: Source, signal?: AbortSignal) {
+  const main = await wslGatedLstat(source.path, 'scan', signal)
   if (source.chunks) {
     if (!main.isDirectory()) {
       return null
@@ -273,7 +273,7 @@ export async function fingerprint(source: Source) {
     let size = 0
     const hash = createHash('sha256')
     for (const name of source.chunks) {
-      const file = await wslGatedLstat(join(source.path, name), 'scan')
+      const file = await wslGatedLstat(join(source.path, name), 'scan', signal)
       if (!file.isFile()) {
         return null
       }
@@ -287,7 +287,8 @@ export async function fingerprint(source: Source) {
     return null
   }
   const wal = source.database
-    ? await wslGatedLstat(`${source.path}-wal`, 'scan').catch((error: unknown) => {
+    ? await wslGatedLstat(`${source.path}-wal`, 'scan', signal).catch((error: unknown) => {
+        signal?.throwIfAborted()
         if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
           return null
         }

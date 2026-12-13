@@ -12,8 +12,11 @@ import type {
 import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
 import type { AntigravityWslSources, UsageStoreHost } from '../usage/usage-store-host'
 import { UsageProviderStoreLifecycle } from '../usage/provider-lifecycle/usage-provider-store-lifecycle'
-import { filterUsageDaily } from '../usage/reporting/range-query/usage-scope-filters'
-import { getUsageRangeCutoff } from '../usage/reporting/range-query/usage-calendar-range'
+import { combineSessions } from './aggregation'
+import {
+  formatLocalDay,
+  getUsageRangeCutoff
+} from '../usage/reporting/range-query/usage-calendar-range'
 import {
   scanAntigravityUsageViaWorker,
   splitUsageCacheFileViaWorker
@@ -28,11 +31,13 @@ import {
   buildTokenUsageRecentSessions,
   buildTokenUsageSummary
 } from '../usage/rollups/token-usage-projections'
-import type {
-  AntigravityUsageDailyAggregate,
-  AntigravityUsagePersistedState,
-  AntigravityUsageSession
-} from './types'
+import type { AntigravityUsagePersistedState } from './types'
+
+function inRange(range: AntigravityUsageRange) {
+  const cutoff = getUsageRangeCutoff(range)
+  const today = formatLocalDay(new Date())
+  return (day: string) => !cutoff || (day >= cutoff && day <= today)
+}
 
 type ScanResult = Awaited<ReturnType<typeof scanAntigravityUsageViaWorker>>
 
@@ -240,33 +245,19 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
     )
   }
 
-  private getFilteredDaily(
-    scope: AntigravityUsageScope,
-    range: AntigravityUsageRange
-  ): AntigravityUsageDailyAggregate[] {
-    return filterUsageDaily(this.state.dailyAggregates, scope, range)
+  private getFilteredDaily(scope: AntigravityUsageScope, range: AntigravityUsageRange) {
+    const includes = inRange(range)
+    return this.state.dailyAggregates.filter(
+      (row) => includes(row.day) && (scope === 'all' || row.worktreeId !== null)
+    )
   }
 
-  private getFilteredSessions(
-    scope: AntigravityUsageScope,
-    range: AntigravityUsageRange
-  ): AntigravityUsageSession[] {
-    const cutoff = getUsageRangeCutoff(range)
-    // All supported ranges end today. Membership needs only the last day for each key.
-    const active = (entry: { lastActiveDay: string; worktreeId: string | null }) =>
-      (!cutoff || entry.lastActiveDay >= cutoff) && (scope === 'all' || entry.worktreeId !== null)
-    return this.state.sessions.flatMap((session) => {
-      const locationBreakdown = session.locationBreakdown.filter(active)
-      if (!locationBreakdown.length) {
-        return []
-      }
-      return [
-        {
-          ...session,
-          locationBreakdown,
-          locationModelBreakdown: session.locationModelBreakdown.filter(active)
-        }
-      ]
-    })
+  private getFilteredSessions(scope: AntigravityUsageScope, range: AntigravityUsageRange) {
+    const includes = inRange(range)
+    return combineSessions(
+      this.state.sessions.filter(
+        (row) => includes(row.day) && (scope === 'all' || row.primaryWorktreeId !== null)
+      )
+    )
   }
 }

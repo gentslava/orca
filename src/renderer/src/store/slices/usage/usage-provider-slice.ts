@@ -83,7 +83,7 @@ export function createUsageProviderSlice<
       }
       operation = current
       const api = config.getApi(target)
-      const { projectBeforeRefresh, projectUntilIdle } = createUsageProjection<T>(
+      const { projectBeforeRefresh, refresh, projectUntilIdle } = createUsageProjection<T>(
         api,
         config,
         host,
@@ -139,7 +139,7 @@ export function createUsageProviderSlice<
                 if (next > 0) {
                   current.phase = 'refreshing'
                   const retryingRefresh = read().failure?.refresh
-                  const refreshed = await api.refresh({ force: next === 2 })
+                  const refreshed = await refresh(next === 2)
                   if (ended(current)) {
                     throw new Error('Usage disconnected.')
                   }
@@ -200,7 +200,8 @@ export function createUsageProviderSlice<
     const applySelection = async () => {
       const current = operation
       if (current?.projectSelection && !ended(current)) {
-        queueIntent(1)
+        // Completion reprojects the latest selection. Only a failed refresh needs another read.
+        current.readOnFailure = true
         await current.projectSelection()
         return
       }

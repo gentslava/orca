@@ -144,7 +144,7 @@ async function runScan(
       // Raw meter readings are attributed against the current worktrees on every scan.
       const sourceCache = { ...request.sourceCache, worktreeFingerprint: null }
       const result = await scanAntigravityUsage(
-        await conversationRoots(request.userData, request.wsl.geminiHomes),
+        await conversationRoots(request.userData, request.wsl.geminiHomes, signal),
         request.worktrees,
         await readUsageSourceCache<CachedConversation>(sourceCache),
         onFilesScanned,

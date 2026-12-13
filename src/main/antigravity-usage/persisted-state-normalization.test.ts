@@ -27,10 +27,10 @@ it('restores dated model membership and rejects a report missing its session bre
       model,
       day: formatLocalDay(date),
       timestamp: date.toISOString(),
-      projectKey: 'p',
+      projectKey: 'worktree:w',
       projectLabel: 'project',
       repoId: null,
-      worktreeId: null,
+      worktreeId: 'w',
       inputTokens: 10,
       cachedInputTokens: 0,
       outputTokens: 0,
@@ -38,9 +38,19 @@ it('restores dated model membership and rejects a report missing its session bre
       totalTokens: 10
     }
   }
+  const accumulator = aggregation.createAccumulator()
+  for (const row of [
+    event('a', 'Y', 0),
+    event('a', 'X', 20),
+    event('b', 'X', 0),
+    event('b', 'X', -1),
+    event('c', 'X', -1)
+  ]) {
+    accumulator.add(row)
+  }
   const state = {
     ...getDefaultAntigravityUsageState(),
-    ...aggregation.aggregate([event('a', 'Y', 0), event('a', 'X', 20), event('b', 'X', 0)])
+    ...accumulator.finalize()
   }
   state.scanState.enabled = true
   state.scanState.lastScanCompletedAt = today.getTime()
@@ -52,6 +62,20 @@ it('restores dated model membership and rejects a report missing its session bre
   expect(model('7d')).toMatchObject({ sessions: 1, events: 1, totalTokens: 10 })
   expect(model('30d')).toMatchObject({ sessions: 2, events: 2, totalTokens: 20 })
 
+  expect(store.getSnapshot('orca', '7d')).toMatchObject({
+    summary: { sessions: 2, events: 2, totalTokens: 20 },
+    daily: [{ day: '2026-04-25', totalTokens: 20 }]
+  })
+  expect(
+    store.getSnapshot('all', '7d').recentSessions.find((row) => row.sessionId === 'b')
+  ).toMatchObject({ events: 1, totalTokens: 10 })
+  expect(store.getSnapshot('all', 'all').summary.totalTokens).toBe(50)
+  vi.setSystemTime(new Date('2026-04-26T12:00:00'))
+  expect(model('7d')).toMatchObject({ sessions: 2, events: 3, totalTokens: 30 })
+
+  const inconsistent = structuredClone(state)
+  inconsistent.sessions[0]!.locationModelBreakdown[0]!.worktreeId = null
+  expect(normalizeAntigravityUsageState(inconsistent).sessions).toEqual([])
   state.sessions[0]!.locationModelBreakdown = []
   expect(normalizeAntigravityUsageState(state)).toMatchObject({
     sessions: [],

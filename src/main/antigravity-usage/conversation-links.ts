@@ -1,7 +1,7 @@
 import { basename } from 'node:path'
 import type { CachedConversation, Source } from './conversation-sources'
 import { measureConversation, total } from './conversation-measurements'
-import { supplement, type Measurement } from './response-measurement'
+import { dated, supplement, type Measurement } from './response-measurement'
 
 // Follow the references themselves. A fork need not list every ancestor.
 function orderConversations(sources: Iterable<CachedConversation>) {
@@ -32,10 +32,6 @@ function orderConversations(sources: Iterable<CachedConversation>) {
   return ordered
 }
 
-function dated(call: Pick<Measurement, 'timestamp' | 'trajectoryTimestamp'>) {
-  return !!(call.timestamp || call.trajectoryTimestamp)
-}
-
 export function hasDatedUsage({ calls }: CachedConversation) {
   if (!calls.some(dated)) {
     return false
@@ -52,7 +48,7 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
   const coverage = { logSessions: 0, conflicts: 0, undated: 0 }
   const responses = new Map<string, Measurement>()
   const containers = new Map<Measurement, Measurement>()
-  const owned: { call: Measurement; sessionId: string; cwd: string | null }[] = []
+  const owned = new Map<Measurement, { call: Measurement; sessionId: string; cwd: string | null }>()
   for (const { sessionId, records } of orderConversations(sources)) {
     signal?.throwIfAborted()
     const candidates = records
@@ -87,16 +83,21 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
       if (prior) {
         if (supplement(prior, call)) {
           accepted.set(call, prior)
-        } else {
-          conflict = true
+          continue
         }
-        continue
+        conflict = true
+        if (dated(prior) || !dated(call)) {
+          continue
+        }
+        // An undated conflicting meter cannot count or absorb other responses.
+        owned.delete(prior)
+        containers.delete(prior)
       }
       if (id) {
         responses.set(id, call)
       }
       accepted.set(call, call)
-      owned.push({ call, sessionId, cwd })
+      owned.set(call, { call, sessionId, cwd })
     }
     for (const [part, parent] of result.included) {
       const owner = accepted.get(parent)
@@ -110,7 +111,7 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
   }
 
   const covered = coveredReadings(containers)
-  return { owned: owned.filter(({ call }) => !covered.has(call)), coverage }
+  return { owned: [...owned.values()].filter(({ call }) => !covered.has(call)), coverage }
 }
 
 // Copies may have supplied dates or reasoning since the local containment pass.

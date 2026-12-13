@@ -3,11 +3,10 @@ import type { UsageDailyAggregate, UsageSession } from '../usage/rollups/usage-r
 import type { UsageProviderStoreState } from '../usage/provider-lifecycle/usage-provider-store-contract'
 
 export type AntigravityUsageMetric = {
-  lastActiveDay: string
   reasoningIncomplete?: boolean
 }
 export type AntigravityUsageDailyAggregate = UsageDailyAggregate<AntigravityUsageMetric>
-export type AntigravityUsageSession = UsageSession<AntigravityUsageMetric>
+export type AntigravityUsageSession = UsageSession<AntigravityUsageMetric> & { day: string }
 export type AntigravityUsagePersistedState = Omit<
   UsageProviderStoreState<'processedFiles'>,
   'sessions' | 'dailyAggregates'
