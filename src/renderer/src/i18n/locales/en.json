@@ -3351,8 +3351,19 @@
         },
         "modelsFailed": "Could not load models.",
         "modelErrorDetails": "Details",
-        "retryModels": "Retry"
+        "retryModels": "Retry",
+        "emptyHost": "No enabled agents found. Check Agents on this host.",
+        "startHere": "Select an agent first, then a model. Fast requires a verified model in an existing workspace.",
+        "retryHost": "Refresh agents",
+        "noModelChoice": "This agent uses its own model for workers."
       }
+    },
+    "agentDefaults": {
+      "newChats": "Defaults for new chats on this host. Changes in a chat apply only to that chat.",
+      "speed": "Chat speed",
+      "standard": "Standard (Fast off)",
+      "fallback": "Showing built-in models. Speed options require a host model list.",
+      "reload": "Refresh models"
     }
   },
   "menu": {
