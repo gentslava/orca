@@ -35,6 +35,7 @@ type NavBarProps = {
   center?: ReactNode
   /** At most two NavBarButtons; anything more belongs in the ⋯ menu. */
   trailing?: ReactNode
+  reserveTwoButtonSides?: boolean
   /** A switcher or filter row under the title; it shares the bar's band, so the list slides under both. */
   accessory?: ReactNode
   style?: StyleProp<ViewStyle>
@@ -53,6 +54,7 @@ export function NavBar({
   subtitle,
   center,
   trailing,
+  reserveTwoButtonSides = false,
   accessory,
   style,
   grouped = false,
@@ -64,8 +66,10 @@ export function NavBar({
     <NavBarButtonOnSheetContext value={grouped || onSheet}>
       <View style={[styles.chrome, grouped && styles.chromeGrouped, style]}>
         <View style={styles.bar}>
-          <View style={[styles.side, styles.leading]}>{leading}</View>
-          <View style={styles.center}>
+          <View style={[styles.side, reserveTwoButtonSides && styles.twoButtonSide]}>
+            {leading}
+          </View>
+          <Animated.View style={[styles.center, titleOpacity && { opacity: titleOpacity }]}>
             {center ?? (
               <>
                 {title !== undefined && titleLeading ? (
@@ -97,8 +101,12 @@ export function NavBar({
                 ) : null}
               </>
             )}
+          </Animated.View>
+          <View
+            style={[styles.side, reserveTwoButtonSides && styles.twoButtonSide, styles.trailing]}
+          >
+            {trailing}
           </View>
-          <View style={[styles.side, styles.trailing]}>{trailing}</View>
         </View>
         {accessory !== undefined && accessory !== null ? (
           <View style={styles.accessory}>{accessory}</View>
@@ -253,9 +261,8 @@ const stylesSheet = themedStyleSheet((colors) => ({
     alignItems: 'center',
     gap: spacing.sm
   },
-  // The chevron is narrower than its box, so it moves out as far as its 44 pt target allows; `left` keeps the title centred.
-  leading: {
-    left: spacing.xs - BAR_INSET
+  twoButtonSide: {
+    minWidth: 2 * NAV_BAR_BUTTON_SIZE + spacing.sm
   },
   trailing: {
     justifyContent: 'flex-end'
