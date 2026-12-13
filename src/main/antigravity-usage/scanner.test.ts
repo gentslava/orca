@@ -629,4 +629,25 @@ it('retains covered identities across forks only while the containing reading co
   expect((await scan([], [fork])).sessions).toMatchObject([{ sessionId: 'fork', totalTokens: 60 }])
   const undated = { ...parent, calls: parent.calls.map((call) => ({ ...call, timestamp: null })) }
   expect((await scan([], [undated, fork])).sessions).toMatchObject([{ totalTokens: 60 }])
+  const restored = {
+    ...fork,
+    calls: [
+      { ...parent.calls[0]!, attempts: [] },
+      { ...copy, primary: output('a', 60, 8) }
+    ]
+  }
+  expect((await scan([], [undated, restored])).dailyAggregates).toMatchObject([
+    { totalTokens: 100, reasoningOutputTokens: 8, reasoningIncomplete: true }
+  ])
+
+  const ancestor = {
+    ...parent,
+    id: 'ancestor',
+    path: 'ancestor.db',
+    calls: [{ ...copy, primary: output('p', 10) }]
+  }
+  const rejected = { ...parent, ancestorIds: [ancestor.id] }
+  expect((await scan([], [ancestor, rejected])).dailyAggregates).toMatchObject([
+    { totalTokens: 70 }
+  ])
 })

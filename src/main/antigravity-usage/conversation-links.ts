@@ -1,6 +1,6 @@
 import { basename } from 'node:path'
 import type { CachedConversation, Source } from './conversation-sources'
-import { measureConversation } from './conversation-measurements'
+import { measureConversation, total } from './conversation-measurements'
 import { supplement, type Measurement } from './response-measurement'
 
 // Follow the references themselves. A fork need not list every ancestor.
@@ -41,12 +41,17 @@ export function hasDatedUsage({ calls }: CachedConversation) {
     return false
   }
   // A conflict can discard the only dated reading in a mixed snapshot.
-  return calls.every(dated) || measureConversation(calls).events.some(dated)
+  if (calls.every(dated)) {
+    return true
+  }
+  const { events, included } = measureConversation(calls)
+  return events.some(dated) || Array.from(included.keys()).some(dated)
 }
 
 export function conversationUsage(sources: Iterable<CachedConversation>, signal?: AbortSignal) {
   const coverage = { logSessions: 0, conflicts: 0, undated: 0 }
-  const responses = new Map<string, { reading: Measurement; owner: Measurement }>()
+  const responses = new Map<string, Measurement>()
+  const containers = new Map<Measurement, Measurement>()
   const owned: { call: Measurement; sessionId: string; cwd: string | null }[] = []
   for (const { sessionId, records } of orderConversations(sources)) {
     signal?.throwIfAborted()
@@ -74,41 +79,29 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
       result.conflict ||
       (source.database &&
         candidates.some((r) => r !== source && r.database && !sameSnapshot(source, r)))
+    // Only a response first seen here can be absorbed by this conversation's own summary.
     const accepted = new Map<Measurement, Measurement>()
-    function claim(reading: Measurement, owner: Measurement) {
-      const id = reading.responseId
+    for (const call of [...result.events, ...result.included.keys()]) {
+      const id = call.responseId
       const prior = id && responses.get(id)
       if (prior) {
-        const lowerBound = reading.reasoningOutputTokens ?? reading.knownReasoning
-        if (
-          (prior.owner.reasoningOutputTokens !== null &&
-            lowerBound > prior.owner.reasoningOutputTokens) ||
-          !supplement(prior.reading, reading)
-        ) {
+        if (supplement(prior, call)) {
+          accepted.set(call, prior)
+        } else {
           conflict = true
-          return
         }
-        prior.owner.knownReasoning = Math.max(prior.owner.knownReasoning, lowerBound)
-        accepted.set(reading, prior.owner)
-        return
+        continue
       }
       if (id) {
-        responses.set(id, { reading, owner })
+        responses.set(id, call)
       }
-      accepted.set(reading, owner)
-      if (reading === owner) {
-        owned.push({ call: reading, sessionId, cwd })
-      }
+      accepted.set(call, call)
+      owned.push({ call, sessionId, cwd })
     }
-
-    for (const call of result.events) {
-      claim(call, call)
-    }
-    // Containment was built smallest first. Only a credited outer reading can cover a fork.
-    for (const [part, container] of Array.from(result.included).toReversed()) {
-      const owner = accepted.get(container)
-      if (owner && dated(owner)) {
-        claim(part, owner)
+    for (const [part, parent] of result.included) {
+      const owner = accepted.get(parent)
+      if (owner && accepted.get(part) === part) {
+        containers.set(part, owner)
       }
     }
     if (conflict) {
@@ -116,7 +109,29 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
     }
   }
 
-  return { owned, coverage }
+  const covered = coveredReadings(containers)
+  return { owned: owned.filter(({ call }) => !covered.has(call)), coverage }
+}
+
+// Copies may have supplied dates or reasoning since the local containment pass.
+function coveredReadings(containers: Map<Measurement, Measurement>) {
+  const links = [...containers].sort(([, a], [, b]) => total(a) - total(b))
+  const accepted: [Measurement, Measurement][] = []
+  for (const [part, parent] of links) {
+    const known = part.reasoningOutputTokens ?? part.knownReasoning
+    if (parent.reasoningOutputTokens !== null && known > parent.reasoningOutputTokens) {
+      continue
+    }
+    parent.knownReasoning = Math.max(parent.knownReasoning, known)
+    accepted.push([part, parent])
+  }
+  const covered = new Set<Measurement>()
+  for (const [part, parent] of accepted.toReversed()) {
+    if (dated(parent) || covered.has(parent)) {
+      covered.add(part)
+    }
+  }
+  return covered
 }
 
 export function sourcePriority(a: Source, b: Source) {

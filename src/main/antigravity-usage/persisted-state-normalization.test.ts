@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, it, onTestFinished } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import { formatLocalDay } from '../usage/reporting/range-query/usage-calendar-range'
 import { createTestUsageStoreHost } from '../usage/usage-store-host-test-fixture'
 import { aggregation } from './aggregation'
@@ -14,8 +14,13 @@ import { AntigravityUsageStore } from './store'
 it('restores dated model membership and rejects a report missing its session breakdown', async () => {
   const userDataPath = mkdtempSync(join(tmpdir(), 'orca-usage-'))
   onTestFinished(() => rmSync(userDataPath, { recursive: true, force: true }))
+  const today = new Date('2026-04-25T12:00:00')
+  vi.useFakeTimers({ toFake: ['Date'], now: today })
+  onTestFinished(() => {
+    vi.useRealTimers()
+  })
   const event = (sessionId: string, model: string, daysAgo: number) => {
-    const date = new Date()
+    const date = new Date(today)
     date.setDate(date.getDate() - daysAgo)
     return {
       sessionId,
@@ -38,7 +43,7 @@ it('restores dated model membership and rejects a report missing its session bre
     ...aggregation.aggregate([event('a', 'Y', 0), event('a', 'X', 20), event('b', 'X', 0)])
   }
   state.scanState.enabled = true
-  state.scanState.lastScanCompletedAt = Date.now()
+  state.scanState.lastScanCompletedAt = today.getTime()
   writeFileSync(join(userDataPath, 'orca-antigravity-usage.json'), JSON.stringify(state))
   const store = new AntigravityUsageStore(createTestUsageStoreHost({ userDataPath }))
   await store.whenLoaded()

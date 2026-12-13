@@ -150,7 +150,7 @@ function linkSteps(items: Observation[]) {
   return { steps, rejected }
 }
 
-function total(value: UsageReading) {
+export function total(value: UsageReading) {
   return value.inputTokens + value.outputTokens
 }
 
@@ -194,13 +194,6 @@ function includedReadings(
           continue
         }
         if (stepOwners.has(part) && (stepOwners.has(owner) || !linked.has(part.responseId))) {
-          continue
-        }
-        if (
-          !owner.timestamp &&
-          !owner.trajectoryTimestamp &&
-          (part.timestamp || part.trajectoryTimestamp)
-        ) {
           continue
         }
         if (!included.has(part)) {
