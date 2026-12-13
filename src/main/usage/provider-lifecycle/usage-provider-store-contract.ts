@@ -45,9 +45,13 @@ export type UsageProviderStoreLifecycleConfig<
     provider: AgentTokenProvider
     selectDays: (state: State) => AgentTokenDay[]
   }
+  forceRereadsSources?: boolean
+  publishesScanPreview?: boolean
   scan: (
     worktrees: UsageScanWorktreeRef[],
-    sourceCache: UsageSourceCacheRef
+    sourceCache: UsageSourceCacheRef,
+    signal: AbortSignal,
+    force: boolean
   ) => Promise<Pick<State, 'sessions' | 'dailyAggregates'>>
   splitCacheFile: (request: UsageCacheSplitRequest) => Promise<UsageCacheSplitResult>
 }

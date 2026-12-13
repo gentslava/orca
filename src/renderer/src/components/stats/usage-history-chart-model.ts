@@ -8,6 +8,7 @@ export const USAGE_PROVIDER_COLORS: Record<UsageHistoryProvider, { color: string
   claude: { color: 'var(--chart-provider-claude)' },
   codex: { color: 'var(--chart-2)' },
   opencode: { color: 'var(--chart-provider-opencode)' },
+  antigravity: { color: 'var(--chart-4)' },
   muse: { color: 'var(--chart-provider-muse)' }
 }
 
