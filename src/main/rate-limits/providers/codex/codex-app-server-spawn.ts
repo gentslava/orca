@@ -41,7 +41,11 @@ import { codexUnavailable } from './codex-rate-limit-unavailable'
 import { supplementCodexRateLimitResetCredits } from './codex-reset-credit-client'
 import { sendGuardedCodexGet } from './codex-usage-retry-guard'
 
-export function requestCodexBackend(url: string, init: RequestInit, beforeDispatch?: () => void): Promise<Response> {
+export function requestCodexBackend(
+  url: string,
+  init: RequestInit,
+  beforeDispatch?: () => void
+): Promise<Response> {
   // Keep account authentication explicit; the desktop session may hold unrelated cookies.
   return getMainHttpClient().fetch(url, { ...init, credentials: 'omit' }, beforeDispatch)
 }

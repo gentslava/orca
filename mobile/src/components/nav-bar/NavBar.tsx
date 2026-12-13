@@ -66,10 +66,12 @@ export function NavBar({
     <NavBarButtonOnSheetContext value={grouped || onSheet}>
       <View style={[styles.chrome, grouped && styles.chromeGrouped, style]}>
         <View style={styles.bar}>
-          <View style={[styles.side, reserveTwoButtonSides && styles.twoButtonSide]}>
+          <View
+            style={[styles.side, styles.leading, reserveTwoButtonSides && styles.twoButtonSide]}
+          >
             {leading}
           </View>
-          <Animated.View style={[styles.center, titleOpacity && { opacity: titleOpacity }]}>
+          <View style={styles.center}>
             {center ?? (
               <>
                 {title !== undefined && titleLeading ? (
@@ -101,7 +103,7 @@ export function NavBar({
                 ) : null}
               </>
             )}
-          </Animated.View>
+          </View>
           <View
             style={[styles.side, reserveTwoButtonSides && styles.twoButtonSide, styles.trailing]}
           >
@@ -260,6 +262,10 @@ const stylesSheet = themedStyleSheet((colors) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm
+  },
+  // The chevron is narrower than its box, so it moves out as far as its 44 pt target allows; `left` keeps the title centred.
+  leading: {
+    left: spacing.xs - BAR_INSET
   },
   twoButtonSide: {
     minWidth: 2 * NAV_BAR_BUTTON_SIZE + spacing.sm
