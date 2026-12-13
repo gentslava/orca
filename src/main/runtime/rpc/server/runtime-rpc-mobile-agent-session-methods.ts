@@ -39,6 +39,7 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   'agentSession.accountUsage',
   'agentSession.history',
   'agentSession.continuationContext',
+  'agentSession.subagentAssignment',
   'agentSession.currentRequests',
   'agentSession.subscribe',
   'agentSession.unsubscribe',
