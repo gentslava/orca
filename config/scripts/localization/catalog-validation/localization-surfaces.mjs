@@ -18,6 +18,15 @@ const REPORTED_SKILL_COPY = path.join(
   'native-chat-reported-skill.ts'
 )
 
+const APPROVAL_AUTO_REVIEW_COPY = path.join(
+  'src',
+  'shared',
+  'agent-session',
+  'requests',
+  'prompts',
+  'approval-auto-review.ts'
+)
+
 // Desktop and mobile ship separate catalogs under one contract: same call shape, key rules and gates.
 export const LOCALIZATION_SURFACES = {
   desktop: {
@@ -62,7 +71,8 @@ export const LOCALIZATION_SURFACES = {
         'native-chat-bot-update-line.ts'
       ),
       USAGE_STATUS_COPY_ROOT,
-      QUEUE_BATCH_COPY
+      QUEUE_BATCH_COPY,
+      APPROVAL_AUTO_REVIEW_COPY
     ],
     runtimeRequiredPath: path.join('src', 'renderer', 'src', 'i18n', 'en-runtime-required.json'),
     // Keys built at runtime whose every call passes the source's own English (pinned equal to
@@ -124,7 +134,8 @@ export const LOCALIZATION_SURFACES = {
         'native-chat-bot-update-line.ts'
       ),
       USAGE_STATUS_COPY_ROOT,
-      QUEUE_BATCH_COPY
+      QUEUE_BATCH_COPY,
+      APPROVAL_AUTO_REVIEW_COPY
     ],
     runtimeRequiredPath: path.join('mobile', 'src', 'i18n', 'en-runtime-required.json'),
     // Keys built at runtime whose every call passes the source's own English, which
