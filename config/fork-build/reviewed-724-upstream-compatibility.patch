@@ -7083,6 +7083,47 @@ index c90a2d5b506..6fe92f00d5e 100644
  }
  
  let installed: ClaudeProfileRouter | undefined
+diff --git a/src/main/claude-accounts/profiles/setup/claude-profile-setup-worker-entry.ts b/src/main/claude-accounts/profiles/setup/claude-profile-setup-worker-entry.ts
+index 011d4695c49..3b50fd898cd 100644
+--- a/src/main/claude-accounts/profiles/setup/claude-profile-setup-worker-entry.ts
++++ b/src/main/claude-accounts/profiles/setup/claude-profile-setup-worker-entry.ts
+@@ -1,5 +1,4 @@
+ import { parentPort, workerData } from 'node:worker_threads'
+-import { ClaudeHookService } from '../../../claude/hook-service'
+ import { provisionClaudeAccountProfile } from './claude-profile-setup'
+ import type { ClaudeProfileSetupJob } from './claude-profile-setup-worker'
+ import { installWorkerSendLedger } from '../../../worker-threads/worker-send-ledger'
+@@ -13,16 +12,21 @@ const port = parentPort
+ // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: runClaudeProfileSetupInWorker is the only spawner and passes a ClaudeProfileSetupJob.
+ const job = workerData as ClaudeProfileSetupJob
+ 
+-void provisionClaudeAccountProfile({
+-  dataRoot: job.dataRoot,
+-  profile: job.profile,
+-  userHome: job.userHome,
+-  userConfigDir: job.userConfigDir,
+-  installHooks: job.hooks
+-    ? ({ configDir }) =>
+-        new ClaudeHookService().install({ configDir, claudeVersion: job.claudeVersion })
++async function setupProfile() {
++  const service = job.hooks
++    ? new (await import('../../../claude/hook-service')).ClaudeHookService()
+     : null
+-})
++  return provisionClaudeAccountProfile({
++    dataRoot: job.dataRoot,
++    profile: job.profile,
++    userHome: job.userHome,
++    userConfigDir: job.userConfigDir,
++    installHooks: service
++      ? ({ configDir }) => service.install({ configDir, claudeVersion: job.claudeVersion })
++      : null
++  })
++}
++void setupProfile()
+   .then(
+     (report) => port.postMessage({ ok: true, report }),
+     (error: unknown) => port.postMessage({ ok: false, error: String(error) })
 diff --git a/src/main/claude-usage/claude-usage-file-plan.ts b/src/main/claude-usage/claude-usage-file-plan.ts
 new file mode 100644
 index 00000000000..44e42ec6e7b
@@ -15793,50 +15834,6 @@ index 324166750ea..c0e0e6be200 100644
 +export function bindHostUsageHistory(history: UsageProviderFacade): void {
 +  history.setInvoker((method, params) => invokeHostUsageAnalytics({ method, params }))
 +}
-diff --git a/src/main/usage/provider-lifecycle/usage-provider-store-lifecycle.ts b/src/main/usage/provider-lifecycle/usage-provider-store-lifecycle.ts
-index 7e61e69478c..efc246dc37a 100644
---- a/src/main/usage/provider-lifecycle/usage-provider-store-lifecycle.ts
-+++ b/src/main/usage/provider-lifecycle/usage-provider-store-lifecycle.ts
-@@ -165,8 +165,7 @@ export abstract class UsageProviderStoreLifecycle<
-         return
-       }
-       if ((await stat(cacheFile)).size > MAIN_THREAD_PARSE_MAX_BYTES) {
--        await this.loadOnWorker(cacheFile)
--        return
-+        return await this.loadOnWorker(cacheFile)
-       }
-       const text = await readFile(cacheFile, 'utf-8')
-       const parsed: State = JSON.parse(text)
-@@ -174,8 +173,7 @@ export abstract class UsageProviderStoreLifecycle<
-         Array.isArray(parsed[this.config.sourceKey]) &&
-         parsed[this.config.sourceKey].length > 0
-       ) {
--        await this.loadOnWorker(cacheFile)
--        return
-+        return await this.loadOnWorker(cacheFile)
-       }
-       await this.applyReport(text, parsed)
-     } catch (error) {
-@@ -255,6 +253,7 @@ export abstract class UsageProviderStoreLifecycle<
-     signal: AbortSignal,
-     force: boolean
-   ): Promise<void> {
-+    const tracking = this.tracking
-     this.state.scanState.lastScanStartedAt = Date.now()
-     this.state.scanState.lastScanError = null
- 
-@@ -278,7 +277,10 @@ export abstract class UsageProviderStoreLifecycle<
-           signal,
-           force
-         )
--        signal.throwIfAborted()
-+        // A completed scan can still be flushed at shutdown, unless tracking was disabled.
-+        if (!this.stopping || tracking !== this.tracking) {
-+          signal.throwIfAborted()
-+        }
-         this.state.sessions = result.sessions
-         this.state.dailyAggregates = result.dailyAggregates
-         this.state.worktreeFingerprint = worktreeFingerprint
 diff --git a/src/main/usage/usage-background-refresh.test.ts b/src/main/usage/usage-background-refresh.test.ts
 new file mode 100644
 index 00000000000..254bdc09aa7
