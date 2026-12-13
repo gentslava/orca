@@ -417,6 +417,10 @@
     {
       "number": 66982,
       "reason": "Give coordinators a chance to decide actionable worker approvals before alerting the user."
+    },
+    {
+      "number": 64454,
+      "reason": "Include Antigravity Gemini history and model-specific API cost estimates."
     }
   ],
   "exclude": {
@@ -878,6 +882,11 @@
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec06-cleanup-pr-55139",
       "integrationBase": "d22d5543d7b130186dcd516b3232c88d330f3994"
+    },
+    "64454": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec13-reviewed-pr-64454",
+      "integrationBase": "4bb50bcd1fe7b31078d621324aa4899ae7363da4"
     }
   },
   "forkFeatures": {
