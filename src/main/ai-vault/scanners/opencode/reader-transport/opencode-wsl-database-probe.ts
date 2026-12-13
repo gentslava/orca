@@ -46,7 +46,7 @@ export function openCodeWslDatabaseProbe(
   return {
     script: [
       'for home in "$@"; do',
-      '  case "$home" in */.gemini) ;; *) continue ;; esac',
+      '  [ -d "$home" ] || continue',
       `  for root in ${USAGE_ROOTS.map((name) => `"$home"/${name}`).join(' ')}; do`,
       '    [ -d "$root" ] && [ ! -L "$root" ] || continue',
       '    case "$root" in "$home"/sessions/*) [ ! -L "$home"/sessions ] || continue ;; esac',

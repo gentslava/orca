@@ -14,7 +14,7 @@ export type UsageTelemetryHost = {
 
 export type AntigravityWslSources = {
   confirmed: boolean
-  homes: string[]
+  geminiHomes: string[]
   readers: OpenCodeWslRuntime[]
 }
 

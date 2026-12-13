@@ -1,8 +1,8 @@
-import { transferableAbortSignal } from 'node:util'
 import { LazyWorkerThreadHost } from '../worker-threads/lazy-worker-thread-host'
 import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'
 import {
   isUsageScanWorkerProgress,
+  type UsageScanWorkerCommand,
   type UsageScanWorkerMessage,
   type UsageScanWorkerRequest,
   type UsageScanWorkerRequestBody,
@@ -69,13 +69,26 @@ export class UsageScanRequestScheduler {
       if (body.operation === 'scan' && body.providerId === 'antigravity') {
         const { signal } = body
         signal.throwIfAborted()
-        const cancelQueued = () => {
+        const cancel = () => {
+          const id = call.request.id
+          if (this.active.has(id)) {
+            // Hold the provider slot until the worker drains its cache writes.
+            try {
+              this.host.current?.postMessage({
+                operation: 'cancel',
+                id
+              } satisfies UsageScanWorkerCommand)
+            } catch {
+              // An exiting worker settles active requests through the existing fault path.
+            }
+            return
+          }
           this.pending = this.pending.filter((item) => item !== call)
           this.settle(call, () => reject(signal.reason))
           this.pump()
         }
-        signal.addEventListener('abort', cancelQueued, { once: true })
-        call.removeAbortListener = () => signal.removeEventListener('abort', cancelQueued)
+        signal.addEventListener('abort', cancel, { once: true })
+        call.removeAbortListener = () => signal.removeEventListener('abort', cancel)
       }
       this.pending.push(call)
       this.pump()
@@ -126,10 +139,9 @@ export class UsageScanRequestScheduler {
       this.armDeadline(call)
       try {
         const { request } = call
-        call.removeAbortListener?.()
-        // Active scans keep their provider slot until outstanding cache writes drain.
-        if (request.operation === 'scan' && request.providerId === 'antigravity') {
-          worker.postMessage(request, [transferableAbortSignal(request.signal)])
+        if ('signal' in request) {
+          const { signal: _signal, ...command } = request
+          worker.postMessage(command)
         } else {
           worker.postMessage(request)
         }
@@ -195,7 +207,13 @@ export class UsageScanRequestScheduler {
       return
     }
     this.consecutiveDeaths = 0
-    this.settle(call, () => call.resolve(response))
+    this.settle(call, () => {
+      if ('signal' in call.request && call.request.signal.aborted) {
+        call.reject(call.request.signal.reason)
+      } else {
+        call.resolve(response)
+      }
+    })
     this.pump()
   }
 

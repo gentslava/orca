@@ -7,6 +7,8 @@ import { sharedPromiseSettlementWaiters } from '../../../../../shared/concurrenc
 import type { ServerTarget } from '../../../../../shared/node-runtime/node-runtime-pin'
 import { OPENCODE_SQLITE_READER_FILENAME } from '../../../../../shared/remote-runtime/orcad-distribution/remote-bundle-artifacts'
 import { parseWslUncPath, toWindowsWslUncPath } from '../../../../../shared/file-access/wsl-paths'
+import { isBunCompiledExecutable } from '../../../../../shared/runtime/bun-compiled-executable'
+import { FOREIGN_SQLITE_READER_ENTRY_FILENAME } from '../../../../foreign-sqlite-readers/foreign-sqlite-reader-entry-path'
 import { NODE_SQLITE_READER_API_SOURCE } from '../../../../sqlite/node-sqlite-reader-api'
 import { relayBundleCandidates } from '../../../../wsl/execution/relay-bundle-paths'
 import { materializeNodeRuntimeArchive } from '../../../../node-runtime/pinned-runtime-materializer'
@@ -208,8 +210,14 @@ async function prepare(
   }
   const app = getAppEnvironment()
   let reader: string | undefined
-  for (const directory of relayBundleCandidates('wsl', app.getAppPath())) {
-    const candidate = join(directory, OPENCODE_SQLITE_READER_FILENAME)
+  const appPath = app.getAppPath()
+  const candidates =
+    process.env.ORCA_ORCAD_SLOT_BUNDLE === '1' || isBunCompiledExecutable()
+      ? [join(appPath, FOREIGN_SQLITE_READER_ENTRY_FILENAME)]
+      : relayBundleCandidates('wsl', appPath).map((directory) =>
+          join(directory, OPENCODE_SQLITE_READER_FILENAME)
+        )
+  for (const candidate of candidates) {
     if (
       await access(candidate).then(
         () => true,

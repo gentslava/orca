@@ -30,7 +30,7 @@ import {
 } from './conversation-sources'
 import { readConversationDatabase } from './conversation-database'
 import { validCall, type ConversationReadings } from './measured-calls'
-import { conversationUsage, sourcePriority } from './conversation-links'
+import { conversationUsage, sourcePriority, hasDatedUsage } from './conversation-links'
 import { readTranscript } from './transcript'
 
 export type { CachedConversation } from './conversation-sources'
@@ -84,7 +84,7 @@ async function readSource(
   } else if (source.database) {
     readings = readConversationDatabase(source.path)
   } else {
-    readings = { ...(await readTranscript(source)), ancestorIds: [] }
+    readings = { ...(await readTranscript(source, signal)), ancestorIds: [] }
   }
   signal?.throwIfAborted()
   await budget.consume(stamp.size + stamp.walSize)
@@ -226,6 +226,10 @@ export async function scanAntigravityUsage(
       groups.set(entry.id, group)
     }
   }
+  // Only still-discovered or offline sources can survive an interrupted scan.
+  const pending = new Set(
+    Array.from(groups.values()).flatMap((sources) => sources.map((source) => source.path))
+  )
   const current = new Map<string, CachedConversation>()
   const resolver = await createUsageWorktreeResolver(worktrees)
   const options = { budget: new UsageScanReadBudget(), force, signal }
@@ -258,14 +262,18 @@ export async function scanAntigravityUsage(
         record = { ...record, cwd: workspaces.get(source.root) ?? null }
       }
       current.set(record.path, record)
-      if (record.database && record.calls.length) {
+      if (record.database && hasDatedUsage(record)) {
         hasDatabase = true
       }
+    }
+    for (const source of sources) {
+      pending.delete(source.path)
     }
     progress(1)
     if (due()) {
       signal?.throwIfAborted()
-      await checkpoint([...new Map([...cached, ...current]).values()])
+      const unread = [...pending].flatMap((path) => cached.get(path) ?? [])
+      await checkpoint([...current.values(), ...unread])
     }
   }
 

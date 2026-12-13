@@ -18,6 +18,7 @@ import type { CodexUsagePersistedFile } from '../../codex-usage/types'
 import type { OpenCodeUsagePersistedDatabase } from '../../opencode-usage/types'
 import type { MuseUsagePersistedFile } from '../../muse-usage/types'
 import type {
+  UsageScanWorkerCommand,
   UsageScanWorkerProgress,
   UsageScanWorkerRequest,
   UsageScanWorkerResponse,
@@ -143,7 +144,7 @@ async function runScan(
       // Raw meter readings are attributed against the current worktrees on every scan.
       const sourceCache = { ...request.sourceCache, worktreeFingerprint: null }
       const result = await scanAntigravityUsage(
-        await conversationRoots(request.userData, request.wsl.homes),
+        await conversationRoots(request.userData, request.wsl.geminiHomes),
         request.worktrees,
         await readUsageSourceCache<CachedConversation>(sourceCache),
         onFilesScanned,
@@ -223,8 +224,22 @@ async function handleRequest(request: UsageScanWorkerRequest): Promise<UsageScan
   }
 }
 
-port.on('message', (request: UsageScanWorkerRequest) => {
+const controllers = new Map<number, AbortController>()
+port.on('message', (command: UsageScanWorkerCommand) => {
+  if (command.operation === 'cancel') {
+    controllers.get(command.id)?.abort()
+    return
+  }
+  let request: UsageScanWorkerRequest
+  if (command.operation === 'scan' && command.providerId === 'antigravity') {
+    const controller = new AbortController()
+    controllers.set(command.id, controller)
+    request = { ...command, signal: controller.signal }
+  } else {
+    request = command
+  }
   void handleRequest(request).then((response) => {
+    controllers.delete(request.id)
     try {
       port.postMessage(response)
     } catch {

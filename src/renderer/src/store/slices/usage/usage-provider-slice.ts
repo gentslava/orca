@@ -111,7 +111,7 @@ export function createUsageProviderSlice<
       // Publish the operation before the first port handshake can notify mounted readers.
       current.promise = Promise.resolve()
         .then(async () => {
-          let next: Intent | null = intent
+          let next: Intent | null = pending !== null && pending > intent ? pending : intent
           while (next !== null && operation === current && view === shownView()) {
             current.intent = next
             current.phase = 'reading'
@@ -138,7 +138,7 @@ export function createUsageProviderSlice<
                 }
                 if (next > 0) {
                   current.phase = 'refreshing'
-                  const olderFailure = read().failure
+                  const retryingRefresh = read().failure?.refresh
                   const refreshed = await api.refresh({ force: next === 2 })
                   if (ended(current)) {
                     throw new Error('Usage disconnected.')
@@ -149,6 +149,7 @@ export function createUsageProviderSlice<
                     throw new Error('Usage disconnected.')
                   }
                   if (
+                    retryingRefresh &&
                     completed?.enabled &&
                     !completed.isScanning &&
                     !completed.lastScanError &&
@@ -157,7 +158,6 @@ export function createUsageProviderSlice<
                       !refreshed.isScanning &&
                       !refreshed.lastScanError) ||
                       ((next === 1 || refreshed?.isScanning) &&
-                        olderFailure === read().failure &&
                         baseline &&
                         completed.lastScanCompletedAt !== null &&
                         (baseline.lastScanCompletedAt === null ||

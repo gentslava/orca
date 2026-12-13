@@ -104,17 +104,16 @@ export abstract class UsageProviderStoreLifecycle<
     }
     const signal = AbortSignal.any([this.tracking.signal, this.host.signal])
     const catalog = await this.host.readCatalog()
-    // Drain cancelled work, or one cached scan before callers join a forced reread.
-    const previous = this.activeScan
     const bypass = force && this.config.forceRereadsSources
-    if (previous && (previous.signal.aborted || (bypass && !previous.force))) {
-      await previous.promise
+    // Another waiter can start a new scan as soon as the previous one drains.
+    while (!signal.aborted && this.activeScan) {
+      const active = this.activeScan
+      await active.promise
+      if (!active.signal.aborted && (!bypass || active.force)) {
+        return this.getScanState()
+      }
     }
     if (signal.aborted) {
-      return this.getScanState()
-    }
-    if (this.activeScan) {
-      await this.activeScan.promise
       return this.getScanState()
     }
     const currentWorktreeFingerprint = getUsageWorktreeFingerprint(new Map(catalog.worktreesByRepo))

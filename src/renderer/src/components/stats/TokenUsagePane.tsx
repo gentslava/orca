@@ -101,8 +101,8 @@ export function TokenUsagePane({
 
   const handleRefresh = (): void => {
     if (provider === 'Antigravity' && supportUnknown) {
-      appStoreActions.renewStatsHostView((supportsAntigravity) => {
-        if (supportsAntigravity) {
+      appStoreActions.renewStatsHostView((supportsAntigravity, support) => {
+        if (supportsAntigravity || support === 'unknown') {
           void refreshUsage()
         }
       })

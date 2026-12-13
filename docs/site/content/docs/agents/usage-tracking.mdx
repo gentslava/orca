@@ -73,9 +73,9 @@ In **Settings → Stats & Usage**, turn on **Antigravity** to see daily token co
 
 Orca reads the selected host's local conversation databases. A response copied into a fork counts once when it has a stable response ID. Orca keeps independently measured retries and flags ambiguous records. Reasoning tokens are part of output. If some responses omit their reasoning count, Orca indicates how much is known.
 
-When a conversation has no usable database history, Orca can use a single transcript instead. These estimates can include copied history or omit retries. Orca reports fallback sessions, conflicts and records excluded for missing dates. It doesn't combine transcript totals with database totals for the same conversation. Antigravity contributes tokens to the overview without a cost estimate.
+When no database reading in a conversation has a usable date, Orca can use a single transcript instead. These estimates can include copied history or omit retries. Orca reports fallback sessions, conflicts and records excluded for missing dates. It doesn't combine transcript totals with database totals for the same conversation. Antigravity contributes tokens to the overview without a cost estimate.
 
-On Windows, local totals can appear while Orca prepares to read history from running WSL distributions. The view updates when the reader is ready. If a source is temporarily unavailable, its last readable counts can remain visible. Use **Refresh** after reconnecting.
+On Windows, the desktop app and standalone Orca hosts can also read history from running WSL distributions, including a configured `GEMINI_HOME` on a running distribution. Local totals can appear while Orca prepares the WSL reader. The view updates when the reader is ready. If a source is temporarily unavailable, its last readable counts can remain visible. Use **Refresh** after reconnecting.
 
 ## Estimated cost (Stats)
 

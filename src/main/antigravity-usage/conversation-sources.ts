@@ -60,15 +60,13 @@ export type ConversationRoots = {
 
 export async function conversationRoots(
   userData: string,
-  wslHomes: string[]
+  wslGeminiHomes: string[]
 ): Promise<ConversationRoots> {
-  const homes = [
-    ...new Set([
-      ...(process.env.GEMINI_HOME ? [process.env.GEMINI_HOME] : []),
-      join(homedir(), '.gemini')
-    ]),
-    ...wslHomes.map((home) => join(home, '.gemini'))
-  ]
+  // WSL paths are authorized before the worker starts, including custom GEMINI_HOME.
+  const local = [process.env.GEMINI_HOME, join(homedir(), '.gemini')].filter(
+    (home): home is string => !!home && !openCodeWslPath(home)
+  )
+  const homes = [...new Set([...local, ...wslGeminiHomes])]
   const managed = [join(userData, 'antigravity-agy-chat'), join(userData, 'antigravity-chat')]
   const roots: string[] = []
   const listedSlotParents = new Set<string>()

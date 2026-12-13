@@ -1,6 +1,6 @@
 import type { AntigravityUsagePersistedState } from './types'
 
-const SCHEMA_VERSION = 11
+const SCHEMA_VERSION = 12
 
 export function getDefaultAntigravityUsageState(): AntigravityUsagePersistedState {
   return {
@@ -24,6 +24,14 @@ function count(value: number) {
 
 function nullableText(value: string | null) {
   return value === null || typeof value === 'string'
+}
+
+function validDay(value: string) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false
+  }
+  const date = new Date(value)
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
 function validTotals(
@@ -87,8 +95,7 @@ function validReport({
     ) &&
     dailyAggregates.every(
       (row) =>
-        typeof row?.day === 'string' &&
-        Number.isFinite(Date.parse(row.day)) &&
+        validDay(row?.day) &&
         typeof row.projectLabel === 'string' &&
         typeof row.projectKey === 'string' &&
         nullableText(row.model) &&

@@ -415,7 +415,7 @@ it('does not assign undated measurements to the date the database was copied', a
   const root = fixture()
   const dir = join(root, 'conversations')
   mkdirSync(dir)
-  const db = new Database(join(dir, 'undated.db'))
+  const db = new Database(join(dir, 'session.db'))
   try {
     db.exec("CREATE TABLE steps(metadata BLOB); INSERT INTO steps VALUES (X'4a021028')")
   } finally {
@@ -424,6 +424,18 @@ it('does not assign undated measurements to the date the database was copied', a
   const result = await scan([root])
   expect(result.sessions).toEqual([])
   expect(result.coverage.undated).toBe(1)
+  log(root, 'transcript.jsonl', [[1, 11]])
+  const fallback = await scan([root], result.sources)
+  expect(fallback.sessions).toMatchObject([{ totalTokens: 11 }])
+  expect(fallback.coverage.logSessions).toBe(1)
+
+  const database = fallback.sources.find((source) => source.database)!
+  database.calls = [
+    { ...base, kind: 'step', timestamp: null, primary: output('p', 40), attempts: [] },
+    { ...base, kind: 'generation', stepIndices: [1], primary: output(undefined, 9), attempts: [] }
+  ]
+  const restored = await scan([], fallback.sources)
+  expect(restored.sessions).toMatchObject([{ totalTokens: 11 }])
 })
 
 function output(
@@ -518,15 +530,81 @@ it('keeps distinct identified retries when both copies include an anonymous retr
     ...base,
     kind: 'step',
     primary,
-    attempts: [primary, output('a', 20), anonymous]
+    attempts: [primary, output('a', 20), anonymous, output(undefined, 8)]
   }
   const generation: MeasuredCall = {
     ...base,
     kind: 'generation',
     primary,
     stepIndices: [1],
-    attempts: [primary, output('b', 20), anonymous]
+    attempts: [output(undefined, 8, 3), primary, output('b', 20), anonymous]
   }
   const result = await replay([step, generation])
-  expect(result.sessions).toMatchObject([{ totalTokens: 145, eventCount: 4 }])
+  expect(result.sessions).toMatchObject([{ totalTokens: 153, eventCount: 5 }])
+  expect(result.dailyAggregates).toMatchObject([{ reasoningOutputTokens: 3 }])
+})
+
+it('matches the primary by response ID before considering a same-size anonymous attempt', async () => {
+  const p = output('p', 100)
+  const anonymous = output(undefined, 100)
+  for (const attempts of [
+    [p, anonymous],
+    [anonymous, p]
+  ]) {
+    const result = await replay([{ ...base, kind: 'generation', primary: p, attempts }])
+    expect(result.sessions).toMatchObject([{ totalTokens: 200, eventCount: 2 }])
+  }
+})
+
+it('rejects a conflicting primary without hiding independently identified generations or retries', async () => {
+  const x: MeasuredCall = { ...base, kind: 'step', primary: output('x', 20), attempts: [] }
+  const y: MeasuredCall = { ...x, index: 2, primary: output('y', 20) }
+  const a = output('a', 60)
+  const rollup: MeasuredCall = {
+    ...base,
+    kind: 'generation',
+    stepIndices: [1, 2],
+    primary: output(undefined, 100),
+    attempts: [a, output('b', 40)]
+  }
+  const independent: MeasuredCall = {
+    ...base,
+    kind: 'generation',
+    index: 2,
+    primary: a,
+    attempts: []
+  }
+  const result = await replay([x, y, rollup, independent])
+  expect(result.sessions).toMatchObject([{ totalTokens: 100, eventCount: 3 }])
+  expect(result.coverage.conflicts).toBe(1)
+  const mirror = output(undefined, 90)
+  const retry = await replay([
+    x,
+    { ...rollup, stepIndices: [1], primary: mirror, attempts: [mirror, output('r', 17)] }
+  ])
+  expect(retry.sessions).toMatchObject([{ totalTokens: 37, eventCount: 2 }])
+  expect(retry.coverage.conflicts).toBe(1)
+})
+
+it('carries a reasoning lower bound only through contained readings, regardless of record order', async () => {
+  const p = output('p', 10)
+  const a = output('a', 6)
+  const c = output('c', 3)
+  const rows: MeasuredCall[] = [
+    { ...base, kind: 'generation', primary: p, attempts: [a, output('b', 4)] },
+    { ...base, kind: 'generation', primary: a, attempts: [c, output('d', 3)] },
+    { ...base, kind: 'generation', primary: output('c', 3, 2), attempts: [] }
+  ]
+  for (const order of [rows, rows.toReversed()]) {
+    const result = await replay(order.map((row, index) => ({ ...row, index })))
+    expect(result.dailyAggregates).toMatchObject([
+      { totalTokens: 10, reasoningOutputTokens: 2, reasoningIncomplete: true }
+    ])
+  }
+  const unrelated = await replay([
+    { ...rows[0]!, attempts: [output('a', 100, 9), output('b', 70, 8)] }
+  ])
+  expect(unrelated.dailyAggregates).toMatchObject([
+    { totalTokens: 10, reasoningOutputTokens: 0, reasoningIncomplete: true }
+  ])
 })

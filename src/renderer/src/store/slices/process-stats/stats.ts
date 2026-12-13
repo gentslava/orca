@@ -14,7 +14,7 @@ import { clearUsageProviderData } from '../usage/usage-provider-slices'
 /** Whether the shown host computes usage: `unknown` when it could not be asked, so its reads report the failure. */
 export type StatsHostUsageSupport = 'checking' | 'supported' | 'unsupported' | 'unknown'
 
-type RefreshUsage = (supportsAntigravity: boolean) => void
+type RefreshUsage = (supportsAntigravity: boolean, support: StatsHostUsageSupport) => void
 
 export type StatsSlice = {
   statsSummary: StatsSummary | null
@@ -54,7 +54,7 @@ export const createStatsSlice: StateCreator<AppState, [], [], StatsSlice> = (set
       const refresh = refreshAfterProbe
       refreshAfterProbe = undefined
       if (state.statsHostUsageSupport !== 'unsupported') {
-        refresh?.(state.statsHostSupportsAntigravity)
+        refresh?.(state.statsHostSupportsAntigravity, state.statsHostUsageSupport)
       }
     }
     if (host.kind === 'local') {

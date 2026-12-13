@@ -59,21 +59,23 @@ function transcriptCall(row: Record<string, unknown>): MeasuredCall | null {
 }
 
 // A chunk boundary can split a JSON record or even a single UTF-8 character.
-async function* transcriptBytes(source: Source): AsyncGenerator<Buffer> {
+async function* transcriptBytes(source: Source, signal?: AbortSignal): AsyncGenerator<Buffer> {
   const files = source.chunks?.map((name) => join(source.path, name)) ?? [source.path]
   for (const file of files) {
-    yield* openTranscriptReadStream(file, {}, 'scan')
+    signal?.throwIfAborted()
+    yield* openTranscriptReadStream(file, {}, 'scan', signal)
   }
 }
 
-export async function readTranscript(source: Source) {
+export async function readTranscript(source: Source, signal?: AbortSignal) {
   const calls: MeasuredCall[] = []
   const responses = new Map<string, number>()
   const lines = splitTranscriptStreamLines(
-    transcriptBytes(source),
+    transcriptBytes(source, signal),
     MAX_SESSION_TRANSCRIPT_RECORD_BYTES
   )
   for await (const { line, terminated } of lines) {
+    signal?.throwIfAborted()
     if (!line.trim()) {
       continue
     }

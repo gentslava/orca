@@ -1,4 +1,4 @@
-import { join } from 'node:path'
+import { readAntigravityWslSources } from '../antigravity-usage/wsl-sources'
 import {
   BrowserWindow,
   type IpcMainInvokeEvent,
@@ -91,25 +91,7 @@ export function createBackendDesktopCapabilities(
       return claudeProfileTranscriptDirs()
     }
     if (method === 'usage.antigravityWslSources') {
-      if (process.platform !== 'win32') {
-        return { confirmed: true, homes: [], readers: [] }
-      }
-      const { readRunningWslHomeDirsUnlessStopped } =
-        await import('../wsl/discovery/wsl-home-unless-stopped')
-      const { homes, confirmed: listed, missingHomes } = await readRunningWslHomeDirsUnlessStopped()
-      const confirmed = listed && !missingHomes
-      if (!homes.length) {
-        return { confirmed, homes, readers: [] }
-      }
-      const { prepareOpenCodeWslReaders } =
-        await import('../ai-vault/scanners/opencode/reader-transport/opencode-wsl-runtime-preparation')
-      signal.throwIfAborted()
-      const readers = await prepareOpenCodeWslReaders(
-        homes,
-        homes.map((home) => join(home, '.gemini')),
-        { waitForReady: params === true, signal }
-      )
-      return { confirmed, homes, readers }
+      return readAntigravityWslSources(params === true, signal)
     }
     if (method === 'usage.openCodeAccountDataDirs') {
       return managedOpenCodeAccountDataDirs()

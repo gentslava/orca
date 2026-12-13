@@ -1,77 +1,17 @@
 import type { MeasuredCall, UsageReading } from './measured-calls'
-
-export type Measurement = UsageReading & {
-  trajectoryTimestamp?: string
-  model: string | null
-  timestamp: string | null
-  knownReasoning: number
-}
-
-function compatible(a: UsageReading, b: UsageReading) {
-  return (
-    a.inputTokens === b.inputTokens &&
-    a.cachedInputTokens === b.cachedInputTokens &&
-    a.outputTokens === b.outputTokens &&
-    (a.reasoningOutputTokens === null ||
-      b.reasoningOutputTokens === null ||
-      a.reasoningOutputTokens === b.reasoningOutputTokens)
-  )
-}
-
-function mirror(primary: UsageReading, attempt: UsageReading) {
-  if (!compatible(primary, attempt)) {
-    return false
-  }
-  if (primary.responseId && attempt.responseId) {
-    return primary.responseId === attempt.responseId
-  }
-  return (
-    (!primary.messageId || !attempt.messageId || primary.messageId === attempt.messageId) &&
-    (!primary.providerMessageId ||
-      !attempt.providerMessageId ||
-      primary.providerMessageId === attempt.providerMessageId)
-  )
-}
-
-function identity(reading: UsageReading) {
-  if (reading.responseId) {
-    return `response:${reading.responseId}`
-  }
-  if (reading.providerMessageId) {
-    return `provider:${reading.providerMessageId}`
-  }
-  if (reading.messageId) {
-    return `message:${reading.messageId}`
-  }
-  return null
-}
-
-function measure(row: MeasuredCall, value: UsageReading): Measurement {
-  return {
-    ...value,
-    model: row.model,
-    timestamp: row.timestamp,
-    trajectoryTimestamp: row.trajectoryTimestamp,
-    knownReasoning: 0
-  }
-}
-
-export function supplement(target: Measurement, copy: Measurement) {
-  if (!compatible(target, copy)) {
-    return false
-  }
-  target.model ??= copy.model
-  target.timestamp ??= copy.timestamp
-  target.trajectoryTimestamp ??= copy.trajectoryTimestamp
-  target.reasoningOutputTokens ??= copy.reasoningOutputTokens
-  target.knownReasoning = Math.max(target.knownReasoning, copy.knownReasoning)
-  return (
-    target.reasoningOutputTokens === null || target.reasoningOutputTokens >= target.knownReasoning
-  )
-}
+import {
+  compatible,
+  identity,
+  measure,
+  mirror,
+  readingOrder,
+  supplement,
+  type Measurement
+} from './response-measurement'
 
 function rowOrder(a: MeasuredCall, b: MeasuredCall) {
   return (
+    Number(a.kind === 'generation') - Number(b.kind === 'generation') ||
     (a.index ?? Infinity) - (b.index ?? Infinity) ||
     (a.timestamp ?? '').localeCompare(b.timestamp ?? '') ||
     (a.primary?.responseId ?? '').localeCompare(b.primary?.responseId ?? '') ||
@@ -79,34 +19,35 @@ function rowOrder(a: MeasuredCall, b: MeasuredCall) {
   )
 }
 
-type Observation = {
-  row: MeasuredCall
-  primary: Measurement | null
-  retries: Measurement[]
-  ambiguous: boolean
+function observe(row: MeasuredCall) {
+  const attempts = row.attempts.map((value) => measure(row, value)).sort(readingOrder)
+  const primary = row.primary
+    ? measure(row, row.primary)
+    : attempts.length === 1
+      ? attempts.pop()!
+      : null
+  return { row, primary, attempts, anchor: row }
 }
 
-function observe(row: MeasuredCall): Observation {
-  const primary = row.primary && measure(row, row.primary)
-  const retries = row.attempts.map((attempt) => measure(row, attempt))
-  if (!primary) {
-    return { row, primary, retries, ambiguous: false }
+type Observation = ReturnType<typeof observe>
+
+function separateAttempts({ primary, attempts }: Observation) {
+  if (!primary || !attempts.length) {
+    return true
   }
-  const index = retries.findIndex((value) => mirror(primary, value))
-  if (index !== -1) {
-    const copy = retries.splice(index, 1)[0]!
+  // Link first. A same-size anonymous attempt must not displace an exact mirror.
+  const copies = attempts.filter((value) => mirror(primary, value))
+  const copy = copies.find((value) => identity(value) === identity(primary)) ?? copies[0]
+  if (copy) {
+    attempts.splice(attempts.indexOf(copy), 1)
     primary.responseId ??= copy.responseId
+    primary.providerMessageId ??= copy.providerMessageId
+    primary.messageId ??= copy.messageId
     supplement(primary, copy)
-    return { row, primary, retries, ambiguous: false }
+    return true
   }
-  // A list without a primary mirror does not establish an additive breakdown.
-  const ambiguous =
-    retries.length > 1 ||
-    (retries.length === 1 &&
-      (!primary.responseId ||
-        !retries[0]!.responseId ||
-        primary.responseId === retries[0]!.responseId))
-  return { row, primary, retries, ambiguous }
+  const other = attempts[0]!.responseId
+  return attempts.length === 1 && !!other && !!primary.responseId && other !== primary.responseId
 }
 
 // Keep all identified attempts. Anonymous attempts are meaningful only as a list.
@@ -133,11 +74,18 @@ function selectRetries(lists: Measurement[][]) {
   })
   const complete = copies.find((copy) => copy.count === ids.size)
   const reference = (complete ?? copies[0]!).anonymous
-  const agrees = copies.every(
-    ({ anonymous }) =>
-      anonymous.length === reference.length &&
-      anonymous.every((reading, index) => compatible(reading, reference[index]!))
-  )
+  let agrees = true
+  for (const { anonymous } of copies) {
+    if (anonymous.length !== reference.length) {
+      agrees = false
+      continue
+    }
+    for (const [i, value] of anonymous.entries()) {
+      if (!supplement(reference[i]!, value)) {
+        agrees = false
+      }
+    }
+  }
   // Without a complete copy or agreement, the unnamed entries may already have IDs elsewhere.
   return {
     readings: identified.concat(agrees || complete ? reference : []),
@@ -145,101 +93,128 @@ function selectRetries(lists: Measurement[][]) {
   }
 }
 
-// Identity is scoped to this conversation. Only strong response IDs can cross a fork.
-export function measureConversation(calls: MeasuredCall[]) {
-  const observations = calls.toSorted(rowOrder).map(observe)
+// Strong IDs stay distinct. Only an explicit step link can bind an anonymous copy.
+function linkSteps(items: Observation[]) {
   const steps = new Map<number, Observation>()
-  const originals = new Map<string, Measurement>()
+  const rejected = new Set<Observation>()
   const generations: Observation[] = []
-  for (const item of observations) {
+  for (const item of items) {
     if (item.row.kind === 'generation') {
       generations.push(item)
-    } else if (item.row.kind === 'step' && item.row.index !== undefined) {
+    }
+    if (item.row.kind === 'step' && item.row.index !== undefined) {
       steps.set(item.row.index, item)
     }
-    if (item.primary?.responseId) {
-      originals.set(item.primary.responseId, item.primary)
-    }
   }
-
-  const suppressed = new Set<Observation>()
-  const nested = new Set<Measurement>()
-  const anonymous = new Map<Measurement, Measurement>()
-  const independent = new Set(Array.from(steps.values(), (step) => step.primary?.responseId))
-  let conflict = false
+  generations.sort((a, b) => Number(!!b.primary?.responseId) - Number(!!a.primary?.responseId))
   for (const item of generations) {
-    const { primary, row, retries, ambiguous } = item
-    const linked = [...new Set(row.stepIndices)].flatMap((index) => steps.get(index) ?? [])
+    const linked = [...new Set(item.row.stepIndices)].flatMap((i) => steps.get(i) ?? [])
     const time = linked.flatMap((step) => step.row.timestamp ?? []).sort()[0]
-    for (const value of [primary, ...retries]) {
+    for (const value of [item.primary, ...item.attempts]) {
       if (value) {
         value.timestamp ??= time ?? null
       }
     }
-    if (!primary) {
-      continue
-    }
-    const referenced = new Set<Measurement>()
-    if (ambiguous) {
-      for (const attempt of retries) {
-        const part = attempt.responseId && originals.get(attempt.responseId)
-        if (
-          part &&
-          compatible(part, attempt) &&
-          part.inputTokens + part.outputTokens < primary.inputTokens + primary.outputTokens
-        ) {
-          nested.add(part)
-          referenced.add(part)
-          supplement(attempt, part)
-        }
-        if ((attempt.reasoningOutputTokens ?? 0) <= primary.outputTokens) {
-          primary.knownReasoning = Math.max(
-            primary.knownReasoning,
-            attempt.reasoningOutputTokens ?? 0
-          )
-        }
+    if (!item.primary) {
+      if (linked.length === 1) {
+        item.anchor = linked[0]!.anchor
       }
-    }
-    // An anonymous generation may link several steps but cannot erase distinct response IDs.
-    const ids = new Set(linked.flatMap((s) => s.primary?.responseId ?? []))
-    if (!primary.responseId && ids.size > 1) {
-      suppressed.add(item)
-      conflict = true
       continue
+    }
+    if (!item.primary.responseId) {
+      const named = linked.flatMap((step) => (step.primary?.responseId ? [step.primary] : []))
+      const target = named[0] ?? linked.find((step) => step.anchor !== step.row)?.primary
+      if (target) {
+        if (
+          named.some((value) => value.responseId !== target.responseId) ||
+          !supplement(target, item.primary)
+        ) {
+          rejected.add(item)
+          continue
+        }
+        item.primary = target
+      }
     }
     for (const step of linked) {
-      const value = step.primary
-      if (!value) {
+      if (!step.primary || step.primary.responseId || rejected.has(step)) {
         continue
       }
-      if (primary.responseId && value.responseId) {
-        if (ambiguous && !independent.has(primary.responseId) && referenced.has(value)) {
-          suppressed.add(step)
-        }
+      if (!supplement(item.primary, step.primary)) {
+        rejected.add(step)
         continue
       }
-      if (!compatible(value, primary)) {
-        conflict = true
-        suppressed.add(value.responseId ? item : step)
-        continue
-      }
-      primary.responseId ??= value.responseId
-      if (!primary.responseId) {
-        if (anonymous.has(value)) {
-          conflict = true
-          suppressed.add(item)
-        } else {
-          anonymous.set(value, primary)
-          supplement(primary, value)
-        }
-      } else {
-        value.responseId ??= primary.responseId
-      }
+      step.primary = item.primary
+      step.anchor = item.row
     }
   }
+  return { steps, rejected }
+}
 
-  const events: Measurement[] = []
+function total(value: UsageReading) {
+  return value.inputTokens + value.outputTokens
+}
+
+function fits(parent: Measurement, part: Measurement) {
+  return (
+    total(part) < total(parent) &&
+    (parent.reasoningOutputTokens === null ||
+      (part.reasoningOutputTokens ?? 0) <= parent.reasoningOutputTokens) &&
+    part.outputTokens <= parent.outputTokens &&
+    part.cachedInputTokens <= parent.cachedInputTokens &&
+    part.inputTokens - part.cachedInputTokens <= parent.inputTokens - parent.cachedInputTokens
+  )
+}
+
+type Summary = { owner: Measurement; item: Observation }
+
+function includedReadings(
+  summaries: Summary[],
+  named: Map<string, Measurement>,
+  steps: Map<number, Observation>,
+  stepOwners: Set<Measurement>,
+  independent: Set<Measurement>
+) {
+  // Strictly smaller children are complete before their parent. Do not infer sums from attempts.
+  const included = new Set<Measurement>()
+  for (const { owner, item } of summaries.sort((a, b) => total(a.owner) - total(b.owner))) {
+    if (!item.attempts.every((attempt) => fits(owner, attempt))) {
+      continue
+    }
+    const linked = new Set(item.row.stepIndices?.map((i) => steps.get(i)?.primary?.responseId))
+    for (const attempt of item.attempts) {
+      const part = attempt.responseId && named.get(`response:${attempt.responseId}`)
+      if (part) {
+        if (!compatible(part, attempt) || independent.has(part)) {
+          continue
+        }
+        if (
+          owner.reasoningOutputTokens !== null &&
+          (part.reasoningOutputTokens ?? part.knownReasoning) > owner.reasoningOutputTokens
+        ) {
+          continue
+        }
+        if (stepOwners.has(part) && (stepOwners.has(owner) || !linked.has(part.responseId))) {
+          continue
+        }
+        included.add(part)
+        supplement(attempt, part)
+      }
+      owner.knownReasoning = Math.max(
+        owner.knownReasoning,
+        attempt.reasoningOutputTokens ?? attempt.knownReasoning
+      )
+    }
+  }
+  return included
+}
+
+export function measureConversation(calls: MeasuredCall[]) {
+  const items = calls.toSorted(rowOrder).map(observe)
+  const { steps, rejected } = linkSteps(items)
   const named = new Map<string, Measurement>()
+  const events = new Set<Measurement>()
+  let conflict = rejected.size > 0
+
   function record(value: Measurement) {
     const id = identity(value)
     const prior = id && named.get(id)
@@ -252,45 +227,47 @@ export function measureConversation(calls: MeasuredCall[]) {
     if (id) {
       named.set(id, value)
     }
-    events.push(value)
+    events.add(value)
     return value
   }
 
-  const retriesByCall = new Map<Measurement, Measurement[][]>()
-  for (const item of [...observations.filter((x) => x.row.kind !== 'generation'), ...generations]) {
-    const { primary, retries, ambiguous } = item
-    if (ambiguous) {
-      conflict = true
+  const stepOwners = new Set<Measurement>()
+  const independent = new Set<Measurement>()
+  const retries = new Map<Measurement | MeasuredCall, Measurement[][]>()
+  const summaries: Summary[] = []
+  // Accept primary readings before registering any independent retries.
+  const observations = items.map((item) => ({ item, separate: separateAttempts(item) }))
+  for (const { item, separate } of observations) {
+    const { primary, attempts } = item
+    const owner = primary && !rejected.has(item) ? record(primary) : null
+    if (owner && item.row.kind === 'step') {
+      stepOwners.add(owner)
     }
-    if (!primary) {
-      for (const retry of retries) {
-        record(retry)
+    if (!separate) {
+      conflict = true
+      if (owner && primary && compatible(owner, primary)) {
+        summaries.push({ owner, item })
       }
       continue
     }
-    if (item.row.kind === 'generation' && nested.has(primary)) {
-      continue
+    const usable = rejected.has(item) ? attempts.filter(identity) : attempts
+    if (usable.length) {
+      const key = owner ?? item.anchor
+      const lists = retries.get(key) ?? []
+      lists.push(usable)
+      retries.set(key, lists)
     }
-    if (suppressed.has(item)) {
-      continue
-    }
-    const linked = anonymous.get(primary)
-    const owner = linked ?? record(primary)
-    if (ambiguous || !retries.length) {
-      continue
-    }
-    const lists = retriesByCall.get(owner) ?? []
-    lists.push(retries)
-    retriesByCall.set(owner, lists)
   }
-  for (const [owner, lists] of retriesByCall) {
+  for (const [owner, lists] of retries) {
     const selected = selectRetries(lists)
     conflict ||= selected.conflict
     for (const retry of selected.readings) {
       retry.timestamp ??= owner.timestamp
       retry.model ??= owner.model
-      record(retry)
+      independent.add(record(retry))
     }
   }
-  return { events, conflict }
+
+  const included = includedReadings(summaries, named, steps, stepOwners, independent)
+  return { events: [...events].filter((event) => !included.has(event)), conflict }
 }

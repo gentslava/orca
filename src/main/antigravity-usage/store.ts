@@ -161,7 +161,12 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
   ) {
     const { host } = this
     if (!host.antigravityWslSources) {
-      return scan({ confirmed: true, homes: [], readers: [] })
+      const result = await scan({
+        confirmed: process.platform !== 'win32',
+        geminiHomes: [],
+        readers: []
+      })
+      return process.platform === 'win32' ? { ...result, wslReadFailed: true } : result
     }
     const wsl = await host.antigravityWslSources(false, signal)
     signal.throwIfAborted()
@@ -172,7 +177,7 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
     const waiting = new Set(pending.map((reader) => reader.distro.toLowerCase()))
     const available = await scan({
       confirmed: wsl.confirmed,
-      homes: wsl.homes.filter(
+      geminiHomes: wsl.geminiHomes.filter(
         (home) => !waiting.has(parseWslUncPath(home)?.distro.toLowerCase() ?? '')
       ),
       readers: wsl.readers.filter((reader) => !reader.pending)
@@ -190,10 +195,10 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
       throw new Error('Could not confirm running WSL distributions. Refresh to retry.')
     }
     // A pending distro can disappear between discovery and reader setup.
-    for (const home of ready.homes) {
+    for (const home of ready.geminiHomes) {
       waiting.delete(parseWslUncPath(home)?.distro.toLowerCase() ?? '')
     }
-    if (!ready.homes.length) {
+    if (!ready.geminiHomes.length) {
       return waiting.size ? { ...available, wslReadFailed: true } : available
     }
     const fallback = new Map(

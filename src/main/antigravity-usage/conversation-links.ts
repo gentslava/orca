@@ -1,6 +1,7 @@
 import { basename } from 'node:path'
 import type { CachedConversation, Source } from './conversation-sources'
-import { measureConversation, supplement, type Measurement } from './conversation-measurements'
+import { measureConversation } from './conversation-measurements'
+import { supplement, type Measurement } from './response-measurement'
 
 // Follow the references themselves. A fork need not list every ancestor.
 function orderConversations(sources: Iterable<CachedConversation>) {
@@ -31,6 +32,18 @@ function orderConversations(sources: Iterable<CachedConversation>) {
   return ordered
 }
 
+function dated(call: Pick<Measurement, 'timestamp' | 'trajectoryTimestamp'>) {
+  return !!(call.timestamp || call.trajectoryTimestamp)
+}
+
+export function hasDatedUsage({ calls }: CachedConversation) {
+  if (!calls.some(dated)) {
+    return false
+  }
+  // A conflict can discard the only dated reading in a mixed snapshot.
+  return calls.every(dated) || measureConversation(calls).events.some(dated)
+}
+
 export function conversationUsage(sources: Iterable<CachedConversation>, signal?: AbortSignal) {
   const coverage = { logSessions: 0, conflicts: 0, undated: 0 }
   const responses = new Map<string, Measurement>()
@@ -48,7 +61,7 @@ export function conversationUsage(sources: Iterable<CachedConversation>, signal?
             : b.calls.length - a.calls.length) ||
           sourcePriority(a, b)
       )
-    const source = candidates[0]
+    const source = candidates.find(hasDatedUsage) ?? candidates[0]
     if (!source) {
       continue
     }

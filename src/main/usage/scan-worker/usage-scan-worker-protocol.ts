@@ -65,6 +65,13 @@ export type UsageScanWorkerRequestBody =
 
 export type UsageScanWorkerRequest = UsageScanWorkerRequestBody & { id: number }
 
+// Bun cannot transfer AbortSignal. Each end owns its own signal for the same request ID.
+type CancellableScan = Extract<UsageScanWorkerRequest, { signal: AbortSignal }>
+export type UsageScanWorkerCommand =
+  | Exclude<UsageScanWorkerRequest, CancellableScan>
+  | Omit<CancellableScan, 'signal'>
+  | { operation: 'cancel'; id: number }
+
 /** Scan result per provider: only the projections main reports from. */
 export type UsageScanWorkerScanValue =
   | {
