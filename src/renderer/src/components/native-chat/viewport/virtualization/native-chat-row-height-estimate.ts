@@ -1,7 +1,6 @@
 import { nativeChatProseToMarkdown } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-prose'
 // Keep estimates arithmetic over cached metrics; per-measurement block scans would traverse the whole transcript.
 
-import { NATIVE_CHAT_TURN_DIFF_FILE_LIMIT } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import { agentMessageIsCompact } from '../../../../../../shared/agent-session/view/messages/agent-message-presentation'
 import { nativeChatMessageDrawsOneLineRow } from '../../../../../../shared/native-chat/transcript/events/native-chat-activity-rows'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
@@ -11,7 +10,6 @@ import {
   NATIVE_CHAT_USER_MESSAGE_FOLDED_PX,
   nativeChatUserMessageFolds
 } from '../../../../../../shared/native-chat/transcript/folding/native-chat-user-message-fold'
-import { shownRowCount } from '../../../../../../shared/list-overflow'
 
 export type NativeChatRowContentMetrics = {
   role: NativeChatMessage['role']
@@ -31,7 +29,6 @@ export type NativeChatRowChromeMetrics = {
   hasReceipt: boolean
   hasStatus: boolean
   hasTurnDiff: boolean
-  turnDiffFileCount?: number
   hasOpenedPullRequests?: boolean
   /** Folded prose/tools paint only a roster and must not reserve their expanded height. */
   folded?: boolean
@@ -257,9 +254,7 @@ export function estimateNativeChatRowHeight(
     partCount += 1
   }
   if (chrome.hasTurnDiff) {
-    const files = chrome.turnDiffFileCount ?? 0
-    const shownFiles = shownRowCount(files, NATIVE_CHAT_TURN_DIFF_FILE_LIMIT)
-    height += TURN_DIFF_PX * scale * (1 + shownFiles + (shownFiles < files ? 1 : 0))
+    height += TURN_DIFF_PX * scale
     partCount += 1
   }
   if (chrome.hasOpenedPullRequests) {
