@@ -1,6 +1,12 @@
+import type { AntigravityUsageCoverage } from '../../../shared/agent-usage/analytics/antigravity-usage-types'
+import type { AntigravityWslSources } from '../usage-store-host'
 import type { ClaudeUsageDailyAggregate, ClaudeUsageSession } from '../../claude-usage/types'
 import type { CodexUsageDailyAggregate, CodexUsageSession } from '../../codex-usage/types'
 import type { OpenCodeUsageDailyAggregate, OpenCodeUsageSession } from '../../opencode-usage/types'
+import type {
+  AntigravityUsageDailyAggregate,
+  AntigravityUsageSession
+} from '../../antigravity-usage/types'
 import type { MuseUsageDailyAggregate, MuseUsageSession } from '../../muse-usage/types'
 import type { UsageScanWorktreeRef } from '../provider-lifecycle/usage-provider-contract'
 import type { UsageAccountRoot } from '../usage-account-attribution'
@@ -13,7 +19,7 @@ import type {
 // #20940: synchronous history/SQLite scans share one worker. Keep this boundary Electron-free and structured-cloneable plain data.
 
 /** Plugin providers supply their own scan functions and cannot be named in this bundled-worker protocol. */
-export type UsageScanWorkerProviderId = 'claude' | 'codex' | 'opencode' | 'muse'
+export type UsageScanWorkerProviderId = 'claude' | 'codex' | 'opencode' | 'muse' | 'antigravity'
 
 /** Worker-owned sourceCache records never cross to main. */
 export type UsageScanWorkerScanBody =
@@ -44,12 +50,29 @@ export type UsageScanWorkerScanBody =
       worktrees: UsageScanWorktreeRef[]
       sourceCache: UsageSourceCacheRef
     }
+  | {
+      operation: 'scan'
+      providerId: 'antigravity'
+      userData: string
+      wsl: AntigravityWslSources
+      force: boolean
+      signal: AbortSignal
+      worktrees: UsageScanWorktreeRef[]
+      sourceCache: UsageSourceCacheRef
+    }
 
 export type UsageScanWorkerRequestBody =
   | UsageScanWorkerScanBody
   | ({ operation: 'splitCacheFile' } & UsageCacheSplitRequest)
 
 export type UsageScanWorkerRequest = UsageScanWorkerRequestBody & { id: number }
+
+// Bun cannot transfer AbortSignal. Each end owns its own signal for the same request ID.
+type CancellableScan = Extract<UsageScanWorkerRequest, { signal: AbortSignal }>
+export type UsageScanWorkerCommand =
+  | Exclude<UsageScanWorkerRequest, CancellableScan>
+  | Omit<CancellableScan, 'signal'>
+  | { operation: 'cancel'; id: number }
 
 /** Scan result per provider: only the projections main reports from. */
 export type UsageScanWorkerScanValue =
@@ -76,6 +99,15 @@ export type UsageScanWorkerScanValue =
       providerId: 'muse'
       sessions: MuseUsageSession[]
       dailyAggregates: MuseUsageDailyAggregate[]
+    }
+  | {
+      operation: 'scan'
+      providerId: 'antigravity'
+      wslReadFailed: boolean
+      incomplete: boolean
+      coverage: AntigravityUsageCoverage
+      sessions: AntigravityUsageSession[]
+      dailyAggregates: AntigravityUsageDailyAggregate[]
     }
 
 export type UsageScanWorkerValue =

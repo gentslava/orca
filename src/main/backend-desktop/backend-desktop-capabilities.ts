@@ -1,3 +1,4 @@
+import { readAntigravityWslSources } from '../antigravity-usage/wsl-sources'
 import {
   BrowserWindow,
   type IpcMainInvokeEvent,
@@ -95,6 +96,20 @@ export function createBackendDesktopCapabilities(
     }
     if (method === 'usage.claudeProfileDirs') {
       return claudeProfileTranscriptDirs()
+    }
+    if (method === 'usage.antigravityWslSources') {
+      if (
+        !params ||
+        typeof params !== 'object' ||
+        !('waitForReady' in params) ||
+        !('force' in params)
+      ) {
+        throw new Error('Invalid Antigravity WSL source request.')
+      }
+      return readAntigravityWslSources(
+        { waitForReady: params.waitForReady === true, force: params.force === true },
+        signal
+      )
     }
     if (method === 'usage.openCodeAccountDataDirs') {
       return managedOpenCodeAccountDataDirs()
