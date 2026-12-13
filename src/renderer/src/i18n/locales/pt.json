@@ -4876,7 +4876,7 @@
         "94a5afe910": "Hosts SSH",
         "40d80bad8a": "Beta",
         "de0c2907a1": "Servidores Orca Remotos",
-        "b351014180": "Estatísticas do Orca, além de análises de tokens do Claude, Codex, OpenCode e uso da assinatura do Grok.",
+        "b351014180": "Estatísticas do Orca, análises de tokens do Antigravity, Claude, Codex, OpenCode e Muse e uso da assinatura do Grok.",
         "d72a58b5b9": "Estatísticas e Uso",
         "dcd0d9b74f": "Atalhos de teclado para ações comuns.",
         "94295ebfb3": "Atalhos",
@@ -8154,7 +8154,7 @@
           "c40dadaac8": "Mobile",
           "c2ee313198": "Use máquinas existentes via SSH para arquivos, terminais, Git e espaços de trabalho.",
           "7686cb5c36": "Conecte este navegador a um servidor Orca salvo.",
-          "8acf3f22e0": "Estatísticas do Orca, além de análises de tokens do Claude, Codex, OpenCode e uso da assinatura do Grok.",
+          "8acf3f22e0": "Estatísticas do Orca, análises de tokens do Antigravity, Claude, Codex, OpenCode e Muse e uso da assinatura do Grok.",
           "a737a4bb22": "Atalhos de teclado para ações comuns.",
           "23bf7a1ad4": "Atalhos",
           "7210ac09c4": "Notificações nativas do desktop para atividade de agente e eventos de terminal.",
@@ -9954,10 +9954,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "Usar cor {{value0}} do repositório",
           "useRepoIcon": "Usar ícone {{value0}} do repositório",
-          "fde066a63b": "Envios de PNG devem ter 256KB ou menos.",
+          "fde066a63b": "PNG, JPEG, SVG, WebP, GIF, BMP, ICO ou AVIF. Até 10 MB e 32 megapixels.",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "Enviar PNG",
+          "381b4844fd": "Enviar imagem",
           "7da623abcc": "Usado por padrão — o GitHub sempre fornece um, mesmo quando o proprietário não definiu uma imagem personalizada.",
           "c490787d24": "Emoji",
           "b2d7fd2116": "Ícone",
@@ -9983,7 +9983,8 @@
           "lucideDescription": "Ícone {{label}} com a cor do repositório",
           "defaultIcon": "Padrão",
           "autoColor": "Cor automática (diferente dos outros projetos)",
-          "lettersDescription": "Letras “{{text}}”"
+          "lettersDescription": "Letras “{{text}}”",
+          "imageTooLarge": "A imagem excede o limite de 10 MB ou 32 megapixels."
         },
         "ComputerUsePane": {
           "1735461723": "Permite que agentes inspecionem e operem apps de desktop locais.",
@@ -19340,7 +19341,7 @@
               "statusScanning": "Escaneando",
               "statusEnabled": "Ativado",
               "statusOff": "Desativado",
-              "recentCombinedActivity": "Atividade recente combinada de tokens do Claude, Codex, OpenCode e Muse.",
+              "recentCombinedActivity": "Atividade recente combinada de tokens do Antigravity, Claude, Codex, OpenCode e Muse.",
               "sessionsAndActivity": "{{sessions}} - {{activity}}",
               "tokenTotal": "Tokens: {{tokens}}",
               "sessionCount_one": "{{formatted}} sessão",
@@ -19369,7 +19370,7 @@
             "0bba8ca244": "estatísticas",
             "0e2a0b6431": "uso",
             "372debfac0": "estatísticas",
-            "26bb901fcd": "Estatísticas do Orca, além de análise de tokens do Claude, Codex, OpenCode e uso de assinatura do Grok.",
+            "26bb901fcd": "Estatísticas do Orca, análises de tokens do Antigravity, Claude, Codex, OpenCode e Muse e uso da assinatura do Grok.",
             "cb2430ae6a": "Estatísticas e Uso",
             "f8a1b2c3d4": "grok",
             "e7f0a1b2c3": "assinatura",
@@ -19380,30 +19381,10 @@
           }
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "Provedores",
-          "70f36452d4": "Parcela de cache",
-          "327603fe8b": "Dias ativos",
-          "0eaf937335": "Custo est.",
-          "3887b94ce5": "Total de tokens",
-          "2d13e57f72": "Ativar OpenCode",
-          "2f1ee2878b": "Ativar Codex",
-          "0ea0cae435": "Ativar Claude",
-          "6c00c46815": "Ative um provedor para escanear os logs locais de agente e construir o registro combinado de tokens.",
-          "49405ccc8d": "Começar a rastrear tokens",
-          "ca6bc5fded": "Atualizar",
-          "e06d1baf5c": "Atualizar visão geral de uso",
-          "c760c481c5": "Visão Geral de Uso",
-          "55c910f4f1": "- alguns preços de modelo não estão disponíveis",
-          "enableMuse": "Ativar Muse",
-          "noLocalUsageYet": "Nenhum uso local de Claude, Codex, OpenCode ou Muse encontrado ainda. A visão geral será preenchida quando a próxima sessão de agente gravar registros de tokens.",
-          "providersEnabledWithData": "Habilitados: {{enabled}} - com dados: {{withData}}",
-          "sessionCount_one": "{{formatted}} sessão",
-          "sessionCount_other": "{{formatted}} sessões",
-          "sessionCount_many": "{{formatted}} sessões"
+          "3887b94ce5": "Total de tokens"
         },
         "StatsPane": {
           "42d3e0bdf7": "Provedor de análise de uso: {{value0}}",
-          "c79f073d4c": "Análise de Uso",
           "a58aba506f": "PRs criados",
           "1c96f433e2": "Tempo que os agentes trabalharam",
           "9dbec9e675": "Agentes iniciados",
@@ -19469,17 +19450,6 @@
         "UsageBreakdownSection": {
           "7765a4c3e1": "n/d",
           "247c93ca92": "• preço inferido"
-        },
-        "MuseUsagePane": {
-          "title": "Acompanhamento de uso do Muse",
-          "enableLabel": "Ativar análise de uso do Muse",
-          "disabledDescription": "Lê registros de sessões locais do Muse para mostrar estatísticas de tokens, modelos e sessões.",
-          "scopeAll": "Todo o uso local do Muse",
-          "optionsLabel": "Opções de uso do Muse",
-          "refreshAriaLabel": "Atualizar uso do Muse",
-          "emptyMessage": "Nenhum uso local do Muse encontrado ainda neste escopo.",
-          "noCostNote": "Os registros de sessões do Muse registram tokens, mas não custos, por isso nenhuma estimativa de custo é exibida.",
-          "recentSessionsDescription": "Sessões locais mais recentes do Muse neste escopo."
         },
         "usageFormatters": {
           "notScannedYet": "Ainda não escaneado",
@@ -22551,7 +22521,6 @@
           "githubAvatar": "Avatar do GitHub",
           "websiteIcon": "Ícone do site",
           "fetchIcon": "Buscar",
-          "uploadTooLarge": "Mais de 256 KB",
           "options": "Opções"
         }
       },
@@ -26555,7 +26524,6 @@
           "uncommittedFiles_one": "{{count}} arquivo não confirmado",
           "uncommittedFiles_other": "{{count}} arquivos não confirmados",
           "uncommittedFiles_many": "{{count}} arquivos não confirmados",
-          "couldntCheck": "Não foi possível verificar alterações",
           "unreachableReconnectOnly": "Não é possível alcançar {{host}}. Reconecte para excluir."
         },
         "group": {
@@ -27100,8 +27068,6 @@
         "title": "Limpeza de Espaços de Trabalho",
         "description": "Remova os espaços de trabalho com os quais você já terminou. Antes de remover qualquer coisa, o Orca verifica novamente se há trabalho não salvo.",
         "unsupportedHost": "Este host executa uma versão do Orca sem limpeza automática. Atualize o Orca nele para usar estas configurações.",
-        "previewFailed": "Não foi possível verificar a quais espaços de trabalho esta alteração se aplica.",
-        "pinFailed": "Não foi possível manter {{name}}.",
         "rules": {
           "previewRuleAria": "Prévia da regra “{{rule}}”",
           "workspaceCountWithSize_one": "1 espaço de trabalho · {{size}}",
@@ -27122,23 +27088,19 @@
           "previewEmpty": "No momento, nenhum espaço de trabalho atende a esta regra.",
           "dryRunNote": "Apenas uma simulação. Esta regra só pode excluir itens depois de ativada.",
           "nextRunNote": "A remoção ocorrerá na próxima limpeza.",
-          "branchNote": "As branches com merge são excluídas com o espaço de trabalho. As branches sem merge são mantidas.",
           "recommended": "Recomendado",
           "inactiveDescription": "Sem atividade há {{count}} dias.",
           "advancedDescription": "Espaços de trabalho de automações e de workers de orquestração",
           "inactiveFor": "Inativo há",
           "days": "dias",
           "then": "Depois",
-          "archiveDescription": "Arquivar libera espaço em disco e mantém o espaço de trabalho na barra lateral.",
           "deleteDescription": "Excluir remove o espaço de trabalho e a pasta dele.",
-          "archive": "Arquivar",
           "delete": "Excluir",
           "merged": "Excluir espaços de trabalho com merge",
           "mergedDescription": "O pull request teve merge e tudo o que está no espaço de trabalho faz parte dele.",
           "unchanged": "Excluir espaços de trabalho sem alterações",
           "unchangedDescription": "Nenhum commit além da branch padrão e nenhuma edição.",
           "inactiveCleanUp": "Limpar espaços de trabalho inativos",
-          "inactive": "Excluir espaços de trabalho inativos",
           "automationRuns": "Excluir espaços de trabalho de automações concluídas",
           "automationRunsDescription": "Espaços de trabalho criados por uma execução de automação, depois que a execução termina.",
           "orchestrationWorkers": "Excluir espaços de trabalho de workers de orquestração liberados",
@@ -27155,8 +27117,7 @@
           "title": "Proteção",
           "keepIgnoredFiles": "Manter espaços de trabalho com arquivos ignorados",
           "keepIgnoredFilesDescription": "Esta proteção não se aplica à regra “Excluir espaços de trabalho de bots concluídos”. Arquivos como .env e configurações locais não podem ser recuperados. node_modules e saídas de build não contam.",
-          "alwaysKeptLabel": "Sempre mantidos",
-          "alwaysKeptList": "Espaços de trabalho fixados, agentes ou terminais em execução, alterações não salvas no editor, alterações não commitadas, commits não enviados."
+          "alwaysKeptLabel": "Sempre mantidos"
         },
         "activity": {
           "loadFailed": "Não foi possível carregar a atividade: {{error}}",
@@ -27268,9 +27229,6 @@
         "status": {
           "lastRunFailed": "A última execução {{when}} não pôde ser concluída: {{error}}",
           "lastRunNothing": "A última execução {{when}} não removeu nada.",
-          "lastRunFreed_one": "A última execução {{when}} removeu {{count}} espaço de trabalho e liberou {{size}}.",
-          "lastRunFreed_other": "A última execução {{when}} removeu {{count}} espaços de trabalho e liberou {{size}}.",
-          "lastRunFreed_many": "A última execução {{when}} removeu {{count}} espaços de trabalho e liberou {{size}}.",
           "lastRunRemoved_one": "A última execução {{when}} removeu {{count}} espaço de trabalho.",
           "lastRunRemoved_other": "A última execução {{when}} removeu {{count}} espaços de trabalho.",
           "lastRunRemoved_many": "A última execução {{when}} removeu {{count}} espaços de trabalho.",
@@ -27304,9 +27262,6 @@
         "disableIgnoredFiles": {
           "title": "Desativar a proteção de arquivos ignorados?",
           "description": "Nos projetos que usam estas regras de limpeza, os arquivos ignorados deixarão de impedir a limpeza automática. Arquivos como .env e configurações locais podem ser excluídos e não poderão ser recuperados.",
-          "matches_one": "Sem fixar, {{count}} espaço de trabalho adicional será excluído alguns segundos depois que você desativar a proteção.",
-          "matches_other": "Sem fixar, {{count}} espaços de trabalho adicionais serão excluídos alguns segundos depois que você desativar a proteção.",
-          "matches_many": "Sem fixar, {{count}} espaços de trabalho adicionais serão excluídos alguns segundos depois que você desativar a proteção.",
           "noMatches": "Nenhum espaço de trabalho adicional corresponde agora. Esta configuração afeta limpezas futuras nos projetos que usam estas regras.",
           "turnOff": "Desativar proteção"
         },
@@ -28964,6 +28919,12 @@
         "provisionFailed": "A VM não foi criada ou a criação foi interrompida. Abra as Configurações para destruí-la ou removê-la."
       },
       "suspendFailed": "Falha ao suspender o espaço de trabalho da VM"
+    },
+    "start": {
+      "title": "O que você quer abrir?",
+      "description": "Escolha um agente ou uma ferramenta para este projeto.",
+      "agents": "Agentes",
+      "manageAgents": "Gerenciar agentes"
     }
   },
   "tabHoverCard": {
@@ -35015,6 +34976,25 @@
     }
   },
   "usage": {
+    "antigravity": {
+      "beforeFilters": "Antes dos filtros",
+      "logs": "Sessões contabilizadas a partir dos registros ({{value}})",
+      "conflicts": "Sessões com contagens divergentes ({{value}}). O uso é estimado com base nos registros selecionados pelo Orca.",
+      "disabledDescription": "Lê os bancos de dados e os registros das sessões do Antigravity armazenados localmente no host selecionado para mostrar estatísticas de tokens, modelos e sessões.",
+      "undated": "Eventos sem data excluídos ({{value}})",
+      "reasoningIncomplete": "Alguns eventos não informaram a quantidade de tokens de raciocínio. Só são exibidas as contagens informadas."
+    },
+    "measured": {
+      "noCostNote": "Esta visualização mostra o uso de tokens sem estimativa de custo.",
+      "title": "Acompanhamento de uso do {{provider}}",
+      "enableLabel": "Ativar análise de uso do {{provider}}",
+      "disabledDescription": "Lê registros de sessões locais do {{provider}} para mostrar estatísticas de tokens, modelos e sessões.",
+      "scopeAll": "Todo o uso local do {{provider}}",
+      "optionsLabel": "Opções de uso do {{provider}}",
+      "refreshAriaLabel": "Atualizar uso do {{provider}}",
+      "emptyMessage": "Nenhum uso local do {{provider}} encontrado ainda neste escopo.",
+      "recentSessionsDescription": "Sessões locais mais recentes do {{provider}} neste escopo."
+    },
     "failure": {
       "unavailable": "O uso está indisponível. Tente Atualizar para reconectar.",
       "setting": "Não foi possível confirmar a alteração no rastreamento. Tente alterá-lo novamente.",

@@ -1,8 +1,8 @@
 import { AlertCircle } from 'lucide-react'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
-import { formatUsageCost, formatUsageTokens } from './usage-overview-model'
-import { formatUsageDayLabel } from './usage-formatters'
+import { formatUsageCost } from './usage-overview-model'
+import { formatUsageDayLabel, formatReasoningTokens, formatTokens } from './usage-formatters'
 import type {
   UsageOverviewDailyPoint,
   UsageOverviewModel,
@@ -106,9 +106,14 @@ export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): Rea
             )}
           </p>
         </div>
-        {overview.reasoningTokens > 0 ? (
+        {overview.reasoningTokens > 0 || overview.reasoningIncomplete ? (
           <Badge variant="outline" className="shrink-0">
-            {formatTokens(overview.reasoningTokens, intlLocale)}{' '}
+            {formatReasoningTokens(
+              overview.reasoningTokens,
+              overview.reasoningIncomplete,
+              t,
+              intlLocale
+            )}{' '}
             {t('auto.components.stats.usage.overview.sections.e65084cb4b', 'reasoning')}
           </Badge>
         ) : null}
@@ -177,7 +182,7 @@ export function DailyIntensityGrid({
           <p className="text-xs text-muted-foreground">
             {t(
               'auto.components.stats.usage.overview.sections.recentCombinedActivity',
-              'Recent combined Claude, Codex, OpenCode, and Muse token activity.'
+              'Recent combined Antigravity, Claude, Codex, OpenCode, and Muse token activity.'
             )}
           </p>
         </div>
