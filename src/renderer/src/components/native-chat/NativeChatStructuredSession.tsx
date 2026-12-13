@@ -1,3 +1,4 @@
+import { sessionLinkOwnerQuestion } from './SessionLinkOwnerQuestion'
 import { useRef } from 'react'
 import { NativeChatPaneFileDropScope } from './attachments/intake/NativeChatPaneFileDropSurface'
 import type { NativeChatComposerHandle } from './composer/native-chat-composer-types'
@@ -355,7 +356,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
             </NativeChatDockTranscript>
             <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
               {subagents.dock}
-              <NativeChatPairedServerAskStack {...pairedAsks} />
+              {parentShown ? sessionLinkOwnerQuestion(activeProps) : null}
+              <NativeChatPairedServerAskStack bot={chatBot} sessionId={props.sessionId} />
               {prompt ? null : (
                 <NativeChatStructuredComposerTabStrips
                   runtimeContext={imageRuntimeContext}
