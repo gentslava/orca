@@ -99,7 +99,7 @@ export type MobileNativeChatViewProps = MobileNativeChatSendProps &
     structuredComposer?: MobileNativeChatStructuredComposer | null
     askRequiresTerminal?: boolean
     promptKey?: string | null
-    onOpenFile?: (relativePath: string) => void
+    onOpenFile?: (relativePath: string, pathKind?: 'literal') => void
     keyboardInset?: number
     /** A subagent's view covers the chat: still mounted at its place, hidden from assistive tech. */
     covered?: boolean
