@@ -38,7 +38,7 @@ import { useWorkspaceBoardPanel } from './workspace-board/surface/useWorkspaceBo
 import { useWorkspaceRevealBodyRedirect } from './worktree-list/navigation/use-workspace-reveal-body-redirect'
 import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
+import * as lazySurfaces from './lazy-sidebar-surfaces'
 import { SidebarActivityBody } from './sidebar-activity-body'
 import { LocalGitToolchainScanBanner } from '../repo/toolchain/LocalGitToolchainScanBanner'
 import { SeveredTerminalDaemonBanner } from '../maintenance/terminal-daemon/SeveredTerminalDaemonBanner'
@@ -47,12 +47,7 @@ import { WslSidebarAskSlot } from '../wsl-move/WslSidebarAskSlot'
 import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
 import { SidebarContentViewport } from './SidebarContentViewport'
 import { SidebarConversationsList } from './SidebarConversationsList'
-import { SidebarResizeSeam } from './chrome/SidebarResizeSeam'
-export {
-  WORKTREE_SIDEBAR_RESIZE_HANDLE_CLASS_NAME,
-  WORKTREE_SIDEBAR_RESIZE_HANDLE_LINE_CLASS_NAME
-} from './chrome/SidebarResizeSeam'
-import { SidebarSectionDragOverlay } from './SidebarSectionDragOverlay'
+import { SidebarSectionDragOverlay, sidebarSectionDragModifiers } from './SidebarSectionDragOverlay'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import { selectSidebarBotsShown } from './worktree-list/navigation/sidebar-keyboard-cycle-state'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
@@ -69,42 +64,13 @@ import { SidebarModalHost } from './SidebarModalHost'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import { appStoreActions } from '@/store/actions'
 
-const SidebarBotsSection = lazyWithRetry(() =>
-  import('@/components/bots/SidebarBotsSection').then((module) => ({
-    default: module.SidebarBotsSection
-  }))
-)
-
-const AgentDashboardSidebarHost = lazyWithRetry(
-  () => import('../dashboard/sidebar/AgentDashboardSidebarHost')
-)
-
-const MIN_WIDTH = 220
-const MAX_WIDTH = 500
-const sidebarSectionDragModifiers: Modifier[] = [
-  ({ draggingNodeRect, scrollableAncestorRects: [viewport], transform }) => ({
-    ...transform,
-    x: 0,
-    // Keep the preview within the sidebar viewport when the pointer leaves it.
-    y:
-      draggingNodeRect && viewport
-        ? Math.max(
-            viewport.top - draggingNodeRect.top,
-            Math.min(transform.y, viewport.bottom - draggingNodeRect.bottom)
-          )
-        : transform.y
-  })
-]
-
 type SidebarProps = {
   worktreeScrollOffsetRef: React.MutableRefObject<number>
   worktreeScrollAnchorRef: React.MutableRefObject<VirtualizedScrollAnchor>
 }
 
-function Sidebar({
-  worktreeScrollOffsetRef,
-  worktreeScrollAnchorRef
-}: SidebarProps): React.JSX.Element {
+function Sidebar(props: SidebarProps): React.JSX.Element {
+  const { worktreeScrollOffsetRef, worktreeScrollAnchorRef } = props
   // Whether the list shows: collapsed on a rail page (rail on) while the saved choice stays.
   const sidebarOpen = useAppStore(selectWorkspaceListOpen)
   // Why the saved choice: a rail page only hides the rows (zero width, inert), so their drafts, open dialogs, sort
@@ -210,8 +176,8 @@ function Sidebar({
   const { containerRef, onResizeStart } = useSidebarResize<HTMLDivElement>({
     isOpen: sidebarOpen,
     width: sidebarWidth,
-    minWidth: MIN_WIDTH,
-    maxWidth: MAX_WIDTH,
+    minWidth: 220,
+    maxWidth: 500,
     deltaSign: 1,
     setWidth: setSidebarWidth,
     onDraftWidthChange: setSidebarLiveWidth
@@ -249,7 +215,7 @@ function Sidebar({
       projectsFirst={projectsFirst}
     >
       <React.Suspense fallback={null}>
-        <SidebarBotsSection onOpenBot={closeWorkspaceBoard} reorderable />
+        <lazySurfaces.SidebarBotsSection onOpenBot={closeWorkspaceBoard} reorderable />
       </React.Suspense>
     </SidebarBotsSplit>
   ) : null
@@ -266,8 +232,12 @@ function Sidebar({
         projectsCollapseTarget={setProjectsCollapseTarget}
         projectScoped={projectScoped}
       />
-      <SeveredTerminalDaemonBanner />
-      <StalledTerminalDaemonBanner />
+      {!isPairedWebClientWindow() && (
+        <>
+          <SeveredTerminalDaemonBanner />
+          <StalledTerminalDaemonBanner />
+        </>
+      )}
       {sidebarBody === 'conversations' && (
         <SidebarConversationsList
           botsShown={botsShown}
@@ -275,28 +245,30 @@ function Sidebar({
           onOpen={closeWorkspaceBoard}
         />
       )}
-      <React.Suspense
-        fallback={sidebarBody === 'agents' ? <div className="min-h-0 flex-1" /> : null}
-      >
-        <ActivityThreadCollapseContext.Provider value={agentsCollapseState}>
-          <SidebarActivityBody
-            inbox={activityInbox}
-            active={sidebarBody === 'agents'}
-            readFilter={agentReadFilter}
-            setReadFilter={setAgentReadFilter}
-            groupBy={agentGroupBy}
-            setGroupBy={setAgentGroupBy}
-            query={agentQuery}
-            setQuery={setAgentQuery}
-            optionsTarget={agentOptionsTarget}
-            countTarget={activityCountTarget}
-            badgeTarget={agentBadgeTarget}
-            badgeTooltipTarget={agentBadgeTooltipTarget}
-            scrollTopRef={agentsScrollTopRef}
-          />
-        </ActivityThreadCollapseContext.Provider>
-      </React.Suspense>
-      {sidebarBody === 'workspaces' && (
+      {projectScoped ? null : (
+        <React.Suspense
+          fallback={sidebarBody === 'agents' ? <div className="min-h-0 flex-1" /> : null}
+        >
+          <ActivityThreadCollapseContext.Provider value={agentsCollapseState}>
+            <SidebarActivityBody
+              inbox={activityInbox}
+              active={sidebarBody === 'agents'}
+              readFilter={agentReadFilter}
+              setReadFilter={setAgentReadFilter}
+              groupBy={agentGroupBy}
+              setGroupBy={setAgentGroupBy}
+              query={agentQuery}
+              setQuery={setAgentQuery}
+              optionsTarget={agentOptionsTarget}
+              countTarget={activityCountTarget}
+              badgeTarget={agentBadgeTarget}
+              badgeTooltipTarget={agentBadgeTooltipTarget}
+              scrollTopRef={agentsScrollTopRef}
+            />
+          </ActivityThreadCollapseContext.Provider>
+        </React.Suspense>
+      )}
+      {sidebarBody !== 'agents' && (
         <>
           {projectsCollapsed ? null : (
             <>
@@ -363,7 +335,10 @@ function Sidebar({
                 <SidebarContentViewport>
                   {botScoped ? (
                     <React.Suspense fallback={null}>
-                      <SidebarBotsSection onOpenBot={closeWorkspaceBoard} windowScoped />
+                      <lazySurfaces.SidebarBotsSection
+                        onOpenBot={closeWorkspaceBoard}
+                        windowScoped
+                      />
                     </React.Suspense>
                   ) : workspaceScoped || projectScoped ? (
                     <ScopedWindowSidebarHost
@@ -418,11 +393,7 @@ function Sidebar({
         </div>
 
         {sidebarOpen && (
-          <SidebarResizeSeam
-            covered={drawerCoversSeam}
-            resizing={isResizing}
-            onResizeStart={onResizeStart}
-          />
+          <SidebarResizeSeam drawerCoversSeam={drawerCoversSeam} onResizeStart={onResizeStart} />
         )}
       </div>
 
@@ -440,7 +411,7 @@ function Sidebar({
       ) : null}
       {showAgentDashboard ? (
         <React.Suspense fallback={null}>
-          <AgentDashboardSidebarHost
+          <lazySurfaces.AgentDashboardSidebarHost
             sidebarOpen={sidebarOpen}
             workspaceBoardOpen={workspaceBoardOpen}
             closeWorkspaceBoard={closeWorkspaceBoard}

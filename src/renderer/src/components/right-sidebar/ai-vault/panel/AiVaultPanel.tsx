@@ -1,16 +1,13 @@
 import { useMemo, useRef } from 'react'
+import { useShallow } from '@/store/shallow'
 import { AI_VAULT_AGENTS } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import { useAiVaultConversationSearch } from '../search/ai-vault-conversation-search'
-import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '@/store/index'
 import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
 import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
 import { useRepos } from '@/store/repos/use-repository-catalog'
 import { useAiVaultPanelSessions } from '../session-list/ai-vault-session-filters'
-import {
-  countAiVaultViewAdjustments,
-  DEFAULT_AI_VAULT_HIDE_EMPTY_SESSIONS
-} from '../scope/ai-vault-view-defaults'
+import { countAiVaultViewAdjustments } from '../scope/ai-vault-view-defaults'
 import { useAiVaultSessionLaunchActions } from '../session-actions/ai-vault-session-launch-actions'
 import { useAiVaultOriginalPaneActions } from '../session-actions/ai-vault-original-pane-actions'
 import {
@@ -124,7 +121,7 @@ export default function AiVaultPanel({
       repos,
       worktrees: allWorktrees,
       projectHostSetupProjection,
-      settings: settings ?? undefined,
+      settings: resumeTargetState.settings ?? undefined,
       activeRepo,
       activeWorktree
     })
@@ -174,6 +171,7 @@ export default function AiVaultPanel({
   const {
     listMode,
     stale,
+    titleFallback,
     sessions: projectedSessions,
     resolverSessions,
     searchSessions
@@ -193,7 +191,7 @@ export default function AiVaultPanel({
       repos,
       worktrees: allWorktrees,
       projectHostSetupProjection,
-      settings: settings ?? undefined
+      settings: resumeTargetState.settings ?? undefined
     },
     history,
     searchSessions,
@@ -240,21 +238,18 @@ export default function AiVaultPanel({
   })
   // The Session History picker always hides empty sessions, so the sidebar's empty-session setting does not apply.
   const alwaysHideEmptySessions = resumeHere !== undefined
-  const viewAdjustmentCount = countAiVaultViewAdjustments({
-    agents,
-    group,
-    hideEmptySessions: alwaysHideEmptySessions
-      ? DEFAULT_AI_VAULT_HIDE_EMPTY_SESSIONS
-      : hideEmptySessions,
-    sessionLimit
-  })
+  const viewAdjustmentCount = countAiVaultViewAdjustments(
+    { agents, group, hideEmptySessions, sessionLimit },
+    alwaysHideEmptySessions
+  )
 
+  const roomRows = useAiVaultGroupRoomRows()
   const SessionList = conversationNavigation ? ProjectConversationList : AiVaultSessionVirtualList
   const { filteredSessions, groups } = useAiVaultPanelSessions(
     sessions,
     listMode,
     conversationNavigation ? 'project' : group,
-    { ...filters, alwaysHideEmptySessions, searchHits, roomRows: useAiVaultGroupRoomRows() }
+    { ...filters, alwaysHideEmptySessions, searchHits, titleFallback, roomRows }
   )
   const searchHitHostLabels = useMemo(
     () => (searching ? aiVaultSearchHitHostLabels(filteredSessions, hostScopeOptions, t) : null),
