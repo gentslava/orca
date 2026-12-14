@@ -534,7 +534,14 @@
       "mcpWindow": "MCP",
       "signedOut": "Signed out",
       "signIn": "Sign in",
-      "addAccount": "Add account"
+      "addAccount": "Add account",
+      "autoUseExpiringReset": "Use expiring free resets automatically",
+      "autoUseExpiringResetDescription": "Uses a free reset in its last 30 minutes while this account is active.",
+      "autoResetOfferChanged": "The free reset is no longer available.",
+      "autoResetUnconfirmed": "The last automatic attempt could not be verified.",
+      "autoResetChangeFailed": "Could not change the reset setting",
+      "autoUseLowQuotaReset": "Use a free reset at 1% remaining",
+      "autoUseLowQuotaResetDescription": "While this account is selected, uses a free reset when its session or weekly limit has 1% or less remaining."
     },
     "claude": {
       "usageSignInLabel": "Sign in again",
@@ -605,7 +612,9 @@
       "showDetails": "Show details",
       "loading": "Loading agent sessions…",
       "showAllAgents": "Show all agents",
-      "needsNewerOrca": "Agent history needs a newer version."
+      "needsNewerOrca": "Agent history needs a newer version.",
+      "conversationUnavailable": "This conversation's history is unavailable on this host.",
+      "emptyScope": "No past agent sessions in this scope."
     },
     "resumeTarget": {
       "runtimeUnavailable": "Resume from history is not available in runtime-hosted workspaces.",
@@ -1037,6 +1046,10 @@
       "workspaceCount_one": "{{count}} workspace",
       "workspaceCount_other": "{{count}} workspaces",
       "workspaceListUnavailable": "Workspace list unavailable"
+    },
+    "tabBar": {
+      "usage": "Usage",
+      "automations": "Automate"
     }
   },
   "hooks": {
@@ -1076,7 +1089,8 @@
       "moreActions": "More actions",
       "automations": "Automations",
       "sharedLinks": "Shared links",
-      "mcpServers": "MCP servers"
+      "mcpServers": "MCP servers",
+      "backToHosts": "Back to hosts"
     },
     "deleteConfirm": {
       "changes_one": "{{count}} uncommitted change",
@@ -1144,7 +1158,6 @@
       "agentActivitySortDescription": "Agents that need attention, then most recent activity.",
       "manualWorkspaceOrderDescription": "Drag workspaces to arrange them within each group.",
       "manualProjectOrderDescription": "Drag projects to arrange them",
-      "recentProjectOrderDescription": "Most recent workspace activity",
       "detailed": "Detailed",
       "compact": "Compact",
       "fullList": "Full list",
@@ -1169,7 +1182,10 @@
       "searchProjectsPlaceholder": "Search projects…",
       "searchProjects": "Search projects",
       "hover": "Hover",
-      "agentActivityLayout": "Agent activity layout"
+      "agentActivityLayout": "Agent activity layout",
+      "frequent": "Frequently used",
+      "frequentProjectOrderDescription": "Most project openings by you",
+      "recentProjectOpeningDescription": "Most recently opened by you"
     },
     "workspaceOptionsSheet": {
       "projects": "Projects",
@@ -1225,6 +1241,10 @@
     },
     "worktreeDelete": {
       "trustArchiveScriptFailed": "Failed to trust archive script."
+    },
+    "project": {
+      "unpin": "Unpin project",
+      "pin": "Pin project"
     }
   },
   "webShell": {
@@ -2658,7 +2678,11 @@
     },
     "filePreviewBody": {
       "emptyFile": "Empty file",
-      "imageLabel": "{{title}} image"
+      "imageLabel": "{{title}} image",
+      "preparingShare": "Preparing file to share…",
+      "shareFailed": "Unable to share file",
+      "shareBinaryFile": "Save this file or send it to another app.",
+      "backToFile": "Back to file"
     },
     "filePreviewEditableSource": {
       "editorLabel": "{{title}} editor"
@@ -2825,6 +2849,22 @@
     "mediaPreview": {
       "noPlayableMedia": "This file has no playable media",
       "tooLarge": "Files larger than {{max}} MB cannot be previewed on mobile"
+    },
+    "documentSharing": {
+      "shareFile": "Share / Save to device",
+      "artifact": "Share as artifact",
+      "publicNotice": "Anyone with the link can view this document. A shared copy is uploaded only when you generate or update the link.",
+      "copyLink": "Copy link",
+      "generateLink": "Generate public link",
+      "updateCopy": "Update shared copy",
+      "linkCopied": "Link copied",
+      "signIn": "Sign in to Orca on the connected computer, then try again.",
+      "enableSharing": "Artifact sharing is disabled on the connected computer. Check its Artifacts settings.",
+      "updateHost": "Update Orca on the connected computer to share document links.",
+      "failed": "Could not share this artifact. Try again.",
+      "completeOnly": "Open the complete document before sharing an artifact.",
+      "tooLarge": "This document is too large to publish from the phone. Share the file instead.",
+      "configureHost": "Configure Orca Cloud on the connected computer, then try again."
     }
   },
   "session": {
@@ -3134,7 +3174,10 @@
       "stateIdleCount_one": "{{value0}} stopped",
       "stateIdleCount_other": "{{value0}} stopped",
       "stateUnverifiableCount_one": "{{value0}} with status unavailable",
-      "stateUnverifiableCount_other": "{{value0}} with status unavailable"
+      "stateUnverifiableCount_other": "{{value0}} with status unavailable",
+      "background": "Background",
+      "backgrounding": "Backgrounding…",
+      "openAgent": "Open {{value0}}"
     },
     "bulkCloseSheetActions": {
       "closeOtherTabs": "Close other tabs"
@@ -3497,7 +3540,6 @@
       "theAgent": "The agent",
       "providerStartFailed": "{{agent}} stopped before it finished starting.",
       "savedConversationMissing": "{{agent}} couldn't find this chat's saved conversation.",
-      "claudeBackgroundSessionOwned": "Claude is already running this conversation in a background session; to continue here, find it with `claude agents` and stop it, which interrupts its work.",
       "runCommandAgain": "Run /{{command}} again.",
       "sendToTryAgain": "Send your message to try again.",
       "sendAgainToTryOnceMore": "Send your message again to try once more.",
@@ -3558,6 +3600,8 @@
       "chooseClaudeAccountThenRunCommand": "Choose or add one in Claude Accounts settings, then run /{{command}} again.",
       "chooseClaudeAccountThenSend": "Choose or add one in Claude Accounts settings, then send your message again.",
       "unconfirmed": "Couldn't confirm whether this was sent. It hasn't been resent.",
+      "flaggedRequestNotSwitched": "{{agent}} declined this request, and switching models on flagged requests is off. Rephrase it and send again, or change \"When Claude flags a request\" in Settings → Agents.",
+      "claudeBackgroundSessionOwned": "Claude is already running this conversation in a background session; to continue here, find it with `claude agents` and stop it, which interrupts its work.",
       "permissionCheckUnavailable": "{{agent}} couldn't check tool permissions. Some actions did not run. You can continue in this chat."
     },
     "writeNotice": {
@@ -3646,7 +3690,8 @@
       "chatNotFound": "Orca can't find this chat.",
       "startNewChat": "Start a new chat to continue.",
       "tryAgain": "Try again.",
-      "requestLimit": "Orca hit a request limit."
+      "requestLimit": "Orca hit a request limit.",
+      "notDoneBackgroundTask": "Couldn't move the task to the background."
     },
     "workerAutoClose": {
       "badge": "Worker",
@@ -3924,7 +3969,9 @@
       "disconnected": "Attach failed (disconnected)",
       "permissionDenied": "Photo permission denied",
       "imageTooLarge": "Image too large to attach",
-      "attachFailed": "Attach failed"
+      "attachFailed": "Attach failed",
+      "mediaUnavailable": "Media attachments unavailable here",
+      "capacityReached": "Attachment capacity reached"
     },
     "ask": {
       "send": "Send",
@@ -4004,6 +4051,7 @@
       "closed": "Not sent before Orca closed"
     },
     "sessionOptionPickers": {
+      "optionsSection": "Options",
       "workingAnnouncement": "Agent is working. Model settings unlock when this turn finishes.",
       "title": "Chat options",
       "modelFullAccessLabel": "Model, {{value}}, full access",
@@ -4016,10 +4064,13 @@
       "onAttach": "Applies when the chat attaches",
       "heldPickRefused": "{{picked}} isn't available in this chat. Kept {{kept}}.",
       "searchModels": "Search models",
-      "noModelsMatch": "No models match “{{query}}”"
+      "noModelsMatch": "No models match “{{query}}”",
+      "futureMessages": "Choices apply to future messages.",
+      "workingWithDescription": "Agent is working. {{description}}"
     },
     "sessionOptionRows": {
       "defaultMarker": "Default",
+      "defaultModelUnreported": "Default model not reported",
       "notReportedMarker": "Not reported",
       "moreModels": "More models",
       "fewerModels": "Fewer models",
@@ -4076,7 +4127,6 @@
       "mediumShort": "Med",
       "xhighShort": "XHigh",
       "fast": "Fast",
-      "noEffortLevels": "No effort levels",
       "toggleOption": "Toggle {{value0}}",
       "chooseInAgentPicker": "Choose in agent picker…",
       "setWhenSessionStarts": "Set when the session starts.",
@@ -4085,8 +4135,11 @@
       "permissionAppliesNextMessage": "{{saved}} applies to your next message; running {{active}}",
       "permissionAppliesNextMessageCompact": "{{saved}} · next message",
       "permissionAppliesNextMessageTiming": "Applies next message · running {{active}}",
+      "defaultModel": "Default",
+      "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works.",
       "modelsLoading": "Loading models…",
-      "signInForModels": "Sign in to see the models you can use."
+      "signInForModels": "Sign in to see the models you can use.",
+      "noEffortLevels": "No effort levels"
     },
     "streamFrame": {
       "streamFailed": "Transcript stream failed",
@@ -4178,6 +4231,10 @@
     "nativeChatProse": {
       "attachedImage": "Attached image",
       "openImageHint": "Opens the image full size",
+      "loadingImage": "Loading image",
+      "imageUnavailable": "Image unavailable",
+      "retryImageHint": "Tries to load it again",
+      "retryImage": "Image unavailable — tap to retry",
       "pastedImage": "Pasted image",
       "imageCount": "{{count}} images"
     },
@@ -4211,6 +4268,11 @@
       "searchingWeb": "Searching the web",
       "searchedWeb": "Searched the web",
       "triedSearchWeb": "Tried to search the web",
+      "input": "Input",
+      "output": "Output",
+      "copyInput": "Copy input",
+      "showFullInput": "Show full input",
+      "inputUnavailable": "Input is not available in this transcript.",
       "task": "Task",
       "scheduling": "Scheduling",
       "scheduled": "Scheduled"
@@ -4427,7 +4489,8 @@
       "started_other": "Kicked off {{count}} subagents",
       "ran_one": "Ran {{count}} subagent",
       "ran_other": "Ran {{count}} subagents",
-      "tokens": "{{value0}} tokens"
+      "tokens": "{{value0}} tokens",
+      "openAgent": "Open {{value0}}"
     },
     "textAttachmentPreview": {
       "unreadableReply": "Unreadable attachment reply. Try again.",
@@ -4477,7 +4540,8 @@
         "followedUp": "Follow-up",
         "handedOff": "Handed off",
         "task": "Task"
-      }
+      },
+      "sessionLink": "Link"
     },
     "fork": {
       "busy": "Another chat or terminal is opening. Wait, then fork the {{agent}} chat again.",
@@ -5065,6 +5129,22 @@
       "runCommandTitle": "Run a command?",
       "approveActionTitle": "Approve this action?",
       "allowToolCallTitle": "Allow this tool call?"
+    },
+    "subagentView": {
+      "promptFromMain": "Prompt from main agent",
+      "noSteps": "No steps yet",
+      "beforeClear": "This subagent ran before the chat was cleared",
+      "stoppedBeforeReply": "Stopped before replying",
+      "noReply": "Ended without a reply",
+      "backTo": "Back to {{value0}}",
+      "unnamed": "Subagent",
+      "mainAgent": "Main agent"
+    },
+    "tool": {
+      "activity": "Activity"
+    },
+    "sessionOptionSegments": {
+      "dispatchUnconfirmed": "Sent to the agent — not confirmed"
     }
   },
   "sourceControl": {
@@ -9831,6 +9911,10 @@
       "removedOne": "1 hidden character removed ({{kinds}}). Hidden characters can carry instructions you can't see.",
       "removedMany": "{{count}} hidden characters removed ({{kinds}}). Hidden characters can carry instructions you can't see.",
       "listSeparator": ", "
+    },
+    "approval": {
+      "antigravityAutoReviewUnavailable": "Antigravity automatic review result and escalation reason are unavailable.",
+      "antigravityAutoReviewSummary": "Antigravity automatic review: {{decision}} ({{mode}})."
     }
   },
   "markdown": {
@@ -9895,5 +9979,8 @@
     "claudeUnrenderableContent": "Claude sent content Orca cannot display yet",
     "commandNotStarted": "The command has not started yet.",
     "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Orca cancelled it."
+  },
+  "workspaceOptions": {
+    "recentActivity": "Most recent workspace activity"
   }
 }

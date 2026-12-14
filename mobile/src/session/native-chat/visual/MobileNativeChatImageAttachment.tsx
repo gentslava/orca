@@ -150,7 +150,7 @@ function MobileNativeChatImageAttachmentContent({
     )
   }
   if (readable || directUri) {
-    return (
+    const retry = (
       <Pressable
         style={({ pressed }) => [
           compact && styles.imageThumb,
@@ -179,6 +179,16 @@ function MobileNativeChatImageAttachmentContent({
         </Text>
       </Pressable>
     )
+    const remote = classifyRemoteImageRefBlock(block)
+    if (!compact && remote?.kind === 'https' && remote.url === directUri) {
+      return (
+        <View>
+          {retry}
+          <MobileMarkdownRemoteImageGate remote={remote} failed renderLoaded={() => null} />
+        </View>
+      )
+    }
+    return retry
   }
   return (
     <Text style={[styles.imageRef, { fontSize: TEXT_SIZE * fontScale }]}>

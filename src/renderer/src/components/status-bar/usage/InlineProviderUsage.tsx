@@ -129,7 +129,9 @@ export function InlineUsageBars({
             <span className="text-right tabular-nums">
               {formatBareUsagePercentage(window.used, display, t)}
             </span>
-            <span className="text-right break-keep tabular-nums">{resetDuration}</span>
+            <span className="w-24 shrink-0 whitespace-nowrap text-right tabular-nums">
+              {resetDuration}
+            </span>
           </div>
         )
       })}
