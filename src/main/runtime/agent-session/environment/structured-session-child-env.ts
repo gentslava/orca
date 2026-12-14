@@ -27,6 +27,11 @@ import { prependOrcaCliDirToChildPath } from '../../../cli/launchers/orca-cli-ch
 import { AGENT_HOOK_RUNTIME_ENV_KEYS } from '../../../ipc/pty/host-env/spawn-env-keys'
 import { REMOTE_RUNTIME_SELECTOR_ENV_KEYS } from '../../../ipc/pty/host-env/inherited-orca-identity-env'
 import { resolveStructuredWorkerIdentityForSession } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
+import { LAYOUT_OWNER_ENV_KEYS } from '../../../../shared/workspace-layout/layout-owner-startup'
+import { applyHeavyCommandEnvironment } from '../../../host-workloads/heavy-command-shims'
+
+/** Substituted by the dark builds (config/dark-build-switches.cjs); undeclared elsewhere. */
+declare const ORCA_LAYOUT_OWNER: 'window' | 'main' | undefined
 
 /** Remove inherited pane identity so hooks and the CLI cannot attribute the chat to the host's launching pane; the seal keeps a worker's own handle. */
 export const STRUCTURED_CHILD_ENV_TO_DELETE: readonly string[] = [
@@ -84,6 +89,10 @@ export async function sealStructuredSessionChildAsync(input: {
       })
     : input.env
   const identity = childIdentity(input.sessionId, paired)
+  await applyHeavyCommandEnvironment(identity.env)
+  if (identity.env.ORCA_HEAVY_COMMAND_BIN) {
+    identity.commandEnv.ORCA_HEAVY_COMMAND_BIN = identity.env.ORCA_HEAVY_COMMAND_BIN
+  }
   const named = new Set([...Object.keys(identity.commandEnv), ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV])
   return {
     env: { ...identity.env, [ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV]: input.spawnToken },
