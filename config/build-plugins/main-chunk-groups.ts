@@ -211,10 +211,8 @@ export function createMainChunkGrouping(): MainChunkGrouping {
             zodIsolatedWorkerIds.has(id))
         ) {
           chunkNameByModuleId.set(id, `${UNPACKED_CHUNK_PREFIX}worker-shared`)
-        } else if (sessionScannerIds.has(id) && daemonIds.has(id)) {
-          chunkNameByModuleId.set(id, `${UNPACKED_CHUNK_PREFIX}daemon-scanner-shared`)
         } else if (sessionScannerIds.has(id) && zodFreeWorkerIds.has(id)) {
-          chunkNameByModuleId.set(id, `${UNPACKED_CHUNK_PREFIX}scanner-zodfree-shared`)
+          chunkNameByModuleId.set(id, `${UNPACKED_CHUNK_PREFIX}session-worker-shared`)
         } else if (sessionScannerIds.has(id)) {
           chunkNameByModuleId.set(
             id,
@@ -237,6 +235,8 @@ export function createMainChunkGrouping(): MainChunkGrouping {
               ? `${UNPACKED_CHUNK_PREFIX}workers-zod-light-startup`
               : `${UNPACKED_CHUNK_PREFIX}workers-zod-light`
           )
+        } else if (backendStaticIds.has(id)) {
+          chunkNameByModuleId.set(id, `${UNPACKED_CHUNK_PREFIX}backend-bootstrap`)
         } else if (daemonIds.has(id) && zodIsolatedWorkerIds.has(id)) {
           chunkNameByModuleId.set(id, `${UNPACKED_CHUNK_PREFIX}daemon-zod-isolated`)
         } else if (daemonIds.has(id)) {
@@ -288,15 +288,11 @@ export function createMainChunkGrouping(): MainChunkGrouping {
         } else if (backendIds.has(id)) {
           chunkNameByModuleId.set(
             id,
-            backendStaticIds.has(id)
-              ? 'packed-backend-bootstrap'
-              : backendUsageIds.has(id)
-                ? 'packed-backend-usage'
-                : isMainStatic
-                  ? 'packed-backend-startup'
-                  : sharedCount === 1
-                    ? 'packed-backend-runtime'
-                    : 'packed-backend'
+            backendUsageIds.has(id)
+              ? 'packed-backend-usage'
+              : isMainStatic
+                ? 'packed-backend-startup'
+                : 'packed-backend'
           )
         } else if (isMainStatic) {
           chunkNameByModuleId.set(id, 'main-startup')
