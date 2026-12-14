@@ -191,7 +191,9 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   hostRepos,
   label,
   projectGroups,
-  actions
+  actions,
+  children,
+  alwaysVisible
 }: {
   repo: Repo
   /** A header spanning hosts: every copy it shows, which Hide hides together. */
@@ -199,6 +201,8 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   label: string
   projectGroups: readonly ProjectGroup[]
   actions: RepoHeaderProjectActions
+  children?: React.ReactNode
+  alwaysVisible?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   // Memoized: subscribe so a language change still repaints its labels.
@@ -251,6 +255,7 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
               variant="ghost"
               size="icon-xs"
               className={REPO_HEADER_ACTION_BUTTON_CLASS}
+              data-always-visible={alwaysVisible || undefined}
               data-repo-header-action=""
               data-repo-header-actions-menu-trigger=""
               aria-label={t(
@@ -278,8 +283,9 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
             label={label}
             projectGroups={projectGroups}
             actions={actions}
-            resolvedWindowEntries={resolvedWindowEntries}
-          />
+          >
+            {children}
+          </LazyRepoHeaderProjectActionsMenuContent>
         </React.Suspense>
       ) : null}
     </DropdownMenu>
