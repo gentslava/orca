@@ -69,6 +69,9 @@ export function RepoHeaderProjectActionsMenuContent({
   label,
   projectGroups,
   actions,
+  resolvedWindowEntries,
+  align = 'end',
+  sideOffset = 6,
   children
 }: {
   repo: Repo
@@ -76,6 +79,9 @@ export function RepoHeaderProjectActionsMenuContent({
   label: string
   projectGroups: readonly ProjectGroup[]
   actions: RepoHeaderProjectActions
+  resolvedWindowEntries: readonly ResolvedProjectWindowEntry[] | null
+  align?: 'start' | 'end'
+  sideOffset?: number
   children?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()

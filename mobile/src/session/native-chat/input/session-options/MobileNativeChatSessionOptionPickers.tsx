@@ -4,7 +4,6 @@ import { Clock } from 'lucide-react-native'
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
 import { ListGroup, LIST_LEADING_INSET, SectionHeader } from '../../../../components/list/ListGroup'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
-import { translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import {
   MobileNativeChatModelOptions,
@@ -40,7 +39,6 @@ import {
   SessionOptionCaption,
   SessionOptionLockCaption
 } from './MobileNativeChatSessionOptionRows'
-import { sessionOptionHomeRow } from './MobileNativeChatHarnessSwitchSection'
 import { sortNativeChatSessionOptions } from '../../../../../../src/shared/native-chat/input/session-options/native-chat-session-option-snapshot'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../../src/shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
 import {
@@ -60,34 +58,8 @@ import { sessionOptionPickerStylesSheet as stylesSheet } from './mobile-native-c
 import { MobileNativeChatContextSection } from '../../composer/commands/MobileNativeChatContextUsage'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useThemedStyles } from '../../../../theme/themed-styles'
-import type { MobileStructuredHarnessSwitch } from '../../agent-session/mobile-structured-agent-session-contract'
-import type {
-  MobileHarnessSwitchPickerContext,
-  MobileHarnessSwitchPickerData
-} from './use-mobile-harness-switch-picker'
 
 const SESSION_OPTIONS_HOME = '\u0000options'
-
-export type MobileNativeChatSessionOptionPickersProps = {
-  controller: MobileNativeChatSessionOptionsController
-  // Mid-turn terminal model commands would interleave with agent output.
-  isWorking: boolean
-  // Block applies during composer send: the host’s body/Enter delay could submit the setting as prompt text.
-  sendInFlight?: boolean
-  harnessSwitch?: MobileStructuredHarnessSwitch | null
-  harnessSwitchContext?: MobileHarnessSwitchPickerContext | null
-  harnessSwitchPicker?: MobileHarnessSwitchPickerData | null
-}
-
-type PresentationProps = {
-  /** The sheet's title: the agent's name. */
-  title?: string
-  context?: MobileNativeChatContext
-  presentation: MobileNativeChatPickerPresentation | null
-  onNavigate: (page: string | null) => void
-  onDrawerOpen: (page: string) => void
-  onDrawerAfterClose?: () => void
-}
 
 export function MobileNativeChatSessionOptionPickers({
   controller,
@@ -357,7 +329,14 @@ export function MobileNativeChatSessionOptionPickers({
                 {homeRows.length > 0 ? (
                   <ListGroup>
                     {homeRows.flatMap((descriptor) =>
-                      sessionOptionHomeRow(descriptor, locked, applyOption, onNavigate, t)
+                      mobileSessionOptionSummaryRow(
+                        descriptor,
+                        locked,
+                        applyOption,
+                        onNavigate,
+                        t,
+                        invokeAction
+                      )
                     )}
                   </ListGroup>
                 ) : null}

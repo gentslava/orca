@@ -238,7 +238,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
       endings: this.endings,
       deps: this.deps,
       emit: (session, event) => this.emit(session, event),
-      promptSuggestionsWanted: (sessionId) => this.suggestionReaders.has(sessionId),
+      promptSuggestionsWanted: (sessionId) => this.suggestionReaders.subscribedTo(sessionId),
       publishChildWork: this.childWork.publish.bind(this.childWork)
     })
   noteModelPick = (input: { sessionId: string; fence: number }) =>

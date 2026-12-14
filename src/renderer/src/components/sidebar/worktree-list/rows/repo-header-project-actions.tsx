@@ -241,6 +241,7 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
             label={label}
             projectGroups={projectGroups}
             actions={actions}
+            resolvedWindowEntries={resolvedWindowEntries}
           >
             {children}
           </LazyRepoHeaderProjectActionsMenuContent>
