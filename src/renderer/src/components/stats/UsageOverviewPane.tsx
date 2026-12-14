@@ -45,7 +45,9 @@ const PROVIDERS: readonly { value: UsageHistoryProvider; label: string }[] = [
   },
   {
     value: 'antigravity',
-    label: 'Antigravity · Gemini'
+    get label() {
+      return `${getAgentLabel('antigravity')} · ${getAgentLabel('gemini')}`
+    }
   },
   {
     value: 'muse',

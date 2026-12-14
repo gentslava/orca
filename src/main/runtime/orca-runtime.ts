@@ -69,9 +69,8 @@ import { publishEveryonesActivityMarkChanges } from './client/activity-marks/tea
 import { createBotHomeTabGuard } from './window-ownership/window-bot-home-tab-lock'
 
 // oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- SAFETY: The existing Linear installer supplies the canonical prototype surface.
-class OrcaRuntimeService extends OrcaRuntimeWithClosedTabReopen {
+class OrcaRuntimeService extends OrcaRuntimeWithWindowOwnership {
   readonly usageHistory = new UsageProviderFacade()
-
   protected override assertStructuredQueuedMessageAllowed(sessionId: string, messageId: string) {
     botGroups.assertBotGroupQueuedMessageAllowed(this, sessionId, messageId)
   }

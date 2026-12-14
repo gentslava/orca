@@ -1,4 +1,9 @@
-import { nativeChatContentMaxWidth } from '../../../../../shared/native-chat/native-chat-appearance-settings'
+import { PanelLeft } from 'lucide-react'
+import { useAppStore } from '@/store'
+import { Sheet, SheetContent, SheetTitle } from '../../ui/sheet'
+import { Button } from '../../ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
+import { nativeChatContentMaxWidth } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { SettingsHeader } from '../navigation/SettingsHeader'
 import { PROJECT_SETTINGS_SECTION_ID } from '../navigation/settings-navigation-types'
 import { getSettingsCheckoutHostId } from '../navigation/settings-checkout-list'
@@ -213,6 +218,8 @@ export function renderSettingsPage(
   t: Translate = translate
 ): React.JSX.Element {
   const { model, interactions, navigation, actions, view } = context
+  const { compact, navigationOpen, setNavigationOpen, browseButtonRef } = interactions
+  const browseLabel = t('settings.navigation.browse', 'Browse settings')
   const contentMaxWidth = nativeChatContentMaxWidth(model.settings.nativeChatAppearance?.width)
   return (
     <div

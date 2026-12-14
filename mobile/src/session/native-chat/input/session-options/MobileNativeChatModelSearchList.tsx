@@ -126,7 +126,13 @@ export function MobileNativeChatModelSearchList({
             selectItemRow(
               model,
               item,
-              { disabled, onSetOption: pick, moreChoices, onReset: reset, showLegacyTag: Boolean(matches) },
+              {
+                disabled,
+                onSetOption: pick,
+                moreChoices,
+                onReset: reset,
+                showLegacyTag: Boolean(matches)
+              },
               t
             )
           }

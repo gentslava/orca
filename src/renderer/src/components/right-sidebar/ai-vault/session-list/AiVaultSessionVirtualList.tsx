@@ -1,3 +1,4 @@
+import { AiVaultSessionListEmptyState } from './AiVaultSessionListEmptyState'
 import { SubagentExpansionProvider } from './ai-vault-subagent-expansion'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react'
@@ -7,7 +8,6 @@ import type {
   AiVaultSession
 } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import type { AiVaultResumeStartup } from '../../../../../../shared/ai-vault/resume/ai-vault-resume-startup'
-import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import {
@@ -18,7 +18,6 @@ import {
 } from './ai-vault-resume-pick'
 import { measureVirtualRowRetainingHiddenSize } from '@/lib/list-interaction/virtualized-hidden-row-measurement'
 import { getActiveStickyHeaderIndexForScroll } from '../../../sidebar/worktree-list/viewport/virtual-rows'
-import { EmptyState, SessionLoadingState } from './AiVaultSessionListStates'
 import type { AiVaultSessionListGroup } from './ai-vault-session-filters'
 import type { AiVaultOriginalPaneTarget } from '../session-actions/ai-vault-original-pane'
 import type { AiVaultSessionProject } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
@@ -51,9 +50,6 @@ import {
   useAiVaultSessionSelection,
   type AiVaultSessionListKeyboard
 } from './use-ai-vault-session-keyboard-navigation'
-
-const VAULT_ROW_OVERSCAN = 8
-const VAULT_EXPANDED_SESSION_ROW_ESTIMATED_HEIGHT = 420
 
 export function AiVaultSessionVirtualList({
   conversationNavigation = false,
@@ -148,7 +144,6 @@ export function AiVaultSessionVirtualList({
   /** Set in `/resume`: picking a row resumes it in that chat, and rows offer no other action. */
   resumeHere?: AiVaultResumeHere
 }): React.JSX.Element {
-  const t = useTranslate()
   const listScrollRef = useRef<HTMLDivElement>(null)
   const stickyRangeStartIndexRef = useRef(0)
   const activeStickyHeaderIndexRef = useRef<number | null>(null)
@@ -191,11 +186,11 @@ export function AiVaultSessionVirtualList({
         return VAULT_GROUP_HEADER_ROW_HEIGHT
       }
       if (row?.type === 'session' && expandedSessionIds.has(row.session.id)) {
-        return VAULT_EXPANDED_SESSION_ROW_ESTIMATED_HEIGHT
+        return 420
       }
       return conversationNavigation ? 40 : VAULT_SESSION_ROW_HEIGHT
     },
-    overscan: VAULT_ROW_OVERSCAN,
+    overscan: 8,
     // Why: the pinned group header covers the list's top, so a row scrolled into view stops below it.
     scrollPaddingStart: stickyHeaderIndexes.length > 0 ? VAULT_GROUP_HEADER_ROW_HEIGHT : 0,
     // Keep the active group header mounted so CSS sticky survives row virtualization.
@@ -349,36 +344,15 @@ export function AiVaultSessionVirtualList({
         ref={listScrollRef}
         className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden scrollbar-sleek"
       >
-        {(loading && sessionsCount === 0) ||
-        (scopePending && filteredSessionsCount === 0 && !noAgentsSelected) ? (
-          <SessionLoadingState showLabel={!scanProgressShown} />
-        ) : null}
-
-        {!loading && sessionsCount === 0 && !error ? (
-          <EmptyState
-            title={t(
-              'auto.components.right.sidebar.AiVaultPanel.noAgentSessionsFound',
-              'No agent sessions found'
-            )}
-          />
-        ) : null}
-
-        {sessionsCount > 0 && filteredSessionsCount === 0 && (!scopePending || noAgentsSelected) ? (
-          <EmptyState
-            title={
-              noAgentsSelected
-                ? t(
-                    'auto.components.right.sidebar.AiVaultPanel.noAgentsSelected',
-                    'No agents selected'
-                  )
-                : t(
-                    'auto.components.right.sidebar.AiVaultPanel.noSessionsMatchFilters',
-                    'No sessions match the current filters'
-                  )
-            }
-          />
-        ) : null}
-
+        <AiVaultSessionListEmptyState
+          loading={loading}
+          sessionsCount={sessionsCount}
+          scopePending={scopePending}
+          filteredSessionsCount={filteredSessionsCount}
+          noAgentsSelected={noAgentsSelected}
+          scanProgressShown={scanProgressShown}
+          hasError={Boolean(error)}
+        />
         {vaultRows.length > 0 ? (
           <div
             className={cn('relative w-full', stale && 'opacity-60')}
