@@ -10,7 +10,8 @@ import {
   structuredAgentSessionQueueSendsNext
 } from '../../../../../src/shared/agent-session/view/structured-agent-session-live-turn'
 import { mobileStructuredLinkedPrompts } from '../input/prompts/mobile-structured-linked-prompts'
-import * as promptProjection from '../input/prompts/mobile-structured-agent-prompts'
+import { projectStructuredQuestion } from '../input/prompts/mobile-structured-agent-prompts'
+import { useMobileStructuredPermission } from '../input/prompts/use-mobile-structured-permission'
 import type {
   MobileStructuredAgentSessionArgs,
   StructuredMobileSession
@@ -124,8 +125,9 @@ export function useMobileStructuredAgentSession(
     ...stateArgs,
     state,
     turnId,
-    mutate,
-    onSendError
+    connected,
+    onSendError,
+    mutate
   })
   const harnessSwitchBase = useMobileStructuredHarnessSwitch({
     ...args,
@@ -146,11 +148,7 @@ export function useMobileStructuredAgentSession(
     turnId,
     isWorking,
     canStop,
-    hostStopping: useMobileStructuredSessionHostStopping({
-      client,
-      sessionId,
-      enabled: enabled && connected && hostSupport?.statusFeed === true
-    }),
+    hostStopping,
     stopPressed: stopPress.pressed,
     queueCapable,
     queueFollowUps: queueFollowUps || options.steering === 'queue',
@@ -181,6 +179,8 @@ export function useMobileStructuredAgentSession(
     sendsOut,
     controller: mcp.commands,
     sessionCommands: args.sessionCommands,
+    onSendError,
+    isModelWritePending: options.isModelWritePending,
     queueSendsNext,
     sendSelection: options.sendSelection,
     targetSelection: harnessSwitchBase.targetSelection,
@@ -235,7 +235,7 @@ export function useMobileStructuredAgentSession(
   return {
     ...optionFields,
     journal: { items: state.items, submissions: state.submissions },
-    continuationEpoch: savedAt === null ? (epoch ?? undefined) : undefined,
+    continuationEpoch: savedAt === null ? (state.epoch ?? undefined) : undefined,
     contextUsage: useMobileStructuredContextUsage(state, contextUsageSupport),
     visualSource: useMobileNativeChatVisualSource(client, sessionId),
     ...useMobileStructuredAsyncQuestions(args, state.epoch),
@@ -254,7 +254,8 @@ export function useMobileStructuredAgentSession(
       loadEarlier: sessionState.loadEarlier,
       savedAt
     },
-    isWorking: busy,
+    subagentSource: { journalItems: state.items, roster: state.subagentRoster },
+    isWorking: isWorking || queueSendsNext,
     canStop,
     sendFollowUp: turnIndicator.sendFollowUp ?? null,
     turnId,

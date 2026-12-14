@@ -2,6 +2,8 @@ import { scopedCrewChange, type CrewInvalidation } from './crew-changes'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import {
   collectDispatchWrites,
+  crewMutations as mutations,
+  crewTrafficMutations as trafficMutations,
   createdDispatchParties,
   dispatchMutations,
   dispatchOf,
@@ -30,80 +32,6 @@ export function crewMessageInvalidation(message: CrewMessageFacts): CrewInvalida
 
 type CrewMutationPrototype = Partial<OrchestrationDb>
 type CrewMutationInvocation = (this: OrchestrationDb, ...args: unknown[]) => unknown
-
-const mutations = [
-  'createRemoteDispatchAttachment',
-  'prepareRemoteAttachmentAuthority',
-  'markRemoteAttachmentReady',
-  'recordRemoteAttachmentStage',
-  'settleRemoteAttachmentInRelayTransaction',
-  'updateRemoteAttachmentSetupEvidence',
-  'failRemoteAttachment',
-  'beginRemoteAttachmentStop',
-  'settleRemoteAttachmentStop',
-  'markRemoteAttachmentStopUnknown',
-  'requestRemoteAttachmentTerminalRelease',
-  'routeDirectMessagePage',
-  'routeUnreadDispatchMailboxToRunMailbox',
-  'routeForeignDirectMessagesToOwnedMailboxes',
-  'registerFederatedQuestion',
-  'answerRemoteQuestion',
-  'convertLifecycleMessageToRejection',
-  'createWorkerTerminalResourceStatement',
-  'transferWorkerTerminalResourceStatement',
-  'rekeyWorkerTerminalResourcePaneKey',
-  'createDispatchContext',
-  'createStartingWorkerDispatch',
-  'prepareStartingWorkerAuthority',
-  'markWorkerDispatchReady',
-  'recordWorkerStage',
-  'recordWorkerProgress',
-  'retainWorkerLaunchObservation',
-  'completeDispatch',
-  'completeActiveDispatchesForTask',
-  'failActiveDispatchForTask',
-  'failDispatch',
-  'settleWorkerReport',
-  'settleWorkerReportInTransaction',
-  'reconcileFederatedWorkerStart',
-  'reconcileMissingWorkerTerminal',
-  'promoteReadyTasks',
-  'createRun',
-  'createQuestion',
-  'answerQuestion',
-  'closeQuestionsForDispatch',
-  'createGate',
-  'resolveGate',
-  'timeoutGate',
-  'updateTaskStatus',
-  'transitionLifecycle',
-  'abandonWorkerDispatch',
-  'failWorkerStart',
-  'markWorkerStartUnknown',
-  'beginWorkerStop',
-  'settleWorkerStop',
-  'settleDeadWorkerTerminalReleases',
-  'markWorkerStopUnknown',
-  'recordAttemptObservation',
-  'resetAll',
-  'resetTasks',
-  'resetMessages'
-] as const satisfies readonly (keyof OrchestrationDb)[]
-
-const trafficMutations: ReadonlySet<keyof OrchestrationDb> = new Set([
-  'routeDirectMessagePage',
-  'routeUnreadDispatchMailboxToRunMailbox',
-  'routeForeignDirectMessagesToOwnedMailboxes',
-  'registerFederatedQuestion',
-  'answerRemoteQuestion',
-  'convertLifecycleMessageToRejection',
-  'createQuestion',
-  'answerQuestion',
-  'closeQuestionsForDispatch',
-  'createGate',
-  'resolveGate',
-  'timeoutGate'
-])
 
 type MailboxScope = (args: unknown[], result: unknown) => string[] | undefined
 
