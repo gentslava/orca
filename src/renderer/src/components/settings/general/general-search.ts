@@ -9,12 +9,9 @@ import { searchKeywords, translateSearchKeyword } from '../search/settings-searc
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getGeneralProjectRuntimeSearchEntries } from './project-runtime/general-project-runtime-search'
 import { getGeneralSupportSearchEntries } from './general-support-search'
-import {
-  getAutomaticUpdatesSearchEntry,
-  getCheckForUpdatesSearchEntry,
-  getRemoteServerUpdatesSearchEntry,
-  getUpdateDelaySearchEntry
-} from '../updates/updates-search'
+import { getHoldQuitEntries } from './general-hold-quit-search'
+export { getHoldQuitEntries } from './general-hold-quit-search'
+import { getUpdateDelayDescription, getUpdateDelayTitle } from '../updates/update-delay-copy'
 import { getDefaultWorktreeHostSearchEntry } from './default-worktree-host-search'
 
 export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() => [
@@ -109,29 +106,7 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
   })
 ])
 
-export const getGeneralPreviewTabsSearchEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
-  title: translate('settings.general.previewTabs.title', 'Preview tabs'),
-  description: translate(
-    'settings.general.previewTabs.description',
-    'Single-clicking a file reuses one preview tab until you edit or pin it.'
-  ),
-  keywords: [
-    ...translateSearchKeyword(
-      'auto.components.settings.GeneralPane.editor_preview_tabs',
-      'Reuse a preview tab when browsing files'
-    ),
-    ...translateSearchKeyword('auto.components.settings.general.search.preview', 'preview'),
-    ...translateSearchKeyword('auto.components.settings.general.search.2a254b725e', 'tab'),
-    ...translateSearchKeyword('auto.components.settings.general.search.e1ee631696', 'editor'),
-    ...translateSearchKeyword('auto.components.settings.general.search.reuse', 'reuse'),
-    ...translateSearchKeyword('auto.components.settings.general.search.replace', 'replace'),
-    ...translateSearchKeyword('auto.components.settings.general.search.explorer', 'explorer'),
-    ...translateSearchKeyword('auto.components.settings.general.search.italic', 'italic'),
-    ...translateSearchKeyword('auto.components.settings.general.search.browsing', 'browsing')
-  ]
-}))
-
-export const getGeneralNavigationSearchEntries = createLocalizedCatalog(() => [
+const getGeneralNavigationEntryCatalog = createLocalizedCatalog(() => [
   {
     title: translate('auto.components.settings.general.search.b180c1041b', 'Tab order'),
     description: translate(
@@ -155,6 +130,12 @@ export const getGeneralNavigationSearchEntries = createLocalizedCatalog(() => [
   },
   getGeneralPreviewTabsSearchEntry()
 ])
+
+export function getGeneralNavigationSearchEntries(
+  options: { showHoldQuit?: boolean } = {}
+): SettingsSearchEntry[] {
+  return [...getGeneralNavigationEntryCatalog(), ...getHoldQuitEntries(options)]
+}
 
 export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
   {
@@ -223,6 +204,7 @@ export function getGeneralUpdateSearchEntries(
 type GeneralPaneSearchOptions = GeneralUpdateSearchOptions & {
   includeProjectRuntime?: boolean
   includeDefaultWorktreeHost?: boolean
+  showHoldQuit?: boolean
 }
 
 export function getGeneralPaneSearchEntries(
@@ -233,7 +215,8 @@ export function getGeneralPaneSearchEntries(
     ...(isWebClientLocation() || options.includeDefaultWorktreeHost === false
       ? []
       : [getDefaultWorktreeHostSearchEntry()]),
-    ...getGeneralNavigationSearchEntries(),
+    ...getGeneralNavigationSearchEntries({ showHoldQuit: false }),
+    ...getHoldQuitEntries(options),
     ...Object.values(getGeneralConfirmationSearchEntries()),
     ...getGeneralDestinationSearchEntries(),
     ...(options.includeProjectRuntime === false ? [] : getGeneralProjectRuntimeSearchEntries()),
