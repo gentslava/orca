@@ -170,6 +170,7 @@
 3b32f523988026e08a0df3250f00bc0d347a6559	refs/heads/fix/copilot-upstream-catalog-composition-20261112
 3b5438e39eef6ac0319f62707934d77c35be5ebb	refs/heads/archive/master-3b5438e39eef6ac0319f62707934d77c35be5ebb
 3c60181b599ed29192247cb126d739df95002c82	refs/heads/integration/fresh-upstream-background-quota
+3c6607076736f47493afa02bce6bfe948c3844dc	refs/heads/fork/refresh-20261213-queue
 3cec755797347df9bed0ab6b8a1824703e0d8629	refs/heads/gentslava/refresh-upstream-20261119
 3d9823a9df34a2ced5efb31749a7096e7ef83403	refs/heads/integration/dec05-reviewed-pr-54134
 3da3e39dee4ba0d01d5059bb9ca81e194e0f147a	refs/heads/integration/dec06-reviewed-pr-39918
@@ -212,6 +213,7 @@
 4a9ccc1c0d6772bcb2808b8abd0bb0ae136fd89b	refs/heads/archive/master-4a9ccc1c0d6772bcb2808b8abd0bb0ae136fd89b
 4af3533c94a537c3cc0f99529798b21643df443f	refs/heads/archive/master-4af3533c94a537c3cc0f99529798b21643df443f
 4b13d57c8f2b4fca1e8b78e3fb3d892642c55d96	refs/heads/integration/refresh-3564bbc-child-history-34895
+4b15872937c4764a45f0efd4cb9cd2f6deccb117	refs/heads/fix/weekly-only-usage-bars
 4b3cad0728958b953b72e7812ec20942e38dc54b	refs/heads/integration/dec05-reviewed-pr-42410
 4b51183766cdc3e30e58952ef6375e570eda29a0	refs/heads/integration/dec06-final-pr-42410
 4b91ed497bb29a7fe7e1e9fc5b329c5fd10d4914	refs/heads/archive/main-4b91ed497bb29a7fe7e1e9fc5b329c5fd10d4914
@@ -265,6 +267,7 @@
 5b9b3ccc7061e85a531f30aad1ededbefdaabe77	refs/heads/integration/dec06-reviewed-pr-40638
 5bb904b8c93d2c8c5506f4a197ce3999370d90d4	refs/heads/archive/master-5bb904b8c93d2c8c5506f4a197ce3999370d90d4
 5bbff64120aa330fd225f6ba31738c3e901479a4	refs/heads/integration/dec06-current-source
+5bd6b3a2f022afedb863eaa5299027fe92f4936b	refs/heads/fork/refresh-20261213-notifications
 5c369d778c48aa0dc3896468006de2e1a7b68648	refs/heads/archive/master-5c369d778c48aa0dc3896468006de2e1a7b68648
 5c5d8a0c7d65234c6dad0bba876a556623bf864d	refs/heads/integration/dec05-reviewed-pr-33369
 5c723d9c7a6fa450a5903b1e208f5f2cf89199fe	refs/heads/archive/main-5c723d9c7a6fa450a5903b1e208f5f2cf89199fe
