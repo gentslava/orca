@@ -12,7 +12,10 @@ import { mergeWorktree } from '../worktrees/metadata/worktree-metadata-merge'
 import { isWorktreeMetaOwnedByRepo } from '../../workspaces/catalog/worktree-metadata-ownership'
 import { synthesizeDisconnectedSshCleanupCandidates } from './workspace-cleanup-disconnected-ssh'
 import { listWorkspaceCleanupFolderWorkspaces } from './workspace-cleanup-folder-workspaces'
-import { shouldScanBroadWorkspaceCleanupWorktree } from './workspace-cleanup-scan-eligibility'
+import {
+  shouldScanBroadWorkspaceCleanupWorktree,
+  workspaceCleanupInactivityCheck
+} from './workspace-cleanup-scan-eligibility'
 import type { WorkspaceCleanupScanRepoProgress } from './workspace-cleanup-progress-emitter'
 import type {
   WorkspaceCleanupScanError,
@@ -201,7 +204,8 @@ export async function discoverWorkspaceCleanupRepo(
           includeAllWorkspaces,
           repoIsFolder,
           worktree,
-          scannedAt
+          scannedAt,
+          isInactive: workspaceCleanupInactivityCheck(store.getSettings(), repo, scannedAt)
         })
       )
   return { repo, route, mergedWorktrees, candidateWorktrees, localGitOptions, targetWorktreeIds }
