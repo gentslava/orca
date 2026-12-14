@@ -1,6 +1,7 @@
 import { getLocalUsageDay } from '../reporting/range-query/usage-calendar-range'
 import { defaultUsageProjectLabel, normalizeComparablePath } from './usage-path-comparison'
-import type { UsageWorktreeResolver } from './usage-worktree-resolver'
+import { canonicalWorktreePath } from '../../git/worktrees/catalog/worktree-path-comparison'
+import { usageWslPath, type UsageWorktreeResolver } from './usage-worktree-resolver'
 
 export type UnattributedUsageEvent = {
   timestamp: string
@@ -13,6 +14,13 @@ export type UsageEventAttribution = {
   projectLabel: string
   repoId: string | null
   worktreeId: string | null
+}
+
+function cwdProjectKey(cwd: string) {
+  const wsl = usageWslPath(cwd)
+  return wsl && !wsl.drive
+    ? canonicalWorktreePath(wsl.unc)
+    : normalizeComparablePath(wsl?.drive ?? cwd)
 }
 
 export function attributeUsageEvent<T extends UnattributedUsageEvent>(
@@ -30,7 +38,7 @@ export function attributeUsageEvent<T extends UnattributedUsageEvent>(
     projectKey: worktree
       ? `worktree:${worktree.worktreeId}`
       : event.cwd
-        ? `cwd:${normalizeComparablePath(event.cwd)}`
+        ? `cwd:${cwdProjectKey(event.cwd)}`
         : 'unscoped',
     projectLabel: worktree?.displayName ?? defaultUsageProjectLabel(event.cwd),
     repoId: worktree?.repoId ?? null,
