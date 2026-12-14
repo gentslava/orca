@@ -27587,7 +27587,7 @@ index 50baf593ddc..5bb4ba7784e 100644
 +          </ActivityThreadCollapseContext.Provider>
 +        </React.Suspense>
 +      )}
-+      {sidebarBody !== 'agents' && (
++      {sidebarBody === 'workspaces' && (
          <>
            {projectsCollapsed ? null : (
              <>
