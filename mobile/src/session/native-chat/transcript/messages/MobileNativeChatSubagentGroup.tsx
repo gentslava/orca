@@ -74,9 +74,8 @@ function Elapsed({
   )
 }
 
-/** One subagent as a status row: the agent mark with a spinner while it works and a red ✕ when it
- *  failed, its name, then its open icon where the chat can show its own view. Opens to what it is
- *  doing or its result. */
+/** One subagent as a status row: the agent mark with a static working dot while it works and a red ✕
+ *  when it failed, then its name. Opens to what it is doing or its result. */
 function SubagentRow({
   agent,
   groupId,

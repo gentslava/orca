@@ -259,23 +259,20 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
         ) : null
       }
     >
-      {(open) =>
-        isItemMail ? (
-          <>
-            {itemOwnerName ? (
-              <>
-                {`${t('bots.items.chat.forBotLead', 'For')} `}
-                <MobileNativeChatEventName>{itemOwnerName}</MobileNativeChatEventName>
-              </>
-            ) : (
-              <MobileNativeChatEventName>{itemUpdateLabel}</MobileNativeChatEventName>
-            )}
-            {link}
-            {/* The open message shows its first line itself. */}
-            {preview && !open ? ` ${preview}` : null}
-          </>
-        ) : (
-          <>
+      {isItemMail ? (
+        <>
+          {itemOwnerName ? (
+            <MobileNativeChatEventName>
+              {`${t('bots.items.chat.forBotLead', 'For')} ${itemOwnerName}`}
+            </MobileNativeChatEventName>
+          ) : (
+            <MobileNativeChatEventName>{itemUpdateLabel}</MobileNativeChatEventName>
+          )}
+          {link}
+        </>
+      ) : (
+        <>
+          <MobileNativeChatEventName>
             {kind ? `${kind} ` : null}
             {shown.length === 0
               ? unnamed
@@ -290,18 +287,17 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
                   </Fragment>
                 ))}
             {more > 0 ? ` +${more}` : null}
-            {items.length > 0 ? (
-              <>
-                {` ${t('chat.agentMessage.row.forItems', 'for')} `}
-                {items.map((item) => item.title).join(', ')}
-              </>
-            ) : null}
-            {link}
-            {/* The open message shows its first line itself. */}
-            {preview && !open ? ` ${preview}` : null}
-          </>
-        )
-      }
+          </MobileNativeChatEventName>
+          {items.length > 0 ? (
+            <>
+              {` ${t('chat.agentMessage.row.forItems', 'for')} `}
+              {items.map((item) => item.title).join(', ')}
+              {link}
+            </>
+          ) : null}
+          {link}
+        </>
+      )}
     </MobileNativeChatEventRow>
   )
   return waiting ? <View style={styles.waiting}>{row}</View> : row
