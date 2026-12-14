@@ -42,6 +42,7 @@ import { inheritOmpLaunchEnvironment } from './omp-launch-environment'
 import { promoteAgentTeamsShimPath } from './path'
 import type { GetSelectedCodexHomePath } from './types'
 import { clearProviderPtyState } from '../provider/state-cleanup'
+import { applyHeavyCommandEnvironment } from '../../../host-workloads/heavy-command-shims'
 
 export type PtySpawnCodexResumeDeps = {
   prepareCodexResumeHome: (args: PrepareCodexResumeHomeArgs) => PreparedCodexResumeHome | null
@@ -297,6 +298,9 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
       getRuntimeSourceStamp(deps.runtime, getAppEnvironment().getPath('userData'))
     )
     promoteAgentTeamsShimPath(env, args.requestedAgentTeamsPath)
+    if (!isWsl) {
+      await applyHeavyCommandEnvironment(env)
+    }
     if (process.platform === 'win32' && env[SETUP_AGENT_SEQUENCE_SETUP_SCRIPT_ENV]) {
       // Why: same-protocol daemons from older builds don't add this WSLENV entry themselves.
       addWslEnvKeys(env, [SETUP_AGENT_SEQUENCE_SETUP_SCRIPT_ENV])
