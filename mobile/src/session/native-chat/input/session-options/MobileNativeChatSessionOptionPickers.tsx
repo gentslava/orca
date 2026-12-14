@@ -6,6 +6,10 @@ import { ListGroup, LIST_LEADING_INSET, SectionHeader } from '../../../../compon
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
 import { translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
+import {
+  MobileNativeChatModelOptions,
+  mobileSessionOptionSummaryRow
+} from './MobileNativeChatModelOptions'
 import { useMoreModelsShown } from './use-more-models-shown'
 import { useSessionOptionWorkingNotice } from './use-session-option-working-notice'
 import {
@@ -141,8 +145,8 @@ export function MobileNativeChatSessionOptionPickers({
     })
   }
   const searchSheet = searchLayout.search
-  const modelSearchView =
-    searchSheet && activeDescriptor !== undefined && activeDescriptor === model
+  const modelView = activeDescriptor !== undefined && activeDescriptor === model
+  const modelSearchView = searchSheet && modelView
   // Permission mode and structured picks apply to the next send, so only the rest lock mid-turn.
   const locksMidTurn = (descriptor: SessionOptionDescriptor | undefined): boolean =>
     descriptor !== undefined &&
@@ -155,7 +159,8 @@ export function MobileNativeChatSessionOptionPickers({
   const showFutureTurnNotice =
     isWorking && !permissionView && activeDescriptor?.transport === 'agent-session'
   const showWorkingNotice =
-    isWorking && (homeView ? homeRows.some(locksMidTurn) : locksMidTurn(activeDescriptor))
+    isWorking &&
+    (homeView || modelView ? homeRows.some(locksMidTurn) : locksMidTurn(activeDescriptor))
   const futureTurnNotice = useSessionOptionWorkingNotice(showWorkingNotice, showFutureTurnNotice)
 
   if (!model && !permission && options.length === 0) {
@@ -206,7 +211,7 @@ export function MobileNativeChatSessionOptionPickers({
       goHome()
     }
     void controller.setOption(descriptor.id, value).then((applied) => {
-      if (applied && descriptor !== permission) {
+      if (applied && descriptor !== permission && (!modelView || descriptor === model)) {
         goHome()
       }
     })
@@ -319,6 +324,17 @@ export function MobileNativeChatSessionOptionPickers({
                     )}
                   </ListGroup>
                 )}
+                {modelView && (options.length > 0 || permission) ? (
+                  <MobileNativeChatModelOptions
+                    options={options}
+                    permission={permission}
+                    permissionColor={permissionColor}
+                    locked={locked}
+                    onNavigate={onNavigate}
+                    onSetOption={applyOption}
+                    onInvokeAction={invokeAction}
+                  />
+                ) : null}
                 {showWorkingNotice ? <SessionOptionLockCaption /> : null}
                 {futureTurnNotice ? (
                   <SessionOptionCaption>{futureTurnNotice}</SessionOptionCaption>
