@@ -73,6 +73,7 @@ export async function sendMobileStructuredAgentSessionMessage(input: {
     expectedRuntimeFence: input.expectedRuntimeFence,
     fields: {
       body,
+      ...(input.steer ? { steer: input.steer } : {}),
       ...agentSessionSendControlFields({
         delivery: input.delivery,
         options: input.options,
