@@ -148,7 +148,11 @@ export function useMobileStructuredAgentSession(
     turnId,
     isWorking,
     canStop,
-    hostStopping,
+    hostStopping: useMobileStructuredSessionHostStopping({
+      client,
+      sessionId,
+      enabled: enabled && connected && hostSupport?.statusFeed === true
+    }),
     stopPressed: stopPress.pressed,
     queueCapable,
     queueFollowUps: queueFollowUps || options.steering === 'queue',
@@ -171,6 +175,7 @@ export function useMobileStructuredAgentSession(
     agent: effectiveAgent,
     queueCapable,
     queueFollowUps: queueFollowUps || options.steering === 'queue',
+    steerCapable: hostSupport?.steerDraft === true,
     commandsWait: queueCapable && hostSupport?.queuedCommands === true,
     stopping: turnIndicator.stopping,
     commandPending: commandPendingRef,
