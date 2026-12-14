@@ -72,13 +72,13 @@ function shownRow(
   }
   const { result: slots } = renderHook(() =>
     useNativeChatTranscriptSlots({
+      scopeKey: 'session-1',
       messages: [message],
       turnKeys: [undefined],
       liveTurnKey: undefined,
       receipts: new Map(),
       turnStatuses: { active: null, completedByTurn: {} },
       turnDiffs: new Map(),
-      expandedTurnKeys: new Set(),
       isWorking: false,
       lifecycleWorking: false,
       line: { tailRow: null, thinking: false }

@@ -1,12 +1,12 @@
+import { setRendererUiLanguage } from '@/i18n/i18n'
 import type { WorkspaceCleanupScheduleStatus } from '../../../../../shared/workspace-cleanup/workspace-cleanup-schedule'
 import type { WorkspaceCleanupProfileStorageStatus } from '../../../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
-import { setRendererUiLanguage } from '@/i18n/i18n'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
 import { getDefaultWorkspaceCleanupRules } from '../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import type { WorkspaceCleanupReport } from '../../../../../shared/workspace-cleanup/workspace-cleanup-run'
 import { useAppStore } from '@/store'
-import { setRendererUiLanguage } from '@/i18n/i18n'
+import { SettingsSection } from '../section-layout/SettingsSection'
 import { WorkspaceCleanupSettingsPane } from './WorkspaceCleanupSettingsPane'
 
 const settings = {
@@ -22,7 +22,6 @@ const settings = {
       discardLocalChanges: false
     }
   }
-
 }
 
 const startedAt = Date.parse('2026-11-16T09:00:00.000Z')
@@ -94,10 +93,15 @@ function setup(): void {
           id: 'fixture',
           ok: true,
           result:
-            method === 'workspaceCleanup.schedule' ? scheduleStatus : method === 'workspaceCleanup.profileStorage.status' ? measuredStorageStatus() : method === 'workspaceCleanup.report' ? report : { evaluatedAt: Date.now(), rows: [] }
+            method === 'workspaceCleanup.schedule'
+              ? scheduleStatus
+              : method === 'workspaceCleanup.profileStorage.status'
+                ? measuredStorageStatus()
+                : method === 'workspaceCleanup.report'
+                  ? report
+                  : { evaluatedAt: Date.now(), rows: [] }
         }
       }
-
     }
   })
 }
@@ -105,15 +109,22 @@ function setup(): void {
 function Pane(): React.JSX.Element {
   const current = useAppStore((state) => state.settings)
   return (
-    <WorkspaceCleanupSettingsPane
-      hostScope={{ target: { kind: 'local' }, available: true }}
-      settings={current}
-      updateSettings={(updates) =>
-        useAppStore.setState((state) =>
-          state.settings ? { settings: { ...state.settings, ...updates } } : state
-        )
-      }
-    />
+    <div className="settings-view-shell px-4">
+      <SettingsSection
+        id="workspace-cleanup"
+        title="Workspace Cleanup"
+        description="Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work."
+        forceVisible
+      >
+        <WorkspaceCleanupSettingsPane
+          hostScope={{ target: { kind: 'local' }, available: true }}
+          settings={current}
+          updateSettings={(updates) =>
+            useAppStore.setState((state) => ({ settings: { ...state.settings!, ...updates } }))
+          }
+        />
+      </SettingsSection>
+    </div>
   )
 }
 
@@ -137,7 +148,6 @@ function ProofPane(): React.JSX.Element {
     </div>
   )
 }
-
 
 async function english(): Promise<void> {
   await setRendererUiLanguage('en')
@@ -270,5 +280,4 @@ export const staleDiscardConfirmation = defineFixture({
       ?.click()
     await settle()
   }
-
 })
