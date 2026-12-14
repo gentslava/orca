@@ -123,8 +123,8 @@ export function createMainChunkGrouping(): MainChunkGrouping {
         dynamicReachableIds.add(id)
       }
 
-      const reachableFor = (names: Iterable<string>): Set<string> =>
-        collectReachableModules(idsFor([...names]), getModuleInfo, true)
+      const reachableFor = (names: Iterable<string>, dynamic = true): Set<string> =>
+        collectReachableModules(idsFor([...names]), getModuleInfo, dynamic)
       const cliEntryIds = new Set(idsFor([...CLI_ENTRY_SET]))
       const workerCoreIds = reachableFor(LIGHTWEIGHT_CORE_ENTRY_NAMES)
       const lightweightWorkerIds = reachableFor(LIGHTWEIGHT_WORKER_ENTRY_NAMES)
@@ -133,12 +133,9 @@ export function createMainChunkGrouping(): MainChunkGrouping {
       const sessionScannerIds = reachableFor(SESSION_SCANNER_WORKER_ENTRY_NAMES)
       const zodFreeWorkerIds = reachableFor(ZOD_FREE_WORKER_ENTRY_NAMES)
       const zodLightWorkerIds = reachableFor(ZOD_LIGHT_WORKER_ENTRY_NAMES)
+      const environmentStoreIds = reachableFor(['runtime-environment-store-worker-entry'], false)
       const zodIsolatedWorkerIds = reachableFor(ZOD_ISOLATED_WORKER_ENTRY_NAMES)
-      const zodIsolatedStaticIds = collectReachableModules(
-        idsFor(ZOD_ISOLATED_WORKER_ENTRY_NAMES),
-        getModuleInfo,
-        false
-      )
+      const zodIsolatedStaticIds = reachableFor(ZOD_ISOLATED_WORKER_ENTRY_NAMES, false)
       const daemonIds = reachableFor(['daemon-entry'])
       const cliIds = reachableFor(CLI_ENTRY_SET)
       // Budgeted CLI entry: its startup modules get their own chunk, not all of CLI startup.
@@ -148,9 +145,8 @@ export function createMainChunkGrouping(): MainChunkGrouping {
       )
       const packedWorkerIds = reachableFor(PACKED_WORKER_ENTRY_NAMES)
       const backendIds = reachableFor(['backend-entry'])
-      const backendStaticIds = collectReachableModules(
-        idsFor(['backend-entry']),
-        getModuleInfo,
+      const backendStaticIds = reachableFor(
+        ['backend-entry', 'orca-profiles/profile-index-store'],
         false
       )
       const usageServiceModuleId = [...backendIds].find((id) =>
@@ -211,8 +207,10 @@ export function createMainChunkGrouping(): MainChunkGrouping {
             zodIsolatedWorkerIds.has(id))
         ) {
           chunkNameByModuleId.set(id, `${UNPACKED_CHUNK_PREFIX}worker-shared`)
+        } else if (sessionScannerIds.has(id) && daemonIds.has(id)) {
+          chunkNameByModuleId.set(id, `${UNPACKED_CHUNK_PREFIX}daemon-scanner-shared`)
         } else if (sessionScannerIds.has(id) && zodFreeWorkerIds.has(id)) {
-          chunkNameByModuleId.set(id, `${UNPACKED_CHUNK_PREFIX}session-worker-shared`)
+          chunkNameByModuleId.set(id, `${UNPACKED_CHUNK_PREFIX}scanner-zodfree-shared`)
         } else if (sessionScannerIds.has(id)) {
           chunkNameByModuleId.set(
             id,
@@ -231,7 +229,7 @@ export function createMainChunkGrouping(): MainChunkGrouping {
         } else if (zodLightWorkerIds.has(id)) {
           chunkNameByModuleId.set(
             id,
-            isMainStatic
+            isMainStatic || environmentStoreIds.has(id)
               ? `${UNPACKED_CHUNK_PREFIX}workers-zod-light-startup`
               : `${UNPACKED_CHUNK_PREFIX}workers-zod-light`
           )
@@ -288,11 +286,15 @@ export function createMainChunkGrouping(): MainChunkGrouping {
         } else if (backendIds.has(id)) {
           chunkNameByModuleId.set(
             id,
-            backendUsageIds.has(id)
-              ? 'packed-backend-usage'
-              : isMainStatic
-                ? 'packed-backend-startup'
-                : 'packed-backend'
+            backendStaticIds.has(id)
+              ? 'packed-backend-bootstrap'
+              : backendUsageIds.has(id)
+                ? 'packed-backend-usage'
+                : isMainStatic
+                  ? 'packed-backend-startup'
+                  : sharedCount === 1
+                    ? 'packed-backend-runtime'
+                    : 'packed-backend'
           )
         } else if (isMainStatic) {
           chunkNameByModuleId.set(id, 'main-startup')

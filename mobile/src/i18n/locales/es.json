@@ -2953,6 +2953,10 @@
       "minutes": "{{minutes}} min",
       "prsCreated": "PRs creados"
     },
+    "tabBar": {
+      "usage": "Uso",
+      "automations": "Flujos"
+    },
     "tabs": {
       "automations": "Automatizaciones",
       "feed": "Actividad",
@@ -3243,7 +3247,6 @@
       "prMrLink": "Enlace PR/MR",
       "project": "Proyecto",
       "recent": "Reciente",
-      "recentProjectOrderDescription": "Actividad más reciente en el espacio de trabajo",
       "searchProjects": "Buscar proyectos",
       "searchProjectsPlaceholder": "Buscar proyectos…",
       "selectedCount": "{{count}} de {{total}}",
@@ -8596,8 +8599,12 @@
     "agentSwitch": {
       "title": "¿Cambiar {{name}} a {{agent}}?",
       "action": "Cambiar a {{agent}}",
-      "continueDescription": "El Home Chat de {{name}} continúa en {{agent}}. {{agent}} también pasa a ser el predeterminado para automatizaciones, nuevos hilos de Slack, Revisión, Mantenimiento de la memoria y nuevos chats laterales.",
-      "staysSame": "Se mantiene igual: esta conversación, memoria, habilidades, herramientas y elementos. Otros chats e hilos de Slack conservan su agente."
+      "changesHeading": "Qué cambia",
+      "homeChatContinuesOn": "El chat principal continúa con {{agent}}",
+      "newChatsUse": "Los chats nuevos y las automatizaciones usan {{agent}}",
+      "staysSameHeading": "Qué se mantiene",
+      "keptItems": "Historial del chat principal, memoria, habilidades y herramientas",
+      "otherChatsKeep": "Los demás chats conservan su agente"
     },
     "tools": {
       "add": "Añadir una herramienta",

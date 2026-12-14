@@ -1,3 +1,4 @@
+import { appStoreActions } from '@/store/actions'
 import { BookOpen } from 'lucide-react'
 import { isRuntimeHostContactRevoked } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { useAppStore } from '@/store/index'
@@ -15,8 +16,8 @@ export function ManageInstalledSkillsButton({
   target?: BundledSkillTarget | null
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const openSkillsPage = useAppStore((state) => state.openSkillsPage)
-  const closeModal = useAppStore((state) => state.closeModal)
+  const openSkillsPage = appStoreActions.openSkillsPage
+  const closeModal = appStoreActions.closeModal
   const { bundledSkillTarget: active, managerRuntimeTarget: manager } =
     useActiveProjectSkillRuntime()
   const unavailable = useAppStore((state) => {

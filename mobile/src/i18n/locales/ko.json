@@ -1100,11 +1100,10 @@
       "applying": "적용 중…",
       "onAttach": "채팅이 연결될 때 적용됩니다",
       "heldPickRefused": "이 채팅에서는 {{picked}}을(를) 사용할 수 없습니다. {{kept}}을(를) 유지했습니다.",
-      "searchModels": "모델 검색",
-      "noModelsMatch": "“{{query}}”과(와) 일치하는 모델 없음",
       "permissionsLabel": "권한, {{value}}",
       "settingsLocked": "이번 턴이 끝나면 모델 설정을 변경할 수 있습니다.",
-      "workingAnnouncement": "에이전트가 작업 중입니다. 이번 턴이 끝나면 모델 설정을 변경할 수 있습니다.",
+      "searchModels": "모델 검색",
+      "noModelsMatch": "“{{query}}”과(와) 일치하는 모델 없음",
       "title": "채팅 옵션"
     },
     "sessionOptionRows": {
@@ -2909,6 +2908,10 @@
       "minutes": "{{minutes}}분",
       "prsCreated": "생성된 PR"
     },
+    "tabBar": {
+      "usage": "사용량",
+      "automations": "자동화"
+    },
     "tabs": {
       "bots": "Bots",
       "automations": "자동화",
@@ -3168,7 +3171,6 @@
       "prMrLink": "PR/MR 링크",
       "project": "프로젝트",
       "recent": "최근",
-      "recentProjectOrderDescription": "가장 최근의 워크스페이스 활동",
       "searchProjects": "프로젝트 검색",
       "searchProjectsPlaceholder": "프로젝트 검색…",
       "selectedCount": "{{total}}개 중 {{count}}개",
@@ -8916,8 +8918,12 @@
     "agentSwitch": {
       "title": "{{name}}을(를) {{agent}}(으)로 전환할까요?",
       "action": "{{agent}}(으)로 전환",
-      "continueDescription": "{{name}}의 홈 채팅은 {{agent}}에서 계속됩니다. {{agent}}은(는) 자동화, 새 Slack 스레드, 둘러보기, 메모리 관리 및 새 사이드 채팅의 기본 에이전트도 됩니다.",
-      "staysSame": "유지되는 항목: 이 대화, 메모리, 스킬, 도구 및 항목. 다른 채팅과 Slack 스레드는 기존 에이전트를 유지합니다."
+      "changesHeading": "변경되는 항목",
+      "homeChatContinuesOn": "기본 채팅은 {{agent}} 에이전트로 계속됩니다",
+      "newChatsUse": "새 채팅과 자동화는 {{agent}} 에이전트를 사용합니다",
+      "staysSameHeading": "유지되는 항목",
+      "keptItems": "기본 채팅 기록, 메모리, 스킬 및 도구",
+      "otherChatsKeep": "다른 채팅은 기존 에이전트를 유지합니다"
     },
     "tools": {
       "add": "도구 추가",

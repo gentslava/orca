@@ -7,11 +7,7 @@ import type {
 import type { AgentSessionUsageLimit } from '../../../shared/agent-session/failures/agent-session-usage-limit'
 import type { AgentSessionProviderRetry } from '../../../shared/agent-session/failures/agent-session-failure'
 import type { AgentSessionInteractionMode } from '../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
-import type {
-  AgentJournalApprovalItem,
-  AgentJournalThreadGoal,
-  AgentJournalToolCallItem
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
+import type * as journal from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionPromptResponse } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import type {
   NativeChatBackgroundTaskBlock,
@@ -145,7 +141,7 @@ export type AcpChildSessionReport = {
 export type AcpThreadGoalReport = {
   goal:
     | ({ id: string } & Pick<
-        AgentJournalThreadGoal,
+        journal.AgentJournalThreadGoal,
         'objective' | 'status' | 'tokenBudget' | 'tokensUsed' | 'timeUsedSeconds'
       >)
     | null
@@ -290,23 +286,28 @@ export type AcpDialect = {
   normalizeToolUpdate?(update: ToolCallUpdate): ToolCallUpdate
   /** A diff with no old text is a file the call created; others also omit it for edits. */
   diffNullOldTextIsNewFile?: true
+  /** The call's own input already shows its edits, so its `diffCount` diff items would show each file twice. */
+  diffRepeatsCall?(call: journal.AgentJournalToolCallItem, diffCount: number): boolean
   permissionReview?(
     params: unknown,
     context?: { expectsAutoReview?: boolean }
-  ): Pick<AgentJournalApprovalItem, 'decisionReason' | 'automaticReview'> | undefined
+  ): Pick<journal.AgentJournalApprovalItem, 'decisionReason' | 'automaticReview'> | undefined
   toolName?(update: ToolCallUpdate): string | undefined
   toolBackgroundTasks?(
     update: ToolCallUpdate,
-    tool: AgentJournalToolCallItem,
+    tool: journal.AgentJournalToolCallItem,
     at?: number
   ): AcpBackgroundTaskUpdate[]
   /** A completed receipt that still runs in the background: its background id, or false. */
   toolReceiptRunning?(update: ToolCallUpdate): string | false
-  toolSubagents?(update: ToolCallUpdate, tool: AgentJournalToolCallItem): AcpSubagentUpdate[]
+  toolSubagents?(
+    update: ToolCallUpdate,
+    tool: journal.AgentJournalToolCallItem
+  ): AcpSubagentUpdate[]
   /** Background work whose completion may go unreported after a turn ends (gates idle stop only). */
   toolIdleWork?(
     update: ToolCallUpdate,
-    tool?: AgentJournalToolCallItem
+    tool?: journal.AgentJournalToolCallItem
   ): AcpIdleWorkChange | undefined
   /** Whether a tool update belongs to a running or settled async background job rather than
    *  blocking foreground work. */

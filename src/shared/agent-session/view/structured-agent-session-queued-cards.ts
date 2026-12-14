@@ -5,11 +5,7 @@ import { personTypistOf, type PersonTypist } from '../journal/agent-journal-type
 import { agentMessageDisplayText } from './messages/agent-message-display-text'
 import { readAutomationRunMessage } from '../../automations/automation-run-message'
 import { queuedMessageEditableText } from '../../native-chat/input/queued-messages/queued-message-edit'
-import {
-  readWholeAgentSessionFailureFact,
-  type AgentSessionFailureFact,
-  type UnreadAgentSessionFailureFact
-} from '../failures/agent-session-failure'
+import * as failure from '../failures/agent-session-failure'
 import { agentSessionFailureStatedByRow } from '../failures/agent-session-visible-failures'
 import { agentSessionWriteNotDoneParts } from '../failures/agent-session-refusal-notice'
 import type { AgentSessionWriteNoticePart } from '../failures/agent-session-write-notice-copy'
@@ -69,7 +65,7 @@ export type QueuedMessageCard = {
   pausedReason?: string
   returnedReason?: string | null
   /** The typed fact the returned card's submission settled with; read like its `rejection`. */
-  returnedRejection?: UnreadAgentSessionFailureFact
+  returnedRejection?: failure.UnreadAgentSessionFailureFact
   from?: AgentMessageSource
   /** Owning bot preserved on an edited item-mail card after `from` is removed. */
   itemOwner?: BotItemOwner
@@ -343,7 +339,7 @@ export function queuedMessageCardLine(
 export function queuedMessageReturnedNotice(
   card: Pick<QueuedMessageCard, 'returnedReason' | 'returnedRejection'>,
   agentName: string | undefined,
-  statedFailures: readonly AgentSessionFailureFact[]
+  statedFailures: readonly failure.AgentSessionFailureFact[]
 ): 'withdrawn' | AgentSessionWriteNoticePart[] | null {
   // Read exactly as a rejected submission: the typed fact decides, the reason is the fallback.
   const reason = card.returnedReason ?? null
@@ -361,6 +357,6 @@ export function queuedMessageReturnedNotice(
   return structuredAgentSessionAttemptFailureParts(
     { kind: 'rejected', reason },
     { agentName, retryControl: true },
-    readWholeAgentSessionFailureFact(rejection)
+    failure.readWholeAgentSessionFailureFact(rejection)
   )
 }
