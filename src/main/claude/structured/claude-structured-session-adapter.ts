@@ -45,6 +45,7 @@ import { claudeForkForRewind } from '../transcripts/claude-rewind-fork'
 import { copyClaudeConversation } from '../transcripts/claude-conversation-copy'
 import { catchUpClaudeGoneRun } from '../transcripts/claude-gone-run-catch-up'
 import { ClaudeConversationNaming } from '../conversation-naming/claude-conversation-naming'
+import { claudeForegroundTasks, backgroundClaudeTask } from './claude-structured-background-task'
 import { syncClaudePromptSuggestionPause } from './claude-prompt-suggestion-pause'
 import { ClaudePromptSuggestionReaders } from './claude-prompt-suggestion-readers'
 import * as keptPermission from '../relay/claude-kept-permission'
@@ -149,16 +150,8 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
       session,
       event,
       deps: this.deps,
-      publishChildWork: (id, child, message) => this.publishChildWork(id, child, message)
+      publishChildWork: (id, child, message) => this.childWork.publish(id, child, message)
     })
-  }
-
-  private publishChildWork(
-    sessionId: string,
-    session: ClaudeSession | null | undefined = this.sessions.get(sessionId),
-    message: Record<string, unknown> | null = null
-  ): void {
-    this.childWork.publish(sessionId, session, message)
   }
 
   bindPromptItemId = (sessionId: string, journalItemId: string, promptKey: string): void =>
@@ -170,6 +163,9 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
   }
 
   forkForRewind = claudeForkForRewind
+  foregroundTasks = (sessionId: string) => claudeForegroundTasks(this.sessions.get(sessionId))
+  backgroundTask: NonNullable<StructuredAgentSessionAdapter['backgroundTask']> = (input) =>
+    backgroundClaudeTask(this.sessions, input, this.deps.requestTimeoutMs)
   copyConversation = copyClaudeConversation
   catchUpGoneRun = catchUpClaudeGoneRun
   stopProviderNaming = (): void => this.naming?.stop()
@@ -195,7 +191,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
   private asker = <R extends { sessionId: string }>(request: R) => ({
     request,
     sessions: this.sessions,
-    free: () => this.publishChildWork(request.sessionId)
+    free: () => this.childWork.publish(request.sessionId)
   })
   stopBackgroundTasks: NonNullable<StructuredAgentSessionAdapter['stopBackgroundTasks']> = async (
     input
@@ -242,8 +238,8 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
       endings: this.endings,
       deps: this.deps,
       emit: (session, event) => this.emit(session, event),
-      promptSuggestionsWanted: (sessionId) => this.suggestionReaders.subscribedTo(sessionId),
-      publishChildWork: this.publishChildWork.bind(this)
+      promptSuggestionsWanted: (sessionId) => this.suggestionReaders.has(sessionId),
+      publishChildWork: this.childWork.publish.bind(this.childWork)
     })
   noteModelPick = (input: { sessionId: string; fence: number }) =>
     claudeOptions.noteClaudeModelPick(this.sessions, input, this.emit.bind(this))
@@ -274,7 +270,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
       }
       return closed
     } finally {
-      this.publishChildWork(sessionId, session)
+      this.childWork.publish(sessionId, session)
     }
   }
 
