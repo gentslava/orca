@@ -216,7 +216,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
     let accepted = false
     try {
       await args.verifyCleanupDiscard?.(refreshed)
-      await args.stopPtys()
+      await args.stopPtys(acceptedFields)
       if (args.beforeCheckoutDelete) {
         await guard.verify()
       }
