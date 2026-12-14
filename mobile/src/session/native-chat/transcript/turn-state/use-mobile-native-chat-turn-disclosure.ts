@@ -2,15 +2,18 @@ import { useMobileNativeChatGeneratedImageAnswers } from '../message-content/use
 import { useMobileNativeChatTurnDiffs } from './use-mobile-native-chat-turn-diffs'
 import type { MobileNativeChatTurnRow } from '../projection/use-mobile-native-chat-row-props'
 import { useCallback, useMemo } from 'react'
-import { useMobileNativeChatScopedOpenKeys } from './use-mobile-native-chat-scoped-open-keys'
+import { useMobileNativeChatScopedOpenKeys } from '../viewport/mobile-native-chat-disclosure-store'
 import { foldBotItemNotes } from '../../../../../../src/shared/bots/bot-item-note-runs'
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { nativeChatReasoningDisclosureKey } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-reasoning-row'
 import { mobileLiveLineGate } from './mobile-native-chat-live-line-gate'
 import { nativeChatLiveLine } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-live-line'
 import { isNativeChatRowInLiveWorkingTurn } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-live-turn-membership'
-import { nativeChatTurnMembership } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-turn-membership'
-import { nativeChatMessagesWaitingBehindLiveTurn } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-messages-waiting-behind-live-turn'
+import {
+  nativeChatTurnMembership,
+  type NativeChatTurnJournal
+} from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-turn-membership'
+import { mobileNativeChatWaitingRows } from './mobile-native-chat-waiting-rows'
 import { NATIVE_CHAT_STREAMING_ID } from '../../../../../../src/shared/native-chat/transcript/streaming/native-chat-streaming'
 import { useMobileNativeChatTranscriptRows } from './use-mobile-native-chat-transcript-rows'
 import {
@@ -105,26 +108,10 @@ export function useMobileNativeChatTurnDisclosure({
     () => (enabled ? mobileNativeChatQuietTurns(rows, turnKeys, completedByTurn, summaries) : null),
     [completedByTurn, enabled, rows, summaries, turnKeys]
   )
-  const waiting = useMemo(() => {
-    const ids = enabled
-      ? nativeChatMessagesWaitingBehindLiveTurn(
-          rows,
-          turnJournal?.items,
-          stopping,
-          turnJournal?.submissions,
-          turnJournal ?? {}
-        )
-      : null
-    if (!ids?.size && !quiet?.ids.size) {
-      return { listMessages: rows, waitingRows: [], indexById: null }
-    }
-    return {
-      // Rows merged into a later one are among the quiet ids, and draw inside it.
-      listMessages: (quiet?.shown ?? rows).filter((m) => !ids?.has(m.id) && !quiet?.ids.has(m.id)),
-      waitingRows: rows.flatMap((item, index) => (ids?.has(item.id) ? [{ item, index }] : [])),
-      indexById: new Map(rows.map((message, index) => [message.id, index]))
-    }
-  }, [enabled, quiet, rows, stopping, turnJournal])
+  const waiting = useMemo(
+    () => mobileNativeChatWaitingRows(rows, enabled, stopping, turnJournal, quiet),
+    [enabled, quiet, rows, stopping, turnJournal]
+  )
   const [expandedTurnIds, toggleExpandedTurn] = useMobileNativeChatScopedOpenKeys(scopeKey)
   const [expandedReasoning, toggleReasoning] = useMobileNativeChatScopedOpenKeys(scopeKey)
   const [openUserMessages, toggleUserMessage] = useMobileNativeChatScopedOpenKeys(scopeKey)
@@ -167,8 +154,33 @@ export function useMobileNativeChatTurnDisclosure({
     ]
   )
   const liveReasoningId = line?.reasoning?.message.id
-  const { fold, trailingRunIndex, workRuns, activityJoins } = useMobileNativeChatTranscriptRows({
+  const linePlacement = mobileNativeChatLiveLinePlacement(line, {
+    active,
+    activeTurnKey,
+    bars,
+    quiet,
+    rows,
+    listMessages: waiting.listMessages
+  })
+  const liveLine = useMemo<MobileNativeChatLiveLine | null>(
+    () =>
+      line && {
+        ...line,
+        awaitsAgent: gate.awaitsAgent,
+        underTurnBar: linePlacement !== 'apart',
+        // A bare "Working…" or "Waiting for <agent>…" right under the turn line repeats it, so the
+        // turn line spins in its place; the line stays mounted, empty, so TalkBack hears its first step.
+        hidden: linePlacement === 'merged',
+        reasoningExpanded:
+          line.reasoning !== null &&
+          expandedReasoning.has(nativeChatReasoningDisclosureKey(line.reasoning.message.id))
+      },
+    [expandedReasoning, gate.awaitsAgent, line, linePlacement]
+  )
+  const transcript = useMobileNativeChatTranscriptRows({
     enabled,
+    scopeKey,
+    historyHead: turnJournal?.items[0]?.itemId,
     rows,
     turnKeys,
     receipts,
@@ -179,30 +191,11 @@ export function useMobileNativeChatTurnDisclosure({
     turnDiffs: summaries,
     turnBars: { bars, quiet, active, activeTurnKey }
   })
-  const linePlacement = mobileNativeChatLiveLinePlacement(line, {
-    active,
-    activeTurnKey,
-    bars,
-    quiet,
-    rows,
-    listMessages: waiting.listMessages,
-    liveRun: { trailingRunIndex, inLiveWorkingTurn }
-  })
-  const liveLine = useMemo<MobileNativeChatLiveLine | null>(
-    () =>
-      line && {
-        ...line,
-        awaitsAgent: gate.awaitsAgent,
-        underTurnBar: linePlacement === 'under' || linePlacement === 'merged',
-        // A bare "Working…" or "Waiting for <agent>…" right under the turn line repeats it, so the
-        // turn line spins in its place; a step the live run's header names repeats that run. Either
-        // way the line stays mounted, empty, so TalkBack hears its next step.
-        hidden: linePlacement === 'merged' || linePlacement === 'repeats',
-        reasoningExpanded:
-          line.reasoning !== null &&
-          expandedReasoning.has(nativeChatReasoningDisclosureKey(line.reasoning.message.id))
-      },
-    [expandedReasoning, gate.awaitsAgent, line, linePlacement]
+  const { fold, trailingRunIndex, workRuns, activityJoins } = transcript
+  const historyExpandedTurns = transcript.expandedTurnKeys
+  const toggleHistoryTurn = useCallback(
+    (key: string) => toggleExpandedTurn(key, historyExpandedTurns),
+    [toggleExpandedTurn, historyExpandedTurns]
   )
   const presentation = useMemo(
     () => ({ rows, workRuns, turnKeys, receipts }),
@@ -230,7 +223,7 @@ export function useMobileNativeChatTurnDisclosure({
         ...(linePlacement === 'merged' && turnStatus !== null && turnKey === activeTurnKey
           ? { turnStatusLive: true as const }
           : {}),
-        turnExpanded: turnKey ? expandedTurnIds.has(turnKey) : false,
+        turnExpanded: turnKey ? historyExpandedTurns.has(turnKey) : false,
         // Pass row keys to one stable handler; per-row closures defeat memoization and render-time ref caches can leak discarded state.
         turnKey: turnKey && fold.foldableTurnKeys.has(turnKey) ? turnKey : undefined,
         ...(turnKey === message.id ? { opensTurn: true as const } : {}),
@@ -280,7 +273,7 @@ export function useMobileNativeChatTurnDisclosure({
       active,
       linePlacement,
       completedByTurn,
-      expandedTurnIds,
+      historyExpandedTurns,
       inLiveWorkingTurn,
       trailingRunIndex,
       workRuns,
@@ -303,7 +296,7 @@ export function useMobileNativeChatTurnDisclosure({
     active,
     presentation,
     activeActivityText,
-    onToggleTurn: toggleExpandedTurn,
+    onToggleTurn: toggleHistoryTurn,
     resolveRow,
     listMessages: waiting.listMessages,
     waitingRows: waiting.waitingRows,
