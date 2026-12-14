@@ -43,6 +43,7 @@ import {
 } from '../../../../../shared/workspace/status/workspace-statuses'
 import { createHostWorkspaceStatusActions } from './ui-slice-host-workspace-statuses'
 import { createUiBotPreferenceActions } from './ui-slice-bot-preference-actions'
+import { createUiProjectOrderActions } from './ui-slice-project-order-actions'
 import { toggleCollapsedGroupSet } from './collapsed-group-toggle'
 import { scheduleRemoteAntigravityUsageToggleSync } from './remote-antigravity-usage-toggle-sync'
 import { DEFAULT_SIDEBAR_VIEW } from '../../../../../shared/ui-chrome/sidebar-body'
@@ -69,9 +70,7 @@ export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Par
     sortBy: 'recent',
     setSortBy: (s) => set({ sortBy: s }),
 
-    // Why: bare set — persists only via the debounced window.api.ui.set writer in App.tsx, not on its own.
-    projectOrderBy: 'manual',
-    setProjectOrderBy: (p) => set({ projectOrderBy: p }),
+    ...createUiProjectOrderActions(),
 
     showActiveOnly: false,
     setShowActiveOnly: (v) => set({ showActiveOnly: v }),
