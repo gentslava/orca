@@ -1,6 +1,6 @@
 import { MobileFileMediaPreview } from '../media/MobileFileMediaPreview'
 import type { MobileFilePreviewRpcSender } from './mobile-file-preview-operations'
-import { Alert, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { CircleAlert, FileText } from 'lucide-react-native'
 import type { MobileFilePreviewSource } from './mobile-file-preview-request'
 import type { useMobileFileExplorerShare } from '../explorer/use-mobile-file-explorer-share'

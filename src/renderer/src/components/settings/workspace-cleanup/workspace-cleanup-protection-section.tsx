@@ -9,6 +9,8 @@ import { getWorkspaceCleanupSettingsSearchParts } from './workspace-cleanup-sett
 export function WorkspaceCleanupProtectionSection({
   keepIgnoredFiles,
   disabled,
+  forceVisible,
+  bodyClassName,
   onToggleKeepIgnoredFiles,
   discardLocalChanges = false,
   supportsDiscardLocalChanges = false,
@@ -19,6 +21,8 @@ export function WorkspaceCleanupProtectionSection({
 }: {
   keepIgnoredFiles: boolean
   disabled: boolean
+  forceVisible?: boolean
+  bodyClassName?: string
   onToggleKeepIgnoredFiles: () => void
   discardLocalChanges?: boolean
   supportsDiscardLocalChanges?: boolean
@@ -58,7 +62,7 @@ export function WorkspaceCleanupProtectionSection({
             description={search.includeHiddenWorktrees.description}
             checked={includeHiddenExternalWorktrees}
             disabled={disabled}
-            onChange={onToggleIncludeHiddenExternalWorktrees}
+            onChange={() => onToggleIncludeHiddenExternalWorktrees?.()}
           />
         </SearchableSetting>
       ) : null}
