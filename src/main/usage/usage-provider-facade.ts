@@ -15,6 +15,7 @@ const PROVIDER_PREFIX = {
   claude: 'claudeUsage',
   codex: 'codexUsage',
   opencode: 'openCodeUsage',
+  antigravity: 'antigravityUsage',
   muse: 'museUsage'
 } as const
 
