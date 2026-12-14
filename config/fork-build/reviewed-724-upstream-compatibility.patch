@@ -6280,18 +6280,64 @@ index 041526e5dee..6c9e020b509 100644
  
  export const COMMAND_SPECS: CommandSpec[] = [
 diff --git a/src/main/acp/acp-dialects/acp-dialect.ts b/src/main/acp/acp-dialects/acp-dialect.ts
-index e3e6ba61e8a..b93e018d99e 100644
+index e3e6ba61e8a..f2fd506f017 100644
 --- a/src/main/acp/acp-dialects/acp-dialect.ts
 +++ b/src/main/acp/acp-dialects/acp-dialect.ts
-@@ -286,6 +286,8 @@ export type AcpDialect = {
+@@ -7,11 +7,7 @@ import type {
+ import type { AgentSessionUsageLimit } from '../../../shared/agent-session/failures/agent-session-usage-limit'
+ import type { AgentSessionProviderRetry } from '../../../shared/agent-session/failures/agent-session-failure'
+ import type { AgentSessionInteractionMode } from '../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
+-import type {
+-  AgentJournalApprovalItem,
+-  AgentJournalThreadGoal,
+-  AgentJournalToolCallItem
+-} from '../../../shared/agent-session/journal/agent-session-journal-types'
++import type * as journal from '../../../shared/agent-session/journal/agent-session-journal-types'
+ import type { AgentSessionPromptResponse } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
+ import type {
+   NativeChatBackgroundTaskBlock,
+@@ -145,7 +141,7 @@ export type AcpChildSessionReport = {
+ export type AcpThreadGoalReport = {
+   goal:
+     | ({ id: string } & Pick<
+-        AgentJournalThreadGoal,
++        journal.AgentJournalThreadGoal,
+         'objective' | 'status' | 'tokenBudget' | 'tokensUsed' | 'timeUsedSeconds'
+       >)
+     | null
+@@ -286,23 +282,28 @@ export type AcpDialect = {
    normalizeToolUpdate?(update: ToolCallUpdate): ToolCallUpdate
    /** A diff with no old text is a file the call created; others also omit it for edits. */
    diffNullOldTextIsNewFile?: true
 +  /** The call's own input already shows its edits, so its `diffCount` diff items would show each file twice. */
-+  diffRepeatsCall?(call: AgentJournalToolCallItem, diffCount: number): boolean
++  diffRepeatsCall?(call: journal.AgentJournalToolCallItem, diffCount: number): boolean
    permissionReview?(
      params: unknown,
      context?: { expectsAutoReview?: boolean }
+-  ): Pick<AgentJournalApprovalItem, 'decisionReason' | 'automaticReview'> | undefined
++  ): Pick<journal.AgentJournalApprovalItem, 'decisionReason' | 'automaticReview'> | undefined
+   toolName?(update: ToolCallUpdate): string | undefined
+   toolBackgroundTasks?(
+     update: ToolCallUpdate,
+-    tool: AgentJournalToolCallItem,
++    tool: journal.AgentJournalToolCallItem,
+     at?: number
+   ): AcpBackgroundTaskUpdate[]
+   /** A completed receipt that still runs in the background: its background id, or false. */
+   toolReceiptRunning?(update: ToolCallUpdate): string | false
+-  toolSubagents?(update: ToolCallUpdate, tool: AgentJournalToolCallItem): AcpSubagentUpdate[]
++  toolSubagents?(
++    update: ToolCallUpdate,
++    tool: journal.AgentJournalToolCallItem
++  ): AcpSubagentUpdate[]
+   /** Background work whose completion may go unreported after a turn ends (gates idle stop only). */
+   toolIdleWork?(
+     update: ToolCallUpdate,
+-    tool?: AgentJournalToolCallItem
++    tool?: journal.AgentJournalToolCallItem
+   ): AcpIdleWorkChange | undefined
+   /** Whether a tool update belongs to a running or settled async background job rather than
+    *  blocking foreground work. */
 diff --git a/src/main/acp/launch/acp-structured-launch-resolution.ts b/src/main/acp/launch/acp-structured-launch-resolution.ts
 index f3a64e5a13a..180dbd93434 100644
 --- a/src/main/acp/launch/acp-structured-launch-resolution.ts
@@ -7271,11 +7317,56 @@ index e4ed1864b98..872d1b50dd7 100644
  // #52576: two owners of one `<db>#<id>` key make every reconcile purge and re-index it.
  test('a session copied into session_v2 is listed once, by OpenCode 2', async () => {
    const dbPath = join(root, 'opencode.db')
+diff --git a/src/main/ai-vault/session-scan-results.ts b/src/main/ai-vault/session-scan-results.ts
+new file mode 100644
+index 00000000000..0602b97512d
+--- /dev/null
++++ b/src/main/ai-vault/session-scan-results.ts
+@@ -0,0 +1,34 @@
++import type {
++  AiVaultScanIssue,
++  AiVaultSession
++} from '../../shared/ai-vault/contracts/ai-vault-types'
++import { cursorChatMetaRefusals } from './scanners/cursor/session-scanner-cursor-chat-meta'
++import { recordSessionScanIssue } from './parsing/session-scan-issues'
++import { dedupeScannedSessions } from './parsing/session-root-dedup'
++import { sessionSortTime } from './parsing/session-scanner-accumulator'
++export function recordCursorChatMetaRefusals(issues: AiVaultScanIssue[]): void {
++  for (const refusal of cursorChatMetaRefusals()) {
++    // Report each refused chats root once across its Cursor transcripts.
++    recordSessionScanIssue(issues, { agent: 'cursor', path: refusal.chatsRoot, ...refusal.text })
++  }
++}
++
++// Merge scope recovery without applying the global recency cap again.
++export function mergeSessions(
++  cappedSessions: AiVaultSession[],
++  scopeSessions: AiVaultSession[]
++): AiVaultSession[] {
++  if (scopeSessions.length === 0) {
++    return cappedSessions
++  }
++  const byId = new Map<string, AiVaultSession>()
++  for (const session of cappedSessions) {
++    byId.set(session.id, session)
++  }
++  for (const session of scopeSessions) {
++    byId.set(session.id, session)
++  }
++  return dedupeScannedSessions([...byId.values()]).sort(
++    (left, right) => sessionSortTime(right) - sessionSortTime(left)
++  )
++}
 diff --git a/src/main/ai-vault/session-scanner.ts b/src/main/ai-vault/session-scanner.ts
-index 7422f996940..8d28f83ff20 100644
+index 7422f996940..7bbee42e344 100644
 --- a/src/main/ai-vault/session-scanner.ts
 +++ b/src/main/ai-vault/session-scanner.ts
-@@ -8,7 +8,10 @@ import { withSpan } from '../observability/tracer'
+@@ -1,3 +1,4 @@
++import { recordCursorChatMetaRefusals, mergeSessions } from './session-scan-results'
+ import type {
+   AiVaultListResult,
+   AiVaultScanIssue,
+@@ -8,7 +9,10 @@ import { withSpan } from '../observability/tracer'
  import { sessionSortTime } from './parsing/session-scanner-accumulator'
  import { dedupeScannedSessions } from './parsing/session-root-dedup'
  import { withAntigravityWorkspaceScan } from './scanners/antigravity/antigravity-workspace-scan'
@@ -7287,7 +7378,19 @@ index 7422f996940..8d28f83ff20 100644
  import { parseSessionCandidates } from './parsing/session-scanner-candidate-parse'
  import { createSessionParseStats } from './parse-cache/session-scanner-parse-cache'
  import { withSessionParseCacheTrace } from './parse-cache/session-parse-cache-trace'
-@@ -295,13 +298,15 @@ async function scanAiVaultSessionStores(
+@@ -21,10 +25,7 @@ import { yieldScanInventory } from './scope/session-scanner-scope-inventory'
+ import { prepareScopeScan, scanInScopeSessions } from './scope/session-scanner-scope-walk'
+ import { discoverAiVaultSessionSources } from './discovery/session-scanner-source-discovery'
+ import { withAntigravityArtifactPaths } from './scanners/antigravity/antigravity-session-artifacts'
+-import {
+-  cursorChatMetaRefusals,
+-  withCursorChatMetaScan
+-} from './scanners/cursor/session-scanner-cursor-chat-meta'
++import { withCursorChatMetaScan } from './scanners/cursor/session-scanner-cursor-chat-meta'
+ import type { AiVaultScanOptions, SessionFileChoice } from './session-scanner-types'
+ import type { AntigravityWorkspaceResolver } from './scanners/antigravity/session-scanner-antigravity-history'
+ import { UnlimitedSessionIndex } from './scan-paging/unlimited-session-index'
+@@ -295,13 +296,15 @@ async function scanAiVaultSessionStores(
                span.setAttribute('issues', issues.length)
  
                return {
@@ -7310,6 +7413,40 @@ index 7422f996940..8d28f83ff20 100644
                }
              }
            ).catch(disposeIndexOnFailure)
+@@ -311,33 +314,6 @@ async function scanAiVaultSessionStores(
+   )
+ }
+ 
+-function recordCursorChatMetaRefusals(issues: AiVaultScanIssue[]): void {
+-  for (const refusal of cursorChatMetaRefusals()) {
+-    // Report each refused chats root once across its Cursor transcripts.
+-    recordSessionScanIssue(issues, { agent: 'cursor', path: refusal.chatsRoot, ...refusal.text })
+-  }
+-}
+-
+-// Merge scope recovery without applying the global recency cap again.
+-function mergeSessions(
+-  cappedSessions: AiVaultSession[],
+-  scopeSessions: AiVaultSession[]
+-): AiVaultSession[] {
+-  if (scopeSessions.length === 0) {
+-    return cappedSessions
+-  }
+-  const byId = new Map<string, AiVaultSession>()
+-  for (const session of cappedSessions) {
+-    byId.set(session.id, session)
+-  }
+-  for (const session of scopeSessions) {
+-    byId.set(session.id, session)
+-  }
+-  return dedupeScannedSessions([...byId.values()]).sort(
+-    (left, right) => sessionSortTime(right) - sessionSortTime(left)
+-  )
+-}
+-
+ function clampPositiveInteger(value: number | undefined, fallback: number): number {
+   return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : fallback
+ }
 diff --git a/src/main/ai-vault/structured-sessions/structured-session-ownership.test-support.ts b/src/main/ai-vault/structured-sessions/structured-session-ownership.test-support.ts
 index 00441fd0ad2..04e932eea45 100644
 --- a/src/main/ai-vault/structured-sessions/structured-session-ownership.test-support.ts
@@ -10929,6 +11066,25 @@ index ea6116048f4..6eed14ad518 100644
  it('restores every unmerged index stage and working bytes independently, including file/directory conflicts', async () => {
    const directory = await mkdtemp(join(tmpdir(), 'orca-conflict-recovery-'))
    try {
+diff --git a/src/main/native-chat/conversation-files/native-chat-temporary-idle.test.ts b/src/main/native-chat/conversation-files/native-chat-temporary-idle.test.ts
+index 94744a8e184..af4215faea1 100644
+--- a/src/main/native-chat/conversation-files/native-chat-temporary-idle.test.ts
++++ b/src/main/native-chat/conversation-files/native-chat-temporary-idle.test.ts
+@@ -1,4 +1,4 @@
+-import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
++import { stat, mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
+ import { tmpdir } from 'node:os'
+ import { join } from 'node:path'
+ import { expect, it } from 'vitest'
+@@ -39,7 +39,7 @@ it('rechecks idle chat ownership before reclaiming below budget and preserves un
+       canRemoveCheckout: async () => true,
+       canRemoveSession: () => true,
+       listHeld: () => new Set([key]),
+-      now: Date.now() + 2 * 60 * 60_000
++      now: (await stat(join(repo, 'file'))).ctimeMs + 2 * 60 * 60_000
+     }
+     expect((await reclaimChatTemporaryBudget(directory, options)).checkoutsRemoved).toBe(0)
+     const aged = { ...options, now: Date.UTC(2100, 0, 1) }
 diff --git a/src/main/native-chat/conversation-files/native-chat-temporary-index-recovery.test.ts b/src/main/native-chat/conversation-files/native-chat-temporary-index-recovery.test.ts
 index 7a4b2ad33ba..50ba21d75a3 100644
 --- a/src/main/native-chat/conversation-files/native-chat-temporary-index-recovery.test.ts
@@ -12808,10 +12964,34 @@ index fe27d7b3481..a1a759d1922 100644
      return this.getTerminalQuickCommands()
    }
 diff --git a/src/main/runtime/orca-runtime.ts b/src/main/runtime/orca-runtime.ts
-index 8415226b143..7ddf6340ffe 100644
+index 8415226b143..413b853a3e2 100644
 --- a/src/main/runtime/orca-runtime.ts
 +++ b/src/main/runtime/orca-runtime.ts
-@@ -69,9 +69,8 @@ import { publishEveryonesActivityMarkChanges } from './client/activity-marks/tea
+@@ -19,10 +19,7 @@ import { sidebarFactsRuntime } from './sidebar-inputs/orca-runtime-sidebar-tempo
+ import { OrcaRuntimeWithWindowOwnership } from './window-ownership/orca-runtime-window-ownership'
+ import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../shared/sidebar-list/feed/sidebar-inputs-switch'
+ import type { RuntimeCommandSurfaceHost } from './construction/runtime-installed-command-surfaces'
+-import type {
+-  AgentLaunchTabPublished,
+-  AgentLaunchTabPublishRequest
+-} from '../../shared/agent-launch/contracts/agent-launch-tab-publication'
++import type * as tabPublication from '../../shared/agent-launch/contracts/agent-launch-tab-publication'
+ import type {
+   AgentLaunchPaneAddress,
+   AgentLaunchPaneVerdict
+@@ -56,10 +53,7 @@ import { requireSwitchedOn } from './construction/require-sidebar-inputs-enabled
+ import { HEADLESS_RUNTIME_WINDOW_ID } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
+ import { getHostDisplayLabelOverrides } from '../../shared/execution-host/host-setting-overrides'
+ import type { OrchestrationDb } from './orchestration/db/orchestration-db'
+-import {
+-  notifyAgentQuestionLazy,
+-  startRestoredWorkerMailLazy
+-} from './orchestration/restored-worker-mail-startup'
++import * as restoredMail from './orchestration/restored-worker-mail-startup'
+ import type { scrubBotToolSecrets } from './rpc/methods/bots-tools'
+ import type { PeerServerAnswerStatus } from './orchestration/federation/peer-mail/peer-mail-relay'
+ import { LazyPeerMailRelay } from './orchestration/federation/peer-mail/lazy-peer-mail-relay'
+@@ -69,9 +63,8 @@ import { publishEveryonesActivityMarkChanges } from './client/activity-marks/tea
  import { createBotHomeTabGuard } from './window-ownership/window-bot-home-tab-lock'
  
  // oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- SAFETY: The existing Linear installer supplies the canonical prototype surface.
@@ -12822,6 +13002,30 @@ index 8415226b143..7ddf6340ffe 100644
    protected override assertStructuredQueuedMessageAllowed(sessionId: string, messageId: string) {
      botGroups.assertBotGroupQueuedMessageAllowed(this, sessionId, messageId)
    }
+@@ -248,8 +241,8 @@ class OrcaRuntimeService extends OrcaRuntimeWithClosedTabReopen {
+ 
+   /** Publish before spawn when a window owns the layout; otherwise return null. */
+   publishAgentLaunchTab = (
+-    request: Omit<AgentLaunchTabPublishRequest, 'requestId'>
+-  ): Promise<AgentLaunchTabPublished> | null =>
++    request: Omit<tabPublication.AgentLaunchTabPublishRequest, 'requestId'>
++  ): Promise<tabPublication.AgentLaunchTabPublished> | null =>
+     this.hasAuthoritativeWindow()
+       ? (this.windowNotifierFor(request.worktreeId)?.publishAgentLaunchTab?.(request) ?? null)
+       : null
+@@ -310,10 +303,10 @@ class OrcaRuntimeService extends OrcaRuntimeWithClosedTabReopen {
+ 
+   protected continueRestoredWorkerMail(db: OrchestrationDb): void {
+     const isCurrent = () => this._orchestrationDb === db
+-    startRestoredWorkerMailLazy(this, db, isCurrent)
++    restoredMail.startRestoredWorkerMailLazy(this, db, isCurrent)
+     botGroups.startBotGroupsSoon(this, isCurrent)
+     this.startQuestionReconciler(db, (taker, ids, chat) =>
+-      notifyAgentQuestionLazy(this, taker, ids, chat)
++      restoredMail.notifyAgentQuestionLazy(this, taker, ids, chat)
+     )
+   }
+ 
 diff --git a/src/main/runtime/orchestration/crew/crew-mutation-notifications.ts b/src/main/runtime/orchestration/crew/crew-mutation-notifications.ts
 index 29197787ae6..fe596bbe339 100644
 --- a/src/main/runtime/orchestration/crew/crew-mutation-notifications.ts
@@ -15408,10 +15612,33 @@ index 0bcd305ba18..d5ba0224992 100644
    assertRuntimeWorktreeRemovalTargetUnchanged
  } from './runtime-worktree-removal-target'
 diff --git a/src/main/runtime/workspaces/removal/workspace-removal.ts b/src/main/runtime/workspaces/removal/workspace-removal.ts
-index 4730a7be6fa..8e726e3f953 100644
+index 4730a7be6fa..74f56dad6c5 100644
 --- a/src/main/runtime/workspaces/removal/workspace-removal.ts
 +++ b/src/main/runtime/workspaces/removal/workspace-removal.ts
-@@ -159,11 +159,7 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
+@@ -17,10 +17,7 @@ import {
+   type RuntimeWorktreeRemovalTarget
+ } from '../catalog/runtime-worktree-selection'
+ import { withWorktreeSpan } from '../../../observability/instrumentation'
+-import {
+-  assertWslMoveWorkspaceWritable,
+-  isWslMoveSourceHost
+-} from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
++import * as wslGuard from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
+ import { worktreeHostIdentity } from '../../../persistence/worktree-meta-host-identity'
+ import type { ResolveWorktreeRemovalTargetOptions } from './runtime-worktree-removal-target'
+ 
+@@ -77,8 +74,8 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
+       mods.resolveWorktreeRemovalRepoOwner(store, removalTarget.repoId, targetHostId)
+     const fenceHostId =
+       repoOwner.kind === 'resolved' ? getRepoExecutionHostId(repoOwner.repo) : targetHostId
+-    if (isWslMoveSourceHost(fenceHostId)) {
+-      assertWslMoveWorkspaceWritable(store, removalTarget.id)
++    if (wslGuard.isWslMoveSourceHost(fenceHostId)) {
++      wslGuard.assertWslMoveWorkspaceWritable(store, removalTarget.id)
+     }
+     // Why: a retry or a second client asking while Git still deletes joins that removal.
+     const pending = this.joinPendingWorktreeRemoval(removalTarget.id, options)
+@@ -159,11 +156,7 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
          if (!registeredWorktree && !mods.failedWorktreeRemovals.get(removalTarget.id)?.trashPath) {
            await mods.assertRuntimeWorktreeRemovalTargetUnchanged(store, removalTarget)
          }
@@ -15424,7 +15651,7 @@ index 4730a7be6fa..8e726e3f953 100644
            return { replacementCheckoutAtPath: true }
          }
          if (
-@@ -263,7 +259,7 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
+@@ -263,7 +256,7 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
            allowFailedArchiveHook,
            allowUnverifiedPtyStop,
            deleteBranch,
@@ -27828,6 +28055,26 @@ index 74be4977ae4..fc5a449cb4d 100644
  
    const agentSendTargetWorktreeId = useAgentSendTargetWorktreeId()
    const projectWindowScope = useCurrentWindowProjectScope()
+diff --git a/src/renderer/src/components/sidebar/worktree-list/listing/use-main-list-model.ts b/src/renderer/src/components/sidebar/worktree-list/listing/use-main-list-model.ts
+index a295da2ac3c..e58414b82bc 100644
+--- a/src/renderer/src/components/sidebar/worktree-list/listing/use-main-list-model.ts
++++ b/src/renderer/src/components/sidebar/worktree-list/listing/use-main-list-model.ts
+@@ -116,7 +116,6 @@ export function useMainSidebarListModel(args: SidebarListModelArgs): SidebarList
+       groupBy,
+       sortBy,
+       projectOrderBy: args.projectOrderBy,
+-      personalProjectOrder: args.projectGrouping.personalProjectOrder,
+       collapsedGroups: PLANNED_UNCOLLAPSED,
+       filters: sidebarWorkspaceRowFilters(filterState),
+       workspaceHostScope: filterState.workspaceHostScope,
+@@ -132,7 +131,6 @@ export function useMainSidebarListModel(args: SidebarListModelArgs): SidebarList
+       groupBy,
+       sortBy,
+       args.projectOrderBy,
+-      args.projectGrouping.personalProjectOrder,
+       filterState,
+       args.workspaceStatuses,
+       args.pinnedDisplayPolicy,
 diff --git a/src/renderer/src/components/sidebar/worktree-list/rows/RepoHeaderProjectActionsMenuContent.tsx b/src/renderer/src/components/sidebar/worktree-list/rows/RepoHeaderProjectActionsMenuContent.tsx
 index 3eae6272917..ebc8a088a2f 100644
 --- a/src/renderer/src/components/sidebar/worktree-list/rows/RepoHeaderProjectActionsMenuContent.tsx
@@ -36383,3 +36630,4 @@ index 91524f6d31c..af85db22ce4 100644
 +  }
    await waitForTerminalReady(page, timeoutMs)
  }
+ 
