@@ -1,6 +1,10 @@
 import type { ChatAccountSignIn } from '../../accounts/sign-in/use-chat-account-sign-in'
 import { slackPeopleOf } from '../../../../src/shared/connectors/slack-mention-tokens'
-import { MobileQueuedMessageComposerContext } from './input/queued-messages/mobile-queued-message-composer-context'
+import { MobileNativeChatForegroundTasksProvider } from './input/MobileNativeChatForegroundTaskAction'
+import {
+  MobileQueuedMessageComposerContext,
+  useMobileQueuedMessageComposer
+} from './input/queued-messages/mobile-queued-message-composer-context'
 import { MobileMarkdownSlackPeopleContext } from '../../components/markdown/parsing/mobile-markdown-mentions'
 import { useCallback, useContext, useLayoutEffect, useMemo, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
@@ -179,42 +183,18 @@ export function MobileNativeChatOverlayContent({
     connState,
     onOpenFile
   })
-  const queuedComposerContext = useMemo(
-    () => ({
-      agent,
-      structured: structuredComposer ?? null,
-      interactionModeSupported: controller.nativeChatSessionOptions?.controller.snapshot.some(
-        (entry) => entry.id === 'interactionMode'
-      ),
-      skillDiscovery: controller.nativeChatSkills,
-      onNeedSkills: controller.loadNativeChatSkills,
-      ...mentionFiles,
-      onError: (message: string) => controller.reportQueuedEditError?.(message),
-      onMicPress,
-      micActive,
-      micStarting,
-      micProcessing,
-      dictationMode,
-      onMicPressIn,
-      onMicPressOut
-    }),
-    [
-      agent,
-      structuredComposer,
-      controller.nativeChatSessionOptions,
-      controller.nativeChatSkills,
-      controller.loadNativeChatSkills,
-      mentionFiles,
-      controller.reportQueuedEditError,
-      onMicPress,
-      micActive,
-      micStarting,
-      micProcessing,
-      dictationMode,
-      onMicPressIn,
-      onMicPressOut
-    ]
-  )
+  const queuedComposerContext = useMobileQueuedMessageComposer(controller, {
+    agent,
+    structured: structuredComposer ?? null,
+    ...mentionFiles,
+    onMicPress,
+    micActive,
+    micStarting,
+    micProcessing,
+    dictationMode,
+    onMicPressIn,
+    onMicPressOut
+  })
   // Why a ref: rows read this through context, and the route's callback changes every render.
   const runInTerminalRef = useRef(onRunInTerminal)
   useLayoutEffect(() => {
@@ -283,6 +263,7 @@ export function MobileNativeChatOverlayContent({
               <MobileNativeChatRootItemSourceContext.Provider value={detailSource}>
                 <MobileNativeChatReplyRevealsContext.Provider value={replyReveals}>
                   <MobileNativeChatNoticeContext.Provider value={noticeView}>
+                    <MobileNativeChatForegroundTasksProvider key={sendSurfaceId} tasks={controller.nativeChatBackgroundTasks}>
                     <MobileNativeChatView
                       itemNavigation={session.itemNavigation}
                       messages={session.messages}
@@ -390,6 +371,7 @@ export function MobileNativeChatOverlayContent({
                       structuredComposer={structuredComposer}
                       keyboardInset={keyboardInset}
                     />
+                    </MobileNativeChatForegroundTasksProvider>
                   </MobileNativeChatNoticeContext.Provider>
                 </MobileNativeChatReplyRevealsContext.Provider>
               </MobileNativeChatRootItemSourceContext.Provider>
