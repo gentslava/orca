@@ -58,6 +58,7 @@ export function AccountCard({
   usage,
   actions,
   footer,
+  stackActions = false,
   onSelect,
   selecting = false,
   selectDisabled = false
@@ -76,6 +77,7 @@ export function AccountCard({
   usage?: React.ReactNode
   actions?: React.ReactNode
   footer?: React.ReactNode
+  stackActions?: boolean
   onSelect?: () => void
   selecting?: boolean
   selectDisabled?: boolean
@@ -166,9 +168,59 @@ export function AccountCard({
             </div>
           ) : null}
         </div>
-      ) : (
-        content
-      )}
+        <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-x-3 gap-y-1 @max-[460px]:contents">
+          {usage ? (
+            <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5 empty:hidden @max-[460px]:col-span-2 @max-[460px]:justify-start">
+              {usage}
+            </div>
+          ) : null}
+          <div
+            className={cn(
+              'flex max-w-full flex-wrap items-center justify-end gap-2 empty:hidden',
+              stackActions
+                ? '@max-[460px]:col-span-2 @max-[460px]:justify-start @max-[250px]:gap-1'
+                : '@max-[460px]:col-start-2',
+              !editing && !stackActions && '@max-[460px]:row-start-1'
+            )}
+          >
+            {active ? (
+              <span aria-hidden="true" className="w-16 shrink-0 @max-[460px]:hidden" />
+            ) : onSelect ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="toolbar"
+                disabled={selectDisabled || selecting || editing}
+                aria-busy={selecting || undefined}
+                aria-label={`${switchText} · ${identity}`}
+                data-account-switch=""
+                onClick={(event) => {
+                  if (event.currentTarget === document.activeElement) {
+                    returnFocusToCard(event.currentTarget)
+                  }
+                  onSelect()
+                }}
+                className="relative min-w-16"
+              >
+                <span
+                  className={cn(selecting && 'opacity-0 transition-opacity delay-200 duration-0')}
+                >
+                  {switchText}
+                </span>
+                {selecting && (
+                  <span className="absolute inline-flex transition-opacity delay-200 duration-0 starting:opacity-0">
+                    <LoadingSpinner className="size-3.5" />
+                  </span>
+                )}
+              </Button>
+            ) : null}
+            {rowActions}
+            {onSelect && !rowActions ? (
+              <span className="size-7 shrink-0" aria-hidden="true" />
+            ) : null}
+          </div>
+        </div>
+      </div>
       {footer ? <div className="relative mt-2 border-t border-border pt-2">{footer}</div> : null}
     </div>
   )

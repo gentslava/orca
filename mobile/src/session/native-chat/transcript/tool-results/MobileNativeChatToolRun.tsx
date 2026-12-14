@@ -1,5 +1,5 @@
 import { useContext, useMemo } from 'react'
-import { Animated, Pressable, Text, View } from 'react-native'
+import { Animated, Pressable, Text, useWindowDimensions, View } from 'react-native'
 import { Check, ChevronRight } from 'lucide-react-native'
 import { useWorkingPulse } from '../../../../components/motion/use-working-motion'
 import { MobileNativeChatReplyRevealsContext } from './mobile-native-chat-reply-reveals'
@@ -34,6 +34,8 @@ import type {
   MobileNativeChatToolRunProps
 } from './mobile-native-chat-tool-run-props'
 import { useThemedStyles } from '../../../../theme/themed-styles'
+
+const LATEST_CALL_MIN_WIDTH = 360
 
 // Keep one header element so live-to-settled changes cannot remount it.
 function PulsingText({
@@ -147,7 +149,7 @@ export function ToolRun({
         {!live && header.succeeded ? (
           <Check size={12 * fontScale} color={colors.textMuted} strokeWidth={2} />
         ) : null}
-        {latestCallLabel ? (
+        {latestCallLabel && showsLatest ? (
           <Text style={[styles.headerLatest, type.meta]} numberOfLines={1}>
             {latestCallLabel}
           </Text>
