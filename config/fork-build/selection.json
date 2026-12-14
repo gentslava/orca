@@ -425,6 +425,10 @@
     {
       "number": 67732,
       "reason": "Offer opt-in sharing for duplicate command MCP processes on the selected host."
+    },
+    {
+      "number": 68213,
+      "reason": "Route agent pairing with coordinator-owned results through worker-start while respecting standalone launches and native subagents."
     }
   ],
   "exclude": {
@@ -865,6 +869,11 @@
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec14-reviewed-pr-67732",
       "integrationBase": "a2104e1157dcda2757b699d9b8b701787f91d41b"
+    },
+    "68213": {
+      "repository": "gentslava/orca",
+      "ref": "refs/heads/integration/dec14-pair-68213",
+      "integrationBase": "e2688189d0dad2f53449aece13668c9d0b927a51"
     }
   },
   "foreignHeadSources": {
