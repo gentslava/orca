@@ -41,6 +41,8 @@ export const ORCAD_CHILD_ENTRY_POINTS = {
   portScanCommandWorker: 'src/main/ports/port-scan-command-worker-entry.ts',
   commandPathDirectoryWorker: 'src/main/ipc/command-path/command-path-directory-worker-entry.ts',
   sessionScanner: 'src/main/ai-vault/scan-service/session-scanner-service-entry.ts',
+  wslTranscriptFs:
+    'src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-entry.ts',
   workerThreadChildProcess:
     'src/main/worker-thread-child-process/worker-thread-child-process-entry.ts',
   claudeProfileSetup:
@@ -233,7 +235,7 @@ function buildOrcadEntryBundle(outfile, minify) {
   })
 }
 
-export function buildOrcadChild(entryPoint, outfile) {
+export function buildOrcadChild(entryPoint, outfile, enableAot = false) {
   return build({
     ...ORCAD_COMMONJS_MODULE_OPTIONS,
     entryPoints: [join(root, entryPoint)],
@@ -249,6 +251,7 @@ export function buildOrcadChild(entryPoint, outfile) {
     sourcemap: false,
     define: {
       ...ORCAD_COMMONJS_MODULE_OPTIONS.define,
+      __ORCA_BUN_AOT__: JSON.stringify(enableAot),
       'process.env.NODE_ENV': '"production"'
     },
     logLevel: 'error'
