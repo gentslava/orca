@@ -1,8 +1,15 @@
+import { useAiVaultRefreshKeys } from './use-ai-vault-refresh-keys'
+import type {
+  AiVaultRefreshArgs,
+  AiVaultSessionRefreshState
+} from './ai-vault-session-refresh-contract'
+
+import { useAiVaultStartupCatalog, useAiVaultOpeningScan } from './use-ai-vault-startup-catalog'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { aiVaultScanErrorText } from './ai-vault-scan-issue-copy'
 import type { ExecutionHostScope } from '../../../../../../shared/execution-host/execution-host'
-import { aiVaultLocalScanKey } from '../../../../../../shared/ai-vault/scanning/ai-vault-local-scan-key'
+
 import {
   useAiVaultPartialSessions,
   type PartialSessionsState
@@ -10,7 +17,7 @@ import {
 import type { AiVaultSessionLimit } from '../session-list/ai-vault-session-limit'
 import { AiVaultSessionPublicationGate } from './ai-vault-session-publication-gate'
 import { EMPTY_AI_VAULT_SESSIONS } from '../session-list/ai-vault-session-identity'
-import { createAiVaultAppliedScanBuilder, useAppliedAiVaultScan } from './ai-vault-applied-scan'
+import { createAiVaultAppliedScanBuilder } from './ai-vault-applied-scan'
 import { useAiVaultSessionHostRefreshEvents } from '../scope/ai-vault-host-scope'
 import { aiVaultSessionResultCacheKey } from './ai-vault-session-result-cache'
 import {
@@ -28,13 +35,10 @@ import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../
 import { claimAiVaultForcedRescan } from './ai-vault-forced-rescan-budget'
 import {
   type AiVaultListResult,
-  type AiVaultSession,
   isAiVaultScanCancelledError as isAiVaultScanCancellation
 } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 
 // Desktop IPC resolves cancellations; web/runtime RPC rejects, so recognize both.
-
-type AiVaultRefreshArgs = { force?: boolean; background?: boolean; reuseLoadedDepth?: boolean }
 
 export function useAiVaultSessionRefresh(
   scopePaths: readonly string[],
@@ -42,28 +46,14 @@ export function useAiVaultSessionRefresh(
   sessionLimit: AiVaultSessionLimit,
   scopeOnly = false,
   includeStructuredSessions = false
-): {
-  error: string | null
-  loading: boolean
-  scopePending: boolean
-  refresh: (args?: AiVaultRefreshArgs) => Promise<void>
-  scanResult: AiVaultListResult | null
-  sessions: readonly AiVaultSession[]
-  /** The depth the sessions on screen came from, which trails the selected one during a rescan. */
-  loadedSessionLimit: AiVaultSessionLimit | null
-} {
-  const scanScopeKey = `${aiVaultSessionResultCacheKey(executionHostScope, scopePaths, scopeOnly, includeStructuredSessions)}\n${sessionLimit}`
-  // A return to the panel opens on the list this scope already holds instead of a skeleton.
-  const { scan, applyScan } = useAppliedAiVaultScan(() => {
-    const result = readCachedAiVaultSessionList({
-      scopePaths,
-      scopeOnly,
-      includeStructuredSessions,
-      executionHostScope,
-      sessionLimit
-    })
-    return result && { result, limit: sessionLimit, scopeKey: scanScopeKey, scopeOnly }
-  })
+): AiVaultSessionRefreshState {
+  const { scanScopeKey, scan, applyScan } = useAiVaultOpeningScan(
+    scopePaths,
+    executionHostScope,
+    sessionLimit,
+    scopeOnly,
+    includeStructuredSessions
+  )
   const associations = useAiVaultAssociationObservation(executionHostScope)
   const associationsRef = useRef(associations)
   const [loading, setLoading] = useState(false)
@@ -104,27 +94,14 @@ export function useAiVaultSessionRefresh(
     associationsRef.current = associations
     shownRef.current = shown
   }, [associations, includeStructuredSessions, scopeOnly, sessionLimit, shown])
-  const currentScanScopeKey = useCallback(
-    () =>
-      `${aiVaultSessionResultCacheKey(
-        executionHostScopeRef.current,
-        scopePathsRef.current,
-        scopeOnlyRef.current,
-        includeStructuredSessionsRef.current
-      )}\n${sessionLimitRef.current}`,
-    []
-  )
-  const currentLocalScanKey = useCallback(
-    () =>
-      aiVaultLocalScanKey({
-        scopePaths: scopePathsRef.current,
-        scopeOnly: scopeOnlyRef.current,
-        includeAntigravityIdeSessions: true,
-        limit: sessionLimitRef.current === 'unlimited' ? undefined : sessionLimitRef.current,
-        unlimited: sessionLimitRef.current === 'unlimited'
-      }),
-    []
-  )
+  const { currentScanScopeKey, currentLocalScanKey } = useAiVaultRefreshKeys({
+    executionHostScopeRef,
+    scopePathsRef,
+    scopeOnlyRef,
+    includeStructuredSessionsRef,
+    sessionLimitRef
+  })
+  const loadStartupCatalog = useAiVaultStartupCatalog(applyScan, publicationGateRef, setLoading)
   const refresh = useCallback(
     async (args: AiVaultRefreshArgs = {}): Promise<void> => {
       const observation = associationsRef.current
@@ -214,6 +191,12 @@ export function useAiVaultSessionRefresh(
         scanKey === currentScanScopeKey() &&
         associationCurrent()
       try {
+        if (!cachedResult) {
+          await loadStartupCatalog(request, requestTokenRef.current, scanKey, requestCurrent)
+          if (!requestCurrent()) {
+            return
+          }
+        }
         const previous = conditionalSnapshotRef.current
         const result = await refreshAiVaultSessionList(
           request,
@@ -264,7 +247,7 @@ export function useAiVaultSessionRefresh(
       }
       // Read changing scope through refs; recursion requires a stable refresh identity.
     },
-    [applyScan, currentScanScopeKey]
+    [applyScan, currentScanScopeKey, loadStartupCatalog]
   )
 
   useEffect(() => {
@@ -341,3 +324,5 @@ export function useAiVaultSessionRefresh(
     loadedSessionLimit: shown?.limit ?? null
   }
 }
+
+export { resetAiVaultForcedRescanThrottleForTest } from './ai-vault-refresh-test-reset'
