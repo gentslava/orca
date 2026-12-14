@@ -252,6 +252,7 @@ export function useMobileNativeChatController(
       : chatImagePreviewsByMessageId,
     nativeChatSession,
     nativeChatStructured: activeChatStructured,
+    continuationEpoch: activeChatStructured ? structuredNativeChat.continuationEpoch : undefined,
     nativeChatVisualSource: activeChatStructured ? structuredNativeChat.visualSource : null,
     nativeChatItemSource:
       activeChatStructured && agentSessionHostSupport?.itemDetail === true
