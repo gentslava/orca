@@ -36,6 +36,7 @@ export function MobileNativeChatRowOverlaysHost({
   linkOpenMode,
   rewind,
   rewindUnavailable = null,
+  openSubagent,
   children
 }: {
   conversation: MobileNativeChatConversation
@@ -46,6 +47,7 @@ export function MobileNativeChatRowOverlaysHost({
   /** The chat's "Rewind to here"; absent where it can't rewind. */
   rewind?: AgentSessionRewindSurface
   rewindUnavailable?: MobileNativeChatRewindUnavailable | null
+  openSubagent?: (agentId: string) => void
   children?: React.ReactNode
 }): React.JSX.Element {
   const t = useMobileTranslation()
@@ -84,7 +86,7 @@ export function MobileNativeChatRowOverlaysHost({
       openRewind,
       imageSource
     }),
-    [setShown, openRewind, imageSource]
+    [setShown, openRewind, imageSource, openSubagent]
   )
   // Why a ref: every markdown block reads openLink, so a reconnect must not change its identity.
   const linkRouteRef = useRef({ linkOpenMode, onOpenUrlInOrca })
