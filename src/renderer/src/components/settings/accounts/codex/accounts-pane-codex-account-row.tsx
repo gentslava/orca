@@ -1,4 +1,5 @@
-import { Loader2, LogIn } from 'lucide-react'
+import { LogIn } from 'lucide-react'
+import { LoadingSpinner } from '../../../ui/LoadingSpinner'
 import { Switch } from '@/components/ui/switch'
 import { setCodexAutoUseExpiringReset } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
 import type {

@@ -9,10 +9,7 @@ import { nativeChatReasoningDisclosureKey } from '../../../../../../src/shared/n
 import { mobileLiveLineGate } from './mobile-native-chat-live-line-gate'
 import { nativeChatLiveLine } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-live-line'
 import { isNativeChatRowInLiveWorkingTurn } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-live-turn-membership'
-import {
-  nativeChatTurnMembership,
-  type NativeChatTurnJournal
-} from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-turn-membership'
+import { nativeChatTurnMembership } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-turn-membership'
 import { mobileNativeChatWaitingRows } from './mobile-native-chat-waiting-rows'
 import { NATIVE_CHAT_STREAMING_ID } from '../../../../../../src/shared/native-chat/transcript/streaming/native-chat-streaming'
 import { useMobileNativeChatTranscriptRows } from './use-mobile-native-chat-transcript-rows'
@@ -154,29 +151,6 @@ export function useMobileNativeChatTurnDisclosure({
     ]
   )
   const liveReasoningId = line?.reasoning?.message.id
-  const linePlacement = mobileNativeChatLiveLinePlacement(line, {
-    active,
-    activeTurnKey,
-    bars,
-    quiet,
-    rows,
-    listMessages: waiting.listMessages
-  })
-  const liveLine = useMemo<MobileNativeChatLiveLine | null>(
-    () =>
-      line && {
-        ...line,
-        awaitsAgent: gate.awaitsAgent,
-        underTurnBar: linePlacement !== 'apart',
-        // A bare "Working…" or "Waiting for <agent>…" right under the turn line repeats it, so the
-        // turn line spins in its place; the line stays mounted, empty, so TalkBack hears its first step.
-        hidden: linePlacement === 'merged',
-        reasoningExpanded:
-          line.reasoning !== null &&
-          expandedReasoning.has(nativeChatReasoningDisclosureKey(line.reasoning.message.id))
-      },
-    [expandedReasoning, gate.awaitsAgent, line, linePlacement]
-  )
   const transcript = useMobileNativeChatTranscriptRows({
     enabled,
     scopeKey,
@@ -196,6 +170,31 @@ export function useMobileNativeChatTurnDisclosure({
   const toggleHistoryTurn = useCallback(
     (key: string) => toggleExpandedTurn(key, historyExpandedTurns),
     [toggleExpandedTurn, historyExpandedTurns]
+  )
+  const linePlacement = mobileNativeChatLiveLinePlacement(line, {
+    active,
+    activeTurnKey,
+    bars,
+    quiet,
+    rows,
+    listMessages: waiting.listMessages,
+    liveRun: { trailingRunIndex, inLiveWorkingTurn }
+  })
+  const liveLine = useMemo<MobileNativeChatLiveLine | null>(
+    () =>
+      line && {
+        ...line,
+        awaitsAgent: gate.awaitsAgent,
+        underTurnBar: linePlacement === 'under' || linePlacement === 'merged',
+        // A bare "Working…" or "Waiting for <agent>…" right under the turn line repeats it, so the
+        // turn line spins in its place; a step the live run's header names repeats that run. Either
+        // way the line stays mounted, empty, so TalkBack hears its next step.
+        hidden: linePlacement === 'merged' || linePlacement === 'repeats',
+        reasoningExpanded:
+          line.reasoning !== null &&
+          expandedReasoning.has(nativeChatReasoningDisclosureKey(line.reasoning.message.id))
+      },
+    [expandedReasoning, gate.awaitsAgent, line, linePlacement]
   )
   const presentation = useMemo(
     () => ({ rows, workRuns, turnKeys, receipts }),
