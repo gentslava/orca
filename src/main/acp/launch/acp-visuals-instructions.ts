@@ -3,8 +3,8 @@
 import type { ReadOnlySessionMode } from '../../bots/bot-look-around-policy'
 import type { StructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import {
-  LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
-  NATIVE_CHAT_SCRATCH_DIR_ENV,
+  nativeChatVisualsInheritedEnvToDelete,
+  nativeChatVisualsWritableFolders,
   nativeChatVisualsSection,
   withNativeChatVisualsEnv,
   type NativeChatVisualsLaunch
@@ -38,7 +38,7 @@ export function acpVisualsLaunch(
   applyEnv: (env: Record<string, string>) => Record<string, string>
   envToDelete: readonly string[]
 } {
-  const dirs = visuals ? [visuals.folder] : undefined
+  const dirs = visuals ? nativeChatVisualsWritableFolders(visuals) : undefined
   return {
     // Shared servers serve multiple chats, so per-chat folders travel per session over ACP.
     ...(!spec.sharedServer && dirs ? { cliDirs: dirs } : {}),
@@ -48,10 +48,7 @@ export function acpVisualsLaunch(
     },
     applyEnv: (env) => withNativeChatVisualsEnv(env, visuals),
     // An inherited scratch directory belongs to a different chat.
-    envToDelete: [
-      ...(visuals ? [] : [NATIVE_CHAT_SCRATCH_DIR_ENV]),
-      LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
-    ]
+    envToDelete: nativeChatVisualsInheritedEnvToDelete(visuals)
   }
 }
 
