@@ -326,7 +326,7 @@ export function acpStructuredLaunchPart(
       inheritedEnvToDelete: [
         ...launched.envToDelete,
         ...launchMcp.directBridgedMcpEnvToDelete(spec),
-        ...visualsPack.envToDelete
+        ...visualsEnv.nativeChatVisualsInheritedEnvToDelete(visualsLoaded)
       ]
     }
   })
