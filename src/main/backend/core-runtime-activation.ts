@@ -124,7 +124,7 @@ export async function activateBackendRuntime(
   profileShutdown.store = profileStore
   installOrcadDaemonProviderRelayRoute(daemonStartup, profileStore)
   const { installOrcadUsageService } = await import('../orcad/host-runtime/orcad-usage-service')
-  const usageClients = installOrcadUsageService(profileStore, runtimeUserDataPath, registerCleanup)
+  const usage = installOrcadUsageService(profileStore, runtimeUserDataPath, registerCleanup, host)
   registerCleanup(() => worktreeRemovalLifetime.close())
   await timed('worktree-removals', () => prepareWorktreeRemovalsForStore(profileStore))
   const observedPaneIdentities = new AgentStatusObservedPaneIdentities()
@@ -223,12 +223,10 @@ export async function activateBackendRuntime(
   const { watchRemovedRuntimeEnvironmentTransports } =
     await import('../ipc/runtime-environments/catalog/runtime-environment-removed-transports')
   registerCleanup(watchRemovedRuntimeEnvironmentTransports(runtimeUserDataPath))
-  const { startOrcadUsageHistory } = await import('../orcad/orcad-usage-history')
-  startOrcadUsageHistory(runtimeUserDataPath, profileStore, runtime.usageHistory, registerCleanup)
   // Restore prior desktop-pushed account selection before automations or CLI launches.
   const { restoreOrcadHostAccountLaunchEnv } =
     await import('../orcad/account-launch/orcad-host-account-launch-env-store')
-  restoreOrcadHostAccountLaunchEnv(runtime, runtimeUserDataPath)
+  await restoreOrcadHostAccountLaunchEnv(runtime, runtimeUserDataPath)
   featureReadiness.open('accounts')
   sessionSearch = await startOrcadHostSearchAndModels(profileStore, runtimeUserDataPath)
   featureReadiness.open('sessionSearch')
@@ -311,7 +309,7 @@ export async function activateBackendRuntime(
     .catch((error) => {
       console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
     })
-  const { automations } = startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
+  const { automations } = startOrcadSchedulers(runtime, profileStore, usage, registerCleanup)
   connector.connect()
   relay.start(rpc)
   startOrcadDesktopPushService(runtime, rpc)
