@@ -26,13 +26,7 @@ import { buildPtyHostEnv } from './assembly'
 import { detectBareShellPluginAgentsOnPath } from '../../../agent-hooks/installation/bare-shell-plugin-agent-presence'
 import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import { runAsWslLaunchUserAct } from '../../../wsl/discovery/wsl-background-exec-gate'
-import {
-  codexHomePathsEqual,
-  getCompatibleSelectedCodexHomePath,
-  resolveCodexHomeAfterManagedAuthReadiness,
-  shouldSkipCodexHomeEnvForWindowsShell,
-  shouldStripInheritedOrcaCodexHome
-} from './codex-home'
+import * as codexEnv from './codex-home'
 import {
   bindCodexResumeDispatchValidator,
   shouldSkipCodexResumePrep,
@@ -156,28 +150,28 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
   const selectLaunchCodexHome = async (): Promise<string | null> =>
     (await deps.getSelectedCodexHomePath?.(target, baseEnv, { launchesCodex })) ?? null
   let selectedCodexHomePath = !args.preAdopted
-    ? getCompatibleSelectedCodexHomePath(
+    ? codexEnv.getCompatibleSelectedCodexHomePath(
         target,
         codexResumeHome
           ? await deps.reconcileSharedRuntimeResumeHome(codexResumeHome, async () =>
-              getCompatibleSelectedCodexHomePath(target, await selectLaunchCodexHome())
+              codexEnv.getCompatibleSelectedCodexHomePath(target, await selectLaunchCodexHome())
             )
           : await selectLaunchCodexHome()
       )
     : null
   if (!args.preAdopted && launchesCodex && !args.callerNamedSession) {
-    const resolution = resolveCodexHomeAfterManagedAuthReadiness({
+    const resolution = codexEnv.resolveCodexHomeAfterManagedAuthReadiness({
       selectedCodexHomePath,
       getSettings: () => deps.getSettings?.(),
       requiredCodexHomePath: codexResumeHome?.codexHomePath,
       target,
       resolveCurrent: async () =>
-        getCompatibleSelectedCodexHomePath(
+        codexEnv.getCompatibleSelectedCodexHomePath(
           target,
           (await deps.getSelectedCodexHomePath?.(target, baseEnv, { launchesCodex })) ?? null
         ),
       resolveAfterUnavailable: async (unavailableManagedHomePath) =>
-        getCompatibleSelectedCodexHomePath(
+        codexEnv.getCompatibleSelectedCodexHomePath(
           target,
           (await deps.getSelectedCodexHomePath?.(target, baseEnv, {
             unavailableManagedHomePath,
@@ -201,7 +195,7 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
     await ensureCodexStateDbBackfillRecoveryStarted(selectedCodexHomePath)
   }
   args.mark?.('codex_home')
-  const isWsl = shouldSkipCodexHomeEnvForWindowsShell(args.shellOverride, args.cwd)
+  const isWsl = codexEnv.shouldSkipCodexHomeEnvForWindowsShell(args.shellOverride, args.cwd)
   const skipCodexHomeEnv = args.isDaemonHostSpawn && isWsl && !selectedCodexHomePath
   const ptySettings = args.isDaemonHostSpawn ? deps.getSettings?.() : undefined
   const hostEnv: PtySpawnHostEnv = {
@@ -211,12 +205,13 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
     env: baseEnv,
     selectedCodexHomePath,
     codexResumeHomeSelected: Boolean(
-      codexResumeHome && codexHomePathsEqual(selectedCodexHomePath, codexResumeHome.codexHomePath)
+      codexResumeHome &&
+      codexEnv.codexHomePathsEqual(selectedCodexHomePath, codexResumeHome.codexHomePath)
     ),
     skipCodexHomeEnv,
     stripInheritedOrcaCodexHome:
       args.isDaemonHostSpawn &&
-      shouldStripInheritedOrcaCodexHome({
+      codexEnv.shouldStripInheritedOrcaCodexHome({
         target,
         selectedCodexHomePath,
         skipCodexHomeEnv,

@@ -167,6 +167,9 @@ export function classifyMainBuildModule(
       ? `${UNPACKED_CHUNK_PREFIX}workers-zod-light-startup`
       : `${UNPACKED_CHUNK_PREFIX}workers-zod-light`
   }
+  if (sets.backendStaticIds.has(id)) {
+    return `${UNPACKED_CHUNK_PREFIX}backend-bootstrap`
+  }
   if (sets.daemonIds.has(id) && sets.zodIsolatedWorkerIds.has(id)) {
     return `${UNPACKED_CHUNK_PREFIX}daemon-zod-isolated`
   }

@@ -66,12 +66,12 @@ it('folds a turn to its summary while retaining revealed files and patches acros
   const { rerender } = render(<Harness />, { wrapper: TooltipProvider })
   const summary = screen.getByRole('button', { name: /23 changed files/ })
   expect(summary).toHaveAttribute('aria-expanded', 'false')
-  expect(screen.queryByRole('button', { name: '/src/file-0.ts +1 -1' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Show diff: /src/file-0.ts' })).toBeNull()
 
   fireEvent.click(summary)
   fireEvent.click(screen.getByRole('button', { name: /Show .* more/ }))
-  expect(screen.getByRole('button', { name: '/src/file-22.ts +1 -1' })).toBeVisible()
-  fireEvent.click(screen.getByRole('button', { name: '/src/file-0.ts +1 -1' }))
+  expect(screen.getByRole('button', { name: 'Show diff: /src/file-22.ts' })).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Show diff: /src/file-0.ts' }))
   expect(screen.getByText('after-0')).toBeVisible()
   expect(screen.getByRole('button', { name: /1 changed file / })).toHaveAttribute(
     'aria-expanded',
@@ -80,7 +80,7 @@ it('folds a turn to its summary while retaining revealed files and patches acros
 
   fireEvent.click(summary)
   await waitFor(() => {
-    expect(screen.queryByRole('button', { name: '/src/file-22.ts +1 -1' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Show diff: /src/file-22.ts' })).toBeNull()
     expect(screen.queryByText('after-0')).toBeNull()
   })
   expect(summary).toHaveAttribute('aria-expanded', 'false')
@@ -90,8 +90,8 @@ it('folds a turn to its summary while retaining revealed files and patches acros
   const remountedSummary = screen.getByRole('button', { name: /23 changed files/ })
   expect(remountedSummary).toHaveAttribute('aria-expanded', 'false')
   fireEvent.click(remountedSummary)
-  expect(screen.getByRole('button', { name: '/src/file-22.ts +1 -1' })).toBeVisible()
-  expect(screen.getByRole('button', { name: '/src/file-0.ts +1 -1' })).toHaveAttribute(
+  expect(screen.getByRole('button', { name: 'Show diff: /src/file-22.ts' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Show diff: /src/file-0.ts' })).toHaveAttribute(
     'aria-expanded',
     'true'
   )
