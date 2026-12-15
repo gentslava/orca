@@ -78,8 +78,20 @@ index c824c0f7fc9..713f55000c2 100644
    if (sets.daemonIds.has(id) && sets.zodIsolatedWorkerIds.has(id)) {
      return `${UNPACKED_CHUNK_PREFIX}daemon-zod-isolated`
    }
+diff --git a/config/build-plugins/main-chunk-entry-groups.ts b/config/build-plugins/main-chunk-entry-groups.ts
+index 4d76da8c172..92854f4db1c 100644
+--- a/config/build-plugins/main-chunk-entry-groups.ts
++++ b/config/build-plugins/main-chunk-entry-groups.ts
+@@ -4,6 +4,7 @@ import { CLI_MAIN_ENTRY_NAMES } from './cli-main-entry-names'
+ // Explicit non-CLI entries unpacked in config/electron-builder.config.cjs.
+ export const UNPACKED_MAIN_WORKER_ENTRY_NAMES = [
+   'heavy-command-worker-entry',
++  'session-link-worker-entry',
+   'daemon-entry',
+   'daemon-relay-entry',
+   'session-scanner-service-entry',
 diff --git a/config/build-plugins/main-chunk-groups.ts b/config/build-plugins/main-chunk-groups.ts
-index 7fb23ccb158..975f0715e7b 100644
+index 7fb23ccb158..bc8332b9c1d 100644
 --- a/config/build-plugins/main-chunk-groups.ts
 +++ b/config/build-plugins/main-chunk-groups.ts
 @@ -48,7 +48,7 @@ export {
@@ -87,7 +99,7 @@ index 7fb23ccb158..975f0715e7b 100644
  }
  
 -export const MAX_UNPACKED_MAIN_CHUNKS = 28
-+export const MAX_UNPACKED_MAIN_CHUNKS = 29
++export const MAX_UNPACKED_MAIN_CHUNKS = 30
  export const MAX_PRE_WHEN_READY_CHUNKS = 27
  // One packed catalog per non-English language. English uses caller fallbacks.
  const LAZY_CATALOG_COUNT = SUPPORTED_UI_LOCALES.filter((locale) => locale !== 'en').length
@@ -384,7 +396,7 @@ index 3961b3169ad..6e62a06d2f0 100644
        return null
      }
 diff --git a/config/scripts/desktop-distribution/runtime-verification/verify-packaged-main-chunks.cjs b/config/scripts/desktop-distribution/runtime-verification/verify-packaged-main-chunks.cjs
-index 7d825121b75..bf9f2ad3973 100644
+index 7d825121b75..045e218c284 100644
 --- a/config/scripts/desktop-distribution/runtime-verification/verify-packaged-main-chunks.cjs
 +++ b/config/scripts/desktop-distribution/runtime-verification/verify-packaged-main-chunks.cjs
 @@ -11,7 +11,7 @@ const { dirname, join, relative, resolve, sep } = require('node:path')
@@ -392,7 +404,7 @@ index 7d825121b75..bf9f2ad3973 100644
  // Must stay aligned with config/build-plugins/main-chunk-groups.ts.
  const UNPACKED_CHUNK_PREFIX = 'node-'
 -const MAX_UNPACKED_MAIN_CHUNKS = 28
-+const MAX_UNPACKED_MAIN_CHUNKS = 29
++const MAX_UNPACKED_MAIN_CHUNKS = 30
  
  const RELATIVE_LOAD_RE = /\b(?:require|import)\(\s*([`'"])(\.[^`'"]+)\1\s*\)/g
  
@@ -5720,6 +5732,22 @@ index 19bde6d9558..90519e9b03d 100644
  import type { WorkspaceRowFilters } from '../../../../src/shared/workspace-view/workspace-row-filters'
  import type { WorktreeStatus } from '../../../../src/shared/worktree/row-display/worktree-status-rollup'
  import type {
+diff --git a/native/wayland-clipboard/Dockerfile b/native/wayland-clipboard/Dockerfile
+index 643ea6efdf2..01efd7f4917 100644
+--- a/native/wayland-clipboard/Dockerfile
++++ b/native/wayland-clipboard/Dockerfile
+@@ -1,10 +1,6 @@
+ FROM ubuntu:20.04
+ ARG TARGETARCH
+-RUN sed -i -E \
+-    -e 's#http://(archive|security)\.ubuntu\.com/ubuntu#http://mirrors.mit.edu/ubuntu#g' \
+-    -e 's#http://ports\.ubuntu\.com/ubuntu-ports#http://mirrors.mit.edu/ubuntu-ports#g' \
+-    /etc/apt/sources.list \
+-    && printf 'Acquire::Retries "2";\nAcquire::http::Timeout "15";\n' > /etc/apt/apt.conf.d/99-orca-mirror \
++RUN printf 'Acquire::Retries "4";\nAcquire::http::Timeout "15";\n' > /etc/apt/apt.conf.d/99-orca-mirror \
+     && apt-get update \
+     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+     build-essential libwayland-dev python3 libgtk-3-0 xvfb xclip \
 diff --git a/resources/skills/released-digests.json b/resources/skills/released-digests.json
 index 8e24cb736a0..6e9a90b43cd 100644
 --- a/resources/skills/released-digests.json
