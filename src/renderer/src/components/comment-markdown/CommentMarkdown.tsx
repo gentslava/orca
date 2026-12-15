@@ -21,6 +21,7 @@ import rehypeRaw from 'rehype-raw'
 import { remarkPlainParagraph } from './remark-plain-paragraph'
 import rehypeSanitize, { type Options as SanitizeSchema } from 'rehype-sanitize'
 import remend from 'remend'
+import { protectCodexFileCitations } from '../../../../shared/native-chat/file-access/codex-file-citation'
 import { cn } from '@/lib/class-names'
 import {
   selectCommentMarkdownComponents,
@@ -326,10 +327,12 @@ const CommentMarkdown = React.memo(
                       }
                     >
                       {growing && index === blocks.length - 1 && !block.literalMath
-                        ? remend(authored, {
-                            linkMode: 'text-only',
-                            ...(math ? { katex: false, inlineKatex: false } : {})
-                          })
+                        ? protectCodexFileCitations(authored, (source) =>
+                            remend(source, {
+                              linkMode: 'text-only',
+                              ...(math ? { katex: false, inlineKatex: false } : {})
+                            })
+                          )
                         : authored}
                     </MemoizedMarkdown>
                   </CommentMarkdownBlockLineContext.Provider>
