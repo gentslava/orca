@@ -1,6 +1,5 @@
 import React, { Suspense, useId } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { SidebarHeaderActions } from './sidebar-header-actions'
 import { SidebarSectionHeader } from '../SidebarSectionHeader'
@@ -100,7 +99,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
     'collapsedGroups',
     (collapsedGroups) => collapsible && collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
   )
-  const toggleCollapsedGroup = useAppStore((s) => s.toggleCollapsedGroup)
+  const { toggleCollapsedGroup } = appStoreActions
   const sectionId = groupBy === 'repo' ? 'projects' : 'workspaces'
   const inboxShowing = activityInbox && agentsViewActive
   const sidebarTitle = inboxShowing ? t('appRail.activity', 'Activity') : titles[sidebarBody]

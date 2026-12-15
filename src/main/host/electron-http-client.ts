@@ -37,10 +37,12 @@ async function fetchFromSession(
   beforeDispatch?: () => void
 ): Promise<Response> {
   const useProxyLogin =
-    isHttpUrl(url) && (await hasConfiguredProxyCredentials(proxySession, init?.signal ?? undefined))
+    isHttpUrl(url) &&
+    (init?.redirect === 'manual' ||
+      (await hasConfiguredProxyCredentials(proxySession, init?.signal ?? undefined)))
   beforeDispatch?.()
   if (useProxyLogin) {
-    return fetchWithProxyLogin(new Request(url, init), proxySession)
+    return fetchWithElectronClientRequest(new Request(url, init), proxySession, init?.credentials)
   }
   return proxySession.fetch(url, init)
 }
