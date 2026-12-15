@@ -1,3 +1,4 @@
+import type { AntigravityUsageSnapshot } from './agent-usage/analytics/antigravity-usage-types'
 import type { ClaudeUsageSnapshot } from './agent-usage/analytics/claude-usage-types'
 import type { CodexUsageSnapshot } from './agent-usage/analytics/codex-usage-types'
 import type { MuseUsageSnapshot } from './agent-usage/analytics/muse-usage-types'
@@ -12,6 +13,7 @@ export type UsageSnapshotByProvider = {
   codex: CodexUsageSnapshot
   opencode: OpenCodeUsageSnapshot
   muse: MuseUsageSnapshot
+  antigravity: AntigravityUsageSnapshot
 }
 
 export type UsageHistorySnapshot = UsageSnapshotByProvider[keyof UsageSnapshotByProvider]
