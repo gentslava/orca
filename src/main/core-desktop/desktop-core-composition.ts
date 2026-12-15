@@ -51,13 +51,48 @@ import { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktr
 import { feedAgentSessionStats } from '../stats/agent-session-stats-feed'
 import { feedPRRefreshStats } from '../stats/pr-refresh-stats-feed'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
+import type { UsageHistoryInvoker } from '../usage/usage-provider-facade'
 
-import type {
-  DesktopCoreComposition,
-  DesktopCoreNative,
-  DesktopCorePaths
-} from './desktop-core-composition-types'
-export type { DesktopCoreComposition, DesktopCoreNative, DesktopCorePaths }
+export type DesktopCorePaths = {
+  userData: string
+  home: string
+  isPackaged: boolean
+}
+
+/** What the composing process supplies: native effects and facts the core cannot own. */
+export type DesktopCoreNative = {
+  isQuitting(): boolean
+  isNativeUpdateInstallUnderWay(): boolean
+  isServeMode(): boolean
+  servedOrcaProfileId(): string | undefined
+  openExternal(url: string): Promise<void>
+  /** Power, presence, awake, telemetry and hang observers, started right after removal records load. */
+  startObservers(): void
+  getWorkingAgentCount(): number
+  startUsageBackend(history: UsageWorktreeHistory): {
+    claudeUsage: AutomationUsageClient
+    codexUsage: AutomationUsageClient
+    invokeUsage: UsageHistoryInvoker
+  }
+  desktopHost: RuntimeDesktopHostPorts
+  createAgentBrowserBridge(
+    onTabsChanged: (worktreeId?: string) => void
+  ): Promise<AgentBrowserBridge>
+  configureBrowserAutomation(executeRpc: BrowserClientPageAutomationRpc): void
+  afterFirstWindowShown(task: () => void, fallbackMs: number): void
+  /** Speech warmup, theme sync and theme source, at their place after core's deferred maintenance. */
+  startThemeAndSpeech(fallbackMs: number): void
+  /** Child-process crash sampling, registered before the duplicate-pane repair await. */
+  startCrashObservers(): void
+}
+
+export type DesktopCoreComposition = {
+  store: Store
+  paths: DesktopCorePaths
+  native: DesktopCoreNative
+  /** Runs at process quit; the composing process decides when that is. */
+  registerCleanup: (cleanup: () => void) => void
+}
 
 function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreComposition): void {
   const { native, paths } = deps
@@ -106,6 +141,7 @@ function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreCo
   const usage = native.startUsageBackend(usageWorktrees)
   core.claudeUsage = usage.claudeUsage
   core.codexUsage = usage.codexUsage
+  core.invokeUsage = usage.invokeUsage
 }
 
 async function sweepOrphanedAgentBrowserSessionsIfPresent(
