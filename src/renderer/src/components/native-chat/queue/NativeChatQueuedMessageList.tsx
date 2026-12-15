@@ -269,6 +269,7 @@ export function NativeChatQueuedMessageList({
                       agentName={agentName}
                       statedFailures={statedFailures}
                       showsSteerShortcut={card === steerableHead}
+                      previewsSteer={card === newest && controller.steerLast !== undefined}
                       agentWorking={controller.isWorking}
                       steerInterrupts={controller.steerInterrupts}
                       steerHeld={steerHeld}
