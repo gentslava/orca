@@ -168,6 +168,7 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle
   },
+  imageCompactThumb: { width: 58, height: 58, borderRadius: radii.control },
   imageRetry: {
     color: colors.textMuted,
     fontSize: typography.metaSize
