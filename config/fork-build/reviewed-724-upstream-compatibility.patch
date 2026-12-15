@@ -3683,20 +3683,71 @@ index 00000000000..03221a2d5cf
 +  }
 +}
 diff --git a/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts b/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts
-index 2840bdad7e8..7f4d264f939 100644
+index 2840bdad7e8..bafcc039331 100644
 --- a/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts
 +++ b/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts
-@@ -10,7 +10,8 @@ import {
-   structuredAgentSessionQueueSendsNext
- } from '../../../../../src/shared/agent-session/view/structured-agent-session-live-turn'
+@@ -5,16 +5,11 @@ import { structuredChatTranscriptIdentity } from '../transcript/persistence/mobi
+ import { useMemo, useRef } from 'react'
+ import { tuiAgentDisplayName } from '../../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
+ import { mobileStructuredAgentSessionWorking } from './mobile-structured-agent-session-working'
+-import {
+-  runningStructuredAgentSessionTurnId,
+-  structuredAgentSessionQueueSendsNext
+-} from '../../../../../src/shared/agent-session/view/structured-agent-session-live-turn'
++import * as liveTurn from '../../../../../src/shared/agent-session/view/structured-agent-session-live-turn'
  import { mobileStructuredLinkedPrompts } from '../input/prompts/mobile-structured-linked-prompts'
 -import * as promptProjection from '../input/prompts/mobile-structured-agent-prompts'
+-import type {
+-  MobileStructuredAgentSessionArgs,
+-  StructuredMobileSession
+-} from './mobile-structured-agent-session-contract'
 +import { projectStructuredQuestion } from '../input/prompts/mobile-structured-agent-prompts'
 +import { useMobileStructuredPermission } from '../input/prompts/use-mobile-structured-permission'
- import type {
-   MobileStructuredAgentSessionArgs,
-   StructuredMobileSession
-@@ -131,8 +132,9 @@ export function useMobileStructuredAgentSession(
++import type * as sessionTypes from './mobile-structured-agent-session-contract'
+ import { useMobileNativeChatVisualSource } from '../visual/mobile-native-chat-visual-read'
+ import { useMobileStructuredAgentState } from './use-mobile-structured-agent-state'
+ import { useMobileStructuredStopPress } from '../composer/delivery/use-mobile-structured-stop-press'
+@@ -41,18 +36,15 @@ import { useMobileStructuredStopOffer } from '../composer/delivery/use-mobile-st
+ import { useMobileStructuredTurnIndicator } from '../transcript/ingestion/use-mobile-structured-turn-indicator'
+ import { useMobileStructuredContextUsage } from '../composer/commands/use-mobile-structured-context-usage'
+ import { useMobileStructuredInterruptedContinue } from '../composer/delivery/use-mobile-structured-interrupted-continue'
+-import {
+-  useMobileStructuredThreadGoal,
+-  useMobileStructuredThreadGoalSend
+-} from '../input/tasks/use-mobile-structured-thread-goal'
++import * as threadGoals from '../input/tasks/use-mobile-structured-thread-goal'
+ import { useMobileStructuredTranscript } from '../transcript/ingestion/use-mobile-structured-transcript'
+ import { useMobileStructuredMcpPanel } from '../mcp/use-mobile-structured-mcp-panel'
+ import { useMobileStructuredAgentRewind } from './use-mobile-structured-agent-rewind'
+ import { useMobileNativeChatUsageLimit } from '../status/use-mobile-native-chat-usage-limit'
+ 
+ export function useMobileStructuredAgentSession(
+-  args: MobileStructuredAgentSessionArgs
+-): StructuredMobileSession {
++  args: sessionTypes.MobileStructuredAgentSessionArgs
++): sessionTypes.StructuredMobileSession {
+   const { agent, client, pairedHostClient: paired, connected, sessionId, enabled } = args
+   const { sourceIdentity = '', onSendError, hostSupport, onCommandsChanged } = args
+   const queueCapable = hostSupport?.queuedMessages === true
+@@ -81,7 +73,7 @@ export function useMobileStructuredAgentSession(
+     ? (tuiAgentDisplayName(effectiveAgent) ?? effectiveAgent)
+     : undefined
+   const mutate = useMobileStructuredAgentMutate({ ...common, ...(agentName && { agentName }) })
+-  const turnId = runningStructuredAgentSessionTurnId(state)
++  const turnId = liveTurn.runningStructuredAgentSessionTurnId(state)
+   const options = useMobileStructuredAgentOptions({
+     ...common,
+     agent: effectiveAgent,
+@@ -126,13 +118,17 @@ export function useMobileStructuredAgentSession(
+   const { clearing, transcriptItems, messages, receipts } = transcript
+   const timing = useMobileStructuredAgentTurnTiming({ ...state, items: transcriptItems }, turnId)
+   const isWorking = mobileStructuredAgentSessionWorking(state)
+-  const queueSendsNext = structuredAgentSessionQueueSendsNext(state.nextQueuedMessageId, isWorking)
++  const queueSendsNext = liveTurn.structuredAgentSessionQueueSendsNext(
++    state.nextQueuedMessageId,
++    isWorking
++  )
+   const backgroundTasks = useMobileStructuredBackgroundTasks({
      ...stateArgs,
      state,
      turnId,
@@ -3708,7 +3759,7 @@ index 2840bdad7e8..7f4d264f939 100644
    })
    const harnessSwitchBase = useMobileStructuredHarnessSwitch({
      ...args,
-@@ -153,11 +155,7 @@ export function useMobileStructuredAgentSession(
+@@ -153,18 +149,14 @@ export function useMobileStructuredAgentSession(
      turnId,
      isWorking,
      canStop,
@@ -3721,7 +3772,15 @@ index 2840bdad7e8..7f4d264f939 100644
      stopPressed: stopPress.pressed,
      queueCapable,
      queueFollowUps: queueFollowUps || options.steering === 'queue',
-@@ -188,6 +186,8 @@ export function useMobileStructuredAgentSession(
+     queueSendsNext,
+     switchesAgent: Boolean(harnessSwitchBase.pickedTargetSelection)
+   })
+-  const goal = useMobileStructuredThreadGoal(args, state, {
++  const goal = threadGoals.useMobileStructuredThreadGoal(args, state, {
+     sessionKey,
+     report: options.threadGoalSupport,
+     turnId,
+@@ -188,6 +180,8 @@ export function useMobileStructuredAgentSession(
      sendsOut,
      controller: mcp.commands,
      sessionCommands: args.sessionCommands,
@@ -3730,7 +3789,16 @@ index 2840bdad7e8..7f4d264f939 100644
      queueSendsNext,
      sendSelection: options.sendSelection,
      targetSelection: harnessSwitchBase.targetSelection,
-@@ -242,7 +242,7 @@ export function useMobileStructuredAgentSession(
+@@ -206,7 +200,7 @@ export function useMobileStructuredAgentSession(
+     queuedMessages,
+     send: sendWithOutcomeUngated
+   })
+-  useMobileStructuredThreadGoalSend(goal.sendRef, rewindState.sendWithOutcome)
++  threadGoals.useMobileStructuredThreadGoalSend(goal.sendRef, rewindState.sendWithOutcome)
+   const promptResponses = useMobileStructuredPromptResponses({
+     ...common,
+     approvalItemId: approvalPrompt?.itemId,
+@@ -242,7 +236,7 @@ export function useMobileStructuredAgentSession(
    return {
      ...optionFields,
      journal: { items: state.items, submissions: state.submissions },
@@ -3739,7 +3807,7 @@ index 2840bdad7e8..7f4d264f939 100644
      contextUsage: useMobileStructuredContextUsage(state, contextUsageSupport),
      visualSource: useMobileNativeChatVisualSource(client, sessionId),
      ...useMobileStructuredAsyncQuestions(args, state.epoch),
-@@ -261,7 +261,8 @@ export function useMobileStructuredAgentSession(
+@@ -261,7 +255,8 @@ export function useMobileStructuredAgentSession(
        loadEarlier: sessionState.loadEarlier,
        savedAt
      },
@@ -4654,10 +4722,45 @@ index c45c60fd641..978c30a65bf 100644
    agent,
    groupId,
 diff --git a/mobile/src/session/native-chat/transcript/notices/MobileNativeChatNoticeRow.tsx b/mobile/src/session/native-chat/transcript/notices/MobileNativeChatNoticeRow.tsx
-index 888f720ba91..23d5cd8846f 100644
+index 888f720ba91..30ba06b8818 100644
 --- a/mobile/src/session/native-chat/transcript/notices/MobileNativeChatNoticeRow.tsx
 +++ b/mobile/src/session/native-chat/transcript/notices/MobileNativeChatNoticeRow.tsx
-@@ -129,7 +129,6 @@ export function MobileNativeChatNoticeRow({
+@@ -3,10 +3,7 @@ import { mobileTuiAgentLabel } from '../../../../agents/mobile-tui-agents'
+ import { ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED } from '../../../../../../src/shared/agent-accounts/antigravity/antigravity-launch-messages'
+ import * as Fallback from '../../../../../../src/shared/native-chat/transcript/notices/claude-model-fallback'
+ import * as CodexReroute from '../../../../../../src/shared/native-chat/transcript/notices/codex-model-reroute'
+-import {
+-  AGENT_ACCOUNT_NOT_MOVED_COPY,
+-  AGENT_ACCOUNT_SWITCH_COPY
+-} from '../../../../../../src/shared/native-chat/transcript/notices/agent-account-switch-notice'
++import * as copyText from '../../../../../../src/shared/native-chat/transcript/notices/agent-account-switch-notice'
+ import { MobileNativeChatPermissionNextMessageRow } from './MobileNativeChatPermissionNextMessageRow'
+ import { useContext, useId, useState } from 'react'
+ import { Pressable, Text, View } from 'react-native'
+@@ -27,12 +24,7 @@ import {
+ } from './mobile-native-chat-notice-context'
+ import { MobileNativeChatMarkdown } from '../message-content/MobileNativeChatMarkdown'
+ import { MobileNativeChatAutomationResultRow } from '../MobileNativeChatAutomationResultRow'
+-import {
+-  MobileNativeChatAutomaticSwitchDivider,
+-  MobileNativeChatCompactionDivider,
+-  MobileNativeChatDivider,
+-  mobileNativeChatDividerStylesSheet
+-} from '../MobileNativeChatDivider'
++import * as Dividers from '../MobileNativeChatDivider'
+ import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
+ import type { MobilePalette } from '../../../../theme/mobile-theme'
+ import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
+@@ -82,7 +74,7 @@ export function MobileNativeChatNoticeRow({
+   const colors = useMobileColors()
+   const styles = useThemedStyles(mobileNativeChatNoticeStylesSheet)
+   const toolStyles = useThemedStyles(toolStylesSheet)
+-  const mobileNativeChatDividerStyles = useThemedStyles(mobileNativeChatDividerStylesSheet)
++  const mobileNativeChatDividerStyles = useThemedStyles(Dividers.mobileNativeChatDividerStylesSheet)
+   const sheetPrimaryButtonStyles = useThemedStyles(sheetPrimaryButtonStylesSheet)
+   const t = useMobileTranslation()
+   const [expanded, setExpanded] = useState(false)
+@@ -129,7 +121,6 @@ export function MobileNativeChatNoticeRow({
    const look = nativeChatNoticeLook(notice, cardId)
    const lineText = noticeLineText(notice, names, t)
    const failure = readWholeAgentSessionFailureFact(notice.failure)
@@ -4665,7 +4768,7 @@ index 888f720ba91..23d5cd8846f 100644
    // A setup failure a later successful turn resolved reads as history: muted, with no action.
    const resolved =
      isAgentSessionSetupFailureKind(failure?.kind) &&
-@@ -141,7 +140,7 @@ export function MobileNativeChatNoticeRow({
+@@ -141,7 +132,7 @@ export function MobileNativeChatNoticeRow({
      rowId: cardId,
      names,
      lineText,
@@ -4674,7 +4777,7 @@ index 888f720ba91..23d5cd8846f 100644
      t
    })
    const muted = resolved || signedIn
-@@ -182,7 +181,7 @@ export function MobileNativeChatNoticeRow({
+@@ -182,7 +173,7 @@ export function MobileNativeChatNoticeRow({
      case 'settled-permission': {
        const summary = nativeChatReviewNoticeSummary(look, names.agentName ?? look.agent, t)
        return (
@@ -4683,6 +4786,54 @@ index 888f720ba91..23d5cd8846f 100644
            {disclosed ? null : (
              <MobileNativeChatNoticeDisclosure
                summary={summary}
+@@ -197,12 +188,17 @@ export function MobileNativeChatNoticeRow({
+       )
+     }
+     case 'divider':
+-      return <MobileNativeChatDivider label={copy[look.label]} fontScale={fontScale} />
++      return <Dividers.MobileNativeChatDivider label={copy[look.label]} fontScale={fontScale} />
+     case 'compaction':
+-      return <MobileNativeChatCompactionDivider {...{ look, fontScale }} failureText={lineText} />
++      return (
++        <Dividers.MobileNativeChatCompactionDivider
++          {...{ look, fontScale }}
++          failureText={lineText}
++        />
++      )
+     case 'harness-switched':
+       return (
+-        <MobileNativeChatDivider
++        <Dividers.MobileNativeChatDivider
+           label={t('chat.notice.harnessSwitched', 'Switched from {{from}} to {{to}}', {
+             from: mobileTuiAgentLabel(look.fromAgent),
+             to: mobileTuiAgentLabel(look.toAgent)
+@@ -211,7 +207,7 @@ export function MobileNativeChatNoticeRow({
+         />
+       )
+     case 'automatic-switch':
+-      return <MobileNativeChatAutomaticSwitchDivider look={look} fontScale={fontScale} />
++      return <Dividers.MobileNativeChatAutomaticSwitchDivider look={look} fontScale={fontScale} />
+     case 'forked-from': {
+       const { sourceName, sourceSessionId } = look
+       return (
+@@ -260,7 +256,7 @@ export function MobileNativeChatNoticeRow({
+       return (
+         <MobileNativeChatQuietNotice {...quiet}>
+           {'reason' in look
+-            ? t('chat.notice.accountNotMoved', AGENT_ACCOUNT_NOT_MOVED_COPY, {
++            ? t('chat.notice.accountNotMoved', copyText.AGENT_ACCOUNT_NOT_MOVED_COPY, {
+                 to: look.to,
+                 reason:
+                   look.reason === ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED
+@@ -270,7 +266,7 @@ export function MobileNativeChatNoticeRow({
+                       )
+                     : look.reason
+               })
+-            : t('chat.notice.accountSwitch', AGENT_ACCOUNT_SWITCH_COPY, {
++            : t('chat.notice.accountSwitch', copyText.AGENT_ACCOUNT_SWITCH_COPY, {
+                 from: look.from,
+                 to: look.to
+               })}
 diff --git a/mobile/src/session/native-chat/transcript/tool-results/MobileNativeChatDiffCard.tsx b/mobile/src/session/native-chat/transcript/tool-results/MobileNativeChatDiffCard.tsx
 index 60ca2010bc4..67f2e690af8 100644
 --- a/mobile/src/session/native-chat/transcript/tool-results/MobileNativeChatDiffCard.tsx
@@ -5293,6 +5444,18 @@ index 00000000000..c7c7d2ae2c5
 +    }
 +  })
 +}
+diff --git a/mobile/src/test-support/rpc-recording/native-substitutes/native-mounting-substitutes.ts b/mobile/src/test-support/rpc-recording/native-substitutes/native-mounting-substitutes.ts
+index b7b4c2b41e6..99890f1136b 100644
+--- a/mobile/src/test-support/rpc-recording/native-substitutes/native-mounting-substitutes.ts
++++ b/mobile/src/test-support/rpc-recording/native-substitutes/native-mounting-substitutes.ts
+@@ -53,7 +53,6 @@ export function nativeMountingSubstitutes(): Map<string, unknown> {
+     [
+       'expo-crypto',
+       partialNativeModule('expo-crypto', {
+-        randomUUID: () => globalThis.crypto.randomUUID(),
+         getRandomBytes: (length: number) =>
+           globalThis.crypto.getRandomValues(new Uint8Array(length)),
+         getRandomValues: <T extends ArrayBufferView<ArrayBuffer>>(typedArray: T): T =>
 diff --git a/mobile/src/worktree/navigation/worktree-show-resolution.ts b/mobile/src/worktree/navigation/worktree-show-resolution.ts
 index 95876af78ee..a5b1324a7bc 100644
 --- a/mobile/src/worktree/navigation/worktree-show-resolution.ts
@@ -9780,6 +9943,84 @@ index 20cfdffec33..3861d4c2780 100644
    }
    return proxySession.fetch(url, init)
  }
+diff --git a/src/main/ipc/pty/host-env/spawn-host-env.ts b/src/main/ipc/pty/host-env/spawn-host-env.ts
+index 2d9f22bed76..cb2125fdbfc 100644
+--- a/src/main/ipc/pty/host-env/spawn-host-env.ts
++++ b/src/main/ipc/pty/host-env/spawn-host-env.ts
+@@ -26,13 +26,7 @@ import { buildPtyHostEnv } from './assembly'
+ import { detectBareShellPluginAgentsOnPath } from '../../../agent-hooks/installation/bare-shell-plugin-agent-presence'
+ import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
+ import { runAsWslLaunchUserAct } from '../../../wsl/discovery/wsl-background-exec-gate'
+-import {
+-  codexHomePathsEqual,
+-  getCompatibleSelectedCodexHomePath,
+-  resolveCodexHomeAfterManagedAuthReadiness,
+-  shouldSkipCodexHomeEnvForWindowsShell,
+-  shouldStripInheritedOrcaCodexHome
+-} from './codex-home'
++import * as codexEnv from './codex-home'
+ import {
+   bindCodexResumeDispatchValidator,
+   shouldSkipCodexResumePrep,
+@@ -156,28 +150,28 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
+   const selectLaunchCodexHome = async (): Promise<string | null> =>
+     (await deps.getSelectedCodexHomePath?.(target, baseEnv, { launchesCodex })) ?? null
+   let selectedCodexHomePath = !args.preAdopted
+-    ? getCompatibleSelectedCodexHomePath(
++    ? codexEnv.getCompatibleSelectedCodexHomePath(
+         target,
+         codexResumeHome
+           ? await deps.reconcileSharedRuntimeResumeHome(codexResumeHome, async () =>
+-              getCompatibleSelectedCodexHomePath(target, await selectLaunchCodexHome())
++              codexEnv.getCompatibleSelectedCodexHomePath(target, await selectLaunchCodexHome())
+             )
+           : await selectLaunchCodexHome()
+       )
+     : null
+   if (!args.preAdopted && launchesCodex && !args.callerNamedSession) {
+-    const resolution = resolveCodexHomeAfterManagedAuthReadiness({
++    const resolution = codexEnv.resolveCodexHomeAfterManagedAuthReadiness({
+       selectedCodexHomePath,
+       getSettings: () => deps.getSettings?.(),
+       requiredCodexHomePath: codexResumeHome?.codexHomePath,
+       target,
+       resolveCurrent: async () =>
+-        getCompatibleSelectedCodexHomePath(
++        codexEnv.getCompatibleSelectedCodexHomePath(
+           target,
+           (await deps.getSelectedCodexHomePath?.(target, baseEnv, { launchesCodex })) ?? null
+         ),
+       resolveAfterUnavailable: async (unavailableManagedHomePath) =>
+-        getCompatibleSelectedCodexHomePath(
++        codexEnv.getCompatibleSelectedCodexHomePath(
+           target,
+           (await deps.getSelectedCodexHomePath?.(target, baseEnv, {
+             unavailableManagedHomePath,
+@@ -201,7 +195,7 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
+     await ensureCodexStateDbBackfillRecoveryStarted(selectedCodexHomePath)
+   }
+   args.mark?.('codex_home')
+-  const isWsl = shouldSkipCodexHomeEnvForWindowsShell(args.shellOverride, args.cwd)
++  const isWsl = codexEnv.shouldSkipCodexHomeEnvForWindowsShell(args.shellOverride, args.cwd)
+   const skipCodexHomeEnv = args.isDaemonHostSpawn && isWsl && !selectedCodexHomePath
+   const ptySettings = args.isDaemonHostSpawn ? deps.getSettings?.() : undefined
+   const hostEnv: PtySpawnHostEnv = {
+@@ -211,12 +205,13 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
+     env: baseEnv,
+     selectedCodexHomePath,
+     codexResumeHomeSelected: Boolean(
+-      codexResumeHome && codexHomePathsEqual(selectedCodexHomePath, codexResumeHome.codexHomePath)
++      codexResumeHome &&
++      codexEnv.codexHomePathsEqual(selectedCodexHomePath, codexResumeHome.codexHomePath)
+     ),
+     skipCodexHomeEnv,
+     stripInheritedOrcaCodexHome:
+       args.isDaemonHostSpawn &&
+-      shouldStripInheritedOrcaCodexHome({
++      codexEnv.shouldStripInheritedOrcaCodexHome({
+         target,
+         selectedCodexHomePath,
+         skipCodexHomeEnv,
 diff --git a/src/main/ipc/shell-repo-icon-image.test.ts b/src/main/ipc/shell-repo-icon-image.test.ts
 index 944979887c1..cd0f739033b 100644
 --- a/src/main/ipc/shell-repo-icon-image.test.ts
@@ -13291,6 +13532,18 @@ index fc3c35f29ed..3064981d294 100644
 +  'resolveGate',
 +  'timeoutGate'
 +])
+diff --git a/src/main/runtime/orchestration/db/orchestration-db.ts b/src/main/runtime/orchestration/db/orchestration-db.ts
+index 01cb8b13038..2382b5e132a 100644
+--- a/src/main/runtime/orchestration/db/orchestration-db.ts
++++ b/src/main/runtime/orchestration/db/orchestration-db.ts
+@@ -91,6 +91,7 @@ class OrchestrationDbCore {
+   readonly path: (string & {}) | ':memory:'
+ 
+   constructor(dbPath: (string & {}) | ':memory:') {
++    this.path = dbPath
+     try {
+       this.open(dbPath)
+     } catch (error) {
 diff --git a/src/main/runtime/orchestration/db/schema/create-tables.ts b/src/main/runtime/orchestration/db/schema/create-tables.ts
 index 665dac33404..75902cdb658 100644
 --- a/src/main/runtime/orchestration/db/schema/create-tables.ts
@@ -17778,13 +18031,21 @@ index 00000000000..2fd85d1fc38
 +  return evaluation
 +}
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.test.ts b/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.test.ts
-index 58675db5361..6dfa8807fc4 100644
+index 58675db5361..0bc21ecda69 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.test.ts
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.test.ts
-@@ -33,6 +33,7 @@ it('finds a recent edit inside an old checkout and refuses to age an untracked n
+@@ -1,4 +1,4 @@
+-import { mkdtemp, mkdir, rm, utimes, writeFile } from 'node:fs/promises'
++import { mkdtemp, mkdir, rm, stat, utimes, writeFile } from 'node:fs/promises'
+ import { tmpdir } from 'node:os'
+ import { join } from 'node:path'
+ import { afterEach, expect, it } from 'vitest'
+@@ -32,7 +32,8 @@ it('finds a recent edit inside an old checkout and refuses to age an untracked n
+     { cwd: root }
    )
    const old = new Date('2026-01-01T00:00:00Z')
-   const fresh = new Date(Date.now() + 86_400_000)
+-  const fresh = new Date(Date.now() + 86_400_000)
++  const fresh = new Date((await stat(root)).mtimeMs + 86_400_000)
 +
    await writeFile(join(root, 'tracked.txt'), 'fresh local edit')
    await utimes(join(root, 'tracked.txt'), fresh, fresh)
@@ -17797,6 +18058,15 @@ index 58675db5361..6dfa8807fc4 100644
    expect(
      await readWorkspaceCleanupLocalFileActivity(root, {
        count: 1,
+@@ -103,7 +105,7 @@ it('keeps recent committed edits after they disappear from status in an old link
+   ]
+   await git(root, commit)
+   await git(root, ['worktree', 'add', '-b', 'abandoned', checkout])
+-  const fresh = new Date(Date.now() + 60 * 86_400_000)
++  const fresh = new Date((await stat(root)).mtimeMs + 60 * 86_400_000)
+   await writeFile(join(checkout, 'tracked.txt'), 'recent committed edit')
+   await git(checkout, ['add', 'tracked.txt'])
+   await git(checkout, commit, {
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.ts b/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.ts
 index 4a721fe5f47..81d79b95521 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.ts
@@ -17892,7 +18162,7 @@ index 00000000000..acde098fe81
 +  }
 +}
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts b/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts
-index b6f08a651a4..4fe90d6123c 100644
+index b6f08a651a4..bbd3cf73f56 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts
 @@ -1,8 +1,10 @@
@@ -17980,14 +18250,17 @@ index b6f08a651a4..4fe90d6123c 100644
  /** Every workspace's verdict, in order; a folder workspace's worktrees go together or not at all. */
  export async function decideWorkspaceCleanups(
    runtime: OrcaRuntimeService,
-@@ -301,6 +247,10 @@ export async function removeWorkspacesForCleanup<TRef>(args: {
+@@ -301,6 +247,13 @@ export async function removeWorkspacesForCleanup<TRef>(args: {
          now: args.now,
          signal,
          verifyDiscard: createWorkspaceCleanupDiscardGuard({
 +          heldNow: () =>
-+            store.getWorktreeMetaForHost(ref.worktreeId, LOCAL_EXECUTION_HOST_ID)?.isPinned ===
-+              true ||
-+            dirtyEditorWorktreeIds(store, runtime).has(worktreeIdentityKey(ref.worktreeId)),
++            !store.getWorktreeMetaForHost ||
++            store.getWorktreeMetaForHost(workspace.ref.worktreeId, LOCAL_EXECUTION_HOST_ID)
++              ?.isPinned === true ||
++            dirtyEditorWorktreeIds(store, runtime).has(
++              worktreeIdentityKey(workspace.ref.worktreeId)
++            ),
            workspace: entry.workspace,
            now: args.now,
            signal,
@@ -18984,6 +19257,31 @@ index 7d8a6c8b9e1..84127f0a2a8 100644
 +export function resetRendererAppPlatformCacheForTests(): void {
 +  cachedAppPlatform = undefined
 +}
+diff --git a/src/renderer/src/app-shell/use-hold-quit-activity.ts b/src/renderer/src/app-shell/use-hold-quit-activity.ts
+index 33bd626f88c..4575428a021 100644
+--- a/src/renderer/src/app-shell/use-hold-quit-activity.ts
++++ b/src/renderer/src/app-shell/use-hold-quit-activity.ts
+@@ -1,3 +1,4 @@
++import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
+ import { useEffect } from 'react'
+ import { useAppStore } from '@/store'
+ import { hasHoldQuitActiveWork } from '../../../shared/hold-quit-activity'
+@@ -21,14 +22,6 @@ export function useHoldQuitActivity(): void {
+       )
+     }
+     publish()
+-    return useAppStore.subscribe((state, previous) => {
+-      if (
+-        state.agentStatusByPaneKey !== previous.agentStatusByPaneKey ||
+-        state.agentStatusEpoch !== previous.agentStatusEpoch ||
+-        state.settings?.holdQuitWhileAgentsWork !== previous.settings?.holdQuitWhileAgentsWork
+-      ) {
+-        publish()
+-      }
+-    })
++    return subscribeAppStoreKeys(['agentStatusByPaneKey', 'agentStatusEpoch', 'settings'], publish)
+   }, [])
+ }
 diff --git a/src/renderer/src/components/agent/agent-launch-picker-omnibox.test-fixture.tsx b/src/renderer/src/components/agent/agent-launch-picker-omnibox.test-fixture.tsx
 index b0335445e8b..c9f50d3039b 100644
 --- a/src/renderer/src/components/agent/agent-launch-picker-omnibox.test-fixture.tsx
@@ -19476,6 +19774,162 @@ index 8aa8f909581..25506b1b480 100644
        return t('auto.components.UpdateCard.aria.statusAvailable', 'Update available')
      case 'downloading':
        return t('auto.components.UpdateCard.aria.statusDownloading', 'Downloading update')
+diff --git a/src/renderer/src/components/native-chat/NativeChatChildMediaScope.tsx b/src/renderer/src/components/native-chat/NativeChatChildMediaScope.tsx
+index 9bb241be113..1a55efa63dd 100644
+--- a/src/renderer/src/components/native-chat/NativeChatChildMediaScope.tsx
++++ b/src/renderer/src/components/native-chat/NativeChatChildMediaScope.tsx
+@@ -1,5 +1,5 @@
++import { useAppStoreFields } from '@/store/use-app-store-keys'
+ import { useMemo, type ReactNode } from 'react'
+-import { useAppStore } from '@/store'
+ import { resolveWorkspaceDirectory } from '@/lib/workspace/paths/workspace-directory'
+ import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
+ import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+@@ -26,8 +26,16 @@ export function NativeChatChildMediaScope({
+   const worktreeId = runtimeContext?.worktreeId
+   const hostId =
+     target?.kind === 'environment' ? toRuntimeExecutionHostId(target.environmentId) : 'local'
+-  const directory = useAppStore((state) =>
+-    target && worktreeId ? resolveWorkspaceDirectory(state, worktreeId, hostId) : null
++  const directory = useAppStoreFields(
++    [
++      'worktreesByRepo',
++      'folderWorkspaces',
++      'repos',
++      'projectGroups',
++      'detectedWorktreesByRepo',
++      'floatingWorkspacePath'
++    ],
++    (state) => (target && worktreeId ? resolveWorkspaceDirectory(state, worktreeId, hostId) : null)
+   )
+   const imageOwner = useMemo(
+     () =>
+diff --git a/src/renderer/src/components/native-chat/NativeChatChildMetadata.tsx b/src/renderer/src/components/native-chat/NativeChatChildMetadata.tsx
+index 25c9dc33540..4c521351611 100644
+--- a/src/renderer/src/components/native-chat/NativeChatChildMetadata.tsx
++++ b/src/renderer/src/components/native-chat/NativeChatChildMetadata.tsx
+@@ -1,8 +1,8 @@
++import { useAppStoreFields } from '@/store/use-app-store-keys'
+ import { useTranslation } from 'react-i18next'
+ import { useTranslate } from '@/i18n/use-translate'
+ import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
+ import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
+-import { useAppStore } from '@/store'
+ import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
+ import { isStructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+ import { toSshExecutionHostId } from '../../../../shared/execution-host/execution-host'
+@@ -25,56 +25,66 @@ export function NativeChatChildMetadata({
+   const agentLabel =
+     isStructuredAgentId(agent) && agent !== 'unknown' ? structuredAgentLabel(agent) : null
+   const host = worker.metadata?.executionHost
+-  const hostLabel = useAppStore((state) => {
+-    switch (host?.kind) {
+-      case 'local': {
+-        if (!target) {
+-          return t('components.native-chat.children.metadata.localHost', 'Local execution host')
++  const hostLabel = useAppStoreFields(
++    [
++      'settings',
++      'runtimeEnvironments',
++      'sshTargetLabels',
++      'removedSshTargetLabels',
++      'sshStateByEnvironment',
++      'runtimeStatusByEnvironmentId'
++    ],
++    (state) => {
++      switch (host?.kind) {
++        case 'local': {
++          if (!target) {
++            return t('components.native-chat.children.metadata.localHost', 'Local execution host')
++          }
++          const label = selectExecutionHostDisplayLabel(
++            state,
++            executionHostIdForStructuredTarget(target)
++          )
++          return target.kind === 'environment' && label === target.environmentId
++            ? t('components.native-chat.children.metadata.environment', 'Environment {{value0}}', {
++                value0: target.environmentId
++              })
++            : label
+         }
+-        const label = selectExecutionHostDisplayLabel(
+-          state,
+-          executionHostIdForStructuredTarget(target)
+-        )
+-        return target.kind === 'environment' && label === target.environmentId
+-          ? t('components.native-chat.children.metadata.environment', 'Environment {{value0}}', {
+-              value0: target.environmentId
+-            })
+-          : label
+-      }
+-      case 'wsl':
+-        if (typeof host.distro !== 'string' || !host.distro.trim()) {
+-          return null
+-        }
+-        return t('components.native-chat.children.metadata.wsl', 'WSL · {{value0}}', {
+-          value0: host.distro
+-        })
+-      case 'ssh': {
+-        if (typeof host.targetId !== 'string' || !host.targetId.trim()) {
+-          return null
++        case 'wsl':
++          if (typeof host.distro !== 'string' || !host.distro.trim()) {
++            return null
++          }
++          return t('components.native-chat.children.metadata.wsl', 'WSL · {{value0}}', {
++            value0: host.distro
++          })
++        case 'ssh': {
++          if (typeof host.targetId !== 'string' || !host.targetId.trim()) {
++            return null
++          }
++          const label = target
++            ? selectExecutionHostDisplayLabel(state, toSshExecutionHostId(host.targetId), {
++                sshEnvironmentId: target.kind === 'environment' ? target.environmentId : null
++              })
++            : host.targetId
++          return t('components.native-chat.children.metadata.ssh', 'SSH · {{value0}}', {
++            value0: label === host.targetId ? label : `${label} (${host.targetId})`
++          })
+         }
+-        const label = target
+-          ? selectExecutionHostDisplayLabel(state, toSshExecutionHostId(host.targetId), {
+-              sshEnvironmentId: target.kind === 'environment' ? target.environmentId : null
++        case 'environment':
++          if (typeof host.environmentId !== 'string' || !host.environmentId.trim()) {
++            return null
++          }
++          return (
++            (typeof host.label === 'string' && host.label.trim()) ||
++            t('components.native-chat.children.metadata.environment', 'Environment {{value0}}', {
++              value0: host.environmentId
+             })
+-          : host.targetId
+-        return t('components.native-chat.children.metadata.ssh', 'SSH · {{value0}}', {
+-          value0: label === host.targetId ? label : `${label} (${host.targetId})`
+-        })
+-      }
+-      case 'environment':
+-        if (typeof host.environmentId !== 'string' || !host.environmentId.trim()) {
++          )
++        case undefined:
+           return null
+-        }
+-        return (
+-          (typeof host.label === 'string' && host.label.trim()) ||
+-          t('components.native-chat.children.metadata.environment', 'Environment {{value0}}', {
+-            value0: host.environmentId
+-          })
+-        )
+-      case undefined:
+-        return null
++      }
+     }
+-  })
++  )
+   if (!agentLabel && !hostLabel) {
+     return null
+   }
 diff --git a/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx b/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
 index 20ec9591d73..87bd2a16e4b 100644
 --- a/src/renderer/src/components/native-chat/NativeChatChildTranscriptFrame.tsx
@@ -23940,6 +24394,25 @@ index 4279de41c1d..ed370afd0f4 100644
    isWorking: true
  })
  
+diff --git a/src/renderer/src/components/native-chat/use-native-chat-session-children.ts b/src/renderer/src/components/native-chat/use-native-chat-session-children.ts
+index a8939a2b5a8..21238fb04df 100644
+--- a/src/renderer/src/components/native-chat/use-native-chat-session-children.ts
++++ b/src/renderer/src/components/native-chat/use-native-chat-session-children.ts
+@@ -1,3 +1,4 @@
++import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
+ import { createCoalescedPollRunner } from '@/lib/source-control/refresh/coalesced-poll-runner'
+ import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
+ import { useAppStore } from '@/store'
+@@ -111,7 +112,8 @@ export function useNativeChatSessionChildren(args: {
+     const runner = createCoalescedPollRunner(refresh, { minIntervalMs: 250 })
+     let statuses = useAppStore.getState().agentStatusByPaneKey
+     let lifecycle = workerLifecycleKey(useAppStore.getState())
+-    const unsubscribe = useAppStore.subscribe((state) => {
++    const unsubscribe = subscribeAppStoreKeys(['agentStatusByPaneKey'], () => {
++      const state = useAppStore.getState()
+       if (state.agentStatusByPaneKey === statuses) {
+         return
+       }
 diff --git a/src/renderer/src/components/native-chat/use-native-chat-structured-composer-send.test-fixture.tsx b/src/renderer/src/components/native-chat/use-native-chat-structured-composer-send.test-fixture.tsx
 index 81fd34cf9b5..7fc4804bc3d 100644
 --- a/src/renderer/src/components/native-chat/use-native-chat-structured-composer-send.test-fixture.tsx
@@ -24023,7 +24496,7 @@ index 4ae6af87ac1..da56253b220 100644
    expect(listSessions.mock.lastCall?.[0].force).toBe(true)
    expect(project.querySelectorAll('[data-conversation-id]')).toHaveLength(7)
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/panel/AiVaultPanel.tsx b/src/renderer/src/components/right-sidebar/ai-vault/panel/AiVaultPanel.tsx
-index f0bb422450c..ee07b9e5a5f 100644
+index f0bb422450c..c2da49d6430 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/panel/AiVaultPanel.tsx
 +++ b/src/renderer/src/components/right-sidebar/ai-vault/panel/AiVaultPanel.tsx
 @@ -1,16 +1,13 @@
@@ -24045,7 +24518,20 @@ index f0bb422450c..ee07b9e5a5f 100644
  import { useAiVaultSessionLaunchActions } from '../session-actions/ai-vault-session-launch-actions'
  import { useAiVaultOriginalPaneActions } from '../session-actions/ai-vault-original-pane-actions'
  import {
-@@ -124,7 +121,7 @@ export default function AiVaultPanel({
+@@ -79,7 +76,6 @@ export default function AiVaultPanel({
+   } = useAiVaultPanelWorkspace(workspace)
+   const repos = useRepos()
+   const allWorktrees = useAllWorktrees()
+-  const projectFolderWorkspaces = useAppStore(selectFolderWorkspaces)
+   const projectHostSetupProjection = useProjectHostSetupProjection()
+   const resumeTargetState = useAppStore(
+     useShallow((state) => ({
+@@ -120,11 +116,11 @@ export default function AiVaultPanel({
+   const activeWorktreePath = activeWorktree?.path ?? null
+   const { activeWorktreePaths, activeProjectKey, projectLabelByKey } =
+     useAiVaultPanelProjectContext({
+-      folderWorkspaces: projectFolderWorkspaces,
++      folderWorkspaces: selectFolderWorkspaces(resumeTargetState),
        repos,
        worktrees: allWorktrees,
        projectHostSetupProjection,
@@ -24054,7 +24540,7 @@ index f0bb422450c..ee07b9e5a5f 100644
        activeRepo,
        activeWorktree
      })
-@@ -174,6 +171,7 @@ export default function AiVaultPanel({
+@@ -174,6 +170,7 @@ export default function AiVaultPanel({
    const {
      listMode,
      stale,
@@ -24062,7 +24548,12 @@ index f0bb422450c..ee07b9e5a5f 100644
      sessions: projectedSessions,
      resolverSessions,
      searchSessions
-@@ -193,7 +191,7 @@ export default function AiVaultPanel({
+@@ -189,11 +186,11 @@ export default function AiVaultPanel({
+   const stripProgress = searching || conversationNavigation ? null : scanProgress
+   const sessionProjectById = useAiVaultPanelSessionProjects(
+     {
+-      folderWorkspaces: projectFolderWorkspaces,
++      folderWorkspaces: selectFolderWorkspaces(resumeTargetState),
        repos,
        worktrees: allWorktrees,
        projectHostSetupProjection,
@@ -24071,7 +24562,7 @@ index f0bb422450c..ee07b9e5a5f 100644
      },
      history,
      searchSessions,
-@@ -240,21 +238,18 @@ export default function AiVaultPanel({
+@@ -240,21 +237,18 @@ export default function AiVaultPanel({
    })
    // The Session History picker always hides empty sessions, so the sidebar's empty-session setting does not apply.
    const alwaysHideEmptySessions = resumeHere !== undefined
@@ -25498,24 +25989,25 @@ index a3b638c27eb..b816dfce206 100644
 +  }
 +}
 diff --git a/src/renderer/src/components/settings/appearance/SidebarViewSetting.tsx b/src/renderer/src/components/settings/appearance/SidebarViewSetting.tsx
-index 516dc6d2f38..8cdd362dee6 100644
+index 516dc6d2f38..778c51bb631 100644
 --- a/src/renderer/src/components/settings/appearance/SidebarViewSetting.tsx
 +++ b/src/renderer/src/components/settings/appearance/SidebarViewSetting.tsx
-@@ -1,5 +1,5 @@
+@@ -1,5 +1,6 @@
++import { appStoreActions } from '@/store/actions'
 +import { useAppStoreKey } from '@/store/use-app-store-keys'
  import type React from 'react'
 -import { useAppStore } from '@/store/index'
  import { useTranslate } from '@/i18n/use-translate'
  import { useSidebarBodyTitles } from '@/components/sidebar/chrome/sidebar-view-titles'
  import type { SidebarView } from '../../../../../shared/ui-chrome/sidebar-body'
-@@ -13,8 +13,8 @@ export function SidebarViewSetting({
+@@ -13,8 +14,8 @@ export function SidebarViewSetting({
  }: {
    forceVisible?: boolean
  }): React.JSX.Element {
 -  const sidebarView = useAppStore((s) => s.sidebarView)
 -  const chooseSidebarView = useAppStore((s) => s.chooseSidebarView)
 +  const sidebarView = useAppStoreKey('sidebarView')
-+  const chooseSidebarView = useAppStoreKey('chooseSidebarView')
++  const chooseSidebarView = appStoreActions.chooseSidebarView
    const t = useTranslate()
    const titles = useSidebarBodyTitles()
    const entry = getSidebarViewEntry(t)
@@ -25960,30 +26452,30 @@ index be43d2151ad..a67ba3373a4 100644
        }
 diff --git a/src/renderer/src/components/settings/use-worker-role-host.ts b/src/renderer/src/components/settings/use-worker-role-host.ts
 new file mode 100644
-index 00000000000..a0effa687b9
+index 00000000000..de5c753224d
 --- /dev/null
 +++ b/src/renderer/src/components/settings/use-worker-role-host.ts
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,69 @@
 +import { useEffect, useState } from 'react'
-+import { useAppStateValue } from '@/store/retained-views/app-state-view'
++import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 +import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
 +import { readHostAgentLaunchSettings } from '@/runtime/agent-launch-settings/agent-launch-settings-transport'
 +import type { AgentLaunchSettings } from '../../../../shared/agent-launch/choices/agent-launch-settings'
 +import type { SettingsHostScope } from './host-scope/settings-host-scope'
-+import { useAppStateValueWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
++import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 +import {
 +  readChatProgram,
 +  resolveChatProgramContext
 +} from '@/lib/agent-session/launch/inventory/host-chat-program'
-+import { agentLaunchRouteStoreFor } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
++import { AGENT_LAUNCH_ROUTE_STATE_KEYS } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
 +import { chatProviderAgents } from '@/runtime/native-chat/agent-catalogs/chat-provider-agents'
 +import { useChatProgramFacts } from '@/lib/agent-session/launch/inventory/host-chat-program-acquisition'
 +import { chatProgramInstalled } from '../../../../shared/agent-launch/picker/agent-launch-picker-rows'
 +
 +export function useWorkerRoleHost({ target, available }: SettingsHostScope) {
 +  const environmentId = target.kind === 'environment' ? target.environmentId : null
-+  const revision = useAppStateValue((state) => {
-+    const entry = state.runtimeEnvironments.find((item) => item.id === environmentId)
++  const revision = useAppStoreKey('runtimeEnvironments', (environments) => {
++    const entry = environments.find((item) => item.id === environmentId)
 +    return entry?.pairingRevision ?? entry?.createdAt
 +  })
 +  const [launch, setLaunch] = useState<{ revision: number; settings: AgentLaunchSettings | null }>()
@@ -26013,11 +26505,9 @@ index 00000000000..a0effa687b9
 +    ? { kind: 'git-worktree' as const, runtimeEnvironmentId: environmentId }
 +    : { kind: 'floating' as const }
 +  useChatProgramFacts(workspace, available)
-+  const extra = useAppStateValueWithHostStatuses((appState, statuses) => {
-+    const context = resolveChatProgramContext(
-+      agentLaunchRouteStoreFor(appState, statuses),
-+      workspace
-+    )
++  const statuses = useRuntimeStatusByEnvironmentId()
++  const extra = useAppStoreFields(AGENT_LAUNCH_ROUTE_STATE_KEYS, (appState) => {
++    const context = resolveChatProgramContext({ ...appState, hostStatuses: statuses }, workspace)
 +    return chatProviderAgents(context.executionHostId, statuses)
 +      .filter((agent) =>
 +        chatProgramInstalled(readChatProgram(statuses, agent, context, probe.detectedIds))
@@ -26446,30 +26936,6 @@ index 2c6898630b0..857999f2999 100644
      }
    })
    const search = getWorkspaceCleanupSettingsSearchParts()
-diff --git a/src/renderer/src/components/settings/workspace-cleanup/WorkspaceCleanupSetupDialog.tsx b/src/renderer/src/components/settings/workspace-cleanup/WorkspaceCleanupSetupDialog.tsx
-index 1b5289a5587..e84b60ad37f 100644
---- a/src/renderer/src/components/settings/workspace-cleanup/WorkspaceCleanupSetupDialog.tsx
-+++ b/src/renderer/src/components/settings/workspace-cleanup/WorkspaceCleanupSetupDialog.tsx
-@@ -306,15 +306,13 @@ export default function WorkspaceCleanupSetupDialog(): React.JSX.Element {
-             />
-           </SettingsGroup>
-           <WorkspaceCleanupProtectionSection
--            keepIgnoredFiles={next.keepWhen === 'any-local-files'}
-+            rules={next}
-+            supportsHiddenExternal={false}
-             forceVisible
-             bodyClassName={framelessGroupClass}
-             disabled={applying}
--            onToggleKeepIgnoredFiles={() =>
--              setDraft((prev) => ({
--                ...prev,
--                keepWhen: next.keepWhen === 'any-local-files' ? 'uncommitted' : 'any-local-files'
--              }))
-+            onChangeRules={async (change) =>
-+              setDraft((previous) => ({ ...previous, keepWhen: change(next).keepWhen }))
-             }
-           />
-         </div>
 diff --git a/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-activity.ts b/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-activity.ts
 index 64be3258a3e..43192863e0c 100644
 --- a/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-activity.ts
@@ -27029,14 +27495,21 @@ index f8da020b11c..84a7b578466 100644
 +  }
 +})
 diff --git a/src/renderer/src/components/sidebar/ProjectConversationList.tsx b/src/renderer/src/components/sidebar/ProjectConversationList.tsx
-index d036b9ffe8c..2b1a975cf13 100644
+index d036b9ffe8c..8b64236033f 100644
 --- a/src/renderer/src/components/sidebar/ProjectConversationList.tsx
 +++ b/src/renderer/src/components/sidebar/ProjectConversationList.tsx
-@@ -1,3 +1,4 @@
-+import { useAppStoreKey } from '@/store/use-app-store-keys'
+@@ -1,9 +1,10 @@
++import { selectActiveTabForWorktree } from '@/store/slices/tabs/active-tab-selection'
++import { useAppStoreKey, useAppStoreFields } from '@/store/use-app-store-keys'
  import { useMemo, useState, useRef, useImperativeHandle, type ComponentProps } from 'react'
  import { useTranslation } from 'react-i18next'
  import { Archive, ChevronDown, ArrowUp, ArrowDown } from 'lucide-react'
+ import { toast } from 'sonner'
+ import { useAppStore } from '@/store'
+-import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
+ import {
+   getRepoExecutionHostId,
+   type ExecutionHostScope
 @@ -18,8 +19,6 @@ import {
    DropdownMenuContent,
    DropdownMenuTrigger,
@@ -27054,25 +27527,33 @@ index d036b9ffe8c..2b1a975cf13 100644
  import { useConversationPreferences } from './use-conversation-preferences'
  import { ProjectConversationRow } from './ProjectConversationRow'
  import { ProjectConversationSection } from './ProjectConversationSection'
-@@ -54,12 +54,12 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+@@ -53,15 +53,17 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+   useTranslation()
    const repos = useRepos()
    const worktrees = useAllWorktrees()
-   const folderWorkspaces = useAppStore(selectFolderWorkspaces)
+-  const folderWorkspaces = useAppStore(selectFolderWorkspaces)
 -  const activeExecutionHostId = useAppStore((state) => state.activeWorkspaceExecutionHostId)
++  const folderWorkspaces = useAppStoreKey('folderWorkspaces')
 +  const activeExecutionHostId = useAppStoreKey('activeWorkspaceExecutionHostId')
    const catalog = useProjectHostSetupProjection()
 -  const order = useAppStore((state) => state.projectOrderBy)
 -  const manualOrder = useAppStore((state) => state.manualRepoOrder)
 -  const setOrder = useAppStore((state) => state.setProjectOrderBy)
 -  const activeWorkspaceId = useAppStore((state) => state.activeWorktreeId)
+-  const activeTab = useAppStore((state) =>
+-    state.activeWorktreeId ? state.getActiveTab(state.activeWorktreeId) : null
 +  const order = useAppStoreKey('projectOrderBy')
 +  const manualOrder = useAppStoreKey('manualRepoOrder')
 +  const personalProjectOrder = useAppStoreKey('personalProjectOrder')
 +  const activeWorkspaceId = useAppStoreKey('activeWorktreeId')
-   const activeTab = useAppStore((state) =>
-     state.activeWorktreeId ? state.getActiveTab(state.activeWorktreeId) : null
++  const activeTab = useAppStoreFields(
++    ['activeWorktreeId', 'activeGroupIdByWorktree', 'groupsByWorktree', 'unifiedTabsByWorktree'],
++    (state) =>
++      state.activeWorktreeId ? selectActiveTabForWorktree(state, state.activeWorktreeId) : null
    )
-@@ -89,6 +89,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+   const { preferences, setPreference, projectVisibilitySupported, setProjectHidden } =
+     useConversationPreferences()
+@@ -89,6 +91,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
          catalog,
          order,
          manualOrder,
@@ -27080,7 +27561,7 @@ index d036b9ffe8c..2b1a975cf13 100644
          activeWorkspaceId
        }),
      [
-@@ -102,6 +103,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+@@ -102,6 +105,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
        catalog,
        order,
        manualOrder,
@@ -27088,7 +27569,7 @@ index d036b9ffe8c..2b1a975cf13 100644
        activeWorkspaceId
      ]
    )
-@@ -217,20 +219,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+@@ -217,20 +221,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
              </Button>
            </DropdownMenuTrigger>
            <DropdownMenuContent align="start">
@@ -27163,6 +27644,25 @@ index 00000000000..eec91a963d8
 +    </DropdownMenuRadioGroup>
 +  )
 +}
+diff --git a/src/renderer/src/components/sidebar/SidebarConversationStart.tsx b/src/renderer/src/components/sidebar/SidebarConversationStart.tsx
+index 8c9de86cf20..67ea97697fa 100644
+--- a/src/renderer/src/components/sidebar/SidebarConversationStart.tsx
++++ b/src/renderer/src/components/sidebar/SidebarConversationStart.tsx
+@@ -1,3 +1,5 @@
++import { useAppStoreFields } from '@/store/use-app-store-keys'
++import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+ import { useState } from 'react'
+ import { useAppStore } from '@/store'
+ import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
+@@ -36,7 +38,7 @@ export function SidebarConversationStart({
+   const t = useTranslate()
+   useTranslation()
+   const [open, setOpen] = useState(false)
+-  const resolvedHost = useAppStore((state) =>
++  const resolvedHost = useAppStoreFields(workspaceOwnerKeys, (state) =>
+     getResolvedExecutionHostIdForWorktree(state, worktreeId, executionHostId)
+   )
+   const ownsTarget = resolvedHost === executionHostId
 diff --git a/src/renderer/src/components/sidebar/chrome/SidebarHeader.tsx b/src/renderer/src/components/sidebar/chrome/SidebarHeader.tsx
 index c379a100f8e..b52d8ba6e56 100644
 --- a/src/renderer/src/components/sidebar/chrome/SidebarHeader.tsx
@@ -27446,17 +27946,29 @@ index d0820a78fe1..d4dc3615ac2 100644
    for (const group of result) {
      const hosts = hostsByLabel.get(group.label) ?? new Set<ExecutionHostId>()
 diff --git a/src/renderer/src/components/sidebar/project-pin-menu-item.tsx b/src/renderer/src/components/sidebar/project-pin-menu-item.tsx
-index ed4a1412a38..2f2e8710fd5 100644
+index ed4a1412a38..a03addc4450 100644
 --- a/src/renderer/src/components/sidebar/project-pin-menu-item.tsx
 +++ b/src/renderer/src/components/sidebar/project-pin-menu-item.tsx
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
 +import { useAppStoreKey } from '@/store/use-app-store-keys'
  import { Pin, PinOff } from 'lucide-react'
  import { toast } from 'sonner'
  import { useAppStore } from '@/store'
-@@ -20,8 +21,8 @@ export function ProjectPinMenuItem({ repo }: { repo: Repo }) {
-       getRepoExecutionHostId(repo)
-     )
+@@ -13,15 +15,13 @@ import { useTranslate } from '@/i18n/use-translate'
+ export function ProjectPinMenuItem({ repo }: { repo: Repo }) {
+   const t = useTranslate()
+   const supported = usePersonalProjectOrderSupported()
+-  const projectKey = useAppStore((state) =>
+-    resolveProjectPreferenceKey(
+-      repo.id,
+-      getProjectHostSetupProjectionFromState(state).setups,
+-      getRepoExecutionHostId(repo)
+-    )
++  const projectKey = resolveProjectPreferenceKey(
++    repo.id,
++    useProjectHostSetupProjection().setups,
++    getRepoExecutionHostId(repo)
    )
 -  const pinned = useAppStore((state) =>
 -    projectKey ? state.personalProjectOrder?.projects[projectKey]?.pinned === true : false
@@ -28523,6 +29035,21 @@ index 1bf12ec4690..95d5f000fc8 100644
          })
          openSettingsPage()
        }}
+diff --git a/src/renderer/src/components/stats/StatsPane.tsx b/src/renderer/src/components/stats/StatsPane.tsx
+index a3342fcdcea..2776da1fda8 100644
+--- a/src/renderer/src/components/stats/StatsPane.tsx
++++ b/src/renderer/src/components/stats/StatsPane.tsx
+@@ -143,8 +143,8 @@ function OwnedStatsPane({
+   const summary = useAppStoreKey('statsSummary')
+   const fetchStatsSummary = appStoreActions.fetchStatsSummary
+   const recordFeatureInteraction = appStoreActions.recordFeatureInteraction
+-  const localRateLimits = useAppStore((state) => state.rateLimits)
+-  const environments = useAppStore((state) => state.runtimeEnvironments)
++  const localRateLimits = useAppStoreKey('rateLimits')
++  const environments = useAppStoreKey('runtimeEnvironments')
+   const selectedHost =
+     hostTarget?.kind === 'local' && isWebClientLocation() && environments?.length === 1
+       ? { kind: 'environment' as const, environmentId: environments[0].id }
 diff --git a/src/renderer/src/components/stats/StatsPane.usage.test.tsx b/src/renderer/src/components/stats/StatsPane.usage.test.tsx
 deleted file mode 100644
 index 55ec1520855..00000000000
@@ -28802,7 +29329,7 @@ index 55ec1520855..00000000000
 -  })
 -})
 diff --git a/src/renderer/src/components/stats/TokenUsagePane.tsx b/src/renderer/src/components/stats/TokenUsagePane.tsx
-index e3bf79cb951..287dc47af6f 100644
+index e3bf79cb951..b05a884bdaa 100644
 --- a/src/renderer/src/components/stats/TokenUsagePane.tsx
 +++ b/src/renderer/src/components/stats/TokenUsagePane.tsx
 @@ -1,3 +1,4 @@
@@ -28810,11 +29337,38 @@ index e3bf79cb951..287dc47af6f 100644
  import type { AntigravityUsageCoverage } from '../../../../shared/agent-usage/analytics/antigravity-usage-types'
  import { usageFailureMessage } from './usage-failure-message'
  import { useUsageObservation } from '../../store/slices/usage/use-usage-observation'
-@@ -89,7 +90,7 @@ export function TokenUsagePane({
-   const recentSessions = useAppStore((state) => state[`${prefix}UsageRecentSessions`])
-   const scope = useAppStore((state) => state[`${prefix}UsageScope`])
-   const range = useAppStore((state) => state[`${prefix}UsageRange`])
+@@ -6,7 +7,6 @@ import type {
+   TokenUsageRange,
+   TokenUsageScope
+ } from '../../../../shared/agent-usage/analytics/token-usage-types'
+-import { useAppStore } from '../../store'
+ import { ClaudeUsageLoadingState } from './ClaudeUsageLoadingState'
+ import { TokenUsageDetails } from './TokenUsageDetails'
+ import { StatCard } from './StatCard'
+@@ -79,17 +79,17 @@ export function TokenUsagePane({
+       label: t('usage.measured.scopeAll', 'All local {{provider}} usage', { provider })
+     }
+   ]
+-  const scanState = useAppStore((state) => state[`${prefix}UsageScanState`])
+-  const failure = useAppStore((state) => state[`${prefix}UsageFailure`])
++  const scanState = useAppStoreKey(`${prefix}UsageScanState`)
++  const failure = useAppStoreKey(`${prefix}UsageFailure`)
+   const failureMessage = usageFailureMessage(failure, t)
+-  const summary = useAppStore((state) => state[`${prefix}UsageSummary`])
+-  const daily = useAppStore((state) => state[`${prefix}UsageDaily`])
+-  const modelBreakdown = useAppStore((state) => state[`${prefix}UsageModelBreakdown`])
+-  const projectBreakdown = useAppStore((state) => state[`${prefix}UsageProjectBreakdown`])
+-  const recentSessions = useAppStore((state) => state[`${prefix}UsageRecentSessions`])
+-  const scope = useAppStore((state) => state[`${prefix}UsageScope`])
+-  const range = useAppStore((state) => state[`${prefix}UsageRange`])
 -  const supportUnknown = useAppStore((state) => state.statsHostUsageSupport === 'unknown')
++  const summary = useAppStoreKey(`${prefix}UsageSummary`)
++  const daily = useAppStoreKey(`${prefix}UsageDaily`)
++  const modelBreakdown = useAppStoreKey(`${prefix}UsageModelBreakdown`)
++  const projectBreakdown = useAppStoreKey(`${prefix}UsageProjectBreakdown`)
++  const recentSessions = useAppStoreKey(`${prefix}UsageRecentSessions`)
++  const scope = useAppStoreKey(`${prefix}UsageScope`)
++  const range = useAppStoreKey(`${prefix}UsageRange`)
 +  const supportUnknown = useAppStoreKey('statsHostUsageSupport', (value) => value === 'unknown')
    const observeUsage = appStoreActions[`observe${provider}Usage`]
    const setUsageEnabled = appStoreActions[`set${provider}UsageEnabled`]
@@ -30268,6 +30822,27 @@ index 00000000000..85659053b2a
 +    }
 +  }
 +)
+diff --git a/src/renderer/src/components/tab-bar/tab-session-link.ts b/src/renderer/src/components/tab-bar/tab-session-link.ts
+index 106697b83ff..f22c64ddd1b 100644
+--- a/src/renderer/src/components/tab-bar/tab-session-link.ts
++++ b/src/renderer/src/components/tab-bar/tab-session-link.ts
+@@ -1,3 +1,4 @@
++import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+ import type { AppState } from '@/store/types'
+ import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+ import {
+@@ -5,7 +6,10 @@ import {
+   structuredAgentSessionTargetForTab
+ } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
+ 
+-export function isLinkableChatTab(state: AppState, tab: Tab | undefined): tab is Tab {
++export function isLinkableChatTab(
++  state: WorktreeRuntimeOwnerState,
++  tab: Tab | undefined
++): tab is Tab {
+   return Boolean(
+     tab?.contentType === 'agent-session' && structuredAgentSessionTargetForTab(state, tab) !== null
+   )
 diff --git a/src/renderer/src/components/tab-bar/terminal-tabs/SortableTab.tsx b/src/renderer/src/components/tab-bar/terminal-tabs/SortableTab.tsx
 index 347ffb6bb89..06997599452 100644
 --- a/src/renderer/src/components/tab-bar/terminal-tabs/SortableTab.tsx
@@ -30301,6 +30876,46 @@ index 347ffb6bb89..06997599452 100644
    // Why: while editing, drop drag listeners so typing can't start a drag; attributes stay spread to keep dnd-kit a11y.
    const dragListeners = isEditing ? undefined : listeners
    const handleActivate = useCallback(() => {
+diff --git a/src/renderer/src/components/tab-bar/use-tab-session-link.tsx b/src/renderer/src/components/tab-bar/use-tab-session-link.tsx
+index 801e9c3631a..dce5bb35e20 100644
+--- a/src/renderer/src/components/tab-bar/use-tab-session-link.tsx
++++ b/src/renderer/src/components/tab-bar/use-tab-session-link.tsx
+@@ -1,3 +1,5 @@
++import { useAppStoreFields } from '@/store/use-app-store-keys'
++import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+ import { useMemo, useState } from 'react'
+ import { useAppStore } from '@/store'
+ import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
+@@ -11,10 +13,10 @@ import {
+   SESSION_LINK_PAIRED_DESKTOP_CAPABILITY
+ } from '../../../../shared/session-link'
+ import { SessionLinkControl } from '../native-chat/SessionLinkControl'
+-import { tabSessionLinkRequest } from './tab-session-link'
++import { isLinkableChatTab, tabSessionLinkRequest } from './tab-session-link'
+ 
+ export function useTabSessionLink(workspaceId: string, tabId: string, menuOpen: boolean) {
+-  const owner = useAppStore((state) => {
++  const owner = useAppStoreFields([...workspaceOwnerKeys, 'unifiedTabsByWorktree'], (state) => {
+     const tab = menuOpen
+       ? state.unifiedTabsByWorktree[workspaceId]?.find((entry) => entry.id === tabId)
+       : undefined
+@@ -27,8 +29,14 @@ export function useTabSessionLink(workspaceId: string, tabId: string, menuOpen:
+       ? SESSION_LINK_PAIRED_DESKTOP_CAPABILITY
+       : SESSION_LINK_CAPABILITY
+   )
+-  const eligible = useAppStore((state) =>
+-    menuOpen ? tabSessionLinkRequest(state, workspaceId, tabId) !== null : false
++  const eligible = useAppStoreFields(
++    [...workspaceOwnerKeys, 'unifiedTabsByWorktree'],
++    (state) =>
++      menuOpen &&
++      isLinkableChatTab(
++        state,
++        state.unifiedTabsByWorktree[workspaceId]?.find((tab) => tab.id === tabId)
++      )
+   )
+   const [request, setRequest] = useState<ReturnType<typeof tabSessionLinkRequest>>(null)
+   const available = eligible && capability === 'supported'
 diff --git a/src/renderer/src/components/tab-group/TabGroupPanel.tsx b/src/renderer/src/components/tab-group/TabGroupPanel.tsx
 index 4555364fe38..6fa88fa831a 100644
 --- a/src/renderer/src/components/tab-group/TabGroupPanel.tsx
@@ -31765,6 +32380,19 @@ index 78bf88a8f7f..fc986b1e8f1 100644
 -    }
    }
  }
+diff --git a/src/renderer/src/lib/agent-session/launch/routing/agent-launch-route-input.ts b/src/renderer/src/lib/agent-session/launch/routing/agent-launch-route-input.ts
+index eaae1ae9d50..a1d6001abc4 100644
+--- a/src/renderer/src/lib/agent-session/launch/routing/agent-launch-route-input.ts
++++ b/src/renderer/src/lib/agent-session/launch/routing/agent-launch-route-input.ts
+@@ -63,7 +63,7 @@ export type AgentLaunchRouteStore = {
+   Parameters<typeof getLocalProjectExecutionRuntimeContext>[0] &
+   Parameters<typeof getConnectionIdFromState>[0]
+ 
+-const AGENT_LAUNCH_ROUTE_STATE_KEYS = [
++export const AGENT_LAUNCH_ROUTE_STATE_KEYS = [
+   'settings',
+   'worktreesByRepo',
+   'folderWorkspaces',
 diff --git a/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts b/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts
 index 670ac8e9164..d7c5fe6c0b5 100644
 --- a/src/renderer/src/lib/window-activity/input-quiet-scheduler.ts
@@ -32161,6 +32789,27 @@ index c7c0e6aafad..852914685ca 100644
    if (!state.closeEmptyGroup(group.worktreeId, group.id)) {
      return false
    }
+diff --git a/src/renderer/src/runtime/hosts/display/execution-host-display-label.ts b/src/renderer/src/runtime/hosts/display/execution-host-display-label.ts
+index 2e2dc961751..8aa3fc14d31 100644
+--- a/src/renderer/src/runtime/hosts/display/execution-host-display-label.ts
++++ b/src/renderer/src/runtime/hosts/display/execution-host-display-label.ts
+@@ -23,7 +23,15 @@ import type { SharedBotHostView } from '../../../../../shared/bots/shared-bot-ho
+ 
+ /** Prefer the user rename, then published machine/SSH label, then raw host ID. */
+ export function selectExecutionHostDisplayLabel(
+-  state: AppState,
++  state: Pick<
++    AppState,
++    | 'settings'
++    | 'runtimeEnvironments'
++    | 'sshTargetLabels'
++    | 'removedSshTargetLabels'
++    | 'sshStateByEnvironment'
++    | 'runtimeStatusByEnvironmentId'
++  >,
+   hostId: ExecutionHostId,
+   // SSH labels are published per runtime environment when the target is reached through one.
+   options: {
 diff --git a/src/renderer/src/runtime/provider-accounts/observations/provider-accounts-snapshot-read.ts b/src/renderer/src/runtime/provider-accounts/observations/provider-accounts-snapshot-read.ts
 new file mode 100644
 index 00000000000..50b0852ddfe
@@ -33900,6 +34549,19 @@ index a09545e421c..3018daf11fd 100644
      if (!view.call) {
        throw new Error('Expected a tool call')
      }
+diff --git a/src/shared/native-chat/transcript/continuation/native-chat-usage-limit-cut.ts b/src/shared/native-chat/transcript/continuation/native-chat-usage-limit-cut.ts
+index 348417e73c2..0745886c909 100644
+--- a/src/shared/native-chat/transcript/continuation/native-chat-usage-limit-cut.ts
++++ b/src/shared/native-chat/transcript/continuation/native-chat-usage-limit-cut.ts
+@@ -35,8 +35,6 @@ export type NativeChatUsageLimitCut = {
+   /** Which limit the turn hit, as its usage-limit row says; read, never stored. */
+   window?: AgentSessionUsageLimitWindow
+   turnEndedAt?: number
+-  /** The limit the provider named, when it named one. */
+-  window?: AgentSessionUsageLimitWindow
+ }
+ 
+ /** How long after its reset a cut can still be continued automatically; older cuts stay manual. */
 diff --git a/src/shared/orchestration-worker-roles.ts b/src/shared/orchestration-worker-roles.ts
 index 090399d3443..74a44348125 100644
 --- a/src/shared/orchestration-worker-roles.ts
