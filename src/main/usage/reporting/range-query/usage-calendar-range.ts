@@ -11,5 +11,11 @@ export function shiftDay(day: string, days: number): string {
 
 export function getLocalUsageDay(timestamp: string): string | null {
   const parsed = new Date(timestamp)
-  return Number.isNaN(parsed.getTime()) ? null : localUsageDay(parsed)
+  return isSupportedUsageDate(parsed) ? localUsageDay(parsed) : null
+}
+
+export function isSupportedUsageDate(date: Date): boolean {
+  const local = date.getFullYear()
+  const utc = date.getUTCFullYear()
+  return local >= 0 && local <= 9999 && utc >= 0 && utc <= 9999
 }
