@@ -1913,7 +1913,7 @@ index dc6354b01fd..f1d545f942d 100644
      "fileReader": {
        "reviewNotes_one": "{{count}} review note",
 diff --git a/mobile/src/i18n/locales/de.json b/mobile/src/i18n/locales/de.json
-index 3d396bbb499..143eb69ce8a 100644
+index 3d396bbb499..a6f2e0dada7 100644
 --- a/mobile/src/i18n/locales/de.json
 +++ b/mobile/src/i18n/locales/de.json
 @@ -756,11 +756,10 @@
@@ -1991,6 +1991,21 @@ index 3d396bbb499..143eb69ce8a 100644
        "searchProjects": "Projekte suchen",
        "searchProjectsPlaceholder": "Projekte suchen…",
        "selectedCount": "{{count}} von {{total}}",
+@@ -8402,8 +8404,12 @@
+     "agentSwitch": {
+       "title": "{{name}} zu {{agent}} wechseln?",
+       "action": "Zu {{agent}} wechseln",
+-      "continueDescription": "Der Home-Chat von {{name}} wird mit {{agent}} fortgesetzt. {{agent}} wird außerdem zum Standard für Automatisierungen, neue Slack-Threads, Umsehen, Gedächtnispflege und neue Nebenchats.",
+-      "staysSame": "Bleibt unverändert: diese Unterhaltung, Gedächtnis, Skills, Tools und Elemente. Andere Chats und Slack-Threads behalten ihren Agenten."
++      "changesHeading": "Was sich ändert",
++      "homeChatContinuesOn": "Der Hauptchat wird mit {{agent}} fortgesetzt",
++      "newChatsUse": "Neue Chats und Automatisierungen verwenden {{agent}}",
++      "staysSameHeading": "Was gleich bleibt",
++      "keptItems": "Verlauf des Hauptchats, Gedächtnis, Skills und Tools",
++      "otherChatsKeep": "Andere Chats behalten ihren Agenten"
+     },
+     "tools": {
+       "add": "Werkzeug hinzufügen",
 diff --git a/mobile/src/i18n/locales/en.json b/mobile/src/i18n/locales/en.json
 index 2052da92901..26beec000b2 100644
 --- a/mobile/src/i18n/locales/en.json
@@ -2280,7 +2295,7 @@ index 2052da92901..26beec000b2 100644
    }
  }
 diff --git a/mobile/src/i18n/locales/es.json b/mobile/src/i18n/locales/es.json
-index da490bbe121..fb61accbc12 100644
+index da490bbe121..f92d601dcd4 100644
 --- a/mobile/src/i18n/locales/es.json
 +++ b/mobile/src/i18n/locales/es.json
 @@ -2953,6 +2953,10 @@
@@ -2302,8 +2317,23 @@ index da490bbe121..fb61accbc12 100644
        "searchProjects": "Buscar proyectos",
        "searchProjectsPlaceholder": "Buscar proyectos…",
        "selectedCount": "{{count}} de {{total}}",
+@@ -8596,8 +8599,12 @@
+     "agentSwitch": {
+       "title": "¿Cambiar {{name}} a {{agent}}?",
+       "action": "Cambiar a {{agent}}",
+-      "continueDescription": "El Home Chat de {{name}} continúa en {{agent}}. {{agent}} también pasa a ser el predeterminado para automatizaciones, nuevos hilos de Slack, Revisión, Mantenimiento de la memoria y nuevos chats laterales.",
+-      "staysSame": "Se mantiene igual: esta conversación, memoria, habilidades, herramientas y elementos. Otros chats e hilos de Slack conservan su agente."
++      "changesHeading": "Qué cambia",
++      "homeChatContinuesOn": "El chat principal continúa con {{agent}}",
++      "newChatsUse": "Los chats nuevos y las automatizaciones usan {{agent}}",
++      "staysSameHeading": "Qué se mantiene",
++      "keptItems": "Historial del chat principal, memoria, habilidades y herramientas",
++      "otherChatsKeep": "Los demás chats conservan su agente"
+     },
+     "tools": {
+       "add": "Añadir una herramienta",
 diff --git a/mobile/src/i18n/locales/fr.json b/mobile/src/i18n/locales/fr.json
-index bc0f946437d..1d250a6ee72 100644
+index bc0f946437d..414adfeedca 100644
 --- a/mobile/src/i18n/locales/fr.json
 +++ b/mobile/src/i18n/locales/fr.json
 @@ -766,11 +766,10 @@
@@ -2339,8 +2369,23 @@ index bc0f946437d..1d250a6ee72 100644
        "searchProjects": "Rechercher des projets",
        "searchProjectsPlaceholder": "Rechercher des projets…",
        "selectedCount": "{{count}} sur {{total}}",
+@@ -8596,8 +8598,12 @@
+     "agentSwitch": {
+       "title": "Passer {{name}} à {{agent}} ?",
+       "action": "Passer à {{agent}}",
+-      "continueDescription": "Le Home Chat de {{name}} continue sur {{agent}}. {{agent}} devient aussi l’agent par défaut pour les automatisations, les nouveaux fils Slack, Tour d’horizon, Entretien de la mémoire et les nouveaux chats annexes.",
+-      "staysSame": "Inchangé : cette conversation, la mémoire, les skills, les outils et les éléments. Les autres chats et fils Slack conservent leur agent."
++      "changesHeading": "Ce qui change",
++      "homeChatContinuesOn": "La discussion principale se poursuit avec {{agent}}",
++      "newChatsUse": "Les nouvelles discussions et les automatisations utilisent {{agent}}",
++      "staysSameHeading": "Ce qui reste identique",
++      "keptItems": "Historique de la discussion principale, mémoire, compétences et outils",
++      "otherChatsKeep": "Les autres discussions conservent leur agent"
+     },
+     "tools": {
+       "add": "Ajouter un outil",
 diff --git a/mobile/src/i18n/locales/ja.json b/mobile/src/i18n/locales/ja.json
-index c7808d9eb5b..27ad170855f 100644
+index c7808d9eb5b..3c681c71fc7 100644
 --- a/mobile/src/i18n/locales/ja.json
 +++ b/mobile/src/i18n/locales/ja.json
 @@ -756,11 +756,10 @@
@@ -2376,8 +2421,23 @@ index c7808d9eb5b..27ad170855f 100644
        "searchProjects": "プロジェクトを検索する",
        "searchProjectsPlaceholder": "プロジェクトを検索…",
        "selectedCount": "{{total}} 件中 {{count}} 件",
+@@ -8398,8 +8400,12 @@
+     "agentSwitch": {
+       "title": "{{name}} を {{agent}} に切り替えますか？",
+       "action": "{{agent}} に切り替える",
+-      "continueDescription": "{{name}} のホームチャットは {{agent}} で続行します。{{agent}} はオートメーション、新しい Slack スレッド、見回り、メモリーのメンテナンス、新しいサイドチャットのデフォルトにもなります。",
+-      "staysSame": "変更されないもの: この会話、メモリー、スキル、ツール、項目。他のチャットや Slack スレッドは現在の Agent を維持します。"
++      "changesHeading": "変更される項目",
++      "homeChatContinuesOn": "ホームチャットは {{agent}} で続行します",
++      "newChatsUse": "新しいチャットと自動化では {{agent}} を使用します",
++      "staysSameHeading": "変わらない項目",
++      "keptItems": "ホームチャットの履歴、メモリ、スキル、ツール",
++      "otherChatsKeep": "他のチャットでは現在の Agent を引き続き使用します"
+     },
+     "tools": {
+       "add": "ツールを追加",
 diff --git a/mobile/src/i18n/locales/ko.json b/mobile/src/i18n/locales/ko.json
-index 6050956a684..83e5542719f 100644
+index 6050956a684..23483ef6810 100644
 --- a/mobile/src/i18n/locales/ko.json
 +++ b/mobile/src/i18n/locales/ko.json
 @@ -1100,11 +1100,10 @@
@@ -2413,8 +2473,23 @@ index 6050956a684..83e5542719f 100644
        "searchProjects": "프로젝트 검색",
        "searchProjectsPlaceholder": "프로젝트 검색…",
        "selectedCount": "{{total}}개 중 {{count}}개",
+@@ -8916,8 +8918,12 @@
+     "agentSwitch": {
+       "title": "{{name}}을(를) {{agent}}(으)로 전환할까요?",
+       "action": "{{agent}}(으)로 전환",
+-      "continueDescription": "{{name}}의 홈 채팅은 {{agent}}에서 계속됩니다. {{agent}}은(는) 자동화, 새 Slack 스레드, 둘러보기, 메모리 관리 및 새 사이드 채팅의 기본 에이전트도 됩니다.",
+-      "staysSame": "유지되는 항목: 이 대화, 메모리, 스킬, 도구 및 항목. 다른 채팅과 Slack 스레드는 기존 에이전트를 유지합니다."
++      "changesHeading": "변경되는 항목",
++      "homeChatContinuesOn": "기본 채팅은 {{agent}} 에이전트로 계속됩니다",
++      "newChatsUse": "새 채팅과 자동화는 {{agent}} 에이전트를 사용합니다",
++      "staysSameHeading": "유지되는 항목",
++      "keptItems": "기본 채팅 기록, 메모리, 스킬 및 도구",
++      "otherChatsKeep": "다른 채팅은 기존 에이전트를 유지합니다"
+     },
+     "tools": {
+       "add": "도구 추가",
 diff --git a/mobile/src/i18n/locales/pt.json b/mobile/src/i18n/locales/pt.json
-index 9842918c4b3..506f11f9e87 100644
+index 9842918c4b3..d69efb70df2 100644
 --- a/mobile/src/i18n/locales/pt.json
 +++ b/mobile/src/i18n/locales/pt.json
 @@ -765,11 +765,10 @@
@@ -2449,8 +2524,23 @@ index 9842918c4b3..506f11f9e87 100644
        "searchProjects": "Buscar projetos",
        "searchProjectsPlaceholder": "Buscar projetos…",
        "selectedCount": "{{count}} de {{total}}",
+@@ -8596,8 +8598,12 @@
+     "agentSwitch": {
+       "title": "Mudar {{name}} para {{agent}}?",
+       "action": "Mudar para {{agent}}",
+-      "continueDescription": "O Home Chat de {{name}} continua no {{agent}}. {{agent}} também se torna o padrão para automações, novas threads do Slack, Dar uma olhada, Manutenção da memória e novos chats paralelos.",
+-      "staysSame": "Permanece igual: esta conversa, memória, skills, ferramentas e itens. Outros chats e threads do Slack mantêm seu agente."
++      "changesHeading": "O que muda",
++      "homeChatContinuesOn": "O chat principal continua com {{agent}}",
++      "newChatsUse": "Novos chats e automações usam {{agent}}",
++      "staysSameHeading": "O que permanece igual",
++      "keptItems": "Histórico do chat principal, memória, habilidades e ferramentas",
++      "otherChatsKeep": "Os outros chats mantêm seus agentes"
+     },
+     "tools": {
+       "add": "Adicionar uma ferramenta",
 diff --git a/mobile/src/i18n/locales/ru.json b/mobile/src/i18n/locales/ru.json
-index f784db3593b..6acb3d0177c 100644
+index f784db3593b..8931beb7dda 100644
 --- a/mobile/src/i18n/locales/ru.json
 +++ b/mobile/src/i18n/locales/ru.json
 @@ -27,7 +27,14 @@
@@ -2809,7 +2899,22 @@ index f784db3593b..6acb3d0177c 100644
      },
      "workerAutoClose": {
        "badge": "Воркер",
-@@ -10259,6 +10339,10 @@
+@@ -8580,8 +8660,12 @@
+     "agentSwitch": {
+       "title": "Переключить {{name}} на {{agent}}?",
+       "action": "Переключить на {{agent}}",
+-      "continueDescription": "Главный чат {{name}} продолжится на {{agent}}. {{agent}} также станет агентом по умолчанию для автоматизаций, новых веток Slack, «Осмотра», «Ухода за памятью» и новых побочных чатов.",
+-      "staysSame": "Остаётся прежним: этот разговор, память, навыки, инструменты и элементы. Другие чаты и ветки Slack сохраняют своего агента."
++      "changesHeading": "Что изменится",
++      "homeChatContinuesOn": "Главный чат продолжится с {{agent}}",
++      "newChatsUse": "В новых чатах и автоматизациях будет использоваться {{agent}}",
++      "staysSameHeading": "Что сохранится",
++      "keptItems": "История главного чата, память, навыки и инструменты",
++      "otherChatsKeep": "В остальных чатах останется прежний агент"
+     },
+     "tools": {
+       "add": "Добавить инструмент",
+@@ -10259,6 +10343,10 @@
      "working": "Дождитесь, пока агент закончит работу, прежде чем отправлять сообщения из очереди."
    },
    "nativeChat": {
@@ -2820,7 +2925,7 @@ index f784db3593b..6acb3d0177c 100644
      "hiddenCharacters": {
        "kind": {
          "tag": "теги Unicode",
-@@ -10335,5 +10419,8 @@
+@@ -10335,5 +10423,8 @@
      "claudeUnrenderableContent": "Claude отправил содержимое, которое Orca пока не может отобразить",
      "commandNotStarted": "Команда ещё не запущена.",
      "piDialogTooLarge": "Pi запросил диалоговое окно слишком большого размера или превысил лимит открытых окон, поэтому Orca отменил его."
@@ -2830,7 +2935,7 @@ index f784db3593b..6acb3d0177c 100644
    }
  }
 diff --git a/mobile/src/i18n/locales/tr.json b/mobile/src/i18n/locales/tr.json
-index ec7083d77e7..80b880bf7f8 100644
+index ec7083d77e7..207bfdf9b93 100644
 --- a/mobile/src/i18n/locales/tr.json
 +++ b/mobile/src/i18n/locales/tr.json
 @@ -834,7 +834,6 @@
@@ -2894,8 +2999,23 @@ index ec7083d77e7..80b880bf7f8 100644
        "searchProjects": "Proje ara",
        "searchProjectsPlaceholder": "Proje ara…",
        "selectedCount": "{{total}} öğeden {{count}}",
+@@ -8812,8 +8815,12 @@
+     "agentSwitch": {
+       "title": "{{name}}, {{agent}} ajanına geçirilsin mi?",
+       "action": "{{agent}} ajanına geç",
+-      "continueDescription": "{{name}} botunun Ana sohbeti {{agent}} üzerinde devam eder. {{agent}} ayrıca otomasyonlar, yeni Slack ileti dizileri, Etrafa göz at, Bellek bakımı ve yeni yan sohbetler için varsayılan olur.",
+-      "staysSame": "Aynı kalır: bu konuşma, bellek, beceriler, araçlar ve öğeler. Diğer sohbetler ve Slack ileti dizileri kendi ajanlarını korur."
++      "changesHeading": "Değişenler",
++      "homeChatContinuesOn": "Ana sohbet {{agent}} ile devam eder",
++      "newChatsUse": "Yeni sohbetlerde ve otomasyonlarda {{agent}} kullanılır",
++      "staysSameHeading": "Aynı kalanlar",
++      "keptItems": "Ana sohbet geçmişi, bellek, beceriler ve araçlar",
++      "otherChatsKeep": "Diğer sohbetlerin aracısı değişmez"
+     },
+     "tools": {
+       "add": "Araç ekle",
 diff --git a/mobile/src/i18n/locales/zh-Hant.json b/mobile/src/i18n/locales/zh-Hant.json
-index 33a15a35b79..96101f3c1b0 100644
+index 33a15a35b79..de7c226b246 100644
 --- a/mobile/src/i18n/locales/zh-Hant.json
 +++ b/mobile/src/i18n/locales/zh-Hant.json
 @@ -756,11 +756,10 @@
@@ -2931,8 +3051,23 @@ index 33a15a35b79..96101f3c1b0 100644
        "searchProjects": "搜尋專案",
        "searchProjectsPlaceholder": "搜尋專案…",
        "selectedCount": "{{count}} / {{total}}",
+@@ -8475,8 +8477,12 @@
+     "agentSwitch": {
+       "title": "要將 {{name}} 切換到 {{agent}} 嗎？",
+       "action": "切換到 {{agent}}",
+-      "continueDescription": "{{name}} 的 Home Chat 將在 {{agent}} 上繼續。{{agent}} 也會成為自動化、新 Slack 討論串、四處檢視、記憶維護和新旁支聊天的預設代理程式。",
+-      "staysSame": "保持不變：目前的對話、記憶、技能、工具和項目。其他聊天和 Slack 討論串會保留原本的代理程式。"
++      "changesHeading": "變更內容",
++      "homeChatContinuesOn": "主對話將由 {{agent}} 繼續",
++      "newChatsUse": "新對話和自動化工作將使用 {{agent}}",
++      "staysSameHeading": "保持不變",
++      "keptItems": "主對話記錄、記憶、技能和工具",
++      "otherChatsKeep": "其他對話繼續使用原本的代理程式"
+     },
+     "tools": {
+       "add": "新增工具",
 diff --git a/mobile/src/i18n/locales/zh.json b/mobile/src/i18n/locales/zh.json
-index db8d1995bcf..a81cedae3ba 100644
+index db8d1995bcf..5a8b54d19f3 100644
 --- a/mobile/src/i18n/locales/zh.json
 +++ b/mobile/src/i18n/locales/zh.json
 @@ -756,11 +756,10 @@
@@ -2968,6 +3103,21 @@ index db8d1995bcf..a81cedae3ba 100644
        "searchProjects": "搜索项目",
        "searchProjectsPlaceholder": "搜索项目…",
        "selectedCount": "{{count}} / {{total}}",
+@@ -8416,8 +8418,12 @@
+     "agentSwitch": {
+       "title": "将 {{name}} 切换到 {{agent}}？",
+       "action": "切换到 {{agent}}",
+-      "continueDescription": "{{name}} 的主聊天将在 {{agent}} 上继续。{{agent}} 也会成为自动化、新 Slack 话题、巡视、记忆维护和新支线聊天的默认智能体。",
+-      "staysSame": "保持不变：当前对话、记忆、技能、工具和事项。其他聊天和 Slack 话题仍保留各自的智能体。"
++      "changesHeading": "更改内容",
++      "homeChatContinuesOn": "主聊天将使用 {{agent}} 继续",
++      "newChatsUse": "新聊天和自动化任务将使用 {{agent}}",
++      "staysSameHeading": "保持不变",
++      "keptItems": "主聊天记录、记忆、技能和工具",
++      "otherChatsKeep": "其他聊天继续使用原来的智能体"
+     },
+     "tools": {
+       "add": "添加工具",
 diff --git a/mobile/src/mobile-web-shell/bridge/native-capabilities/bridge-file-share-verbs.ts b/mobile/src/mobile-web-shell/bridge/native-capabilities/bridge-file-share-verbs.ts
 new file mode 100644
 index 00000000000..dcc2e9e1712
