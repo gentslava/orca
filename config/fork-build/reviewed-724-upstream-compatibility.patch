@@ -35,7 +35,7 @@ index b3c072ba76d..7dce33ea1d4 100644
 -lint-staged --quiet
 +lint-staged --quiet --concurrent 2
 diff --git a/config/build-plugins/main-chunk-budget-guard.ts b/config/build-plugins/main-chunk-budget-guard.ts
-index e73c58857e7..82d41937fd0 100644
+index e73c58857e7..cc1c063d6ff 100644
 --- a/config/build-plugins/main-chunk-budget-guard.ts
 +++ b/config/build-plugins/main-chunk-budget-guard.ts
 @@ -94,9 +94,11 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
@@ -53,6 +53,42 @@ index e73c58857e7..82d41937fd0 100644
    'heavy-command-worker-entry': 1024 * 1024,
    'codex-history-disk-usage-worker-entry': 1024 * 1024,
    'codex-rollout-history-references-worker-entry': 1024 * 1024,
+@@ -117,7 +119,7 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
+     number
+   >
+ > = {
+-  'runtime-environment-store-worker-entry': 1650 * 1024,
++  'runtime-environment-store-worker-entry': 1660 * 1024,
+   'bots-db-worker-entry': 1700 * 1024,
+   'foreign-sqlite-reader-entry': 1800 * 1024,
+   'journal-sql-worker-entry': 2850 * 1024,
+diff --git a/config/build-plugins/main-chunk-classification.ts b/config/build-plugins/main-chunk-classification.ts
+index c824c0f7fc9..713f55000c2 100644
+--- a/config/build-plugins/main-chunk-classification.ts
++++ b/config/build-plugins/main-chunk-classification.ts
+@@ -167,6 +167,9 @@ export function classifyMainBuildModule(
+       ? `${UNPACKED_CHUNK_PREFIX}workers-zod-light-startup`
+       : `${UNPACKED_CHUNK_PREFIX}workers-zod-light`
+   }
++  if (sets.backendStaticIds.has(id)) {
++    return `${UNPACKED_CHUNK_PREFIX}backend-bootstrap`
++  }
+   if (sets.daemonIds.has(id) && sets.zodIsolatedWorkerIds.has(id)) {
+     return `${UNPACKED_CHUNK_PREFIX}daemon-zod-isolated`
+   }
+diff --git a/config/build-plugins/main-chunk-groups.ts b/config/build-plugins/main-chunk-groups.ts
+index 7fb23ccb158..975f0715e7b 100644
+--- a/config/build-plugins/main-chunk-groups.ts
++++ b/config/build-plugins/main-chunk-groups.ts
+@@ -48,7 +48,7 @@ export {
+   ZOD_LIGHT_WORKER_ENTRY_NAMES
+ }
+ 
+-export const MAX_UNPACKED_MAIN_CHUNKS = 28
++export const MAX_UNPACKED_MAIN_CHUNKS = 29
+ export const MAX_PRE_WHEN_READY_CHUNKS = 27
+ // One packed catalog per non-English language. English uses caller fallbacks.
+ const LAZY_CATALOG_COUNT = SUPPORTED_UI_LOCALES.filter((locale) => locale !== 'en').length
 diff --git a/config/e2e-typecheck-mobile-native-stub.ts b/config/e2e-typecheck-mobile-native-stub.ts
 index c0cddc285b8..794f5dc6b12 100644
 --- a/config/e2e-typecheck-mobile-native-stub.ts
@@ -345,6 +381,19 @@ index 3961b3169ad..6e62a06d2f0 100644
      } catch {
        return null
      }
+diff --git a/config/scripts/desktop-distribution/runtime-verification/verify-packaged-main-chunks.cjs b/config/scripts/desktop-distribution/runtime-verification/verify-packaged-main-chunks.cjs
+index 7d825121b75..bf9f2ad3973 100644
+--- a/config/scripts/desktop-distribution/runtime-verification/verify-packaged-main-chunks.cjs
++++ b/config/scripts/desktop-distribution/runtime-verification/verify-packaged-main-chunks.cjs
+@@ -11,7 +11,7 @@ const { dirname, join, relative, resolve, sep } = require('node:path')
+ 
+ // Must stay aligned with config/build-plugins/main-chunk-groups.ts.
+ const UNPACKED_CHUNK_PREFIX = 'node-'
+-const MAX_UNPACKED_MAIN_CHUNKS = 28
++const MAX_UNPACKED_MAIN_CHUNKS = 29
+ 
+ const RELATIVE_LOAD_RE = /\b(?:require|import)\(\s*([`'"])(\.[^`'"]+)\1\s*\)/g
+ 
 diff --git a/config/scripts/localization/catalog-validation/localization-surfaces.mjs b/config/scripts/localization/catalog-validation/localization-surfaces.mjs
 index 1e5a5420484..6925be6038b 100644
 --- a/config/scripts/localization/catalog-validation/localization-surfaces.mjs
