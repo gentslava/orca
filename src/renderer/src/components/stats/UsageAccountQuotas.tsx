@@ -1,3 +1,5 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import { useEffect } from 'react'
 import { RefreshCw } from 'lucide-react'
 import type {
@@ -5,7 +7,6 @@ import type {
   RateLimitState
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { clampUsedPercent } from '../../../../shared/agent-usage/display/usage-percentage-display'
-import { useAppStore } from '../../store'
 import { Button } from '../ui/button'
 import { Progress } from '../ui/progress'
 import { getWindowSections, ProviderIcon } from '../status-bar/usage/provider-usage-panel'
@@ -32,10 +33,10 @@ export function UsageAccountQuotaCard({
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const providerSections = getWindowSections(provider)
+  const providerSections = getWindowSections(provider, t)
   const sections = [
     ...providerSections,
-    ...getWindowSections({ ...provider, buckets: [] }).filter(
+    ...getWindowSections({ ...provider, buckets: [] }, t).filter(
       (section) => !providerSections.some((existing) => existing.window === section.window)
     )
   ].flatMap((section) =>
@@ -57,7 +58,7 @@ export function UsageAccountQuotaCard({
         </h4>
         {provider.planType ? (
           <span className="text-xs text-muted-foreground">
-            {formatPlanLabel(provider.planType)}
+            {formatPlanLabel(provider.planType, provider.provider)}
           </span>
         ) : null}
       </div>
@@ -145,10 +146,10 @@ export function UsageAccountQuotas({
   onManage: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const settings = useAppStore((state) => (localOwner ? state.settings : null))
-  const fetchRateLimits = useAppStore((state) => state.fetchRateLimits)
-  const fetchInactiveClaude = useAppStore((state) => state.fetchInactiveClaudeAccountUsage)
-  const fetchInactiveCodex = useAppStore((state) => state.fetchInactiveCodexAccountUsage)
+  const settings = useAppStoreKey('settings', (value) => (localOwner ? value : null))
+  const fetchRateLimits = appStoreActions.fetchRateLimits
+  const fetchInactiveClaude = appStoreActions.fetchInactiveClaudeAccountUsage
+  const fetchInactiveCodex = appStoreActions.fetchInactiveCodexAccountUsage
   useEffect(() => {
     if (localOwner) {
       void fetchRateLimits()
@@ -161,7 +162,8 @@ export function UsageAccountQuotas({
     accounts,
     accountsUnverifiable,
     settings,
-    ownerLabel
+    ownerLabel,
+    t
   )
   return (
     <section className="space-y-3" data-testid="usage-account-quotas">
@@ -193,7 +195,7 @@ export function UsageAccountQuotas({
         {accounts && !accountsUnverifiable && !accounts.failedProviders?.length
           ? t(
               'stats.usage.quota.reportedAccountCoverage',
-              'Claude, Codex and Antigravity show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.'
+              'Claude and Codex show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.'
             )
           : t(
               'stats.usage.quota.partialAccounts',

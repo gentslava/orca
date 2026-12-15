@@ -2956,6 +2956,10 @@
       "workspaceCount_one": "{{count}} çalışma alanı",
       "workspaceCount_other": "{{count}} çalışma alanı",
       "workspaceListUnavailable": "Çalışma alanı listesi kullanılamıyor"
+    },
+    "tabBar": {
+      "usage": "Kullanım",
+      "automations": "Otomasyon"
     }
   },
   "hooks": {
@@ -3166,7 +3170,6 @@
       "prMrLink": "PR/MR bağlantısı",
       "project": "Proje",
       "recent": "Son",
-      "recentProjectOrderDescription": "En son çalışma alanı etkinliği",
       "searchProjects": "Proje ara",
       "searchProjectsPlaceholder": "Proje ara…",
       "selectedCount": "{{total}} öğeden {{count}}",

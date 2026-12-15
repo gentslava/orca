@@ -1,8 +1,8 @@
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useTranslation } from 'react-i18next'
 import { useTranslate } from '@/i18n/use-translate'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
-import { useAppStore } from '@/store'
 import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { isStructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { toSshExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -25,56 +25,66 @@ export function NativeChatChildMetadata({
   const agentLabel =
     isStructuredAgentId(agent) && agent !== 'unknown' ? structuredAgentLabel(agent) : null
   const host = worker.metadata?.executionHost
-  const hostLabel = useAppStore((state) => {
-    switch (host?.kind) {
-      case 'local': {
-        if (!target) {
-          return t('components.native-chat.children.metadata.localHost', 'Local execution host')
+  const hostLabel = useAppStoreFields(
+    [
+      'settings',
+      'runtimeEnvironments',
+      'sshTargetLabels',
+      'removedSshTargetLabels',
+      'sshStateByEnvironment',
+      'runtimeStatusByEnvironmentId'
+    ],
+    (state) => {
+      switch (host?.kind) {
+        case 'local': {
+          if (!target) {
+            return t('components.native-chat.children.metadata.localHost', 'Local execution host')
+          }
+          const label = selectExecutionHostDisplayLabel(
+            state,
+            executionHostIdForStructuredTarget(target)
+          )
+          return target.kind === 'environment' && label === target.environmentId
+            ? t('components.native-chat.children.metadata.environment', 'Environment {{value0}}', {
+                value0: target.environmentId
+              })
+            : label
         }
-        const label = selectExecutionHostDisplayLabel(
-          state,
-          executionHostIdForStructuredTarget(target)
-        )
-        return target.kind === 'environment' && label === target.environmentId
-          ? t('components.native-chat.children.metadata.environment', 'Environment {{value0}}', {
-              value0: target.environmentId
-            })
-          : label
-      }
-      case 'wsl':
-        if (typeof host.distro !== 'string' || !host.distro.trim()) {
-          return null
-        }
-        return t('components.native-chat.children.metadata.wsl', 'WSL · {{value0}}', {
-          value0: host.distro
-        })
-      case 'ssh': {
-        if (typeof host.targetId !== 'string' || !host.targetId.trim()) {
-          return null
-        }
-        const label = target
-          ? selectExecutionHostDisplayLabel(state, toSshExecutionHostId(host.targetId), {
-              sshEnvironmentId: target.kind === 'environment' ? target.environmentId : null
-            })
-          : host.targetId
-        return t('components.native-chat.children.metadata.ssh', 'SSH · {{value0}}', {
-          value0: label === host.targetId ? label : `${label} (${host.targetId})`
-        })
-      }
-      case 'environment':
-        if (typeof host.environmentId !== 'string' || !host.environmentId.trim()) {
-          return null
-        }
-        return (
-          (typeof host.label === 'string' && host.label.trim()) ||
-          t('components.native-chat.children.metadata.environment', 'Environment {{value0}}', {
-            value0: host.environmentId
+        case 'wsl':
+          if (typeof host.distro !== 'string' || !host.distro.trim()) {
+            return null
+          }
+          return t('components.native-chat.children.metadata.wsl', 'WSL · {{value0}}', {
+            value0: host.distro
           })
-        )
-      case undefined:
-        return null
+        case 'ssh': {
+          if (typeof host.targetId !== 'string' || !host.targetId.trim()) {
+            return null
+          }
+          const label = target
+            ? selectExecutionHostDisplayLabel(state, toSshExecutionHostId(host.targetId), {
+                sshEnvironmentId: target.kind === 'environment' ? target.environmentId : null
+              })
+            : host.targetId
+          return t('components.native-chat.children.metadata.ssh', 'SSH · {{value0}}', {
+            value0: label === host.targetId ? label : `${label} (${host.targetId})`
+          })
+        }
+        case 'environment':
+          if (typeof host.environmentId !== 'string' || !host.environmentId.trim()) {
+            return null
+          }
+          return (
+            (typeof host.label === 'string' && host.label.trim()) ||
+            t('components.native-chat.children.metadata.environment', 'Environment {{value0}}', {
+              value0: host.environmentId
+            })
+          )
+        case undefined:
+          return null
+      }
     }
-  })
+  )
   if (!agentLabel && !hostLabel) {
     return null
   }
