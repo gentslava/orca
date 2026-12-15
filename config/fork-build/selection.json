@@ -407,10 +407,6 @@
       "reason": "Give coordinators a chance to decide actionable worker approvals before alerting the user."
     },
     {
-      "number": 64454,
-      "reason": "Include Antigravity Gemini history and model-specific API cost estimates."
-    },
-    {
       "number": 67732,
       "reason": "Offer opt-in sharing for duplicate command MCP processes on the selected host."
     },
@@ -433,7 +429,8 @@
     "36980": "Retired: Mobile Home redesigned and bottom quick-actions bar removed in upstream PR 38206; original layout request obsolete per owner decision.",
     "40831": "Obsolete test-only seed-read repair: upstream 41350 at e902c9a65b69 retired the entire legacy-leaf E2E after failing pristine-main/branch controls; no replacement coverage or resolution of separate tab-restoration issues40841/40842 is claimed. PR closed, source branch retained.",
     "40980": "Upstream 48304, 48305 and 49165 discover the actual account-scoped agy session models, refresh the catalog on sign-in and avoid background listing. That replaces the older agy models probe.",
-    "33576": "Retired after issue 33575 was verified fixed by 36949, 53932, 43719, 62891, 62449, 63871 and 67387. Keep upstream viewport anchors and paging."
+    "33576": "Retired after issue 33575 was verified fixed by 36949, 53932, 43719, 62891, 62449, 63871 and 67387. Keep upstream viewport anchors and paging.",
+    "64454": "Rewritten after snapshot. Keep reviewed measured-antigravity-usage with WSL coverage until the replacement is reconciled."
   },
   "replacements": {
     "33360": 45985,
@@ -881,11 +878,6 @@
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec06-cleanup-pr-55139",
       "integrationBase": "8d3dac1c07af039a19f71a200e5f3a2d1a271c24"
-    },
-    "64454": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec13-reviewed-pr-64454",
-      "integrationBase": "1bbeb6981924698cfb2db5dfbb893508cd3542f1"
     }
   },
   "forkFeatures": {
@@ -900,6 +892,10 @@
     "compact-chat-thumbnails": {
       "ref": "refs/heads/integration/compact-chat-thumbnails-dec15",
       "reason": "Keep user image attachments 58 by 58 above folded text independently of image loading."
+    },
+    "measured-antigravity-usage": {
+      "ref": "refs/heads/integration/dec15-measured-antigravity",
+      "reason": "Preserve the integrated Antigravity scanner, WSL attribution and account grouping from the verified release."
     }
   }
 }
