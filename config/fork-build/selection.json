@@ -147,10 +147,6 @@
       "reason": "The merged upstream fix holds the opening transcript window for a parked reader and re-anchors after a stored row key disappears. Its regression tests replace the older mobile-web fixture from 44450."
     },
     {
-      "number": 33576,
-      "reason": "Keep older transcript pages, reading position and folded turns across desktop and mobile lifecycle changes while retaining upstream streaming optimizations."
-    },
-    {
       "number": 38963,
       "reason": "Keep the Claude foreground task controls and background routing across desktop, mobile and the host lifecycle."
     },
@@ -261,10 +257,6 @@
     {
       "number": 48773,
       "reason": "Persist manually collapsed project sections across relaunches in the desktop Sessions sidebar and Session History."
-    },
-    {
-      "number": 34480,
-      "reason": "Keep mobile chat attachments compact and preserve workspace-scoped image retries."
     },
     {
       "number": 50365,
@@ -411,10 +403,6 @@
       "reason": "Preserve durable chat read and dismissal marks when transient agent status is removed, so completed notifications stay dismissed after restart."
     },
     {
-      "number": 65460,
-      "reason": "Use the displayed reasoning and service tier for explicit Codex model selections on first send."
-    },
-    {
       "number": 66982,
       "reason": "Give coordinators a chance to decide actionable worker approvals before alerting the user."
     },
@@ -429,6 +417,14 @@
     {
       "number": 68213,
       "reason": "Route agent pairing with coordinator-owned results through worker-start while respecting standalone launches and native subagents."
+    },
+    {
+      "number": 68776,
+      "reason": "Use the upstream mobile retry, reconnect and expired preview fallback once."
+    },
+    {
+      "number": 68799,
+      "reason": "Honor displayed Codex effort and service tier on explicit model launches."
     }
   ],
   "exclude": {
@@ -436,7 +432,8 @@
     "36572": "Retired: shipped iOS and Android shells install their native channel per document; the injected live-document replacement is not a supported production lifecycle.",
     "36980": "Retired: Mobile Home redesigned and bottom quick-actions bar removed in upstream PR 38206; original layout request obsolete per owner decision.",
     "40831": "Obsolete test-only seed-read repair: upstream 41350 at e902c9a65b69 retired the entire legacy-leaf E2E after failing pristine-main/branch controls; no replacement coverage or resolution of separate tab-restoration issues40841/40842 is claimed. PR closed, source branch retained.",
-    "40980": "Upstream 48304, 48305 and 49165 discover the actual account-scoped agy session models, refresh the catalog on sign-in and avoid background listing. That replaces the older agy models probe."
+    "40980": "Upstream 48304, 48305 and 49165 discover the actual account-scoped agy session models, refresh the catalog on sign-in and avoid background listing. That replaces the older agy models probe.",
+    "33576": "Retired after issue 33575 was verified fixed by 36949, 53932, 43719, 62891, 62449, 63871 and 67387. Keep upstream viewport anchors and paging."
   },
   "replacements": {
     "33360": 45985,
@@ -469,7 +466,9 @@
     "55495": 59823,
     "57996": 58338,
     "58353": 59840,
-    "66420": 66454
+    "66420": 66454,
+    "34480": 68776,
+    "65460": 68799
   },
   "reviewedUpstreamMerges": {
     "39727": {
@@ -508,9 +507,6 @@
     "33502": [
       33361,
       33383
-    ],
-    "33576": [
-      53932
     ],
     "34899": [
       33371
@@ -650,11 +646,6 @@
       "ref": "refs/heads/integration/dec06-cleanup-pr-33512",
       "integrationBase": "1a22450d7f5c5339c633237934ce8b2dd87bf66d"
     },
-    "33576": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec07-hotfix-pr-33576",
-      "integrationBase": "8214b86751e4b3a47290fd9993442493a0cd2a5c"
-    },
     "34338": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec06-cleanup-pr-34338",
@@ -664,11 +655,6 @@
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec06-cleanup-pr-34471",
       "integrationBase": "03d3e5cc870e2b65889921a9740d76688c565853"
-    },
-    "34480": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec08-refresh-pr-34480",
-      "integrationBase": "67bb7a2b4ccdf48105aeb323f683a5789e018085"
     },
     "34895": {
       "repository": "gentslava/orca",
@@ -855,11 +841,6 @@
       "ref": "refs/heads/integration/dec10-reviewed-pr-62685",
       "integrationBase": "df3a7ba5d71182fb425c218d919daf56f8b3d8f5"
     },
-    "65460": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec13-reviewed-pr-65460",
-      "integrationBase": "6a43bf0c21aedbcfb344e234257dc7a4af882f45"
-    },
     "66982": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec13-reviewed-pr-66982",
@@ -915,6 +896,10 @@
     "android-fork-update-channel": {
       "ref": "refs/heads/integration/fork-android-update-c475",
       "reason": "Personal Android APKs use verified downloads from this fork and compare their packaged build identity."
+    },
+    "compact-chat-thumbnails": {
+      "ref": "refs/heads/integration/compact-chat-thumbnails-dec15",
+      "reason": "Keep user image attachments 58 by 58 above folded text independently of image loading."
     }
   }
 }
