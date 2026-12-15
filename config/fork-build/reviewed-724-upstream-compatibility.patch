@@ -76,10 +76,48 @@ index e8c5f1d09e6..a5c2687a9e6 100644
    { name: `${UNPACKED_CHUNK_PREFIX}session-scanner`, priority: 62 },
    { name: `${UNPACKED_CHUNK_PREFIX}daemon-zodfree-shared`, priority: 61.5 },
 diff --git a/config/build-plugins/main-chunk-groups.ts b/config/build-plugins/main-chunk-groups.ts
-index 2266d8306c9..0aaacbaa19e 100644
+index 2266d8306c9..b3f53b691bf 100644
 --- a/config/build-plugins/main-chunk-groups.ts
 +++ b/config/build-plugins/main-chunk-groups.ts
-@@ -211,8 +211,10 @@ export function createMainChunkGrouping(): MainChunkGrouping {
+@@ -123,8 +123,8 @@ export function createMainChunkGrouping(): MainChunkGrouping {
+         dynamicReachableIds.add(id)
+       }
+ 
+-      const reachableFor = (names: Iterable<string>): Set<string> =>
+-        collectReachableModules(idsFor([...names]), getModuleInfo, true)
++      const reachableFor = (names: Iterable<string>, dynamic = true): Set<string> =>
++        collectReachableModules(idsFor([...names]), getModuleInfo, dynamic)
+       const cliEntryIds = new Set(idsFor([...CLI_ENTRY_SET]))
+       const workerCoreIds = reachableFor(LIGHTWEIGHT_CORE_ENTRY_NAMES)
+       const lightweightWorkerIds = reachableFor(LIGHTWEIGHT_WORKER_ENTRY_NAMES)
+@@ -133,12 +133,9 @@ export function createMainChunkGrouping(): MainChunkGrouping {
+       const sessionScannerIds = reachableFor(SESSION_SCANNER_WORKER_ENTRY_NAMES)
+       const zodFreeWorkerIds = reachableFor(ZOD_FREE_WORKER_ENTRY_NAMES)
+       const zodLightWorkerIds = reachableFor(ZOD_LIGHT_WORKER_ENTRY_NAMES)
++      const environmentStoreIds = reachableFor(['runtime-environment-store-worker-entry'], false)
+       const zodIsolatedWorkerIds = reachableFor(ZOD_ISOLATED_WORKER_ENTRY_NAMES)
+-      const zodIsolatedStaticIds = collectReachableModules(
+-        idsFor(ZOD_ISOLATED_WORKER_ENTRY_NAMES),
+-        getModuleInfo,
+-        false
+-      )
++      const zodIsolatedStaticIds = reachableFor(ZOD_ISOLATED_WORKER_ENTRY_NAMES, false)
+       const daemonIds = reachableFor(['daemon-entry'])
+       const cliIds = reachableFor(CLI_ENTRY_SET)
+       // Budgeted CLI entry: its startup modules get their own chunk, not all of CLI startup.
+@@ -148,9 +145,8 @@ export function createMainChunkGrouping(): MainChunkGrouping {
+       )
+       const packedWorkerIds = reachableFor(PACKED_WORKER_ENTRY_NAMES)
+       const backendIds = reachableFor(['backend-entry'])
+-      const backendStaticIds = collectReachableModules(
+-        idsFor(['backend-entry']),
+-        getModuleInfo,
++      const backendStaticIds = reachableFor(
++        ['backend-entry', 'orca-profiles/profile-index-store'],
+         false
+       )
+       const usageServiceModuleId = [...backendIds].find((id) =>
+@@ -211,8 +207,10 @@ export function createMainChunkGrouping(): MainChunkGrouping {
              zodIsolatedWorkerIds.has(id))
          ) {
            chunkNameByModuleId.set(id, `${UNPACKED_CHUNK_PREFIX}worker-shared`)
@@ -91,16 +129,16 @@ index 2266d8306c9..0aaacbaa19e 100644
          } else if (sessionScannerIds.has(id)) {
            chunkNameByModuleId.set(
              id,
-@@ -235,8 +237,6 @@ export function createMainChunkGrouping(): MainChunkGrouping {
+@@ -231,7 +229,7 @@ export function createMainChunkGrouping(): MainChunkGrouping {
+         } else if (zodLightWorkerIds.has(id)) {
+           chunkNameByModuleId.set(
+             id,
+-            isMainStatic
++            isMainStatic || environmentStoreIds.has(id)
                ? `${UNPACKED_CHUNK_PREFIX}workers-zod-light-startup`
                : `${UNPACKED_CHUNK_PREFIX}workers-zod-light`
            )
--        } else if (backendStaticIds.has(id)) {
--          chunkNameByModuleId.set(id, `${UNPACKED_CHUNK_PREFIX}backend-bootstrap`)
-         } else if (daemonIds.has(id) && zodIsolatedWorkerIds.has(id)) {
-           chunkNameByModuleId.set(id, `${UNPACKED_CHUNK_PREFIX}daemon-zod-isolated`)
-         } else if (daemonIds.has(id)) {
-@@ -288,11 +288,15 @@ export function createMainChunkGrouping(): MainChunkGrouping {
+@@ -288,11 +286,15 @@ export function createMainChunkGrouping(): MainChunkGrouping {
          } else if (backendIds.has(id)) {
            chunkNameByModuleId.set(
              id,
