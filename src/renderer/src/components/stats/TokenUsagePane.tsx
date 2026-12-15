@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { AntigravityUsageCoverage } from '../../../../shared/agent-usage/analytics/antigravity-usage-types'
 import { usageFailureMessage } from './usage-failure-message'
 import { useUsageObservation } from '../../store/slices/usage/use-usage-observation'
@@ -89,7 +90,7 @@ export function TokenUsagePane({
   const recentSessions = useAppStore((state) => state[`${prefix}UsageRecentSessions`])
   const scope = useAppStore((state) => state[`${prefix}UsageScope`])
   const range = useAppStore((state) => state[`${prefix}UsageRange`])
-  const supportUnknown = useAppStore((state) => state.statsHostUsageSupport === 'unknown')
+  const supportUnknown = useAppStoreKey('statsHostUsageSupport', (value) => value === 'unknown')
   const observeUsage = appStoreActions[`observe${provider}Usage`]
   const setUsageEnabled = appStoreActions[`set${provider}UsageEnabled`]
   const refreshUsage = appStoreActions[`refresh${provider}Usage`]

@@ -206,12 +206,8 @@ export function createAgentModelCatalogRefreshes(context: {
             return
           }
           if (deps.store.isListing(fingerprint)) {
-            if (holder) {
-              attach(holder)
-            } else {
-              for (const live of holders) {
-                attach(live)
-              }
+            for (const live of holder ? [holder] : holders) {
+              attach(live)
             }
           } else if (
             launch.requireConfiguredDefault ||
@@ -248,7 +244,6 @@ export function createAgentModelCatalogRefreshes(context: {
         await bounded(seeded)
       }
     }
-    const end = (): void => ended.abort()
     const held: Held = {
       current: () => current() && refreshes.get(key) === held,
       hold: (reader) => {
@@ -287,7 +282,7 @@ export function createAgentModelCatalogRefreshes(context: {
         }
       },
       workspaceId: launch.records.record?.location.workspaceId,
-      end
+      end: () => ended.abort()
     }
     refreshes.set(key, held)
     held.done = run()

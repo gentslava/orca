@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Pin, PinOff } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
@@ -20,8 +21,8 @@ export function ProjectPinMenuItem({ repo }: { repo: Repo }) {
       getRepoExecutionHostId(repo)
     )
   )
-  const pinned = useAppStore((state) =>
-    projectKey ? state.personalProjectOrder?.projects[projectKey]?.pinned === true : false
+  const pinned = useAppStoreKey('personalProjectOrder', (value) =>
+    projectKey ? value?.projects[projectKey]?.pinned === true : false
   )
   return (
     <DropdownMenuItem
