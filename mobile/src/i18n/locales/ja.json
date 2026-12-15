@@ -2952,6 +2952,10 @@
       "workspaceCount_one": "{{count}} 件のワークスペース",
       "workspaceCount_other": "{{count}} 件のワークスペース",
       "workspaceListUnavailable": "ワークスペース一覧を取得できません"
+    },
+    "tabBar": {
+      "usage": "使用量",
+      "automations": "自動化"
     }
   },
   "hooks": {

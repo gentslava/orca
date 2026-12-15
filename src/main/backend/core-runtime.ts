@@ -20,6 +20,7 @@ export type BackendCoreHost = {
   userDataPath: string
   supervised: boolean
   options: OrcadOptions
+  antigravityWslSources?: UsageStoreHost['antigravityWslSources']
   agentHookEnv?: 'development' | 'production'
   agentHookEndpointNamespace?: string
   installDesktopAgentStatusPublisher?(

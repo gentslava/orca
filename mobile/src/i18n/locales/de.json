@@ -2956,6 +2956,10 @@
       "workspaceCount_one": "{{count}} Arbeitsbereich",
       "workspaceCount_other": "{{count}} Arbeitsbereiche",
       "workspaceListUnavailable": "Liste der Arbeitsbereiche nicht verfügbar"
+    },
+    "tabBar": {
+      "usage": "Nutzung",
+      "automations": "Abläufe"
     }
   },
   "hooks": {

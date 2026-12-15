@@ -2952,6 +2952,10 @@
       "workspaceCount_one": "{{count}} 個工作區",
       "workspaceCount_other": "{{count}} 個工作區",
       "workspaceListUnavailable": "工作區清單無法使用"
+    },
+    "tabBar": {
+      "usage": "用量",
+      "automations": "自動化"
     }
   },
   "hooks": {

@@ -3031,6 +3031,10 @@
       "workspaceCount_other": "{{count}} espaços de trabalho",
       "workspaceListUnavailable": "Lista de espaços de trabalho indisponível",
       "workspaceCount_many": "{{count}} espaços de trabalho"
+    },
+    "tabBar": {
+      "usage": "Uso",
+      "automations": "Autom."
     }
   },
   "hooks": {

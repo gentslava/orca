@@ -2956,6 +2956,10 @@
       "workspaceCount_one": "{{count}} çalışma alanı",
       "workspaceCount_other": "{{count}} çalışma alanı",
       "workspaceListUnavailable": "Çalışma alanı listesi kullanılamıyor"
+    },
+    "tabBar": {
+      "usage": "Kullanım",
+      "automations": "Otomasyon"
     }
   },
   "hooks": {

@@ -10,7 +10,7 @@ import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/
 import type { AgentJournalItemBody } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { BoundedMap } from '../../../../shared/collections/bounded-map'
 import { claudeRecord, claudeText } from './claude-structured-item-translation'
-import type { ClaudeJournalTranslatorDeps } from './claude-journal-translator-contract'
+import type { AgentSessionAccountKind } from '../../../../shared/agent-session/failures/agent-session-availability'
 import { isRootClaudeFrame } from '../turns/claude-turn-opening'
 import {
   GENERIC_ASSISTANT_AUTH_TEXT,
@@ -22,31 +22,8 @@ import {
   isFirstPartySignInApiError
 } from './claude-auth-error-classification'
 
-/** Claude refreshes a rejected login before its second attempt, and on a dead login it gives up
- *  itself after that attempt (`authentication_failed`, about 2 s). A 401 still retried at a
- *  third attempt is the blind retry loop, which never clears. */
-const CLAUDE_BLIND_AUTH_RETRY_ATTEMPT = 3
-
-/** A root api_retry for a credential no retry will fix: a 403 denial, or a first-party 401 past
- *  Claude's OAuth refresh. Custom-endpoint/external-auth 401s are not interrupted so transient
- *  gateway errors can recover and permanent ones surface their upstream response body. */
-export function claudeAuthRetryStatus(
-  message: Record<string, unknown>,
-  options?: { externalAuth?: boolean }
-): 401 | 403 | null {
-  if (message.type !== 'system' || message.subtype !== 'api_retry' || !isRootClaudeFrame(message)) {
-    return null
-  }
-  if (message.error_status === 403) {
-    return 403
-  }
-  if (options?.externalAuth) {
-    return null
-  }
-  const attempt = typeof message.attempt === 'number' ? message.attempt : 0
-  return message.error_status === 401 && attempt >= CLAUDE_BLIND_AUTH_RETRY_ATTEMPT ? 401 : null
-}
-
+import { claudeAuthRetryStatus } from './claude-auth-retry-status'
+export { claudeAuthRetryStatus }
 type ClaudeFailureRow = AgentSessionFailureRowWords & { kind: 'status'; tone: 'error' }
 
 /** Associates the assistant's typed error with its duplicate result, never with error text. */
@@ -69,10 +46,10 @@ export class ClaudeAssistantFailures {
   private readonly confirmedSignInRows = new WeakSet<object>()
   private initExternalAuth = false
   constructor(
-    private readonly launch: Pick<
-      ClaudeJournalTranslatorDeps,
-      'account' | 'model' | 'stopsOnFlaggedRequest'
-    > = {}
+    private readonly account?: () => AgentSessionAccountKind | undefined,
+    private readonly model?: () => string | undefined,
+    private readonly externalAuth?: () => boolean,
+    private readonly stopsOnFlaggedRequest?: () => boolean
   ) {}
 
   private isExternalAuth(): boolean {
@@ -122,16 +99,97 @@ export class ClaudeAssistantFailures {
     return row
   }
 
-  /** With switching off, the refused reply that follows carries the row, so this notice writes none. */
+  noteRootWritten(
+    turnId: string | null,
+    identity: AgentJournalItemIdentity,
+    row: { kind: string; failure?: { kind?: string; detail?: { text?: string } } }
+  ): void {
+    const kind = row.kind === 'status' ? row.failure?.kind : undefined
+    if (
+      turnId !== null &&
+      (kind === 'notSignedIn' || kind === 'providerResponseFailed') &&
+      !this.confirmedSignInRows.has(row)
+    ) {
+      this.rootAuthFailure = { turnId, identity, kind, text: row.failure?.detail?.text ?? '' }
+    } else if (this.rootAuthFailure?.turnId === turnId) {
+      this.rootAuthFailure = null
+    }
+  }
+
+  clearRootAuthFailure(turnId: string | null): void {
+    if (turnId === null || this.rootAuthFailure?.turnId === turnId) {
+      this.rootAuthFailure = null
+    }
+  }
+
+  /** Reclassify a root `notSignedIn` row or enrich a generic root auth row from the error result. */
+  reclassifyFromResult(
+    message: Record<string, unknown>,
+    turnId: string | null
+  ): { identity: AgentJournalItemIdentity; row: ClaudeFailureRow } | null {
+    const written = this.rootAuthFailure
+    this.rootAuthFailure = null
+    if (turnId === null || written?.turnId !== turnId || !isClaudeApiErrorResult(message)) {
+      return null
+    }
+    const resultText = claudeResultErrorText(message)
+    const text = resultText || written.text.trim()
+    const nextKind =
+      written.kind === 'providerResponseFailed'
+        ? 'providerResponseFailed'
+        : claudeAuthFailureKind(message, text, this.isExternalAuth())
+    if (written.kind === 'notSignedIn' && nextKind === 'providerResponseFailed') {
+      const status = claudeMessageHttpStatus(message, text)
+      return {
+        identity: written.identity,
+        row: this.failureRow(
+          'providerResponseFailed',
+          providerDiagnostic(text || (status !== null ? `HTTP ${status}` : ''), 'person')
+        )
+      }
+    }
+    if (
+      resultText &&
+      resultText !== written.text &&
+      (!written.text.trim() || GENERIC_ASSISTANT_AUTH_TEXT.test(written.text.trim()))
+    ) {
+      return {
+        identity: written.identity,
+        row: this.failureRow(nextKind, providerDiagnostic(resultText, 'person'))
+      }
+    }
+    return null
+  }
+
+  /** Keep a hidden command notice only when it is modelUnavailable or a confirmed first-party sign-in failure. */
+  commandNotice(
+    notice: AgentJournalItemBody | null,
+    message: Record<string, unknown>
+  ): AgentJournalItemBody | null {
+    if (!notice || notice.kind !== 'status' || !('failure' in notice) || !notice.failure) {
+      return notice
+    }
+    if (notice.failure.kind === 'providerResponseFailed') {
+      return null
+    }
+    if (notice.failure.kind === 'notSignedIn' && !this.confirmedSignInRows.has(notice)) {
+      const text = claudeResultErrorText(message) || (notice.failure.detail?.text ?? '').trim()
+      if (claudeAuthFailureKind(message, text, this.isExternalAuth()) !== 'notSignedIn') {
+        return null
+      }
+    }
+    return notice
+  }
+
+  /** Classify without recording it as shown; a caller that keeps the row must write it. */
   foldsNoFallbackNotice(message: Record<string, unknown>): boolean {
     return (
       message.type === 'system' &&
       message.subtype === 'model_refusal_no_fallback' &&
-      this.launch.stopsOnFlaggedRequest?.() === true
+      this.stopsOnFlaggedRequest?.() === true
     )
   }
 
-  /** Classify without recording it as shown; a caller that keeps the row must write it. */
   notice(message: Record<string, unknown>) {
     const root = (message.parent_tool_use_id ?? null) === null
     const unavailable = message.error === 'model_not_found' && root
@@ -139,31 +197,26 @@ export class ClaudeAssistantFailures {
       root &&
       typeof message.error === 'string' &&
       claudeRecord(message.message)?.stop_reason === 'refusal' &&
-      this.launch.stopsOnFlaggedRequest?.() === true
+      this.stopsOnFlaggedRequest?.() === true
     if (
       message.type !== 'assistant' ||
       (!unavailable && !refused && message.error !== 'authentication_failed')
     ) {
       return null
     }
-    const content = claudeRecord(message.message)?.content
-    const text = Array.isArray(content)
-      ? content
-          .flatMap((part) => {
-            const value = claudeRecord(part)
-            return value?.type === 'text' && typeof value.text === 'string' ? [value.text] : []
-          })
-          .join('\n')
-      : ''
-    if (refused) {
-      return this.failureRow('flaggedRequestNotSwitched', providerDiagnostic(text, 'log'))
+    const text = claudeAssistantText(message)
+    if (unavailable) {
+      return this.failureRow(
+        'modelUnavailable',
+        providerDiagnostic(this.model?.() ?? 'this model', 'log')
+      )
     }
-    return unavailable
-      ? this.failureRow(
-          'modelUnavailable',
-          providerDiagnostic(this.launch.model?.() ?? 'this model', 'log')
-        )
-      : this.failureRow('notSignedIn', providerDiagnostic(text, 'person'))
+    const kind = claudeAuthFailureKind(message, text, this.isExternalAuth())
+    const row = this.failureRow(kind, providerDiagnostic(text, 'person'))
+    if (kind === 'notSignedIn' && isFirstPartySignInApiError(message)) {
+      this.confirmedSignInRows.add(row)
+    }
+    return row
   }
 
   /** Record a turn's first credential retry; its result ends the turn with this failure. */
@@ -240,17 +293,13 @@ export class ClaudeAssistantFailures {
       | 'flaggedRequestNotSwitched',
     detail: ReturnType<typeof providerDiagnostic>
   ): ClaudeFailureRow {
-    return {
-      kind: 'status' as const,
-      tone: 'error' as const,
-      ...agentSessionFailureWords(
-        agentSessionFailureFact(kind, {
-          account: this.launch.account?.(),
-          detail
-        }),
-        { agentName: 'Claude', provider: 'claude', surface: 'row' }
-      )
-    }
+    const fact = agentSessionFailureFact(kind, { account: this.account?.(), detail })
+    const words = agentSessionFailureWords(fact, {
+      agentName: 'Claude',
+      provider: 'claude',
+      surface: 'row'
+    })
+    return { kind: 'status', tone: 'error', ...words }
   }
 
   resultAlreadyShown(message: Record<string, unknown>): boolean {

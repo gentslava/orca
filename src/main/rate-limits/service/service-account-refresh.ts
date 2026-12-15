@@ -150,14 +150,6 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceCur
       this.fetchAntigravityOnly({ force: true, allowDisabled: options?.allowDisabled ?? true })
     )
 
-  private pendingOrDisabledSnapshot(
-    provider: 'opencode-go' | 'minimax' | 'zcode'
-  ): ProviderRateLimits {
-    return this.isProviderUsageEnabled(provider)
-      ? this.withFetchingStatus(null, provider)
-      : providerDisabledUsageSnapshot(provider)
-  }
-
   invalidateOpenCodeGoCredentialState(options: { apiKeyCleared?: boolean } = {}): void {
     this.providerUsageGate.clearConfiguredOnlySkipped('opencode-go')
     this.providerUsageGate.clearSuspendedReading('opencode-go')

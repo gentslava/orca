@@ -26,7 +26,6 @@ import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { highlightMobileCode } from '../../../../files/session-documents/mobile-file-syntax'
 import { MobileNativeChatToolGlyph } from './MobileNativeChatToolIcon'
 import { MobileNativeChatToolOutput } from '../message-content/MobileNativeChatFullContent'
-import { useMobileNativeChatOpenedDetail } from '../../visual/mobile-native-chat-opened-detail'
 import { useMobileNativeChatDisclosure } from '../viewport/mobile-native-chat-disclosure-store'
 import { MobileNativeChatToolInvocation } from './MobileNativeChatToolInvocation'
 import { TOOL_GLYPH_SIZE, toolStylesSheet, toolType } from './mobile-native-chat-tool-styles'
@@ -146,10 +145,9 @@ function ToolLineDetail({
     [command, commandLanguage]
   )
   const type = toolType(fontScale).code
-  const onLayout = useMobileNativeChatOpenedDetail()
   const t = useMobileTranslation()
   return (
-    <View style={styles.detail} onLayout={onLayout}>
+    <View style={styles.detail}>
       {call && input ? (
         <MobileNativeChatToolInvocation
           call={call}
