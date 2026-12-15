@@ -35,6 +35,8 @@ export type NativeChatUsageLimitCut = {
   /** Which limit the turn hit, as its usage-limit row says; read, never stored. */
   window?: AgentSessionUsageLimitWindow
   turnEndedAt?: number
+  /** The limit the provider named, when it named one. */
+  window?: AgentSessionUsageLimitWindow
 }
 
 /** How long after its reset a cut can still be continued automatically; older cuts stay manual. */
