@@ -1856,7 +1856,7 @@ index dc6354b01fd..f1d545f942d 100644
      "fileReader": {
        "reviewNotes_one": "{{count}} review note",
 diff --git a/mobile/src/i18n/locales/de.json b/mobile/src/i18n/locales/de.json
-index 66946d774f9..ba70a31f14c 100644
+index 66946d774f9..8e64da2ac0a 100644
 --- a/mobile/src/i18n/locales/de.json
 +++ b/mobile/src/i18n/locales/de.json
 @@ -2956,6 +2956,10 @@
@@ -1870,8 +1870,16 @@ index 66946d774f9..ba70a31f14c 100644
      }
    },
    "hooks": {
+@@ -3180,7 +3184,6 @@
+       "prMrLink": "PR/MR-Link",
+       "project": "Projekt",
+       "recent": "Zuletzt aktiv",
+-      "recentProjectOrderDescription": "Letzte Arbeitsbereichsaktivität",
+       "searchProjects": "Projekte suchen",
+       "searchProjectsPlaceholder": "Projekte suchen…",
+       "selectedCount": "{{count}} von {{total}}",
 diff --git a/mobile/src/i18n/locales/en.json b/mobile/src/i18n/locales/en.json
-index 94330be0fcc..6b1ff1f86e8 100644
+index 94330be0fcc..168dbeebf99 100644
 --- a/mobile/src/i18n/locales/en.json
 +++ b/mobile/src/i18n/locales/en.json
 @@ -535,7 +535,14 @@
@@ -1922,7 +1930,15 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "deleteConfirm": {
        "changes_one": "{{count}} uncommitted change",
-@@ -1170,7 +1184,10 @@
+@@ -1145,7 +1159,6 @@
+       "agentActivitySortDescription": "Agents that need attention, then most recent activity.",
+       "manualWorkspaceOrderDescription": "Drag workspaces to arrange them within each group.",
+       "manualProjectOrderDescription": "Drag projects to arrange them",
+-      "recentProjectOrderDescription": "Most recent workspace activity",
+       "detailed": "Detailed",
+       "compact": "Compact",
+       "fullList": "Full list",
+@@ -1170,7 +1183,10 @@
        "searchProjectsPlaceholder": "Search projects…",
        "searchProjects": "Search projects",
        "hover": "Hover",
@@ -1934,7 +1950,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "workspaceOptionsSheet": {
        "projects": "Projects",
-@@ -1226,6 +1243,10 @@
+@@ -1226,6 +1242,10 @@
      },
      "worktreeDelete": {
        "trustArchiveScriptFailed": "Failed to trust archive script."
@@ -1945,7 +1961,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      }
    },
    "webShell": {
-@@ -2665,7 +2686,11 @@
+@@ -2665,7 +2685,11 @@
      },
      "filePreviewBody": {
        "emptyFile": "Empty file",
@@ -1958,7 +1974,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "filePreviewEditableSource": {
        "editorLabel": "{{title}} editor"
-@@ -2832,6 +2857,22 @@
+@@ -2832,6 +2856,22 @@
      "mediaPreview": {
        "noPlayableMedia": "This file has no playable media",
        "tooLarge": "Files larger than {{max}} MB cannot be previewed on mobile"
@@ -1981,7 +1997,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      }
    },
    "session": {
-@@ -3142,7 +3183,10 @@
+@@ -3142,7 +3182,10 @@
        "stateIdleCount_one": "{{value0}} stopped",
        "stateIdleCount_other": "{{value0}} stopped",
        "stateUnverifiableCount_one": "{{value0}} with status unavailable",
@@ -1993,7 +2009,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "bulkCloseSheetActions": {
        "closeOtherTabs": "Close other tabs"
-@@ -3568,7 +3612,8 @@
+@@ -3568,7 +3611,8 @@
        "chooseClaudeAccountThenRunCommand": "Choose or add one in Claude Accounts settings, then run /{{command}} again.",
        "chooseClaudeAccountThenSend": "Choose or add one in Claude Accounts settings, then send your message again.",
        "unconfirmed": "Couldn't confirm whether this was sent. It hasn't been resent.",
@@ -2003,7 +2019,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "writeNotice": {
        "notDoneReadHistory": "This chat's history couldn't be loaded.",
-@@ -3656,7 +3701,8 @@
+@@ -3656,7 +3700,8 @@
        "chatNotFound": "Orca can't find this chat.",
        "startNewChat": "Start a new chat to continue.",
        "tryAgain": "Try again.",
@@ -2013,7 +2029,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "workerAutoClose": {
        "badge": "Worker",
-@@ -3934,7 +3980,9 @@
+@@ -3934,7 +3979,9 @@
        "disconnected": "Attach failed (disconnected)",
        "permissionDenied": "Photo permission denied",
        "imageTooLarge": "Image too large to attach",
@@ -2024,7 +2040,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "ask": {
        "send": "Send",
-@@ -4028,7 +4076,10 @@
+@@ -4028,7 +4075,10 @@
        "searchModels": "Search models",
        "noModelsMatch": "No models match “{{query}}”",
        "agent": "Agent",
@@ -2036,7 +2052,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "sessionOptionRows": {
        "defaultMarker": "Default",
-@@ -4036,7 +4087,8 @@
+@@ -4036,7 +4086,8 @@
        "moreModels": "More models",
        "fewerModels": "Fewer models",
        "legacyTag": "Legacy",
@@ -2046,7 +2062,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "stopButton": {
        "stoppingState": "Stopping…",
-@@ -4098,7 +4150,9 @@
+@@ -4098,7 +4149,9 @@
        "permissionAppliesNextMessageCompact": "{{saved}} · next message",
        "permissionAppliesNextMessageTiming": "Applies next message · running {{active}}",
        "modelsLoading": "Loading models…",
@@ -2057,7 +2073,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "streamFrame": {
        "streamFailed": "Transcript stream failed",
-@@ -4191,12 +4245,12 @@
+@@ -4191,12 +4244,12 @@
      "nativeChatProse": {
        "attachedImage": "Attached image",
        "openImageHint": "Opens the image full size",
@@ -2073,7 +2089,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "nativeChatToolLine": {
        "durationSeconds": "{{seconds}}s",
-@@ -4230,7 +4284,12 @@
+@@ -4230,7 +4283,12 @@
        "triedSearchWeb": "Tried to search the web",
        "task": "Task",
        "scheduling": "Scheduling",
@@ -2087,7 +2103,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "nativeChatUserMessageFold": {
        "showLess": "Show less",
-@@ -4444,7 +4503,8 @@
+@@ -4444,7 +4502,8 @@
        "started_other": "Kicked off {{count}} subagents",
        "ran_one": "Ran {{count}} subagent",
        "ran_other": "Ran {{count}} subagents",
@@ -2097,7 +2113,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "textAttachmentPreview": {
        "unreadableReply": "Unreadable attachment reply. Try again.",
-@@ -4494,7 +4554,8 @@
+@@ -4494,7 +4553,8 @@
          "followedUp": "Follow-up",
          "handedOff": "Handed off",
          "task": "Task"
@@ -2107,7 +2123,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      },
      "fork": {
        "busy": "Another chat or terminal is opening. Wait, then fork the {{agent}} chat again.",
-@@ -5093,6 +5154,22 @@
+@@ -5093,6 +5153,22 @@
        "serverUnsupported": "This server can't switch agents yet",
        "hostUnreachable": "Can't reach {{host}}",
        "loadFailed": "Couldn't load agents"
@@ -2130,7 +2146,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      }
    },
    "sourceControl": {
-@@ -9876,6 +9953,10 @@
+@@ -9876,6 +9952,10 @@
        "removedOne": "1 hidden character removed ({{kinds}}). Hidden characters can carry instructions you can't see.",
        "removedMany": "{{count}} hidden characters removed ({{kinds}}). Hidden characters can carry instructions you can't see.",
        "listSeparator": ", "
@@ -2141,7 +2157,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
      }
    },
    "markdown": {
-@@ -9961,5 +10042,8 @@
+@@ -9961,5 +10041,8 @@
      "summary": "Repos {{repos}} · Changes {{files}}",
      "unavailable": "No checkouts available",
      "clean": "Clean"
@@ -2151,7 +2167,7 @@ index 94330be0fcc..6b1ff1f86e8 100644
    }
  }
 diff --git a/mobile/src/i18n/locales/es.json b/mobile/src/i18n/locales/es.json
-index 667f149e25f..74696b92f29 100644
+index 667f149e25f..916079390ab 100644
 --- a/mobile/src/i18n/locales/es.json
 +++ b/mobile/src/i18n/locales/es.json
 @@ -3031,6 +3031,10 @@
@@ -2165,8 +2181,16 @@ index 667f149e25f..74696b92f29 100644
      }
    },
    "hooks": {
+@@ -3257,7 +3261,6 @@
+       "prMrLink": "Enlace PR/MR",
+       "project": "Proyecto",
+       "recent": "Reciente",
+-      "recentProjectOrderDescription": "Actividad más reciente en el espacio de trabajo",
+       "searchProjects": "Buscar proyectos",
+       "searchProjectsPlaceholder": "Buscar proyectos…",
+       "selectedCount": "{{count}} de {{total}}",
 diff --git a/mobile/src/i18n/locales/fr.json b/mobile/src/i18n/locales/fr.json
-index bb61da5fd13..16e6c4870b5 100644
+index bb61da5fd13..19ffd174e81 100644
 --- a/mobile/src/i18n/locales/fr.json
 +++ b/mobile/src/i18n/locales/fr.json
 @@ -3031,6 +3031,10 @@
@@ -2180,8 +2204,16 @@ index bb61da5fd13..16e6c4870b5 100644
      }
    },
    "hooks": {
+@@ -3257,7 +3261,6 @@
+       "prMrLink": "Lien PR/MR",
+       "project": "Projet",
+       "recent": "Récents",
+-      "recentProjectOrderDescription": "Activité d'espace de travail la plus récente",
+       "searchProjects": "Rechercher des projets",
+       "searchProjectsPlaceholder": "Rechercher des projets…",
+       "selectedCount": "{{count}} sur {{total}}",
 diff --git a/mobile/src/i18n/locales/ja.json b/mobile/src/i18n/locales/ja.json
-index 7b0cbb24f83..63d3edac453 100644
+index 7b0cbb24f83..aa2faaad5e0 100644
 --- a/mobile/src/i18n/locales/ja.json
 +++ b/mobile/src/i18n/locales/ja.json
 @@ -2952,6 +2952,10 @@
@@ -2195,8 +2227,16 @@ index 7b0cbb24f83..63d3edac453 100644
      }
    },
    "hooks": {
+@@ -3176,7 +3180,6 @@
+       "prMrLink": "PR/MR リンク",
+       "project": "プロジェクト",
+       "recent": "最近",
+-      "recentProjectOrderDescription": "最新のワークスペースアクティビティ",
+       "searchProjects": "プロジェクトを検索する",
+       "searchProjectsPlaceholder": "プロジェクトを検索…",
+       "selectedCount": "{{total}} 件中 {{count}} 件",
 diff --git a/mobile/src/i18n/locales/ko.json b/mobile/src/i18n/locales/ko.json
-index ec6e2bd26d0..18e5caf7795 100644
+index ec6e2bd26d0..c97f078e28b 100644
 --- a/mobile/src/i18n/locales/ko.json
 +++ b/mobile/src/i18n/locales/ko.json
 @@ -2952,6 +2952,10 @@
@@ -2210,8 +2250,16 @@ index ec6e2bd26d0..18e5caf7795 100644
      }
    },
    "hooks": {
+@@ -3182,7 +3186,6 @@
+       "prMrLink": "PR/MR 링크",
+       "project": "프로젝트",
+       "recent": "최근",
+-      "recentProjectOrderDescription": "가장 최근의 워크스페이스 활동",
+       "searchProjects": "프로젝트 검색",
+       "searchProjectsPlaceholder": "프로젝트 검색…",
+       "selectedCount": "{{total}}개 중 {{count}}개",
 diff --git a/mobile/src/i18n/locales/pt.json b/mobile/src/i18n/locales/pt.json
-index a1029fb1b48..0639fc56b1e 100644
+index a1029fb1b48..e42cf126ebc 100644
 --- a/mobile/src/i18n/locales/pt.json
 +++ b/mobile/src/i18n/locales/pt.json
 @@ -3031,6 +3031,10 @@
@@ -2225,8 +2273,16 @@ index a1029fb1b48..0639fc56b1e 100644
      }
    },
    "hooks": {
+@@ -3257,7 +3261,6 @@
+       "prMrLink": "Link de PR/MR",
+       "project": "Projeto",
+       "recent": "Recente",
+-      "recentProjectOrderDescription": "Atividade mais recente do espaço de trabalho",
+       "searchProjects": "Buscar projetos",
+       "searchProjectsPlaceholder": "Buscar projetos…",
+       "selectedCount": "{{count}} de {{total}}",
 diff --git a/mobile/src/i18n/locales/ru.json b/mobile/src/i18n/locales/ru.json
-index e83481d8189..04095b4e1a7 100644
+index e83481d8189..b7c38eed4de 100644
 --- a/mobile/src/i18n/locales/ru.json
 +++ b/mobile/src/i18n/locales/ru.json
 @@ -27,7 +27,14 @@
@@ -2520,7 +2576,11 @@ index e83481d8189..04095b4e1a7 100644
      },
      "hostScreenOverlays": {
        "deleteConfirmMessage": "Удалить «{{name}}» ({{branch}})?",
-@@ -3322,7 +3391,10 @@
+@@ -3318,11 +3387,13 @@
+       "prMrLink": "Ссылка на PR/MR",
+       "project": "Проект",
+       "recent": "Недавние",
+-      "recentProjectOrderDescription": "Недавняя активность рабочих пространств",
        "searchProjects": "Поиск проектов",
        "searchProjectsPlaceholder": "Поиск проектов…",
        "selectedCount": "{{count}} из {{total}}",
@@ -2532,7 +2592,7 @@ index e83481d8189..04095b4e1a7 100644
      },
      "workspaceOptionsSheet": {
        "backToOptions": "Вернуться к параметрам рабочих пространств",
-@@ -3402,6 +3474,10 @@
+@@ -3402,6 +3473,10 @@
      },
      "worktreeDelete": {
        "trustArchiveScriptFailed": "Не удалось добавить скрипт архивации в доверенные."
@@ -2543,7 +2603,7 @@ index e83481d8189..04095b4e1a7 100644
      }
    },
    "navigation": {
-@@ -4062,7 +4138,10 @@
+@@ -4062,7 +4137,10 @@
        "stopAll": "Остановить фоновые задачи",
        "stopTask": "Остановить {{value0}}",
        "task": "Фоновая задача",
@@ -2555,7 +2615,7 @@ index e83481d8189..04095b4e1a7 100644
      },
      "browserTabActionSheet": {
        "hardReload": "Полная перезагрузка"
-@@ -4284,7 +4363,8 @@
+@@ -4284,7 +4362,8 @@
        "codexSystemHomeMissing": "Папка «Системная по умолчанию» для Codex отсутствовала при попытке запуска этого чата. На компьютере, где работает чат, откройте терминал с тем же значением HOME и выполните `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` с той же поддерживаемой установкой Codex. Когда Codex создаст ~/.codex, остановите команду и повторите попытку в чате.",
        "conversationOpenElsewhere": "Этот разговор открыт в другом окне, терминале или чате Codex. Закройте его там и повторите попытку.",
        "permissionCheckUnavailable": "Агент {{agent}} не смог проверить разрешения для инструментов. Некоторые действия не выполнены. Вы можете продолжить в этом чате.",
@@ -2565,7 +2625,7 @@ index e83481d8189..04095b4e1a7 100644
      },
      "fileReader": {
        "copyReviewNotes": "Копировать заметки по проверке",
-@@ -4791,7 +4871,8 @@
+@@ -4791,7 +4870,8 @@
        "pickDropsApprovals": "Выбранный агент не может запрашивать разрешение перед действием, а в этом чате оно требуется. В чате останется прежний агент.",
        "pickUnavailable": "Выбранный агент недоступен на компьютере, где запущен этот чат, поэтому в чате остаётся прежний агент. Установите выбранного агента на этом компьютере или выберите другого.",
        "workerTaskOpen": "В этом чате ещё открыта задача воркера.",
@@ -2575,7 +2635,7 @@ index e83481d8189..04095b4e1a7 100644
      },
      "workerAutoClose": {
        "badge": "Воркер",
-@@ -10292,6 +10373,10 @@
+@@ -10292,6 +10372,10 @@
        "removedOne": "Удалён 1 скрытый символ ({{kinds}}). Скрытые символы могут содержать невидимые инструкции.",
        "removedMany": "Удалено скрытых символов: {{count}} ({{kinds}}). Скрытые символы могут содержать невидимые инструкции.",
        "listSeparator": ", "
@@ -2586,7 +2646,7 @@ index e83481d8189..04095b4e1a7 100644
      }
    },
    "markdown": {
-@@ -10356,5 +10441,8 @@
+@@ -10356,5 +10440,8 @@
      "claudeUnrenderableContent": "Claude отправил содержимое, которое Orca пока не может отобразить",
      "commandNotStarted": "Команда ещё не запущена.",
      "piDialogTooLarge": "Pi запросил диалоговое окно слишком большого размера или превысил лимит открытых окон, поэтому Orca отменил его."
@@ -2596,7 +2656,7 @@ index e83481d8189..04095b4e1a7 100644
    }
  }
 diff --git a/mobile/src/i18n/locales/tr.json b/mobile/src/i18n/locales/tr.json
-index 236d6e86e51..b2d29120967 100644
+index 236d6e86e51..0eee80def64 100644
 --- a/mobile/src/i18n/locales/tr.json
 +++ b/mobile/src/i18n/locales/tr.json
 @@ -2956,6 +2956,10 @@
@@ -2610,8 +2670,16 @@ index 236d6e86e51..b2d29120967 100644
      }
    },
    "hooks": {
+@@ -3166,7 +3170,6 @@
+       "prMrLink": "PR/MR bağlantısı",
+       "project": "Proje",
+       "recent": "Son",
+-      "recentProjectOrderDescription": "En son çalışma alanı etkinliği",
+       "searchProjects": "Proje ara",
+       "searchProjectsPlaceholder": "Proje ara…",
+       "selectedCount": "{{total}} öğeden {{count}}",
 diff --git a/mobile/src/i18n/locales/zh-Hant.json b/mobile/src/i18n/locales/zh-Hant.json
-index 6ecda14bbfc..592db5d0255 100644
+index 6ecda14bbfc..3adfe8ad763 100644
 --- a/mobile/src/i18n/locales/zh-Hant.json
 +++ b/mobile/src/i18n/locales/zh-Hant.json
 @@ -2952,6 +2952,10 @@
@@ -2625,8 +2693,16 @@ index 6ecda14bbfc..592db5d0255 100644
      }
    },
    "hooks": {
+@@ -3176,7 +3180,6 @@
+       "prMrLink": "PR/MR 連結",
+       "project": "專案",
+       "recent": "最近活動",
+-      "recentProjectOrderDescription": "最近的工作區活動",
+       "searchProjects": "搜尋專案",
+       "searchProjectsPlaceholder": "搜尋專案…",
+       "selectedCount": "{{count}} / {{total}}",
 diff --git a/mobile/src/i18n/locales/zh.json b/mobile/src/i18n/locales/zh.json
-index 3a175731c76..7f04942390d 100644
+index 3a175731c76..b001396d8eb 100644
 --- a/mobile/src/i18n/locales/zh.json
 +++ b/mobile/src/i18n/locales/zh.json
 @@ -2952,6 +2952,10 @@
@@ -2640,6 +2716,14 @@ index 3a175731c76..7f04942390d 100644
      }
    },
    "hooks": {
+@@ -3176,7 +3180,6 @@
+       "prMrLink": "PR/MR链接",
+       "project": "项目",
+       "recent": "最近",
+-      "recentProjectOrderDescription": "最近的工作区活动",
+       "searchProjects": "搜索项目",
+       "searchProjectsPlaceholder": "搜索项目…",
+       "selectedCount": "{{count}} / {{total}}",
 diff --git a/mobile/src/mobile-web-shell/bridge/native-capabilities/bridge-file-share-verbs.ts b/mobile/src/mobile-web-shell/bridge/native-capabilities/bridge-file-share-verbs.ts
 new file mode 100644
 index 00000000000..dcc2e9e1712
@@ -7530,19 +7614,26 @@ index accf186275b..184a061dbbe 100644
        cancelAsyncMessage: async (uuid) => {
          connection.calls.push({ subtype: 'cancel_async_message', params: { uuid } })
 diff --git a/src/main/claude/structured/journal/claude-assistant-failures.ts b/src/main/claude/structured/journal/claude-assistant-failures.ts
-index 44f4aef0594..21c8c1f9b00 100644
+index 44f4aef0594..6423895e683 100644
 --- a/src/main/claude/structured/journal/claude-assistant-failures.ts
 +++ b/src/main/claude/structured/journal/claude-assistant-failures.ts
-@@ -10,7 +10,7 @@ import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/
+@@ -1,3 +1,4 @@
++import { ClaudeRefusalDetails } from './claude-refusal-details'
+ import {
+   agentSessionFailureFact,
+   providerDiagnostic
+@@ -9,8 +10,8 @@ import {
+ import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
  import type { AgentJournalItemBody } from '../../../../shared/agent-session/journal/agent-session-journal-types'
  import { BoundedMap } from '../../../../shared/collections/bounded-map'
- import { claudeRecord, claudeText } from './claude-structured-item-translation'
+-import { claudeRecord, claudeText } from './claude-structured-item-translation'
 -import type { ClaudeJournalTranslatorDeps } from './claude-journal-translator-contract'
++import { claudeText } from './claude-structured-item-translation'
 +import type { AgentSessionAccountKind } from '../../../../shared/agent-session/failures/agent-session-availability'
  import { isRootClaudeFrame } from '../turns/claude-turn-opening'
  import {
    GENERIC_ASSISTANT_AUTH_TEXT,
-@@ -22,31 +22,8 @@ import {
+@@ -22,35 +23,13 @@ import {
    isFirstPartySignInApiError
  } from './claude-auth-error-classification'
  
@@ -7576,7 +7667,12 @@ index 44f4aef0594..21c8c1f9b00 100644
  type ClaudeFailureRow = AgentSessionFailureRowWords & { kind: 'status'; tone: 'error' }
  
  /** Associates the assistant's typed error with its duplicate result, never with error text. */
-@@ -69,10 +46,10 @@ export class ClaudeAssistantFailures {
+ export class ClaudeAssistantFailures {
++  private readonly refusals = new ClaudeRefusalDetails(() => this.stopsOnFlaggedRequest?.())
+   private readonly shown = new BoundedMap<string, string | null>({ maxEntries: 128 })
+   /** The turn a credential retry failed, and its row; another turn never reads it. */
+   private authFailure: {
+@@ -69,10 +48,10 @@ export class ClaudeAssistantFailures {
    private readonly confirmedSignInRows = new WeakSet<object>()
    private initExternalAuth = false
    constructor(
@@ -7591,11 +7687,17 @@ index 44f4aef0594..21c8c1f9b00 100644
    ) {}
  
    private isExternalAuth(): boolean {
-@@ -122,16 +99,97 @@ export class ClaudeAssistantFailures {
+@@ -122,48 +101,117 @@ export class ClaudeAssistantFailures {
      return row
    }
  
 -  /** With switching off, the refused reply that follows carries the row, so this notice writes none. */
+-  foldsNoFallbackNotice(message: Record<string, unknown>): boolean {
+-    return (
+-      message.type === 'system' &&
+-      message.subtype === 'model_refusal_no_fallback' &&
+-      this.launch.stopsOnFlaggedRequest?.() === true
+-    )
 +  noteRootWritten(
 +    turnId: string | null,
 +    identity: AgentJournalItemIdentity,
@@ -7676,32 +7778,25 @@ index 44f4aef0594..21c8c1f9b00 100644
 +      }
 +    }
 +    return notice
-+  }
-+
-+  /** Classify without recording it as shown; a caller that keeps the row must write it. */
-   foldsNoFallbackNotice(message: Record<string, unknown>): boolean {
-     return (
-       message.type === 'system' &&
-       message.subtype === 'model_refusal_no_fallback' &&
--      this.launch.stopsOnFlaggedRequest?.() === true
-+      this.stopsOnFlaggedRequest?.() === true
-     )
    }
  
 -  /** Classify without recording it as shown; a caller that keeps the row must write it. */
++  foldsNoFallbackNotice(message: Record<string, unknown>) {
++    return this.refusals.foldsNoFallbackNotice(message)
++  }
    notice(message: Record<string, unknown>) {
      const root = (message.parent_tool_use_id ?? null) === null
      const unavailable = message.error === 'model_not_found' && root
-@@ -139,31 +197,26 @@ export class ClaudeAssistantFailures {
-       root &&
-       typeof message.error === 'string' &&
-       claudeRecord(message.message)?.stop_reason === 'refusal' &&
+-    const refused =
+-      root &&
+-      typeof message.error === 'string' &&
+-      claudeRecord(message.message)?.stop_reason === 'refusal' &&
 -      this.launch.stopsOnFlaggedRequest?.() === true
-+      this.stopsOnFlaggedRequest?.() === true
-     if (
-       message.type !== 'assistant' ||
-       (!unavailable && !refused && message.error !== 'authentication_failed')
-     ) {
+-    if (
+-      message.type !== 'assistant' ||
+-      (!unavailable && !refused && message.error !== 'authentication_failed')
+-    ) {
++    if (message.type !== 'assistant') {
        return null
      }
 -    const content = claudeRecord(message.message)?.content
@@ -7716,11 +7811,9 @@ index 44f4aef0594..21c8c1f9b00 100644
 -    if (refused) {
 -      return this.failureRow('flaggedRequestNotSwitched', providerDiagnostic(text, 'log'))
 +    const text = claudeAssistantText(message)
-+    if (unavailable) {
-+      return this.failureRow(
-+        'modelUnavailable',
-+        providerDiagnostic(this.model?.() ?? 'this model', 'log')
-+      )
++    const detail = this.refusals.detail(message, text)
++    if (detail !== null) {
++      return this.failureRow('flaggedRequestNotSwitched', providerDiagnostic(detail, 'person'))
      }
 -    return unavailable
 -      ? this.failureRow(
@@ -7728,6 +7821,15 @@ index 44f4aef0594..21c8c1f9b00 100644
 -          providerDiagnostic(this.launch.model?.() ?? 'this model', 'log')
 -        )
 -      : this.failureRow('notSignedIn', providerDiagnostic(text, 'person'))
++    if (!unavailable && message.error !== 'authentication_failed') {
++      return null
++    }
++    if (unavailable) {
++      return this.failureRow(
++        'modelUnavailable',
++        providerDiagnostic(this.model?.() ?? 'this model', 'log')
++      )
++    }
 +    const kind = claudeAuthFailureKind(message, text, this.isExternalAuth())
 +    const row = this.failureRow(kind, providerDiagnostic(text, 'person'))
 +    if (kind === 'notSignedIn' && isFirstPartySignInApiError(message)) {
@@ -7737,7 +7839,7 @@ index 44f4aef0594..21c8c1f9b00 100644
    }
  
    /** Record a turn's first credential retry; its result ends the turn with this failure. */
-@@ -240,17 +293,13 @@ export class ClaudeAssistantFailures {
+@@ -240,17 +288,13 @@ export class ClaudeAssistantFailures {
        | 'flaggedRequestNotSwitched',
      detail: ReturnType<typeof providerDiagnostic>
    ): ClaudeFailureRow {
@@ -7806,6 +7908,50 @@ index 5bc0a43b504..fb58e9bb767 100644
    /** True when the child runs with Claude's switch to another model for flagged requests off. */
    stopsOnFlaggedRequest?: () => boolean
    goalBackgroundWork?: () => ClaudeGoalBackgroundWork
+diff --git a/src/main/claude/structured/journal/claude-refusal-details.ts b/src/main/claude/structured/journal/claude-refusal-details.ts
+new file mode 100644
+index 00000000000..880de3d5ec6
+--- /dev/null
++++ b/src/main/claude/structured/journal/claude-refusal-details.ts
+@@ -0,0 +1,38 @@
++import { BoundedMap } from '../../../../shared/collections/bounded-map'
++import { claudeText, claudeRecord } from './claude-structured-item-translation'
++import { isRootClaudeFrame } from '../turns/claude-turn-opening'
++export class ClaudeRefusalDetails {
++  private readonly refusalIds = new BoundedMap<string, string>({ maxEntries: 32 })
++  constructor(private readonly enabled: () => boolean | undefined) {}
++  /** Classify without recording it as shown; a caller that keeps the row must write it. */
++  foldsNoFallbackNotice(message: Record<string, unknown>): boolean {
++    if (
++      message.type !== 'system' ||
++      message.subtype !== 'model_refusal_no_fallback' ||
++      !isRootClaudeFrame(message) ||
++      !this.enabled()
++    ) {
++      return false
++    }
++    const user = claudeText(message.refused_user_message_uuid)
++    const id = claudeText(message.request_id)
++    if (user && id) {
++      this.refusalIds.set(user, id)
++    }
++    return true
++  }
++
++  detail(message: Record<string, unknown>, text: string) {
++    if (
++      !isRootClaudeFrame(message) ||
++      typeof message.error !== 'string' ||
++      claudeRecord(message.message)?.stop_reason !== 'refusal' ||
++      !this.enabled()
++    ) {
++      return null
++    }
++    const user = claudeText(message.user_message_uuid)
++    const id = user ? this.refusalIds.get(user) : undefined
++    return id ? `${text}\nRequest ID: ${id}` : text
++  }
++}
 diff --git a/src/main/claude/structured/journal/claude-structured-journal-translation.ts b/src/main/claude/structured/journal/claude-structured-journal-translation.ts
 index 692db9f83df..8ea152d91fc 100644
 --- a/src/main/claude/structured/journal/claude-structured-journal-translation.ts
@@ -8262,6 +8408,325 @@ index 5484360671a..bab7fcd4075 100644
            return null
          }
          item.path = image.path
+diff --git a/src/main/codex/history/rollouts/codex-subagent-assignment-read.test.ts b/src/main/codex/history/rollouts/codex-subagent-assignment-read.test.ts
+index d2ee781d617..5dd7a1b1e27 100644
+--- a/src/main/codex/history/rollouts/codex-subagent-assignment-read.test.ts
++++ b/src/main/codex/history/rollouts/codex-subagent-assignment-read.test.ts
+@@ -259,7 +259,7 @@ it('recovers only the exact addressed spawn from named rollouts, never instructi
+ 
+   await writeFile(
+     parentPath,
+-    `${parentHeader}\n${spawn('parent-only')}\n${spawnOutput('parent-only', CHILD)}\n`
++    `${parentHeader}\n${spawn('parent-only')}\n${spawnOutput('parent-only', CHILD)}\n${' '.repeat(4 * 1024 * 1024)}\n`
+   )
+   await writeChild([])
+   expect((await read())?.callId).toBe('parent-only')
+diff --git a/src/main/codex/history/rollouts/codex-subagent-assignment-read.ts b/src/main/codex/history/rollouts/codex-subagent-assignment-read.ts
+index f9b440305ad..cf9b7f8e754 100644
+--- a/src/main/codex/history/rollouts/codex-subagent-assignment-read.ts
++++ b/src/main/codex/history/rollouts/codex-subagent-assignment-read.ts
+@@ -11,13 +11,15 @@ import { codexDatedRolloutRelativePath } from '../resume/codex-session-resume-ho
+ import { parseCodexRolloutThreadId } from './codex-rollout-thread-id'
+ import {
+   codexAssignmentEnvelope,
++  createAssignmentMatcher,
++  headerOf,
+   codexAssignmentFromParentCalls,
+   type CodexRecoveredAssignment,
+   type CodexAssignmentEnvelope
+ } from './codex-subagent-assignment-records'
+ 
+ const CHILD_PREFIX_BYTES = 16 * 1024 * 1024
+-const PARENT_TAIL_BYTES = 4 * 1024 * 1024
++const PARENT_CHUNK_BYTES = 4 * 1024 * 1024
+ const HEADER_BYTES = 64 * 1024
+ 
+ function nativePath(value: string, distro: string | null): string {
+@@ -145,12 +147,42 @@ export async function readCodexSubagentAssignmentFiles(input: {
+     .toString('utf8')
+     .split('\n', 1)[0]
+   const stats = await transcriptFileStat(parentPath, 'exact', signal)
+-  const position = Math.max(0, stats.size - PARENT_TAIL_BYTES)
+-  const tail = (
+-    await readTranscriptSlice(parentPath, position, PARENT_TAIL_BYTES, 'exact', signal)
+-  ).toString('utf8')
+-  const separator = tail.indexOf('\n')
+-  const completeLines = position === 0 ? tail : separator === -1 ? '' : tail.slice(separator + 1)
+-  const match = codexAssignmentFromParentCalls(`${header}\n${completeLines}`, envelope, false)
++  if (headerOf(header)?.id !== envelope.parentThreadId) {
++    return null
++  }
++  const matcher = createAssignmentMatcher(envelope, false)
++  const decoder = new TextDecoder()
++  let carry = ''
++  let skipping = false
++  for (let position = 0; position < stats.size;) {
++    signal?.throwIfAborted()
++    const bytes = await readTranscriptSlice(
++      parentPath,
++      position,
++      Math.min(PARENT_CHUNK_BYTES, stats.size - position),
++      'exact',
++      signal
++    )
++    if (!bytes.length) {
++      return null
++    }
++    position += bytes.length
++    const block = decoder.decode(bytes, { stream: position < stats.size })
++    let start = 0
++    for (let end = block.indexOf('\n'); end >= 0; end = block.indexOf('\n', start)) {
++      if (!skipping) {
++        matcher.consume(carry + block.slice(start, end))
++      }
++      carry = ''
++      skipping = false
++      start = end + 1
++    }
++    skipping = skipping || carry.length + block.length - start > 256 * 1024
++    carry = skipping ? '' : carry + block.slice(start)
++  }
++  if (carry) {
++    matcher.consume(carry)
++  }
++  const match = matcher.result()
+   return match.kind === 'found' ? match.assignment : null
+ }
+diff --git a/src/main/codex/history/rollouts/codex-subagent-assignment-records.ts b/src/main/codex/history/rollouts/codex-subagent-assignment-records.ts
+index 4c0b2585ca8..04677d95486 100644
+--- a/src/main/codex/history/rollouts/codex-subagent-assignment-records.ts
++++ b/src/main/codex/history/rollouts/codex-subagent-assignment-records.ts
+@@ -46,7 +46,7 @@ function timestamp(value: unknown): number | null {
+   return Number.isFinite(at) ? at : null
+ }
+ 
+-function headerOf(text: string): Record<string, unknown> | null {
++export function headerOf(text: string): Record<string, unknown> | null {
+   const first = parseRecord(text.split('\n', 1)[0] ?? '')
+   return first?.type === 'session_meta' ? readRecord(first.payload) : null
+ }
+@@ -124,21 +124,30 @@ export function codexAssignmentFromParentCalls(
+   if (!inherited && headerOf(text)?.id !== envelope.parentThreadId) {
+     return { kind: 'missing' }
+   }
++  const matcher = createAssignmentMatcher(envelope, inherited)
++  for (const line of text.split('\n')) {
++    matcher.consume(line)
++  }
++  return matcher.result()
++}
++
++export function createAssignmentMatcher(envelope: CodexAssignmentEnvelope, inherited: boolean) {
++  let ambiguous = false
+   let owner: string | null = inherited ? null : envelope.parentThreadId
+   let turnId: string | null = null
+   const candidates = new Map<string, CodexRecoveredAssignment>()
+   const outputs = new Map<string, Record<string, unknown> | null>()
+-  for (const line of text.split('\n')) {
++  function consume(line: string): void {
+     const record = parseRecord(line)
+     const payload = readRecord(record?.payload)
+     if (record?.type === 'session_meta') {
+       owner = readString(payload, 'id')
+       turnId = null
+-      continue
++      return
+     }
+     if (record?.type === 'turn_context') {
+       turnId = readString(payload, 'turn_id')
+-      continue
++      return
+     }
+     if (
+       owner === envelope.parentThreadId &&
+@@ -147,10 +156,10 @@ export function codexAssignmentFromParentCalls(
+     ) {
+       const callId = readString(payload, 'call_id')
+       const output = readString(payload, 'output')
+-      if (callId) {
++      if (callId && candidates.has(callId)) {
+         outputs.set(callId, output === null ? null : parseRecord(output))
+       }
+-      continue
++      return
+     }
+     if (
+       owner !== envelope.parentThreadId ||
+@@ -164,7 +173,7 @@ export function codexAssignmentFromParentCalls(
+         payload.namespace !== null &&
+         payload.namespace !== 'collaboration')
+     ) {
+-      continue
++      return
+     }
+     const at = timestamp(record.timestamp)
+     const callId = readString(payload, 'call_id')
+@@ -177,7 +186,7 @@ export function codexAssignmentFromParentCalls(
+       !args ||
+       args.length > MAX_RECORD_CHARS
+     ) {
+-      continue
++      return
+     }
+     const input = parseRecord(args)
+     const prompt = readString(input ?? {}, 'message') ?? readString(input ?? {}, 'prompt')
+@@ -186,10 +195,15 @@ export function codexAssignmentFromParentCalls(
+       !prompt?.trim() ||
+       prompt.length > MAX_ASSIGNMENT_CHARS
+     ) {
+-      continue
++      return
+     }
+     if (candidates.has(callId) && candidates.get(callId)?.prompt !== prompt) {
+-      return { kind: 'ambiguous' }
++      ambiguous = true
++      return
++    }
++    if (candidates.size >= 64) {
++      ambiguous = true
++      return
+     }
+     candidates.set(callId, {
+       callId,
+@@ -199,29 +213,36 @@ export function codexAssignmentFromParentCalls(
+       parentTurnId: turnId
+     })
+   }
+-  const exact: CodexRecoveredAssignment[] = []
+-  for (const candidate of candidates.values()) {
+-    const output = outputs.get(candidate.callId)
+-    if (!output || output.error !== undefined || output.success === false) {
+-      continue
++  function result(): CodexAssignmentMatch {
++    if (ambiguous) {
++      return { kind: 'ambiguous' }
+     }
+-    const childId = readString(output, 'agent_id') ?? readString(output, 'thread_id')
+-    const taskPath = readString(output, 'task_name')
+-    if (
+-      (childId && childId !== envelope.childThreadId) ||
+-      (taskPath && taskPath !== envelope.agentPath)
+-    ) {
+-      continue
++    const exact: CodexRecoveredAssignment[] = []
++    for (const candidate of candidates.values()) {
++      const output = outputs.get(candidate.callId)
++      if (!output || output.error !== undefined || output.success === false) {
++        continue
++      }
++      const childId = readString(output, 'agent_id') ?? readString(output, 'thread_id')
++      const taskPath = readString(output, 'task_name')
++      if (
++        (childId && childId !== envelope.childThreadId) ||
++        (taskPath && taskPath !== envelope.agentPath)
++      ) {
++        continue
++      }
++      if (childId === envelope.childThreadId) {
++        exact.push(candidate)
++      }
+     }
+-    if (childId === envelope.childThreadId) {
+-      exact.push(candidate)
++    if (exact.length === 1) {
++      return { kind: 'found', assignment: exact[0]! }
+     }
++    if (exact.length > 1) {
++      return { kind: 'ambiguous' }
++    }
++    return { kind: 'missing' }
+   }
+-  if (exact.length === 1) {
+-    return { kind: 'found', assignment: exact[0]! }
+-  }
+-  if (exact.length > 1) {
+-    return { kind: 'ambiguous' }
+-  }
+-  return { kind: 'missing' }
++
++  return { consume, result }
+ }
+diff --git a/src/main/codex/structured/background-work/codex-subagent-assignment-recovery.ts b/src/main/codex/structured/background-work/codex-subagent-assignment-recovery.ts
+index 5cc15d37594..d53f177324f 100644
+--- a/src/main/codex/structured/background-work/codex-subagent-assignment-recovery.ts
++++ b/src/main/codex/structured/background-work/codex-subagent-assignment-recovery.ts
+@@ -14,6 +14,8 @@ export class CodexSubagentAssignmentRecovery {
+   private abort = new AbortController()
+   private queue: Promise<void> = Promise.resolve()
+   private readonly reads = new Set<string>()
++  private readonly inline = new Set<string>()
++  private readonly attempts = new Map<string, number>()
+ 
+   constructor(
+     private readonly deps: {
+@@ -35,8 +37,8 @@ export class CodexSubagentAssignmentRecovery {
+     const call = item ? readCodexCollabAgentToolCall(item) : null
+     if (call?.tool === 'spawnAgent' && call.prompt?.trim()) {
+       for (const id of call.receiverThreadIds) {
+-        if (this.reads.size < MAX_RECOVERED_CHILDREN) {
+-          this.reads.add(id)
++        if (this.inline.size < MAX_RECOVERED_CHILDREN) {
++          this.inline.add(id)
+         }
+       }
+     }
+@@ -52,6 +54,8 @@ export class CodexSubagentAssignmentRecovery {
+     this.abort.abort()
+     this.abort = new AbortController()
+     this.reads.clear()
++    this.inline.clear()
++    this.attempts.clear()
+   }
+ 
+   private recover(childThreadId: string): void {
+@@ -59,14 +63,21 @@ export class CodexSubagentAssignmentRecovery {
+     if (!parentThreadId || !this.deps.isCurrent()) {
+       return
+     }
+-    if (this.reads.has(childThreadId) || this.reads.size >= MAX_RECOVERED_CHILDREN) {
++    const attempts = this.attempts.get(childThreadId) ?? 0
++    if (
++      this.inline.has(childThreadId) ||
++      this.reads.has(childThreadId) ||
++      attempts >= 2 ||
++      (!attempts && this.attempts.size >= MAX_RECOVERED_CHILDREN)
++    ) {
+       return
+     }
++    this.attempts.set(childThreadId, attempts + 1)
+     this.reads.add(childThreadId)
+     const signal = this.abort.signal
+     this.queue = this.queue.then(async () => {
+       try {
+-        if (signal.aborted || !this.deps.isCurrent()) {
++        if (signal.aborted || this.inline.has(childThreadId) || !this.deps.isCurrent()) {
+           return
+         }
+         const assignment = await readCodexSubagentAssignment({
+@@ -75,10 +86,22 @@ export class CodexSubagentAssignmentRecovery {
+           parentThreadId,
+           signal
+         })
+-        if (!signal.aborted && this.deps.isCurrent() && assignment) {
++        if (
++          !signal.aborted &&
++          this.deps.isCurrent() &&
++          !this.inline.has(childThreadId) &&
++          assignment &&
+           this.deps.publish(assignment)
++        ) {
++          return
++        }
++        if (!signal.aborted) {
++          this.reads.delete(childThreadId)
+         }
+       } catch {
++        if (!signal.aborted) {
++          this.reads.delete(childThreadId)
++        }
+         // A missing or still-buffered rollout cannot interrupt a running helper.
+       }
+     })
 diff --git a/src/main/codex/structured/catalog/codex-structured-option-session.test-fixture.ts b/src/main/codex/structured/catalog/codex-structured-option-session.test-fixture.ts
 index 3eb8cd5ebbe..2e041202ba9 100644
 --- a/src/main/codex/structured/catalog/codex-structured-option-session.test-fixture.ts
@@ -9198,6 +9663,118 @@ index 944979887c1..cd0f739033b 100644
  })
  
  afterEach(async () => {
+diff --git a/src/main/ipc/workspace-cleanup/workspace-cleanup-activity.ts b/src/main/ipc/workspace-cleanup/workspace-cleanup-activity.ts
+index 6d73d23cc4d..aba388fc4c4 100644
+--- a/src/main/ipc/workspace-cleanup/workspace-cleanup-activity.ts
++++ b/src/main/ipc/workspace-cleanup/workspace-cleanup-activity.ts
+@@ -105,22 +105,26 @@ async function resolveWorkspaceCleanupActivityAt(
+ export async function readWorkspaceCleanupFilesystemActivity(
+   worktreePath: string,
+   statPath: StatPath = statLocalPath,
+-  readTextFile: ReadTextFile = readLocalTextFile
++  readTextFile: ReadTextFile = readLocalTextFile,
++  strict = false
+ ): Promise<number> {
+   const gitPath = path.join(worktreePath, '.git')
+-  const gitDirPath = await readLocalWorktreeGitDir(worktreePath, gitPath, readTextFile)
++  const gitDirPath = await readLocalWorktreeGitDir(worktreePath, gitPath, readTextFile, strict)
++  if (strict && !gitDirPath) {
++    throw new Error('Missing Git metadata')
++  }
+   // Exclude gitdir/log mtimes touched by maintenance and index rewritten by this scan's own git status.
+   const gitDirProbes = gitDirPath
+     ? [
+-        readMtime(path.join(gitDirPath, 'HEAD'), statPath),
+-        readMtime(path.join(gitDirPath, 'COMMIT_EDITMSG'), statPath),
+-        readMtime(path.join(gitDirPath, 'ORIG_HEAD'), statPath),
+-        readNewestReflogEntryAt(path.join(gitDirPath, 'logs', 'HEAD'), readTextFile)
++        readMtime(path.join(gitDirPath, 'HEAD'), statPath, strict),
++        readMtime(path.join(gitDirPath, 'COMMIT_EDITMSG'), statPath, strict, true),
++        readMtime(path.join(gitDirPath, 'ORIG_HEAD'), statPath, strict, true),
++        readNewestReflogEntryAt(path.join(gitDirPath, 'logs', 'HEAD'), readTextFile, strict)
+       ]
+     : []
+   const timestamps = await Promise.all([
+-    readMtime(worktreePath, statPath),
+-    readMtime(gitPath, statPath),
++    readMtime(worktreePath, statPath, strict),
++    readMtime(gitPath, statPath, strict),
+     ...gitDirProbes
+   ])
+   return Math.max(0, ...timestamps)
+@@ -129,7 +133,8 @@ export async function readWorkspaceCleanupFilesystemActivity(
+ // Reflog entry times survive metadata churn; empty expired logs fall back to other probes.
+ async function readNewestReflogEntryAt(
+   reflogPath: string,
+-  readTextFile: ReadTextFile
++  readTextFile: ReadTextFile,
++  strict = false
+ ): Promise<number> {
+   try {
+     // A tail cut can start mid-line; scanning backward for the last parseable
+@@ -141,7 +146,10 @@ async function readNewestReflogEntryAt(
+     }
+     // Oversized entries can place their timestamp before the tail window.
+     return parseNewestReflogEntryAt(await readTextFile(reflogPath))
+-  } catch {
++  } catch (error) {
++    if (strict && !isAbsent(error)) {
++      throw error
++    }
+     return 0
+   }
+ }
+@@ -161,7 +169,8 @@ function parseNewestReflogEntryAt(reflog: string): number {
+ export async function readLocalWorktreeGitDir(
+   worktreePath: string,
+   gitPath: string,
+-  readTextFile: ReadTextFile
++  readTextFile: ReadTextFile,
++  strict = false
+ ): Promise<string | null> {
+   try {
+     const contents = await readTextFile(gitPath)
+@@ -175,20 +184,37 @@ export async function readLocalWorktreeGitDir(
+     }
+     // Linked Git metadata is external; resolve pointers in the writing Git's namespace, including WSL guest paths.
+     return resolveGitMetadataPath(worktreePath, gitDir)
+-  } catch {
++  } catch (error) {
++    if (strict) {
++      if (error instanceof Error && 'code' in error && error.code === 'EISDIR') {
++        return gitPath
++      }
++      throw error
++    }
+     return null
+   }
+ }
+ 
+-async function readMtime(targetPath: string, statPath: StatPath): Promise<number> {
++async function readMtime(
++  targetPath: string,
++  statPath: StatPath,
++  strict = false,
++  optional = false
++): Promise<number> {
+   try {
+     const stats = await statPath(targetPath)
+     return Number.isFinite(stats.mtimeMs) ? stats.mtimeMs : 0
+-  } catch {
++  } catch (error) {
++    if (strict && !(optional && isAbsent(error))) {
++      throw error
++    }
+     return 0
+   }
+ }
+ 
++function isAbsent(error: unknown) {
++  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
++}
+ export async function resolveWorkspaceCleanupActivityWithTimeout(
+   route: WorkspaceCleanupGitRoute,
+   worktree: Worktree,
 diff --git a/src/main/ipc/workspace-cleanup/workspace-cleanup-scan.ts b/src/main/ipc/workspace-cleanup/workspace-cleanup-scan.ts
 index 00f1d23c395..eecdb698d64 100644
 --- a/src/main/ipc/workspace-cleanup/workspace-cleanup-scan.ts
@@ -9528,6 +10105,101 @@ index 20332baceaa..5d0db7fabfe 100644
        attachContext: () => this.attachContext(),
        trackProviderOperation: (operation) => this.tasks.trackAttach(operation)
      })
+diff --git a/src/main/native-chat/agent-session-wire/host/structured-agent-session-subagent-assignment.ts b/src/main/native-chat/agent-session-wire/host/structured-agent-session-subagent-assignment.ts
+index e523985c6ab..5dfb7ec7dd6 100644
+--- a/src/main/native-chat/agent-session-wire/host/structured-agent-session-subagent-assignment.ts
++++ b/src/main/native-chat/agent-session-wire/host/structured-agent-session-subagent-assignment.ts
+@@ -1,3 +1,4 @@
++import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
+ import type { AgentSessionSubagentAssignmentRead } from '../../../../shared/agent-session/subagents/agent-session-subagent-assignment'
+ import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+ import { agentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
+@@ -87,26 +88,28 @@ export async function readStructuredSubagentAssignment(
+     cache = new Map()
+     cachedAssignments.set(journal, cache)
+   }
++  signal.throwIfAborted()
+   const held = cache.get(key)
+   if (held) {
+-    return held
++    return waitForPromiseWithSignal(held, signal)
+   }
+   if (cache.size >= MAX_CACHED_ASSIGNMENTS) {
+     cache.delete(cache.keys().next().value!)
+   }
+   const recovered = (async () => {
++    const lookupSignal = AbortSignal.timeout(30_000)
+     const assignment = await readIndexedCodexSubagentAssignment({
+       childThreadId: agentId,
+       parentThreadId,
+       codexHome: home.path,
+       wslDistro: record.location.wslDistro,
+-      signal
++      signal: lookupSignal
+     })
+     if (!assignment) {
+       return null
+     }
+     return context.serialize(sessionId, async () => {
+-      signal.throwIfAborted()
++      lookupSignal.throwIfAborted()
+       const currentRoster = await journal.reads.item(rosterItemId)
+       const current = context.deps.store.getConversation(sessionId)
+       const currentHead =
+@@ -124,12 +127,27 @@ export async function readStructuredSubagentAssignment(
+       ) {
+         return null
+       }
+-      const identity = codexNonMessageIdentity(
++      let identity = codexNonMessageIdentity(
+         parentThreadId,
+         assignment.parentTurnId,
+         assignment.callId
+       )
+-      const existing = await journal.reads.itemBody(agentJournalItemKey(identity))
++      let existing = await journal.reads.itemBody(agentJournalItemKey(identity))
++      if (!existing) {
++        const imported = codexNonMessageIdentity(
++          parentThreadId,
++          assignment.parentTurnId,
++          assignment.callId,
++          true
++        )
++        existing = await journal.reads.itemBody(agentJournalItemKey(imported))
++        if (existing) {
++          identity = imported
++        }
++      }
++      if (existing && existing.kind !== 'tool-call') {
++        return null
++      }
+       if (existing?.kind === 'tool-call') {
+         if (
+           existing.name !== 'spawn_agent' ||
+@@ -173,11 +191,17 @@ export async function readStructuredSubagentAssignment(
+       return assignment.prompt
+     })
+   })()
+-  cache.set(key, recovered)
+-  try {
+-    return await recovered
+-  } catch (error) {
+-    cache.delete(key)
+-    throw error
++  const pending = cache
++  pending.set(key, recovered)
++  const evict = () => {
++    if (pending.get(key) === recovered) {
++      pending.delete(key)
++    }
+   }
++  void recovered.then((value) => {
++    if (value === null) {
++      evict()
++    }
++  }, evict)
++  return waitForPromiseWithSignal(recovered, signal)
+ }
 diff --git a/src/main/native-chat/agent-session-wire/observations/structured-agent-session-status-summary.ts b/src/main/native-chat/agent-session-wire/observations/structured-agent-session-status-summary.ts
 index 5d90eeecd7a..c46d75ee697 100644
 --- a/src/main/native-chat/agent-session-wire/observations/structured-agent-session-status-summary.ts
@@ -14826,10 +15498,10 @@ index 42445bdafa4..6dbc6f390f3 100644
    const repo = owner.kind === 'resolved' ? owner.repo : undefined
    if (!repo) {
 diff --git a/src/main/runtime/workspaces/removal/runtime-registered-local-worktree-removal.ts b/src/main/runtime/workspaces/removal/runtime-registered-local-worktree-removal.ts
-index 55eec2e7bf7..e5b8f43a481 100644
+index 55eec2e7bf7..adb49cfd4aa 100644
 --- a/src/main/runtime/workspaces/removal/runtime-registered-local-worktree-removal.ts
 +++ b/src/main/runtime/workspaces/removal/runtime-registered-local-worktree-removal.ts
-@@ -224,7 +224,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
+@@ -224,13 +224,15 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
      let accepted = false
      try {
        await args.verifyCleanupDiscard?.(refreshed)
@@ -14838,6 +15510,27 @@ index 55eec2e7bf7..e5b8f43a481 100644
        if (args.beforeCheckoutDelete) {
          await guard.verify()
        }
+       await args.beforeCheckoutDelete?.(refreshed)
+       await args.verifyCleanupDiscard?.(refreshed)
+-      await removeLinkedPaths()
++      if (!args.verifyCleanupDiscard) {
++        await removeLinkedPaths()
++      }
+       accepted = true
+     } finally {
+       if (!accepted) {
+@@ -245,7 +247,10 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
+         stopSignal,
+         async () => {
+           await guard.verify()
+-          await args.verifyCleanupDiscard?.(refreshed)
++          if (args.verifyCleanupDiscard) {
++            await args.verifyCleanupDiscard(refreshed)
++            await removeLinkedPaths()
++          }
+         },
+         guard.markerOptions
+       )
 diff --git a/src/main/runtime/workspaces/removal/runtime-worktree-removal-target.ts b/src/main/runtime/workspaces/removal/runtime-worktree-removal-target.ts
 index 95b82525b03..71e291dce48 100644
 --- a/src/main/runtime/workspaces/removal/runtime-worktree-removal-target.ts
@@ -16716,7 +17409,7 @@ index 2caf13853e3..0b0eb995e23 100644
          includeHiddenExternalWorktrees: false
        }
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-checked-deletion.ts b/src/main/workspaces/cleanup/workspace-cleanup-checked-deletion.ts
-index fc63eef4ccb..1f43df53094 100644
+index fc63eef4ccb..15c804bbe7e 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-checked-deletion.ts
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-checked-deletion.ts
 @@ -183,7 +183,11 @@ export async function deleteCheckedWorkspace(args: {
@@ -16727,7 +17420,7 @@ index fc63eef4ccb..1f43df53094 100644
 +      const evidence = await readWorkspaceCleanupRemovalEvidence(
 +        runtime,
 +        worktreeId,
-+        workspace.policy.rules.includeHiddenExternalWorktrees === true
++        workspace.includeSidebarHidden === true
 +      )
        assertCleanupRunning(signal)
        if (!evidence) {
@@ -16824,7 +17517,7 @@ index fc92d73de62..476b827da2a 100644
      await rm(root, { recursive: true, force: true })
    }
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-discard-guard.ts b/src/main/workspaces/cleanup/workspace-cleanup-discard-guard.ts
-index 2f169e30047..c0d232894cb 100644
+index 2f169e30047..d9d2ed44042 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-discard-guard.ts
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-discard-guard.ts
 @@ -11,6 +11,7 @@ import { errorMessage } from '../../../shared/errors/error-message'
@@ -16835,7 +17528,15 @@ index 2f169e30047..c0d232894cb 100644
  
  type DiscardHead = { ref: string | null; head: string }
  
-@@ -103,10 +104,18 @@ export function createWorkspaceCleanupDiscardGuard(args: {
+@@ -66,6 +67,7 @@ export function createWorkspaceCleanupDiscardGuard(args: {
+   workspace: WorkspaceCleanupWorkspace
+   readCurrent: () => Promise<WorkspaceCleanupWorkspace[]>
+   decide: (workspaces: WorkspaceCleanupWorkspace[]) => Promise<WorkspaceCleanupEvaluation[]>
++  heldNow?: () => boolean
+   now?: () => number
+   signal?: AbortSignal
+ }): (checkout: GitWorktreeInfo) => Promise<void> {
+@@ -103,14 +105,25 @@ export function createWorkspaceCleanupDiscardGuard(args: {
        ) {
          throw new Error('Workspace is no longer eligible for automatic discard; files were kept.')
        }
@@ -16856,6 +17557,13 @@ index 2f169e30047..c0d232894cb 100644
          args.signal,
          currentWorkspace.policy.rules.keepWhen
        )
+       args.signal?.throwIfAborted()
++      if (activity === null || args.heldNow?.()) {
++        throw new Error('Discard evidence changed or is incomplete; files were kept.')
++      }
+       const finalDecision = evaluateWorkspaceCleanup(
+         {
+           ...currentWorkspace.input,
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-host-verdict.ts b/src/main/workspaces/cleanup/workspace-cleanup-host-verdict.ts
 new file mode 100644
 index 00000000000..2fd85d1fc38
@@ -16927,15 +17635,13 @@ index 00000000000..2fd85d1fc38
 +  return evaluation
 +}
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.test.ts b/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.test.ts
-index 58675db5361..3b7ef91a763 100644
+index 58675db5361..6dfa8807fc4 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.test.ts
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.test.ts
-@@ -32,7 +32,8 @@ it('finds a recent edit inside an old checkout and refuses to age an untracked n
-     { cwd: root }
+@@ -33,6 +33,7 @@ it('finds a recent edit inside an old checkout and refuses to age an untracked n
    )
    const old = new Date('2026-01-01T00:00:00Z')
--  const fresh = new Date(Date.now() + 86_400_000)
-+  const fresh = new Date(Date.parse('2026-12-07T12:00:00Z') + 86_400_000)
+   const fresh = new Date(Date.now() + 86_400_000)
 +
    await writeFile(join(root, 'tracked.txt'), 'fresh local edit')
    await utimes(join(root, 'tracked.txt'), fresh, fresh)
@@ -16948,15 +17654,19 @@ index 58675db5361..3b7ef91a763 100644
    expect(
      await readWorkspaceCleanupLocalFileActivity(root, {
        count: 1,
-@@ -103,7 +105,7 @@ it('keeps recent committed edits after they disappear from status in an old link
-   ]
-   await git(root, commit)
-   await git(root, ['worktree', 'add', '-b', 'abandoned', checkout])
--  const fresh = new Date(Date.now() + 60 * 86_400_000)
-+  const fresh = new Date(Date.parse('2026-12-07T12:00:00Z') + 60 * 86_400_000)
-   await writeFile(join(checkout, 'tracked.txt'), 'recent committed edit')
-   await git(checkout, ['add', 'tracked.txt'])
-   await git(checkout, commit, {
+diff --git a/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.ts b/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.ts
+index 4a721fe5f47..81d79b95521 100644
+--- a/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.ts
++++ b/src/main/workspaces/cleanup/workspace-cleanup-local-file-activity.ts
+@@ -39,7 +39,7 @@ export async function readWorkspaceCleanupLocalFileActivity(
+           return null
+         }
+         // Commits leave status, but this checkout's HEAD/reflog still records their activity.
+-        let newest = await readWorkspaceCleanupFilesystemActivity(root)
++        let newest = await readWorkspaceCleanupFilesystemActivity(root, undefined, undefined, true)
+         let visited = 0
+         const check = (): void => {
+           signal.throwIfAborted()
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-preview-flight.ts b/src/main/workspaces/cleanup/workspace-cleanup-preview-flight.ts
 new file mode 100644
 index 00000000000..d18b7f6b6c7
@@ -17039,10 +17749,13 @@ index 00000000000..acde098fe81
 +  }
 +}
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts b/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts
-index b6f08a651a4..fdb565c263e 100644
+index b6f08a651a4..4fe90d6123c 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts
-@@ -1,8 +1,7 @@
+@@ -1,8 +1,10 @@
++import { dirtyEditorWorktreeIds } from './workspace-cleanup-host-evidence'
++import { worktreeIdentityKey } from '../../../shared/worktree/id'
++import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
  import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
  import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 -import { getEffectiveHooksAsync } from '../../workspace-hooks/hooks'
@@ -17052,7 +17765,7 @@ index b6f08a651a4..fdb565c263e 100644
    keepFolderWorkspaceSiblings,
    type WorkspaceCleanupEvaluation,
    type WorkspaceCleanupFolderVerdict
-@@ -22,11 +21,7 @@ import {
+@@ -22,11 +24,7 @@ import {
    readPairedFolderChildren,
    type PairedFolderChildren
  } from './workspace-cleanup-paired-folder-children'
@@ -17065,7 +17778,7 @@ index b6f08a651a4..fdb565c263e 100644
  import { keptRunOutcome } from './workspace-cleanup-run-summary'
  import { createWorkspaceCleanupDiscardGuard } from './workspace-cleanup-discard-guard'
  import {
-@@ -38,58 +33,6 @@ import {
+@@ -38,58 +36,6 @@ import {
    type BotAutomationIndex
  } from './workspace-cleanup-bot-holds'
  
@@ -17124,6 +17837,17 @@ index b6f08a651a4..fdb565c263e 100644
  /** Every workspace's verdict, in order; a folder workspace's worktrees go together or not at all. */
  export async function decideWorkspaceCleanups(
    runtime: OrcaRuntimeService,
+@@ -301,6 +247,10 @@ export async function removeWorkspacesForCleanup<TRef>(args: {
+         now: args.now,
+         signal,
+         verifyDiscard: createWorkspaceCleanupDiscardGuard({
++          heldNow: () =>
++            store.getWorktreeMetaForHost(ref.worktreeId, LOCAL_EXECUTION_HOST_ID)?.isPinned ===
++              true ||
++            dirtyEditorWorktreeIds(store, runtime).has(worktreeIdentityKey(ref.worktreeId)),
+           workspace: entry.workspace,
+           now: args.now,
+           signal,
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-reviewed-pins.ts b/src/main/workspaces/cleanup/workspace-cleanup-reviewed-pins.ts
 new file mode 100644
 index 00000000000..c6b33d267f2
@@ -17257,7 +17981,7 @@ index 00000000000..8c673302c2e
 +    )
 +}
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-run-evidence.ts b/src/main/workspaces/cleanup/workspace-cleanup-run-evidence.ts
-index 479928f0502..1c90cf97087 100644
+index 479928f0502..783260ee224 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-run-evidence.ts
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-run-evidence.ts
 @@ -1,3 +1,4 @@
@@ -17285,7 +18009,15 @@ index 479928f0502..1c90cf97087 100644
  import {
    hasEnabledGeneralWorkspaceCleanupRule,
    type ResolvedWorkspaceCleanupPolicy,
-@@ -81,42 +75,6 @@ export type WorkspaceCleanupWorkspace = {
+@@ -67,6 +61,7 @@ const WORKTREE_PS_LIMIT = 100_000
+ export type WorkspaceCleanupWorkspace = {
+   ref: WorkspaceCleanupWorkspaceRef
+   repo: Repo
++  includeSidebarHidden?: boolean
+   policy: ResolvedWorkspaceCleanupPolicy
+   input: WorkspaceCleanupEvaluationInput
+   paneAgentStates: WorkspaceCleanupPaneAgentStates
+@@ -81,42 +76,6 @@ export type WorkspaceCleanupWorkspace = {
    readPairedFolderChildren: () => Promise<PairedFolderChildren>
  }
  
@@ -17328,19 +18060,28 @@ index 479928f0502..1c90cf97087 100644
  /** Every workspace this process owns, with the evidence the evaluator reads; one id narrows it for a
   * re-check, to that workspace and its folder siblings as listed now when `withFolderSiblings` is set. */
  export async function collectWorkspaceCleanupWorkspaces(args: {
+@@ -314,6 +273,7 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
+           path: summary.path
+         },
+         repo,
++        includeSidebarHidden: globalRules.includeHiddenExternalWorktrees === true,
+         policy: policies.get(summary.repoId)!,
+         input,
+         paneAgentStates: workspaceCleanupPaneAgentStates(summary),
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-run-gate.ts b/src/main/workspaces/cleanup/workspace-cleanup-run-gate.ts
-index 5a124bc13a9..2c04cf36b3b 100644
+index 5a124bc13a9..2d8ae96631b 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-run-gate.ts
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-run-gate.ts
-@@ -81,7 +81,7 @@ export class WorkspaceCleanupRunGate {
+@@ -81,6 +81,9 @@ export class WorkspaceCleanupRunGate {
    current: Promise<WorkspaceCleanupRun> | null = null
    pending: Promise<WorkspaceCleanupApplyResult> | null = null
    reportedRunning = false
--  private currentTrigger: WorkspaceCleanupRunTrigger | null = null
-+  currentTrigger: WorkspaceCleanupRunTrigger | null = null
++  get activeTrigger() {
++    return this.currentTrigger
++  }
+   private currentTrigger: WorkspaceCleanupRunTrigger | null = null
  
    constructor(
-     private readonly store: RuntimeStore,
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-run-schedule.ts b/src/main/workspaces/cleanup/workspace-cleanup-run-schedule.ts
 index bf854efc4df..23e35051057 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-run-schedule.ts
@@ -17417,7 +18158,7 @@ index 00000000000..baecd8a268e
 +  historyDirectory: string
 +}
 diff --git a/src/main/workspaces/cleanup/workspace-cleanup-runner.ts b/src/main/workspaces/cleanup/workspace-cleanup-runner.ts
-index 9523573b2e1..4b0e55e5253 100644
+index 9523573b2e1..cb73395dcbd 100644
 --- a/src/main/workspaces/cleanup/workspace-cleanup-runner.ts
 +++ b/src/main/workspaces/cleanup/workspace-cleanup-runner.ts
 @@ -1,95 +1,67 @@
@@ -17560,10 +18301,26 @@ index 9523573b2e1..4b0e55e5253 100644
            this.noteRulesChanged()
          }
        },
-@@ -126,46 +98,64 @@ export class WorkspaceCleanupRunner {
-     return this.runGate.current !== null
+@@ -123,49 +95,68 @@ export class WorkspaceCleanupRunner {
    }
  
+   isRunning(): boolean {
+-    return this.runGate.current !== null
++    return this.manual !== null || this.runGate.current !== null
+   }
+ 
+-  async runNow(
+-    trigger: Extract<WorkspaceCleanupRunTrigger, 'run-now' | 'cli'>
+-  ): Promise<WorkspaceCleanupRun> {
+-    while (this.current && this.currentTrigger && reusesEvidence(this.currentTrigger)) {
+-      await this.current.catch(() => undefined)
+-    }
+-    if (this.current) {
+-      return this.current
+-    }
+-    const id = randomUUID()
+-    this.currentRunId = id
+-    return this.track(this.execute(trigger, id), trigger)
 +  applyRules(input: gate.WorkspaceCleanupRuleApplyInput): Promise<WorkspaceCleanupApplyResult> {
 +    return this.runGate.apply(input, (selection) => {
 +      const id = randomUUID()
@@ -17572,58 +18329,59 @@ index 9523573b2e1..4b0e55e5253 100644
 +    })
 +  }
 +
-   async runNow(
--    trigger: Extract<WorkspaceCleanupRunTrigger, 'run-now' | 'cli'>
--  ): Promise<WorkspaceCleanupRun> {
--    while (this.current && this.currentTrigger && reusesEvidence(this.currentTrigger)) {
--      await this.current.catch(() => undefined)
-+    trigger: Extract<cleanup.WorkspaceCleanupRunTrigger, 'run-now' | 'cli'>
-+  ): Promise<cleanup.WorkspaceCleanupRun> {
-+    while (
-+      this.runGate.pending ||
-+      (this.runGate.current &&
-+        this.runGate.currentTrigger &&
-+        reusesEvidence(this.runGate.currentTrigger))
-+    ) {
-+      await (this.runGate.pending ?? this.runGate.current)?.catch(() => undefined)
-     }
--    if (this.current) {
--      return this.current
-+    if (this.runGate.current) {
-+      return this.runGate.current
-     }
-     const id = randomUUID()
-     this.currentRunId = id
--    return this.track(this.execute(trigger, id), trigger)
-+    return this.runGate.track(this.execute(trigger, id), trigger)
++  private manual: { id: string; result: Promise<cleanup.WorkspaceCleanupRun> } | null = null
++
++  runNow(trigger: Extract<cleanup.WorkspaceCleanupRunTrigger, 'run-now' | 'cli'>) {
++    return this.requestManual(trigger).result
    }
  
 -  async startNow(trigger: Extract<WorkspaceCleanupRunTrigger, 'run-now' | 'cli'>): Promise<{
-+  async startNow(trigger: Extract<cleanup.WorkspaceCleanupRunTrigger, 'run-now' | 'cli'>): Promise<{
-     id: string
-     running: true
-   }> {
+-    id: string
+-    running: true
+-  }> {
 -    while (this.current && this.currentTrigger && reusesEvidence(this.currentTrigger)) {
 -      await this.current.catch(() => undefined)
-+    while (
-+      this.runGate.pending ||
-+      (this.runGate.current &&
-+        this.runGate.currentTrigger &&
-+        reusesEvidence(this.runGate.currentTrigger))
-+    ) {
-+      await (this.runGate.pending ?? this.runGate.current)?.catch(() => undefined)
++  async startNow(trigger: Extract<cleanup.WorkspaceCleanupRunTrigger, 'run-now' | 'cli'>) {
++    const { id, result } = this.requestManual(trigger)
++    void result.catch((error) => console.error('[workspace-cleanup] Background run failed', error))
++    return { id, running: true as const }
++  }
++
++  private requestManual(trigger: Extract<cleanup.WorkspaceCleanupRunTrigger, 'run-now' | 'cli'>) {
++    if (this.manual) {
++      return this.manual
      }
 -    if (this.current && this.currentRunId) {
-+    if (this.runGate.current && this.currentRunId) {
-       return { id: this.currentRunId, running: true }
+-      return { id: this.currentRunId, running: true }
++    const gate = this.runGate
++    if (
++      !gate.pending &&
++      gate.current &&
++      this.currentRunId &&
++      gate.activeTrigger &&
++      !reusesEvidence(gate.activeTrigger)
++    ) {
++      return { id: this.currentRunId, result: gate.current }
      }
      const id = randomUUID()
-     this.currentRunId = id
+-    this.currentRunId = id
 -    void this.track(this.execute(trigger, id), trigger).catch((error) => {
-+    void this.runGate.track(this.execute(trigger, id), trigger).catch((error) => {
-       console.error('[workspace-cleanup] Background run failed', error)
+-      console.error('[workspace-cleanup] Background run failed', error)
++    const result = (async () => {
++      while (gate.pending || gate.current) {
++        await (gate.pending ?? gate.current)?.catch(() => undefined)
++      }
++      this.abort.signal.throwIfAborted()
++      this.currentRunId = id
++      return gate.track(this.execute(trigger, id), trigger)
++    })().finally(() => {
++      if (this.manual?.id === id) {
++        this.manual = null
++      }
      })
-     return { id, running: true }
+-    return { id, running: true }
++    this.manual = { id, result }
++    return this.manual
    }
  
 -  scheduleStatus(): WorkspaceCleanupScheduleStatus {
@@ -17641,7 +18399,7 @@ index 9523573b2e1..4b0e55e5253 100644
      this.scheduleClock.changed()
      return this.scheduleStatus()
    }
-@@ -173,45 +163,16 @@ export class WorkspaceCleanupRunner {
+@@ -173,45 +164,16 @@ export class WorkspaceCleanupRunner {
    preview(
      rules?: unknown,
      repoOverride?: { repoId: string; policy: unknown }
@@ -17695,7 +18453,16 @@ index 9523573b2e1..4b0e55e5253 100644
      const runs = await readWorkspaceCleanupRunHistory(this.deps.historyDirectory)
      const running = this.isRunning()
      if (running) {
-@@ -230,10 +191,10 @@ export class WorkspaceCleanupRunner {
+@@ -220,7 +182,7 @@ export class WorkspaceCleanupRunner {
+     return {
+       runs,
+       running,
+-      ...(this.currentRunId ? { currentRunId: this.currentRunId } : {}),
++      currentRunId: this.manual?.id ?? this.currentRunId ?? undefined,
+       automaticSchedule: this.scheduleStatus(),
+       nextRunAt: this.scheduleClock.status().nextRunAt
+     }
+@@ -230,10 +192,10 @@ export class WorkspaceCleanupRunner {
      return this.deps.store.getSettings().workspaceCleanupPolicy ?? getDefaultWorkspaceCleanupRules()
    }
  
@@ -17709,7 +18476,7 @@ index 9523573b2e1..4b0e55e5253 100644
        return
      }
      if (
-@@ -246,7 +207,9 @@ export class WorkspaceCleanupRunner {
+@@ -246,7 +208,9 @@ export class WorkspaceCleanupRunner {
      try {
        const id = randomUUID()
        this.currentRunId = id
@@ -17720,7 +18487,7 @@ index 9523573b2e1..4b0e55e5253 100644
      } catch (error) {
        console.error('[workspace-cleanup] Scheduled run failed', error)
      } finally {
-@@ -260,62 +223,20 @@ export class WorkspaceCleanupRunner {
+@@ -260,62 +224,20 @@ export class WorkspaceCleanupRunner {
  
    private noteRulesChanged(): void {
      const previous = this.enabledRules
@@ -17790,7 +18557,7 @@ index 9523573b2e1..4b0e55e5253 100644
      let error: string | undefined
      const passAutomationIndex = createPassBotAutomationIndex(this.deps.store, this.deps.runtime)
      try {
-@@ -323,21 +244,24 @@ export class WorkspaceCleanupRunner {
+@@ -323,21 +245,24 @@ export class WorkspaceCleanupRunner {
        // With no rule on every workspace is kept unwatched, so skip the Git reads behind that verdict.
        const decided =
          only || this.enabledRules.size > 0
@@ -17823,7 +18590,7 @@ index 9523573b2e1..4b0e55e5253 100644
          removeWorkspacesForCleanup({
            runtime: this.deps.runtime,
            store: this.deps.store,
-@@ -372,13 +296,20 @@ export class WorkspaceCleanupRunner {
+@@ -372,13 +297,20 @@ export class WorkspaceCleanupRunner {
        error: [error, sweep.error].filter(Boolean).join('\n') || undefined
      })
      if (!stopped || run.counts.removed > 0 || run.counts.archived > 0) {
@@ -20815,6 +21582,18 @@ index 00000000000..28f319ee08f
 +): RenderResult {
 +  return renderUnwrapped(ui, { ...options, wrapper: TooltipProvider })
 +}
+diff --git a/src/renderer/src/components/native-chat/messages/notices/native-chat-failure-notice-text.ts b/src/renderer/src/components/native-chat/messages/notices/native-chat-failure-notice-text.ts
+index e345b03fbea..40c6d49e44a 100644
+--- a/src/renderer/src/components/native-chat/messages/notices/native-chat-failure-notice-text.ts
++++ b/src/renderer/src/components/native-chat/messages/notices/native-chat-failure-notice-text.ts
+@@ -18,6 +18,7 @@ const REWORDABLE_FAILURE_KINDS: ReadonlySet<AgentSessionFailureFact['kind']> = n
+   'claudeBackgroundSessionOwned',
+   'pluginInputRequired',
+   'modelUnavailable',
++  'flaggedRequestNotSwitched',
+   'providerUnavailable',
+   'providerSafetyStopped',
+   'providerResponseFailed',
 diff --git a/src/renderer/src/components/native-chat/messages/rows/NativeChatMessageRow.tsx b/src/renderer/src/components/native-chat/messages/rows/NativeChatMessageRow.tsx
 index 844674c47d7..c3eb5bb8b7a 100644
 --- a/src/renderer/src/components/native-chat/messages/rows/NativeChatMessageRow.tsx
@@ -21657,14 +22436,17 @@ index 3f7ec40dfaf..1d37a926f2b 100644
          options={options}
          isWorking={isWorking}
 diff --git a/src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-labels-text.ts b/src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-labels-text.ts
-index d7db69652e5..45ed1a40fe5 100644
+index d7db69652e5..ecc02ddc92a 100644
 --- a/src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-labels-text.ts
 +++ b/src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-labels-text.ts
-@@ -1,10 +1,20 @@
+@@ -1,10 +1,23 @@
 -import { translate } from '@/i18n/i18n'
 -import type { SessionOptionSelectChoice } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 +import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
-+import type { SessionOptionDescriptor, SessionOptionSelectChoice } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
++import type {
++  SessionOptionDescriptor,
++  SessionOptionSelectChoice
++} from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 +import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
 +import { harnessSwitchOptionsLabel } from './native-chat-harness-switcher-options'
  import {
@@ -21685,7 +22467,7 @@ index d7db69652e5..45ed1a40fe5 100644
  } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
  
  // Literal English defaults: the localization gate only reads string literals at the call site.
-@@ -69,6 +79,90 @@ const PIECES: Record<NativeChatSessionOptionCopyId, (values?: { value0: string }
+@@ -69,6 +82,90 @@ const PIECES: Record<NativeChatSessionOptionCopyId, (values?: { value0: string }
  export const sayNativeChatSessionOptionTranslated: NativeChatSessionOptionSay = (id, values) =>
    PIECES[id](values)
  
@@ -22094,6 +22876,20 @@ index fbc58221af2..57ff974caff 100644
    useEffect(() => {
      if (!paneLaunchPrompt || !shouldPruneLaunchPrompt(paneLaunchPrompt, session.messages)) {
        return
+diff --git a/src/renderer/src/components/native-chat/subagents/NativeChatSubagentAssignmentProvider.tsx b/src/renderer/src/components/native-chat/subagents/NativeChatSubagentAssignmentProvider.tsx
+index dbfe4e75952..853d0cdce3e 100644
+--- a/src/renderer/src/components/native-chat/subagents/NativeChatSubagentAssignmentProvider.tsx
++++ b/src/renderer/src/components/native-chat/subagents/NativeChatSubagentAssignmentProvider.tsx
+@@ -30,7 +30,8 @@ export function NativeChatSubagentAssignmentProvider({
+   const source = useMemo(() => {
+     const items = journalItems ?? []
+     const recorded = items.some(
+-      ({ body }) =>
++      ({ body, shortened }) =>
++        !shortened &&
+         body.kind === 'tool-call' &&
+         body.name === 'spawn_agent' &&
+         codexCollabRowAgentIds(body.input).includes(agentId) &&
 diff --git a/src/renderer/src/components/native-chat/subagents/NativeChatSubagentEndingRow.tsx b/src/renderer/src/components/native-chat/subagents/NativeChatSubagentEndingRow.tsx
 index f570afae0a5..1ab050f78e3 100644
 --- a/src/renderer/src/components/native-chat/subagents/NativeChatSubagentEndingRow.tsx
@@ -22128,6 +22924,76 @@ index 5359afec059..30d14e8004f 100644
        label={stateLabel ? `${agent.label}, ${stateLabel}` : agent.label}
        action={
          open ? (
+diff --git a/src/renderer/src/components/native-chat/subagents/NativeChatSubagentSheet.fixture.tsx b/src/renderer/src/components/native-chat/subagents/NativeChatSubagentSheet.fixture.tsx
+index 39f3ad093ac..231d1fa5b77 100644
+--- a/src/renderer/src/components/native-chat/subagents/NativeChatSubagentSheet.fixture.tsx
++++ b/src/renderer/src/components/native-chat/subagents/NativeChatSubagentSheet.fixture.tsx
+@@ -1,3 +1,6 @@
++import { NativeChatRecoveredSubagentAssignment } from './NativeChatSubagentAssignmentProvider'
++import { NativeChatMessageList } from '../NativeChatMessageList'
++import { NativeChatInSubagentSheet } from './native-chat-subagent-sheet-context'
+ import { defineFixture } from '../../../component-fixtures/component-fixture'
+ import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+ import { Button } from '@/components/ui/button'
+@@ -144,6 +147,7 @@ function Pane({
+   waiting,
+   tallPrompt = false,
+   assignment = true,
++  recovered = false,
+   height = 620
+ }: {
+   paneKey: string
+@@ -152,6 +156,7 @@ function Pane({
+   /** The waiting approval carries a long plan, as a plan approval does. */
+   tallPrompt?: boolean
+   assignment?: boolean
++  recovered?: boolean
+   height?: number
+ }) {
+   return (
+@@ -173,13 +178,26 @@ function Pane({
+           ) : undefined
+         }
+       >
+-        <NativeChatSubagentTranscripts
+-          paneKey={paneKey}
+-          find={{ isOpen: false, query: '' }}
+-          session={session(state, assignment)}
+-          isWorking={state === 'working'}
+-          expandSignal={false}
+-        />
++        {recovered ? (
++          <NativeChatRecoveredSubagentAssignment value={{ agentId: 'a1', prompt: PROMPT }}>
++            <NativeChatInSubagentSheet value>
++              <NativeChatMessageList
++                session={session(state, false)}
++                subagentView={{ agentId: 'a1', open: (id) => openNativeChatSubagent(paneKey, id) }}
++                isWorking={false}
++                expandSignal={false}
++              />
++            </NativeChatInSubagentSheet>
++          </NativeChatRecoveredSubagentAssignment>
++        ) : (
++          <NativeChatSubagentTranscripts
++            paneKey={paneKey}
++            find={{ isOpen: false, query: '' }}
++            session={session(state, assignment)}
++            isWorking={state === 'working'}
++            expandSignal={false}
++          />
++        )}
+         {waiting === undefined ? null : (
+           <NativeChatSubagentSheetPromptSlot agentId={waiting ?? undefined}>
+             <NativeChatApprovalCard
+@@ -244,7 +262,7 @@ export const codexMissingAssignment = defineFixture({
+   store: { settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'en' } }
+ })
+ export const codexRecoveredAssignment = defineFixture({
+-  ...sheet('codexRecoveredAssignment', { width: 1000 }),
++  ...sheet('codexRecoveredAssignment', { width: 1000, assignment: false, recovered: true }),
+   store: { settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'en' } }
+ })
+ export const shortPane = sheet('short', { height: 380 })
 diff --git a/src/renderer/src/components/native-chat/subagents/NativeChatSubagentTranscripts.tsx b/src/renderer/src/components/native-chat/subagents/NativeChatSubagentTranscripts.tsx
 index 316cc667575..ff6301e0ccf 100644
 --- a/src/renderer/src/components/native-chat/subagents/NativeChatSubagentTranscripts.tsx
@@ -23131,6 +23997,35 @@ index 74f47f13673..23642de8621 100644
 +  await act(async () => deliver?.(enriched))
 +  expect(latest?.sessions).toEqual(enriched.sessions)
 +})
+diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-conversation-refresh.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-conversation-refresh.ts
+index a6ca8ab3135..36ad492c419 100644
+--- a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-conversation-refresh.ts
++++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-conversation-refresh.ts
+@@ -1,3 +1,4 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
+ import { useEffect } from 'react'
+ import type { ExecutionHostScope } from '../../../../../../shared/execution-host/execution-host'
+ import {
+@@ -6,7 +7,6 @@ import {
+ } from '../../../../../../shared/execution-host/execution-host'
+ import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+ import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
+-import { useAppStore } from '@/store'
+ 
+ /** Names and new journal identities change independently of provider files and tab visibility. */
+ export function useAiVaultConversationRefresh(
+@@ -14,9 +14,9 @@ export function useAiVaultConversationRefresh(
+   executionHostScope: ExecutionHostScope,
+   refresh: (args: { background: boolean }) => Promise<void>
+ ): void {
+-  const environmentsKey = useAppStore((state) =>
++  const environmentsKey = useAppStoreKey('runtimeEnvironments', (value) =>
+     enabled
+-      ? state.runtimeEnvironments
++      ? value
+           .map((environment) => environment.id)
+           .sort()
+           .join('\n')
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-forced-rescan-budget.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-forced-rescan-budget.ts
 index 9124f594940..1ba53075aa9 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-forced-rescan-budget.ts
@@ -24335,13 +25230,33 @@ index 6f61224c257..dae3e657512 100644
  import { setCodexAutoUseExpiringReset } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
  import type {
 diff --git a/src/renderer/src/components/settings/agents/AgentsPane.tsx b/src/renderer/src/components/settings/agents/AgentsPane.tsx
-index 0a7f30384f9..aece63c7dd5 100644
+index 0a7f30384f9..b4ca8f6628c 100644
 --- a/src/renderer/src/components/settings/agents/AgentsPane.tsx
 +++ b/src/renderer/src/components/settings/agents/AgentsPane.tsx
-@@ -105,6 +105,20 @@ export function AgentsPane({
-           updateSettings={updateSettings}
-           hostScope={hostScope}
-         />
+@@ -33,6 +33,7 @@ import { AgentCacheTimerSection } from './behavior/AgentCacheTimerSection'
+ import { AgentRuntimeSetting } from './runtime/AgentRuntimeSetting'
+ import { CodexTerminalServerIsolationSetting } from './runtime/CodexTerminalServerIsolationSetting'
+ import { CodexHistorySharingSetting } from './behavior/CodexHistorySharingSetting'
++import { getClaudeFlaggedRequestSearchEntry } from './behavior/claude-flagged-request-copy'
+ import { ClaudeFlaggedRequestSetting } from './behavior/ClaudeFlaggedRequestSetting'
+ import { DeleteAgentHistoryWithWorkspaceSetting } from './behavior/DeleteAgentHistoryWithWorkspaceSetting'
+ import {
+@@ -100,11 +101,27 @@ export function AgentsPane({
+         renderPermissions={renderAgentPermissions}
+       />
+       <SettingsGroup>
+-        <ClaudeFlaggedRequestSetting
+-          settings={settings}
+-          updateSettings={updateSettings}
+-          hostScope={hostScope}
+-        />
++        <SearchableSetting {...getClaudeFlaggedRequestSearchEntry()}>
++          <ClaudeFlaggedRequestSetting
++            settings={settings}
++            updateSettings={updateSettings}
++            hostScope={hostScope}
++          />
++        </SearchableSetting>
 +        <SearchableSetting
 +          className="@container"
 +          title={getAgentCliUpdateCheckTitle(t)}
@@ -24390,19 +25305,23 @@ index 7ac6431c2e5..cf93b324303 100644
      title: getCodexHistorySharingTitle(),
      description: getCodexHistorySharingDescription(),
 diff --git a/src/renderer/src/components/settings/agents/behavior/ClaudeFlaggedRequestSetting.fixture.tsx b/src/renderer/src/components/settings/agents/behavior/ClaudeFlaggedRequestSetting.fixture.tsx
-index 5464a0e3eac..25674c08729 100644
+index 5464a0e3eac..7a0a5c4b2e7 100644
 --- a/src/renderer/src/components/settings/agents/behavior/ClaudeFlaggedRequestSetting.fixture.tsx
 +++ b/src/renderer/src/components/settings/agents/behavior/ClaudeFlaggedRequestSetting.fixture.tsx
-@@ -1,3 +1,4 @@
+@@ -1,13 +1,14 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
 +import { appStoreActions } from '@/store/actions'
  import { defineFixture } from '../../../../component-fixtures/component-fixture'
  import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
- import { useAppStore } from '../../../../store'
-@@ -7,7 +8,7 @@ import { ClaudeFlaggedRequestSetting } from './ClaudeFlaggedRequestSetting'
+-import { useAppStore } from '../../../../store'
+ import { SettingsGroup } from '../../section-layout/SettingsGroup'
+ import { LOCAL_SETTINGS_HOST_SCOPE } from '../../host-scope/settings-host-scope'
+ import { ClaudeFlaggedRequestSetting } from './ClaudeFlaggedRequestSetting'
  
  function FlaggedRequestFixture(): React.JSX.Element | null {
-   const settings = useAppStore((state) => state.settings)
+-  const settings = useAppStore((state) => state.settings)
 -  const updateSettings = useAppStore((state) => state.updateSettings)
++  const settings = useAppStoreKey('settings')
 +  const updateSettings = appStoreActions.updateSettings
    if (!settings) {
      return null
@@ -24435,6 +25354,28 @@ index a3b638c27eb..b816dfce206 100644
 +    keywords: getClaudeFlaggedRequestSearchKeywords()
 +  }
 +}
+diff --git a/src/renderer/src/components/settings/appearance/SidebarViewSetting.tsx b/src/renderer/src/components/settings/appearance/SidebarViewSetting.tsx
+index 516dc6d2f38..8cdd362dee6 100644
+--- a/src/renderer/src/components/settings/appearance/SidebarViewSetting.tsx
++++ b/src/renderer/src/components/settings/appearance/SidebarViewSetting.tsx
+@@ -1,5 +1,5 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
+ import type React from 'react'
+-import { useAppStore } from '@/store/index'
+ import { useTranslate } from '@/i18n/use-translate'
+ import { useSidebarBodyTitles } from '@/components/sidebar/chrome/sidebar-view-titles'
+ import type { SidebarView } from '../../../../../shared/ui-chrome/sidebar-body'
+@@ -13,8 +13,8 @@ export function SidebarViewSetting({
+ }: {
+   forceVisible?: boolean
+ }): React.JSX.Element {
+-  const sidebarView = useAppStore((s) => s.sidebarView)
+-  const chooseSidebarView = useAppStore((s) => s.chooseSidebarView)
++  const sidebarView = useAppStoreKey('sidebarView')
++  const chooseSidebarView = useAppStoreKey('chooseSidebarView')
+   const t = useTranslate()
+   const titles = useSidebarBodyTitles()
+   const entry = getSidebarViewEntry(t)
 diff --git a/src/renderer/src/components/settings/general/general-hold-quit-search.ts b/src/renderer/src/components/settings/general/general-hold-quit-search.ts
 index 853079e5a22..62c0c84336b 100644
 --- a/src/renderer/src/components/settings/general/general-hold-quit-search.ts
@@ -24502,6 +25443,29 @@ index 7d35e24a4f6..2dcd0ed3086 100644
  const getGeneralNavigationEntryCatalog = createLocalizedCatalog(() => [
    {
      title: translate('auto.components.settings.general.search.b180c1041b', 'Tab order'),
+diff --git a/src/renderer/src/components/settings/host-scope/use-settings-host-contact.ts b/src/renderer/src/components/settings/host-scope/use-settings-host-contact.ts
+index 9d08b021a10..1ea1909e906 100644
+--- a/src/renderer/src/components/settings/host-scope/use-settings-host-contact.ts
++++ b/src/renderer/src/components/settings/host-scope/use-settings-host-contact.ts
+@@ -1,6 +1,6 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
+ import type { SettingsHostScope } from './settings-host-scope'
+ import { runtimeHostContactForEntry } from '../../../../../shared/remote-runtime/host-status/runtime-host-contact'
+-import { useAppStore } from '@/store/index'
+ import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+ import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
+ 
+@@ -9,8 +9,8 @@ export function useSettingsHostContact(scope: SettingsHostScope): {
+   scope: SettingsHostScope
+ } {
+   const environmentId = scope.target.kind === 'environment' ? scope.target.environmentId : null
+-  const pairing = useAppStore((state) => {
+-    const host = state.runtimeEnvironments.find((item) => item.id === environmentId)
++  const pairing = useAppStoreKey('runtimeEnvironments', (value) => {
++    const host = value.find((item) => item.id === environmentId)
+     return host?.pairingRevision ?? host?.createdAt ?? 0
+   })
+   const contact = useRuntimeHostStatusSelector(
 diff --git a/src/renderer/src/components/settings/orchestration/OrchestrationPane.tsx b/src/renderer/src/components/settings/orchestration/OrchestrationPane.tsx
 index db5aee6abdc..a136a6f7298 100644
 --- a/src/renderer/src/components/settings/orchestration/OrchestrationPane.tsx
@@ -25263,6 +26227,20 @@ index 4667b6f7eac..a4f8accd728 100644
 +    unavailable
    }
  }
+diff --git a/src/renderer/src/components/settings/workspace-cleanup/WorkspaceCleanupSettingsPane.fixture.tsx b/src/renderer/src/components/settings/workspace-cleanup/WorkspaceCleanupSettingsPane.fixture.tsx
+index e3867fe03f5..87f81e4f130 100644
+--- a/src/renderer/src/components/settings/workspace-cleanup/WorkspaceCleanupSettingsPane.fixture.tsx
++++ b/src/renderer/src/components/settings/workspace-cleanup/WorkspaceCleanupSettingsPane.fixture.tsx
+@@ -86,6 +86,9 @@ function setup(): void {
+     runtime: {
+       ...window.api.runtime,
+       call: async ({ method }: { method: string }) => {
++        if (method === 'settings.get') {
++          return { id: 'fixture', ok: true, result: { settings: useAppStore.getState().settings } }
++        }
+         if (method === 'workspaceCleanup.preview') {
+           const count = Number(document.documentElement.dataset.cleanupPreviewCalls ?? 0) + 1
+           document.documentElement.dataset.cleanupPreviewCalls = String(count)
 diff --git a/src/renderer/src/components/settings/workspace-cleanup/WorkspaceCleanupSettingsPane.tsx b/src/renderer/src/components/settings/workspace-cleanup/WorkspaceCleanupSettingsPane.tsx
 index 2c6898630b0..857999f2999 100644
 --- a/src/renderer/src/components/settings/workspace-cleanup/WorkspaceCleanupSettingsPane.tsx
@@ -25350,7 +26328,7 @@ index 1b5289a5587..e84b60ad37f 100644
            />
          </div>
 diff --git a/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-activity.ts b/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-activity.ts
-index 64be3258a3e..af6cd6ba516 100644
+index 64be3258a3e..43192863e0c 100644
 --- a/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-activity.ts
 +++ b/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-activity.ts
 @@ -56,7 +56,6 @@ export function useWorkspaceCleanupHostActivity(
@@ -25361,7 +26339,37 @@ index 64be3258a3e..af6cd6ba516 100644
  ): {
    hostReport: WorkspaceCleanupHostReport
    /** What the host's current rules match now; null until read or while no rule is on. */
-@@ -221,13 +220,11 @@ export function useWorkspaceCleanupHostActivity(
+@@ -84,6 +83,7 @@ export function useWorkspaceCleanupHostActivity(
+     revision: number
+     preview: WorkspaceCleanupPreview
+   } | null>(null)
++  const [accepted, setAccepted] = useState<{ ownerKey: string; id: string } | null>(null)
+   const [cleaningUp, setCleaningUp] = useState(false)
+   const [revision, setRevision] = useState(0)
+   const [reportRevision, setReportRevision] = useState(0)
+@@ -110,6 +110,12 @@ export function useWorkspaceCleanupHostActivity(
+     }).then(
+       (report) => {
+         if (current) {
++          setAccepted((prev) =>
++            prev?.ownerKey === ownerKey &&
++            (!report.running || report.runs.some((run) => run.id === prev.id))
++              ? null
++              : prev
++          )
+           setReportState({ ownerKey, hostReport: { state: 'ready', report, readAt: Date.now() } })
+         }
+       },
+@@ -171,6 +177,8 @@ export function useWorkspaceCleanupHostActivity(
+           { trigger: 'run-now' },
+           { timeoutMs: REPORT_TIMEOUT_MS }
+         )
++        setAccepted({ ownerKey, id: started.id })
++        setReportRevision((value) => value + 1)
+         setReportState((previous) => {
+           if (previous?.ownerKey !== ownerKey || previous.hostReport.state !== 'ready') {
+             return previous
+@@ -221,13 +229,11 @@ export function useWorkspaceCleanupHostActivity(
              supportsBotWorkspaces,
              supportsHiddenExternalWorktrees,
              supportsDiscardLocalChanges
@@ -25376,21 +26384,36 @@ index 64be3258a3e..af6cd6ba516 100644
    )
  
    return {
+@@ -236,7 +242,7 @@ export function useWorkspaceCleanupHostActivity(
+       anyRuleOn && previewState?.ownerKey === ownerKey && previewState.rulesKey === rulesKey
+         ? previewState.preview
+         : null,
+-    cleaningUp,
++    cleaningUp: cleaningUp || accepted?.ownerKey === ownerKey,
+     cleanUpNow,
+     refreshReport: () => setReportRevision((value) => value + 1),
+     previewRules,
 diff --git a/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-rules.test.ts b/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-rules.test.ts
-index fa6e44fcdf6..942ddaa5717 100644
+index fa6e44fcdf6..41feac3b538 100644
 --- a/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-rules.test.ts
 +++ b/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-rules.test.ts
-@@ -16,7 +16,8 @@ describe('readWorkspaceCleanupHostRules', () => {
+@@ -15,8 +15,13 @@ describe('readWorkspaceCleanupHostRules', () => {
+     const read = readWorkspaceCleanupHostRules({ workspaceCleanupPolicy: legacyHostPolicy })
      expect(read).toEqual({
        state: 'ready',
-       rules: legacyHostPolicy,
+-      rules: legacyHostPolicy,
 -      supportsBotWorkspaces: true
++      rules: {
++        ...legacyHostPolicy,
++        inactive: { ...legacyHostPolicy.inactive, discardLocalChanges: false }
++      },
++      supportsDiscardLocalChanges: false,
 +      supportsBotWorkspaces: true,
 +      supportsHiddenExternalWorktrees: true
      })
      if (read.state !== 'ready') {
        throw new Error('Expected ready host rules')
-@@ -25,7 +26,11 @@ describe('readWorkspaceCleanupHostRules', () => {
+@@ -25,7 +30,11 @@ describe('readWorkspaceCleanupHostRules', () => {
      // Disabling an unrelated rule must not rewrite the remote host's inactive.action to 'delete'.
      const afterDisablingBot = setWorkspaceCleanupRuleEnabled(read.rules, 'botWorkspaces', false)
      expect(
@@ -25403,6 +26426,16 @@ index fa6e44fcdf6..942ddaa5717 100644
      ).toEqual({ enabled: true, afterDays: 14, action: 'archive' })
  
      // Explicitly re-enabling the inactive rule still switches action to 'delete' (which runs preview).
+@@ -33,7 +42,8 @@ describe('readWorkspaceCleanupHostRules', () => {
+     expect(afterReenablingInactive.inactive).toEqual({
+       enabled: true,
+       afterDays: 14,
+-      action: 'delete'
++      action: 'delete',
++      discardLocalChanges: false
+     })
+   })
+ })
 diff --git a/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-rules.ts b/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-rules.ts
 index e68a2dde795..35d9115b3e6 100644
 --- a/src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-rules.ts
@@ -25677,6 +26710,39 @@ index b6f968d7bf3..72b9fe5f773 100644
      case 'recently-active':
        return t('components.settings.workspaceCleanup.keep.recentlyActive', 'Used in the last hour')
      case 'active-workspace':
+diff --git a/src/renderer/src/components/settings/workspace-cleanup/workspace-cleanup-schedule-section.tsx b/src/renderer/src/components/settings/workspace-cleanup/workspace-cleanup-schedule-section.tsx
+index 38fe8621014..eaffc07b921 100644
+--- a/src/renderer/src/components/settings/workspace-cleanup/workspace-cleanup-schedule-section.tsx
++++ b/src/renderer/src/components/settings/workspace-cleanup/workspace-cleanup-schedule-section.tsx
+@@ -174,7 +174,7 @@ export function WorkspaceCleanupScheduleSection({
+               label={t('components.settings.workspaceCleanup.schedule.time', 'Local time')}
+               control={
+                 <Input
+-                  key={status.schedule.dailyTime}
++                  key={JSON.stringify([ownerKey, status.schedule.dailyTime, failure])}
+                   type="time"
+                   className="w-32"
+                   defaultValue={status.schedule.dailyTime}
+diff --git a/src/renderer/src/components/sidebar/ConversationProjectMenu.tsx b/src/renderer/src/components/sidebar/ConversationProjectMenu.tsx
+index f0618a6a4e9..2ab1080165e 100644
+--- a/src/renderer/src/components/sidebar/ConversationProjectMenu.tsx
++++ b/src/renderer/src/components/sidebar/ConversationProjectMenu.tsx
+@@ -1,3 +1,4 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
+ import { useMemo, type ReactNode } from 'react'
+ import { EyeOff, MoreHorizontal } from 'lucide-react'
+ import { useAppStore } from '@/store'
+@@ -27,8 +28,8 @@ export function ConversationProjectMenu({
+   children?: ReactNode
+ }) {
+   const t = useTranslate()
+-  const repos = useAppStore((state) => state.repos)
+-  const projectGroups = useAppStore((state) => state.projectGroups)
++  const repos = useAppStoreKey('repos')
++  const projectGroups = useAppStoreKey('projectGroups')
+   const repoMap = useMemo(() => new Map(repos.map((repo) => [repo.id, repo])), [repos])
+   const dialogs = useProjectGroupDialogs({ repos, repoMap, projectGroups })
+   const hide = (
 diff --git a/src/renderer/src/components/sidebar/ProjectConversationList.fixture.tsx b/src/renderer/src/components/sidebar/ProjectConversationList.fixture.tsx
 index bc5cb71f7e4..86a56f5adf4 100644
 --- a/src/renderer/src/components/sidebar/ProjectConversationList.fixture.tsx
@@ -25820,10 +26886,15 @@ index f8da020b11c..84a7b578466 100644
 +  }
 +})
 diff --git a/src/renderer/src/components/sidebar/ProjectConversationList.tsx b/src/renderer/src/components/sidebar/ProjectConversationList.tsx
-index d036b9ffe8c..4baea5fad76 100644
+index d036b9ffe8c..2b1a975cf13 100644
 --- a/src/renderer/src/components/sidebar/ProjectConversationList.tsx
 +++ b/src/renderer/src/components/sidebar/ProjectConversationList.tsx
-@@ -18,8 +18,6 @@ import {
+@@ -1,3 +1,4 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
+ import { useMemo, useState, useRef, useImperativeHandle, type ComponentProps } from 'react'
+ import { useTranslation } from 'react-i18next'
+ import { Archive, ChevronDown, ArrowUp, ArrowDown } from 'lucide-react'
+@@ -18,8 +19,6 @@ import {
    DropdownMenuContent,
    DropdownMenuTrigger,
    DropdownMenuItem,
@@ -25832,7 +26903,7 @@ index d036b9ffe8c..4baea5fad76 100644
    DropdownMenuSeparator
  } from '@/components/ui/dropdown-menu'
  import { useTranslate } from '@/i18n/use-translate'
-@@ -35,6 +33,7 @@ import {
+@@ -35,6 +34,7 @@ import {
    PROJECT_CONVERSATION_PAGE_SIZE
  } from '../../../../shared/project-conversation-list'
  import { PROJECT_ORDER_OPTIONS } from './worktree-list/controls/sidebar-workspace-option-items'
@@ -25840,16 +26911,25 @@ index d036b9ffe8c..4baea5fad76 100644
  import { useConversationPreferences } from './use-conversation-preferences'
  import { ProjectConversationRow } from './ProjectConversationRow'
  import { ProjectConversationSection } from './ProjectConversationSection'
-@@ -58,7 +57,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+@@ -54,12 +54,12 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+   const repos = useRepos()
+   const worktrees = useAllWorktrees()
+   const folderWorkspaces = useAppStore(selectFolderWorkspaces)
+-  const activeExecutionHostId = useAppStore((state) => state.activeWorkspaceExecutionHostId)
++  const activeExecutionHostId = useAppStoreKey('activeWorkspaceExecutionHostId')
    const catalog = useProjectHostSetupProjection()
-   const order = useAppStore((state) => state.projectOrderBy)
-   const manualOrder = useAppStore((state) => state.manualRepoOrder)
+-  const order = useAppStore((state) => state.projectOrderBy)
+-  const manualOrder = useAppStore((state) => state.manualRepoOrder)
 -  const setOrder = useAppStore((state) => state.setProjectOrderBy)
-+  const personalProjectOrder = useAppStore((state) => state.personalProjectOrder)
-   const activeWorkspaceId = useAppStore((state) => state.activeWorktreeId)
+-  const activeWorkspaceId = useAppStore((state) => state.activeWorktreeId)
++  const order = useAppStoreKey('projectOrderBy')
++  const manualOrder = useAppStoreKey('manualRepoOrder')
++  const personalProjectOrder = useAppStoreKey('personalProjectOrder')
++  const activeWorkspaceId = useAppStoreKey('activeWorktreeId')
    const activeTab = useAppStore((state) =>
      state.activeWorktreeId ? state.getActiveTab(state.activeWorktreeId) : null
-@@ -89,6 +88,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+   )
+@@ -89,6 +89,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
          catalog,
          order,
          manualOrder,
@@ -25857,7 +26937,7 @@ index d036b9ffe8c..4baea5fad76 100644
          activeWorkspaceId
        }),
      [
-@@ -102,6 +102,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+@@ -102,6 +103,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
        catalog,
        order,
        manualOrder,
@@ -25865,7 +26945,7 @@ index d036b9ffe8c..4baea5fad76 100644
        activeWorkspaceId
      ]
    )
-@@ -217,20 +218,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+@@ -217,20 +219,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
              </Button>
            </DropdownMenuTrigger>
            <DropdownMenuContent align="start">
@@ -25889,12 +26969,12 @@ index d036b9ffe8c..4baea5fad76 100644
          <Button
 diff --git a/src/renderer/src/components/sidebar/ProjectOrderMenuItems.tsx b/src/renderer/src/components/sidebar/ProjectOrderMenuItems.tsx
 new file mode 100644
-index 00000000000..72ad393403a
+index 00000000000..eec91a963d8
 --- /dev/null
 +++ b/src/renderer/src/components/sidebar/ProjectOrderMenuItems.tsx
 @@ -0,0 +1,47 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
 +import { appStoreActions } from '@/store/actions'
-+import { useAppStore } from '@/store'
 +import { usePersonalProjectOrderSupported } from '@/hooks/use-personal-project-order'
 +import { DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@/components/ui/dropdown-menu'
 +import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -25903,7 +26983,7 @@ index 00000000000..72ad393403a
 +
 +export function ProjectOrderMenuItems({ keepOpen = false }: { keepOpen?: boolean }) {
 +  const t = useTranslate()
-+  const order = useAppStore((state) => state.projectOrderBy)
++  const order = useAppStoreKey('projectOrderBy')
 +  const setOrder = appStoreActions.setProjectOrderBy
 +  const supported = usePersonalProjectOrderSupported()
 +  return (
@@ -25940,6 +27020,26 @@ index 00000000000..72ad393403a
 +    </DropdownMenuRadioGroup>
 +  )
 +}
+diff --git a/src/renderer/src/components/sidebar/chrome/SidebarHeader.tsx b/src/renderer/src/components/sidebar/chrome/SidebarHeader.tsx
+index c379a100f8e..b52d8ba6e56 100644
+--- a/src/renderer/src/components/sidebar/chrome/SidebarHeader.tsx
++++ b/src/renderer/src/components/sidebar/chrome/SidebarHeader.tsx
+@@ -1,6 +1,5 @@
+ import React, { Suspense, useId } from 'react'
+ import { useAppStoreKey } from '@/store/use-app-store-keys'
+-import { useAppStore } from '@/store/index'
+ import { useTranslate } from '@/i18n/use-translate'
+ import { SidebarHeaderActions } from './sidebar-header-actions'
+ import { SidebarSectionHeader } from '../SidebarSectionHeader'
+@@ -100,7 +99,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
+     'collapsedGroups',
+     (collapsedGroups) => collapsible && collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
+   )
+-  const toggleCollapsedGroup = useAppStore((s) => s.toggleCollapsedGroup)
++  const { toggleCollapsedGroup } = appStoreActions
+   const sectionId = groupBy === 'repo' ? 'projects' : 'workspaces'
+   const inboxShowing = activityInbox && agentsViewActive
+   const sidebarTitle = inboxShowing ? t('appRail.activity', 'Activity') : titles[sidebarBody]
 diff --git a/src/renderer/src/components/sidebar/chrome/SidebarResizeSeam.tsx b/src/renderer/src/components/sidebar/chrome/SidebarResizeSeam.tsx
 index 4cae02f2159..0ab3b6b75ea 100644
 --- a/src/renderer/src/components/sidebar/chrome/SidebarResizeSeam.tsx
@@ -26061,6 +27161,24 @@ index 7c8c1e93737..46cf78d3423 100644
          </>
        )}
      </div>
+diff --git a/src/renderer/src/components/sidebar/chrome/sidebar-view-titles.ts b/src/renderer/src/components/sidebar/chrome/sidebar-view-titles.ts
+index f00806a804d..22aff990a66 100644
+--- a/src/renderer/src/components/sidebar/chrome/sidebar-view-titles.ts
++++ b/src/renderer/src/components/sidebar/chrome/sidebar-view-titles.ts
+@@ -1,11 +1,11 @@
+-import { useAppStore } from '@/store/index'
++import { useAppStoreKey } from '@/store/use-app-store-keys'
+ import { useTranslate } from '@/i18n/use-translate'
+ import type { SidebarBody } from '../../../../../shared/ui-chrome/sidebar-body'
+ 
+ /** Each sidebar body's name, shared by its header and Settings; upstream's list keeps its grouping title. */
+ export function useSidebarBodyTitles(): Record<SidebarBody, string> {
+   const t = useTranslate()
+-  const groupedByProject = useAppStore((s) => s.groupBy === 'repo')
++  const groupedByProject = useAppStoreKey('groupBy', (value) => value === 'repo')
+   return {
+     workspaces: groupedByProject
+       ? t('dashboard.sidebar.projects', 'Projects')
 diff --git a/src/renderer/src/components/sidebar/lazy-sidebar-surfaces.ts b/src/renderer/src/components/sidebar/lazy-sidebar-surfaces.ts
 new file mode 100644
 index 00000000000..939a4f8bb62
@@ -26184,6 +27302,26 @@ index d0820a78fe1..d4dc3615ac2 100644
    const hostsByLabel = new Map<string, Set<ExecutionHostId>>()
    for (const group of result) {
      const hosts = hostsByLabel.get(group.label) ?? new Set<ExecutionHostId>()
+diff --git a/src/renderer/src/components/sidebar/project-pin-menu-item.tsx b/src/renderer/src/components/sidebar/project-pin-menu-item.tsx
+index ed4a1412a38..2f2e8710fd5 100644
+--- a/src/renderer/src/components/sidebar/project-pin-menu-item.tsx
++++ b/src/renderer/src/components/sidebar/project-pin-menu-item.tsx
+@@ -1,3 +1,4 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
+ import { Pin, PinOff } from 'lucide-react'
+ import { toast } from 'sonner'
+ import { useAppStore } from '@/store'
+@@ -20,8 +21,8 @@ export function ProjectPinMenuItem({ repo }: { repo: Repo }) {
+       getRepoExecutionHostId(repo)
+     )
+   )
+-  const pinned = useAppStore((state) =>
+-    projectKey ? state.personalProjectOrder?.projects[projectKey]?.pinned === true : false
++  const pinned = useAppStoreKey('personalProjectOrder', (value) =>
++    projectKey ? value?.projects[projectKey]?.pinned === true : false
+   )
+   return (
+     <DropdownMenuItem
 diff --git a/src/renderer/src/components/sidebar/worktree-list-groups-personal-project-order.test.ts b/src/renderer/src/components/sidebar/worktree-list-groups-personal-project-order.test.ts
 index 866fb57019d..e7a31475f4b 100644
 --- a/src/renderer/src/components/sidebar/worktree-list-groups-personal-project-order.test.ts
@@ -27027,10 +28165,11 @@ index 00000000000..e89bb21a7d6
 +  }
 +}
 diff --git a/src/renderer/src/components/skills/setup/AgentSkillSetupPanel.fixture.tsx b/src/renderer/src/components/skills/setup/AgentSkillSetupPanel.fixture.tsx
-index fea19423428..499fe6c4a1d 100644
+index fea19423428..8863fc8a367 100644
 --- a/src/renderer/src/components/skills/setup/AgentSkillSetupPanel.fixture.tsx
 +++ b/src/renderer/src/components/skills/setup/AgentSkillSetupPanel.fixture.tsx
-@@ -1,10 +1,11 @@
+@@ -1,10 +1,12 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
 +import { appStoreActions } from '@/store/actions'
  import { useTranslation } from 'react-i18next'
  import { defineFixture } from '../../../component-fixtures/component-fixture'
@@ -27043,25 +28182,33 @@ index fea19423428..499fe6c4a1d 100644
  import { CliSetupTipDialog } from '../../feature-tips/CliSetupTipDialog'
  import SkillsPage from '../SkillsPage'
  import { FEATURE_TIPS } from '../../../../../shared/feature-education/feature-tips'
-@@ -81,7 +82,7 @@ async function setupTipSkills() {
+@@ -79,9 +81,9 @@ async function setupTipSkills() {
+ }
+ 
  function SkillManagerNavigation(): React.JSX.Element {
-   const activeView = useAppStore((state) => state.activeView)
-   const activeModal = useAppStore((state) => state.activeModal)
+-  const activeView = useAppStore((state) => state.activeView)
+-  const activeModal = useAppStore((state) => state.activeModal)
 -  const closeModal = useAppStore((state) => state.closeModal)
++  const activeView = useAppStoreKey('activeView')
++  const activeModal = useAppStoreKey('activeModal')
 +  const closeModal = appStoreActions.closeModal
    const tip = FEATURE_TIPS.find((entry) => entry.id === 'orca-cli')
    if (!tip) {
      throw new Error('Missing CLI feature tip')
 diff --git a/src/renderer/src/components/skills/setup/ManageInstalledSkillsButton.tsx b/src/renderer/src/components/skills/setup/ManageInstalledSkillsButton.tsx
-index 517d110ca13..8887e166ce7 100644
+index 517d110ca13..09eabeb7b77 100644
 --- a/src/renderer/src/components/skills/setup/ManageInstalledSkillsButton.tsx
 +++ b/src/renderer/src/components/skills/setup/ManageInstalledSkillsButton.tsx
-@@ -1,3 +1,4 @@
+@@ -1,6 +1,7 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
 +import { appStoreActions } from '@/store/actions'
  import { BookOpen } from 'lucide-react'
  import { isRuntimeHostContactRevoked } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
- import { useAppStore } from '@/store/index'
-@@ -15,8 +16,8 @@ export function ManageInstalledSkillsButton({
+-import { useAppStore } from '@/store/index'
+ import { useTranslate } from '@/i18n/use-translate'
+ import { useActiveProjectSkillRuntime } from '@/hooks/skills/runtime/useActiveProjectSkillRuntime'
+ import {
+@@ -15,15 +16,15 @@ export function ManageInstalledSkillsButton({
    target?: BundledSkillTarget | null
  }): React.JSX.Element | null {
    const t = useTranslate()
@@ -27071,7 +28218,16 @@ index 517d110ca13..8887e166ce7 100644
 +  const closeModal = appStoreActions.closeModal
    const { bundledSkillTarget: active, managerRuntimeTarget: manager } =
      useActiveProjectSkillRuntime()
-   const unavailable = useAppStore((state) => {
+-  const unavailable = useAppStore((state) => {
++  const unavailable = useAppStoreKey('runtimeStatusByEnvironmentId', (value) => {
+     if (active?.kind !== 'environment') {
+       return false
+     }
+-    const entry = state.runtimeStatusByEnvironmentId.get(active.environmentId)
++    const entry = value.get(active.environmentId)
+     return isRuntimeHostContactRevoked(entry) || entry?.snapshot?.transport === 'disconnected'
+   })
+   // The existing manager follows the active host; never send another host's card there.
 diff --git a/src/renderer/src/components/stats/MuseUsageDetails.tsx b/src/renderer/src/components/stats/MuseUsageDetails.tsx
 deleted file mode 100644
 index 14eef5fbd1d..00000000000
@@ -27160,12 +28316,13 @@ index 14eef5fbd1d..00000000000
 -  )
 -}
 diff --git a/src/renderer/src/components/stats/StatsAccountQuotas.tsx b/src/renderer/src/components/stats/StatsAccountQuotas.tsx
-index 1bf12ec4690..4b7990b4d71 100644
+index 1bf12ec4690..95d5f000fc8 100644
 --- a/src/renderer/src/components/stats/StatsAccountQuotas.tsx
 +++ b/src/renderer/src/components/stats/StatsAccountQuotas.tsx
 @@ -1,8 +1,8 @@
+-import { useAppStore } from '../../store'
++import { useAppStoreKey } from '@/store/use-app-store-keys'
 +import { appStoreActions } from '@/store/actions'
- import { useAppStore } from '../../store'
  import { useTranslate } from '@/i18n/use-translate'
  import type { SettingsHostScope } from '../settings/host-scope/settings-host-scope'
  import { resolveAccountOwner } from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
@@ -27184,23 +28341,25 @@ index 1bf12ec4690..4b7990b4d71 100644
 +  hostTarget: SettingsHostScope['target']
  }): React.JSX.Element {
    const t = useTranslate()
-   const localRateLimits = useAppStore((state) => state.rateLimits)
+-  const localRateLimits = useAppStore((state) => state.rateLimits)
 -  const refreshRateLimits = useAppStore((state) => state.refreshRateLimits)
 -  const fetchInactiveClaude = useAppStore((state) => state.fetchInactiveClaudeAccountUsage)
 -  const fetchInactiveCodex = useAppStore((state) => state.fetchInactiveCodexAccountUsage)
 -  const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
 -  const openSettingsPage = useAppStore((state) => state.openSettingsPage)
-+  const refreshRateLimits = appStoreActions.refreshRateLimits
-+  const fetchInactiveClaude = appStoreActions.fetchInactiveClaudeAccountUsage
-+  const fetchInactiveCodex = appStoreActions.fetchInactiveCodexAccountUsage
-+  const openSettingsTarget = appStoreActions.openSettingsTarget
-+  const openSettingsPage = appStoreActions.openSettingsPage
-   const environments = useAppStore((state) => state.runtimeEnvironments)
+-  const environments = useAppStore((state) => state.runtimeEnvironments)
 -  const selectedHost =
 -    hostScope.target.kind === 'local' && isWebClientLocation() && environments?.length === 1
 -      ? { kind: 'environment' as const, environmentId: environments[0].id }
 -      : hostScope.target
 -  const accountOwner = resolveAccountOwner(selectedHost, environments ?? [])
++  const localRateLimits = useAppStoreKey('rateLimits')
++  const refreshRateLimits = appStoreActions.refreshRateLimits
++  const fetchInactiveClaude = appStoreActions.fetchInactiveClaudeAccountUsage
++  const fetchInactiveCodex = appStoreActions.fetchInactiveCodexAccountUsage
++  const openSettingsTarget = appStoreActions.openSettingsTarget
++  const openSettingsPage = appStoreActions.openSettingsPage
++  const environments = useAppStoreKey('runtimeEnvironments')
 +  const accountOwner = resolveAccountOwner(hostTarget, environments ?? [])
    const { rateLimits, remoteOwner, refreshRemote, accounts, accountsUnverifiable } =
      useAccountOwnerUsage(accountOwner, localRateLimits, null, { includeAccounts: true })
@@ -27499,6 +28658,24 @@ index 55ec1520855..00000000000
 -    expect(within(screen.getByTestId('usage-history-totals')).getByText('2.4k')).toBeInTheDocument()
 -  })
 -})
+diff --git a/src/renderer/src/components/stats/TokenUsagePane.tsx b/src/renderer/src/components/stats/TokenUsagePane.tsx
+index e3bf79cb951..287dc47af6f 100644
+--- a/src/renderer/src/components/stats/TokenUsagePane.tsx
++++ b/src/renderer/src/components/stats/TokenUsagePane.tsx
+@@ -1,3 +1,4 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
+ import type { AntigravityUsageCoverage } from '../../../../shared/agent-usage/analytics/antigravity-usage-types'
+ import { usageFailureMessage } from './usage-failure-message'
+ import { useUsageObservation } from '../../store/slices/usage/use-usage-observation'
+@@ -89,7 +90,7 @@ export function TokenUsagePane({
+   const recentSessions = useAppStore((state) => state[`${prefix}UsageRecentSessions`])
+   const scope = useAppStore((state) => state[`${prefix}UsageScope`])
+   const range = useAppStore((state) => state[`${prefix}UsageRange`])
+-  const supportUnknown = useAppStore((state) => state.statsHostUsageSupport === 'unknown')
++  const supportUnknown = useAppStoreKey('statsHostUsageSupport', (value) => value === 'unknown')
+   const observeUsage = appStoreActions[`observe${provider}Usage`]
+   const setUsageEnabled = appStoreActions[`set${provider}UsageEnabled`]
+   const refreshUsage = appStoreActions[`refresh${provider}Usage`]
 diff --git a/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx b/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx
 index 046ca668745..6319750a930 100644
 --- a/src/renderer/src/components/stats/UsageAccountQuotas.fixture.tsx
@@ -27612,14 +28789,23 @@ index f550e040775..149850636bd 100644
      expect(screen.getByTestId('usage-quota-codex')).toHaveTextContent('identity unavailable')
      expect(screen.getByTestId('usage-quota-coverage')).toHaveTextContent(
 diff --git a/src/renderer/src/components/stats/UsageAccountQuotas.tsx b/src/renderer/src/components/stats/UsageAccountQuotas.tsx
-index d10f90c1d9f..b90ad2dfc3d 100644
+index d10f90c1d9f..46ccfe8e121 100644
 --- a/src/renderer/src/components/stats/UsageAccountQuotas.tsx
 +++ b/src/renderer/src/components/stats/UsageAccountQuotas.tsx
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
 +import { appStoreActions } from '@/store/actions'
  import { useEffect } from 'react'
  import { RefreshCw } from 'lucide-react'
  import type {
+@@ -5,7 +7,6 @@ import type {
+   RateLimitState
+ } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+ import { clampUsedPercent } from '../../../../shared/agent-usage/display/usage-percentage-display'
+-import { useAppStore } from '../../store'
+ import { Button } from '../ui/button'
+ import { Progress } from '../ui/progress'
+ import { getWindowSections, ProviderIcon } from '../status-bar/usage/provider-usage-panel'
 @@ -32,10 +33,10 @@ export function UsageAccountQuotaCard({
  }): React.JSX.Element {
    const t = useTranslate()
@@ -27642,13 +28828,15 @@ index d10f90c1d9f..b90ad2dfc3d 100644
            </span>
          ) : null}
        </div>
-@@ -146,9 +147,9 @@ export function UsageAccountQuotas({
+@@ -145,10 +146,10 @@ export function UsageAccountQuotas({
+   onManage: () => void
  }): React.JSX.Element {
    const t = useTranslate()
-   const settings = useAppStore((state) => (localOwner ? state.settings : null))
+-  const settings = useAppStore((state) => (localOwner ? state.settings : null))
 -  const fetchRateLimits = useAppStore((state) => state.fetchRateLimits)
 -  const fetchInactiveClaude = useAppStore((state) => state.fetchInactiveClaudeAccountUsage)
 -  const fetchInactiveCodex = useAppStore((state) => state.fetchInactiveCodexAccountUsage)
++  const settings = useAppStoreKey('settings', (value) => (localOwner ? value : null))
 +  const fetchRateLimits = appStoreActions.fetchRateLimits
 +  const fetchInactiveClaude = appStoreActions.fetchInactiveClaudeAccountUsage
 +  const fetchInactiveCodex = appStoreActions.fetchInactiveCodexAccountUsage
@@ -28747,7 +29935,7 @@ index 0aba10115a4..779e66cd8a6 100644
      return args.hostPlatform === 'win32'
    }
 diff --git a/src/renderer/src/components/tab-bar/model/use-tab-bar-runtime-model.ts b/src/renderer/src/components/tab-bar/model/use-tab-bar-runtime-model.ts
-index 2ab91bcab27..c01d6fe1210 100644
+index 2ab91bcab27..636cd071577 100644
 --- a/src/renderer/src/components/tab-bar/model/use-tab-bar-runtime-model.ts
 +++ b/src/renderer/src/components/tab-bar/model/use-tab-bar-runtime-model.ts
 @@ -31,7 +31,7 @@ import { selectTabBarAgentProjections } from './tab-agent-types-by-tab-id'
@@ -28789,7 +29977,7 @@ index 2ab91bcab27..c01d6fe1210 100644
      isWebClient ||
      Boolean(worktreeConnectionId)
    const [returningStrip] = useState(
-@@ -205,21 +205,17 @@ export function useTabBarRuntimeModel({
+@@ -205,21 +205,19 @@ export function useTabBarRuntimeModel({
      ? (worktreeRemotePlatform ?? windowsTerminalCapabilities.hostPlatform)
      : windowsTerminalCapabilities.hostPlatform
    const showWindowsShellMenu = shouldShowWindowsShellMenu({
@@ -28804,19 +29992,20 @@ index 2ab91bcab27..c01d6fe1210 100644
 -    showWindowsShellMenu && !activeRuntimeEnvironmentId?.trim() && !worktreeConnectionId
 -  const settings = useAppStoreKey('settings', (settings) =>
 -    needsLocalProjectRuntime ? settings : null
--  )
++    showWindowsShellMenu && !runtimeEnvironmentId?.trim() && !worktreeConnectionId
++  const settings = useAppStoreKey('settings', (value) => (needsLocalProjectRuntime ? value : null))
++  const projects = useAppStoreKey('projects', (value) =>
++    needsLocalProjectRuntime ? value : EMPTY_PROJECTS
+   )
 -  const projects = useAppStoreKey('projects', (projects) =>
 -    needsLocalProjectRuntime ? projects : EMPTY_PROJECTS
 -  )
 -  const repos = useAppStoreKey('repos', (repos) => (needsLocalProjectRuntime ? repos : EMPTY_REPOS))
-+    showWindowsShellMenu && !runtimeEnvironmentId?.trim() && !worktreeConnectionId
-+  const settings = useAppStore((s) => (needsLocalProjectRuntime ? s.settings : null))
-+  const projects = useAppStore((s) => (needsLocalProjectRuntime ? s.projects : EMPTY_PROJECTS))
-+  const repos = useAppStore((s) => (needsLocalProjectRuntime ? s.repos : EMPTY_REPOS))
++  const repos = useAppStoreKey('repos', (value) => (needsLocalProjectRuntime ? value : EMPTY_REPOS))
    const worktreesByRepo = useAppStore((s) =>
      needsLocalProjectRuntime ? selectWorktreesByRepo(s) : EMPTY_WORKTREES_BY_REPO
    )
-@@ -273,7 +269,7 @@ export function useTabBarRuntimeModel({
+@@ -273,7 +271,7 @@ export function useTabBarRuntimeModel({
    )
    const [managedBrowserCreationEnabled, mobileEmulatorCreationEnabled] =
      useAppStoreWithHostStatuses((state, statuses) => {
@@ -29576,10 +30765,11 @@ index 00000000000..8fc4d7a4a1a
 +}
 diff --git a/src/renderer/src/components/workspace-start/WorkspaceStartPage.tsx b/src/renderer/src/components/workspace-start/WorkspaceStartPage.tsx
 new file mode 100644
-index 00000000000..5c6cb6078c4
+index 00000000000..4a9f4046fef
 --- /dev/null
 +++ b/src/renderer/src/components/workspace-start/WorkspaceStartPage.tsx
 @@ -0,0 +1,105 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
 +import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 +import { useAppStore } from '@/store'
 +import { useTabBarRuntimeModel } from '../tab-bar/model/use-tab-bar-runtime-model'
@@ -29654,10 +30844,9 @@ index 00000000000..5c6cb6078c4
 +  groupId: string
 +}) {
 +  const { commands } = useTabGroupWorkspaceModel({ worktreeId, groupId })
-+  const ownsClientHostedRows = useAppStore(
-+    (state) =>
-+      resolveClientHostedBrowserRowStripGroupId(state.groupsByWorktree[worktreeId] ?? []) ===
-+      groupId
++  const ownsClientHostedRows = useAppStoreKey(
++    'groupsByWorktree',
++    (value) => resolveClientHostedBrowserRowStripGroupId(value[worktreeId] ?? []) === groupId
 +  )
 +  const clientHostedRows = useClientHostedBrowserRows(worktreeId)
 +  if (ownsClientHostedRows && clientHostedRows.length > 0) {
@@ -31082,10 +32271,11 @@ index fd24817b525..2fc1b855703 100644
          const subscription = install(args)
          if (!subscription) {
 diff --git a/src/renderer/src/store/projects/use-project-host-setup-projection.ts b/src/renderer/src/store/projects/use-project-host-setup-projection.ts
-index c57b582f97f..f43094095dd 100644
+index c57b582f97f..bd26ac6a162 100644
 --- a/src/renderer/src/store/projects/use-project-host-setup-projection.ts
 +++ b/src/renderer/src/store/projects/use-project-host-setup-projection.ts
-@@ -1,5 +1,23 @@
+@@ -1,5 +1,24 @@
++import { useAppStoreKey } from '@/store/use-app-store-keys'
 +import { useMemo } from 'react'
 +import { getProjectGroupingSettings } from '../../../../shared/project/grouping/project-grouping-settings'
  import { useAppStore } from '../index'
@@ -31096,8 +32286,8 @@ index c57b582f97f..f43094095dd 100644
 +
 +export function useProjectGroupingProjection() {
 +  const projection = useProjectHostSetupProjection()
-+  const settings = useAppStore((s) => s.settings)
-+  const personalProjectOrder = useAppStore((s) => s.personalProjectOrder)
++  const settings = useAppStoreKey('settings')
++  const personalProjectOrder = useAppStoreKey('personalProjectOrder')
 +  const groupingSettings = getProjectGroupingSettings(settings)
 +  return useMemo(
 +    () => ({
@@ -34083,32 +35273,23 @@ index b5131213f10..c6dc9aff46d 100644
        state: 'downloaded'
        version: string
 diff --git a/src/shared/workspace-cleanup/workspace-cleanup-evaluation.ts b/src/shared/workspace-cleanup/workspace-cleanup-evaluation.ts
-index f30b6cc9ebd..a12a5941d61 100644
+index f30b6cc9ebd..1224ad6f43b 100644
 --- a/src/shared/workspace-cleanup/workspace-cleanup-evaluation.ts
 +++ b/src/shared/workspace-cleanup/workspace-cleanup-evaluation.ts
-@@ -213,10 +213,7 @@ export function evaluateWorkspaceCleanup(
+@@ -213,10 +213,11 @@ export function evaluateWorkspaceCleanup(
      return { action: 'keep', cause: 'pinned' }
    }
    const hasKnownActivity = Number.isFinite(input.lastActivityAt) && input.lastActivityAt > 0
 -  if (!hasKnownActivity) {
--    return { action: 'keep', cause: 'activity-unknown' }
--  }
++  // Missing checkouts have no files to sample; their registration removal rechecks absence.
++  if (!hasKnownActivity && input.git.missingCheckout !== true) {
+     return { action: 'keep', cause: 'activity-unknown' }
+   }
 -  const elapsedMs = hasKnownActivity ? now - input.lastActivityAt : 0
 +  const elapsedMs = hasKnownActivity ? now - input.lastActivityAt : Number.POSITIVE_INFINITY
    const matches = matchRules(input, policy, elapsedMs)
    const archiveBranch =
      !matches.some((match) => 'reason' in match && match.reason === 'bot-workspace') &&
-@@ -271,6 +268,10 @@ export function evaluateWorkspaceCleanup(
-     }
-     return { action: 'keep', cause: protection, reason }
-   }
-+  // Missing checkouts have no files to sample; their registration removal rechecks absence.
-+  if (!hasKnownActivity && input.git.missingCheckout !== true) {
-+    return { action: 'keep', cause: 'activity-unknown' }
-+  }
-   if (archiveBranch) {
-     const { localBranch, atRiskLocalFiles } = input.git
-     if (!localBranch || !atRiskLocalFiles) {
 diff --git a/src/shared/workspace-cleanup/workspace-cleanup-policy.ts b/src/shared/workspace-cleanup/workspace-cleanup-policy.ts
 index 58f5b13e470..058fadb708c 100644
 --- a/src/shared/workspace-cleanup/workspace-cleanup-policy.ts

@@ -736,7 +736,7 @@
     "45437": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec08-refresh-pr-45437",
-      "integrationBase": "d72c69921dee635e0ab95447383af1be480f89a8"
+      "integrationBase": "34e0b78c34cb3c4e67e057f1b52dcca8ec153a3b"
     },
     "48762": {
       "repository": "gentslava/orca",
@@ -791,22 +791,22 @@
     "54870": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec06-cleanup-pr-54870",
-      "integrationBase": "9c323616af4967b50b01ff90b81291561880bfd2"
+      "integrationBase": "a4cf209e7e15fa5702c45fd9671dc6daffd8ac81"
     },
     "55499": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec07-hotfix-pr-55499",
-      "integrationBase": "00633f681cc325ed9bc37013048f0020176a9b54"
+      "integrationBase": "e3d2ba908ba8a0b91cae105b607c62c33529d0d0"
     },
     "55500": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec08-current-pr-55500",
-      "integrationBase": "3b771dfec2be1fb4e8261feed0c071a0e1274ac7"
+      "integrationBase": "2fba76e276e54dee5069996f9551244f3c5429dd"
     },
     "55503": {
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec08-refresh-pr-55503",
-      "integrationBase": "810b8e66b0a69a00cb622b6c1247bbde1a903a8f"
+      "integrationBase": "6b367fb5ae2991ea704bc2d2f8bb8065384763d4"
     },
     "55739": {
       "repository": "gentslava/orca",
