@@ -278,7 +278,7 @@ index d6608c03a71..7e4d51159bf 100644
  11 src/renderer/src/components/task-page/TaskPage.tsx
  2 src/renderer/src/components/task-page/jira/creation/IssueAssigneeField.tsx
 diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
-index 10cb67041e8..87cd3d1c37e 100644
+index cd688e4c858..9ee6b0197ed 100644
 --- a/config/main-blocking-helper-baseline.txt
 +++ b/config/main-blocking-helper-baseline.txt
 @@ -1334,7 +1334,6 @@
@@ -474,144 +474,6 @@ index 1e5a5420484..6925be6038b 100644
        APPROVAL_AUTO_REVIEW_COPY
      ],
      runtimeRequiredPath: path.join('mobile', 'src', 'i18n', 'en-runtime-required.json'),
-diff --git a/config/scripts/localization/catalog-validation/verify-localization-catalog.mjs b/config/scripts/localization/catalog-validation/verify-localization-catalog.mjs
-index d894ea95c2c..c8fd85fdcb0 100644
---- a/config/scripts/localization/catalog-validation/verify-localization-catalog.mjs
-+++ b/config/scripts/localization/catalog-validation/verify-localization-catalog.mjs
-@@ -7,9 +7,6 @@ import process from 'node:process'
- import ts from 'typescript-api'
- 
- import { LOCALIZATION_SURFACES, readLocalizationSurface } from './localization-surfaces.mjs'
--import { collectConstantFallbacks } from './localization-constant-fallbacks.mjs'
--import { collectLocalizationKeyReferences } from './localization-key-references.mjs'
--export { collectLocalizationKeyReferences } from './localization-key-references.mjs'
- import {
-   collectGenericTermRegressions,
-   collectGlossaryViolations,
-@@ -17,6 +14,7 @@ import {
- } from './locale-glossary-checks.mjs'
- import {
-   interpolationVariablesMatch,
-+  pluralFamilyDefaults,
-   resolveLocaleSourceKey,
-   syncLocalePluralForms
- } from '../../locale-catalog/locale-plural-forms.mjs'
-@@ -30,6 +28,12 @@ import {
- 
- const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts'])
- const SKIP_PATH_PARTS = new Set(['.git', 'dist', 'node_modules', 'out', '__snapshots__', 'assets'])
-+const LOCALIZATION_FUNCTION_NAMES = new Set([
-+  't',
-+  'translate',
-+  'translateMain',
-+  'translateSearchKeyword'
-+])
- const PLACEHOLDER_RE = /\{\{[^}]+\}\}/g
- export const LOCALIZATION_SOURCE_ROOTS = LOCALIZATION_SURFACES.desktop.sourceRoots
- 
-@@ -88,6 +92,79 @@ function flattenCatalogKeys(value, prefix = '') {
-   )
- }
- 
-+function reportAt(root, filePath, sourceFile, node, key, fallback) {
-+  const position = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile))
-+  return {
-+    filePath: normalizePath(root, filePath),
-+    line: position.line + 1,
-+    column: position.character + 1,
-+    key,
-+    fallback
-+  }
-+}
-+
-+function scanLocalizationFile(filePath, sourceText, root = process.cwd()) {
-+  const sourceKind =
-+    filePath.endsWith('.tsx') || filePath.endsWith('.jsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-+  const sourceFile = ts.createSourceFile(
-+    filePath,
-+    sourceText,
-+    ts.ScriptTarget.Latest,
-+    true,
-+    sourceKind
-+  )
-+  const references = []
-+  const diagnostics = { translatorAliases: [], keywordSpecs: [] }
-+  const tracker = createSearchKeywordImportTracker()
-+
-+  function visit(node) {
-+    recordSearchKeywordImport(node, tracker)
-+    if (ts.isCallExpression(node)) {
-+      const name = expressionNameText(node.expression)
-+      const functionName = name?.split('.').at(-1)
-+      const firstArg = node.arguments[0]
-+      if (
-+        functionName &&
-+        LOCALIZATION_FUNCTION_NAMES.has(functionName) &&
-+        firstArg &&
-+        ts.isStringLiteralLike(firstArg)
-+      ) {
-+        const secondArg = node.arguments[1]
-+        const fallback = secondArg && ts.isStringLiteralLike(secondArg) ? secondArg.text : undefined
-+        const keys = pluralFamilyDefaults(ts, firstArg.text, fallback, node.arguments[2]) ?? [
-+          [firstArg.text, fallback]
-+        ]
-+        for (const [key, value] of keys) {
-+          references.push(reportAt(root, filePath, sourceFile, firstArg, key, value))
-+        }
-+      } else {
-+        const startLength = diagnostics.keywordSpecs.length
-+        collectSearchKeywordFromCall(
-+          node,
-+          functionName,
-+          tracker,
-+          root,
-+          filePath,
-+          sourceFile,
-+          diagnostics
-+        )
-+        for (let index = startLength; index < diagnostics.keywordSpecs.length; index += 1) {
-+          references.push(diagnostics.keywordSpecs[index])
-+        }
-+      }
-+    }
-+
-+    ts.forEachChild(node, visit)
-+  }
-+
-+  visit(sourceFile)
-+  return { references, translatorAliases: diagnostics.translatorAliases }
-+}
-+
-+export function collectLocalizationKeyReferences(filePath, sourceText, root = process.cwd()) {
-+  return scanLocalizationFile(filePath, sourceText, root).references
-+}
-+
- function formatMissingReferences(missing) {
-   return missing
-     .map(
-@@ -430,8 +507,7 @@ async function reportPluginCatalog(root, catalog, pluginCatalogPath) {
-   return interpolationMismatches.length > 0 ? 1 : 0
- }
- 
--export async function collectLocalizationReferences(root, roots = LOCALIZATION_SOURCE_ROOTS) {
--  const constantCache = new Map()
-+export async function collectLocalizationSourceScan(root, roots = LOCALIZATION_SOURCE_ROOTS) {
-   const sourceRoots = roots.map((sourceRoot) => path.join(root, sourceRoot))
-   const references = []
-   const translatorAliases = []
-@@ -439,9 +515,9 @@ export async function collectLocalizationReferences(root, roots = LOCALIZATION_S
-   for (const sourceRoot of sourceRoots) {
-     const files = await collectSourceFiles(root, sourceRoot)
-     for (const filePath of files) {
--      const text = await fs.readFile(filePath, 'utf8')
--      const constants = await collectConstantFallbacks(filePath, text, constantCache)
--      references.push(...collectLocalizationKeyReferences(filePath, text, root, constants))
-+      const scan = scanLocalizationFile(filePath, await fs.readFile(filePath, 'utf8'), root)
-+      references.push(...scan.references)
-+      translatorAliases.push(...scan.translatorAliases)
-     }
-   }
- 
 diff --git a/config/scripts/mobile-web-app/mobile-web-app-project-conversations-render.test.mjs b/config/scripts/mobile-web-app/mobile-web-app-project-conversations-render.test.mjs
 index fccd8a5ca9f..b7edfc208ff 100644
 --- a/config/scripts/mobile-web-app/mobile-web-app-project-conversations-render.test.mjs
@@ -2130,7 +1992,7 @@ index 3d396bbb499..143eb69ce8a 100644
        "searchProjectsPlaceholder": "Projekte suchen…",
        "selectedCount": "{{count}} von {{total}}",
 diff --git a/mobile/src/i18n/locales/en.json b/mobile/src/i18n/locales/en.json
-index 70c430eba3c..f7adb3298a9 100644
+index 2052da92901..26beec000b2 100644
 --- a/mobile/src/i18n/locales/en.json
 +++ b/mobile/src/i18n/locales/en.json
 @@ -535,7 +535,14 @@
@@ -2397,7 +2259,7 @@ index 70c430eba3c..f7adb3298a9 100644
      }
    },
    "sourceControl": {
-@@ -9855,6 +9931,10 @@
+@@ -9860,6 +9936,10 @@
        "removedOne": "1 hidden character removed ({{kinds}}). Hidden characters can carry instructions you can't see.",
        "removedMany": "{{count}} hidden characters removed ({{kinds}}). Hidden characters can carry instructions you can't see.",
        "listSeparator": ", "
@@ -2408,7 +2270,7 @@ index 70c430eba3c..f7adb3298a9 100644
      }
    },
    "markdown": {
-@@ -9919,5 +9999,8 @@
+@@ -9924,5 +10004,8 @@
      "claudeUnrenderableContent": "Claude sent content Orca cannot display yet",
      "commandNotStarted": "The command has not started yet.",
      "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Orca cancelled it."
@@ -4959,10 +4821,10 @@ index fbdd921eba7..0151625a2f4 100644
          </Text>
        </View>
 diff --git a/mobile/src/session/native-chat/transcript/agent-messages/MobileNativeChatAgentMessageCard.tsx b/mobile/src/session/native-chat/transcript/agent-messages/MobileNativeChatAgentMessageCard.tsx
-index 293db635879..988dcd14c9b 100644
+index c1181d6b4e4..9b096e96494 100644
 --- a/mobile/src/session/native-chat/transcript/agent-messages/MobileNativeChatAgentMessageCard.tsx
 +++ b/mobile/src/session/native-chat/transcript/agent-messages/MobileNativeChatAgentMessageCard.tsx
-@@ -259,23 +259,20 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
+@@ -263,23 +263,20 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
          ) : null
        }
      >
@@ -5000,7 +4862,7 @@ index 293db635879..988dcd14c9b 100644
              {kind ? `${kind} ` : null}
              {shown.length === 0
                ? unnamed
-@@ -290,18 +287,17 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
+@@ -294,18 +291,17 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
                    </Fragment>
                  ))}
              {more > 0 ? ` +${more}` : null}
@@ -6044,7 +5906,7 @@ index 041526e5dee..6c9e020b509 100644
  
  export const COMMAND_SPECS: CommandSpec[] = [
 diff --git a/src/main/acp/acp-dialects/acp-dialect.ts b/src/main/acp/acp-dialects/acp-dialect.ts
-index 57a6e119bcf..1288d9bc53c 100644
+index 5d0f6c40126..590812a8b4a 100644
 --- a/src/main/acp/acp-dialects/acp-dialect.ts
 +++ b/src/main/acp/acp-dialects/acp-dialect.ts
 @@ -7,11 +7,7 @@ import type {
@@ -6069,7 +5931,7 @@ index 57a6e119bcf..1288d9bc53c 100644
          'objective' | 'status' | 'tokenBudget' | 'tokensUsed' | 'timeUsedSeconds'
        >)
      | null
-@@ -286,23 +282,28 @@ export type AcpDialect = {
+@@ -290,23 +286,28 @@ export type AcpDialect = {
    normalizeToolUpdate?(update: ToolCallUpdate): ToolCallUpdate
    /** A diff with no old text is a file the call created; others also omit it for edits. */
    diffNullOldTextIsNewFile?: true
@@ -6491,10 +6353,10 @@ index f23a9fb0b32..c48b24af988 100644
  })
  
 diff --git a/src/main/ai-vault/runtime-hosts/ai-vault-runtime-scan.ts b/src/main/ai-vault/runtime-hosts/ai-vault-runtime-scan.ts
-index a3b170ed4ba..101a2071276 100644
+index a6749e191cd..9ff556ad9ea 100644
 --- a/src/main/ai-vault/runtime-hosts/ai-vault-runtime-scan.ts
 +++ b/src/main/ai-vault/runtime-hosts/ai-vault-runtime-scan.ts
-@@ -72,6 +72,9 @@ function runtimeScanArgs(
+@@ -75,6 +75,9 @@ function runtimeScanArgs(
    const scanArgs: AiVaultListArgs = { executionHostScope: hostInfo.executionHostId }
    if (listArgs?.includeStructuredSessions) {
      scanArgs.includeStructuredSessions = true
@@ -6505,10 +6367,10 @@ index a3b170ed4ba..101a2071276 100644
    if (listArgs?.afterFingerprint !== undefined) {
      scanArgs.afterFingerprint = listArgs.afterFingerprint
 diff --git a/src/main/ai-vault/runtime-hosts/runtime-session-scanner.ts b/src/main/ai-vault/runtime-hosts/runtime-session-scanner.ts
-index 30384cb99b6..aed86894266 100644
+index 8aca30fd633..6422bf0d9e5 100644
 --- a/src/main/ai-vault/runtime-hosts/runtime-session-scanner.ts
 +++ b/src/main/ai-vault/runtime-hosts/runtime-session-scanner.ts
-@@ -83,6 +83,7 @@ export async function scanRuntimeAiVaultSessions(
+@@ -84,6 +84,7 @@ export async function scanRuntimeAiVaultSessions(
      {
        includeAntigravityIdeSessions: args.includeAntigravityIdeSessions,
        ...(args.includeStructuredSessions ? { includeStructuredSessions: true } : {}),
@@ -9647,7 +9509,7 @@ index 20cfdffec33..3861d4c2780 100644
    return proxySession.fetch(url, init)
  }
 diff --git a/src/main/ipc/ai-vault/ai-vault.ts b/src/main/ipc/ai-vault/ai-vault.ts
-index c877723dd77..2c727db4bac 100644
+index 75b04fcd863..2771a4399b9 100644
 --- a/src/main/ipc/ai-vault/ai-vault.ts
 +++ b/src/main/ipc/ai-vault/ai-vault.ts
 @@ -1,8 +1,5 @@
@@ -9706,7 +9568,7 @@ index c877723dd77..2c727db4bac 100644
      hostScope.scope === 'all'
        ? hostScope.runtimeHosts.hostInfos.map((host) => host.environmentId)
        : parsedHost?.kind === 'runtime'
-@@ -121,20 +105,18 @@ async function listAiVaultSessions(
+@@ -121,10 +105,11 @@ async function listAiVaultSessions(
    const scopePaths = args?.scopePaths ?? []
    const key = JSON.stringify({
      scopePaths:
@@ -9719,18 +9581,7 @@ index c877723dd77..2c727db4bac 100644
      selectedSessionId: args?.selectedSessionId,
      includeAntigravityIdeSessions: args?.includeAntigravityIdeSessions === true,
      includeStructuredSessions: args?.includeStructuredSessions === true,
-     ...(args?.scopeOnly === true ? { scopeOnly: true } : {})
-   })
-   const depth = requestedAiVaultSessionDepth(args)
--  const afterFingerprint =
--    parseRoutableExecutionHostId(executionHostScope)?.kind === 'runtime'
--      ? args?.afterFingerprint
--      : undefined
-+  const afterFingerprint = parsedHost?.kind === 'runtime' ? args?.afterFingerprint : undefined
-   // Why: every renderer request carries its own cancellation signal, so
-   // coalescing has to survive them — the coordinator hands all same-key callers
-   // one scan and only aborts it once every one of them has cancelled.
-@@ -165,12 +147,12 @@ async function listAiVaultSessions(
+@@ -164,12 +149,12 @@ async function listAiVaultSessions(
  }
  
  async function scanAiVaultSessionsByHostScope(
@@ -9746,7 +9597,7 @@ index c877723dd77..2c727db4bac 100644
    const depth = requestedAiVaultSessionDepth(args)
    const scopePaths = args?.scopePaths ?? []
    if (hostScope.scope === LOCAL_EXECUTION_HOST_ID) {
-@@ -202,7 +184,7 @@ async function scanAiVaultSessionsByHostScope(
+@@ -201,7 +186,7 @@ async function scanAiVaultSessionsByHostScope(
              })
        })
      ])
@@ -9755,7 +9606,7 @@ index c877723dd77..2c727db4bac 100644
        [...scannedResults, ...runtimeResults],
        args?.limit,
        args?.unlimited,
-@@ -221,12 +203,12 @@ async function scanAiVaultSessionsByHostScope(
+@@ -220,12 +205,12 @@ async function scanAiVaultSessionsByHostScope(
        },
        scanner: handlerOptions.scanRuntimeAiVaultSessions,
        listArgs: args,
@@ -9770,7 +9621,7 @@ index c877723dd77..2c727db4bac 100644
      executionHostId: executionHostScope,
      path: executionHostScope,
      message: translate(
-@@ -256,7 +238,7 @@ export function registerAiVaultHandlers(
+@@ -255,7 +240,7 @@ export function registerAiVaultHandlers(
    handlerOptions = options
    // Configure the same source/cache instance used by runtime RPC and headless serve.
    configureAiVaultSessionSources(options)
@@ -9779,7 +9630,7 @@ index c877723dd77..2c727db4bac 100644
      const requestToken =
        typeof args?.requestToken === 'string' && args.requestToken.length <= 128
          ? args.requestToken
-@@ -274,10 +256,10 @@ export function registerAiVaultHandlers(
+@@ -273,10 +258,10 @@ export function registerAiVaultHandlers(
        )
      } catch (error) {
        // Expected cancellation is a result so Electron does not log rejected IPC as an error.
@@ -9792,7 +9643,7 @@ index c877723dd77..2c727db4bac 100644
      } finally {
        listCancellations.finish(event, requestToken, controller)
      }
-@@ -298,10 +280,12 @@ export function registerAiVaultHandlers(
+@@ -297,10 +282,12 @@ export function registerAiVaultHandlers(
    registerAiVaultResumeHandler(options, ipc, invalidateAiVaultHostLegCache)
    ipc.handle(
      'aiVault:listSubagentSessions',
@@ -23957,20 +23808,17 @@ index 00000000000..fc0261a94e5
 +}
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh-contract.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh-contract.ts
 new file mode 100644
-index 00000000000..86aad9bffd2
+index 00000000000..640d3825e8f
 --- /dev/null
 +++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh-contract.ts
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,17 @@
 +import type {
 +  AiVaultListResult,
 +  AiVaultSession
 +} from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 +import type { AiVaultSessionLimit } from '../session-list/ai-vault-session-limit'
-+export type AiVaultRefreshArgs = {
-+  force?: boolean
-+  background?: boolean
-+  reuseLoadedDepth?: boolean
-+}
++import type { AiVaultRefreshArgs } from './ai-vault-pending-refresh'
++export type { AiVaultRefreshArgs }
 +export type AiVaultSessionRefreshState = {
 +  error: string | null
 +  loading: boolean
@@ -23982,15 +23830,12 @@ index 00000000000..86aad9bffd2
 +  loadedSessionLimit: AiVaultSessionLimit | null
 +}
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts
-index bdd5a23cd89..41190ebd0c4 100644
+index c68c5e42ff0..a9eec500265 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts
 +++ b/src/renderer/src/components/right-sidebar/ai-vault/scanning/ai-vault-session-refresh.ts
-@@ -1,8 +1,15 @@
+@@ -1,8 +1,12 @@
 +import { useAiVaultRefreshKeys } from './use-ai-vault-refresh-keys'
-+import type {
-+  AiVaultRefreshArgs,
-+  AiVaultSessionRefreshState
-+} from './ai-vault-session-refresh-contract'
++import type { AiVaultSessionRefreshState } from './ai-vault-session-refresh-contract'
 +
 +import { useAiVaultStartupCatalog, useAiVaultOpeningScan } from './use-ai-vault-startup-catalog'
  import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -24002,16 +23847,16 @@ index bdd5a23cd89..41190ebd0c4 100644
  import {
    useAiVaultPartialSessions,
    type PartialSessionsState
-@@ -10,7 +17,7 @@ import {
+@@ -10,7 +14,7 @@ import {
  import type { AiVaultSessionLimit } from '../session-list/ai-vault-session-limit'
  import { AiVaultSessionPublicationGate } from './ai-vault-session-publication-gate'
  import { EMPTY_AI_VAULT_SESSIONS } from '../session-list/ai-vault-session-identity'
 -import { createAiVaultAppliedScanBuilder, useAppliedAiVaultScan } from './ai-vault-applied-scan'
 +import { createAiVaultAppliedScanBuilder } from './ai-vault-applied-scan'
- import { useAiVaultSessionHostRefreshEvents } from '../scope/ai-vault-host-scope'
- import { aiVaultSessionResultCacheKey } from './ai-vault-session-result-cache'
- import {
-@@ -28,42 +35,25 @@ import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../
+ import { useAiVaultSessionHostRefreshEvents } from '../scope/ai-vault-host-refresh-events'
+ import { isAiVaultScopeListAskedByPerson } from '../scope/ai-vault-host-scope-choice'
+ import { AiVaultPendingRefresh, type AiVaultRefreshArgs } from './ai-vault-pending-refresh'
+@@ -30,7 +34,6 @@ import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../
  import { claimAiVaultForcedRescan } from './ai-vault-forced-rescan-budget'
  import {
    type AiVaultListResult,
@@ -24019,13 +23864,7 @@ index bdd5a23cd89..41190ebd0c4 100644
    isAiVaultScanCancelledError as isAiVaultScanCancellation
  } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
  
- // Desktop IPC resolves cancellations; web/runtime RPC rejects, so recognize both.
- 
--type AiVaultRefreshArgs = { force?: boolean; background?: boolean; reuseLoadedDepth?: boolean }
--
- export function useAiVaultSessionRefresh(
-   scopePaths: readonly string[],
-   executionHostScope: ExecutionHostScope,
+@@ -42,28 +45,14 @@ export function useAiVaultSessionRefresh(
    sessionLimit: AiVaultSessionLimit,
    scopeOnly = false,
    includeStructuredSessions = false
@@ -24062,7 +23901,7 @@ index bdd5a23cd89..41190ebd0c4 100644
    const associations = useAiVaultAssociationObservation(executionHostScope)
    const associationsRef = useRef(associations)
    const [loading, setLoading] = useState(false)
-@@ -104,27 +94,14 @@ export function useAiVaultSessionRefresh(
+@@ -103,27 +92,14 @@ export function useAiVaultSessionRefresh(
      associationsRef.current = associations
      shownRef.current = shown
    }, [associations, includeStructuredSessions, scopeOnly, sessionLimit, shown])
@@ -24098,7 +23937,7 @@ index bdd5a23cd89..41190ebd0c4 100644
    const refresh = useCallback(
      async (args: AiVaultRefreshArgs = {}): Promise<void> => {
        const observation = associationsRef.current
-@@ -214,6 +191,12 @@ export function useAiVaultSessionRefresh(
+@@ -210,6 +186,12 @@ export function useAiVaultSessionRefresh(
          scanKey === currentScanScopeKey() &&
          associationCurrent()
        try {
@@ -24111,16 +23950,16 @@ index bdd5a23cd89..41190ebd0c4 100644
          const previous = conditionalSnapshotRef.current
          const result = await refreshAiVaultSessionList(
            request,
-@@ -264,7 +247,7 @@ export function useAiVaultSessionRefresh(
+@@ -255,7 +237,7 @@ export function useAiVaultSessionRefresh(
        }
        // Read changing scope through refs; recursion requires a stable refresh identity.
      },
--    [applyScan, currentScanScopeKey]
-+    [applyScan, currentScanScopeKey, loadStartupCatalog]
+-    [applyScan, currentScanScopeKey, pending]
++    [applyScan, currentScanScopeKey, pending, loadStartupCatalog]
    )
  
    useEffect(() => {
-@@ -341,3 +324,5 @@ export function useAiVaultSessionRefresh(
+@@ -333,3 +315,5 @@ export function useAiVaultSessionRefresh(
      loadedSessionLimit: shown?.limit ?? null
    }
  }
@@ -31365,10 +31204,10 @@ index 00000000000..2684e682449
 +  })
 +})
 diff --git a/src/renderer/src/i18n/en-runtime-required.json b/src/renderer/src/i18n/en-runtime-required.json
-index a0dbbb9a4bd..6d52c72d584 100644
+index 3573195c631..2fe5191d863 100644
 --- a/src/renderer/src/i18n/en-runtime-required.json
 +++ b/src/renderer/src/i18n/en-runtime-required.json
-@@ -2609,6 +2609,7 @@
+@@ -2619,6 +2619,7 @@
          "couldNotStopTheAgent": "Couldn't stop the agent.",
          "editSavedArguments": "Edit them in Settings > Agents > Arguments.",
          "emptyMessage": "This message is empty, so it was not sent.",
@@ -31376,7 +31215,7 @@ index a0dbbb9a4bd..6d52c72d584 100644
          "forkOriginalLatestOnly": "{{agent}} can only fork the latest response in the original chat. Open that chat and fork its latest response once it has finished.",
          "forkOriginalLatestOnlyNamed": "{{agent}} can only fork the latest response in \"{{detail}}\". Open that chat and fork its latest response once it has finished.",
          "forkOriginalMissing": "{{agent}} could not find this response in the original chat. Open it and fork from there.",
-@@ -3119,10 +3120,6 @@
+@@ -3129,10 +3130,6 @@
            "description_one": "This change makes 1 more workspace match right now. It'll be deleted a few seconds after you apply it.",
            "description_other": "This change makes {{count}} more workspaces match right now. They'll be deleted a few seconds after you apply it."
          },
@@ -31387,7 +31226,7 @@ index a0dbbb9a4bd..6d52c72d584 100644
          "draft": {
            "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
            "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run.",
-@@ -3132,10 +3129,6 @@
+@@ -3142,10 +3139,6 @@
            "description_one": "1 workspace matches right now. It'll be deleted a few seconds after you turn this on.",
            "description_other": "{{count}} workspaces match right now. They'll be deleted a few seconds after you turn this on."
          },
@@ -31398,7 +31237,7 @@ index a0dbbb9a4bd..6d52c72d584 100644
          "rules": {
            "inactiveDescription": "No activity for {{count}} days.",
            "inactiveDescription_one": "No activity for 1 day.",
-@@ -3152,8 +3145,6 @@
+@@ -3162,8 +3155,6 @@
          "status": {
            "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
            "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
@@ -31408,7 +31247,7 @@ index a0dbbb9a4bd..6d52c72d584 100644
            "lastRunRemovedData_one": "Last run {{when}} removed 1 workspace containing approximately {{size}} of data.",
            "lastRunRemovedData_other": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
 diff --git a/src/renderer/src/i18n/locales/ru.json b/src/renderer/src/i18n/locales/ru.json
-index 60f0d820a55..a45d1040af1 100644
+index ebfc83b48bf..6d2ddb3fb01 100644
 --- a/src/renderer/src/i18n/locales/ru.json
 +++ b/src/renderer/src/i18n/locales/ru.json
 @@ -79,15 +79,6 @@
@@ -31443,7 +31282,7 @@ index 60f0d820a55..a45d1040af1 100644
      }
    },
    "app": {
-@@ -16617,7 +16617,6 @@
+@@ -16624,7 +16624,6 @@
            "selectConfigGroup": "Выбрать все серверы из ~/.ssh/config"
          },
          "serverList": {
@@ -31451,7 +31290,7 @@ index 60f0d820a55..a45d1040af1 100644
            "addTitle": "Добавить сервер",
            "installNoHosts": "Нет SSH-серверов без сервера Orca.",
            "installHostHelp": "Только серверы без Orca.",
-@@ -16703,7 +16702,8 @@
+@@ -16710,7 +16709,8 @@
            "useThisComputer": "Использовать этот компьютер",
            "sharedLinks_few": "Общий доступ · {{count}} ссылки",
            "sharedLinks_many": "Общий доступ · {{count}} ссылки",
@@ -31461,7 +31300,7 @@ index 60f0d820a55..a45d1040af1 100644
          },
          "sshBulkRemove": {
            "removedCount": "Удалено: {{count}}",
-@@ -23811,7 +23811,7 @@
+@@ -23816,7 +23816,7 @@
        },
        "reasoning": "Рассуждения",
        "failureWords": {
@@ -31470,7 +31309,7 @@ index 60f0d820a55..a45d1040af1 100644
          "forkOriginalMissing": "{{agent}} не удалось найти этот ответ в исходном чате. Откройте его и создайте ответвление оттуда.",
          "forkOriginalUnavailable": "{{agent}} не может создать ответвление от этого ответа в исходном чате. Откройте его и создайте ответвление оттуда.",
          "forkOriginalMissingNamed": "{{agent}} не удалось найти этот ответ в чате «{{detail}}». Откройте этот чат и создайте ответвление оттуда.",
-@@ -23958,11 +23958,10 @@
+@@ -23963,11 +23963,10 @@
          "agentSwitchNoAccount": "Не удалось переключиться на {{targetAgent}}: здесь не выполнен вход. Войдите в учётную запись {{targetAgent}} и отправьте это сообщение ещё раз. Чат остаётся с агентом {{agent}}.",
          "agentSwitchDropsApprovals": "Агент {{targetAgent}} не может запрашивать одобрение перед действием, поэтому чат остаётся с агентом {{agent}}, пока тот запрашивает одобрение.",
          "agentSwitchFailed": "Не удалось сменить агента, поэтому чат остаётся с агентом {{agent}}.",
@@ -31483,7 +31322,7 @@ index 60f0d820a55..a45d1040af1 100644
          "notDoneReadHistory": "Не удалось загрузить историю этого чата.",
          "notDoneSend": "Ваше сообщение не отправлено.",
          "tryAgainComposerSend": "Отправьте его снова.",
-@@ -24047,7 +24046,8 @@
+@@ -24052,7 +24051,8 @@
          "pickDropsApprovals": "Выбранный агент не может запрашивать разрешение перед действием, а в этом чате оно требуется. В чате останется прежний агент.",
          "pickUnavailable": "Выбранный агент недоступен на компьютере, где запущен этот чат, поэтому в чате остаётся прежний агент. Установите выбранного агента на этом компьютере или выберите другого.",
          "workerTaskOpen": "В этом чате ещё открыта задача воркера.",
@@ -31493,7 +31332,7 @@ index 60f0d820a55..a45d1040af1 100644
        },
        "taskList": {
          "title": "Задачи",
-@@ -24344,7 +24344,6 @@
+@@ -24349,7 +24349,6 @@
          "queueUnavailable": "На этом сервере пока недоступна очередь сообщений. Обновите Orca на сервере; ваш черновик сохранён."
        },
        "tool": {
@@ -31501,7 +31340,7 @@ index 60f0d820a55..a45d1040af1 100644
          "exitCode": "код {{value0}}",
          "milliseconds": "{{value0}} мс",
          "result": "Результат",
-@@ -24487,8 +24486,9 @@
+@@ -24492,8 +24491,9 @@
          "runLiveTool_one": "Использует {{count}} инструмент",
          "runLiveTool_other": "Использует {{count}} инструмента",
          "runLiveTool_few": "Использует {{count}} инструмента",
@@ -31512,7 +31351,7 @@ index 60f0d820a55..a45d1040af1 100644
          "input": "Входные данные",
          "output": "Результат",
          "copyInput": "Копировать входные данные",
-@@ -24527,8 +24527,6 @@
+@@ -24532,8 +24532,6 @@
          "switchingAccounts": "Достигнут лимит использования {{agent}} · переключение учётной записи…"
        },
        "backgroundTasks": {
@@ -31521,7 +31360,7 @@ index 60f0d820a55..a45d1040af1 100644
          "monitoring": "Наблюдает за фоновыми задачами",
          "stop": "Остановить",
          "stopTask": "Остановить {{value0}}",
-@@ -24615,7 +24613,9 @@
+@@ -24620,7 +24618,9 @@
          "stateUnverifiableCount": "Статус недоступен: {{value0}}",
          "stateWaitingCount": "В ожидании: {{value0}}",
          "stateWorkingCount": "В работе: {{value0}}",
@@ -31532,7 +31371,7 @@ index 60f0d820a55..a45d1040af1 100644
        },
        "jumpToLatest": "К последним сообщениям",
        "newRowsAnnouncement": "Пока вас не было, появились новые сообщения",
-@@ -26334,36 +26334,6 @@
+@@ -26339,36 +26339,6 @@
      },
      "workspace": {
        "cleanup": {
@@ -31569,7 +31408,7 @@ index 60f0d820a55..a45d1040af1 100644
          "browse": {
            "presetAll": "Все",
            "presetIdle": "Неактивно 30д+",
-@@ -26428,6 +26398,17 @@
+@@ -26433,6 +26403,17 @@
            "botWorkspaceSharedBlocker": "Нужно для работы Bot",
            "openPrBlocker": "Открытый пул-реквест"
          },
@@ -31587,7 +31426,7 @@ index 60f0d820a55..a45d1040af1 100644
          "review": {
            "title": "Просмотр рабочих пространств",
            "refresh": "Обновить",
-@@ -26438,6 +26419,25 @@
+@@ -26443,6 +26424,25 @@
            "scannedHoursAgo": "Проверено {{count}} ч назад",
            "scannedWithSelections": "{{freshness}} · выбор сохранён"
          },
@@ -31613,7 +31452,7 @@ index 60f0d820a55..a45d1040af1 100644
          "group": {
            "nothingLocal": "Ничего локального"
          },
-@@ -26982,132 +26982,6 @@
+@@ -26987,132 +26987,6 @@
          "keywordRevoke": "отозвать"
        },
        "workspaceCleanup": {
@@ -31746,7 +31585,7 @@ index 60f0d820a55..a45d1040af1 100644
          "title": "Очистка рабочих пространств",
          "description": "Удаляйте рабочие пространства, с которыми вы закончили. Перед удалением Orca ещё раз проверяет, нет ли несохранённой работы.",
          "unsupportedHost": "На этом сервере работает версия Orca без автоматической очистки. Обновите на нём Orca, чтобы использовать эти настройки.",
-@@ -27227,6 +27101,43 @@
+@@ -27232,6 +27106,43 @@
            "cancel": "Отмена",
            "turnOn": "Включить"
          },
@@ -31790,7 +31629,7 @@ index 60f0d820a55..a45d1040af1 100644
          "trigger": {
            "startup": "При запуске",
            "hourly": "Ежечасно",
-@@ -27257,6 +27168,26 @@
+@@ -27262,6 +27173,26 @@
            "schedule": "расписание",
            "bots": "bots"
          },
@@ -31817,7 +31656,7 @@ index 60f0d820a55..a45d1040af1 100644
          "change": {
            "title": "Изменить правило «{{rule}}»?",
            "description_one": "После изменения под правило подпадёт ещё {{count}} рабочее пространство. Удаление начнётся через несколько секунд после применения.",
-@@ -27314,6 +27245,75 @@
+@@ -27319,6 +27250,75 @@
            "wholeFolderKept": "Вся папка сохранена",
            "deleteTogether": "Все пространства удаляются вместе"
          },
@@ -31893,7 +31732,7 @@ index 60f0d820a55..a45d1040af1 100644
          "schedule": {
            "readFailed": "Не удалось прочитать расписание очистки.",
            "saveFailed": "Не удалось сохранить расписание очистки.",
-@@ -31084,6 +31084,20 @@
+@@ -31097,6 +31097,20 @@
      }
    },
    "stats": {
@@ -31914,7 +31753,7 @@ index 60f0d820a55..a45d1040af1 100644
      "usage": {
        "quota": {
          "used": "Использовано {{percent}}%",
-@@ -31222,20 +31236,6 @@
+@@ -31235,20 +31249,6 @@
          "needsRescan": "Сохранённые итоги требуют повторного сканирования. Обновите историю, чтобы пересчитать её по доступным журналам.",
          "enable": "Включить {{provider}}"
        }
@@ -31935,7 +31774,7 @@ index 60f0d820a55..a45d1040af1 100644
      }
    },
    "editorConflicts": {
-@@ -37213,6 +37213,15 @@
+@@ -37226,6 +37226,15 @@
      "commandNotStarted": "Команда ещё не запущена.",
      "piDialogTooLarge": "Pi запросил слишком большое диалоговое окно или превысил лимит открытых окон, поэтому Orca отменил его."
    },
@@ -31951,7 +31790,7 @@ index 60f0d820a55..a45d1040af1 100644
    "projectConversations": {
      "defaultGroupName": "Группа {{project}}",
      "hideProject": "Скрыть проект из списка",
-@@ -37292,14 +37301,5 @@
+@@ -37305,14 +37314,5 @@
        "heavy": "тяжёлые",
        "concurrency": "параллельность"
      }
@@ -33873,7 +33712,7 @@ index bd40650bbcc..9ca75e0ad5c 100644
    AI_VAULT_SESSION_TITLES_RUNTIME_CAPABILITY,
    AI_VAULT_SESSION_TITLE_REFRESH_RUNTIME_CAPABILITY,
 diff --git a/src/shared/ai-vault/contracts/ai-vault-types.ts b/src/shared/ai-vault/contracts/ai-vault-types.ts
-index bcba9cab9cb..8cc774c8f24 100644
+index b4abf72c4c5..1c69922a502 100644
 --- a/src/shared/ai-vault/contracts/ai-vault-types.ts
 +++ b/src/shared/ai-vault/contracts/ai-vault-types.ts
 @@ -242,6 +242,8 @@ export type AiVaultListArgs = {
@@ -34221,10 +34060,10 @@ index ac2bc6032ce..a4b37fab173 100644
  
  export function normalizePersonalProjectOrder(value: unknown): PersonalProjectOrder {
 diff --git a/src/shared/plugins/languages/protected-copy-keys.json b/src/shared/plugins/languages/protected-copy-keys.json
-index fe7e9ab8dc0..6f7f0b3a316 100644
+index 6643eba4def..974492b59cd 100644
 --- a/src/shared/plugins/languages/protected-copy-keys.json
 +++ b/src/shared/plugins/languages/protected-copy-keys.json
-@@ -1848,7 +1848,6 @@
+@@ -1966,7 +1966,6 @@
      "components.settings.workspaceCleanup.change.description",
      "components.settings.workspaceCleanup.change.title",
      "components.settings.workspaceCleanup.disableIgnoredFiles.description",
@@ -34232,7 +34071,7 @@ index fe7e9ab8dc0..6f7f0b3a316 100644
      "components.settings.workspaceCleanup.disableIgnoredFiles.noMatches",
      "components.settings.workspaceCleanup.disableIgnoredFiles.title",
      "components.settings.workspaceCleanup.disableIgnoredFiles.turnOff",
-@@ -1882,7 +1881,6 @@
+@@ -2000,7 +1999,6 @@
      "components.settings.workspaceCleanup.rules.automationRunsDescription",
      "components.settings.workspaceCleanup.rules.botWorkspaces",
      "components.settings.workspaceCleanup.rules.botWorkspacesDescription",
@@ -34240,7 +34079,7 @@ index fe7e9ab8dc0..6f7f0b3a316 100644
      "components.settings.workspaceCleanup.rules.inactiveCleanUp",
      "components.settings.workspaceCleanup.rules.merged",
      "components.settings.workspaceCleanup.rules.mergedDescription",
-@@ -2016,6 +2014,36 @@
+@@ -2134,6 +2132,36 @@
      "gpuFallback.restartPrompt.restartButton",
      "gpuFallback.restartPrompt.title",
      "heavyCommands.tab",
@@ -34277,7 +34116,7 @@ index fe7e9ab8dc0..6f7f0b3a316 100644
      "installDirAcl.cause",
      "installDirAcl.repairFailed",
      "installDirAcl.repaired",
-@@ -2597,5 +2625,8 @@
+@@ -2715,5 +2743,8 @@
      "wslMove.orchestrator.removeNotFound",
      "wslMove.orchestrator.removeNotFoundBody",
      "wslMove.orchestrator.removeNotFoundTitle"
@@ -34613,7 +34452,7 @@ index fc212be3f77..47acb933a87 100644
      })
      .refine(
 diff --git a/src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts b/src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts
-index d4c1be39088..5a8d9848a5d 100644
+index dd50d7e42e8..09a7e962576 100644
 --- a/src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts
 +++ b/src/shared/rpc-contract/structured-agent-session/structured-agent-session-params.ts
 @@ -26,7 +26,6 @@ export {
