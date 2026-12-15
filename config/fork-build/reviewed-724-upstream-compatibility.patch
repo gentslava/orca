@@ -20831,6 +20831,18 @@ index 7359fd62d59..e52cb8913df 100644
            }),
            // Read if the message comes back: only a reply this send took, still undecided since, returns.
            ...(reply ? { replyCustody: () => replyTakenAt ?? null } : {})
+diff --git a/src/renderer/src/components/native-chat/composer/tray/NativeChatComposerTrayStack.test.tsx b/src/renderer/src/components/native-chat/composer/tray/NativeChatComposerTrayStack.test.tsx
+index 631e386b287..1da0390f159 100644
+--- a/src/renderer/src/components/native-chat/composer/tray/NativeChatComposerTrayStack.test.tsx
++++ b/src/renderer/src/components/native-chat/composer/tray/NativeChatComposerTrayStack.test.tsx
+@@ -66,6 +66,7 @@ function queueController(
+     editor: undefined,
+     edit: vi.fn(async () => {}),
+     steerHead: undefined,
++    steerLast: undefined,
+     isWorking: false
+   }
+ }
 diff --git a/src/renderer/src/components/native-chat/conversation/slots/native-chat-turn-bar-joins.test.ts b/src/renderer/src/components/native-chat/conversation/slots/native-chat-turn-bar-joins.test.ts
 index 5504d7daf62..6d718b59b7a 100644
 --- a/src/renderer/src/components/native-chat/conversation/slots/native-chat-turn-bar-joins.test.ts
@@ -21758,16 +21770,17 @@ index 1041811f2d3..4e639eec5c8 100644
  
  export const splitShortcut = defineFixture({
 diff --git a/src/renderer/src/components/native-chat/pane/actions/use-structured-native-chat-submit-reveal-held-host.test.ts b/src/renderer/src/components/native-chat/pane/actions/use-structured-native-chat-submit-reveal-held-host.test.ts
-index 6bf7a2c3cc2..2726f75bb23 100644
+index 6bf7a2c3cc2..09f884be553 100644
 --- a/src/renderer/src/components/native-chat/pane/actions/use-structured-native-chat-submit-reveal-held-host.test.ts
 +++ b/src/renderer/src/components/native-chat/pane/actions/use-structured-native-chat-submit-reveal-held-host.test.ts
-@@ -17,10 +17,18 @@ vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({
+@@ -17,10 +17,19 @@ vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({
  // STA-10671: an older host held for its permission mode would run a queued card unprompted.
  it('sends no queued card and retries no start on a host held for its permission mode', async () => {
    const queuedMessages = {
 +    reorder: undefined,
 +    sendAll: undefined,
 +    steerInterrupts: false,
++    mailSteerInterrupts: false,
      queueCapable: true,
 +    holds: () => false,
 +    agentMail: [],
@@ -21781,7 +21794,7 @@ index 6bf7a2c3cc2..2726f75bb23 100644
      queuePending: null,
      pending: () => null,
      clear: vi.fn(async () => true),
-@@ -37,6 +45,7 @@ it('sends no queued card and retries no start on a host held for its permission
+@@ -37,6 +46,7 @@ it('sends no queued card and retries no start on a host held for its permission
    const controller = {
      capturePresentation: () => () => true,
      respond: vi.fn(async () => null),
@@ -22053,15 +22066,13 @@ index 7f8eafbf42c..cef1ed6ac0d 100644
    last: QueuedMessageCard | null
  }) {
 diff --git a/src/renderer/src/components/native-chat/queue/use-structured-agent-session-queued-messages.ts b/src/renderer/src/components/native-chat/queue/use-structured-agent-session-queued-messages.ts
-index f67c70b46fe..762b820d530 100644
+index f67c70b46fe..dd592a18c45 100644
 --- a/src/renderer/src/components/native-chat/queue/use-structured-agent-session-queued-messages.ts
 +++ b/src/renderer/src/components/native-chat/queue/use-structured-agent-session-queued-messages.ts
-@@ -17,7 +17,8 @@ import { useStructuredAgentSessionQueuedEdit } from './editing/use-structured-ag
- import type { QueuedEditTransport } from './editing/native-chat-queued-edit-session'
+@@ -18,6 +18,7 @@ import type { QueuedEditTransport } from './editing/native-chat-queued-edit-sess
  import type { StructuredAgentSessionPendingSend } from '../session/structured/delivery/structured-agent-session-pending-sends'
  import {
--  headSendableQueuedMessageCard,
-+  headSteerableQueuedMessageCard,
+   headSendableQueuedMessageCard,
 +  lastSteerableQueuedMessageCard,
    projectQueuedMessageCards
  } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
@@ -22089,7 +22100,7 @@ index f67c70b46fe..762b820d530 100644
 +    inFlight,
 +    readInFlight,
 +    steer,
-+    head: headSteerableQueuedMessageCard(steerOrder),
++    head: headSendableQueuedMessageCard(steerOrder, isWorking, steerInterrupts),
 +    last: lastSteerableQueuedMessageCard(reordered.cards)
 +  })
  
@@ -32483,40 +32494,6 @@ index c7e56c8e3b3..e745be9ca26 100644
              !closesBackgroundFile &&
              remainingForWorktree.length === 0 &&
              browserTabsForWorktree.length === 0 &&
-diff --git a/src/renderer/src/store/slices/editor/closing/editor-close-last-file-start-page.test.ts b/src/renderer/src/store/slices/editor/closing/editor-close-last-file-start-page.test.ts
-new file mode 100644
-index 00000000000..6a3b0acaa3f
---- /dev/null
-+++ b/src/renderer/src/store/slices/editor/closing/editor-close-last-file-start-page.test.ts
-@@ -0,0 +1,28 @@
-+/** Explicit start actions render an emptied workspace, so closing its last file keeps it selected. */
-+import { describe, expect, it, vi } from 'vitest'
-+import { createEditorTabsStore } from '../editor-slice-test-harness'
-+
-+vi.mock('@/runtime/web-session-tabs-sync/closing/close-mirrored-editor-tab', () => ({
-+  notifyHostOfMirroredEditorClose: vi.fn()
-+}))
-+
-+describe('closing the focused workspace’s last file', () => {
-+  it('keeps the workspace selected on its start page', () => {
-+    const store = createEditorTabsStore()
-+    store.setState({ activeWorktreeId: 'wt-1' })
-+    const fileId = store.getState().openFile({
-+      filePath: '/repo/README.md',
-+      relativePath: 'README.md',
-+      worktreeId: 'wt-1',
-+      language: 'markdown',
-+      mode: 'edit'
-+    })
-+
-+    store.getState().closeFile(fileId)
-+
-+    const state = store.getState()
-+    expect(state.openFiles).toEqual([])
-+    expect(state.activeWorktreeId).toBe('wt-1')
-+    expect(state.activeTabTypeByWorktree['wt-1']).toBe('terminal')
-+  })
-+})
 diff --git a/src/renderer/src/store/slices/editor/closing/recently-closed-editor-tabs.ts b/src/renderer/src/store/slices/editor/closing/recently-closed-editor-tabs.ts
 index dac90ee8b33..d6ac3a8f95d 100644
 --- a/src/renderer/src/store/slices/editor/closing/recently-closed-editor-tabs.ts
@@ -32541,6 +32518,28 @@ index dac90ee8b33..d6ac3a8f95d 100644
              browserTabsForWorktree.length === 0 &&
              terminalTabsForWorktree.length === 0 &&
              !unifiedTabsKeepWorktreeSelected(
+diff --git a/src/renderer/src/store/slices/editor/closing/reopen-closed-editor-tab-after-split-close.test.ts b/src/renderer/src/store/slices/editor/closing/reopen-closed-editor-tab-after-split-close.test.ts
+index 2116c677371..90183d37d0d 100644
+--- a/src/renderer/src/store/slices/editor/closing/reopen-closed-editor-tab-after-split-close.test.ts
++++ b/src/renderer/src/store/slices/editor/closing/reopen-closed-editor-tab-after-split-close.test.ts
+@@ -72,3 +72,17 @@ it('reopens into the surviving tab after the closed tab’s split group collapse
+   expect(tabs.map((tab) => [tab.groupId, tab.entityId])).toEqual([[leftGroupId, guide.filePath]])
+   expect(store.getState().groupsByWorktree['wt-1']?.[0]?.activeTabId).toBe(tabs[0]?.id)
+ })
++
++it('keeps the workspace selected on its start page after closing the last file', async () => {
++  const store = createEditorTabsStore()
++  drawn = await drawTabsFromMain(store)
++  store.getState().openFile(guide)
++  await drawn.settle()
++  const fileId = requireId(store.getState().openFiles[0]?.id, 'open file')
++  store.getState().closeFile(fileId)
++  await drawn.settle()
++  const state = store.getState()
++  expect(state.openFiles).toEqual([])
++  expect(state.activeWorktreeId).toBe('wt-1')
++  expect(state.activeTabTypeByWorktree['wt-1']).toBe('terminal')
++})
 diff --git a/src/renderer/src/store/slices/tabs/split-landing-groups.ts b/src/renderer/src/store/slices/tabs/split-landing-groups.ts
 index 7ecc483170e..6e6e54a967c 100644
 --- a/src/renderer/src/store/slices/tabs/split-landing-groups.ts
