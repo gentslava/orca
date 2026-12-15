@@ -37,7 +37,7 @@ import { invokeHostUsageAnalytics } from '../usage/host-usage-analytics'
 import { acquireProfileStateRuntimeAdmission } from '../persistence/profile-state/access/profile-state-access'
 import type { Store } from '../persistence/loading-store/store'
 import { BackendCoreProfileShutdown } from './core-profile-shutdown'
-import type { BackendExposedCoreServices } from './core-runtime'
+import type { BackendCoreHost, BackendExposedCoreServices } from './core-runtime'
 import { activateBackendRuntime } from './core-runtime-activation'
 import { createBackendCoreIpcHost } from './backend-core-ipc-host'
 import {
@@ -65,6 +65,7 @@ export type DesktopBackendRuntimeHost = {
 export async function startDesktopBackendRuntimeHost(args: {
   config: BackendBootstrap
   control: BackendPortRpc
+  antigravityWslSources?: BackendCoreHost['antigravityWslSources']
   abortSignal: AbortSignal
   progress: (stage: string) => void
   registerCleanup: (cleanup: BackendServiceCleanup) => void
@@ -117,6 +118,7 @@ export async function startDesktopBackendRuntimeHost(args: {
     {
       userDataPath: config.paths.userData,
       supervised: true,
+      antigravityWslSources: args.antigravityWslSources,
       options: { bind: '127.0.0.1', port: 0, noPairing: true },
       agentHookEnv: config.isPackaged ? 'production' : 'development',
       ...(config.agentHookEndpointNamespace

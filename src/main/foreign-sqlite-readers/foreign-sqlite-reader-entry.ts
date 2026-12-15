@@ -1,4 +1,4 @@
-import { parentPort } from 'node:worker_threads'
+import { parentPort, workerData, isMainThread, type MessagePort } from 'node:worker_threads'
 import { handleOpenCodeSqliteRequest } from '../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-dispatch'
 import type { OpenCodeSqliteWorkerRequest } from '../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-protocol'
 import {
@@ -13,15 +13,6 @@ import type {
   ForeignSqliteReaderResponse
 } from './foreign-sqlite-reader-protocol'
 import { installWorkerSendLedger } from '../worker-threads/worker-send-ledger'
-
-installWorkerSendLedger('orca-foreign-sqlite-reader')
-
-// Keep OpenCode dispatch separate because SSH/WSL relays bundle it without the other readers.
-
-if (!parentPort) {
-  throw new Error('Foreign SQLite reader worker must run with a parent port.')
-}
-const port = parentPort
 
 type ReaderRequest =
   | OpenCodeSqliteWorkerRequest
@@ -39,6 +30,7 @@ const OPENCODE_REQUEST_KINDS: Record<OpenCodeSqliteWorkerRequest['kind'], true> 
   'hermes-exists': true,
   'fork-coverage': true,
   'stored-session-ids': true,
+  'antigravity-usage': true,
   'antigravity-summary-workspaces': true,
   'antigravity-summary-workspaces-close': true,
   'antigravity-summary-titles': true
@@ -60,17 +52,32 @@ function handle(
   return Promise.resolve(handleForeignSqliteReaderRequest(request))
 }
 
-port.on('message', (request: ReaderRequest) => {
-  void handle(request).then((response) => {
-    try {
-      port.postMessage(response)
-    } catch {
-      // Reply with a serialization failure instead of leaving the client waiting for its timeout.
-      port.postMessage({
-        id: request.id,
-        ok: false,
-        error: 'Foreign SQLite reader result could not be serialized.'
-      })
-    }
+function startNativeReader(port: MessagePort) {
+  installWorkerSendLedger('orca-foreign-sqlite-reader')
+  port.on('message', (request: ReaderRequest) => {
+    void handle(request).then((response) => {
+      try {
+        port.postMessage(response)
+      } catch {
+        // Reply with a serialization failure instead of leaving the client waiting for its timeout.
+        port.postMessage({
+          id: request.id,
+          ok: false,
+          error: 'Foreign SQLite reader result could not be serialized.'
+        })
+      }
+    })
   })
-})
+}
+
+// A standalone orcad slot also ships this entry to WSL's Node via the framed process protocol.
+if (
+  process.env.ORCA_ORCAD_SLOT_BUNDLE === '1' &&
+  (isMainThread || workerData === 'opencode-sqlite-process')
+) {
+  void import('../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-process-entry')
+} else if (parentPort) {
+  startNativeReader(parentPort)
+} else {
+  throw new Error('Foreign SQLite reader worker must run with a parent port.')
+}
