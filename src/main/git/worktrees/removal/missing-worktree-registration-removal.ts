@@ -114,7 +114,7 @@ export async function stageAndDisposeLinkedWorktreeAdminDir(args: {
   options: GitWorktreeExecOptions
   force: boolean
   verifyBeforeStage: () => Promise<void>
-  verifyAfterStage?: () => Promise<void>
+  verifyAfterStage?: (stagedDir: string) => Promise<void>
   beforeDisposeStaged?: (stagedDir: string) => Promise<void>
 }): Promise<void> {
   const {
@@ -150,7 +150,7 @@ export async function stageAndDisposeLinkedWorktreeAdminDir(args: {
     throw error
   }
   try {
-    await verifyAfterStage?.()
+    await verifyAfterStage?.(stagedDir)
     if (
       !(await doesLinkedWorktreeAdminMatchPath(stagedDir, worktreePath, adminOptions, adminDir))
     ) {
