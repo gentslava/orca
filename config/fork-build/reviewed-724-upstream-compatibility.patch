@@ -239,6 +239,18 @@ index d6608c03a71..7e4d51159bf 100644
  2 src/renderer/src/components/tab-group/workspace-model/useTabGroupCreationCommands.ts
  11 src/renderer/src/components/task-page/TaskPage.tsx
  2 src/renderer/src/components/task-page/jira/creation/IssueAssigneeField.tsx
+diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
+index 10cb67041e8..87cd3d1c37e 100644
+--- a/config/main-blocking-helper-baseline.txt
++++ b/config/main-blocking-helper-baseline.txt
+@@ -1334,7 +1334,6 @@
+ 1 src/main/updater/update-install-exit-watchdog.ts
+ 3 src/main/updater/updater-events.ts
+ 2 src/main/updater/windows-bridge-onehop/startup.ts # one-shot Windows signing-bridge startup/shutdown reusing resolveWindowsUpdateInstallDirectory and armUpdateInstallExitWatchdog (#66318)
+-6 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
+ 1 src/main/warp-themes/auto-discovered-theme-files.ts
+ 6 src/main/warp-themes/discovery.ts
+ 1 src/main/warp-themes/index.ts
 diff --git a/config/react-compiler-bailout-baseline.txt b/config/react-compiler-bailout-baseline.txt
 index 1bca80b860e..7b494788a0f 100644
 --- a/config/react-compiler-bailout-baseline.txt
@@ -3751,7 +3763,7 @@ index 22a038dae0a..8db17e5855e 100644
                      {subagents.screen}
                    </MobileNativeChatNoticeContext.Provider>
 diff --git a/mobile/src/session/native-chat/MobileNativeChatView.tsx b/mobile/src/session/native-chat/MobileNativeChatView.tsx
-index f8a94a86d15..eedefee1836 100644
+index f8a94a86d15..d8a888af7c1 100644
 --- a/mobile/src/session/native-chat/MobileNativeChatView.tsx
 +++ b/mobile/src/session/native-chat/MobileNativeChatView.tsx
 @@ -252,16 +252,6 @@ export function MobileNativeChatView({
@@ -3771,6 +3783,50 @@ index f8a94a86d15..eedefee1836 100644
    const disclosures = useMobileNativeChatDisclosures(sendSurfaceId, tail.releaseFollow)
    const taskListPredecessors = useMemo(() => nativeChatTaskListPredecessors(data), [data])
    const renderItem = useMobileNativeChatRowRenderer({
+@@ -375,43 +365,6 @@ export function MobileNativeChatView({
+     return <View style={root}>{emptyStateView}</View>
+   }
+ 
+-  const body =
+-    status === 'loading' && messages.length === 0 ? (
+-      <MobileStateView
+-        loading
+-        title={t('session.nativeChatView.loading', 'Loading conversation…')}
+-      />
+-    ) : firstScreen ? (
+-      <MobileBotFirstScreen firstScreen={firstScreen} />
+-    ) : (
+-      <View style={styles.listWrap}>
+-        <MobileNativeChatDisclosureContext.Provider value={disclosures}>
+-          <MobileBotCardSendContext.Provider value={sendFromCard}>
+-            <MobileMarkdownBotCardContext.Provider value={drawReplyCard}>
+-              <MobileNativeChatScrollRootsBoundary
+-                {...{ rowKeys, layoutKey, roots: disclosures.roots }}
+-                runPlacements={rowKeys.runPlacements}
+-              >
+-                <MobileWorkerApprovalReceiptsContext value={workerReceipts}>
+-                  <MobileNativeChatRowList
+-                    {...list}
+-                    {...{ tail, rowKeys, footer, emptyStateView, onScroll, layoutKey }}
+-                    {...{ header, hasHeader: hasMore === true, onNearTop: loadEarlierNearTop }}
+-                    {...{ roots: disclosures.roots, contentContainerStyle: styles.listContent }}
+-                    {...{ itemJump, pinchGesture, promptCardState }}
+-                  />
+-                </MobileWorkerApprovalReceiptsContext>
+-              </MobileNativeChatScrollRootsBoundary>
+-            </MobileMarkdownBotCardContext.Provider>
+-          </MobileBotCardSendContext.Provider>
+-        </MobileNativeChatDisclosureContext.Provider>
+-        <MobileNativeChatFloatingControls
+-          canvasFades
+-          {...{ showJumpToTail: tail.showJumpToTail, onJumpToTail: jumpToTail }}
+-        />
+-      </View>
+-    )
+-
+   return (
+     <MobileNativeChatOpenFileContext value={onOpenFile}>
+       <MobileNativeChatComposerMenuHost testID="native-chat-view" style={root} ariaHidden={covered}>
 diff --git a/mobile/src/session/native-chat/agent-session/agent-session-start-failure-copy.ts b/mobile/src/session/native-chat/agent-session/agent-session-start-failure-copy.ts
 index 8dabf47fd90..80d961984cf 100644
 --- a/mobile/src/session/native-chat/agent-session/agent-session-start-failure-copy.ts
@@ -5039,6 +5095,69 @@ index 97a07793ec6..1960d675253 100644
            <Text style={[styles.headerLatest, type.meta]} numberOfLines={1}>
              {latestCallLabel}
            </Text>
+diff --git a/mobile/src/session/native-chat/transcript/viewport/MobileNativeChatPageList.tsx b/mobile/src/session/native-chat/transcript/viewport/MobileNativeChatPageList.tsx
+index 5feb1a91876..6a89d6e37d6 100644
+--- a/mobile/src/session/native-chat/transcript/viewport/MobileNativeChatPageList.tsx
++++ b/mobile/src/session/native-chat/transcript/viewport/MobileNativeChatPageList.tsx
+@@ -39,12 +39,7 @@ import {
+   useMobileNativeChatPlaceKeeper,
+   type MobileNativeChatDrawn
+ } from './use-mobile-native-chat-place-keeper'
+-import {
+-  createMobileNativeChatGrowthHold,
+-  MobileNativeChatGrowthHoldContext,
+-  resolveHeldRowDisclosure,
+-  resolveMobileNativeChatHeldRows
+-} from './mobile-native-chat-growth-hold'
++import * as growthHold from './mobile-native-chat-growth-hold'
+ 
+ // Wait for scroll and touch rest before corrections so iOS momentum is not interrupted.
+ const REST_MS = 300
+@@ -120,7 +115,7 @@ export function MobileNativeChatPageList({
+   const held = heldRef.current?.layoutKey === layoutKey ? heldRef.current : null
+   const heldRows = held?.rows
+   const { rows, heldFrom, heldAt } = useMemo(
+-    () => resolveMobileNativeChatHeldRows(heldRows, liveRows, rowKeys.keyOf, runs),
++    () => growthHold.resolveMobileNativeChatHeldRows(heldRows, liveRows, rowKeys.keyOf, runs),
+     [heldRows, liveRows, rowKeys.keyOf, runs]
+   )
+   const keys = useMemo(() => rows.map(rowKeys.keyOf), [rows, rowKeys.keyOf])
+@@ -142,7 +137,7 @@ export function MobileNativeChatPageList({
+   const rowHeightsRef = useRef<chatWindow.RowHeightsState | null>(null)
+   const rowHeights = chatWindow.syncRowHeights(rowHeightsRef, rowKeys.scope, layoutKey)
+   const resolve = useMemo(
+-    () => resolveHeldRowDisclosure(held, resolveRow, heldFrom, heldAt),
++    () => growthHold.resolveHeldRowDisclosure(held, resolveRow, heldFrom, heldAt),
+     [held, resolveRow, heldFrom, heldAt]
+   )
+   const bottomSpacerHeight = chatWindow.sumBottomSpacerHeight(keys, rows, last, rowHeights, resolve)
+@@ -193,7 +188,7 @@ export function MobileNativeChatPageList({
+   })
+ 
+   const settle = useRef(() => {})
+-  const [growth] = useState(createMobileNativeChatGrowthHold)
++  const [growth] = useState(growthHold.createMobileNativeChatGrowthHold)
+   const [stepGate] = useState(chatWindow.createWindowStepGate)
+   const unhold = useCallback(() => {
+     const was = heldRef.current
+@@ -403,7 +398,7 @@ export function MobileNativeChatPageList({
+       onScroll={scrolled}
+       scrollEventThrottle={16}
+     >
+-      <MobileNativeChatGrowthHoldContext.Provider value={growth}>
++      <growthHold.MobileNativeChatGrowthHoldContext.Provider value={growth}>
+         {header}
+         {rows.length === 0 ? (
+           emptyStateView
+@@ -430,7 +425,7 @@ export function MobileNativeChatPageList({
+           />
+         )}
+         {held ? held.footer : liveFooter}
+-      </MobileNativeChatGrowthHoldContext.Provider>
++      </growthHold.MobileNativeChatGrowthHoldContext.Provider>
+     </MobileNativeChatPageScroll>
+   )
+ }
 diff --git a/mobile/src/session/native-chat/transcript/viewport/mobile-native-chat-page-list-props.ts b/mobile/src/session/native-chat/transcript/viewport/mobile-native-chat-page-list-props.ts
 new file mode 100644
 index 00000000000..93afcab6199
@@ -9797,25 +9916,6 @@ index 3edc8118f6e..e0fd3936819 100644
 +  serializedAgentModelCatalogListing,
 +  agentModelCatalogListingKey
 +} from './agent-model-catalog-listing-identity'
-diff --git a/src/main/native-chat/agent-model-catalog/agent-model-catalog-input-stamp.ts b/src/main/native-chat/agent-model-catalog/agent-model-catalog-input-stamp.ts
-index 18aff123421..2284db7d4ff 100644
---- a/src/main/native-chat/agent-model-catalog/agent-model-catalog-input-stamp.ts
-+++ b/src/main/native-chat/agent-model-catalog/agent-model-catalog-input-stamp.ts
-@@ -319,3 +319,14 @@ export async function agentModelCatalogInputStamp(input: {
-   }
-   return createHash('sha256').update(JSON.stringify(payload)).digest('hex')
- }
-+
-+export async function agentModelCatalogDirectoryStamps(
-+  input: Parameters<typeof agentModelCatalogInputStamp>[0],
-+  workspace?: string
-+): Promise<string> {
-+  const directories = new Set(workspace ? [input.cwd, workspace] : [input.cwd])
-+  const stamps = await Promise.all(
-+    [...directories].map((cwd) => agentModelCatalogInputStamp({ ...input, cwd }))
-+  )
-+  return JSON.stringify(stamps)
-+}
 diff --git a/src/main/native-chat/agent-model-catalog/agent-model-catalog-listing-identity.ts b/src/main/native-chat/agent-model-catalog/agent-model-catalog-listing-identity.ts
 new file mode 100644
 index 00000000000..37f54ac65f5
@@ -22215,7 +22315,7 @@ index c9978f646e3..efc4d392aac 100644
                {[
                  ...sections.rows.map(renderChoice),
 diff --git a/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx b/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
-index 3f7ec40dfaf..58bd8635bc0 100644
+index 3f7ec40dfaf..1d37a926f2b 100644
 --- a/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
 +++ b/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
 @@ -7,7 +7,6 @@ import { sortNativeChatSessionOptions } from '../../../../../../../shared/native
@@ -22226,7 +22326,19 @@ index 3f7ec40dfaf..58bd8635bc0 100644
    type SessionOptionsSurface,
    type SessionOptionValue
  } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
-@@ -54,11 +53,8 @@ export type NativeChatSessionOptionPickersProps = {
+@@ -30,10 +29,7 @@ import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWrit
+ import { NativeChatSessionOptionPickerTrigger } from './NativeChatSessionOptionPickerTrigger'
+ import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
+ import { NativeChatHarnessSwitcherPopover } from './NativeChatHarnessSwitcherPopover'
+-import {
+-  harnessSwitchOptionsLabel,
+-  sessionOptionTriggerCopy
+-} from './native-chat-harness-switcher-options'
++import * as picker from './native-chat-harness-switcher-options'
+ import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
+ import { isAgentSessionProviderSwitchReleased } from '../../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
+ import { useNativeChatViewGuard } from '../../../pane/ownership/native-chat-view-memory'
+@@ -54,11 +50,8 @@ export type NativeChatSessionOptionPickersProps = {
  
  const NO_PENDING_PICKS: ReadonlyMap<string, PendingPick> = new Map()
  
@@ -22239,7 +22351,7 @@ index 3f7ec40dfaf..58bd8635bc0 100644
    model: SessionOptionDescriptor
    options: readonly SessionOptionDescriptor[]
    isWorking: boolean
-@@ -73,7 +69,7 @@ function SessionOptionPopover(props: {
+@@ -73,7 +66,7 @@ function SessionOptionPopover(props: {
    defaultOpen?: boolean
  }): React.JSX.Element {
    const t = useTranslate()
@@ -22248,7 +22360,7 @@ index 3f7ec40dfaf..58bd8635bc0 100644
    // Until released, the pill and picker stay as they were before switching: no agent icon or tabs.
    const harnessSwitch = isAgentSessionProviderSwitchReleased() ? props.harnessSwitch : null
    const canOpen =
-@@ -99,14 +95,14 @@ function SessionOptionPopover(props: {
+@@ -99,14 +92,14 @@ function SessionOptionPopover(props: {
    const wasOpen = useRef(false)
    useEffect(() => {
      if (open && !wasOpen.current) {
@@ -22266,7 +22378,25 @@ index 3f7ec40dfaf..58bd8635bc0 100644
    const focusReturn = useNativeChatPickerFocusReturn(props.focusComposer)
    const modelTitle = t('components.native-chat.composer.model', 'Model')
    const defaultSelected = model.defaultChoice?.selected === true
-@@ -301,8 +297,8 @@ function SessionOptionPopover(props: {
+@@ -132,7 +125,7 @@ function SessionOptionPopover(props: {
+     (pendingSwitch ? (pendingSwitch.model ?? shownAgentLabel ?? liveModelLabel) : liveModelLabel)
+   const liveOptionsLabel = nativeChatOptionValuesLabel(options, say)
+   const optionsLabel = harnessSwitch
+-    ? harnessSwitchOptionsLabel(pendingSwitch, liveOptionsLabel, say)
++    ? picker.harnessSwitchOptionsLabel(pendingSwitch, liveOptionsLabel, say)
+     : liveOptionsLabel
+   const effortLabel = effortChoice
+     ? nativeChatSessionChoiceLabel(effortChoice, say, 'effort')
+@@ -156,7 +149,7 @@ function SessionOptionPopover(props: {
+     accessibleName,
+     tooltipLabel: baseTooltipLabel,
+     ariaDescription
+-  } = sessionOptionTriggerCopy(
++  } = picker.sessionOptionTriggerCopy(
+     Boolean(harnessSwitch),
+     modelLabel,
+     optionsLabel,
+@@ -301,8 +294,8 @@ function SessionOptionPopover(props: {
                model={model}
                options={options}
                pendingIds={pendingIds}
@@ -22277,7 +22407,7 @@ index 3f7ec40dfaf..58bd8635bc0 100644
                onSetOption={set}
                onClose={() => setOpen(false)}
                onNotePick={focusReturn.notePick}
-@@ -319,7 +315,7 @@ function SessionOptionPopover(props: {
+@@ -319,7 +312,7 @@ function SessionOptionPopover(props: {
                  busy={pendingIds.has(model.id)}
                  defaultChoice={defaultChoice}
                  onSelect={(value) => set(model, value)}
@@ -22286,7 +22416,7 @@ index 3f7ec40dfaf..58bd8635bc0 100644
                />
              ) : (
                <NativeChatSessionOptionWriteGroup
-@@ -393,9 +389,7 @@ function NativeChatSessionOptionPickersInner({
+@@ -393,9 +386,7 @@ function NativeChatSessionOptionPickersInner({
    return (
      <div className="flex min-w-0 items-center text-chat-foreground-faint">
        <SessionOptionPopover
@@ -33645,6 +33775,49 @@ index 8c4d877ba08..311c2749a38 100644
      invalidate,
      /** Its view moved to another chat: the answer stays to show on return, but the process may restart
       * and the options move meanwhile, so its reports and accepted inputs wait for the next answer. */
+diff --git a/src/shared/agent-session/view/structured-agent-session-queued-cards.ts b/src/shared/agent-session/view/structured-agent-session-queued-cards.ts
+index d422c525b01..37557b959cf 100644
+--- a/src/shared/agent-session/view/structured-agent-session-queued-cards.ts
++++ b/src/shared/agent-session/view/structured-agent-session-queued-cards.ts
+@@ -5,11 +5,7 @@ import { personTypistOf, type PersonTypist } from '../journal/agent-journal-type
+ import { agentMessageDisplayText } from './messages/agent-message-display-text'
+ import { readAutomationRunMessage } from '../../automations/automation-run-message'
+ import { queuedMessageEditableText } from '../../native-chat/input/queued-messages/queued-message-edit'
+-import {
+-  readWholeAgentSessionFailureFact,
+-  type AgentSessionFailureFact,
+-  type UnreadAgentSessionFailureFact
+-} from '../failures/agent-session-failure'
++import * as failure from '../failures/agent-session-failure'
+ import { agentSessionFailureStatedByRow } from '../failures/agent-session-visible-failures'
+ import { agentSessionWriteNotDoneParts } from '../failures/agent-session-refusal-notice'
+ import type { AgentSessionWriteNoticePart } from '../failures/agent-session-write-notice-copy'
+@@ -69,7 +65,7 @@ export type QueuedMessageCard = {
+   pausedReason?: string
+   returnedReason?: string | null
+   /** The typed fact the returned card's submission settled with; read like its `rejection`. */
+-  returnedRejection?: UnreadAgentSessionFailureFact
++  returnedRejection?: failure.UnreadAgentSessionFailureFact
+   from?: AgentMessageSource
+   /** Owning bot preserved on an edited item-mail card after `from` is removed. */
+   itemOwner?: BotItemOwner
+@@ -343,7 +339,7 @@ export function queuedMessageCardLine(
+ export function queuedMessageReturnedNotice(
+   card: Pick<QueuedMessageCard, 'returnedReason' | 'returnedRejection'>,
+   agentName: string | undefined,
+-  statedFailures: readonly AgentSessionFailureFact[]
++  statedFailures: readonly failure.AgentSessionFailureFact[]
+ ): 'withdrawn' | AgentSessionWriteNoticePart[] | null {
+   // Read exactly as a rejected submission: the typed fact decides, the reason is the fallback.
+   const reason = card.returnedReason ?? null
+@@ -361,6 +357,6 @@ export function queuedMessageReturnedNotice(
+   return structuredAgentSessionAttemptFailureParts(
+     { kind: 'rejected', reason },
+     { agentName, retryControl: true },
+-    readWholeAgentSessionFailureFact(rejection)
++    failure.readWholeAgentSessionFailureFact(rejection)
+   )
+ }
 diff --git a/src/shared/ai-vault/contracts/ai-vault-runtime-capabilities.ts b/src/shared/ai-vault/contracts/ai-vault-runtime-capabilities.ts
 index bd40650bbcc..9ca75e0ad5c 100644
 --- a/src/shared/ai-vault/contracts/ai-vault-runtime-capabilities.ts
