@@ -104,11 +104,33 @@ export const opened = defineFixture({
   }
 })
 async function openGreetingDiff(frame: HTMLElement): Promise<void> {
-  Array.from(frame.querySelectorAll<HTMLButtonElement>('button'))
-    .find((button) => button.textContent?.includes('changed files'))
-    ?.click()
-  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
-  frame.querySelector<HTMLButtonElement>('button[title$="greeting.ts"]')?.click()
+  const summary = Array.from(
+    frame.querySelectorAll<HTMLButtonElement>('button[aria-expanded]')
+  ).find((button) => button.textContent?.includes('changed files'))
+  if (!summary) {
+    throw new Error('The changed files summary is missing')
+  }
+  summary.click()
+  const deadline = performance.now() + 3000
+  const findToggle = () =>
+    frame.querySelector<HTMLButtonElement>(
+      'button[aria-label^="Show diff:"][aria-label$="greeting.ts"]'
+    )
+  let toggle = findToggle()
+  while (!toggle) {
+    if (performance.now() > deadline) {
+      throw new Error('The greeting.ts diff toggle is missing')
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    toggle = findToggle()
+  }
+  toggle.click()
+  while (toggle.getAttribute('aria-expanded') !== 'true') {
+    if (performance.now() > deadline) {
+      throw new Error('The greeting.ts diff never expanded')
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
 }
 export const fileOpened = defineFixture({
   width: 560,
