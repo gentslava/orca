@@ -68,7 +68,6 @@ import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { isTabWindow } from '@/lib/workspace/ownership/window-ownership-identity'
 import { hydrateChatReadMarks } from './hydrate-chat-read-marks'
 import { rebaseWebReadMarks, rebaseWindowActivityMarks } from './activity-mark-write-rebase'
-
 /** Builds hydration actions that reconcile authoritative UI state without discarding pending local edits. */
 export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Partial<UISlice> {
   return {

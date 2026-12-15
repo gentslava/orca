@@ -181,7 +181,7 @@ export async function reclaimWorktreeGeneratedFiles({
           continue
         }
         if (await proveIgnoredUntrackedGeneratedDirectory(worktree, path)) {
-          candidates.push({ worktree, path, original })
+          candidates.push({ worktree, path, original, cutoff })
         }
       }
     }
