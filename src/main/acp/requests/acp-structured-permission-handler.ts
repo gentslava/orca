@@ -89,7 +89,7 @@ export function acpStructuredPermissionHandler(
       }
     }
     return prompts
-      .handle('session/request_permission', request, context)
+      .handle('session/request_permission', request, context, { expectsAutoReview })
       .then((reply) => RequestPermissionResponseSchema.parse(reply))
   }
 }
