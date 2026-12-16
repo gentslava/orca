@@ -113,8 +113,8 @@ import {
   SelectClaudeAccountParams,
   SelectCodexAccountForTargetParams,
   SelectDataAccountParams,
-  UseClaudeResetGrantParams,
-  SetCodexAutoUseExpiringResetParams
+  SetCodexAutoUseExpiringResetParams,
+  UseClaudeResetGrantParams
 } from './accounts/accounts-params'
 import { PrepareCodexForWslPaneParams } from './accounts/agent-hooks-params'
 import {
@@ -1087,7 +1087,6 @@ import {
   QueuedMessagesResumeParams,
   QueuedMessagesSendAllParams,
   RespondParams,
-  SendParams,
   SetOptionParams,
   SetTargetSelectionParams
 } from './structured-agent-session/structured-agent-session-core-params'
@@ -1099,6 +1098,7 @@ import {
   AgentSessionMcpAppReadResourceParams
 } from './structured-agent-session/structured-agent-session-mcp-app-params'
 import { AgentSessionMcpParams } from './structured-agent-session/structured-agent-session-mcp-params'
+import { SendParams } from './structured-agent-session/structured-agent-session-message-params'
 import {
   AcknowledgeAttentionParams,
   AgentsParams,

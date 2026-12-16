@@ -21,6 +21,14 @@ import {
 } from './native-chat-scratch-env'
 
 export { LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV, NATIVE_CHAT_SCRATCH_DIR_ENV }
+export const NATIVE_CHAT_TEMP_DIR_ENV = 'ORCA_CHAT_TEMP_DIR'
+export const NATIVE_CHAT_PNPM_STORE_ENV = 'ORCA_CHAT_PNPM_STORE_DIR'
+const STORE_CONFIG_KEYS = [
+  'pnpm_config_store_dir',
+  'PNPM_CONFIG_STORE_DIR',
+  'npm_config_store_dir',
+  'NPM_CONFIG_STORE_DIR'
+] as const
 
 export type NativeChatVisualsLaunch = {
   folder: string

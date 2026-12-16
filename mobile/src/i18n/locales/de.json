@@ -2973,6 +2973,10 @@
       "workspaceCount_one": "{{count}} Arbeitsbereich",
       "workspaceCount_other": "{{count}} Arbeitsbereiche",
       "workspaceListUnavailable": "Liste der Arbeitsbereiche nicht verfügbar"
+    },
+    "tabBar": {
+      "usage": "Nutzung",
+      "automations": "Abläufe"
     }
   },
   "hooks": {
@@ -3197,7 +3201,6 @@
       "prMrLink": "PR/MR-Link",
       "project": "Projekt",
       "recent": "Zuletzt aktiv",
-      "recentProjectOrderDescription": "Letzte Arbeitsbereichsaktivität",
       "searchProjects": "Projekte suchen",
       "searchProjectsPlaceholder": "Projekte suchen…",
       "selectedCount": "{{count}} von {{total}}",

@@ -24,11 +24,7 @@ import { StructuredMailSettledState } from '../structured-mail/structured-mail-s
 import * as mailCustody from '../structured-mail/structured-mail-custody'
 import { settleStructuredMailSends } from '../structured-mail/structured-mail-settlement'
 
-export type StructuredPointerTarget = {
-  sessionId: string
-  /** Direct peer mail has no Dispatch; that absence must not prevent worker nudges. */
-  dispatchId: string | null
-}
+export type { StructuredPointerTarget } from './structured-mailbox-pointer-host-contract'
 
 export class OrchestrationStructuredMailboxPointerDelivery<
   TWaiter extends OrchestrationMessageWaiter

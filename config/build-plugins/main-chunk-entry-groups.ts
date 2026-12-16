@@ -4,6 +4,7 @@ import { CLI_MAIN_ENTRY_NAMES } from './cli-main-entry-names'
 // Explicit non-CLI entries unpacked in config/electron-builder.config.cjs.
 export const UNPACKED_MAIN_WORKER_ENTRY_NAMES = [
   'heavy-command-worker-entry',
+  'session-link-worker-entry',
   'daemon-entry',
   'daemon-relay-entry',
   'session-scanner-service-entry',
