@@ -167,7 +167,7 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
     onTurnAttention: (
       event: AgentSessionTurnCompletionEvent,
       readStatus: (sessionId: string) => AgentSessionStatusSummary | undefined
-    ) => void
+    ) => void | Promise<boolean>
     start: () => void
     stop: () => void
   }
