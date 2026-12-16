@@ -8,6 +8,7 @@ import type { AgentSessionUsageLimit } from '../../../shared/agent-session/failu
 import type { AgentSessionProviderRetry } from '../../../shared/agent-session/failures/agent-session-failure'
 import type { AgentSessionInteractionMode } from '../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 import type {
+  AgentJournalApprovalItem,
   AgentJournalThreadGoal,
   AgentJournalToolCallItem
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
@@ -293,8 +294,10 @@ export type AcpDialect = {
   normalizeToolUpdate?(update: ToolCallUpdate): ToolCallUpdate
   /** A diff with no old text is a file the call created; others also omit it for edits. */
   diffNullOldTextIsNewFile?: true
-  /** The call's own input already shows its edits, so its `diffCount` diff items would show each file twice. */
-  diffRepeatsCall?(call: AgentJournalToolCallItem, diffCount: number): boolean
+  permissionReview?(
+    params: unknown,
+    context?: { expectsAutoReview?: boolean }
+  ): Pick<AgentJournalApprovalItem, 'decisionReason' | 'automaticReview'> | undefined
   toolName?(update: ToolCallUpdate): string | undefined
   toolBackgroundTasks?(
     update: ToolCallUpdate,
