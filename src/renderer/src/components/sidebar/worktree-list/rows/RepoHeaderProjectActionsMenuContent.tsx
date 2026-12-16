@@ -68,18 +68,14 @@ export function RepoHeaderProjectActionsMenuContent({
   label,
   projectGroups,
   actions,
-  resolvedWindowEntries,
-  align = 'end',
-  sideOffset = 6
+  children
 }: {
   repo: Repo
   hostRepos?: ReadonlyMap<string, Repo>
   label: string
   projectGroups: readonly ProjectGroup[]
   actions: RepoHeaderProjectActions
-  resolvedWindowEntries: readonly ResolvedProjectWindowEntry[] | null
-  align?: 'start' | 'end'
-  sideOffset?: number
+  children?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -141,6 +137,7 @@ export function RepoHeaderProjectActionsMenuContent({
           {t('auto.components.sidebar.WorktreeList.64e55f7f01', 'Remove from group')}
         </DropdownMenuItem>
       ) : null}
+      {children}
       <WslMoveProjectMenuItem repo={repo} />
       <RepoHeaderWindowMenuItems resolvedEntries={resolvedWindowEntries} />
       <DropdownMenuSeparator />
