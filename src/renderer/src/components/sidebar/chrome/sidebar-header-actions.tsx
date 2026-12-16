@@ -111,6 +111,7 @@ export function SidebarHeaderActions({
   onWorkspaceBoardMenuOpenChange,
   agentsViewActive = false,
   inboxShowing = false,
+  conversationNavigation = false,
   activityOptionsTarget,
   projectScoped = false,
   windowScoped = false,
@@ -120,6 +121,7 @@ export function SidebarHeaderActions({
   agentsViewActive?: boolean
   /** Rail on with Activity open: the header is Activity's alone, so the project controls leave. */
   inboxShowing?: boolean
+  conversationNavigation?: boolean
   activityOptionsTarget?: React.Ref<HTMLDivElement>
   projectScoped?: boolean
   windowScoped?: boolean
@@ -148,6 +150,7 @@ export function SidebarHeaderActions({
 
   return (
     <div className="flex shrink-0 items-center gap-1" data-sidebar-header-actions="">
+      {conversationNavigation ? null : (
       <div
         ref={activityOptionsTarget}
         // The inbox adds Mark all read beside its options, so its slot grows with them.
@@ -169,6 +172,7 @@ export function SidebarHeaderActions({
           />
         )}
       </div>
+      )}
       {inboxShowing ? null : (
         <>
           {/* The activity view lists agents, not projects. */}
@@ -187,11 +191,7 @@ export function SidebarHeaderActions({
             </div>
           )}
           {activityBell}
-          <NewWorkspaceButton
-            preserveWorkspaceBoardOpen
-            projectScoped={projectScoped}
-            windowScoped={windowScoped}
-          />
+          {conversationNavigation ? null : <NewWorkspaceButton preserveWorkspaceBoardOpen />}
         </>
       )}
     </div>
