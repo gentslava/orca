@@ -43,6 +43,7 @@ import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data
 import { mainProcessState as state } from './main-process-state'
 import { runAfterFirstWindowShown } from './main-window/first-window-deferral'
 import { initializeSyntheticTitleRuntime } from './main-window/synthetic-title-runtime'
+import type { UsageHistoryInvoker } from '../usage/usage-provider-facade'
 
 const TELEMETRY_CLIENT_START_FALLBACK_MS = 15_000
 
@@ -249,17 +250,19 @@ export function initializeMainProcessObservers(store: Store): void {
 export function startUsageBackend(usageWorktrees: UsageWorktreeHistory): {
   claudeUsage: AutomationUsageClient
   codexUsage: AutomationUsageClient
+  invokeUsage: UsageHistoryInvoker
 } {
   // Main owns the core here, serve mode included: never a runtime child, whatever the env switch says.
   const backend = new BackendSupervisor(usageWorktrees, { role: 'usage' })
   state.backend = backend
   // Paired clients get a renderer's usage privileges, never the automation-only methods.
   provideHostUsageAnalytics(
-    (call) => backend.callControl(BACKEND_PUBLIC_USAGE_METHOD, call),
+    (call) => backend.invokeUsage(BACKEND_PUBLIC_USAGE_METHOD, call),
     () => app.getPath('userData')
   )
   return {
     claudeUsage: backend.automationClient('claudeUsage'),
-    codexUsage: backend.automationClient('codexUsage')
+    codexUsage: backend.automationClient('codexUsage'),
+    invokeUsage: (method, params, purpose) => backend.invokeUsage(method, params, purpose)
   }
 }
