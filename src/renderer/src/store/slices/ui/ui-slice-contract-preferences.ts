@@ -40,7 +40,7 @@ export type UISlicePreferences = {
   sidebarBody: SidebarBody
   /** Transient switch, e.g. Activity or revealing a workspace; the chosen view stays as it was. */
   setSidebarBody: (body: SidebarBody) => void
-  /** The view picked in the sidebar title menu or Settings → Appearance, restored at startup. */
+  /** The view picked in project options or Settings → Appearance, restored at startup. */
   sidebarView: SidebarView
   /** Shows and remembers the user's pick. */
   chooseSidebarView: (view: SidebarView) => void

@@ -54,7 +54,7 @@ export type PersistedUIState = {
   activeView: TopLevelView
   sidebarWidth: number
   sidebarOpen?: boolean
-  /** Sidebar view picked in its title menu or Appearance, restored at startup; absent or unknown means upstream's project list. */
+  /** Sidebar view picked in project options or Appearance, restored at startup; absent or unknown means upstream's project list. */
   sidebarView?: SidebarView
   rightSidebarOpen: boolean
   rightSidebarTab: RightSidebarTab

@@ -35,7 +35,7 @@ export const getSidebarViewEntry = (t: Translate = translate): SettingsSearchEnt
   title: t('auto.components.settings.appearance.search.sidebarView.title', 'Sidebar view'),
   description: t(
     'auto.components.settings.appearance.search.sidebarView.description',
-    'What the left sidebar lists: projects and their workspaces, or agent sessions by project.'
+    'Show workspaces or chats grouped by project in the left sidebar.'
   ),
   keywords: [
     ...translateSearchKeyword(

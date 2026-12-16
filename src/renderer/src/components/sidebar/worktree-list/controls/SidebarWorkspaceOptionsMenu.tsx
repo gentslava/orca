@@ -2,7 +2,8 @@ import React, { Suspense } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
+import type { SidebarView } from '../../../../../../shared/ui-chrome/sidebar-body'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SidebarOptionsPopover } from './SidebarOptionsPopover'
 import { useWorkspaceOptionsFilterBadge } from './use-workspace-options-filter-badge'
@@ -21,21 +22,24 @@ const LazyWorktreeCardsKeptHintContent = lazy(
   { reloadKey: 'worktree-cards-kept-hint-content' }
 )
 
-const dismissKeptHint = (): void => useAppStore.getState().setWorktreeCardsIntroKeptHintOpen(false)
+const dismissKeptHint = (): void => appStoreActions.setWorktreeCardsIntroKeptHintOpen(false)
 
 type SidebarWorkspaceOptionsMenuProps = {
+  view?: SidebarView
   preserveWorkspaceBoardOpen?: boolean
   onMenuOpenChange?: (open: boolean) => void
 }
 
 const SidebarWorkspaceOptionsMenu = React.memo(function SidebarWorkspaceOptionsMenu({
+  view,
   preserveWorkspaceBoardOpen = false,
   onMenuOpenChange
 }: SidebarWorkspaceOptionsMenuProps) {
   const t = useTranslate()
   useUiLanguageRevision()
-  const { hasAnyFilter, activeFilterCount, showClearProjectFilter } =
-    useWorkspaceOptionsFilterBadge()
+  const chats = view === 'conversations'
+  const { activeFilterCount, showClearProjectFilter, hasAnyFilter } =
+    useWorkspaceOptionsFilterBadge(chats)
   const keptHintOpen = useAppStoreKey('worktreeCardsIntroKeptHintOpen')
 
   return (
@@ -66,8 +70,9 @@ const SidebarWorkspaceOptionsMenu = React.memo(function SidebarWorkspaceOptionsM
       }
       preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
       onMenuOpenChange={onMenuOpenChange}
+      fixedHeader={!!view}
       hint={{
-        open: keptHintOpen,
+        open: !chats && keptHintOpen,
         onDismiss: dismissKeptHint,
         content: keptHintOpen ? (
           <Suspense fallback={null}>
@@ -78,6 +83,7 @@ const SidebarWorkspaceOptionsMenu = React.memo(function SidebarWorkspaceOptionsM
     >
       <Suspense fallback={null}>
         <WorkspaceOptionsMenuItems
+          view={view}
           preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
           showClearProjectFilter={showClearProjectFilter}
         />

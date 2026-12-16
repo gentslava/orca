@@ -1,6 +1,5 @@
 import React, { Suspense, useId } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { SidebarHeaderActions } from './sidebar-header-actions'
 import { SidebarSectionHeader } from '../SidebarSectionHeader'
@@ -8,14 +7,7 @@ import { PROJECTS_SECTION_GROUP_KEY } from '../../../../../shared/sidebar-list/s
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { Bell, ChevronDown, FolderTree, MessagesSquare, Activity } from 'lucide-react'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
-import { useSidebarBodyTitles } from './sidebar-view-titles'
+import { Bell } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
@@ -37,6 +29,7 @@ type SidebarHeaderProps = {
   activityTooltipTarget?: React.Ref<HTMLSpanElement>
   onWorkspaceBoardMenuOpenChange: (open: boolean) => void
   activityOptionsTarget?: React.Ref<HTMLDivElement>
+  chatActionsTarget?: React.Ref<HTMLDivElement>
   /** Rail on: Activity portals its row count here, after the title. */
   activityCountTarget?: React.Ref<HTMLSpanElement>
   /** Only with Bots present in main, or in popped-out windows where the header stays visible when folded. */
@@ -58,6 +51,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
   activityTooltipTarget,
   onWorkspaceBoardMenuOpenChange,
   activityOptionsTarget,
+  chatActionsTarget,
   activityCountTarget,
   collapsible = false,
   reorderable,
@@ -75,8 +69,6 @@ const SidebarHeader = React.memo(function SidebarHeader({
   const setSidebarBody = appStoreActions.setSidebarBody
   const updateSettings = appStoreActions.updateSettings
   const sidebarView = useAppStoreKey('sidebarView')
-  const chooseSidebarView = appStoreActions.chooseSidebarView
-  const titles = useSidebarBodyTitles()
   const agentsViewActive = sidebarBody === 'agents'
   const activityBadgeId = useId()
   const agentsSidebarIntroShown = useAppStoreKey(
@@ -100,10 +92,15 @@ const SidebarHeader = React.memo(function SidebarHeader({
     'collapsedGroups',
     (collapsedGroups) => collapsible && collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
   )
-  const toggleCollapsedGroup = useAppStore((s) => s.toggleCollapsedGroup)
-  const sectionId = groupBy === 'repo' ? 'projects' : 'workspaces'
+  const toggleCollapsedGroup = appStoreActions.toggleCollapsedGroup
+  const sectionId =
+    sidebarBody === 'conversations' || groupBy === 'repo' ? 'projects' : 'workspaces'
   const inboxShowing = activityInbox && agentsViewActive
-  const sidebarTitle = inboxShowing ? t('appRail.activity', 'Activity') : titles[sidebarBody]
+  const sidebarTitle = inboxShowing
+    ? t('appRail.activity', 'Activity')
+    : sectionId === 'projects'
+      ? t('dashboard.sidebar.projects', 'Projects')
+      : t('dashboard.sidebar.workspaces', 'Workspaces')
   const activityLabel = t(
     agentsViewActive ? 'dashboard.sidebar.closeActivity' : 'dashboard.sidebar.openActivity',
     agentsViewActive ? 'Turn off activity view' : 'View activity'
@@ -128,47 +125,6 @@ const SidebarHeader = React.memo(function SidebarHeader({
       reorderable={reorderable ?? collapsible}
       flushTop={flushTop}
       fold={fold}
-      titleControl={
-        inboxShowing ? undefined : (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="xs"
-                // relative lifts the trigger above the header's full-width fold button.
-                className="relative min-w-0"
-                data-sidebar-section-title={
-                  sidebarBody === 'conversations'
-                    ? 'sessions'
-                    : sidebarBody === 'agents'
-                      ? 'activity'
-                      : sectionId
-                }
-              >
-                {/* Truncate localized titles because fixed-width actions cannot shrink inside the short header row. */}
-                <span className="truncate font-semibold text-muted-foreground/80">
-                  {sidebarTitle}
-                </span>
-                <ChevronDown aria-hidden="true" className="size-3 text-muted-foreground/80" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem onSelect={() => chooseSidebarView('workspaces')}>
-                <FolderTree />
-                {titles.workspaces}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => chooseSidebarView('conversations')}>
-                <MessagesSquare />
-                {titles.conversations}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setSidebarBody('agents')}>
-                <Activity />
-                {titles.agents}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )
-      }
       tourTarget={groupBy === 'repo' && !inboxShowing ? 'projects-collapse-all' : undefined}
       // WorktreeList portals the collapse-all toggle here; it owns the rendered project rows.
       titleAccessory={
@@ -186,9 +142,10 @@ const SidebarHeader = React.memo(function SidebarHeader({
         <SidebarHeaderActions
           onWorkspaceBoardMenuOpenChange={onWorkspaceBoardMenuOpenChange}
           conversationNavigation={sidebarBody === 'conversations'}
-          agentsViewActive={sidebarBody !== 'workspaces'}
+          agentsViewActive={agentsViewActive}
           inboxShowing={inboxShowing}
           activityOptionsTarget={activityOptionsTarget}
+          chatActionsTarget={chatActionsTarget}
           projectScoped={projectScoped}
           windowScoped={scopedWindow}
           activityBell={

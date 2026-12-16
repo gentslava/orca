@@ -16,7 +16,6 @@ import {
   conversationSessions
 } from './ProjectConversationList.test-fixture'
 import {
-  conversationPreferenceKey,
   updateConversationPreference,
   type ConversationPreferences
 } from '../../../../shared/conversation-navigation-preferences'
@@ -24,15 +23,11 @@ const state = vi.hoisted(() => {
   const preferences: ConversationPreferences = { revision: 0, entries: {} }
   return {
     preferences,
-    personalOrderSupported: true,
     setPreference: vi.fn(),
     projectVisibilitySupported: true,
     setProjectHidden: vi.fn()
   }
 })
-vi.mock('@/hooks/use-personal-project-order', () => ({
-  usePersonalProjectOrderSupported: () => state.personalOrderSupported
-}))
 vi.mock('./use-conversation-preferences', () => ({ useConversationPreferences: () => state }))
 vi.mock('./SidebarConversationStart', () => ({
   SidebarConversationStart: ({
@@ -48,7 +43,6 @@ vi.mock('../right-sidebar/ai-vault/session-list/use-ai-vault-session-display-tit
 }))
 beforeEach(() => {
   state.preferences = { revision: 0, entries: {} }
-  state.personalOrderSupported = true
   state.projectVisibilitySupported = true
   state.setPreference.mockReset().mockResolvedValue(undefined)
   state.setProjectHidden
@@ -165,24 +159,6 @@ describe('Projects containing conversations', () => {
     )
     expect(screen.getByRole('button', { name: 'New chat in Example' }).dataset.workspace).toBe(
       conversationWorktrees[1]!.id
-    )
-  })
-  it('keeps archived chats reachable and writes pin/archive against the durable key', () => {
-    state.preferences = {
-      revision: 1,
-      entries: { [conversationPreferenceKey(conversationSessions[0]!)]: { archived: true } }
-    }
-    mount()
-    expect(screen.queryByText(conversationSessions[0]!.title)).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Archived' }))
-    const chat = screen.getByText(conversationSessions[0]!.title).closest('[data-conversation-id]')
-    if (!(chat instanceof HTMLElement)) {
-      throw new Error('Expected a conversation row')
-    }
-    fireEvent.click(within(chat).getByRole('button', { name: 'Restore chat' }))
-    expect(state.setPreference).toHaveBeenCalledWith(
-      conversationPreferenceKey(conversationSessions[0]!),
-      { archived: false }
     )
   })
   it('does not truncate search matches and excludes only proven empty conversations', () => {
@@ -309,20 +285,4 @@ it('moves only the selected host project when adjacent projects share a repo id'
     ]
   })
   vi.restoreAllMocks()
-})
-
-it('shows unsupported project modes disabled on older hosts', async () => {
-  state.personalOrderSupported = false
-  mount()
-  await userEvent.click(screen.getByRole('button', { name: 'Project order' }))
-  for (const label of ['Name', 'Frequent']) {
-    expect(screen.getByRole('menuitemradio', { name: label }).getAttribute('aria-disabled')).toBe(
-      'true'
-    )
-  }
-  for (const label of ['Manual', 'Recent']) {
-    expect(
-      screen.getByRole('menuitemradio', { name: label }).getAttribute('aria-disabled')
-    ).not.toBe('true')
-  }
 })

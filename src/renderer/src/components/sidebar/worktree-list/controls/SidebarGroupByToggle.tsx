@@ -18,7 +18,8 @@ export function SidebarGroupByToggle({ groupBy, setGroupBy }: SidebarGroupByTogg
         }
       }}
       variant="outline"
-      size="sm"
+      size="xs"
+      density="compact"
       className="h-6 w-full justify-stretch"
     >
       {GROUP_BY_OPTIONS.map((option) => (
@@ -27,9 +28,9 @@ export function SidebarGroupByToggle({ groupBy, setGroupBy }: SidebarGroupByTogg
           value={option.id}
           // Capture pointer intent before Radix roving focus can consume the click without changing ToggleGroup value.
           onPointerDownCapture={() => setGroupBy(option.id)}
-          className="h-6 grow basis-0 px-1 text-[10px] data-[state=on]:bg-foreground/10 data-[state=on]:font-semibold data-[state=on]:text-foreground"
+          className="grow basis-0"
         >
-          {option.label}
+          <span className="truncate">{option.label}</span>
         </ToggleGroupItem>
       ))}
     </ToggleGroup>

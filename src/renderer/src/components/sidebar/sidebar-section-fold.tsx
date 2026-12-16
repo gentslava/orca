@@ -65,6 +65,7 @@ export function SidebarSectionFoldChevron({
     <span
       className={cn(
         'pointer-events-none flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground/80 transition-[color,background-color,opacity] duration-[150ms,150ms,200ms] ease-out motion-reduce:transition-none peer-hover:bg-accent/50 peer-hover:text-foreground',
+        '@max-[236px]/project-header:hidden',
         // Why: an expanded section needs no fold hint at rest; collapsed keeps it so hidden content stays discoverable.
         !collapsed && SIDEBAR_HEADER_FOLD_REVEAL_CLASS,
         !collapsed && 'can-hover:group-hover/sidebar-header:duration-[150ms,150ms,300ms]',

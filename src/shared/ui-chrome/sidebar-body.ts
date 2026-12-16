@@ -1,4 +1,4 @@
-/** Lists the sidebar can open on, chosen from its title menu or Settings → Appearance. */
+/** Lists the sidebar can open on, chosen from project options or Settings → Appearance. */
 export const SIDEBAR_VIEWS = ['workspaces', 'conversations'] as const
 
 export type SidebarView = (typeof SIDEBAR_VIEWS)[number]

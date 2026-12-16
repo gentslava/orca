@@ -1,4 +1,4 @@
-import { Eye } from 'lucide-react'
+import { Archive, Eye, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -8,6 +8,24 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
+
+export function ArchivedConversationsChip({ onClear }: { onClear?: () => void }) {
+  const t = useTranslate()
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="xs"
+      className="mr-auto"
+      onClick={onClear}
+      aria-label={t('projectConversations.allChats', 'Chats')}
+    >
+      <Archive className="size-3.5" />
+      {t('projectConversations.archived', 'Archived')}
+      <X className="size-3" />
+    </Button>
+  )
+}
 
 export function HiddenConversationProjects({
   projects,

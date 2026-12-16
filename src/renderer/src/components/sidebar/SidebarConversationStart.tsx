@@ -23,6 +23,7 @@ import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-s
 import { captureNativeChatComposerFocusIntent } from '@/components/native-chat/composer/focus/native-chat-composer-focus-intent'
 import { workspaceKindForWorktreeId } from '../../../../shared/agent-launch/contracts/workspace-launch-kind'
 import type { NewTabAgentMenuRow } from '../../../../shared/agent-launch/picker/agent-launch-picker-rows'
+import { REPO_HEADER_ACTION_BUTTON_CLASS } from './worktree-list/rows/repo-header-action-button-class'
 
 export function SidebarConversationStart({
   worktreeId,
@@ -85,7 +86,13 @@ export function SidebarConversationStart({
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
-            <Button type="button" variant="ghost" size="icon-xs" aria-label={label}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              className={REPO_HEADER_ACTION_BUTTON_CLASS}
+              aria-label={label}
+            >
               <SquarePen className="size-3.5" aria-hidden="true" />
             </Button>
           </DropdownMenuTrigger>

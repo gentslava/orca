@@ -18,7 +18,6 @@ export type SidebarSectionFold = {
 
 type SidebarSectionHeaderProps = {
   title: string
-  titleControl?: React.ReactNode
   /** Names the section for tests and tours, e.g. `projects`. */
   sectionId: string
   /** The section's controls on the right; null leaves the row to the title and its summary. */
@@ -38,7 +37,6 @@ type SidebarSectionHeaderProps = {
 /** A top-level sidebar section's header row: its title on the left, its controls on the right. */
 export function SidebarSectionHeader({
   title,
-  titleControl,
   sectionId,
   actions,
   fold,
@@ -64,6 +62,7 @@ export function SidebarSectionHeader({
       data-sidebar-section-header={fold ? sectionId : undefined}
       className={cn(
         'group/sidebar-header flex h-8 min-w-0 shrink-0 items-center justify-between gap-1.5 px-2',
+        (sectionId === 'projects' || sectionId === 'workspaces') && '@container/project-header',
         !flushTop && 'mt-2',
         isDragging && 'pointer-events-none opacity-0',
         isOver &&
@@ -106,18 +105,17 @@ export function SidebarSectionHeader({
             </TooltipContent>
           </Tooltip>
         ) : null}
-        {titleControl ?? (
-          <span
-            // Truncate localized titles because fixed-width actions cannot shrink inside the short header row.
-            className={cn(
-              'min-w-0 truncate select-none pr-0.5 pl-2 text-xs font-semibold text-muted-foreground/80',
-              fold && 'pointer-events-none'
-            )}
-            data-sidebar-section-title={sectionId}
-          >
-            {title}
-          </span>
-        )}
+        <span
+          // Truncate localized titles because fixed-width actions cannot shrink inside the short header row.
+          className={cn(
+            'min-w-0 truncate select-none pr-0.5 pl-2 text-xs font-semibold text-muted-foreground/80',
+            sectionId === 'projects' && '@max-[212px]/project-header:pl-0',
+            fold && 'pointer-events-none'
+          )}
+          data-sidebar-section-title={sectionId}
+        >
+          {title}
+        </span>
         {showChevron ? <SidebarSectionFoldChevron collapsed={fold.collapsed} /> : null}
         {titleAccessory}
         {summary}
