@@ -1,14 +1,13 @@
+import { useNativeChatComposerTarget } from './submit/native-chat-composer-target'
 import { useNativeChatComposerEditSession } from '../queue/editing/use-native-chat-composer-edit-session'
 import { useNativeChatComposerNotice } from './controls/use-native-chat-composer-notice'
 import { useNativeChatMobileHoldNotice } from '../host-access/use-native-chat-mobile-hold-notice'
-import { forwardRef, useCallback, useLayoutEffect, useRef } from 'react'
-import { useNativeChatComposerCaret } from './editor/use-native-chat-composer-caret'
+import { forwardRef, useLayoutEffect, useRef } from 'react'
 import { useNativeChatComposerInterrupt } from './submit/use-native-chat-composer-interrupt'
 import { useNativeChatContextUsageSummary } from '../usage/use-native-chat-context-usage-summary'
-import { useNativeChatDraft } from '../drafts/use-native-chat-draft'
+import { useNativeChatComposerDraftSession } from './editor/use-native-chat-composer-draft-session'
 import { useNativeChatDraftEvents } from './editor/use-native-chat-draft-events'
 import { useNativeChatComposerRecall } from '../drafts/use-native-chat-composer-recall'
-import { useNativeChatLaunchDraftAdoption } from '../drafts/use-native-chat-launch-draft-adoption'
 import { useNativeChatComposerMentions } from '../native-chat-composer-room'
 import { NativeChatComposerRoomProvider } from '../NativeChatComposerRoomProvider'
 import { NativeChatComposerDetails } from './controls/NativeChatComposerDetails'
@@ -61,6 +60,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       launchSeed,
       structuredTransport,
       steerHead,
+      steerLast,
       recallSource,
       inputOwnedByCard = false,
       notices: chatNotices,
@@ -71,20 +71,13 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
   ): React.JSX.Element {
     // Own drafts and attachments by pane/conversation so reconnect PTY replacement and UI mode changes cannot discard unsent input.
     const imeEnterGesture = useImeEnterGestureOwnership()
-    const { draft, setDraft, flushDraftAppends } = useNativeChatDraft(
-      draftScopeKey,
-      imeEnterGesture.isComposing
-    )
-    const caretState = useNativeChatComposerCaret(draftScopeKey, draft.length)
-    const { caret, setCaret, activeSuggestion, setActiveSuggestion } = caretState
-    useNativeChatLaunchDraftAdoption({
-      terminalTabId,
-      agent,
-      launchSeed,
-      draft,
-      setDraft,
-      setCaret
-    })
+    const { draftState, caret, setCaret, activeSuggestion, setActiveSuggestion } =
+      useNativeChatComposerDraftSession(draftScopeKey, imeEnterGesture.isComposing, {
+        terminalTabId,
+        agent,
+        launchSeed
+      })
+    const { draft, setDraft, flushDraftAppends } = draftState
     const { notices, setNotice } = useNativeChatComposerNotice(
       chatNotices,
       useNativeChatMobileHoldNotice(structuredTransport ? null : targetPtyId, canSend),
@@ -98,7 +91,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       inputRef: textareaRef,
       scopeKey: draftScopeKey
     })
-    const { cancelPendingSends, trackPendingSend } = useNativeChatSendLifecycle(
+    const { cancelPendingSends, hasPendingSends, trackPendingSend } = useNativeChatSendLifecycle(
       terminalTabId,
       targetPtyId,
       onOptimisticSendCanceled,
@@ -137,10 +130,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       notices
     })
 
-    const resolveTarget = useCallback(
-      () => (targetPtyId ? { ptyId: targetPtyId } : null),
-      [targetPtyId]
-    )
+    const resolveTarget = useNativeChatComposerTarget(targetPtyId)
 
     const attachments = useNativeChatComposerAttachments({
       attachmentScopeKey: draftScopeKey,
@@ -311,9 +301,10 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
         submission: { ...submission, goalActive: goalMode.active }
       })
 
-    const interrupt = useNativeChatComposerInterrupt({
+    const { interrupt, confirmEscape } = useNativeChatComposerInterrupt(draftScopeKey, draft, {
       inert: inputOwnedByCard,
       cancelPendingSends,
+      hasPendingSends,
       isWorking,
       onStop,
       resolveTarget
@@ -335,18 +326,25 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
         ? chooseEditItem
         : goalMode.interceptPick(orcaCommands.interceptPick(dispatchPickerCommand)),
       dismissPicker: picker.dismiss,
-      interrupt: editSession?.cancel ?? (escapeStops ? interrupt : undefined),
+      interrupt: editSession?.cancel ?? (escapeStops ? confirmEscape : undefined),
       send: sendDraft,
       hasAttachments: imageAttachments.length > 0,
-      ...(!editSession && steerHead ? { steerHead } : {}),
-      chordSteersHead: sendButton.chordSteersHead,
+      ...(!editSession && !disabled ? { steerHead, steerLast } : {}),
+      chordSteersQueued: sendButton.chordSteersQueued,
+      sendHeld,
       setActiveSuggestion: picker.navigateSuggestion,
       setDraft,
       setCaret
     })
 
-    const open = mentions.autocomplete.mode !== 'none'
-    const steerChord = useNativeChatSteerChordPreview(root, sendButton, steerHead, send, open)
+    const pickerOpen = mentions.autocomplete.mode !== 'none'
+    const steerChord = useNativeChatSteerChordPreview(
+      root,
+      { ...sendButton, sendHeld },
+      steerLast,
+      send,
+      pickerOpen
+    )
 
     const draftEvents = useNativeChatDraftEvents({
       draft,

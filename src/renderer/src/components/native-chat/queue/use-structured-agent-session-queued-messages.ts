@@ -21,6 +21,7 @@ import {
   projectQueuedMessageCards
 } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
 import { useStructuredAgentSessionWaitingAgentMail } from './use-structured-agent-session-waiting-agent-mail'
+import { useQueuedMessageSteerShortcuts } from './use-queued-message-steer-shortcuts'
 import {
   alreadySentQueuedMessageNotice,
   deleteQueuedMessageCard,
@@ -310,7 +311,8 @@ export function useStructuredAgentSessionQueuedMessages(args: {
     edit: editing.begin,
     editCapable: editing.capable,
     editor: editing.editor,
-    steerHead: headSteers ? steerHead : undefined,
+    steerHead,
+    steerLast,
     isWorking,
     steerInterrupts,
     mailSteerInterrupts: steerInterrupts || args.chatAgent === 'hermes',
