@@ -8,35 +8,19 @@ import {
   rebuildAppMenu,
   getNextDefaultOnAppearanceSettingValue
 } from '../../menu/register-app-menu'
-import { scheduleRebuildAppMenu } from '../../menu/app-menu-rebuild-scheduler'
 import {
-  canMoveWorkspaceToNewWindowFromFocused,
-  executeMoveWorkspaceToNewWindowFromMenu,
-  resolveLocalBotForWorkspaceRef,
-  syncAppWindowMenuFocusState,
-  type AppWindowMenuItemState,
-  type AppWindowMenuState
-} from '../../menu/app-menu-window'
-import { isMoveTabToNewWindowEnabled } from '../../menu/move-tab-menu-enablement'
-import { safelyRevealWindow } from '../../window/activation/focus-existing-window'
+  isDashboardPopoutRenderer,
+  zoomDashboardPopoutIfFocused
+} from '../../window/dashboard-popout-window'
 import {
-  appWindows,
-  focusedFullWindow,
-  isFullTrustWindowSender,
-  mainWindow,
-  onAppWindowsChanged,
-  type AppWindowEntry
-} from '../../window/app-window-registry'
-import {
-  routeMenuZoomToFocusedWindow,
-  sendToFocusedFullWindow,
-  sendToSenderWindow
-} from '../../window/app-window-routing'
-import { isFocusedWindowStatusBarVisible } from '../../window/window-list/window-status-bar-visibility'
+  isWorkspaceSpaceWindowRenderer,
+  zoomWorkspaceSpaceWindowIfFocused
+} from '../../window/workspace-space-window'
 import { recordCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/crash-breadcrumb-store'
 import { mainProcessState as state } from '../main-process-state'
 import {
   getAppMenuQuitHandlers,
+  quitFromUserCommand,
   openSettingsFromSystemMenu,
   runUserInitiatedUpdateCheck,
   sendOpenCrashReport,
@@ -46,6 +30,8 @@ import {
 } from './main-window-actions'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
+import { installDesktopHoldQuit } from '../../window/desktop-hold-quit'
+import { isTrustedUIRenderer } from '../../ipc/ui'
 
 let windowMenuRegistryWired = false
 const focusListenersByWebContentsId = new Map<number, () => void>()
@@ -233,10 +219,26 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
   }
   await setMainUiLanguage(settingsSource.getSettings().uiLanguage)
   logStartupMilestone('i18n-ready')
-  wireWindowMenuRegistrySync()
+  installDesktopHoldQuit({
+    settings: store,
+    isActivityOwner: isTrustedUIRenderer,
+    isLocalWorkActive: () => (state.agentAwakeService?.getWorkingAgentCount() ?? 0) > 0,
+    getKeybindings: () => state.core.keybindings?.getOverrides(),
+    isUIRenderer: (sender) =>
+      isTrustedUIRenderer(sender) ||
+      isDashboardPopoutRenderer(sender) ||
+      isWorkspaceSpaceWindowRenderer(sender),
+    quit: quitFromUserCommand,
+    rebuildMenu: rebuildAppMenu
+  })
   registerAppMenu({
     appMenuLabel: state.devInstanceIdentity?.name ?? app.name,
     ...getAppMenuQuitHandlers(),
+    holdQuitShortcut: {
+      isEnabled: () =>
+        process.platform === 'darwin' && store.getSettings().holdQuitWhileAgentsWork === true,
+      quit: quitFromUserCommand
+    },
     onCheckForUpdates: (options) => {
       runUserInitiatedUpdateCheck(options)
     },
