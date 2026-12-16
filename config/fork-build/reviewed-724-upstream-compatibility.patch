@@ -35,10 +35,10 @@ index b3c072ba76d..7dce33ea1d4 100644
 -lint-staged --quiet
 +lint-staged --quiet --concurrent 2
 diff --git a/config/build-plugins/main-chunk-budget-guard.ts b/config/build-plugins/main-chunk-budget-guard.ts
-index e73c58857e7..c8c97830bf1 100644
+index 64850bd5d52..80587c7e81b 100644
 --- a/config/build-plugins/main-chunk-budget-guard.ts
 +++ b/config/build-plugins/main-chunk-budget-guard.ts
-@@ -94,9 +94,11 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
+@@ -102,9 +102,11 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
    'orchestration-reader-entry': 1024 * 1024,
    'worktree-catalog-worker-entry': 1024 * 1024,
    // Carries the shared packed-worker-zodfree bucket, which grew ~15 KB with the GitHub cache writer
@@ -53,7 +53,7 @@ index e73c58857e7..c8c97830bf1 100644
    'heavy-command-worker-entry': 1024 * 1024,
    'codex-history-disk-usage-worker-entry': 1024 * 1024,
    'codex-rollout-history-references-worker-entry': 1024 * 1024,
-@@ -117,8 +119,8 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
+@@ -125,8 +127,8 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
      number
    >
  > = {
@@ -63,12 +63,12 @@ index e73c58857e7..c8c97830bf1 100644
 +  'bots-db-worker-entry': 1710 * 1024,
    'foreign-sqlite-reader-entry': 1800 * 1024,
    'journal-sql-worker-entry': 2850 * 1024,
-   'journal-sql-reader-entry': 2850 * 1024,
+   'journal-sql-reader-entry': 2600 * 1024,
 diff --git a/config/build-plugins/main-chunk-classification.ts b/config/build-plugins/main-chunk-classification.ts
-index c824c0f7fc9..713f55000c2 100644
+index 486a8abe091..92cfc0687f5 100644
 --- a/config/build-plugins/main-chunk-classification.ts
 +++ b/config/build-plugins/main-chunk-classification.ts
-@@ -167,6 +167,9 @@ export function classifyMainBuildModule(
+@@ -118,6 +118,9 @@ export function classifyMainBuildModule(
        ? `${UNPACKED_CHUNK_PREFIX}workers-zod-light-startup`
        : `${UNPACKED_CHUNK_PREFIX}workers-zod-light`
    }
@@ -79,7 +79,7 @@ index c824c0f7fc9..713f55000c2 100644
      return `${UNPACKED_CHUNK_PREFIX}daemon-zod-isolated`
    }
 diff --git a/config/build-plugins/main-chunk-entry-groups.ts b/config/build-plugins/main-chunk-entry-groups.ts
-index 4d76da8c172..92854f4db1c 100644
+index 6f8ba8ad106..4ff95d06152 100644
 --- a/config/build-plugins/main-chunk-entry-groups.ts
 +++ b/config/build-plugins/main-chunk-entry-groups.ts
 @@ -4,6 +4,7 @@ import { CLI_MAIN_ENTRY_NAMES } from './cli-main-entry-names'
@@ -91,10 +91,10 @@ index 4d76da8c172..92854f4db1c 100644
    'daemon-relay-entry',
    'session-scanner-service-entry',
 diff --git a/config/build-plugins/main-chunk-groups.ts b/config/build-plugins/main-chunk-groups.ts
-index 7fb23ccb158..bc8332b9c1d 100644
+index fa2132c1d94..37f000ec823 100644
 --- a/config/build-plugins/main-chunk-groups.ts
 +++ b/config/build-plugins/main-chunk-groups.ts
-@@ -48,7 +48,7 @@ export {
+@@ -50,7 +50,7 @@ export {
    ZOD_LIGHT_WORKER_ENTRY_NAMES
  }
  
@@ -208,10 +208,10 @@ index a31068c69e5..31fde17807f 100644
  7 test-no-wall-clock:src/shared/__tests__/process-host/windows-tree-kill-late-taskkill.win32.test.ts
  1 test-no-wall-clock:src/shared/agent-hook-listener/transport/agent-hook-spool-drain.test.ts
 diff --git a/config/focus-setting-read-baseline.txt b/config/focus-setting-read-baseline.txt
-index 3797807a30d..7bb3624afb0 100644
+index 6c2434f5c16..fb6d9e984aa 100644
 --- a/config/focus-setting-read-baseline.txt
 +++ b/config/focus-setting-read-baseline.txt
-@@ -132,9 +132,6 @@
+@@ -131,9 +131,6 @@
  1 src/renderer/src/components/status-bar/workspace-storage/decisions/use-workspace-space-git-refresh-action.ts
  1 src/renderer/src/components/status-bar/workspace-storage/decisions/workspace-space-decision-details.ts
  1 src/renderer/src/components/status-bar/workspace-storage/manager/use-workspace-space-manager-panel.ts
@@ -222,10 +222,10 @@ index 3797807a30d..7bb3624afb0 100644
  11 src/renderer/src/components/task-page/TaskPage.tsx
  2 src/renderer/src/components/task-page/jira/creation/IssueAssigneeField.tsx
 diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
-index fc32c5045eb..b3f594797b3 100644
+index 1129f3b2fd3..f00324d6fc0 100644
 --- a/config/main-blocking-helper-baseline.txt
 +++ b/config/main-blocking-helper-baseline.txt
-@@ -1335,7 +1335,6 @@
+@@ -1334,7 +1334,6 @@
  1 src/main/updater/update-install-exit-watchdog.ts
  3 src/main/updater/updater-events.ts
  2 src/main/updater/windows-bridge-onehop/startup.ts # one-shot Windows signing-bridge startup/shutdown reusing resolveWindowsUpdateInstallDirectory and armUpdateInstallExitWatchdog (#66318)
@@ -1776,7 +1776,7 @@ index 1c237ec156a..3d61e53fe0f 100644
            })
          : null,
 diff --git a/mobile/src/i18n/en-runtime-required.json b/mobile/src/i18n/en-runtime-required.json
-index dc6354b01fd..f1d545f942d 100644
+index b2772d3bdc9..7beb32d1dcd 100644
 --- a/mobile/src/i18n/en-runtime-required.json
 +++ b/mobile/src/i18n/en-runtime-required.json
 @@ -697,9 +697,6 @@
@@ -1789,7 +1789,7 @@ index dc6354b01fd..f1d545f942d 100644
      "subagentGroup": {
        "ran_one": "Ran {{count}} subagent",
        "ran_other": "Ran {{count}} subagents",
-@@ -1084,6 +1081,9 @@
+@@ -1092,6 +1089,9 @@
        "uncommittedFiles_other": "{{count}} uncommitted"
      },
      "failure": {
@@ -1799,7 +1799,7 @@ index dc6354b01fd..f1d545f942d 100644
        "agentSwitchDropsApprovals": "{{targetAgent}} can't ask before it acts, so this chat stays on {{agent}} while it asks for approval.",
        "agentSwitchFailed": "Couldn't switch agents, so this chat stays on {{agent}}.",
        "agentSwitchNoAccount": "Couldn't switch to {{targetAgent}}: it isn't signed in here. Sign in to {{targetAgent}}, then send this message again. This chat is still on {{agent}}.",
-@@ -1091,25 +1091,68 @@
+@@ -1099,25 +1099,68 @@
        "antigravityApiKeyMissing": "No Gemini API key is saved for Antigravity, and GEMINI_API_KEY isn't set. Add a key under Settings → Accounts → Antigravity.",
        "antigravityApiKeyUnreadable": "The Gemini API key saved for Antigravity can't be read on this computer. Save it again under Settings → Accounts → Antigravity.",
        "antigravityCloudProjectMissing": "Google Agent Platform needs a Google Cloud project. Run `gcloud config set project <id>` or enter one in Settings.",
@@ -1870,10 +1870,10 @@ index dc6354b01fd..f1d545f942d 100644
      "fileReader": {
        "reviewNotes_one": "{{count}} review note",
 diff --git a/mobile/src/i18n/locales/de.json b/mobile/src/i18n/locales/de.json
-index 66946d774f9..8e64da2ac0a 100644
+index d6e3bc1320d..4c7b2eea559 100644
 --- a/mobile/src/i18n/locales/de.json
 +++ b/mobile/src/i18n/locales/de.json
-@@ -2956,6 +2956,10 @@
+@@ -2973,6 +2973,10 @@
        "workspaceCount_one": "{{count}} Arbeitsbereich",
        "workspaceCount_other": "{{count}} Arbeitsbereiche",
        "workspaceListUnavailable": "Liste der Arbeitsbereiche nicht verfügbar"
@@ -1884,7 +1884,7 @@ index 66946d774f9..8e64da2ac0a 100644
      }
    },
    "hooks": {
-@@ -3180,7 +3184,6 @@
+@@ -3197,7 +3201,6 @@
        "prMrLink": "PR/MR-Link",
        "project": "Projekt",
        "recent": "Zuletzt aktiv",
@@ -1893,7 +1893,7 @@ index 66946d774f9..8e64da2ac0a 100644
        "searchProjectsPlaceholder": "Projekte suchen…",
        "selectedCount": "{{count}} von {{total}}",
 diff --git a/mobile/src/i18n/locales/en.json b/mobile/src/i18n/locales/en.json
-index 94330be0fcc..168dbeebf99 100644
+index 931f46fcc15..30355cb7eec 100644
 --- a/mobile/src/i18n/locales/en.json
 +++ b/mobile/src/i18n/locales/en.json
 @@ -535,7 +535,14 @@
@@ -1975,7 +1975,7 @@ index 94330be0fcc..168dbeebf99 100644
      }
    },
    "webShell": {
-@@ -2665,7 +2685,11 @@
+@@ -2682,7 +2702,11 @@
      },
      "filePreviewBody": {
        "emptyFile": "Empty file",
@@ -1988,7 +1988,7 @@ index 94330be0fcc..168dbeebf99 100644
      },
      "filePreviewEditableSource": {
        "editorLabel": "{{title}} editor"
-@@ -2832,6 +2856,22 @@
+@@ -2849,6 +2873,22 @@
      "mediaPreview": {
        "noPlayableMedia": "This file has no playable media",
        "tooLarge": "Files larger than {{max}} MB cannot be previewed on mobile"
@@ -2011,7 +2011,7 @@ index 94330be0fcc..168dbeebf99 100644
      }
    },
    "session": {
-@@ -3142,7 +3182,10 @@
+@@ -3159,7 +3199,10 @@
        "stateIdleCount_one": "{{value0}} stopped",
        "stateIdleCount_other": "{{value0}} stopped",
        "stateUnverifiableCount_one": "{{value0}} with status unavailable",
@@ -2023,7 +2023,7 @@ index 94330be0fcc..168dbeebf99 100644
      },
      "bulkCloseSheetActions": {
        "closeOtherTabs": "Close other tabs"
-@@ -3568,7 +3611,8 @@
+@@ -3585,7 +3628,8 @@
        "chooseClaudeAccountThenRunCommand": "Choose or add one in Claude Accounts settings, then run /{{command}} again.",
        "chooseClaudeAccountThenSend": "Choose or add one in Claude Accounts settings, then send your message again.",
        "unconfirmed": "Couldn't confirm whether this was sent. It hasn't been resent.",
@@ -2033,7 +2033,7 @@ index 94330be0fcc..168dbeebf99 100644
      },
      "writeNotice": {
        "notDoneReadHistory": "This chat's history couldn't be loaded.",
-@@ -3656,7 +3700,8 @@
+@@ -3673,7 +3717,8 @@
        "chatNotFound": "Orca can't find this chat.",
        "startNewChat": "Start a new chat to continue.",
        "tryAgain": "Try again.",
@@ -2043,7 +2043,7 @@ index 94330be0fcc..168dbeebf99 100644
      },
      "workerAutoClose": {
        "badge": "Worker",
-@@ -3934,7 +3979,9 @@
+@@ -3951,7 +3996,9 @@
        "disconnected": "Attach failed (disconnected)",
        "permissionDenied": "Photo permission denied",
        "imageTooLarge": "Image too large to attach",
@@ -2054,7 +2054,7 @@ index 94330be0fcc..168dbeebf99 100644
      },
      "ask": {
        "send": "Send",
-@@ -4028,7 +4075,10 @@
+@@ -4045,7 +4092,10 @@
        "searchModels": "Search models",
        "noModelsMatch": "No models match “{{query}}”",
        "agent": "Agent",
@@ -2066,7 +2066,7 @@ index 94330be0fcc..168dbeebf99 100644
      },
      "sessionOptionRows": {
        "defaultMarker": "Default",
-@@ -4036,7 +4086,8 @@
+@@ -4053,7 +4103,8 @@
        "moreModels": "More models",
        "fewerModels": "Fewer models",
        "legacyTag": "Legacy",
@@ -2076,7 +2076,7 @@ index 94330be0fcc..168dbeebf99 100644
      },
      "stopButton": {
        "stoppingState": "Stopping…",
-@@ -4098,7 +4149,9 @@
+@@ -4115,7 +4166,9 @@
        "permissionAppliesNextMessageCompact": "{{saved}} · next message",
        "permissionAppliesNextMessageTiming": "Applies next message · running {{active}}",
        "modelsLoading": "Loading models…",
@@ -2087,7 +2087,7 @@ index 94330be0fcc..168dbeebf99 100644
      },
      "streamFrame": {
        "streamFailed": "Transcript stream failed",
-@@ -4191,12 +4244,12 @@
+@@ -4208,12 +4261,12 @@
      "nativeChatProse": {
        "attachedImage": "Attached image",
        "openImageHint": "Opens the image full size",
@@ -2103,7 +2103,7 @@ index 94330be0fcc..168dbeebf99 100644
      },
      "nativeChatToolLine": {
        "durationSeconds": "{{seconds}}s",
-@@ -4230,7 +4283,12 @@
+@@ -4247,7 +4300,12 @@
        "triedSearchWeb": "Tried to search the web",
        "task": "Task",
        "scheduling": "Scheduling",
@@ -2117,7 +2117,7 @@ index 94330be0fcc..168dbeebf99 100644
      },
      "nativeChatUserMessageFold": {
        "showLess": "Show less",
-@@ -4444,7 +4502,8 @@
+@@ -4461,7 +4519,8 @@
        "started_other": "Kicked off {{count}} subagents",
        "ran_one": "Ran {{count}} subagent",
        "ran_other": "Ran {{count}} subagents",
@@ -2127,7 +2127,7 @@ index 94330be0fcc..168dbeebf99 100644
      },
      "textAttachmentPreview": {
        "unreadableReply": "Unreadable attachment reply. Try again.",
-@@ -4494,7 +4553,8 @@
+@@ -4511,7 +4570,8 @@
          "followedUp": "Follow-up",
          "handedOff": "Handed off",
          "task": "Task"
@@ -2137,7 +2137,7 @@ index 94330be0fcc..168dbeebf99 100644
      },
      "fork": {
        "busy": "Another chat or terminal is opening. Wait, then fork the {{agent}} chat again.",
-@@ -5093,6 +5153,22 @@
+@@ -5110,6 +5170,22 @@
        "serverUnsupported": "This server can't switch agents yet",
        "hostUnreachable": "Can't reach {{host}}",
        "loadFailed": "Couldn't load agents"
@@ -2160,7 +2160,7 @@ index 94330be0fcc..168dbeebf99 100644
      }
    },
    "sourceControl": {
-@@ -9876,6 +9952,10 @@
+@@ -9893,6 +9969,10 @@
        "removedOne": "1 hidden character removed ({{kinds}}). Hidden characters can carry instructions you can't see.",
        "removedMany": "{{count}} hidden characters removed ({{kinds}}). Hidden characters can carry instructions you can't see.",
        "listSeparator": ", "
@@ -2171,7 +2171,7 @@ index 94330be0fcc..168dbeebf99 100644
      }
    },
    "markdown": {
-@@ -9961,5 +10041,8 @@
+@@ -9979,5 +10059,8 @@
      "summary": "Repos {{repos}} · Changes {{files}}",
      "unavailable": "No checkouts available",
      "clean": "Clean"
@@ -2181,10 +2181,10 @@ index 94330be0fcc..168dbeebf99 100644
    }
  }
 diff --git a/mobile/src/i18n/locales/es.json b/mobile/src/i18n/locales/es.json
-index 667f149e25f..916079390ab 100644
+index fc54815869a..4861d729c11 100644
 --- a/mobile/src/i18n/locales/es.json
 +++ b/mobile/src/i18n/locales/es.json
-@@ -3031,6 +3031,10 @@
+@@ -3049,6 +3049,10 @@
        "workspaceCount_other": "{{count}} espacios de trabajo",
        "workspaceListUnavailable": "Lista de espacios de trabajo no disponible",
        "workspaceCount_many": "{{count}} espacios de trabajo"
@@ -2195,7 +2195,7 @@ index 667f149e25f..916079390ab 100644
      }
    },
    "hooks": {
-@@ -3257,7 +3261,6 @@
+@@ -3275,7 +3279,6 @@
        "prMrLink": "Enlace PR/MR",
        "project": "Proyecto",
        "recent": "Reciente",
@@ -2204,10 +2204,10 @@ index 667f149e25f..916079390ab 100644
        "searchProjectsPlaceholder": "Buscar proyectos…",
        "selectedCount": "{{count}} de {{total}}",
 diff --git a/mobile/src/i18n/locales/fr.json b/mobile/src/i18n/locales/fr.json
-index bb61da5fd13..19ffd174e81 100644
+index d151e60fc8b..4788539e40c 100644
 --- a/mobile/src/i18n/locales/fr.json
 +++ b/mobile/src/i18n/locales/fr.json
-@@ -3031,6 +3031,10 @@
+@@ -3049,6 +3049,10 @@
        "workspaceCount_other": "{{count}} espaces de travail",
        "workspaceListUnavailable": "Liste des espaces de travail indisponible",
        "workspaceCount_many": "{{count}} espaces de travail"
@@ -2218,7 +2218,7 @@ index bb61da5fd13..19ffd174e81 100644
      }
    },
    "hooks": {
-@@ -3257,7 +3261,6 @@
+@@ -3275,7 +3279,6 @@
        "prMrLink": "Lien PR/MR",
        "project": "Projet",
        "recent": "Récents",
@@ -2227,10 +2227,10 @@ index bb61da5fd13..19ffd174e81 100644
        "searchProjectsPlaceholder": "Rechercher des projets…",
        "selectedCount": "{{count}} sur {{total}}",
 diff --git a/mobile/src/i18n/locales/ja.json b/mobile/src/i18n/locales/ja.json
-index 7b0cbb24f83..aa2faaad5e0 100644
+index 16d40816b2d..71bbde240de 100644
 --- a/mobile/src/i18n/locales/ja.json
 +++ b/mobile/src/i18n/locales/ja.json
-@@ -2952,6 +2952,10 @@
+@@ -2969,6 +2969,10 @@
        "workspaceCount_one": "{{count}} 件のワークスペース",
        "workspaceCount_other": "{{count}} 件のワークスペース",
        "workspaceListUnavailable": "ワークスペース一覧を取得できません"
@@ -2241,7 +2241,7 @@ index 7b0cbb24f83..aa2faaad5e0 100644
      }
    },
    "hooks": {
-@@ -3176,7 +3180,6 @@
+@@ -3193,7 +3197,6 @@
        "prMrLink": "PR/MR リンク",
        "project": "プロジェクト",
        "recent": "最近",
@@ -2250,10 +2250,10 @@ index 7b0cbb24f83..aa2faaad5e0 100644
        "searchProjectsPlaceholder": "プロジェクトを検索…",
        "selectedCount": "{{total}} 件中 {{count}} 件",
 diff --git a/mobile/src/i18n/locales/ko.json b/mobile/src/i18n/locales/ko.json
-index ec6e2bd26d0..c97f078e28b 100644
+index fb259e6c0d6..f7cb5bc7c9c 100644
 --- a/mobile/src/i18n/locales/ko.json
 +++ b/mobile/src/i18n/locales/ko.json
-@@ -2952,6 +2952,10 @@
+@@ -2969,6 +2969,10 @@
        "workspaceCount_one": "워크스페이스 {{count}}개",
        "workspaceCount_other": "워크스페이스 {{count}}개",
        "workspaceListUnavailable": "워크스페이스 목록을 사용할 수 없음"
@@ -2264,7 +2264,7 @@ index ec6e2bd26d0..c97f078e28b 100644
      }
    },
    "hooks": {
-@@ -3182,7 +3186,6 @@
+@@ -3199,7 +3203,6 @@
        "prMrLink": "PR/MR 링크",
        "project": "프로젝트",
        "recent": "최근",
@@ -2273,10 +2273,10 @@ index ec6e2bd26d0..c97f078e28b 100644
        "searchProjectsPlaceholder": "프로젝트 검색…",
        "selectedCount": "{{total}}개 중 {{count}}개",
 diff --git a/mobile/src/i18n/locales/pt.json b/mobile/src/i18n/locales/pt.json
-index a1029fb1b48..e42cf126ebc 100644
+index 5ecbe2d8f89..4f4b1ce9515 100644
 --- a/mobile/src/i18n/locales/pt.json
 +++ b/mobile/src/i18n/locales/pt.json
-@@ -3031,6 +3031,10 @@
+@@ -3049,6 +3049,10 @@
        "workspaceCount_other": "{{count}} espaços de trabalho",
        "workspaceListUnavailable": "Lista de espaços de trabalho indisponível",
        "workspaceCount_many": "{{count}} espaços de trabalho"
@@ -2287,7 +2287,7 @@ index a1029fb1b48..e42cf126ebc 100644
      }
    },
    "hooks": {
-@@ -3257,7 +3261,6 @@
+@@ -3275,7 +3279,6 @@
        "prMrLink": "Link de PR/MR",
        "project": "Projeto",
        "recent": "Recente",
@@ -2296,7 +2296,7 @@ index a1029fb1b48..e42cf126ebc 100644
        "searchProjectsPlaceholder": "Buscar projetos…",
        "selectedCount": "{{count}} de {{total}}",
 diff --git a/mobile/src/i18n/locales/ru.json b/mobile/src/i18n/locales/ru.json
-index e83481d8189..b7c38eed4de 100644
+index ba4205ac85f..86ba7ed151e 100644
 --- a/mobile/src/i18n/locales/ru.json
 +++ b/mobile/src/i18n/locales/ru.json
 @@ -27,7 +27,14 @@
@@ -2440,7 +2440,7 @@ index e83481d8189..b7c38eed4de 100644
      }
    },
    "common": {
-@@ -2654,51 +2698,51 @@
+@@ -2673,51 +2717,51 @@
      },
      "analysis": {
        "authRejected": "Компьютер отклонил это устройство при аутентификации.",
@@ -2533,7 +2533,7 @@ index e83481d8189..b7c38eed4de 100644
      }
    },
    "dictation": {
-@@ -2888,7 +2932,11 @@
+@@ -2907,7 +2951,11 @@
      },
      "filePreviewBody": {
        "emptyFile": "Пустой файл",
@@ -2546,7 +2546,7 @@ index e83481d8189..b7c38eed4de 100644
      },
      "filePreviewEditableSource": {
        "editorLabel": "Редактор «{{title}}»"
-@@ -2984,6 +3032,22 @@
+@@ -3003,6 +3051,22 @@
      "mediaPreview": {
        "noPlayableMedia": "В этом файле нет воспроизводимого медиаконтента",
        "tooLarge": "Файлы размером больше {{max}} МБ нельзя просматривать на мобильном устройстве"
@@ -2569,7 +2569,7 @@ index e83481d8189..b7c38eed4de 100644
      }
    },
    "home": {
-@@ -3106,6 +3170,10 @@
+@@ -3125,6 +3189,10 @@
        "workspaceListUnavailable": "Список рабочих пространств недоступен",
        "workspaceCount_few": "{{count}} рабочих пространства",
        "workspaceCount_many": "{{count}} рабочих пространств"
@@ -2580,7 +2580,7 @@ index e83481d8189..b7c38eed4de 100644
      }
    },
    "hooks": {
-@@ -3249,7 +3317,8 @@
+@@ -3268,7 +3336,8 @@
        "automations": "Автоматизации",
        "moreActions": "Дополнительные действия",
        "sharedLinks": "Общие ссылки",
@@ -2590,7 +2590,7 @@ index e83481d8189..b7c38eed4de 100644
      },
      "hostScreenOverlays": {
        "deleteConfirmMessage": "Удалить «{{name}}» ({{branch}})?",
-@@ -3318,11 +3387,13 @@
+@@ -3337,11 +3406,13 @@
        "prMrLink": "Ссылка на PR/MR",
        "project": "Проект",
        "recent": "Недавние",
@@ -2606,7 +2606,7 @@ index e83481d8189..b7c38eed4de 100644
      },
      "workspaceOptionsSheet": {
        "backToOptions": "Вернуться к параметрам рабочих пространств",
-@@ -3402,6 +3473,10 @@
+@@ -3421,6 +3492,10 @@
      },
      "worktreeDelete": {
        "trustArchiveScriptFailed": "Не удалось добавить скрипт архивации в доверенные."
@@ -2617,7 +2617,7 @@ index e83481d8189..b7c38eed4de 100644
      }
    },
    "navigation": {
-@@ -4062,7 +4137,10 @@
+@@ -4081,7 +4156,10 @@
        "stopAll": "Остановить фоновые задачи",
        "stopTask": "Остановить {{value0}}",
        "task": "Фоновая задача",
@@ -2629,7 +2629,7 @@ index e83481d8189..b7c38eed4de 100644
      },
      "browserTabActionSheet": {
        "hardReload": "Полная перезагрузка"
-@@ -4284,7 +4362,8 @@
+@@ -4303,7 +4381,8 @@
        "codexSystemHomeMissing": "Папка «Системная по умолчанию» для Codex отсутствовала при попытке запуска этого чата. На компьютере, где работает чат, откройте терминал с тем же значением HOME и выполните `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` с той же поддерживаемой установкой Codex. Когда Codex создаст ~/.codex, остановите команду и повторите попытку в чате.",
        "conversationOpenElsewhere": "Этот разговор открыт в другом окне, терминале или чате Codex. Закройте его там и повторите попытку.",
        "permissionCheckUnavailable": "Агент {{agent}} не смог проверить разрешения для инструментов. Некоторые действия не выполнены. Вы можете продолжить в этом чате.",
@@ -2639,7 +2639,7 @@ index e83481d8189..b7c38eed4de 100644
      },
      "fileReader": {
        "copyReviewNotes": "Копировать заметки по проверке",
-@@ -4791,7 +4870,8 @@
+@@ -4810,7 +4889,8 @@
        "pickDropsApprovals": "Выбранный агент не может запрашивать разрешение перед действием, а в этом чате оно требуется. В чате останется прежний агент.",
        "pickUnavailable": "Выбранный агент недоступен на компьютере, где запущен этот чат, поэтому в чате остаётся прежний агент. Установите выбранного агента на этом компьютере или выберите другого.",
        "workerTaskOpen": "В этом чате ещё открыта задача воркера.",
@@ -2649,7 +2649,7 @@ index e83481d8189..b7c38eed4de 100644
      },
      "workerAutoClose": {
        "badge": "Воркер",
-@@ -10292,6 +10372,10 @@
+@@ -10311,6 +10391,10 @@
        "removedOne": "Удалён 1 скрытый символ ({{kinds}}). Скрытые символы могут содержать невидимые инструкции.",
        "removedMany": "Удалено скрытых символов: {{count}} ({{kinds}}). Скрытые символы могут содержать невидимые инструкции.",
        "listSeparator": ", "
@@ -2660,7 +2660,7 @@ index e83481d8189..b7c38eed4de 100644
      }
    },
    "markdown": {
-@@ -10356,5 +10440,8 @@
+@@ -10375,5 +10459,8 @@
      "claudeUnrenderableContent": "Claude отправил содержимое, которое Orca пока не может отобразить",
      "commandNotStarted": "Команда ещё не запущена.",
      "piDialogTooLarge": "Pi запросил диалоговое окно слишком большого размера или превысил лимит открытых окон, поэтому Orca отменил его."
@@ -2670,10 +2670,10 @@ index e83481d8189..b7c38eed4de 100644
    }
  }
 diff --git a/mobile/src/i18n/locales/tr.json b/mobile/src/i18n/locales/tr.json
-index 236d6e86e51..0eee80def64 100644
+index 7546c906d58..692c730e327 100644
 --- a/mobile/src/i18n/locales/tr.json
 +++ b/mobile/src/i18n/locales/tr.json
-@@ -2956,6 +2956,10 @@
+@@ -2973,6 +2973,10 @@
        "workspaceCount_one": "{{count}} çalışma alanı",
        "workspaceCount_other": "{{count}} çalışma alanı",
        "workspaceListUnavailable": "Çalışma alanı listesi kullanılamıyor"
@@ -2684,7 +2684,7 @@ index 236d6e86e51..0eee80def64 100644
      }
    },
    "hooks": {
-@@ -3166,7 +3170,6 @@
+@@ -3183,7 +3187,6 @@
        "prMrLink": "PR/MR bağlantısı",
        "project": "Proje",
        "recent": "Son",
@@ -2693,10 +2693,10 @@ index 236d6e86e51..0eee80def64 100644
        "searchProjectsPlaceholder": "Proje ara…",
        "selectedCount": "{{total}} öğeden {{count}}",
 diff --git a/mobile/src/i18n/locales/zh-Hant.json b/mobile/src/i18n/locales/zh-Hant.json
-index 6ecda14bbfc..3adfe8ad763 100644
+index 298460a0df7..8cd2762f305 100644
 --- a/mobile/src/i18n/locales/zh-Hant.json
 +++ b/mobile/src/i18n/locales/zh-Hant.json
-@@ -2952,6 +2952,10 @@
+@@ -2969,6 +2969,10 @@
        "workspaceCount_one": "{{count}} 個工作區",
        "workspaceCount_other": "{{count}} 個工作區",
        "workspaceListUnavailable": "工作區清單無法使用"
@@ -2707,7 +2707,7 @@ index 6ecda14bbfc..3adfe8ad763 100644
      }
    },
    "hooks": {
-@@ -3176,7 +3180,6 @@
+@@ -3193,7 +3197,6 @@
        "prMrLink": "PR/MR 連結",
        "project": "專案",
        "recent": "最近活動",
@@ -2716,10 +2716,10 @@ index 6ecda14bbfc..3adfe8ad763 100644
        "searchProjectsPlaceholder": "搜尋專案…",
        "selectedCount": "{{count}} / {{total}}",
 diff --git a/mobile/src/i18n/locales/zh.json b/mobile/src/i18n/locales/zh.json
-index 3a175731c76..b001396d8eb 100644
+index ab058e7e134..a63c5fcf052 100644
 --- a/mobile/src/i18n/locales/zh.json
 +++ b/mobile/src/i18n/locales/zh.json
-@@ -2952,6 +2952,10 @@
+@@ -2969,6 +2969,10 @@
        "workspaceCount_one": "{{count}} 个工作区",
        "workspaceCount_other": "{{count}} 个工作区",
        "workspaceListUnavailable": "无法获取工作区列表"
@@ -2730,7 +2730,7 @@ index 3a175731c76..b001396d8eb 100644
      }
    },
    "hooks": {
-@@ -3176,7 +3180,6 @@
+@@ -3193,7 +3197,6 @@
        "prMrLink": "PR/MR链接",
        "project": "项目",
        "recent": "最近",
@@ -3433,7 +3433,7 @@ index 22a038dae0a..8db17e5855e 100644
                      {subagents.screen}
                    </MobileNativeChatNoticeContext.Provider>
 diff --git a/mobile/src/session/native-chat/MobileNativeChatView.tsx b/mobile/src/session/native-chat/MobileNativeChatView.tsx
-index f8a94a86d15..d8a888af7c1 100644
+index da323c5071d..729e7d881f5 100644
 --- a/mobile/src/session/native-chat/MobileNativeChatView.tsx
 +++ b/mobile/src/session/native-chat/MobileNativeChatView.tsx
 @@ -252,16 +252,6 @@ export function MobileNativeChatView({
@@ -3453,7 +3453,7 @@ index f8a94a86d15..d8a888af7c1 100644
    const disclosures = useMobileNativeChatDisclosures(sendSurfaceId, tail.releaseFollow)
    const taskListPredecessors = useMemo(() => nativeChatTaskListPredecessors(data), [data])
    const renderItem = useMobileNativeChatRowRenderer({
-@@ -375,43 +365,6 @@ export function MobileNativeChatView({
+@@ -376,43 +366,6 @@ export function MobileNativeChatView({
      return <View style={root}>{emptyStateView}</View>
    }
  
@@ -3697,13 +3697,13 @@ index 00000000000..03221a2d5cf
 +  }
 +}
 diff --git a/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts b/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts
-index 2840bdad7e8..bafcc039331 100644
+index fd9f545426f..96e1addbc55 100644
 --- a/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts
 +++ b/mobile/src/session/native-chat/agent-session/use-mobile-structured-agent-session.ts
-@@ -5,16 +5,11 @@ import { structuredChatTranscriptIdentity } from '../transcript/persistence/mobi
- import { useMemo, useRef } from 'react'
- import { tuiAgentDisplayName } from '../../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
- import { mobileStructuredAgentSessionWorking } from './mobile-structured-agent-session-working'
+@@ -8,16 +8,11 @@ import {
+   mobileStructuredAgentSessionWorking,
+   preWorkAgent
+ } from './mobile-structured-agent-session-working'
 -import {
 -  runningStructuredAgentSessionTurnId,
 -  structuredAgentSessionQueueSendsNext
@@ -3721,7 +3721,7 @@ index 2840bdad7e8..bafcc039331 100644
  import { useMobileNativeChatVisualSource } from '../visual/mobile-native-chat-visual-read'
  import { useMobileStructuredAgentState } from './use-mobile-structured-agent-state'
  import { useMobileStructuredStopPress } from '../composer/delivery/use-mobile-structured-stop-press'
-@@ -41,18 +36,15 @@ import { useMobileStructuredStopOffer } from '../composer/delivery/use-mobile-st
+@@ -44,18 +39,15 @@ import { useMobileStructuredStopOffer } from '../composer/delivery/use-mobile-st
  import { useMobileStructuredTurnIndicator } from '../transcript/ingestion/use-mobile-structured-turn-indicator'
  import { useMobileStructuredContextUsage } from '../composer/commands/use-mobile-structured-context-usage'
  import { useMobileStructuredInterruptedContinue } from '../composer/delivery/use-mobile-structured-interrupted-continue'
@@ -3743,7 +3743,7 @@ index 2840bdad7e8..bafcc039331 100644
    const { agent, client, pairedHostClient: paired, connected, sessionId, enabled } = args
    const { sourceIdentity = '', onSendError, hostSupport, onCommandsChanged } = args
    const queueCapable = hostSupport?.queuedMessages === true
-@@ -81,7 +73,7 @@ export function useMobileStructuredAgentSession(
+@@ -84,7 +76,7 @@ export function useMobileStructuredAgentSession(
      ? (tuiAgentDisplayName(effectiveAgent) ?? effectiveAgent)
      : undefined
    const mutate = useMobileStructuredAgentMutate({ ...common, ...(agentName && { agentName }) })
@@ -3752,7 +3752,7 @@ index 2840bdad7e8..bafcc039331 100644
    const options = useMobileStructuredAgentOptions({
      ...common,
      agent: effectiveAgent,
-@@ -126,13 +118,17 @@ export function useMobileStructuredAgentSession(
+@@ -125,13 +117,17 @@ export function useMobileStructuredAgentSession(
    const { clearing, transcriptItems, messages, receipts } = transcript
    const timing = useMobileStructuredAgentTurnTiming({ ...state, items: transcriptItems }, turnId)
    const isWorking = mobileStructuredAgentSessionWorking(state)
@@ -3773,7 +3773,7 @@ index 2840bdad7e8..bafcc039331 100644
    })
    const harnessSwitchBase = useMobileStructuredHarnessSwitch({
      ...args,
-@@ -153,18 +149,14 @@ export function useMobileStructuredAgentSession(
+@@ -152,18 +148,14 @@ export function useMobileStructuredAgentSession(
      turnId,
      isWorking,
      canStop,
@@ -3794,7 +3794,7 @@ index 2840bdad7e8..bafcc039331 100644
      sessionKey,
      report: options.threadGoalSupport,
      turnId,
-@@ -188,6 +180,8 @@ export function useMobileStructuredAgentSession(
+@@ -187,6 +179,8 @@ export function useMobileStructuredAgentSession(
      sendsOut,
      controller: mcp.commands,
      sessionCommands: args.sessionCommands,
@@ -3803,7 +3803,7 @@ index 2840bdad7e8..bafcc039331 100644
      queueSendsNext,
      sendSelection: options.sendSelection,
      targetSelection: harnessSwitchBase.targetSelection,
-@@ -206,7 +200,7 @@ export function useMobileStructuredAgentSession(
+@@ -205,7 +199,7 @@ export function useMobileStructuredAgentSession(
      queuedMessages,
      send: sendWithOutcomeUngated
    })
@@ -3812,7 +3812,7 @@ index 2840bdad7e8..bafcc039331 100644
    const promptResponses = useMobileStructuredPromptResponses({
      ...common,
      approvalItemId: approvalPrompt?.itemId,
-@@ -242,7 +236,7 @@ export function useMobileStructuredAgentSession(
+@@ -241,7 +235,7 @@ export function useMobileStructuredAgentSession(
    return {
      ...optionFields,
      journal: { items: state.items, submissions: state.submissions },
@@ -3821,7 +3821,7 @@ index 2840bdad7e8..bafcc039331 100644
      contextUsage: useMobileStructuredContextUsage(state, contextUsageSupport),
      visualSource: useMobileNativeChatVisualSource(client, sessionId),
      ...useMobileStructuredAsyncQuestions(args, state.epoch),
-@@ -261,7 +255,8 @@ export function useMobileStructuredAgentSession(
+@@ -260,7 +254,8 @@ export function useMobileStructuredAgentSession(
        loadEarlier: sessionState.loadEarlier,
        savedAt
      },
@@ -4473,7 +4473,7 @@ index ce7d980b31c..ed060e4a69e 100644
      </View>
    )
 diff --git a/mobile/src/session/native-chat/mobile-native-chat-controller-contract.ts b/mobile/src/session/native-chat/mobile-native-chat-controller-contract.ts
-index 5e3efed8c91..c7e38bc6724 100644
+index 108e7f77013..7e83ab7954f 100644
 --- a/mobile/src/session/native-chat/mobile-native-chat-controller-contract.ts
 +++ b/mobile/src/session/native-chat/mobile-native-chat-controller-contract.ts
 @@ -1,4 +1,8 @@
@@ -4485,16 +4485,18 @@ index 5e3efed8c91..c7e38bc6724 100644
  import type { StructuredAgentSessionTargetSelection } from '../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
  import type { WorkerDockEntry } from '../../../../src/shared/orchestration/dock/worker-dock'
  import type { NativeChatSkillDiscoverySnapshot } from '../../../../src/shared/native-chat/input/composer/native-chat-picker-items'
-@@ -163,6 +167,8 @@ export type MobileNativeChatController = {
+@@ -164,6 +168,10 @@ export type MobileNativeChatController = {
  }
  
  export type MobileNativeChatControllerArgs = {
 +  botChat?: boolean
 +  hostCapabilities?: readonly string[] | null
++  hostAppVersion?: string | null
++  clientAppVersion?: string | null
    itemLink?: Parameters<typeof useMobileNativeChatSessionLane>[0]['itemLink']
    client: RpcClient | null
    /** The route's paired host; differs from `client` only when a server executes the workspace. */
-@@ -174,6 +180,7 @@ export type MobileNativeChatControllerArgs = {
+@@ -175,6 +183,7 @@ export type MobileNativeChatControllerArgs = {
    activeHandleRef: MutableRefObject<string | null>
    deviceTokenRef: MutableRefObject<string | null>
    nativeChatTranscriptIsLocalReadable: boolean
@@ -5082,7 +5084,7 @@ index 32285893079..d23eaaa8b8b 100644
 +  })
  })
 diff --git a/mobile/src/session/native-chat/use-mobile-native-chat-controller.ts b/mobile/src/session/native-chat/use-mobile-native-chat-controller.ts
-index c170f9b3d89..a4a82c4453f 100644
+index 824a8a060d0..8650a841292 100644
 --- a/mobile/src/session/native-chat/use-mobile-native-chat-controller.ts
 +++ b/mobile/src/session/native-chat/use-mobile-native-chat-controller.ts
 @@ -18,30 +18,23 @@ import { nativeChatPendingSendPlacement } from '../../../../src/shared/native-ch
@@ -5972,7 +5974,7 @@ index 041526e5dee..6c9e020b509 100644
  
  export const COMMAND_SPECS: CommandSpec[] = [
 diff --git a/src/main/acp/acp-dialects/acp-dialect.ts b/src/main/acp/acp-dialects/acp-dialect.ts
-index 5d0f6c40126..171b0229542 100644
+index 369a1b4dfa6..61cdaf6406a 100644
 --- a/src/main/acp/acp-dialects/acp-dialect.ts
 +++ b/src/main/acp/acp-dialects/acp-dialect.ts
 @@ -1,17 +1,10 @@
@@ -6004,7 +6006,7 @@ index 5d0f6c40126..171b0229542 100644
          'objective' | 'status' | 'tokenBudget' | 'tokensUsed' | 'timeUsedSeconds'
        >)
      | null
-@@ -171,12 +164,12 @@ export type AcpDialectNotification =
+@@ -168,12 +161,12 @@ export type AcpDialectNotification =
        /** A held provisional failure fails the turn only when the prompt fails; any other end
         *  flushes it as text. */
        commitOnlyOnFailure?: true
@@ -6019,7 +6021,7 @@ index 5d0f6c40126..171b0229542 100644
        backgroundTasks?: AcpBackgroundTaskUpdate[]
        subagents?: AcpSubagentUpdate[]
        child?: AcpChildSessionReport
-@@ -290,23 +283,28 @@ export type AcpDialect = {
+@@ -294,23 +287,28 @@ export type AcpDialect = {
    normalizeToolUpdate?(update: ToolCallUpdate): ToolCallUpdate
    /** A diff with no old text is a file the call created; others also omit it for edits. */
    diffNullOldTextIsNewFile?: true
@@ -7402,8 +7404,74 @@ index 00000000000..294fd114d63
 +      >
 +  }
 +}
+diff --git a/src/main/backend-desktop/backend-desktop-capabilities.ts b/src/main/backend-desktop/backend-desktop-capabilities.ts
+index 17de3ed5af5..17eb09d4da7 100644
+--- a/src/main/backend-desktop/backend-desktop-capabilities.ts
++++ b/src/main/backend-desktop/backend-desktop-capabilities.ts
+@@ -229,30 +229,7 @@ export function createBackendControlRpc(
+   )
+ }
+ 
+-export const BACKEND_IDLE_STOP_MS = 2 * 60_000
+-
+-/** Schedules one-shot idle teardown when no renderer documents or control calls remain. */
+-export class BackendIdleStopTimer {
+-  private timer: ReturnType<typeof setTimeout> | undefined
+-
+-  constructor(private readonly delayMs = BACKEND_IDLE_STOP_MS) {}
+-
+-  schedule(onIdle: () => void): void {
+-    this.clear()
+-    this.timer = setTimeout(() => {
+-      this.timer = undefined
+-      onIdle()
+-    }, this.delayMs)
+-    this.timer.unref?.()
+-  }
+-
+-  clear(): void {
+-    if (this.timer !== undefined) {
+-      clearTimeout(this.timer)
+-      this.timer = undefined
+-    }
+-  }
+-}
++export { BackendIdleStopTimer, BACKEND_IDLE_STOP_MS } from './backend-idle-stop-timer'
+ 
+ /** Cleanly closes the control RPC channel and kills the backend child if it does not exit in time. */
+ export async function stopBackendUtilityChild(args: {
+diff --git a/src/main/backend-desktop/backend-idle-stop-timer.ts b/src/main/backend-desktop/backend-idle-stop-timer.ts
+new file mode 100644
+index 00000000000..c275515d36a
+--- /dev/null
++++ b/src/main/backend-desktop/backend-idle-stop-timer.ts
+@@ -0,0 +1,24 @@
++export const BACKEND_IDLE_STOP_MS = 2 * 60_000
++
++/** Schedules one-shot idle teardown when no renderer documents or control calls remain. */
++export class BackendIdleStopTimer {
++  private timer: ReturnType<typeof setTimeout> | undefined
++
++  constructor(private readonly delayMs = BACKEND_IDLE_STOP_MS) {}
++
++  schedule(onIdle: () => void): void {
++    this.clear()
++    this.timer = setTimeout(() => {
++      this.timer = undefined
++      onIdle()
++    }, this.delayMs)
++    this.timer.unref?.()
++  }
++
++  clear(): void {
++    if (this.timer !== undefined) {
++      clearTimeout(this.timer)
++      this.timer = undefined
++    }
++  }
++}
 diff --git a/src/main/backend-desktop/backend-supervisor.ts b/src/main/backend-desktop/backend-supervisor.ts
-index e60dd650d97..8f124095364 100644
+index 9a2b4b7b136..f71aee2dda5 100644
 --- a/src/main/backend-desktop/backend-supervisor.ts
 +++ b/src/main/backend-desktop/backend-supervisor.ts
 @@ -1,3 +1,4 @@
@@ -7411,7 +7479,58 @@ index e60dd650d97..8f124095364 100644
  import { app, ipcMain, type IpcMainEvent, type UtilityProcess, type WebContents } from 'electron'
  import type { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
  import {
-@@ -113,13 +114,7 @@ export class BackendSupervisor {
+@@ -11,13 +12,7 @@ import {
+ import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../shared/backend/desktop-core-owner-switch'
+ import { ManagedOrcadEventWindow } from '../managed-server/lifecycle/orcad-managed-event-window'
+ import { ORCAD_SHUTDOWN_DEADLINE_MS } from '../orcad/host-lifecycle/managed-stop/orcad-stop-deadlines'
+-import {
+-  backendDocumentRole,
+-  BackendIdleStopTimer,
+-  listBackendWindows,
+-  stopBackendUtilityChild,
+-  terminateBackendChild
+-} from './backend-desktop-capabilities'
++import * as desktop from './backend-desktop-capabilities'
+ import { BackendDocumentPortBroker } from './backend-document-port-broker'
+ import {
+   backendRoleMessages,
+@@ -47,7 +42,7 @@ export class BackendSupervisor {
+   private incarnation: string | undefined
+   private readonly documents: BackendDocumentPortBroker
+   private readonly connectionTracker: ReturnType<typeof createConnectionStateTracker>
+-  private readonly idleStop = new BackendIdleStopTimer()
++  private readonly idleStop = new desktop.BackendIdleStopTimer()
+   private readonly idleRetired = new WeakSet<UtilityProcess>()
+   private activeControlCalls = 0
+   private stopping?: Promise<void>
+@@ -56,7 +51,7 @@ export class BackendSupervisor {
+     this.documents.retireContents(contents.id)
+ 
+   private readonly onStallReport = (event: IpcMainEvent): void => {
+-    if (this.desiredRunning && backendDocumentRole(event.sender) !== null) {
++    if (this.desiredRunning && desktop.backendDocumentRole(event.sender) !== null) {
+       this.control?.probeLiveness()
+     }
+   }
+@@ -85,7 +80,7 @@ export class BackendSupervisor {
+       getIncarnation: () => this.incarnation,
+       listBroadcastTargets:
+         this.role === 'runtime'
+-          ? (options?.listTrustedWindows ?? (() => listBackendWindows(true)))
++          ? (options?.listTrustedWindows ?? (() => desktop.listBackendWindows(true)))
+           : undefined
+     })
+     this.connectionTracker = createConnectionStateTracker(
+@@ -93,7 +88,7 @@ export class BackendSupervisor {
+       () => this.desiredRunning,
+       (connected, unavailable) => this.documents.notifyConnectionChanged(connected, unavailable),
+       this.role === 'runtime'
+-        ? (options?.listTrustedWindows ?? (() => listBackendWindows(false)))
++        ? (options?.listTrustedWindows ?? (() => desktop.listBackendWindows(false)))
+         : undefined
+     )
+     app.on('render-process-gone', this.retireRenderer)
+@@ -114,13 +109,7 @@ export class BackendSupervisor {
    restart = (): Promise<void> => this.ensureReady(true)
  
    automationClient(provider: 'claudeUsage' | 'codexUsage'): AutomationUsageClient {
@@ -7426,11 +7545,29 @@ index e60dd650d97..8f124095364 100644
    }
  
    /** Forwards a runtime call without resetting crash backoff or bypassing the give-up cap. */
+@@ -187,7 +176,7 @@ export class BackendSupervisor {
+         const { child, control } = this
+         this.idleRetired.add(child)
+         this.clearChildState()
+-        terminateBackendChild(child, control)
++        desktop.terminateBackendChild(child, control)
+       }
+     })
+   }
+@@ -206,7 +195,7 @@ export class BackendSupervisor {
+         ipcMain.off?.(BACKEND_STALL_REPORT, this.onStallReport)
+       }
+       ipcMain.removeHandler(BACKEND_PORT_REQUEST)
+-      await stopBackendUtilityChild({
++      await desktop.stopBackendUtilityChild({
+         child,
+         control: this.control,
+         exited: this.exited,
 diff --git a/src/main/backend/core-runtime.ts b/src/main/backend/core-runtime.ts
-index 239cfaea3d5..303919cad86 100644
+index a191d3e3b15..429ad6b9303 100644
 --- a/src/main/backend/core-runtime.ts
 +++ b/src/main/backend/core-runtime.ts
-@@ -20,6 +20,7 @@ export type BackendCoreHost = {
+@@ -22,6 +22,7 @@ export type BackendCoreHost = {
    userDataPath: string
    supervised: boolean
    options: OrcadOptions
@@ -8745,10 +8882,18 @@ index 5484360671a..bab7fcd4075 100644
          }
          item.path = image.path
 diff --git a/src/main/codex/history/rollouts/codex-subagent-assignment-read.test.ts b/src/main/codex/history/rollouts/codex-subagent-assignment-read.test.ts
-index d2ee781d617..5dd7a1b1e27 100644
+index d2ee781d617..2b6cf14a077 100644
 --- a/src/main/codex/history/rollouts/codex-subagent-assignment-read.test.ts
 +++ b/src/main/codex/history/rollouts/codex-subagent-assignment-read.test.ts
-@@ -259,7 +259,7 @@ it('recovers only the exact addressed spawn from named rollouts, never instructi
+@@ -184,6 +184,7 @@ it('recovers only the exact addressed spawn from named rollouts, never instructi
+   const rig = await createRestTestRig()
+   try {
+     rig.adapter.acquire.mockImplementation(async ({ fence, spawnToken }) => ({
++      launchAccount: { kind: 'untracked' as const },
+       acquisitionGeneration: 'assignment-generation',
+       process: { hostId: 'local', pid: 4242, processStartTimeMs: 1_700_000_000_000, spawnToken },
+       link: {
+@@ -259,7 +260,7 @@ it('recovers only the exact addressed spawn from named rollouts, never instructi
  
    await writeFile(
      parentPath,
@@ -9469,7 +9614,7 @@ index f9294181603..8ecb35efde5 100644
      codexBotTools.openCodexThreadFitted(
        connection,
 diff --git a/src/main/core-desktop/desktop-core-composition-types.ts b/src/main/core-desktop/desktop-core-composition-types.ts
-index d16a8924b43..64fbf5c2c21 100644
+index ecae6a34a44..df4f61a1d2d 100644
 --- a/src/main/core-desktop/desktop-core-composition-types.ts
 +++ b/src/main/core-desktop/desktop-core-composition-types.ts
 @@ -1,3 +1,4 @@
@@ -9477,7 +9622,7 @@ index d16a8924b43..64fbf5c2c21 100644
  import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-bridge'
  import type { BrowserClientPageAutomationRpc } from '../browser/client-pages/execution/browser-client-page-automation-runtime'
  import type { RuntimeDesktopHostPorts } from '../backend/runtime-desktop-host-ports'
-@@ -25,6 +26,7 @@ export type DesktopCoreNative = {
+@@ -27,6 +28,7 @@ export type DesktopCoreNative = {
    startUsageBackend(history: UsageWorktreeHistory): {
      claudeUsage: AutomationUsageClient
      codexUsage: AutomationUsageClient
@@ -9486,22 +9631,10 @@ index d16a8924b43..64fbf5c2c21 100644
    desktopHost: RuntimeDesktopHostPorts
    createAgentBrowserBridge(
 diff --git a/src/main/core-desktop/desktop-core-composition.ts b/src/main/core-desktop/desktop-core-composition.ts
-index d457bf0a400..0099347240c 100644
+index e51f62286e5..4aae6f4b7b8 100644
 --- a/src/main/core-desktop/desktop-core-composition.ts
 +++ b/src/main/core-desktop/desktop-core-composition.ts
-@@ -8,10 +8,7 @@ import type { Store } from '../persistence/loading-store/store'
- import type { OrcaRuntimeService } from '../runtime/orca-runtime'
- import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-bridge'
- import { RpcDispatcher } from '../runtime/rpc/dispatcher'
--import {
--  DESKTOP_RPC_CALLER,
--  LOCAL_CLI_RPC_CALLER
--} from '../runtime/rpc/callers/rpc-caller-identity'
-+import * as rpcCaller from '../runtime/rpc/callers/rpc-caller-identity'
- import { BrowserExpectedUrlMismatch } from '../../shared/browser/client-hosting/browser-expected-url'
- import { BrowserClientPageCommandError } from '../browser/client-pages/execution/browser-client-page-command-failure'
- import { startCodexHooks } from '../codex/hooks/reconciliation/codex-hook-reconcile'
-@@ -23,10 +20,7 @@ import { installFirstWorkRenameHookSubscription } from '../agent-hooks/first-wor
+@@ -23,10 +23,7 @@ import { installFirstWorkRenameHookSubscription } from '../agent-hooks/first-wor
  import { installAgentTurnWorktreeActivity } from '../agent-hooks/runtime/agent-turn-worktree-activity'
  import { firstWorkRenameDeps } from '../agent-hooks/first-work/first-work-rename-runtime'
  import { initializeMainProcessAccountServices } from '../startup/agent-accounts/main-process-account-services'
@@ -9513,7 +9646,7 @@ index d457bf0a400..0099347240c 100644
  import { createRuntimeAutomationService } from '../automations/runtime-automation-service'
  import { createRendererShutdownCheckpointService } from './renderer-shutdown-checkpoint-service'
  import { setupMainProcessPlugins } from '../startup/plugin-startup/lazy-main-process-plugins'
-@@ -51,48 +45,13 @@ import { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktr
+@@ -50,48 +47,13 @@ import { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktr
  import { feedAgentSessionStats } from '../stats/agent-session-stats-feed'
  import { feedPRRefreshStats } from '../stats/pr-refresh-stats-feed'
  import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
@@ -9568,16 +9701,7 @@ index d457bf0a400..0099347240c 100644
  
  function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreComposition): void {
    const { native, paths } = deps
-@@ -189,7 +148,7 @@ function startBrowserAutomation(
-     const response = await dispatcher.dispatch(
-       { id: randomUUID(), authToken: 'local-browser-client-automation', method, params },
-       // Why: the cursor, glow and tab badge key off an agent caller; relayed people are not one.
--      { signal, caller: agent ? LOCAL_CLI_RPC_CALLER : DESKTOP_RPC_CALLER }
-+      { signal, caller: agent ? rpcCaller.LOCAL_CLI_RPC_CALLER : rpcCaller.DESKTOP_RPC_CALLER }
-     )
-     if (!response.ok) {
-       const mismatch = BrowserExpectedUrlMismatch.safeParse(response.error.data)
-@@ -225,7 +184,7 @@ export async function composeDesktopCore(
+@@ -261,7 +223,7 @@ export async function composeDesktopCore(
      isQuitting: native.isQuitting,
      openExternal: native.openExternal
    })
@@ -9586,7 +9710,7 @@ index d457bf0a400..0099347240c 100644
      store,
      stats: core.stats!,
      userDataPath: paths.userData,
-@@ -260,7 +219,7 @@ export async function composeDesktopCore(
+@@ -297,7 +259,7 @@ export async function composeDesktopCore(
      // A macOS update closes windows long before will-quit.
      isHostQuitting: () => native.isQuitting() || native.isNativeUpdateInstallUnderWay()
    })
@@ -9954,25 +10078,6 @@ index 3ba881f77d5..a965b55ea52 100644
  })
  
  afterEach(async () => {
-diff --git a/src/main/host/electron-http-client.ts b/src/main/host/electron-http-client.ts
-index 20cfdffec33..3861d4c2780 100644
---- a/src/main/host/electron-http-client.ts
-+++ b/src/main/host/electron-http-client.ts
-@@ -37,10 +37,12 @@ async function fetchFromSession(
-   beforeDispatch?: () => void
- ): Promise<Response> {
-   const useProxyLogin =
--    isHttpUrl(url) && (await hasConfiguredProxyCredentials(proxySession, init?.signal ?? undefined))
-+    isHttpUrl(url) &&
-+    (init?.redirect === 'manual' ||
-+      (await hasConfiguredProxyCredentials(proxySession, init?.signal ?? undefined)))
-   beforeDispatch?.()
-   if (useProxyLogin) {
--    return fetchWithProxyLogin(new Request(url, init), proxySession)
-+    return fetchWithElectronClientRequest(new Request(url, init), proxySession, init?.credentials)
-   }
-   return proxySession.fetch(url, init)
- }
 diff --git a/src/main/ipc/pty/host-env/spawn-host-env.ts b/src/main/ipc/pty/host-env/spawn-host-env.ts
 index 2d9f22bed76..cb2125fdbfc 100644
 --- a/src/main/ipc/pty/host-env/spawn-host-env.ts
@@ -10456,7 +10561,7 @@ index fdd329b0667..393fbf0f2c6 100644
 +  } satisfies StructuredAgentSessionLifetimeContext
 +}
 diff --git a/src/main/native-chat/agent-session-wire/host/structured-agent-session-host-types.ts b/src/main/native-chat/agent-session-wire/host/structured-agent-session-host-types.ts
-index 35c0ccf00d2..058ba784ba0 100644
+index ac53e0679d7..30ab5e1dc9c 100644
 --- a/src/main/native-chat/agent-session-wire/host/structured-agent-session-host-types.ts
 +++ b/src/main/native-chat/agent-session-wire/host/structured-agent-session-host-types.ts
 @@ -1,6 +1,8 @@
@@ -10487,7 +10592,7 @@ index 35c0ccf00d2..058ba784ba0 100644
  export type { StructuredAgentSessionLifetimeContext } from '../termination/structured-agent-session-host-lifetime'
  export type { StructuredAgentSessionAttachContext } from '../acquisition/structured-agent-session-attach-context'
 diff --git a/src/main/native-chat/agent-session-wire/host/structured-agent-session-host.ts b/src/main/native-chat/agent-session-wire/host/structured-agent-session-host.ts
-index 20332baceaa..5d0db7fabfe 100644
+index 01efa7b7c1e..f6274de25cc 100644
 --- a/src/main/native-chat/agent-session-wire/host/structured-agent-session-host.ts
 +++ b/src/main/native-chat/agent-session-wire/host/structured-agent-session-host.ts
 @@ -160,16 +160,10 @@ export class StructuredAgentSessionHost {
@@ -10614,6 +10719,18 @@ index e523985c6ab..5dfb7ec7dd6 100644
 +  }, evict)
 +  return waitForPromiseWithSignal(recovered, signal)
  }
+diff --git a/src/main/native-chat/agent-session-wire/host/testing/structured-agent-session-host.test-fixture.ts b/src/main/native-chat/agent-session-wire/host/testing/structured-agent-session-host.test-fixture.ts
+index 1f0f33d895c..391f1e72a30 100644
+--- a/src/main/native-chat/agent-session-wire/host/testing/structured-agent-session-host.test-fixture.ts
++++ b/src/main/native-chat/agent-session-wire/host/testing/structured-agent-session-host.test-fixture.ts
+@@ -149,6 +149,7 @@ beforeEach(async () => {
+   resetHostTestOperationIds()
+   ordinal = 0
+   acquire = vi.fn(async ({ fence }) => ({
++    launchAccount: { kind: 'untracked' as const },
+     acquisitionGeneration: globalThis.crypto.randomUUID(),
+     process: {
+       hostId: 'local',
 diff --git a/src/main/native-chat/agent-session-wire/observations/structured-agent-session-status-summary.ts b/src/main/native-chat/agent-session-wire/observations/structured-agent-session-status-summary.ts
 index 5d90eeecd7a..c46d75ee697 100644
 --- a/src/main/native-chat/agent-session-wire/observations/structured-agent-session-status-summary.ts
@@ -11543,28 +11660,6 @@ index fc69820c4c3..8f5a8e33ea6 100644
  
  export type NativeChatVisualsLaunch = {
    folder: string
-diff --git a/src/main/network/http-client.ts b/src/main/network/http-client.ts
-index 422db32ec58..8c6b76acced 100644
---- a/src/main/network/http-client.ts
-+++ b/src/main/network/http-client.ts
-@@ -11,7 +11,7 @@ import { fetchWithNodeEnvProxy } from './node-env-proxy-fetch'
- 
- export type MainHttpClient = {
-   fetch(url: string, init?: RequestInit, beforeDispatch?: () => void): Promise<Response>
--  /** Desktop only: route one request through `proxy` instead of the app-wide proxy policy. */
-+  appliesConfiguredProxy?: boolean
-   fetchThroughProxy?(
-     proxy: NetworkProxySettings,
-     url: string,
-@@ -54,6 +54,8 @@ const nodeHttpClient: MainHttpClient = {
-     beforeDispatch?.()
-     return fetchWithNodeEnvProxy(url, init)
-   },
-+  appliesConfiguredProxy: false,
-+  fetchThroughProxy: fetchThroughNodeProxy,
-   proxySession: () => null
- }
- 
 diff --git a/src/main/orcad/account-launch/orcad-host-account-launch-env-store.test.ts b/src/main/orcad/account-launch/orcad-host-account-launch-env-store.test.ts
 new file mode 100644
 index 00000000000..f23979d8724
@@ -11721,7 +11816,7 @@ index f91a4b31a7a..dabfbf8c4d6 100644
      }
      let refresh = running.get(accountId)
 diff --git a/src/main/orcad/host-runtime/orcad-runtime-attachments.ts b/src/main/orcad/host-runtime/orcad-runtime-attachments.ts
-index 74b0ff3ddf7..02428ee71ce 100644
+index 8e25ce983cb..176623bf069 100644
 --- a/src/main/orcad/host-runtime/orcad-runtime-attachments.ts
 +++ b/src/main/orcad/host-runtime/orcad-runtime-attachments.ts
 @@ -1,3 +1,4 @@
@@ -11729,7 +11824,7 @@ index 74b0ff3ddf7..02428ee71ce 100644
  import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
  import type { BackendServiceCleanup } from '../../backend/service-composition'
  import type { Store } from '../../persistence/loading-store/store'
-@@ -66,6 +67,7 @@ export async function attachOrcadRuntimeServices(args: {
+@@ -68,6 +69,7 @@ export async function attachOrcadRuntimeServices(args: {
    const { configureSharedBotShareClient } =
      await import('../../backend/shared-runtime-construction')
    const appEnv = getAppEnvironment()
@@ -12037,10 +12132,10 @@ index 00000000000..162219aefec
 +  | { kind: 'timeout'; stderr: string }
 +  | { kind: 'aborted' }
 diff --git a/src/main/rate-limits/providers/codex/codex-app-server-spawn.ts b/src/main/rate-limits/providers/codex/codex-app-server-spawn.ts
-index 1208d07249d..23849a909ba 100644
+index 1208d07249d..ef6ef25073e 100644
 --- a/src/main/rate-limits/providers/codex/codex-app-server-spawn.ts
 +++ b/src/main/rate-limits/providers/codex/codex-app-server-spawn.ts
-@@ -41,7 +41,11 @@ import { codexUnavailable } from './codex-rate-limit-unavailable'
+@@ -41,9 +41,17 @@ import { codexUnavailable } from './codex-rate-limit-unavailable'
  import { supplementCodexRateLimitResetCredits } from './codex-reset-credit-client'
  import { sendGuardedCodexGet } from './codex-usage-retry-guard'
  
@@ -12051,8 +12146,15 @@ index 1208d07249d..23849a909ba 100644
 +  beforeDispatch?: () => void
 +): Promise<Response> {
    // Keep account authentication explicit; the desktop session may hold unrelated cookies.
-   return getMainHttpClient().fetch(url, { ...init, credentials: 'omit' }, beforeDispatch)
+-  return getMainHttpClient().fetch(url, { ...init, credentials: 'omit' }, beforeDispatch)
++  return getMainHttpClient().fetch(url, {
++    ...init,
++    credentials: 'omit',
++    ...(beforeDispatch ? { beforeSend: beforeDispatch } : {})
++  })
  }
+ 
+ /** Automatic GETs stop resending a bearer the endpoint keeps refusing; the user's reset POST is never held. */
 diff --git a/src/main/rate-limits/providers/codex/codex-app-server-usage.test.ts b/src/main/rate-limits/providers/codex/codex-app-server-usage.test.ts
 index df3435bf1bd..ff518323808 100644
 --- a/src/main/rate-limits/providers/codex/codex-app-server-usage.test.ts
@@ -12437,10 +12539,10 @@ index 8ff91fd59ba..1faee4d3be0 100644
 +  }
  }
 diff --git a/src/main/rate-limits/service/service-fetch-queue.ts b/src/main/rate-limits/service/service-fetch-queue.ts
-index 0456fe25d81..97e9f6bd537 100644
+index 3a0d6c97a7f..04c199e72ca 100644
 --- a/src/main/rate-limits/service/service-fetch-queue.ts
 +++ b/src/main/rate-limits/service/service-fetch-queue.ts
-@@ -321,4 +321,5 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplici
+@@ -325,4 +325,5 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplici
      }
      return null
    }
@@ -13135,7 +13237,7 @@ index ddc433083fa..38fa6fbdb0b 100644
  export const STRUCTURED_CHILD_ENV_TO_DELETE: readonly string[] = [
    'ORCA_PANE_KEY',
 diff --git a/src/main/runtime/agent-session/installation/runtime-structured-agent-session-bootstrap.ts b/src/main/runtime/agent-session/installation/runtime-structured-agent-session-bootstrap.ts
-index b65c5e4c465..bd98f3f9095 100644
+index 9aa014bddba..62edfa4df52 100644
 --- a/src/main/runtime/agent-session/installation/runtime-structured-agent-session-bootstrap.ts
 +++ b/src/main/runtime/agent-session/installation/runtime-structured-agent-session-bootstrap.ts
 @@ -1,3 +1,4 @@
@@ -13230,7 +13332,7 @@ index 2bf23f421d1..305e27984ae 100644
          connectedPtyEvidence: {
            tabIds: new Set(),
 diff --git a/src/main/runtime/client/settings/runtime-client-settings-shape.ts b/src/main/runtime/client/settings/runtime-client-settings-shape.ts
-index 2c2c5ef1476..be958348b8d 100644
+index 02b942f9efe..2864862b86c 100644
 --- a/src/main/runtime/client/settings/runtime-client-settings-shape.ts
 +++ b/src/main/runtime/client/settings/runtime-client-settings-shape.ts
 @@ -199,6 +199,7 @@ export type RuntimeClientSettingsUpdate = Pick<
@@ -13241,7 +13343,7 @@ index 2c2c5ef1476..be958348b8d 100644
    hostNotifications?: Partial<HostNotificationSettings>
  } & Partial<HostOwnedSettings>
  
-@@ -221,6 +222,7 @@ export function buildRuntimeClientSettingsPatch(
+@@ -231,6 +232,7 @@ export function buildRuntimeClientSettingsPatch(
      hostNotifications,
      workspaceCleanupPolicy,
      expectedWorkspaceCleanupPolicy,
@@ -13250,7 +13352,7 @@ index 2c2c5ef1476..be958348b8d 100644
    } = updates
    if (
 diff --git a/src/main/runtime/client/settings/runtime-client-settings.ts b/src/main/runtime/client/settings/runtime-client-settings.ts
-index d8b7b629495..c9e35e1252a 100644
+index c82741d8e25..3841c68be68 100644
 --- a/src/main/runtime/client/settings/runtime-client-settings.ts
 +++ b/src/main/runtime/client/settings/runtime-client-settings.ts
 @@ -6,10 +6,7 @@ import { SharingUnavailableOnHostError } from '../../../../shared/remote-runtime
@@ -13273,7 +13375,7 @@ index d8b7b629495..c9e35e1252a 100644
    projectHostNotificationSettings,
    projectRuntimeClientSettingsDefaults,
    projectRuntimeClientSettingsUpdateReply,
-@@ -50,6 +46,10 @@ import { projectSourceControlLaunchRecipes } from './runtime-client-source-contr
+@@ -51,6 +47,10 @@ import { projectSourceControlLaunchRecipes } from './runtime-client-source-contr
  import { settingsUpdateHookReconcile } from './runtime-client-settings-hook-reconcile'
  import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
  import { trackAutomaticAccountSwitchingSettingUpdate } from '../../../telemetry/automatic-account-switch-limit-telemetry'
@@ -13284,7 +13386,7 @@ index d8b7b629495..c9e35e1252a 100644
  
  /** Which Orca cloud services this host registered; headless hosts register none. */
  export type RuntimeSharingServicePresence = {
-@@ -62,10 +62,10 @@ export class RuntimeClientSettingsController {
+@@ -63,10 +63,10 @@ export class RuntimeClientSettingsController {
    private reconciliationTail: Promise<void> = Promise.resolve()
  
    constructor(
@@ -13299,7 +13401,7 @@ index d8b7b629495..c9e35e1252a 100644
      private readonly notifyReposChanged: (() => void) | undefined = undefined,
      private readonly sharingServices: RuntimeSharingServicePresence | undefined = undefined,
      private readonly isHeadless: () => boolean = () => false
-@@ -186,7 +186,7 @@ export class RuntimeClientSettingsController {
+@@ -187,7 +187,7 @@ export class RuntimeClientSettingsController {
      const beforeSettings = this.store.getSettings()
      // Legacy clients can select an agent or a shell, but cannot select None.
      this.store.updateSettings(
@@ -13308,7 +13410,7 @@ index d8b7b629495..c9e35e1252a 100644
        { notifyListeners: true }
      )
      const settings = this.store.getSettings()
-@@ -263,12 +263,12 @@ export class RuntimeClientSettingsController {
+@@ -264,12 +264,12 @@ export class RuntimeClientSettingsController {
      return committed.settings
    }
  
@@ -13664,7 +13766,7 @@ index d0ca5d31d01..0e9fccdb9ce 100644
      this.orchestrationMailboxNotifications.deliverForHandle(handle, reservedTypes)
    }
 diff --git a/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-custody.ts b/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-custody.ts
-index db4f55434e5..898a5dd98c3 100644
+index a47b8d96a8e..ee7b853e9f5 100644
 --- a/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-custody.ts
 +++ b/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-custody.ts
 @@ -2,8 +2,10 @@
@@ -13681,7 +13783,7 @@ index db4f55434e5..898a5dd98c3 100644
  import { structuredMailWasDeliveredWhole } from './structured-mail-whole'
  import type { JournalMailObservation } from '../../../../native-chat/agent-session-journal/journal-mail-observation'
 diff --git a/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-settlement.ts b/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-settlement.ts
-index 215e82b2518..49f6619ad07 100644
+index 6020ad35349..0880226f208 100644
 --- a/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-settlement.ts
 +++ b/src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-settlement.ts
 @@ -1,4 +1,5 @@
@@ -13690,7 +13792,7 @@ index 215e82b2518..49f6619ad07 100644
  import type { OrchestrationCliCommand } from '../../workers/launch/orchestration-cli-command'
  import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
  import type { StructuredMailboxPointerHost } from '../structured-pointer/structured-mailbox-pointer-host-contract'
-@@ -8,6 +9,7 @@ import { structuredMailCardIdOf } from '../structured-pointer/structured-pointer
+@@ -11,6 +12,7 @@ import { structuredMailCardIdOf } from '../structured-pointer/structured-pointer
  import {
    observeStructuredMailAttempt,
    settleStructuredMailAttempt,
@@ -13698,7 +13800,7 @@ index 215e82b2518..49f6619ad07 100644
    type StructuredMailResend
  } from './structured-mail-custody'
  
-@@ -19,6 +21,7 @@ export async function settleStructuredMailSends(input: {
+@@ -22,6 +24,7 @@ export async function settleStructuredMailSends(input: {
    mailboxHandle: string
    host: Pick<StructuredMailboxPointerHost, 'observe' | 'observeMail' | 'withdraw' | 'wakeQueue'>
    cliCommand: OrchestrationCliCommand
@@ -13706,7 +13808,7 @@ index 215e82b2518..49f6619ad07 100644
    owed: (sessionId: string, messageIds: readonly string[]) => QueuedMessageOwed
    repoint?: (row: StructuredMailSendRow) => boolean
    /** Whether a send the chat still holds as waiting is overdue, so in doubt; and, after the settle,
-@@ -45,6 +48,13 @@ export async function settleStructuredMailSends(input: {
+@@ -52,6 +55,13 @@ export async function settleStructuredMailSends(input: {
    // A card's rows settle together, against one observation taken after any withdrawal.
    const cards = new Map<string, StructuredMailSendRow[]>()
    for (const row of db.getStructuredMailSends(mailboxHandle)) {
@@ -13720,7 +13822,7 @@ index 215e82b2518..49f6619ad07 100644
      const key = `${row.session_id}\0${row.operation_id}`
      const card = cards.get(key)
      if (card) {
-@@ -141,6 +151,56 @@ export async function settleStructuredMailSends(input: {
+@@ -178,6 +188,56 @@ export async function settleStructuredMailSends(input: {
    return { outstanding, resend, released }
  }
  
@@ -13778,7 +13880,7 @@ index 215e82b2518..49f6619ad07 100644
   *  between the card's admission and moving its reservations under the card's id. It settles with that
   *  card, as it would have. */
 diff --git a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts
-index 334f69650d3..0a2e09bce51 100644
+index 43edde12cc8..29976ab77b6 100644
 --- a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts
 +++ b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts
 @@ -14,7 +14,8 @@ import {
@@ -13797,13 +13899,13 @@ index 334f69650d3..0a2e09bce51 100644
  import * as mailCustody from '../structured-mail/structured-mail-custody'
 -import type { StructuredPointerTarget } from './structured-mailbox-pointer-delivery'
 -import { readReportItems } from './structured-mail-report-items'
- import type { StructuredMailStartRetry } from '../structured-mail/structured-mail-start-retry'
+ import type { StructuredMailRetryHooks } from '../structured-mail/structured-mail-start-retry'
  import { restoredMailNeedsRunningAgent } from './restored-mail-admission'
 +import { prepareMailCardMembers } from './structured-mail-report-items'
  
  export type StructuredMailAdmitStep = 'next' | 'park' | 'split'
  
-@@ -48,12 +48,6 @@ export type StructuredMailCardAdmission<TWaiter extends OrchestrationMessageWait
+@@ -49,12 +49,6 @@ export type StructuredMailCardAdmission<TWaiter extends OrchestrationMessageWait
    ) => void
  }
  
@@ -13816,7 +13918,7 @@ index 334f69650d3..0a2e09bce51 100644
  /** One card for these messages, each with its own reservation, under the card's one operation id once
   *  the chat has it.
   *  `again`: rows of an earlier card, made again. 'split' when they don't fit one card, unless
-@@ -71,12 +65,13 @@ export async function admitStructuredMailCard<TWaiter extends OrchestrationMessa
+@@ -72,13 +66,13 @@ export async function admitStructuredMailCard<TWaiter extends OrchestrationMessa
    options?: { fitPrefix?: boolean; attempted?: (message: MessageRow) => void }
  ): Promise<StructuredMailAdmitStep> {
    const sessionId = target.sessionId
@@ -13826,6 +13928,7 @@ index 334f69650d3..0a2e09bce51 100644
 -      ? input.flatMap(({ row }) => db.getMessageById(row.message_id) ?? [])
 -      : [...input]
 -  ).toSorted((a, b) => a.sequence - b.sequence)
+-  // Before any send: a refusal would only retry, or keep re-offering escalations, for nothing.
 +  const { again, members, reportItems } = await prepareMailCardMembers(
 +    ctx,
 +    db,
@@ -13833,10 +13936,10 @@ index 334f69650d3..0a2e09bce51 100644
 +    sessionId,
 +    input
 +  )
-   if (members.length === 0) {
-     return 'next'
+   if (members.length === 0 || ctx.deps.host.chatGone?.(sessionId)) {
+     return members.length === 0 ? 'next' : 'park'
    }
-@@ -84,8 +79,6 @@ export async function admitStructuredMailCard<TWaiter extends OrchestrationMessa
+@@ -86,8 +80,6 @@ export async function admitStructuredMailCard<TWaiter extends OrchestrationMessa
      !again && !restoredMailNeedsRunningAgent(mailboxHandle)
        ? ctx.deps.escalationAdmission
        : undefined
@@ -13900,10 +14003,10 @@ index 1782b660ec8..3b199e9cd97 100644
   *  not read by then is left off, as for an item read that fails. */
  export async function readReportItems<TWaiter extends OrchestrationMessageWaiter>(
 diff --git a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts
-index db0b51e3920..15a46b52fd6 100644
+index b439b179f3b..4568fee98a1 100644
 --- a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts
 +++ b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-delivery.ts
-@@ -25,11 +25,7 @@ import { StructuredMailSettledState } from '../structured-mail/structured-mail-s
+@@ -24,11 +24,7 @@ import { StructuredMailSettledState } from '../structured-mail/structured-mail-s
  import * as mailCustody from '../structured-mail/structured-mail-custody'
  import { settleStructuredMailSends } from '../structured-mail/structured-mail-settlement'
  
@@ -13917,7 +14020,7 @@ index db0b51e3920..15a46b52fd6 100644
  export class OrchestrationStructuredMailboxPointerDelivery<
    TWaiter extends OrchestrationMessageWaiter
 diff --git a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract.ts b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract.ts
-index 9d0bf4efe14..303d03f1b20 100644
+index b8cd2422b62..0362a1bad0d 100644
 --- a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract.ts
 +++ b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract.ts
 @@ -3,7 +3,6 @@ import type { AgentMessageSource } from '../../../../../shared/agent-session/jou
@@ -14465,7 +14568,7 @@ index 0870ae6f4fa..ca461fcfcf8 100644
    const listed = Promise.withResolvers<{ models: typeof b; origin: 'probe' }>()
    let probes = 0
 diff --git a/src/main/runtime/rpc/methods/client-state/client-ui.ts b/src/main/runtime/rpc/methods/client-state/client-ui.ts
-index ed6ba1d4522..0b2e31aff9b 100644
+index b52bd2da9bc..045614271c1 100644
 --- a/src/main/runtime/rpc/methods/client-state/client-ui.ts
 +++ b/src/main/runtime/rpc/methods/client-state/client-ui.ts
 @@ -1,9 +1,6 @@
@@ -14531,7 +14634,7 @@ index ed6ba1d4522..0b2e31aff9b 100644
      handler: async (params, context) => {
        const { runtime, callerScope, clientKind, caller, plugin } = context
        // A person at a paired desktop app: never the orca CLI (this host's or a pairing's), a phone or a browser.
-@@ -230,7 +226,7 @@ export const CLIENT_UI_METHODS = [
+@@ -234,7 +230,7 @@ export const CLIENT_UI_METHODS = [
      name: 'settings.updatePRBotAuthorOverride',
      permission: 'settings-write',
      share: 'not-shared',
@@ -14540,7 +14643,7 @@ index ed6ba1d4522..0b2e31aff9b 100644
      handler: (params, { runtime }) => ({
        settings: runtime.updateClientPRBotAuthorOverride(params)
      })
-@@ -239,7 +235,7 @@ export const CLIENT_UI_METHODS = [
+@@ -243,7 +239,7 @@ export const CLIENT_UI_METHODS = [
      name: 'settings.mutateNativeChatSessionOptions',
      permission: 'settings-write',
      share: 'not-shared',
@@ -14654,7 +14757,7 @@ index 00000000000..51ff476f828
 +  )
 +]
 diff --git a/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts b/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
-index 53aafa66ba1..a357f42dd23 100644
+index c3d5fb27e4d..3c548975fb3 100644
 --- a/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
 +++ b/src/main/runtime/rpc/methods/lazy-rpc-method-groups.ts
 @@ -1,10 +1,10 @@
@@ -14669,7 +14772,7 @@ index 53aafa66ba1..a357f42dd23 100644
  import { LAZY_BROWSER_RPC_METHOD_GROUPS } from './lazy-browser-rpc-method-groups'
  import { LAZY_HOST_RPC_METHOD_GROUPS } from './lazy-host-rpc-method-groups'
  import { LAZY_INTEGRATION_RPC_METHOD_GROUPS } from './lazy-integration-rpc-method-groups'
-@@ -95,28 +95,16 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
+@@ -98,28 +98,16 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
      }
    ),
    ...LAZY_BROWSER_RPC_METHOD_GROUPS,
@@ -19258,23 +19361,23 @@ index 7a172b83c81..89efb3ba5c0 100644
      (row) => row.worktreeId === worktreeId && summaryHostId(row) === LOCAL_EXECUTION_HOST_ID
    )
 diff --git a/src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts b/src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts
-index a8c16f3fa5b..15de7261409 100644
+index 8bf4cab46fc..a683217f4ce 100644
 --- a/src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts
 +++ b/src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts
-@@ -56,6 +56,13 @@ export function isWslHostOrcadProcess(
+@@ -56,8 +56,11 @@ export function isWslHostOrcadProcess(
    return env[ORCAD_WSL_HOST_ENV] === '1' && isWslGuestProcess(env, platform, interopRegistered)
  }
  
+-export async function isWslHostOrcadProcessAsync(): Promise<boolean> {
+-  return process.env[ORCAD_WSL_HOST_ENV] === '1' && (await isWslGuestProcessAsync())
 +export async function isWslHostOrcadProcessAsync(
 +  env: NodeJS.ProcessEnv = process.env,
 +  platform: NodeJS.Platform = process.platform
 +): Promise<boolean> {
 +  return env[ORCAD_WSL_HOST_ENV] === '1' && (await isWslGuestProcessAsync(env, platform))
-+}
-+
+ }
+ 
  /** Decode /proc/mounts octal escapes, including whitespace and backslashes. */
- function decodeMountField(field: string): string {
-   return field.replace(/\\([0-7]{3})/g, (_match, octal: string) =>
 diff --git a/src/renderer/src/app-shell/platform/renderer-app-platform.ts b/src/renderer/src/app-shell/platform/renderer-app-platform.ts
 index 7d8a6c8b9e1..84127f0a2a8 100644
 --- a/src/renderer/src/app-shell/platform/renderer-app-platform.ts
@@ -19483,6 +19586,32 @@ index bb238ef7352..46757342d52 100644
 +    usesSeedModels: !listed && (!target || settled !== null)
 +  }
  }
+diff --git a/src/renderer/src/components/comment-markdown/comment-markdown-block-pipeline.tsx b/src/renderer/src/components/comment-markdown/comment-markdown-block-pipeline.tsx
+index a02efac8e90..22ea53b12c0 100644
+--- a/src/renderer/src/components/comment-markdown/comment-markdown-block-pipeline.tsx
++++ b/src/renderer/src/components/comment-markdown/comment-markdown-block-pipeline.tsx
+@@ -1,3 +1,4 @@
++import { protectCodexFileCitations } from '../../../../shared/native-chat/file-access/codex-file-citation'
+ import type { Root } from 'mdast'
+ import React from 'react'
+ import remend from 'remend'
+@@ -153,10 +154,12 @@ export function useMarkdownBlocks(
+     if (!growing || !last || last.literalMath) {
+       return
+     }
+-    const text = remend(last.text, {
+-      linkMode: 'text-only',
+-      ...(math ? { katex: false, inlineKatex: false } : {})
+-    })
++    const text = protectCodexFileCitations(last.text, (source) =>
++      remend(source, {
++        linkMode: 'text-only',
++        ...(math ? { katex: false, inlineKatex: false } : {})
++      })
++    )
+     if (text === last.text) {
+       return
+     }
 diff --git a/src/renderer/src/components/maintenance/update-card/ManualUpdateProgress.tsx b/src/renderer/src/components/maintenance/update-card/ManualUpdateProgress.tsx
 new file mode 100644
 index 00000000000..e88f0be22f2
@@ -20712,29 +20841,6 @@ index 27d59affa1c..6e3d1f85973 100644
 +    </NativeChatHostFindContext>
 +  )
 +}
-diff --git a/src/renderer/src/components/native-chat/composer/NativeChatComposerPane.tsx b/src/renderer/src/components/native-chat/composer/NativeChatComposerPane.tsx
-index 8dd400b2f55..2c5c2ed43c2 100644
---- a/src/renderer/src/components/native-chat/composer/NativeChatComposerPane.tsx
-+++ b/src/renderer/src/components/native-chat/composer/NativeChatComposerPane.tsx
-@@ -2,8 +2,7 @@ import { useNativeChatComposerTarget } from './submit/native-chat-composer-targe
- import { useNativeChatComposerEditSession } from '../queue/editing/use-native-chat-composer-edit-session'
- import { useNativeChatComposerNotice } from './controls/use-native-chat-composer-notice'
- import { useNativeChatMobileHoldNotice } from '../host-access/use-native-chat-mobile-hold-notice'
--import { forwardRef, useCallback, useLayoutEffect, useRef } from 'react'
--import { useNativeChatComposerCaret } from './editor/use-native-chat-composer-caret'
-+import { forwardRef, useLayoutEffect, useRef } from 'react'
- import { useNativeChatComposerInterrupt } from './submit/use-native-chat-composer-interrupt'
- import { useNativeChatContextUsageSummary } from '../usage/use-native-chat-context-usage-summary'
- import { useNativeChatComposerDraftSession } from './editor/use-native-chat-composer-draft-session'
-@@ -341,7 +340,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
-       setCaret
-     })
- 
--    const pickerOpen = autocomplete.mode !== 'none'
-+    const pickerOpen = mentions.autocomplete.mode !== 'none'
-     const steerChord = useNativeChatSteerChordPreview(
-       root,
-       { ...sendButton, sendHeld },
 diff --git a/src/renderer/src/components/native-chat/composer/editor/NativeChatComposerField.tsx b/src/renderer/src/components/native-chat/composer/editor/NativeChatComposerField.tsx
 index d9d94f7e1ad..9b3e7e199d4 100644
 --- a/src/renderer/src/components/native-chat/composer/editor/NativeChatComposerField.tsx
@@ -22176,6 +22282,18 @@ index 00000000000..cb3e90b8473
 +    [agent, models, runnable, phase, start, openFailure]
 +  )
 +}
+diff --git a/src/renderer/src/components/native-chat/markdown/NativeChatMarkdown.test.tsx b/src/renderer/src/components/native-chat/markdown/NativeChatMarkdown.test.tsx
+index a1a91f41c9c..a3cf54e753d 100644
+--- a/src/renderer/src/components/native-chat/markdown/NativeChatMarkdown.test.tsx
++++ b/src/renderer/src/components/native-chat/markdown/NativeChatMarkdown.test.tsx
+@@ -35,6 +35,7 @@ it('preserves a literal Codex path and repairs surrounding Markdown during strea
+     kind: 'file',
+     pathText: path,
+     line: null,
++    column: null,
+     pathKind: 'literal'
+   })
+   expect(screen.getByText(citation).tagName).toBe('CODE')
 diff --git a/src/renderer/src/components/native-chat/media/visuals/native-chat-visual-read-client.ts b/src/renderer/src/components/native-chat/media/visuals/native-chat-visual-read-client.ts
 index ef6ce55b7b1..a9c7c7c91b0 100644
 --- a/src/renderer/src/components/native-chat/media/visuals/native-chat-visual-read-client.ts
@@ -22222,10 +22340,10 @@ index e345b03fbea..40c6d49e44a 100644
    'providerSafetyStopped',
    'providerResponseFailed',
 diff --git a/src/renderer/src/components/native-chat/messages/rows/NativeChatMessageRow.tsx b/src/renderer/src/components/native-chat/messages/rows/NativeChatMessageRow.tsx
-index 844674c47d7..c3eb5bb8b7a 100644
+index d15833e696c..7d62f117050 100644
 --- a/src/renderer/src/components/native-chat/messages/rows/NativeChatMessageRow.tsx
 +++ b/src/renderer/src/components/native-chat/messages/rows/NativeChatMessageRow.tsx
-@@ -23,7 +23,7 @@ import { NativeChatAutomationRunRow } from '../../automation-run/NativeChatAutom
+@@ -27,7 +27,7 @@ import { NativeChatAutomationRunRow } from '../../automation-run/NativeChatAutom
  import { mergedRunFailures } from '../../../../../../shared/native-chat/transcript/events/native-chat-event-plan'
  import { NativeChatNoticeRow } from '../notices/NativeChatNoticeRow'
  import { NativeChatSubagentEndingRow } from '../../subagents/NativeChatSubagentEndingRow'
@@ -22538,7 +22656,7 @@ index 6bf7a2c3cc2..09f884be553 100644
    }
    const retryLaunch = vi.fn()
 diff --git a/src/renderer/src/components/native-chat/prompts/NativeChatQuestionCard.tsx b/src/renderer/src/components/native-chat/prompts/NativeChatQuestionCard.tsx
-index 89c9a2135ca..60497916541 100644
+index 7cbe0c9ec74..596a16d18f9 100644
 --- a/src/renderer/src/components/native-chat/prompts/NativeChatQuestionCard.tsx
 +++ b/src/renderer/src/components/native-chat/prompts/NativeChatQuestionCard.tsx
 @@ -1,4 +1,5 @@
@@ -23409,7 +23527,7 @@ index 299d2258062..1aaa1846c8c 100644
    const { optionStateRef, optionView, controller, takesSendOptions, takesSelection } = source
    const remoteSwitchSupported =
 diff --git a/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.steer.test.tsx b/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.steer.test.tsx
-index a6e0a66696d..57088e49a92 100644
+index a6e0a66696d..57f053a34d0 100644
 --- a/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.steer.test.tsx
 +++ b/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.steer.test.tsx
 @@ -38,6 +38,7 @@ it('carries explicit steer intent and the complete image draft once over transpo
@@ -23460,11 +23578,56 @@ index a6e0a66696d..57088e49a92 100644
          fence: 1,
          submissions: [],
          queuedMessageIds: [],
+@@ -219,3 +225,36 @@ it.each([
+     expect(mocks.call.mock.calls[0]?.[2]).not.toHaveProperty('delivery')
+   }
+ )
++
++it.each([
++  [false, true, true, 'steer'],
++  [true, true, true, 'steer'],
++  [true, false, true, 'queue'],
++  [true, true, false, 'queue']
++] as const)(
++  'keeps the requested delivery when working=%s, queueFirst=%s, alternate=%s',
++  async (working, queueFirst, alternate, mode) => {
++    setLocalRuntimeCapabilitiesForTests([AGENT_SESSION_STEER_DRAFT_RUNTIME_CAPABILITY])
++    mocks.call.mockImplementation(() => new Promise(() => {}))
++    const { result } = renderHook(() =>
++      useStructuredAgentSessionSends({
++        sessionId: 'delivery-snapshot',
++        target: { kind: 'local' },
++        activeAgent: 'codex',
++        fence: 1,
++        submissions: [],
++        queuedMessageIds: [],
++        queue: { ...QUEUEING, isWorking: working, followUpsQueue: queueFirst },
++        historyLoaded: false,
++        isWorking: working
++      })
++    )
++    act(() => {
++      result.current.send('Correction', [], alternate ? { alternate: true } : undefined)
++    })
++    await waitFor(() => expect(mocks.call).toHaveBeenCalledOnce())
++    const wire = mocks.call.mock.calls[0]?.[2]
++    expect(wire.steer).toBe(mode === 'steer' ? true : undefined)
++    expect(wire.delivery).toBe(mode === 'queue' ? 'queue-if-active' : undefined)
++  }
++)
 diff --git a/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts b/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts
-index 7fcfc9a9fcd..4a77e47bb34 100644
+index 7fcfc9a9fcd..1f6da718317 100644
 --- a/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts
 +++ b/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts
-@@ -52,10 +52,9 @@ export function useStructuredAgentSessionSends(args: {
+@@ -28,6 +28,7 @@ import {
+   getStructuredAgentSessionPendingSends,
+   getStructuredAgentSessionSendNotice,
+   structuredAgentSessionSendsHeld,
++  structuredAgentSessionSendOut,
+   subscribeToStructuredAgentSessionPendingSends
+ } from './structured-agent-session-pending-sends'
+ import { noteStructuredAgentSessionFence } from './structured-agent-session-send-attempt'
+@@ -52,10 +53,9 @@ export function useStructuredAgentSessionSends(args: {
    /** The chat reads Stopping: a send made now is drawn after the turn being stopped. */
    stopping?: boolean
    /** The composer's model and effort each send carries; undefined to a host that takes none. */
@@ -23478,6 +23641,46 @@ index 7fcfc9a9fcd..4a77e47bb34 100644
    /** A model write the next message must wait for. */
    isModelWritePending?: () => boolean
    sendOptions?: () => Readonly<Record<string, string>> | undefined
+@@ -140,13 +140,27 @@ export function useStructuredAgentSessionSends(args: {
+       if (request?.delivery === 'queue-if-active' && queue.capability !== 'supported') {
+         return false
+       }
+-      if (request?.delivery === 'immediate' && steerCapability !== 'supported') {
++      if (
++        request?.delivery === 'immediate' &&
++        (steerCapability !== 'supported' || structuredAgentSessionSendOut(sessionId))
++      ) {
+         return false
+       }
++      // The host can already be working before its busy snapshot reaches this client.
++      const steerShortcut =
++        request?.alternate === true &&
++        request.delivery === undefined &&
++        queue.followUpsQueue &&
++        !queue.stopping &&
++        steerCapability === 'supported'
+       const requested =
+         request?.delivery === 'immediate'
+           ? undefined
+-          : (request?.delivery ?? structuredAgentSessionQueueRequest(queue, request?.alternate))
++          : (request?.delivery ??
++            structuredAgentSessionQueueRequest(
++              steerShortcut ? { ...queue, isWorking: true } : queue,
++              request?.alternate
++            ))
+       const wire = structuredAgentSessionSendWire({
+         requested,
+         queueSupported: queue.capability === 'supported',
+@@ -160,7 +174,8 @@ export function useStructuredAgentSessionSends(args: {
+           currentAgent: activeAgent
+         }) === 'queue'
+       const steers = structuredAgentSessionSendSteers(
+-        request?.delivery === 'immediate' || isWorking,
++        steerCapability === 'supported' &&
++          (request?.delivery === 'immediate' || steerShortcut || isWorking),
+         queues
+       )
+       const captured = sendSelection ? sendSelection() : { options: sendOptions?.() }
 diff --git a/src/renderer/src/components/native-chat/session/terminal/delivery/use-native-chat-delivery-projection.ts b/src/renderer/src/components/native-chat/session/terminal/delivery/use-native-chat-delivery-projection.ts
 index fbc58221af2..57ff974caff 100644
 --- a/src/renderer/src/components/native-chat/session/terminal/delivery/use-native-chat-delivery-projection.ts
@@ -24094,30 +24297,6 @@ index 2b84f5e0e89..1f78cc89164 100644
      'aria-expanded',
      'true'
    )
-diff --git a/src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.tsx b/src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.tsx
-index ed0336f3aa6..c6911715d16 100644
---- a/src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.tsx
-+++ b/src/renderer/src/components/native-chat/tools/runs/NativeChatToolRun.tsx
-@@ -133,8 +133,9 @@ export function NativeChatToolRun({
-   const showsHeader = !hasAskCall || callCount > 0
-   // A single command is more recognizable than its category summary. Its words read translate(), so key it on `t`.
-   const runSentence = recomputeOn([t], () => nativeChatToolRunSentence(headerBlocks, { live }))
-+  const hasAsides = Boolean(asides && (asides.before.size > 0 || asides.after.length > 0))
-   const fallbackLabel =
--    callCount === 0 && asideCount > 0
-+    callCount === 0 && hasAsides
-       ? t('components.native-chat.tool.activity', 'Activity')
-       : fallbackKey === 'result'
-         ? t('components.native-chat.tool.result', NATIVE_CHAT_TOOL_ACTIVITY_COPY.result)
-@@ -144,7 +145,7 @@ export function NativeChatToolRun({
-           })
- 
-   // Standalone rosters/tasks have no tool calls for a header to summarize.
--  if (blocks.length === 0 && asideCount === 0) {
-+  if (blocks.length === 0 && !hasAsides) {
-     return standaloneRows.length > 0 ? (
-       <div className={cn(spacing, WORK_ROWS_CLASS)}>{standaloneRows}</div>
-     ) : null
 diff --git a/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockGlyph.tsx b/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockGlyph.tsx
 index 356b3b5b126..d3fddfd774c 100644
 --- a/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockGlyph.tsx
@@ -25063,68 +25242,42 @@ index 00000000000..948fe2b243e
 +  sessions: readonly AiVaultSession[]
 +  settings?: Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces' | 'workspaceDirHistory'>
 +}
-diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.ts b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.ts
-index 4cf03eecaf8..ada72598860 100644
---- a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.ts
-+++ b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-projects.ts
-@@ -1,8 +1,11 @@
-+import { aiVaultWorkspaceScopeRoot } from '../../../../../../shared/ai-vault/scanning/ai-vault-workspace-scope-root'
-+import type { AiVaultProjectContext, ProjectResolverArgs } from './ai-vault-project-context'
-+export type { AiVaultProjectContext } from './ai-vault-project-context'
+diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-project-candidates.ts b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-project-candidates.ts
+index d7de9561401..49aa5dfca5b 100644
+--- a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-project-candidates.ts
++++ b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-session-project-candidates.ts
+@@ -1,3 +1,4 @@
++import type { AiVaultProjectCandidateSource } from './ai-vault-project-candidate-order'
+ import { isAiVaultProjectKey } from '../../../../../../shared/ai-vault/scanning/ai-vault-project-key'
  import {
-   getRepoHostIdentity,
-   getRepoHostIdentityForParts
- } from '../../../../../../shared/repository/repo-host-identity'
--import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
-+
- import { managedWorktreeDirectories } from '../../../../../../shared/worktree/visibility/ownership'
- import { splitWorktreeIdForFilesystem } from '../../../../../../shared/worktree/id'
- import { resolveActiveProjectKey } from './ai-vault-project-key'
-@@ -17,9 +20,8 @@ import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts
- import { getProjectHostSetupLookup } from '../../../../../../shared/project/host-setup/project-host-setup-lookup'
- import type { Repo } from '../../../../../../shared/repository/repo-types'
- import type { Worktree } from '../../../../../../shared/worktree/types'
--import type { FolderWorkspace } from '../../../../../../shared/folder-workspaces/folder-workspace-types'
-+
- import { normalizeRuntimePathForComparison } from '../../../../../../shared/file-access/cross-platform-path'
--import { aiVaultWorkspaceScopeRoot } from '../../../../../../shared/ai-vault/scanning/ai-vault-workspace-scope-root'
- import {
-   compareAiVaultProjectCandidates,
-   folderProject,
-@@ -40,24 +42,6 @@ import {
+   folderGroupKey,
+@@ -20,7 +21,7 @@ export {
  
- export type { AiVaultSessionProject } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
- 
--export type AiVaultProjectContext = {
--  activeProjectKey: string | null
--  activeRepoId: string | null
--  projectLabelByKey: Map<string, string>
--  sessionProjectById: Map<string, AiVaultSessionProject>
--}
+ export type SessionProjectCandidate = {
+   workspaceId?: string
+-  source: 'worktree' | 'setup'
++  source: AiVaultProjectCandidateSource
+   normalizedPath: string
+   hostKey: ExecutionHostId
+   projectId: string | null
+@@ -75,17 +76,3 @@ export function canonicalAiVaultSessionProject(
+   }
+   return isAiVaultProjectKey(key) ? { kind: 'repo', key, label: labels.get(key) ?? key } : null
+ }
 -
--type ProjectResolverArgs = {
--  folderWorkspaces?: readonly FolderWorkspace[]
--  repos: readonly Repo[]
--  worktrees: readonly Worktree[]
--  projectHostSetupProjection: ProjectHostSetupProjection
--  activeRepo: Repo | null
--  activeWorktree: Worktree | null
--  sessions: readonly AiVaultSession[]
--  settings?: Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces' | 'workspaceDirHistory'>
+-export function compareAiVaultProjectCandidates(
+-  left: SessionProjectCandidate,
+-  right: SessionProjectCandidate
+-): number {
+-  const lengthDifference = right.normalizedPath.length - left.normalizedPath.length
+-  if (lengthDifference !== 0) {
+-    return lengthDifference
+-  }
+-  if (left.source === right.source) {
+-    return 0
+-  }
+-  return left.source === 'worktree' ? -1 : 1
 -}
--
- export function buildAiVaultProjectContext({
-   folderWorkspaces,
-   repos,
-@@ -208,7 +192,7 @@ function buildProjectCandidates(
-     const candidate = makeProjectCandidate({
-       workspaceId: worktree.id,
-       source: 'worktree',
--      path: worktree.path,
-+      path: root,
-       hostKey: resolveCandidateHostId(
-         worktree.hostId,
-         setup?.hostId,
 diff --git a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-view-defaults.ts b/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-view-defaults.ts
 index d88e5800470..97a78c49ced 100644
 --- a/src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-view-defaults.ts
@@ -30947,7 +31100,7 @@ index 801e9c3631a..dce5bb35e20 100644
    const [request, setRequest] = useState<ReturnType<typeof tabSessionLinkRequest>>(null)
    const available = eligible && capability === 'supported'
 diff --git a/src/renderer/src/components/tab-group/TabGroupPanel.tsx b/src/renderer/src/components/tab-group/TabGroupPanel.tsx
-index 4555364fe38..6fa88fa831a 100644
+index 4f2d2596db3..c9c9b4b2a8a 100644
 --- a/src/renderer/src/components/tab-group/TabGroupPanel.tsx
 +++ b/src/renderer/src/components/tab-group/TabGroupPanel.tsx
 @@ -9,6 +9,10 @@ import {
@@ -31664,16 +31817,16 @@ index 00000000000..4a9f4046fef
 +}
 diff --git a/src/renderer/src/components/workspace-start/workspace-startup-explicit-actions.test.tsx b/src/renderer/src/components/workspace-start/workspace-startup-explicit-actions.test.tsx
 new file mode 100644
-index 00000000000..2684e682449
+index 00000000000..17747e82131
 --- /dev/null
 +++ b/src/renderer/src/components/workspace-start/workspace-startup-explicit-actions.test.tsx
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,110 @@
 +// @vitest-environment happy-dom
 +import type * as ParkedWatcherRegistryModule from '../terminal-pane/parking/output-watchers/terminal-parked-watcher-registry'
 +import { act, StrictMode } from 'react'
 +import { createRoot, type Root } from 'react-dom/client'
 +import { afterEach, describe, expect, it, vi } from 'vitest'
-+import { useTerminalWatcherEffects } from '../terminal/workbench/use-terminal-watcher-effects'
++import { useTerminalStartupActivation } from '../terminal/workspace-mounting/use-terminal-startup-activation'
 +import type { PendingWorktreeCreation } from '@/lib/workspace/creation/pending-worktree-creation'
 +
 +const mocks = vi.hoisted(() => {
@@ -31744,41 +31897,11 @@ index 00000000000..2684e682449
 +})
 +
 +function Watcher({ restored = true, hydrated = false, worktreeId = 'wt-1' } = {}): null {
-+  useTerminalWatcherEffects({
++  useTerminalStartupActivation({
 +    activeWorktreeId: worktreeId,
 +    workspaceSessionReady: true,
 +    terminalStartupRestorationReady: restored,
-+    hydrationSucceeded: hydrated,
-+    workspaceSurfaceIds: [],
-+    workspaceSurfaceIdSet: new Set(),
-+    tabsByWorktree: {},
-+    createTab: mocks.createTab,
-+    reconcileWorktreeTabModel: () => ({
-+      renderableTabCount: 0,
-+      activeRenderableTabId: null
-+    }),
-+    activationDeferredMountTabIdsByWorktreeRef: { current: new Map() },
-+    activeTabId: null,
-+    activeTabIdByWorktree: {},
-+    activeView: 'terminal',
-+    activityTerminalPortals: [],
-+    anyMountedWorktreeHasLayout: false,
-+    backgroundMountRevision: 0,
-+    backgroundMountTabIdsByWorktreeRef: { current: new Map() },
-+    effectiveParkedTerminalWorktreeIds: new Set(),
-+    evictionExemptTerminalTabIds: new Set(),
-+    getEffectiveLayoutForWorktree: () => undefined,
-+    groupsByWorktree: {},
-+    measurableBackgroundWorktreeIdsRef: { current: new Set() },
-+    mountedWorktreeIdsRef: { current: new Set() },
-+    pairedRuntimeParkingEnvironmentIds: new Set(),
-+    pendingStartupByTabId: {},
-+    renderedActiveWorktreeId: worktreeId,
-+    startupTerminalTabHold: null,
-+    terminalParkingEnabled: false,
-+    terminalProviderSnapshotCapabilityRevision: 0,
-+    terminalSshParkingEnabled: false,
-+    terminalTitleSnapshotAuthorityEnabled: false
++    hydrationSucceeded: hydrated
 +  })
 +  return null
 +}
@@ -31809,10 +31932,10 @@ index 00000000000..2684e682449
 +  })
 +})
 diff --git a/src/renderer/src/i18n/en-runtime-required.json b/src/renderer/src/i18n/en-runtime-required.json
-index ea4ab90f243..2af59a16690 100644
+index f7767b5cb6a..62ff78664b5 100644
 --- a/src/renderer/src/i18n/en-runtime-required.json
 +++ b/src/renderer/src/i18n/en-runtime-required.json
-@@ -2623,6 +2623,7 @@
+@@ -2621,6 +2621,7 @@
          "couldNotStopTheAgent": "Couldn't stop the agent.",
          "editSavedArguments": "Edit them in Settings > Agents > Arguments.",
          "emptyMessage": "This message is empty, so it was not sent.",
@@ -31820,7 +31943,7 @@ index ea4ab90f243..2af59a16690 100644
          "forkOriginalLatestOnly": "{{agent}} can only fork the latest response in the original chat. Open that chat and fork its latest response once it has finished.",
          "forkOriginalLatestOnlyNamed": "{{agent}} can only fork the latest response in \"{{detail}}\". Open that chat and fork its latest response once it has finished.",
          "forkOriginalMissing": "{{agent}} could not find this response in the original chat. Open it and fork from there.",
-@@ -3133,10 +3134,6 @@
+@@ -3131,10 +3132,6 @@
            "description_one": "This change makes 1 more workspace match right now. It'll be deleted a few seconds after you apply it.",
            "description_other": "This change makes {{count}} more workspaces match right now. They'll be deleted a few seconds after you apply it."
          },
@@ -31831,7 +31954,7 @@ index ea4ab90f243..2af59a16690 100644
          "draft": {
            "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
            "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run.",
-@@ -3146,10 +3143,6 @@
+@@ -3144,10 +3141,6 @@
            "description_one": "1 workspace matches right now. It'll be deleted a few seconds after you turn this on.",
            "description_other": "{{count}} workspaces match right now. They'll be deleted a few seconds after you turn this on."
          },
@@ -31842,7 +31965,7 @@ index ea4ab90f243..2af59a16690 100644
          "rules": {
            "inactiveDescription": "No activity for {{count}} days.",
            "inactiveDescription_one": "No activity for 1 day.",
-@@ -3166,8 +3159,6 @@
+@@ -3164,8 +3157,6 @@
          "status": {
            "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
            "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
@@ -31852,7 +31975,7 @@ index ea4ab90f243..2af59a16690 100644
            "lastRunRemovedData_one": "Last run {{when}} removed 1 workspace containing approximately {{size}} of data.",
            "lastRunRemovedData_other": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
 diff --git a/src/renderer/src/i18n/locales/ru.json b/src/renderer/src/i18n/locales/ru.json
-index 78bf88a8f7f..fc986b1e8f1 100644
+index 9f7c1568daf..f28494a341b 100644
 --- a/src/renderer/src/i18n/locales/ru.json
 +++ b/src/renderer/src/i18n/locales/ru.json
 @@ -79,15 +79,6 @@
@@ -31887,7 +32010,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
      }
    },
    "app": {
-@@ -16628,7 +16628,6 @@
+@@ -16615,7 +16615,6 @@
            "selectConfigGroup": "Выбрать все серверы из ~/.ssh/config"
          },
          "serverList": {
@@ -31895,7 +32018,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
            "addTitle": "Добавить сервер",
            "installNoHosts": "Нет SSH-серверов без сервера Orca.",
            "installHostHelp": "Только серверы без Orca.",
-@@ -16714,7 +16713,8 @@
+@@ -16701,7 +16700,8 @@
            "useThisComputer": "Использовать этот компьютер",
            "sharedLinks_few": "Общий доступ · {{count}} ссылки",
            "sharedLinks_many": "Общий доступ · {{count}} ссылки",
@@ -31905,7 +32028,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
          },
          "sshBulkRemove": {
            "removedCount": "Удалено: {{count}}",
-@@ -23810,7 +23810,7 @@
+@@ -23787,7 +23787,7 @@
        },
        "reasoning": "Рассуждения",
        "failureWords": {
@@ -31914,7 +32037,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
          "forkOriginalMissing": "{{agent}} не удалось найти этот ответ в исходном чате. Откройте его и создайте ответвление оттуда.",
          "forkOriginalUnavailable": "{{agent}} не может создать ответвление от этого ответа в исходном чате. Откройте его и создайте ответвление оттуда.",
          "forkOriginalMissingNamed": "{{agent}} не удалось найти этот ответ в чате «{{detail}}». Откройте этот чат и создайте ответвление оттуда.",
-@@ -23957,11 +23957,10 @@
+@@ -23934,11 +23934,10 @@
          "agentSwitchNoAccount": "Не удалось переключиться на {{targetAgent}}: здесь не выполнен вход. Войдите в учётную запись {{targetAgent}} и отправьте это сообщение ещё раз. Чат остаётся с агентом {{agent}}.",
          "agentSwitchDropsApprovals": "Агент {{targetAgent}} не может запрашивать одобрение перед действием, поэтому чат остаётся с агентом {{agent}}, пока тот запрашивает одобрение.",
          "agentSwitchFailed": "Не удалось сменить агента, поэтому чат остаётся с агентом {{agent}}.",
@@ -31927,7 +32050,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
          "notDoneReadHistory": "Не удалось загрузить историю этого чата.",
          "notDoneSend": "Ваше сообщение не отправлено.",
          "tryAgainComposerSend": "Отправьте его снова.",
-@@ -24046,7 +24045,8 @@
+@@ -24023,7 +24022,8 @@
          "pickDropsApprovals": "Выбранный агент не может запрашивать разрешение перед действием, а в этом чате оно требуется. В чате останется прежний агент.",
          "pickUnavailable": "Выбранный агент недоступен на компьютере, где запущен этот чат, поэтому в чате остаётся прежний агент. Установите выбранного агента на этом компьютере или выберите другого.",
          "workerTaskOpen": "В этом чате ещё открыта задача воркера.",
@@ -31937,7 +32060,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
        },
        "taskList": {
          "title": "Задачи",
-@@ -24343,7 +24343,6 @@
+@@ -24320,7 +24320,6 @@
          "queueUnavailable": "На этом сервере пока недоступна очередь сообщений. Обновите Orca на сервере; ваш черновик сохранён."
        },
        "tool": {
@@ -31945,7 +32068,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
          "exitCode": "код {{value0}}",
          "milliseconds": "{{value0}} мс",
          "result": "Результат",
-@@ -24486,8 +24485,9 @@
+@@ -24463,8 +24462,9 @@
          "runLiveTool_one": "Использует {{count}} инструмент",
          "runLiveTool_other": "Использует {{count}} инструмента",
          "runLiveTool_few": "Использует {{count}} инструмента",
@@ -31956,7 +32079,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
          "input": "Входные данные",
          "output": "Результат",
          "copyInput": "Копировать входные данные",
-@@ -24526,8 +24526,6 @@
+@@ -24503,8 +24503,6 @@
          "switchingAccounts": "Достигнут лимит использования {{agent}} · переключение учётной записи…"
        },
        "backgroundTasks": {
@@ -31965,7 +32088,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
          "monitoring": "Наблюдает за фоновыми задачами",
          "stop": "Остановить",
          "stopTask": "Остановить {{value0}}",
-@@ -24614,7 +24612,9 @@
+@@ -24591,7 +24589,9 @@
          "stateUnverifiableCount": "Статус недоступен: {{value0}}",
          "stateWaitingCount": "В ожидании: {{value0}}",
          "stateWorkingCount": "В работе: {{value0}}",
@@ -31976,7 +32099,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
        },
        "jumpToLatest": "К последним сообщениям",
        "newRowsAnnouncement": "Пока вас не было, появились новые сообщения",
-@@ -26336,36 +26336,6 @@
+@@ -26316,36 +26316,6 @@
      },
      "workspace": {
        "cleanup": {
@@ -32013,7 +32136,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
          "browse": {
            "presetAll": "Все",
            "presetIdle": "Неактивно 30д+",
-@@ -26430,6 +26400,17 @@
+@@ -26410,6 +26380,17 @@
            "botWorkspaceSharedBlocker": "Нужно для работы Bot",
            "openPrBlocker": "Открытый пул-реквест"
          },
@@ -32031,7 +32154,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
          "review": {
            "title": "Просмотр рабочих пространств",
            "refresh": "Обновить",
-@@ -26440,6 +26421,25 @@
+@@ -26420,6 +26401,25 @@
            "scannedHoursAgo": "Проверено {{count}} ч назад",
            "scannedWithSelections": "{{freshness}} · выбор сохранён"
          },
@@ -32057,7 +32180,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
          "group": {
            "nothingLocal": "Ничего локального"
          },
-@@ -26984,132 +26984,6 @@
+@@ -26964,132 +26964,6 @@
          "keywordRevoke": "отозвать"
        },
        "workspaceCleanup": {
@@ -32190,7 +32313,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
          "title": "Очистка рабочих пространств",
          "description": "Удаляйте рабочие пространства, с которыми вы закончили. Перед удалением Orca ещё раз проверяет, нет ли несохранённой работы.",
          "unsupportedHost": "На этом сервере работает версия Orca без автоматической очистки. Обновите на нём Orca, чтобы использовать эти настройки.",
-@@ -27229,6 +27103,43 @@
+@@ -27209,6 +27083,43 @@
            "cancel": "Отмена",
            "turnOn": "Включить"
          },
@@ -32234,7 +32357,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
          "trigger": {
            "startup": "При запуске",
            "hourly": "Ежечасно",
-@@ -27259,6 +27170,26 @@
+@@ -27239,6 +27150,26 @@
            "schedule": "расписание",
            "bots": "bots"
          },
@@ -32261,7 +32384,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
          "change": {
            "title": "Изменить правило «{{rule}}»?",
            "description_one": "После изменения под правило подпадёт ещё {{count}} рабочее пространство. Удаление начнётся через несколько секунд после применения.",
-@@ -27316,6 +27247,75 @@
+@@ -27296,6 +27227,75 @@
            "wholeFolderKept": "Вся папка сохранена",
            "deleteTogether": "Все пространства удаляются вместе"
          },
@@ -32337,7 +32460,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
          "schedule": {
            "readFailed": "Не удалось прочитать расписание очистки.",
            "saveFailed": "Не удалось сохранить расписание очистки.",
-@@ -31131,6 +31131,20 @@
+@@ -31104,6 +31104,20 @@
      }
    },
    "stats": {
@@ -32358,7 +32481,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
      "usage": {
        "quota": {
          "used": "Использовано {{percent}}%",
-@@ -31269,20 +31283,6 @@
+@@ -31242,20 +31256,6 @@
          "needsRescan": "Сохранённые итоги требуют повторного сканирования. Обновите историю, чтобы пересчитать её по доступным журналам.",
          "enable": "Включить {{provider}}"
        }
@@ -32379,7 +32502,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
      }
    },
    "editorConflicts": {
-@@ -37279,6 +37279,15 @@
+@@ -37247,6 +37247,15 @@
      "commandNotStarted": "Команда ещё не запущена.",
      "piDialogTooLarge": "Pi запросил слишком большое диалоговое окно или превысил лимит открытых окон, поэтому Orca отменил его."
    },
@@ -32395,7 +32518,7 @@ index 78bf88a8f7f..fc986b1e8f1 100644
    "projectConversations": {
      "defaultGroupName": "Группа {{project}}",
      "hideProject": "Скрыть проект из списка",
-@@ -37358,14 +37367,5 @@
+@@ -37326,14 +37335,5 @@
        "heavy": "тяжёлые",
        "concurrency": "параллельность"
      }
@@ -32489,7 +32612,7 @@ index 648dbed3a84..1cd58736f34 100644
    // Stamp before hooks so chat/provider chrome can resolve agent identity immediately.
    const launchAgent =
 diff --git a/src/renderer/src/lib/workspace/activation/worktree-activation.ts b/src/renderer/src/lib/workspace/activation/worktree-activation.ts
-index 07cc5117e91..5cb2c4acbbe 100644
+index b3b0880646c..fcd0984f5f2 100644
 --- a/src/renderer/src/lib/workspace/activation/worktree-activation.ts
 +++ b/src/renderer/src/lib/workspace/activation/worktree-activation.ts
 @@ -79,15 +79,8 @@ export function activateAndRevealWorktreeWithOutcome(
@@ -33903,7 +34026,7 @@ index 00000000000..7be6b21449a
 +  return typeof value === 'string' && AGENT_SESSION_FAILURE_KINDS.some((kind) => kind === value)
 +}
 diff --git a/src/shared/agent-session/failures/agent-session-failure.ts b/src/shared/agent-session/failures/agent-session-failure.ts
-index 5d97635bb0a..ab9b193ea2e 100644
+index d40578d9fc5..8a953db9746 100644
 --- a/src/shared/agent-session/failures/agent-session-failure.ts
 +++ b/src/shared/agent-session/failures/agent-session-failure.ts
 @@ -1,3 +1,12 @@
@@ -34364,6 +34487,33 @@ index 84f4e84842b..1280fcabe7e 100644
    historyOwnership?: { projectKey?: string }
    /** Opts a selected runtime-host refresh into content-conditional replies. */
    afterFingerprint?: string | null
+diff --git a/src/shared/backend/backend-service-constants.ts b/src/shared/backend/backend-service-constants.ts
+index d51aa721630..3c85a32c604 100644
+--- a/src/shared/backend/backend-service-constants.ts
++++ b/src/shared/backend/backend-service-constants.ts
+@@ -61,7 +61,12 @@ export type BackendConnectionListener = (
+   detail?: BackendConnectionDetail
+ ) => void
+ 
+-export type UsageProviderKey = 'claudeUsage' | 'codexUsage' | 'openCodeUsage' | 'museUsage'
++export type UsageProviderKey =
++  | 'claudeUsage'
++  | 'codexUsage'
++  | 'openCodeUsage'
++  | 'museUsage'
++  | 'antigravityUsage'
+ export type UsageAction =
+   | 'getScanState'
+   | 'setEnabled'
+@@ -111,6 +116,8 @@ export const BACKEND_USAGE_CAPABILITIES = [
+   'usage.catalog',
+   'usage.claudeProfileDirs',
+   'usage.openCodeAccountDataDirs',
++  'usage.accountRoots',
++  'usage.antigravityWslSources',
+   'usage.telemetry'
+ ] as const
+ export const BACKEND_CAPABILITIES = [...BACKEND_USAGE_CAPABILITIES, 'runtime'] as const
 diff --git a/src/shared/conversation-navigation-preferences.ts b/src/shared/conversation-navigation-preferences.ts
 index 6dc3637913a..bb44fefdb4d 100644
 --- a/src/shared/conversation-navigation-preferences.ts
@@ -34567,6 +34717,19 @@ index 694788f7011..08b6280a497 100644
      ...(body.automaticReview ? { automaticReview: body.automaticReview } : {}),
      ...(body.decisionReason ? { decisionReason: body.decisionReason } : {}),
      ...(body.blockedPath ? { blockedPath: body.blockedPath } : {}),
+diff --git a/src/shared/native-chat/settings/native-chat-appearance-settings.ts b/src/shared/native-chat/settings/native-chat-appearance-settings.ts
+index 48419ac3129..0bbf9072ee7 100644
+--- a/src/shared/native-chat/settings/native-chat-appearance-settings.ts
++++ b/src/shared/native-chat/settings/native-chat-appearance-settings.ts
+@@ -18,7 +18,7 @@ export type NativeChatAppearanceSettings = {
+ }
+ 
+ export function nativeChatContentMaxWidth(width: NativeChatAppearanceSettings['width']): string {
+-  return width === 'full' ? 'none' : width === 'wide' ? '60rem' : '46rem'
++  return width === 'full' ? '100%' : width === 'wide' ? '60rem' : '46rem'
+ }
+ 
+ export type AgentDefaultSurface = 'chat' | 'terminal'
 diff --git a/src/shared/native-chat/tools/native-chat-command-disclosure.test.ts b/src/shared/native-chat/tools/native-chat-command-disclosure.test.ts
 index a09545e421c..3018daf11fd 100644
 --- a/src/shared/native-chat/tools/native-chat-command-disclosure.test.ts
@@ -34713,10 +34876,10 @@ index ac2bc6032ce..a4b37fab173 100644
  
  export function normalizePersonalProjectOrder(value: unknown): PersonalProjectOrder {
 diff --git a/src/shared/plugins/languages/protected-copy-keys.json b/src/shared/plugins/languages/protected-copy-keys.json
-index 6643eba4def..974492b59cd 100644
+index a1b014ffd0b..e7f77407f3a 100644
 --- a/src/shared/plugins/languages/protected-copy-keys.json
 +++ b/src/shared/plugins/languages/protected-copy-keys.json
-@@ -1966,7 +1966,6 @@
+@@ -1969,7 +1969,6 @@
      "components.settings.workspaceCleanup.change.description",
      "components.settings.workspaceCleanup.change.title",
      "components.settings.workspaceCleanup.disableIgnoredFiles.description",
@@ -34724,7 +34887,7 @@ index 6643eba4def..974492b59cd 100644
      "components.settings.workspaceCleanup.disableIgnoredFiles.noMatches",
      "components.settings.workspaceCleanup.disableIgnoredFiles.title",
      "components.settings.workspaceCleanup.disableIgnoredFiles.turnOff",
-@@ -2000,7 +1999,6 @@
+@@ -2003,7 +2002,6 @@
      "components.settings.workspaceCleanup.rules.automationRunsDescription",
      "components.settings.workspaceCleanup.rules.botWorkspaces",
      "components.settings.workspaceCleanup.rules.botWorkspacesDescription",
@@ -34732,7 +34895,7 @@ index 6643eba4def..974492b59cd 100644
      "components.settings.workspaceCleanup.rules.inactiveCleanUp",
      "components.settings.workspaceCleanup.rules.merged",
      "components.settings.workspaceCleanup.rules.mergedDescription",
-@@ -2134,6 +2132,36 @@
+@@ -2136,6 +2134,36 @@
      "gpuFallback.restartPrompt.restartButton",
      "gpuFallback.restartPrompt.title",
      "heavyCommands.tab",
@@ -34769,7 +34932,7 @@ index 6643eba4def..974492b59cd 100644
      "installDirAcl.cause",
      "installDirAcl.repairFailed",
      "installDirAcl.repaired",
-@@ -2715,5 +2743,8 @@
+@@ -2717,5 +2745,8 @@
      "wslMove.orchestrator.removeNotFound",
      "wslMove.orchestrator.removeNotFoundBody",
      "wslMove.orchestrator.removeNotFoundTitle"
@@ -35014,7 +35177,7 @@ index 1053f309450..015262c19a2 100644
  export type RecordProjectOpenRequest = z.infer<typeof RecordProjectOpenParams>
  export type SetProjectPinnedRequest = z.infer<typeof SetProjectPinnedParams>
 diff --git a/src/shared/rpc-contract/rpc-params-catalog.generated.ts b/src/shared/rpc-contract/rpc-params-catalog.generated.ts
-index 1b6e5c03080..bf2ad736679 100644
+index f62299eccdd..60ca713e246 100644
 --- a/src/shared/rpc-contract/rpc-params-catalog.generated.ts
 +++ b/src/shared/rpc-contract/rpc-params-catalog.generated.ts
 @@ -113,8 +113,8 @@ import {
@@ -35028,7 +35191,7 @@ index 1b6e5c03080..bf2ad736679 100644
  } from './accounts/accounts-params'
  import { PrepareCodexForWslPaneParams } from './accounts/agent-hooks-params'
  import {
-@@ -1086,7 +1086,6 @@ import {
+@@ -1087,7 +1087,6 @@ import {
    QueuedMessagesResumeParams,
    QueuedMessagesSendAllParams,
    RespondParams,
@@ -35036,7 +35199,7 @@ index 1b6e5c03080..bf2ad736679 100644
    SetOptionParams,
    SetTargetSelectionParams
  } from './structured-agent-session/structured-agent-session-core-params'
-@@ -1098,6 +1097,7 @@ import {
+@@ -1099,6 +1098,7 @@ import {
    AgentSessionMcpAppReadResourceParams
  } from './structured-agent-session/structured-agent-session-mcp-app-params'
  import { AgentSessionMcpParams } from './structured-agent-session/structured-agent-session-mcp-params'
@@ -35562,7 +35725,7 @@ index 2fd5d2997ce..a1351a37a75 100644
  export function sessionLinkPeers(link: SessionLink, id: string): SessionLinkParticipant[] {
    const own = link.participants.find((p) => p.sessionId === id)
 diff --git a/src/shared/settings/default-global-settings.ts b/src/shared/settings/default-global-settings.ts
-index 41d382cf37e..90f0ab5764d 100644
+index 56b539753af..a5ce0b3b36a 100644
 --- a/src/shared/settings/default-global-settings.ts
 +++ b/src/shared/settings/default-global-settings.ts
 @@ -1,3 +1,4 @@
@@ -35651,7 +35814,7 @@ index edc885934fd..c39ae9460c9 100644
    claudeCopiedSystemDefaultNoticeDismissed?: boolean
    /** Scope bash/zsh HISTFILE and fish_history by worktree so ArrowUp does not expose other worktrees’ commands; default true. */
 diff --git a/src/shared/settings/host-owned-settings.ts b/src/shared/settings/host-owned-settings.ts
-index 73418ecd3a5..c3f1d02de3f 100644
+index dc5f50dbbe5..e504eb3c5bd 100644
 --- a/src/shared/settings/host-owned-settings.ts
 +++ b/src/shared/settings/host-owned-settings.ts
 @@ -1,3 +1,4 @@
@@ -35659,7 +35822,7 @@ index 73418ecd3a5..c3f1d02de3f 100644
  import * as z from 'zod'
  import { CLAUDE_FLAGGED_REQUEST_ACTIONS } from '../agent-launch/startup/claude-flagged-request-launch'
  import type { GlobalSettings } from './global-settings-types'
-@@ -11,11 +12,7 @@ import {
+@@ -13,11 +14,7 @@ import {
  import { PausedAccountsSchema } from './paused-accounts'
  import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
  import { NESTED_WORKER_MAX_DEPTH_DEFAULT } from '../orchestration/workers/nested-worker-depth'
@@ -35672,7 +35835,7 @@ index 73418ecd3a5..c3f1d02de3f 100644
  
  /** Where a setting is saved: on the host the Settings picker names, or on the computer showing Settings. */
  export type SettingScope = 'host' | 'this-computer'
-@@ -59,9 +56,8 @@ export function automaticAccountSwitchAfter(
+@@ -60,9 +57,8 @@ export function automaticAccountSwitchAfter(
      finiteTimestamp(settings.automaticAccountSwitchFloors?.[provider])
    )
  }
@@ -35684,7 +35847,7 @@ index 73418ecd3a5..c3f1d02de3f 100644
  /** A person decided what the host runs: quota stops that ended by `now` no longer move it. */
  export function dismissAutomaticAccountSwitchCuts(
    settings: Pick<AutomaticAccountSwitchSettings, 'automaticAccountSwitchFloors'>,
-@@ -173,8 +169,8 @@ const HostOwnedSettingsSchema = z.object({
+@@ -172,8 +168,8 @@ const HostOwnedSettingsSchema = z.object({
    // Claude launches on this host read it, chats and terminals alike.
    claudeFlaggedRequestAction: z.enum(CLAUDE_FLAGGED_REQUEST_ACTIONS),
    // Unbounded catalog check omitted so custom/plugin and newer-host theme IDs survive mixed versions.
@@ -35695,7 +35858,7 @@ index 73418ecd3a5..c3f1d02de3f 100644
    terminalUseSeparateLightTheme: z.boolean(),
    // Retired with Orca's Antigravity server; still accepted so older clients' updates don't fail.
    antigravityGoogleSignIn: z.enum(['auto', 'agy', 'orca']),
-@@ -182,6 +178,7 @@ const HostOwnedSettingsSchema = z.object({
+@@ -181,6 +177,7 @@ const HostOwnedSettingsSchema = z.object({
    artifactSharingEnabled: z.boolean(),
    agentSkillSharingEnabled: z.boolean(),
    nestedWorkerMaxDepth: z.number().int().min(1),
