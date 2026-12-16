@@ -87,6 +87,9 @@ class OrchestrationDbCore {
   /** In-memory listeners woken when `orchestration.brief` stamps `brief_fetched_at`. */
   readonly briefFetchedListeners = new Map<string, Set<(fetchedAt: string) => void>>()
 
+  /** The file this database opened; the session link worker joins it on its own connection. */
+  readonly path: (string & {}) | ':memory:'
+
   constructor(dbPath: (string & {}) | ':memory:') {
     try {
       this.open(dbPath)
