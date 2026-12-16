@@ -122,16 +122,18 @@ export function NativeChatTurnDiffRollup({
         <CollapsibleTrigger asChild>
           <Button variant="ghost" size="xs" className="min-w-0 flex-1 justify-start">
             <ChevronRight aria-hidden className={open ? 'size-3.5 rotate-90' : 'size-3.5'} />
-            <span className="min-w-0 truncate">
-              {t('components.native-chat.turnDiff.changedFiles', '{{count}} changed files', {
-                count: diff.files.length,
-                defaultValue_one: '{{count}} changed file'
-              })}
+            <span className="flex min-w-0 items-baseline gap-1.5 overflow-x-clip">
+              <span className="min-w-0 truncate">
+                {t('components.native-chat.turnDiff.changedFiles', '{{count}} changed files', {
+                  count: diff.files.length,
+                  defaultValue_one: '{{count}} changed file'
+                })}
+              </span>
+              <DiffLineCounts added={diff.added} removed={diff.removed} />
+              {diff.truncated ? (
+                <span>{t('components.native-chat.turnDiff.partial', 'Partial diff')}</span>
+              ) : null}
             </span>
-            <DiffLineCounts added={diff.added} removed={diff.removed} />
-            {diff.truncated ? (
-              <span>{t('components.native-chat.turnDiff.partial', 'Partial diff')}</span>
-            ) : null}
           </Button>
         </CollapsibleTrigger>
         <NativeChatCardHideButton
