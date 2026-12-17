@@ -1,0 +1,13 @@
+--- a/src/shared/agent-session/agent-session-wire.ts
++++ b/src/shared/agent-session/agent-session-wire.ts
+@@ -235,7 +235,9 @@
+   latestPrompt: string
+   /** Provider model in force for the next turn; absent until the host has read the options. */
+   model?: string
+-  /** Legacy host execution report; clients use the saved model for option invalidation. */
++  /** The chat follows the agent's default model, which `model` names once known. Absent from older hosts. */
++  modelDefault?: boolean
++  /** Current child's reported execution model, independent of the next-turn selection. */
+   reportedModel?: string
+   /** The current child's provider fallback model; moving it makes clients re-read options. */
+   fallbackModel?: string
