@@ -63,10 +63,7 @@ export function acpVisualsLaunch(
     },
     applyEnv: (env) => withNativeChatVisualsEnv(env, visuals),
     // An inherited scratch directory belongs to a different chat.
-    envToDelete: [
-      ...(visuals ? [] : [NATIVE_CHAT_SCRATCH_DIR_ENV]),
-      LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
-    ]
+    envToDelete: nativeChatVisualsInheritedEnvToDelete(visuals)
   }
 }
 
