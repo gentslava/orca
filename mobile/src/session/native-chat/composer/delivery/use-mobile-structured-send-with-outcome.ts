@@ -231,7 +231,8 @@ export function useMobileStructuredSendWithOutcome(args: {
       if (commandOutcome !== null) {
         return commandOutcome
       }
-      if (interactionModePrefix && commandPending.current) {
+      if (isModelWritePending?.()) {
+        onSendError('Message not sent (model selection is still updating)')
         return 'rejected'
       }
       const skills = a.hostSupport?.sendSkills === true ? (pickedSkills ?? []) : []
