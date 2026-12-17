@@ -1,6 +1,5 @@
 import type { UsageAccountRoot } from '../usage-account-attribution'
-import { existsSync } from 'node:fs'
-import type { Worker } from 'node:worker_threads'
+import { access } from 'node:fs/promises'
 import { spawnWorkerThread } from '../../worker-threads/worker-thread-spawn'
 import {
   currentWorkerEntryLayout,
@@ -9,7 +8,6 @@ import {
 import type { ClaudeUsageDailyAggregate, ClaudeUsageSession } from '../../claude-usage/types'
 import type { CodexUsageDailyAggregate, CodexUsageSession } from '../../codex-usage/types'
 import type { OpenCodeUsageDailyAggregate, OpenCodeUsageSession } from '../../opencode-usage/types'
-import type { MuseUsageDailyAggregate, MuseUsageSession } from '../../muse-usage/types'
 import type { UsageScanWorktreeRef } from '../provider-lifecycle/usage-provider-contract'
 import type {
   UsageCacheSplitRequest,
@@ -20,31 +18,47 @@ import {
   scanClaudeUsageOnWorker,
   scanCodexUsageOnWorker,
   scanMuseUsageOnWorker,
+  scanAntigravityUsageOnWorker,
+  type AntigravityUsageScanRequest,
   scanOpenCodeUsageOnWorker,
-  UsageScanWorkerClient
+  UsageScanWorkerClient,
+  UsageScanWorkerUnavailableError
 } from './usage-scan-worker-client'
 
 // Keep built-entry layout and the shared singleton outside provider stores and the transport client.
 
 export const USAGE_SCAN_WORKER_ENTRY_FILENAME = 'usage-scan-worker-entry.js'
 
-function defaultWorkerFactory(): Worker {
+let shared: { client: UsageScanWorkerClient; ready: Promise<UsageScanWorkerClient> } | null = null
+
+function getSharedClient(): Promise<UsageScanWorkerClient> {
+  if (shared) {
+    return shared.ready
+  }
   const workerPath = resolveWorkerThreadEntryPath(
     currentWorkerEntryLayout(__dirname),
     USAGE_SCAN_WORKER_ENTRY_FILENAME
   )
-  // Reject missing entries synchronously; never await a worker that cannot become ready.
-  if (!existsSync(workerPath)) {
-    throw new Error(`Usage scan worker entry not found: ${workerPath}`)
-  }
-  return spawnWorkerThread(workerPath, { name: 'orca-usage-scan' })
-}
-
-let sharedClient: UsageScanWorkerClient | null = null
-
-function getSharedClient(): UsageScanWorkerClient {
-  sharedClient ??= new UsageScanWorkerClient({ workerFactory: defaultWorkerFactory })
-  return sharedClient
+  const client = new UsageScanWorkerClient({
+    workerFactory: () => spawnWorkerThread(workerPath, { name: 'orca-usage-scan' })
+  })
+  const ready = access(workerPath).then(
+    () => client,
+    () => {
+      if (shared?.client === client) {
+        shared = null
+      }
+      const error = new UsageScanWorkerUnavailableError(
+        `Usage scan worker entry not found: ${workerPath}`
+      )
+      console.warn(
+        `[usage-scan] worker unavailable; usage scans will report an error. ${error.message}`
+      )
+      throw error
+    }
+  )
+  shared = { client, ready }
+  return ready
 }
 
 export function scanClaudeUsageFilesViaWorker(
@@ -57,8 +71,8 @@ export function scanClaudeUsageFilesViaWorker(
   dailyAggregates: ClaudeUsageDailyAggregate[]
 }> {
   return scanClaudeUsageOnWorker(
-    (body) =>
-      getSharedClient().scan(
+    async (body) =>
+      (await getSharedClient()).scan(
         body.providerId === 'claude' ? { ...body, profileDirs, accountRoots } : body
       ),
     worktrees,
@@ -73,7 +87,11 @@ export function scanCodexUsageFilesViaWorker(
   sessions: CodexUsageSession[]
   dailyAggregates: CodexUsageDailyAggregate[]
 }> {
-  return scanCodexUsageOnWorker((body) => getSharedClient().scan(body), worktrees, sourceCache)
+  return scanCodexUsageOnWorker(
+    async (body) => (await getSharedClient()).scan(body),
+    worktrees,
+    sourceCache
+  )
 }
 
 export function scanOpenCodeUsageDatabasesViaWorker(
@@ -85,8 +103,10 @@ export function scanOpenCodeUsageDatabasesViaWorker(
   dailyAggregates: OpenCodeUsageDailyAggregate[]
 }> {
   return scanOpenCodeUsageOnWorker(
-    (body) =>
-      getSharedClient().scan(body.providerId === 'opencode' ? { ...body, accountSources } : body),
+    async (body) =>
+      (await getSharedClient()).scan(
+        body.providerId === 'opencode' ? { ...body, accountSources } : body
+      ),
     worktrees,
     sourceCache
   )
@@ -95,22 +115,27 @@ export function scanOpenCodeUsageDatabasesViaWorker(
 export function scanMuseUsageFilesViaWorker(
   worktrees: UsageScanWorktreeRef[],
   sourceCache: UsageSourceCacheRef
-): Promise<{
-  sessions: MuseUsageSession[]
-  dailyAggregates: MuseUsageDailyAggregate[]
-}> {
-  return scanMuseUsageOnWorker((body) => getSharedClient().scan(body), worktrees, sourceCache)
+) {
+  return scanMuseUsageOnWorker(
+    async (body) => (await getSharedClient()).scan(body),
+    worktrees,
+    sourceCache
+  )
+}
+
+export function scanAntigravityUsageViaWorker(request: AntigravityUsageScanRequest) {
+  return scanAntigravityUsageOnWorker(async (body) => (await getSharedClient()).scan(body), request)
 }
 
 /** Split source records on the worker; return only report JSON and whether migration occurred. */
-export function splitUsageCacheFileViaWorker(
+export async function splitUsageCacheFileViaWorker(
   request: UsageCacheSplitRequest
 ): Promise<UsageCacheSplitResult> {
-  return getSharedClient().splitCacheFile(request)
+  return (await getSharedClient()).splitCacheFile(request)
 }
 
 export async function stopUsageScanWorker(): Promise<void> {
-  const client = sharedClient
-  sharedClient = null
+  const client = shared?.client
+  shared = null
   await client?.dispose()
 }

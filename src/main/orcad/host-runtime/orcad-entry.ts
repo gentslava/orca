@@ -1,4 +1,5 @@
 import process from 'node:process'
+import { readAntigravityWslSources } from '../../antigravity-usage/wsl-sources'
 import { startBackendCore } from '../../backend/core-runtime'
 import { resolveUserDataPath } from './orcad-app-paths'
 import { prepareOrcadCliLauncher } from '../serve-startup/orcad-cli-launcher'
@@ -24,6 +25,7 @@ export async function startOrcad(options: OrcadOptions = {}): Promise<OrcadHandl
     userDataPath,
     supervised: process.env[ORCA_SERVE_SUPERVISED_ENV] === '1',
     options,
+    antigravityWslSources: readAntigravityWslSources,
     prepareCliLauncher: prepareOrcadCliLauncher,
     prepareSecrets: prepareOrcadSecretStoreAndMigrate,
     runQuitHandlers: runOrcadQuitHandlers

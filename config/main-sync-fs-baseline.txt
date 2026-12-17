@@ -270,8 +270,6 @@
 4 src/main/orca-profiles/project-transfer/profile-project-state-file.ts
 2 src/main/orca-profiles/storage/new-profile-state.ts
 5 src/main/orca-profiles/storage/profile-legacy-state-import.ts
-4 src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts
-2 src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts
 1 src/main/orcad/artifact-slots/orcad-artifact-identity.ts
 2 src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
 2 src/main/orcad/artifact-slots/orcad-daemon-slot-pins.ts
@@ -464,7 +462,6 @@
 1 src/main/updater/linux-package/linux-package-install-command.ts
 2 src/main/updater/linux-package/linux-update-package-type.ts
 6 src/main/updater/serve-update-handoff.ts
-1 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
 1 src/main/warp-themes/discovery.ts
 1 src/main/webhooks/webhook-call-file.ts
 2 src/main/webhooks/webhook-host-ledger.ts

@@ -1,3 +1,5 @@
+import { geminiApiEquivalent } from './gemini-api-equivalent'
+import type { AntigravityUsageDailyAggregate } from '../antigravity-usage/types'
 import type { UsageHistoryProvider, UsageHistoryRow } from '../../shared/usage-history-types'
 import type { ClaudeUsageDailyAggregate } from '../claude-usage/types'
 import type { CodexUsageDailyAggregate } from '../codex-usage/types'
@@ -42,7 +44,12 @@ export function projectClaudeUsageHistory(rows: ClaudeUsageDailyAggregate[]): Us
 
 export function projectEventUsageHistory(
   provider: Exclude<UsageHistoryProvider, 'claude'>,
-  rows: (CodexUsageDailyAggregate | OpenCodeUsageDailyAggregate | MuseUsageDailyAggregate)[]
+  rows: (
+    | CodexUsageDailyAggregate
+    | OpenCodeUsageDailyAggregate
+    | MuseUsageDailyAggregate
+    | AntigravityUsageDailyAggregate
+  )[]
 ): UsageHistoryRow[] {
   return rows.map((row) => {
     const cachedInputTokens = Math.min(row.cachedInputTokens, row.inputTokens)
@@ -51,10 +58,12 @@ export function projectEventUsageHistory(
       'cacheWriteInputTokens' in row ? (row.cacheWriteInputTokens ?? 0) : 0
     )
     const cacheReadTokens = cachedInputTokens - cacheWriteTokens
-    const apiEquivalentCostUsd =
-      provider === 'codex' && 'longContextInputTokens' in row ? codexCost(row.model, row) : null
     const outputTokens =
       row.outputTokens + (provider === 'opencode' ? row.reasoningOutputTokens : 0)
+    const apiEquivalentCostUsd =
+      provider === 'codex' && 'longContextInputTokens' in row
+        ? codexCost(row.model, row)
+        : geminiApiEquivalent(row.model, row.day, row.inputTokens, cacheReadTokens, outputTokens)
     return {
       ...identity(provider, row),
       newInputTokens: Math.max(0, row.inputTokens - cachedInputTokens),
