@@ -166,6 +166,13 @@ type BrowserHistoryRequest = {
   format: BrowserHistorySqliteFormat
 }
 
+type BrowserSiteCookieSourceRequest = {
+  id: number
+  kind: 'browserSiteCookieSource'
+  site: string
+  nowMs: number
+}
+
 type CodexRolloutPathRequest = {
   id: number
   kind: 'codexRolloutPath'

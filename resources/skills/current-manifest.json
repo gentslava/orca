@@ -36,16 +36,16 @@
     {
       "name": "orca-cli",
       "sourcePath": "skills/orca-cli",
-      "packageDigest": "248f39ec90152689fad25f59bde370ff3731be102f90fad9d1ec0ac7d5cdb855",
+      "packageDigest": "e5ee49f3191689cb9a160ec08d08151b5f503ea2347d1fb80fd46f2e7956588e",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 4170,
+          "size": 4205,
           "executable": false,
           "classification": "text",
-          "exactSha256": "53504aff9dafd7251b55c8e240aefe408fd09133c5f86126f7b252de5210e592",
-          "textNormalizedSha256": "53504aff9dafd7251b55c8e240aefe408fd09133c5f86126f7b252de5210e592",
-          "identitySha256": "53504aff9dafd7251b55c8e240aefe408fd09133c5f86126f7b252de5210e592"
+          "exactSha256": "db7872f47ead257d8f8e1adddccbb8cac99c1af812382a40a68d772da15e1f5c",
+          "textNormalizedSha256": "db7872f47ead257d8f8e1adddccbb8cac99c1af812382a40a68d772da15e1f5c",
+          "identitySha256": "db7872f47ead257d8f8e1adddccbb8cac99c1af812382a40a68d772da15e1f5c"
         }
       ]
     },
@@ -164,16 +164,16 @@
     {
       "name": "orchestration",
       "sourcePath": "skills/orchestration",
-      "packageDigest": "968166154d6fbc252ef9bd110cbed9c175b32b7bac801b9c78b2263efa199cd7",
+      "packageDigest": "687cccffb54c7e599216fcadf7a2a4469a0937f11ac428c97876f179571278da",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 4608,
+          "size": 4600,
           "executable": false,
           "classification": "text",
-          "exactSha256": "e5edef57242f63b85db4160383e858036b6df8b7e8894229010b6378f0001d6d",
-          "textNormalizedSha256": "e5edef57242f63b85db4160383e858036b6df8b7e8894229010b6378f0001d6d",
-          "identitySha256": "e5edef57242f63b85db4160383e858036b6df8b7e8894229010b6378f0001d6d"
+          "exactSha256": "df0d47f18a3ef1499c934e30357adeaa3c5ae5839c65a88ce3b9340cd59c502c",
+          "textNormalizedSha256": "df0d47f18a3ef1499c934e30357adeaa3c5ae5839c65a88ce3b9340cd59c502c",
+          "identitySha256": "df0d47f18a3ef1499c934e30357adeaa3c5ae5839c65a88ce3b9340cd59c502c"
         }
       ]
     }

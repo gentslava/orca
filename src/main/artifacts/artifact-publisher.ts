@@ -1,3 +1,7 @@
+import {
+  assertArtifactPublicationExpected,
+  artifactPublicationChanged
+} from './artifact-publication-expectation'
 import type {
   ArtifactListItem,
   ArtifactPublishResult,
@@ -6,8 +10,8 @@ import type {
 import { OrcaCloudRequestError } from '../orca-profiles/cloud-auth/profile-cloud-client'
 import {
   artifactRequest,
-  type ArtifactWriteBody,
-  artifactWriteBody
+  artifactWriteBody,
+  artifactWriteBodiesMatch
 } from './artifact-cloud-request'
 import type { ArtifactRateLimitReplay } from './artifact-cloud-auth-context'
 import {
@@ -30,15 +34,6 @@ type ArtifactCreateOutcome = {
   editToken: string
   intent: ArtifactCreateIntent
   result: ArtifactPublishResult
-}
-
-function artifactWriteBodiesMatch(left: ArtifactWriteBody, right: ArtifactWriteBody): boolean {
-  return (
-    left.content === right.content &&
-    left.contentType === right.contentType &&
-    left.fileName === right.fileName &&
-    left.title === right.title
-  )
 }
 
 function discardsCreateIntent(error: unknown): boolean {
@@ -117,12 +112,19 @@ export class ArtifactPublisher {
   ): Promise<ArtifactPublishResult> {
     return this.runForSource(request.sourceKey, auth, async () => {
       auth.assertCurrent()
+      const record = await getArtifactShareRecord(
+        auth.profileId,
+        this.userDataPath,
+        request.sourceKey,
+        auth.scope
+      )
       const pending = await getArtifactCreateIntent(
         auth.profileId,
         this.userDataPath,
         request.sourceKey,
         auth.scope
       )
+      assertArtifactPublicationExpected(request, record, pending?.body)
       if (pending) {
         const created = await this.create(request, token, apiUrl, auth, idempotencyKey, pending)
         if (artifactWriteBodiesMatch(pending.body, artifactWriteBody(request))) {
@@ -136,12 +138,6 @@ export class ArtifactPublisher {
         await this.removeCreateIntent(request, auth, created.intent)
         return { change: 'created', item }
       }
-      const record = await getArtifactShareRecord(
-        auth.profileId,
-        this.userDataPath,
-        request.sourceKey,
-        auth.scope
-      )
       if (record) {
         try {
           const item = await this.updateExisting(request, token, apiUrl, auth, record)
@@ -149,6 +145,9 @@ export class ArtifactPublisher {
         } catch (error) {
           if (!(error instanceof OrcaCloudRequestError) || error.statusCode !== 404) {
             throw error
+          }
+          if (request.expectedShareUrl !== undefined) {
+            throw artifactPublicationChanged()
           }
           await removeArtifactShareRecords(
             auth.profileId,

@@ -29,6 +29,7 @@ export const SourceRequest = lazyZodSchema(() =>
 export const WriteRequest = lazyZodSchema(() =>
   z
     .object({
+      expectedShareUrl: z.string().url().max(2_048).nullable().optional(),
       sourceKey: z.string().min(1).max(32_768),
       content: z
         .string()
@@ -45,6 +46,12 @@ export const WriteRequest = lazyZodSchema(() =>
     .refine((request) => artifactWriteRequestByteLength(request) <= ARTIFACT_MAX_REQUEST_BYTES, {
       message: 'Artifact request exceeds the supported size.'
     })
+)
+
+export const DocumentWriteRequest = lazyZodSchema(() =>
+  WriteRequest.refine((request) => request.expectedShareUrl !== undefined, {
+    message: 'Document publication requires the expected shared copy.'
+  })
 )
 
 export const ArtifactsDeleteParams = lazyZodSchema(() =>

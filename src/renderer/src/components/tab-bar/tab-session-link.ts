@@ -1,3 +1,4 @@
+import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import type { AppState } from '@/store/types'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import {
@@ -5,7 +6,10 @@ import {
   structuredAgentSessionTargetForTab
 } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 
-export function isLinkableChatTab(state: AppState, tab: Tab | undefined): tab is Tab {
+export function isLinkableChatTab(
+  state: WorktreeRuntimeOwnerState,
+  tab: Tab | undefined
+): tab is Tab {
   return Boolean(
     tab?.contentType === 'agent-session' && structuredAgentSessionTargetForTab(state, tab) !== null
   )

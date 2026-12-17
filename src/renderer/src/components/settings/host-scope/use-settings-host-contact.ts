@@ -1,6 +1,6 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { SettingsHostScope } from './settings-host-scope'
 import { runtimeHostContactForEntry } from '../../../../../shared/remote-runtime/host-status/runtime-host-contact'
-import { useAppStore } from '@/store/index'
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 
@@ -9,8 +9,8 @@ export function useSettingsHostContact(scope: SettingsHostScope): {
   scope: SettingsHostScope
 } {
   const environmentId = scope.target.kind === 'environment' ? scope.target.environmentId : null
-  const pairing = useAppStore((state) => {
-    const host = state.runtimeEnvironments.find((item) => item.id === environmentId)
+  const pairing = useAppStoreKey('runtimeEnvironments', (value) => {
+    const host = value.find((item) => item.id === environmentId)
     return host?.pairingRevision ?? host?.createdAt ?? 0
   })
   const contact = useRuntimeHostStatusSelector(

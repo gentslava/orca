@@ -143,8 +143,8 @@ function OwnedStatsPane({
   const summary = useAppStoreKey('statsSummary')
   const fetchStatsSummary = appStoreActions.fetchStatsSummary
   const recordFeatureInteraction = appStoreActions.recordFeatureInteraction
-  const localRateLimits = useAppStore((state) => state.rateLimits)
-  const environments = useAppStore((state) => state.runtimeEnvironments)
+  const localRateLimits = useAppStoreKey('rateLimits')
+  const environments = useAppStoreKey('runtimeEnvironments')
   const selectedHost =
     hostTarget?.kind === 'local' && isWebClientLocation() && environments?.length === 1
       ? { kind: 'environment' as const, environmentId: environments[0].id }

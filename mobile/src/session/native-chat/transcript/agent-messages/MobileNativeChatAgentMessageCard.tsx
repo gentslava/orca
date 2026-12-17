@@ -127,6 +127,9 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
     () => mobileNativeChatWithoutLeadingName(agentMessagePreviewLine(text).line, senderName),
     [text, senderName]
   )
+  const link = from.link
+    ? ` · ${t('chat.agentMessage.sessionLink', 'Link')}: ${from.link.title}`
+    : ''
   const items = message.agentStartItems ?? []
   const merged = message.mergedEvents ?? []
   const canCopy = agentMessageCanCopy(text)
@@ -174,7 +177,7 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
       }
       // A sender that is still working isn't news on its mail row; the chat keeps one spinner.
       badge={isItemMail || waiting ? null : badge}
-      label={`${spokenHead}${waiting ? `, ${t('chat.agentMessage.row.notSentYet', 'not sent yet')}` : ''}${
+      label={`${spokenHead}${link}${waiting ? `, ${t('chat.agentMessage.row.notSentYet', 'not sent yet')}` : ''}${
         preview ? `: ${preview}` : ''
       }`}
       preview={(open) =>
@@ -268,6 +271,7 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
           ) : (
             <MobileNativeChatEventName>{itemUpdateLabel}</MobileNativeChatEventName>
           )}
+          {link}
         </>
       ) : (
         <>
@@ -291,8 +295,10 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
             <>
               {` ${t('chat.agentMessage.row.forItems', 'for')} `}
               {items.map((item) => item.title).join(', ')}
+              {link}
             </>
           ) : null}
+          {link}
         </>
       )}
     </MobileNativeChatEventRow>

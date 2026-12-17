@@ -3,10 +3,7 @@ import { mobileTuiAgentLabel } from '../../../../agents/mobile-tui-agents'
 import { ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED } from '../../../../../../src/shared/agent-accounts/antigravity/antigravity-launch-messages'
 import * as Fallback from '../../../../../../src/shared/native-chat/transcript/notices/claude-model-fallback'
 import * as CodexReroute from '../../../../../../src/shared/native-chat/transcript/notices/codex-model-reroute'
-import {
-  AGENT_ACCOUNT_NOT_MOVED_COPY,
-  AGENT_ACCOUNT_SWITCH_COPY
-} from '../../../../../../src/shared/native-chat/transcript/notices/agent-account-switch-notice'
+import * as copyText from '../../../../../../src/shared/native-chat/transcript/notices/agent-account-switch-notice'
 import { MobileNativeChatPermissionNextMessageRow } from './MobileNativeChatPermissionNextMessageRow'
 import { useContext, useId, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
@@ -27,12 +24,7 @@ import {
 } from './mobile-native-chat-notice-context'
 import { MobileNativeChatMarkdown } from '../message-content/MobileNativeChatMarkdown'
 import { MobileNativeChatAutomationResultRow } from '../MobileNativeChatAutomationResultRow'
-import {
-  MobileNativeChatAutomaticSwitchDivider,
-  MobileNativeChatCompactionDivider,
-  MobileNativeChatDivider,
-  mobileNativeChatDividerStylesSheet
-} from '../MobileNativeChatDivider'
+import * as Dividers from '../MobileNativeChatDivider'
 import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
 import type { MobilePalette } from '../../../../theme/mobile-theme'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
@@ -82,7 +74,7 @@ export function MobileNativeChatNoticeRow({
   const colors = useMobileColors()
   const styles = useThemedStyles(mobileNativeChatNoticeStylesSheet)
   const toolStyles = useThemedStyles(toolStylesSheet)
-  const mobileNativeChatDividerStyles = useThemedStyles(mobileNativeChatDividerStylesSheet)
+  const mobileNativeChatDividerStyles = useThemedStyles(Dividers.mobileNativeChatDividerStylesSheet)
   const sheetPrimaryButtonStyles = useThemedStyles(sheetPrimaryButtonStylesSheet)
   const t = useMobileTranslation()
   const [expanded, setExpanded] = useState(false)
@@ -129,7 +121,6 @@ export function MobileNativeChatNoticeRow({
   const look = nativeChatNoticeLook(notice, cardId)
   const lineText = noticeLineText(notice, names, t)
   const failure = readWholeAgentSessionFailureFact(notice.failure)
-  const failureDetail = agentSessionFailureDetailText(failure)
   // A setup failure a later successful turn resolved reads as history: muted, with no action.
   const resolved =
     isAgentSessionSetupFailureKind(failure?.kind) &&
@@ -141,7 +132,7 @@ export function MobileNativeChatNoticeRow({
     rowId: cardId,
     names,
     lineText,
-    failureDetail,
+    failureDetail: agentSessionFailureDetailText(failure),
     t
   })
   const muted = resolved || signedIn
@@ -182,7 +173,7 @@ export function MobileNativeChatNoticeRow({
     case 'settled-permission': {
       const summary = nativeChatReviewNoticeSummary(look, names.agentName ?? look.agent, t)
       return (
-        <View>
+        <View style={styles.onTextColumn}>
           {disclosed ? null : (
             <MobileNativeChatNoticeDisclosure
               summary={summary}
@@ -197,12 +188,17 @@ export function MobileNativeChatNoticeRow({
       )
     }
     case 'divider':
-      return <MobileNativeChatDivider label={copy[look.label]} fontScale={fontScale} />
+      return <Dividers.MobileNativeChatDivider label={copy[look.label]} fontScale={fontScale} />
     case 'compaction':
-      return <MobileNativeChatCompactionDivider {...{ look, fontScale }} failureText={lineText} />
+      return (
+        <Dividers.MobileNativeChatCompactionDivider
+          {...{ look, fontScale }}
+          failureText={lineText}
+        />
+      )
     case 'harness-switched':
       return (
-        <MobileNativeChatDivider
+        <Dividers.MobileNativeChatDivider
           label={t('chat.notice.harnessSwitched', 'Switched from {{from}} to {{to}}', {
             from: mobileTuiAgentLabel(look.fromAgent),
             to: mobileTuiAgentLabel(look.toAgent)
@@ -211,7 +207,7 @@ export function MobileNativeChatNoticeRow({
         />
       )
     case 'automatic-switch':
-      return <MobileNativeChatAutomaticSwitchDivider look={look} fontScale={fontScale} />
+      return <Dividers.MobileNativeChatAutomaticSwitchDivider look={look} fontScale={fontScale} />
     case 'forked-from': {
       const { sourceName, sourceSessionId } = look
       return (
@@ -260,7 +256,7 @@ export function MobileNativeChatNoticeRow({
       return (
         <MobileNativeChatQuietNotice {...quiet}>
           {'reason' in look
-            ? t('chat.notice.accountNotMoved', AGENT_ACCOUNT_NOT_MOVED_COPY, {
+            ? t('chat.notice.accountNotMoved', copyText.AGENT_ACCOUNT_NOT_MOVED_COPY, {
                 to: look.to,
                 reason:
                   look.reason === ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED
@@ -270,7 +266,7 @@ export function MobileNativeChatNoticeRow({
                       )
                     : look.reason
               })
-            : t('chat.notice.accountSwitch', AGENT_ACCOUNT_SWITCH_COPY, {
+            : t('chat.notice.accountSwitch', copyText.AGENT_ACCOUNT_SWITCH_COPY, {
                 from: look.from,
                 to: look.to
               })}
