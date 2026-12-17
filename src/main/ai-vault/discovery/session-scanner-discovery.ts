@@ -12,6 +12,7 @@ import { wslGatedReaddir } from '../../native-chat/transcript-filesystem/wsl-tra
 import { WslTranscriptFsError } from '../../native-chat/transcript-filesystem/wsl-transcript-fs-error'
 import { recordSessionScanIssue, scanIssueTextFromError } from '../parsing/session-scan-issues'
 import { aiVaultScanIssueText } from '../../../shared/ai-vault/scanning/ai-vault-scan-issue-copy'
+import { isSelectedSessionFile } from '../session-scanner-selection'
 import type {
   FileWithMtime,
   SessionFileDiscovery,
@@ -60,20 +61,43 @@ export async function discoverFiles(args: {
   onDirectoryEntries?: (dirPath: string, entries: readonly Dirent[]) => void
   // A scoped scan walks every file this agent has, not only the newest `limit`.
   keepScopeFiles?: boolean
-  // Unlimited scans stream files past `limit` here instead of keeping them.
-  overflow?: UnlimitedOverflowSink
+  selectedSessionId?: string
+  executionHostId?: string
   statCache?: SessionDiscoveryStatCache
   signal?: AbortSignal
 }): Promise<SessionFileDiscovery> {
   const selectFiles = args.selectFiles
   const files = new SessionNewestFiles(args.limit)
   const collectedForSelect: FileWithMtime[] | null = selectFiles ? [] : null
+  const selectedFiles: FileWithMtime[] = []
   const scopeFiles: FileWithMtime[] | undefined = args.keepScopeFiles ? [] : undefined
   let refusedSidecar = false
   let paths: string[] = []
   let pending: Promise<SessionFileObservation[]> | null = null
   const native = !isWslUncPath(args.rootDir)
   const source = { close: (): void => undefined }
+
+  function retainFile(file: Omit<FileWithMtime, 'modifiedAt'>): void {
+    const modifiedAt = new Date(file.mtimeMs)
+    const selected =
+      selectedFiles.length === 0 &&
+      isSelectedSessionFile(args.selectedSessionId, args.agent, file.path, args.executionHostId)
+    if (
+      Number.isNaN(modifiedAt.getTime()) ||
+      selected ||
+      files.wouldRetain(file.mtimeMs) ||
+      scopeFiles
+    ) {
+      const candidate = { ...file, modifiedAt: modifiedAt.toISOString() }
+      if (selected) {
+        selectedFiles.push(candidate)
+      }
+      const left = files.add(candidate)
+      if (left) {
+        scopeFiles?.push(left)
+      }
+    }
+  }
 
   function consume(observations: readonly SessionFileObservation[]): void {
     // A stat the cancel cut short is not an unreadable file; never record it.
@@ -96,24 +120,13 @@ export async function discoverFiles(args: {
         })
       }
       try {
-        const modifiedAt = new Date(observation.file.mtimeMs)
         if (collectedForSelect) {
           collectedForSelect.push({
             ...observation.file,
-            modifiedAt: modifiedAt.toISOString()
+            modifiedAt: new Date(observation.file.mtimeMs).toISOString()
           })
-        } else if (
-          Number.isNaN(modifiedAt.getTime()) ||
-          files.wouldRetain(observation.file.mtimeMs) ||
-          scopeFiles ||
-          args.overflow
-        ) {
-          keepOverflow(
-            files.add({
-              ...observation.file,
-              modifiedAt: modifiedAt.toISOString()
-            })
-          )
+        } else {
+          retainFile(observation.file)
         }
       } catch (err) {
         recordSessionScanIssue(args.issues, {
@@ -253,13 +266,16 @@ export async function discoverFiles(args: {
   }
   if (selectFiles && collectedForSelect) {
     for (const file of selectFiles(collectedForSelect)) {
-      if (files.wouldRetain(file.mtimeMs) || scopeFiles || args.overflow) {
-        keepOverflow(files.add(file))
-        await args.overflow?.settle()
-      }
+      retainFile(file)
     }
   }
-  return { agent: args.agent, rootDir: args.rootDir, files: files.newest(), scopeFiles }
+  return {
+    agent: args.agent,
+    rootDir: args.rootDir,
+    files: files.newest(),
+    scopeFiles,
+    selectedFiles
+  }
 }
 
 /** Collecting form for callers that want every match; bounded scans stream. */
