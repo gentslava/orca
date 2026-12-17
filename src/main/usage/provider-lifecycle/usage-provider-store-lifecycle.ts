@@ -2,7 +2,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import { AgentTokenUsageReporter } from '../reporting/token-usage/agent-token-usage-reporter'
 import { join, parse } from 'node:path'
-import type { UsageStoreHost } from '../usage-store-host'
+import type { UsageStoreHost, UsageWorktreeCatalog } from '../usage-store-host'
 import { UsageCacheSnapshotWriter } from '../cache/usage-cache-snapshot-writer'
 import {
   createWorktreeRefs,
@@ -12,6 +12,7 @@ import { UsageInlineCachePreservation } from '../cache/usage-inline-cache-preser
 import { usageSourceCachePath } from '../cache/usage-source-cache-file'
 import { readUsageCacheJson } from '../cache/usage-cache-json'
 import type {
+  ActiveUsageScan,
   UsageProviderStoreState,
   UsageProviderStoreLifecycleConfig,
   PublicUsageProviderScanState
@@ -30,7 +31,8 @@ export abstract class UsageProviderStoreLifecycle<
   protected state: State
   private loadPromise: Promise<void> | null = null
   private readonly schemaVersion: number
-  private scanPromise: Promise<void> | null = null
+  private tracking = new AbortController()
+  private activeScan: ActiveUsageScan | null = null
   private stopping = false
   private tokenReporter: AgentTokenUsageReporter | null = null
   private readonly writer: UsageCacheSnapshotWriter
@@ -41,16 +43,13 @@ export abstract class UsageProviderStoreLifecycle<
     private readonly config: UsageProviderStoreLifecycleConfig<SourceKey, State, DataPresenceKey>
   ) {
     this.writer = new UsageCacheSnapshotWriter(config.logTag, config.resolveCacheFile)
-    const defaults = config.createDefaultState()
-    this.schemaVersion = defaults.schemaVersion
-    this.state = defaults
+    this.state = config.createDefaultState()
+    this.schemaVersion = this.state.schemaVersion
   }
 
   /** Lazily loads persisted state once; unqueried providers never read disk. */
   protected ensureLoaded(): Promise<void> {
-    if (!this.loadPromise) {
-      this.loadPromise = this.load()
-    }
+    this.loadPromise ??= this.load()
     return this.loadPromise
   }
 
@@ -60,9 +59,10 @@ export abstract class UsageProviderStoreLifecycle<
   }
 
   getScanState(): PublicUsageProviderScanState<DataPresenceKey> {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The configured DataPresenceKey is the computed boolean property below.
     return {
       ...this.state.scanState,
-      isScanning: this.scanPromise !== null,
+      isScanning: this.activeScan !== null && !this.activeScan.signal.aborted,
       [this.config.dataPresenceKey]:
         this.state.sessions.length > 0 || this.state.dailyAggregates.length > 0
     } as PublicUsageProviderScanState<DataPresenceKey>
@@ -71,16 +71,15 @@ export abstract class UsageProviderStoreLifecycle<
   /** Await queued cache writes so quit does not drop the final snapshot. */
   stopScanAdmission(): void {
     this.stopping = true
+    this.tracking.abort()
   }
 
   async settleScansForShutdown(): Promise<void> {
-    await this.scanPromise
+    await this.activeScan?.promise
   }
 
   async flush(): Promise<void> {
-    if (this.loadPromise) {
-      await this.loadPromise
-    }
+    await this.loadPromise
     await this.settleScansForShutdown()
     await this.inlineCache.settle()
     await this.tokenReporter?.flush()
@@ -92,6 +91,10 @@ export abstract class UsageProviderStoreLifecycle<
     if (this.stopping) {
       throw new Error(`${this.config.logTag} Usage store is stopping`)
     }
+    if (!enabled) {
+      this.tracking.abort()
+      this.tracking = new AbortController()
+    }
     this.state.scanState.enabled = enabled
     await this.writeToDisk()
     return this.getScanState()
@@ -102,20 +105,35 @@ export abstract class UsageProviderStoreLifecycle<
     if (this.stopping || !this.state.scanState.enabled) {
       return this.getScanState()
     }
-    const catalog = await this.host.readCatalog()
-    this.host.signal.throwIfAborted()
-    const currentWorktreeFingerprint = getUsageWorktreeFingerprint(new Map(catalog.worktreesByRepo))
-    if (!force && this.state.scanState.lastScanCompletedAt) {
-      const ageMs = Date.now() - this.state.scanState.lastScanCompletedAt
-      if (ageMs < STALE_MS && this.state.worktreeFingerprint === currentWorktreeFingerprint) {
-        return this.getScanState()
+    const signal = AbortSignal.any([this.tracking.signal, this.host.signal])
+    const catalog = await (this.config.readCatalog?.(force) ?? this.host.readCatalog())
+    while (!signal.aborted) {
+      const active = this.activeScan
+      const completedAt = this.state.scanState.lastScanCompletedAt
+      // Preview clients also use refresh(false) to wait for the final snapshot.
+      if (!force && completedAt && (!active || !this.config.publishesScanPreview)) {
+        const fingerprint = getUsageWorktreeFingerprint(new Map(catalog.worktreesByRepo))
+        if (Date.now() - completedAt < STALE_MS && this.state.worktreeFingerprint === fingerprint) {
+          break
+        }
+      }
+      const scan = active ?? this.startScan(catalog, signal, force)
+      const canJoin = !force || !this.config.forceRereadsSources || scan.force
+      const preview = canJoin && scan.preview?.promise
+      await (preview ? Promise.race([scan.promise, preview]) : scan.promise)
+      if (!scan.signal.aborted && canJoin) {
+        break
       }
     }
-    if (this.stopping || !this.state.scanState.enabled) {
-      return this.getScanState()
-    }
-    await this.runScan(catalog)
     return this.getScanState()
+  }
+
+  protected publishScanPreview(signal: AbortSignal): void {
+    if (this.activeScan?.signal === signal) {
+      this.activeScan.preview?.resolve()
+      // Later refreshes must wait for the final report.
+      this.activeScan.preview = null
+    }
   }
 
   protected writeToDisk(): Promise<void> {
@@ -154,17 +172,13 @@ export abstract class UsageProviderStoreLifecycle<
         return
       }
       if ((await stat(cacheFile)).size > MAIN_THREAD_PARSE_MAX_BYTES) {
-        await this.loadOnWorker(cacheFile)
-        return
+        return await this.loadOnWorker(cacheFile)
       }
       const text = await readFile(cacheFile, 'utf-8')
       const parsed: State = JSON.parse(text)
-      if (
-        Array.isArray(parsed[this.config.sourceKey]) &&
-        parsed[this.config.sourceKey].length > 0
-      ) {
-        await this.loadOnWorker(cacheFile)
-        return
+      const sources = parsed[this.config.sourceKey]
+      if (Array.isArray(sources) && sources.length > 0) {
+        return await this.loadOnWorker(cacheFile)
       }
       await this.applyReport(text, parsed)
     } catch (error) {
@@ -239,37 +253,35 @@ export abstract class UsageProviderStoreLifecycle<
     })
   }
 
-  private async runScan(
-    catalog: Awaited<ReturnType<UsageStoreHost['readCatalog']>>
-  ): Promise<void> {
-    if (this.scanPromise) {
-      await this.scanPromise
-      return
-    }
-
+  private startScan(catalog: UsageWorktreeCatalog, signal: AbortSignal, force: boolean) {
+    const tracking = this.tracking
     this.state.scanState.lastScanStartedAt = Date.now()
     this.state.scanState.lastScanError = null
 
     // Assign before yielding so concurrent refreshes share one scan.
-    this.scanPromise = (async () => {
+    const promise = Promise.resolve().then(async () => {
       try {
-        const { repoIds, worktreesByRepo: entries } = catalog
-        this.host.signal.throwIfAborted()
-        const worktreesByRepo = new Map(entries)
+        signal.throwIfAborted()
+        const worktreesByRepo = new Map(catalog.worktreesByRepo)
         const worktreeFingerprint = getUsageWorktreeFingerprint(worktreesByRepo)
+        const repos = catalog.repoIds.map((id) => ({ id }))
         const result = await this.config.scan(
-          createWorktreeRefs(
-            repoIds.map((id) => ({ id })),
-            worktreesByRepo
-          ),
+          createWorktreeRefs(repos, worktreesByRepo),
           {
             path: usageSourceCachePath(this.config.resolveCacheFile()),
             schemaVersion: this.schemaVersion,
             hadPreviousHistory: this.getScanState()[this.config.dataPresenceKey],
             worktreeFingerprint,
             reuse: this.state.worktreeFingerprint === worktreeFingerprint
-          }
+          },
+          signal,
+          force
         )
+        // A completed scan can still be flushed at shutdown, unless tracking was disabled.
+        if (!this.stopping || tracking !== this.tracking) {
+          signal.throwIfAborted()
+        }
+        result.applyMetadata?.()
         this.state.sessions = result.sessions
         this.state.dailyAggregates = result.dailyAggregates
         this.state.worktreeFingerprint = worktreeFingerprint
@@ -281,17 +293,18 @@ export abstract class UsageProviderStoreLifecycle<
         await this.writeToDisk().catch(() => {})
         await this.reportTokenUsage()
       } catch (error) {
-        if (this.stopping || this.host.signal.aborted) {
+        if (signal.aborted) {
           return
         }
         this.state.scanState.lastScanError = error instanceof Error ? error.message : String(error)
         await this.writeToDisk().catch(() => {})
       } finally {
-        this.scanPromise = null
+        this.activeScan = null
       }
-    })()
-
-    await this.scanPromise
+    })
+    const preview = this.config.publishesScanPreview ? Promise.withResolvers<void>() : null
+    this.activeScan = { signal, force, promise, preview }
+    return this.activeScan
   }
 
   private async reportTokenUsage(): Promise<void> {
