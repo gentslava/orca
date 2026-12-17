@@ -13,7 +13,8 @@ export function startFailureCopy(t: Translate) {
         AGENT_SESSION_FAILURE_COPY.savedConversationMissing,
         values
       ),
-    theAgent: (values) => t('session.failure.theAgent', AGENT_SESSION_FAILURE_COPY.theAgent, values),
+    theAgent: (values) =>
+      t('session.failure.theAgent', AGENT_SESSION_FAILURE_COPY.theAgent, values),
     claudeBackgroundSessionOwned: () =>
       t(
         'session.failure.claudeBackgroundSessionOwned',

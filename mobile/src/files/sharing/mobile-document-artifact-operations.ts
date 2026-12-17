@@ -1,6 +1,6 @@
 import { cloudOperation } from '../../transport/rpc/rpc-cloud-operation-schema'
 import * as z from 'zod'
-import { WriteRequest } from '../../../../src/shared/rpc-contract/artifacts/artifacts-params'
+import { DocumentWriteRequest } from '../../../../src/shared/rpc-contract/artifacts/artifacts-params'
 import {
   ARTIFACT_CLI_REQUEST_TIMEOUT_MS,
   type ArtifactWriteRequest
@@ -14,7 +14,7 @@ const Link = z.looseObject({ shareUrl: z.url({ protocol: /^https?$/ }) })
 const lookup = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'artifacts.getPublishedLink',
-    method: 'artifacts.getPublishedLink',
+    method: 'artifacts.getPublishedDocumentLink',
     acceptance: 'require-result-or-throw-message',
     barrier: 'after-caller-barrier',
     read: rpcResultVariant('published-artifact-link', cloudOperation(Link.nullable()))
@@ -23,7 +23,7 @@ const lookup = bindDeferredRpcOperation(
 const publish = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'artifacts.publish',
-    method: 'artifacts.publish',
+    method: 'artifacts.publishDocument',
     acceptance: 'require-result-or-throw-message',
     barrier: 'after-caller-barrier',
     read: rpcResultVariant('published-artifact', cloudOperation(z.looseObject({ item: Link })))
@@ -65,7 +65,7 @@ export async function publishMobileDocumentArtifact(
   client: UnvalidatedRpcRequestPort,
   request: ArtifactWriteRequest
 ): Promise<string> {
-  const checked = WriteRequest.parse(request)
+  const checked = DocumentWriteRequest.parse(request)
   return cloudValue(
     publish.interpret(
       await publish.request(client, checked, {

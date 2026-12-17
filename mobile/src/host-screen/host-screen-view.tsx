@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useState, type ComponentProps } from 'react'
+import { memo, useEffect, useState, type ComponentProps } from 'react'
 import { AccessibilityInfo, Pressable, Text, View } from 'react-native'
 import { CircleAlert } from 'lucide-react-native'
 import { MobileStateView } from '../components/feedback/MobileStateView'
@@ -104,7 +104,7 @@ export function HostScreenView({ controller }: { controller: HostScreenControlle
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.topChromeSafeArea} edges={['top']}>
-        <HostScreenHeader controller={controller} collapsingTitle={collapsingTitle} />
+        <HostScreenHeader controller={controller} />
         {pairingRefused ? null : (
           <Pressable
             onPress={() => setAdvanced(false)}

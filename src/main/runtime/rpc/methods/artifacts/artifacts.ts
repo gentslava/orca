@@ -1,12 +1,28 @@
 import { defineMethod } from '../../core'
 import {
   ArtifactsDeleteParams,
+  DocumentWriteRequest,
+  DocumentSourceRequest,
   ListOptions,
   SourceRequest,
   WriteRequest
 } from '../../../../../shared/rpc-contract/artifacts/artifacts-params'
 
 export const ARTIFACT_METHODS = [
+  defineMethod({
+    name: 'artifacts.getPublishedDocumentLink',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: DocumentSourceRequest,
+    handler: (params, { runtime }) => runtime.getPublishedArtifactLink(params)
+  }),
+  defineMethod({
+    name: 'artifacts.publishDocument',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: DocumentWriteRequest,
+    handler: (params, { runtime }) => runtime.publishArtifact(params)
+  }),
   defineMethod({
     name: 'artifacts.list',
     permission: 'workspace',

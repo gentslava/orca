@@ -1,3 +1,4 @@
+import type { AgentJournalMcpApp } from '../../native-chat/mcp-apps/native-chat-mcp-app'
 import type { ApprovalAutoReview } from '../requests/prompts/approval-auto-review'
 import type { AgentJournalBotMessageFields } from './agent-journal-bot-message-fields'
 import type { AgentJournalTypedBy } from './agent-journal-typed-by'

@@ -38,6 +38,7 @@ it('carries explicit steer intent and the complete image draft once over transpo
     useStructuredAgentSessionSends({
       sessionId: 'session-steer',
       target: { kind: 'local' },
+      activeAgent: 'codex',
       fence: 1,
       submissions: [],
       queuedMessageIds: [],
@@ -73,6 +74,7 @@ it('queues an explicit alternate send with images even when Enter sends immediat
     useStructuredAgentSessionSends({
       sessionId: 'session-alternate-queue',
       target: { kind: 'local' },
+      activeAgent: 'codex',
       fence: 1,
       submissions: [],
       queuedMessageIds: [],
@@ -110,6 +112,7 @@ it('uses current-turn steering for the default immediate Enter action on a capab
     useStructuredAgentSessionSends({
       sessionId: 'session-enter-immediate',
       target: { kind: 'local' },
+      activeAgent: 'codex',
       fence: 1,
       submissions: [],
       queuedMessageIds: [],
@@ -130,6 +133,7 @@ it('keeps accepted options and images through a composer remount while future pi
   const input = {
     sessionId: 'session-remount',
     target: { kind: 'local' as const },
+    activeAgent: 'codex',
     fence: 1,
     submissions: [],
     queuedMessageIds: [],
@@ -168,6 +172,7 @@ it.each(['unknown', 'unsupported'] as const)(
       useStructuredAgentSessionSends({
         sessionId: 'old-host',
         target: { kind: 'local' },
+        activeAgent: 'codex',
         fence: 1,
         submissions: [],
         queuedMessageIds: [],
@@ -201,6 +206,7 @@ it.each([
       useStructuredAgentSessionSends({
         sessionId: 'busy-old-host',
         target: { kind: 'local' },
+        activeAgent: 'codex',
         fence: 1,
         submissions: [],
         queuedMessageIds: [],
@@ -217,5 +223,38 @@ it.each([
     await waitFor(() => expect(mocks.call).toHaveBeenCalledOnce())
     expect(mocks.call.mock.calls[0]?.[2]).not.toHaveProperty('steer')
     expect(mocks.call.mock.calls[0]?.[2]).not.toHaveProperty('delivery')
+  }
+)
+
+it.each([
+  [false, true, true, 'steer'],
+  [true, true, true, 'steer'],
+  [true, false, true, 'queue'],
+  [true, true, false, 'queue']
+] as const)(
+  'keeps the requested delivery when working=%s, queueFirst=%s, alternate=%s',
+  async (working, queueFirst, alternate, mode) => {
+    setLocalRuntimeCapabilitiesForTests([AGENT_SESSION_STEER_DRAFT_RUNTIME_CAPABILITY])
+    mocks.call.mockImplementation(() => new Promise(() => {}))
+    const { result } = renderHook(() =>
+      useStructuredAgentSessionSends({
+        sessionId: 'delivery-snapshot',
+        target: { kind: 'local' },
+        activeAgent: 'codex',
+        fence: 1,
+        submissions: [],
+        queuedMessageIds: [],
+        queue: { ...QUEUEING, isWorking: working, followUpsQueue: queueFirst },
+        historyLoaded: false,
+        isWorking: working
+      })
+    )
+    act(() => {
+      result.current.send('Correction', [], alternate ? { alternate: true } : undefined)
+    })
+    await waitFor(() => expect(mocks.call).toHaveBeenCalledOnce())
+    const wire = mocks.call.mock.calls[0]?.[2]
+    expect(wire.steer).toBe(mode === 'steer' ? true : undefined)
+    expect(wire.delivery).toBe(mode === 'queue' ? 'queue-if-active' : undefined)
   }
 )

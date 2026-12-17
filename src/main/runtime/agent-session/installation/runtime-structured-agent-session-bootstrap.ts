@@ -1,3 +1,5 @@
+import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
+import { bindWorkerRuntime } from '../../orchestration/workers/launch/worker-runtime'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { listedWorkspacePaths } from '../../../workspaces/cleanup/chat-history/deleted-workspace-folders'
 import { nativeChatTemporaryGitExpiry } from '../../../native-chat/conversation-files/native-chat-temporary-expiry'

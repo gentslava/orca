@@ -29,6 +29,7 @@ export const SourceRequest = lazyZodSchema(() =>
 export const WriteRequest = lazyZodSchema(() =>
   z
     .object({
+      expectedShareUrl: z.string().url().max(2_048).nullable().optional(),
       sourceKey: z.string().min(1).max(32_768),
       content: z
         .string()
@@ -41,6 +42,25 @@ export const WriteRequest = lazyZodSchema(() =>
       fileName: z.string().min(1).max(512),
       title: z.string().max(512).optional(),
       ...CloudOptions
+    })
+    .refine((request) => artifactWriteRequestByteLength(request) <= ARTIFACT_MAX_REQUEST_BYTES, {
+      message: 'Artifact request exceeds the supported size.'
+    })
+)
+
+export const DocumentSourceRequest = lazyZodSchema(() =>
+  z.strictObject({ sourceKey: SourceRequest.shape.sourceKey })
+)
+
+export const DocumentWriteRequest = lazyZodSchema(() =>
+  z
+    .strictObject({
+      expectedShareUrl: WriteRequest.shape.expectedShareUrl.unwrap(),
+      sourceKey: WriteRequest.shape.sourceKey,
+      content: WriteRequest.shape.content,
+      contentType: WriteRequest.shape.contentType,
+      fileName: WriteRequest.shape.fileName,
+      title: WriteRequest.shape.title
     })
     .refine((request) => artifactWriteRequestByteLength(request) <= ARTIFACT_MAX_REQUEST_BYTES, {
       message: 'Artifact request exceeds the supported size.'
