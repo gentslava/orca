@@ -13,11 +13,8 @@ export function formatTokens(value: number, intlLocale: string = getIntlLocale()
       maximumFractionDigits: 1
     }).format(value)
   }
-  if (value >= 1_000_000_000) {
-    return `${(value / 1_000_000_000).toFixed(1)}B`
-  }
-  if (value >= 1_000_000) {
-    return `${(value / 1_000_000).toFixed(1)}M`
+  if (value < 1_000) {
+    return value.toLocaleString(intlLocale)
   }
   // Why: pick each unit from the printed value so 999,960 reads "1.0M", not "1000.0k".
   for (const { divisor, suffix } of TOKEN_UNITS_BELOW_BILLION) {
@@ -27,6 +24,21 @@ export function formatTokens(value: number, intlLocale: string = getIntlLocale()
     }
   }
   return `${(value / 1_000_000_000).toFixed(1)}B`
+}
+
+export function formatReasoningTokens(
+  value: number,
+  incomplete: boolean,
+  t: Translate,
+  intlLocale: string
+): string {
+  if (!incomplete) {
+    return formatTokens(value, intlLocale)
+  }
+  // Rounding up a lower bound would overstate the known count.
+  return value > 0
+    ? `≥ ${value.toLocaleString(intlLocale)}`
+    : t('auto.components.stats.OpenCodeUsagePane.362231082f', 'Unknown')
 }
 
 export function formatCost(
