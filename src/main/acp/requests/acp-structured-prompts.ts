@@ -47,7 +47,12 @@ export class AcpStructuredPrompts {
     return this._withdrawalGeneration
   }
 
-  handle(method: string, params: unknown, context: AcpRequestContext): Promise<unknown> {
+  handle(
+    method: string,
+    params: unknown,
+    context: AcpRequestContext,
+    options?: { expectsAutoReview?: boolean }
+  ): Promise<unknown> {
     const lane = this.lane()
     // No session can show a sign-in page yet; cancelling lets the agent report that sign-in is needed.
     if (

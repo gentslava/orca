@@ -7,6 +7,7 @@ import type {
   ArtifactListPage,
   ArtifactPublishResult,
   ArtifactPublishedLink,
+  ArtifactDocumentPublicationState,
   ArtifactWriteRequest
 } from '../../../shared/artifacts/artifacts'
 import { LegacyWorkerTerminalSurface } from '../orchestration/terminal-authority/legacy-worker-terminal-surface'
@@ -24,6 +25,12 @@ export abstract class RuntimeArtifactOperations extends LegacyWorkerTerminalSurf
     request: ArtifactCloudOptions & { sourceKey: string }
   ): Promise<ArtifactCloudOperation<ArtifactPublishedLink | null>> {
     return this.artifacts.getPublishedLink(request)
+  }
+
+  getPublishedDocumentArtifactState(request: {
+    sourceKey: string
+  }): Promise<ArtifactCloudOperation<ArtifactDocumentPublicationState>> {
+    return this.artifacts.getPublishedDocumentState(request)
   }
 
   shareArtifact(request: ArtifactWriteRequest): Promise<ArtifactCloudOperation<ArtifactListItem>> {

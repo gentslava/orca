@@ -18,6 +18,7 @@ import type { StructuredAgentSessionLogger } from '../host/structured-agent-sess
 import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import {
   agentSessionAccountHomesEqual,
+  isLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome
 } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { childHasResetLaunchOptions } from '../options/structured-agent-session-launch-reset'
@@ -83,7 +84,8 @@ export async function launchedUnderOtherAccount(
   child: OutgrownChildReading['child'],
   current: (() => Promise<AgentSessionAccountHome | null>) | undefined,
   currentKey: (() => string | null) | undefined,
-  authRetired?: () => boolean
+  authRetired?: () => boolean,
+  refuseUnreadableCodexAccount = false
 ): Promise<boolean> {
   if (!child || child.phase === 'starting' || child.close) {
     return false
@@ -91,9 +93,19 @@ export async function launchedUnderOtherAccount(
   if (authRetired?.() === true) {
     return true
   }
-  if (child.accountHome && current) {
-    const home = await current().catch(() => null)
-    if (home !== null && !agentSessionAccountHomesEqual(home, child.accountHome)) {
+  const previousHome = child.accountHome
+  if (previousHome && current) {
+    const home = await current().catch((error: unknown) => {
+      if (
+        refuseUnreadableCodexAccount &&
+        isLegacyAgentSessionAccountHome(previousHome) &&
+        previousHome.variable === 'CODEX_HOME'
+      ) {
+        throw error
+      }
+      return null
+    })
+    if (home !== null && !agentSessionAccountHomesEqual(home, previousHome)) {
       return true
     }
   }
@@ -193,6 +205,13 @@ export async function retireOutgrownStructuredAgentSessionChild(
     fence: child.fence,
     ...(deps.next ? { nextClientMessageId: deps.next.clientMessageId } : {})
   })
+  const accountChanged = await launchedUnderOtherAccount(
+    session.child,
+    deps.launchAccountHome,
+    deps.launchAccountKey,
+    deps.launchAuthRetired,
+    true
+  )
   const reason =
     child.phase !== 'starting' && !child.close && facts.signedOut
       ? 'signed-out'
@@ -208,12 +227,7 @@ export async function retireOutgrownStructuredAgentSessionChild(
                   deps.permissionRequiresAcquisition
                 ))
               ? 'permission-mode'
-              : (await launchedUnderOtherAccount(
-                    session.child,
-                    deps.launchAccountHome,
-                    deps.launchAccountKey,
-                    deps.launchAuthRetired
-                  ))
+              : accountChanged
                 ? 'account'
                 : (await launchedWithOtherTools(session.child, deps.launchToolsChanged))
                   ? 'tools'

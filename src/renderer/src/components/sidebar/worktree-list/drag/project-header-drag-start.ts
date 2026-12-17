@@ -19,7 +19,7 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 export function createProjectHeaderDragSession(args: {
   event: Pick<
     PointerEvent<HTMLElement>,
-    'button' | 'target' | 'currentTarget' | 'pointerId' | 'clientX' | 'clientY'
+    'button' | 'target' | 'currentTarget' | 'pointerId' | 'pointerType' | 'clientX' | 'clientY'
   >
   repo: Repo
   sidebarRepoHeaderIdsByBucket: ReadonlyMap<ProjectHeaderDragBucketKey, readonly string[]>

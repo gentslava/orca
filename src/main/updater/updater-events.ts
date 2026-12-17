@@ -6,6 +6,7 @@ import {
 } from './mac-install/updater-mac-install'
 import { compareVersions } from './releases/updater-fallback'
 import { updateInfoDaemonProtocolError } from './releases/updater-daemon-protocol-hold'
+import { isForkMacUpdateBuild } from './releases/updater-fork-release-feed'
 import { fetchChangelog } from './releases/updater-changelog'
 import { getUnsupportedSystemUpdate } from './releases/updater-system-requirement'
 import type { UpdaterHandlerContext } from './updater-handler-context'
@@ -20,8 +21,7 @@ import * as linuxPackageRecovery from './linux-package/linux-package-update-reco
 import { preExtractDownloadedAppImageUpdate } from '../cli/appimage/appimage-copy-pre-extraction'
 import { prestageBunAotRuntimeForUpdate } from '../runtime/bun-aot-runtime-lifecycle'
 
-const AUTO_UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000
-const AUTO_UPDATE_RETRY_INTERVAL_MS = 60 * 60 * 1000
+import * as updateTiming from './lifecycle/updater-state'
 
 export function registerAutoUpdaterHandlers({
   autoUpdater,
@@ -124,11 +124,11 @@ export function registerAutoUpdaterHandlers({
       clearAvailableUpdateContext()
       if (missingManifestFallback || publishingWindowLastGoodCheck) {
         // A missing primary manifest is transient; retain the short retry cadence.
-        scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+        scheduleAutomaticUpdateCheck(updateTiming.AUTO_UPDATE_RETRY_INTERVAL_MS)
       } else {
         recordCompletedUpdateCheck()
         if (!wasUserInitiated) {
-          scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
+          scheduleAutomaticUpdateCheck(updateTiming.AUTO_UPDATE_CHECK_INTERVAL_MS)
         }
       }
       sendStatus(
@@ -146,8 +146,9 @@ export function registerAutoUpdaterHandlers({
     markUpdateAvailableEventPending(attemptId)
     void (async () => {
       try {
+        const forkReleaseUrl = isForkMacUpdateBuild() ? getKnownReleaseUrl() : undefined
         const changelog =
-          isLocalBuildCheck() || isPinnedBuildCheck()
+          forkReleaseUrl || isLocalBuildCheck() || isPinnedBuildCheck()
             ? null
             : await fetchChangelog(info.version, app.getVersion()).catch(() => null)
 
@@ -160,17 +161,17 @@ export function registerAutoUpdaterHandlers({
 
         // A concurrent error during the fetch must not leave stale available state.
         setAvailableVersion(info.version)
-        setAvailableReleaseUrl(null)
+        setAvailableReleaseUrl(forkReleaseUrl ?? null)
         void prestageBunAotRuntimeForUpdate(info.version)
         // Dev jumps must not suppress real background checks by persisting lastUpdateCheckAt.
         if (!isLocalBuildCheck() && !isPinnedBuildCheck()) {
           if (missingManifestFallback || publishingWindowLastGoodCheck) {
             // Keep probing until the newest release finishes publishing.
-            scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+            scheduleAutomaticUpdateCheck(updateTiming.AUTO_UPDATE_RETRY_INTERVAL_MS)
           } else {
             recordCompletedUpdateCheck()
             if (!wasUserInitiated) {
-              scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
+              scheduleAutomaticUpdateCheck(updateTiming.AUTO_UPDATE_CHECK_INTERVAL_MS)
             }
           }
         }
@@ -180,6 +181,7 @@ export function registerAutoUpdaterHandlers({
             state: 'available',
             version: info.version,
             changelog,
+            ...(forkReleaseUrl ? { releaseUrl: forkReleaseUrl } : {}),
             // Tell clients this host cannot self-update before offering a download.
             ...(isExternallyManagedLinuxInstall() ? { externallyManaged: true } : {})
           },
@@ -216,11 +218,11 @@ export function registerAutoUpdaterHandlers({
     if (!localBuildCheck && !pinnedBuildCheck) {
       if (missingManifestFallback || publishingWindowLastGoodCheck) {
         // Transient publishing-window results must not defer checks for a full day.
-        scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+        scheduleAutomaticUpdateCheck(updateTiming.AUTO_UPDATE_RETRY_INTERVAL_MS)
       } else {
         recordCompletedUpdateCheck()
         if (!wasUserInitiated) {
-          scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
+          scheduleAutomaticUpdateCheck(updateTiming.AUTO_UPDATE_CHECK_INTERVAL_MS)
         }
       }
     }

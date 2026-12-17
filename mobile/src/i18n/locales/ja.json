@@ -3042,6 +3042,9 @@
       "workspaceCount_other": "{{count}} 件のワークスペース",
       "workspaceListUnavailable": "ワークスペース一覧を取得できません"
     },
+    "tabBar": {
+      "usage": "使用量"
+    },
     "search": {
       "placeholder": "検索または新規作成",
       "start": "新規作成",
@@ -3280,7 +3283,6 @@
       "prMrLink": "PR/MR リンク",
       "project": "プロジェクト",
       "recent": "最近",
-      "recentProjectOrderDescription": "最新のワークスペースアクティビティ",
       "searchProjects": "プロジェクトを検索する",
       "searchProjectsPlaceholder": "プロジェクトを検索…",
       "selectedCount": "{{total}} 件中 {{count}} 件",

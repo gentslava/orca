@@ -5,15 +5,7 @@ import { personTypistOf, type PersonTypist } from '../journal/agent-journal-type
 import { agentMessageDisplayText } from './messages/agent-message-display-text'
 import { readAutomationRunMessage } from '../../automations/automation-run-message'
 import { queuedMessageEditableText } from '../../native-chat/input/queued-messages/queued-message-edit'
-import {
-  readWholeAgentSessionFailureFact,
-  type AgentSessionFailureFact
-} from '../failures/agent-session-failure'
-import { agentSessionFailureStatedByRow } from '../failures/agent-session-visible-failures'
-import { agentSessionWriteNotDoneParts } from '../failures/agent-session-refusal-notice'
-import type { AgentSessionWriteNoticePart } from '../failures/agent-session-write-notice-copy'
-import { dispatchWasWithdrawn } from '../requests/structured-agent-session-dispatch-rejection'
-import { structuredAgentSessionAttemptFailureParts } from '../failures/structured-agent-session-rejection-words'
+import type * as failure from '../failures/agent-session-failure'
 import type {
   AgentJournalItemBody,
   AgentJournalSubmission
@@ -66,6 +58,9 @@ export type QueuedMessageCard = Pick<
   /** No send until the agent is idle: a command, or a pick that cannot interrupt the turn. */
   waitsForAgent?: true
   pausedReason?: string
+  returnedReason?: string | null
+  /** The typed fact the returned card's submission settled with; read like its `rejection`. */
+  returnedRejection?: failure.UnreadAgentSessionFailureFact
   from?: AgentMessageSource
   /** An automation's run, never the viewer's own message. */
   automationRun?: true
@@ -322,6 +317,14 @@ export const queuedMessageCardOffersSend = (
   agentWorking: boolean
 ): boolean => !card.waitsForAgent && !(agentWorking && card.automationRun)
 
+/** Empty Cmd/Ctrl+Enter sends the newest card, never an older substitute. */
+export function lastSteerableQueuedMessageCard(
+  cards: readonly QueuedMessageCard[]
+): QueuedMessageCard | null {
+  const last = cards.at(-1)
+  return last && last.hold !== 'sending' && queuedMessageCardSteers(last) ? last : null
+}
+
 /** The card's line: its text, or for a card of images alone, the image's name or their count. */
 export function queuedMessageCardLine(
   card: Pick<QueuedMessageCard, 'text' | 'images' | 'displayText'>,
@@ -337,28 +340,4 @@ export function queuedMessageCardLine(
     : copy.imageCount(images.length)
 }
 
-/** A returned card's words: a Stop withdrawal is not a send failure; the card's own Send is the retry, so failure words leave sending again out. */
-export function queuedMessageReturnedNotice(
-  card: Pick<QueuedMessageCard, 'returnedReason' | 'returnedRejection'>,
-  agentName: string | undefined,
-  statedFailures: readonly AgentSessionFailureFact[]
-): 'withdrawn' | AgentSessionWriteNoticePart[] | null {
-  // Read exactly as a rejected submission: the typed fact decides, the reason is the fallback.
-  const reason = card.returnedReason ?? null
-  const rejection = card.returnedRejection
-  // Saved uncertainty keeps its card and actions without a delivery warning.
-  if (rejection?.kind === 'unconfirmed') {
-    return null
-  }
-  if (agentSessionFailureStatedByRow(rejection, statedFailures)) {
-    return agentSessionWriteNotDoneParts('send')
-  }
-  if (dispatchWasWithdrawn({ dispatchState: 'rejected', reason, rejection })) {
-    return 'withdrawn'
-  }
-  return structuredAgentSessionAttemptFailureParts(
-    { kind: 'rejected', reason },
-    { agentName, retryControl: true },
-    readWholeAgentSessionFailureFact(rejection)
-  )
-}
+export { queuedMessageReturnedNotice } from './queued-message-returned-notice'

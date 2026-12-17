@@ -30,6 +30,7 @@ export function MobileHomeMoreTab(props: {
   return (
     <>
       <TabButton
+        accessibilityLabel={t('home.tabs.more', 'More')}
         ref={anchorRef}
         icon={MoreIcon}
         label={t('home.tabs.more', 'More')}

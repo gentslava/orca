@@ -1,5 +1,5 @@
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useMemo, type ReactNode } from 'react'
-import { useAppStore } from '@/store'
 import { resolveWorkspaceDirectory } from '@/lib/workspace/paths/workspace-directory'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -26,8 +26,16 @@ export function NativeChatChildMediaScope({
   const worktreeId = runtimeContext?.worktreeId
   const hostId =
     target?.kind === 'environment' ? toRuntimeExecutionHostId(target.environmentId) : 'local'
-  const directory = useAppStore((state) =>
-    target && worktreeId ? resolveWorkspaceDirectory(state, worktreeId, hostId) : null
+  const directory = useAppStoreFields(
+    [
+      'worktreesByRepo',
+      'folderWorkspaces',
+      'repos',
+      'projectGroups',
+      'detectedWorktreesByRepo',
+      'floatingWorkspacePath'
+    ],
+    (state) => (target && worktreeId ? resolveWorkspaceDirectory(state, worktreeId, hostId) : null)
   )
   const imageOwner = useMemo(
     () =>

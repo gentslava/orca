@@ -11,6 +11,7 @@ import {
   discoverWorkspaceCleanupRepo,
   type DiscoveredLocalCleanupRepo
 } from './workspace-cleanup-worktree-listing'
+import { workspaceCleanupInactivityCheck } from './workspace-cleanup-scan-eligibility'
 import {
   resolvePersistedWorkspaceCleanupActivityWorktree,
   resolveWorkspaceCleanupActivityWithTimeout,
@@ -197,6 +198,7 @@ async function scanLocalRepoWorkspaces(
   } = args
   const { repo, route, mergedWorktrees, candidateWorktrees, localGitOptions, targetWorktreeIds } =
     discovered
+  const isInactiveAtScan = workspaceCleanupInactivityCheck(store.getSettings(), repo, scannedAt)
   // Discover all targeted/full-list rows upfront so progress does not stay near 100%.
   const reportDiscoveredUpfront = targetWorktreeIds !== undefined || includeAllWorkspaces
   if (reportDiscoveredUpfront && candidateWorktrees.length > 0) {
