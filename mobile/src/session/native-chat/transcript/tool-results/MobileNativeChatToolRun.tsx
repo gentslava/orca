@@ -204,9 +204,11 @@ export function ToolRun({
     (latestCallLabel ? nativeChatTidyCommand(latestCallLabel) || null : null)
   const failed = header.failedCallCount > 0
   const fallbackLabel =
-    header.fallbackLabel === 'result'
-      ? nativeChatToolActivityCopy(t).result
-      : nativeChatToolCallCount(t, header.callCount)
+    header.callCount === 0 && asideCount > 0
+      ? t('chat.tool.activity', 'Activity')
+      : header.fallbackLabel === 'result'
+        ? nativeChatToolActivityCopy(t).result
+        : nativeChatToolCallCount(t, header.callCount)
   const marks = [
     header.failedCallCount > 0
       ? nativeChatToolActivityCopy(t, { value0: header.failedCallCount }).failedCount
