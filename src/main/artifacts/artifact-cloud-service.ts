@@ -1,3 +1,4 @@
+import { artifactPublicationScopeKey } from './artifact-publication-expectation'
 import { randomUUID } from 'node:crypto'
 import type {
   ArtifactCloudOperation,
@@ -6,6 +7,7 @@ import type {
   ArtifactListPage,
   ArtifactListItem,
   ArtifactPublishedLink,
+  ArtifactDocumentPublicationState,
   ArtifactPublishResult,
   ArtifactWriteRequest
 } from '../../shared/artifacts/artifacts'
@@ -80,9 +82,24 @@ export class ArtifactCloudService {
     })
   }
 
-  getPublishedLink(
+  async getPublishedLink(
     request: ArtifactCloudOptions & { sourceKey: string }
   ): Promise<ArtifactCloudOperation<ArtifactPublishedLink | null>> {
+    const result = await this.getPublicationState(request)
+    return result.status === 'ok'
+      ? { status: 'ok', value: result.value.shareUrl ? { shareUrl: result.value.shareUrl } : null }
+      : result
+  }
+
+  getPublishedDocumentState(request: {
+    sourceKey: string
+  }): Promise<ArtifactCloudOperation<ArtifactDocumentPublicationState>> {
+    return this.getPublicationState(request)
+  }
+
+  private getPublicationState(
+    request: ArtifactCloudOptions & { sourceKey: string }
+  ): Promise<ArtifactCloudOperation<ArtifactDocumentPublicationState>> {
     return this.withAuth(request, async (_token, _apiUrl, auth) => {
       const record = await getArtifactShareRecord(
         auth.profileId,
@@ -90,9 +107,8 @@ export class ArtifactCloudService {
         request.sourceKey,
         auth.scope
       )
-      // The read waited on the disk; a sign-out meanwhile must not hand back its link.
       auth.assertCurrent()
-      return record ? { shareUrl: record.shareUrl } : null
+      return { shareUrl: record?.shareUrl ?? null, scopeKey: artifactPublicationScopeKey(auth) }
     })
   }
 

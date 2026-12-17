@@ -1,3 +1,5 @@
+import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Pin, PinOff } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
@@ -13,15 +15,13 @@ import { useTranslate } from '@/i18n/use-translate'
 export function ProjectPinMenuItem({ repo }: { repo: Repo }) {
   const t = useTranslate()
   const supported = usePersonalProjectOrderSupported()
-  const projectKey = useAppStore((state) =>
-    resolveProjectPreferenceKey(
-      repo.id,
-      getProjectHostSetupProjectionFromState(state).setups,
-      getRepoExecutionHostId(repo)
-    )
+  const projectKey = resolveProjectPreferenceKey(
+    repo.id,
+    useProjectHostSetupProjection().setups,
+    getRepoExecutionHostId(repo)
   )
-  const pinned = useAppStore((state) =>
-    projectKey ? state.personalProjectOrder?.projects[projectKey]?.pinned === true : false
+  const pinned = useAppStoreKey('personalProjectOrder', (value) =>
+    projectKey ? value?.projects[projectKey]?.pinned === true : false
   )
   return (
     <DropdownMenuItem

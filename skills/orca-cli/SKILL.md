@@ -1,11 +1,12 @@
 ---
 name: orca-cli
 description: >-
-  For pairing with another agent or delegating for a result, use orchestration.
+  Use orchestration for tasks assigned to a named agent, including audits,
+  investigations and reviews. A separate chat requires an explicit request.
   Operate Orca-managed worktrees, folder contexts, terminals, repos, automations, worktree
   comments, and Orca's embedded browser through the `orca` CLI. Use when the user says
   "$orca-cli", "Orca worktree", "child worktree", "start a standalone chat",
-  "read/wait/send Orca terminal", "handoff" / "handover" / "give this to another agent",
+  "read/wait/send Orca terminal", "one-way handoff",
   "ask/tell/message an existing agent" (including an agent on a paired Orca server), or
   "Orca browser". Also use for opening, testing, screenshotting, or checking how a local or
   external web page renders while working in Orca, unless the user or project names another

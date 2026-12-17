@@ -17,7 +17,7 @@ import type { UnvalidatedRpcRequestPort } from '../../transport/rpc/unvalidated-
 import {
   MobileArtifactAccountError,
   publishMobileDocumentArtifact,
-  readMobileArtifactLink
+  readMobileArtifactPublication
 } from './mobile-document-artifact-operations'
 
 type Props = {
@@ -38,6 +38,7 @@ function ArtifactContent({ client, request, onClose, showToast }: Props) {
   const colors = useMobileColors()
   const clipboard = useClipboardWriter()
   const [link, setLink] = useState<string | null>(null)
+  const [scopeKey, setScopeKey] = useState<string | null>(null)
   const [busy, setBusy] = useState<'lookup' | 'publish' | null>('lookup')
   const [error, setError] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
@@ -45,55 +46,72 @@ function ArtifactContent({ client, request, onClose, showToast }: Props) {
   const publishing = useRef(false)
   const errorMessage = useCallback(
     (cause: unknown) =>
-      cause instanceof MobileArtifactAccountError && cause.status === 'unconfigured'
-        ? cause.message ||
-          t(
-            'files.documentSharing.configureHost',
-            'Configure Orca Cloud on the connected computer, then try again.'
+      cause instanceof Error && cause.message.includes('artifact_publication_scope_changed')
+        ? t(
+            'files.documentSharing.scopeChanged',
+            'The publishing account or service changed. Refresh before publishing.'
           )
-        : cause instanceof MobileArtifactAccountError
+        : cause instanceof Error && cause.message.includes('artifact_publication_changed')
           ? t(
-              'files.documentSharing.signIn',
-              'Sign in to Orca on the connected computer, then try again.'
+              'files.documentSharing.changed',
+              'The shared copy changed. Refresh its link before publishing.'
             )
-          : cause instanceof Error &&
-              /artifact_sharing_disabled|sharing.*disabled|sharing.*turned off/i.test(cause.message)
-            ? t(
-                'files.documentSharing.enableSharing',
-                'Artifact sharing is disabled on the connected computer. Check its Artifacts settings.'
+          : cause instanceof MobileArtifactAccountError && cause.status === 'unconfigured'
+            ? cause.message ||
+              t(
+                'files.documentSharing.configureHost',
+                'Configure Orca Cloud on the connected computer, then try again.'
               )
-            : (cause instanceof RpcRefusedError &&
-                  isMobileMethodUnavailableError(cause.code, cause.message)) ||
-                (cause instanceof Error &&
-                  /method_not_found|unknown method|not allowed/i.test(cause.message))
+            : cause instanceof MobileArtifactAccountError
               ? t(
-                  'files.documentSharing.updateHost',
-                  'Update Orca on the connected computer to share document links.'
+                  'files.documentSharing.signIn',
+                  'Sign in to Orca on the connected computer, then try again.'
                 )
               : cause instanceof Error &&
-                  /too.big|too.large|oversized|frame.*cap|exceeds.*limit/i.test(cause.message)
-                ? t(
-                    'files.documentSharing.tooLarge',
-                    'This document is too large to publish from the phone. Share the file instead.'
+                  /artifact_sharing_disabled|sharing.*disabled|sharing.*turned off/i.test(
+                    cause.message
                   )
-                : t('files.documentSharing.failed', 'Could not share this artifact. Try again.'),
+                ? t(
+                    'files.documentSharing.enableSharing',
+                    'Artifact sharing is disabled on the connected computer. Check its Artifacts settings.'
+                  )
+                : (cause instanceof RpcRefusedError &&
+                      isMobileMethodUnavailableError(cause.code, cause.message)) ||
+                    (cause instanceof Error &&
+                      /method_not_found|unknown method|not allowed/i.test(cause.message))
+                  ? t(
+                      'files.documentSharing.updateHost',
+                      'Update Orca on the connected computer to share document links.'
+                    )
+                  : cause instanceof Error &&
+                      /too.big|too.large|oversized|frame.*cap|exceeds.*limit/i.test(cause.message)
+                    ? t(
+                        'files.documentSharing.tooLarge',
+                        'This document is too large to publish from the phone. Share the file instead.'
+                      )
+                    : t(
+                        'files.documentSharing.failed',
+                        'Could not share this artifact. Try again.'
+                      ),
     [t]
   )
   useEffect(() => {
     current.current = true
     let active = true
     setBusy('lookup')
+    setScopeKey(null)
     if (!client) {
       setBusy(null)
       return () => {
         current.current = false
       }
     }
-    void readMobileArtifactLink(client, request.sourceKey)
+    void readMobileArtifactPublication(client, request.sourceKey)
       .then(
-        (url) => {
+        (state) => {
           if (active) {
-            setLink(url)
+            setLink(state.shareUrl)
+            setScopeKey(state.scopeKey)
             setError(null)
           }
         },
@@ -114,14 +132,18 @@ function ArtifactContent({ client, request, onClose, showToast }: Props) {
     }
   }, [client, errorMessage, request.sourceKey, revision])
   const publish = async () => {
-    if (!client || publishing.current) {
+    if (!client || !scopeKey || publishing.current) {
       return
     }
     publishing.current = true
     setBusy('publish')
     setError(null)
     try {
-      const url = await publishMobileDocumentArtifact(client, request)
+      const url = await publishMobileDocumentArtifact(client, {
+        ...request,
+        expectedScopeKey: scopeKey,
+        expectedShareUrl: link
+      })
       if (current.current) {
         setLink(url)
       }
@@ -144,13 +166,17 @@ function ArtifactContent({ client, request, onClose, showToast }: Props) {
     setBusy('lookup')
     setError(null)
     try {
-      const fresh = await readMobileArtifactLink(client, request.sourceKey)
+      const fresh = await readMobileArtifactPublication(client, request.sourceKey)
       if (!current.current) {
         return
       }
-      setLink(fresh)
-      if (fresh) {
-        await clipboard.writeText(fresh)
+      if (fresh.scopeKey !== scopeKey) {
+        throw new Error('artifact_publication_scope_changed')
+      }
+      setLink(fresh.shareUrl)
+      setScopeKey(fresh.scopeKey)
+      if (fresh.shareUrl) {
+        await clipboard.writeText(fresh.shareUrl)
         if (current.current) {
           showToast(t('files.documentSharing.linkCopied', 'Link copied'))
         }
@@ -209,7 +235,7 @@ function ArtifactContent({ client, request, onClose, showToast }: Props) {
           label={t('files.documentSharing.updateCopy', 'Update shared copy')}
           icon={RefreshCw}
           busy={busy === 'publish'}
-          disabled={busy !== null}
+          disabled={busy !== null || scopeKey === null || error !== null}
           onPress={() => void publish()}
         />
       ) : (
@@ -217,7 +243,7 @@ function ArtifactContent({ client, request, onClose, showToast }: Props) {
           label={t('files.documentSharing.generateLink', 'Generate public link')}
           icon={Share}
           busy={busy !== null}
-          disabled={busy !== null || client === null || error !== null}
+          disabled={busy !== null || client === null || scopeKey === null || error !== null}
           onPress={() => void publish()}
         />
       )}

@@ -1,3 +1,9 @@
+import {
+  assertArtifactPublicationExpected,
+  assertArtifactPublicationScope,
+  artifactPublicationScopeKey,
+  artifactPublicationChanged
+} from './artifact-publication-expectation'
 import type {
   ArtifactListItem,
   ArtifactPublishResult,
@@ -6,8 +12,8 @@ import type {
 import { OrcaCloudRequestError } from '../orca-profiles/cloud-auth/profile-cloud-client'
 import {
   artifactRequest,
-  type ArtifactWriteBody,
-  artifactWriteBody
+  artifactWriteBody,
+  artifactWriteBodiesMatch
 } from './artifact-cloud-request'
 import type { ArtifactRateLimitReplay } from './artifact-cloud-auth-context'
 import {
@@ -32,15 +38,6 @@ type ArtifactCreateOutcome = {
   result: ArtifactPublishResult
 }
 
-function artifactWriteBodiesMatch(left: ArtifactWriteBody, right: ArtifactWriteBody): boolean {
-  return (
-    left.content === right.content &&
-    left.contentType === right.contentType &&
-    left.fileName === right.fileName &&
-    left.title === right.title
-  )
-}
-
 function discardsCreateIntent(error: unknown): boolean {
   return (
     error instanceof OrcaCloudRequestError &&
@@ -63,15 +60,7 @@ function artifactOperationQueueKey(
   auth: Pick<ArtifactPublishAuthContext, 'profileId' | 'scope'>,
   identity: string
 ): string {
-  return JSON.stringify([
-    kind,
-    auth.profileId,
-    auth.scope.cloudUserId,
-    auth.scope.cloudProfileId,
-    auth.scope.cloudOrganizationId,
-    auth.scope.apiOrigin,
-    identity
-  ])
+  return JSON.stringify([kind, artifactPublicationScopeKey(auth), identity])
 }
 
 export class ArtifactPublisher {
@@ -117,12 +106,20 @@ export class ArtifactPublisher {
   ): Promise<ArtifactPublishResult> {
     return this.runForSource(request.sourceKey, auth, async () => {
       auth.assertCurrent()
+      assertArtifactPublicationScope(request.expectedScopeKey, auth)
+      const record = await getArtifactShareRecord(
+        auth.profileId,
+        this.userDataPath,
+        request.sourceKey,
+        auth.scope
+      )
       const pending = await getArtifactCreateIntent(
         auth.profileId,
         this.userDataPath,
         request.sourceKey,
         auth.scope
       )
+      assertArtifactPublicationExpected(request, record, pending?.body)
       if (pending) {
         const created = await this.create(request, token, apiUrl, auth, idempotencyKey, pending)
         if (artifactWriteBodiesMatch(pending.body, artifactWriteBody(request))) {
@@ -136,12 +133,6 @@ export class ArtifactPublisher {
         await this.removeCreateIntent(request, auth, created.intent)
         return { change: 'created', item }
       }
-      const record = await getArtifactShareRecord(
-        auth.profileId,
-        this.userDataPath,
-        request.sourceKey,
-        auth.scope
-      )
       if (record) {
         try {
           const item = await this.updateExisting(request, token, apiUrl, auth, record)
@@ -157,6 +148,9 @@ export class ArtifactPublisher {
             { sourceKey: request.sourceKey, slug: record.slug },
             auth.assertCurrent
           )
+          if (request.expectedShareUrl !== undefined) {
+            throw artifactPublicationChanged()
+          }
         }
       }
       const created = await this.create(request, token, apiUrl, auth, idempotencyKey, null)

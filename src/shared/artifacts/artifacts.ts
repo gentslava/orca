@@ -66,6 +66,8 @@ export type ArtifactListPage = {
 }
 
 export type ArtifactWriteRequest = {
+  expectedScopeKey?: string
+  expectedShareUrl?: string | null
   sourceKey: string
   content: string
   contentType: 'text/html' | 'text/markdown'
@@ -78,6 +80,11 @@ export type ArtifactWriteRequest = {
 export type ArtifactPublishResult = {
   change: 'created' | 'updated'
   item: ArtifactListItem
+}
+
+export type ArtifactDocumentPublicationState = {
+  scopeKey: string
+  shareUrl: string | null
 }
 
 export type ArtifactPublishedLink = {
