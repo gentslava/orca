@@ -61,7 +61,7 @@ function Sidebar() {
         <div className="flex justify-end border-b border-sidebar-border p-2">
           <SidebarWorkspaceOptionsMenu />
         </div>
-        <WorktreeList scrollOffsetRef={scrollOffsetRef} scrollAnchorRef={scrollAnchorRef} />
+        <WorktreeList visible scrollOffsetRef={scrollOffsetRef} scrollAnchorRef={scrollAnchorRef} />
       </div>
     </ConfirmationDialogProvider>
   )

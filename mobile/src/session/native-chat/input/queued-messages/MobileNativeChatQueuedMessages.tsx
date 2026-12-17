@@ -16,7 +16,7 @@ import {
   useMobileQueuedCardActions,
   type MobileQueuedCardActions
 } from './mobile-queued-card-actions'
-import { headSendableQueuedMessageCard } from '../../../../../../src/shared/agent-session/view/structured-agent-session-queued-cards'
+import { lastSteerableQueuedMessageCard } from '../../../../../../src/shared/agent-session/view/structured-agent-session-queued-cards'
 import { queuedMessageCardSendNowAction } from '../../../../../../src/shared/agent-session/view/queued-message-send-now-action'
 import {
   queueBatchBlockText,
@@ -59,12 +59,11 @@ export function mobileNativeChatChordHeadId(
   input: ChordHeadInput,
   alternateSteers: boolean
 ): string | null {
-  const { cards, steerHeld, agentWorking = false, steerInterrupts = false, editor } = input
+  const { cards, steerHeld, agentWorking = false, editor } = input
   // Mid-turn only where the chord's other way is steer, or a second press would steer the card
   // the first one just queued; with no turn running the card's own Send (a paused queue after Stop).
   const steers = !steerHeld && (alternateSteers || !agentWorking)
-  const head =
-    cards && steers ? headSendableQueuedMessageCard(cards, agentWorking, steerInterrupts) : null
+  const head = cards && steers ? lastSteerableQueuedMessageCard(cards) : null
   return head && editor?.messageId !== head.messageId ? head.messageId : null
 }
 
@@ -199,7 +198,7 @@ export function MobileNativeChatQueuedMessages({
   const actionReason =
     sendAll?.block && !sendingAll ? queueBatchBlockText(sendAll.block, t) : undefined
   // The card the steer shortcut presses.
-  const headId = headSendableQueuedMessageCard(cards, agentWorking, steerInterrupts)?.messageId
+  const headId = lastSteerableQueuedMessageCard(cards)?.messageId
   const messageIds = cards.map((card) => card.messageId)
   const clearIds = heldIds ? [...heldIds] : messageIds
   // Clear all takes every held message, so it waits for any one's own action rather than skip it.

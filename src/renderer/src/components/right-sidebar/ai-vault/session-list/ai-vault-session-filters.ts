@@ -111,6 +111,7 @@ export function useAiVaultPanelSessions(
     hideEmptySessions,
     alwaysHideEmptySessions,
     hitEvidence,
+    titleFallback,
     preserveStructuredSessions,
     roomRows
   ])

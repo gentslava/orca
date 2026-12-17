@@ -27,10 +27,8 @@ import {
   captureStructuredExecutionOptions,
   captureStructuredSteerOptions
 } from '../options/structured-agent-session-execution-options'
-import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
-import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
-import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
-import { agentSessionFailureSentence } from '../../../../shared/agent-session/failures/agent-session-failure-words'
+import { filterSupportedSwitchOptions } from '../operations/structured-agent-session-provider-handoff'
+import { sessionProviderSwitchOwedWorkBlock } from '../operations/structured-agent-session-provider-switch-commit'
 import {
   refuseUnsupportedTargetPick,
   resolveAdmittedTargetSelection

@@ -1,3 +1,4 @@
+import { DEFAULT_PROVIDER_QUOTA_SETTINGS } from './default-provider-quota-settings'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
 import { DEFAULT_LINK_OPENING_SETTINGS } from './default-link-opening-settings'
@@ -245,14 +246,7 @@ export function buildDefaultSettings(args: {
     visibleTaskProvidersDefaultedForJira: true,
     defaultRepoSelection: null,
     defaultLinearTeamSelection: null,
-    opencodeSessionCookie: '',
-    opencodeWorkspaceId: '',
-    minimaxGroupId: '',
-    minimaxUsageModels: 'general',
-    minimaxEndpoint: 'overseas',
-    zcodePlanSite: 'zai',
-    geminiCliOAuthEnabled: false,
-    claudeOAuthUsageEnabled: true,
+    ...DEFAULT_PROVIDER_QUOTA_SETTINGS,
     agentCmdOverrides: {},
     // Arguments hold only the user's own text; the permission flag comes from the choice below.
     agentDefaultArgs: {},

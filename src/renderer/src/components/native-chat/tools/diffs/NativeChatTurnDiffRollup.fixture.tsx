@@ -154,6 +154,7 @@ export const singleFile = defineFixture({
   render: () => (
     <NativeChatTurnDiffRollup
       diff={{
+        turnKey: 'single',
         files: [greeting],
         added: greeting.added,
         removed: greeting.removed,
@@ -171,7 +172,7 @@ function mockFile(
 ): NativeChatTurnDiffFile {
   return { ...greeting, path, added, removed, deleted }
 }
-const manyFiles = [
+const manyFileEntries = [
   mockFile('mobile/src/home/more/MobileHomeMoreTabSettingsSectionHeader.tsx', 134, 0),
   mockFile('src/legacy/OldHomeTabs.tsx', 0, 58, true),
   mockFile('mobile/src/i18n/locales/en.json', 4, 0),
@@ -180,9 +181,10 @@ const manyFiles = [
   )
 ]
 const manyDiff = {
-  files: manyFiles,
-  added: manyFiles.reduce((sum, file) => sum + file.added, 0),
-  removed: manyFiles.reduce((sum, file) => sum + file.removed, 0),
+  turnKey: 'many',
+  files: manyFileEntries,
+  added: manyFileEntries.reduce((sum, file) => sum + file.added, 0),
+  removed: manyFileEntries.reduce((sum, file) => sum + file.removed, 0),
   truncated: false
 }
 export const twentyFourFiles = defineFixture({
