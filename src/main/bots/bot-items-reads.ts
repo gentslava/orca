@@ -1,3 +1,4 @@
+import { peopleScope, type BotItemListQuery } from './bot-items-list-read'
 // Item reads beyond one row: a bot's list with exact counts, links by what they point at, and the rows
 // item views need in one round trip.
 import type { BotItemActor, BotItemLinkKind, BotItemStatus } from '../../shared/bots/bot-items'
@@ -23,9 +24,7 @@ import { readNextWaitingCheckBackAt } from './bot-item-waiting-check-back-sql'
 import { readChatsHoldingItems, readOpenChatBotItems } from './bot-items-open-chat-read'
 import { readItemSlackOrigin } from './bot-item-slack-intents'
 
-import { peopleScope, type BotItemListQuery } from './bot-items-list-read'
 
-export { peopleScope, type BotItemListQuery }
 
 export type BotItemClose = { actor: BotItemActor; actsFor: readonly BotRequestAsker[] | null }
 
@@ -314,3 +313,6 @@ export class BotItemsReads extends BotItemsTables {
     }
   }
 }
+
+
+export { peopleScope, type BotItemListQuery } from './bot-items-list-read'

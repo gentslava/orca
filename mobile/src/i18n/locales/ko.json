@@ -3042,6 +3042,10 @@
       "workspaceCount_other": "워크스페이스 {{count}}개",
       "workspaceListUnavailable": "워크스페이스 목록을 사용할 수 없음"
     },
+    "tabBar": {
+      "usage": "사용량",
+      "automations": "자동화"
+    },
     "search": {
       "placeholder": "검색 또는 새로 시작",
       "start": "시작",
@@ -3286,7 +3290,6 @@
       "prMrLink": "PR/MR 링크",
       "project": "프로젝트",
       "recent": "최근",
-      "recentProjectOrderDescription": "가장 최근의 워크스페이스 활동",
       "searchProjects": "프로젝트 검색",
       "searchProjectsPlaceholder": "프로젝트 검색…",
       "selectedCount": "{{total}}개 중 {{count}}개",

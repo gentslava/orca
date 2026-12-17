@@ -30,6 +30,7 @@ export type AntigravityUsageScanState = TokenUsageScanState &
   Record<'hasAnyAntigravityData', boolean> & { coverage?: AntigravityUsageCoverage }
 export type AntigravityUsageSummary = TokenUsageSummary &
   Record<'hasAnyAntigravityData', boolean> & {
+    rangeStartDay?: string | null
     reasoningIncomplete?: boolean
   }
 export type AntigravityUsageBreakdownRow = TokenUsageBreakdownRow

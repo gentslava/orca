@@ -1,6 +1,8 @@
 // agent.launch shares desktop/mobile policy; absent --surface uses the host's Chat | CLI choice for the agent.
 
 import { randomUUID } from 'node:crypto'
+import { hasStructuredSessionMarker } from '../../shared/agent-launch/environment/structured-session-marker'
+import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type {
   AgentLaunchPrompt,
   AgentLaunchResult
@@ -10,6 +12,7 @@ import {
   type AgentLaunchSurface
 } from '../../shared/agent-launch/contracts/agent-launch-surface'
 import { checkAgentLaunchModelPreferences } from '../../shared/agent-launch/choices/agent-launch-model-preferences'
+import type { SessionOptionValue } from '../../shared/native-chat/input/native-chat-session-options'
 import {
   AGENT_LAUNCH_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_PROMPT_CARRY_RUNTIME_CAPABILITY,
@@ -24,7 +27,6 @@ import { parseAgentSessionOperationTimestamp } from '../../shared/agent-session/
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
-import type { SessionOptionValue } from '../../shared/native-chat/input/native-chat-session-options'
 import {
   getOptionalPromptFlag,
   getOptionalStringFlag,
@@ -99,6 +101,19 @@ export function readCliAgentLaunch(
     : undefined
   if (operationId !== undefined && parseAgentSessionOperationTimestamp(operationId) === null) {
     throw new RuntimeClientError('invalid_argument', 'Malformed --retry-launch operation ID')
+  }
+  if (
+    prompt !== undefined &&
+    operationId === undefined &&
+    flags.get('standalone') !== true &&
+    (readInjectedAgentSessionId() || hasStructuredSessionMarker())
+  ) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      'No agent was launched. This command opens an independent session with no automatic report. ' +
+        'For delegated work, run orca skills get orchestration and use orca orchestration worker-start. ' +
+        'Use --standalone only if the user explicitly wants an independent chat or a one-way handoff.'
+    )
   }
   return {
     agent,

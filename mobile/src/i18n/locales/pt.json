@@ -3120,6 +3120,10 @@
       "workspaceListUnavailable": "Lista de espaços de trabalho indisponível",
       "workspaceCount_many": "{{count}} espaços de trabalho"
     },
+    "tabBar": {
+      "usage": "Uso",
+      "automations": "Autom."
+    },
     "search": {
       "placeholder": "Buscar ou começar algo novo",
       "start": "Começar",
@@ -3360,7 +3364,6 @@
       "prMrLink": "Link de PR/MR",
       "project": "Projeto",
       "recent": "Recente",
-      "recentProjectOrderDescription": "Atividade mais recente do espaço de trabalho",
       "searchProjects": "Buscar projetos",
       "searchProjectsPlaceholder": "Buscar projetos…",
       "selectedCount": "{{count}} de {{total}}",
