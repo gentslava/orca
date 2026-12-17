@@ -61,7 +61,12 @@ export class AcpStructuredPrompts {
     if (!lane || context.id === null) {
       throw new AcpRpcError(-32603, 'ACP request arrived with no session to show it')
     }
-    const translated = lane.translator.request(method, params, context.id)
+    const translated = lane.translator.request(
+      method,
+      params,
+      context.id,
+      options?.expectsAutoReview
+    )
     if (translated.settled) {
       if (this.admits()) {
         lane.apply(translated.events)
