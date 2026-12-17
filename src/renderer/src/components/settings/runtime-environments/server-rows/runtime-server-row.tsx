@@ -71,6 +71,7 @@ type RuntimeServerRowProps = {
   onDisconnect: (environment: PublicKnownRuntimeEnvironment) => void
   onConnect: (environment: PublicKnownRuntimeEnvironment) => void
   onRemove: (environment: PublicKnownRuntimeEnvironment) => void
+  onRename: (environment: PublicKnownRuntimeEnvironment) => void
   onMakeDefault?: (
     environment: PublicKnownRuntimeEnvironment,
     trigger: HTMLButtonElement | null
@@ -104,6 +105,7 @@ export function RuntimeServerRow({
   onDisconnect,
   onConnect,
   onRemove,
+  onRename,
   onMakeDefault,
   onMakeLocalDefault,
   onCheckForUpdates,
@@ -336,6 +338,7 @@ export function RuntimeServerRow({
             showDisconnect={row.isReachable}
             showMakeDefault={Boolean(onMakeDefault) && !isActive}
             showMakeLocalDefault={Boolean(onMakeLocalDefault) && isActive}
+            showRename={!deployment}
             sshAccessLinked={showSshAccess ? Boolean(sshAccess) : null}
             detailsExpanded={expanded}
             actionBusy={actionBusy}
@@ -361,6 +364,7 @@ export function RuntimeServerRow({
               setSshDialogOpen(true)
             }}
             onToggleDetails={() => setExpanded((v) => !v)}
+            onRename={() => onRename(environment)}
             onRemove={() => onRemove(environment)}
           />
         }
