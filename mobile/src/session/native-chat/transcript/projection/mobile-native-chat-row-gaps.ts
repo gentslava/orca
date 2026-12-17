@@ -73,18 +73,20 @@ export function mobileNativeChatRowParts(
   const backgroundTasks = isReasoning
     ? []
     : deriveNativeChatRowContent(message.blocks).backgroundTasks
-  const lines = backgroundTasks.length > 0 || asks.length > 0 || tools.length > 0
+  const lines =
+    backgroundTasks.length > 0 || asks.length > 0 || tools.length > 0 || workRun !== undefined
   if (agentFrom || nativeChatMessageDrawsOneLineRow(message)) {
     return { lead: 'line', lines }
   }
   if (message.role === 'user') {
     return { lead: 'you', lines }
   }
-  const drawnProse = isReasoning
-    ? []
-    : withoutSubagentGroupTwins(
-        backgroundTasks.length > 0 ? withoutBackgroundTaskRows(prose) : prose
-      )
+  const drawnProse =
+    isReasoning || (message.role === 'system' && workRun)
+      ? []
+      : withoutSubagentGroupTwins(
+          backgroundTasks.length > 0 ? withoutBackgroundTaskRows(prose) : prose
+        )
   // A row whose only words were a task's plain-text twin leads with nothing.
   if (drawnProse.length === 0) {
     return { lead: null, lines }

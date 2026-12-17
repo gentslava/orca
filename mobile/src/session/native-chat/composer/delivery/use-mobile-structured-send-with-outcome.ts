@@ -10,7 +10,6 @@ import type {
   StructuredAgentSessionTargetSelection
 } from '../../../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { AgentJournalSkillRef } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-types'
-import { MAX_SKILL_REFS } from '../../../../../../src/shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
 import type { StructuredAgentSessionComposerOptions } from '../../../../../../src/shared/agent-session/view/structured-agent-session-composer'
 import { structuredAgentSessionGoalObjective } from '../../../../../../src/shared/agent-session/view/structured-agent-session-goal-mode'
 import { translate } from '../../../../i18n/mobile-i18n'
@@ -38,6 +37,7 @@ import * as sendCopy from './use-mobile-native-chat-unconfirmed-sends'
 import { timeoutForDeadline } from '../../agent-session/mobile-structured-agent-session-rpc'
 import {
   prepareMobileStructuredSendBody,
+  reportMobileStructuredBodyFailure,
   type StructuredMobileSendAttachment
 } from './mobile-structured-send-body'
 
@@ -152,11 +152,11 @@ export function useMobileStructuredSendWithOutcome(args: {
         return 'rejected'
       }
       const immediate = intent?.delivery === 'immediate'
-      if (immediate && queueCapable && !steerCapable) {
+      if (immediate && a.queueCapable && !a.steerCapable) {
         onSendError('Update Orca on this host to answer while the agent works.')
         return 'rejected'
       }
-      const captured = sendSelection?.() ?? { options: sendOptions?.() }
+      const captured = a.sendSelection?.() ?? { options: a.sendOptions?.() }
       const sendAttachments = attachments ?? []
       const hasAttachments = Boolean(sendAttachments.length || images?.length)
       // Goal mode: the host sets the objective, or an agent-owned goal takes it as its own /goal.
@@ -241,17 +241,7 @@ export function useMobileStructuredSendWithOutcome(args: {
         skills
       )
       if (!prepared.ok) {
-        if (prepared.reason === 'skill-limit') {
-          onSendError(
-            translate(
-              'chat.sendError.skillFileLimit',
-              'Message not sent. Keep at most {{max}} selected skill files and try again.',
-              { max: MAX_SKILL_REFS }
-            )
-          )
-        } else if (prepared.reason === 'too-large') {
-          onSendError(prepared.error)
-        }
+        reportMobileStructuredBodyFailure(prepared, onSendError)
         return 'rejected'
       }
       const { wireText, imageAttachments, body } = prepared
@@ -273,7 +263,7 @@ export function useMobileStructuredSendWithOutcome(args: {
         pinActiveAgent: Boolean(intent?.message),
         explicitTarget,
         stagedTarget: a.targetSelection,
-        captureSelection: () => a.sendSelection?.() ?? { options: a.sendOptions?.() }
+        captureSelection: () => captured
       })
       const send = {
         clientMessageId: intent?.clientMessageId ?? structuredSessionOperationId(),
@@ -292,7 +282,7 @@ export function useMobileStructuredSendWithOutcome(args: {
         expectedRuntimeFence: fenceless ? null : currentFence,
         text: wireText,
         attachments: imageAttachments,
-        ...(immediate && steerCapable ? { steer: true as const } : {}),
+        ...(immediate && a.steerCapable ? { steer: true as const } : {}),
         skills,
         ...sendControl,
         ...(intent?.usageLimitContinuationOfTurnItemId

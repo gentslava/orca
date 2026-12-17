@@ -5,10 +5,14 @@ import {
   structuredAgentSessionSendBody,
   type StructuredAgentSessionAttachment
 } from '../../../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
-import { structuredAgentSessionBlocksTooLarge } from '../../../../../../src/shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
+import {
+  MAX_SKILL_REFS,
+  structuredAgentSessionBlocksTooLarge
+} from '../../../../../../src/shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
 import { translate } from '../../../../i18n/mobile-i18n'
 import { mobileAgentSessionWriteNoticeText } from '../../agent-session/agent-session-write-notice-copy'
 import { nativeChatTextWithFileReferences } from '../attachments/mobile-native-chat-file-attachment'
+import type { MobileNativeChatSendErrorReporter } from './use-mobile-native-chat-send-error'
 
 export type StructuredMobileSendAttachment =
   | (StructuredAgentSessionAttachment & { kind?: 'image'; id?: string })
@@ -30,6 +34,23 @@ export type PreparedMobileStructuredSendBody =
       reason: 'too-large'
       error: string
     }
+
+export function reportMobileStructuredBodyFailure(
+  prepared: Extract<PreparedMobileStructuredSendBody, { ok: false }>,
+  onSendError: MobileNativeChatSendErrorReporter
+): void {
+  if (prepared.reason === 'skill-limit') {
+    onSendError(
+      translate(
+        'chat.sendError.skillFileLimit',
+        'Message not sent. Keep at most {{max}} selected skill files and try again.',
+        { max: MAX_SKILL_REFS }
+      )
+    )
+  } else if (prepared.reason === 'too-large') {
+    onSendError(prepared.error)
+  }
+}
 
 export function prepareMobileStructuredSendBody(
   text: string,
