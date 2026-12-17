@@ -44,13 +44,19 @@ import {
 import { createHostWorkspaceStatusActions } from './ui-slice-host-workspace-statuses'
 import { createUiBotPreferenceActions } from './ui-slice-bot-preference-actions'
 import { createGroupPreferenceActions } from './collapsed-group-toggle'
+import { DEFAULT_SIDEBAR_VIEW } from '../../../../../shared/ui-chrome/sidebar-body'
 
 /** Builds preference defaults and setters for the UI slice, leaving durable writes to the persistence layer. */
 export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
     gitGraphFiltersByWorktree: {},
-    sidebarBody: 'workspaces',
+    sidebarBody: DEFAULT_SIDEBAR_VIEW,
     setSidebarBody: (body) => set({ sidebarBody: body }),
+    sidebarView: DEFAULT_SIDEBAR_VIEW,
+    chooseSidebarView: (view) => {
+      set({ sidebarView: view, sidebarBody: view })
+      window.api.ui.set({ sidebarView: view }).catch(console.error)
+    },
 
     ...createGroupPreferenceActions(set, get),
 

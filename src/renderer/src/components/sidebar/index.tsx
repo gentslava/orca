@@ -32,7 +32,7 @@ import { useWorkspaceBoardPanel } from './workspace-board/surface/useWorkspaceBo
 import { useWorkspaceRevealBodyRedirect } from './worktree-list/navigation/use-workspace-reveal-body-redirect'
 import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
+import { AgentDashboardSidebarHost, MainSidebarBotsSection, SidebarBotsSection } from './sidebar-lazy-sections'
 import { LoadingMarker, SidebarLoadingBoundary, SidebarLoadingStatus } from './SidebarLoadingStatus'
 import { SidebarActivityBody } from './sidebar-activity-body'
 import { LocalGitToolchainScanBanner } from '../repo/toolchain/LocalGitToolchainScanBanner'
@@ -41,6 +41,7 @@ import { StalledTerminalDaemonBanner } from '../maintenance/terminal-daemon/Stal
 import { WslSidebarAskSlot } from '../wsl-move/WslSidebarAskSlot'
 import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
 import { SidebarContentViewport } from './SidebarContentViewport'
+import { SidebarConversationsList } from './SidebarConversationsList'
 import {
   SidebarSectionDragOverlay,
   sidebarSectionDragModifiers,
@@ -60,22 +61,6 @@ import { setWorkspaceListRegionPresent } from '@/components/app-rail/workspace-l
 import { SidebarModalHost } from './SidebarModalHost'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import { appStoreActions } from '@/store/actions'
-
-const MainSidebarBotsSection = lazyWithPreload(() =>
-  import('@/components/bots/SidebarBotsSectionGate').then((module) => ({
-    default: module.SidebarBotsSectionGate
-  }))
-)
-
-const SidebarBotsSection = lazyWithPreload(() =>
-  import('@/components/bots/SidebarBotsSection').then((module) => ({
-    default: module.SidebarBotsSection
-  }))
-)
-
-const AgentDashboardSidebarHost = lazyWithPreload(
-  () => import('../dashboard/sidebar/AgentDashboardSidebarHost')
-)
 
 const MIN_WIDTH = 220
 const MAX_WIDTH = 500
@@ -198,7 +183,7 @@ function Sidebar({
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
 
-  useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody === 'agents')
+  useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody !== 'workspaces')
   const projectsFirst = useAppStoreKey('sidebarProjectsFirst')
   const sidebarSectionDragSensors = useSidebarSectionDragSensors()
   // One reading with the workspace shortcut, which must know a Projects fold applies before Bots mounts.
@@ -273,7 +258,14 @@ function Sidebar({
           />
         </ActivityThreadCollapseContext.Provider>
       )}
-      {sidebarBody !== 'agents' && (
+      {sidebarBody === 'conversations' && (
+        <SidebarConversationsList
+          botsShown={botsShown}
+          collapsed={projectsCollapsed}
+          onOpen={closeWorkspaceBoard}
+        />
+      )}
+      {sidebarBody === 'workspaces' && (
         <>
           {projectsCollapsed ? null : (
             <>
