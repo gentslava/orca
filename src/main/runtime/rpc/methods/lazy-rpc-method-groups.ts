@@ -13,6 +13,10 @@ import { LAZY_INTEGRATION_RPC_METHOD_GROUPS } from './lazy-integration-rpc-metho
 export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ...LAZY_INTEGRATION_RPC_METHOD_GROUPS,
   ...LAZY_HOST_RPC_METHOD_GROUPS,
+  group(
+    ['heavyCommands.'],
+    async () => (await import('./host-management/heavy-commands')).HEAVY_COMMAND_METHODS
+  ),
   group(['ssh.'], async () => (await import('./ssh/ssh')).SSH_METHODS),
   group([], async () => (await import('./plugins/plugin-list-rpc')).PLUGIN_LIST_METHODS, {
     exactNames: ['plugins.list']
