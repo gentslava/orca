@@ -41,6 +41,7 @@ import type { MobileNativeChatHostOutage } from './status/mobile-native-chat-hos
 import { MobileMarkdownLinksContext } from '../../components/markdown/links/mobile-markdown-links-context'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+import { useMobileNativeChatSubagents } from './subagents/use-mobile-native-chat-subagents'
 
 export type MobileNativeChatOverlayProps = {
   controller: MobileNativeChatController
@@ -224,6 +225,13 @@ export function MobileNativeChatOverlayContent({
     ]
   )
   const continueFailed = sendErrorMessage === null && continuation?.failed === true
+  const subagents = useMobileNativeChatSubagents({
+    scopeKey: `${sendSurfaceId}\0${sessionId}`,
+    messages: fullContent.messages,
+    folded,
+    agent,
+    source: controller.nativeChatSubagents
+  })
   const chat = (
     <MobileNativeChatRowOverlaysHost
       conversation={{ surfaceId: sendSurfaceId, sessionId }}
@@ -232,6 +240,7 @@ export function MobileNativeChatOverlayContent({
       linkOpenMode={linkOpenMode}
       rewind={controller.nativeChatRewind}
       rewindUnavailable={controller.nativeChatRewindUnavailable}
+      openSubagent={subagents.open}
     >
       <MobileMarkdownLinksContext.Provider value={markdownLinks}>
         <MobileQueuedMessageComposerContext.Provider value={queuedComposerContext}>
@@ -348,8 +357,10 @@ export function MobileNativeChatOverlayContent({
                       promptSuggestion={controller.nativeChatPromptSuggestion}
                       structuredComposer={structuredComposer}
                       keyboardInset={keyboardInset}
+                      covered={subagents.screen !== null}
                     />
                     </MobileNativeChatForegroundTasksProvider>
+                    {subagents.screen}
                   </MobileNativeChatNoticeContext.Provider>
                 </MobileNativeChatReplyRevealsContext.Provider>
               </MobileNativeChatRootItemSourceContext.Provider>
