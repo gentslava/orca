@@ -54,6 +54,7 @@ export type StructuredClaudeRuntimeAdapterDeps = {
   onUserRenamed?: ClaudeStructuredSessionAdapterDeps['onUserRenamed']
   onChildWorkEvidence?: ClaudeStructuredSessionAdapterDeps['onChildWorkEvidence']
   backgroundCompaction?: ClaudeStructuredSessionAdapterDeps['backgroundCompaction']
+  onForegroundTasksChanged?: ClaudeStructuredSessionAdapterDeps['onForegroundTasksChanged']
   logger?: ClaudeStructuredSessionAdapterDeps['logger']
 }
 
@@ -172,6 +173,9 @@ export function createStructuredClaudeRuntimeAdapter(
     ...(deps.onUserRenamed ? { onUserRenamed: deps.onUserRenamed } : {}),
     ...(deps.onChildWorkEvidence ? { onChildWorkEvidence: deps.onChildWorkEvidence } : {}),
     ...(deps.backgroundCompaction ? { backgroundCompaction: deps.backgroundCompaction } : {}),
+    ...(deps.onForegroundTasksChanged
+      ? { onForegroundTasksChanged: deps.onForegroundTasksChanged }
+      : {}),
     ...(deps.logger ? { logger: deps.logger } : {}),
     ...openClaudeConnectionOf(deps),
     ...(deps.readProcessStartTime ? { readProcessStartTime: deps.readProcessStartTime } : {})

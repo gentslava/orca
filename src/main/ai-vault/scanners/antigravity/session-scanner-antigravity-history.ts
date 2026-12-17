@@ -1,3 +1,4 @@
+import { isDeterministicMetadataReadMiss } from './antigravity-metadata-read-miss'
 import {
   ANTIGRAVITY_INDEX_MAX_BYTES,
   antigravityCachePath,
@@ -11,11 +12,7 @@ import {
   openTranscriptReadStream,
   wslGatedStat
 } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
-import {
-  NodeFileNotRegularError,
-  NodeFileReadTooLargeError,
-  readNodeFileWithinLimit
-} from '../../../../shared/file-content/node-bounded-file-reader'
+import { readNodeFileWithinLimit } from '../../../../shared/file-content/node-bounded-file-reader'
 import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { throwIfAiVaultScanCancelled } from '../../scan-lifecycle/ai-vault-scan-cancellation'
 import { WslTranscriptFsError } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-error'
@@ -31,16 +28,6 @@ import {
   antigravityAcpSessionMetadataPath,
   isAntigravitySessionSlotTranscriptPath
 } from './session-scanner-antigravity-paths'
-
-function isDeterministicMetadataReadMiss(error: unknown, retryDenied = false): boolean {
-  if (error instanceof NodeFileReadTooLargeError || error instanceof NodeFileNotRegularError) {
-    return true
-  }
-  const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null
-  // Permission errors persist until file mode changes (which invalidates statFingerprint).
-  const denied = code === 'EACCES' || code === 'EPERM'
-  return code === 'ENOENT' || code === 'ENOTDIR' || (!retryDenied && denied)
-}
 
 /** Propagate cancellation and WSL gate errors so scans report failures and rejected reads remain retryable. */
 export async function readLocalAntigravityHistory(

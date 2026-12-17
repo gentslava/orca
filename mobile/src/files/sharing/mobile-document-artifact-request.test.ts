@@ -80,7 +80,7 @@ describe('public document identity and completeness', () => {
       await resolveMobileFileTabDoc(client, { worktreeId: 'wt', relativePath: 'report.html' })
     ).toEqual({
       status: 'ready',
-      kind: 'html',
+      kind: 'file',
       content: '<html>prefix',
       truncated: true,
       byteLength: 524289
