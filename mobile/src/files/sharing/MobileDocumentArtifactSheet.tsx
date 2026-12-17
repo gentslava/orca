@@ -45,38 +45,45 @@ function ArtifactContent({ client, request, onClose, showToast }: Props) {
   const publishing = useRef(false)
   const errorMessage = useCallback(
     (cause: unknown) =>
-      cause instanceof MobileArtifactAccountError && cause.status === 'unconfigured'
-        ? cause.message ||
-          t(
-            'files.documentSharing.configureHost',
-            'Configure Orca Cloud on the connected computer, then try again.'
+      cause instanceof Error && cause.message.includes('artifact_publication_changed')
+        ? t(
+            'files.documentSharing.changed',
+            'The shared copy changed. Refresh its link before publishing.'
           )
-        : cause instanceof MobileArtifactAccountError
-          ? t(
-              'files.documentSharing.signIn',
-              'Sign in to Orca on the connected computer, then try again.'
+        : cause instanceof MobileArtifactAccountError && cause.status === 'unconfigured'
+          ? cause.message ||
+            t(
+              'files.documentSharing.configureHost',
+              'Configure Orca Cloud on the connected computer, then try again.'
             )
-          : cause instanceof Error &&
-              /artifact_sharing_disabled|sharing.*disabled|sharing.*turned off/i.test(cause.message)
+          : cause instanceof MobileArtifactAccountError
             ? t(
-                'files.documentSharing.enableSharing',
-                'Artifact sharing is disabled on the connected computer. Check its Artifacts settings.'
+                'files.documentSharing.signIn',
+                'Sign in to Orca on the connected computer, then try again.'
               )
-            : (cause instanceof RpcRefusedError &&
-                  isMobileMethodUnavailableError(cause.code, cause.message)) ||
-                (cause instanceof Error &&
-                  /method_not_found|unknown method|not allowed/i.test(cause.message))
-              ? t(
-                  'files.documentSharing.updateHost',
-                  'Update Orca on the connected computer to share document links.'
+            : cause instanceof Error &&
+                /artifact_sharing_disabled|sharing.*disabled|sharing.*turned off/i.test(
+                  cause.message
                 )
-              : cause instanceof Error &&
-                  /too.big|too.large|oversized|frame.*cap|exceeds.*limit/i.test(cause.message)
+              ? t(
+                  'files.documentSharing.enableSharing',
+                  'Artifact sharing is disabled on the connected computer. Check its Artifacts settings.'
+                )
+              : (cause instanceof RpcRefusedError &&
+                    isMobileMethodUnavailableError(cause.code, cause.message)) ||
+                  (cause instanceof Error &&
+                    /method_not_found|unknown method|not allowed/i.test(cause.message))
                 ? t(
-                    'files.documentSharing.tooLarge',
-                    'This document is too large to publish from the phone. Share the file instead.'
+                    'files.documentSharing.updateHost',
+                    'Update Orca on the connected computer to share document links.'
                   )
-                : t('files.documentSharing.failed', 'Could not share this artifact. Try again.'),
+                : cause instanceof Error &&
+                    /too.big|too.large|oversized|frame.*cap|exceeds.*limit/i.test(cause.message)
+                  ? t(
+                      'files.documentSharing.tooLarge',
+                      'This document is too large to publish from the phone. Share the file instead.'
+                    )
+                  : t('files.documentSharing.failed', 'Could not share this artifact. Try again.'),
     [t]
   )
   useEffect(() => {
@@ -121,7 +128,10 @@ function ArtifactContent({ client, request, onClose, showToast }: Props) {
     setBusy('publish')
     setError(null)
     try {
-      const url = await publishMobileDocumentArtifact(client, request)
+      const url = await publishMobileDocumentArtifact(client, {
+        ...request,
+        expectedShareUrl: link
+      })
       if (current.current) {
         setLink(url)
       }

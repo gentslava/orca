@@ -23,7 +23,7 @@ const lookup = bindDeferredRpcOperation(
 const publish = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'artifacts.publish',
-    method: 'artifacts.publish',
+    method: 'artifacts.publishDocument',
     acceptance: 'require-result-or-throw-message',
     barrier: 'after-caller-barrier',
     read: rpcResultVariant('published-artifact', cloudOperation(z.looseObject({ item: Link })))

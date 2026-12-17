@@ -114,8 +114,8 @@ import {
   SelectClaudeAccountParams,
   SelectCodexAccountForTargetParams,
   SelectDataAccountParams,
-  UseClaudeResetGrantParams,
-  SetCodexAutoUseExpiringResetParams
+  SetCodexAutoUseExpiringResetParams,
+  UseClaudeResetGrantParams
 } from './accounts/accounts-params'
 import { PrepareCodexForWslPaneParams } from './accounts/agent-hooks-params'
 import {
@@ -164,6 +164,7 @@ import {
 } from './ai-vault/ai-vault-params'
 import {
   ArtifactsDeleteParams,
+  DocumentWriteRequest,
   ListOptions,
   SourceRequest,
   WriteRequest
@@ -1091,7 +1092,6 @@ import {
   QueuedMessagesResumeParams,
   QueuedMessagesSendAllParams,
   RespondParams,
-  SendParams,
   SetOptionParams,
   SetTargetSelectionParams
 } from './structured-agent-session/structured-agent-session-core-params'
@@ -1103,6 +1103,7 @@ import {
   AgentSessionMcpAppReadResourceParams
 } from './structured-agent-session/structured-agent-session-mcp-app-params'
 import { AgentSessionMcpParams } from './structured-agent-session/structured-agent-session-mcp-params'
+import { SendParams } from './structured-agent-session/structured-agent-session-message-params'
 import {
   AcknowledgeAttentionParams,
   AgentsParams,
@@ -1497,6 +1498,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'artifacts.getPublishedLink': SourceRequest,
   'artifacts.list': ListOptions,
   'artifacts.publish': WriteRequest,
+  'artifacts.publishDocument': DocumentWriteRequest,
   'artifacts.share': WriteRequest,
   'artifacts.unshare': SourceRequest,
   'artifacts.update': WriteRequest,

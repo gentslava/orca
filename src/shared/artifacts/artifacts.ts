@@ -66,6 +66,7 @@ export type ArtifactListPage = {
 }
 
 export type ArtifactWriteRequest = {
+  expectedShareUrl?: string | null
   sourceKey: string
   content: string
   contentType: 'text/html' | 'text/markdown'

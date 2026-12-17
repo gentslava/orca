@@ -159,6 +159,9 @@ export function classifyMainBuildModule(
   ) {
     return TERMINAL_EMULATION_CHUNK
   }
+  if (sets.backendStaticIds.has(id)) {
+    return `${UNPACKED_CHUNK_PREFIX}backend-bootstrap`
+  }
   if (sets.daemonIds.has(id) && sets.zodIsolatedWorkerIds.has(id)) {
     return `${UNPACKED_CHUNK_PREFIX}daemon-zod-isolated`
   }
