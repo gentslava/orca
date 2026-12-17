@@ -1,3 +1,4 @@
+import { ARTIFACT_PUBLICATION_CONFLICT_CODE } from '../../shared/artifacts/artifacts'
 import { randomUUID } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
@@ -90,7 +91,10 @@ function matchesScope(record: ArtifactShareRecord, scope: ArtifactShareScope): b
   )
 }
 
-function matchesScopeIdentity(record: ArtifactShareRecord, scope: ArtifactShareScope): boolean {
+function matchesScopeIdentity(
+  record: ArtifactShareRecord,
+  scope: Pick<ArtifactShareScope, 'cloudUserId' | 'cloudProfileId' | 'apiOrigin'>
+): boolean {
   return (
     record.cloudUserId === scope.cloudUserId &&
     record.cloudProfileId === scope.cloudProfileId &&
@@ -98,17 +102,37 @@ function matchesScopeIdentity(record: ArtifactShareRecord, scope: ArtifactShareS
   )
 }
 
+function publicationConflict(): Error {
+  return new Error(
+    `${ARTIFACT_PUBLICATION_CONFLICT_CODE}: This file already has a publication under different or unverified publishing settings. Manage that copy before publishing again.`
+  )
+}
+
+function matchesExactScope(
+  record: ArtifactShareRecord,
+  scope: ArtifactShareRecord | ArtifactShareScope
+): boolean {
+  return (
+    matchesScopeIdentity(record, scope) && record.cloudOrganizationId === scope.cloudOrganizationId
+  )
+}
+
 export async function getArtifactShareRecord(
   profileId: string,
   userDataPath: string,
   sourceKey: string,
-  scope: ArtifactShareScope
+  scope: ArtifactShareScope,
+  options: { requireOwnedScope?: boolean; assertCurrent?: () => void } = {}
 ): Promise<ArtifactShareRecord | null> {
   const records = await readRecordsAsync(profileId, userDataPath)
+  options.assertCurrent?.()
   if (artifactSharesPrunedOnRead.has(records)) {
     persistPrune(profileId, userDataPath)
   }
   const record = records.shares[sourceKey]
+  if (record && options.requireOwnedScope && !matchesExactScope(record, scope)) {
+    throw publicationConflict()
+  }
   return record && matchesScope(record, scope) ? record : null
 }
 
@@ -129,6 +153,7 @@ function changeRecords(
   return serializeArtifactFileChange(path, async () => {
     assertCurrent()
     const records = await readRecordsAsync(profileId, userDataPath, options.preserveExpired)
+    assertCurrent()
     if (change(records) || artifactSharesPrunedOnRead.has(records)) {
       const contents = JSON.stringify(records, null, 2)
       await writeArtifactFileWhileCurrent(path, contents, options.durable, assertCurrent, false)
@@ -144,6 +169,10 @@ export function saveArtifactShareRecord(
   assertCurrent: () => void
 ): Promise<void> {
   return changeRecords(profileId, userDataPath, assertCurrent, { durable: true }, (records) => {
+    const current = records.shares[sourceKey]
+    if (current && !matchesExactScope(current, record)) {
+      throw publicationConflict()
+    }
     records.shares[sourceKey] = { ...record, savedAt: Date.now() }
     records.shares = pruneRecords(records.shares, Date.now()).shares
     return true

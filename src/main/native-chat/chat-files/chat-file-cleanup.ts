@@ -7,8 +7,9 @@ import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import type { StructuredAgentSessionLogger } from '../agent-session-wire/host/structured-agent-session-logger'
 import { nativeChatScratchFolderName } from '../conversation-files/native-chat-scratch-folder'
-import { sweepChatTemporaryFolders, type ChatTemporarySweepDeps } from '../conversation-files/native-chat-temporary-sweep'
+import * as temporaryFiles from '../conversation-files/native-chat-temporary-sweep'
 import type { ChatTemporaryBudgetCursor } from '../conversation-files/native-chat-temporary-budget'
+import { scheduleChatFileCleanupSweep } from './chat-file-cleanup-schedule'
 import { createOrcaDataChatFileEntries } from './chat-file-cleanup-entries'
 
 export type ChatFileCleanupRecord = Pick<AgentSessionRecord, 'sessionId' | 'provider' | 'lease'> &
@@ -31,7 +32,7 @@ export type ChatFileCleanupEntry = {
 
 export type ChatFileCleanupDeps = {
   stateDirectory: string
-  temporaryStorage?: Pick<ChatTemporarySweepDeps, 'temporaryDependencyRoots' | 'protectedTemporaryPaths' | 'canRemoveSession' | 'temporaryGitExpiry'> & { canRemoveTemporarySession?: ChatTemporarySweepDeps['canRemoveSession'] }
+  temporaryStorage?: temporaryFiles.ChatTemporarySweepHooks
   /** Include unreadable chats; null means the roster cannot be trusted. */
   listHeldSessionIds: () => readonly string[] | null
   /** Null when the store is read-only or unavailable. */
@@ -78,9 +79,6 @@ export async function forgetHostChatFiles(
 const MAX_OPERATIONS_PER_RUN = 200
 const MAX_FAILURES_PER_ENTRY = 32
 const YIELD_EVERY = 32
-// Delay the first sweep to avoid competing with session restore.
-const FIRST_SWEEP_DELAY_MS = 2 * 60_000
-const SWEEP_INTERVAL_MS = 6 * 60 * 60_000
 
 const defaultRemove = (path: string): Promise<void> =>
   rm(path, { recursive: true, force: true, maxRetries: 3 })
@@ -195,13 +193,19 @@ export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanu
       return result
     }
     if (deps.temporaryStorage && !isStopped()) {
-      const temporary = await sweepChatTemporaryFolders({
-        ...deps.temporaryStorage,
-        stateDirectory: deps.stateDirectory,
-        listHeldSessionIds: deps.listHeldSessionIds,
-        canRemoveSession: deps.temporaryStorage.canRemoveTemporarySession,
-        logger: deps.logger
-      }, recentUntil, isStopped, budgetCursor, signal)
+      const temporary = await temporaryFiles.sweepChatTemporaryFolders(
+        {
+          ...deps.temporaryStorage,
+          stateDirectory: deps.stateDirectory,
+          listHeldSessionIds: deps.listHeldSessionIds,
+          canRemoveSession: deps.temporaryStorage.canRemoveTemporarySession,
+          logger: deps.logger
+        },
+        recentUntil,
+        isStopped,
+        budgetCursor,
+        signal
+      )
       result.removed += temporary.removed
       result.failed += temporary.failed
     }
@@ -318,33 +322,8 @@ export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanu
     return result
   }
 
-  const start = (): (() => void) => {
-    let stopped = false
-    const controller = new AbortController()
-    let timer: ReturnType<typeof setTimeout> | null = null
-    const run = async (): Promise<void> => {
-      try {
-        await sweep(() => stopped, controller.signal)
-      } catch (error) {
-        deps.logger.warn('chat file sweep failed', { scope: 'chatFiles.sweep', error })
-      }
-      arm(deps.temporaryStorage ? 30 * 60_000 : SWEEP_INTERVAL_MS)
-    }
-    const arm = (delayMs: number): void => {
-      if (!stopped) {
-        timer = setTimeout(() => void run(), delayMs)
-        timer.unref?.()
-      }
-    }
-    arm(FIRST_SWEEP_DELAY_MS)
-    return () => {
-      stopped = true
-      controller.abort(new Error('Chat storage cleanup stopped'))
-      if (timer) {
-        clearTimeout(timer)
-      }
-    }
-  }
+  const start = () =>
+    scheduleChatFileCleanupSweep(sweep, deps.logger, Boolean(deps.temporaryStorage))
 
   return { chatAgentEnded, chatForgotten, sweep, start }
 }

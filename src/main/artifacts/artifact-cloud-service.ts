@@ -1,3 +1,4 @@
+import { artifactPublicationScopeKey } from './artifact-publication-expectation'
 import { randomUUID } from 'node:crypto'
 import type {
   ArtifactCloudOperation,
@@ -6,6 +7,7 @@ import type {
   ArtifactListPage,
   ArtifactListItem,
   ArtifactPublishedLink,
+  ArtifactDocumentPublicationState,
   ArtifactPublishResult,
   ArtifactWriteRequest
 } from '../../shared/artifacts/artifacts'
@@ -31,6 +33,7 @@ import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cl
 
 import {
   type ArtifactAuthContext,
+  artifactWriteAuthContext,
   createArtifactRateLimitAllowance,
   explicitTokenAuthContext,
   storedSessionAuthContext
@@ -80,19 +83,35 @@ export class ArtifactCloudService {
     })
   }
 
-  getPublishedLink(
+  async getPublishedLink(
     request: ArtifactCloudOptions & { sourceKey: string }
   ): Promise<ArtifactCloudOperation<ArtifactPublishedLink | null>> {
+    const result = await this.getPublicationState(request)
+    return result.status === 'ok'
+      ? { status: 'ok', value: result.value.shareUrl ? { shareUrl: result.value.shareUrl } : null }
+      : result
+  }
+
+  getPublishedDocumentState(request: {
+    sourceKey: string
+  }): Promise<ArtifactCloudOperation<ArtifactDocumentPublicationState>> {
+    return this.getPublicationState(request, true)
+  }
+
+  private getPublicationState(
+    request: ArtifactCloudOptions & { sourceKey: string },
+    requireOwnedScope = false
+  ): Promise<ArtifactCloudOperation<ArtifactDocumentPublicationState>> {
     return this.withAuth(request, async (_token, _apiUrl, auth) => {
       const record = await getArtifactShareRecord(
         auth.profileId,
         this.userDataPath,
         request.sourceKey,
-        auth.scope
+        auth.scope,
+        { requireOwnedScope, assertCurrent: auth.assertCurrent }
       )
-      // The read waited on the disk; a sign-out meanwhile must not hand back its link.
       auth.assertCurrent()
-      return record ? { shareUrl: record.shareUrl } : null
+      return { shareUrl: record?.shareUrl ?? null, scopeKey: artifactPublicationScopeKey(auth) }
     })
   }
 
@@ -213,7 +232,7 @@ export class ArtifactCloudService {
     assertAllowed()
     return this.withAuth(options, (token, apiUrl, auth) => {
       assertAllowed()
-      return operation(token, apiUrl, auth)
+      return operation(token, apiUrl, artifactWriteAuthContext(auth, assertAllowed))
     })
   }
 

@@ -109,6 +109,7 @@ export function SidebarHeaderActions({
   onWorkspaceBoardMenuOpenChange,
   agentsViewActive = false,
   inboxShowing = false,
+  conversationNavigation = false,
   activityOptionsTarget,
   projectScoped = false,
   windowScoped = false,
@@ -118,6 +119,7 @@ export function SidebarHeaderActions({
   agentsViewActive?: boolean
   /** Rail on with Activity open: the header is Activity's alone, so the project controls leave. */
   inboxShowing?: boolean
+  conversationNavigation?: boolean
   activityOptionsTarget?: React.Ref<HTMLDivElement>
   projectScoped?: boolean
   windowScoped?: boolean
@@ -156,22 +158,24 @@ export function SidebarHeaderActions({
       data-sidebar-header-actions=""
       data-sidebar-actions-open={actionsPinned || undefined}
     >
-      <div
-        ref={activityOptionsTarget}
-        // The inbox adds Mark all read beside its options, so its slot grows with them.
-        className={
-          inboxShowing
-            ? 'flex h-6 shrink-0 items-center gap-1'
-            : cn('flex size-6 shrink-0 items-center', reveal)
-        }
-      >
-        {agentsViewActive ? null : (
-          <SidebarWorkspaceOptionsMenu
-            preserveWorkspaceBoardOpen
-            onMenuOpenChange={(open) => updateMenuOpen('options', open)}
-          />
-        )}
-      </div>
+      {conversationNavigation ? null : (
+        <div
+          ref={activityOptionsTarget}
+          // The inbox adds Mark all read beside its options, so its slot grows with them.
+          className={
+            inboxShowing
+              ? 'flex h-6 shrink-0 items-center gap-1'
+              : cn('flex size-6 shrink-0 items-center', reveal)
+          }
+        >
+          {agentsViewActive ? null : (
+            <SidebarWorkspaceOptionsMenu
+              preserveWorkspaceBoardOpen
+              onMenuOpenChange={(open) => updateMenuOpen('options', open)}
+            />
+          )}
+        </div>
+      )}
       {inboxShowing ? null : (
         <>
           {/* The activity view lists agents, not projects. */}
@@ -185,11 +189,13 @@ export function SidebarHeaderActions({
           )}
           <div className="relative -mr-2 flex shrink-0 items-center gap-0.5 bg-worktree-sidebar pr-2">
             {activityBell}
-            <NewWorkspaceButton
-              preserveWorkspaceBoardOpen
-              projectScoped={projectScoped}
-              windowScoped={windowScoped}
-            />
+            {conversationNavigation ? null : (
+              <NewWorkspaceButton
+                preserveWorkspaceBoardOpen
+                projectScoped={projectScoped}
+                windowScoped={windowScoped}
+              />
+            )}
           </div>
         </>
       )}

@@ -1,11 +1,12 @@
 ---
 name: orca-cli
 description: >-
-  For pairing with another agent or delegating for a result, use orchestration.
+  Use orchestration for tasks assigned to a named agent, including audits,
+  investigations and reviews. A separate chat requires an explicit request.
   Operate Orca-managed worktrees, folder contexts, terminals, repos, automations, worktree
   comments, and Orca's embedded browser through the `orca` CLI. Use when the user says
   "$orca-cli", "Orca worktree", "child worktree", "start a standalone chat",
-  "read/wait/send Orca terminal", "handoff" / "handover" / "give this to another agent",
+  "read/wait/send Orca terminal", "one-way handoff",
   "ask/tell/message an existing agent" (including an agent on a paired Orca server), or
   "Orca browser". Also use for opening, testing, screenshotting, or checking how a local or
   external web page renders while working in Orca, unless the user or project names another
@@ -26,7 +27,23 @@ Use `orca` when Orca's running editor/runtime is the source of truth. Use plain 
 
 Prefer `--json` for agent-driven calls, but run `skills get` without it so the guide stays Markdown. If the CLI is missing, say so explicitly instead of inspecting source files first.
 
+## Choose who owns the result
+
+“Send this to Neon for an audit” means the audit comes back here. A name
+can identify a model. It does not select an existing chat or transfer
+ownership. Load `ORCA skills get orchestration` and use `worker-start`.
+Keep the Dispatch and relay the findings to the user when the report arrives.
+Use direct mail for a message to a specific existing conversation. If the
+user wants a reply from that conversation, use the request/reply flow and
+keep the message ID. A delivery receipt only confirms delivery.
+
 ## Full Handoffs
+
+If a chat launch is refused because the result would have no return path,
+load `ORCA skills get orchestration` and use `worker-start`. Use `--standalone`
+only for an explicit independent session or transfer of ownership. An audit,
+review or implementation assigned to a named agent normally needs a result
+back, even when the user does not mention a report.
 
 A full handoff transfers ownership and the sender stops. Use it for “hand this off and move on”. If you own the result (“pair with Gemini”, “start a subagent and report back”), load the `orchestration` skill and use `worker-start`. “Another agent” or “another worktree” alone does not imply a transfer. Clarify unclear ownership before launching.
 
@@ -39,7 +56,7 @@ For local work in the caller’s project, omit `--repo` and `--project`. Pass on
 Independent new-worktree handoff:
 
 ```text
-ORCA worktree create --name <task-name> --no-parent --agent codex --prompt "<task brief>" --json
+ORCA worktree create --name <task-name> --no-parent --agent codex --standalone --prompt "<task brief>" --json
 ```
 
 Use `--no-parent` and omit `--base-branch` for independent top-level handoffs unless the user explicitly asks for stacked work, "branch from current", or a specific base. Put any current-branch context in the prompt.
@@ -47,7 +64,7 @@ Use `--no-parent` and omit `--base-branch` for independent top-level handoffs un
 For a requested model or effort, such as `gpt-6-astra high`, add `--model` and `--effort` to the same command:
 
 ```text
-ORCA worktree create --name <task-name> --no-parent --agent codex --model gpt-6-astra --effort high --prompt "<task brief>" --json
+ORCA worktree create --name <task-name> --no-parent --agent codex --model gpt-6-astra --effort high --standalone --prompt "<task brief>" --json
 ```
 
 Read what started from `result.launch`: `outcome.kind` is `structured` (a chat) or `terminal`, `outcome.handle` is the agent handle, `receipt.detail` says why, and `prompt.outcome` says whether the brief arrived. An Orca host older than this returns the terminal handle in `result.agentTerminalHandle` and refuses `--model`/`--effort`.
@@ -55,7 +72,7 @@ Read what started from `result.launch`: `outcome.kind` is `structured` (a chat) 
 For a fresh agent in a worktree that already exists, use `agent launch`, which takes the same `--prompt`, `--model` and `--effort`:
 
 ```text
-ORCA agent launch --agent codex --worktree id:<repoId>::<worktreePath> --prompt "<task brief>" --json
+ORCA agent launch --agent codex --worktree id:<repoId>::<worktreePath> --standalone --prompt "<task brief>" --json
 ```
 
 Handoff to an agent that is already running:
@@ -68,7 +85,7 @@ ORCA orchestration send --to <terminal handle or orca_session_id:<chat id>> --su
 
 `agent launch` and `worktree create --agent` start independent sessions. Their completion does not automatically report back to the caller. If you expect a result back, run `ORCA skills get orchestration` and use `ORCA orchestration worker-start` before launching work. An independent launch receipt with `prompt.outcome: journaled` proves prompt delivery, not a return channel.
 
-`worktree create --agent` (new checkout) and `agent launch` (existing worktree) are how to start an agent. They go through Orca's agent launch, the same one the app's new-agent tab uses: the user's Chat | CLI choice for that agent decides whether it opens as a chat or a terminal, and the result reports which (`outcome.kind`) and why (`receipt.detail`). When a chat is not possible, such as for an agent without chat support, the launch starts a terminal and the receipt says so. `--surface chat|terminal` picks one for that launch instead of the setting; pass it only when the user asked for a chat or a terminal. `--surface chat` is refused when Orca can establish before starting anything that the agent cannot open as a chat. If support cannot be checked, the launch can fall back to a terminal. If chat becomes unavailable only after a new workspace is created, Orca keeps that workspace, its setup and default tabs, then opens a terminal; the receipt explains the fallback. `terminal create` makes a terminal for shells and commands.
+`worktree create --agent` (new checkout) and `agent launch` (existing worktree) start independent agents. For a managed teammate use the `orchestration` skill instead. They go through Orca's agent launch, the same one the app's new-agent tab uses: the user's Chat | CLI choice for that agent decides whether it opens as a chat or a terminal, and the result reports which (`outcome.kind`) and why (`receipt.detail`). When a chat is not possible, such as for an agent without chat support, the launch starts a terminal and the receipt says so. `--surface chat|terminal` picks one for that launch instead of the setting; pass it only when the user asked for a chat or a terminal. `--surface chat` is refused when Orca can establish before starting anything that the agent cannot open as a chat. If support cannot be checked, the launch can fall back to a terminal. If chat becomes unavailable only after a new workspace is created, Orca keeps that workspace, its setup and default tabs, then opens a terminal; the receipt explains the fallback. `terminal create` makes a terminal for shells and commands.
 
 To see which agents can start here, run `ORCA agent installed --json`: each `agents[].id` is a valid `--agent` value, and `default: true` marks the user's default agent. When the user names no agent, use the default. Pass `--worktree <selector>` to check where that workspace runs agents, such as its SSH host or WSL distro. It lists installed agent CLIs, not running agents; for those, use `agent list` below.
 
@@ -126,7 +143,7 @@ Same-project creation:
 
 ```text
 ORCA worktree create --name related-task --parent-worktree active --json
-ORCA worktree create --name child-task --parent-worktree active --agent codex --prompt "hi" --json
+ORCA worktree create --name child-task --parent-worktree active --agent codex --standalone --prompt "hi" --json
 ORCA worktree create --name independent-task --no-parent --json
 ORCA worktree create --name review-task --parent-worktree active --pr 123 --json
 ```
@@ -207,7 +224,7 @@ Lineage rules:
 Agent/setup flags:
 
 ```text
-ORCA worktree create --name task --parent-worktree active --agent codex --prompt "hi" --json
+ORCA worktree create --name task --parent-worktree active --agent codex --standalone --prompt "hi" --json
 ORCA worktree create --name task --parent-worktree active --agent claude --setup run --json
 ORCA worktree create --name task --parent-worktree active --setup skip --json
 ```
@@ -301,7 +318,6 @@ Terminal rules:
 - Use workspace Sleep, not close, when the terminals and agent sessions should resume later. `terminal stop` is legacy compatibility plumbing and should not be used in new agent workflows.
 - `terminal list --json` omits `visualLayouts` to keep the common agent payload bounded. Add `--include-visual-layouts` only when tab and pane topology is required.
 - A chat tab has no terminal handle, so `terminal rename` cannot rename it. Use `ORCA chat rename --session <sessionId> --name "New Name" --json` with the `sessionId` `agent launch` printed; inside a chat, omit `--session` to rename that chat.
-- `terminal close` cannot close a chat either. Use `ORCA chat close --session <sessionId> --json`; it stops the chat's agent and removes its tab, and the conversation stays in Session History. `--session` is always required.
 - `terminal create --title` and `terminal rename` set the tab title, which `terminal list` reports under `visualLayouts`. `terminal set-pane-title` sets one pane's title, reported as `terminals[].paneTitle`. `terminals[].title` may be the tab title or the running program's own title, which agents repaint constantly, so never match on it to re-find a terminal.
 - `terminals[].agentIdentity`, when present, is only the agent type (e.g. `codex`), not a session identity, so two Codex panes share it. To find a specific agent's terminal, join `worktree ps --json` `agents[].paneKey` (`<tabId>:<leafId>`) to the `tabId` and `leafId` of a `terminal list` row to get its handle.
 - `terminal switch` asks an Orca window to show a terminal, so run it only when the user asked to switch. Commands that act on one terminal take `--terminal <handle>`, so they never need a switch.

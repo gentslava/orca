@@ -13,6 +13,8 @@ import { reconcileAgentChoiceArgs } from '../../../../../shared/agent-launch/cho
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { useTranslate } from '@/i18n/use-translate'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { AgentChoiceMenu } from './AgentChoiceMenu'
+import { Button } from '../../ui/button'
 import { AgentChoiceFields } from './AgentChoiceControls'
 import { useAgentSettingsModelCatalog } from './use-agent-settings-model-catalog'
 
@@ -39,11 +41,17 @@ export function AgentLaunchChoiceEditor({
   save: (patch: AgentChoicePatch | undefined, userArgs: string) => Promise<void>
 }): React.JSX.Element {
   const t = useTranslate()
-  const { catalog: liveCatalog, usesSeedModels } = useAgentSettingsModelCatalog(
-    agent,
-    catalogTarget,
-    choices?.model
-  )
+  const {
+    catalog: liveCatalog,
+    usesSeedModels,
+    loading,
+    refresh
+  } = useAgentSettingsModelCatalog(agent, catalogTarget, choices?.model)
+  const tiers =
+    liveCatalog?.origin === 'unknown'
+      ? undefined
+      : liveCatalog?.models.find((row) => row.id === choices?.model)?.serviceTiers
+  const tier = choices?.options?.serviceTier
   const menu = useRef({ open: false, committed: false })
   const editorRef = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState<string | null>(null)
@@ -106,6 +114,14 @@ export function AgentLaunchChoiceEditor({
       }}
     >
       <div className="space-y-2">
+        {agent === 'codex' ? (
+          <p className="text-xs text-muted-foreground">
+            {t(
+              'settings.agentDefaults.newChats',
+              'Defaults for new chats on this host. Changes in a chat apply only to that chat.'
+            )}
+          </p>
+        ) : null}
         <AgentChoiceFields
           agent={agent}
           value={choices}
@@ -115,8 +131,56 @@ export function AgentLaunchChoiceEditor({
           usesSeedModels={usesSeedModels}
           onOpenChange={onOpenChange}
           optionIds={['effort']}
-          onSelect={(patch) => commit(patch)}
+          onSelect={(patch) =>
+            commit(
+              agent === 'codex' && patch.model !== undefined && patch.model !== choices?.model
+                ? { ...patch, options: { effort: null, serviceTier: null, fastMode: null } }
+                : patch
+            )
+          }
         />
+        {agent === 'codex' && (tiers?.length || tier) ? (
+          <AgentChoiceMenu
+            label={t('settings.agentDefaults.speed', 'Chat speed')}
+            row
+            disabled={pending}
+            onOpenChange={onOpenChange}
+            value={tier ?? '_inherit'}
+            choices={[
+              {
+                value: '_inherit',
+                label: t('settings.orchestration.roles.agentDefault', 'Agent default')
+              },
+              {
+                value: 'default',
+                label: t('settings.agentDefaults.standard', 'Standard (Fast off)')
+              },
+              ...(tiers ?? []).filter((item) => item.value !== 'default')
+            ]}
+            onChange={(value) =>
+              commit({
+                options: { serviceTier: value === '_inherit' ? null : value, fastMode: null }
+              })
+            }
+          />
+        ) : null}
+        {agent === 'codex' && catalogTarget && (loading || usesSeedModels) ? (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
+            {loading ? (
+              t('settings.orchestration.roles.refreshingModels', 'Refreshing models…')
+            ) : (
+              <>
+                {t(
+                  'settings.agentDefaults.fallback',
+                  'Showing built-in models. Speed options require a host model list.'
+                )}
+                <Button size="xs" variant="outline" onClick={refresh}>
+                  {t('settings.agentDefaults.reload', 'Refresh models')}
+                </Button>
+              </>
+            )}
+          </div>
+        ) : null}
         {permission ? (
           <div ref={permissionControlRef}>
             <AgentPermissionMenu

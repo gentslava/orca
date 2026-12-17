@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { AntigravityUsageCoverage } from '../../../../shared/agent-usage/analytics/antigravity-usage-types'
 import { usageFailureMessage } from './usage-failure-message'
 import { useUsageObservation } from '../../store/slices/usage/use-usage-observation'
@@ -6,7 +7,6 @@ import type {
   TokenUsageRange,
   TokenUsageScope
 } from '../../../../shared/agent-usage/analytics/token-usage-types'
-import { useAppStore } from '../../store'
 import { ClaudeUsageLoadingState } from './ClaudeUsageLoadingState'
 import { TokenUsageDetails } from './TokenUsageDetails'
 import { StatCard } from './StatCard'
@@ -79,17 +79,17 @@ export function TokenUsagePane({
       label: t('usage.measured.scopeAll', 'All local {{provider}} usage', { provider })
     }
   ]
-  const scanState = useAppStore((state) => state[`${prefix}UsageScanState`])
-  const failure = useAppStore((state) => state[`${prefix}UsageFailure`])
+  const scanState = useAppStoreKey(`${prefix}UsageScanState`)
+  const failure = useAppStoreKey(`${prefix}UsageFailure`)
   const failureMessage = usageFailureMessage(failure, t)
-  const summary = useAppStore((state) => state[`${prefix}UsageSummary`])
-  const daily = useAppStore((state) => state[`${prefix}UsageDaily`])
-  const modelBreakdown = useAppStore((state) => state[`${prefix}UsageModelBreakdown`])
-  const projectBreakdown = useAppStore((state) => state[`${prefix}UsageProjectBreakdown`])
-  const recentSessions = useAppStore((state) => state[`${prefix}UsageRecentSessions`])
-  const scope = useAppStore((state) => state[`${prefix}UsageScope`])
-  const range = useAppStore((state) => state[`${prefix}UsageRange`])
-  const supportUnknown = useAppStore((state) => state.statsHostUsageSupport === 'unknown')
+  const summary = useAppStoreKey(`${prefix}UsageSummary`)
+  const daily = useAppStoreKey(`${prefix}UsageDaily`)
+  const modelBreakdown = useAppStoreKey(`${prefix}UsageModelBreakdown`)
+  const projectBreakdown = useAppStoreKey(`${prefix}UsageProjectBreakdown`)
+  const recentSessions = useAppStoreKey(`${prefix}UsageRecentSessions`)
+  const scope = useAppStoreKey(`${prefix}UsageScope`)
+  const range = useAppStoreKey(`${prefix}UsageRange`)
+  const supportUnknown = useAppStoreKey('statsHostUsageSupport', (value) => value === 'unknown')
   const observeUsage = appStoreActions[`observe${provider}Usage`]
   const setUsageEnabled = appStoreActions[`set${provider}UsageEnabled`]
   const refreshUsage = appStoreActions[`refresh${provider}Usage`]
