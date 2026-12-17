@@ -1,28 +1,37 @@
+import { stubBots } from '../../component-fixtures/fixture-bots'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
 import type { BuiltInUiLanguage } from '../../../../shared/i18n/ui-language'
 import type { SidebarView } from '../../../../shared/ui-chrome/sidebar-body'
+import { conversationStore } from './ProjectConversationList.test-fixture'
 import SidebarHeader from './chrome/SidebarHeader'
 
-// Presses the title where a pointer would land, so a fold button drawn over it keeps the menu shut.
 async function openViewMenu(frame: HTMLElement): Promise<void> {
-  const trigger = frame.querySelector<HTMLElement>('[data-sidebar-section-title]')
-  const box = trigger?.getBoundingClientRect()
-  const target =
-    box && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
-  target?.dispatchEvent(
+  const trigger = frame.querySelector<HTMLElement>(
+    '[data-sidebar-header-actions] button[aria-haspopup="menu"]'
+  )
+  trigger?.dispatchEvent(
     new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' })
   )
-  await new Promise<void>((resolve) =>
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-  )
+  for (
+    let i = 0;
+    i < 60 && !document.querySelector('[role="menu"] [data-slot="toggle-group"]');
+    i++
+  ) {
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
 }
 
 function header(view: SidebarView, options: { menu?: boolean; language?: BuiltInUiLanguage } = {}) {
   return defineFixture({
     width: 280,
+    setup: () => {
+      stubBots([])
+    },
     store: {
+      ...conversationStore,
       settings: { ...getDefaultSettings('/home/fixture'), uiLanguage: options.language ?? 'en' },
+      groupBy: 'repo',
       sidebarView: view,
       sidebarBody: view
     },

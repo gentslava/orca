@@ -102,7 +102,8 @@ export function useAiVaultExecutionHostScope(args: {
 /** The panel's host menu: every known host, defaulting to the workspace's own. */
 export function useAiVaultPanelHostScope(
   workspaceId: string | null,
-  resumeTargetState: AiVaultSessionResumeTargetState
+  resumeTargetState: AiVaultSessionResumeTargetState,
+  visibleHostIds?: readonly ExecutionHostId[] | null
 ): ReturnType<typeof useAiVaultExecutionHostScope> & {
   hostScopeOptions: AiVaultHostScopeOption[]
 } {
@@ -135,7 +136,14 @@ export function useAiVaultPanelHostScope(
     () => buildAiVaultHostScopeOptions({ activeExecutionHostScope, runtimeHostOptions }),
     [activeExecutionHostScope, runtimeHostOptions]
   )
-  return { ...hostScope, hostScopeOptions }
+  // History follows the active workspace. Chats share the sidebar selection across workspace changes.
+  const executionHostScope =
+    visibleHostIds === undefined
+      ? hostScope.executionHostScope
+      : visibleHostIds?.length === 1
+        ? visibleHostIds[0]!
+        : ALL_EXECUTION_HOSTS_SCOPE
+  return { ...hostScope, hostScopeOptions, executionHostScope }
 }
 
 export function resolveAiVaultHostScopeDefaults(

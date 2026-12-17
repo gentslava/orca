@@ -113,6 +113,7 @@ export function SidebarHeaderActions({
   inboxShowing = false,
   conversationNavigation = false,
   activityOptionsTarget,
+  chatActionsTarget,
   projectScoped = false,
   windowScoped = false,
   activityBell
@@ -123,6 +124,7 @@ export function SidebarHeaderActions({
   inboxShowing?: boolean
   conversationNavigation?: boolean
   activityOptionsTarget?: React.Ref<HTMLDivElement>
+  chatActionsTarget?: React.Ref<HTMLDivElement>
   projectScoped?: boolean
   windowScoped?: boolean
   /** Always-visible activity bell, placed beside New workspace so hover-only controls leave no gap. */
@@ -149,30 +151,45 @@ export function SidebarHeaderActions({
   )
 
   return (
-    <div className="flex shrink-0 items-center gap-1" data-sidebar-header-actions="">
-      {conversationNavigation ? null : (
+    <div
+      className="flex shrink-0 items-center gap-1 @max-[256px]/project-header:gap-0"
+      data-sidebar-header-actions=""
+    >
+      {!inboxShowing && conversationNavigation && (
         <div
-          ref={activityOptionsTarget}
-          // The inbox adds Mark all read beside its options, so its slot grows with them.
-          className={
-            inboxShowing
-              ? 'flex h-6 shrink-0 items-center gap-1'
-              : cn(
-                  'flex size-6 shrink-0 items-center',
-                  SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS,
-                  // The kept-cards hint points at this button, so it stays shown while the hint is up.
-                  (optionsOpen || keptHintOpen) && 'can-hover:opacity-100'
-                )
-          }
-        >
-          {agentsViewActive ? null : (
-            <SidebarWorkspaceOptionsMenu
-              preserveWorkspaceBoardOpen
-              onMenuOpenChange={(open) => updateMenuOpen('options', open)}
-            />
-          )}
-        </div>
+          ref={chatActionsTarget}
+          className="flex shrink-0 items-center gap-[inherit] empty:hidden"
+        />
       )}
+      <div
+        ref={activityOptionsTarget}
+        // The inbox adds Mark all read beside its options, so its slot grows with them.
+        className={
+          inboxShowing
+            ? 'flex h-6 shrink-0 items-center gap-1'
+            : cn(
+                'flex size-6 shrink-0 items-center',
+                SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS,
+                // The kept-cards hint points at this button, so it stays shown while the hint is up.
+                (optionsOpen || (!conversationNavigation && keptHintOpen)) &&
+                  'can-hover:opacity-100'
+              )
+        }
+      >
+        {agentsViewActive ? null : (
+          <SidebarWorkspaceOptionsMenu
+            view={
+              windowScoped || projectScoped
+                ? undefined
+                : conversationNavigation
+                  ? 'conversations'
+                  : 'workspaces'
+            }
+            preserveWorkspaceBoardOpen
+            onMenuOpenChange={(open) => updateMenuOpen('options', open)}
+          />
+        )}
+      </div>
       {inboxShowing ? null : (
         <>
           {/* The activity view lists agents, not projects. */}
@@ -191,13 +208,11 @@ export function SidebarHeaderActions({
             </div>
           )}
           {activityBell}
-          {conversationNavigation ? null : (
-            <NewWorkspaceButton
-              preserveWorkspaceBoardOpen
-              projectScoped={projectScoped}
-              windowScoped={windowScoped}
-            />
-          )}
+          <NewWorkspaceButton
+            preserveWorkspaceBoardOpen
+            projectScoped={projectScoped}
+            windowScoped={windowScoped}
+          />
         </>
       )}
     </div>

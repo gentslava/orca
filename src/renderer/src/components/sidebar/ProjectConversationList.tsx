@@ -1,6 +1,13 @@
+import { getActiveSidebarWorkspaceId } from '../../../../shared/workspace/identity/workspace-scope'
+import { conversationPaneKey, HiddenConversationAttention } from './ProjectConversationAttention'
+import {
+  selectActiveTabForWorktree,
+  selectFrontTab
+} from '@/store/slices/tabs/active-tab-selection'
+import { useAppStoreEntry, useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useMemo, useState, useRef, useImperativeHandle, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Archive, ChevronDown, ArrowUp, ArrowDown } from 'lucide-react'
+import { ArrowUp, ArrowDown } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
@@ -12,19 +19,12 @@ import { getManualRepoOrder } from '../../../../shared/repository/manual-repo-or
 import { useRepos } from '@/store/repos/use-repository-catalog'
 import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
 import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-  DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator
-} from '@/components/ui/dropdown-menu'
+import type { AiVaultPanelProps } from '../right-sidebar/ai-vault/scope/ai-vault-panel-handle'
+import { withoutHiddenRepos } from '../../../../shared/project/catalog/hidden-projects'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { ConversationProjectMenu } from './ConversationProjectMenu'
-import { HiddenConversationProjects } from './HiddenConversationProjects'
+import { ArchivedConversationsChip, HiddenConversationProjects } from './HiddenConversationProjects'
 import type { AiVaultSessionVirtualList } from '../right-sidebar/ai-vault/session-list/AiVaultSessionVirtualList'
 import { resolveAiVaultSessionRowChatActions } from '../right-sidebar/ai-vault/session-actions/ai-vault-session-chat-action'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
@@ -34,7 +34,6 @@ import {
   projectConversations,
   PROJECT_CONVERSATION_PAGE_SIZE
 } from '../../../../shared/project-conversation-list'
-import { PROJECT_ORDER_OPTIONS } from './worktree-list/controls/sidebar-workspace-option-items'
 import { useConversationPreferences } from './use-conversation-preferences'
 import { ProjectConversationRow } from './ProjectConversationRow'
 import { ProjectConversationSection } from './ProjectConversationSection'
@@ -47,25 +46,52 @@ import {
 export type ProjectConversationListProps = ComponentProps<typeof AiVaultSessionVirtualList> & {
   sessionProjects?: ReadonlyMap<string, AiVaultSessionProject>
   executionHostScope?: ExecutionHostScope
+  conversationFilters?: AiVaultPanelProps['conversationFilters']
 }
 export function ProjectConversationList(props: ProjectConversationListProps): React.JSX.Element {
   const t = useTranslate()
   useTranslation()
   const repos = useRepos()
   const worktrees = useAllWorktrees()
-  const folderWorkspaces = useAppStore(selectFolderWorkspaces)
-  const activeExecutionHostId = useAppStore((state) => state.activeWorkspaceExecutionHostId)
+  const folderWorkspaces = useAppStoreFields(['folderWorkspaces'], selectFolderWorkspaces)
+  const activeExecutionHostId = useAppStoreKey('activeWorkspaceExecutionHostId')
   const catalog = useProjectHostSetupProjection()
-  const order = useAppStore((state) => state.projectOrderBy)
-  const manualOrder = useAppStore((state) => state.manualRepoOrder)
-  const setOrder = useAppStore((state) => state.setProjectOrderBy)
-  const activeWorkspaceId = useAppStore((state) => state.activeWorktreeId)
-  const activeTab = useAppStore((state) =>
-    state.activeWorktreeId ? state.getActiveTab(state.activeWorktreeId) : null
+  const order = useAppStoreKey('projectOrderBy')
+  const manualOrder = useAppStoreKey('manualRepoOrder')
+  const activeWorkspaceId = useAppStoreKey('activeWorktreeId')
+  const activeTab = useAppStoreFields(
+    [
+      'activeView',
+      'activeWorkspaceKey',
+      'activeWorktreeId',
+      'activeGroupIdByWorktree',
+      'groupsByWorktree',
+      'unifiedTabsByWorktree'
+    ],
+    (state) => {
+      const id = getActiveSidebarWorkspaceId(state.activeWorkspaceKey, state.activeWorktreeId)
+      return (
+        selectFrontTab(state) ??
+        (state.activeView === 'terminal' && id ? selectActiveTabForWorktree(state, id) : null)
+      )
+    }
+  )
+  const activeLeafId = useAppStoreEntry(
+    'terminalLayoutsByTabId',
+    activeTab?.contentType === 'terminal' ? activeTab.entityId : null,
+    (layout) => layout?.activeLeafId
   )
   const { preferences, setPreference, projectVisibilitySupported, setProjectHidden } =
     useConversationPreferences()
-  const [archived, setArchived] = useState(false)
+  const { archived = false, visibleHostIds, onClearArchived } = props.conversationFilters ?? {}
+  const filterRepoIds = useAppStoreKey('filterRepoIds')
+  const selectedProjects = useMemo(() => {
+    if (!filterRepoIds.length) {
+      return null
+    }
+    const ids = new Set(withoutHiddenRepos(repos).map((repo) => repo.id))
+    return filterRepoIds.filter((id) => ids.has(id))
+  }, [repos, filterRepoIds])
   const [pageSizes, setPageSizes] = useState<Record<string, number>>({})
   const sessions = useMemo(
     () =>
@@ -143,10 +169,32 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
   const query = props.query?.trim() ?? ''
   const visibleGroups = groups.filter(
     (group) =>
+      (!visibleHostIds || visibleHostIds.includes(group.executionHostId)) &&
+      (!selectedProjects?.length || selectedProjects.some((id) => group.repoIds.has(id))) &&
       !preferences.hiddenProjects?.[group.key] &&
       (!(query || archived) || group.sessions.length > 0)
   )
-  const orderLabels = new Map(PROJECT_ORDER_OPTIONS.map(({ id, label }) => [id, label]))
+  const { getOriginalPaneTarget } = props
+  const current = useMemo(() => {
+    if (activeTab?.contentType !== 'agent-session' && activeTab?.contentType !== 'terminal') {
+      return undefined
+    }
+    const host = activeTab.executionHostId ?? activeExecutionHostId ?? 'local'
+    return sessions.find((session) => {
+      if (session.executionHostId !== host) {
+        return false
+      }
+      if (activeTab.contentType === 'agent-session') {
+        return session.structuredSession?.sessionId === activeTab.entityId
+      }
+      const pane = !session.structuredSession && getOriginalPaneTarget(session)
+      return (
+        !!pane &&
+        pane.tabId === activeTab.entityId &&
+        (!activeLeafId || pane.leafId === activeLeafId)
+      )
+    })
+  }, [sessions, activeTab, activeExecutionHostId, activeLeafId, getOriginalPaneTarget])
   const open = (session: AiVaultSession): void => {
     if (session.structuredSession) {
       props.onResume(session, session.structuredSession.workspaceId)
@@ -203,54 +251,8 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
   }
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-center justify-between gap-1 px-3 py-1.5 text-xs text-muted-foreground">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="xs"
-              className="min-w-0"
-              aria-label={t('projectConversations.projectOrder', 'Project order')}
-            >
-              {orderLabels.get(order)}
-              <ChevronDown className="size-3" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuRadioGroup
-              value={order}
-              onValueChange={(value) => {
-                if (value === 'recent' || value === 'manual') {
-                  setOrder(value)
-                }
-              }}
-            >
-              {(['recent', 'manual'] as const).map((value) => (
-                <DropdownMenuRadioItem key={value} value={value}>
-                  {orderLabels.get(value)}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <Button
-          variant="ghost"
-          size="xs"
-          aria-pressed={archived}
-          onClick={() => setArchived(!archived)}
-        >
-          <Archive className="size-3.5" />
-          {archived
-            ? t('projectConversations.allChats', 'Chats')
-            : t('projectConversations.archived', 'Archived')}
-        </Button>
-      </div>
-      {props.loading && visibleGroups.length > 0 ? (
-        <p role="status" className="px-3 py-2 text-xs text-muted-foreground">
-          {t('projectConversations.loading', 'Loading chats…')}
-        </p>
-      ) : null}
-      <div className="flex justify-end px-3">
+      <div className="flex shrink-0 items-center justify-end gap-2 px-3 py-0.5 text-muted-foreground empty:hidden">
+        {archived ? <ArchivedConversationsChip onClear={onClearArchived} /> : null}
         <HiddenConversationProjects
           projects={preferences.hiddenProjects}
           onRestore={
@@ -260,9 +262,14 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
           }
         />
       </div>
+      {props.loading && visibleGroups.length > 0 ? (
+        <p role="status" className="px-3 py-2 text-xs text-muted-foreground">
+          {t('projectConversations.loading', 'Loading chats…')}
+        </p>
+      ) : null}
       <div
         ref={listRef}
-        className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 pb-3 scrollbar-sleek"
+        className="worktree-sidebar-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden pl-1 pt-px pb-3"
         onKeyDown={(event) => {
           if (
             (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') ||
@@ -289,14 +296,28 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
             ? group.sessions.length
             : (pageSizes[group.key] ?? PROJECT_CONVERSATION_PAGE_SIZE)
           const collapsed = !query && props.collapsedGroups.has(group.key)
+          const shown = group.sessions.slice(0, size)
+          const reveal = current && !collapsed && !shown.includes(current)
+          if (reveal && group.sessions.includes(current)) {
+            shown.push(current)
+          }
+          const hidden = collapsed
+            ? group.sessions
+            : group.sessions.slice(size).filter((session) => session !== current)
           return (
             <ProjectConversationSection
+              attention={
+                hidden.length ? (
+                  <HiddenConversationAttention sessions={hidden} getPane={getOriginalPaneTarget} />
+                ) : null
+              }
               key={group.key}
               label={group.label}
+              repo={group.repo}
               icon={group.repo?.repoIcon}
               collapsed={collapsed}
               onToggle={() => props.onToggleGroup(group.key)}
-              more={group.sessions.length > size}
+              more={group.sessions.length > shown.length}
               onMore={() =>
                 setPageSizes((current) => ({
                   ...current,
@@ -340,17 +361,18 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
                 </ConversationProjectMenu>
               }
             >
-              {group.sessions.slice(0, size).map((session) => (
+              {shown.map((session) => (
                 <ProjectConversationRow
                   key={conversationPreferenceKey(session)}
                   session={session}
-                  preference={preferences.entries[conversationPreferenceKey(session)]}
-                  selected={
-                    activeTab?.contentType === 'agent-session' &&
-                    activeTab.entityId === session.structuredSession?.sessionId &&
-                    (activeTab.executionHostId ?? 'local') === session.executionHostId
+                  workspaceId={
+                    session.structuredSession?.workspaceId ??
+                    props.getWorktreeInfo(session)?.worktreeId
                   }
-                  liveState={props.getSessionLiveState(session)}
+                  preference={preferences.entries[conversationPreferenceKey(session)]}
+                  selected={session === current}
+                  paneKey={conversationPaneKey(session, getOriginalPaneTarget)}
+                  liveState={session.structuredSession ? null : props.getSessionLiveState(session)}
                   onOpen={() => open(session)}
                   onPreference={(patch) => setPreference(conversationPreferenceKey(session), patch)}
                 />
@@ -364,7 +386,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
           )
         })}
         {visibleGroups.length === 0 ? (
-          <p className="px-2 py-4 text-sm text-muted-foreground">
+          <p className="px-3 py-4 text-sm text-muted-foreground">
             {props.loading
               ? t('projectConversations.loading', 'Loading chats…')
               : archived

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -24,6 +24,7 @@ export function SidebarOptionsPopover({
   preserveWorkspaceBoardOpen = false,
   onMenuOpenChange,
   hint,
+  fixedHeader = false,
   children
 }: {
   ariaLabel: string
@@ -31,9 +32,28 @@ export function SidebarOptionsPopover({
   preserveWorkspaceBoardOpen?: boolean
   onMenuOpenChange?: (open: boolean) => void
   hint?: SidebarOptionsHint
+  fixedHeader?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   const [open, setOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const [placement, setPlacement] = useState<{ top: number; offset: number }>()
+  useLayoutEffect(() => {
+    const trigger = triggerRef.current
+    const viewport = trigger?.ownerDocument.defaultView
+    if (!open || !fixedHeader || !trigger || !viewport) {
+      return
+    }
+    // Anchor both views at the same height and leave at least half the window for long menus.
+    const measure = () => {
+      const anchor = trigger.getBoundingClientRect().top
+      const top = Math.min(anchor, Math.floor(viewport.innerHeight / 2))
+      setPlacement({ top, offset: top - anchor })
+    }
+    measure()
+    viewport.addEventListener('resize', measure)
+    return () => viewport.removeEventListener('resize', measure)
+  }, [open, fixedHeader])
   const hasOpened = useLatchedOpen(open)
   const hintOpen = hint?.open === true
   const dismissHint = hint?.onDismiss
@@ -63,6 +83,7 @@ export function SidebarOptionsPopover({
             <DropdownMenuTrigger asChild>
               <PopoverAnchor asChild>
                 <Button
+                  ref={triggerRef}
                   variant="ghost-muted"
                   size="icon-xs"
                   type="button"
@@ -83,7 +104,10 @@ export function SidebarOptionsPopover({
             side="right"
             align="start"
             sideOffset={8}
-            className="w-72 pb-2"
+            alignOffset={fixedHeader ? placement?.offset : undefined}
+            collisionPadding={fixedHeader ? { top: placement?.top ?? 0, bottom: 8 } : undefined}
+            sticky={fixedHeader ? 'always' : 'partial'}
+            className={fixedHeader ? 'flex w-72 flex-col overflow-hidden' : 'w-72'}
             data-workspace-board-preserve-open={preserveOpen}
           >
             {children}

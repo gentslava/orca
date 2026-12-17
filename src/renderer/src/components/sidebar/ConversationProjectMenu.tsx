@@ -13,6 +13,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { getRepoOwnerWorktreeVisibilityDefaults } from '@/store/slices/worktrees/listing/worktree-visibility-defaults-by-host'
 import { RepoHeaderProjectActionsMenu } from './worktree-list/rows/repo-header-project-actions'
+import { REPO_HEADER_ACTION_BUTTON_CLASS } from './worktree-list/rows/repo-header-action-button-class'
 import { useProjectGroupDialogs } from './worktree-list/rows/use-project-group-dialogs'
 import { ProjectGroupNameDialog } from './worktree-list/rows/ProjectGroupNameDialog'
 import type { ConversationProjectGroup } from './project-conversation-groups'
@@ -46,7 +47,12 @@ export function ConversationProjectMenu({
         <Tooltip>
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-xs" aria-label={label}>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                className={REPO_HEADER_ACTION_BUTTON_CLASS}
+                aria-label={label}
+              >
                 <MoreHorizontal className="size-3.5" />
               </Button>
             </DropdownMenuTrigger>

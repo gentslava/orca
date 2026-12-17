@@ -41,6 +41,9 @@ import {
   type WorkspaceViewSection
 } from '../../../../../../shared/workspace-view/workspace-view-options'
 import { useTranslate } from '@/i18n/use-translate'
+import { appStoreActions } from '@/store/actions'
+import type { SidebarView } from '../../../../../../shared/ui-chrome/sidebar-body'
+import { SidebarViewToggle } from './SidebarViewToggle'
 import { SidebarGroupByToggle } from './SidebarGroupByToggle'
 import { HideBotCreatedFilterRow } from '@/components/bots/HideBotCreatedFilterRow'
 import {
@@ -148,7 +151,7 @@ function SortByOptionItem({ preserveWorkspaceBoardOpen }: OptionItemProps): JSX.
 function ProjectOrderOptionItem({ preserveWorkspaceBoardOpen }: OptionItemProps): JSX.Element {
   const t = useTranslate()
   const projectOrderBy = useAppStoreKey('projectOrderBy')
-  const { setProjectOrderBy } = getAppStoreState()
+  const setProjectOrderBy = appStoreActions.setProjectOrderBy
   return (
     <OptionChoiceSubmenu
       label={t('auto.components.sidebar.SidebarWorkspaceOptionsMenu.09faabd875', 'Project order')}
@@ -219,10 +222,12 @@ export function SectionHeading({ section }: { section: WorkspaceViewSection }): 
 }
 
 export function WorkspaceOptionsMenuItems({
+  view,
   preserveWorkspaceBoardOpen = false,
   showClearProjectFilter
 }: {
   preserveWorkspaceBoardOpen?: boolean
+  view?: SidebarView
   showClearProjectFilter: boolean
 }): JSX.Element {
   const t = useTranslate()
@@ -241,8 +246,9 @@ export function WorkspaceOptionsMenuItems({
   const runtimeEnvironmentCatalogHydrated = useAppStoreKey('runtimeEnvironmentCatalogHydrated')
   const { hostOptions } = useSidebarHostScopeOptions()
   const projectScoped = isProjectWindow() || isSingleWorkspaceWindow()
+  const chats = view === 'conversations' && !projectScoped
   const sections = getShownWorkspaceViewSections({
-    groupBy,
+    groupBy: chats ? 'repo' : groupBy,
     hideSleepingWorkspaces: !showSleepingWorkspaces,
     hideWorkspacesFromOtherDevices,
     newCardStyle,
@@ -250,17 +256,18 @@ export function WorkspaceOptionsMenuItems({
     projectCount: projectScoped ? 0 : repoCount,
     mayHaveServerHosts: !runtimeEnvironmentCatalogHydrated || runtimeEnvironmentCount > 0
   })
-    .map((entry) =>
-      projectScoped
-        ? {
-            ...entry,
-            options: entry.options.filter((option) => option.key !== 'projectOrderBy')
-          }
-        : entry
-    )
+    .map(({ section, options }) => ({
+      section,
+      options: options.filter(({ key }) => {
+        if (chats) {
+          return key === 'hosts' || key === 'projects' || key === 'projectOrderBy'
+        }
+        return !projectScoped || key !== 'projectOrderBy'
+      })
+    }))
     .filter((entry) => entry.options.length > 0)
 
-  return (
+  const items = (
     <>
       {showClearProjectFilter && (
         <>
@@ -303,6 +310,18 @@ export function WorkspaceOptionsMenuItems({
           )}
         </Fragment>
       ))}
+    </>
+  )
+  if (!view || projectScoped) {
+    return items
+  }
+  return (
+    <>
+      <div className="shrink-0">
+        <SidebarViewToggle view={view} />
+        <DropdownMenuSeparator />
+      </div>
+      <div className="min-h-0 overflow-y-auto scrollbar-sleek">{items}</div>
     </>
   )
 }

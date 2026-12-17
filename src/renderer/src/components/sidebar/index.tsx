@@ -112,11 +112,10 @@ function Sidebar({
   const activityInbox = useAppStore((s) => !setScoped && selectActivityInboxEnabled(s))
   const agentDashboardDrawerOpen = useAppStoreKey('agentDashboardDrawerOpen')
   const agentReadFilter = useAppStoreKey('agentsReadFilter')
-  const setAgentReadFilter = appStoreActions.setAgentsReadFilter
   const agentGroupBy = useAppStoreKey('agentsGroupBy')
-  const setAgentGroupBy = appStoreActions.setAgentsGroupBy
   const [agentQuery, setAgentQuery] = React.useState('')
   const [agentOptionsTarget, setAgentOptionsTarget] = React.useState<HTMLDivElement | null>(null)
+  const [chatActionsTarget, setChatActionsTarget] = React.useState<HTMLDivElement | null>(null)
   const [activityCountTarget, setActivityCountTarget] = React.useState<HTMLSpanElement | null>(null)
   const [projectsCollapseTarget, setProjectsCollapseTarget] = React.useState<HTMLDivElement | null>(
     null
@@ -199,7 +198,6 @@ function Sidebar({
 
   useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody !== 'workspaces')
   const projectsFirst = useAppStoreKey('sidebarProjectsFirst')
-  const setProjectsFirst = appStoreActions.setSidebarProjectsFirst
   const sidebarSectionDragSensors = useSidebarSectionDragSensors()
   // One reading with the workspace shortcut, which must know a Projects fold applies before Bots mounts.
   const botsShown = useAppStore((s) => !setScoped && selectSidebarBotsShown(s))
@@ -236,6 +234,7 @@ function Sidebar({
         activityTooltipTarget={setAgentBadgeTooltipTarget}
         onWorkspaceBoardMenuOpenChange={setWorkspaceBoardMenuOpen}
         activityOptionsTarget={setAgentOptionsTarget}
+        chatActionsTarget={setChatActionsTarget}
         activityCountTarget={setActivityCountTarget}
         collapsible={botsShown}
         projectsCollapseTarget={setProjectsCollapseTarget}
@@ -249,6 +248,7 @@ function Sidebar({
       )}
       {sidebarBody === 'conversations' && (
         <SidebarConversationsList
+          actionsTarget={chatActionsTarget}
           botsShown={botsShown}
           collapsed={projectsCollapsed}
           onOpen={closeWorkspaceBoard}
@@ -262,9 +262,9 @@ function Sidebar({
             inbox={activityInbox}
             active={sidebarBody === 'agents'}
             readFilter={agentReadFilter}
-            setReadFilter={setAgentReadFilter}
+            setReadFilter={appStoreActions.setAgentsReadFilter}
             groupBy={agentGroupBy}
-            setGroupBy={setAgentGroupBy}
+            setGroupBy={appStoreActions.setAgentsGroupBy}
             query={agentQuery}
             setQuery={setAgentQuery}
             optionsTarget={agentOptionsTarget}
@@ -335,7 +335,7 @@ function Sidebar({
                 collisionDetection={pointerWithin}
                 onDragEnd={({ active, over }) => {
                   if (botsShown && over && active.id !== over.id) {
-                    setProjectsFirst(!projectsFirst)
+                    appStoreActions.setSidebarProjectsFirst(!projectsFirst)
                   }
                 }}
               >
