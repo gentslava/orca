@@ -1,8 +1,8 @@
 ---
 name: orchestration
 description: >-
-  Use Orca workers when asked to pair with another agent, start a subagent
-  or get another agent’s report while you own the result. Skip for explicit
+  Use Orca workers when delegating to a named agent, starting a subagent
+  or pairing with another agent to get a result back. Skip for explicit
   built-in subagents, independent chats and pairing with the user. Use when
   the user invokes /orchestration, asks for Orca workers or supervision
   (monitor, task DAGs, ask/reply, decision gates), or asks to split,
@@ -23,7 +23,9 @@ follow the preamble. To ask your coordinator, run `ask`, then end your turn;
 Orca wakes you with the answer. To hand work off with nothing back, use `orca-cli`.
 If asked, quote the settings line or report unknown. Never infer effort from numeric `reasoning_effort`.
 
-For “pair with Gemini” or “start a second agent and report back”, keep
+“Send this to Neon for an audit” is a task with a result even when the
+user omits “report back”. A model name alone does not identify a recipient
+chat. For this, “pair with Gemini” or “start a second agent and report back”, keep
 ownership and use `worker-start` below. An explicit built-in subagent or
 independent chat takes precedence. Pairing with the user and ordinary
 research need no worker. If “work in pairs” leaves the partner unclear,
@@ -42,8 +44,13 @@ If send, reply or worker-start fails, do only what the CLI prints and keep that 
 ORCA orchestration worker-start --environment local --spec "<task>" --worktree current --agent <agent>
 ```
 
-Keep the Run, Task and Dispatch from the receipt. Chat and terminal workers
-both report back. A separate setup terminal can prepare the workspace.
+Keep the Run, Task and Dispatch from the receipt. The coordinator owns
+follow-up. On completion, check the outcome, summarize the findings here
+and identify any unresolved work. If completion arrives without a report,
+inspect that Dispatch with `worker-show` and `worker-read` before declaring
+success. The worker sends `worker_done` using the preamble's Task and Dispatch
+IDs and its own handle, including the result and any blocker.
+Chat and terminal workers both report back. A separate setup terminal can prepare the workspace.
 For the local Run above, check the worker’s `terminal` handle when present
 (a chat worker can have one too):
 
@@ -88,7 +95,7 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   `--worktree new-top-level --repo id:<repoId> --name <short-name>`
   (`ORCA repo list --json` gives the id). If nothing needs to come back to you
   (the user will work in those chats), don't start workers; per workspace run
-  `ORCA worktree create --name <name> --no-parent --agent <agent> --prompt "<brief>" --json`
+  `ORCA worktree create --name <name> --no-parent --agent <agent> --standalone --prompt "<brief>" --json`
   and end your turn.
 - Pick the machine before you start when the user named another machine for
   this project, now or earlier in this Run, when the work is for another

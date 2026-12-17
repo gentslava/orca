@@ -1,3 +1,5 @@
+import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import { useState } from 'react'
 import { useAppStore } from '@/store'
 import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
@@ -36,7 +38,7 @@ export function SidebarConversationStart({
   const t = useTranslate()
   useTranslation()
   const [open, setOpen] = useState(false)
-  const resolvedHost = useAppStore((state) =>
+  const resolvedHost = useAppStoreFields(workspaceOwnerKeys, (state) =>
     getResolvedExecutionHostIdForWorktree(state, worktreeId, executionHostId)
   )
   const ownsTarget = resolvedHost === executionHostId
