@@ -1,8 +1,5 @@
 import { asyncQuestionSourceScope } from '../../../../src/shared/native-chat/input/native-chat-ask'
-import { useCallback, useLayoutEffect, useMemo, useRef, type MutableRefObject } from 'react'
-import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import type { ConnectionState } from '../../transport/connection/connection-state'
-import type { StructuredAgentSessionHostSupport } from './agent-session/mobile-structured-agent-session-host-support'
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useMobileNativeChatDrafts } from './composer/drafts/use-mobile-native-chat-drafts'
 import { useMobileNativeChatWorkspaceCatalog } from './composer/attachments/use-mobile-native-chat-workspace-catalog'
 import { useMobileNativeChatMessageSend } from './transcript/sending/use-mobile-native-chat-message-send'
@@ -10,7 +7,10 @@ import { useMobileNativeChatSessionOptionController } from './input/session-opti
 import { useMobileNativeChatSessionLane } from './conversation/use-mobile-native-chat-session-lane'
 import { useMobileStructuredNativeChatSendBridge } from './composer/delivery/use-mobile-structured-native-chat-send-bridge'
 import { useMobileNativeChatTerminalTurn } from './transcript/ingestion/use-mobile-native-chat-terminal-turn'
-import type { MobileNativeChatController } from './mobile-native-chat-controller-contract'
+import type {
+  MobileNativeChatController,
+  MobileNativeChatControllerArgs
+} from './mobile-native-chat-controller-contract'
 import { useMobileBridgeChatPromptWrites } from './input/prompts/use-mobile-bridge-chat-prompt-writes'
 import { useMobileNativeChatActiveResolution } from './conversation/use-mobile-native-chat-active-resolution'
 import { useMobileNativeChatPromptController } from './input/prompts/use-mobile-native-chat-prompt-controller'
@@ -200,6 +200,8 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     agent: activeChatResolution?.agent,
     sessionCommands: nativeChatLane.sessionCommands.commands,
     sendStructured: structuredNativeChat.sendWithOutcome,
+    isModelWritePending: structuredNativeChat.isModelWritePending,
+    optionSnapshot: structuredNativeChat.optionSnapshot,
     captureSendOrigin,
     clearDraftForSend,
     restoreRejectedDraft,
