@@ -23,9 +23,14 @@ import {
   type TurnOutcome,
   agentSessionAdmissionWriteRefusal
 } from '../operations/structured-agent-session-turns'
-import { captureStructuredExecutionOptions } from '../options/structured-agent-session-execution-options'
-import { filterSupportedSwitchOptions } from '../operations/structured-agent-session-provider-handoff'
-import { sessionProviderSwitchOwedWorkBlock } from '../operations/structured-agent-session-provider-switch-commit'
+import {
+  captureStructuredExecutionOptions,
+  captureStructuredSteerOptions
+} from '../options/structured-agent-session-execution-options'
+import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
+import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
+import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+import { agentSessionFailureSentence } from '../../../../shared/agent-session/failures/agent-session-failure-words'
 import {
   refuseUnsupportedTargetPick,
   resolveAdmittedTargetSelection
@@ -41,6 +46,7 @@ export type StructuredSendAdmissionParams = {
   body: AgentJournalMessageItem
   steerIntoTurnItemId?: string
   delivery?: 'queue-if-active'
+  steer?: true
   queuedImageCards?: boolean
   options?: Readonly<Record<string, string>>
   selection?: Readonly<Record<string, string>>
@@ -78,6 +84,7 @@ type SendContext = Pick<
   | 'agent'
   | 'persistedOptions'
   | 'currentWork'
+  | 'readWork'
 >
 
 /** Capture only live host authority; the writer decides and persists queue or immediate admission. */
@@ -149,7 +156,9 @@ export async function admitStructuredAgentSessionSend(
   const captured =
     staleOptionsAgent || staleSwitchFence
       ? { options: undefined }
-      : captureStructuredExecutionOptions(ctx, params.options, params.selection)
+      : params.steer && params.delivery !== 'queue-if-active' && !switchesAgent
+        ? await captureStructuredSteerOptions(ctx, params.options, params.selection)
+        : captureStructuredExecutionOptions(ctx, params.options, params.selection)
   if ('refusal' in captured) {
     return { ok: false as const, refusal: captured.refusal }
   }
