@@ -45,6 +45,11 @@ import {
   getCodexHistorySharingTitle
 } from './behavior/codex-history-sharing-copy'
 import {
+  getClaudeFlaggedRequestDescription,
+  getClaudeFlaggedRequestSearchKeywords,
+  getClaudeFlaggedRequestTitle
+} from './behavior/claude-flagged-request-copy'
+import {
   getDeleteAgentHistorySearchEntry,
   getDeleteOrcaChatsSearchEntry
 } from './behavior/delete-agent-history-search'
@@ -220,6 +225,11 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
     id: AGENT_WORKSPACE_TRUST_SEARCH_ENTRY_ID,
     description: getAgentWorkspaceTrustDescription(),
     keywords: getAgentWorkspaceTrustSearchKeywords()
+  },
+  {
+    title: getClaudeFlaggedRequestTitle(),
+    description: getClaudeFlaggedRequestDescription(),
+    keywords: getClaudeFlaggedRequestSearchKeywords()
   },
   {
     title: getCodexHistorySharingTitle(),
