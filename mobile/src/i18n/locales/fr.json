@@ -3136,6 +3136,10 @@
       "workspaceCount_other": "{{count}} espaces de travail",
       "workspaceListUnavailable": "Liste des espaces de travail indisponible",
       "workspaceCount_many": "{{count}} espaces de travail"
+    },
+    "tabBar": {
+      "usage": "Usage",
+      "automations": "Autom."
     }
   },
   "hooks": {
@@ -3362,7 +3366,6 @@
       "prMrLink": "Lien PR/MR",
       "project": "Projet",
       "recent": "Récents",
-      "recentProjectOrderDescription": "Activité d'espace de travail la plus récente",
       "searchProjects": "Rechercher des projets",
       "searchProjectsPlaceholder": "Rechercher des projets…",
       "selectedCount": "{{count}} sur {{total}}",

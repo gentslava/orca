@@ -3,7 +3,7 @@ import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import StarterKit from '@tiptap/starter-kit'
 import { expect, it } from 'vitest'
-import { nativeChatPromptPills } from './native-chat-prompt-document'
+import { nativeChatPromptPillsFor } from './native-chat-prompt-document'
 import { createNativeChatPromptInput } from './native-chat-prompt-input-adapter'
 import { createPromptTextPositionTracking } from './native-chat-prompt-text-position'
 
@@ -12,7 +12,7 @@ it('keeps concurrent attachments ordered through typing and deletion without red
 }) => {
   const textPositions = createPromptTextPositionTracking()
   const editor = new Editor({
-    extensions: [StarterKit, ...nativeChatPromptPills],
+    extensions: [StarterKit, ...nativeChatPromptPillsFor(true)],
     content: '<p>abcd</p>',
     onTransaction: ({ transaction, appendedTransactions }) =>
       textPositions.apply([transaction, ...appendedTransactions])

@@ -41,6 +41,7 @@ import {
   mobileNativeChatSubagentReport,
   mobileNativeChatTidyCommand
 } from './mobile-native-chat-step-words'
+import { MobileNativeChatForegroundTaskAction } from '../../input/MobileNativeChatForegroundTaskAction'
 
 function subagentPrompt(input: unknown): string | null {
   const prompt =
@@ -297,6 +298,9 @@ export function MobileNativeChatToolLine({
             ) : null}
           </View>
         </Pressable>
+        {call?.state === 'running' && !body ? (
+          <MobileNativeChatForegroundTaskAction toolUseId={call.callId} />
+        ) : null}
       </View>
       {failure ? (
         <Text style={[styles.failureLine, type.code]} numberOfLines={1}>

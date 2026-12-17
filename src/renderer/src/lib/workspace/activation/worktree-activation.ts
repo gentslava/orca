@@ -79,15 +79,8 @@ export function activateAndRevealWorktreeWithOutcome(
     state.activeWorkspaceExecutionHostId === (opts?.executionHostId ?? null) &&
     state.activeView === 'terminal'
 
-  if (state.activeView !== 'terminal') {
-    state.setActiveView('terminal')
-  }
-  noteUserWorkspaceOpen(worktreeId, opts?.navigationIntent)
-
-  const activated = state.setActiveWorktree(
-    worktreeId,
-    opts?.executionHostId,
-    buildActivationStateTransition(state, worktreeId, {
+  const activated = state.setActiveWorktree(worktreeId, opts?.executionHostId, {
+    ...buildActivationStateTransition(state, worktreeId, {
       repoId: wt.repoId,
       // Why: Cmd+J focus recency (docs/cmd-j-empty-query-ordering.md); a plain reselect must not restamp it.
       stampsVisit: !isPlainAlreadyActiveTerminal,
@@ -171,14 +164,10 @@ export function activateAndRevealWorktreeWithOutcome(
   }
 
   if (opts?.revealInSidebar !== false && !inHiddenProject) {
-    if (opts?.sidebarRevealBehavior || opts?.executionHostId) {
-      state.revealWorktreeInSidebar(worktreeId, {
-        ...(opts.sidebarRevealBehavior ? { behavior: opts.sidebarRevealBehavior } : {}),
-        ...(opts.executionHostId ? { executionHostId: opts.executionHostId } : {})
-      })
-    } else {
-      state.revealWorktreeInSidebar(worktreeId)
-    }
+    state.revealWorktreeInSidebar(worktreeId, {
+      ...(opts?.sidebarRevealBehavior ? { behavior: opts.sidebarRevealBehavior } : {}),
+      ...(opts?.executionHostId ? { executionHostId: opts.executionHostId } : {})
+    })
   }
 
   const startupAccepted =

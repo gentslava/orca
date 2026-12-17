@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useEffect } from 'react'
 import type { ExecutionHostScope } from '../../../../../../shared/execution-host/execution-host'
 import {
@@ -6,7 +7,6 @@ import {
 } from '../../../../../../shared/execution-host/execution-host'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
-import { useAppStore } from '@/store'
 
 /** Names and new journal identities change independently of provider files and tab visibility. */
 export function useAiVaultConversationRefresh(
@@ -14,9 +14,9 @@ export function useAiVaultConversationRefresh(
   executionHostScope: ExecutionHostScope,
   refresh: (args: { background: boolean }) => Promise<void>
 ): void {
-  const environmentsKey = useAppStore((state) =>
+  const environmentsKey = useAppStoreKey('runtimeEnvironments', (value) =>
     enabled
-      ? state.runtimeEnvironments
+      ? value
           .map((environment) => environment.id)
           .sort()
           .join('\n')

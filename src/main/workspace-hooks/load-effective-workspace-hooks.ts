@@ -3,7 +3,7 @@ import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/work
 import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
 import { MAX_ORCA_YAML_BYTES } from '../../shared/workspace-setup/orca-yaml-file-limit'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
-import { orcaYamlPath } from './hooks'
+import { orcaYamlPath } from './orca-yaml-path'
 
 export async function loadEffectiveWorkspaceHooks(repo: WorkspaceHookOwner, worktreePath?: string) {
   const config = await readNodeFileWithinLimit(
