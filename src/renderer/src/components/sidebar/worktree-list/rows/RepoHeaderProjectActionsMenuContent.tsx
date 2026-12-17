@@ -1,3 +1,4 @@
+import { ProjectPinMenuItem } from '../../project-pin-menu-item'
 import React from 'react'
 import {
   CircleX,
@@ -91,6 +92,7 @@ export function RepoHeaderProjectActionsMenuContent({
       onClick={stopRepoHeaderMenuEvent}
       onKeyDown={stopRepoHeaderMenuEvent}
     >
+      <ProjectPinMenuItem repo={repo} />
       <DropdownMenuItem onSelect={() => actions.onOpenRepoSettings(repo.id)}>
         <SlidersHorizontal className="size-3.5" />
         {t('auto.components.sidebar.WorktreeList.2cdffbc728', 'Project Settings')}
