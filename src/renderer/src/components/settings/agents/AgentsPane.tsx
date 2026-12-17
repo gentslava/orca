@@ -33,6 +33,7 @@ import { AgentCacheTimerSection } from './behavior/AgentCacheTimerSection'
 import { AgentRuntimeSetting } from './runtime/AgentRuntimeSetting'
 import { CodexTerminalServerIsolationSetting } from './runtime/CodexTerminalServerIsolationSetting'
 import { CodexHistorySharingSetting } from './behavior/CodexHistorySharingSetting'
+import { getClaudeFlaggedRequestSearchEntry } from './behavior/claude-flagged-request-copy'
 import { ClaudeFlaggedRequestSetting } from './behavior/ClaudeFlaggedRequestSetting'
 import { DeleteAgentHistoryWithWorkspaceSetting } from './behavior/DeleteAgentHistoryWithWorkspaceSetting'
 import {
@@ -100,11 +101,27 @@ export function AgentsPane({
         renderPermissions={renderAgentPermissions}
       />
       <SettingsGroup>
-        <ClaudeFlaggedRequestSetting
-          settings={settings}
-          updateSettings={updateSettings}
-          hostScope={hostScope}
-        />
+        <SearchableSetting {...getClaudeFlaggedRequestSearchEntry()}>
+          <ClaudeFlaggedRequestSetting
+            settings={settings}
+            updateSettings={updateSettings}
+            hostScope={hostScope}
+          />
+        </SearchableSetting>
+        <SearchableSetting
+          className="@container"
+          title={getAgentCliUpdateCheckTitle(t)}
+          description={getAgentCliUpdateCheckDescription(t)}
+          keywords={getAgentCliUpdateCheckSearchKeywords()}
+        >
+          {isPairedWebClientWindow() ? (
+            <AgentCliUpdateCheckSetting settings={settings} />
+          ) : (
+            <MachineUpdates settings={settings} hostScope={hostScope} />
+          )}
+        </SearchableSetting>
+      </SettingsGroup>
+      <SettingsGroup>
         <CodexHistorySharingSetting
           settings={settings}
           updateSettings={updateSettings}

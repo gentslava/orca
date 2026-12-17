@@ -277,25 +277,20 @@ export function useMobileStructuredAgentOptions(args: MobileStructuredAgentOptio
       resetOption: hostSupport?.defaultModel === true ? resetOption : undefined
     })
 
+  const currentSupport =
+    conversationSupport?.sessionId === sessionId ? conversationSupport : undefined
+
   return {
     optionPickerRequest,
-    conversationCommands:
-      conversationSupport?.sessionId === sessionId ? conversationSupport.commands : NO_COMMANDS,
-    compactInstructions:
-      conversationSupport?.sessionId === sessionId && conversationSupport.compactInstructions,
+    conversationCommands: currentSupport?.commands ?? NO_COMMANDS,
+    compactInstructions: currentSupport ? currentSupport.compactInstructions : false,
     /** The options read's word on whether the installed agent forks; absent until it answers. */
-    forkSupport:
-      conversationSupport?.sessionId === sessionId ? conversationSupport.forkSupport : undefined,
-    contextUsageSupport:
-      conversationSupport?.sessionId === sessionId ? conversationSupport.contextUsage : undefined,
+    forkSupport: currentSupport?.forkSupport,
+    contextUsageSupport: currentSupport?.contextUsage,
     /** The options read says `/usage` can show this chat's account. */
-    accountUsageReported:
-      conversationSupport?.sessionId === sessionId && conversationSupport.accountUsage,
+    accountUsageReported: currentSupport ? currentSupport.accountUsage : false,
     /** Undefined until this fence's options read answers, or from a host that predates it. */
-    steering:
-      conversationSupport?.sessionId === sessionId && conversationSupport.fence === fence
-        ? conversationSupport.steering
-        : undefined,
+    steering: currentSupport?.fence === fence ? currentSupport.steering : undefined,
     threadGoalSupport: threadGoalSupport?.sessionId === sessionId ? threadGoalSupport : null,
     acceptsImages:
       (imageSupport?.sessionId === sessionId ? imageSupport.acceptsImages : undefined) ??

@@ -17,10 +17,7 @@ import {
   type RuntimeWorktreeRemovalTarget
 } from '../catalog/runtime-worktree-selection'
 import { withWorktreeSpan } from '../../../observability/instrumentation'
-import {
-  assertWslMoveWorkspaceWritable,
-  isWslMoveSourceHost
-} from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
+import * as wslGuard from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { worktreeHostIdentity } from '../../../persistence/worktree-meta-host-identity'
 import type { ResolveWorktreeRemovalTargetOptions } from './runtime-worktree-removal-target'
 
@@ -77,8 +74,8 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
       mods.resolveWorktreeRemovalRepoOwner(store, removalTarget.repoId, targetHostId)
     const fenceHostId =
       repoOwner.kind === 'resolved' ? getRepoExecutionHostId(repoOwner.repo) : targetHostId
-    if (isWslMoveSourceHost(fenceHostId)) {
-      assertWslMoveWorkspaceWritable(store, removalTarget.id)
+    if (wslGuard.isWslMoveSourceHost(fenceHostId)) {
+      wslGuard.assertWslMoveWorkspaceWritable(store, removalTarget.id)
     }
     // Why: a retry or a second client asking while Git still deletes joins that removal.
     const pending = this.joinPendingWorktreeRemoval(removalTarget.id, options)
@@ -159,11 +156,7 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
         if (!registeredWorktree && !mods.failedWorktreeRemovals.get(removalTarget.id)?.trashPath) {
           await mods.assertRuntimeWorktreeRemovalTargetUnchanged(store, removalTarget)
         }
-        if (
-          options.requireMissingCheckout === true &&
-          (await mods.readCheckoutRootState(removalTarget.path, localWorktreeGitOptions)).kind !==
-            'absent'
-        ) {
+        if (await mods.missingCheckoutReappeared(removalTarget, options, localWorktreeGitOptions)) {
           return { replacementCheckoutAtPath: true }
         }
         if (
@@ -263,7 +256,7 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
           allowFailedArchiveHook,
           allowUnverifiedPtyStop,
           deleteBranch,
-          verifiedMergedBranch: options.archive ? undefined : options.verifiedMergedBranch,
+          ...localRemovalBranchPolicy(options),
           isArchive: Boolean(options.archive),
           verifyCleanupDiscard: options.cleanupDiscardGuard?.check,
           requestedDeleteBranch: options.deleteBranch,
