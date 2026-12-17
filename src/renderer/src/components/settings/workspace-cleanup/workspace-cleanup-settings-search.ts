@@ -3,7 +3,6 @@ import { useSyncExternalStore } from 'react'
 import { subscribeTranslationResourceVersion } from '@/i18n/translation-resource-version'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
-import { WORKSPACE_ARCHIVE_SUPPORTED } from '../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 
@@ -105,16 +104,10 @@ export const getWorkspaceCleanupSettingsSearchParts = createLocalizedCatalog(
         ]
       },
       inactive: {
-        // Until archiving exists the rule deletes, so it says so.
-        title: WORKSPACE_ARCHIVE_SUPPORTED
-          ? translate(
-              'components.settings.workspaceCleanup.rules.inactiveCleanUp',
-              'Clean up inactive workspaces'
-            )
-          : translate(
-              'components.settings.workspaceCleanup.rules.inactive',
-              'Delete inactive workspaces'
-            ),
+        title: translate(
+          'components.settings.workspaceCleanup.rules.inactiveCleanUp',
+          'Clean up inactive workspaces'
+        ),
         description: translate(
           'components.settings.workspaceCleanup.search.inactiveDescription',
           'No activity for a number of days.'
