@@ -1,0 +1,39 @@
+diff --git a/mobile/src/session/native-chat/transcript/agent-messages/MobileNativeChatAgentMessageCard.tsx b/mobile/src/session/native-chat/transcript/agent-messages/MobileNativeChatAgentMessageCard.tsx
+index c81a6a21ba2..8b10fa83f55 100644
+--- a/mobile/src/session/native-chat/transcript/agent-messages/MobileNativeChatAgentMessageCard.tsx
++++ b/mobile/src/session/native-chat/transcript/agent-messages/MobileNativeChatAgentMessageCard.tsx
+@@ -188,6 +188,9 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
+   const words = mobileAgentMessageLead(heading, t)
+   const kind = kindWord(heading, t)
+   const preview = useMemo(() => agentMessagePreviewLine(text).line, [text])
++  const link = from.link
++    ? ` · ${t('chat.agentMessage.sessionLink', 'Link')}: ${from.link.title}`
++    : ''
+   const items = message.agentStartItems ?? []
+   const merged = message.mergedEvents ?? []
+   const canCopy = agentMessageCanCopy(text)
+@@ -229,7 +232,7 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
+       }
+       // The live state never marks a row failed: a restarted worker would un-fail it. Waiting mail shows no status.
+       badge={!isItemMail && !waiting && view.dot === 'working' ? 'running' : null}
+-      label={`${spokenHead}${waiting ? `, ${t('chat.agentMessage.row.notSentYet', 'not sent yet')}` : ''}${
++      label={`${spokenHead}${link}${waiting ? `, ${t('chat.agentMessage.row.notSentYet', 'not sent yet')}` : ''}${
+         preview ? `: ${preview}` : ''
+       }`}
+       action={openSender}
+@@ -319,6 +322,7 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
+             ) : (
+               <MobileNativeChatEventName>{itemUpdateLabel}</MobileNativeChatEventName>
+             )}
++            {link}
+             {/* The open message shows its first line itself. */}
+             {preview && !open ? ` ${preview}` : null}
+           </>
+@@ -346,6 +350,7 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
+                 </MobileNativeChatEventName>
+               </>
+             ) : null}
++            {link}
+             {/* The open message shows its first line itself. */}
+             {preview && !open ? ` ${preview}` : null}
+           </>
