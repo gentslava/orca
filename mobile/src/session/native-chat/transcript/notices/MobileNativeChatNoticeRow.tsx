@@ -67,10 +67,12 @@ export function MobileNativeChatNoticeRow({
   blocks,
   fontScale,
   onLongPress,
+  disclosed = false,
   cardId,
   timestamp
 }: {
   blocks: readonly NativeChatBlock[]
+  disclosed?: boolean
   fontScale: number
   onLongPress?: () => void
   /** The row's message id, for a bot card's fold and answer. */
@@ -180,15 +182,17 @@ export function MobileNativeChatNoticeRow({
     case 'settled-permission': {
       const summary = nativeChatReviewNoticeSummary(look, names.agentName ?? look.agent, t)
       return (
-        <View style={styles.onTextColumn}>
-          <MobileNativeChatNoticeDisclosure
-            summary={summary}
-            expanded={expanded}
-            fontScale={fontScale}
-            onPress={() => setExpanded((open) => !open)}
-            onLongPress={onLongPress}
-          />
-          {expanded ? diagnosticBody : null}
+        <View>
+          {disclosed ? null : (
+            <MobileNativeChatNoticeDisclosure
+              summary={summary}
+              expanded={expanded}
+              fontScale={fontScale}
+              onPress={() => setExpanded((open) => !open)}
+              onLongPress={onLongPress}
+            />
+          )}
+          {disclosed || expanded ? diagnosticBody : null}
         </View>
       )
     }
