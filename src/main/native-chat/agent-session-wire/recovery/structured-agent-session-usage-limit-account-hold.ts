@@ -234,7 +234,8 @@ export class UsageLimitAccountHolds {
     accountSwitchRoom(id, cut, this.providers, this.scopes, this.relaunched, now, this.demands)
   verdict(
     id: string,
-    limited: { turnItemId: string; resetsAt: number; turnEndedAt?: number } & SwitchReset,
+    limited: { turnItemId: string; resetsAt: number; turnEndedAt?: number } & SwitchReset &
+      Pick<NativeChatUsageLimitCut, 'window'>,
     now: number
   ): UsageLimitAccountVerdict {
     const { cut, movedCut, blocked, outOfQuota } = accountMoveSchedule(
@@ -297,7 +298,8 @@ export class UsageLimitAccountHolds {
     id: string,
     cut: Pick<HostUsageLimitCut, 'turnItemId' | 'turnEndedAt' | 'signedOut'> & {
       resetsAt: number
-    } & SwitchReset,
+    } & SwitchReset &
+      Pick<NativeChatUsageLimitCut, 'window'>,
     now: number,
     notBefore = 0
   ): boolean {
