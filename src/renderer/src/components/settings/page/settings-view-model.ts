@@ -240,10 +240,6 @@ export function buildSettingsViewModel(
     navigation.neededSectionIds.has(sectionId)
   const isFocusedShortcutsPane =
     model.activeSectionId === 'shortcuts' && model.settingsSearchQuery.trim() === ''
-  const isFocusedSetupGuidePane =
-    model.activeSectionId === 'setup-guide' && model.settingsSearchQuery.trim() === ''
-  // Why no query check: search still shows only the active section.
-  const isWidePluginsPane = model.activeSectionId === 'plugins'
 
   return {
     pageRows,
@@ -254,9 +250,7 @@ export function buildSettingsViewModel(
     activeProject,
     activeCheckout,
     isSectionMounted,
-    isFocusedShortcutsPane,
-    isFocusedSetupGuidePane,
-    isWidePluginsPane
+    isFocusedShortcutsPane
   }
 }
 
