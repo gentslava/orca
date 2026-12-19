@@ -12,6 +12,7 @@ import type {
   ClaudeRateLimitResetResult,
   ProviderRateLimits,
   RateLimitRuntimeTarget,
+  RateLimitState,
   RuntimeTargetUsageProvider,
   RuntimeTargetUsageRead,
   TargetUsageReadProvider,
@@ -90,6 +91,13 @@ export abstract class RateLimitServiceTargetUsageRead extends RateLimitServiceAc
       this.finishFetchCycle(controller)
       this.claudeResetInFlight = false
     }
+  }
+
+  async refreshCodexForExpiringReset(target: RateLimitRuntimeTarget): Promise<RateLimitState> {
+    if (this.isSameCodexTarget(this.codexFetchTarget, target)) {
+      await this.fetchCodexOnly({ force: true })
+    }
+    return this.getState()
   }
 
   /** A WSL distro's selected-account readings; never switches this desktop's fetch target or publishes state (#42644). */
