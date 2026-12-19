@@ -92,6 +92,7 @@ class OrchestrationDbCore {
   readonly path: (string & {}) | ':memory:'
 
   constructor(dbPath: (string & {}) | ':memory:') {
+    this.path = dbPath
     try {
       this.open(dbPath)
     } catch (error) {
