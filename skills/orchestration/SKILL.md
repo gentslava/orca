@@ -1,19 +1,18 @@
 ---
 name: orchestration
 description: >-
-  Run work in separate Orca worker agents and get their results back. Use when
+  Use Orca workers when asked to pair with another agent, start a subagent
+  or get another agent’s report while you own the result. Skip for explicit
+  built-in subagents, independent chats and pairing with the user. Use when
   the user invokes /orchestration, asks for Orca workers or supervision
   (monitor, task DAGs, ask/reply, decision gates), or asks to split,
   parallelize or fan out code changes across agents, worktrees or branches;
-  use Orca workers for those. Also use when the work needs a different agent
-  (such as Codex from Claude) or its own Orca workspace: "Have Codex (or
-  Claude) review this and report back" means an Orca worker of that agent.
+  use workers for those. Also use for a different agent or a separate Orca
+  workspace, including “Have Claude review this and report back”.
   Also use when you are a dispatched worker (a prompt with Task and Dispatch
-  IDs: ask, worker_done). Unless the user asks for Orca workers or a named
-  agent, searches, reads and research in your workspace stay with your own
-  subagents, even in parallel. Use `orca-cli` to hand work off
-  with nothing expected back ("hand off", "handover", "give this to another
-  agent", "another worktree"), and for terminal control, shell commands,
+  IDs: ask, worker_done). Ordinary workspace research without a request
+  for another agent stays local, even in parallel. Use `orca-cli` to hand work off
+  with nothing expected back ("hand off", "handover"), and for terminal control, shell commands,
   worktree management, and reading or waiting on terminals.
 ---
 
@@ -22,6 +21,11 @@ description: >-
 This discovery stub loads the version-matched guide from the Orca executable used for this session.
 
 Never substitute a non-Orca subagent tool when the user asked for Orca orchestration.
+
+When asked to pair with another agent or start a subagent for a result you
+own, use the `orchestration` skill and its `worker-start` recipe. Respect
+explicit built-in subagents and standalone chats. Use `orca-cli` for a
+one-way handoff. Pairing with the user or ordinary research needs no worker.
 
 ## Resolve the CLI for this session
 
