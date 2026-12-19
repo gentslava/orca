@@ -27,9 +27,9 @@ export const HostSectionHeader = memo(function HostSectionHeader(props: {
   repoLook: RepoLook | null | undefined
   onToggle: (collapseKey: string) => void
   pinRepo?: Section['repo']
-  pinLabel: string
-  projectPinned: boolean
-  onToggleProjectPin: HostScreenController['settings']['toggleProjectPin']
+  pinLabel?: string
+  projectPinned?: boolean
+  onToggleProjectPin?: HostScreenController['settings']['toggleProjectPin']
 }) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
@@ -65,12 +65,12 @@ export const HostSectionHeader = memo(function HostSectionHeader(props: {
             props.pending ? <ActivityIndicator size="small" color={colors.textMuted} /> : undefined
           }
           action={
-            pinRepo ? (
+            pinRepo && props.onToggleProjectPin ? (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={props.pinLabel}
                 accessibilityState={{ selected: props.projectPinned }}
-                onPress={() => void props.onToggleProjectPin(pinRepo)}
+                onPress={() => void props.onToggleProjectPin?.(pinRepo)}
                 style={({ pressed }) => [styles.pin, pressed && pressedStyle]}
               >
                 <Pin

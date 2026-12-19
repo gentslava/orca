@@ -252,16 +252,6 @@ export function MobileNativeChatView({
 
   const workerReceipts = useMobileWorkerApprovalReceiptPlacement(turns, workerApprovals?.receipts)
   const rowKeys = useMobileNativeChatRowKeys(folded, messages, sendSurfaceId, turns.presentation)
-  const itemJump = useMobileNativeChatItemNavigation({
-    navigation: itemNavigation,
-    rows: turns.listMessages,
-    rowKeys,
-    ready: status === 'ready',
-    hasMore,
-    olderPages,
-    loadEarlier,
-    tail
-  })
   const disclosures = useMobileNativeChatDisclosures(sendSurfaceId, tail.releaseFollow)
   const taskListPredecessors = useMemo(() => nativeChatTaskListPredecessors(data), [data])
   const renderItem = useMobileNativeChatRowRenderer({
@@ -376,43 +366,6 @@ export function MobileNativeChatView({
   if (readFailedFinally && emptyStateView) {
     return <View style={root}>{emptyStateView}</View>
   }
-
-  const body =
-    status === 'loading' && messages.length === 0 ? (
-      <MobileStateView
-        loading
-        title={t('session.nativeChatView.loading', 'Loading conversation…')}
-      />
-    ) : firstScreen ? (
-      <MobileBotFirstScreen firstScreen={firstScreen} />
-    ) : (
-      <View style={styles.listWrap}>
-        <MobileNativeChatDisclosureContext.Provider value={disclosures}>
-          <MobileBotCardSendContext.Provider value={sendFromCard}>
-            <MobileMarkdownBotCardContext.Provider value={drawReplyCard}>
-              <MobileNativeChatScrollRootsBoundary
-                {...{ rowKeys, layoutKey, roots: disclosures.roots }}
-                runPlacements={rowKeys.runPlacements}
-              >
-                <MobileWorkerApprovalReceiptsContext value={workerReceipts}>
-                  <MobileNativeChatRowList
-                    {...list}
-                    {...{ tail, rowKeys, footer, emptyStateView, onScroll, layoutKey }}
-                    {...{ header, hasHeader: hasMore === true, onNearTop: loadEarlierNearTop }}
-                    {...{ roots: disclosures.roots, contentContainerStyle: styles.listContent }}
-                    {...{ itemJump, pinchGesture, promptCardState }}
-                  />
-                </MobileWorkerApprovalReceiptsContext>
-              </MobileNativeChatScrollRootsBoundary>
-            </MobileMarkdownBotCardContext.Provider>
-          </MobileBotCardSendContext.Provider>
-        </MobileNativeChatDisclosureContext.Provider>
-        <MobileNativeChatFloatingControls
-          canvasFades
-          {...{ showJumpToTail: tail.showJumpToTail, onJumpToTail: jumpToTail }}
-        />
-      </View>
-    )
 
   return (
     <MobileNativeChatOpenFileContext value={onOpenFile}>
