@@ -46,7 +46,6 @@ import {
   sidebarSectionDragModifiers,
   useSidebarSectionDragSensors
 } from './SidebarSectionDragOverlay'
-import { PROJECTS_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import { selectSidebarBotsShown } from './worktree-list/navigation/sidebar-keyboard-cycle-state'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
@@ -203,11 +202,6 @@ function Sidebar({
   const sidebarSectionDragSensors = useSidebarSectionDragSensors()
   // One reading with the workspace shortcut, which must know a Projects fold applies before Bots mounts.
   const botsShown = useAppStore((s) => !setScoped && selectSidebarBotsShown(s))
-  // Projects folds only when Bots is shown, so turning bots off always brings the list back.
-  const projectsCollapsed = useAppStoreKey(
-    'collapsedGroups',
-    (collapsedGroups) => botsShown && collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
-  )
   const sidebarRef = React.useCallback(
     (node: HTMLDivElement | null) => {
       containerRef.current = node
@@ -219,11 +213,7 @@ function Sidebar({
 
   const botsSection =
     botsShown && (sidebarOpen || MainSidebarBotsSection.isLoaded()) ? (
-      <SidebarBotsSplit
-        key="bots"
-        projectsCollapsed={projectsCollapsed}
-        projectsFirst={projectsFirst}
-      >
+      <SidebarBotsSplit key="bots" projectsFirst={projectsFirst}>
         <SidebarLoadingBoundary section="bots">
           <MainSidebarBotsSection.WithFallback
             recoveryEnabled={sidebarOpen}
@@ -244,7 +234,7 @@ function Sidebar({
         onWorkspaceBoardMenuOpenChange={setWorkspaceBoardMenuOpen}
         activityOptionsTarget={setAgentOptionsTarget}
         activityCountTarget={setActivityCountTarget}
-        collapsible={botsShown}
+        reorderable={botsShown}
         projectsCollapseTarget={setCollapseTarget}
         projectScoped={projectScoped}
       />
@@ -275,16 +265,12 @@ function Sidebar({
       )}
       {sidebarBody !== 'agents' && (
         <>
-          {projectsCollapsed ? null : (
-            <>
-              <LocalGitToolchainScanBanner />
-              <WslSidebarAskSlot />
-              <WorktreeCardsIntroNotice />
-            </>
-          )}
-          <SidebarProjectsListSlot botsShown={botsShown} collapsed={projectsCollapsed}>
+          <LocalGitToolchainScanBanner />
+          <WslSidebarAskSlot />
+          <WorktreeCardsIntroNotice />
+          <SidebarProjectsListSlot botsShown={botsShown}>
             <WorktreeListGate
-              visible={sidebarOpen && !projectsCollapsed}
+              visible={sidebarOpen}
               scrollOffsetRef={worktreeScrollOffsetRef}
               scrollAnchorRef={worktreeScrollAnchorRef}
               workspaceBoardOpen={workspaceBoardOpen}
