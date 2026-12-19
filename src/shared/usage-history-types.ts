@@ -1,4 +1,4 @@
-export type UsageHistoryProvider = 'claude' | 'codex' | 'opencode' | 'muse'
+export type UsageHistoryProvider = 'claude' | 'codex' | 'opencode' | 'muse' | 'antigravity'
 export type UsageHistoryRange = '7d' | '30d' | '90d' | 'all'
 
 /** Disjoint token categories; cached input and reasoning are never added twice. */
