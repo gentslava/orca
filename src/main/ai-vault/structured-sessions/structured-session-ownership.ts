@@ -54,7 +54,9 @@ export function projectStructuredAiVaultSessions(
     journalPreviews?: ReadonlyMap<string, StructuredConversationJournalPreview>
   }
 ): AiVaultListResult {
-  const listed = listsChatOnce ? mergeCodexPaginatedSessionRows(result.sessions) : result.sessions
+  const listed = options?.listsChatOnce
+    ? mergeCodexPaginatedSessionRows(result.sessions)
+    : result.sessions
   const owner = historyRowOwnershipLookup()
   const deleted = historyRowOfDeletedChat()
   if (!owner) {
@@ -160,7 +162,7 @@ export function projectStructuredAiVaultSearchResponse(
         return []
       }
       const { resumeCommand: _resumeCommand, ...owned } = hit
-      const row = redactForTransport({ ...owned, ...ownedRow(hit.agent, ownership) }, transport)
+      const row = redactForTransport({ ...owned, ...ownedRow(hit, ownership) }, transport)
       return [{ row, ownership, filePath }]
     }
   )
@@ -173,25 +175,10 @@ export function projectStructuredAiVaultSearchResponse(
   }
   return {
     ...response,
-    hits: oneRowPerChat(
-      response.hits.flatMap((hit): HistoryRowWithOwner<(typeof response.hits)[number]>[] => {
-        if (deleted?.(hit)) {
-          return []
-        }
-        const filePath = hit.source.filePath
-        const ownership = owner({ agent: hit.agent, sessionId: hit.sessionId, filePath })
-        if (!ownership) {
-          return filePath && isOrcaJournalSessionPath(filePath)
-            ? []
-            : [{ row: redactForTransport(hit, transport), ownership, filePath }]
-        }
-        if (!opensChat(ownership.provider)) {
-          return []
-        }
-        const { resumeCommand: _resumeCommand, ...owned } = hit
-        const row = redactForTransport({ ...owned, ...ownedRow(hit, ownership) }, transport)
-        return [{ row, ownership, filePath }]
-      })
+    hits: oneRowPerChat(rows).map((hit) =>
+      hit.evidence === null && hit.structuredSession
+        ? { ...hit, evidence: evidence.get(hit.structuredSession.sessionId) ?? null }
+        : hit
     )
   }
 }

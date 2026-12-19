@@ -1,9 +1,10 @@
 import { cloudOperation } from '../../transport/rpc/rpc-cloud-operation-schema'
 import * as z from 'zod'
-import { WriteRequest } from '../../../../src/shared/rpc-contract/artifacts/artifacts-params'
+import { DocumentWriteRequest } from '../../../../src/shared/rpc-contract/artifacts/artifacts-params'
 import {
   ARTIFACT_CLI_REQUEST_TIMEOUT_MS,
-  type ArtifactWriteRequest
+  type ArtifactWriteRequest,
+  type ArtifactDocumentPublicationState
 } from '../../../../src/shared/artifacts/artifacts'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'
@@ -14,16 +15,24 @@ const Link = z.looseObject({ shareUrl: z.url({ protocol: /^https?$/ }) })
 const lookup = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'artifacts.getPublishedLink',
-    method: 'artifacts.getPublishedLink',
+    method: 'artifacts.getPublishedDocumentLink',
     acceptance: 'require-result-or-throw-message',
     barrier: 'after-caller-barrier',
-    read: rpcResultVariant('published-artifact-link', cloudOperation(Link.nullable()))
+    read: rpcResultVariant(
+      'published-artifact-link',
+      cloudOperation(
+        z.looseObject({
+          shareUrl: z.url({ protocol: /^https?$/ }).nullable(),
+          scopeKey: z.string().regex(/^[a-f0-9]{64}$/)
+        })
+      )
+    )
   })
 )
 const publish = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'artifacts.publish',
-    method: 'artifacts.publish',
+    method: 'artifacts.publishDocument',
     acceptance: 'require-result-or-throw-message',
     barrier: 'after-caller-barrier',
     read: rpcResultVariant('published-artifact', cloudOperation(z.looseObject({ item: Link })))
@@ -51,21 +60,20 @@ function cloudValue<T>(
   }
   return result.value
 }
-export async function readMobileArtifactLink(
+export async function readMobileArtifactPublication(
   client: UnvalidatedRpcRequestPort,
   sourceKey: string
-): Promise<string | null> {
-  return (
-    cloudValue(
-      lookup.interpret(await lookup.request(client, { sourceKey }, { failWhenDisconnected: true }))
-    )?.shareUrl ?? null
+): Promise<ArtifactDocumentPublicationState> {
+  return cloudValue(
+    lookup.interpret(await lookup.request(client, { sourceKey }, { failWhenDisconnected: true }))
   )
 }
+
 export async function publishMobileDocumentArtifact(
   client: UnvalidatedRpcRequestPort,
   request: ArtifactWriteRequest
 ): Promise<string> {
-  const checked = WriteRequest.parse(request)
+  const checked = DocumentWriteRequest.parse(request)
   return cloudValue(
     publish.interpret(
       await publish.request(client, checked, {

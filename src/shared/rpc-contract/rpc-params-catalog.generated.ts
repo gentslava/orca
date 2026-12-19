@@ -114,8 +114,8 @@ import {
   SelectClaudeAccountParams,
   SelectCodexAccountForTargetParams,
   SelectDataAccountParams,
-  UseClaudeResetGrantParams,
-  SetCodexAutoUseExpiringResetParams
+  SetCodexAutoUseExpiringResetParams,
+  UseClaudeResetGrantParams
 } from './accounts/accounts-params'
 import { PrepareCodexForWslPaneParams } from './accounts/agent-hooks-params'
 import {
@@ -164,6 +164,8 @@ import {
 } from './ai-vault/ai-vault-params'
 import {
   ArtifactsDeleteParams,
+  DocumentSourceRequest,
+  DocumentWriteRequest,
   ListOptions,
   MobileArtifactListParams,
   SourceRequest,
@@ -1093,7 +1095,6 @@ import {
   QueuedMessagesResumeParams,
   QueuedMessagesSendAllParams,
   RespondParams,
-  SendParams,
   SetOptionParams,
   SetTargetSelectionParams
 } from './structured-agent-session/structured-agent-session-core-params'
@@ -1105,6 +1106,7 @@ import {
   AgentSessionMcpAppReadResourceParams
 } from './structured-agent-session/structured-agent-session-mcp-app-params'
 import { AgentSessionMcpParams } from './structured-agent-session/structured-agent-session-mcp-params'
+import { SendParams } from './structured-agent-session/structured-agent-session-message-params'
 import {
   AcknowledgeAttentionParams,
   AgentsParams,
@@ -1496,11 +1498,13 @@ export const RPC_PARAMS_BY_METHOD = {
   'aiVault.searchStatus': AiVaultSearchStatusRequestSchema,
   'aiVault.setSearchEnabled': AiVaultSetSearchEnabledParamsSchema,
   'artifacts.delete': ArtifactsDeleteParams,
+  'artifacts.getPublishedDocumentLink': DocumentSourceRequest,
   'artifacts.getPublishedLink': SourceRequest,
   'artifacts.list': ListOptions,
   'artifacts.mobileAvailability': null,
   'artifacts.mobileList': MobileArtifactListParams,
   'artifacts.publish': WriteRequest,
+  'artifacts.publishDocument': DocumentWriteRequest,
   'artifacts.share': WriteRequest,
   'artifacts.unshare': SourceRequest,
   'artifacts.update': WriteRequest,
