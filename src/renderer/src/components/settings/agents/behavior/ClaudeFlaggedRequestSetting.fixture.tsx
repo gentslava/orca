@@ -1,13 +1,14 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
-import { useAppStore } from '../../../../store'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { LOCAL_SETTINGS_HOST_SCOPE } from '../../host-scope/settings-host-scope'
 import { ClaudeFlaggedRequestSetting } from './ClaudeFlaggedRequestSetting'
 
 function FlaggedRequestFixture(): React.JSX.Element | null {
-  const settings = useAppStore((state) => state.settings)
-  const updateSettings = useAppStore((state) => state.updateSettings)
+  const settings = useAppStoreKey('settings')
+  const updateSettings = appStoreActions.updateSettings
   if (!settings) {
     return null
   }

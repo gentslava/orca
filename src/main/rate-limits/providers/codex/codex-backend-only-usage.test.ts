@@ -9,7 +9,9 @@ vi.mock('../../../worker-thread-child-process/worker-thread-child-process', () =
   spawnProcessOnWorkerThread: spawn
 }))
 
-import { consumeCodexRateLimitResetCredit, fetchCodexRateLimits } from './codex-fetcher'
+import { fetchCodexRateLimits } from './codex-fetcher'
+import { requestCodexBackend } from './codex-app-server-spawn'
+import { consumeCodexRateLimitResetCreditFromBackend } from './codex-reset-credit-client'
 
 const homes: string[] = []
 afterAll(() => homes.forEach((home) => rmSync(home, { recursive: true, force: true })))
@@ -121,11 +123,14 @@ it('refuses automatic redemption if consent changes before the HTTP request', as
       throw refusal
     }
   })
-  const consuming = consumeCodexRateLimitResetCredit({
-    codexHomePath: homeWithAuth(chatgptAuth(NOW_SECONDS + 3600)),
-    idempotencyKey: 'one-reset',
-    beforeDispatch
-  })
+  const consuming = consumeCodexRateLimitResetCreditFromBackend(
+    {
+      codexHomePath: homeWithAuth(chatgptAuth(NOW_SECONDS + 3600)),
+      idempotencyKey: 'one-reset',
+      beforeDispatch
+    },
+    requestCodexBackend
+  )
   allowed = false
 
   await expect(consuming).rejects.toBe(refusal)
@@ -145,15 +150,18 @@ it('propagates the consent guard through transport preparation', async () => {
   })
 
   await expect(
-    consumeCodexRateLimitResetCredit({
-      codexHomePath: homeWithAuth(chatgptAuth(NOW_SECONDS + 3600)),
-      idempotencyKey: 'one-reset',
-      beforeDispatch: () => {
-        if (!allowed) {
-          throw refusal
+    consumeCodexRateLimitResetCreditFromBackend(
+      {
+        codexHomePath: homeWithAuth(chatgptAuth(NOW_SECONDS + 3600)),
+        idempotencyKey: 'one-reset',
+        beforeDispatch: () => {
+          if (!allowed) {
+            throw refusal
+          }
         }
-      }
-    })
+      },
+      requestCodexBackend
+    )
   ).rejects.toBe(refusal)
   expect(send).not.toHaveBeenCalled()
 })

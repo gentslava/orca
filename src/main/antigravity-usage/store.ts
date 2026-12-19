@@ -112,7 +112,7 @@ export class AntigravityUsageStore extends UsageProviderStoreLifecycle<
       scanState: this.getScanState(),
       ...(includeHistory
         ? {
-            historyToday: formatLocalDay(new Date()),
+            historyToday: getAntigravityReportDay(new Date(), this.state.reportTimeZone),
             history: projectEventUsageHistory('antigravity', daily)
           }
         : {}),
