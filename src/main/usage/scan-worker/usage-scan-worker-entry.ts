@@ -1,3 +1,6 @@
+import { configureOpenCodeWslReaders } from '../../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-wsl-client'
+import { scanAntigravityUsage, type CachedConversation } from '../../antigravity-usage/scanner'
+import { conversationRoots } from '../../antigravity-usage/conversation-sources'
 import { parentPort } from 'node:worker_threads'
 import { scanClaudeUsageFiles } from '../../claude-usage/scanner'
 import { scanCodexUsageFiles } from '../../codex-usage/scanner'
@@ -15,6 +18,7 @@ import type { CodexUsagePersistedFile } from '../../codex-usage/types'
 import type { OpenCodeUsagePersistedDatabase } from '../../opencode-usage/types'
 import type { MuseUsagePersistedFile } from '../../muse-usage/types'
 import type {
+  UsageScanWorkerCommand,
   UsageScanWorkerProgress,
   UsageScanWorkerRequest,
   UsageScanWorkerResponse,
@@ -144,6 +148,40 @@ async function runScan(
         dailyAggregates: result.dailyAggregates
       }
     }
+    case 'antigravity': {
+      const { signal } = request
+      signal.throwIfAborted()
+      configureOpenCodeWslReaders(request.wsl.readers)
+      // Raw meter readings are attributed against the current worktrees on every scan.
+      const sourceCache = { ...request.sourceCache, worktreeFingerprint: null }
+      const result = await scanAntigravityUsage(
+        await conversationRoots(request.userData, request.wsl.geminiHomes, signal, () =>
+          onFilesScanned(0)
+        ),
+        request.worktrees,
+        await readUsageSourceCache<CachedConversation>(sourceCache),
+        onFilesScanned,
+        (sources) =>
+          checkpointSourceCache(() => writeUsageSourceCache(sourceCache, sources, signal), signal),
+        request.force,
+        signal,
+        request.wsl.unregisteredDistros
+      )
+      signal.throwIfAborted()
+      await persistSourceCache(sourceCache, result.sources, signal)
+      signal.throwIfAborted()
+      return {
+        operation: 'scan',
+        providerId: 'antigravity',
+        wslReadFailed: result.wslReadFailed,
+        failedWslDistros: result.failedWslDistros,
+        reportTimeZone: result.reportTimeZone,
+        incomplete: result.incomplete,
+        coverage: result.coverage,
+        sessions: result.sessions,
+        dailyAggregates: result.dailyAggregates
+      }
+    }
     case 'muse': {
       const result = await scanMuseUsageFiles(
         request.worktrees,
@@ -164,10 +202,14 @@ async function runScan(
 }
 
 // A failed checkpoint only costs resume progress; the scan keeps going.
-async function checkpointSourceCache(write: () => Promise<void>): Promise<void> {
+async function checkpointSourceCache(
+  write: () => Promise<void>,
+  signal?: AbortSignal
+): Promise<void> {
   try {
     await write()
   } catch (error) {
+    signal?.throwIfAborted()
     console.warn('[usage-scan] Could not checkpoint the per-source usage cache:', error)
   }
 }
@@ -175,11 +217,13 @@ async function checkpointSourceCache(write: () => Promise<void>): Promise<void> 
 // Cache persistence failure must not fail a successful scan; next time it starts colder.
 async function persistSourceCache(
   sourceCache: UsageSourceCacheRef,
-  sources: readonly unknown[]
+  sources: readonly unknown[],
+  signal?: AbortSignal
 ): Promise<void> {
   try {
-    await writeUsageSourceCache(sourceCache, sources)
+    await writeUsageSourceCache(sourceCache, sources, signal)
   } catch (error) {
+    signal?.throwIfAborted()
     console.warn('[usage-scan] Could not persist the per-source usage cache:', error)
   }
 }
@@ -196,8 +240,22 @@ async function handleRequest(request: UsageScanWorkerRequest): Promise<UsageScan
   }
 }
 
-port.on('message', (request: UsageScanWorkerRequest) => {
+const controllers = new Map<number, AbortController>()
+port.on('message', (command: UsageScanWorkerCommand) => {
+  if (command.operation === 'cancel') {
+    controllers.get(command.id)?.abort()
+    return
+  }
+  let request: UsageScanWorkerRequest
+  if (command.operation === 'scan' && command.providerId === 'antigravity') {
+    const controller = new AbortController()
+    controllers.set(command.id, controller)
+    request = { ...command, signal: controller.signal }
+  } else {
+    request = command
+  }
   void handleRequest(request).then((response) => {
+    controllers.delete(request.id)
     try {
       port.postMessage(response)
     } catch {
