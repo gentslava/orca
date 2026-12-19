@@ -1,0 +1,108 @@
+diff --git a/src/renderer/src/components/native-chat/tools/diffs/NativeChatTurnDiffRollup.fixture.tsx b/src/renderer/src/components/native-chat/tools/diffs/NativeChatTurnDiffRollup.fixture.tsx
+--- a/src/renderer/src/components/native-chat/tools/diffs/NativeChatTurnDiffRollup.fixture.tsx
++++ b/src/renderer/src/components/native-chat/tools/diffs/NativeChatTurnDiffRollup.fixture.tsx
+@@ -58,6 +58,40 @@
+   messages,
+   messages.map(() => 'turn')
+ ).get('turn')!
++const manyFileMessages: NativeChatMessage[] = Array.from({ length: 23 }, (_, index) => ({
++  id: `file-edit-${index}`,
++  role: 'assistant',
++  source: 'transcript',
++  timestamp: index,
++  blocks: [
++    {
++      type: 'tool-call',
++      name: 'Edit',
++      state: 'completed',
++      input: {
++        file_path: `src/features/feature-${index}.ts`,
++        old_string: 'export const ready = false',
++        new_string: 'export const ready = true'
++      }
++    },
++    { type: 'tool-result', output: 'The file was updated successfully.' }
++  ]
++}))
++const manyFileDiff = nativeChatTurnDiffs(
++  manyFileMessages,
++  manyFileMessages.map(() => 'many-files')
++).get('many-files')!
++export const manyFiles = defineFixture({
++  width: 560,
++  render: () => <NativeChatTurnDiffRollup diff={manyFileDiff} />
++})
++export const manyFilesOpened = defineFixture({
++  width: 560,
++  render: () => <NativeChatTurnDiffRollup diff={manyFileDiff} />,
++  interact: (frame) => {
++    frame.querySelector<HTMLButtonElement>('button')?.click()
++  }
++})
+ export const settled = defineFixture({
+   width: 560,
+   render: () => <NativeChatTurnDiffRollup diff={diff} />
+@@ -68,6 +102,40 @@
+   interact: (frame) => {
+     frame.querySelector<HTMLButtonElement>('button')?.click()
+   }
++})
++async function openGreetingDiff(frame: HTMLElement): Promise<void> {
++  const summary = Array.from(
++    frame.querySelectorAll<HTMLButtonElement>('button[aria-expanded]')
++  ).find((button) => button.textContent?.includes('changed files'))
++  if (!summary) {
++    throw new Error('The changed files summary is missing')
++  }
++  summary.click()
++  const deadline = performance.now() + 3000
++  const findToggle = () =>
++    frame.querySelector<HTMLButtonElement>(
++      'button[aria-label^="Show diff:"][aria-label$="greeting.ts"]'
++    )
++  let toggle = findToggle()
++  while (!toggle) {
++    if (performance.now() > deadline) {
++      throw new Error('The greeting.ts diff toggle is missing')
++    }
++    await new Promise((resolve) => setTimeout(resolve, 50))
++    toggle = findToggle()
++  }
++  toggle.click()
++  while (toggle.getAttribute('aria-expanded') !== 'true') {
++    if (performance.now() > deadline) {
++      throw new Error('The greeting.ts diff never expanded')
++    }
++    await new Promise((resolve) => setTimeout(resolve, 50))
++  }
++}
++export const fileOpened = defineFixture({
++  width: 560,
++  render: () => <NativeChatTurnDiffRollup diff={diff} />,
++  interact: openGreetingDiff
+ })
+ export const hideShown = defineFixture({
+   width: 560,
+@@ -106,21 +174,6 @@
+ export const completedTranscriptOpened = defineFixture({
+   width: 560,
+   render: () => <Transcript />,
+-  interact: async (frame) => {
+-    const toggle = frame.querySelector<HTMLButtonElement>(
+-      'button[aria-label^="Show diff:"][aria-label$="greeting.ts"]'
+-    )
+-    if (!toggle) {
+-      throw new Error('The greeting.ts diff toggle is missing')
+-    }
+-    toggle.click()
+-    const deadline = performance.now() + 3000
+-    while (toggle.getAttribute('aria-expanded') !== 'true') {
+-      if (performance.now() > deadline) {
+-        throw new Error('The greeting.ts diff never expanded')
+-      }
+-      await new Promise((resolve) => setTimeout(resolve, 50))
+-    }
+-  }
++  interact: openGreetingDiff
+ })
+ export const liveTranscript = defineFixture({ width: 560, render: () => <Transcript working /> })
