@@ -1,3 +1,6 @@
+import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
+import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatRowTypography } from './native-chat-row-height-estimate'
 import type { VirtualItem } from '@tanstack/react-virtual'
 import type { ScrollGeometry } from '../scroll/native-chat-autoscroll'
 import type { NativeChatAlignEdge } from './use-native-chat-viewport-align'
@@ -30,4 +33,20 @@ export type NativeChatTranscriptWindow = {
   /** Put the reader back on a message after Find folds or unfolds the transcript. */
   restoreFindAnchor: (messageId: string, offset: number) => void
   unfoldedForFind: boolean
+}
+
+export type NativeChatTranscriptWindowInput = {
+  scrollRef: React.RefObject<HTMLDivElement | null>
+  slots: readonly NativeChatTranscriptSlot[]
+  messages?: readonly NativeChatMessage[]
+  isVisible: boolean
+  /** Slot the transcript was asked to reveal, or -1. */
+  revealIndex: number
+  /** Slot drawing the "New" marker, or -1. */
+  newRowsMarkerIndex?: number
+  unfoldedForFind?: boolean
+  /** Chat text scale; gap scales with the text size. */
+  typography?: NativeChatRowTypography
+  /** Identifies the chat/transcript shown; changing it swaps kept heights and resets measurements. */
+  transcriptKey?: string
 }

@@ -1,3 +1,4 @@
+import { createProviderAccountsSnapshotReader } from './provider-accounts-snapshot-read'
 import type {
   ClaudeRateLimitAccountsState,
   CodexRateLimitAccountsState
@@ -10,6 +11,8 @@ import {
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
+import { openProviderAccountsStream } from './provider-accounts-subscription-stream'
+export { getProviderAccountsOwnerKey } from './provider-accounts-subscription-stream'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   readPausedAccounts,
@@ -24,12 +27,6 @@ export type { ProviderAccountsSnapshot } from './provider-accounts-stream-payloa
 const REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS = 15_000
 // Selection applies before slow usage refreshes; allow time so broken auth does not report an already-applied switch as failed.
 export const REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS = 30_000
-const pendingProviderAccountsSnapshots = new Map<string, Promise<ProviderAccountsSnapshot>>()
-
-export function getProviderAccountsOwnerKey(target: RuntimeClientTarget): string {
-  // Prefix target kinds because user-chosen remote IDs such as local can collide with desktop pending reads.
-  return target.kind === 'local' ? 'local' : `environment:${target.environmentId}`
-}
 
 export type ProviderAccountsWatcher = {
   close: () => void
@@ -48,12 +45,13 @@ function providerAccountsLoadError(provider: 'Claude' | 'Codex', cause: unknown)
   return new Error(`Could not load ${provider} accounts: ${message}`)
 }
 
-// Local services use one-shot reads/refetch after mutations. Remote accounts.subscribe supplies immediate snapshot and later usage; avoid accounts.list, which can block minutes behind broken-auth usage refresh.
+// Account pickers use local one-shot reads; usage views need the coherent roster and quota stream.
 export function watchProviderAccounts(
   target: RuntimeClientTarget,
-  handlers: ProviderAccountsHandlers
+  handlers: ProviderAccountsHandlers,
+  options: { liveLocalUsage?: boolean } = {}
 ): ProviderAccountsWatcher {
-  if (target.kind === 'local') {
+  if (target.kind === 'local' && !options.liveLocalUsage) {
     let closed = false
     void Promise.allSettled([
       window.api.claudeAccounts.list(),
@@ -115,79 +113,77 @@ export function watchProviderAccounts(
   // Missing first snapshot otherwise looks perpetually loading; surface an error.
   const firstSnapshotTimer = window.setTimeout(() => {
     if (!closed && !ended && !latest && !failed) {
-      handlers.onError(new Error('Timed out waiting for remote provider accounts.'))
+      handlers.onError(new Error('Timed out waiting for provider accounts.'))
     }
   }, REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS)
 
-  void window.api.runtimeEnvironments
-    .subscribe(
-      {
-        selector: target.environmentId,
-        method: 'accounts.subscribe',
-        timeoutMs: REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS
-      },
-      {
-        onResponse: (response) => {
-          if (closed || ended) {
-            return
-          }
-          const typed = response as RuntimeRpcResponse<ProviderAccountsSubscriptionMessage>
-          if (typed.ok === false) {
-            failed = true
-            handlers.onError(new RuntimeRpcCallError(typed))
-            return
-          }
-          const message = typed.result
-          const delta = readAccountUsageDelta(message)
-          if (delta) {
-            if (latest?.rateLimits && delta.rosterRevision === rosterRevision) {
-              latest = {
-                ...latest,
-                rateLimits: applyAccountUsageUpdates(latest.rateLimits, delta.updates)
-              }
-              handlers.onSnapshot(latest)
-            } else {
-              handlers.onError(new Error('Remote provider account usage lost its snapshot.'))
-            }
-            return
-          }
-          if (message.type === 'switching') {
-            const paused = receivedReady ? readPausedAccounts(message.switching) : undefined
-            if (paused !== undefined) {
-              handlers.onSwitching?.(paused)
-            }
-            return
-          }
-          if ((message.type === 'ready' || message.type === 'snapshot') && message.snapshot) {
-            receivedReady ||= message.type === 'ready'
-            latest = message.snapshot
-            rosterRevision = readAccountsRosterRevision(message)
-            handlers.onSnapshot(
-              latest,
-              message.type === 'ready' ? (readPausedAccounts(message.switching) ?? null) : undefined
-            )
-          }
-        },
-        onError: (error) => {
-          if (!closed && !ended) {
-            handlers.onError(new Error(error.message))
-          }
-        },
-        onClose: () => {
-          if (closed || ended) {
-            return
-          }
-          ended = true
-          if (!latest) {
-            if (!failed) {
-              handlers.onError(new Error('Remote provider account subscription closed.'))
-            }
-          } else {
-            handlers.onClosedAfterSnapshot?.()
-          }
-        }
+  const onClose = (): void => {
+    if (closed || ended) {
+      return
+    }
+    ended = true
+    if (!latest) {
+      if (!failed) {
+        handlers.onError(new Error('Provider account subscription closed.'))
       }
-    )
+    } else {
+      handlers.onClosedAfterSnapshot?.()
+    }
+  }
+  const onResponse = (response: RuntimeRpcResponse<unknown>): void => {
+    if (closed || ended) {
+      return
+    }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: accounts.subscribe owns this payload on both transports.
+    const typed = response as RuntimeRpcResponse<ProviderAccountsSubscriptionMessage>
+    if (typed.ok === false) {
+      failed = true
+      handlers.onError(new RuntimeRpcCallError(typed))
+      return
+    }
+    const message = typed.result
+    const delta = readAccountUsageDelta(message)
+    if (delta) {
+      if (latest?.rateLimits && delta.rosterRevision === rosterRevision) {
+        latest = {
+          ...latest,
+          rateLimits: applyAccountUsageUpdates(latest.rateLimits, delta.updates)
+        }
+        handlers.onSnapshot(latest)
+      } else {
+        handlers.onError(new Error('Provider account usage lost its snapshot.'))
+      }
+      return
+    }
+    if (message.type === 'switching') {
+      const paused = receivedReady ? readPausedAccounts(message.switching) : undefined
+      if (paused !== undefined) {
+        handlers.onSwitching?.(paused)
+      }
+      return
+    }
+    if ((message.type === 'ready' || message.type === 'snapshot') && message.snapshot) {
+      receivedReady ||= message.type === 'ready'
+      window.clearTimeout(firstSnapshotTimer)
+      latest = message.snapshot
+      rosterRevision = readAccountsRosterRevision(message)
+      handlers.onSnapshot(
+        latest,
+        message.type === 'ready' ? (readPausedAccounts(message.switching) ?? null) : undefined
+      )
+    } else if (message.type === 'end') {
+      onClose()
+    }
+  }
+  void openProviderAccountsStream(target, REMOTE_ACCOUNTS_FIRST_SNAPSHOT_TIMEOUT_MS, {
+    onResponse,
+    onError: (error) => {
+      if (!closed) {
+        handlers.onError(new Error(error.message))
+      }
+    },
+    onClose
+  })
     .then((handle) => {
       unsubscribe = handle.unsubscribe
       if (closed) {
@@ -210,37 +206,8 @@ export function watchProviderAccounts(
 }
 
 // One-shot account snapshot for status-bar switcher menus.
-export function fetchProviderAccountsSnapshot(
-  target: RuntimeClientTarget
-): Promise<ProviderAccountsSnapshot> {
-  const ownerKey = getProviderAccountsOwnerKey(target)
-  const pending = pendingProviderAccountsSnapshots.get(ownerKey)
-  if (pending) {
-    return pending
-  }
-
-  const request = new Promise<ProviderAccountsSnapshot>((resolve, reject) => {
-    const watcher = watchProviderAccounts(target, {
-      onSnapshot: (snapshot) => {
-        watcher.close()
-        resolve(snapshot)
-      },
-      onError: (error) => {
-        watcher.close()
-        reject(error instanceof Error ? error : new Error(String(error)))
-      }
-    })
-  })
-  pendingProviderAccountsSnapshots.set(ownerKey, request)
-  const clearPending = (): void => {
-    if (pendingProviderAccountsSnapshots.get(ownerKey) === request) {
-      pendingProviderAccountsSnapshots.delete(ownerKey)
-    }
-  }
-  // Share simultaneous switcher reads, never completed results or different owners’ requests.
-  void request.then(clearPending, clearPending)
-  return request
-}
+export const fetchProviderAccountsSnapshot =
+  createProviderAccountsSnapshotReader(watchProviderAccounts)
 
 export async function removeClaudeProviderAccount(
   target: RuntimeClientTarget,

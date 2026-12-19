@@ -15,6 +15,15 @@ export type LaunchOptionsStageTarget = {
   targetSelection: StructuredAgentSessionTargetSelection | null
 }
 
+/** What the chat runs on: the agent default it follows, under the chat's own picks. */
+export function effectiveAgentSessionOptions(
+  record: Pick<AgentSessionRecord, 'options' | 'defaultModelOptions'>
+): Record<string, string> | undefined {
+  return record.defaultModelOptions === undefined
+    ? record.options
+    : { ...record.defaultModelOptions, ...record.options }
+}
+
 export function replaceAgentSessionRecordOptions(
   record: AgentSessionRecord,
   replacement: AgentSessionOptionsReplacement
@@ -33,7 +42,9 @@ export function replaceAgentSessionRecordOptions(
     return record
   }
   if ('options' in replacement) {
-    const { pendingModelChange: existingPending, ...rest } = record
+    const { pendingModelChange: existingPending, defaultModelOptions: saved, ...rest } = record
+    const defaults =
+      replacement.defaultModelOptions === undefined ? saved : replacement.defaultModelOptions
     const nextPending =
       replacement.pendingModelChange === undefined
         ? existingPending
@@ -41,6 +52,7 @@ export function replaceAgentSessionRecordOptions(
     return {
       ...rest,
       options: { ...replacement.options },
+      ...(defaults ? { defaultModelOptions: { ...defaults } } : {}),
       ...(nextPending ? { pendingModelChange: nextPending } : {}),
       updatedAt: replacement.now
     }
@@ -96,14 +108,18 @@ export type AgentSessionOptionPick = {
   now: number
 }
 
+/** A model pick leaves the agent default; what the default resolved to stays the chat's own. */
 export function pickAgentSessionOption(
   record: AgentSessionRecord,
   { key, value, models: _models, ...at }: AgentSessionOptionPick
 ): AgentSessionRecord {
   return replaceAgentSessionRecordOptions(record, {
     ...at,
-    options: { ...record.options, [key]: value },
-    ...(key === 'model' ? { pendingModelChange: null } : {})
+    options: {
+      ...(key === 'model' ? effectiveAgentSessionOptions(record) : record.options),
+      [key]: value
+    },
+    ...(key === 'model' ? { defaultModelOptions: null, pendingModelChange: null } : {})
   })
 }
 
@@ -117,11 +133,16 @@ export type AgentSessionRanOptions = {
   now: number
 }
 
+/** A chat on the agent default learns what it ran into that default, never into its own picks. */
 export function recordAgentSessionRanOptions(
   record: AgentSessionRecord,
   { model, options, models: _models, ...at }: AgentSessionRanOptions
 ): AgentSessionRecord {
-  const saved = record.options ?? {}
+  const defaults = record.defaultModelOptions
+  if (defaults?.model !== undefined) {
+    return record
+  }
+  const saved = defaults ?? record.options ?? {}
   // These run options cannot follow a concurrent model change.
   if (saved.model !== undefined && saved.model !== model) {
     return record
@@ -129,12 +150,16 @@ export function recordAgentSessionRanOptions(
   const added = Object.entries({ ...options, model }).filter(
     ([key]) => key !== 'interactionMode' && saved[key] === undefined
   )
-  return added.length === 0
-    ? record
-    : replaceAgentSessionRecordOptions(record, {
-        ...at,
-        options: { ...Object.fromEntries(added), ...saved }
-      })
+  if (added.length === 0) {
+    return record
+  }
+  const filled = { ...Object.fromEntries(added), ...saved }
+  return replaceAgentSessionRecordOptions(record, {
+    ...at,
+    ...(defaults
+      ? { options: record.options ?? {}, defaultModelOptions: filled }
+      : { options: filled })
+  })
 }
 
 export type LaunchPatchMeta = {

@@ -112,38 +112,22 @@ export async function scanCodexUsageFiles(
         legacySourceSkipBytes === 0 &&
         previous &&
         hasReusableRecord &&
-        previous.mtimeMs === fileInfo.mtimeMs &&
-        previous.size === fileInfo.size &&
-        previous.ctimeMs === fileInfo.ctimeMs &&
-        previous.physicalFileId === fileInfo.physicalFileId &&
-        Array.isArray(previous.ownedEventKeys) &&
-        typeof previous.hasDeferredClaims === 'boolean'
-      if (canReuse) {
-        reusedByPath.set(filePath, previous)
-      } else {
-        // Resume growing rollouts; reclaims and legacy suffix parses require fresh context.
-        if (
-          !mustReclaimDeferred &&
-          legacySourceSkipBytes === 0 &&
-          previous &&
-          hasReusableRecord &&
-          fileInfo.size > previous.size
-        ) {
-          const state = await resolveCodexRolloutResume(filePath, previous)
-          if (state) {
-            resumeByPath.set(filePath, { state, previous })
-          }
+        fileInfo.size > previous.size
+      ) {
+        const state = await resolveCodexRolloutResume(filePath, previous)
+        if (state) {
+          resumeByPath.set(filePath, { state, previous })
         }
-        pathsToParse.push(filePath)
-        readBytesByPath.set(
-          filePath,
-          fileInfo.size -
-            Math.max(resumeByPath.get(filePath)?.state.parsedBytes ?? 0, legacySourceSkipBytes)
-        )
       }
-      onFilesScanned?.(1)
+      pathsToParse.push(filePath)
+      readBytesByPath.set(
+        filePath,
+        fileInfo.size -
+          Math.max(resumeByPath.get(filePath)?.state.parsedBytes ?? 0, legacySourceSkipBytes)
+      )
     }
-    if ((start + batch.length) % YIELD_EVERY_FILES < batch.length) {
+    onFilesScanned?.(1)
+    if ((index + 1) % YIELD_EVERY_FILES === 0) {
       await yieldToEventLoop()
     }
   }
