@@ -1,3 +1,8 @@
+import {
+  NativeChatMcpAppChatContext,
+  useNativeChatMcpAppChat
+} from '../mcp-apps/native-chat-mcp-app-chat'
+import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import { useNativeChatChildHistory } from '../use-native-chat-child-history'
 import { NativeChatWaitingAgentMailRowsContext } from '../queue/NativeChatWaitingAgentMailActions'
 import { slackPeopleOf } from '../../../../../shared/connectors/slack-mention-tokens'

@@ -64,7 +64,9 @@ export type UsageOverviewDailyPoint = {
 
 export type UsageHeatmapDay = UsageOverviewDailyPoint | { day: string; totalTokens: null }
 
-type UsageSummary = NonNullable<UsageOverviewInput[keyof UsageOverviewInput]['summary']>
+type UsageSummary = NonNullable<
+  NonNullable<UsageOverviewInput[keyof UsageOverviewInput]>['summary']
+>
 
 export type UsageOverviewModel = {
   providers: UsageProviderOverview[]
