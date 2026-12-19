@@ -180,6 +180,7 @@ export type RuntimeStore = {
     orchestrationWorkerRoles?: GlobalSettings['orchestrationWorkerRoles']
     orchestrationWorkerAutoReleaseEnabled?: GlobalSettings['orchestrationWorkerAutoReleaseEnabled']
     orchestrationCoordinatorApprovalsEnabled?: GlobalSettings['orchestrationCoordinatorApprovalsEnabled']
+    externalPermissionReviewer?: GlobalSettings['externalPermissionReviewer']
     workspaceDir: string
     nestWorkspaces: boolean
     workspaceDirHistory?: GlobalSettings['workspaceDirHistory']

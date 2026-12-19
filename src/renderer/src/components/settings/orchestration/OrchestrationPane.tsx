@@ -159,7 +159,12 @@ export function OrchestrationPane({
         ) : null}
       </SettingsGroup>
       {showLocalRuntimeSettings ? (
-        <WorkerRoleSettings settings={settings} updateSettings={updateSettings} />
+        <WorkerRoleSettings
+          key={hostScope.target.kind === 'environment' ? hostScope.target.environmentId : 'local'}
+          hostScope={hostScope}
+          settings={settings}
+          updateSettings={updateSettings}
+        />
       ) : null}
 
       {/* COMPAT(wsl-bridge): removed when WSL runs as an orcad host. */}
