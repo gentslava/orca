@@ -114,8 +114,8 @@ import {
   SelectClaudeAccountParams,
   SelectCodexAccountForTargetParams,
   SelectDataAccountParams,
-  UseClaudeResetGrantParams,
-  SetCodexAutoUseExpiringResetParams
+  SetCodexAutoUseExpiringResetParams,
+  UseClaudeResetGrantParams
 } from './accounts/accounts-params'
 import { PrepareCodexForWslPaneParams } from './accounts/agent-hooks-params'
 import {
@@ -164,6 +164,8 @@ import {
 } from './ai-vault/ai-vault-params'
 import {
   ArtifactsDeleteParams,
+  DocumentSourceRequest,
+  DocumentWriteRequest,
   ListOptions,
   MobileArtifactListParams,
   SourceRequest,
@@ -663,6 +665,7 @@ import {
   GmailModifyParams,
   GmailSendParams
 } from './google-write-params'
+import { HeavyCommandControlParams, HeavyCommandPolicyParams } from './host-heavy-command-params'
 import {
   AgentCliAutoPlanParams,
   AgentCliAutoResultParams,
@@ -1093,7 +1096,6 @@ import {
   QueuedMessagesResumeParams,
   QueuedMessagesSendAllParams,
   RespondParams,
-  SendParams,
   SetOptionParams,
   SetTargetSelectionParams
 } from './structured-agent-session/structured-agent-session-core-params'
@@ -1105,6 +1107,7 @@ import {
   AgentSessionMcpAppReadResourceParams
 } from './structured-agent-session/structured-agent-session-mcp-app-params'
 import { AgentSessionMcpParams } from './structured-agent-session/structured-agent-session-mcp-params'
+import { SendParams } from './structured-agent-session/structured-agent-session-message-params'
 import {
   AcknowledgeAttentionParams,
   AgentsParams,
@@ -1141,6 +1144,7 @@ import {
   EarlierOperationsParams,
   SendRecordedParams
 } from './structured-agent-session/structured-agent-session-send-recorded-params'
+import { SubagentAssignmentParams } from './structured-agent-session/structured-agent-session-subagent-assignment-params'
 import {
   LiveTextShownParams,
   SubscribeParams
@@ -1229,7 +1233,8 @@ import {
   WorkspaceCleanupPreviewParams,
   WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
   WorkspaceCleanupReportUnsavedEditorsParams,
-  WorkspaceCleanupRunNowParams
+  WorkspaceCleanupRunNowParams,
+  WorkspaceCleanupScheduleParams
 } from './workspace-cleanup/workspace-cleanup-runner-params'
 import { WorkspaceCleanupScanParams } from './workspace-cleanup/workspace-cleanup-scan-params'
 import {
@@ -1467,6 +1472,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.signInEnv': OptionsParams,
   'agentSession.skipAsyncQuestions': SkipAsyncQuestionsParams,
   'agentSession.sleepWorkspace': SleepWorkspaceParams,
+  'agentSession.subagentAssignment': SubagentAssignmentParams,
   'agentSession.subscribe': SubscribeParams,
   'agentSession.subscribeAvailability': AvailabilityParams,
   'agentSession.subscribeStatus': null,
@@ -1493,11 +1499,13 @@ export const RPC_PARAMS_BY_METHOD = {
   'aiVault.searchStatus': AiVaultSearchStatusRequestSchema,
   'aiVault.setSearchEnabled': AiVaultSetSearchEnabledParamsSchema,
   'artifacts.delete': ArtifactsDeleteParams,
+  'artifacts.getPublishedDocumentLink': DocumentSourceRequest,
   'artifacts.getPublishedLink': SourceRequest,
   'artifacts.list': ListOptions,
   'artifacts.mobileAvailability': null,
   'artifacts.mobileList': MobileArtifactListParams,
   'artifacts.publish': WriteRequest,
+  'artifacts.publishDocument': DocumentWriteRequest,
   'artifacts.share': WriteRequest,
   'artifacts.unshare': SourceRequest,
   'artifacts.update': WriteRequest,
@@ -2132,6 +2140,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'google.signIn.start': GoogleSignInStartParams,
   'google.signIn.wait': GoogleSignInWaitParams,
   'google.status': GoogleStatusParams,
+  'heavyCommands.configure': HeavyCommandPolicyParams,
+  'heavyCommands.control': HeavyCommandControlParams,
+  'heavyCommands.status': null,
   'host.declareAccount': DeclareOrcaAccountParamsSchema,
   'host.declareClient': OrcadDeclareClientParamsSchema,
   'host.gitBash.isAvailable': null,
@@ -2673,6 +2684,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspaceCleanup.runNow': WorkspaceCleanupRunNowParams,
   'workspaceCleanup.scan': WorkspaceCleanupScanParams,
   'workspaceCleanup.scanStream': WorkspaceCleanupScanParams,
+  'workspaceCleanup.schedule': WorkspaceCleanupScheduleParams,
+  'workspaceCleanup.start': WorkspaceCleanupRunNowParams,
   'workspacePorts.kill': WorkspacePortKillParams,
   'workspacePorts.killHost': WorkspacePortKillHostParams,
   'workspacePorts.probePage': WorkspacePortProbePageParams,
