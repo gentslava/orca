@@ -117,8 +117,10 @@ function isAcpPlanMode(
 }
 
 function readModeValue(child: childState.AcpStructuredChild): string | undefined {
-  return child.options.configOptions.find((option) => option.id === child.options.modeConfigId())
-    ?.currentValue
+  const value = child.options.configOptions.find(
+    (option) => option.id === child.options.modeConfigId()
+  )?.currentValue
+  return typeof value === 'string' ? value : undefined
 }
 
 /** Stateful session-scoped evaluator for delegating eligible ACP permission prompts to an external reviewer. */

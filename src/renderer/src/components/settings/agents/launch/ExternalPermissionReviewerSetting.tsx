@@ -13,7 +13,7 @@ import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { getLocalExecutionHostLabel } from '../../../../../../shared/execution-host/execution-host'
-import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import {
   getCommitMessageAgentSpec,
   isNamingOnlyTextAgent

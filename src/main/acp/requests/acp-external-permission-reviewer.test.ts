@@ -403,7 +403,7 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
     const diagnostics: string[] = []
     const degraded = readAcpPermissionRequest(
       {
-        sessionId: SESSION,
+        sessionId: 'acp-session-1',
         toolCall: {
           toolCallId: 'call_degraded',
           title: 'MCP Tool compose-deploy',
