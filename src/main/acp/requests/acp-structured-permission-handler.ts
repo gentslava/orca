@@ -4,7 +4,10 @@ import { acpAnswersRequests } from '../launch/acp-launch-permission-modes'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import { acpLatestPermissionPick, acpRunningPermission } from '../options/acp-live-permission-mode'
 import * as childState from '../session/children/acp-structured-child'
-import { isAntigravityAutoReviewEscalation } from './acp-antigravity-worker-orchestration-approval'
+import {
+  hasWindowsCwdShadowingLauncher,
+  parseAllowedAntigravityWorkerOrchestrationCommand
+} from './acp-antigravity-worker-orchestration-approval'
 import { isAcpEditInsideScratchFolder } from './acp-scratch-edit-approval'
 import type { AcpStructuredPrompts } from './acp-structured-prompts'
 
@@ -90,7 +93,7 @@ export function acpStructuredPermissionHandler(
         }
       }
     }
-    const canAutoApproveAntigravityFallback = (
+    const canAutoApproveAntigravityWorkerOrchestration = (
       current: childState.AcpStructuredChild | null
     ): current is typeof child => {
       if (
@@ -99,27 +102,59 @@ export function acpStructuredPermissionHandler(
         current.spec.agent !== 'antigravity' ||
         current.permission !== 'auto' ||
         acpRunningPermission(current) !== 'auto' ||
-        isDialectRequest()
+        isDialectRequest() ||
+        current.spec.dialect.toolCallAgentId?.(request.sessionId, request.toolCall.toolCallId) !==
+          undefined
       ) {
         return false
       }
       const latestPick = acpLatestPermissionPick(current)
       return latestPick === undefined || latestPick === 'auto' || latestPick === 'full-access'
     }
-    if (canAutoApproveAntigravityFallback(child) && isAntigravityAutoReviewEscalation(request)) {
-      const allow = request.options.find((option) => option.kind === 'allow_once')
-      if (allow) {
-        return { outcome: { outcome: 'selected', optionId: allow.optionId } }
+    const hasActiveWorkerDispatch = (current: typeof child): boolean => {
+      try {
+        return current.hasActiveWorkerDispatch?.() === true
+      } catch {
+        return false
       }
     }
-    const expectsAutoReview =
-      running === 'auto' ||
-      running === 'accept-edits' ||
-      modeValue === 'auto' ||
-      modeValue === 'accept-edits' ||
-      (running === null &&
-        modeValue !== 'plan' &&
-        (child.permission === 'auto' || child.permission === 'accept-edits'))
+    if (canAutoApproveAntigravityWorkerOrchestration(child)) {
+      const allow = request.options.find((option) => option.kind === 'allow_once')
+      const parsedCommand = allow
+        ? parseAllowedAntigravityWorkerOrchestrationCommand(request, {
+            cwd: child.cwd,
+            orcaCliCommand: child.orcaCliCommand
+          })
+        : null
+      if (allow && parsedCommand && hasActiveWorkerDispatch(child)) {
+        if (parsedCommand.kind === 'ready') {
+          return { outcome: { outcome: 'selected', optionId: allow.optionId } }
+        }
+        const withdrawalGeneration = prompts.withdrawalGeneration
+        const shadowed = await hasWindowsCwdShadowingLauncher(
+          parsedCommand.directories,
+          parsedCommand.stem,
+          child.windowsPathext
+        )
+        const current = session()
+        if (
+          context.signal.aborted ||
+          prompts.withdrawalGeneration !== withdrawalGeneration ||
+          current !== child ||
+          !childState.isAcpReadySession(current) ||
+          !current.turns?.acceptsRequests
+        ) {
+          return { outcome: { outcome: 'cancelled' } }
+        }
+        if (
+          !shadowed &&
+          canAutoApproveAntigravityWorkerOrchestration(current) &&
+          hasActiveWorkerDispatch(current)
+        ) {
+          return { outcome: { outcome: 'selected', optionId: allow.optionId } }
+        }
+      }
+    }
     return prompts
       .handle('session/request_permission', request, context, { expectsAutoReview })
       .then((reply) => RequestPermissionResponseSchema.parse(reply))
