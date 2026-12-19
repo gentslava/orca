@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { Input } from '@/components/ui/input'
 import {
@@ -43,6 +43,24 @@ export function ExternalPermissionReviewerSetting({
   hostScope: SettingsHostScope
   settings: GlobalSettings
 }): React.JSX.Element {
+  const hostKey =
+    hostScope.target.kind === 'local' ? 'local' : `env:${hostScope.target.environmentId}`
+  return (
+    <ExternalPermissionReviewerSettingContent
+      key={hostKey}
+      hostScope={hostScope}
+      settings={settings}
+    />
+  )
+}
+
+function ExternalPermissionReviewerSettingContent({
+  hostScope,
+  settings
+}: {
+  hostScope: SettingsHostScope
+  settings: GlobalSettings
+}): React.JSX.Element {
   const t = useTranslate()
   const agentLabelId = useId()
   const scopeLabelId = useId()
@@ -76,16 +94,6 @@ export function ExternalPermissionReviewerSetting({
   const saveSeqRef = useRef(0)
   const [modelDraft, setModelDraft] = useState<string | null>(null)
   const [policyDraft, setPolicyDraft] = useState<string | null>(null)
-  const hostKey =
-    hostScope.target.kind === 'local' ? 'local' : `env:${hostScope.target.environmentId}`
-
-  useEffect(() => {
-    saveSeqRef.current += 1
-    pendingRef.current = null
-    setPending(null)
-    setModelDraft(null)
-    setPolicyDraft(null)
-  }, [hostKey])
 
   const current = pending ?? persisted
   const state = reviewer.readOnly ? 'read-only' : reviewer.setting.state
@@ -264,7 +272,7 @@ export function ExternalPermissionReviewerSetting({
                 maxLength={EXTERNAL_PERMISSION_REVIEWER_MODEL_MAX_CHARS}
                 disabled={disabled}
                 placeholder={t('settings.agents.permissionReviewer.modelPlaceholder', 'Default')}
-                className="h-8 w-52 max-w-full text-xs"
+                className="h-8 w-52 max-w-full"
                 onChange={(event) => setModelDraft(event.target.value)}
                 onBlur={() => {
                   if (modelDraft !== null) {
@@ -298,7 +306,6 @@ export function ExternalPermissionReviewerSetting({
                 'settings.agents.permissionReviewer.policyPlaceholder',
                 'Allow routine git/gh reads, tests, and safe MCP tools; deny force pushes and destructive deletes.'
               )}
-              className="text-xs"
               onChange={(event) => setPolicyDraft(event.target.value)}
               onBlur={() => {
                 if (policyDraft !== null) {
