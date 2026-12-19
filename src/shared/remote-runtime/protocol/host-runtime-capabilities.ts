@@ -15,6 +15,7 @@ import { SSH_TARGET_MANAGEMENT_RUNTIME_CAPABILITY } from '../ssh/ssh-target-mana
 import { ENVIRONMENT_DOCTOR_RUNTIME_CAPABILITY } from '../../workspace-setup/environment-doctor/environment-doctor-runtime'
 import { RUNTIME_BINARY_CHANNELS_CAPABILITY } from './runtime-binary-channel'
 import { HEAVY_COMMAND_RUNTIME_CAPABILITY } from '../../host-workloads/heavy-command-types'
+import { WORKSPACE_CLEANUP_REVIEWED_SETTINGS_CAPABILITY } from '../../workspace-cleanup/workspace-cleanup-reviewed-settings'
 
 import {
   WORKSPACE_CLEANUP_SCHEDULE_CAPABILITY,
@@ -37,6 +38,7 @@ export const SETTINGS_CHANGED_EVENT_RUNTIME_CAPABILITY =
   'runtime.settings-changed-event.v1' as const
 // Why: hosts without it never computed their own usage; clients say to update instead of showing zeros.
 export const USAGE_ANALYTICS_RUNTIME_CAPABILITY = 'usage.analytics.v1' as const
+export const ANTIGRAVITY_ANALYTICS_RUNTIME_CAPABILITY = 'usage.analytics.antigravity.v1' as const
 // settings.get/update carry hostNotifications and accept nativeChatQueueFollowUps/nativeChatCiResultLines; older hosts refuse them (strict).
 // A Mac answers settings for the phones it relays, so read this from the host that answers the write.
 export const HOST_NOTIFICATION_SETTINGS_RUNTIME_CAPABILITY =
@@ -69,6 +71,8 @@ export const HOST_RUNTIME_CAPABILITIES = [
 
   'workspace-cleanup.discard-inactive-local-changes.v1',
 
+  WORKSPACE_CLEANUP_REVIEWED_SETTINGS_CAPABILITY,
+  ANTIGRAVITY_ANALYTICS_RUNTIME_CAPABILITY,
   HOST_NOTIFICATION_SETTINGS_RUNTIME_CAPABILITY,
   RUNTIME_BINARY_CHANNELS_CAPABILITY
 ] as const
