@@ -53,6 +53,7 @@ export function nativeMountingSubstitutes(): Map<string, unknown> {
     [
       'expo-crypto',
       partialNativeModule('expo-crypto', {
+        randomUUID: () => globalThis.crypto.randomUUID(),
         getRandomBytes: (length: number) =>
           globalThis.crypto.getRandomValues(new Uint8Array(length)),
         getRandomValues: <T extends ArrayBufferView<ArrayBuffer>>(typedArray: T): T =>
