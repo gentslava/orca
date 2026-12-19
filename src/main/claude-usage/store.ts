@@ -1,5 +1,5 @@
 import { localUsageDay } from '../../shared/usage-history-range'
-import { filterUsageDaily } from '../usage/reporting/range-query/usage-scope-filters'
+import { dailyRowsFrom, filterUsageDaily } from '../usage/reporting/range-query/usage-scope-filters'
 import { projectClaudeUsageHistory } from '../usage/usage-history-projection'
 import { claudeTokenDays } from '../usage/reporting/token-usage/agent-token-usage'
 import { join } from 'node:path'
@@ -19,7 +19,6 @@ import type { UsageStoreHost } from '../usage/usage-store-host'
 import type { ClaudeUsagePersistedState } from './types'
 import type { UsageTodayTotals } from '../usage/provider-lifecycle/usage-provider-store-contract'
 import { formatLocalDay } from '../usage/reporting/range-query/usage-calendar-range'
-import { dailyRowsFrom } from '../usage/reporting/range-query/usage-scope-filters'
 import {
   scanClaudeUsageFilesViaWorker,
   splitUsageCacheFileViaWorker
