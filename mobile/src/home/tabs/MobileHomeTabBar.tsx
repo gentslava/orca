@@ -53,6 +53,9 @@ export function MobileHomeTabBar(props: {
   const labels = useHomeTabLabels()
   const inMore = props.order.slice(HOME_BAR_SLOTS)
   const tabs: HomeBarItemId[] = ['feed', ...props.order.slice(0, HOME_BAR_SLOTS)]
+  const compactLabels: Partial<Record<HomeBarItemId, string>> = {
+    usage: t('home.tabBar.usage', 'Usage')
+  }
   return (
     <View
       // Why lg: some Android tablets report a gesture inset smaller than the visible pill (#41969).
@@ -64,7 +67,8 @@ export function MobileHomeTabBar(props: {
         <TabButton
           key={tab}
           icon={HOME_TAB_ICONS[tab]}
-          label={labels[tab]}
+          label={compactLabels[tab] ?? labels[tab]}
+          accessibilityLabel={labels[tab]}
           selected={tab === props.active && !props.moreOpen}
           badge={props.badges[tab] ?? 0}
           onPress={() => props.onSelect(tab)}
@@ -73,6 +77,7 @@ export function MobileHomeTabBar(props: {
       <TabButton
         icon={MoreIcon}
         label={t('home.tabs.more', 'More')}
+        accessibilityLabel={t('home.tabs.more', 'More')}
         selected={props.moreOpen || inMore.some((id) => id === props.active)}
         expanded={props.moreOpen}
         badge={inMore.reduce((sum, id) => sum + (props.badges[id] ?? 0), 0)}
@@ -85,6 +90,7 @@ export function MobileHomeTabBar(props: {
 function TabButton(props: {
   icon: (props: HomeTabIconProps) => React.JSX.Element
   label: string
+  accessibilityLabel: string
   selected: boolean
   badge: number
   onPress: () => void
@@ -98,7 +104,9 @@ function TabButton(props: {
   return (
     <Pressable
       accessibilityRole="tab"
-      accessibilityLabel={props.badge > 0 ? `${props.label}, ${props.badge}` : props.label}
+      accessibilityLabel={
+        props.badge > 0 ? `${props.accessibilityLabel}, ${props.badge}` : props.accessibilityLabel
+      }
       accessibilityState={{
         selected: props.selected,
         ...(props.expanded !== undefined && { expanded: props.expanded })
@@ -198,13 +206,15 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   tab: {
     flex: 1,
+    minWidth: 0,
     minHeight: 44,
+    paddingHorizontal: spacing.xs,
     alignItems: 'center',
     gap: 3,
     paddingTop: 2
   },
   icon: { width: 30, height: 26, alignItems: 'center', justifyContent: 'center' },
-  label: type.tabLabel,
+  label: { ...type.tabLabel, alignSelf: 'stretch', textAlign: 'center' },
   // The pill starts 3 pt right of the glyph's centre and rises 5 pt over its top, so the glyph stays readable;
   // the anchor offsets the 2 pt ring and runs past the 30 pt icon box so "99+" never wraps.
   badgeAnchor: {
