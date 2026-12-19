@@ -2,10 +2,7 @@ import {
   getPairingConnectionDependency,
   resolveEnvironmentFromStore
 } from './runtime-environment-selection'
-export {
-  getPairingConnectionDependency,
-  resolveEnvironmentFromStore
-} from './runtime-environment-selection'
+export { getPairingConnectionDependency, resolveEnvironmentFromStore }
 import { randomUUID } from 'node:crypto'
 import { parsePairingCode } from '../pairing/pairing'
 import type { PairingOffer } from '../pairing/mobile-relay-pairing-offer'
@@ -15,7 +12,8 @@ import {
   getPreferredPairingOffer,
   type KnownRuntimeEnvironment,
   type PersistedRuntimeEnvironment,
-  type RuntimeEnvironmentSource
+  type RuntimeEnvironmentSource,
+  type RuntimeEnvironmentStore
 } from '../host-catalog/runtime-environments'
 import {
   readEnvironmentStore,
@@ -28,7 +26,7 @@ import {
   remoteServerPairingStoreError
 } from './runtime-environment-store-records'
 import { writeRuntimeEnvironmentSidecarEntry } from './runtime-environment-sidecar'
-import { findCollidingEnvironmentName } from '../host-catalog/runtime-environment-name-collision'
+import { assertAvailableName, renamedEnvironment } from './runtime-environment-store-name'
 import {
   findEnvironmentWithHostKey,
   savedHostKeySpelling
@@ -105,10 +103,7 @@ function saveEnvironmentFromPairingCode(
     })
     return { environment, updatedExisting: true }
   }
-  const existing = findCollidingEnvironmentName(store.environments, args.name)
-  if (existing) {
-    throw remoteServerPairingStoreError('nameTaken', { name: existing.name })
-  }
+  assertAvailableName(store.environments, args.name)
   const environment = createEnvironmentFromPairingOffer({
     id: randomUUID(),
     name: args.name,
@@ -161,27 +156,11 @@ export function renameEnvironment(
 ): PersistedRuntimeEnvironment {
   const store = readPersistedEnvironmentStore(userDataPath)
   const existing = resolveEnvironmentFromStore(store, selector)
-  const name = args.name.trim()
-  if (!name) {
-    throw new RuntimeEnvironmentStoreError('invalid_argument', 'Environment name cannot be empty.')
-  }
-  if (name === existing.name) {
+  const renamed = renamedEnvironment(store.environments, existing, args)
+  if (renamed === existing) {
     return existing
   }
-  const colliding = findCollidingEnvironmentName(
-    store.environments.filter((entry) => entry.id !== existing.id),
-    name
-  )
-  if (colliding) {
-    throw remoteServerPairingStoreError('nameTaken', { name: colliding.name })
-  }
-  const renamed = { ...existing, name, updatedAt: args.now ?? Date.now() }
-  writeEnvironmentStore(userDataPath, {
-    version: 1,
-    environments: store.environments
-      .map((entry) => (entry.id === existing.id ? renamed : entry))
-      .sort((a, b) => a.name.localeCompare(b.name))
-  })
+  writeReplacedEnvironment(userDataPath, store, renamed)
   return renamed
 }
 
@@ -246,12 +225,7 @@ export function replaceEnvironmentPairing(
     pairingRevision: Math.max(args.now, previousPairingRevision + 1),
     lastUsedAt: existing.lastUsedAt
   }
-  writeEnvironmentStore(userDataPath, {
-    version: 1,
-    environments: store.environments
-      .map((entry) => (entry.id === existing.id ? next : entry))
-      .sort((a, b) => a.name.localeCompare(b.name))
-  })
+  writeReplacedEnvironment(userDataPath, store, next)
   return next
 }
 
@@ -336,4 +310,17 @@ function preferredDeviceToken(environment: PersistedRuntimeEnvironment): string 
     environment.endpoints.find((entry) => entry.id === environment.preferredEndpointId) ??
     environment.endpoints[0]
   )?.deviceToken
+}
+
+function writeReplacedEnvironment(
+  userDataPath: string,
+  store: RuntimeEnvironmentStore,
+  replacement: PersistedRuntimeEnvironment
+): void {
+  writeEnvironmentStore(userDataPath, {
+    version: 1,
+    environments: store.environments
+      .map((entry) => (entry.id === replacement.id ? replacement : entry))
+      .sort((a, b) => a.name.localeCompare(b.name))
+  })
 }

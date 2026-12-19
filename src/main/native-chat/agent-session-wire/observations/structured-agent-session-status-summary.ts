@@ -2,6 +2,7 @@ import { isAgentSessionInteractionMode } from '../../../../shared/agent-session/
 import {
   structuredAgentSessionRuntimeFallbackModel,
   structuredAgentSessionRuntimePermission,
+  structuredAgentSessionRuntimeModel,
   structuredAgentSessionRuntimeSteering
 } from '../options/structured-agent-session-ran-options'
 import type { AgentSessionConversationView } from '../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'

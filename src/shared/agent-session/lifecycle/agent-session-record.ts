@@ -237,8 +237,7 @@ export function isAgentSessionProcessIdentity(
     Number.isSafeInteger(identity.pid) &&
     (identity.pid as number) > 0 &&
     (identity.processStartTimeMs === null ||
-      (Number.isSafeInteger(identity.processStartTimeMs) &&
-        (identity.processStartTimeMs as number) >= 0)) &&
+      isNonNegativeSafeInteger(identity.processStartTimeMs)) &&
     isBoundedString(identity.spawnToken, MAX_ID_LENGTH) &&
     (identity.runtime === undefined || isBoundedString(identity.runtime, MAX_ID_LENGTH))
   )
@@ -261,10 +260,10 @@ export function isAgentSessionLaunchEnv(value: unknown): value is AgentSessionLa
 }
 
 function isAgentSessionDeathEvidence(value: unknown): value is AgentSessionDeathEvidence {
-  if (typeof value !== 'object' || value === null) {
+  if (!isStoredRecordObject(value)) {
     return false
   }
-  const evidence = value as Partial<AgentSessionDeathEvidence>
+  const evidence = value
   const { observedAt, lastProvenAliveAt, ownerFence, runtimeEnd } = evidence
   return (
     (evidence.kind === 'exit-observed' ||
@@ -281,9 +280,8 @@ function isAgentSessionDeathEvidence(value: unknown): value is AgentSessionDeath
   )
 }
 
-function isStoredRecordObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
+const isStoredRecordObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
 
 function isPersistedAgentSessionObservationLease(
   lease: unknown
@@ -316,13 +314,10 @@ function isPersistedAgentSessionObservationLease(
 
 /** Stored identity is independent of registrations; availability is checked only at start. */
 export function isPersistedAgentSessionObservationRecord(
-  value: unknown
-): value is PersistedAgentSessionObservationRecord {
-  if (!isStoredRecordObject(value)) {
-    return false
-  }
-  const record = value
+  record: unknown
+): record is PersistedAgentSessionObservationRecord {
   if (
+    !isStoredRecordObject(record) ||
     !(
       record.schemaVersion === AGENT_SESSION_RECORD_SCHEMA_VERSION &&
       isAgentSessionId(record.sessionId) &&
