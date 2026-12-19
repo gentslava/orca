@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRuntimeEnvironmentConfirmations } from './use-runtime-environment-confirmations'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import { useAppStore } from '@/store/index'
@@ -11,6 +11,8 @@ import {
   getRuntimeEnvironmentsSearchEntry,
   getWebRuntimeEnvironmentsSearchEntry
 } from './runtime-environments-search'
+import { RuntimeEnvironmentRenameDialog } from './runtime-environment-dialogs'
+import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { RuntimeAddServerDialog } from '../pairing/runtime-add-server-dialog'
 import { RuntimeDefaultHostFallback } from './runtime-default-host-fallback'
 import { RuntimeInstallServerDialog } from '../managed-servers/runtime-install-server-dialog'
@@ -44,6 +46,7 @@ export function RuntimeEnvironmentsPane({
 }: RuntimeEnvironmentsPaneProps): React.JSX.Element {
   const t = useTranslate()
   const { dialog, setDialog, restoreAddFocus, addButtonRef } = useRuntimeServersPage()
+  const [pendingRename, setPendingRename] = useState<PublicKnownRuntimeEnvironment | null>(null)
   const remoteServerUpdates = useRemoteServerUpdates()
   const remoteServerUpdatesRunning = useAppStoreKey('remoteServerUpdatesRunning')
   const refreshRemoteServerUpdates = appStoreActions.refreshRemoteServerUpdates
@@ -97,6 +100,9 @@ export function RuntimeEnvironmentsPane({
   const {
     isSaving,
     removingId,
+    renamingId,
+    renameError,
+    setRenameError,
     name,
     setName,
     pairingCode,
@@ -104,6 +110,7 @@ export function RuntimeEnvironmentsPane({
     addServerFailure,
     setAddServerFailure,
     closeAddServerForm,
+    renameEnvironment,
     addEnvironment
   } = mutations
   const { requestSwitch, requestRemove, confirmations } = useRuntimeEnvironmentConfirmations({
@@ -144,11 +151,23 @@ export function RuntimeEnvironmentsPane({
   const activeValue =
     settings.activeRuntimeEnvironmentId ??
     (allowLocalRuntime ? LOCAL_RUNTIME_VALUE : NO_RUNTIME_VALUE)
+  const confirmRename = (name: string): void => {
+    const environment = pendingRename
+    if (!environment) {
+      return
+    }
+    void renameEnvironment(environment, name).then((renamed) => {
+      if (renamed && mountedRef.current) {
+        setPendingRename(null)
+      }
+    })
+  }
   const isBusy =
     isSaving ||
     connectingId !== null ||
     switchingValue !== null ||
     removingId !== null ||
+    renamingId !== null ||
     disconnectingId !== null
   const searchEntry = canGeneratePairingUrl
     ? getRuntimeEnvironmentsSearchEntry()
@@ -189,6 +208,10 @@ export function RuntimeEnvironmentsPane({
           onConnect={(environment) => void connectEnvironment(environment)}
           onDisconnect={(environment) => void disconnectEnvironment(environment)}
           onRemove={requestRemove}
+          onRename={(environment) => {
+            setRenameError(null)
+            setPendingRename(environment)
+          }}
           onMakeDefault={(environment, trigger) => requestSwitch(environment.id, trigger)}
           onMakeLocalDefault={
             allowLocalRuntime ? (trigger) => requestSwitch(LOCAL_RUNTIME_VALUE, trigger) : undefined
@@ -260,6 +283,22 @@ export function RuntimeEnvironmentsPane({
       ) : null}
 
       {confirmations}
+      <RuntimeEnvironmentRenameDialog
+        pendingRename={pendingRename}
+        renamingId={renamingId}
+        renameError={renameError}
+        onOpenChange={(open) => {
+          if (!open && renamingId === null) {
+            setRenameError(null)
+            setPendingRename(null)
+          }
+        }}
+        onCancel={() => {
+          setRenameError(null)
+          setPendingRename(null)
+        }}
+        onSubmit={confirmRename}
+      />
     </SearchableSetting>
   )
 }

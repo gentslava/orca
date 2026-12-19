@@ -53,3 +53,17 @@ export type WorkerQueuePendingCall<TRequest, TResponse> = {
   targetWorker?: WorkerRequestTransport
   cleanupAbort: () => void
 }
+
+export class WorkerQueueFailures extends WeakMap<
+  WorkerThreadRequestOwner,
+  WorkerQueueOwnerFailures
+> {
+  forOwner(owner: WorkerThreadRequestOwner): WorkerQueueOwnerFailures {
+    let failures = this.get(owner)
+    if (!failures) {
+      failures = { consecutiveDeaths: 0, refused: null }
+      this.set(owner, failures)
+    }
+    return failures
+  }
+}
