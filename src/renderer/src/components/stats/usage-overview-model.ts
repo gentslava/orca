@@ -11,7 +11,7 @@ import type {
 import {
   createClaudeProvider,
   createCodexProvider,
-  createMuseProvider,
+  createMeasuredProvider,
   createOpenCodeProvider
 } from './usage-provider-normalization'
 export {
@@ -25,7 +25,8 @@ export function buildUsageOverview(input: UsageOverviewInput, t?: Translate): Us
     createClaudeProvider(input.claude, t),
     createCodexProvider(input.codex, t),
     createOpenCodeProvider(input.opencode, t),
-    createMuseProvider(input.muse, t)
+    createMeasuredProvider('muse', input.muse, t),
+    ...(input.antigravity ? [createMeasuredProvider('antigravity', input.antigravity, t)] : [])
   ]
   const daily = buildDailyOverview(input)
   const bestDay =
@@ -71,6 +72,7 @@ export function buildUsageOverview(input: UsageOverviewInput, t?: Translate): Us
     outputTokens,
     cacheTokens,
     reasoningTokens,
+    reasoningIncomplete: providers.some((provider) => provider.reasoningIncomplete),
     sessions,
     activityCount,
     activeDays: countActiveDays(
