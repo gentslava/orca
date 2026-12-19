@@ -7,7 +7,6 @@ import {
   getCommitMessageAgentSpec,
   isNamingOnlyTextAgent
 } from '../../../shared/source-control/ai/generation/commit-message-agent-spec'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { runGenerationRequest } from '../../text-generation/agent-generation-request'
 import { spawnSourceControlAgent } from '../../text-generation/execution/source-control-agent-launch'
 import { cancelLocalGeneration } from '../../text-generation/execution/source-control-generation-lanes'
@@ -63,8 +62,7 @@ async function withTimeoutAndAbort<T>(
 }
 
 export async function reviewAcpPermissionWithExternalAgent(
-  input: ExternalPermissionReviewInput,
-  readGlobalSettings: () => Pick<GlobalSettings, 'agentCmdOverrides'> | undefined
+  input: ExternalPermissionReviewInput
 ): Promise<ExternalPermissionReviewResult> {
   if (input.signal.aborted) {
     return { decision: 'escalate', reason: 'External permission reviewer skipped.' }
@@ -104,14 +102,13 @@ export async function reviewAcpPermissionWithExternalAgent(
     await mkdir(cwd, { recursive: true })
     const laneId = `perm-review-${++reviewCounter}`
     const model = input.settings.model?.trim() || spec.defaultModelId
-    const override = readGlobalSettings()?.agentCmdOverrides?.[reviewerAgentId]?.trim()
+    // Never inherit paired-browser-writable agentCmdOverrides; resolve only the default/managed binary.
     const result = await withTimeoutAndAbort(
       () =>
         runGenerationRequest({
           params: {
             agentId: reviewerAgentId,
-            model,
-            ...(override ? { agentCommandOverride: override } : {})
+            model
           },
           prompt,
           target: { kind: 'local', cwd, laneId },

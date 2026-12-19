@@ -10,6 +10,7 @@ import {
 } from '../../../shared/settings/external-permission-reviewer-settings'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
 import type { RequestPermissionRequest } from '../generated/acp-protocol.generated'
+import { isDegradedAcpPermissionRequest } from '../protocol/acp-permission-requests'
 import * as workerApproval from './acp-antigravity-worker-orchestration-approval'
 
 export const MAX_CONSECUTIVE_REVIEWER_DENIALS = 3
@@ -52,9 +53,8 @@ const reviewResponseSchema = lazyZodSchema(() =>
   })
 )
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 export function readConsistentBooleanField(
   rawInput: Record<string, unknown>,
@@ -66,10 +66,7 @@ export function readConsistentBooleanField(
       continue
     }
     const value = rawInput[key]
-    if (typeof value !== 'boolean') {
-      return null
-    }
-    if (found !== undefined && found !== value) {
+    if (typeof value !== 'boolean' || (found !== undefined && found !== value)) {
       return null
     }
     found = value
@@ -77,11 +74,8 @@ export function readConsistentBooleanField(
   return found
 }
 
-export function hasSecurityWarningMetadata(request: RequestPermissionRequest): boolean {
-  return request.options.some(
-    (option) => isRecord(option._meta) && 'agy.security.warning' in option._meta
-  )
-}
+export const hasSecurityWarningMetadata = (request: RequestPermissionRequest): boolean =>
+  request.options.some((option) => isRecord(option._meta) && 'agy.security.warning' in option._meta)
 
 function canonicalizeJsonValue(
   value: unknown,
@@ -185,6 +179,7 @@ export function isExternalPermissionReviewEligible(input: {
     input.isDialectRequest ||
     input.isSubagent ||
     input.consecutiveDenials >= MAX_CONSECUTIVE_REVIEWER_DENIALS ||
+    isDegradedAcpPermissionRequest(input.request) ||
     hasSecurityWarningMetadata(input.request) ||
     (!title && !name) ||
     toolCall.rawInput === undefined ||

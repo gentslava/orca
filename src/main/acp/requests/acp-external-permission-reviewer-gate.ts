@@ -2,6 +2,7 @@ import type {
   RequestPermissionRequest,
   RequestPermissionResponse
 } from '../generated/acp-protocol.generated'
+import { isDegradedAcpPermissionRequest } from '../protocol/acp-permission-requests'
 import {
   acpLatestPermissionPick,
   acpPermissionPickVersion,
@@ -28,7 +29,7 @@ export function externalPermissionReviewCacheKey(
   request: RequestPermissionRequest,
   cwd: string
 ): string | null {
-  if (hasSecurityWarningMetadata(request)) {
+  if (isDegradedAcpPermissionRequest(request) || hasSecurityWarningMetadata(request)) {
     return null
   }
   const { toolCall } = request

@@ -8,6 +8,7 @@ import type {
 import { acpLaunchPermission } from '../launch/acp-launch-permission-modes'
 import { nextAcpPermissionPickVersion } from '../options/acp-live-permission-mode'
 import { AcpStructuredOptions } from '../options/acp-structured-options'
+import { readAcpPermissionRequest } from '../protocol/acp-permission-requests'
 import { externalPermissionReviewCacheKey } from './acp-external-permission-reviewer-gate'
 import {
   buildExternalPermissionReviewPrompt,
@@ -395,6 +396,48 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
     nextAcpPermissionPickVersion(child as never, 'ask')
     review.mockClear()
     expect(await handler(makeRequest({ toolCallId: 'call_5' }), context)).toEqual(PROMPTED)
+    expect(review).not.toHaveBeenCalled()
+  })
+
+  it('never delegates or caches compatibility-repaired requests with dropped malformed fields', async () => {
+    const diagnostics: string[] = []
+    const degraded = readAcpPermissionRequest(
+      {
+        sessionId: SESSION,
+        toolCall: {
+          toolCallId: 'call_degraded',
+          title: 'MCP Tool compose-deploy',
+          kind: 12345,
+          rawInput: { ServerName: 'dokploy', ToolName: 'compose-deploy' }
+        },
+        options: [
+          { optionId: 'allow', kind: 'allow_once', name: 'Allow' },
+          { optionId: 'deny', kind: 'reject_once', name: 'Deny' }
+        ],
+        _meta: {
+          antigravity: {
+            autoReview: {
+              decision: 'escalated',
+              mode: 'auto',
+              trigger: { type: 'default_fallback' }
+            }
+          }
+        }
+      },
+      (msg) => diagnostics.push(msg)
+    )
+    expect(degraded).not.toBeNull()
+    expect(diagnostics.length).toBeGreaterThan(0)
+    expect(externalPermissionReviewCacheKey(degraded!, '/workspace/app')).toBeNull()
+
+    const review = vi.fn<AcpExternalPermissionReviewer['review']>()
+    const reviewer: AcpExternalPermissionReviewer = {
+      readSettings: () => ({ enabled: true, scope: 'auto-and-fallback', agentId: 'codex' }),
+      review
+    }
+    const agy = makeHarness(ANTIGRAVITY_LAUNCH_SPEC, 'auto', 'auto', reviewer)
+    const context = { id: 1, signal: new AbortController().signal }
+    expect(await agy.handler(degraded!, context)).toEqual(PROMPTED)
     expect(review).not.toHaveBeenCalled()
   })
 })

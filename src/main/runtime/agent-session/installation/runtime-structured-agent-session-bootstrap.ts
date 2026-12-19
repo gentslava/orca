@@ -240,10 +240,7 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         structuredChatHasActiveDispatch(context.getExistingOrchestrationDb(), sessionId),
       externalPermissionReviewer: {
         readSettings: () => context.requireStore().getSettings().externalPermissionReviewer,
-        review: (reviewInput) =>
-          reviewAcpPermissionWithExternalAgent(reviewInput, () =>
-            context.requireStore().getSettings()
-          )
+        review: (reviewInput) => reviewAcpPermissionWithExternalAgent(reviewInput)
       },
       // Workers fall back to Ask when a CLI meets its launch floor and only predates Auto; regular chats keep the upgrade prompt.
       autoVersionFallback: (agent, installed, minimum, sessionId) =>
