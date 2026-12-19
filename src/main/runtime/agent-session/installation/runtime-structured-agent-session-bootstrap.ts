@@ -1,3 +1,6 @@
+import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
+import { reviewAcpPermissionWithExternalAgent } from '../../../acp/requests/acp-external-permission-reviewer-runner'
+import { bindWorkerRuntime } from '../../orchestration/workers/launch/worker-runtime'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { listedWorkspacePaths } from '../../../workspaces/cleanup/chat-history/deleted-workspace-folders'
 import { nativeChatTemporaryGitExpiry } from '../../../native-chat/conversation-files/native-chat-temporary-expiry'
@@ -267,6 +270,13 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         structuredWorkerOwesWork(context.getOrchestrationDbIfAvailable(), record),
       hasActiveWorkerDispatch: (sessionId) =>
         structuredChatHasActiveDispatch(context.getExistingOrchestrationDb(), sessionId),
+      externalPermissionReviewer: {
+        readSettings: () => context.requireStore().getSettings().externalPermissionReviewer,
+        review: (reviewInput) =>
+          reviewAcpPermissionWithExternalAgent(reviewInput, () =>
+            context.requireStore().getSettings()
+          )
+      },
       // Workers fall back to Ask when a CLI meets its launch floor and only predates Auto; regular chats keep the upgrade prompt.
       autoVersionFallback: (agent, installed, minimum, sessionId) =>
         resolveStructuredWorkerIdentityForRoot(sessionId, context.getExistingOrchestrationDb()) !==

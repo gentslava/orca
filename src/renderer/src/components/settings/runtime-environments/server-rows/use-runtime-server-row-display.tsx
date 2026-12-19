@@ -54,6 +54,7 @@ export type RuntimeServerRowProps = {
   managed?: ManagedServerLifecycle | null
   onDisconnect: (environment: PublicKnownRuntimeEnvironment) => void
   onConnect: (environment: PublicKnownRuntimeEnvironment) => void
+  onRename: (environment: PublicKnownRuntimeEnvironment) => void
   onRemove: (environment: PublicKnownRuntimeEnvironment) => void
   onMakeDefault?: (
     environment: PublicKnownRuntimeEnvironment,

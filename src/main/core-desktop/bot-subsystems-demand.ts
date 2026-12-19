@@ -1,3 +1,4 @@
+import { loadOrchestrationDbClassIfPresent } from '../runtime/orchestration/db/orchestration-db-class'
 import { access, readFile } from 'node:fs/promises'
 import {
   getRepoExecutionHostId,
@@ -99,6 +100,16 @@ export async function loadBotSubsystemsForProfile(
   if (always || (await profileUsesBotSubsystems(store))) {
     await loadBotSubsystems()
   }
+}
+
+export async function loadDesktopConversationServices(
+  store: ProfileStore,
+  serving: boolean
+): Promise<void> {
+  await Promise.all([
+    loadBotSubsystemsForProfile(store, serving),
+    loadOrchestrationDbClassIfPresent(store)
+  ])
 }
 
 function demandBotSubsystems(): void {

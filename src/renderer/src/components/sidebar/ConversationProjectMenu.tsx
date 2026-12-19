@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useMemo, type ReactNode } from 'react'
 import { EyeOff, MoreHorizontal } from 'lucide-react'
 import { useAppStore } from '@/store'
@@ -27,8 +28,8 @@ export function ConversationProjectMenu({
   children?: ReactNode
 }) {
   const t = useTranslate()
-  const repos = useAppStore((state) => state.repos)
-  const projectGroups = useAppStore((state) => state.projectGroups)
+  const repos = useAppStoreKey('repos')
+  const projectGroups = useAppStoreKey('projectGroups')
   const repoMap = useMemo(() => new Map(repos.map((repo) => [repo.id, repo])), [repos])
   const dialogs = useProjectGroupDialogs({ repos, repoMap, projectGroups })
   const hide = (

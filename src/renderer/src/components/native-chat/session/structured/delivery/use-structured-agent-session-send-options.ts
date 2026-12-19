@@ -26,7 +26,9 @@ export function useStructuredAgentSessionSendOptions(
     'optionStateRef' | 'optionView' | 'takesSendOptions' | 'takesSelection'
   > &
     Partial<Pick<ReturnType<typeof useStructuredAgentSessionOptionState>, 'controller'>>
-): () => Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'> | undefined {
+): () =>
+  | Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'>
+  | undefined {
   const { sessionId, agent, target, launch } = args
   const { optionStateRef, optionView, controller, takesSendOptions, takesSelection } = source
   const remoteSwitchSupported =

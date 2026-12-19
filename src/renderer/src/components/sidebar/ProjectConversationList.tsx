@@ -1,9 +1,10 @@
+import { selectActiveTabForWorktree } from '@/store/slices/tabs/active-tab-selection'
+import { useAppStoreKey, useAppStoreFields } from '@/store/use-app-store-keys'
 import { useMemo, useState, useRef, useImperativeHandle, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Archive, ChevronDown, ArrowUp, ArrowDown } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
-import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import {
   getRepoExecutionHostId,
   type ExecutionHostScope
@@ -18,8 +19,6 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
   DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
@@ -35,6 +34,7 @@ import {
   PROJECT_CONVERSATION_PAGE_SIZE
 } from '../../../../shared/project-conversation-list'
 import { PROJECT_ORDER_OPTIONS } from './worktree-list/controls/sidebar-workspace-option-items'
+import { ProjectOrderMenuItems } from './ProjectOrderMenuItems'
 import { useConversationPreferences } from './use-conversation-preferences'
 import { ProjectConversationRow } from './ProjectConversationRow'
 import { ProjectConversationSection } from './ProjectConversationSection'
@@ -53,15 +53,17 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
   useTranslation()
   const repos = useRepos()
   const worktrees = useAllWorktrees()
-  const folderWorkspaces = useAppStore(selectFolderWorkspaces)
-  const activeExecutionHostId = useAppStore((state) => state.activeWorkspaceExecutionHostId)
+  const folderWorkspaces = useAppStoreKey('folderWorkspaces')
+  const activeExecutionHostId = useAppStoreKey('activeWorkspaceExecutionHostId')
   const catalog = useProjectHostSetupProjection()
-  const order = useAppStore((state) => state.projectOrderBy)
-  const manualOrder = useAppStore((state) => state.manualRepoOrder)
-  const setOrder = useAppStore((state) => state.setProjectOrderBy)
-  const activeWorkspaceId = useAppStore((state) => state.activeWorktreeId)
-  const activeTab = useAppStore((state) =>
-    state.activeWorktreeId ? state.getActiveTab(state.activeWorktreeId) : null
+  const order = useAppStoreKey('projectOrderBy')
+  const manualOrder = useAppStoreKey('manualRepoOrder')
+  const personalProjectOrder = useAppStoreKey('personalProjectOrder')
+  const activeWorkspaceId = useAppStoreKey('activeWorktreeId')
+  const activeTab = useAppStoreFields(
+    ['activeWorktreeId', 'activeGroupIdByWorktree', 'groupsByWorktree', 'unifiedTabsByWorktree'],
+    (state) =>
+      state.activeWorktreeId ? selectActiveTabForWorktree(state, state.activeWorktreeId) : null
   )
   const { preferences, setPreference, projectVisibilitySupported, setProjectHidden } =
     useConversationPreferences()
@@ -89,6 +91,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
         catalog,
         order,
         manualOrder,
+        personalProjectOrder,
         activeWorkspaceId
       }),
     [
@@ -102,6 +105,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
       catalog,
       order,
       manualOrder,
+      personalProjectOrder,
       activeWorkspaceId
     ]
   )
@@ -217,20 +221,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
-            <DropdownMenuRadioGroup
-              value={order}
-              onValueChange={(value) => {
-                if (value === 'recent' || value === 'manual') {
-                  setOrder(value)
-                }
-              }}
-            >
-              {(['recent', 'manual'] as const).map((value) => (
-                <DropdownMenuRadioItem key={value} value={value}>
-                  {orderLabels.get(value)}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
+            <ProjectOrderMenuItems />
           </DropdownMenuContent>
         </DropdownMenu>
         <Button
