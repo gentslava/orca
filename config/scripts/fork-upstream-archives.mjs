@@ -158,6 +158,9 @@ export function measurePreviewApp(app, expected) {
   } else if (readdirSync(resources).includes('orca-fork-macos-update-channel')) {
     throw new Error('The unsigned preview unexpectedly enables the update channel')
   }
+  if (expected.previewCertificate) {
+    verifyStableSignatures(app, { fingerprint: expected.previewCertificate })
+  }
   const manifest = appManifest(app)
   return {
     identity,
@@ -242,10 +245,11 @@ export function stagePreviewArchives({
   formats,
   compatibilityContract,
   macosTeamId,
+  previewCertificate,
   metadata = {}
 }) {
   assertExpectedIdentity({ commit, version })
-  const expected = { commit, version, compatibilityContract, macosTeamId }
+  const expected = { commit, version, compatibilityContract, macosTeamId, previewCertificate }
   const unpacked = measurePreviewApp(app, expected)
   const proof = appProof(unpacked)
   const files = requestedFormats(formats).map((format) => {
@@ -267,6 +271,7 @@ export function stagePreviewArchives({
   })
   const info = {
     ...metadata,
+    ...(previewCertificate ? { previewCertificate } : {}),
     commit: unpacked.identity.commit,
     version: unpacked.identity.version,
     architecture: unpacked.identity.architecture,
@@ -303,6 +308,7 @@ export function verifyStagedArchives(directory, expected) {
     info.forkMaster !== expected.forkSha ||
     info.upstreamMain !== expected.upstreamSha ||
     info.macosTeamId !== expected.macosTeamId ||
+    info.previewCertificate !== expected.previewCertificate ||
     validation?.schemaVersion !== 1 ||
     !Array.isArray(info.files) ||
     info.files.length !== formats.length ||

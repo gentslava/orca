@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process'
 import { lstatSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
 
+export const previewCertificate = '1EBCB13BF9E57DE435BBDA0A79CB6FDD3D6AC2D3'
+
 const bundles = [
   ['Contents/Resources/Orca Computer Use.app', 'com.stablyai.orca.computer-use'],
   ['Contents/Resources/Orca Menu Bar.app', 'com.stablyai.orca.menu-bar'],
@@ -63,7 +65,7 @@ export function verifyStableSignatures(app, { teamId, fingerprint }) {
       /\bcdhash\b/i.test(dr) ||
       !(teamId
         ? dr.includes(teamId) && dr.includes('anchor apple')
-        : dr.toUpperCase().includes(fingerprint.toUpperCase()))
+        : dr.toLowerCase() === `designated => ${requirement}`.toLowerCase())
     ) {
       throw new Error(`Unstable designated requirement for ${file}`)
     }
@@ -71,11 +73,12 @@ export function verifyStableSignatures(app, { teamId, fingerprint }) {
   codesign('--verify', '--deep', '--strict', app)
 }
 
-export function signVerifiedPreview(app, fingerprint) {
+export function signVerifiedPreview(app, fingerprint, keychain) {
   for (const { file, id } of targets(app)) {
     const requirement = localRequirement(id, fingerprint)
     codesign(
       '--force',
+      ...(keychain ? ['--keychain', keychain] : []),
       '--sign',
       fingerprint,
       '--timestamp=none',

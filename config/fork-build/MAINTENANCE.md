@@ -167,7 +167,11 @@ Keep the platform build commands on upstream's current tooling. Check that macOS
 
 ## macOS update channels
 
-The macOS ARM64 updater uses the standard Orca download and restart flow. Its feed selects published personal releases in `gentslava/orca` that contain `latest-mac.yml` and the versioned ARM64 ZIP. The embedded version identifies the signed channel, and the signed bundle also carries the marker the archive and installer verify. Scheduled ad hoc previews check the same release list and offer a direct DMG download. Users install the downloaded app manually or use the existing verified CLI installer. Windows and Linux personal packages stay on their existing installation paths.
+The macOS ARM64 updater uses the standard Orca download and restart flow. Its feed selects published personal releases in `gentslava/orca` that contain `latest-mac.yml` and the versioned ARM64 ZIP. The embedded version identifies the signed channel, and the signed bundle also carries the marker the archive and installer verify. Scheduled fork previews use the same DMG for browser and in-app downloads. Quit Orca, open the DMG and drag Orca into Applications. The first transition from ad hoc or local signing may prompt again for Keychain and privacy access.
+
+The ARM64 builder produces an intermediate ad hoc archive pair. A separate read-only job on a fresh macOS runner checks both archives and the source receipt before using the fork's persistent signing certificate. Only the signing step receives the two secrets `ORCA_PREVIEW_P12` (base64) and `ORCA_PREVIEW_PASSWORD` from the `fork-macos-preview-signing` environment restricted to the master branch. No project install, build or application launch runs on that runner. Import into a temporary keychain, sign helpers before the outer app, delete the keychain, and rebuild both archives. The independent release job must check both archives against the certificate pinned in macos-helper-signatures.mjs and the frozen plan. Never publish the intermediate archives or fall back to ad hoc on failure. Keep the identity across releases. A rotation requires an explicit migration and new macOS grants.
+
+This self-signed identity does not grant Apple notarization. Browser downloads can still prompt Gatekeeper. For Apple-notarized packages use the Developer ID procedure below. Windows and Linux personal packages stay on their existing installation paths.
 
 Use a Developer ID Application certificate from the fork owner's Apple Developer team. Keep the team and bundle identifier stable across releases so macOS can retain grants for the app and its signed terminal helper. Configure the repository variable `ORCA_FORK_MAC_TEAM_ID` with the ten-character Team ID. In the `fork-macos-signing` GitHub environment, restrict deployments to `master` and require maintainer approval. Store `MAC_CERTS` (base64 P12), `MAC_CERTS_PASSWORD`, `APPLE_ID` and `APPLE_APP_SPECIFIC_PASSWORD` as environment secrets.
 
@@ -227,7 +231,7 @@ After promotion, review open PRs in `gentslava/orca` that target `master`. Verif
 
 Completion requires green required checks, 11 independently verified packages, a visible release at the tracked tag, a verified promotion receipt matching both live refs, and a current issue 12 ledger. If upstream moved beyond the mirror during the run, record both SHAs for the next update. Report any required stage that remains blocked.
 
-### Local signing for a personal Mac
+### Local signing for legacy ad hoc images
 
 Use the signed Developer ID lane above when available. For a personal Mac with a local code signing identity, the verified installer can sign the staged copy of an ad hoc preview. Keep the same identity across upgrades. A local key never belongs in a pull request or workflow. Use Keychain Access to create a self-signed code signing identity in the login keychain if one does not already exist. Check its full fingerprint with `security find-identity -p codesigning`. Allow /usr/bin/codesign to use that specific key if macOS prompts. A self-signed identity does not provide Apple notarization or cross-device trust.
 

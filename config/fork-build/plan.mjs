@@ -25,6 +25,7 @@ import {
 } from './upstream-build-baseline.mjs'
 import { createLocalBuildVersion } from '../scripts/desktop-distribution/macos/build-mac-local.mjs'
 import { packageTargets } from './package-targets.mjs'
+import { previewCertificate } from './macos-helper-signatures.mjs'
 import { signedMacTeamId } from './macos-update-channel.mjs'
 import {
   readReviewedMasterSource,
@@ -325,6 +326,9 @@ try {
   plan.result.commit = git(source, ['rev-parse', 'HEAD'])
   plan.result.tree = git(source, ['rev-parse', 'HEAD^{tree}'])
   plan.macosTeamId = signedMacTeamId(process.env, plan.result.tree)
+  if (!plan.macosTeamId) {
+    plan.previewCertificate = previewCertificate
+  }
   if (plan.macosTeamId && (plan.auditOnly || plan.blockers.length || !plan.result.publishable)) {
     throw new Error(
       'Signed macOS input requires a clean source composition eligible for publication'
@@ -382,6 +386,7 @@ try {
         ]),
         outputs: config.outputs,
         macosTeamId: plan.macosTeamId,
+        previewCertificate: plan.previewCertificate,
         compatibility: plan.compatibility,
         localizations: plan.localizations
       })

@@ -12,6 +12,7 @@ import {
 import { assembleReleasePackages } from './release-packages.mjs'
 import { stageLinuxPackages, verifyLinuxPackages } from './linux-packages.mjs'
 import { linuxPackageTarget } from './package-targets.mjs'
+import { previewCertificate } from './macos-helper-signatures.mjs'
 import { writeForkMacUpdateManifest } from './macos-update-channel.mjs'
 
 const [command, input, location, extra, android, linux] = process.argv.slice(2)
@@ -33,6 +34,12 @@ const expected = {
 }
 if (plan.macosTeamId) {
   expected.macosTeamId = plan.macosTeamId
+}
+if (command === 'verify' && !plan.macosTeamId) {
+  if (plan.previewCertificate !== previewCertificate) {
+    throw new Error('Missing preview certificate pin')
+  }
+  expected.previewCertificate = previewCertificate
 }
 if (plan.compatibilityContract) {
   expected.compatibilityContract = plan.compatibilityContract

@@ -219,7 +219,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  macos:
+  macos-build:
     needs: [plan, bundle]
     if: needs.plan.outputs.build == 'true' && github.ref == 'refs/heads/master'
     runs-on: xcode-27
@@ -319,6 +319,44 @@ jobs:
           pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg zip --arm64 --publish never
       - name: Measure archives against the exact source and stage downloads
         run: node "$RUNNER_TEMP/personal-control/config/fork-build/packages.mjs" stage personal-build/plan.json "$GITHUB_WORKSPACE"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-input-arm64
+          path: personal-packages/
+          if-no-files-found: error
+          retention-days: 14
+
+  macos:
+    needs: [plan, macos-build]
+    if: github.repository == 'gentslava/orca' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && needs.plan.outputs.build == 'true'
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    environment: ${{ inputs.macos_sign_tree && 'fork-macos-preview' || 'fork-macos-preview-signing' }}
+    steps:
+      - *checkout
+      - *node
+      - *source-plan
+      - uses: actions/download-artifact@v8
+        with:
+          name: macos-input-arm64
+          path: mac-input
+      - name: Verify both preview archives before signing
+        if: '!inputs.macos_sign_tree'
+        run: node config/fork-build/macos-preview-archives.mjs prepare
+      - name: Sign the verified preview and helpers in a temporary keychain
+        if: '!inputs.macos_sign_tree'
+        env:
+          ORCA_PREVIEW_P12: ${{ secrets.ORCA_PREVIEW_P12 }}
+          ORCA_PREVIEW_PASSWORD: ${{ secrets.ORCA_PREVIEW_PASSWORD }}
+        run: node config/fork-build/macos-preview-archives.mjs sign
+      - name: Rebuild and reopen the signed preview archives
+        if: '!inputs.macos_sign_tree'
+        run: node config/fork-build/macos-preview-archives.mjs pack
+      - name: Preserve the notarized Developer ID archives
+        if: inputs.macos_sign_tree != ''
+        run: mv mac-input personal-packages
       - uses: actions/upload-artifact@v7
         with:
           name: personal-package-macos-arm64

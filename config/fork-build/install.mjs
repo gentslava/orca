@@ -1,4 +1,8 @@
-import { signVerifiedPreview, verifyStableSignatures } from './macos-helper-signatures.mjs'
+import {
+  previewCertificate,
+  signVerifiedPreview,
+  verifyStableSignatures
+} from './macos-helper-signatures.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -183,6 +187,12 @@ async function install(options) {
       assertAssetBytes(asset, readFileSync(join(downloads, asset.name)))
     }
     const info = JSON.parse(readFileSync(join(downloads, metadata.name), 'utf8'))
+    if (
+      info.previewCertificate !== undefined &&
+      (info.previewCertificate !== previewCertificate || info.macosTeamId)
+    ) {
+      throw new Error('Unexpected preview signing certificate')
+    }
     const archive = info.validation?.archives?.find((entry) => entry.file === images[0].name)
     if (
       !archive ||
@@ -234,7 +244,14 @@ async function install(options) {
     tool('/usr/bin/ditto', ['--noqtn', application, candidate])
     verifyApplication(candidate, info)
     const fingerprint = process.env.ORCA_FORK_LOCAL_SIGN_SHA1
-    if (!info.macosTeamId && fingerprint) {
+    if (info.previewCertificate) {
+      if (existsSync(options.destination)) {
+        const dr = tool('/usr/bin/codesign', ['-d', '-r-', options.destination]).trim()
+        if (!/^#?\s*designated => cdhash /i.test(dr)) {
+          verifyStableSignatures(options.destination, { fingerprint: previewCertificate })
+        }
+      }
+    } else if (!info.macosTeamId && fingerprint) {
       if (existsSync(options.destination)) {
         const dr = tool('/usr/bin/codesign', ['-d', '-r-', options.destination]).trim()
         if (!/^#?\s*designated => cdhash /i.test(dr)) {
