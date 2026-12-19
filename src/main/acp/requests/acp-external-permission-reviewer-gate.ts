@@ -218,6 +218,7 @@ export function createAcpExternalPermissionReviewGate(
     if (cacheKey !== null && state.approvedKeys.has(cacheKey)) {
       return { outcome: { outcome: 'selected', optionId: allow.optionId } }
     }
+    const reviewState = state
     const withdrawalGeneration = prompts.withdrawalGeneration
     const review = await externalReviewer
       .review({
@@ -269,8 +270,11 @@ export function createAcpExternalPermissionReviewGate(
       JSON.stringify(afterSettings) !== settingsSignature ||
       !stateUnchanged
     ) {
-      // Only reset state when mode/pick/settings changed; keep the anti-loop denial counter intact when capped.
-      if (!stateUnchanged || externalReviewer.readSettings()?.enabled !== true) {
+      // Only reset when the review's own state is still current and mode/pick/settings changed.
+      if (
+        state === reviewState &&
+        (!stateUnchanged || externalReviewer.readSettings()?.enabled !== true)
+      ) {
         state = null
       }
       return null
