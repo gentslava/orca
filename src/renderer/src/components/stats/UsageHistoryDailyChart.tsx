@@ -21,13 +21,15 @@ export function UsageHistoryDailyChart({
   range,
   selectedDay,
   onDay,
-  today
+  today,
+  updating = false
 }: {
   rows: readonly UsageHistoryRow[]
   range: UsageHistoryRange
   selectedDay: string | null
   onDay: (day: string) => void
   today?: string
+  updating?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
@@ -122,10 +124,15 @@ export function UsageHistoryDailyChart({
         />
       </div>
       <p className="text-xs text-muted-foreground">
-        {t(
-          'stats.usage.daily.description',
-          'Select a day to inspect its usage. Days without recorded usage are shown at zero.'
-        )}
+        {updating
+          ? t(
+              'stats.usage.daily.updating',
+              'Showing the last completed scan. Recent days may be incomplete while logs update.'
+            )
+          : t(
+              'stats.usage.daily.description',
+              'Select a day to inspect its usage. Days without recorded usage are shown at zero.'
+            )}
       </p>
       <div
         className="flex flex-wrap gap-x-5 gap-y-2 text-xs"

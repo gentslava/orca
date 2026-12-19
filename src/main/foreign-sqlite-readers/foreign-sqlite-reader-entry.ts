@@ -75,7 +75,9 @@ if (
   process.env.ORCA_ORCAD_SLOT_BUNDLE === '1' &&
   (isMainThread || workerData === 'opencode-sqlite-process')
 ) {
-  void import('../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-process-entry')
+  void import('../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-process').then(
+    ({ startOpenCodeSqliteProcess }) => startOpenCodeSqliteProcess()
+  )
 } else if (parentPort) {
   startNativeReader(parentPort)
 } else {

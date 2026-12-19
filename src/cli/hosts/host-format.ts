@@ -1,3 +1,4 @@
+import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 export type HostListEntry = {
   kind: 'local' | 'ssh' | 'environment' | 'wsl'
   name: string
@@ -60,4 +61,11 @@ function formatHostConnection(host: HostListEntry): string {
   return host.connected
     ? `connected${host.connectionStatus ? ` (${host.connectionStatus})` : ''}`
     : `not connected${host.connectionStatus ? ` (${host.connectionStatus})` : ''}`
+}
+
+export function describeRuntimeHost(status: RuntimeStatus): HostNameResult {
+  return {
+    ...(status.machineName ? { machineName: status.machineName } : {}),
+    ...(status.hostPlatform ? { platform: status.hostPlatform } : {})
+  }
 }

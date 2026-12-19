@@ -1,3 +1,6 @@
+import { defineOrchestrationMethod } from './access/orchestration-method-access'
+import { notShared } from '../../core'
+import { LinkShowParams } from '../../../../../shared/session-link'
 import type { RpcContext } from '../../core'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import { sessionLinks } from '../../../orchestration/session-links/worker/session-link-worker-client'
@@ -55,3 +58,11 @@ export async function verifyResumeParticipants(
     }
   })
 }
+
+export const SESSION_LINK_SHOW_METHOD = defineOrchestrationMethod({
+  name: 'orchestration.linkShow',
+  access: { kind: 'reads', targets: { id: 'sessionLink' } },
+  ...notShared('workspace'),
+  params: LinkShowParams,
+  handler: ({ id, groupSupport }, context) => snapshot(context, id, groupSupport)
+})
