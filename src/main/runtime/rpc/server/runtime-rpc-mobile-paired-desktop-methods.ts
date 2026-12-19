@@ -75,6 +75,7 @@ export const PAIRED_DESKTOP_METHODS = [
   'artifacts.mobileList',
   'accounts.renameClaude',
   'accounts.renameCodex',
+  'accounts.setCodexAutoUseExpiringReset',
   'accounts.selectClaude',
   'accounts.selectCodex',
   'accounts.selectCodexForTarget',
