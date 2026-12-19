@@ -9,9 +9,7 @@ import {
 import { memo, useId, useState } from 'react'
 import { cn } from '@/lib/class-names'
 import { WorkerDockRowAction } from './WorkerDockRowAction'
-import { WorkerDockRowDetail } from './WorkerDockRowDetail'
-import type { WorkerDockExpandedDetail } from './worker-dock-open'
-import { WorkerDockGlyph } from './WorkerDockGlyph'
+import { WorkerDockGlyph, WorkerDockKindIcon } from './WorkerDockGlyph'
 import { workerDockGlyph } from './worker-dock-card-order'
 import { useNowSnapshot } from '@/lib/window-activity/use-now'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
@@ -156,6 +154,75 @@ export const WorkerDockRow = memo(function WorkerDockRow({
       data-worker-dock-expanded={expandedDetail ? 'true' : undefined}
       className={cn('min-w-0 rounded-md text-foreground', expandedDetail && 'bg-accent/40')}
     >
+      {/* The open button stretches over the whole row, so a press anywhere but the action opens it. */}
+      <ActivityRowButton
+        data-worker-dock-open={rowId}
+        aria-label={label}
+        aria-disabled={row ? undefined : true}
+        className={cn(
+          detail ? 'py-2' : 'py-1.5',
+          'after:absolute after:inset-0 after:rounded-md focus-visible:ring-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring'
+        )}
+        onClick={(event) => {
+          if (row) {
+            onOpen(row, event.currentTarget)
+          }
+        }}
+        icon={
+          // Painted last in the row (above the action's z-10): the running spinner is its own
+          // compositor layer, and whatever the row paints after it moves into a separate layer, so
+          // the row's hover fill could show in two halves. Decorative: a press reaches the row.
+          <span className="pointer-events-none relative z-20 flex h-5 w-3 items-center justify-center">
+            {row?.kind === 'worker' ? (
+              <NativeChatEventIcon
+                badge={activity ?? workerDockBadge(row)}
+                badgeClassName="group-hover/worker:bg-accent group-focus-within/worker:bg-accent"
+              >
+                <AgentTypeIcon agentType={row.agent ?? null} size={14} />
+              </NativeChatEventIcon>
+            ) : (
+              <WorkerDockGlyph glyph={row ? workerDockGlyph(row) : 'queued'} />
+            )}
+          </span>
+        }
+        title={
+          // A command reads as mono; a loading row is muted.
+          <span className="flex min-w-0 items-center gap-1.5">
+            {row && row.kind !== 'worker' ? <WorkerDockKindIcon kind={row.kind} /> : null}
+            <span
+              className={cn(
+                'min-w-0 truncate',
+                row?.kind === 'command' && 'font-mono text-xs font-normal',
+                !row && 'text-muted-foreground'
+              )}
+            >
+              {title}
+            </span>
+          </span>
+        }
+        meta={
+          row && row.changedAt !== null ? <Age at={row.changedAt} visible={visible} /> : undefined
+        }
+        // Hidden while Stop or Clear shows over it, so a wide age never peeks out beside the action.
+        metaClassName={
+          pending
+            ? 'group-has-[[data-worker-dock-action]]/worker:invisible'
+            : 'group-[:hover:has([data-worker-dock-action])]/worker:invisible group-[:focus-within:has([data-worker-dock-action])]/worker:invisible [@media(pointer:coarse)]:group-has-[[data-worker-dock-action]]/worker:invisible'
+        }
+        detail={
+          detail ? (
+            <span
+              data-worker-dock-detail=""
+              className="block truncate text-2xs text-muted-foreground"
+            >
+              {detail}
+            </span>
+          ) : undefined
+        }
+      />
+      {/* Over the age on hover or focus, so at rest the title has the row's whole width. At rest it
+          is transparent and takes no presses (a press there opens the row), but stays in the
+          accessibility tree and the tab order; focus inside the row shows it. */}
       <div
         // `isolate` keeps the status mark's z-index (below) inside this row header.
         className="group/worker relative isolate flex min-w-0 rounded-md hover:bg-accent has-focus-visible:bg-accent"
