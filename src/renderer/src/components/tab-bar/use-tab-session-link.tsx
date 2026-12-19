@@ -1,3 +1,5 @@
+import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import { useMemo, useState } from 'react'
 import { useAppStore } from '@/store'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
@@ -11,10 +13,10 @@ import {
   SESSION_LINK_PAIRED_DESKTOP_CAPABILITY
 } from '../../../../shared/session-link'
 import { SessionLinkControl } from '../native-chat/SessionLinkControl'
-import { tabSessionLinkRequest } from './tab-session-link'
+import { isLinkableChatTab, tabSessionLinkRequest } from './tab-session-link'
 
 export function useTabSessionLink(workspaceId: string, tabId: string, menuOpen: boolean) {
-  const owner = useAppStore((state) => {
+  const owner = useAppStoreFields([...workspaceOwnerKeys, 'unifiedTabsByWorktree'], (state) => {
     const tab = menuOpen
       ? state.unifiedTabsByWorktree[workspaceId]?.find((entry) => entry.id === tabId)
       : undefined
@@ -27,8 +29,14 @@ export function useTabSessionLink(workspaceId: string, tabId: string, menuOpen: 
       ? SESSION_LINK_PAIRED_DESKTOP_CAPABILITY
       : SESSION_LINK_CAPABILITY
   )
-  const eligible = useAppStore((state) =>
-    menuOpen ? tabSessionLinkRequest(state, workspaceId, tabId) !== null : false
+  const eligible = useAppStoreFields(
+    [...workspaceOwnerKeys, 'unifiedTabsByWorktree'],
+    (state) =>
+      menuOpen &&
+      isLinkableChatTab(
+        state,
+        state.unifiedTabsByWorktree[workspaceId]?.find((tab) => tab.id === tabId)
+      )
   )
   const [request, setRequest] = useState<ReturnType<typeof tabSessionLinkRequest>>(null)
   const available = eligible && capability === 'supported'
