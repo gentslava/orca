@@ -49,6 +49,7 @@ export function useMobileStructuredSendWithOutcome(args: {
   sessionId: string | null
   enabled: boolean
   queueCapable: boolean
+  steerCapable?: boolean
   queueFollowUps: boolean
   commandsWait: boolean
   stateRef: { readonly current: StructuredAgentSessionState }
@@ -150,6 +151,12 @@ export function useMobileStructuredSendWithOutcome(args: {
         onSendError(sendCopy.messageNotSentText())
         return 'rejected'
       }
+      const immediate = intent?.delivery === 'immediate'
+      if (immediate && queueCapable && !steerCapable) {
+        onSendError('Update Orca on this host to answer while the agent works.')
+        return 'rejected'
+      }
+      const captured = sendSelection?.() ?? { options: sendOptions?.() }
       const sendAttachments = attachments ?? []
       const hasAttachments = Boolean(sendAttachments.length || images?.length)
       // Goal mode: the host sets the objective, or an agent-owned goal takes it as its own /goal.
@@ -285,6 +292,7 @@ export function useMobileStructuredSendWithOutcome(args: {
         expectedRuntimeFence: fenceless ? null : currentFence,
         text: wireText,
         attachments: imageAttachments,
+        ...(immediate && steerCapable ? { steer: true as const } : {}),
         skills,
         ...sendControl,
         ...(intent?.usageLimitContinuationOfTurnItemId
