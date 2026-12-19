@@ -1,5 +1,6 @@
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type React from 'react'
-import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { useSidebarBodyTitles } from '@/components/sidebar/chrome/sidebar-view-titles'
 import type { SidebarView } from '../../../../../shared/ui-chrome/sidebar-body'
@@ -13,8 +14,8 @@ export function SidebarViewSetting({
 }: {
   forceVisible?: boolean
 }): React.JSX.Element {
-  const sidebarView = useAppStore((s) => s.sidebarView)
-  const chooseSidebarView = useAppStore((s) => s.chooseSidebarView)
+  const sidebarView = useAppStoreKey('sidebarView')
+  const chooseSidebarView = appStoreActions.chooseSidebarView
   const t = useTranslate()
   const titles = useSidebarBodyTitles()
   const entry = getSidebarViewEntry(t)

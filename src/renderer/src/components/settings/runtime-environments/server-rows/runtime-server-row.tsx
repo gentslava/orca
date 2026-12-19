@@ -39,6 +39,7 @@ export function RuntimeServerRow(props: RuntimeServerRowProps): React.JSX.Elemen
     managed = null,
     onDisconnect,
     onConnect,
+    onRename,
     onRemove,
     onMakeDefault,
     onMakeLocalDefault,
@@ -154,6 +155,7 @@ export function RuntimeServerRow(props: RuntimeServerRowProps): React.JSX.Elemen
         menuTriggerRef={menuTriggerRef}
         menuItems={
           <RuntimeServerRowMenuItems
+            showRename={!deployment}
             showUpdate={updateActionable && !managed}
             updateDisabled={
               remoteServerUpdatesRunning || isRemoteServerUpdateInFlight(remoteUpdate)
@@ -189,6 +191,7 @@ export function RuntimeServerRow(props: RuntimeServerRowProps): React.JSX.Elemen
               setSshDialogOpen(true)
             }}
             onToggleDetails={toggleDetails}
+            onRename={() => onRename(environment)}
             onRemove={() => onRemove(environment)}
           />
         }

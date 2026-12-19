@@ -1,3 +1,4 @@
+import { Checkbox } from '../../ui/checkbox'
 import { useTranslate } from '@/i18n/use-translate'
 import { SettingsRow, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -10,13 +11,25 @@ export function WorkspaceCleanupProtectionSection({
   disabled,
   forceVisible,
   bodyClassName,
-  onToggleKeepIgnoredFiles
+  onToggleKeepIgnoredFiles,
+  discardLocalChanges = false,
+  supportsDiscardLocalChanges = false,
+  includeHiddenExternalWorktrees = false,
+  supportsHiddenExternal = false,
+  onToggleIncludeHiddenExternalWorktrees,
+  onToggleDiscardLocalChanges
 }: {
   keepIgnoredFiles: boolean
   disabled: boolean
   forceVisible?: boolean
   bodyClassName?: string
   onToggleKeepIgnoredFiles: () => void
+  discardLocalChanges?: boolean
+  supportsDiscardLocalChanges?: boolean
+  includeHiddenExternalWorktrees?: boolean
+  supportsHiddenExternal?: boolean
+  onToggleIncludeHiddenExternalWorktrees?: () => void
+  onToggleDiscardLocalChanges?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const search = useWorkspaceCleanupSettingsSearchParts()
@@ -28,8 +41,8 @@ export function WorkspaceCleanupProtectionSection({
       <SettingsRow
         label={t('components.settings.workspaceCleanup.protection.alwaysKeptLabel', 'Always kept')}
         description={t(
-          'components.settings.workspaceCleanup.protection.alwaysKeptList',
-          'Pinned workspaces, running agents or terminals, unsaved editor changes, uncommitted changes, and unpushed commits (bot workspaces on a named branch keep their branch).'
+          'components.settings.workspaceCleanup.protection.alwaysKeptCore',
+          'Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled.'
         )}
         control={null}
       />
@@ -42,6 +55,33 @@ export function WorkspaceCleanupProtectionSection({
           onChange={onToggleKeepIgnoredFiles}
         />
       </SearchableSetting>
+      {supportsHiddenExternal ? (
+        <SearchableSetting {...search.includeHiddenWorktrees}>
+          <SettingsSwitchRow
+            label={search.includeHiddenWorktrees.title}
+            description={search.includeHiddenWorktrees.description}
+            checked={includeHiddenExternalWorktrees}
+            disabled={disabled}
+            onChange={() => onToggleIncludeHiddenExternalWorktrees?.()}
+          />
+        </SearchableSetting>
+      ) : null}
+      {supportsDiscardLocalChanges ? (
+        <SearchableSetting {...search.discardLocalChanges}>
+          <SettingsRow
+            label={search.discardLocalChanges.title}
+            description={search.discardLocalChanges.description}
+            control={
+              <Checkbox
+                aria-label={search.discardLocalChanges.title}
+                checked={discardLocalChanges}
+                disabled={disabled}
+                onCheckedChange={onToggleDiscardLocalChanges}
+              />
+            }
+          />
+        </SearchableSetting>
+      ) : null}
     </SettingsGroup>
   )
 }

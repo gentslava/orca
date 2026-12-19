@@ -1,10 +1,10 @@
 import type { HostWorktreeActionsArgs } from '../host-worktree-actions-contract'
 
 import {
-  captureMobilePersonalOpening,
+  captureHostListPersonalOpening,
   acknowledgeMobilePersonalOpening
 } from '../../worktree/personal-project-opening'
-import { useCallback } from 'react'
+import { useCallback, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../src/shared/sidebar-list/feed/sidebar-inputs-switch'
 import { BRIDGE_OPEN_INTENT_ROUTE_PARAM } from '../../mobile-web-shell/bridge/page-lifecycle/bridge-route-update'
@@ -27,7 +27,8 @@ import { noteLastVisitedWorktree } from '../../worktree/navigation/last-visited-
 import { isWorktreePinned } from '../../worktree/workspace-list/workspace-list-sections'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import { worktreeActivate, worktreePinWrite, worktreeSleep } from '../host-screen-operations'
-import { useHostWorktreeDelete } from './use-host-worktree-delete'
+
+import { removeHostErrorMessage, useHostWorktreeDelete } from './use-host-worktree-delete'
 import { useHostWorktreeRowWrites } from './use-host-worktree-row-writes'
 import { useHostMutation, type HostMutationPhase } from '../../query/host-mutation'
 
@@ -263,15 +264,8 @@ export function useHostWorktreeActions(args: HostWorktreeActionsArgs) {
       if (routeHost === null) {
         return
       }
-      const capture = captureMobilePersonalOpening({
-        client,
-        hostId,
-        capabilities: hostCapabilities,
-        target: item,
-        catalog: args.projectCatalog ?? state.servedProjectSections,
-        rows: [...state.worktrees, ...serverWorkspaces.worktrees]
-      })
-      const personalOpening = capture && (await capture)
+      const capture = captureHostListPersonalOpening(args, item)
+      const personalOpening = capture ? await capture : null
       // Use an empty missing hostId: the shell refuses /h//session, whereas the string undefined would name an accepted host.
       const executionHost = routeHost ? `&executionHost=${encodeURIComponent(routeHost)}` : ''
       const pane = paneKey ? `&paneKey=${encodeURIComponent(paneKey)}` : ''
@@ -305,7 +299,7 @@ export function useHostWorktreeActions(args: HostWorktreeActionsArgs) {
       navigateFromHostList,
       serverWorkspaces,
       state.servedProjectSections,
-      args.projectCatalog,
+      args,
       state.worktrees,
       state.clientRef,
       state.viewRef,

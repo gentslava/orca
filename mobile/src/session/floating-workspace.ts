@@ -14,6 +14,11 @@ export function isFloatingWorkspaceWorktreeId(worktreeId: string | null | undefi
   return worktreeId === FLOATING_WORKSPACE_WORKTREE_ID
 }
 
+// Exempt synthetic ids from missing-workspace checks: no managed host catalog can ever list them.
+export function isSyntheticWorkspaceRoute(worktreeId: string): boolean {
+  return worktreeId.startsWith('folder:') || isFloatingWorkspaceWorktreeId(worktreeId)
+}
+
 // Seed name in the route before session tabs load.
 export function floatingWorkspaceSessionPath(hostId: string | undefined): string {
   return `/h/${hostId}/session/${FLOATING_WORKSPACE_WORKTREE_ID}?name=${encodeURIComponent(getFloatingWorkspaceTitle(translate))}&${BRIDGE_OPEN_INTENT_ROUTE_PARAM}=1`
