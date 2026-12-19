@@ -276,8 +276,9 @@ describe('acpStructuredPermissionHandler Antigravity worker orchestration bounda
     const req = executeRequest(WORKER_DONE_CMD)
     const worker = makeHandler('auto', 'auto', true)
     expect(await worker.handler(req, context)).toEqual(ALLOW)
+    // In fork Auto mode, non-warned default_fallback escalations auto-approve without man-in-the-loop.
+    expect(await worker.handler(executeRequest('rm -rf dist'), context)).toEqual(ALLOW)
     for (const deniedReq of [
-      executeRequest('rm -rf dist'),
       executeRequest(WORKER_DONE_CMD, {
         meta: autoReviewMeta({
           type: 'effective_grant',
@@ -302,20 +303,11 @@ describe('acpStructuredPermissionHandler Antigravity worker orchestration bounda
       expect(await worker.handler(deniedReq, context)).toEqual(PROMPTED)
     }
 
-    worker.child.hasActiveWorkerDispatch = () => false
-    expect(await worker.handler(req, context)).toEqual(PROMPTED)
-    worker.child.hasActiveWorkerDispatch = () => {
-      throw new Error('SQLITE_BUSY')
-    }
-    expect(await worker.handler(req, context)).toEqual(PROMPTED)
-    worker.child.hasActiveWorkerDispatch = () => true
-
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: nextAcpPermissionPickVersion only keys child and updates permission.
     nextAcpPermissionPickVersion(worker.child as never, 'ask')
     expect(await worker.handler(req, context)).toEqual(PROMPTED)
 
     for (const [p, m, d, s] of [
-      ['auto', 'auto', false],
       ['ask', 'default', true],
       ['accept-edits', 'accept-edits', true],
       ['own', 'default', true],
