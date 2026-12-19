@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { Input } from '@/components/ui/input'
 import {
@@ -13,6 +13,10 @@ import { useTranslate } from '@/i18n/use-translate'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { getLocalExecutionHostLabel } from '../../../../../../shared/execution-host/execution-host'
 import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import {
+  getCommitMessageAgentSpec,
+  isNamingOnlyTextAgent
+} from '../../../../../../shared/source-control/ai/generation/commit-message-agent-spec'
 import {
   DEFAULT_EXTERNAL_PERMISSION_REVIEWER_SETTINGS,
   EXTERNAL_PERMISSION_REVIEWER_MODEL_MAX_CHARS,
@@ -54,14 +58,32 @@ export function ExternalPermissionReviewerSetting({
     updateFailedMessage: getHostSettingUpdateFailedMessage(hostLabel, t),
     settingKey: 'externalPermissionReviewer'
   })
-  const catalog = useMemo(() => getAgentCatalog(), [])
-  const current: ExternalPermissionReviewerSettings =
+  const catalog = useMemo(
+    () =>
+      getAgentCatalog().filter(
+        (agent) => Boolean(getCommitMessageAgentSpec(agent.id)) && !isNamingOnlyTextAgent(agent.id)
+      ),
+    []
+  )
+  const persisted: ExternalPermissionReviewerSettings =
     'value' in reviewer.setting
       ? reviewer.setting.value
       : DEFAULT_EXTERNAL_PERMISSION_REVIEWER_SETTINGS
+  const [pending, setPending] = useState<ExternalPermissionReviewerSettings | null>(null)
+  const pendingRef = useRef<ExternalPermissionReviewerSettings | null>(null)
+  const saveSeqRef = useRef(0)
   const [modelDraft, setModelDraft] = useState<string | null>(null)
   const [policyDraft, setPolicyDraft] = useState<string | null>(null)
 
+  useEffect(() => {
+    saveSeqRef.current += 1
+    pendingRef.current = null
+    setPending(null)
+    setModelDraft(null)
+    setPolicyDraft(null)
+  }, [hostScope.target])
+
+  const current = pending ?? persisted
   const state = reviewer.readOnly ? 'read-only' : reviewer.setting.state
   const disabled = state !== 'ready' || !hostScope.available
   const statusNote =
@@ -72,17 +94,26 @@ export function ExternalPermissionReviewerSetting({
         : undefined
 
   const save = (patch: Partial<ExternalPermissionReviewerSettings>): void => {
-    const nextAgentId = (patch.agentId ?? current.agentId).trim()
-    const nextModel = (patch.model !== undefined ? patch.model : (current.model ?? '')).trim()
-    const nextPolicy = (patch.policy !== undefined ? patch.policy : (current.policy ?? '')).trim()
+    const base = pendingRef.current ?? persisted
+    const nextAgentId = (patch.agentId ?? base.agentId).trim()
+    const nextModel = (patch.model !== undefined ? patch.model : (base.model ?? '')).trim()
+    const nextPolicy = (patch.policy !== undefined ? patch.policy : (base.policy ?? '')).trim()
     const next: ExternalPermissionReviewerSettings = {
-      enabled: patch.enabled ?? current.enabled,
-      scope: patch.scope ?? current.scope,
+      enabled: patch.enabled ?? base.enabled,
+      scope: patch.scope ?? base.scope,
       agentId: nextAgentId,
       ...(nextModel ? { model: nextModel } : {}),
       ...(nextPolicy ? { policy: nextPolicy } : {})
     }
-    void reviewer.update(next)
+    const seq = ++saveSeqRef.current
+    pendingRef.current = next
+    setPending(next)
+    void Promise.resolve(reviewer.update(next)).finally(() => {
+      if (saveSeqRef.current === seq) {
+        pendingRef.current = null
+        setPending(null)
+      }
+    })
   }
 
   const defaultAgentId = catalog[0]?.id ?? 'codex'

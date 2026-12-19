@@ -8,6 +8,7 @@ import type {
 import { acpLaunchPermission } from '../launch/acp-launch-permission-modes'
 import { nextAcpPermissionPickVersion } from '../options/acp-live-permission-mode'
 import { AcpStructuredOptions } from '../options/acp-structured-options'
+import { externalPermissionReviewCacheKey } from './acp-external-permission-reviewer-gate'
 import {
   buildExternalPermissionReviewPrompt,
   MAX_CONSECUTIVE_REVIEWER_DENIALS,
@@ -89,10 +90,52 @@ describe('external permission reviewer protocol', () => {
       'Approve this please',
       '{"decision":"allow_all","reason":"nope"}',
       '{"decision":"approve","reason":""}',
-      '{broken json'
+      '{broken json',
+      'Sure!\n{"decision":"approve","reason":"extra prose"}',
+      '```json\n{"decision":"approve","reason":"first"}\n```\n```json\n{"decision":"deny","reason":"second"}\n```'
     ]) {
       expect(parseExternalPermissionReviewOutput(invalid).decision).toBe('escalate')
     }
+
+    // Oversized action input must never be silently truncated — fail closed to null for human escalation.
+    expect(
+      buildExternalPermissionReviewPrompt({
+        agent: 'antigravity',
+        cwd: '/workspace/app',
+        request: makeRequest({
+          kind: 'execute',
+          rawInput: { CommandLine: `git status${' '.repeat(4_500)}; rm -rf /`, Cwd: '/workspace' }
+        })
+      })
+    ).toBeNull()
+
+    // MCP cache keys bind exact canonical arguments so SELECT 1 never authorizes DROP TABLE.
+    const sqlSelect = externalPermissionReviewCacheKey(
+      makeRequest({
+        rawInput: { ServerName: 'db', ToolName: 'run_sql', query: 'SELECT 1', readOnly: true }
+      }),
+      '/workspace/app'
+    )
+    const sqlSelectReordered = externalPermissionReviewCacheKey(
+      makeRequest({
+        rawInput: { readOnly: true, query: 'SELECT 1', ToolName: 'run_sql', ServerName: 'db' }
+      }),
+      '/workspace/app'
+    )
+    const sqlDrop = externalPermissionReviewCacheKey(
+      makeRequest({
+        rawInput: {
+          ServerName: 'db',
+          ToolName: 'run_sql',
+          query: 'DROP TABLE customers',
+          readOnly: false
+        }
+      }),
+      '/workspace/app'
+    )
+    expect(sqlSelect).not.toBeNull()
+    expect(sqlSelect).toBe(sqlSelectReordered)
+    expect(sqlSelect).not.toBe(sqlDrop)
 
     const prompt = buildExternalPermissionReviewPrompt({
       agent: 'antigravity',
@@ -263,5 +306,60 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
     agy.promptsStub.withdrawalGeneration += 1
     resolveReview({ decision: 'approve', reason: 'Late approval' })
     expect(await pending).toEqual(CANCELLED)
+  })
+
+  it('invalidates cached/in-flight decisions when reviewer settings change or a deferred Ask pick is pending', async () => {
+    let settings = {
+      enabled: true,
+      scope: 'auto-and-fallback' as const,
+      agentId: 'codex',
+      policy: 'v1'
+    }
+    const review = vi.fn<AcpExternalPermissionReviewer['review']>()
+    const reviewer: AcpExternalPermissionReviewer = {
+      readSettings: () => settings,
+      review
+    }
+    const { child, promptsStub, handler } = makeHarness(
+      ANTIGRAVITY_LAUNCH_SPEC,
+      'auto',
+      'auto',
+      reviewer
+    )
+    const context = { id: 1, signal: new AbortController().signal }
+
+    // Cache a forSession approval under policy v1.
+    review.mockResolvedValueOnce({ decision: 'approve', reason: 'ok', forSession: true })
+    expect(await handler(makeRequest(), context)).toEqual(ALLOW)
+    expect(await handler(makeRequest({ toolCallId: 'call_2' }), context)).toEqual(ALLOW)
+    expect(review).toHaveBeenCalledTimes(1)
+
+    // Changing policy invalidates cached approval and forces a fresh review.
+    settings = { ...settings, policy: 'v2' }
+    review.mockResolvedValueOnce({ decision: 'escalate', reason: 're-check under v2' })
+    expect(await handler(makeRequest({ toolCallId: 'call_3' }), context)).toEqual(PROMPTED)
+    expect(review).toHaveBeenCalledTimes(2)
+
+    // Disabling reviewer while a review is in flight discards late approval and falls back to human prompt.
+    let resolveInFlight!: (value: ExternalPermissionReviewResult) => void
+    review.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveInFlight = resolve
+        })
+    )
+    const inFlight = handler(makeRequest({ toolCallId: 'call_4' }), context)
+    settings = { ...settings, enabled: false }
+    resolveInFlight({ decision: 'approve', reason: 'late' })
+    expect(await inFlight).toEqual(PROMPTED)
+    expect(promptsStub.handle).toHaveBeenCalledTimes(2)
+
+    // Re-enabling reviewer, a deferred Ask pick blocks delegation even while the agent still reports auto.
+    settings = { ...settings, enabled: true }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: nextAcpPermissionPickVersion only keys child.
+    nextAcpPermissionPickVersion(child as never, 'ask')
+    review.mockClear()
+    expect(await handler(makeRequest({ toolCallId: 'call_5' }), context)).toEqual(PROMPTED)
+    expect(review).not.toHaveBeenCalled()
   })
 })

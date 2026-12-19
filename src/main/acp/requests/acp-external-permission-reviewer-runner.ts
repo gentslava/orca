@@ -3,9 +3,11 @@ import { mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
-import { getCommitMessageAgentSpec } from '../../../shared/source-control/ai/generation/commit-message-agent-spec'
+import {
+  getCommitMessageAgentSpec,
+  isNamingOnlyTextAgent
+} from '../../../shared/source-control/ai/generation/commit-message-agent-spec'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { runGenerationRequest } from '../../text-generation/agent-generation-request'
 import { spawnSourceControlAgent } from '../../text-generation/execution/source-control-agent-launch'
 import { cancelLocalGeneration } from '../../text-generation/execution/source-control-generation-lanes'
@@ -17,8 +19,6 @@ import {
   type ExternalPermissionReviewResult
 } from './acp-external-permission-reviewer-protocol'
 
-// Guard against recursive reviewer invocation if a reviewer process ever triggers permission callbacks.
-let activeExternalReviews = 0
 let reviewCounter = 0
 
 function reviewerEmptyFolder(): string {
@@ -65,14 +65,21 @@ export async function reviewAcpPermissionWithExternalAgent(
   input: ExternalPermissionReviewInput,
   readGlobalSettings: () => Pick<GlobalSettings, 'agentCmdOverrides'> | undefined
 ): Promise<ExternalPermissionReviewResult> {
-  if (input.signal.aborted || activeExternalReviews > 0) {
+  if (input.signal.aborted) {
     return { decision: 'escalate', reason: 'External permission reviewer skipped.' }
   }
   const reviewerAgentId = input.settings.agentId.trim()
-  if (!isTuiAgent(reviewerAgentId)) {
+  if (!isTuiAgent(reviewerAgentId) || isNamingOnlyTextAgent(reviewerAgentId)) {
     return {
       decision: 'escalate',
       reason: `Configured external permission reviewer (${reviewerAgentId}) is unsupported.`
+    }
+  }
+  const spec = getCommitMessageAgentSpec(reviewerAgentId)
+  if (!spec) {
+    return {
+      decision: 'escalate',
+      reason: `Configured external permission reviewer (${reviewerAgentId}) cannot run headless text tasks.`
     }
   }
   const prompt = buildExternalPermissionReviewPrompt({
@@ -81,33 +88,13 @@ export async function reviewAcpPermissionWithExternalAgent(
     request: input.request,
     policy: input.settings.policy
   })
-  activeExternalReviews += 1
+  if (prompt === null) {
+    return {
+      decision: 'escalate',
+      reason: 'Action payload exceeds external permission reviewer safety bounds.'
+    }
+  }
   try {
-    if (reviewerAgentId === 'antigravity' || reviewerAgentId === 'grok') {
-      const generateText = getStructuredAgentSessionHost()?.deps.adapter.generateText
-      if (!generateText) {
-        return { decision: 'escalate', reason: 'Native text-task reviewer is unavailable.' }
-      }
-      const raw = await withTimeoutAndAbort(
-        () =>
-          generateText({
-            agent: reviewerAgentId,
-            prompt,
-            shouldExecute: () => !input.signal.aborted
-          }),
-        input.signal,
-        EXTERNAL_PERMISSION_REVIEW_TIMEOUT_MS
-      )
-      return parseExternalPermissionReviewOutput(raw)
-    }
-
-    const spec = getCommitMessageAgentSpec(reviewerAgentId)
-    if (!spec) {
-      return {
-        decision: 'escalate',
-        reason: `Configured external permission reviewer (${reviewerAgentId}) cannot run headless text tasks.`
-      }
-    }
     const cwd = reviewerEmptyFolder()
     await mkdir(cwd, { recursive: true })
     const laneId = `perm-review-${++reviewCounter}`
@@ -143,7 +130,5 @@ export async function reviewAcpPermissionWithExternalAgent(
       decision: 'escalate',
       reason: error instanceof Error ? error.message : 'External permission reviewer failed.'
     }
-  } finally {
-    activeExternalReviews -= 1
   }
 }

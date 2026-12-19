@@ -10,22 +10,15 @@ import {
 } from '../../../shared/settings/external-permission-reviewer-settings'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
 import type { RequestPermissionRequest } from '../generated/acp-protocol.generated'
-import {
-  COMMAND_INPUT_KEYS,
-  CWD_INPUT_KEYS,
-  isAntigravityAutoReviewEscalation,
-  readConsistentStringField
-} from './acp-antigravity-worker-orchestration-approval'
+import * as workerApproval from './acp-antigravity-worker-orchestration-approval'
 
 export const MAX_CONSECUTIVE_REVIEWER_DENIALS = 3
 export const EXTERNAL_PERMISSION_REVIEW_TIMEOUT_MS = 15_000
 
-const MAX_RAW_INPUT_CHARS = 1_500
-const MAX_TITLE_CHARS = 240
+const MAX_RAW_INPUT_CHARS = 4_000
+const MAX_TITLE_CHARS = 500
 const MAX_REASON_CHARS = 240
-const MCP_SERVER_KEYS = ['ServerName', 'server_name', 'serverName'] as const
-const MCP_TOOL_KEYS = ['ToolName', 'tool_name', 'toolName'] as const
-const BYPASS_SANDBOX_KEYS = ['BypassSandbox', 'bypass_sandbox', 'bypassSandbox'] as const
+export const BYPASS_SANDBOX_KEYS = ['BypassSandbox', 'bypass_sandbox', 'bypassSandbox'] as const
 
 export type ExternalPermissionReviewDecision = 'approve' | 'deny' | 'escalate'
 
@@ -56,11 +49,11 @@ const reviewResponseSchema = lazyZodSchema(() =>
   })
 )
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function readConsistentBooleanField(
+export function readConsistentBooleanField(
   rawInput: Record<string, unknown>,
   keys: readonly string[]
 ): boolean | null | undefined {
@@ -81,58 +74,51 @@ function readConsistentBooleanField(
   return found
 }
 
-function hasSecurityWarningMetadata(request: RequestPermissionRequest): boolean {
+export function hasSecurityWarningMetadata(request: RequestPermissionRequest): boolean {
   return request.options.some(
     (option) => isRecord(option._meta) && 'agy.security.warning' in option._meta
   )
 }
 
-/** Exact cache key for reviewer-approved `forSession` decisions; fail-closed on ambiguous fields. */
-export function externalPermissionReviewCacheKey(
-  request: RequestPermissionRequest,
-  cwd: string
-): string | null {
-  if (hasSecurityWarningMetadata(request)) {
-    return null
+function canonicalizeJsonValue(value: unknown, seen = new WeakSet<object>()): unknown {
+  if (value === null || typeof value !== 'object') {
+    return value
   }
-  const { toolCall } = request
-  if (toolCall.kind === 'execute') {
-    if (!isRecord(toolCall.rawInput)) {
+  if (seen.has(value)) {
+    throw new TypeError('Circular reference')
+  }
+  seen.add(value)
+  try {
+    if (Array.isArray(value)) {
+      return value.map((entry) => canonicalizeJsonValue(entry, seen))
+    }
+    const sorted: Record<string, unknown> = {}
+    for (const [key, entry] of Object.entries(value).sort(([a], [b]) => a.localeCompare(b))) {
+      if (entry !== undefined) {
+        sorted[key] = canonicalizeJsonValue(entry, seen)
+      }
+    }
+    return sorted
+  } finally {
+    seen.delete(value)
+  }
+}
+
+/** Exact JSON serialization of `rawInput`, or null when unserializable or over the review size bound. */
+export function serializeExactInput(rawInput: unknown): string | null {
+  if (rawInput === undefined || rawInput === null) {
+    return '(none)'
+  }
+  try {
+    const serialized =
+      typeof rawInput === 'string' ? rawInput : JSON.stringify(canonicalizeJsonValue(rawInput))
+    if (typeof serialized !== 'string' || serialized.length > MAX_RAW_INPUT_CHARS) {
       return null
     }
-    const command = readConsistentStringField(toolCall.rawInput, COMMAND_INPUT_KEYS, true)
-    const rawCwd = readConsistentStringField(toolCall.rawInput, CWD_INPUT_KEYS, false)
-    const bypassSandbox = readConsistentBooleanField(toolCall.rawInput, BYPASS_SANDBOX_KEYS)
-    const effectiveCwd = rawCwd && rawCwd.trim().length > 0 ? rawCwd : cwd.trim()
-    if (!command || rawCwd === null || bypassSandbox === null || !effectiveCwd) {
-      return null
-    }
-    return JSON.stringify(['execute', command, effectiveCwd, bypassSandbox ?? false])
-  }
-  const kind = toolCall.kind ?? ''
-  const name = typeof toolCall.name === 'string' ? toolCall.name.trim() : ''
-  const title = typeof toolCall.title === 'string' ? toolCall.title.trim() : ''
-  if (!name && !title) {
+    return serialized
+  } catch {
     return null
   }
-  let serverName = ''
-  let toolName = ''
-  if (isRecord(toolCall.rawInput)) {
-    const parsedServer = readConsistentStringField(toolCall.rawInput, MCP_SERVER_KEYS, false)
-    const parsedTool = readConsistentStringField(toolCall.rawInput, MCP_TOOL_KEYS, false)
-    if (parsedServer === null || parsedTool === null) {
-      return null
-    }
-    serverName = parsedServer ?? ''
-    toolName = parsedTool ?? ''
-  }
-  if (serverName && toolName) {
-    return JSON.stringify(['mcp', kind, serverName, toolName])
-  }
-  if (name === 'call_mcp_tool' && (!title || title === name)) {
-    return null
-  }
-  return JSON.stringify(['tool', kind, name, title, serverName, toolName])
 }
 
 /** Fail-closed gate deciding whether an ACP permission request may be evaluated by the external reviewer. */
@@ -141,7 +127,8 @@ export function isExternalPermissionReviewEligible(input: {
   agent: string
   permission: AgentChatPermissionChoice
   runningPermission: AgentChatPermissionChoice | null
-  modeValue: string | undefined
+  latestPick: AgentChatPermissionChoice | undefined
+  inPlanMode: boolean
   request: RequestPermissionRequest
   isDialectRequest: boolean
   isSubagent: boolean
@@ -151,12 +138,15 @@ export function isExternalPermissionReviewEligible(input: {
   if (!normalized.enabled || !normalized.agentId) {
     return null
   }
+  const title = input.request.toolCall.title
   if (
-    input.modeValue === 'plan' ||
+    input.inPlanMode ||
     input.isDialectRequest ||
     input.isSubagent ||
     input.consecutiveDenials >= MAX_CONSECUTIVE_REVIEWER_DENIALS ||
-    hasSecurityWarningMetadata(input.request)
+    hasSecurityWarningMetadata(input.request) ||
+    (typeof title === 'string' && title.length > MAX_TITLE_CHARS) ||
+    serializeExactInput(input.request.toolCall.rawInput) === null
   ) {
     return null
   }
@@ -166,7 +156,10 @@ export function isExternalPermissionReviewEligible(input: {
   const nativeModes = agentChatPermissionModes(input.agent)?.modes ?? []
   const hasNativeAuto = nativeModes.includes('auto')
   if (!hasNativeAuto) {
-    // For agents without native Auto, external review applies in interactive ask/auto/own modes.
+    // Respect stricter pending picks and cover only interactive ask/auto/own modes.
+    if (input.latestPick !== undefined && input.latestPick !== input.permission) {
+      return null
+    }
     return input.permission === 'ask' || input.permission === 'auto' || input.permission === 'own'
       ? normalized
       : null
@@ -174,36 +167,42 @@ export function isExternalPermissionReviewEligible(input: {
   if (normalized.scope !== 'auto-and-fallback') {
     return null
   }
+  // Respect deferred Ask/Accept-Edits picks before delegating Auto fallback requests.
+  if (
+    input.latestPick !== undefined &&
+    input.latestPick !== 'auto' &&
+    input.latestPick !== 'full-access'
+  ) {
+    return null
+  }
   // For agents with native Auto (e.g. Antigravity), only review confirmed Auto default_fallback escalations.
   if (input.permission !== 'auto' || input.runningPermission !== 'auto') {
     return null
   }
-  if (input.agent === 'antigravity' && !isAntigravityAutoReviewEscalation(input.request)) {
+  if (
+    input.agent === 'antigravity' &&
+    !workerApproval.isAntigravityAutoReviewEscalation(input.request)
+  ) {
     return null
   }
   return normalized
 }
 
-function serializeBoundedInput(rawInput: unknown): string {
-  if (rawInput === undefined || rawInput === null) {
-    return '(none)'
-  }
-  try {
-    const json = typeof rawInput === 'string' ? rawInput : JSON.stringify(rawInput)
-    return sliceAtCodeUnitLimit(json, MAX_RAW_INPUT_CHARS)
-  } catch {
-    return '(unserializable)'
-  }
-}
-
-/** Builds a bounded, tool-free review prompt with clear untrusted-data boundaries. */
+/** Builds a complete, tool-free review prompt with untrusted-data boundaries; returns null if input exceeds bounds. */
 export function buildExternalPermissionReviewPrompt(input: {
   agent: string
   cwd: string
   request: RequestPermissionRequest
   policy?: string
-}): string {
+}): string | null {
   const { toolCall } = input.request
+  if (typeof toolCall.title === 'string' && toolCall.title.length > MAX_TITLE_CHARS) {
+    return null
+  }
+  const rawInput = serializeExactInput(toolCall.rawInput)
+  if (rawInput === null) {
+    return null
+  }
   const bypassSandbox =
     isRecord(toolCall.rawInput) &&
     readConsistentBooleanField(toolCall.rawInput, BYPASS_SANDBOX_KEYS) === true
@@ -212,12 +211,9 @@ export function buildExternalPermissionReviewPrompt(input: {
     cwd: input.cwd,
     toolKind: toolCall.kind ?? 'unknown',
     toolName: typeof toolCall.name === 'string' ? sliceAtCodeUnitLimit(toolCall.name, 128) : null,
-    toolTitle:
-      typeof toolCall.title === 'string'
-        ? sliceAtCodeUnitLimit(toolCall.title, MAX_TITLE_CHARS)
-        : null,
+    toolTitle: typeof toolCall.title === 'string' ? toolCall.title : null,
     bypassSandbox,
-    rawInput: serializeBoundedInput(toolCall.rawInput)
+    rawInput
   }
   const sections = [
     'You are an independent, tool-free security permission reviewer for Orca.',
@@ -226,7 +222,7 @@ export function buildExternalPermissionReviewPrompt(input: {
     '- "approve": routine, safe, reversible developer/MCP actions consistent with normal workspace work and user policy.',
     '- "deny": clearly destructive, unsafe, or policy-violating actions (e.g. deleting system/home data, exfiltrating secrets, force-pushing protected branches).',
     '- "escalate": genuinely ambiguous, high-impact, or credential-sensitive actions where the human should decide.',
-    'Set "forSession": true ONLY when approving a safe, repeatable read-only/routine action.',
+    'Set "forSession": true ONLY when approving an exact, repeatable safe action.',
     'Reply with ONLY a single JSON object and nothing else:',
     '{"decision":"approve"|"deny"|"escalate","reason":"short explanation","forSession":false}',
     '',
@@ -240,39 +236,39 @@ export function buildExternalPermissionReviewPrompt(input: {
   return sections.join('\n')
 }
 
-function extractFirstJsonObject(text: string): string | null {
+function extractStrictJsonObject(text: string): string | null {
   const trimmed = text.trim()
-  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(trimmed)
-  const candidate = fenced ? fenced[1]!.trim() : trimmed
-  const start = candidate.indexOf('{')
-  const end = candidate.lastIndexOf('}')
-  if (start === -1 || end === -1 || end < start) {
+  if (!trimmed) {
     return null
   }
-  return candidate.slice(start, end + 1)
+  const fenced = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(trimmed)
+  if (fenced) {
+    const inner = fenced[1]!.trim()
+    return inner.includes('```') ? null : inner
+  }
+  return trimmed.startsWith('{') && trimmed.endsWith('}') ? trimmed : null
 }
 
-/** Fail-closed parser: anything other than a valid schema-conforming JSON object escalates to the user. */
+const escalate = (reason: string): ExternalPermissionReviewResult => ({
+  decision: 'escalate',
+  reason
+})
+
+/** Fail-closed parser: rejects extra prose or multiple objects and escalates to the user. */
 export function parseExternalPermissionReviewOutput(
   rawOutput: string | null | undefined
 ): ExternalPermissionReviewResult {
   if (typeof rawOutput !== 'string' || !rawOutput.trim()) {
-    return { decision: 'escalate', reason: 'External permission reviewer returned an empty reply.' }
+    return escalate('External permission reviewer returned an empty reply.')
   }
-  const jsonText = extractFirstJsonObject(rawOutput)
+  const jsonText = extractStrictJsonObject(rawOutput)
   if (!jsonText) {
-    return {
-      decision: 'escalate',
-      reason: 'External permission reviewer reply did not contain a JSON object.'
-    }
+    return escalate('External permission reviewer reply did not contain a standalone JSON object.')
   }
   try {
     const parsed = reviewResponseSchema.safeParse(JSON.parse(jsonText))
     if (!parsed.success) {
-      return {
-        decision: 'escalate',
-        reason: 'External permission reviewer returned an invalid decision schema.'
-      }
+      return escalate('External permission reviewer returned an invalid decision schema.')
     }
     return {
       decision: parsed.data.decision,
@@ -282,9 +278,6 @@ export function parseExternalPermissionReviewOutput(
         : {})
     }
   } catch {
-    return {
-      decision: 'escalate',
-      reason: 'External permission reviewer returned malformed JSON.'
-    }
+    return escalate('External permission reviewer returned malformed JSON.')
   }
 }
