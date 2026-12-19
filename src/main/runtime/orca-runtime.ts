@@ -16,10 +16,7 @@ import { sidebarFactsRuntime } from './sidebar-inputs/orca-runtime-sidebar-tempo
 import { OrcaRuntimeWithWindowOwnership } from './window-ownership/orca-runtime-window-ownership'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import type { RuntimeCommandSurfaceHost } from './construction/runtime-installed-command-surfaces'
-import type {
-  AgentLaunchTabPublished,
-  AgentLaunchTabPublishRequest
-} from '../../shared/agent-launch/contracts/agent-launch-tab-publication'
+import type * as tabPublication from '../../shared/agent-launch/contracts/agent-launch-tab-publication'
 import type {
   AgentLaunchPaneAddress,
   AgentLaunchPaneVerdict
@@ -53,10 +50,7 @@ import { requireSwitchedOn } from './construction/require-sidebar-inputs-enabled
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { getHostDisplayLabelOverrides } from '../../shared/execution-host/host-setting-overrides'
 import type { OrchestrationDb } from './orchestration/db/orchestration-db'
-import {
-  notifyAgentQuestionLazy,
-  startRestoredWorkerMailLazy
-} from './orchestration/restored-worker-mail-startup'
+import * as restoredMail from './orchestration/restored-worker-mail-startup'
 import type { Bot, BotAgent } from '../../shared/bot-types'
 import type { PeerServerAnswerStatus } from './orchestration/federation/peer-mail/peer-mail-relay'
 import { LazyPeerMailRelay } from './orchestration/federation/peer-mail/lazy-peer-mail-relay'
@@ -65,9 +59,8 @@ import { publishEveryonesActivityMarkChanges } from './client/activity-marks/tea
 import { createBotHomeTabGuard } from './window-ownership/window-bot-home-tab-lock'
 
 // oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- SAFETY: The existing Linear installer supplies the canonical prototype surface.
-class OrcaRuntimeService extends OrcaRuntimeWithClosedTabReopen {
+class OrcaRuntimeService extends OrcaRuntimeWithWindowOwnership {
   readonly usageHistory = new UsageProviderFacade()
-
   protected override assertStructuredQueuedMessageAllowed(sessionId: string, messageId: string) {
     BotHosts.assertBotGroupQueuedMessage(this, sessionId, messageId)
   }
@@ -250,8 +243,8 @@ class OrcaRuntimeService extends OrcaRuntimeWithClosedTabReopen {
 
   /** Publish before spawn when a window owns the layout; otherwise return null. */
   publishAgentLaunchTab = (
-    request: Omit<AgentLaunchTabPublishRequest, 'requestId'>
-  ): Promise<AgentLaunchTabPublished> | null =>
+    request: Omit<tabPublication.AgentLaunchTabPublishRequest, 'requestId'>
+  ): Promise<tabPublication.AgentLaunchTabPublished> | null =>
     this.hasAuthoritativeWindow()
       ? (this.windowNotifierFor(request.worktreeId)?.publishAgentLaunchTab?.(request) ?? null)
       : null
@@ -312,10 +305,10 @@ class OrcaRuntimeService extends OrcaRuntimeWithClosedTabReopen {
 
   protected continueRestoredWorkerMail(db: OrchestrationDb): void {
     const isCurrent = () => this._orchestrationDb === db
-    startRestoredWorkerMailLazy(this, db, isCurrent)
+    restoredMail.startRestoredWorkerMailLazy(this, db, isCurrent)
     BotHosts.restoreBotGroups(this, () => isCurrent() && !db.isClosed)
     this.startQuestionReconciler(db, (taker, ids, chat) =>
-      notifyAgentQuestionLazy(this, taker, ids, chat)
+      restoredMail.notifyAgentQuestionLazy(this, taker, ids, chat)
     )
   }
 

@@ -51,6 +51,7 @@ import { PLUGIN_VIEW_COMMAND_SPECS } from './plugin-view'
 import { PLUGIN_INSTALL_COMMAND_SPECS } from './plugin-install'
 import { WORKSPACE_CLEANUP_COMMAND_SPECS } from './workspace-cleanup'
 import { MCP_COMMAND_SPECS } from './mcp'
+import { WINDOW_COMMAND_SPECS } from './window'
 import { WORK_COMMAND_SPECS } from './work'
 
 export const COMMAND_SPECS: CommandSpec[] = [

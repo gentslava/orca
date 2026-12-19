@@ -31,6 +31,8 @@ export function createUiUpdateActions(set: UISliceSet, get: UISliceGet): Partial
       }
       if (status.state === 'checking') {
         update.updateUserInitiatedCycle = status.userInitiated === true
+      } else if (status.state === 'downloading' && status.manualProgress) {
+        update.updateUserInitiatedCycle = true
       } else if (status.state === 'idle') {
         update.updateUserInitiatedCycle = false
       }

@@ -8,6 +8,7 @@ import { writeSecureFile } from '../../secure-storage/secure-file'
 import {
   RuntimeEnvironmentStoreSchema,
   type KnownRuntimeEnvironment,
+  type PersistedRuntimeEnvironment,
   type RuntimeEnvironmentStore
 } from '../host-catalog/runtime-environments'
 import {
@@ -257,3 +258,16 @@ export function writeEnvironmentStore(userDataPath: string, store: RuntimeEnviro
 }
 
 export { environmentStoreWriteCount } from './runtime-environment-store-write-generation'
+
+export function writeReplacedEnvironment(
+  userDataPath: string,
+  store: RuntimeEnvironmentStore,
+  replacement: PersistedRuntimeEnvironment
+): void {
+  writeEnvironmentStore(userDataPath, {
+    version: 1,
+    environments: store.environments
+      .map((entry) => (entry.id === replacement.id ? replacement : entry))
+      .sort((a, b) => a.name.localeCompare(b.name))
+  })
+}

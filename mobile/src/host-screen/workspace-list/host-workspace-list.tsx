@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, type ReactElement } from 'react'
-import { Animated, Platform, RefreshControl, View } from 'react-native'
+import type { HostWorkspaceListProps } from './host-workspace-list-props'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { SectionList, Platform, RefreshControl, View } from 'react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { resolveProjectPreferenceKey } from '../../../../src/shared/project-preference-identity'
 import { getRepoExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { isBotsListRow, useMobileBotsListParts } from '../../bots/use-mobile-bots-list-parts'
-import type { MobileBotGroupEditor } from '../../bots/use-mobile-bot-group-editor'
 import { useOptionalHostProtocolGates } from '../../components/host-connection/host-protocol-gates-context'
 import { isConnectionOutage } from '../../transport/connection/connection-health'
+
 import { WorktreeListRow } from '../../worktree/row-presentation/WorktreeListRow'
 import { worktreeListRowStylesSheet as rowStylesSheet } from '../../worktree/row-presentation/worktree-list-row-styles'
 import { spacing } from '../../theme/mobile-theme'
@@ -36,7 +37,7 @@ import { FoldRow, useHostListFolds } from './host-list-fold'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
 import { useHostMutationDrafts } from '../../query/host-mutation-drafts'
 import { workspaceRenameDraftKey } from '../workspace-actions/workspace-rename-sheet'
-import type { HostScreenController } from '../use-host-screen-controller'
+
 import { isWorktreePinned } from '../../worktree/workspace-list/workspace-list-sections'
 import { folderIdOfSelector } from '../../../../src/shared/workspace/identity/workspace-scope'
 import { useThemedStyles } from '../../theme/themed-styles'
@@ -45,12 +46,7 @@ export function HostWorkspaceList({
   controller,
   botGroupEditor,
   bottomBarHeight
-}: {
-  controller: HostScreenController
-  botGroupEditor: MobileBotGroupEditor
-  /** The bottom bar floats over the list's end; rows pad by it so the last one stays reachable. */
-  bottomBarHeight: number
-}) {
+}: HostWorkspaceListProps) {
   const styles = useThemedStyles(stylesSheet)
   const rowStyles = useThemedStyles(rowStylesSheet)
   const colors = useMobileColors()

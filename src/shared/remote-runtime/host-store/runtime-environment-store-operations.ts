@@ -2,10 +2,7 @@ import {
   getPairingConnectionDependency,
   resolveEnvironmentFromStore
 } from './runtime-environment-selection'
-export {
-  getPairingConnectionDependency,
-  resolveEnvironmentFromStore
-} from './runtime-environment-selection'
+export { getPairingConnectionDependency, resolveEnvironmentFromStore }
 import { randomUUID } from 'node:crypto'
 import { parsePairingCode } from '../pairing/pairing'
 import type { PairingOffer } from '../pairing/mobile-relay-pairing-offer'
@@ -21,7 +18,8 @@ import {
   readEnvironmentStore,
   readEnvironmentStoreSelection,
   readPersistedEnvironmentStore,
-  writeEnvironmentStore
+  writeEnvironmentStore,
+  writeReplacedEnvironment
 } from './runtime-environment-store-file'
 import {
   RuntimeEnvironmentStoreError,
@@ -176,12 +174,7 @@ export function renameEnvironment(
     throw remoteServerPairingStoreError('nameTaken', { name: colliding.name })
   }
   const renamed = { ...existing, name, updatedAt: args.now ?? Date.now() }
-  writeEnvironmentStore(userDataPath, {
-    version: 1,
-    environments: store.environments
-      .map((entry) => (entry.id === existing.id ? renamed : entry))
-      .sort((a, b) => a.name.localeCompare(b.name))
-  })
+  writeReplacedEnvironment(userDataPath, store, renamed)
   return renamed
 }
 
@@ -246,12 +239,7 @@ export function replaceEnvironmentPairing(
     pairingRevision: Math.max(args.now, previousPairingRevision + 1),
     lastUsedAt: existing.lastUsedAt
   }
-  writeEnvironmentStore(userDataPath, {
-    version: 1,
-    environments: store.environments
-      .map((entry) => (entry.id === existing.id ? next : entry))
-      .sort((a, b) => a.name.localeCompare(b.name))
-  })
+  writeReplacedEnvironment(userDataPath, store, next)
   return next
 }
 

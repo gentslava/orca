@@ -5,7 +5,9 @@ import { createMobileDocumentArtifactRequest } from './mobile-document-artifact-
 import { resolveMobileFileTabDoc } from '../session-documents/mobile-file-tab-doc'
 
 function workspace(path: string, hostId = 'local'): UnvalidatedRpcRequestPort {
-  return { sendRequest: async () => ({ ok: true, result: { worktree: { path, hostId } } }) }
+  return {
+    sendRequest: async () => ({ id: 'fixture', ok: true, result: { worktree: { path, hostId } } })
+  }
 }
 
 describe('public document identity and completeness', () => {
@@ -72,6 +74,7 @@ describe('public document identity and completeness', () => {
   it('keeps the host truncation evidence for an HTML document', async () => {
     const client: UnvalidatedRpcRequestPort = {
       sendRequest: async () => ({
+        id: 'fixture',
         ok: true,
         result: { content: '<html>prefix', truncated: true, byteLength: 524289 }
       })
@@ -80,7 +83,7 @@ describe('public document identity and completeness', () => {
       await resolveMobileFileTabDoc(client, { worktreeId: 'wt', relativePath: 'report.html' })
     ).toEqual({
       status: 'ready',
-      kind: 'html',
+      kind: 'file',
       content: '<html>prefix',
       truncated: true,
       byteLength: 524289

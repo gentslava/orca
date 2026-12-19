@@ -63,7 +63,7 @@ export type AgentLaunchRouteStore = {
   Parameters<typeof getLocalProjectExecutionRuntimeContext>[0] &
   Parameters<typeof getConnectionIdFromState>[0]
 
-const AGENT_LAUNCH_ROUTE_STATE_KEYS = [
+export const AGENT_LAUNCH_ROUTE_STATE_KEYS = [
   'settings',
   'worktreesByRepo',
   'folderWorkspaces',

@@ -271,30 +271,28 @@ export class CodexJournalItems {
     while (this.activeItems.size - this.streams.persistentCount > room) {
       const oldest = [...this.activeItems].find(
         ([, active]) => !codexCommandOutlivesTurn(active.item)
-      )?.[0]
-      if (typeof oldest !== 'string') {
+      )
+      if (!oldest) {
         break
       }
-      const evicted = this.activeItems.get(oldest)
-      if (evicted) {
-        const body = interruptedCodexItemBody(evicted, this.streams)
-        if (body) {
-          const admission = appendCodexLifecycleItem(this.deps.sink, evicted.identity, body, {
-            ...this.deps.attributionFor(evicted.threadId, evicted.turnId),
-            ...(evicted.startedAt === undefined ? {} : { observedAt: evicted.startedAt })
-          })
-          if (!admission.accepted) {
-            return admission
-          }
-          const published = publishCodexLifecycle(this.deps.sink)
-          if (!published.accepted) {
-            return published
-          }
+      const [key, evicted] = oldest
+      const body = interruptedCodexItemBody(evicted, this.streams)
+      if (body) {
+        const admission = appendCodexLifecycleItem(this.deps.sink, evicted.identity, body, {
+          ...this.deps.attributionFor(evicted.threadId, evicted.turnId),
+          ...(evicted.startedAt === undefined ? {} : { observedAt: evicted.startedAt })
+        })
+        if (!admission.accepted) {
+          return admission
         }
-        this.streams.forget(evicted.threadId, evicted.item.id)
-        this.suppress(evicted.threadId, evicted.turnId ?? 'outside-turn')
+        const published = publishCodexLifecycle(this.deps.sink)
+        if (!published.accepted) {
+          return published
+        }
       }
-      this.activeItems.delete(oldest)
+      this.streams.forget(evicted.threadId, evicted.item.id)
+      this.suppress(evicted.threadId, evicted.turnId ?? 'outside-turn')
+      this.activeItems.delete(key)
     }
     return CODEX_JOURNAL_ADMITTED
   }

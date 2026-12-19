@@ -3122,6 +3122,9 @@
       "workspaceCount_other": "{{count}} Arbeitsbereiche",
       "workspaceListUnavailable": "Liste der Arbeitsbereiche nicht verfügbar"
     },
+    "tabBar": {
+      "usage": "Nutzung"
+    },
     "search": {
       "placeholder": "Suchen oder neu starten",
       "start": "Starten",
@@ -3366,7 +3369,6 @@
       "prMrLink": "PR/MR-Link",
       "project": "Projekt",
       "recent": "Zuletzt aktiv",
-      "recentProjectOrderDescription": "Letzte Arbeitsbereichsaktivität",
       "searchProjects": "Projekte suchen",
       "searchProjectsPlaceholder": "Projekte suchen…",
       "selectedCount": "{{count}} von {{total}}",
