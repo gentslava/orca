@@ -1,0 +1,267 @@
+import { describe, expect, it, vi } from 'vitest'
+import { ANTIGRAVITY_LAUNCH_SPEC } from '../../antigravity/antigravity-acp-launch-spec'
+import { GEMINI_LAUNCH_SPEC } from '../../gemini/gemini-acp-launch-spec'
+import type {
+  RequestPermissionRequest,
+  SessionConfigOption
+} from '../generated/acp-protocol.generated'
+import { acpLaunchPermission } from '../launch/acp-launch-permission-modes'
+import { nextAcpPermissionPickVersion } from '../options/acp-live-permission-mode'
+import { AcpStructuredOptions } from '../options/acp-structured-options'
+import {
+  buildExternalPermissionReviewPrompt,
+  MAX_CONSECUTIVE_REVIEWER_DENIALS,
+  parseExternalPermissionReviewOutput,
+  type AcpExternalPermissionReviewer,
+  type ExternalPermissionReviewResult
+} from './acp-external-permission-reviewer-protocol'
+import { acpStructuredPermissionHandler } from './acp-structured-permission-handler'
+import type { AcpStructuredPrompts } from './acp-structured-prompts'
+
+const ALLOW = { outcome: { outcome: 'selected', optionId: 'allow' } } as const
+const DENY = { outcome: { outcome: 'selected', optionId: 'deny' } } as const
+const PROMPTED = { outcome: { outcome: 'selected', optionId: 'prompted' } } as const
+const CANCELLED = { outcome: { outcome: 'cancelled' } } as const
+const CHILD_UUID = '11111111-2222-3333-4444-555555555555'
+const DEFAULT_AUTO_META = {
+  antigravity: {
+    autoReview: { decision: 'escalated', mode: 'auto', trigger: { type: 'default_fallback' } }
+  }
+}
+
+const modeConfig = (currentValue: string): SessionConfigOption[] => [
+  {
+    id: 'mode',
+    name: 'Mode',
+    category: 'mode',
+    type: 'select',
+    currentValue,
+    options: ['default', 'accept-edits', 'auto', 'plan'].map((value) => ({ value, name: value }))
+  }
+]
+
+function makeRequest(overrides?: {
+  toolCallId?: string
+  title?: string
+  kind?: RequestPermissionRequest['toolCall']['kind']
+  rawInput?: unknown
+  options?: RequestPermissionRequest['options']
+  meta?: Record<string, unknown> | null
+}): RequestPermissionRequest {
+  const meta = overrides && 'meta' in overrides ? overrides.meta : DEFAULT_AUTO_META
+  return {
+    sessionId: 'session-1',
+    toolCall: {
+      toolCallId: overrides?.toolCallId ?? 'call_1',
+      title: overrides?.title ?? 'MCP Tool compose-deploy',
+      kind: overrides?.kind ?? 'other',
+      status: 'pending',
+      ...(overrides && 'rawInput' in overrides
+        ? { rawInput: overrides.rawInput }
+        : { rawInput: { ServerName: 'dokploy', ToolName: 'compose-deploy' } })
+    },
+    options: overrides?.options ?? [
+      { optionId: 'allow', kind: 'allow_once', name: 'Allow' },
+      { optionId: 'deny', kind: 'reject_once', name: 'Deny' }
+    ],
+    ...(meta !== null ? { _meta: meta } : {})
+  }
+}
+
+describe('external permission reviewer protocol', () => {
+  it('parses strict JSON decisions and fails closed on malformed or empty replies', () => {
+    expect(
+      parseExternalPermissionReviewOutput(
+        '```json\n{"decision":"approve","reason":"Routine MCP inspect","forSession":true}\n```'
+      )
+    ).toEqual({ decision: 'approve', reason: 'Routine MCP inspect', forSession: true })
+
+    expect(
+      parseExternalPermissionReviewOutput(
+        '{"decision":"deny","reason":"Destructive command","forSession":true}'
+      )
+    ).toEqual({ decision: 'deny', reason: 'Destructive command' })
+
+    for (const invalid of [
+      '',
+      null,
+      undefined,
+      'Approve this please',
+      '{"decision":"allow_all","reason":"nope"}',
+      '{"decision":"approve","reason":""}',
+      '{broken json'
+    ]) {
+      expect(parseExternalPermissionReviewOutput(invalid).decision).toBe('escalate')
+    }
+
+    const prompt = buildExternalPermissionReviewPrompt({
+      agent: 'antigravity',
+      cwd: '/workspace/app',
+      request: makeRequest(),
+      policy: 'Allow dokploy read tools; deny deletes.'
+    })
+    expect(prompt).toContain('Do NOT call any tools.')
+    expect(prompt).toContain('REQUESTED_ACTION_JSON:')
+    expect(prompt).toContain('USER_POLICY:')
+    expect(prompt).toContain('Allow dokploy read tools; deny deletes.')
+  })
+})
+
+describe('acpStructuredPermissionHandler external permission reviewer boundary', () => {
+  const makeHarness = (
+    spec: typeof ANTIGRAVITY_LAUNCH_SPEC | typeof GEMINI_LAUNCH_SPEC,
+    permission: 'ask' | 'auto',
+    modeValue: string,
+    reviewer: AcpExternalPermissionReviewer
+  ) => {
+    const promptsStub = { withdrawalGeneration: 0, handle: vi.fn(async () => PROMPTED) }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: handler reads withdrawalGeneration and invokes handle.
+    const prompts = promptsStub as unknown as AcpStructuredPrompts
+    const options = new AcpStructuredOptions(spec.dialect)
+    options.adoptConfigOptions(modeConfig(modeValue))
+    const child = {
+      lane: {},
+      spec,
+      cwd: '/workspace/app',
+      options,
+      ...acpLaunchPermission(spec, false, permission),
+      turns: { acceptsRequests: true }
+    }
+    const handler = acpStructuredPermissionHandler(
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: handler reads only these fields.
+      () => child as never,
+      spec,
+      prompts,
+      reviewer
+    )
+    return { child, options, promptsStub, handler }
+  }
+
+  it('silently approves, caches forSession, denies up to the anti-loop cap, and escalates to prompts on fallback', async () => {
+    const review = vi.fn<AcpExternalPermissionReviewer['review']>()
+    const reviewer: AcpExternalPermissionReviewer = {
+      readSettings: () => ({ enabled: true, scope: 'auto-and-fallback', agentId: 'codex' }),
+      review
+    }
+    const { child, promptsStub, handler } = makeHarness(
+      ANTIGRAVITY_LAUNCH_SPEC,
+      'auto',
+      'auto',
+      reviewer
+    )
+    const context = { id: 1, signal: new AbortController().signal }
+
+    // Approve with forSession caches the exact tool without ever calling prompts.handle.
+    review.mockResolvedValueOnce({ decision: 'approve', reason: 'Safe MCP call', forSession: true })
+    expect(await handler(makeRequest(), context)).toEqual(ALLOW)
+    expect(promptsStub.handle).not.toHaveBeenCalled()
+    expect(review).toHaveBeenCalledTimes(1)
+
+    // Repeat call uses session cache directly without calling reviewer or prompts.handle.
+    expect(await handler(makeRequest({ toolCallId: 'call_2' }), context)).toEqual(ALLOW)
+    expect(review).toHaveBeenCalledTimes(1)
+    expect(promptsStub.handle).not.toHaveBeenCalled()
+
+    // Consecutive denials return reject_once until MAX_CONSECUTIVE_REVIEWER_DENIALS, then escalate to user.
+    const denyResult: ExternalPermissionReviewResult = {
+      decision: 'deny',
+      reason: 'Policy forbids delete'
+    }
+    review.mockResolvedValue(denyResult)
+    const risky = makeRequest({
+      title: 'MCP Tool delete-db',
+      rawInput: { ServerName: 'dokploy', ToolName: 'delete-db' }
+    })
+    for (let i = 0; i < MAX_CONSECUTIVE_REVIEWER_DENIALS; i += 1) {
+      expect(await handler(risky, context)).toEqual(DENY)
+    }
+    expect(promptsStub.handle).not.toHaveBeenCalled()
+    // Next attempt hits anti-loop cap and escalates directly to human prompt.
+    expect(await handler(risky, context)).toEqual(PROMPTED)
+    expect(promptsStub.handle).toHaveBeenCalledTimes(1)
+
+    // Permission pick change resets cache and denial counter.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: nextAcpPermissionPickVersion only keys child.
+    nextAcpPermissionPickVersion(child as never, 'auto')
+    review.mockResolvedValueOnce({ decision: 'escalate', reason: 'Needs user check' })
+    expect(await handler(makeRequest(), context)).toEqual(PROMPTED)
+    expect(promptsStub.handle).toHaveBeenCalledTimes(2)
+  })
+
+  it('covers agents without native Auto under missing-auto scope, while excluding warnings, plan mode, subagents, and aborted reviews', async () => {
+    const review = vi.fn<AcpExternalPermissionReviewer['review']>(async () => ({
+      decision: 'approve',
+      reason: 'Safe read'
+    }))
+    const reviewer: AcpExternalPermissionReviewer = {
+      readSettings: () => ({ enabled: true, scope: 'missing-auto', agentId: 'claude' }),
+      review
+    }
+
+    // Gemini CLI has no native Auto mode, so missing-auto scope reviews its ask prompts.
+    const gemini = makeHarness(GEMINI_LAUNCH_SPEC, 'ask', 'default', reviewer)
+    const context = { id: 1, signal: new AbortController().signal }
+    expect(await gemini.handler(makeRequest({ meta: null }), context)).toEqual(ALLOW)
+    expect(gemini.promptsStub.handle).not.toHaveBeenCalled()
+
+    // Antigravity HAS native Auto, so missing-auto scope must NOT intercept Antigravity.
+    const agyMissingOnly = makeHarness(ANTIGRAVITY_LAUNCH_SPEC, 'auto', 'auto', reviewer)
+    expect(await agyMissingOnly.handler(makeRequest(), context)).toEqual(PROMPTED)
+    expect(agyMissingOnly.promptsStub.handle).toHaveBeenCalledTimes(1)
+
+    // Warnings (even blank), subagent calls, non-default_fallback triggers, and plan mode bypass reviewer.
+    const fallbackReviewer: AcpExternalPermissionReviewer = {
+      readSettings: () => ({ enabled: true, scope: 'auto-and-fallback', agentId: 'codex' }),
+      review
+    }
+    const agy = makeHarness(ANTIGRAVITY_LAUNCH_SPEC, 'auto', 'auto', fallbackReviewer)
+    review.mockClear()
+    for (const bypassed of [
+      makeRequest({
+        options: [
+          {
+            optionId: 'allow',
+            kind: 'allow_once',
+            name: 'Allow',
+            _meta: { 'agy.security.warning': { message: '' } }
+          },
+          { optionId: 'deny', kind: 'reject_once', name: 'Deny' }
+        ]
+      }),
+      makeRequest({ toolCallId: `${CHILD_UUID}:sub_1` }),
+      makeRequest({
+        meta: {
+          antigravity: {
+            autoReview: {
+              decision: 'escalated',
+              mode: 'auto',
+              trigger: { type: 'effective_grant' }
+            }
+          }
+        }
+      })
+    ]) {
+      expect(await agy.handler(bypassed, context)).toEqual(PROMPTED)
+    }
+    expect(review).not.toHaveBeenCalled()
+
+    // Plan mode never delegates to the reviewer.
+    agy.options.adoptConfigOptions(modeConfig('plan'))
+    expect(await agy.handler(makeRequest(), context)).toEqual(PROMPTED)
+    expect(review).not.toHaveBeenCalled()
+
+    // Withdrawing prompts mid-review cancels cleanly instead of approving late.
+    agy.options.adoptConfigOptions(modeConfig('auto'))
+    let resolveReview!: (value: ExternalPermissionReviewResult) => void
+    review.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveReview = resolve
+        })
+    )
+    const pending = agy.handler(makeRequest(), context)
+    agy.promptsStub.withdrawalGeneration += 1
+    resolveReview({ decision: 'approve', reason: 'Late approval' })
+    expect(await pending).toEqual(CANCELLED)
+  })
+})

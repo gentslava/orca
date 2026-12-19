@@ -1,3 +1,4 @@
+import { reviewAcpPermissionWithExternalAgent } from '../../../acp/requests/acp-external-permission-reviewer-runner'
 import { bindWorkerRuntime } from '../../orchestration/workers/launch/worker-runtime'
 import { crewChatStatusChange } from '../../orchestration/crew/crew-changes'
 import { resolveHostStructuredAgentLaunchEnvironment } from '../launch/structured-agent-launch-support'
@@ -237,6 +238,13 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         structuredWorkerOwesWork(context.getOrchestrationDbIfAvailable(), record),
       hasActiveWorkerDispatch: (sessionId) =>
         structuredChatHasActiveDispatch(context.getExistingOrchestrationDb(), sessionId),
+      externalPermissionReviewer: {
+        readSettings: () => context.requireStore().getSettings().externalPermissionReviewer,
+        review: (reviewInput) =>
+          reviewAcpPermissionWithExternalAgent(reviewInput, () =>
+            context.requireStore().getSettings()
+          )
+      },
       // Workers fall back to Ask when a CLI meets its launch floor and only predates Auto; regular chats keep the upgrade prompt.
       autoVersionFallback: (agent, installed, minimum, sessionId) =>
         resolveStructuredWorkerIdentityForRoot(sessionId, context.getExistingOrchestrationDb()) !==
