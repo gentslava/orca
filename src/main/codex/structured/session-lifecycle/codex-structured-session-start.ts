@@ -28,7 +28,10 @@ import { codexOpenCatchUps } from '../threads/codex-structured-thread-catch-up'
 import * as codexBotTools from '../launch/codex-bot-tools-fit'
 import { prepareCodexThreadLaunch } from '../launch/codex-background-compaction'
 import { withCodexReadOnlyMcpOff } from '../prompts/codex-structured-read-only'
-import { NATIVE_CHAT_SCRATCH_DIR_ENV } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
+import {
+  withNativeChatVisualsEnv,
+  nativeChatVisualsWritableFolders
+} from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import {
   restoredCodexSessionOptions,
   reportedCodexSessionOptions
@@ -225,7 +228,7 @@ export async function openCodexStructuredSession(
       ...(opened.sandbox ? { acquiredSandbox: opened.sandbox } : {}),
       launchSandboxIntact: true,
       cwd: launch.cwd,
-      ...(launch.visuals ? { visualsFolder: launch.visuals.folder } : {})
+      storageFolders: nativeChatVisualsWritableFolders(launch.visuals ?? null)
     },
     // A kept turn still running is Stop's to interrupt, as when it started live.
     activeTurnIds: new Set(
