@@ -16,9 +16,12 @@ export const MAX_CONSECUTIVE_REVIEWER_DENIALS = 3
 export const EXTERNAL_PERMISSION_REVIEW_TIMEOUT_MS = 15_000
 
 const MAX_RAW_INPUT_CHARS = 4_000
+const MAX_SERIALIZE_KEYS = 500
 const MAX_TITLE_CHARS = 500
 const MAX_REASON_CHARS = 240
 export const BYPASS_SANDBOX_KEYS = ['BypassSandbox', 'bypass_sandbox', 'bypassSandbox'] as const
+// Agents whose non-interactive recipe still permits read tools (e.g. Copilot view/glob/grep) cannot run tool-free reviews.
+export const NON_TOOL_FREE_REVIEWER_AGENTS: ReadonlySet<string> = new Set(['copilot'])
 
 export type ExternalPermissionReviewDecision = 'approve' | 'deny' | 'escalate'
 
@@ -80,8 +83,19 @@ export function hasSecurityWarningMetadata(request: RequestPermissionRequest): b
   )
 }
 
-function canonicalizeJsonValue(value: unknown, seen = new WeakSet<object>()): unknown {
+function canonicalizeJsonValue(
+  value: unknown,
+  budget: { remaining: number },
+  seen = new WeakSet<object>()
+): unknown {
+  if (budget.remaining <= 0) {
+    throw new RangeError('Input exceeds review serialization budget')
+  }
   if (value === null || typeof value !== 'object') {
+    budget.remaining -= typeof value === 'string' ? value.length + 2 : 8
+    if (budget.remaining < 0) {
+      throw new RangeError('Input exceeds review serialization budget')
+    }
     return value
   }
   if (seen.has(value)) {
@@ -90,12 +104,27 @@ function canonicalizeJsonValue(value: unknown, seen = new WeakSet<object>()): un
   seen.add(value)
   try {
     if (Array.isArray(value)) {
-      return value.map((entry) => canonicalizeJsonValue(entry, seen))
+      if (value.length > MAX_SERIALIZE_KEYS) {
+        throw new RangeError('Array exceeds review size limit')
+      }
+      budget.remaining -= value.length * 2 + 2
+      return value.map((entry) => canonicalizeJsonValue(entry, budget, seen))
     }
-    const sorted: Record<string, unknown> = {}
-    for (const [key, entry] of Object.entries(value).sort(([a], [b]) => a.localeCompare(b))) {
+    const entries = Object.entries(value)
+    if (entries.length > MAX_SERIALIZE_KEYS) {
+      throw new RangeError('Object exceeds review field limit')
+    }
+    budget.remaining -= entries.length * 4 + 2
+    if (budget.remaining < 0) {
+      throw new RangeError('Input exceeds review serialization budget')
+    }
+    entries.sort(([a], [b]) => a.localeCompare(b))
+    // Null-prototype record preserves own `__proto__` keys losslessly without mutating prototypes.
+    const sorted: Record<string, unknown> = Object.create(null)
+    for (const [key, entry] of entries) {
       if (entry !== undefined) {
-        sorted[key] = canonicalizeJsonValue(entry, seen)
+        budget.remaining -= key.length
+        sorted[key] = canonicalizeJsonValue(entry, budget, seen)
       }
     }
     return sorted
@@ -104,14 +133,24 @@ function canonicalizeJsonValue(value: unknown, seen = new WeakSet<object>()): un
   }
 }
 
-/** Exact JSON serialization of `rawInput`, or null when unserializable or over the review size bound. */
+/** Lossless JSON serialization of `rawInput` (preserving string vs object types), or null when over budget. */
 export function serializeExactInput(rawInput: unknown): string | null {
-  if (rawInput === undefined || rawInput === null) {
-    return '(none)'
+  if (rawInput === undefined) {
+    return 'undefined'
+  }
+  if (rawInput === null) {
+    return 'null'
+  }
+  if (typeof rawInput === 'string') {
+    if (rawInput.length > MAX_RAW_INPUT_CHARS) {
+      return null
+    }
+    const encoded = JSON.stringify(rawInput)
+    return encoded.length <= MAX_RAW_INPUT_CHARS ? encoded : null
   }
   try {
-    const serialized =
-      typeof rawInput === 'string' ? rawInput : JSON.stringify(canonicalizeJsonValue(rawInput))
+    const budget = { remaining: MAX_RAW_INPUT_CHARS }
+    const serialized = JSON.stringify(canonicalizeJsonValue(rawInput, budget))
     if (typeof serialized !== 'string' || serialized.length > MAX_RAW_INPUT_CHARS) {
       return null
     }
@@ -138,15 +177,20 @@ export function isExternalPermissionReviewEligible(input: {
   if (!normalized.enabled || !normalized.agentId) {
     return null
   }
-  const title = input.request.toolCall.title
+  const { toolCall } = input.request
+  const title = typeof toolCall.title === 'string' ? toolCall.title.trim() : ''
+  const name = typeof toolCall.name === 'string' ? toolCall.name.trim() : ''
   if (
     input.inPlanMode ||
     input.isDialectRequest ||
     input.isSubagent ||
     input.consecutiveDenials >= MAX_CONSECUTIVE_REVIEWER_DENIALS ||
     hasSecurityWarningMetadata(input.request) ||
-    (typeof title === 'string' && title.length > MAX_TITLE_CHARS) ||
-    serializeExactInput(input.request.toolCall.rawInput) === null
+    (!title && !name) ||
+    toolCall.rawInput === undefined ||
+    toolCall.rawInput === null ||
+    (typeof toolCall.title === 'string' && toolCall.title.length > MAX_TITLE_CHARS) ||
+    serializeExactInput(toolCall.rawInput) === null
   ) {
     return null
   }

@@ -9,6 +9,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { getLocalExecutionHostLabel } from '../../../../../../shared/execution-host/execution-host'
@@ -37,12 +38,10 @@ import { SettingsGroup } from '../../section-layout/SettingsGroup'
 
 export function ExternalPermissionReviewerSetting({
   hostScope,
-  settings,
-  updateSettings
+  settings
 }: {
   hostScope: SettingsHostScope
   settings: GlobalSettings
-  updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
 }): React.JSX.Element {
   const t = useTranslate()
   const agentLabelId = useId()
@@ -54,14 +53,17 @@ export function ExternalPermissionReviewerSetting({
     owner: hostScope.target,
     available: hostScope.available,
     localSettings: settings,
-    updateLocalSettings: updateSettings,
+    updateLocalSettings: appStoreActions.updateSettingsOrThrow,
     updateFailedMessage: getHostSettingUpdateFailedMessage(hostLabel, t),
     settingKey: 'externalPermissionReviewer'
   })
   const catalog = useMemo(
     () =>
       getAgentCatalog().filter(
-        (agent) => Boolean(getCommitMessageAgentSpec(agent.id)) && !isNamingOnlyTextAgent(agent.id)
+        (agent) =>
+          agent.id !== 'copilot' &&
+          Boolean(getCommitMessageAgentSpec(agent.id)) &&
+          !isNamingOnlyTextAgent(agent.id)
       ),
     []
   )
@@ -74,6 +76,8 @@ export function ExternalPermissionReviewerSetting({
   const saveSeqRef = useRef(0)
   const [modelDraft, setModelDraft] = useState<string | null>(null)
   const [policyDraft, setPolicyDraft] = useState<string | null>(null)
+  const hostKey =
+    hostScope.target.kind === 'local' ? 'local' : `env:${hostScope.target.environmentId}`
 
   useEffect(() => {
     saveSeqRef.current += 1
@@ -81,7 +85,7 @@ export function ExternalPermissionReviewerSetting({
     setPending(null)
     setModelDraft(null)
     setPolicyDraft(null)
-  }, [hostScope.target])
+  }, [hostKey])
 
   const current = pending ?? persisted
   const state = reviewer.readOnly ? 'read-only' : reviewer.setting.state

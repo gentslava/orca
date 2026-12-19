@@ -14,6 +14,7 @@ import { cancelLocalGeneration } from '../../text-generation/execution/source-co
 import {
   buildExternalPermissionReviewPrompt,
   EXTERNAL_PERMISSION_REVIEW_TIMEOUT_MS,
+  NON_TOOL_FREE_REVIEWER_AGENTS,
   parseExternalPermissionReviewOutput,
   type ExternalPermissionReviewInput,
   type ExternalPermissionReviewResult
@@ -69,7 +70,11 @@ export async function reviewAcpPermissionWithExternalAgent(
     return { decision: 'escalate', reason: 'External permission reviewer skipped.' }
   }
   const reviewerAgentId = input.settings.agentId.trim()
-  if (!isTuiAgent(reviewerAgentId) || isNamingOnlyTextAgent(reviewerAgentId)) {
+  if (
+    !isTuiAgent(reviewerAgentId) ||
+    isNamingOnlyTextAgent(reviewerAgentId) ||
+    NON_TOOL_FREE_REVIEWER_AGENTS.has(reviewerAgentId)
+  ) {
     return {
       decision: 'escalate',
       reason: `Configured external permission reviewer (${reviewerAgentId}) is unsupported.`

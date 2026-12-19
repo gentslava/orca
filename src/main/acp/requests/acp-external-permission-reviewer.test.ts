@@ -137,6 +137,41 @@ describe('external permission reviewer protocol', () => {
     expect(sqlSelect).toBe(sqlSelectReordered)
     expect(sqlSelect).not.toBe(sqlDrop)
 
+    // String vs object rawInput and own `__proto__` properties must never collide or disappear.
+    const objInput = externalPermissionReviewCacheKey(
+      makeRequest({ rawInput: { count: 1 } }),
+      '/workspace/app'
+    )
+    const strInput = externalPermissionReviewCacheKey(
+      makeRequest({ rawInput: '{"count":1}' }),
+      '/workspace/app'
+    )
+    expect(objInput).not.toBe(strInput)
+
+    const withProto = JSON.parse('{"ServerName":"db","ToolName":"q","__proto__":{"admin":true}}')
+    const withoutProto = { ServerName: 'db', ToolName: 'q' }
+    expect(externalPermissionReviewCacheKey(makeRequest({ rawInput: withProto }), '/w')).not.toBe(
+      externalPermissionReviewCacheKey(makeRequest({ rawInput: withoutProto }), '/w')
+    )
+
+    // Execute cache keys bind all rawInput arguments, not only CommandLine/Cwd/BypassSandbox.
+    const exec1 = externalPermissionReviewCacheKey(
+      makeRequest({
+        kind: 'execute',
+        rawInput: { CommandLine: 'git status', Cwd: '/w', BypassSandbox: false, env: { A: '1' } }
+      }),
+      '/w'
+    )
+    const exec2 = externalPermissionReviewCacheKey(
+      makeRequest({
+        kind: 'execute',
+        rawInput: { CommandLine: 'git status', Cwd: '/w', BypassSandbox: false, env: { A: '2' } }
+      }),
+      '/w'
+    )
+    expect(exec1).not.toBeNull()
+    expect(exec1).not.toBe(exec2)
+
     const prompt = buildExternalPermissionReviewPrompt({
       agent: 'antigravity',
       cwd: '/workspace/app',

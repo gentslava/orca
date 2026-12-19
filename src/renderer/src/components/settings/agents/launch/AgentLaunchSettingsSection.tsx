@@ -66,11 +66,7 @@ export function AgentLaunchSettingsSection({
       ) : (
         <AgentLaunchSettingsLoading />
       )}
-      <ExternalPermissionReviewerSetting
-        hostScope={hostScope}
-        settings={settings}
-        updateSettings={updateSettings}
-      />
+      <ExternalPermissionReviewerSetting hostScope={hostScope} settings={settings} />
     </section>
   )
 }

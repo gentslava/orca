@@ -36,6 +36,7 @@ export function externalPermissionReviewCacheKey(
     if (!isRecord(toolCall.rawInput)) {
       return null
     }
+    const serializedInput = serializeExactInput(toolCall.rawInput)
     const command = workerApproval.readConsistentStringField(
       toolCall.rawInput,
       workerApproval.COMMAND_INPUT_KEYS,
@@ -48,10 +49,22 @@ export function externalPermissionReviewCacheKey(
     )
     const bypassSandbox = readConsistentBooleanField(toolCall.rawInput, BYPASS_SANDBOX_KEYS)
     const effectiveCwd = rawCwd && rawCwd.trim().length > 0 ? rawCwd : cwd.trim()
-    if (!command || rawCwd === null || bypassSandbox === null || !effectiveCwd) {
+    if (
+      serializedInput === null ||
+      !command ||
+      rawCwd === null ||
+      bypassSandbox === null ||
+      !effectiveCwd
+    ) {
       return null
     }
-    return JSON.stringify(['execute', command, effectiveCwd, bypassSandbox ?? false])
+    return JSON.stringify([
+      'execute',
+      command,
+      effectiveCwd,
+      bypassSandbox ?? false,
+      serializedInput
+    ])
   }
   const kind = toolCall.kind ?? ''
   const name = typeof toolCall.name === 'string' ? toolCall.name.trim() : ''
@@ -232,6 +245,13 @@ export function createAcpExternalPermissionReviewGate(
     const currentRunning = acpRunningPermission(current)
     const currentSignature = `${current.permission}:${currentRunning ?? ''}:${currentModeValue ?? ''}`
     const currentVersion = acpPermissionPickVersion(current)
+    const stateUnchanged =
+      currentSignature === modeSignature &&
+      currentVersion === pickVersion &&
+      state?.child === current &&
+      state.modeSignature === currentSignature &&
+      state.pickVersion === currentVersion &&
+      state.settingsSignature === settingsSignature
     const afterSettings = isExternalPermissionReviewEligible({
       settings: externalReviewer.readSettings(),
       agent: current.spec.agent,
@@ -247,14 +267,12 @@ export function createAcpExternalPermissionReviewGate(
     if (
       afterSettings === null ||
       JSON.stringify(afterSettings) !== settingsSignature ||
-      currentSignature !== modeSignature ||
-      currentVersion !== pickVersion ||
-      state?.child !== current ||
-      state.modeSignature !== currentSignature ||
-      state.pickVersion !== currentVersion ||
-      state.settingsSignature !== settingsSignature
+      !stateUnchanged
     ) {
-      state = null
+      // Only reset state when mode/pick/settings changed; keep the anti-loop denial counter intact when capped.
+      if (!stateUnchanged || externalReviewer.readSettings()?.enabled !== true) {
+        state = null
+      }
       return null
     }
     if (review.decision === 'approve') {
