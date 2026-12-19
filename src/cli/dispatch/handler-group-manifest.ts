@@ -20,6 +20,11 @@ export type HandlerGroup = {
 }
 
 export const HANDLER_GROUPS: readonly HandlerGroup[] = [
+  {
+    name: 'work',
+    keys: ['work status', 'work run', 'work wrap'],
+    load: async () => (await import('../workloads/work.js')).WORK_HANDLERS
+  },
   JIRA_HANDLER_GROUP,
   LINEAR_HANDLER_GROUP,
   REFERENCE_HANDLER_GROUP,
@@ -114,6 +119,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'terminal read',
       'terminal send',
       'terminal wait',
+      'terminal stop',
       'terminal rename',
       'terminal set-pane-title',
       'terminal create',
