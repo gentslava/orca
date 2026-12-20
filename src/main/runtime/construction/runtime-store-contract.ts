@@ -1,6 +1,7 @@
 import type { Store } from '../../persistence/loading-store/store'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { VoiceSettings } from '../../../shared/speech/speech-types'
+import type { RuntimeStoreCleanupAndAiSettings } from './runtime-store-cleanup-and-ai-settings'
 
 export type RuntimeStore = {
   getRepos: Store['getRepos']
@@ -146,7 +147,7 @@ export type RuntimeStore = {
   removeSparsePreset?: Store['removeSparsePreset']
   getMobileClientTabSelections?: Store['getMobileClientTabSelections']
   setMobileClientTabSelections?: Store['setMobileClientTabSelections']
-  getSettings(): {
+  getSettings(): RuntimeStoreCleanupAndAiSettings & {
     agentCliUpdateMode?: GlobalSettings['agentCliUpdateMode']
     checkAgentCliUpdates?: boolean
     agentCliAutoUpdatePromptSeen?: boolean
@@ -182,7 +183,6 @@ export type RuntimeStore = {
     orchestrationWorkerRoles?: GlobalSettings['orchestrationWorkerRoles']
     orchestrationWorkerAutoReleaseEnabled?: GlobalSettings['orchestrationWorkerAutoReleaseEnabled']
     orchestrationCoordinatorApprovalsEnabled?: GlobalSettings['orchestrationCoordinatorApprovalsEnabled']
-    externalPermissionReviewer?: GlobalSettings['externalPermissionReviewer']
     workspaceDir: string
     nestWorkspaces: boolean
     workspaceDirHistory?: GlobalSettings['workspaceDirHistory']
@@ -262,7 +262,6 @@ export type RuntimeStore = {
     machineName?: GlobalSettings['machineName']
     voice?: VoiceSettings
     claudeAgentTeamsMode?: GlobalSettings['claudeAgentTeamsMode']
-    claudeFlaggedRequestAction?: GlobalSettings['claudeFlaggedRequestAction']
     claudeAccountSwitchRunningSessions?: GlobalSettings['claudeAccountSwitchRunningSessions']
     antigravityAccountSwitchRunningSessions?: GlobalSettings['antigravityAccountSwitchRunningSessions']
     // Read query-responder kill switches per ingested chunk to capture reply ownership.
@@ -271,9 +270,6 @@ export type RuntimeStore = {
     terminalModelQueryAuthority?: GlobalSettings['terminalModelQueryAuthority']
     worktreeVisibilityDefaults?: GlobalSettings['worktreeVisibilityDefaults']
     allowedUncHosts?: GlobalSettings['allowedUncHosts']
-    workspaceCleanupPolicy?: GlobalSettings['workspaceCleanupPolicy']
-    workspaceCleanupSchedule?: GlobalSettings['workspaceCleanupSchedule']
-    workspaceCleanupLastFinishedAt?: GlobalSettings['workspaceCleanupLastFinishedAt']
     hostSettingOverrides?: GlobalSettings['hostSettingOverrides']
     activeRuntimeEnvironmentId?: GlobalSettings['activeRuntimeEnvironmentId']
     showPinnedWorktreesInGroups?: GlobalSettings['showPinnedWorktreesInGroups']
@@ -296,8 +292,6 @@ export type RuntimeStore = {
     nativeChatInheritShellEnvironment?: GlobalSettings['nativeChatInheritShellEnvironment']
     nativeChatShellEnvironmentVariables?: GlobalSettings['nativeChatShellEnvironmentVariables']
     aiVaultSearch?: GlobalSettings['aiVaultSearch']
-    sourceControlAi?: GlobalSettings['sourceControlAi']
-    commitMessageAi?: GlobalSettings['commitMessageAi']
   }
   // Unknown return lets mocks return void; runtime reads persisted settings on next access, never this return.
   updateSettings?: (

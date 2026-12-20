@@ -149,6 +149,7 @@ beforeEach(async () => {
   resetHostTestOperationIds()
   ordinal = 0
   acquire = vi.fn(async ({ fence }) => ({
+    launchAccount: { kind: 'untracked' as const },
     acquisitionGeneration: globalThis.crypto.randomUUID(),
     process: {
       hostId: 'local',
