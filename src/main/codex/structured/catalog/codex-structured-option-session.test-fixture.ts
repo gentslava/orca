@@ -12,7 +12,7 @@ export function optionSession(request: CodexAppServerConnection['request']): Cod
       closed: false,
       request,
       notify: () => {},
-      respond: () => {},
+      respond: () => true,
       respondWithError: () => {},
       close: async () => true
     },
