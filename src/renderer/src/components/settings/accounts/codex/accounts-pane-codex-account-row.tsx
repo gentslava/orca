@@ -1,6 +1,11 @@
 import { LogIn } from 'lucide-react'
 import { LoadingSpinner } from '../../../ui/LoadingSpinner'
-import type { CodexRateLimitAccountsState } from '../../../../../../shared/agent-accounts/managed-account-types'
+import { Switch } from '@/components/ui/switch'
+import { setCodexAutoUseExpiringReset } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
+import type {
+  CodexExpiringResetStatus,
+  CodexRateLimitAccountsState
+} from '../../../../../../shared/agent-accounts/managed-account-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { getCodexAccountDisplayDetail } from '../../../../../../shared/agent-accounts/codex-account-display-label'
@@ -8,15 +13,8 @@ import { selectCodexProviderAccount } from '@/runtime/provider-accounts/observat
 import { signInCodexAccountOnHost } from '@/runtime/provider-accounts/sign-in/runtime-host-account-sign-in-client'
 import { isCodexUsageSignInRequired } from '../../../../../../shared/agent-accounts/codex/codex-auth-errors'
 import { getCodexAccountAuthWarning } from '../../../../../../shared/agent-accounts/codex/codex-account-auth-warning'
-import {
-  getProviderAccountRuntime,
-  providerAccountIsActiveInView
-} from '../../../provider-accounts/provider-account-visibility'
-import {
-  formatAccountTimestamp,
-  getCodexAccountRuntimeLabel,
-  joinAccountDetails
-} from '../scope/accounts-pane-runtime'
+import * as accountVisibility from '../../../provider-accounts/provider-account-visibility'
+import * as accountRuntimeCopy from '../scope/accounts-pane-runtime'
 import { renameTargetFor, type AccountsPaneSectionModel } from '../accounts-pane-types'
 import { getManagedAccountPrimaryLabel } from '../../../../../../shared/agent-accounts/managed-account-display-names'
 import { Button } from '../../../ui/button'
@@ -26,6 +24,24 @@ import { AccountCard, AccountCardTag } from '../account-card'
 import { AccountCardUsage, AccountUsageDetails, canOfferAccountReset } from '../account-card-usage'
 import { getObservedAccountUsage } from '../../../../../../shared/agent-usage/rate-limits/account-usage-observations'
 import { getObservedCodexAccountPlan } from '@/lib/provider-accounts/observed-account-plans'
+
+function expiringResetResultText(status: CodexExpiringResetStatus, t: Translate): string {
+  switch (status) {
+    case 'reset':
+      return t('accounts.codex.autoResetApplied', 'Free reset applied.')
+    case 'nothingToReset':
+      return t('accounts.codex.autoResetDidNothing', 'Codex reported no usage to reset.')
+    case 'noCredit':
+    case 'alreadyRedeemed':
+    case 'offerChanged':
+      return t('accounts.codex.autoResetOfferChanged', 'The free reset is no longer available.')
+    case 'retrying':
+      return t(
+        'accounts.codex.autoResetUnconfirmed',
+        'The last automatic attempt could not be verified.'
+      )
+  }
+}
 
 export function renderCodexAccountRow(
   account: CodexRateLimitAccountsState['accounts'][number],
@@ -53,7 +69,7 @@ export function renderCodexAccountRow(
     accountOwner,
     usageActions
   } = model
-  const isActive = providerAccountIsActiveInView(
+  const isActive = accountVisibility.providerAccountIsActiveInView(
     account,
     codexAccounts,
     accountRuntime,
@@ -70,7 +86,7 @@ export function renderCodexAccountRow(
         accountId: account.id
       })
   const needsReauthentication = Boolean(accountAuthWarning)
-  const accountRuntimeView = getProviderAccountRuntime(account)
+  const accountRuntimeView = accountVisibility.getProviderAccountRuntime(account)
   const pauseControl = accountRuntimeView.runtime === 'host' ? model.pausedAccounts : undefined
   const isPaused = pauseControl?.isPaused('codex', account.id) === true
   const accountDetail = getCodexAccountDisplayDetail(account, codexAccounts.accounts)
@@ -122,7 +138,7 @@ export function renderCodexAccountRow(
       current?.provider === 'codex' && current.id === account.id ? null : current
     )
 
-  const subtitle = joinAccountDetails([
+  const subtitle = accountRuntimeCopy.joinAccountDetails([
     account.displayName ? account.email : null,
     accountDetail,
     plan,
@@ -133,8 +149,8 @@ export function renderCodexAccountRow(
         )
       : null
   ])
-  const runtimeLabel = getCodexAccountRuntimeLabel(account, accountRuntime.label)
-  const identity = joinAccountDetails([
+  const runtimeLabel = accountRuntimeCopy.getCodexAccountRuntimeLabel(account, accountRuntime.label)
+  const identity = accountRuntimeCopy.joinAccountDetails([
     'Codex',
     accountLabel,
     account.displayName ? account.email : null,
@@ -146,7 +162,7 @@ export function renderCodexAccountRow(
   ])
   const lastSignedInTitle = account.lastAuthenticatedAt
     ? t('accounts.lastSignedInTooltip', 'Last signed in: {{value0}}', {
-        value0: formatAccountTimestamp(account.lastAuthenticatedAt, intlLocale)
+        value0: accountRuntimeCopy.formatAccountTimestamp(account.lastAuthenticatedAt, intlLocale)
       })
     : undefined
 
@@ -160,7 +176,7 @@ export function renderCodexAccountRow(
           : window.api.codexAccounts.reauthenticate({
               accountId: account.id
             }),
-      getProviderAccountRuntime(account)
+      accountVisibility.getProviderAccountRuntime(account)
     )
 
   const selectAccount =
@@ -242,6 +258,74 @@ export function renderCodexAccountRow(
       }
       onSelect={selectAccount}
       selectDisabled={isBusy}
+      footer={
+        typeof account.autoUseExpiringReset !== 'boolean' &&
+        typeof account.autoUseResetOnLowQuota !== 'boolean' ? undefined : (
+          <div className="flex flex-col gap-3">
+            {(
+              [
+                {
+                  policy: 'expiry',
+                  enabled: account.autoUseExpiringReset,
+                  status: account.expiringResetStatus,
+                  title: t(
+                    'accounts.codex.autoUseExpiringReset',
+                    'Use expiring free resets automatically'
+                  ),
+                  description: t(
+                    'accounts.codex.autoUseExpiringResetDescription',
+                    'Uses a free reset in its last 30 minutes while this account is active.'
+                  )
+                },
+                {
+                  policy: 'low-quota',
+                  enabled: account.autoUseResetOnLowQuota,
+                  status: account.lowQuotaResetStatus,
+                  title: t(
+                    'accounts.codex.autoUseLowQuotaReset',
+                    'Use a free reset at 1% remaining'
+                  ),
+                  description: t(
+                    'accounts.codex.autoUseLowQuotaResetDescription',
+                    'While this account is selected, uses a free reset when its session or weekly limit has 1% or less remaining.'
+                  )
+                }
+              ] as const
+            ).map(
+              (setting) =>
+                typeof setting.enabled === 'boolean' && (
+                  <label key={setting.policy} className="flex items-center justify-between gap-3">
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="text-xs font-medium">{setting.title}</span>
+                      <span className="text-2xs text-muted-foreground">{setting.description}</span>
+                      {setting.enabled && setting.status ? (
+                        <span className="text-2xs text-muted-foreground" role="status">
+                          {expiringResetResultText(setting.status, t)}
+                        </span>
+                      ) : null}
+                    </span>
+                    <Switch
+                      checked={setting.enabled}
+                      disabled={isBusy}
+                      onCheckedChange={(enabled) => {
+                        void runCodexAccountAction(
+                          `auto-reset:${account.id}`,
+                          () =>
+                            setCodexAutoUseExpiringReset(accountOwner, {
+                              accountId: account.id,
+                              enabled,
+                              ...(setting.policy === 'low-quota' ? { policy: setting.policy } : {})
+                            }),
+                          accountVisibility.getProviderAccountRuntime(account)
+                        )
+                      }}
+                    />
+                  </label>
+                )
+            )}
+          </div>
+        )
+      }
       actions={
         <>
           {rowNeedsSignIn ? (
@@ -306,7 +390,7 @@ export function renderCodexAccountRow(
               onRemove: () =>
                 setRemoveCodexTarget({
                   id: account.id,
-                  runtime: getProviderAccountRuntime(account)
+                  runtime: accountVisibility.getProviderAccountRuntime(account)
                 })
             }}
           />
