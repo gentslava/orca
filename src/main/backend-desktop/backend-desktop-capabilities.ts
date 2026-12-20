@@ -1,13 +1,21 @@
+import { readAntigravityWslSources } from '../antigravity-usage/wsl-sources'
 import {
   BrowserWindow,
   type IpcMainInvokeEvent,
+  type MessagePortMain,
   type UtilityProcess,
   type WebContents,
   type WebFrameMain
 } from 'electron'
 import { pathToFileURL } from 'node:url'
+import { BackendPortRpc, type BackendChannelLimits } from '../../shared/backend/backend-port-rpc'
+import { backendMessagePort } from '../backend/backend-message-port'
 import { agentTokenUsageDailySchema } from '../../shared/telemetry/schemas/telemetry-agent-token-usage-schema'
-import { claudeProfileTranscriptDirs } from '../claude-usage/transcript-file-discovery'
+import {
+  claudeProfileTranscriptDirs,
+  claudeProfileTranscriptSources
+} from '../claude-usage/transcript-file-discovery'
+import { openCodeUsageAccountRoots } from '../opencode-usage/opencode-usage-account-roots'
 import { managedOpenCodeAccountDataDirs } from '../opencode/accounts/opencode-managed-account-data-dirs'
 import { readUsageWorktreeCatalog } from '../usage/worktree-attribution/usage-worktree-metadata'
 import { isTelemetryEnabled } from '../telemetry/client'
@@ -90,8 +98,35 @@ export function createBackendDesktopCapabilities(
     if (method === 'usage.claudeProfileDirs') {
       return claudeProfileTranscriptDirs()
     }
+    if (method === 'usage.antigravityWslSources') {
+      if (
+        !params ||
+        typeof params !== 'object' ||
+        !('waitForReady' in params) ||
+        !('force' in params)
+      ) {
+        throw new Error('Invalid Antigravity WSL source request.')
+      }
+      return readAntigravityWslSources(
+        {
+          waitForReady: params.waitForReady === true,
+          force: params.force === true,
+          retryDistros:
+            'retryDistros' in params && Array.isArray(params.retryDistros)
+              ? params.retryDistros.filter((distro): distro is string => typeof distro === 'string')
+              : undefined
+        },
+        signal
+      )
+    }
     if (method === 'usage.openCodeAccountDataDirs') {
       return managedOpenCodeAccountDataDirs()
+    }
+    if (method === 'usage.accountRoots' && params === 'claude') {
+      return claudeProfileTranscriptSources()
+    }
+    if (method === 'usage.accountRoots' && params === 'opencode') {
+      return openCodeUsageAccountRoots()
     }
     if (method === 'usage.telemetry.enabled') {
       return isTelemetryEnabled()
@@ -164,30 +199,37 @@ export function admitBackendPortRequest(
   }
 }
 
-export const BACKEND_IDLE_STOP_MS = 2 * 60_000
+/** In-flight RPC stall timeout; no timer runs while the backend is idle. */
+export const BACKEND_RPC_STALL_TIMEOUT_MS = 30_000
 
-/** Schedules one-shot idle teardown when no renderer documents or control calls remain. */
-export class BackendIdleStopTimer {
-  private timer: ReturnType<typeof setTimeout> | undefined
-
-  constructor(private readonly delayMs = BACKEND_IDLE_STOP_MS) {}
-
-  schedule(onIdle: () => void): void {
-    this.clear()
-    this.timer = setTimeout(() => {
-      this.timer = undefined
-      onIdle()
-    }, this.delayMs)
-    this.timer.unref?.()
-  }
-
-  clear(): void {
-    if (this.timer !== undefined) {
-      clearTimeout(this.timer)
-      this.timer = undefined
-    }
-  }
+export type BackendSupervisorOptions = {
+  rpcLimits?: BackendChannelLimits
+  stallTimeoutMs?: number
+  probeTimeoutMs?: number
 }
+
+export function createBackendControlRpc(
+  port: MessagePortMain,
+  store: UsageWorktreeSource,
+  options: BackendSupervisorOptions | undefined,
+  onStall: () => void
+): BackendPortRpc {
+  return new BackendPortRpc(
+    backendMessagePort(port),
+    'desktop',
+    createBackendDesktopCapabilities(store),
+    undefined,
+    undefined,
+    {
+      limits: options?.rpcLimits,
+      stallTimeoutMs: options?.stallTimeoutMs ?? BACKEND_RPC_STALL_TIMEOUT_MS,
+      probeTimeoutMs: options?.probeTimeoutMs,
+      onStall
+    }
+  )
+}
+
+export { BackendIdleStopTimer, BACKEND_IDLE_STOP_MS } from './backend-idle-stop-timer'
 
 /** Cleanly closes the control RPC channel and kills the backend child if it does not exit in time. */
 export async function stopBackendUtilityChild(args: {
