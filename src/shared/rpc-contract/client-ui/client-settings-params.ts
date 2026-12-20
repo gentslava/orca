@@ -169,6 +169,7 @@ export const SettingsUpdate = lazyZodSchema(() =>
       nativeChatQueueFollowUps: z.boolean().optional(),
       nativeChatCiResultLines: z.boolean().optional(),
       chatNaming: HostChatNamingUpdateSchema.optional(),
+      nativeChatPromptSuggestionsFallback: z.boolean().optional(),
       /** This host's own notification switches; see HOST_NOTIFICATION_SETTINGS_RUNTIME_CAPABILITY. */
       hostNotifications: HostNotificationSettingsUpdate.optional(),
       workspaceCleanupPolicy: WorkspaceCleanupRulesParam.optional(),
