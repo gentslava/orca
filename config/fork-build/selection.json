@@ -405,6 +405,10 @@
     {
       "number": 74704,
       "reason": "Distinguish Feed from Activity in Spanish, French and Portuguese mobile locales found during issue 52616."
+    },
+    {
+      "number": 74812,
+      "reason": "Add opt-in prompt suggestions fallback for Antigravity and other ACP agents using a configured auxiliary model or custom command for issue 71903."
     }
   ],
   "exclude": {
