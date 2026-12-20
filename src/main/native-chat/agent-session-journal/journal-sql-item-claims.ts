@@ -79,7 +79,7 @@ export function claimJournalSqlItemInputs(
               ...body,
               blocks: body.blocks.filter((block) => block.type === 'image-ref' && block.path)
             }
-          : body.kind === 'tool-call' && body.outputImagePaths?.length
+          : body.kind === 'tool-call' && (body.outputImagePaths?.length || body.mcpApp)
             ? body
             : null
       if (!imageBody || (imageBody.kind === 'message' && imageBody.blocks.length === 0)) {
