@@ -45,6 +45,8 @@ export function groupPendingCreationsByRepo(
   return pendingByRepo
 }
 
+export const pendingCreationsByRepo = groupPendingCreationsByRepo
+
 export function buildPendingCreationRow(
   creation: PendingCreationRef,
   repoMap: Map<string, Repo>

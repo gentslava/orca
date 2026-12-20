@@ -15,7 +15,7 @@ it('holds Markdown styling still across back-to-back IME compositions, then redr
   let redrawsWhileComposing = 0
   const editor = new Editor({
     element,
-    extensions: nativeChatPromptExtensions(),
+    extensions: nativeChatPromptExtensions(false),
     onTransaction: ({ editor: current, transaction }) => {
       if (current.view.composing && transaction.getMeta('composition') === undefined) {
         redrawsWhileComposing++

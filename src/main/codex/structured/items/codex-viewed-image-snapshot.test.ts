@@ -1,3 +1,5 @@
+import { constrainSavedHistoryItem } from '../../history/journal-views/codex-history-saved-constraints'
+import { codexImageItemBody } from './codex-image-item-translation'
 import { renameSync } from 'node:fs'
 import { lstat, mkdir, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -6,7 +8,11 @@ import { expect, it, vi } from 'vitest'
 import { agentSessionAttachmentStoreRoot } from '../../../native-chat/agent-session-attachments/agent-session-attachment-references'
 import { AgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store'
 import { setAgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
-import { nativeChatScratchFolderFor } from '../../../native-chat/conversation-files/native-chat-scratch-folder'
+import {
+  nativeChatScratchFolderFor,
+  nativeChatScratchFolderName
+} from '../../../native-chat/conversation-files/native-chat-scratch-folder'
+import { chatTemporaryRoot } from '../../../native-chat/conversation-files/native-chat-temporary-storage'
 import { readRecord, readString } from '../../app-server/codex-item-field-readers'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
 import { codexAcquisitionNotificationHandler } from '../acquisition/codex-structured-acquisition-notification'
@@ -19,10 +25,13 @@ const RED_PNG =
 const BLUE_PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC'
 
-it('preserves each viewed image when a chat reuses and then removes the original filename', async () => {
+it.each(['scratch', 'temporary'])('retains overwritten images in %s storage', async (kind) => {
   const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-codex-viewed-image-'))
   const sessionId = 'session-a'
-  const scope = nativeChatScratchFolderFor(stateDirectory, sessionId)
+  const scope =
+    kind === 'scratch'
+      ? nativeChatScratchFolderFor(stateDirectory, sessionId)
+      : join(chatTemporaryRoot(stateDirectory), nativeChatScratchFolderName(sessionId))
   const original = join(scope, 'screenshot.png')
   const store = new AgentSessionAttachmentStore(agentSessionAttachmentStoreRoot(stateDirectory), {
     hasSession: (id) => id === sessionId
@@ -37,7 +46,7 @@ it('preserves each viewed image when a chat reuses and then removes the original
       closed: false,
       request: async () => {},
       notify: () => {},
-      respond: () => {},
+      respond: () => true,
       respondWithError: () => {},
       pauseReading,
       resumeReading,
@@ -94,6 +103,20 @@ it('preserves each viewed image when a chat reuses and then removes the original
     if (!first || !second) {
       throw new Error('Image capture did not produce both attachment paths')
     }
+    const observed = { id: 'first', type: 'imageView', path: original }
+    const saved = {
+      itemId: 'first',
+      revision: 1,
+      sequence: 1,
+      observedAt: 0,
+      body: codexImageItemBody({ ...observed, path: first })
+    }
+    expect(constrainSavedHistoryItem(saved, observed, sessionId)?.path).toBe(first)
+    expect(
+      constrainSavedHistoryItem(saved, { ...observed, path: join(scope, 'other.png') }, sessionId)
+    ).toBeNull()
+    expect(constrainSavedHistoryItem(saved, observed, 'other-session')).toBeNull()
+    expect(await capture('same-blue')).toBe(second)
     const replacement = join(scope, 'replacement.png')
     await writeFile(replacement, Buffer.from(RED_PNG, 'base64'))
     const newerThanOriginal = Math.ceil((await lstat(original)).ctimeMs / 1000) + 60
