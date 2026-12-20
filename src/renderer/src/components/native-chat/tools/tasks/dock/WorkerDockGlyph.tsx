@@ -7,6 +7,20 @@ import { cn } from '@/lib/class-names'
 import { observeOffscreenAnimation } from '@/lib/window-activity/offscreen-animation-pause'
 import type { WorkerDockGlyph as Glyph } from './worker-dock-card-order'
 
+import type { WorkerDockEntry } from '../../../../../../../shared/orchestration/dock/worker-dock'
+import { KIND_ICONS } from '../background-task-kind-icons'
+
+export function WorkerDockKindIcon({ kind }: { kind: WorkerDockEntry['kind'] }) {
+  const Icon = KIND_ICONS[kind === 'worker' ? 'agent' : kind]
+  return (
+    <Icon
+      aria-hidden="true"
+      data-worker-dock-kind={kind}
+      className="size-3.5 shrink-0 text-muted-foreground"
+    />
+  )
+}
+
 // Offset each diagonal by three 12 Hz spinner steps so the cells never need intervening frames.
 const DOT_GRID_CELLS: readonly CSSProperties[] = Array.from({ length: 9 }, (_, index) => ({
   animationDelay: `${250 * (Math.floor(index / 3) + (index % 3))}ms`
