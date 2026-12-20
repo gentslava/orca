@@ -1,0 +1,27 @@
+diff --git a/src/renderer/src/components/settings/agents/agents-search.ts b/src/renderer/src/components/settings/agents/agents-search.ts
+--- a/src/renderer/src/components/settings/agents/agents-search.ts
++++ b/src/renderer/src/components/settings/agents/agents-search.ts
+@@ -36,6 +36,11 @@
+   getCodexHistorySharingSearchKeywords,
+   getCodexHistorySharingTitle
+ } from './behavior/codex-history-sharing-copy'
++import {
++  getClaudeFlaggedRequestDescription,
++  getClaudeFlaggedRequestSearchKeywords,
++  getClaudeFlaggedRequestTitle
++} from './behavior/claude-flagged-request-copy'
+ import {
+   getDeleteAgentHistorySearchEntry,
+   getDeleteOrcaChatsSearchEntry
+@@ -206,6 +211,11 @@
+     keywords: getAgentWorkspaceTrustSearchKeywords()
+   },
+   {
++    title: getClaudeFlaggedRequestTitle(),
++    description: getClaudeFlaggedRequestDescription(),
++    keywords: getClaudeFlaggedRequestSearchKeywords()
++  },
++  {
+     title: getCodexHistorySharingTitle(),
+     description: getCodexHistorySharingDescription(),
+     keywords: getCodexHistorySharingSearchKeywords()
