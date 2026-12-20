@@ -26,6 +26,7 @@ import { createSavedRuntimeEnvironmentStatusActivator } from './status/runtime-e
 import { setRefusedPairingHandlers } from './pairing/runtime-environment-pairing-refusal-registry'
 import { setManagedOrcadPairingRepairedListener } from '../../managed-server/lifecycle/orcad-managed-pairing-repaired-listener'
 import { forgetManagedOrcadAutomaticFailures } from '../../managed-server/lifecycle/orcad-managed-loaded-state'
+import { registerRuntimeEnvironmentRenameHandler } from './connectivity/runtime-environment-rename-handler'
 import {
   advanceRuntimeEnvironmentTransportGeneration,
   onRuntimeEnvironmentTransportGenerationRetired
@@ -297,6 +298,7 @@ export async function registerRuntimeEnvironmentHandlers(
     store,
     getStatusSnapshots: getRuntimeEnvironmentStatusSnapshots
   })
+  registerRuntimeEnvironmentRenameHandler(getUserDataPath)
   registerRuntimeEnvironmentPassiveHandlers(
     getUserDataPath,
     readDesktopConnectorAccount,
