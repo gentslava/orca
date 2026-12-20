@@ -1,59 +1,48 @@
 import { realpath } from 'node:fs/promises'
-import { posix, win32 } from 'node:path'
-import { areWorktreePathsEqual } from '../../git/worktrees/catalog/worktree-path-comparison'
+import { win32 } from 'node:path'
+import {
+  normalizeWindowsTranscriptPath,
+  parseWslUncPath,
+  toWindowsWslUncPath,
+  uncRouteKey,
+  wslUncDrivePathToWindows
+} from '../../../shared/file-access/wsl-paths'
+import {
+  areWorktreePathsEqual,
+  isWorktreePathDescendant
+} from '../../git/worktrees/catalog/worktree-path-comparison'
 import { canonicalizeUsageWorktreePaths } from './usage-worktree-canonicalizer'
-import { looksLikeWindowsPath, normalizeFsPath } from './usage-path-comparison'
+import { normalizeFsPath } from './usage-path-comparison'
 import type { UsageScanWorktreeRef } from '../provider-lifecycle/usage-provider-contract'
-
-type CanonicalizedUsageWorktreeRef = UsageScanWorktreeRef & { canonicalPath: string }
 
 /** Maps an event's `cwd` to the worktree that contains it, or null when it is outside every one. */
 export type UsageWorktreeResolver = (cwd: string) => UsageScanWorktreeRef | null
 
-function isContainingPath(candidatePath: string, targetPath: string): boolean {
-  const useWin32 = looksLikeWindowsPath(candidatePath) || looksLikeWindowsPath(targetPath)
-  const relativePath = useWin32
-    ? win32.relative(candidatePath, targetPath)
-    : posix.relative(candidatePath, targetPath)
-  if (!relativePath) {
-    return true
+// Resolving a historical UNC path could boot a stopped distro or contact a network share.
+export async function resolveUsagePath(value: string): Promise<string> {
+  if (process.platform === 'win32' && uncRouteKey(value)) {
+    return value
   }
-  // Windows cross-drive relative paths are absolute; reject them to avoid attributing usage to the wrong worktree.
-  const isAbsoluteRelative = useWin32
-    ? win32.isAbsolute(relativePath)
-    : posix.isAbsolute(relativePath)
-  const parentPrefix = useWin32 ? `..${win32.sep}` : `..${posix.sep}`
-  // Only .. and ../ escape; ..name remains a valid child.
-  return (
-    !isAbsoluteRelative &&
-    relativePath !== '..' &&
-    !relativePath.startsWith(parentPrefix) &&
-    relativePath !== '.'
-  )
+  return realpath(value).catch(() => value)
+}
+
+export function usageWslPath(value: string) {
+  if (process.platform !== 'win32') {
+    return null
+  }
+  const wsl = parseWslUncPath(value) ?? parseWslUncPath(normalizeWindowsTranscriptPath(value))
+  if (!wsl) {
+    return null
+  }
+  // Give both share aliases the same length before sorting nested worktrees.
+  const unc = win32.resolve(toWindowsWslUncPath(wsl.linuxPath, wsl.distro))
+  return { unc, drive: wslUncDrivePathToWindows(unc, wsl.distro) }
 }
 
 async function canonicalizePath(pathValue: string): Promise<string> {
-  try {
-    return normalizeFsPath(await realpath(pathValue))
-  } catch {
-    return normalizeFsPath(pathValue)
-  }
-}
-
-function findContainingWorktree(
-  cwd: string,
-  worktrees: readonly CanonicalizedUsageWorktreeRef[]
-): UsageScanWorktreeRef | null {
-  const normalizedCwd = normalizeFsPath(cwd)
-  for (const worktree of worktrees) {
-    if (areWorktreePathsEqual(worktree.canonicalPath, normalizedCwd)) {
-      return worktree
-    }
-    if (isContainingPath(worktree.canonicalPath, normalizedCwd)) {
-      return worktree
-    }
-  }
-  return null
+  const resolved = await resolveUsagePath(pathValue)
+  const wsl = usageWslPath(resolved)
+  return wsl?.drive ?? wsl?.unc ?? normalizeFsPath(resolved)
 }
 
 /** Memoize per cwd within one scan to avoid events × worktrees attribution cost (STA-7724). */
@@ -68,6 +57,12 @@ export async function createUsageWorktreeResolver(
       worktreeByPath.set(worktree.canonicalPath, worktree)
     }
   }
+  const match = (cwd: string) =>
+    worktreeByPath.get(cwd) ??
+    canonicalized.find(
+      ({ canonicalPath }) =>
+        areWorktreePathsEqual(canonicalPath, cwd) || isWorktreePathDescendant(cwd, canonicalPath)
+    )
   const worktreeByCwd = new Map<string, UsageScanWorktreeRef | null>()
   return (cwd) => {
     const memoized = worktreeByCwd.get(cwd)
@@ -75,8 +70,10 @@ export async function createUsageWorktreeResolver(
     if (memoized !== undefined) {
       return memoized
     }
+    const wsl = usageWslPath(cwd)
+    // A distro root may also own a mounted directory without a matching Windows worktree.
     const resolved =
-      worktreeByPath.get(normalizeFsPath(cwd)) ?? findContainingWorktree(cwd, canonicalized)
+      (wsl?.drive ? match(wsl.drive) : null) ?? match(wsl?.unc ?? normalizeFsPath(cwd)) ?? null
     worktreeByCwd.set(cwd, resolved)
     return resolved
   }
