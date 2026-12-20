@@ -29,8 +29,6 @@ export function nativeChatUsageLimitOfRow(
 export type NativeChatUsageLimitCut = AgentSessionUsageLimit & {
   turnItemId: string
   turnEndedAt?: number
-  /** The limit the provider named, when it named one. */
-  window?: AgentSessionUsageLimitWindow
 }
 
 /** How long after its reset a cut can still be continued automatically; older cuts stay manual. */
