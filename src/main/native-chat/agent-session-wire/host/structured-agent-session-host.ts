@@ -274,6 +274,7 @@ export class StructuredAgentSessionHost {
     this.attachContext
   )
   cancel = this.mutations.cancel
+  backgroundTask = this.mutations.backgroundTask
   respondToPrompt = this.mutations.respondToPrompt
   approveAutoReviewDenial = this.mutations.approveAutoReviewDenial
   setOption = this.mutations.setOption
@@ -328,6 +329,7 @@ export class StructuredAgentSessionHost {
   publishBackgroundTasks = (sessionId: string): void => this.background.publish(sessionId)
   commandDetail: Background['commandDetail'] = (...a) => this.background.commandDetail(...a)
 
+  publishForegroundTasks = (id: string): void => this.publishBackgroundTasks(id)
   publishChildWorkEvidence = this.clientDelivery.publishChildWork
   unsubscribe = (id: string, key: string): void => this.clientDelivery.subscribers.close(id, key)
 
