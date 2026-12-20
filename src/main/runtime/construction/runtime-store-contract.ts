@@ -182,6 +182,7 @@ export type RuntimeStore = {
     orchestrationWorkerRoles?: GlobalSettings['orchestrationWorkerRoles']
     orchestrationWorkerAutoReleaseEnabled?: GlobalSettings['orchestrationWorkerAutoReleaseEnabled']
     orchestrationCoordinatorApprovalsEnabled?: GlobalSettings['orchestrationCoordinatorApprovalsEnabled']
+    externalPermissionReviewer?: GlobalSettings['externalPermissionReviewer']
     workspaceDir: string
     nestWorkspaces: boolean
     workspaceDirHistory?: GlobalSettings['workspaceDirHistory']
@@ -271,6 +272,8 @@ export type RuntimeStore = {
     worktreeVisibilityDefaults?: GlobalSettings['worktreeVisibilityDefaults']
     allowedUncHosts?: GlobalSettings['allowedUncHosts']
     workspaceCleanupPolicy?: GlobalSettings['workspaceCleanupPolicy']
+    workspaceCleanupSchedule?: GlobalSettings['workspaceCleanupSchedule']
+    workspaceCleanupLastFinishedAt?: GlobalSettings['workspaceCleanupLastFinishedAt']
     hostSettingOverrides?: GlobalSettings['hostSettingOverrides']
     activeRuntimeEnvironmentId?: GlobalSettings['activeRuntimeEnvironmentId']
     showPinnedWorktreesInGroups?: GlobalSettings['showPinnedWorktreesInGroups']
