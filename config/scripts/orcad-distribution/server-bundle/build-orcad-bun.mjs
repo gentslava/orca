@@ -17,14 +17,11 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
-import { build } from 'esbuild'
 import {
   buildOrcadCli,
-  ORCAD_BUNDLE_PLUGINS,
+  buildOrcadChild,
   ORCAD_CHILD_ENTRY_POINTS,
-  ORCAD_COMMONJS_MODULE_OPTIONS,
   ORCAD_EXTERNAL_MODULES,
-  ORCAD_SERVER_BUILD_TARGET,
   orcadChildOutputFilename
 } from './orcad-entry-build.mjs'
 import {
@@ -218,6 +215,8 @@ const baseBunArgs = [
   `__ORCA_CLI_VERSION__=${JSON.stringify(rootPackageVersion)}`,
   '--define',
   `__ORCA_BUN_AOT__=${enableAot ? 'true' : 'false'}`,
+  '--define',
+  'process.env.ORCA_ORCAD_SLOT_BUNDLE="1"',
   ...(enableAot
     ? [
         '--aot',
@@ -303,24 +302,7 @@ for (const [crateName, binName, required] of [
 // 3. Build child worker scripts flat beside `orcad` and the bundled `orca` CLI entry.
 await Promise.all([
   ...Object.values(ORCAD_CHILD_ENTRY_POINTS).map((entry) =>
-    build({
-      ...ORCAD_COMMONJS_MODULE_OPTIONS,
-      entryPoints: [join(ROOT, entry)],
-      bundle: true,
-      platform: 'node',
-      target: ORCAD_SERVER_BUILD_TARGET,
-      format: 'cjs',
-      outfile: join(outDir, orcadChildOutputFilename(entry)),
-      external: ORCAD_EXTERNAL_MODULES,
-      plugins: ORCAD_BUNDLE_PLUGINS,
-      minify: true,
-      sourcemap: false,
-      define: {
-        ...ORCAD_COMMONJS_MODULE_OPTIONS.define,
-        'process.env.NODE_ENV': '"production"'
-      },
-      logLevel: 'error'
-    })
+    buildOrcadChild(entry, join(outDir, orcadChildOutputFilename(entry)), enableAot)
   ),
   buildOrcadCli(join(outDir, ORCAD_CLI_ENTRY_FILENAME))
 ])
