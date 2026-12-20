@@ -253,6 +253,7 @@ export class StructuredAgentSessionHost {
     mutationWiring.createStructuredAgentSessionHostMutationContext({
       ...this.collaborators(),
       queued: this.queued,
+      rewindCheckpoints: this.rewindCheckpoints,
       attachContext: () => this.attachContext(),
       trackProviderOperation: (operation) => this.tasks.trackAttach(operation)
     })

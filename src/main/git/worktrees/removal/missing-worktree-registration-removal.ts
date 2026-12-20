@@ -162,7 +162,7 @@ export async function stageAndDisposeLinkedWorktreeAdminDir(args: {
     await assertWorktreeAdminHasNoSubmodules(stagedDir, force, options.signal)
     if (beforeDisposeStaged) {
       await beforeDisposeStaged(stagedDir)
-      await verifyAfterStage?.()
+      await verifyAfterStage?.(stagedDir)
     }
   } catch (error) {
     // A concurrent checkout, repair, lock, or submodule appeared: put the admin entry back untouched.

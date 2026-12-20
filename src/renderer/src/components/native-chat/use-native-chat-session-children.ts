@@ -1,3 +1,4 @@
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { createCoalescedPollRunner } from '@/lib/source-control/refresh/coalesced-poll-runner'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useAppStore } from '@/store'
@@ -111,7 +112,8 @@ export function useNativeChatSessionChildren(args: {
     const runner = createCoalescedPollRunner(refresh, { minIntervalMs: 250 })
     let statuses = useAppStore.getState().agentStatusByPaneKey
     let lifecycle = workerLifecycleKey(useAppStore.getState())
-    const unsubscribe = useAppStore.subscribe((state) => {
+    const unsubscribe = subscribeAppStoreKeys(['agentStatusByPaneKey'], () => {
+      const state = useAppStore.getState()
       if (state.agentStatusByPaneKey === statuses) {
         return
       }

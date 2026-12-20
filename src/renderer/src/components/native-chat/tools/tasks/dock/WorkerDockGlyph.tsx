@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { SquareTerminal } from 'lucide-react'
+import { Activity, Bot, CircleHelp, SquareTerminal, Workflow, type LucideIcon } from 'lucide-react'
 import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
 import { AgentWorkingSpinner } from '@/components/agent/status/AgentWorkingSpinner'
 import { handleDotWaveAnimationStart } from '@/components/ui/shared-animation-clock'
@@ -8,10 +8,17 @@ import { observeOffscreenAnimation } from '@/lib/window-activity/offscreen-anima
 import type { WorkerDockGlyph as Glyph } from './worker-dock-card-order'
 
 import type { WorkerDockEntry } from '../../../../../../../shared/orchestration/dock/worker-dock'
-import { KIND_ICONS } from '../background-task-kind-icons'
+const DOCK_KIND_ICONS = {
+  worker: Bot,
+  agent: Bot,
+  command: SquareTerminal,
+  monitor: Activity,
+  workflow: Workflow,
+  unknown: CircleHelp
+} as const satisfies Record<WorkerDockEntry['kind'], LucideIcon>
 
 export function WorkerDockKindIcon({ kind }: { kind: WorkerDockEntry['kind'] }) {
-  const Icon = KIND_ICONS[kind === 'worker' ? 'agent' : kind]
+  const Icon = DOCK_KIND_ICONS[kind]
   return (
     <Icon
       aria-hidden="true"
