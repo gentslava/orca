@@ -15,6 +15,7 @@ import { getDropIndicatorClasses, getTabRootStateClasses } from '../strip/drop-i
 import { preventMiddleButtonDefault } from '../strip/middle-button-default-guard'
 import { useSortableTabRename } from './use-sortable-tab-rename'
 import { useTabRenameReturnFocus } from './use-tab-rename-return-focus'
+import { useTabSessionLink } from '../use-tab-session-link'
 import { SortableTabCloseButton } from './SortableTabCloseButton'
 import { useSortableTabContextMenu } from './use-sortable-tab-context-menu'
 import { useSortableTabDrag } from './use-sortable-tab-drag'
@@ -186,6 +187,7 @@ export default function SortableTab({
     onActivate: handleActivate,
     disabled: isEditing
   })
+  const sessionLink = useTabSessionLink(tab.worktreeId, unifiedTabId, menuOpen)
   const handleMenuOpenChange = useTabContextMenuOpening(setMenuOpen, retirePendingActivation)
   const slotProps = useTabStripSlotProps(tab.id, isActive)
   const tabTitle = tab.customTitle ?? tab.title
@@ -388,9 +390,11 @@ export default function SortableTab({
             onToggleViewMode={onToggleViewMode}
             canSplitTerminal={canSplitTerminal}
             nativeChat={nativeChat}
+            onWorkTogether={sessionLink.onOpen}
           />
         </React.Suspense>
       ) : null}
+      {sessionLink.dialog}
       {naming ? (
         <React.Suspense fallback={null}>
           <LazyNativeChatNamingFailedDialog naming={naming} chatName={displayTitle} />
