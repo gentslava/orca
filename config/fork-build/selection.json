@@ -259,10 +259,6 @@
       "reason": "Retain the reviewed PR 39882 behavior on the current upstream through a fork integration source; keep the contribution atomic."
     },
     {
-      "number": 52621,
-      "reason": "Retain the reviewed PR 52621 behavior on the current upstream through a fork integration source; keep the contribution atomic."
-    },
-    {
       "number": 53621,
       "reason": "Use separate opt-ins for expiring free resets and reset at 3% remaining; retain durable per-window idempotency, final consent checks and desktop/mobile settings."
     },
@@ -401,6 +397,14 @@
     {
       "number": 74224,
       "reason": "Add local Ollama as a supported agent and tool-free text-generation provider with live model discovery for issue 74158."
+    },
+    {
+      "number": 74685,
+      "reason": "Adopt upstream mobile home tab label spacing for issue 52616, replacing retired PR 52621."
+    },
+    {
+      "number": 74704,
+      "reason": "Distinguish Feed from Activity in Spanish, French and Portuguese mobile locales found during issue 52616."
     }
   ],
   "exclude": {
@@ -440,6 +444,7 @@
     "46187": 48573,
     "49959": 51765,
     "50956": 55293,
+    "52621": 74685,
     "53154": 54960,
     "54134": 59582,
     "55495": 59823,
@@ -702,11 +707,6 @@
       "repository": "gentslava/orca",
       "ref": "refs/heads/integration/dec06-cleanup-pr-52575",
       "integrationBase": "d7c8764bf23971c2c0dce991d6d21266a431b55d"
-    },
-    "52621": {
-      "repository": "gentslava/orca",
-      "ref": "refs/heads/integration/dec06-cleanup-pr-52621",
-      "integrationBase": "b32a829223bae5376d876cab490acc28b2678dc0"
     },
     "53621": {
       "repository": "gentslava/orca",
