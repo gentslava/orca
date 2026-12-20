@@ -1,10 +1,11 @@
 import { mkdir } from 'node:fs/promises'
 import { dirname, join, parse } from 'node:path'
 import { threadId } from 'node:worker_threads'
+import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import {
   durableWriteTempPath,
   removeStaleDurableWriteTempFiles,
-  writeFileDurable,
+  writeFileDurableIfCurrent,
   type DurableFilePayload
 } from '../../filesystem/durable-file-write'
 import { encodeUsageCacheJson, parseUsageCacheJson, readUsageCacheJson } from './usage-cache-json'
@@ -18,6 +19,8 @@ export type UsageSourceCacheRef = {
   path: string
   schemaVersion: number
   worktreeFingerprint: string | null
+  reuse?: boolean
+  hadPreviousHistory?: boolean
 }
 
 export type UsageCacheSplitRequest = { cacheFile: string; sourceKey: string; providerId?: 'claude' }
@@ -54,6 +57,37 @@ export async function readUsageSourceCache<T>(ref: UsageSourceCacheRef): Promise
   }
 }
 
+/** Keep event ownership through project changes; stale project/token projections must reparse. */
+export async function readUsageSourceCacheForScan<T>(ref: UsageSourceCacheRef): Promise<{
+  sources: T[]
+  reuseProjections: boolean
+  accountAttributionAvailable: boolean
+}> {
+  try {
+    const parsed = await parseUsageCacheJson<{
+      schemaVersion: number
+      worktreeFingerprint: string | null
+      sources: T[]
+    }>(decodedUsageCacheText(ref.path))
+    if (parsed?.schemaVersion !== ref.schemaVersion || !Array.isArray(parsed.sources)) {
+      return { sources: [], reuseProjections: false, accountAttributionAvailable: false }
+    }
+    const sources = parsed.sources.filter(isSourceRecord)
+    return {
+      sources,
+      reuseProjections:
+        ref.reuse !== false && parsed.worktreeFingerprint === ref.worktreeFingerprint,
+      accountAttributionAvailable: sources.length > 0 || ref.hadPreviousHistory !== true
+    }
+  } catch (error) {
+    return {
+      sources: [],
+      reuseProjections: false,
+      accountAttributionAvailable: isDefinitiveAbsence(error) && ref.hadPreviousHistory !== true
+    }
+  }
+}
+
 // One unreadable entry would otherwise fail every later scan, since a failed scan never rewrites the sidecar.
 function isSourceRecord(source: unknown): boolean {
   return typeof source === 'object' && source !== null && !Array.isArray(source)
@@ -61,16 +95,18 @@ function isSourceRecord(source: unknown): boolean {
 
 export async function writeUsageSourceCache(
   ref: UsageSourceCacheRef,
-  sources: readonly unknown[]
+  sources: readonly unknown[],
+  signal?: AbortSignal
 ): Promise<void> {
+  signal?.throwIfAborted()
   const encode = () =>
     encodeUsageCacheJson({
       schemaVersion: ref.schemaVersion,
       worktreeFingerprint: ref.worktreeFingerprint,
       sources
     })
-  if (!(await publishGzipUsageCache(ref.path, encode()))) {
-    await writeUsageSourceCacheData(ref, encode())
+  if (!(await publishGzipUsageCache(ref.path, encode(), undefined, signal))) {
+    await writeUsageSourceCacheData(ref, encode(), signal)
   }
 }
 
@@ -83,17 +119,21 @@ export async function writeUsageSourceCacheText(
 
 export async function writeUsageSourceCacheData(
   ref: UsageSourceCacheRef,
-  data: DurableFilePayload
+  data: DurableFilePayload,
+  signal?: AbortSignal
 ): Promise<void> {
+  signal?.throwIfAborted()
   await mkdir(dirname(ref.path), { recursive: true }).catch(() => {})
   // Reclaim old durable-write temps left by workers terminated mid-write.
   await removeStaleDurableWriteTempFiles(ref.path)
-  await writeFileDurable(
+  await writeFileDurableIfCurrent(
     durableWriteTempPath(ref.path, threadId > 0 ? String(threadId) : undefined),
     ref.path,
     data,
+    () => !signal?.aborted,
     0o600
   )
+  signal?.throwIfAborted()
 }
 
 /** Move legacy inline source records to the sidecar so main parses only the compact report. */
