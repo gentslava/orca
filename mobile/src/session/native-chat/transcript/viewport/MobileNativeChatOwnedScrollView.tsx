@@ -44,7 +44,7 @@ export function MobileNativeChatOwnedScrollView({
       node instanceof HTMLElement &&
       node.firstElementChild !== null
     ) {
-      release.current = roots.register(id, node, node.firstElementChild, rootOwner, address)
+      release.current = roots.register(id, node, node.firstElementChild, rootOwner, address, false)
       roots.layout(id, address)
     }
   })

@@ -6,6 +6,7 @@ import type {
   ProjectSectionRepo
 } from '../../../../src/shared/sidebar-list/sections/project-section-grouping'
 import type { ProjectOrderBy } from '../../../../src/shared/ui-chrome/ui-chrome-types'
+import type { RepoKind } from '../../../../src/shared/repository/repo-types'
 import type { WorkspaceRowFilters } from '../../../../src/shared/workspace-view/workspace-row-filters'
 import type { WorktreeStatus } from '../../../../src/shared/worktree/row-display/worktree-status-rollup'
 import type {

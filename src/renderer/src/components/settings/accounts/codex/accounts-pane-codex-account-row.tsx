@@ -1,4 +1,5 @@
-import { Loader2, LogIn } from 'lucide-react'
+import { LogIn } from 'lucide-react'
+import { LoadingSpinner } from '../../../ui/LoadingSpinner'
 import { Switch } from '@/components/ui/switch'
 import { setCodexAutoUseExpiringReset } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
 import type {
@@ -12,15 +13,8 @@ import { selectCodexProviderAccount } from '@/runtime/provider-accounts/observat
 import { signInCodexAccountOnHost } from '@/runtime/provider-accounts/sign-in/runtime-host-account-sign-in-client'
 import { isCodexUsageSignInRequired } from '../../../../../../shared/agent-accounts/codex/codex-auth-errors'
 import { getCodexAccountAuthWarning } from '../../../../../../shared/agent-accounts/codex/codex-account-auth-warning'
-import {
-  getProviderAccountRuntime,
-  providerAccountIsActiveInView
-} from '../../../provider-accounts/provider-account-visibility'
-import {
-  formatAccountTimestamp,
-  getCodexAccountRuntimeLabel,
-  joinAccountDetails
-} from '../scope/accounts-pane-runtime'
+import * as accountVisibility from '../../../provider-accounts/provider-account-visibility'
+import * as accountRuntimeCopy from '../scope/accounts-pane-runtime'
 import { renameTargetFor, type AccountsPaneSectionModel } from '../accounts-pane-types'
 import { getManagedAccountPrimaryLabel } from '../../../../../../shared/agent-accounts/managed-account-display-names'
 import { Button } from '../../../ui/button'
@@ -75,7 +69,7 @@ export function renderCodexAccountRow(
     accountOwner,
     usageActions
   } = model
-  const isActive = providerAccountIsActiveInView(
+  const isActive = accountVisibility.providerAccountIsActiveInView(
     account,
     codexAccounts,
     accountRuntime,
@@ -92,7 +86,7 @@ export function renderCodexAccountRow(
         accountId: account.id
       })
   const needsReauthentication = Boolean(accountAuthWarning)
-  const accountRuntimeView = getProviderAccountRuntime(account)
+  const accountRuntimeView = accountVisibility.getProviderAccountRuntime(account)
   const pauseControl = accountRuntimeView.runtime === 'host' ? model.pausedAccounts : undefined
   const isPaused = pauseControl?.isPaused('codex', account.id) === true
   const accountDetail = getCodexAccountDisplayDetail(account, codexAccounts.accounts)
@@ -144,7 +138,7 @@ export function renderCodexAccountRow(
       current?.provider === 'codex' && current.id === account.id ? null : current
     )
 
-  const subtitle = joinAccountDetails([
+  const subtitle = accountRuntimeCopy.joinAccountDetails([
     account.displayName ? account.email : null,
     accountDetail,
     plan,
@@ -155,8 +149,8 @@ export function renderCodexAccountRow(
         )
       : null
   ])
-  const runtimeLabel = getCodexAccountRuntimeLabel(account, accountRuntime.label)
-  const identity = joinAccountDetails([
+  const runtimeLabel = accountRuntimeCopy.getCodexAccountRuntimeLabel(account, accountRuntime.label)
+  const identity = accountRuntimeCopy.joinAccountDetails([
     'Codex',
     accountLabel,
     account.displayName ? account.email : null,
@@ -168,7 +162,7 @@ export function renderCodexAccountRow(
   ])
   const lastSignedInTitle = account.lastAuthenticatedAt
     ? t('accounts.lastSignedInTooltip', 'Last signed in: {{value0}}', {
-        value0: formatAccountTimestamp(account.lastAuthenticatedAt, intlLocale)
+        value0: accountRuntimeCopy.formatAccountTimestamp(account.lastAuthenticatedAt, intlLocale)
       })
     : undefined
 
@@ -182,7 +176,7 @@ export function renderCodexAccountRow(
           : window.api.codexAccounts.reauthenticate({
               accountId: account.id
             }),
-      getProviderAccountRuntime(account)
+      accountVisibility.getProviderAccountRuntime(account)
     )
 
   const selectAccount =
@@ -322,7 +316,7 @@ export function renderCodexAccountRow(
                               enabled,
                               ...(setting.policy === 'low-quota' ? { policy: setting.policy } : {})
                             }),
-                          getProviderAccountRuntime(account)
+                          accountVisibility.getProviderAccountRuntime(account)
                         )
                       }}
                     />
@@ -396,7 +390,7 @@ export function renderCodexAccountRow(
               onRemove: () =>
                 setRemoveCodexTarget({
                   id: account.id,
-                  runtime: getProviderAccountRuntime(account)
+                  runtime: accountVisibility.getProviderAccountRuntime(account)
                 })
             }}
           />
