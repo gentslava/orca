@@ -1,3 +1,4 @@
+import { MAX_CODEX_ACQUISITION_BUFFER_OPERATIONS } from '../acquisition/codex-structured-acquisition-window'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
 import { ReaderPauseHolds } from '../../../jsonl-rpc/reader-pause-holds'
 import type { CodexJournalTranslationAdmission } from '../journal/codex-structured-journal-contracts'
@@ -155,7 +156,11 @@ export function createCodexStructuredNotificationRetry<Session extends RetrySess
       }
       states.set(sessionId, state)
     }
-    if (state.events.length >= MAX_RETRY_EVENTS) {
+    // A paused reader cannot stop the already bounded acquisition drain.
+    const cap = state.events[0]?.preparing
+      ? MAX_CODEX_ACQUISITION_BUFFER_OPERATIONS
+      : MAX_RETRY_EVENTS
+    if (state.events.length >= cap) {
       fail(sessionId, state, 'notification retry queue overflow')
       return
     }
