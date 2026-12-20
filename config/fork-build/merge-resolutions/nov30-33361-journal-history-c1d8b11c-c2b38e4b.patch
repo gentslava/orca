@@ -1,0 +1,29 @@
+diff --git a/src/main/ai-vault/parse-cache/session-scanner-parse-cache.ts b/src/main/ai-vault/parse-cache/session-scanner-parse-cache.ts
+--- a/src/main/ai-vault/parse-cache/session-scanner-parse-cache.ts
++++ b/src/main/ai-vault/parse-cache/session-scanner-parse-cache.ts
+@@ -272,7 +272,11 @@
+   let session = entry.session
+   const isJournal = isOrcaJournalSessionPath(candidate.file.path)
+   // Zero-turn parents may never change again; recount late subagent transcripts outside the cached file signature.
+-  if (session && session.messageCount === 0 && !isJournal) {
++  if (
++    session &&
++    !isJournal &&
++    (session.messageCount === 0 || session.conversationContent === 'empty')
++  ) {
+     const subagentTranscriptCount =
+       session.agent === 'claude'
+         ? await countSubagentTranscripts(candidate.file.path, signal)
+@@ -283,7 +287,11 @@
+       subagentTranscriptCount !== null &&
+       subagentTranscriptCount !== session.subagentTranscriptCount
+     ) {
+-      session = { ...session, subagentTranscriptCount }
++      session = {
++        ...session,
++        subagentTranscriptCount,
++        ...(subagentTranscriptCount > 0 ? { conversationContent: 'present' as const } : {})
++      }
+     }
+   }
+   // Index titles can change independently of the transcript signature.
