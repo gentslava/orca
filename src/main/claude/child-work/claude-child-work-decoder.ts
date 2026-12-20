@@ -6,12 +6,10 @@ import { classifyClaudeBackgroundTaskKind } from '../../../shared/agent-hook-lis
 import {
   liveClaudeTaskRunState,
   record,
-  taskAliasId,
   taskDescription,
   taskId,
   taskName,
   taskText,
-  taskUsageTotalTokens,
   terminalClaudeTaskRunState
 } from '../background-tasks/claude-background-task-frames'
 import { claudeStartedTaskKind } from '../subagents/claude-subagent-task-frames'
@@ -27,6 +25,9 @@ import {
   type DecodedClaudeTask,
   type EndedClaudeTask,
   claudeTaskProgressFacts,
+  findClaudeTaskByToolUse,
+  endedClaudeTaskRecord,
+  endedClaudeTaskFacts,
   type ClaudeTaskFacts
 } from './claude-child-work-evidence'
 
@@ -105,12 +106,7 @@ export class ClaudeChildWorkDecoder {
         this.end(
           id,
           message.status,
-          {
-            runId: taskAliasId(message.tool_use_id),
-            // A forked command's summary only repeats its name.
-            lastMessage: selected?.invocation.forkedCommand ? undefined : taskText(message.summary),
-            totalTokens: taskUsageTotalTokens(message)
-          },
+          endedClaudeTaskFacts(message, selected?.invocation.forkedCommand),
           ownerOf
         )
     }
@@ -156,6 +152,10 @@ export class ClaudeChildWorkDecoder {
     const pending = this.pending
     this.pending = []
     return pending.map((edge) => edge(observedAt))
+  }
+
+  taskForToolUse(toolUseId: string) {
+    return findClaudeTaskByToolUse(this.live, toolUseId)
   }
 
   private started(id: string, message: Record<string, unknown>, roster = false): void {
@@ -317,21 +317,17 @@ export class ClaudeChildWorkDecoder {
     ownerOf?: ClaudeToolOwner
   ): void {
     const task = this.live.get(id)
-    this.taskInvocations.settle(id, status, reported.runId ?? task?.toolUseId)
+    const run = reported.runId ?? task?.toolUseId
+    this.taskInvocations.settle(id, status, run)
     this.childrenByOwner.forget(id, task)
     this.live.delete(id)
     // A real ending replaces any guess about this task.
     this.wake.drop(id)
     const outcome = claudeChildWorkOutcome(status)
-    this.ended.set(id, {
-      run: reported.runId ?? task?.toolUseId,
-      outcome,
-      // Kept only for an agent a task it launched can wake.
-      ...(task?.kind === 'agent' ? { task, reported } : {})
-    })
+    this.ended.set(id, endedClaudeTaskRecord(run, outcome, task, reported))
     if (outcome !== 'cancelled') {
       // Every ending but a stop notifies, which wakes the subagent that launched the task.
-      this.wake.fromEnding(reported.runId ?? task?.toolUseId, ownerOf, task?.parentTaskId)
+      this.wake.fromEnding(run, ownerOf, task?.parentTaskId)
     }
     this.pending.push((observedAt) =>
       childWorkEndedEvidence(id, reported.runId, outcome, observedAt, reported)
