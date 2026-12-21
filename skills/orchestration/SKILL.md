@@ -1,8 +1,8 @@
 ---
 name: orchestration
 description: >-
-  Use Orca workers when asked to pair with another agent, start a subagent
-  or get another agent’s report while you own the result. Skip for explicit
+  Use Orca workers when delegating to a named agent, starting a subagent
+  or pairing with another agent to get a result back. Skip for explicit
   built-in subagents, independent chats and pairing with the user. Use when
   the user invokes /orchestration, asks for Orca workers or supervision
   (monitor, task DAGs, ask/reply, decision gates), or asks to split,
