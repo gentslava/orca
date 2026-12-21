@@ -80,7 +80,7 @@ function NativeChatSubagentRow({
   const t = useTranslate()
   const navigation = useNativeChatChildNavigation()
   const state = normalizeSubagentState(agent.state)
-  const details = subagentDetails(agent)
+  const details = subagentDetails(agent, t)
   const open = onOpen
     ? () => onOpen(agent.id)
     : navigation
@@ -90,6 +90,7 @@ function NativeChatSubagentRow({
     <NativeChatEventRow
       icon={<Bot aria-hidden className="size-3.5" />}
       badge={state === 'working' ? 'running' : state === 'failed' ? 'failed' : null}
+      staticWorkingBadge
       label={stateLabel ? `${agent.label}, ${stateLabel}` : agent.label}
       action={
         open ? (
