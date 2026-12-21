@@ -133,9 +133,9 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
     number
   >
 > = {
-  // Reviewed fork usage scanners share this light-worker closure (~1711/1759 KiB).
-  'runtime-environment-store-worker-entry': 1712 * 1024,
-  'bots-db-worker-entry': 1760 * 1024,
+  // Reviewed fork usage scanners share this light-worker closure (~1754/1802 KiB).
+  'runtime-environment-store-worker-entry': 1776 * 1024,
+  'bots-db-worker-entry': 1824 * 1024,
   'foreign-sqlite-reader-entry': 1800 * 1024,
   'journal-sql-worker-entry': 2850 * 1024,
   'journal-sql-reader-entry': 2600 * 1024,

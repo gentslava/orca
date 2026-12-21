@@ -66,6 +66,7 @@ function queueController(
     editor: undefined,
     edit: vi.fn(async () => {}),
     steerHead: undefined,
+    steerLast: undefined,
     isWorking: false
   }
 }
