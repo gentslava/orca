@@ -1,3 +1,5 @@
+import type { ChatTemporaryGitExpiry } from '../../../native-chat/conversation-files/native-chat-temporary-expiry'
+import type { AcpExternalPermissionReviewer } from '../../../acp/requests/acp-external-permission-reviewer-protocol'
 import type { TeammateHomeBots } from '../records/agent-session-record-home-names'
 import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import type { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
@@ -57,6 +59,13 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
   nativeChatVisuals?: {
     /** Read this host's preference when a chat starts a provider process. */
     isEnabled: () => boolean
+    temporaryGitExpiry?: () => ChatTemporaryGitExpiry
+    temporaryDependencyRoots?: () => readonly string[]
+    protectedTemporaryPaths?: () => readonly string[]
+    canRemoveTemporarySession?: (
+      sessionKey: string,
+      currentPath?: string
+    ) => boolean | null | Promise<boolean | null>
   }
   /** This host's opt-in to Claude's Artifact tool in Claude chats, read at each Claude process start. */
   nativeChatClaudeArtifactTool?: () => boolean
@@ -131,6 +140,7 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
    *  workspace rename that CLI agents get from their hooks. */
   onSessionStatusChanged?: StructuredAgentSessionHostDeps['onSessionStatusChanged']
   bindWorkerRuntime?: StructuredAgentSessionHostDeps['bindWorkerRuntime']
+  onPromptSuggestionInterest?: StructuredAgentSessionHostDeps['onPromptSuggestionInterest']
   readWorkerDockPresence?: StructuredAgentSessionHostDeps['readWorkerDockPresence']
   sessionMembershipCurrent?: StructuredAgentSessionHostDeps['sessionMembershipCurrent']
   conversationNaming?: StructuredAgentSessionHostDeps['conversationNaming']
@@ -140,6 +150,8 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
   hasOpenDispatch?: StructuredAgentSessionHostDeps['hasOpenDispatch']
   /** Whether a chat currently holds an active orchestration worker dispatch (owned or reused). */
   hasActiveWorkerDispatch?: (sessionId: string) => boolean
+  /** Optional host-configured external tool-free Orca agent reviewer for ACP permission prompts. */
+  externalPermissionReviewer?: AcpExternalPermissionReviewer
   /** See `StructuredAgentSessionHostDeps.autoVersionFallback`. */
   autoVersionFallback?: StructuredAgentSessionHostDeps['autoVersionFallback']
   /** See `StructuredAgentSessionHostDeps.queuedAgentMessageOwed`. */
@@ -163,7 +175,7 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
     onTurnAttention: (
       event: AgentSessionTurnCompletionEvent,
       readStatus: (sessionId: string) => AgentSessionStatusSummary | undefined
-    ) => void
+    ) => void | Promise<boolean>
     start: () => void
     stop: () => void
   }
