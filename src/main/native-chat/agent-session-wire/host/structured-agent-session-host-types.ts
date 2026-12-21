@@ -1,14 +1,13 @@
 import type { ReplayProgress } from '../startup/structured-agent-session-replay-progress'
 import type { ConfiguredPermissionModeReader } from '../operations/structured-agent-session-provider-handoff'
 import type { SupersededRunCheck } from '../recovery/superseded-scheduled-automation-sessions'
-import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+export type { AgentSessionSubscribeInput as SubscribeInput } from '../publication/subscribers/agent-session-subscribe-input'
 import type * as usageLimitAccounts from '../recovery/structured-agent-session-usage-limit-account-types'
+import type { AdmittedMessage } from './structured-agent-session-admitted-message'
+export type { AdmittedMessage } from './structured-agent-session-admitted-message'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { WorkerDockPresence } from '../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
-import type {
-  AgentModelCatalogSource,
-  AgentModelCatalogService
-} from '../../agent-model-catalog/agent-model-catalog-service-contract'
+import type * as modelCatalog from '../../agent-model-catalog/agent-model-catalog-service-contract'
 import type { StructuredAgentSessionDeliveryLoop } from '../delivery/structured-agent-session-delivery-loop'
 import type { StructuredAgentSessionIdleSweepDeps } from '../termination/structured-agent-session-idle-sweep'
 import type {
@@ -131,7 +130,7 @@ export type StructuredAgentSessionProviderChild = StructuredAgentSessionProvider
   /** Selection it was prepared for, when a failed restore leaves `accountKey` elsewhere (memory only). */
   readonly accountTarget?: string
   /** The launch source that may publish observations for this child. */
-  readonly catalogSource?: AgentModelCatalogSource
+  readonly catalogSource?: modelCatalog.AgentModelCatalogSource
   /** Read adapter-held sends at each decision. */
   readonly heldSends?: () => ReadonlySet<string> | undefined
   readonly exitObservation?: DeferredStructuredAgentSessionEventSink['exitObservation']
@@ -311,10 +310,11 @@ export type StructuredAgentSessionHostDeps = {
     summary: AgentSessionStatusSummary,
     options: StructuredAgentSessionStatusObserverOptions
   ) => void
+  onPromptSuggestionInterest?: (sessionId: string, wanted: boolean) => void
   /** Publishes held sessions; absent means no structured sessions in status-store readers. */
   statusSink?: StructuredAgentSessionStatusSink
   /** Absent catalog reads return unknown. */
-  modelCatalog?: AgentModelCatalogService
+  modelCatalog?: modelCatalog.AgentModelCatalogService
   /** A bot's look-around or tidy-up launches and runs its turns asking, whatever its chat chose. */
   isReadOnlySession?: (sessionId: string) => boolean
   /** An ephemeral session saves no provider history on disk, so usage-limit auto-continue skips it. */
@@ -419,17 +419,6 @@ export type StructuredAgentSessionConversationDelivery = {
   afterSettleEdge: (sessionId: string, journal: AgentSessionJournal) => void
   dispose: () => void
   adoptOpened: (id: string, opened: OpenedStructuredAgentSessionConversation) => Promise<void>
-}
-
-/** A message a session took, as its host admitted it. */
-export type AdmittedMessage = {
-  sessionId: string
-  workspaceId: string
-  /** The send's id; its journal item is `agentJournalSubmissionKey(clientMessageId)`. */
-  clientMessageId: string
-  body: AgentJournalMessageItem
-  /** Sent into the running turn rather than opening one. */
-  joinsRunningTurn: boolean
 }
 
 export type { StructuredAgentSessionLifetimeContext } from '../termination/structured-agent-session-host-lifetime'
