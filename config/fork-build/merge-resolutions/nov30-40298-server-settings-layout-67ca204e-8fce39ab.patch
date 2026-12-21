@@ -1,0 +1,56 @@
+diff --git a/src/renderer/src/components/settings/runtime-environments/server-rows/runtime-server-row-menu.tsx b/src/renderer/src/components/settings/runtime-environments/server-rows/runtime-server-row-menu.tsx
+--- a/src/renderer/src/components/settings/runtime-environments/server-rows/runtime-server-row-menu.tsx
++++ b/src/renderer/src/components/settings/runtime-environments/server-rows/runtime-server-row-menu.tsx
+@@ -2,6 +2,7 @@
+   ArrowUpCircle,
+   Info,
+   Monitor,
++  Pencil,
+   RefreshCw,
+   Server,
+   ServerOff,
+@@ -24,6 +25,7 @@
+   showDisconnect: boolean
+   showMakeDefault: boolean
+   showMakeLocalDefault?: boolean
++  showRename: boolean
+   /** null hides the item; otherwise whether the route is already linked. */
+   sshAccessLinked: boolean | null
+   detailsExpanded: boolean
+@@ -40,6 +42,7 @@
+   onCheckForUpdates?: (options: UpdateCheckOptions) => void
+   onSshAccess: () => void
+   onToggleDetails: () => void
++  onRename: () => void
+   onRemove: () => void
+ }
+ 
+@@ -50,6 +53,7 @@
+   showDisconnect,
+   showMakeDefault,
+   showMakeLocalDefault = false,
++  showRename,
+   sshAccessLinked,
+   detailsExpanded,
+   actionBusy,
+@@ -64,6 +68,7 @@
+   onCheckForUpdates,
+   onSshAccess,
+   onToggleDetails,
++  onRename,
+   onRemove
+ }: RuntimeServerRowMenuProps): React.JSX.Element {
+   const t = useTranslate()
+@@ -126,6 +131,12 @@
+           ? t('auto.components.settings.serverList.hideDetails', 'Hide details')
+           : t('auto.components.settings.serverList.details', 'Details')}
+       </DropdownMenuItem>
++      {showRename ? (
++        <DropdownMenuItem disabled={isBusy} onSelect={onRename}>
++          <Pencil />
++          {t('auto.components.settings.serverList.rename', 'Rename…')}
++        </DropdownMenuItem>
++      ) : null}
+       <DropdownMenuSeparator />
+       {managedItems}
+       <DropdownMenuItem variant="destructive" disabled={isBusy} onSelect={onRemove}>
