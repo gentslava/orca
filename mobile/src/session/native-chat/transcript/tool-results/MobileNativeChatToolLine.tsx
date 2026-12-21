@@ -44,6 +44,7 @@ import {
   mobileNativeChatSubagentReport
 } from './mobile-native-chat-step-words'
 import { nativeChatTidyCommand } from '../../../../../../src/shared/native-chat/tools/native-chat-tidy-command'
+import { MobileNativeChatForegroundTaskAction } from '../../input/MobileNativeChatForegroundTaskAction'
 
 function subagentPrompt(input: unknown): string | null {
   if (typeof input !== 'object' || input === null) {
@@ -285,6 +286,9 @@ export const MobileNativeChatToolLine = memo(function MobileNativeChatToolLine({
             </View>
           ) : null}
         </Pressable>
+        {call?.state === 'running' && !body ? (
+          <MobileNativeChatForegroundTaskAction toolUseId={call.callId} />
+        ) : null}
       </View>
       {canOpenDetail && sheet !== 'closed' ? (
         <MobileNativeChatToolLineSheetHost

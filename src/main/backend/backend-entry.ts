@@ -118,11 +118,9 @@ async function acquireServiceLock(userDataPath: string) {
         onExclusivityLost: requestStop
       })
     } catch (error) {
-      if (
-        !(error instanceof OrcadInstanceLockError) ||
-        error.code !== 'orcad_instance_lock_held' ||
-        Date.now() >= deadline
-      ) {
+      const held =
+        error instanceof OrcadInstanceLockError && error.code === 'orcad_instance_lock_held'
+      if (!held || Date.now() >= deadline) {
         throw error
       }
       await new Promise<void>((resolve) => setTimeout(resolve, 250))
@@ -146,6 +144,8 @@ async function bootstrap(raw: unknown, port: BackendNativePort): Promise<void> {
   ) {
     throw new Error('Backend contract is unsupported.')
   }
+  const aotUsageOnly =
+    typeof __ORCA_DESKTOP_AOT_USAGE_ONLY__ === 'boolean' && __ORCA_DESKTOP_AOT_USAGE_ONLY__
   const isRuntime = config.services.includes('runtime')
   if (isRuntime) {
     setDesktopCoreOwnerForProcess('backend')
@@ -216,23 +216,20 @@ async function bootstrap(raw: unknown, port: BackendNativePort): Promise<void> {
         return sources as AntigravityWslSources
       }
       if (isRuntime) {
-        if (
-          typeof __ORCA_DESKTOP_AOT_USAGE_ONLY__ !== 'boolean' ||
-          !__ORCA_DESKTOP_AOT_USAGE_ONLY__
-        ) {
-          const { startDesktopBackendRuntimeHost } = await import('./backend-runtime-host')
-          runtimeHost = await startDesktopBackendRuntimeHost({
-            config,
-            control: control!,
-            antigravityWslSources,
-            abortSignal: abort.signal,
-            progress,
-            registerCleanup,
-            runQuitHandlers: () => host.runQuitHandlers()
-          })
-          return
+        if (aotUsageOnly) {
+          throw new Error('Desktop Bun AOT backend-entry supports only the usage role.')
         }
-        throw new Error('Desktop Bun AOT backend-entry supports only the usage role.')
+        const { startDesktopBackendRuntimeHost } = await import('./backend-runtime-host')
+        runtimeHost = await startDesktopBackendRuntimeHost({
+          config,
+          control: control!,
+          antigravityWslSources,
+          abortSignal: abort.signal,
+          progress,
+          registerCleanup,
+          runQuitHandlers: () => host.runQuitHandlers()
+        })
+        return
       }
       const { createUsageService } = await import('./usage-service')
       abort.signal.throwIfAborted()
@@ -277,12 +274,7 @@ async function bootstrap(raw: unknown, port: BackendNativePort): Promise<void> {
 
 parent.on('message', (event) => {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Only the owning desktop can send parent messages; every consumed field is validated below.
-  const message = event.data as {
-    type?: unknown
-    config?: unknown
-    document?: unknown
-    reason?: unknown
-  }
+  const message = event.data as Record<string, unknown> | undefined
   const [port, ...surplus] = event.ports
   for (const extra of surplus) {
     extra.close()
