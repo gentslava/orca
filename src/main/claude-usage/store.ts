@@ -1,3 +1,6 @@
+import { localUsageDay } from '../../shared/usage-history-range'
+import { dailyRowsFrom, filterUsageDaily } from '../usage/reporting/range-query/usage-scope-filters'
+import { projectClaudeUsageHistory } from '../usage/usage-history-projection'
 import { claudeTokenDays } from '../usage/reporting/token-usage/agent-token-usage'
 import { join } from 'node:path'
 import type {
@@ -16,7 +19,6 @@ import type { UsageStoreHost } from '../usage/usage-store-host'
 import type { ClaudeUsagePersistedState } from './types'
 import type { UsageTodayTotals } from '../usage/provider-lifecycle/usage-provider-store-contract'
 import { formatLocalDay } from '../usage/reporting/range-query/usage-calendar-range'
-import { dailyRowsFrom } from '../usage/reporting/range-query/usage-scope-filters'
 import {
   scanClaudeUsageFilesViaWorker,
   splitUsageCacheFileViaWorker
@@ -94,9 +96,12 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
       sourceKey: 'processedFiles',
       dataPresenceKey: 'hasAnyClaudeData',
       scan: async (worktrees, sourceCache) => {
-        const profileDirs = await host.claudeProfileDirs()
+        const [profileDirs, accountRoots] = await Promise.all([
+          host.claudeProfileDirs(),
+          host.accountRoots?.('claude')
+        ])
         host.signal.throwIfAborted()
-        return scanClaudeUsageFilesViaWorker(worktrees, sourceCache, profileDirs)
+        return scanClaudeUsageFilesViaWorker(worktrees, sourceCache, profileDirs, accountRoots)
       },
       splitCacheFile: splitUsageCacheFileViaWorker
     })
@@ -105,10 +110,20 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
   getSnapshot(
     scope: ClaudeUsageScope,
     range: ClaudeUsageRange,
-    recentSessionLimit = 10
+    recentSessionLimit = 10,
+    includeHistory = false
   ): ClaudeUsageSnapshot {
     return {
       scanState: this.getScanState(),
+      ...(includeHistory
+        ? {
+            historyToday: localUsageDay(new Date()),
+            historyNeedsRescan: this.state.schemaVersion === 6,
+            history: projectClaudeUsageHistory(
+              filterUsageDaily(this.state.dailyAggregates, scope, range)
+            )
+          }
+        : {}),
       summary: buildSummary(this.state, scope, range),
       daily: buildDaily(this.state, scope, range),
       modelBreakdown: buildBreakdown(this.state, scope, range, 'model'),
