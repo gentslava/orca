@@ -1,8 +1,5 @@
 import { asyncQuestionSourceScope } from '../../../../src/shared/native-chat/input/native-chat-ask'
-import { useCallback, useLayoutEffect, useMemo, useRef, type MutableRefObject } from 'react'
-import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import type { ConnectionState } from '../../transport/connection/connection-state'
-import type { StructuredAgentSessionHostSupport } from './agent-session/mobile-structured-agent-session-host-support'
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useMobileNativeChatDrafts } from './composer/drafts/use-mobile-native-chat-drafts'
 import { useMobileNativeChatWorkspaceCatalog } from './composer/attachments/use-mobile-native-chat-workspace-catalog'
 import { useMobileNativeChatMessageSend } from './transcript/sending/use-mobile-native-chat-message-send'
@@ -10,7 +7,10 @@ import { useMobileNativeChatSessionOptionController } from './input/session-opti
 import { useMobileNativeChatSessionLane } from './conversation/use-mobile-native-chat-session-lane'
 import { useMobileStructuredNativeChatSendBridge } from './composer/delivery/use-mobile-structured-native-chat-send-bridge'
 import { useMobileNativeChatTerminalTurn } from './transcript/ingestion/use-mobile-native-chat-terminal-turn'
-import type { MobileNativeChatController } from './mobile-native-chat-controller-contract'
+import type {
+  MobileNativeChatController,
+  MobileNativeChatControllerArgs
+} from './mobile-native-chat-controller-contract'
 import { useMobileBridgeChatPromptWrites } from './input/prompts/use-mobile-bridge-chat-prompt-writes'
 import { useMobileNativeChatActiveResolution } from './conversation/use-mobile-native-chat-active-resolution'
 import { useMobileNativeChatPromptController } from './input/prompts/use-mobile-native-chat-prompt-controller'
@@ -18,30 +18,23 @@ import { nativeChatPendingSendPlacement } from '../../../../src/shared/native-ch
 import { mobileNativeChatScopeKey } from './conversation/mobile-native-chat-scope-key'
 import { useMobileNativeChatCiResultLines } from './preferences/use-mobile-native-chat-ci-result-lines'
 
-type ControllerArgs = Parameters<typeof useMobileNativeChatActiveResolution>[0] & {
-  botChat?: boolean
-  itemLink?: Parameters<typeof useMobileNativeChatSessionLane>[0]['itemLink']
-  client: RpcClient | null
-  /** The route's paired host; differs from `client` only when a server executes the workspace. */
-  pairedHostClient: RpcClient | null
-  deviceTokenRef: MutableRefObject<string | null>
-  nativeChatInputLeaseReady: boolean
-  /** Live socket state; the lease collapses on disconnect but one render later. */
-  connState: ConnectionState
-  agentSessionHostSupport?: StructuredAgentSessionHostSupport | null
-  hostCapabilities?: readonly string[] | null
-  hostAppVersion?: string | null
-  clientAppVersion?: string | null
-  onSendError: Parameters<typeof useMobileNativeChatSessionLane>[0]['onSendError']
-  // Any accepted chat write clears the held failure banner, including answers and permission replies.
-  onQueuedEditNotice?: (message: string) => void
-  onSendResolved: () => void
-}
-
-export function useMobileNativeChatController(args: ControllerArgs): MobileNativeChatController {
-  const { client, hostId, worktreeId, activeSessionTab, activeSessionTabId } = args
-  const { activeHandleRef, deviceTokenRef, nativeChatInputLeaseReady, connState } = args
-  const { agentSessionHostSupport = null, onSendError, onSendResolved } = args
+export function useMobileNativeChatController(
+  args: MobileNativeChatControllerArgs
+): MobileNativeChatController {
+  const {
+    client,
+    hostId,
+    worktreeId,
+    activeSessionTab,
+    activeSessionTabId,
+    activeHandleRef,
+    deviceTokenRef,
+    nativeChatInputLeaseReady,
+    connState,
+    agentSessionHostSupport = null,
+    onSendError,
+    onSendResolved
+  } = args
   const {
     activeChatAgent,
     activeChatAgentConfirmed,
@@ -155,21 +148,20 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     stop: handleNativeChatStop
   })
   const activeTurn = activeChatStructured ? structuredNativeChat : terminalTurn
-  const workingEpoch = terminalTurn.workingEpoch
   const placedChatPending = useMemo(
     () =>
       chatPending.map((entry) => ({
         ...entry,
-        pendingSend: nativeChatPendingSendPlacement(entry, workingEpoch)
+        pendingSend: nativeChatPendingSendPlacement(entry, terminalTurn.workingEpoch)
       })),
-    [chatPending, workingEpoch]
+    [chatPending, terminalTurn.workingEpoch]
   )
   const captureTerminalSendOrigin = useCallback(
     (text: string, sentAt?: number) => {
       const origin = captureSendOrigin(text, sentAt)
-      return origin ? { ...origin, queuedDuringWorkingEpoch: workingEpoch } : null
+      return origin ? { ...origin, queuedDuringWorkingEpoch: terminalTurn.workingEpoch } : null
     },
-    [captureSendOrigin, workingEpoch]
+    [captureSendOrigin, terminalTurn.workingEpoch]
   )
 
   const workspaceCatalog = useMobileNativeChatWorkspaceCatalog(args, activeChatAgent)
@@ -200,6 +192,8 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     agent: activeChatResolution?.agent,
     sessionCommands: nativeChatLane.sessionCommands.commands,
     sendStructured: structuredNativeChat.sendWithOutcome,
+    isModelWritePending: structuredNativeChat.isModelWritePending,
+    optionSnapshot: structuredNativeChat.optionSnapshot,
     captureSendOrigin,
     clearDraftForSend,
     restoreRejectedDraft,
@@ -269,6 +263,7 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
       : chatImagePreviewsByMessageId,
     nativeChatSession,
     nativeChatStructured: activeChatStructured,
+    continuationEpoch: activeChatStructured ? structuredNativeChat.continuationEpoch : undefined,
     nativeChatVisualSource: activeChatStructured ? structuredNativeChat.visualSource : null,
     nativeChatItemSource:
       activeChatStructured && agentSessionHostSupport?.itemDetail === true
@@ -283,6 +278,7 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     nativeChatWorkingStartedAt: activeTurn.workingStartedAt,
     nativeChatSettledTurns: activeTurn.settledTurns,
     nativeChatTurnJournal: activeChatStructured ? structuredNativeChat.turnJournal : null,
+    nativeChatSubagents: activeChatStructured ? structuredNativeChat.subagentSource : undefined,
     nativeChatReceipts: activeChatStructured ? structuredNativeChat.receipts : null,
     nativeChatActionablePromptIds: structuredNativeChat.actionablePromptIds,
     nativeChatCommandRefusalCauses: structuredNativeChat.commandRefusalCauses,
