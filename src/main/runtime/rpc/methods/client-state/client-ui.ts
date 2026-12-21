@@ -1,3 +1,9 @@
+import {
+  isPairedDesktopPerson,
+  projectSettingsForCaller,
+  uiForCaller
+} from './client-ui-projection'
+import { CLIENT_UI_PROJECT_PREFERENCE_METHODS } from './client-ui-project-preferences'
 import { normalizeJiraQuickFilterState } from '../../../../../shared/jira/jira-quick-filters'
 import { JiraQuickFilterStateParam } from '../../../../../shared/rpc-contract/jira/jira-quick-filter-params'
 import {
@@ -5,26 +11,18 @@ import {
   mutateJiraSavedFilterState
 } from '../../../../../shared/jira/jira-saved-filters'
 import { JiraSavedFilterMutationParam } from '../../../../../shared/rpc-contract/jira/jira-saved-filter-params'
-import {
-  omitPairingLocalUiFields,
-  type PairedUiState
-} from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
+import { omitPairingLocalUiFields } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import { isWorkspaceHostScope } from '../../../../../shared/orcad-migration/orcad-migration-client-state-value-validation'
-import { defineMethod, InvalidArgumentError, type RpcContext } from '../../core'
+import { defineMethod, InvalidArgumentError } from '../../core'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
 import { PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS } from '../../../../../shared/settings/host-owned-settings'
 import { keepSessionPicksOnBot } from '../../../../bots/bot-session-option-picks'
 import { assertTeamAllowsBots, botsBlockedByTeam } from '../../../../bots/bot-team-policy'
 import { withoutSendCheckedEffortPicks } from '../../../../native-chat/agent-session-wire/options/send-checked-effort-picks'
 import { isHostOwnPhone } from '../../callers/host-own-phone'
-import { omitChatNamingForNonDesktopCaller } from '../../../client/settings/runtime-client-settings-shape'
 import { isAgentRpcCaller } from '../../callers/rpc-caller-identity'
-import {
-  NativeChatSessionOptionsMutation,
-  PRBotAuthorOverrideUpdate,
-  SettingsUpdate
-} from '../../../../../shared/rpc-contract/client-ui/client-settings-params'
+import * as clientSettings from '../../../../../shared/rpc-contract/client-ui/client-settings-params'
 import {
   FeatureInteractionIdParam,
   UiUpdate
@@ -40,34 +38,8 @@ import {
   projectTerminalQuickCommandsForClient
 } from '../terminal/terminal-quick-command-client-capabilities'
 
-function uiForCaller(
-  state: PersistedUIState,
-  context: Pick<RpcContext, 'clientKind' | 'pairedDeviceParentId' | 'runtime'>
-): PairedUiState & Pick<PersistedUIState, 'hideWorkspacesFromOtherDevices'> {
-  const committedState: PersistedUIState = {
-    ...state,
-    trustedOrcaHooks:
-      context.runtime.getCommittedTrustedOrcaHooks?.() ?? state.trustedOrcaHooks ?? {}
-  }
-  const ui = omitPairingLocalUiFields(committedState)
-  // Presence tells the phone this host shares the filter; older hosts omit it, preserving the phone's local value.
-  return isHostOwnPhone(context)
-    ? { ...ui, hideWorkspacesFromOtherDevices: state.hideWorkspacesFromOtherDevices === true }
-    : ui
-}
-
-const isPairedDesktopPerson = (ctx: RpcContext): boolean =>
-  ctx.callerScope?.kind === 'runtime-paired' &&
-  !ctx.callerScope.browser &&
-  ctx.caller?.kind === 'paired-device' &&
-  isPersonCaller(ctx)
-
-const projectSettingsForCaller = <T extends { chatNaming?: unknown }>(
-  settings: T,
-  ctx: RpcContext
-): T => (isPairedDesktopPerson(ctx) ? settings : omitChatNamingForNonDesktopCaller(settings))
-
 export const CLIENT_UI_METHODS = [
+  ...CLIENT_UI_PROJECT_PREFERENCE_METHODS,
   defineMethod({
     name: 'ui.getJiraQuickFilters',
     permission: 'workspace',
@@ -136,7 +108,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.update',
     permission: 'settings-write',
     share: 'not-shared',
-    params: SettingsUpdate,
+    params: clientSettings.SettingsUpdate,
     handler: async (params, context) => {
       const { runtime, clientKind, caller, plugin } = context
       // A person at a paired desktop app: never the orca CLI (this host's or a pairing's), a phone or a browser.
@@ -208,7 +180,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.updatePRBotAuthorOverride',
     permission: 'settings-write',
     share: 'not-shared',
-    params: PRBotAuthorOverrideUpdate,
+    params: clientSettings.PRBotAuthorOverrideUpdate,
     handler: (params, context) => ({
       settings: projectSettingsForCaller(
         context.runtime.updateClientPRBotAuthorOverride(params),
@@ -220,7 +192,7 @@ export const CLIENT_UI_METHODS = [
     name: 'settings.mutateNativeChatSessionOptions',
     permission: 'settings-write',
     share: 'not-shared',
-    params: NativeChatSessionOptionsMutation,
+    params: clientSettings.NativeChatSessionOptionsMutation,
     handler: async (params, { runtime }) => {
       const mutation = withoutSendCheckedEffortPicks(params)
       if (mutation.type === 'apply-picks' && mutation.sessionId && mutation.picks.length) {
