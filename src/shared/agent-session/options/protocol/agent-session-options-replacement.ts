@@ -12,6 +12,7 @@ export type AgentSessionOptionsReplacement = {
   | {
       options: Readonly<Record<string, string>>
       /** Present only when an update records, merges, or explicitly clears a pending same-agent model change. */
+      defaultModelOptions?: Readonly<Record<string, string>> | null
       pendingModelChange?: AgentSessionPendingModelChange | null
     }
   | { permissionMode: string }

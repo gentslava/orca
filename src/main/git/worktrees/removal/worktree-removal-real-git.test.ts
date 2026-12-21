@@ -1,18 +1,7 @@
 // Real Git verifies deletion/refusal behavior.
 import { execFile, execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import {
-  chmod,
-  mkdir,
-  mkdtemp,
-  readFile,
-  realpath,
-  rename,
-  symlink,
-  unlink,
-  writeFile
-} from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { chmod, mkdir, readFile, rename, symlink, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { promisify } from 'node:util'
@@ -31,6 +20,7 @@ import { translateWslOutputPath } from '../../command-runner/host-routing/wsl-pa
 import { settleWslAutomountRoot } from '../../../wsl/filesystem/wsl-automount-root'
 import { assertLocalBranchSafeToArchive } from '../../../runtime/workspaces/archive/workspace-archive-checkout'
 import { listWorktreesStrict } from '../catalog/worktree-listing'
+import { createWorktreeRemovalFixture, git } from './worktree-removal-real-git-fixture'
 import { forceDeleteLocalBranch } from './worktree-branch-removal'
 import {
   deleteBranchOfUnregisteredWorktree,
@@ -66,11 +56,6 @@ let repoPath = ''
 let workspaceRoot = ''
 let worktreePath = ''
 
-async function git(args: string[], cwd: string): Promise<string> {
-  const { stdout } = await execFileAsync('git', args, { cwd })
-  return stdout
-}
-
 // Git prints forward slashes on Windows, so compare parsed paths.
 async function isRegistered(path: string): Promise<boolean> {
   return (await listWorktreesStrict(repoPath)).some((worktree) =>
@@ -79,27 +64,7 @@ async function isRegistered(path: string): Promise<boolean> {
 }
 
 beforeEach(async () => {
-  // Canonicalize macOS /var temp paths to match Git's /private/var output.
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-worktree-removal-')))
-  repoPath = join(scratchDir, 'repo')
-  workspaceRoot = join(scratchDir, 'workspaces')
-  worktreePath = join(workspaceRoot, 'repo', 'feature')
-  await mkdir(repoPath, { recursive: true })
-  await mkdir(join(workspaceRoot, 'repo'), { recursive: true })
-  await git(['init', '-q'], repoPath)
-  await git(['config', 'user.email', 'removal@example.invalid'], repoPath)
-  await git(['config', 'user.name', 'Worktree Removal'], repoPath)
-  await git(['config', 'core.autocrlf', 'false'], repoPath)
-  // Disable detached maintenance that could race fixture teardown.
-  await git(['config', 'maintenance.auto', 'false'], repoPath)
-  await git(['config', 'gc.auto', '0'], repoPath)
-  await writeFile(join(repoPath, 'seed.txt'), 'seed\n')
-  // Committed before the worktree exists so its branch stays merged and branch cleanup can run.
-  await mkdir(join(repoPath, 'node_modules', 'pkg'), { recursive: true })
-  await writeFile(join(repoPath, 'node_modules', 'pkg', 'index.js'), 'module.exports = 1\n')
-  await git(['add', '-A'], repoPath)
-  await git(['commit', '-qm', 'seed'], repoPath)
-  await git(['worktree', 'add', '-q', worktreePath, '-b', 'feature'], repoPath)
+  ;({ scratchDir, repoPath, workspaceRoot, worktreePath } = await createWorktreeRemovalFixture())
 })
 
 afterEach(async () => {
