@@ -1,5 +1,13 @@
 export const WORKSPACE_CLEANUP_POLICY_MIN_DAYS = 1
 export const WORKSPACE_CLEANUP_POLICY_MAX_DAYS = 3650
+export const WORKSPACE_CLEANUP_RULES_CHANGED = 'workspace_cleanup_rules_changed'
+
+export function workspaceCleanupRulesEqual(left: unknown, right: unknown): boolean {
+  return (
+    JSON.stringify(normalizeWorkspaceCleanupRules(left)) ===
+    JSON.stringify(normalizeWorkspaceCleanupRules(right))
+  )
+}
 
 /** 'uncommitted' keeps uncommitted and unpushed work; 'any-local-files' also keeps ignored files such as .env. */
 export const WORKSPACE_CLEANUP_KEEP_WHEN_VALUES = ['uncommitted', 'any-local-files'] as const
@@ -18,10 +26,16 @@ export type WorkspaceCleanupRules = {
   merged: { enabled: boolean }
   /** Days counted from the workspace's last activity. */
   unchanged: { enabled: boolean; afterDays: number }
-  inactive: { enabled: boolean; afterDays: number; action: WorkspaceCleanupInactiveAction }
+  inactive: {
+    enabled: boolean
+    afterDays: number
+    action: WorkspaceCleanupInactiveAction
+    discardLocalChanges?: boolean
+  }
   automationRuns: { enabled: boolean }
   orchestrationWorkers: { enabled: boolean }
   keepWhen: WorkspaceCleanupKeepWhen
+  includeHiddenExternalWorktrees?: boolean
 }
 
 /** Wire input shape accepted from both current and older 5-rule paired clients. */
@@ -89,10 +103,11 @@ export function getDefaultWorkspaceCleanupRules(): WorkspaceCleanupRules {
     botWorkspaces: { enabled: true },
     merged: { enabled: false },
     unchanged: { enabled: false, afterDays: 1 },
-    inactive: { enabled: false, afterDays: 30, action: 'delete' },
+    inactive: { enabled: false, afterDays: 30, action: 'archive', discardLocalChanges: false },
     automationRuns: { enabled: false },
     orchestrationWorkers: { enabled: false },
-    keepWhen: 'uncommitted'
+    keepWhen: 'any-local-files',
+    includeHiddenExternalWorktrees: false
   }
 }
 
@@ -231,11 +246,10 @@ export function normalizeWorkspaceCleanupRules(value: unknown): WorkspaceCleanup
     inactive: {
       enabled: normalizeEnabled(inactive.enabled, defaults.inactive.enabled),
       afterDays: normalizeDays(inactive.afterDays, defaults.inactive.afterDays),
-      action:
-        includesValue(WORKSPACE_CLEANUP_INACTIVE_ACTIONS, inactive.action) &&
-        (inactive.action !== 'archive' || WORKSPACE_ARCHIVE_SUPPORTED)
-          ? inactive.action
-          : defaults.inactive.action
+      action: includesValue(WORKSPACE_CLEANUP_INACTIVE_ACTIONS, inactive.action)
+        ? inactive.action
+        : defaults.inactive.action,
+      discardLocalChanges: inactive.discardLocalChanges === true
     },
     automationRuns: {
       enabled: normalizeEnabled(automationRuns.enabled, defaults.automationRuns.enabled)
@@ -245,7 +259,8 @@ export function normalizeWorkspaceCleanupRules(value: unknown): WorkspaceCleanup
     },
     keepWhen: includesValue(WORKSPACE_CLEANUP_KEEP_WHEN_VALUES, keepWhen)
       ? keepWhen
-      : defaults.keepWhen
+      : defaults.keepWhen,
+    includeHiddenExternalWorktrees: isRecord(value) && value.includeHiddenExternalWorktrees === true
   }
 }
 
@@ -255,14 +270,25 @@ export function mergeWorkspaceCleanupRulesInput(
   incoming: unknown
 ): WorkspaceCleanupRules {
   const normalized = normalizeWorkspaceCleanupRules(incoming)
-  if (
-    existing !== undefined &&
-    isRecord(incoming) &&
-    (!Object.hasOwn(incoming, 'botWorkspaces') || incoming.botWorkspaces === undefined)
-  ) {
-    return { ...normalized, botWorkspaces: { enabled: existing.botWorkspaces.enabled } }
+  if (existing === undefined || !isRecord(incoming)) {
+    return normalized
   }
-  return normalized
+  return {
+    ...normalized,
+    botWorkspaces:
+      incoming.botWorkspaces === undefined ? existing.botWorkspaces : normalized.botWorkspaces,
+    includeHiddenExternalWorktrees:
+      incoming.includeHiddenExternalWorktrees === undefined
+        ? existing.includeHiddenExternalWorktrees === true
+        : normalized.includeHiddenExternalWorktrees,
+    inactive: {
+      ...normalized.inactive,
+      discardLocalChanges:
+        readRule(incoming, 'inactive').discardLocalChanges === undefined
+          ? existing.inactive.discardLocalChanges === true
+          : normalized.inactive.discardLocalChanges
+    }
+  }
 }
 
 export function normalizeRepoWorkspaceCleanupPolicy(
