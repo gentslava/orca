@@ -86,6 +86,7 @@ export function Prose({
             renderLoaded={() =>
               block ? (
                 <ImageAttachment
+                  compact={userMessage}
                   block={block}
                   fontScale={fontScale}
                   onLongPress={onLongPress}
@@ -98,10 +99,15 @@ export function Prose({
       }
       const image = mobileNativeChatMarkdownImageBlock(href, alt)
       return image ? (
-        <ImageAttachment block={image} fontScale={fontScale} onLongPress={onLongPress} />
+        <ImageAttachment
+          compact={userMessage}
+          block={image}
+          fontScale={fontScale}
+          onLongPress={onLongPress}
+        />
       ) : null
     },
-    [fontScale, onLongPress]
+    [fontScale, onLongPress, userMessage]
   )
   if (isTextBlock(block)) {
     if (isAgentSessionHostStatusPresentation(block.presentation)) {
@@ -154,7 +160,14 @@ export function Prose({
     )
   }
   if (isImageRefBlock(block)) {
-    return <ImageAttachment block={block} fontScale={fontScale} onLongPress={onLongPress} />
+    return (
+      <ImageAttachment
+        compact={userMessage}
+        block={block}
+        fontScale={fontScale}
+        onLongPress={onLongPress}
+      />
+    )
   }
   return null
 }
