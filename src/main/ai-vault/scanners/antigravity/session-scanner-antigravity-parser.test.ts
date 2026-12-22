@@ -160,4 +160,36 @@ describe('Antigravity session scanner parser', () => {
       await rm(root, { recursive: true, force: true })
     }
   })
+
+  it('skips subagent transcripts starting with a system dispatch and no user turns', async () => {
+    const lines = [
+      step({
+        source: 'SYSTEM',
+        type: 'SYSTEM_MESSAGE',
+        content:
+          'The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system.',
+        created_at: '2026-12-22T09:28:47.000Z'
+      }),
+      step({
+        source: 'MODEL',
+        type: 'PLANNER_RESPONSE',
+        content: 'Investigating repository layout.',
+        created_at: '2026-12-22T09:28:49.000Z'
+      })
+    ]
+
+    expect(await parseAntigravitySessionContent(FILE, lines.join('\n'), 'linux')).toBeNull()
+
+    const withUserTurn = [
+      ...lines,
+      step({
+        source: 'USER_EXPLICIT',
+        type: 'USER_INPUT',
+        content: '<USER_REQUEST>Follow up directly</USER_REQUEST>',
+        created_at: '2026-12-22T09:29:00.000Z'
+      })
+    ]
+    const promoted = await parseAntigravitySessionContent(FILE, withUserTurn.join('\n'), 'linux')
+    expect(promoted?.title).toBe('Follow up directly')
+  })
 })
