@@ -25,7 +25,12 @@ import { dropE2eSpawnLogOutsideE2e } from '../startup/testing/e2e-spawn-log-env'
 import { ignoreInheritedWslHostsGateState } from '../../shared/remote-runtime/wsl-hosts/wsl-host-internal-gate'
 import type { createUsageService } from './usage-service'
 import type { DesktopBackendRuntimeHost } from './backend-runtime-host'
-import type { UsageWorktreeCatalog } from '../usage/usage-store-host'
+import type {
+  AntigravityWslRequest,
+  AntigravityWslSources,
+  UsageWorktreeCatalog
+} from '../usage/usage-store-host'
+import { parseUsageAccountRoots } from '../usage/usage-account-attribution'
 import { installFatalSignalListenerGuard } from '../crash-reporting/fatal-signal-listener-guard'
 import { stripElectronJsFlagsFromExecArgv } from '../worker-threads/strip-electron-js-flags'
 import { stripInternalCompileCacheEnv } from '../worker-threads/worker-compile-cache-env'
@@ -114,11 +119,9 @@ async function acquireServiceLock(userDataPath: string) {
         onExclusivityLost: requestStop
       })
     } catch (error) {
-      if (
-        !(error instanceof OrcadInstanceLockError) ||
-        error.code !== 'orcad_instance_lock_held' ||
-        Date.now() >= deadline
-      ) {
+      const held =
+        error instanceof OrcadInstanceLockError && error.code === 'orcad_instance_lock_held'
+      if (!held || Date.now() >= deadline) {
         throw error
       }
       await new Promise<void>((resolve) => setTimeout(resolve, 250))
@@ -142,6 +145,8 @@ async function bootstrap(raw: unknown, port: BackendNativePort): Promise<void> {
   ) {
     throw new Error('Backend contract is unsupported.')
   }
+  const aotUsageOnly =
+    typeof __ORCA_DESKTOP_AOT_USAGE_ONLY__ === 'boolean' && __ORCA_DESKTOP_AOT_USAGE_ONLY__
   const isRuntime = config.services.includes('runtime')
   if (isRuntime) {
     setDesktopCoreOwnerForProcess('backend')
@@ -206,23 +211,26 @@ async function bootstrap(raw: unknown, port: BackendNativePort): Promise<void> {
     watchdog: !isRuntime,
     registerCleanup: (cleanup) => lifetime.add(cleanup),
     activate: async (registerCleanup) => {
+      const antigravityWslSources = async (request: AntigravityWslRequest, signal: AbortSignal) => {
+        const sources = await control!.call('usage.antigravityWslSources', request, signal)
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Private desktop control returns the typed WSL reader configuration.
+        return sources as AntigravityWslSources
+      }
       if (isRuntime) {
-        if (
-          typeof __ORCA_DESKTOP_AOT_USAGE_ONLY__ !== 'boolean' ||
-          !__ORCA_DESKTOP_AOT_USAGE_ONLY__
-        ) {
-          const { startDesktopBackendRuntimeHost } = await import('./backend-runtime-host')
-          runtimeHost = await startDesktopBackendRuntimeHost({
-            config,
-            control: control!,
-            abortSignal: abort.signal,
-            progress,
-            registerCleanup,
-            runQuitHandlers: () => host.runQuitHandlers()
-          })
-          return
+        if (aotUsageOnly) {
+          throw new Error('Desktop Bun AOT backend-entry supports only the usage role.')
         }
-        throw new Error('Desktop Bun AOT backend-entry supports only the usage role.')
+        const { startDesktopBackendRuntimeHost } = await import('./backend-runtime-host')
+        runtimeHost = await startDesktopBackendRuntimeHost({
+          config,
+          control: control!,
+          antigravityWslSources,
+          abortSignal: abort.signal,
+          progress,
+          registerCleanup,
+          runQuitHandlers: () => host.runQuitHandlers()
+        })
+        return
       }
       const { createUsageService } = await import('./usage-service')
       abort.signal.throwIfAborted()
@@ -239,6 +247,9 @@ async function bootstrap(raw: unknown, port: BackendNativePort): Promise<void> {
           const dirs = await call('usage.openCodeAccountDataDirs')
           return Array.isArray(dirs) ? dirs.filter((dir) => typeof dir === 'string') : []
         },
+        accountRoots: async (provider) =>
+          parseUsageAccountRoots(await call('usage.accountRoots', provider)),
+        antigravityWslSources,
         telemetry: {
           isEnabled: async () => (await call('usage.telemetry.enabled')) === true,
           capture: async (totals) =>
@@ -264,12 +275,7 @@ async function bootstrap(raw: unknown, port: BackendNativePort): Promise<void> {
 
 parent.on('message', (event) => {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Only the owning desktop can send parent messages; every consumed field is validated below.
-  const message = event.data as {
-    type?: unknown
-    config?: unknown
-    document?: unknown
-    reason?: unknown
-  }
+  const message = event.data as Record<string, unknown> | undefined
   const [port, ...surplus] = event.ports
   for (const extra of surplus) {
     extra.close()
