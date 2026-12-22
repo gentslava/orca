@@ -14,11 +14,15 @@ import { throwIfAiVaultScanCancelled } from '../../scan-lifecycle/ai-vault-scan-
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
-  accumulatorFoldResumeState,
   createAccumulator,
   timestampIso,
   updateTimeline
 } from '../../parsing/session-scanner-accumulator'
+import {
+  createAntigravityFoldResumeState,
+  observeAntigravityRecordOrigin,
+  type AntigravityTranscriptOriginState
+} from './antigravity-subagent-transcript'
 import { addSessionText } from '../../parsing/session-scanner-messages'
 import { isRegularAntigravityChunkFile, listAntigravityChunkPaths } from './antigravity-chunk-fs'
 import {
@@ -105,10 +109,9 @@ export function createAntigravitySessionResumeState(
   const sessionId = antigravityConversationIdFromTranscriptPath(file.path) ?? ''
   // Transcripts lack cwd/model; enrich cwd conservatively from history rather than unstable binary stores.
   // Transcript-derived titles come from the opening prompt; named titles come from conversation_metadata.json.
-  return accumulatorFoldResumeState(
+  return createAntigravityFoldResumeState(
     createAccumulator({ agent: 'antigravity', file, sessionId, messages }),
-    consumeAntigravityRecordLine,
-    'fallback'
+    consumeAntigravityRecordLine
   )
 }
 
@@ -126,7 +129,11 @@ async function parseAntigravitySessionLines(args: {
   return state.finalize(args.platform, args.options)
 }
 
-function consumeAntigravityRecordLine(accumulator: SessionAccumulator, line: string): void {
+function consumeAntigravityRecordLine(
+  accumulator: SessionAccumulator,
+  origin: AntigravityTranscriptOriginState,
+  line: string
+): void {
   if (Buffer.byteLength(line) > MAX_SESSION_TRANSCRIPT_RECORD_BYTES) {
     return
   }
@@ -135,6 +142,7 @@ function consumeAntigravityRecordLine(accumulator: SessionAccumulator, line: str
     return
   }
 
+  observeAntigravityRecordOrigin(origin, record)
   updateTimeline(accumulator, record.created_at)
   const source = extractString(record.source)
   const type = extractString(record.type)
