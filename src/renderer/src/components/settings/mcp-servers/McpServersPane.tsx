@@ -1,3 +1,4 @@
+import { withoutSecrets } from './mcp-server-copy-input'
 // Settings › MCP servers: the picked host's servers by where they come from. Yours (added in Orca),
 // From plugins, and In your agents (set up inside an agent, with Move to Orca).
 import React, { useRef, useState } from 'react'
@@ -8,7 +9,6 @@ import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirm
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { botToolErrorMessage } from '@/components/bots/bot-tools-client'
-import type { BotToolInput } from '../../../../../shared/bot-tools'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   mcpMoveRemovesFrom,
@@ -19,7 +19,6 @@ import {
   addMcpServer,
   importMcpServer,
   readMcpServerDetails,
-  type McpServerDetails,
   type McpServerView
 } from '@/runtime/mcp-servers/mcp-servers-client'
 import { SettingsGroup, SettingsGroupScrollRows } from '../section-layout/SettingsGroup'
@@ -45,13 +44,6 @@ import { showMcpServerChangeToast } from './mcp-server-change-toast'
 import { useMountedRef } from '@/hooks/useMountedRef'
 
 const LOCAL: RuntimeClientTarget = { kind: 'local' }
-
-/** The server as another host adds it: the same address or command, without its saved values. */
-function withoutSecrets({ server }: McpServerDetails): BotToolInput {
-  return 'url' in server
-    ? { name: server.name, url: server.url, transport: 'http', headers: [] }
-    : { name: server.name, command: server.command, args: server.args, env: [] }
-}
 
 type CopyProgress = { done: number; total: number; fromHost: string }
 
