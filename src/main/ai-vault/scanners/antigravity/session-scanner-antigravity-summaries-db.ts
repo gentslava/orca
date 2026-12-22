@@ -30,11 +30,9 @@ const SUMMARY_IPC_CHUNK = 2_000
 const MAX_TRACKED_SUMMARY_DBS = 16
 
 function evictOverflow<K>(c: { size: number; keys(): IterableIterator<K>; delete(k: K): unknown }) {
-  if (c.size > MAX_TRACKED_SUMMARY_DBS) {
-    const oldest = c.keys().next().value
-    if (oldest !== undefined) {
-      c.delete(oldest)
-    }
+  const oldest = c.size > MAX_TRACKED_SUMMARY_DBS ? c.keys().next().value : undefined
+  if (oldest !== undefined) {
+    c.delete(oldest)
   }
 }
 
@@ -48,12 +46,10 @@ function rethrowIfAborted(error: unknown, signal?: AbortSignal): void {
 const PERMANENT_CORRUPT_SQLITE_RE =
   /file is not a database|database disk image is malformed|SQLITE_NOTADB|SQLITE_CORRUPT/i
 
-function isPermanentCorruptSqliteError(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : String(error)
-  return PERMANENT_CORRUPT_SQLITE_RE.test(message)
-}
+const isPermanentCorruptSqliteError = (error: unknown): boolean =>
+  PERMANENT_CORRUPT_SQLITE_RE.test(error instanceof Error ? error.message : String(error))
 
-export type AntigravitySummaryColumn = 'workspaces' | 'titles'
+export type AntigravitySummaryColumn = 'workspaces' | 'titles' | 'subagents'
 
 /**
  * Scan-scoped reader that routes both local and WSL conversation_summaries.db queries off the
@@ -65,6 +61,7 @@ export function createAntigravitySummaryWorkspaceSession(options?: {
 }): {
   readWorkspaces: AntigravitySummaryBatchReader
   readTitles: AntigravitySummaryBatchReader
+  readSubagents: AntigravitySummaryBatchReader
   sawPreparingReader: () => boolean
   sawTransientFailure: (dbPath: string) => boolean
   sawTitleTransientFailure: (dbPath: string) => boolean
@@ -81,12 +78,14 @@ export function createAntigravitySummaryWorkspaceSession(options?: {
   const touchedNativeDbs = new Set<string>()
   const touchedWslDbs = new Map<string, { distro: string; linuxPath: string }>()
 
-  function recordTransientFailure(which: AntigravitySummaryColumn, dbPath: string): void {
-    if (which === 'titles') {
-      transientTitleFailureDbs.add(dbPath)
-      return
-    }
-    transientFailureDbs.add(dbPath)
+  const recordTransientFailure = (which: AntigravitySummaryColumn, dbPath: string): void => {
+    const target =
+      which === 'titles'
+        ? transientTitleFailureDbs
+        : which === 'workspaces'
+          ? transientFailureDbs
+          : null
+    target?.add(dbPath)
   }
 
   function probeDb(dbPath: string, isWsl: boolean): Promise<SummaryDbProbe | null> {
@@ -189,6 +188,7 @@ export function createAntigravitySummaryWorkspaceSession(options?: {
   return {
     readWorkspaces: (dbPath, conversationIds) => readRows('workspaces', dbPath, conversationIds),
     readTitles: (dbPath, conversationIds) => readRows('titles', dbPath, conversationIds),
+    readSubagents: (dbPath, conversationIds) => readRows('subagents', dbPath, conversationIds),
     sawPreparingReader: () => preparingReader,
     sawTransientFailure: (dbPath: string) => transientFailureDbs.has(dbPath),
     sawTitleTransientFailure: (dbPath: string) => transientTitleFailureDbs.has(dbPath),
@@ -318,7 +318,10 @@ function readAntigravitySummaryColumn(
   conversationIds: readonly string[],
   signal?: AbortSignal
 ): Promise<[string, string][] | null> {
+  const args = { dbPath, conversationIds }
   return which === 'titles'
-    ? client.readAntigravitySummaryTitles({ dbPath, conversationIds }, signal)
-    : client.readAntigravitySummaryWorkspaces({ dbPath, conversationIds }, signal)
+    ? client.readAntigravitySummaryTitles(args, signal)
+    : which === 'subagents'
+      ? client.readAntigravitySummarySubagents(args, signal)
+      : client.readAntigravitySummaryWorkspaces(args, signal)
 }
