@@ -1,3 +1,4 @@
+import { queryAntigravitySummarySubagents } from './session-scanner-antigravity-summaries-db-subagent-query'
 import { queryAntigravitySummaryTitles } from './session-scanner-antigravity-summaries-db-title-query'
 import {
   openAntigravitySummaryDb,
@@ -62,6 +63,19 @@ export function queryCachedAntigravitySummaryTitles(
   }
   return withCachedSummaryDb(dbPath, (opened) =>
     queryAntigravitySummaryTitles(opened, conversationIds)
+  )
+}
+
+/** Subagent lineage lives in the same table, reusing the cached handle. */
+export function queryCachedAntigravitySummarySubagents(
+  dbPath: string,
+  conversationIds: readonly string[]
+): [string, string][] | null {
+  if (conversationIds.length === 0) {
+    return []
+  }
+  return withCachedSummaryDb(dbPath, (opened) =>
+    queryAntigravitySummarySubagents(opened, conversationIds)
   )
 }
 
