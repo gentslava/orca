@@ -1,11 +1,12 @@
 ---
 name: orca-cli
 description: >-
+  For pairing with another agent or delegating for a result, use orchestration.
   Operate Orca-managed worktrees, folder contexts, terminals, repos, automations, worktree
   comments, and Orca's embedded browser through the `orca` CLI. Use when the user says
-  "$orca-cli", "Orca worktree", "child worktree", "spawn codex/claude in a worktree",
+  "$orca-cli", "Orca worktree", "child worktree", "start a standalone chat",
   "read/wait/send Orca terminal", "handoff" / "handover" / "give this to another agent",
-  "ask/tell/message another agent" (including an agent on a paired Orca server), or
+  "ask/tell/message an existing agent" (including an agent on a paired Orca server), or
   "Orca browser". Also use for opening, testing, screenshotting, or checking how a local or
   external web page renders while working in Orca, unless the user or project names another
   browser tool; plain HTTP or API calls (curl, fetch) do not need it. Prefer it over raw git
@@ -27,7 +28,7 @@ Prefer `--json` for agent-driven calls, but run `skills get` without it so the g
 
 ## Full Handoffs
 
-A full handoff transfers ownership to another agent or worktree, then the original agent stops. Treat requests phrased as "hand off", "handoff", "handover", "give this to another agent", "give this to another worktree", "another agent", or "another worktree" as full handoffs unless the user expects the result back ("have another agent review this and report") or explicitly asks to supervise, monitor, wait for results, track completion, coordinate a DAG, use decision gates, or manage ask/reply.
+A full handoff transfers ownership and the sender stops. Use it for “hand this off and move on”. If you own the result (“pair with Gemini”, “start a subagent and report back”), load the `orchestration` skill and use `worker-start`. “Another agent” or “another worktree” alone does not imply a transfer. Clarify unclear ownership before launching.
 
 A handoff is done when the new worktree id and agent handle have been reported and the prompt was delivered: the launch's `prompt.outcome` is `journaled` or `handed-to-terminal`, or, for an agent that was already running, `orchestration send` returned a message ID. Do not wait for the receiving agent to finish.
 
