@@ -131,20 +131,6 @@ export type MobileNativeChatTurnBars = {
 
 const UNFINISHED_VERDICTS: ReadonlySet<string> = new Set(['failure', 'cancellation', 'superseded'])
 
-/** A turn's line draws while the turn runs; once settled, only when it hides steps to open or the turn
- *  failed or was stopped. A plain answer keeps no "Worked for" line. */
-function mobileNativeChatTurnLineDraws(
-  status: NativeChatTurnStatus | null | undefined,
-  foldable: boolean
-): status is NativeChatTurnStatus {
-  return (
-    status != null &&
-    (status.workedSeconds == null ||
-      foldable ||
-      (status.verdict !== undefined && UNFINISHED_VERDICTS.has(status.verdict)))
-  )
-}
-
 /** The rows that draw their turn's bar, and on which side: a turn whose line draws and isn't quiet. */
 function mobileNativeChatBarSides(
   turnBars: MobileNativeChatTurnBars,
@@ -154,10 +140,12 @@ function mobileNativeChatBarSides(
   const sides = new Map<number, 'above' | 'below'>()
   for (const [turnKey, bar] of turnBars.bars) {
     const status = turnKey === turnBars.activeTurnKey ? turnBars.active : completedByTurn[turnKey]
-    if (
-      mobileNativeChatTurnLineDraws(status, foldable.has(turnKey)) &&
-      !turnBars.quiet?.turns.has(turnKey)
-    ) {
+    const drawsLine =
+      status != null &&
+      (status.workedSeconds == null ||
+        foldable.has(turnKey) ||
+        (status.verdict !== undefined && UNFINISHED_VERDICTS.has(status.verdict)))
+    if (drawsLine && !turnBars.quiet?.turns.has(turnKey)) {
       sides.set(bar.index, bar.above ? 'above' : 'below')
     }
   }
