@@ -1,3 +1,4 @@
+import { minifyLargeMobileWebScripts } from './minify-large-mobile-web-scripts.mjs'
 import { readFile } from 'node:fs/promises'
 import { readRouteSnapshot } from '../../mobile-web-app/mobile-web-app-route-snapshot.mjs'
 import { MOBILE_WEB_APP_DEPENDENCY_PATH } from '../../mobile-web-app/mobile-web-app-bundle-dependencies.mjs'
@@ -51,11 +52,15 @@ import {
 } from './mobile-web-source-maps.mjs'
 import {
   ROUTE_ENTRY_NAMESPACE,
+  assertNoZodLocaleTables,
   entryStaticClosure,
   isScriptOutput,
   lazyModulesToAnchor,
+  localeCatalogOutputs,
+  pageScriptCount,
   sharedModulesToMerge
 } from './mobile-web-app-chunk-grouping.mjs'
+export { pageScriptCount }
 
 const projectDir = fileURLToPath(new URL('../../../..', import.meta.url))
 const mobileDir = join(projectDir, 'mobile')
@@ -482,47 +487,7 @@ export async function mobileWebAppModuleClosure(entryModules, { absWorkingDir } 
   }
 }
 
-// One lazily imported chunk per UI language; the page fetches only the active one after init.
-const LOCALE_CATALOG_INPUT = /(^|\/)src\/i18n\/locales\/[^/]+\.json$/
 const localeCatalogDir = join(mobileDir, 'src', 'i18n', 'locales')
-
-function localeCatalogOutputs(metafile) {
-  return new Set(
-    Object.entries(metafile.outputs)
-      .filter(([, output]) => {
-        const inputs = Object.keys(output.inputs ?? {})
-        return inputs.length > 0 && inputs.every((input) => LOCALE_CATALOG_INPUT.test(input))
-      })
-      .map(([output]) => basename(output))
-  )
-}
-
-// The entry and its chunks, without locale catalogs: what the chunk fence and its sweep table count.
-export function pageScriptCount(metafile) {
-  const catalogs = localeCatalogOutputs(metafile)
-  return Object.keys(metafile.outputs).filter(
-    (output) => isScriptOutput(output) && !catalogs.has(basename(output))
-  ).length
-}
-
-// esbuild keeps a whole namespace used as a value: `import { z }` or `z.core` ships ~200 KB of zod locale tables.
-const ZOD_LOCALE_TABLE_INPUT = /\/zod\/v4\/locales\/(?!en\.js$)[^/]+$/
-
-function assertNoZodLocaleTables(metafile) {
-  const leaked = Object.values(metafile.outputs).flatMap(({ inputs }) =>
-    Object.entries(inputs)
-      .filter(
-        ([input, { bytesInOutput }]) => bytesInOutput > 0 && ZOD_LOCALE_TABLE_INPUT.test(input)
-      )
-      .map(([input]) => input)
-  )
-  if (leaked.length > 0) {
-    throw new Error(
-      `[build-mobile-web-app-bundle] ${String(leaked.length)} zod locale tables reached the page (${leaked[0]}, …); ` +
-        "use `import * as z from 'zod'`, and import nested namespaces like `z.core` directly"
-    )
-  }
-}
 
 function entryOutput(metafile) {
   const path = Object.keys(metafile.outputs).find(
@@ -555,7 +520,9 @@ export async function bundleMobileWebApp({ appDir = defaultAppDir } = {}) {
   const result = await buildMobileWebAppScripts(routes)
   assertNoZodLocaleTables(result.metafile)
   const entryOutputPath = entryOutput(result.metafile)
-  const outputFiles = bannerOnlyWhereScriptsRunFirst(result.metafile, result.outputFiles)
+  const catalogOutputs = localeCatalogOutputs(result.metafile)
+  const minified = await minifyLargeMobileWebScripts(result.outputFiles, catalogOutputs)
+  const outputFiles = bannerOnlyWhereScriptsRunFirst(result.metafile, minified)
   const renamed = renameOutputsByContent(result.metafile, outputFiles)
   const sourceMaps = shippedSourceMapsOrNone(result, outputFiles, renamed, projectDir)
   const entry = renamed.get(basename(entryOutputPath))
@@ -568,7 +535,6 @@ export async function bundleMobileWebApp({ appDir = defaultAppDir } = {}) {
   const chunks = others.filter(({ emittedName }) => isScriptOutput(emittedName)).sort(byName)
   const images = others.filter(({ emittedName }) => !isScriptOutput(emittedName)).sort(byName)
   const closure = entryStaticClosure(result.metafile, entryOutputPath)
-  const catalogOutputs = localeCatalogOutputs(result.metafile)
   return {
     script: entry.bytes,
     sourceMaps,
