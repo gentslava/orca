@@ -75,10 +75,15 @@ function clientMetadata(redirectUri: string, metadata: AuthorizationServerMetada
     : methods?.includes('client_secret_post') && !methods.includes('client_secret_basic')
       ? 'client_secret_post'
       : undefined
+  const grantTypes =
+    metadata.grant_types_supported === undefined ||
+    metadata.grant_types_supported.includes('refresh_token')
+      ? ['authorization_code', 'refresh_token']
+      : ['authorization_code']
   return {
     client_name: 'Orca',
     redirect_uris: [redirectUri],
-    grant_types: ['authorization_code', 'refresh_token'],
+    grant_types: grantTypes,
     response_types: ['code'],
     ...(method ? { token_endpoint_auth_method: method } : {})
   } satisfies OAuthClientMetadata
