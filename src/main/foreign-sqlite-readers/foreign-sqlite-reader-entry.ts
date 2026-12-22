@@ -41,7 +41,8 @@ const OPENCODE_REQUEST_KINDS: Record<OpenCodeSqliteWorkerRequest['kind'], true> 
   'stored-session-ids': true,
   'antigravity-summary-workspaces': true,
   'antigravity-summary-workspaces-close': true,
-  'antigravity-summary-titles': true
+  'antigravity-summary-titles': true,
+  'antigravity-summary-subagents': true
 }
 
 function isOpenCodeRequest(request: ReaderRequest): request is OpenCodeSqliteWorkerRequest {
