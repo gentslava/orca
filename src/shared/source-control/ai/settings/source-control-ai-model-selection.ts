@@ -194,8 +194,8 @@ export function listsAccountModels(agentId: TuiAgent): boolean {
   return discovery !== undefined && 'listing' in discovery
 }
 
-// Dictated text waits on cleanup before it lands, so cleanup starts on each agent's quickest model.
-const DICTATION_CLEANUP_MODEL_BY_AGENT: Partial<Record<TuiAgent, string>> = {
+// Dictated text and prompt suggestions start on each agent's quickest model by default.
+const QUICK_TEXT_ACTION_MODEL_BY_AGENT: Partial<Record<TuiAgent, string>> = {
   claude: 'haiku',
   codex: 'gpt-5.4-mini'
 }
@@ -204,7 +204,9 @@ function operationDefaultModelId(
   operation: AiTextOperation,
   agentId: TuiAgent
 ): string | undefined {
-  return operation === 'dictationCleanup' ? DICTATION_CLEANUP_MODEL_BY_AGENT[agentId] : undefined
+  return operation === 'dictationCleanup' || operation === 'promptSuggestion'
+    ? QUICK_TEXT_ACTION_MODEL_BY_AGENT[agentId]
+    : undefined
 }
 
 /** The nearest saved pick the host can run; a pick it can't run falls through to the next level. */
