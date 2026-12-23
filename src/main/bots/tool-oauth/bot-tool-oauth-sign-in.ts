@@ -75,14 +75,13 @@ function clientMetadata(redirectUri: string, metadata: AuthorizationServerMetada
     : methods?.includes('client_secret_post') && !methods.includes('client_secret_basic')
       ? 'client_secret_post'
       : undefined
-  // Ask only for grant types the server offers; a server publishing its list rejects the rest.
-  const grants = ['authorization_code', 'refresh_token'].filter(
-    (grant) => metadata.grant_types_supported?.includes(grant) ?? true
-  )
   return {
     client_name: 'Orca',
     redirect_uris: [redirectUri],
-    grant_types: grants,
+    grant_types:
+      metadata.grant_types_supported?.includes('refresh_token') !== false
+        ? ['authorization_code', 'refresh_token']
+        : ['authorization_code'],
     response_types: ['code'],
     ...(method ? { token_endpoint_auth_method: method } : {})
   } satisfies OAuthClientMetadata
@@ -342,7 +341,7 @@ function makeAttempt(
  */
 export function createBotToolSignIn(key: BotToolOAuthKey, url: string): Promise<void> {
   return inTransaction(key, () => {
-    commitBotToolOAuth(key.folder, key.credentialId, (current) =>
+    void commitBotToolOAuth(key.folder, key.credentialId, (current) =>
       current ? undefined : { url, grant: 0, record: { resource: url } }
     )
   })
