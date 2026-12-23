@@ -262,9 +262,7 @@ function createAcpAdapter(
           model
         }),
       hasActiveWorkerDispatch: deps.hasActiveWorkerDispatch,
-      ...(deps.externalPermissionReviewer
-        ? { externalPermissionReviewer: deps.externalPermissionReviewer }
-        : {}),
+      externalPermissionReviewer: deps.externalPermissionReviewer,
       ...optionalBackgroundCompaction(deps.nativeChatBackgroundCompaction),
       onDispatchSettledLate: followUps.onDispatchSettledLate,
       persistResumePoint: async ({ sessionId, fence, handle }) => {

@@ -9,7 +9,7 @@ import { promptTextIndex } from './native-chat-composer-text-index'
 describe('composer prompt text index', () => {
   it('maps every text offset to its document position and back, across lines and pills', () => {
     const editor = new Editor({
-      extensions: nativeChatPromptExtensions(),
+      extensions: nativeChatPromptExtensions(true),
       content: {
         type: 'doc',
         content: [

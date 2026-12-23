@@ -40,7 +40,9 @@ export function useUsageHistory(target: RuntimeClientTarget = LOCAL_TARGET) {
   }))
   const [isRefreshing, setRefreshing] = useState(false)
   const latest = useRef(owned)
-  latest.current = owned
+  useEffect(() => {
+    latest.current = owned
+  }, [owned])
   const observation = useRef<UsageHistoryScanObservation | null>(null)
   const scanPoller = useRef<ReturnType<typeof observeUsageHistoryScans> | null>(null)
   const generation = useRef(0)
