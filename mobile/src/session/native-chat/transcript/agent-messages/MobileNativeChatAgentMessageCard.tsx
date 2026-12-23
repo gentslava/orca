@@ -139,6 +139,9 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
   )
   // The sheet's header takes the preview only when the message opens with it as a heading.
   const sheetTitle = useMemo(() => mobileAgentMessageSheetTitle(text, preview), [text, preview])
+  const link = from.link
+    ? ` · ${t('chat.agentMessage.sessionLink', 'Link')}: ${from.link.title}`
+    : ''
   const items = message.agentStartItems ?? []
   const merged = message.mergedEvents ?? []
   const canCopy = agentMessageCanCopy(text)
@@ -192,11 +195,11 @@ const MobileSingleAgentMessageCard = memo(function MobileSingleAgentMessageCard(
       }
       // A sender that is still working isn't news on its mail row; the chat keeps one spinner.
       badge={isItemMail || waiting ? null : badge}
-      title={title}
+      title={`${title}${link}`}
       preview={preview}
       timestamp={message.timestamp}
       waiting={waiting}
-      label={`${spokenHead}${waiting ? `, ${t('chat.agentMessage.row.notSentYet', 'not sent yet')}` : ''}${
+      label={`${spokenHead}${link}${waiting ? `, ${t('chat.agentMessage.row.notSentYet', 'not sent yet')}` : ''}${
         preview ? `: ${preview}` : ''
       }`}
       fontScale={fontScale}

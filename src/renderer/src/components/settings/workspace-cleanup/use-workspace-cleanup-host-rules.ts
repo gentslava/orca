@@ -96,7 +96,9 @@ export function useWorkspaceCleanupHostRules(
   const t = useTranslate()
   const environmentId = owner?.kind === 'environment' ? owner.environmentId : null
   const currentEnvironment = useRef(environmentId)
-  currentEnvironment.current = environmentId
+  useEffect(() => {
+    currentEnvironment.current = environmentId
+  }, [environmentId])
   const [remote, setRemote] = useState<{
     environmentId: string
     hostRules: WorkspaceCleanupHostRules
