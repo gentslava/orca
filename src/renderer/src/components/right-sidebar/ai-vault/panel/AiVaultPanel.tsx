@@ -268,9 +268,9 @@ export default function AiVaultPanel({
         '@container/ai-vault flex h-full min-h-0 flex-col outline-none',
         !conversationNavigation && 'bg-sidebar'
       )}
-      tabIndex={keyboardRows ? -1 : undefined}
+      tabIndex={onSessionOpened ? -1 : undefined}
       onKeyDown={
-        keyboardRows
+        onSessionOpened
           ? (e) => e.target === e.currentTarget && listKeyboardRef.current?.handleKeyDown(e)
           : undefined
       }

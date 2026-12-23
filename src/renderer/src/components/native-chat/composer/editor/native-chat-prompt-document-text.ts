@@ -69,17 +69,22 @@ export function restorePromptBotMentions(document: JSONContent): JSONContent {
   return changed ? { ...document, content } : document
 }
 
-/** All text-to-document paths must reconstruct image chips, bot mentions and pending-paste pills. */
 /** The editor's opening content: an adopted draft's document with bot pills restored, else its text. */
-export function openingPromptContent(document: JSONContent | undefined, text: string): JSONContent {
+export function openingPromptContent(
+  document: JSONContent | undefined,
+  text: string,
+  imageChips = false
+): JSONContent {
   return document
-    ? restorePromptBotMentions(promptParagraphLines(document))
-    : promptTextContent(text)
+    ? restorePromptBotMentions(
+        promptParagraphLines(imageChips ? document : withoutImageReferenceNodes(document))
+      )
+    : promptTextContent(text, imageChips)
 }
 
-export function promptTextContent(text: string): JSONContent {
+export function promptTextContent(text: string, imageChips = false): JSONContent {
   return promptDocument(text, (line) =>
-    splitImageReferences(line).flatMap((part) =>
+    (imageChips ? splitImageReferences(line) : [line]).flatMap((part) =>
       typeof part === 'string'
         ? part
             .split(NATIVE_CHAT_PASTED_TEXT_TOKEN)
@@ -163,10 +168,11 @@ export function seedPromptSkillReferences(
 /** The document side of withoutImageReference: each chip goes with one space after it. */
 export function withoutImageReferenceNodes(
   document: JSONContent,
-  attachmentId: string
+  attachmentId?: string
 ): JSONContent {
   const isChip = (node: JSONContent | undefined): boolean =>
-    node?.type === IMAGE_REFERENCE_NODE && node.attrs?.attachmentId === attachmentId
+    node?.type === IMAGE_REFERENCE_NODE &&
+    (attachmentId === undefined || node.attrs?.attachmentId === attachmentId)
   return document.content
     ? {
         ...document,
