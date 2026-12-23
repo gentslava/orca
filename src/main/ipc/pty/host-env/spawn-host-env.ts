@@ -20,13 +20,7 @@ import { detectBareShellPluginAgentsOnPath } from '../../../agent-hooks/installa
 import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import { runAsWslLaunchUserAct } from '../../../wsl/discovery/wsl-background-exec-gate'
 import * as codexEnv from './codex-home'
-import {
-  bindCodexResumeDispatchValidator,
-  shouldSkipCodexResumePrep,
-  type CodexResumeLaunch,
-  type PrepareCodexResumeHomeArgs,
-  type PreparedCodexResumeHome
-} from './codex-resume'
+import { bindCodexResumeDispatchValidator, shouldSkipCodexResumePrep } from './codex-resume'
 import { inheritOmpLaunchEnvironment } from './omp-launch-environment'
 import { createPtyHostBaseEnv, promoteAgentTeamsShimPath } from './path'
 import type { PtySpawnHostEnv, PtySpawnHostEnvArgs } from './spawn-host-env-types'

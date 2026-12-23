@@ -304,18 +304,7 @@ export async function activateBackendRuntime(
   await agentHookServer.openHeldIngress()
   void scheduleRebootRecovery(runtime, profileStore, agentHookServer, getDaemonProvider())
   worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
-  void import('../workspaces/removal/worktree-trash')
-    .then(async ({ collectWorktreeTrashSweepRoots, sweepStaleWorktreeTrash }) =>
-      sweepStaleWorktreeTrash(
-        await collectWorktreeTrashSweepRoots(profileStore.getRepos(), profileStore.getSettings(), {
-          signal: worktreeRemovalLifetime.signal
-        }),
-        { signal: worktreeRemovalLifetime.signal }
-      )
-    )
-    .catch((error) => {
-      console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
-    })
+  sweepOrcadWorktreeTrash(profileStore, worktreeRemovalLifetime.signal)
   const { automations } = startOrcadSchedulers(runtime, profileStore, usage, registerCleanup)
   connector.connect()
   relay.start(rpc)

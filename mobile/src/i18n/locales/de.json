@@ -1770,9 +1770,6 @@
     "listOr": "{{head}} oder {{last}}"
   },
   "components": {
-    "accountsSnapshot": {
-      "invalidSnapshot": "Ungültige Momentaufnahme der Konten vom Host"
-    },
     "agentLaunchNotice": {
       "copyFailed": "Kopieren fehlgeschlagen",
       "copyPrompt": "Prompt kopieren",
@@ -3424,7 +3421,6 @@
       "prMrLink": "PR/MR-Link",
       "project": "Projekt",
       "recent": "Zuletzt aktiv",
-      "recentProjectOrderDescription": "Letzte Arbeitsbereichsaktivität",
       "searchProjects": "Projekte suchen",
       "searchProjectsPlaceholder": "Projekte suchen…",
       "selectedCount": "{{count}} von {{total}}",

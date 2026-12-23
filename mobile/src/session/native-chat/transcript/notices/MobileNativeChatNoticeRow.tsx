@@ -74,8 +74,8 @@ export function MobileNativeChatNoticeRow({
   cardId,
   timestamp
 }: {
-  blocks: readonly NativeChatBlock[]
   disclosed?: boolean
+  blocks: readonly NativeChatBlock[]
   fontScale: number
   onLongPress?: () => void
   /** The row's message id, for a bot card's fold and answer. */
@@ -188,7 +188,7 @@ export function MobileNativeChatNoticeRow({
     case 'settled-permission': {
       const summary = nativeChatReviewNoticeSummary(look, names.agentName ?? look.agent, t)
       return (
-        <View>
+        <View style={styles.onTextColumn}>
           {disclosed ? null : (
             <MobileNativeChatNoticeDisclosure
               summary={summary}

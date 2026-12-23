@@ -48,13 +48,11 @@ export class StructuredAgentSessionHost {
     () => this.deps,
     this.queued,
     (sessionId) => this.restartResume.onAgentStarted(sessionId),
-    (sessionId) => {
-      this.background.publish(sessionId)
-      if (
-        this.conversationDelivery?.hasPendingOffAccount(sessionId) &&
-        !this.clientDelivery.childWorkOpen(sessionId)
-      ) {
-        this.conversationDelivery.retryOffAccount(sessionId)
+    (id) => {
+      this.background.publish(id)
+      const delivery = this.conversationDelivery
+      if (delivery?.hasPendingOffAccount(id) && !this.clientDelivery.childWorkOpen(id)) {
+        delivery.retryOffAccount(id)
       }
     },
     (sessionId) => this.background.read(sessionId),
@@ -154,15 +152,13 @@ export class StructuredAgentSessionHost {
 
   hasSession = (sessionId: string): boolean => this.sessions.has(sessionId)
   loadedSessionIds = this.sessions.loadedSessionIds
-  startingSessionIds = (): string[] => [
-    ...new Set([
-      ...this.runtimeState.startFlights.startingSessionIds(),
-      ...this.runtimeState.acquireAborts.activeSessionIds()
-    ])
-  ]
+  startingSessionIds = (): string[] => {
+    const { startFlights, acquireAborts } = this.runtimeState
+    return [...new Set([...startFlights.startingSessionIds(), ...acquireAborts.activeSessionIds()])]
+  }
   chatSessionCount = (): number => this.runtimeState.startFlights.countWith(this.loadedSessionIds())
-  assessUpdateChats = (stillFenced?: () => boolean, allowRestartResume?: boolean) =>
-    assessUpdateChats(this.collaborators(), stillFenced, allowRestartResume)
+  assessUpdateChats = (f?: () => boolean, r?: boolean) =>
+    assessUpdateChats(this.collaborators(), f, r)
   private readonly contexts = createStructuredAgentSessionHostContexts(() => ({
     deps: this.deps,
     tasks: this.tasks,

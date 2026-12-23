@@ -23,7 +23,6 @@ import {
   ORCAD_CHILD_ENTRY_POINTS,
   ORCAD_EXTERNAL_MODULES,
   ORCAD_PRODUCTION_DEFINES,
-  ORCAD_SERVER_BUILD_TARGET,
   orcadChildOutputFilename
 } from './orcad-entry-build.mjs'
 import {

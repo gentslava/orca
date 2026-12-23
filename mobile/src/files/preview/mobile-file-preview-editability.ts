@@ -61,7 +61,7 @@ export function fileTextOfPreview(preview: MobileFilePreviewResult): string | nu
   if (!isEditableMobileFilePreview(preview)) {
     return null
   }
-  return preview.status === 'ready' && 'content' in preview ? preview.content : ''
+  return textContentOfPreview(preview)
 }
 
 /** The preview after a save wrote `fileText`, so leaving the editor shows what disk now holds. */
@@ -84,4 +84,12 @@ export function previewWithSavedText(
         truncated: false,
         byteLength: getUtf8ByteLength(fileText)
       }
+}
+
+export function textContentOfPreview(preview: MobileFilePreviewResult): string | null {
+  return preview.status === 'ready' && preview.kind !== 'image' && preview.kind !== 'media'
+    ? preview.content
+    : preview.status === 'empty'
+      ? ''
+      : null
 }

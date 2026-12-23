@@ -1766,9 +1766,6 @@
     "listOr": "{{head}} 또는 {{last}}"
   },
   "components": {
-    "accountsSnapshot": {
-      "invalidSnapshot": "호스트에서 받은 계정 스냅샷이 유효하지 않습니다."
-    },
     "agentLaunchNotice": {
       "copyFailed": "복사하지 못함",
       "copyPrompt": "프롬프트 복사",
@@ -3426,7 +3423,6 @@
       "prMrLink": "PR/MR 링크",
       "project": "프로젝트",
       "recent": "최근",
-      "recentProjectOrderDescription": "가장 최근의 워크스페이스 활동",
       "searchProjects": "프로젝트 검색",
       "searchProjectsPlaceholder": "프로젝트 검색…",
       "selectedCount": "{{total}}개 중 {{count}}개",

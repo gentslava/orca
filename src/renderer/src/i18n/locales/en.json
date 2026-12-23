@@ -8235,6 +8235,9 @@
             "localActive": "Local · Active",
             "localBadge": "Local",
             "noMachines": "No matching machines"
+          },
+          "antigravity": {
+            "unknownAccount": "Google account"
           }
         }
       },
@@ -8410,10 +8413,29 @@
           "85457c02fe": "Claude",
           "b2cf4310ce": "Overview",
           "grokUsageTab": "Grok",
-          "trackingSince": "Tracking since {{value0}}"
+          "trackingSince": "Tracking since {{value0}}",
+          "c79f073d4c": "Usage Analytics"
         },
         "UsageOverviewPane": {
-          "3887b94ce5": "Total tokens"
+          "3887b94ce5": "Total tokens",
+          "c760c481c5": "Usage Overview",
+          "55c910f4f1": "- some model prices are unavailable",
+          "e06d1baf5c": "Refresh usage overview",
+          "ca6bc5fded": "Refresh",
+          "49405ccc8d": "Start tracking tokens",
+          "6c00c46815": "Enable a provider to scan local agent logs and build the combined token ledger.",
+          "0ea0cae435": "Enable Claude",
+          "2f1ee2878b": "Enable Codex",
+          "2d13e57f72": "Enable OpenCode",
+          "enableMuse": "Enable Muse",
+          "0eaf937335": "Est. cost",
+          "327603fe8b": "Active days",
+          "70f36452d4": "Cache share",
+          "noLocalUsageYet": "No local Claude, Codex, OpenCode, or Muse usage found yet. The overview will populate after the next agent session writes token logs.",
+          "33f7b043d2": "Providers",
+          "providersEnabledWithData": "{{enabled}} enabled - {{withData}} with data",
+          "sessionCount_one": "{{formatted}} session",
+          "sessionCount_other": "{{formatted}} sessions"
         },
         "share": {
           "card": {
@@ -8517,6 +8539,17 @@
           "remoteCaption": "Stats and usage recorded on {{value0}}. Enable and Refresh act on {{value0}}.",
           "tooOldTitle": "{{value0}} can't report usage yet",
           "tooOldBody": "It runs an older version of Orca. Update Orca on {{value0}} to see its token usage here."
+        },
+        "MuseUsagePane": {
+          "recentSessionsDescription": "Most recent local Muse sessions in this scope.",
+          "title": "Muse Usage Tracking",
+          "enableLabel": "Enable Muse usage analytics",
+          "disabledDescription": "Reads local Muse session logs to show token, model, and session stats.",
+          "scopeAll": "All local Muse usage",
+          "optionsLabel": "Muse usage options",
+          "refreshAriaLabel": "Refresh Muse usage",
+          "emptyMessage": "No local Muse usage found yet for this scope.",
+          "noCostNote": "Muse session logs record tokens but not cost, so no cost estimate is shown."
         }
       },
       "sparse": {
@@ -18770,7 +18803,8 @@
           "githubAvatar": "GitHub avatar",
           "websiteIcon": "Website icon",
           "fetchIcon": "Fetch",
-          "options": "Options"
+          "options": "Options",
+          "uploadTooLarge": "Over 256 KB"
         }
       },
       "pet": {
@@ -26526,7 +26560,11 @@
           "previewMatches": "Preview matches",
           "previewEmpty": "No workspaces match this rule right now.",
           "dryRunNote": "Dry run only. Nothing is deleted until you turn this rule on.",
-          "nextRunNote": "Will be removed on the next cleanup run."
+          "nextRunNote": "Will be removed on the next cleanup run.",
+          "archiveDescription": "Archive frees disk space and keeps the workspace in the sidebar.",
+          "archive": "Archive",
+          "branchNote": "Merged branches are deleted with their workspace. Unmerged branches are kept.",
+          "inactive": "Delete inactive workspaces"
         },
         "protection": {
           "title": "Protection",
@@ -26537,7 +26575,8 @@
           "alwaysKeptCore": "Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled.",
           "discardLocalChanges": "Discard local changes in abandoned workspaces",
           "includeHiddenWorktrees": "Include hidden external worktrees",
-          "includeHiddenWorktreesDescription": "Apply automatic cleanup rules to registered worktrees hidden from the sidebar."
+          "includeHiddenWorktreesDescription": "Apply automatic cleanup rules to registered worktrees hidden from the sidebar.",
+          "alwaysKeptList": "Pinned workspaces, running agents or terminals, unsaved editor changes, uncommitted changes, and unpushed commits (bot workspaces on a named branch keep their branch)."
         },
         "activity": {
           "retainedCommit": "Keep {{branch}} at {{commit}}",
@@ -26660,7 +26699,9 @@
           "lastRunRemovedData": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
           "lastRunRemovedData_one": "Last run {{when}} removed 1 workspace containing approximately {{size}} of data.",
           "lastRunRemovedData_other": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
-          "lastRunAppStorage": "Last run {{when}} freed {{size}} of caches and temporary data."
+          "lastRunAppStorage": "Last run {{when}} freed {{size}} of caches and temporary data.",
+          "lastRunFreed_one": "Last run {{when}} removed 1 workspace and freed {{size}}.",
+          "lastRunFreed_other": "Last run {{when}} removed {{count}} workspaces and freed {{size}}."
         },
         "change": {
           "title": "Change {{rule}}?",
@@ -26685,7 +26726,9 @@
           "title": "Turn off ignored-file protection?",
           "description": "For projects using these cleanup rules, ignored files will no longer prevent automatic cleanup. Files such as .env and local config may be deleted and cannot be recovered.",
           "noMatches": "No additional workspaces match right now. This setting affects future cleanup in projects using these rules.",
-          "turnOff": "Turn off protection"
+          "turnOff": "Turn off protection",
+          "matches_one": "Without pinning, {{count}} additional workspace will be deleted a few seconds after you turn off protection.",
+          "matches_other": "Without pinning, {{count}} additional workspaces will be deleted a few seconds after you turn off protection."
         },
         "pinAndKeep": {
           "description": "Selected workspaces will be pinned when you confirm. Pinned workspaces are excluded from automatic cleanup until you unpin them.",

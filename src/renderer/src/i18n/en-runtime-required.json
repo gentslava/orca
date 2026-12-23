@@ -486,6 +486,9 @@
           "repositories_other": "{{count}} repositories",
           "seconds_one": "{{count}} second",
           "seconds_other": "{{count}} seconds"
+        },
+        "ProjectPeek": {
+          "uploadTooLarge": "Over 256 KB"
         }
       },
       "right": {
@@ -1158,6 +1161,40 @@
         }
       },
       "stats": {
+        "MuseUsagePane": {
+          "disabledDescription": "Reads local Muse session logs to show token, model, and session stats.",
+          "emptyMessage": "No local Muse usage found yet for this scope.",
+          "enableLabel": "Enable Muse usage analytics",
+          "noCostNote": "Muse session logs record tokens but not cost, so no cost estimate is shown.",
+          "optionsLabel": "Muse usage options",
+          "recentSessionsDescription": "Most recent local Muse sessions in this scope.",
+          "refreshAriaLabel": "Refresh Muse usage",
+          "scopeAll": "All local Muse usage",
+          "title": "Muse Usage Tracking"
+        },
+        "StatsPane": {
+          "c79f073d4c": "Usage Analytics"
+        },
+        "UsageOverviewPane": {
+          "0ea0cae435": "Enable Claude",
+          "0eaf937335": "Est. cost",
+          "2d13e57f72": "Enable OpenCode",
+          "2f1ee2878b": "Enable Codex",
+          "327603fe8b": "Active days",
+          "33f7b043d2": "Providers",
+          "49405ccc8d": "Start tracking tokens",
+          "55c910f4f1": "- some model prices are unavailable",
+          "6c00c46815": "Enable a provider to scan local agent logs and build the combined token ledger.",
+          "70f36452d4": "Cache share",
+          "c760c481c5": "Usage Overview",
+          "ca6bc5fded": "Refresh",
+          "e06d1baf5c": "Refresh usage overview",
+          "enableMuse": "Enable Muse",
+          "noLocalUsageYet": "No local Claude, Codex, OpenCode, or Muse usage found yet. The overview will populate after the next agent session writes token logs.",
+          "providersEnabledWithData": "{{enabled}} enabled - {{withData}} with data",
+          "sessionCount_one": "{{formatted}} session",
+          "sessionCount_other": "{{formatted}} sessions"
+        },
         "usage": {
           "overview": {
             "sections": {
@@ -1241,6 +1278,9 @@
             "selectedCount_other": "{{count}} selected",
             "topLevelItems_one": "{{formattedCount}} top-level item",
             "topLevelItems_other": "{{formattedCount}} top-level items"
+          },
+          "antigravity": {
+            "unknownAccount": "Google account"
           },
           "resource": {
             "manager": {
@@ -2099,7 +2139,6 @@
         }
       }
     },
-    "upNext": {},
     "webhooks": {
       "card": {
         "starts": "Webhook · starts “{{automation}}”",
@@ -2622,6 +2661,7 @@
       "composer": {
         "botCount_one": "{{count}} bot",
         "botCount_other": "{{count}} bots",
+        "defaultModelDescription": "Use the agent's configured model",
         "fileCount_one": "{{count}} file",
         "fileCount_other": "{{count}} files",
         "pasteSaving": "Saving pasted text…",
@@ -3237,6 +3277,10 @@
           "description_one": "This change makes 1 more workspace match right now. It'll be deleted a few seconds after you apply it.",
           "description_other": "This change makes {{count}} more workspaces match right now. They'll be deleted a few seconds after you apply it."
         },
+        "disableIgnoredFiles": {
+          "matches_one": "Without pinning, {{count}} additional workspace will be deleted a few seconds after you turn off protection.",
+          "matches_other": "Without pinning, {{count}} additional workspaces will be deleted a few seconds after you turn off protection."
+        },
         "draft": {
           "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
           "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run.",
@@ -3246,7 +3290,14 @@
           "description_one": "1 workspace matches right now. It'll be deleted a few seconds after you turn this on.",
           "description_other": "{{count}} workspaces match right now. They'll be deleted a few seconds after you turn this on."
         },
+        "protection": {
+          "alwaysKeptList": "Pinned workspaces, running agents or terminals, unsaved editor changes, uncommitted changes, and unpushed commits (bot workspaces on a named branch keep their branch)."
+        },
         "rules": {
+          "archive": "Archive",
+          "archiveDescription": "Archive frees disk space and keeps the workspace in the sidebar.",
+          "branchNote": "Merged branches are deleted with their workspace. Unmerged branches are kept.",
+          "inactive": "Delete inactive workspaces",
           "inactiveDescription": "No activity for {{count}} days.",
           "inactiveDescription_one": "No activity for 1 day.",
           "inactiveDescription_other": "No activity for {{count}} days.",
@@ -3262,6 +3313,8 @@
         "status": {
           "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
           "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
+          "lastRunFreed_one": "Last run {{when}} removed 1 workspace and freed {{size}}.",
+          "lastRunFreed_other": "Last run {{when}} removed {{count}} workspaces and freed {{size}}.",
           "lastRunRemovedData": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
           "lastRunRemovedData_one": "Last run {{when}} removed 1 workspace containing approximately {{size}} of data.",
           "lastRunRemovedData_other": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",

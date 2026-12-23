@@ -21,3 +21,10 @@ export type AcpHiddenCommands = {
   modelCommand?: AcpModelCommand
   contextReport?: AcpContextReportCommand
 }
+
+export const pendingAcpResolution = {
+  state: 'pending',
+  selectedOptionId: null,
+  resolvedBy: null,
+  resolvedAt: null
+} as const

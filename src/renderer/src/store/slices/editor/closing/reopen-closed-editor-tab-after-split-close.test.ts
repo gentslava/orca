@@ -72,3 +72,17 @@ it('reopens into the surviving tab after the closed tab’s split group collapse
   expect(tabs.map((tab) => [tab.groupId, tab.entityId])).toEqual([[leftGroupId, guide.filePath]])
   expect(store.getState().groupsByWorktree['wt-1']?.[0]?.activeTabId).toBe(tabs[0]?.id)
 })
+
+it('keeps the workspace selected on its start page after closing the last file', async () => {
+  const store = createEditorTabsStore()
+  drawn = await drawTabsFromMain(store)
+  store.getState().openFile(guide)
+  await drawn.settle()
+  const fileId = requireId(store.getState().openFiles[0]?.id, 'open file')
+  store.getState().closeFile(fileId)
+  await drawn.settle()
+  const state = store.getState()
+  expect(state.openFiles).toEqual([])
+  expect(state.activeWorktreeId).toBe('wt-1')
+  expect(state.activeTabTypeByWorktree['wt-1']).toBe('terminal')
+})

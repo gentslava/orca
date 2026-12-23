@@ -6,6 +6,8 @@ export function mobileNativeChatSessionOptionSay(t: Translate): NativeChatSessio
     switch (id) {
       case 'model':
         return t('chat.sessionOptionCopy.model', 'Model')
+      case 'defaultModel':
+        return t('chat.sessionOptionCopy.defaultModel', 'Default')
       case 'effort':
         return t('chat.sessionOptionCopy.effort', 'Effort')
       case 'fastMode':
@@ -60,6 +62,11 @@ export function mobileNativeChatSessionOptionSay(t: Translate): NativeChatSessio
         return t(
           'chat.sessionOptionCopy.availableAfterSessionStarts',
           'Available after the session starts.'
+        )
+      case 'futureOptionsRequireUpdate':
+        return t(
+          'chat.sessionOptionCopy.futureOptionsRequireUpdate',
+          'Update Orca on this host to change future-turn choices while the agent works.'
         )
       case 'modelsLoading':
         return t('chat.sessionOptionCopy.modelsLoading', 'Loading models…')
