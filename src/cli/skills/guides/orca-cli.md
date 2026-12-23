@@ -19,7 +19,7 @@ description: >-
 
 ## Hand off work
 
-A handoff gives the work to another agent, and you stop. "Hand off", "give this to another agent" and "another worktree" mean a handoff. If the user wants the result back, or wants you to supervise or wait, use the `orchestration` skill instead.
+A handoff gives the work to another agent, and you stop (use it for "hand this off and move on"). "Another agent" or "another worktree" alone does not imply a transfer — clarify unclear ownership before launching. If you own the result ("pair with Gemini", "start a subagent and report back") or need supervision/waiting, use the `orchestration` skill and `worker-start` instead.
 
 ```text
 ORCA worktree create --name <task> --no-parent --agent <agent> --prompt '<brief>' --json
