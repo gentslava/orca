@@ -1,6 +1,6 @@
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { HostedReviewProvider } from '../source-control/hosted-review/hosted-review-contracts'
-import { getWorkspaceCleanupCandidateHostId } from './workspace-cleanup-host-identity'
+export { shouldHideWorkspaceCleanupCandidate } from './workspace-cleanup-host-identity'
 import type { WorktreeAtRiskLocalFiles } from '../worktree/removal/at-risk-local-files'
 import type { AutomationWorkspaceProvenance } from '../worktree/types'
 import {
@@ -337,13 +337,12 @@ export function getPersistedWorkspaceCleanupActivityAt(workspace: {
   lastActivityAt: number
   lastTerminalUseAt?: number
 }): number {
-  const lastActivityAt = Number.isFinite(workspace.lastActivityAt) ? workspace.lastActivityAt : 0
-  const createdAt = Number.isFinite(workspace.createdAt) ? (workspace.createdAt ?? 0) : 0
-  // Written only by a sidebar-inputs host; absent on every other build.
-  const terminalUseAt = Number.isFinite(workspace.lastTerminalUseAt)
-    ? (workspace.lastTerminalUseAt ?? 0)
-    : 0
-  return Math.max(lastActivityAt, createdAt, terminalUseAt)
+  const { createdAt, lastActivityAt, lastTerminalUseAt } = workspace
+  return Math.max(
+    ...[lastActivityAt, createdAt, lastTerminalUseAt].map((n) =>
+      Number.isFinite(n) ? (n ?? 0) : 0
+    )
+  )
 }
 
 export function isWorkspaceOldForCleanup(
@@ -351,21 +350,4 @@ export function isWorkspaceOldForCleanup(
   scannedAt: number
 ): boolean {
   return getWorkspaceCleanupInactivityReasons(workspace, scannedAt).length > 0
-}
-
-export function shouldHideWorkspaceCleanupCandidate(
-  candidate: Pick<
-    WorkspaceCleanupCandidate,
-    'worktreeId' | 'fingerprint' | 'connectionId' | 'executionHostId'
-  >,
-  dismissal: WorkspaceCleanupDismissal | undefined
-): boolean {
-  return (
-    dismissal?.worktreeId === candidate.worktreeId &&
-    dismissal.fingerprint === candidate.fingerprint &&
-    dismissal.classifierVersion === WORKSPACE_CLEANUP_CLASSIFIER_VERSION &&
-    // New dismissals hide only their host’s row; legacy unqualified ones retain fingerprint-only matching.
-    (dismissal.executionHostId === undefined ||
-      dismissal.executionHostId === getWorkspaceCleanupCandidateHostId(candidate))
-  )
 }
