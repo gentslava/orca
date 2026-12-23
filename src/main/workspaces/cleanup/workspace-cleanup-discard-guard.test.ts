@@ -43,6 +43,7 @@ it('pins a detached commit without overwriting another recovery ref and refuses 
     const candidate = await buildWorkspaceCleanupCandidate({
       repo,
       worktree: mergeWorktree(repo.id, checkout, undefined),
+      lockedByGit: false,
       scannedAt: Date.parse('2026-12-07T12:00:00Z'),
       route: { kind: 'local', hostId: 'local' },
       prCache: {},

@@ -31,7 +31,9 @@ export function WorkspaceCleanupScheduleSection({
   const environmentId = runtimeTargetEnvironmentId(owner)
   const ownerKey = environmentId ?? 'local'
   const currentOwner = useRef(ownerKey)
-  currentOwner.current = ownerKey
+  useEffect(() => {
+    currentOwner.current = ownerKey
+  }, [ownerKey])
   const [state, setState] = useState<{
     ownerKey: string
     status: WorkspaceCleanupScheduleStatus
@@ -101,10 +103,9 @@ export function WorkspaceCleanupScheduleSection({
           )
         )
       }
-    } finally {
-      if (currentOwner.current === writeOwner) {
-        setBusy(false)
-      }
+    }
+    if (currentOwner.current === writeOwner) {
+      setBusy(false)
     }
   }
   return (

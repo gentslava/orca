@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useLayoutEffect,
+  useMemo,
   useState,
   useSyncExternalStore
 } from 'react'
@@ -18,6 +19,7 @@ export type MobileNativeChatRunScroll = MobileNativeChatRootPosition
 export type MobileNativeChatDisclosureStore = {
   read: (key: string) => boolean | undefined
   write: (key: string, open: boolean) => void
+  releaseFollow?: () => void
   subscribeKey?: (key: string, listener: () => void) => () => void
   subscribeVersion?: (listener: () => void) => () => void
   getVersion?: () => number
@@ -115,7 +117,10 @@ function chatDisclosuresOf(kept: KeptDisclosures, scopeKey: string): ScopedDiscl
 
 const NEVER_SUBSCRIBE = (): (() => void) => () => {}
 
-export function useMobileNativeChatDisclosures(scopeKey: string): MobileNativeChatDisclosureStore {
+export function useMobileNativeChatDisclosures(
+  scopeKey: string,
+  releaseFollow?: () => void
+): MobileNativeChatDisclosureStore {
   // One view serves every tab, so each chat keeps what the reader opened, under the run keys this view gave it.
   const [kept] = useState<KeptDisclosures>(() => new Map())
   const [state, setState] = useState(() => chatDisclosuresOf(kept, scopeKey))
@@ -127,12 +132,13 @@ export function useMobileNativeChatDisclosures(scopeKey: string): MobileNativeCh
   useLayoutEffect(() => {
     setBoundedScopeCacheEntry(kept, state.scopeKey, { open, runScroll }, MAX_CACHED_TRANSCRIPTS)
   }, [kept, state.scopeKey, open, runScroll])
-  return store
+  return useMemo(() => ({ ...store, releaseFollow }), [store, releaseFollow])
 }
 
 export function useMobileNativeChatDisclosure(
   key: string | undefined,
-  initialOpen: boolean
+  initialOpen: boolean,
+  releaseFollowOnOpen = false
 ): [boolean, (next: boolean) => void] {
   const store = useContext(MobileNativeChatDisclosureContext)
   const [local, setLocal] = useState({ key, initialOpen, open: initialOpen })
@@ -154,12 +160,15 @@ export function useMobileNativeChatDisclosure(
   const write = store?.write
   const setOpen = useCallback(
     (next: boolean) => {
+      if (next && !open && releaseFollowOnOpen) {
+        store?.releaseFollow?.()
+      }
       setLocal({ key, initialOpen, open: next })
       if (key !== undefined && write) {
         write(key, next)
       }
     },
-    [initialOpen, key, write]
+    [initialOpen, key, write, open, releaseFollowOnOpen, store]
   )
   return [open, setOpen]
 }

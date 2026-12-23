@@ -41,7 +41,6 @@ import {
   createPassBotAutomationIndex,
   type BotAutomationIndex
 } from './workspace-cleanup-bot-automation-index'
-import type { WorkspaceCleanupCatalogCheck } from '../../ipc/workspace-cleanup/workspace-cleanup-progress-emitter'
 import type { WorkspaceCleanupGitEvidencePass } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
 import {
   cleanupInputWithoutGit,
@@ -74,46 +73,6 @@ export type WorkspaceCleanupWorkspace = {
   localFolderKey: string | null
   findPairedHeldFolders: FolderMembershipIndex['findPairedHeldFolders']
   readPairedFolderChildren: () => Promise<PairedFolderChildren>
-}
-
-async function scanTargets(
-  store: RuntimeStore,
-  runtime: OrcaRuntimeService,
-  worktreeIds: string[],
-  signal: AbortSignal | undefined,
-  readAutomationIndex: () => BotAutomationIndex,
-  gitEvidenceReuse: WorkspaceCleanupGitEvidencePass | undefined,
-  catalogCheck: WorkspaceCleanupCatalogCheck
-): Promise<Map<string, WorkspaceCleanupCandidate>> {
-  const candidates = new Map<string, WorkspaceCleanupCandidate>()
-  const verified = catalogCheck === 'verify' ? new Set<string>() : undefined
-  for (let start = 0; start < worktreeIds.length; start += WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT) {
-    const batch = worktreeIds.slice(start, start + WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT)
-    // Re-stat activity: a time rule must not fire on a stale persisted stamp.
-    const result = await scanWorkspaceCleanup(
-      store,
-      { worktreeIds: batch, refreshActivity: true },
-      // Without the orchestration store the scan can't prove a worker was released.
-      {
-        signal,
-        getOrchestrationDb: () => runtime.getExistingOrchestrationDb(),
-        findAutomationRun: (runId) => {
-          const runRead = readAutomationIndex().readRun(runId)
-          return runRead.status === 'ok' ? runRead.run : undefined
-        },
-        gitEvidenceReuse,
-        catalogCheck: (repoId) => (verified?.has(repoId) ? 'reuse' : catalogCheck)
-      }
-    )
-    for (const candidate of result.candidates) {
-      // A same-id repo row on another host scans too; only this host's checkout is evidence here.
-      if (normalizeExecutionHostId(candidate.executionHostId) === LOCAL_EXECUTION_HOST_ID) {
-        verified?.add(candidate.repoId)
-        candidates.set(candidate.worktreeId, candidate)
-      }
-    }
-  }
-  return candidates
 }
 
 /** Every workspace this process owns, with the evidence the evaluator reads; one id narrows it for a

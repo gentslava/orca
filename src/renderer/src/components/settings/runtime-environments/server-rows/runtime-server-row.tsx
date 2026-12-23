@@ -70,6 +70,7 @@ type RuntimeServerRowProps = {
   managed?: ManagedServerLifecycle | null
   onDisconnect: (environment: PublicKnownRuntimeEnvironment) => void
   onConnect: (environment: PublicKnownRuntimeEnvironment) => void
+  onRename: (environment: PublicKnownRuntimeEnvironment) => void
   onRemove: (environment: PublicKnownRuntimeEnvironment) => void
   onMakeDefault?: (
     environment: PublicKnownRuntimeEnvironment,
@@ -103,6 +104,7 @@ export function RuntimeServerRow({
   managed = null,
   onDisconnect,
   onConnect,
+  onRename,
   onRemove,
   onMakeDefault,
   onMakeLocalDefault,
@@ -326,6 +328,7 @@ export function RuntimeServerRow({
         menuTriggerRef={menuTriggerRef}
         menuItems={
           <RuntimeServerRowMenuItems
+            showRename={!deployment}
             showUpdate={updateActionable && !managed}
             updateDisabled={
               remoteServerUpdatesRunning || isRemoteServerUpdateInFlight(remoteUpdate)
@@ -361,6 +364,7 @@ export function RuntimeServerRow({
               setSshDialogOpen(true)
             }}
             onToggleDetails={() => setExpanded((v) => !v)}
+            onRename={() => onRename(environment)}
             onRemove={() => onRemove(environment)}
           />
         }
