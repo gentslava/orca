@@ -135,6 +135,7 @@ export abstract class OrcaRuntimeWithResolveWorktreeRemovalTarget extends Runtim
             interruptedLocalWorktreeRemovalJob(record, {
               ...this.localRemovalJobHost(store),
               discardSubmoduleWork: options.force === true && allowUnverifiedPtyStop,
+              explicitCleanupDiscardRetry: options.force === true && !options.cleanupDiscardGuard,
               stopPtys: () =>
                 this.stopPtysForDestructiveWorktreeRemoval(record.worktreeId, {
                   allowUnverifiedStop: allowUnverifiedPtyStop,

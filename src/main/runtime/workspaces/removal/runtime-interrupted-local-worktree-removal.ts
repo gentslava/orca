@@ -3,6 +3,7 @@ import {
   waitForPromiseWithSignal
 } from '../../../../shared/concurrency/abort-signal-reason'
 import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-types'
+import { assertCleanupDiscardResumeAllowed } from '../../../workspaces/removal/worktree-cleanup-discard-resume'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import {
@@ -51,6 +52,7 @@ export function interruptedLocalWorktreeRemovalJob(
 ): BackgroundWorktreeRemovalJob {
   return {
     run: async (stopSignal) => {
+      assertCleanupDiscardResumeAllowed(record, host.explicitCleanupDiscardRetry)
       const removedMeta = resolveWorktreeRemovalMetadata(
         host.store,
         record.repoId,
@@ -114,7 +116,8 @@ async function finishInterruptedLocalWorktreeRemoval(
   args: InterruptedLocalWorktreeRemovalArgs
 ): Promise<{ result: RemoveWorktreeResult; notifyRemoved: boolean }> {
   const { record, store, backgroundBranchProof } = args
-  const repo = localRemovalRepo(store, record.repoId)
+  const owner = resolveWorktreeRemovalRepoOwner(store, record.repoId, LOCAL_EXECUTION_HOST_ID)
+  const repo = owner.kind === 'resolved' ? owner.repo : undefined
   if (!repo) {
     console.warn(`[worktrees] dropping removal of ${record.worktreePath}: its repo is gone`)
     return { result: {}, notifyRemoved: true }
