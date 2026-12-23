@@ -15,6 +15,8 @@ import { hostNativeChatDefaults } from '../../../../shared/native-chat/settings/
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
   mergeWorkspaceCleanupRulesInput,
+  workspaceCleanupRulesEqual,
+  WORKSPACE_CLEANUP_RULES_CHANGED,
   type WorkspaceCleanupRules,
   type WorkspaceCleanupRulesInput
 } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
@@ -236,11 +238,14 @@ export type RuntimeClientSettingsUpdate = Pick<
   | 'botFollowUps'
   | 'nativeChatQueueFollowUps'
   | 'nativeChatCiResultLines'
+  | 'nativeChatPromptSuggestionsFallback'
   | 'prAutoRefresh'
   | 'newTabMenuLayout'
   | 'floatingTerminalNewTabMenuLayout'
 > & {
   workspaceCleanupPolicy?: WorkspaceCleanupRulesInput
+  expectedWorkspaceCleanupPolicy?: WorkspaceCleanupRulesInput
+  workspaceCleanupKeepWorktreeIds?: string[]
   hostNotifications?: Partial<HostNotificationSettings>
   chatNaming?: HostChatNamingUpdate
 } & Partial<HostOwnedSettings>
@@ -276,9 +281,20 @@ export function buildRuntimeClientSettingsPatch(
     agentDefaultEnv,
     hostNotifications,
     workspaceCleanupPolicy,
+    expectedWorkspaceCleanupPolicy,
+    workspaceCleanupKeepWorktreeIds: _keep,
     chatNaming,
     ...otherUpdates
   } = updates
+  if (
+    expectedWorkspaceCleanupPolicy !== undefined &&
+    !workspaceCleanupRulesEqual(
+      beforeSettings.workspaceCleanupPolicy,
+      expectedWorkspaceCleanupPolicy
+    )
+  ) {
+    throw new Error(WORKSPACE_CLEANUP_RULES_CHANGED)
+  }
   return {
     ...otherUpdates,
     ...(chatNaming !== undefined
