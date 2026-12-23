@@ -1,3 +1,4 @@
+export { agentModelCatalogEntryIsStale } from './agent-model-listing-expiry'
 import {
   isPersistedAgentModelCatalogEntryFresh,
   withAgentModelCatalogVerification
@@ -94,6 +95,18 @@ export function createAgentModelCatalogEntryFactory(
       seenAgentModelRows(agent, previous?.seen, success.models, source, clock)
     )
   }
+}
+
+export function agentModelCatalogDefaultVerified(
+  entry: AgentModelCatalogEntry,
+  attempts: ReadonlyMap<string, unknown>,
+  requireDefault: boolean
+): boolean {
+  return (
+    !requireDefault ||
+    !independentAgentModelCatalog(entry.agent) ||
+    (entry.discovered?.complete === true && !attempts.has(entry.fingerprint))
+  )
 }
 
 function writeAgentModelCatalogSuccess(
