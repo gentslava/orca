@@ -122,7 +122,15 @@ export function agentModelCatalogResultFromEntry(
     ...(entry.fastModeSupport ? { fastModeSupport: entry.fastModeSupport } : {}),
     fetchedAt: entry.fetchedAt,
     listingNamesConfiguredModel:
-      namesDefault && (listingNamesConfiguredModel || (useConfigured && entry.configured !== null))
+      namesDefault && (listingNamesConfiguredModel || (useConfigured && entry.configured !== null)),
+    ...(namesDefault && useConfigured && entry.configured
+      ? {
+          defaultModelOptions: {
+            model: entry.configured.modelId,
+            ...(entry.configured.effort ? { effort: entry.configured.effort } : {})
+          }
+        }
+      : {})
   }
 }
 
@@ -319,3 +327,7 @@ export function entryWithConfiguredDefault(
   )
   return withSeenRows(rebuilt, entry.seen)
 }
+export {
+  serializedAgentModelCatalogListing,
+  agentModelCatalogListingKey
+} from './agent-model-catalog-listing-identity'
