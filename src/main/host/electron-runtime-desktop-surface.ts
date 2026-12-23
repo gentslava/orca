@@ -41,6 +41,8 @@ function openOnClick(notification: Notification, target: OwnerNoticeClickTarget)
 export const electronRuntimeDesktopSurface: RuntimeDesktopSurface = {
   translateNotification: translateMain,
   isAwayForMobileNotifications: () => readDesktopAwayState(powerMonitor),
+  isIdleForWorkspaceCleanup: (thresholdSeconds) =>
+    readDesktopAwayState(powerMonitor, thresholdSeconds),
   showNotification: ({ title, body, sound, worktreeId, paneKey, botId }) => {
     if (!Notification.isSupported()) {
       return false
