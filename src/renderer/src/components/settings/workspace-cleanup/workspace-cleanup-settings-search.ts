@@ -152,6 +152,17 @@ export const getWorkspaceCleanupSettingsSearchParts = createLocalizedCatalog(
           )
         ]
       },
+      includeHiddenWorktrees: {
+        title: translate(
+          'components.settings.workspaceCleanup.protection.includeHiddenWorktrees',
+          'Include hidden external worktrees'
+        ),
+        description: translate(
+          'components.settings.workspaceCleanup.protection.includeHiddenWorktreesDescription',
+          'Apply automatic cleanup rules to registered worktrees hidden from the sidebar.'
+        ),
+        keywords: cleanupKeywords()
+      },
       keepIgnoredFiles: {
         title: translate(
           'components.settings.workspaceCleanup.protection.keepIgnoredFiles',
@@ -171,6 +182,17 @@ export const getWorkspaceCleanupSettingsSearchParts = createLocalizedCatalog(
             englishOnly: true
           })
         ]
+      },
+      discardLocalChanges: {
+        title: translate(
+          'components.settings.workspaceCleanup.protection.discardLocalChanges',
+          'Discard local changes in abandoned workspaces'
+        ),
+        description: translate(
+          'components.settings.workspaceCleanup.protection.discardLocalChangesDescription',
+          'After the inactive period, permanently delete uncommitted and untracked files when removing the checkout. Local branches are retained.'
+        ),
+        keywords: cleanupKeywords()
       },
       activity: {
         title: translate('components.settings.workspaceCleanup.activity.title', 'Activity'),
