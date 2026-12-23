@@ -15,7 +15,7 @@ export {
   type AgentModelCatalogConfiguredChoice,
   type AgentModelCatalogConfiguredDefault
 } from './agent-model-catalog-configured-row'
-import { withSeenRows, type SeenAgentModelRows } from './agent-model-catalog-seen-rows'
+import type { SeenAgentModelRows } from './agent-model-catalog-seen-rows'
 import * as modelCatalogOwnership from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import { fillUnknownModelEfforts } from '../../../shared/agent-session/options/model-catalog/agent-session-model-efforts'
 import type { AgentSessionUnavailable } from '../../../shared/agent-session/failures/agent-session-availability'
@@ -296,38 +296,3 @@ function buildEntryWithSuccess(
         configured
       )
 }
-
-export function entryWithConfiguredDefault(
-  entry: AgentModelCatalogEntry,
-  choice: AgentModelCatalogConfiguredChoice | null,
-  at: number,
-  source: AgentModelCatalogListing | null = entry.live
-): AgentModelCatalogEntry | null {
-  if (modelCatalogOwnership.independentAgentModelCatalog(entry.agent)) {
-    return null
-  }
-  const next = configuredDefaultFacts(choice, entry.configured)
-  const { agent, fingerprint, discovered, live } = entry
-  const models =
-    live && live === source ? configuredDeclarationModels(live.models, choice) : live?.models
-  const samePolicy =
-    JSON.stringify(next) === JSON.stringify(configuredDefaultFacts(entry.configured))
-  if (samePolicy && models === live?.models) {
-    return null
-  }
-  const rebuilt = agentModelCatalogEntry(
-    agent,
-    fingerprint,
-    discovered,
-    live && models && models !== live.models ? { ...live, models } : live,
-    samePolicy ? entry.configured : next && { ...next, at },
-    entry.inputStamp,
-    entry.unavailable,
-    entry.verifiedAt
-  )
-  return withSeenRows(rebuilt, entry.seen)
-}
-export {
-  serializedAgentModelCatalogListing,
-  agentModelCatalogListingKey
-} from './agent-model-catalog-listing-identity'

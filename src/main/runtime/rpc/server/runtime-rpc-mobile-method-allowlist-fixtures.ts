@@ -180,6 +180,7 @@ export function createMobileRpcSurfaceRuntime() {
     updateClientSettings: vi.fn(() => ({ defaultTaskSource: 'linear' }))
   }
   return {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The paired-phone fixture supplies only the RPC methods exercised by the isolated test.
     runtime: runtime as unknown as OrcaRuntimeService,
     mocks: runtime,
     expectedCodexResetScope

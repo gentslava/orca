@@ -11,12 +11,12 @@ import type { AgentModelCatalogPersistence } from './agent-model-catalog-persist
 import type { createAgentModelEffortDiscovery } from './agent-model-catalog-effort-discovery'
 import {
   agentModelCatalogEntryWithSuccess,
-  entryWithConfiguredDefault,
   type AgentModelCatalogConfiguredChoice,
   type AgentModelCatalogEntry,
   type AgentModelCatalogSuccess,
   type AgentModelCatalogSource
 } from './agent-model-catalog-entry'
+import { entryWithConfiguredDefault } from './agent-model-catalog-listing-identity'
 import { agentModelCatalogListingKey } from './agent-model-catalog-listing-key'
 import { newestModelList } from './agent-model-catalog-models'
 

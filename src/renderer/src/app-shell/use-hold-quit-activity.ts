@@ -1,3 +1,4 @@
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { useEffect } from 'react'
 import { useAppStore } from '@/store'
 import { hasHoldQuitActiveWork } from '../../../shared/hold-quit-activity'
@@ -21,14 +22,6 @@ export function useHoldQuitActivity(): void {
       )
     }
     publish()
-    return useAppStore.subscribe((state, previous) => {
-      if (
-        state.agentStatusByPaneKey !== previous.agentStatusByPaneKey ||
-        state.agentStatusEpoch !== previous.agentStatusEpoch ||
-        state.settings?.holdQuitWhileAgentsWork !== previous.settings?.holdQuitWhileAgentsWork
-      ) {
-        publish()
-      }
-    })
+    return subscribeAppStoreKeys(['agentStatusByPaneKey', 'agentStatusEpoch', 'settings'], publish)
   }, [])
 }

@@ -32,6 +32,7 @@ const KNOWN_STATUS_BAR_ITEM_SET: ReadonlySet<string> = new Set(STATUS_BAR_ITEM_V
 const StatusBarUsageFormat = lazyZodSchema(() =>
   z.object({
     template: z.string(),
+    compactResetCountdown: z.boolean().optional(),
     byProvider: z
       .object({
         claude: z.string().optional(),
