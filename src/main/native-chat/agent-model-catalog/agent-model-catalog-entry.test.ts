@@ -1,8 +1,6 @@
 import { expect, it } from 'vitest'
-import {
-  agentModelCatalogEntryWithSuccess,
-  entryWithConfiguredDefault
-} from './agent-model-catalog-entry'
+import { agentModelCatalogEntryWithSuccess } from './agent-model-catalog-entry'
+import { entryWithConfiguredDefault } from './agent-model-catalog-listing-identity'
 
 it("takes an ACP listing's configured default over a chat-learned one and keeps the chat's listing", () => {
   const identity = { agent: 'antigravity', fingerprint: 'agy' }

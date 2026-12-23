@@ -15,7 +15,6 @@ export {
   type AgentModelCatalogConfiguredChoice,
   type AgentModelCatalogConfiguredDefault
 } from './agent-model-catalog-configured-row'
-export * from './agent-model-catalog-listing-identity'
 import type { SeenAgentModelRows } from './agent-model-catalog-seen-rows'
 import * as modelCatalogOwnership from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import { fillUnknownModelEfforts } from '../../../shared/agent-session/options/model-catalog/agent-session-model-efforts'

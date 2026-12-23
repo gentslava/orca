@@ -4,11 +4,8 @@ import {
   toSshExecutionHostId,
   type ExecutionHostId
 } from '../execution-host/execution-host'
-import {
-  WORKSPACE_CLEANUP_CLASSIFIER_VERSION,
-  type WorkspaceCleanupCandidate,
-  type WorkspaceCleanupDismissal
-} from './workspace-cleanup'
+
+export const WORKSPACE_CLEANUP_CLASSIFIER_VERSION = 2
 
 /** Host evidence a cleanup row carries; `worktreeId` alone repeats across hosts. */
 export type WorkspaceCleanupHostFacts = {
@@ -16,8 +13,9 @@ export type WorkspaceCleanupHostFacts = {
   executionHostId?: ExecutionHostId
 }
 
-export type WorkspaceCleanupIdentityFacts = WorkspaceCleanupHostFacts &
-  Pick<WorkspaceCleanupCandidate, 'worktreeId'>
+export type WorkspaceCleanupIdentityFacts = WorkspaceCleanupHostFacts & {
+  worktreeId: string
+}
 
 const WORKSPACE_CLEANUP_IDENTITY_SEPARATOR = '\0'
 
@@ -65,11 +63,15 @@ export function getWorkspaceCleanupIdentityWorktreeId(identity: string): string 
 }
 
 export function shouldHideWorkspaceCleanupCandidate(
-  candidate: Pick<
-    WorkspaceCleanupCandidate,
-    'worktreeId' | 'fingerprint' | 'connectionId' | 'executionHostId'
-  >,
-  dismissal: WorkspaceCleanupDismissal | undefined
+  candidate: WorkspaceCleanupIdentityFacts & { fingerprint: string },
+  dismissal:
+    | {
+        worktreeId: string
+        fingerprint: string
+        classifierVersion: number
+        executionHostId?: ExecutionHostId
+      }
+    | undefined
 ): boolean {
   return (
     dismissal?.worktreeId === candidate.worktreeId &&

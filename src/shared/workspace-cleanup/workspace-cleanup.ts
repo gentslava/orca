@@ -1,6 +1,10 @@
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { HostedReviewProvider } from '../source-control/hosted-review/hosted-review-contracts'
-export { shouldHideWorkspaceCleanupCandidate } from './workspace-cleanup-host-identity'
+import { WORKSPACE_CLEANUP_CLASSIFIER_VERSION } from './workspace-cleanup-host-identity'
+export {
+  WORKSPACE_CLEANUP_CLASSIFIER_VERSION,
+  shouldHideWorkspaceCleanupCandidate
+} from './workspace-cleanup-host-identity'
 import type { WorktreeAtRiskLocalFiles } from '../worktree/removal/at-risk-local-files'
 import type { AutomationWorkspaceProvenance } from '../worktree/types'
 import {
@@ -8,7 +12,6 @@ import {
   type AutomationRun
 } from '../automations/history/automation-run'
 
-export const WORKSPACE_CLEANUP_CLASSIFIER_VERSION = 2
 export const WORKSPACE_CLEANUP_ARCHIVED_IDLE_MS = 7 * 24 * 60 * 60 * 1000
 export const WORKSPACE_CLEANUP_IDLE_MS = 30 * 24 * 60 * 60 * 1000
 
