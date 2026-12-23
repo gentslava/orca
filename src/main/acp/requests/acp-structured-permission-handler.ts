@@ -58,225 +58,235 @@ export function acpStructuredPermissionHandler(
       // Nobody can answer during Stop, a steer or teardown.
       return { outcome: { outcome: 'cancelled' } }
     }
-    const running = acpRunningPermission(child)
-    const modeValue = child.options.configOptions.find(
-      (option) => option.id === child.options.modeConfigId()
-    )?.currentValue
-    const fullAccessConfirmed =
-      (child.permission === 'full-access' && running === 'full-access') ||
-      (child.permission === 'own' &&
-        child.launchArgsGrantFullAccess &&
-        running === 'own' &&
-        modeValue !== undefined &&
-        !isAcpPlanMode(child, modeValue))
-    let dialectChecked: boolean | undefined
-    const isDialectRequest = (): boolean =>
-      (dialectChecked ??= Boolean(
-        child.spec.dialect.request?.('session/request_permission', request)
-      ))
-    // Do not auto-approve questions or permissions outside a confirmed full-access mode.
-    if (fullAccessConfirmed && acpAnswersRequests(child.spec) && !isDialectRequest()) {
-      const allow = request.options.find((option) => option.kind === 'allow_once')
-      if (allow) {
-        return { outcome: { outcome: 'selected', optionId: allow.optionId } }
+    const releasePending = prompts.beginPending?.()
+    try {
+      const running = acpRunningPermission(child)
+      const modeValue = child.options.configOptions.find(
+        (option) => option.id === child.options.modeConfigId()
+      )?.currentValue
+      const fullAccessConfirmed =
+        (child.permission === 'full-access' && running === 'full-access') ||
+        (child.permission === 'own' &&
+          child.launchArgsGrantFullAccess &&
+          running === 'own' &&
+          modeValue !== undefined &&
+          !isAcpPlanMode(child, modeValue))
+      let dialectChecked: boolean | undefined
+      const isDialectRequest = (): boolean =>
+        (dialectChecked ??= Boolean(
+          child.spec.dialect.request?.('session/request_permission', request)
+        ))
+      // Do not auto-approve questions or permissions outside a confirmed full-access mode.
+      if (fullAccessConfirmed && acpAnswersRequests(child.spec) && !isDialectRequest()) {
+        const allow = request.options.find((option) => option.kind === 'allow_once')
+        if (allow) {
+          return { outcome: { outcome: 'selected', optionId: allow.optionId } }
+        }
       }
-    }
-    const canAutoApproveScratchEdit = (
-      current: childState.AcpStructuredChild | null
-    ): current is typeof child & { visualsScratchFolder: string } => {
-      if (
-        !childState.isAcpReadySession(current) ||
-        current.turns?.acceptsRequests !== true ||
-        current.spec.sharedToolProcess?.deliverVisuals !== true ||
-        current.permission !== 'accept-edits' ||
-        acpRunningPermission(current) !== 'accept-edits' ||
-        typeof current.visualsScratchFolder !== 'string' ||
-        isDialectRequest()
-      ) {
-        return false
-      }
-      const latestPick = acpLatestPermissionPick(current)
-      return (
-        latestPick === undefined ||
-        latestPick === 'accept-edits' ||
-        latestPick === 'auto' ||
-        latestPick === 'full-access'
-      )
-    }
-    if (canAutoApproveScratchEdit(child)) {
-      const allow = request.options.find((option) => option.kind === 'allow_once')
-      if (allow) {
-        const withdrawalGeneration = prompts.withdrawalGeneration
-        const insideScratch = await isAcpEditInsideScratchFolder(request, {
-          scratchFolder: child.visualsScratchFolder,
-          cwd: child.cwd
-        })
-        const current = session()
+      const canAutoApproveScratchEdit = (
+        current: childState.AcpStructuredChild | null
+      ): current is typeof child & { visualsScratchFolder: string } => {
         if (
-          context.signal.aborted ||
-          prompts.withdrawalGeneration !== withdrawalGeneration ||
-          current !== child ||
           !childState.isAcpReadySession(current) ||
-          !current.turns?.acceptsRequests
+          current.turns?.acceptsRequests !== true ||
+          current.spec.sharedToolProcess?.deliverVisuals !== true ||
+          current.permission !== 'accept-edits' ||
+          acpRunningPermission(current) !== 'accept-edits' ||
+          typeof current.visualsScratchFolder !== 'string' ||
+          isDialectRequest()
         ) {
-          return { outcome: { outcome: 'cancelled' } }
+          return false
         }
-        if (insideScratch && canAutoApproveScratchEdit(current)) {
-          return { outcome: { outcome: 'selected', optionId: allow.optionId } }
-        }
+        const latestPick = acpLatestPermissionPick(current)
+        return (
+          latestPick === undefined ||
+          latestPick === 'accept-edits' ||
+          latestPick === 'auto' ||
+          latestPick === 'full-access'
+        )
       }
-    }
-    // External tool-free reviewer takes precedence over blind fallback auto-approve when enabled.
-    const reviewerSettings = externalReviewer?.readSettings()
-    const reviewerCoversFallback =
-      reviewerSettings?.enabled === true &&
-      reviewerSettings.scope === 'auto-and-fallback' &&
-      Boolean(reviewerSettings.agentId.trim())
-    let escalatedReviewer: { reviewerAgent: string; reason: string } | null = null
-    if (reviewExternal) {
-      const reviewed = await reviewExternal({
-        expectedChild: child,
-        request,
-        signal: context.signal,
-        isDialectRequest
-      })
-      if (reviewed?.kind === 'resolved') {
-        return reviewed.response
-      }
-      if (reviewed?.kind === 'escalated') {
-        escalatedReviewer = reviewed
-      }
-    }
-    const canAutoApproveAntigravityFallback = (
-      current: childState.AcpStructuredChild | null
-    ): current is typeof child => {
-      if (
-        reviewerCoversFallback ||
-        !childState.isAcpReadySession(current) ||
-        current.turns?.acceptsRequests !== true ||
-        current.spec.agent !== 'antigravity' ||
-        current.permission !== 'auto' ||
-        acpRunningPermission(current) !== 'auto' ||
-        isDialectRequest()
-      ) {
-        return false
-      }
-      const latestPick = acpLatestPermissionPick(current)
-      return latestPick === undefined || latestPick === 'auto' || latestPick === 'full-access'
-    }
-    if (canAutoApproveAntigravityFallback(child) && isAntigravityAutoReviewEscalation(request)) {
-      const allow = request.options.find((option) => option.kind === 'allow_once')
-      if (allow) {
-        return { outcome: { outcome: 'selected', optionId: allow.optionId } }
-      }
-    }
-    const activeChild = session()
-    const activeModeValue = activeChild?.options.configOptions.find(
-      (option) => option.id === activeChild.options.modeConfigId()
-    )?.currentValue
-    const activeInPlanMode = activeChild ? isAcpPlanMode(activeChild, activeModeValue) : false
-    const activeRunning = activeChild ? acpRunningPermission(activeChild) : null
-    const expectsAutoReview =
-      activeRunning === 'auto' ||
-      activeRunning === 'accept-edits' ||
-      activeModeValue === 'auto' ||
-      activeModeValue === 'accept-edits' ||
-      (activeRunning === null &&
-        !activeInPlanMode &&
-        (child.permission === 'auto' || child.permission === 'accept-edits'))
-    if (activeInPlanMode) {
-      sessionAllowState = null
-    }
-    const sessionAllowEligible =
-      activeChild === child &&
-      childState.isAcpReadySession(activeChild) &&
-      activeChild.turns?.acceptsRequests === true &&
-      !activeInPlanMode &&
-      !isDialectRequest() &&
-      activeChild.spec.dialect.toolCallAgentId?.(request.sessionId, request.toolCall.toolCallId) ===
-        undefined
-    const decorateReviewer = (presentation: AcpRequestPresentation): AcpRequestPresentation =>
-      escalatedReviewer
-        ? withExternalPermissionReviewerNote(
-            presentation,
-            escalatedReviewer.reviewerAgent,
-            escalatedReviewer.reason
-          )
-        : presentation
-    if (sessionAllowEligible) {
-      const allow = request.options.find((option) => option.kind === 'allow_once')
-      const sessionKey = allow ? acpSessionAllowKey(request, { cwd: activeChild.cwd }) : null
-      if (allow && sessionKey !== null) {
-        const modeSignature = `${activeChild.permission}:${activeRunning ?? ''}:${activeModeValue ?? ''}`
-        const modeTransitionVersion = activeChild.options.modeTransitionVersion ?? 0
-        const pickVersion = acpPermissionPickVersion(activeChild)
-        if (
-          sessionAllowState?.child === activeChild &&
-          sessionAllowState.modeSignature === modeSignature &&
-          sessionAllowState.modeTransitionVersion === modeTransitionVersion &&
-          sessionAllowState.pickVersion === pickVersion &&
-          sessionAllowState.keys.has(sessionKey)
-        ) {
-          return { outcome: { outcome: 'selected', optionId: allow.optionId } }
-        }
-        return prompts
-          .handle('session/request_permission', request, context, {
-            expectsAutoReview,
-            decoratePresentation: (presentation) =>
-              withAcpSessionAllowOption(decorateReviewer(presentation), allow.optionId),
-            onCommitted: (response) => {
-              if (response.kind !== 'option' || response.optionId !== ACP_SESSION_ALLOW_OPTION_ID) {
-                return
-              }
-              const current = session()
-              if (
-                current !== activeChild ||
-                !childState.isAcpReadySession(current) ||
-                current.turns?.acceptsRequests !== true
-              ) {
-                return
-              }
-              const currentModeValue = current.options.configOptions.find(
-                (option) => option.id === current.options.modeConfigId()
-              )?.currentValue
-              if (isAcpPlanMode(current, currentModeValue)) {
-                return
-              }
-              const currentSignature = `${current.permission}:${acpRunningPermission(current) ?? ''}:${currentModeValue ?? ''}`
-              const currentModeTransition = current.options.modeTransitionVersion ?? 0
-              const currentVersion = acpPermissionPickVersion(current)
-              if (
-                currentSignature !== modeSignature ||
-                currentModeTransition !== modeTransitionVersion ||
-                currentVersion !== pickVersion
-              ) {
-                return
-              }
-              if (
-                sessionAllowState?.child !== current ||
-                sessionAllowState.modeSignature !== currentSignature ||
-                sessionAllowState.modeTransitionVersion !== currentModeTransition ||
-                sessionAllowState.pickVersion !== currentVersion
-              ) {
-                sessionAllowState = {
-                  child: current,
-                  modeSignature: currentSignature,
-                  modeTransitionVersion: currentModeTransition,
-                  pickVersion: currentVersion,
-                  keys: new Set()
-                }
-              }
-              sessionAllowState.keys.add(sessionKey)
-            }
+      if (canAutoApproveScratchEdit(child)) {
+        const allow = request.options.find((option) => option.kind === 'allow_once')
+        if (allow) {
+          const withdrawalGeneration = prompts.withdrawalGeneration
+          const insideScratch = await isAcpEditInsideScratchFolder(request, {
+            scratchFolder: child.visualsScratchFolder,
+            cwd: child.cwd
           })
-          .then((reply) => RequestPermissionResponseSchema.parse(reply))
+          const current = session()
+          if (
+            context.signal.aborted ||
+            prompts.withdrawalGeneration !== withdrawalGeneration ||
+            current !== child ||
+            !childState.isAcpReadySession(current) ||
+            !current.turns?.acceptsRequests
+          ) {
+            return { outcome: { outcome: 'cancelled' } }
+          }
+          if (insideScratch && canAutoApproveScratchEdit(current)) {
+            return { outcome: { outcome: 'selected', optionId: allow.optionId } }
+          }
+        }
       }
+      // External tool-free reviewer takes precedence over blind fallback auto-approve when enabled.
+      const reviewerSettings = externalReviewer?.readSettings()
+      const reviewerCoversFallback =
+        reviewerSettings?.enabled === true &&
+        reviewerSettings.scope === 'auto-and-fallback' &&
+        Boolean(reviewerSettings.agentId.trim())
+      let escalatedReviewer: { reviewerAgent: string; reason: string } | null = null
+      if (reviewExternal) {
+        const reviewed = await reviewExternal({
+          expectedChild: child,
+          request,
+          signal: context.signal,
+          isDialectRequest
+        })
+        if (reviewed?.kind === 'resolved') {
+          return reviewed.response
+        }
+        if (reviewed?.kind === 'escalated') {
+          escalatedReviewer = reviewed
+        }
+      }
+      const canAutoApproveAntigravityFallback = (
+        current: childState.AcpStructuredChild | null
+      ): current is typeof child => {
+        if (
+          reviewerCoversFallback ||
+          !childState.isAcpReadySession(current) ||
+          current.turns?.acceptsRequests !== true ||
+          current.spec.agent !== 'antigravity' ||
+          current.permission !== 'auto' ||
+          acpRunningPermission(current) !== 'auto' ||
+          isDialectRequest()
+        ) {
+          return false
+        }
+        const latestPick = acpLatestPermissionPick(current)
+        return latestPick === undefined || latestPick === 'auto' || latestPick === 'full-access'
+      }
+      if (canAutoApproveAntigravityFallback(child) && isAntigravityAutoReviewEscalation(request)) {
+        const allow = request.options.find((option) => option.kind === 'allow_once')
+        if (allow) {
+          return { outcome: { outcome: 'selected', optionId: allow.optionId } }
+        }
+      }
+      const activeChild = session()
+      const activeModeValue = activeChild?.options.configOptions.find(
+        (option) => option.id === activeChild.options.modeConfigId()
+      )?.currentValue
+      const activeInPlanMode = activeChild ? isAcpPlanMode(activeChild, activeModeValue) : false
+      const activeRunning = activeChild ? acpRunningPermission(activeChild) : null
+      const expectsAutoReview =
+        activeRunning === 'auto' ||
+        activeRunning === 'accept-edits' ||
+        activeModeValue === 'auto' ||
+        activeModeValue === 'accept-edits' ||
+        (activeRunning === null &&
+          !activeInPlanMode &&
+          (child.permission === 'auto' || child.permission === 'accept-edits'))
+      if (activeInPlanMode) {
+        sessionAllowState = null
+      }
+      const sessionAllowEligible =
+        activeChild === child &&
+        childState.isAcpReadySession(activeChild) &&
+        activeChild.turns?.acceptsRequests === true &&
+        !activeInPlanMode &&
+        !isDialectRequest() &&
+        activeChild.spec.dialect.toolCallAgentId?.(
+          request.sessionId,
+          request.toolCall.toolCallId
+        ) === undefined
+      const decorateReviewer = (presentation: AcpRequestPresentation): AcpRequestPresentation =>
+        escalatedReviewer
+          ? withExternalPermissionReviewerNote(
+              presentation,
+              escalatedReviewer.reviewerAgent,
+              escalatedReviewer.reason
+            )
+          : presentation
+      if (sessionAllowEligible) {
+        const allow = request.options.find((option) => option.kind === 'allow_once')
+        const sessionKey = allow ? acpSessionAllowKey(request, { cwd: activeChild.cwd }) : null
+        if (allow && sessionKey !== null) {
+          const modeSignature = `${activeChild.permission}:${activeRunning ?? ''}:${activeModeValue ?? ''}`
+          const modeTransitionVersion = activeChild.options.modeTransitionVersion ?? 0
+          const pickVersion = acpPermissionPickVersion(activeChild)
+          if (
+            sessionAllowState?.child === activeChild &&
+            sessionAllowState.modeSignature === modeSignature &&
+            sessionAllowState.modeTransitionVersion === modeTransitionVersion &&
+            sessionAllowState.pickVersion === pickVersion &&
+            sessionAllowState.keys.has(sessionKey)
+          ) {
+            return { outcome: { outcome: 'selected', optionId: allow.optionId } }
+          }
+          return await prompts
+            .handle('session/request_permission', request, context, {
+              expectsAutoReview,
+              decoratePresentation: (presentation) =>
+                withAcpSessionAllowOption(decorateReviewer(presentation), allow.optionId),
+              onCommitted: (response) => {
+                if (
+                  response.kind !== 'option' ||
+                  response.optionId !== ACP_SESSION_ALLOW_OPTION_ID
+                ) {
+                  return
+                }
+                const current = session()
+                if (
+                  current !== activeChild ||
+                  !childState.isAcpReadySession(current) ||
+                  current.turns?.acceptsRequests !== true
+                ) {
+                  return
+                }
+                const currentModeValue = current.options.configOptions.find(
+                  (option) => option.id === current.options.modeConfigId()
+                )?.currentValue
+                if (isAcpPlanMode(current, currentModeValue)) {
+                  return
+                }
+                const currentSignature = `${current.permission}:${acpRunningPermission(current) ?? ''}:${currentModeValue ?? ''}`
+                const currentModeTransition = current.options.modeTransitionVersion ?? 0
+                const currentVersion = acpPermissionPickVersion(current)
+                if (
+                  currentSignature !== modeSignature ||
+                  currentModeTransition !== modeTransitionVersion ||
+                  currentVersion !== pickVersion
+                ) {
+                  return
+                }
+                if (
+                  sessionAllowState?.child !== current ||
+                  sessionAllowState.modeSignature !== currentSignature ||
+                  sessionAllowState.modeTransitionVersion !== currentModeTransition ||
+                  sessionAllowState.pickVersion !== currentVersion
+                ) {
+                  sessionAllowState = {
+                    child: current,
+                    modeSignature: currentSignature,
+                    modeTransitionVersion: currentModeTransition,
+                    pickVersion: currentVersion,
+                    keys: new Set()
+                  }
+                }
+                sessionAllowState.keys.add(sessionKey)
+              }
+            })
+            .then((reply) => RequestPermissionResponseSchema.parse(reply))
+        }
+      }
+      return await prompts
+        .handle('session/request_permission', request, context, {
+          expectsAutoReview,
+          ...(escalatedReviewer ? { decoratePresentation: decorateReviewer } : {})
+        })
+        .then((reply) => RequestPermissionResponseSchema.parse(reply))
+    } finally {
+      releasePending?.()
     }
-    return prompts
-      .handle('session/request_permission', request, context, {
-        expectsAutoReview,
-        ...(escalatedReviewer ? { decoratePresentation: decorateReviewer } : {})
-      })
-      .then((reply) => RequestPermissionResponseSchema.parse(reply))
   }
 }
