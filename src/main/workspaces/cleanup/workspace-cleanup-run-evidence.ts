@@ -1,3 +1,4 @@
+import { scanTargets } from './workspace-cleanup-target-scan'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import {
@@ -11,24 +12,22 @@ import {
   pairedFolderChildrenOnce,
   type PairedFolderChildren
 } from './workspace-cleanup-paired-folder-children'
-import { scanWorkspaceCleanup } from '../../ipc/workspace-cleanup/workspace-cleanup-scan'
+
 import { backfillWorkspaceCleanupPRCache } from '../../ipc/workspace-cleanup/workspace-cleanup-pr-backfill'
 import type { Repo } from '../../../shared/repository/repo-types'
-import {
-  LOCAL_EXECUTION_HOST_ID,
-  normalizeExecutionHostId
-} from '../../../shared/execution-host/execution-host'
-import {
-  WORKSPACE_CLEANUP_TARGET_BATCH_LIMIT,
-  type WorkspaceCleanupCandidate
-} from '../../../shared/workspace-cleanup/workspace-cleanup'
+
 import {
   hasEnabledGeneralWorkspaceCleanupRule,
   type ResolvedWorkspaceCleanupPolicy,
   type WorkspaceCleanupRepoOverride,
   type WorkspaceCleanupRules
 } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
-import type { WorkspaceCleanupEvaluationInput } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
+import {
+  evaluateWorkspaceCleanup,
+  type WorkspaceCleanupEvaluationInput
+} from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
+import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
+import { readWorkspaceCleanupLocalFileActivity } from './workspace-cleanup-local-file-activity'
 import type { WorkspaceCleanupWorkspaceRef } from '../../../shared/workspace-cleanup/workspace-cleanup-run'
 import { shortWorkspaceCleanupBranchName } from '../../../shared/workspace-cleanup/workspace-cleanup-candidate-fields'
 import type { WorkspaceCleanupPaneAgentStates } from './workspace-cleanup-terminal-activity'
@@ -62,6 +61,7 @@ const WORKTREE_PS_LIMIT = 100_000
 export type WorkspaceCleanupWorkspace = {
   ref: WorkspaceCleanupWorkspaceRef
   repo: Repo
+  includeSidebarHidden?: boolean
   policy: ResolvedWorkspaceCleanupPolicy
   input: WorkspaceCleanupEvaluationInput
   paneAgentStates: WorkspaceCleanupPaneAgentStates
@@ -174,7 +174,10 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
     const readPairedFolderChildren =
       args.readPairedFolderChildren ?? pairedFolderChildrenOnce(runtime)
     const loadSummaries = async () => {
-      const ps = await runtime.getWorktreePs(WORKTREE_PS_LIMIT, true, false, scopedWorktreeId)
+      const ps = await runtime.getWorktreePs(WORKTREE_PS_LIMIT, true, false, scopedWorktreeId, {
+        viewer: 'owner',
+        includeSidebarHidden: globalRules.includeHiddenExternalWorktrees
+      })
       if (ps.truncated) {
         throw new Error('Could not list every workspace on this host.')
       }
@@ -274,7 +277,7 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
     const sessionOf = readCleanupSessions(store, runtime)
     const scanned = new Set(gitTargets)
     const reviewAt = args.reviewNow ? args.reviewNow() : now
-    return summaries.map((summary, index) => {
+    const workspaces = summaries.map((summary, index) => {
       const repo = repos.get(summary.repoId)!
       const candidate = candidates.get(summary.worktreeId)
       const freshSummary = freshSummaries[index]!
@@ -310,6 +313,7 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
           path: summary.path
         },
         repo,
+        includeSidebarHidden: globalRules.includeHiddenExternalWorktrees === true,
         policy: policies.get(summary.repoId)!,
         input,
         paneAgentStates: workspaceCleanupPaneAgentStates(summary),
@@ -319,6 +323,26 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
         localFolderKey,
         findPairedHeldFolders: membership.findPairedHeldFolders,
         readPairedFolderChildren
+      }
+    })
+    return await mapWithConcurrency(workspaces, 2, async (workspace) => {
+      const evaluation = evaluateWorkspaceCleanup(workspace.input, workspace.policy, reviewAt)
+      if (evaluation.action !== 'keep' || evaluation.cause !== 'local-activity-unknown') {
+        return workspace
+      }
+      const activity = await readWorkspaceCleanupLocalFileActivity(
+        workspace.ref.path,
+        workspace.input.git.atRiskLocalFiles,
+        signal,
+        workspace.policy.rules.keepWhen
+      )
+      return {
+        ...workspace,
+        input: {
+          ...workspace.input,
+          lastActivityAt: Math.max(workspace.input.lastActivityAt, activity ?? 0),
+          git: { ...workspace.input.git, localChangesLastActivityAt: activity }
+        }
       }
     })
   } finally {
