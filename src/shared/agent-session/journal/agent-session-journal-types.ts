@@ -1,4 +1,5 @@
 import type { AgentJournalMcpApp } from '../../native-chat/mcp-apps/native-chat-mcp-app'
+import type { ApprovalAutoReview } from '../requests/prompts/approval-auto-review'
 import type { AgentJournalBotMessageFields } from './agent-journal-bot-message-fields'
 import type { AgentJournalTypedBy } from './agent-journal-typed-by'
 import type { AgentJournalStatusItemFields } from './agent-journal-status-item-fields'
@@ -233,6 +234,7 @@ export type AgentJournalApprovalItem = {
   toolName?: string
   description?: string
   decisionReason?: string
+  automaticReview?: ApprovalAutoReview
   blockedPath?: string
   matchedAskRule?: AgentJournalApprovalMatchedAskRule
   subject?: AgentJournalApprovalSubject
@@ -332,7 +334,7 @@ export type AgentJournalProducerLinkage = {
   agentId?: string
   /** The producing agent's own parent. Absent ⇒ its parent is the session root. */
   parentAgentId?: string
-  /** The provider tool call that started this run, which producers and subagent views use only as an optional lookup hint, never as agent identity. */
+  /** This run's provider tool call. Resumes may name a new call. Use it as a lookup hint, never as an agent ID. */
   providerParentRef?: string
   producerKind?: AgentJournalProducerKind
   /** Which run of the agent, when past the first. Identity answers "which agent";
