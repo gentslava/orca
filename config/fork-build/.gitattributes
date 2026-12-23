@@ -1,3 +1,0 @@
-# Patch digests and reviewed results require identical bytes on every checkout.
-# Blank unified diff context lines include a leading space.
-*.patch -text whitespace=-blank-at-eol,-blank-at-eof
