@@ -1770,9 +1770,6 @@
     "listOr": "{{head}} veya {{last}}"
   },
   "components": {
-    "accountsSnapshot": {
-      "invalidSnapshot": "Sunucudan gelen hesap anlık görüntüsü geçersiz"
-    },
     "agentLaunchNotice": {
       "copyFailed": "Kopyalanamadı",
       "copyPrompt": "İstemi kopyala",
@@ -3410,7 +3407,6 @@
       "prMrLink": "PR/MR bağlantısı",
       "project": "Proje",
       "recent": "Son",
-      "recentProjectOrderDescription": "En son çalışma alanı etkinliği",
       "searchProjects": "Proje ara",
       "searchProjectsPlaceholder": "Proje ara…",
       "selectedCount": "{{total}} öğeden {{count}}",

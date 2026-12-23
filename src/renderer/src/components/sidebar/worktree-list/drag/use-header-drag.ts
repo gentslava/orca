@@ -27,6 +27,7 @@ import {
 import { useProjectGroupHeaderDrag } from './project-group-header-drag'
 import {
   getSidebarOrderedProjectGroupHeaderIdsByBucket,
+  type ProjectGroupTabOrderUpdate,
   getProjectGroupHeaderIndexById,
   getProjectGroupHeaderBucketById
 } from './project-group-header-drop'

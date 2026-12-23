@@ -32,7 +32,6 @@ import {
   AGENT_SESSION_SKIP_ASYNC_QUESTIONS_RUNTIME_CAPABILITY,
   AGENT_SESSION_SUBSCRIBE_INSTALLS_HOST_RUNTIME_CAPABILITY,
   AGENT_SESSION_QUEUED_MESSAGE_SKILLS_EDIT_RUNTIME_CAPABILITY,
-  AGENT_SESSION_DEFAULT_MODEL_RUNTIME_CAPABILITY,
   AGENT_SESSION_SWITCH_PROVIDER_CAPABILITY,
   AGENT_SESSION_STAGED_TARGET_SELECTION_CAPABILITY,
   AGENT_SESSION_PICKED_AGENT_COMMANDS_CAPABILITY
@@ -63,7 +62,6 @@ export type StructuredAgentSessionHostSupport = {
    *  opened while the host is away needs no read first (the phone holds the send). Hosts admit sends
    *  without checking the fence (`admitAgentSessionMutation`); only hosts older than sharing did. */
   sendsWithoutFence?: boolean
-  defaultModel?: boolean
   steerDraft?: boolean
   commandsOnRequest?: boolean
   coherentModelCatalog?: boolean
@@ -175,7 +173,6 @@ export function structuredAgentSessionHostSupport(
     isAgentSessionProviderSwitchReleased() &&
     capabilities.includes(AGENT_SESSION_SWITCH_PROVIDER_CAPABILITY)
   return {
-    defaultModel: capabilities.includes(AGENT_SESSION_DEFAULT_MODEL_RUNTIME_CAPABILITY),
     steerDraft: capabilities.includes(AGENT_SESSION_STEER_DRAFT_RUNTIME_CAPABILITY),
     commandsOnRequest: capabilities.includes(AGENT_SESSION_COMMANDS_ON_REQUEST_CAPABILITY),
     coherentModelCatalog: capabilities.includes(AGENT_SESSION_COHERENT_MODEL_CATALOG_CAPABILITY),

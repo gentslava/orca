@@ -168,9 +168,12 @@ export const SettingsUpdate = lazyZodSchema(() =>
       nativeChatQueueFollowUps: z.boolean().optional(),
       nativeChatCiResultLines: z.boolean().optional(),
       chatNaming: HostChatNamingUpdateSchema.optional(),
+      nativeChatPromptSuggestionsFallback: z.boolean().optional(),
       /** This host's own notification switches; see HOST_NOTIFICATION_SETTINGS_RUNTIME_CAPABILITY. */
       hostNotifications: HostNotificationSettingsUpdate.optional(),
       workspaceCleanupPolicy: WorkspaceCleanupRulesParam.optional(),
+      expectedWorkspaceCleanupPolicy: WorkspaceCleanupRulesParam.optional(),
+      workspaceCleanupKeepWorktreeIds: z.array(z.string().min(1).max(4096)).max(1000).optional(),
       prAutoRefresh: z.enum(PR_AUTO_REFRESH_CADENCES).optional(),
       newTabMenuLayout: z.unknown().transform(normalizeNewTabMenuLayout).optional(),
       floatingTerminalNewTabMenuLayout: z.unknown().transform(normalizeNewTabMenuLayout).optional()

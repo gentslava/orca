@@ -1821,9 +1821,6 @@
     "listOr": "{{head}} ou {{last}}"
   },
   "components": {
-    "accountsSnapshot": {
-      "invalidSnapshot": "Snapshot de contas inválido recebido do host"
-    },
     "agentLaunchNotice": {
       "copyFailed": "Não foi possível copiar",
       "copyPrompt": "Copiar prompt",
@@ -3505,7 +3502,6 @@
       "prMrLink": "Link de PR/MR",
       "project": "Projeto",
       "recent": "Recente",
-      "recentProjectOrderDescription": "Atividade mais recente do espaço de trabalho",
       "searchProjects": "Buscar projetos",
       "searchProjectsPlaceholder": "Buscar projetos…",
       "selectedCount": "{{count}} de {{total}}",

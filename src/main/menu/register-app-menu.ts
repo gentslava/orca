@@ -10,7 +10,7 @@ import { createAppMenuReloadAndDevToolsItems } from './app-menu-reload-devtools-
 import { appMenuShortcutHint } from './app-menu-shortcut-hint'
 import { labeledAppMenuRole } from './labeled-app-menu-role'
 import { sendAppMenuPasteRequest } from '../window/editing/app-menu-paste-request'
-import { createAppWindowMenu } from './app-menu-window'
+import { createAppWindowMenu, type AppWindowMenuState } from './app-menu-window'
 import { createMacApplicationMenu } from './mac-application-menu'
 
 const CHECK_FOR_UPDATES_ID = 'check-for-updates'

@@ -22,11 +22,13 @@ import { useThemedStyles } from '../../../../theme/themed-styles'
 
 export function ImageAttachment({
   block,
+  compact = false,
   fontScale,
   onLongPress,
   allowRemote = false
 }: {
   block: NativeChatImageRefBlock
+  compact?: boolean
   fontScale: number
   onLongPress?: () => void
   allowRemote?: boolean
@@ -42,6 +44,7 @@ export function ImageAttachment({
         renderLoaded={() => (
           <ImageAttachment
             block={resolvedBlock}
+            compact={compact}
             fontScale={fontScale}
             onLongPress={onLongPress}
             allowRemote
@@ -50,7 +53,14 @@ export function ImageAttachment({
       />
     )
   }
-  return <ImageAttachmentContent block={block} fontScale={fontScale} onLongPress={onLongPress} />
+  return (
+    <ImageAttachmentContent
+      block={block}
+      compact={compact}
+      fontScale={fontScale}
+      onLongPress={onLongPress}
+    />
+  )
 }
 
 type HostRead = {
@@ -66,10 +76,12 @@ type HostRead = {
 // decodes falls back to that read, and a failed read stays retryable.
 function ImageAttachmentContent({
   block,
+  compact = false,
   fontScale,
   onLongPress
 }: {
   block: NativeChatImageRefBlock
+  compact?: boolean
   fontScale: number
   onLongPress?: () => void
 }): React.JSX.Element {
@@ -148,7 +160,13 @@ function ImageAttachmentContent({
   const placeholder = `🖼 ${block.path ? mobileNativeChatImageLabel(block, t) : label}`
   if (hostPath && !read) {
     if (round === 0) {
-      return <View ref={thumb} style={styles.imageThumb} accessibilityLabel={label} />
+      return (
+        <View
+          ref={thumb}
+          style={[styles.imageThumb, compact && styles.imageCompactThumb]}
+          accessibilityLabel={label}
+        />
+      )
     }
     // A retry keeps the row's place and says it is working; the read can wait up to 15 s.
     const loading = t('chat.nativeChatProse.imageLoading', 'Loading image…')
@@ -225,7 +243,12 @@ function ImageAttachmentContent({
       accessibilityLabel={label}
       accessibilityHint={t('chat.nativeChatProse.openImageHint', 'Opens the image full size')}
     >
-      <Image source={{ uri }} style={styles.imageThumb} resizeMode="contain" onError={onError} />
+      <Image
+        source={{ uri }}
+        style={[styles.imageThumb, compact && styles.imageCompactThumb]}
+        resizeMode="contain"
+        onError={onError}
+      />
     </Pressable>
   )
 }
