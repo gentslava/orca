@@ -109,7 +109,8 @@ export function useHomeWorkspaceView(): {
             ? { ...current, groupByComputer: true }
             : { ...current, groupByComputer: false, view: { ...current.view, groupBy } }
         ),
-      setProjectOrderBy: (projectOrderBy) => patchView({ projectOrderBy }),
+      supportsPersonalProjectOrder: false,
+      setProjectOrderBy: async (projectOrderBy) => patchView({ projectOrderBy }),
       setAgentActivityDisplayMode: (agentActivityDisplayMode) =>
         patchView({ agentActivityDisplayMode }),
       toggleCardProperty: (property) => {

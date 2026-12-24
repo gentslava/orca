@@ -2,9 +2,14 @@ import type { RefObject } from 'react'
 import { SessionLinkSnapshot } from '../../../../shared/session-link'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 
-export type LinkMutation = { method: string; fields: Record<string, unknown>; operationId: string }
+export type LinkMutation = {
+  method: RpcMethodName
+  fields: Record<string, unknown>
+  operationId: string
+}
 
 type SessionLinkMutationState = {
   selected: RefObject<string | null>

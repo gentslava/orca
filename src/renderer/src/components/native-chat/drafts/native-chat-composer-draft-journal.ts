@@ -1,10 +1,6 @@
 // Journal unconfirmed drafts synchronously on unload; journal returned additions immediately because crashes skip unload and their source is deleted.
 
-import {
-  compactPaneTransfer,
-  parsePaneTransfer,
-  type PaneTransfer
-} from './native-chat-pane-draft-revisions'
+import { compactPaneTransfer } from './native-chat-pane-draft-revisions'
 import { paneTransferToJournal, replayPaneTransfer } from './native-chat-pane-draft-journal'
 import { replayedPaneEdits } from './native-chat-pane-draft-edits'
 import type { UnconfirmedDraftChange } from './native-chat-composer-draft-memory'
@@ -12,16 +8,18 @@ import {
   withNativeChatComposerDraftAddition,
   type NativeChatComposerDraftAddition
 } from './native-chat-composer-draft-addition'
-import {
-  parseStoredNativeChatComposerDraft,
-  type StoredNativeChatComposerDraft
-} from './native-chat-composer-draft-storage'
+import type { StoredNativeChatComposerDraft } from './native-chat-composer-draft-storage'
 import {
   PANE_JOURNAL_KEY,
   readPaneJournal,
   writeDraftJournal
 } from './native-chat-pane-draft-quota'
-import { isPlainRecord } from '../../../../../shared/validation/plain-record'
+import {
+  parseJournalEntry,
+  type AdditionEntry,
+  type DraftEntry,
+  type JournalEntry
+} from './native-chat-composer-draft-journal-parse'
 
 const JOURNAL_KEY = 'orca:nativeChatComposerDraftJournal:v1'
 // Cap whole drafts and additions separately to protect localStorage quota; always retain removals including the text a transfer cleared to prevent sent drafts returning.
@@ -30,17 +28,6 @@ export const MAX_JOURNAL_ADDITIONS_CHARS = 800_000
 
 // Replay only earlier runs’ entries; this run already holds its own changes in memory.
 const THIS_RUN = `${Date.now()}-${Math.random()}`
-
-type EntryBase = { readonly scopeKey: string; readonly at: number; readonly run?: string }
-type DraftEntry = EntryBase & {
-  readonly draft: StoredNativeChatComposerDraft | null
-  readonly transfer?: PaneTransfer
-}
-type AdditionEntry = EntryBase & {
-  readonly addition: NativeChatComposerDraftAddition
-  readonly textFormat?: 'literal'
-}
-type JournalEntry = DraftEntry | AdditionEntry
 
 function isAddition(entry: JournalEntry): entry is AdditionEntry {
   return 'addition' in entry
@@ -58,63 +45,13 @@ function draftCost(entry: JournalEntry): number {
   return JSON.stringify({ ...entry, transfer: undefined }).length + 1
 }
 
-function parseEntry(entry: unknown, pane: boolean): JournalEntry[] {
-  if (!isPlainRecord(entry)) {
-    return []
-  }
-  const { scopeKey, draft, at, addition } = entry
-  if (typeof scopeKey !== 'string' || typeof at !== 'number') {
-    return []
-  }
-  const run = typeof entry.run === 'string' ? entry.run : undefined
-  if (pane || !isPlainRecord(addition)) {
-    const parsed = parseStoredNativeChatComposerDraft(draft)
-    const transfer = pane ? parsePaneTransfer(scopeKey, entry.transfer) : undefined
-    if ((pane && !transfer) || (draft !== null && !parsed)) {
-      return []
-    }
-    return [{ scopeKey, draft: parsed, at, run, transfer }]
-  }
-  const parsed = parseStoredNativeChatComposerDraft({
-    text: typeof addition.text === 'string' ? addition.text : '',
-    document: addition.document,
-    skillOrigin: addition.skillOrigin,
-    pastedTextFiles: addition.pastedTextFiles,
-    textFormat: entry.textFormat,
-    images: Array.isArray(addition.images) ? addition.images : [],
-    savedAt: at
-  })
-  return parsed
-    ? [
-        {
-          scopeKey,
-          at,
-          run,
-          textFormat: 'literal',
-          addition: {
-            text: parsed.text,
-            images: parsed.images,
-            document: parsed.document,
-            ...(parsed.skillOrigin ? { skillOrigin: parsed.skillOrigin } : {}),
-            pastedTextFiles: parsed.pastedTextFiles,
-            ...(addition.fromUser === true ? { fromUser: true } : {}),
-            ...(typeof addition.before === 'string' ? { before: addition.before } : {}),
-            ...(Array.isArray(addition.fills)
-              ? { fills: addition.fills.filter((id) => typeof id === 'string') }
-              : {})
-          }
-        }
-      ]
-    : []
-}
-
 function readEntries(key: string): JournalEntry[] {
   try {
     const raw = localStorage.getItem(key)
     const entries: unknown =
       raw === null ? [] : key === PANE_JOURNAL_KEY ? readPaneJournal(raw) : JSON.parse(raw)
     return Array.isArray(entries)
-      ? entries.flatMap((entry) => parseEntry(entry, key === PANE_JOURNAL_KEY))
+      ? entries.flatMap((entry) => parseJournalEntry(entry, key === PANE_JOURNAL_KEY))
       : []
   } catch {
     return []
@@ -298,8 +235,10 @@ export function journalNativeChatComposerDraftAddition(
     ...readEntries(JOURNAL_KEY),
     { scopeKey, at, run: THIS_RUN, addition, textFormat: 'literal' }
   ]
-  const additions = JSON.stringify(entries.filter(isAddition)).length
-  return additions <= MAX_JOURNAL_ADDITIONS_CHARS && writeDraftJournal(JOURNAL_KEY, entries)
+  return (
+    JSON.stringify(entries.filter(isAddition)).length <= MAX_JOURNAL_ADDITIONS_CHARS &&
+    writeDraftJournal(JOURNAL_KEY, entries)
+  )
 }
 
 /** A newer timestamp in another window does not acknowledge this window's move. */

@@ -253,3 +253,34 @@ export function drainClaudeChildWork(
   // Runs per streamed frame, which almost always has neither.
   return operation.length === 0 ? drained : [...drained, ...operation]
 }
+
+export function findClaudeTaskByToolUse(
+  live: ReadonlyMap<string, DecodedClaudeTask>,
+  toolUseId: string
+): { taskId: string; backgrounded: boolean } | undefined {
+  for (const [taskId, task] of live) {
+    if (task.toolUseId === toolUseId) {
+      return { taskId, backgrounded: task.backgrounded }
+    }
+  }
+  return undefined
+}
+
+export function endedClaudeTaskRecord(
+  run: EndedClaudeTask['run'],
+  outcome: EndedClaudeTask['outcome'],
+  task: DecodedClaudeTask | undefined,
+  reported: EndedClaudeTask['reported']
+): EndedClaudeTask {
+  // Kept only for an agent a task it launched can wake.
+  return { run, outcome, ...(task?.kind === 'agent' ? { task, reported } : {}) }
+}
+
+export function endedClaudeTaskFacts(message: Record<string, unknown>, forkedCommand?: boolean) {
+  return {
+    runId: taskAliasId(message.tool_use_id),
+    // A forked command's summary only repeats its name.
+    lastMessage: forkedCommand ? undefined : taskText(message.summary),
+    totalTokens: taskUsageTotalTokens(message)
+  }
+}

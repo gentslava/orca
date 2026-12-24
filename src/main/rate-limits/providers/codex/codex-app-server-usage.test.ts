@@ -176,6 +176,34 @@ describe('Codex app-server usage cancellation', () => {
 })
 
 describe('Codex reset credit redemption via app-server first', () => {
+  it('rechecks consent after initialization without dispatching or falling back after refusal', async () => {
+    const refusal = new Error('Automatic reset disabled during initialization')
+    let allowed = true
+    const requests: string[] = []
+    spawn.mockImplementation(() =>
+      createFakeAppServerChild((req, emitStdout) => {
+        requests.push(req.method)
+        if (req.method === 'initialize') {
+          allowed = false
+          emitStdout(JSON.stringify({ jsonrpc: '2.0', id: req.id, result: {} }))
+        }
+      })
+    )
+    await expect(
+      consumeCodexRateLimitResetCredit({
+        codexHomePath: homeWithAuth(chatgptAuth(NOW_SECONDS + 3600)),
+        idempotencyKey: 'revoked-reset',
+        beforeDispatch: () => {
+          if (!allowed) {
+            throw refusal
+          }
+        }
+      })
+    ).rejects.toBe(refusal)
+    expect(requests).not.toContain('account/rateLimitResetCredit/consume')
+    expect(httpFetch).not.toHaveBeenCalled()
+  })
+
   it.each(['reset', 'nothingToReset', 'noCredit', 'alreadyRedeemed'] as const)(
     'sends account/rateLimitResetCredit/consume via app-server first and maps %s',
     async (outcome) => {

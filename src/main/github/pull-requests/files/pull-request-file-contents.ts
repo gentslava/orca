@@ -25,7 +25,7 @@ import { isMaxBufferOverflowError } from '../../../git/command-runner/process-ca
 import { parseGitHubRestResponse, type GitHubRestResponse } from '../../api/github-rest-response'
 import { noteRepositoryRateLimitSpend, repositoryRateLimitGuard } from '../../api/rate-limit'
 import { assertRateLimitBudget } from '../../client/lookup/pr-lookup-rate-limit'
-import { gitBlobSha1 } from '../../../plugins/catalog/plugin-catalog-cached-blobs'
+import { createHash } from 'node:crypto'
 
 const GITHUB_RAW_CONTENT_MAX_BYTES = 8 * 1024 * 1024
 const GITHUB_RESPONSE_HEADERS_MAX_BYTES = 64 * 1024
@@ -56,7 +56,9 @@ function symlinkBlobSha({ etag, body }: GitHubRestResponse): string | null {
   if (!blobSha) {
     return null
   }
-  return gitBlobSha1(Buffer.from(body, 'utf8')) === blobSha.toLowerCase() ? null : blobSha
+  const bytes = Buffer.from(body, 'utf8')
+  const sha = createHash('sha1').update(`blob ${bytes.byteLength}\0`).update(bytes).digest('hex')
+  return sha === blobSha.toLowerCase() ? null : blobSha
 }
 
 function encodeGitHubContentPath(path: string): string {

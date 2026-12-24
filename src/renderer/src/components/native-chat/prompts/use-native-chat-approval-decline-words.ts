@@ -86,11 +86,12 @@ export function useNativeChatApprovalDeclineWords(
       void respond(prompt, { kind: 'option', optionId, feedback }).then(async (result) => {
         if (result === null) {
           refused()
-        } else if (
-          feedback === undefined &&
-          (await reply.send(text, [], { delivery: 'immediate' })) === false
-        ) {
-          toComposer()
+        } else if (feedback === undefined) {
+          const sent =
+            (await reply.send(text, [], { delivery: 'immediate' })) || (await reply.send(text, []))
+          if (sent === false) {
+            toComposer()
+          }
         }
       }, refused)
     }

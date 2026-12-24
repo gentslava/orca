@@ -17,7 +17,7 @@ import {
   ORCAD_LAUNCHER_FILENAME,
   ORCAD_SERVER_ENTRY_FILENAME
 } from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
-import { resolveBuildSourceCommit } from '../../build-identity/build-source-commit.mjs'
+import { resolveOrcadSourceCommit } from './orcad-source-commit.mjs'
 
 const ROOT = join(import.meta.dirname, '../../..', '..')
 
@@ -70,7 +70,7 @@ export async function buildOrcadNodeJavaScript(outDir) {
     type: 'commonjs',
     private: true,
     version: cliVersion,
-    commit: resolveBuildSourceCommit()
+    commit: resolveOrcadSourceCommit()
   }
   writeFileSync(join(outDir, ORCAD_CLI_PACKAGE_FILENAME), `${JSON.stringify(cliPackage)}\n`)
   const launcherResult = await buildOrcadLauncher(join(outDir, ORCAD_LAUNCHER_FILENAME))

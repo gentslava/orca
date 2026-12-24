@@ -37,3 +37,12 @@ it('switches from Activity back to Workspaces without collapsing', () => {
   expect(state.sidebarBody).toBe('workspaces')
   expect(state.sidebarOpen).toBe(true)
 })
+
+it('preserves Sessions when toggling Activity and back', () => {
+  useAppStore.setState({ sidebarView: 'conversations', sidebarBody: 'conversations' })
+  activateListRailItem(useAppStore, 'activity')
+  expect(useAppStore.getState().sidebarBody).toBe('agents')
+  activateListRailItem(useAppStore, 'workspaces')
+  expect(useAppStore.getState().sidebarBody).toBe('conversations')
+  expect(useAppStore.getState().sidebarOpen).toBe(true)
+})

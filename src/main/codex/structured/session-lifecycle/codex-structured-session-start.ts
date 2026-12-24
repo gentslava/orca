@@ -41,7 +41,6 @@ import { readCodexConfiguredLaunchDefaults } from '../launch/codex-configured-la
 import * as codexFreshness from '../launch/codex-launched-cli-freshness'
 import { runWhileSettlingKeptCodexSession } from '../launch/codex-auth-retirement'
 import * as sessionState from './codex-structured-session-state'
-import { createCodexSessionSubagentAssignments } from './codex-session-subagent-assignments'
 
 /** The host owns the open promise and closes the spawned child if this rejects. */
 export async function openCodexStructuredSession(
@@ -229,8 +228,7 @@ export async function openCodexStructuredSession(
     backgroundTasks: new CodexBackgroundTaskTracker(
       threadId,
       start.subagentExecutions,
-      codexChildWorkSink(sessionId, deps, input.events),
-      createCodexSessionSubagentAssignments(start, opened.threadId)
+      codexChildWorkSink(sessionId, deps, input.events)
     ),
     forceCloseUnexpected: (reason) =>
       start.forceCloseUnexpected(sessionId, input.fence, generation, reason),

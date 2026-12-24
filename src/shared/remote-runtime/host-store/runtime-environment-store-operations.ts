@@ -3,7 +3,6 @@ import {
   resolveEnvironmentFromStore
 } from './runtime-environment-selection'
 export { getPairingConnectionDependency, resolveEnvironmentFromStore }
-import { isHostPlatform } from '../../execution-host/host-platform-label'
 import { randomUUID } from 'node:crypto'
 import { parsePairingCode } from '../pairing/pairing'
 import type { PairingOffer } from '../pairing/mobile-relay-pairing-offer'
@@ -12,8 +11,9 @@ import {
   createEnvironmentFromPairingOffer,
   getPreferredPairingOffer,
   type KnownRuntimeEnvironment,
-  preferredEndpoint,
-  type RuntimeEnvironmentSource
+  type PersistedRuntimeEnvironment,
+  type RuntimeEnvironmentSource,
+  type RuntimeEnvironmentStore
 } from '../host-catalog/runtime-environments'
 import {
   readEnvironmentStore,
@@ -26,7 +26,7 @@ import {
   remoteServerPairingStoreError
 } from './runtime-environment-store-records'
 import { writeRuntimeEnvironmentSidecarEntry } from './runtime-environment-sidecar'
-import { findCollidingEnvironmentName } from '../host-catalog/runtime-environment-name-collision'
+import { assertAvailableName, renamedEnvironment } from './runtime-environment-store-name'
 import {
   findEnvironmentWithHostKey,
   savedHostKeySpelling
@@ -38,9 +38,9 @@ import {
   assertPairingReplaceableByAdd
 } from './runtime-environment-pairing-replace-guards'
 import {
-  isInstallationClearOnly,
-  LAST_USED_PERSIST_INTERVAL_MS
-} from './runtime-environment-used-throttle'
+  planEnvironmentUsedUpdate,
+  type MarkEnvironmentUsedArgs
+} from './runtime-environment-used-update'
 
 export function listEnvironments(
   userDataPath: string,
@@ -110,10 +110,7 @@ function saveEnvironmentFromPairingCode(
     })
     return { environment, updatedExisting: true }
   }
-  const existing = findCollidingEnvironmentName(store.environments, args.name)
-  if (existing) {
-    throw remoteServerPairingStoreError('nameTaken', { name: existing.name })
-  }
+  assertAvailableName(store.environments, args.name)
   const environment = createEnvironmentFromPairingOffer({
     id: randomUUID(),
     name: args.name,
@@ -174,27 +171,11 @@ export function renameEnvironment(
 ): PersistedRuntimeEnvironment {
   const store = readPersistedEnvironmentStore(userDataPath)
   const existing = resolveEnvironmentFromStore(store, selector)
-  const name = args.name.trim()
-  if (!name) {
-    throw new RuntimeEnvironmentStoreError('invalid_argument', 'Environment name cannot be empty.')
-  }
-  if (name === existing.name) {
+  const renamed = renamedEnvironment(store.environments, existing, args)
+  if (renamed === existing) {
     return existing
   }
-  const colliding = findCollidingEnvironmentName(
-    store.environments.filter((entry) => entry.id !== existing.id),
-    name
-  )
-  if (colliding) {
-    throw remoteServerPairingStoreError('nameTaken', { name: colliding.name })
-  }
-  const renamed = { ...existing, name, updatedAt: args.now ?? Date.now() }
-  writeEnvironmentStore(userDataPath, {
-    version: 1,
-    environments: store.environments
-      .map((entry) => (entry.id === existing.id ? renamed : entry))
-      .sort((a, b) => a.name.localeCompare(b.name))
-  })
+  writeReplacedEnvironment(userDataPath, store, renamed)
   return renamed
 }
 
@@ -256,12 +237,7 @@ export function replaceEnvironmentPairing(
     pairingRevision: Math.max(args.now, previousPairingRevision + 1),
     lastUsedAt: existing.lastUsedAt
   }
-  writeEnvironmentStore(userDataPath, {
-    version: 1,
-    environments: store.environments
-      .map((entry) => (entry.id === existing.id ? next : entry))
-      .sort((a, b) => a.name.localeCompare(b.name))
-  })
+  writeReplacedEnvironment(userDataPath, store, next)
   return next
 }
 
@@ -284,75 +260,41 @@ export function resolveEnvironmentPairingOffer(
 export function markEnvironmentUsed(
   userDataPath: string,
   selector: string,
-  args: {
-    runtimeId?: string | null
-    hostPlatform?: NodeJS.Platform
-    /** Recorded only with `pairingDeviceToken`, and only while that token is still the saved one. */
-    pairedDeviceId?: string
-    /** Recorded or cleared (`null`) only with `pairingDeviceToken`, while that token is still saved. */
-    installationId?: string | null
-    /** The token the reply was authenticated with; identity from any other pairing is ignored. */
-    pairingDeviceToken?: string
-    now?: number
-  } = {}
+  args: MarkEnvironmentUsedArgs = {}
 ): void {
   const store = readPersistedEnvironmentStore(userDataPath)
   const environment = resolveEnvironmentFromStore(store, selector)
-  const now = args.now ?? Date.now()
-  // Ignore identity from replies racing a re-pair; attaching the old device to the new token breaks subsequent checks.
-  const fromSavedPairing =
-    args.pairingDeviceToken === undefined ||
-    preferredEndpoint(environment).deviceToken === args.pairingDeviceToken
-  const tokenized = fromSavedPairing && args.pairingDeviceToken !== undefined
-  const runtimeIdChanged =
-    fromSavedPairing && args.runtimeId != null && args.runtimeId !== environment.runtimeId
-  const platformChanged =
-    tokenized && isHostPlatform(args.hostPlatform) && args.hostPlatform !== environment.hostPlatform
-  const pairedDeviceIdChanged =
-    tokenized && args.pairedDeviceId != null && args.pairedDeviceId !== environment.pairedDeviceId
-  const nextInstallationId =
-    !tokenized || args.installationId === undefined
-      ? environment.installationId
-      : args.installationId === null
-        ? undefined
-        : args.installationId.trim() || environment.installationId
-  const installationIdChanged = nextInstallationId !== environment.installationId
-  const clearOnly = isInstallationClearOnly(args)
-  const lastUsedIsFresh =
-    environment.lastUsedAt != null &&
-    now >= environment.lastUsedAt &&
-    now - environment.lastUsedAt < LAST_USED_PERSIST_INTERVAL_MS
-  const metadataChanged =
-    runtimeIdChanged || pairedDeviceIdChanged || installationIdChanged || platformChanged
-  if (!metadataChanged && (clearOnly || lastUsedIsFresh)) {
+  const plan = planEnvironmentUsedUpdate(environment, args)
+  if (!plan) {
     return
   }
-  if (runtimeIdChanged || pairedDeviceIdChanged) {
+  if (plan.runtimeIdChanged || plan.pairedDeviceIdChanged) {
     const current = resolveEnvironmentFromStore(readEnvironmentStore(userDataPath), environment.id)
     // orcad mints a runtimeId per start; only a pending link must keep the runtime it verifies.
     const intent = current.pendingSshAccessOperation
-    if (intent?.operation === 'link' || (pairedDeviceIdChanged && (current.sshAccess || intent))) {
+    if (
+      intent?.operation === 'link' ||
+      (plan.pairedDeviceIdChanged && (current.sshAccess || intent))
+    ) {
       throw new RuntimeEnvironmentStoreError(
         'invalid_argument',
         'SSH access operation cannot change the paired runtime identity.'
       )
     }
   }
-  const next = store.environments.map((entry) => {
-    if (entry.id !== environment.id) {
-      return entry
-    }
-    const { installationId: _prevInstallationId, ...base } = entry
-    return {
-      ...base,
-      runtimeId: (runtimeIdChanged ? args.runtimeId : null) ?? entry.runtimeId,
-      ...(platformChanged ? { hostPlatform: args.hostPlatform } : {}),
-      ...(pairedDeviceIdChanged && args.pairedDeviceId
-        ? { pairedDeviceId: args.pairedDeviceId }
-        : {}),
-      ...(nextInstallationId !== undefined ? { installationId: nextInstallationId } : {}),
-      ...(clearOnly ? {} : { lastUsedAt: now, updatedAt: now })
-    }
-  })
+  const next = store.environments.map((entry) => (entry.id === environment.id ? plan.next : entry))
   writeEnvironmentStore(userDataPath, { version: 1, environments: next })
+}
+
+function writeReplacedEnvironment(
+  userDataPath: string,
+  store: RuntimeEnvironmentStore,
+  replacement: PersistedRuntimeEnvironment
+): void {
+  writeEnvironmentStore(userDataPath, {
+    version: 1,
+    environments: store.environments
+      .map((entry) => (entry.id === replacement.id ? replacement : entry))
+      .sort((a, b) => a.name.localeCompare(b.name))
+  })
 }

@@ -299,12 +299,8 @@ export class AcpPendingSteers {
       }
       this.queue.unshift(entry)
       this.advance()
-      if (
-        mode === 'steer' &&
-        outcome === 'promptRequired' &&
-        !this.ended &&
-        this.queue[0] === entry
-      ) {
+      const grace = mode === 'steer' && outcome === 'promptRequired'
+      if (grace && !this.ended && this.queue[0] === entry) {
         this.armPromptRequiredCancel(entry)
       }
       this.turns.onSettled()

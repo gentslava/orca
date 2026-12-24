@@ -16,6 +16,8 @@ import {
   getRemoteServerUpdatesSearchEntry,
   getUpdateDelaySearchEntry
 } from '../updates/updates-search'
+import { getHoldQuitEntries } from './general-hold-quit-search'
+export { getHoldQuitEntries } from './general-hold-quit-search'
 import { getDefaultWorktreeHostSearchEntry } from './default-worktree-host-search'
 
 export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() => [
@@ -120,7 +122,7 @@ export const getGeneralPreviewTabsSearchEntry = createLocalizedCatalog((): Setti
   ])
 }))
 
-export const getGeneralNavigationSearchEntries = createLocalizedCatalog(() => [
+const getGeneralNavigationEntryCatalog = createLocalizedCatalog(() => [
   {
     title: translate('auto.components.settings.general.search.b180c1041b', 'Tab order'),
     description: translate(
@@ -141,6 +143,12 @@ export const getGeneralNavigationSearchEntries = createLocalizedCatalog(() => [
   },
   getGeneralPreviewTabsSearchEntry()
 ])
+
+export function getGeneralNavigationSearchEntries(
+  options: { showHoldQuit?: boolean } = {}
+): SettingsSearchEntry[] {
+  return [...getGeneralNavigationEntryCatalog(), ...getHoldQuitEntries(options)]
+}
 
 export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
   {
@@ -207,6 +215,7 @@ type GeneralPaneSearchOptions = GeneralUpdateSearchOptions & {
   includeProjectRuntime?: boolean
   includeDefaultWorktreeHost?: boolean
   includeSettingsFile?: boolean
+  showHoldQuit?: boolean
 }
 
 export function getGeneralPaneSearchEntries(
@@ -217,7 +226,8 @@ export function getGeneralPaneSearchEntries(
     ...(isWebClientLocation() || options.includeDefaultWorktreeHost === false
       ? []
       : [getDefaultWorktreeHostSearchEntry()]),
-    ...getGeneralNavigationSearchEntries(),
+    ...getGeneralNavigationSearchEntries({ showHoldQuit: false }),
+    ...getHoldQuitEntries(options),
     ...Object.values(getGeneralConfirmationSearchEntries()),
     ...getGeneralDestinationSearchEntries(),
     ...(options.includeProjectRuntime === false ? [] : getGeneralProjectRuntimeSearchEntries()),
@@ -280,12 +290,10 @@ export const getGeneralUpdatesHeadingSearchEntries = createLocalizedCatalog(() =
   }))
 )
 
-export function getGeneralUpdatesCardSearchEntries(
+export const getGeneralUpdatesCardSearchEntries = (
   options?: GeneralUpdateSearchOptions
-): SettingsSearchEntry[] {
-  return [
-    ...getGeneralUpdatesHeadingSearchEntries(),
-    ...getGeneralUpdateSearchEntries(options),
-    ...getGeneralSupportSearchEntries()
-  ]
-}
+): SettingsSearchEntry[] => [
+  ...getGeneralUpdatesHeadingSearchEntries(),
+  ...getGeneralUpdateSearchEntries(options),
+  ...getGeneralSupportSearchEntries()
+]

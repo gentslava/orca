@@ -16,7 +16,10 @@ import {
   compareAntigravityChunkFileNames,
   isAntigravityChunkFileName
 } from '../ai-vault/scanners/antigravity/session-scanner-antigravity-paths'
-import { resolveLegacyWorkspaces } from './conversation-workspaces'
+import {
+  readLocalAntigravitySummaryWorkspaces,
+  resolveLegacyWorkspaces
+} from './conversation-workspaces'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -25,7 +28,6 @@ import {
   ANTIGRAVITY_USAGE_ROOTS
 } from '../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import { isSqliteAvailable } from '../sqlite/sync-database'
-import { readAntigravitySummaryWorkspacesByIds } from '../ai-vault/scanners/antigravity/session-scanner-antigravity-summaries-db-query'
 
 type Discovery = { unavailable: Set<string>; signal?: AbortSignal }
 
@@ -244,8 +246,7 @@ export async function discoverSources(
             await waitForPromiseWithSignal(close, signal)
           }
         } else {
-          const rows = readAntigravitySummaryWorkspacesByIds(dbPath, ids)
-          workspaces = new Map(rows)
+          workspaces = readLocalAntigravitySummaryWorkspaces(dbPath, ids)
         }
       } catch (error) {
         signal?.throwIfAborted()
