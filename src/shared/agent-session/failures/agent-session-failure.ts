@@ -73,6 +73,7 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'providerRejected',
   'providerUnavailable',
   'providerSafetyStopped',
+  'flaggedRequestNotSwitched',
   'providerResponseFailed',
   'permissionCheckUnavailable',
   'contextFull',
@@ -131,7 +132,6 @@ export type AgentSessionFailureKind = (typeof AGENT_SESSION_FAILURE_KINDS)[numbe
 export function isAgentSessionFailureKind(value: unknown): value is AgentSessionFailureKind {
   return typeof value === 'string' && AGENT_SESSION_FAILURE_KINDS.some((kind) => kind === value)
 }
-
 /** Why a message was not sent. A new failure kind is one of these until listed as status-row only. */
 export type SubmissionRejectionKind = Exclude<
   AgentSessionFailureKind,
