@@ -5,6 +5,7 @@ import type { ProviderAccountOrder } from '../agent-accounts/provider-account-or
 import type { PausedAccounts } from './paused-accounts'
 import type { WorkspaceChatHistorySettings } from './workspace-chat-history-settings'
 import type { ProjectGroupingClientSettings } from '../project/grouping/project-grouping-settings'
+import type { WorkerRoleSettings } from '../orchestration-worker-roles'
 import type { AntigravityChatAuthSettings } from '../agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { EmulatorOpeningSettings } from '../emulator/emulator-opening-preferences'
 import type { EmulatorBootSettings } from '../emulator/emulator-boot-settings'
@@ -103,6 +104,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   AutomaticAccountSwitchSettings &
   AgentPermissionGlobalSettings &
   BrowserLinkOpeningSettings &
+  WorkerRoleSettings &
   BrowserExtensionGlobalSettings &
   PluginAppearanceSettings &
   EditorTypographySettings & {

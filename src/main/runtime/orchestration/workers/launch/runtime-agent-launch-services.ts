@@ -72,6 +72,12 @@ export abstract class RuntimeAgentLaunchServices extends OrcaRuntimeWithCreateAg
     return this.workerAgentLaunchers.probeOpenCodeModelSupport(...args)
   }
 
+  preflightOrchestrationWorkerLaunch(
+    ...args: Parameters<WorkerAgentLaunchers['preflight']>
+  ): Promise<void> {
+    return this.workerAgentLaunchers.preflight(...args)
+  }
+
   validateOrchestrationAgentLauncher(
     ...args: Parameters<WorkerAgentLaunchers['assertEnabled']>
   ): void {
