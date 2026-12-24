@@ -47,6 +47,7 @@ function Queue({
     editCapable: true,
     editor: undefined,
     steerHead: undefined,
+    steerLast: undefined,
     holds: () => false,
     agentMail: [],
     agentMailEditable: () => false,

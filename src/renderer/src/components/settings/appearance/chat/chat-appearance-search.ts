@@ -118,7 +118,7 @@ const getChatAppearanceCatalog = createLocalizedCatalog(
         title: translate('settings.appearance.chat.width', 'Width'),
         description: translate(
           'settings.appearance.chat.widthDescription',
-          'Limit the width of messages and the message box.'
+          'How wide chats and Settings pages can grow.'
         ),
         keywords: [
           translate('settings.appearance.chat.title', 'Chat UI'),

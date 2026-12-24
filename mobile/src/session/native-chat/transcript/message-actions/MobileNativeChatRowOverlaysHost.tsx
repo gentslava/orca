@@ -41,6 +41,7 @@ export function MobileNativeChatRowOverlaysHost({
   linkOpenMode,
   rewind,
   rewindUnavailable = null,
+  openSubagent: _openSubagent,
   children
 }: {
   conversation: MobileNativeChatConversation
@@ -51,6 +52,7 @@ export function MobileNativeChatRowOverlaysHost({
   /** The chat's "Rewind to here"; absent where it can't rewind. */
   rewind?: AgentSessionRewindSurface
   rewindUnavailable?: MobileNativeChatRewindUnavailable | null
+  openSubagent?: (agentId: string) => void
   children?: React.ReactNode
 }): React.JSX.Element {
   const t = useMobileTranslation()

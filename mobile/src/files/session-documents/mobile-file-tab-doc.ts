@@ -114,7 +114,13 @@ export async function resolveMobileFileTabDoc(
       ? await readMobileHtmlFileViaChunks(client, htmlTarget, { isCurrent: request.isCurrent })
       : null
   if (cachedWhole?.status === 'ready') {
-    return { status: 'ready', kind: 'html', content: cachedWhole.content }
+    return {
+      status: 'ready',
+      kind: 'html',
+      content: cachedWhole.content,
+      truncated: false,
+      byteLength: cachedWhole.byteLength
+    }
   }
   const reply = await fileTabTextRead.request(client, { worktree, relativePath })
   const result = fileTabTextRead.interpret(reply)

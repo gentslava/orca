@@ -19,7 +19,6 @@ import { maybeAutoRenameWorkspaceOnFirstStructuredTurn } from '../../../agent-ho
 import { firstWorkRenameDeps } from '../../../agent-hooks/first-work/first-work-rename-runtime'
 import { createStructuredChatNamingHandler } from '../../../native-chat/structured-chat-naming'
 import { structuredChatNamingDeps } from '../naming/structured-chat-naming-runtime'
-import { createStructuredPromptSuggestionFallback } from '../prompt-suggestion/prompt-suggestion-fallback-runtime'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { chatWorkerTurnStopReporter } from '../../orchestration/workers/turn-stops/chat-worker-turn-stops'
 import {
@@ -130,15 +129,6 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       () => context.requireStore(),
       botStructuredSessionWiring
     )
-    const promptSuggestionFallback = createStructuredPromptSuggestionFallback(
-      () => context.requireStore(),
-      {
-        resolveWorkspace,
-        getAgentEnvResolvers: () => context.getCommitMessageAgentEnvironmentResolvers(),
-        isBotHome: hostDeps.isBotHome
-      },
-      logger
-    )
     const nameChat = createStructuredChatNamingHandler(
       structuredChatNamingDeps(
         () => context.requireStore(),
@@ -243,17 +233,12 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         context.onStructuredSessionStatusForMail(summary)
         context.observeWorkerAutoReleaseChat(summary)
         nameChat(summary, options)
-        if (!options.replay) {
-          void promptSuggestionFallback.observeStatus(summary)
-        }
         void maybeAutoRenameWorkspaceOnFirstStructuredTurn(
           summary,
           options,
           firstWorkRenameDeps(context.requireStore(), context.firstWorkRenameRuntime)
         )
       },
-      onPromptSuggestionInterest: (sessionId, wanted) =>
-        promptSuggestionFallback.interestChanged(sessionId, wanted),
       statusSink: workerDockFailureSink(context.structuredAgentStatusSinkFn, {
         withOrchestrationDb: context.withOrchestrationDb
       }),

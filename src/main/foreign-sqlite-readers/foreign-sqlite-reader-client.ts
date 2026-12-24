@@ -1,3 +1,5 @@
+import { readBrowserSiteCookieLane } from './foreign-sqlite-browser-cookie-read'
+import { createCodexRolloutReader } from './foreign-sqlite-codex-rollout'
 import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
 import * as presence from './foreign-sqlite-presence'
 import { ForeignSqliteReaderLane, whenAbsent } from './foreign-sqlite-reader-lane'
@@ -15,11 +17,7 @@ import {
   type BrowserHistorySqliteFormat,
   type BrowserHistorySqliteReadResult
 } from './browser-history-result'
-import {
-  parseSiteCookieSourceRead,
-  siteCookieSourceReadFailure,
-  type SiteCookieSourceRead
-} from './browser-site-cookie-source-result'
+import * as cookieSource from './browser-site-cookie-source-result'
 import {
   cursorProfileReadFailure,
   parseCursorProfileReadResult,
@@ -55,6 +53,7 @@ import {
 // Foreign SQLite opens can block on WAL rebuilds; isolate each reader so slow databases cannot stall main or peers.
 
 export class ForeignSqliteReaderClient {
+  private readonly codexRolloutPath: ReturnType<typeof createCodexRolloutReader>
   private readonly cursorProfile: ForeignSqliteReaderLane<CursorDesktopProfileReadResult>
   private readonly openCodeBinderSessions: ForeignSqliteReaderLane<BinderSessionRow[]>
   private readonly openCodePromptFailure: ForeignSqliteReaderLane<OpenCodePromptFailureResult>
@@ -68,11 +67,12 @@ export class ForeignSqliteReaderClient {
   private readonly codexStateDbIndexedThreadsWsl: ForeignSqliteReaderLane<CodexStateDbIndexedThreadsResult>
   private readonly codexStateDbIndexedThreadsHost: ForeignSqliteReaderLane<CodexStateDbIndexedThreadsResult>
   private readonly browserHistory: ForeignSqliteReaderLane<BrowserHistorySqliteReadResult>
-  private readonly browserSiteCookieSource: ForeignSqliteReaderLane<SiteCookieSourceRead>
+  private readonly browserSiteCookieSource: ForeignSqliteReaderLane<cookieSource.SiteCookieSourceRead>
   private indexedThreadsSeq = 0
 
   constructor(options: Parameters<typeof ForeignSqliteReaderLane.settingsFactory>[0]) {
     const settings = ForeignSqliteReaderLane.settingsFactory(options)
+    this.codexRolloutPath = createCodexRolloutReader(settings('codexRolloutPath'))
     this.cursorProfile = new ForeignSqliteReaderLane(
       'cursorProfile',
       parseCursorProfileReadResult,
@@ -142,10 +142,14 @@ export class ForeignSqliteReaderClient {
     )
     this.browserSiteCookieSource = new ForeignSqliteReaderLane(
       'browserSiteCookieSource',
-      parseSiteCookieSourceRead,
-      siteCookieSourceReadFailure,
+      cookieSource.parseSiteCookieSourceRead,
+      cookieSource.siteCookieSourceReadFailure,
       settings('browserSiteCookieSource')
     )
+  }
+
+  readCodexRolloutPath(codexHome: string, threadId: string): Promise<string | null> {
+    return this.codexRolloutPath.read(codexHome, threadId)
   }
 
   readCursorProfile(dbPath: string): Promise<CursorDesktopProfileReadResult> {
@@ -176,6 +180,7 @@ export class ForeignSqliteReaderClient {
   }
 
   dispose(): void {
+    this.codexRolloutPath.dispose()
     this.cursorProfile.dispose()
     this.openCodeBinderSessions.dispose()
     this.openCodePromptFailure.dispose()
@@ -311,14 +316,7 @@ export class ForeignSqliteReaderClient {
   }
 
   /** Null when the worker could not answer, so callers don't remember a failure as "no source". */
-  readBrowserSiteCookieSource(site: string, nowMs: number): Promise<SiteCookieSourceRead | null> {
-    return this.browserSiteCookieSource
-      .readWithStatus(`${site}\u0000${nowMs}`, (id) => ({
-        id,
-        kind: 'browserSiteCookieSource',
-        site,
-        nowMs
-      }))
-      .then((result) => (result.ok ? result.value : null))
+  readBrowserSiteCookieSource(site: string, nowMs: number) {
+    return readBrowserSiteCookieLane(this.browserSiteCookieSource, site, nowMs)
   }
 }
