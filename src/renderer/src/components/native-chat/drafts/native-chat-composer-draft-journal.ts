@@ -39,7 +39,10 @@ type DraftEntry = EntryBase & {
   readonly draft: StoredNativeChatComposerDraft | null
   readonly transfer?: PaneTransfer
 }
-type AdditionEntry = EntryBase & { readonly addition: NativeChatComposerDraftAddition }
+type AdditionEntry = EntryBase & {
+  readonly addition: NativeChatComposerDraftAddition
+  readonly textFormat?: 'literal'
+}
 type JournalEntry = DraftEntry | AdditionEntry
 
 function isAddition(entry: JournalEntry): entry is AdditionEntry {
@@ -70,7 +73,7 @@ function parseEntry(entry: unknown, pane: boolean): JournalEntry[] {
   if (pane || !isPlainRecord(addition)) {
     const parsed = parseStoredNativeChatComposerDraft(draft)
     const transfer = pane ? parsePaneTransfer(scopeKey, entry.transfer) : undefined
-    if (pane && (!transfer || (!parsed && draft !== null))) {
+    if ((pane && !transfer) || (draft !== null && !parsed)) {
       return []
     }
     return [{ scopeKey, draft: parsed, at, run, transfer, receipt }]
@@ -78,6 +81,7 @@ function parseEntry(entry: unknown, pane: boolean): JournalEntry[] {
   const parsed = parseStoredNativeChatComposerDraft({
     ...addition,
     text: typeof addition.text === 'string' ? addition.text : '',
+    textFormat: entry.textFormat,
     images: Array.isArray(addition.images) ? addition.images : [],
     savedAt: at
   })
@@ -87,6 +91,7 @@ function parseEntry(entry: unknown, pane: boolean): JournalEntry[] {
           scopeKey,
           at,
           run,
+          textFormat: 'literal',
           addition: {
             ...parseLaunchAddition(addition),
             text: parsed.text,
@@ -177,7 +182,12 @@ export function replayNativeChatComposerDraftJournal(
     }
     const from = base ?? { text: '', images: [], savedAt: 0 }
     const next = withNativeChatComposerDraftAddition(from, addition)
-    drafts.set(scopeKey, { ...from, ...next, savedAt: at })
+    drafts.set(scopeKey, {
+      ...from,
+      ...next,
+      textFormat: 'literal',
+      savedAt: at
+    })
     changed.add(scopeKey)
   }
   return changed
@@ -294,8 +304,10 @@ export function journalNativeChatComposerDraftAddition(
   addition: NativeChatComposerDraftAddition,
   at: number
 ): boolean {
-  const entries = readEntries(JOURNAL_KEY)
-  entries.push({ scopeKey, at, run: THIS_RUN, addition })
+  const entries: JournalEntry[] = [
+    ...readEntries(JOURNAL_KEY),
+    { scopeKey, at, run: THIS_RUN, addition, textFormat: 'literal' }
+  ]
   const additions = JSON.stringify(entries.filter(isAddition)).length
   return additions <= MAX_JOURNAL_ADDITIONS_CHARS && writeDraftJournal(JOURNAL_KEY, entries)
 }
