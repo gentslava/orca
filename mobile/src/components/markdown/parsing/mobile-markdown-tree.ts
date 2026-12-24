@@ -24,6 +24,7 @@ import { htmlPieces, restoreImageTokens, unindentImages } from './mobile-markdow
 import { normalizeMobileMarkdownPreviewHtml } from './mobile-markdown-preview-html'
 import { endLinkifyUrlsAtProsePunctuation } from './markdown-linkify-prose-boundary'
 import { mobileMarkdownUnknownTags, splitTagLines, showTags } from './mobile-markdown-unknown-tags'
+import { mobileMarkdownSpacedFileDestinations } from './mobile-markdown-spaced-file-destinations'
 import { withLastBlockClosed, type MarkdownRead } from './mobile-markdown-forming-tail'
 
 // Like desktop and GitHub, support only reference-style footnotes. Pandoc's ^[...] eats regex classes like ^[0-9] and x^[2].
@@ -33,6 +34,7 @@ const markdown = new MarkdownIt({ html: true, linkify: true })
   .use(cjkFriendly)
   .use(mobileMarkdownMath)
   .use(mobileMarkdownUnknownTags)
+  .use(mobileMarkdownSpacedFileDestinations)
 // Every href parses as a link, file: included; routeMarkdownHref decides what a tap opens.
 markdown.validateLink = () => true
 endLinkifyUrlsAtProsePunctuation(markdown.linkify)
