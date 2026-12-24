@@ -23,7 +23,10 @@ export type SidebarProjectCatalogStore = Pick<
   | 'getProjectHostSetups'
 > &
   Partial<Pick<RuntimeStore, 'onStateWritten' | 'onUIChanged'>> & {
-    getUI?: () => Pick<PersistedUIState, 'manualRepoOrder' | 'projectOrderBy'>
+    getUI?: () => Pick<
+      PersistedUIState,
+      'manualRepoOrder' | 'projectOrderBy' | 'personalProjectOrder'
+    >
   }
 
 type OwnCatalogCacheEntry = {
