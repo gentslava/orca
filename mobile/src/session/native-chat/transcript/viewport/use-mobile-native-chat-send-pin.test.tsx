@@ -118,12 +118,9 @@ function createDomSendPinScroller(headerHeight = 0) {
 
   return {
     scroller,
+    content,
     rowBox,
     setRows,
-    rowTop: (key: string) => {
-      const at = keys.indexOf(key)
-      return headerHeight + prefix[at]! - viewTop()
-    },
     cleanup: () => content.remove()
   }
 }
@@ -186,8 +183,8 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it('keeps the first sent message pinned after an animated glide in an empty chat instead of jumping to the end', async () => {
-  const scope = 'empty-chat-first-pin-glide'
+it('stays bottom-anchored without adding a minHeight cushion when sending a message', async () => {
+  const scope = 'send-bottom-anchored-no-cushion'
   scopes.add(scope)
   const dom = createDomSendPinScroller(120)
   activeScroller = dom.scroller
@@ -201,7 +198,6 @@ it('keeps the first sent message pinned after an animated glide in an empty chat
     })
     const userRow = makeUserMessage('u1', 'first message')
     const replyV1 = makeChatTestMessage('a1', 'reply v1')
-    const replyV2 = makeChatTestMessage('a1', 'reply v2')
 
     let sendDone: Promise<boolean> | undefined
     act(() => {
@@ -213,120 +209,32 @@ it('keeps the first sent message pinned after an animated glide in an empty chat
       await sendDone
     })
 
-    // Early reply streams taller than viewport while the pin glides and settles.
+    expect(dom.content.style.minHeight).toBe('')
+    expect(Math.abs(dom.scroller.scrollTop)).toBe(0)
+    expect(latestTail?.pageListProps.isFollowing()).toBe(true)
+
+    // Reply grows past the viewport while staying bottom-anchored and following.
     act(() => {
       dom.setRows(['u1', 'a1'], [60, 260])
       renderer!.update(<Harness scope={scope} rows={[userRow, replyV1]} turnLive />)
       vi.advanceTimersByTime(500)
     })
-    expect(dom.rowTop('u1')).toBeCloseTo(0, 1)
-    expect(dom.scroller.scrollTop).toBeCloseTo(-120, 1)
-
-    // Subsequent streamed growth must stay pinned on u1, not restore to scrollTop = 0.
-    act(() => {
-      dom.setRows(['u1', 'a1'], [60, 320])
-      renderer!.update(<Harness scope={scope} rows={[userRow, replyV2]} turnLive />)
-    })
-    expect(dom.rowTop('u1')).toBeCloseTo(0, 1)
-    expect(dom.scroller.scrollTop).toBeCloseTo(-180, 1)
-    expect(latestTail?.pageListProps.isFollowing()).toBe(false)
+    expect(dom.content.style.minHeight).toBe('')
+    expect(Math.abs(dom.scroller.scrollTop)).toBe(0)
+    expect(latestTail?.pageListProps.isFollowing()).toBe(true)
   } finally {
     dom.cleanup()
   }
 })
 
-it('keeps the first sent message pinned after a zero-distance synchronous pin when the reply grows past the viewport', async () => {
-  const scope = 'empty-chat-first-pin-instant'
+it('supports interruptible easeToEnd when jumping back to tail from scrolled history', () => {
+  const scope = 'ease-to-end-interruptible'
   scopes.add(scope)
   const dom = createDomSendPinScroller(0)
   activeScroller = dom.scroller
   const nodeMock = createRowBoxNodeMock(dom.rowBox)
 
   try {
-    act(() => {
-      renderer = create(<Harness scope={scope} rows={[]} turnLive={false} />, {
-        createNodeMock: nodeMock
-      })
-    })
-    const userRow = makeUserMessage('u1', 'first message')
-    const replyV1 = makeChatTestMessage('a1', 'reply v1')
-
-    let sendDone: Promise<boolean> | undefined
-    act(() => {
-      sendDone = latestTail?.sendWithPin(async () => true)
-      dom.setRows(['u1'], [60])
-      renderer!.update(<Harness scope={scope} rows={[userRow]} turnLive />)
-    })
-    await act(async () => {
-      await sendDone
-    })
-    expect(dom.rowTop('u1')).toBeCloseTo(0, 1)
-
-    // Reply grows taller than the viewport: u1 stays pinned at top instead of drifting to the end.
-    act(() => {
-      dom.setRows(['u1', 'a1'], [60, 260])
-      renderer!.update(<Harness scope={scope} rows={[userRow, replyV1]} turnLive />)
-    })
-    expect(dom.rowTop('u1')).toBeCloseTo(0, 1)
-    expect(dom.scroller.scrollTop).toBeCloseTo(-120, 1)
-    expect(latestTail?.pageListProps.isFollowing()).toBe(false)
-  } finally {
-    dom.cleanup()
-  }
-})
-
-it('holds the stopped position when the reader interrupts an empty-chat pin mid-glide, and still restores other chats on switch', async () => {
-  const scope = 'empty-chat-first-pin-interrupt'
-  const otherScope = 'existing-chat-no-saved-place'
-  scopes.add(scope)
-  scopes.add(otherScope)
-  const dom = createDomSendPinScroller(120)
-  activeScroller = dom.scroller
-  const nodeMock = createRowBoxNodeMock(dom.rowBox)
-
-  try {
-    act(() => {
-      renderer = create(<Harness scope={scope} rows={[]} turnLive={false} />, {
-        createNodeMock: nodeMock
-      })
-    })
-    const userRow = makeUserMessage('u1', 'first message')
-    const replyV1 = makeChatTestMessage('a1', 'reply v1')
-
-    let sendDone: Promise<boolean> | undefined
-    act(() => {
-      sendDone = latestTail?.sendWithPin(async () => true)
-      dom.setRows(['u1'], [60])
-      renderer!.update(<Harness scope={scope} rows={[userRow]} turnLive />)
-    })
-    await act(async () => {
-      await sendDone
-    })
-    act(() => {
-      vi.advanceTimersByTime(96)
-    })
-    const topAtStop = dom.rowTop('u1')
-    expect(topAtStop).toBeGreaterThan(10)
-    expect(topAtStop).toBeLessThan(115)
-
-    // Interrupt the glide with a tap and let the reply grow past the viewport.
-    act(() => {
-      dom.scroller.dispatch('pointerdown', { pointerType: 'touch', pointerId: 1 })
-      dom.scroller.dispatch('touchstart', { touches: [{}] })
-      dom.scroller.dispatch('touchend', { touches: [] })
-      dom.scroller.dispatch('pointerup', { pointerType: 'touch', pointerId: 1 })
-      vi.advanceTimersByTime(500)
-    })
-    expect(dom.rowTop('u1')).toBeCloseTo(topAtStop, 1)
-
-    act(() => {
-      dom.setRows(['u1', 'a1'], [60, 260])
-      renderer!.update(<Harness scope={scope} rows={[userRow, replyV1]} turnLive />)
-    })
-    expect(dom.rowTop('u1')).toBeCloseTo(topAtStop, 1)
-    expect(dom.scroller.scrollTop).toBeLessThan(-100)
-
-    // Switching to an existing chat with no saved place opens at the tail.
     const existingRows = [
       makeChatTestMessage('s0'),
       makeChatTestMessage('s1'),
@@ -335,17 +243,25 @@ it('holds the stopped position when the reader interrupts an empty-chat pin mid-
     ]
     act(() => {
       dom.setRows(['s0', 's1', 's2', 's3'], [150, 150, 150, 150])
-      renderer!.update(<Harness scope={otherScope} rows={existingRows} turnLive={false} />)
+      renderer = create(<Harness scope={scope} rows={existingRows} turnLive={false} />, {
+        createNodeMock: nodeMock
+      })
     })
-    expect(Math.abs(dom.scroller.scrollTop)).toBe(0)
-    expect(latestTail?.pageListProps.isFollowing()).toBe(true)
 
-    // Returning to the first chat restores the saved stopped place.
     act(() => {
-      dom.setRows(['u1', 'a1'], [60, 260])
-      renderer!.update(<Harness scope={scope} rows={[userRow, replyV1]} turnLive />)
+      dom.scroller.scrollTop = -300
+      latestTail?.jumpToTail()
+      vi.advanceTimersByTime(80)
     })
-    expect(dom.rowTop('u1')).toBeCloseTo(topAtStop, 1)
+    expect(dom.scroller.scrollTop).toBeLessThan(0)
+
+    // Tap stops the easeToEnd glide in place and reconciles follow state.
+    const stoppedAt = dom.scroller.scrollTop
+    act(() => {
+      dom.scroller.dispatch('pointerdown', { pointerType: 'touch', pointerId: 1 })
+      vi.advanceTimersByTime(500)
+    })
+    expect(dom.scroller.scrollTop).toBeCloseTo(stoppedAt, 1)
     expect(latestTail?.pageListProps.isFollowing()).toBe(false)
   } finally {
     dom.cleanup()
