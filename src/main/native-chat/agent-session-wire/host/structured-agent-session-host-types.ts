@@ -1,8 +1,10 @@
 import type { ReplayProgress } from '../startup/structured-agent-session-replay-progress'
 import type { ConfiguredPermissionModeReader } from '../operations/structured-agent-session-provider-handoff'
 import type { SupersededRunCheck } from '../recovery/superseded-scheduled-automation-sessions'
-import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+export type { AgentSessionSubscribeInput as SubscribeInput } from '../publication/subscribers/agent-session-subscribe-input'
 import type * as usageLimitAccounts from '../recovery/structured-agent-session-usage-limit-account-types'
+import type { AdmittedMessage } from './structured-agent-session-admitted-message'
+export type { AdmittedMessage } from './structured-agent-session-admitted-message'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { WorkerDockPresence } from '../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
 import type * as modelCatalogs from '../../agent-model-catalog/agent-model-catalog-service-contract'
@@ -310,6 +312,7 @@ export type StructuredAgentSessionHostDeps = {
   onSessionStatusChanged?: StructuredAgentSessionStatusFeedDeps['onStatusChanged']
   /** Its conversation closed, or queued or background work may have ended with no status change; must not throw. */
   onSessionAtRest?: (sessionId: string) => void
+  onPromptSuggestionInterest?: (sessionId: string, wanted: boolean) => void
   /** Publishes held sessions; absent means no structured sessions in status-store readers. */
   statusSink?: StructuredAgentSessionStatusSink
   /** Absent catalog reads return unknown. */
@@ -422,17 +425,6 @@ export type StructuredAgentSessionConversationDelivery = {
     id: string,
     opened: OpenTypes.OpenedStructuredAgentSessionConversation
   ) => Promise<void>
-}
-
-/** A message a session took, as its host admitted it. */
-export type AdmittedMessage = {
-  sessionId: string
-  workspaceId: string
-  /** The send's id; its journal item is `agentJournalSubmissionKey(clientMessageId)`. */
-  clientMessageId: string
-  body: AgentJournalMessageItem
-  /** Sent into the running turn rather than opening one. */
-  joinsRunningTurn: boolean
 }
 
 export type { StructuredAgentSessionLifetimeContext } from '../termination/structured-agent-session-host-lifetime'
