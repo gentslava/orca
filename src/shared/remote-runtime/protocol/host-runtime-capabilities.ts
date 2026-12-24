@@ -14,6 +14,13 @@ import {
 import { SSH_TARGET_MANAGEMENT_RUNTIME_CAPABILITY } from '../ssh/ssh-target-management'
 import { ENVIRONMENT_DOCTOR_RUNTIME_CAPABILITY } from '../../workspace-setup/environment-doctor/environment-doctor-runtime'
 import { RUNTIME_BINARY_CHANNELS_CAPABILITY } from './runtime-binary-channel'
+import { HEAVY_COMMAND_RUNTIME_CAPABILITY } from '../../host-workloads/heavy-command-types'
+import { WORKSPACE_CLEANUP_REVIEWED_SETTINGS_CAPABILITY } from '../../workspace-cleanup/workspace-cleanup-reviewed-settings'
+
+import {
+  WORKSPACE_CLEANUP_SCHEDULE_CAPABILITY,
+  WORKSPACE_CLEANUP_BACKGROUND_START_CAPABILITY
+} from '../../workspace-cleanup/workspace-cleanup-schedule'
 
 export const REMOTE_RUNTIME_SHARED_CONTROL_CAPABILITY = 'remote-runtime.shared-control.v1' as const
 // Why conditional: only a desktop runtime holds the SSH registry managed servers are run from.
@@ -31,6 +38,7 @@ export const SETTINGS_CHANGED_EVENT_RUNTIME_CAPABILITY =
   'runtime.settings-changed-event.v1' as const
 // Why: hosts without it never computed their own usage; clients say to update instead of showing zeros.
 export const USAGE_ANALYTICS_RUNTIME_CAPABILITY = 'usage.analytics.v1' as const
+export const ANTIGRAVITY_ANALYTICS_RUNTIME_CAPABILITY = 'usage.analytics.antigravity.v1' as const
 // settings.get/update carry hostNotifications and accept nativeChatQueueFollowUps/nativeChatCiResultLines; older hosts refuse them (strict).
 // A Mac answers settings for the phones it relays, so read this from the host that answers the write.
 export const HOST_NOTIFICATION_SETTINGS_RUNTIME_CAPABILITY =
@@ -38,6 +46,7 @@ export const HOST_NOTIFICATION_SETTINGS_RUNTIME_CAPABILITY =
 
 // The paired host itself: status, environments, control, updates and the servers it manages.
 export const HOST_RUNTIME_CAPABILITIES = [
+  HEAVY_COMMAND_RUNTIME_CAPABILITY,
   'runtime.status.compat.v1',
   'runtime.environments.v1',
   REMOTE_RUNTIME_SHARED_CONTROL_CAPABILITY,
@@ -54,6 +63,16 @@ export const HOST_RUNTIME_CAPABILITIES = [
   SSH_TARGET_MANAGEMENT_RUNTIME_CAPABILITY,
   ENVIRONMENT_DOCTOR_RUNTIME_CAPABILITY,
   USAGE_ANALYTICS_RUNTIME_CAPABILITY,
+  'workspace-cleanup.profile-storage.v1',
+  'workspace-cleanup.profile-storage-reclaim.v1',
+  'workspace-cleanup.profile-storage-reclaim.v2',
+  WORKSPACE_CLEANUP_SCHEDULE_CAPABILITY,
+  WORKSPACE_CLEANUP_BACKGROUND_START_CAPABILITY,
+
+  'workspace-cleanup.discard-inactive-local-changes.v1',
+
+  WORKSPACE_CLEANUP_REVIEWED_SETTINGS_CAPABILITY,
+  ANTIGRAVITY_ANALYTICS_RUNTIME_CAPABILITY,
   HOST_NOTIFICATION_SETTINGS_RUNTIME_CAPABILITY,
   RUNTIME_BINARY_CHANNELS_CAPABILITY
 ] as const
