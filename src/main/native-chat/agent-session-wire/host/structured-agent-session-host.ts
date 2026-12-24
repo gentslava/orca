@@ -254,6 +254,7 @@ export class StructuredAgentSessionHost {
     mutationWiring.createStructuredAgentSessionHostMutationContext({
       ...this.collaborators(),
       queued: this.queued,
+      rewindCheckpoints: this.rewindCheckpoints,
       attachContext: () => this.attachContext(),
       trackProviderOperation: (operation) => this.tasks.trackAttach(operation)
     })
@@ -275,6 +276,7 @@ export class StructuredAgentSessionHost {
     this.attachContext
   )
   cancel = this.mutations.cancel
+  backgroundTask = this.mutations.backgroundTask
   respondToPrompt = this.mutations.respondToPrompt
   approveAutoReviewDenial = this.mutations.approveAutoReviewDenial
   setOption = this.mutations.setOption
@@ -302,6 +304,7 @@ export class StructuredAgentSessionHost {
   /** A conversation's bounded journal reads, opened at rest. */
   journalReads = async (id: string) => (await this.conversation(id)).journal.reads
   historyItem = (id: string, itemId: string) => this.background.historyItem(id, itemId)
+  subagentAssignment = this.reads.subagentAssignment
   conversationOutline = (sessionId: string) => this.background.conversationOutline(sessionId)
   namingPrompt = this.reads.namingPrompt
   approvalPrompt = this.reads.approvalPrompt
@@ -329,6 +332,7 @@ export class StructuredAgentSessionHost {
   publishBackgroundTasks = (sessionId: string): void => this.background.publish(sessionId)
   commandDetail: Background['commandDetail'] = (...a) => this.background.commandDetail(...a)
 
+  publishForegroundTasks = (id: string): void => this.publishBackgroundTasks(id)
   publishChildWorkEvidence = this.clientDelivery.publishChildWork
   hasChildWorkOpen = this.clientDelivery.childWorkOpen
   publishPromptSuggestion: StructuredAgentSessionClientDelivery['subscribers']['promptSuggestions']['publish'] =
@@ -337,6 +341,7 @@ export class StructuredAgentSessionHost {
 
   subscribeStatus = this.clientDelivery.subscribeStatus
   publishConversationName = this.clientDelivery.publishConversationName
+  promptSuggestions = this.clientDelivery.subscribers.promptSuggestions
   regenerateConversationName = this.reads.regenerateConversationName
   setUserConversationName = this.reads.setUserConversationName
   skipAsyncQuestions = this.reads.skipAsyncQuestions

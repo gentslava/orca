@@ -1,3 +1,4 @@
+import { NativeChatForegroundTaskAction } from '../../../NativeChatForegroundTaskAction'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { AgentSessionCommandDetailTuple } from '../../../../../../../shared/agent-session/background-tasks/agent-session-command-details'
 import {
@@ -13,7 +14,7 @@ import { WorkerDockWorkflowTree, workerDockWorkflowSummary } from './WorkerDockW
 import type { WorkflowRunView } from '../../../../../../../shared/agent-status/presentation/workflow-run-view'
 import type { WorkerDockExpandedDetail } from './worker-dock-open'
 import { WorkerDockAgentLine } from './WorkerDockAgentLine'
-import { WorkerDockGlyph } from './WorkerDockGlyph'
+import { WorkerDockGlyph, WorkerDockKindIcon } from './WorkerDockGlyph'
 import { workerDockAgentFacts } from './worker-dock-agent-facts'
 import { useWorkerDockLiveTool } from './use-worker-dock-live-tool'
 import { workerDockGlyph } from './worker-dock-card-order'
@@ -260,13 +261,17 @@ export const WorkerDockRow = memo(function WorkerDockRow({
           }
           title={
             // A command reads as mono; a loading row is muted.
-            <span
-              className={cn(
-                row?.kind === 'command' && 'font-mono text-xs font-normal',
-                !row && 'text-muted-foreground'
-              )}
-            >
-              {title}
+            <span className="flex min-w-0 items-center gap-1.5">
+              {row && row.kind !== 'worker' ? <WorkerDockKindIcon kind={row.kind} /> : null}
+              <span
+                className={cn(
+                  'min-w-0 truncate',
+                  row?.kind === 'command' && 'font-mono text-xs font-normal',
+                  !row && 'text-muted-foreground'
+                )}
+              >
+                {title}
+              </span>
             </span>
           }
           meta={
@@ -331,6 +336,9 @@ export const WorkerDockRow = memo(function WorkerDockRow({
                 'opacity-0 group-[:hover]/worker:opacity-100 group-[:hover]/worker:[&>*:not(svg)]:pointer-events-auto group-focus-within/worker:opacity-100 group-focus-within/worker:[&>*:not(svg)]:pointer-events-auto [@media(pointer:coarse)]:opacity-100 [@media(pointer:coarse)]:[&>*:not(svg)]:pointer-events-auto'
           )}
         >
+          {row?.providerId && row.kind !== 'worker' && !expandedDetail ? (
+            <NativeChatForegroundTaskAction taskId={row.providerId} />
+          ) : null}
           {row && !expandedDetail ? (
             <WorkerDockRowAction row={row} pending={pending} onAction={onAction} />
           ) : null}
