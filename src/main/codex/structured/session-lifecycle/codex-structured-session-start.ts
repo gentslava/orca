@@ -1,35 +1,33 @@
-import type { initializeNamedCodexLaunch } from '../acquisition/codex-structured-connection-opener'
 import { extractCodexDatedPlainRolloutSuffix } from '../threads/codex-gone-run-rollout'
+import type { CodexOpenContext } from './codex-structured-session-open-context'
+export type { CodexOpenContext } from './codex-structured-session-open-context'
 import { DEFAULT_CODEX_REQUEST_TIMEOUT_MS } from '../../app-server/codex-app-server-connection'
 import { restateKeptCodexBackgroundWork } from '../threads/codex-kept-turn-ordinals'
 import type { KeptCodexSnapshot } from '../threads/codex-kept-snapshot'
 import { reopenKeptCodexState, type KeptCodexHelperLeads } from '../threads/codex-kept-reopen'
-import type { AgentSessionAccountKind } from '../../../../shared/agent-session/failures/agent-session-availability'
 import {
   throwIfSignalAborted,
   waitForPromiseWithSignal
 } from '../../../../shared/concurrency/abort-signal-reason'
-import type { StructuredAgentSessionAcquireInput } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import type {
   StructuredAgentSessionProviderOpenInput,
   StructuredAgentSessionProviderOpenResult
 } from '../../../native-chat/agent-session-wire/startup/structured-agent-session-provider-open-contract'
 import { initializeCodexAppServerConnection } from '../../app-server/codex-app-server-handshake'
-import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
 import {
   CodexBackgroundTaskTracker,
   codexChildWorkSink
 } from '../background-work/codex-background-task-tracker'
 import { resolveCodexSubagentEfforts } from '../background-work/codex-subagent-effort'
-import type { CodexSubagentExecutions } from '../background-work/codex-subagent-executions'
-import type { CodexDispatchEchoes } from '../turns/codex-structured-dispatch-echo'
-import type { CodexJournalTranslator } from '../journal/codex-structured-journal-contracts'
 import { codexProviderHandleLink } from '../acquisition/codex-structured-owner-identity'
 import { codexOpenCatchUps } from '../threads/codex-structured-thread-catch-up'
 import * as codexBotTools from '../launch/codex-bot-tools-fit'
 import { prepareCodexThreadLaunch } from '../launch/codex-background-compaction'
 import { withCodexReadOnlyMcpOff } from '../prompts/codex-structured-read-only'
-import { NATIVE_CHAT_SCRATCH_DIR_ENV } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
+import {
+  withNativeChatVisualsEnv,
+  nativeChatVisualsWritableFolders
+} from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import * as codexSessionOptions from '../catalog/codex-structured-session-options'
 import { CodexSkillReport } from '../catalog/codex-structured-skill-report'
 import { codexMessageInputOptions } from '../../../../shared/agent-session/options/codex-message-compiler'
@@ -43,25 +41,7 @@ import { readCodexConfiguredLaunchDefaults } from '../launch/codex-configured-la
 import * as codexFreshness from '../launch/codex-launched-cli-freshness'
 import { runWhileSettlingKeptCodexSession } from '../launch/codex-auth-retirement'
 import * as sessionState from './codex-structured-session-state'
-import type { CodexStructuredSessionTeardown } from './codex-structured-session-teardown'
-
-type CodexOpenContext = {
-  named?: Awaited<ReturnType<typeof initializeNamedCodexLaunch>>
-  input: StructuredAgentSessionAcquireInput
-  deps: sessionState.CodexStructuredSessionAdapterDeps
-  launch: sessionState.CodexStructuredLaunch
-  account: AgentSessionAccountKind | undefined
-  sessions: Map<string, sessionState.CodexSession>
-  acquisitions: sessionState.CodexAcquisitionRegistry
-  attempt: sessionState.CodexAcquisitionAttempt
-  connection: CodexAppServerConnection
-  translator: CodexJournalTranslator | null
-  dispatchEchoes: CodexDispatchEchoes
-  subagentExecutions: CodexSubagentExecutions
-  setPrimaryThreadId: (threadId: string) => void
-  forceCloseUnexpected: CodexStructuredSessionTeardown['forceCloseUnexpected']
-  unbindReadingControl?: () => void
-}
+import { createCodexSessionSubagentAssignments } from './codex-session-subagent-assignments'
 
 /** The host owns the open promise and closes the spawned child if this rejects. */
 export async function openCodexStructuredSession(
@@ -100,10 +80,7 @@ export async function openCodexStructuredSession(
   current()
   const prepared = await wait(prepareCodexThreadLaunch(connection, opening, { init, log }))
   current()
-  const commandEnv = {
-    ...launch.commandEnv,
-    ...(launch.visuals ? { [NATIVE_CHAT_SCRATCH_DIR_ENV]: launch.visuals.folder } : {})
-  }
+  const commandEnv = withNativeChatVisualsEnv({ ...launch.commandEnv }, launch.visuals ?? null)
   const opened = await wait(
     codexBotTools.openCodexThreadFitted(
       connection,
@@ -224,7 +201,7 @@ export async function openCodexStructuredSession(
       ...(opened.sandbox ? { acquiredSandbox: opened.sandbox } : {}),
       launchSandboxIntact: true,
       cwd: launch.cwd,
-      ...(launch.visuals ? { visualsFolder: launch.visuals.folder } : {})
+      storageFolders: nativeChatVisualsWritableFolders(launch.visuals ?? null)
     },
     // A kept turn still running is Stop's to interrupt, as when it started live.
     activeTurnIds: new Set(
@@ -253,7 +230,8 @@ export async function openCodexStructuredSession(
     backgroundTasks: new CodexBackgroundTaskTracker(
       threadId,
       start.subagentExecutions,
-      codexChildWorkSink(sessionId, deps, input.events)
+      codexChildWorkSink(sessionId, deps, input.events),
+      createCodexSessionSubagentAssignments(start, opened.threadId)
     ),
     forceCloseUnexpected: (reason) =>
       start.forceCloseUnexpected(sessionId, input.fence, generation, reason),
