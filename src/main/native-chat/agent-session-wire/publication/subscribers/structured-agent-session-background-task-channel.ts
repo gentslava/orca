@@ -9,7 +9,7 @@ import type {
 import type { AgentSessionBackgroundTaskState } from '../../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
 import type { AgentChildWorkView } from '../../../../../shared/agent-status/child-work/agent-status-child-work-view'
 import { structuredChildWorkLegacyTasks } from '../../../../../shared/agent-session/background-tasks/structured-agent-session-child-work-legacy'
-import { structuredRunningChildWork } from '../../../../../shared/agent-status/child-work/agent-child-work-listing'
+import { structuredInspectableChildWork } from '../../../../../shared/agent-status/child-work/agent-child-work-listing'
 import { readStructuredAgentSessionHistoryResult } from '../history/structured-agent-session-history-result'
 import { captureJournalFrame, captureRequestFrame } from './agent-session-subscriber-frame-capture'
 import type { StructuredAgentSessionClientDelivery } from './structured-agent-session-client-delivery'
@@ -241,7 +241,7 @@ export class StructuredAgentSessionBackgroundTaskChannel {
     const session = this.sessions.get(sessionId)
     const workerDock = this.deps.readWorkerDockPresence?.(sessionId)
     const all = (session && this.readChildWork(sessionId)) ?? []
-    const views = structuredRunningChildWork(all)
+    const views = structuredInspectableChildWork(all)
     // Settled records stay until the next accepted send, so an ended run is readable that long.
     const listed = new Set(views.map((view) => view.id))
     // Capped: an unattended chat can end runs for hours without a send to retire them.
@@ -251,9 +251,14 @@ export class StructuredAgentSessionBackgroundTaskChannel {
       .slice(-FINISHED_RUN_LIMIT)
     // Untracked work still needs a visible Stop.
     const incomplete = this.childWorkIncomplete(sessionId)
+    const foregroundTasks = this.deps.adapter.foregroundTasks?.(sessionId)
     if (
       !session ||
-      (views.length === 0 && finishedRuns.length === 0 && !incomplete && !workerDock)
+      (views.length === 0 &&
+        finishedRuns.length === 0 &&
+        !incomplete &&
+        !foregroundTasks?.length &&
+        !workerDock)
     ) {
       return null
     }
@@ -262,6 +267,7 @@ export class StructuredAgentSessionBackgroundTaskChannel {
     const commandDetailsAvailable = this.commandDetailsAvailable(sessionId, views)
     return {
       state: 'monitoring',
+      ...(foregroundTasks?.length ? { foregroundTasks } : {}),
       ...(workerDock ? { workerDock } : {}),
       ...(tasks ? { tasks } : {}),
       ...(settledTasks ? { settledTasks } : {}),
