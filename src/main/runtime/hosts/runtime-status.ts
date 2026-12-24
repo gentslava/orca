@@ -45,7 +45,6 @@ import {
 import { hostAccountSignInRunsOn } from '../agent-session/environment/host-account-sign-in-flows'
 import {
   MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION,
-  RUNTIME_CAPABILITIES,
   RUNTIME_PROTOCOL_VERSION
 } from '../../../shared/remote-runtime/protocol/protocol-version'
 
@@ -84,6 +83,7 @@ import { DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY } from '../../../shared/brows
 import { sharedHostOneLinkOn } from '../../bots/team-share/shared-host-one-link-switch'
 import { RELAY_LINK_LANES_CAPABILITY } from '../../../shared/remote-runtime/protocol/relay-link-lanes'
 import { darkSwitchRuntimeCapabilities } from '../construction/dark-switch-runtime-capabilities'
+import { availableHostRuntimeCapabilities } from '../../host-workloads/heavy-command-capabilities'
 import { supportsDurableTerminalPromptDelivery } from '../terminal/input/durable-terminal-prompt-delivery-support'
 import { RuntimeWorkspaceChangeEvents } from '../workspaces/catalog/runtime-workspace-change-events'
 import { BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY } from '../../../shared/bots/bot-item-version-capability'
@@ -191,7 +191,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
 
     let capabilities = this.cachedCapabilities
     if (capabilities === null || capabilitiesMask !== this.cachedCapabilitiesMask) {
-      capabilities = RUNTIME_CAPABILITIES.filter(
+      capabilities = availableHostRuntimeCapabilities().filter(
         (capability) =>
           // The browser engine (an orcad's sidecar app may be older) holds the profiles these clear.
           (capability !== BROWSER_GOOGLE_COOKIE_CLEAR_CAPABILITY || supportsGoogleCookieClear) &&
