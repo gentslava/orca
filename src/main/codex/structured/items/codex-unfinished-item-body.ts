@@ -33,12 +33,16 @@ function codexActiveItemBody(
 export function codexCompletedItem(
   completed: CodexJournalItem,
   active: CodexActiveJournalItem | undefined,
-  streams: Pick<CodexStructuredItemStreams, 'snapshot'>
+  streams: Pick<CodexStructuredItemStreams, 'snapshot'>,
+  lifecycle: JournalReasoningLifecycle
 ): CodexJournalItem {
-  if (completed.body || !active || active.item.type !== 'reasoning') {
-    return completed
-  }
-  return { body: codexActiveItemBody(active, streams), handled: true }
+  const result =
+    completed.body || !active || active.item.type !== 'reasoning'
+      ? completed
+      : { body: codexActiveItemBody(active, streams), handled: true }
+  return result.body
+    ? { ...result, body: withJournalReasoningLifecycle(result.body, lifecycle) }
+    : result
 }
 
 export function withCodexItemLifecycle(
