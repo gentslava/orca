@@ -8,6 +8,9 @@ import {
   type MobileSessionContentRowController
 } from './MobileSessionContentRow'
 import { MobileSessionHeader, type MobileSessionHeaderController } from './MobileSessionHeader'
+import { useMobileChatHandoff } from './native-chat/history/use-mobile-chat-handoff'
+import { AgentHistoryHandoffDrawer } from '../agent-history/AgentHistoryHandoffSheet'
+import { AgentHistoryHandoffNotice } from '../agent-history/AgentHistoryNotices'
 import { MobileSessionSheets, type MobileSessionSheetsController } from './MobileSessionSheets'
 import {
   MobileWorkerAutoCloseStrip,
@@ -58,7 +61,8 @@ type MobileSessionSurfaceController = Pick<
   MobileSessionHeaderController &
   MobileWorkerAutoCloseStripController &
   MobileSessionContentRowController &
-  MobileSessionSheetsController
+  MobileSessionSheetsController &
+  Parameters<typeof useMobileChatHandoff>[0]
 
 export function MobileSessionSurface({
   controller
@@ -68,6 +72,7 @@ export function MobileSessionSurface({
   const styles = useThemedStyles(stylesSheet)
   const { setMobileSessionRootRef } = controller
   const layout = useResponsiveLayout()
+  const handoff = useMobileChatHandoff(controller)
   const { itemsOnPhone, openBotPanel, routeBot, openItemNumber } = controller
   const latestChatTabScope: BotChatTabScope = {
     homeChatId: routeBot?.bot.chatSessionId,
@@ -141,7 +146,9 @@ export function MobileSessionSurface({
             summaries={summaries}
             sidebar={sidebar}
             connectionIssue={connectionIssue}
+            handoff={handoff}
           />
+          <AgentHistoryHandoffNotice notice={handoff.notice} onDismiss={handoff.dismissNotice} />
           <MobileWorkerAutoCloseStrip controller={controller} />
           {/* A chat's item chips and `item:<n>` links open the item's page in the bot panel. */}
           <BotItemOpenContext.Provider value={openItem}>
@@ -164,6 +171,7 @@ export function MobileSessionSurface({
         </View>
       </MobileSessionSidebarStage>
       <MobileSessionSheets controller={controller} />
+      {handoff.drawer ? <AgentHistoryHandoffDrawer {...handoff.drawer} /> : null}
     </View>
   )
 }
