@@ -27,12 +27,14 @@ export function installOwnership(
     acquiredAccount?: AgentSessionRecord['acquiredAccount']
     lastTurn?: AgentSessionRecord['lastTurn']
     resolveWorkspacePath?: (workspaceId: string) => Promise<string>
+    location?: Partial<AgentSessionRecord['location']>
   } = {}
 ): void {
   const {
     handle,
     accountHome,
     acquiredAccount,
+    location,
     lastTurn,
     resolveWorkspacePath,
     ...ownershipOverrides
@@ -57,7 +59,8 @@ export function installOwnership(
     location: {
       ...fixture.location,
       workspaceId: ownership.workspaceId,
-      wslDistro: ownership.wslDistro
+      wslDistro: ownership.wslDistro,
+      ...location
     },
     ...(ownership.launchDirectory ? { launchDirectory: ownership.launchDirectory } : {}),
     provider: ownership.provider,
@@ -85,6 +88,7 @@ export function installOwnership(
     deps: {
       ...(resolveWorkspacePath ? { resolveWorkspacePath } : {}),
       store: {
+        listRecords: () => [record],
         hostId: record.lease.ownerProcess?.hostId ?? 'local',
         getRecord: (sessionId: string) => (sessionId === record.sessionId ? record : null),
         getConversation: (sessionId: string) => (sessionId === view.sessionId ? view : null),
@@ -118,6 +122,7 @@ export function installChats(records: AgentSessionRecord[]) {
   const byId = new Map(records.map((record) => [record.sessionId, record]))
   const store = {
     hostId: 'local',
+    listRecords: () => records,
     getRecord: vi.fn((sessionId: string) => byId.get(sessionId) ?? null),
     getConversation: vi.fn((sessionId: string) => {
       const record = byId.get(sessionId)
