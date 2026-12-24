@@ -17,7 +17,9 @@ function createNativeHostFileVerbs(readClient: () => RpcClient | null, isFocused
         ? pdf.serve(params)
         : verb === 'native.document.view'
           ? document.serve(params)
-          : share.serve(params),
+          : verb === 'native.artifact.share'
+            ? share.serveArtifact(params)
+            : share.serve(params),
     dispose: () => {
       pdf.dispose()
       document.dispose()
