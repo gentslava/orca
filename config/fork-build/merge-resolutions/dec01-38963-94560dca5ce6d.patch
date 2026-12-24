@@ -1,0 +1,20 @@
+diff --git a/src/shared/rpc-contract/rpc-params-catalog.generated.ts b/src/shared/rpc-contract/rpc-params-catalog.generated.ts
+index 0349b0cfaa4..d8784ea0bea 100644
+--- a/src/shared/rpc-contract/rpc-params-catalog.generated.ts
++++ b/src/shared/rpc-contract/rpc-params-catalog.generated.ts
+@@ -968,6 +968,7 @@ import {
+   SshTargetAdd,
+   SshTargetUpdate
+ } from './ssh/ssh-params'
++import { BackgroundTaskParams } from './structured-agent-session-background-params'
+ import {
+   AttachmentReadParams,
+   AttachmentTextReadParams,
+@@ -1255,6 +1256,7 @@ export const RPC_PARAMS_BY_METHOD = {
+   'agentSession.agents': AgentsParams,
+   'agentSession.approveAutoReviewDenial': AutoReviewApprovalParams,
+   'agentSession.backgroundCommand': BackgroundCommandParams,
++  'agentSession.backgroundTask': BackgroundTaskParams,
+   'agentSession.cancel': CancelParams,
+   'agentSession.cancelUsageLimitContinue': CancelUsageLimitContinueParams,
+   'agentSession.close': OptionsParams,

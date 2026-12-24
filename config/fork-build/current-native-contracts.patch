@@ -1,0 +1,1113 @@
+diff --git a/mobile/src/session/native-chat/transcript/notices/MobileNativeChatNoticeRow.tsx b/mobile/src/session/native-chat/transcript/notices/MobileNativeChatNoticeRow.tsx
+index c689a7357ed0cccde9033fe4cb92848033f576ec..a0426fa8268f897ec6b2a4d3db1ef8f5f2c2c446 100644
+--- a/mobile/src/session/native-chat/transcript/notices/MobileNativeChatNoticeRow.tsx
++++ b/mobile/src/session/native-chat/transcript/notices/MobileNativeChatNoticeRow.tsx
+@@ -126,7 +126,6 @@ export function MobileNativeChatNoticeRow({
+   const look = nativeChatNoticeLook(notice)
+   const lineText = noticeLineText(notice, names, t)
+   const failure = readWholeAgentSessionFailureFact(notice.failure)
+-  const failureDetail = agentSessionFailureDetailText(failure)
+   // A setup failure a later successful turn resolved reads as history: muted, with no action.
+   const resolved =
+     isAgentSessionSetupFailureKind(failure?.kind) &&
+@@ -138,7 +137,7 @@ export function MobileNativeChatNoticeRow({
+     rowId: cardId,
+     names,
+     lineText,
+-    failureDetail,
++    failureDetail: agentSessionFailureDetailText(failure),
+     t
+   })
+   const muted = resolved || signedIn
+diff --git a/src/main/native-chat/agent-session-wire/providers/structured-agent-session-acquisition-route.ts b/src/main/native-chat/agent-session-wire/providers/structured-agent-session-acquisition-route.ts
+index 7bd2fd23cbb1dac21322c0b14605bb923eb66396..2429547e986ff4bb98d356310317653cc6954cc7 100644
+--- a/src/main/native-chat/agent-session-wire/providers/structured-agent-session-acquisition-route.ts
++++ b/src/main/native-chat/agent-session-wire/providers/structured-agent-session-acquisition-route.ts
+@@ -168,3 +168,13 @@ export function acknowledgeSessionRouteRelease(
+     routes.delete(sessionId)
+   }
+ }
++
++export function routeHasOwnedAcquisition(
++  route: SessionRoute | undefined,
++  sessionId: string
++): boolean {
++  return (
++    ((route?.state === 'stopped' || route?.state === 'kill-delivered') && !!route.acquisition) ||
++    route?.registration.adapter.hasOwnedAcquisition?.(sessionId) === true
++  )
++}
+diff --git a/src/main/native-chat/agent-session-wire/providers/structured-agent-session-adapter-router.ts b/src/main/native-chat/agent-session-wire/providers/structured-agent-session-adapter-router.ts
+index 65eb37ce72e3ad280c973e521c9c6a6e1ce9ddbb..1d7e40679151efe6be7af03b59f56fbf7777a7d3 100644
+--- a/src/main/native-chat/agent-session-wire/providers/structured-agent-session-adapter-router.ts
++++ b/src/main/native-chat/agent-session-wire/providers/structured-agent-session-adapter-router.ts
+@@ -14,6 +14,7 @@ import {
+   acknowledgeSessionRouteRelease,
+   acquireSessionRoute,
+   releaseSessionRoute,
++  routeHasOwnedAcquisition,
+   routeInterruptTurn,
+   routeSupportsTurnInterrupt,
+   stopSessionRoute,
+@@ -293,13 +294,8 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
+     return stopSessionRoute(route, () => stop(route.registration.adapter))
+   }
+ 
+-  hasOwnedAcquisition = (sessionId: string): boolean => {
+-    const route = this.routes.get(sessionId)
+-    return (
+-      ((route?.state === 'stopped' || route?.state === 'kill-delivered') && !!route.acquisition) ||
+-      route?.registration.adapter.hasOwnedAcquisition?.(sessionId) === true
+-    )
+-  }
++  hasOwnedAcquisition = (sessionId: string): boolean =>
++    routeHasOwnedAcquisition(this.routes.get(sessionId), sessionId)
+ 
+   stoppedAcquisition = (
+     sessionId: string
+diff --git a/src/main/rate-limits/service/rate-limit-service.ts b/src/main/rate-limits/service/rate-limit-service.ts
+index f4445a8cd1b03cbc6dc39b8949e443fdfe388dd8..5429d741cdb9d79c25d72be157f9894022bbec35 100644
+--- a/src/main/rate-limits/service/rate-limit-service.ts
++++ b/src/main/rate-limits/service/rate-limit-service.ts
+@@ -170,6 +170,10 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
+     if (!changed) {
+       return
+     }
++    this.discardAntigravityUsage()
++  }
++
++  discardAntigravityUsage(): void {
+     this.abortAntigravityUsageFetch()
+     this.antigravityFetchGeneration += 1
+     this.activeFailureStreakByProvider.antigravity = 0
+diff --git a/src/main/runtime/orchestration/db/schema/create-tables.ts b/src/main/runtime/orchestration/db/schema/create-tables.ts
+index 530b6129fa3291b0396c7d234141d4ccdcb13cf3..3f8c955c9a2cdfbea3b03fc92a20dad4d60607c0 100644
+--- a/src/main/runtime/orchestration/db/schema/create-tables.ts
++++ b/src/main/runtime/orchestration/db/schema/create-tables.ts
+@@ -18,7 +18,7 @@ import { WORKER_BOUND_TERMINAL_SCHEMA_SQL } from '../worker-terminal/worker-boun
+ 
+ export function createTables(this: OrchestrationDb): void {
+   this.db.exec(
+-    `${createCoreTablesSql()}\n${createGraphTablesSql()}\n${REMOVED_WORK_SCHEMA_SQL}\n${BOT_REQUEST_SCHEMA_SQL}\n${BOT_REQUEST_OUTCOME_SCHEMA_SQL}\n${BOT_CONVERSATION_ACTS_FOR_SCHEMA_SQL}\n${BOT_RUN_RESEND_SCHEMA_SQL}\n${MAIL_WAKE_ATTEMPT_SCHEMA_SQL}\n${REMOTE_OWNED_SCHEMA_SQL}\n${PEER_RUN_SCHEMA_SQL}\n${WORKER_PRESENCE_SCHEMA_SQL}\n${PAIRED_SERVER_ASKS_SCHEMA_SQL}\n${WORKER_BOUND_TERMINAL_SCHEMA_SQL}\n${SESSION_LINK_SCHEMA_SQL}`
++    `${createCoreTablesSql()}\n${createGraphTablesSql()}\n${REMOVED_WORK_SCHEMA_SQL}\n${BOT_REQUEST_SCHEMA_SQL}\n${BOT_REQUEST_OUTCOME_SCHEMA_SQL}\n${BOT_REQUEST_PENDING_NOTICE_SCHEMA_SQL}\n${BOT_CONVERSATION_ACTS_FOR_SCHEMA_SQL}\n${BOT_RUN_RESEND_SCHEMA_SQL}\n${MAIL_WAKE_ATTEMPT_SCHEMA_SQL}\n${REMOTE_OWNED_SCHEMA_SQL}\n${PEER_RUN_SCHEMA_SQL}\n${WORKER_PRESENCE_SCHEMA_SQL}\n${PAIRED_SERVER_ASKS_SCHEMA_SQL}\n${WORKER_BOUND_TERMINAL_SCHEMA_SQL}\n${SESSION_LINK_SCHEMA_SQL}`
+   )
+   // Unreleased builds saved each send's fence as NOT NULL; nothing reads it, and new rows carry none.
+   if (this.hasColumn('structured_mail_sends', 'fence')) {
+diff --git a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts
+index 5f33da351bf602e60b95c6e6fa7251188f516a61..a0c72029625b3472beca07ed014df1489f0f6b5c 100644
+--- a/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts
++++ b/src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-admission.ts
+@@ -26,16 +26,8 @@ import type { StructuredMailSendRow } from '../../db/messages/structured-mail-se
+ import type { QueuedMessageOwed } from '../../../../native-chat/agent-session-journal/queued-messages/queued-message-consume-error'
+ import type { AgentMessageSource } from '../../../../../shared/agent-session/journal/agent-session-message-source'
+ import * as mailCustody from '../structured-mail/structured-mail-custody'
+-import type { StructuredPointerTarget } from './structured-mailbox-pointer-delivery'
+ import { restoredMailNeedsRunningAgent } from './restored-mail-admission'
+-import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
+-import { botItemMailImageBlocks } from '../structured-mail/bot-item-mail-images'
+-import {
+-  prepareMailCardMembers,
+-  startItemReads,
+-  withItemReads
+-} from './structured-mail-report-items'
+-import { isFyi } from '../structured-mail/structured-mail-coalesce'
++import { prepareMailCardMembers } from './structured-mail-report-items'
+ 
+ export type StructuredMailAdmitStep = 'next' | 'park' | 'split'
+ 
+diff --git a/src/main/workspaces/cleanup/workspace-cleanup-archive-step.ts b/src/main/workspaces/cleanup/workspace-cleanup-archive-step.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..03034ffeadead13c1c792f518b3eb3d58e2be64f
+--- /dev/null
++++ b/src/main/workspaces/cleanup/workspace-cleanup-archive-step.ts
+@@ -0,0 +1,26 @@
++import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
++import { queueWorkspaceArchive } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-commands'
++import type { WorkspaceCleanupEvaluation } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
++import type { WorkspaceCleanupWorkspace } from './workspace-cleanup-run-evidence'
++import type { RemovalOutcome } from './workspace-cleanup-removal-step'
++
++export async function archiveCheckedWorkspace(
++  runtime: OrcaRuntimeService,
++  workspace: WorkspaceCleanupWorkspace,
++  selector: string,
++  recheck: Extract<WorkspaceCleanupEvaluation, { action: 'archive' | 'delete' }>
++): Promise<RemovalOutcome> {
++  const hostId = workspace.ref.executionHostId
++  const archived = await queueWorkspaceArchive(runtime, selector, hostId, () =>
++    runtime.archiveManagedWorktree(selector, {
++      ...(hostId ? { hostId } : {}),
++      ...(recheck.localBranch ? { expectedLocalBranch: recheck.localBranch } : {})
++    })
++  )
++  return {
++    outcome: 'archived',
++    reason: recheck.reason,
++    branchKept: archived.branch,
++    ...(recheck.localBranch ? { branchHeadKept: recheck.localBranch.head } : {})
++  }
++}
+diff --git a/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts b/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts
+index 6c200547cbbca48890fff9354a89ded159e80958..483cd477006a367cb6743611059fe784e706f0b7 100644
+--- a/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts
++++ b/src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts
+@@ -1,9 +1,6 @@
+ import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+ import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
+-import {
+-  queueWorkspaceArchive,
+-  queueWorkspaceDelete
+-} from '../../runtime/workspaces/lifecycle/workspace-lifecycle-commands'
++import { queueWorkspaceDelete } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-commands'
+ import { getEffectiveHooks } from '../../workspace-hooks/hooks'
+ import { errorMessage } from '../../../shared/errors/error-message'
+ import {
+@@ -23,6 +20,7 @@ import {
+   type PairedFolderChildren
+ } from './workspace-cleanup-paired-folder-children'
+ import { readWorkspaceCleanupTerminalActivity } from './workspace-cleanup-terminal-activity'
++import { archiveCheckedWorkspace } from './workspace-cleanup-archive-step'
+ import { keptRunOutcome } from './workspace-cleanup-run-summary'
+ import {
+   createBotUsageLimitHoldChecker,
+@@ -182,19 +180,7 @@ async function deleteCheckedWorkspace(
+   const selector = selectorFor(workspace)
+   try {
+     if (recheck.action === 'archive') {
+-      const hostId = workspace.ref.executionHostId
+-      const archived = await queueWorkspaceArchive(runtime, selector, hostId, () =>
+-        runtime.archiveManagedWorktree(selector, {
+-          ...(hostId ? { hostId } : {}),
+-          ...(recheck.localBranch ? { expectedLocalBranch: recheck.localBranch } : {})
+-        })
+-      )
+-      return {
+-        outcome: 'archived',
+-        reason: recheck.reason,
+-        branchKept: archived.branch,
+-        ...(recheck.localBranch ? { branchHeadKept: recheck.localBranch.head } : {})
+-      }
++      return await archiveCheckedWorkspace(runtime, workspace, selector, recheck)
+     }
+     // Never forced: Git's own dirty-checkout refusal stays the last guard.
+     const result = await queueWorkspaceDelete(
+diff --git a/src/renderer/src/components/native-chat/NativeChatSessionOptionPickers.mid-turn.test.tsx b/src/renderer/src/components/native-chat/NativeChatSessionOptionPickers.mid-turn.test.tsx
+index 3c129d5512d4e3f36bf042a77a65dc406e62dc73..649f2d83373a58392f7c152dd5f337ffb490bdb3 100644
+--- a/src/renderer/src/components/native-chat/NativeChatSessionOptionPickers.mid-turn.test.tsx
++++ b/src/renderer/src/components/native-chat/NativeChatSessionOptionPickers.mid-turn.test.tsx
+@@ -77,7 +77,10 @@ it('keeps the next-turn model and captured input stable when host execution repo
+       hostOptionStamp: stamp,
+       mutate: async () => null
+     })
+-    const capture = useStructuredAgentSessionSendOptions(sessionId, undefined, options.sendSource)
++    const capture = useStructuredAgentSessionSendOptions(
++      { sessionId, agent: 'claude', target },
++      options.sendSource
++    )
+     return (
+       <TooltipProvider>
+         <NativeChatSessionOptionPickers
+diff --git a/src/renderer/src/components/native-chat/NativeChatStructuredPaneFrame.tsx b/src/renderer/src/components/native-chat/NativeChatStructuredPaneFrame.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..381c90e3e4f84e3b8107c0280992df3250e9b009
+--- /dev/null
++++ b/src/renderer/src/components/native-chat/NativeChatStructuredPaneFrame.tsx
+@@ -0,0 +1,52 @@
++import type { ComponentProps, ReactNode } from 'react'
++import { NativeChatSurface } from './NativeChatSurface'
++import { NativeChatAntigravityAuthProvider } from './antigravity-auth/native-chat-antigravity-auth'
++import { NativeChatSlackMirrorContext } from './slack-mirror/native-chat-slack-mirror'
++import { NativeChatChildNavigationContext } from './native-chat-child-navigation'
++import { NativeChatPaneFileDropScope } from './attachments/intake/NativeChatPaneFileDropSurface'
++
++export function NativeChatStructuredPaneFrame({
++  surface,
++  working,
++  antigravityAuth,
++  slackMirror,
++  childNavigation,
++  childTranscript,
++  handoff,
++  children
++}: {
++  surface: ComponentProps<typeof NativeChatSurface>['surface']
++  working: boolean
++  antigravityAuth: ComponentProps<typeof NativeChatAntigravityAuthProvider>['target']
++  slackMirror: ComponentProps<typeof NativeChatSlackMirrorContext.Provider>['value']
++  childNavigation: ComponentProps<typeof NativeChatChildNavigationContext.Provider>['value']
++  childTranscript: ReactNode
++  handoff: ReactNode
++  children: ReactNode
++}) {
++  const showChild = childTranscript !== null
++  return (
++    <NativeChatAntigravityAuthProvider target={antigravityAuth}>
++      <NativeChatSlackMirrorContext.Provider value={slackMirror}>
++        <NativeChatChildNavigationContext.Provider value={childNavigation}>
++          <NativeChatSurface
++            surface={surface}
++            working={working}
++            className="relative [container-type:size]"
++          >
++            <NativeChatPaneFileDropScope
++              enabled={!showChild}
++              hidden={showChild}
++              inert={showChild}
++              className={showChild ? 'hidden' : 'flex min-h-0 flex-1 flex-col'}
++            >
++              {children}
++            </NativeChatPaneFileDropScope>
++            {childTranscript}
++            {handoff}
++          </NativeChatSurface>
++        </NativeChatChildNavigationContext.Provider>
++      </NativeChatSlackMirrorContext.Provider>
++    </NativeChatAntigravityAuthProvider>
++  )
++}
+diff --git a/src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx b/src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx
+index b295cdd4e385e1c0f0b8f51dec6c65cceb3143c9..fca556f1a82f2cbb40d9058ee7ed9543da6c217d 100644
+--- a/src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx
++++ b/src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx
+@@ -1,13 +1,10 @@
+ import { nativeChatForegroundTasks } from './NativeChatForegroundTaskAction'
+ import { sessionLinkOwnerQuestion } from './SessionLinkOwnerQuestion'
+ import { useRef } from 'react'
+-import { NativeChatPaneFileDropScope } from './attachments/intake/NativeChatPaneFileDropSurface'
++import { NativeChatStructuredPaneFrame } from './NativeChatStructuredPaneFrame'
+ import type { NativeChatComposerHandle } from './composer/native-chat-composer-types'
+ import { NativeChatChildTranscriptStack } from './NativeChatChildTranscript'
+-import {
+-  NativeChatChildNavigationContext,
+-  useNativeChatChildNavigator
+-} from './native-chat-child-navigation'
++import { useNativeChatChildNavigator } from './native-chat-child-navigation'
+ import { useNativeChatStructuredSessionController } from './use-native-chat-structured-session-controller'
+ import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
+ import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
+@@ -33,18 +30,14 @@ import {
+ import { useNativeChatFileLinkContext } from './links/actions/use-native-chat-file-link-context'
+ import { useRecheckNativeChatFileLinksWhenTurnEnds } from './links/actions/use-native-chat-file-link-existence'
+ import { useBotChatOwner } from '../bots/use-bot-chat-identity'
+-import {
+-  NativeChatSlackMirrorContext,
+-  useNativeChatSlackMirror
+-} from './slack-mirror/native-chat-slack-mirror'
++import { useNativeChatSlackMirror } from './slack-mirror/native-chat-slack-mirror'
+ import { useNativeChatImageRuntimeContext } from './media/images/native-chat-image-runtime-context'
+ import { useStructuredNativeChatPaneCommands } from './pane/actions/use-structured-native-chat-pane-commands'
+ import { useNativeChatSurface } from './use-native-chat-surface'
+-import { NativeChatSurface, NativeChatSurfaceFindBar } from './NativeChatSurface'
++import { NativeChatSurfaceFindBar } from './NativeChatSurface'
+ import type { NativeChatStructuredViewProps } from './native-chat-view-types'
+ import { useNativeChatInterruptedContinuation } from './usage/NativeChatInterruptedContinue'
+ import { NativeChatPromptSlotNotices } from './composer/controls/NativeChatComposerNotices'
+-import { NativeChatAntigravityAuthProvider } from './antigravity-auth/native-chat-antigravity-auth'
+ import { useNativeChatInstallSlot } from './host-access/NativeChatInstallSlot'
+ import { useNativeChatComposerError } from './composer/controls/use-native-chat-composer-notice'
+ import { useNativeChatProvisionalLaunch } from './host-access/use-native-chat-provisional-launch'
+@@ -256,180 +249,158 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
+     view: continuation.view,
+     dock: usageDock
+   }
++  const childTranscript = childNavigator.child ? (
++    <NativeChatChildTranscriptStack
++      messageListRef={childMessageListRef}
++      path={childNavigator.path}
++      onBack={childNavigator.back}
++      session={session}
++      roster={controller.subagentRoster}
++      isVisible={props.isVisible}
++      onLinkClick={surface.onLinkClick}
++      runtimeContext={imageRuntimeContext}
++    />
++  ) : null
+   const content = (
+-    <NativeChatAntigravityAuthProvider target={install.antigravityAuth}>
+-      <NativeChatSlackMirrorContext.Provider value={slackMirror}>
+-        <NativeChatChildNavigationContext.Provider value={childNavigator.navigation}>
+-          <NativeChatSurface
+-            surface={surface}
+-            working={controller.isWorking}
+-            className="relative [container-type:size]"
+-          >
+-            <NativeChatPaneFileDropScope
+-              enabled={childNavigator.child === null}
+-              hidden={childNavigator.child !== null}
+-              inert={childNavigator.child !== null}
+-              className={childNavigator.child ? 'hidden' : 'flex min-h-0 flex-1 flex-col'}
++    <NativeChatStructuredPaneFrame
++      surface={surface}
++      working={controller.isWorking}
++      antigravityAuth={install.antigravityAuth}
++      slackMirror={slackMirror}
++      childNavigation={childNavigator.navigation}
++      childTranscript={childTranscript}
++      handoff={handOff.dialog}
++    >
++      <NativeChatSubagentSheetLayer {...subagents.layer}>
++        {nativeChatPaneHeader(
++          activeProps,
++          ownerWorktreeId,
++          surface.appearance.colorScheme,
++          handOff
++        )}
++        <NativeChatWorkerAutoCloseBanner pane={activeProps} />
++        <NativeChatDockTranscript>
++          <NativeChatWorkerChipHost chip={subagents.chip}>
++            <NativeChatContextClearFade
++              clearing={controller.contextClear.clearing && viewState.kind !== 'error'}
++              overlay={<NativeChatSurfaceFindBar surface={surface} isVisible={parentShown} />}
+             >
+-              <NativeChatSubagentSheetLayer {...subagents.layer}>
+-                {nativeChatPaneHeader(
+-                  activeProps,
+-                  ownerWorktreeId,
+-                  surface.appearance.colorScheme,
+-                  handOff
+-                )}
+-                <NativeChatWorkerAutoCloseBanner pane={activeProps} />
+-                <NativeChatDockTranscript>
+-                  <NativeChatWorkerChipHost chip={subagents.chip}>
+-                    <NativeChatContextClearFade
+-                      clearing={controller.contextClear.clearing && viewState.kind !== 'error'}
+-                      overlay={
+-                        <NativeChatSurfaceFindBar surface={surface} isVisible={parentShown} />
+-                      }
+-                    >
+-                      {viewState.kind !== 'ready' ? (
+-                        <NativeChatHistoryPlaceholder
+-                          kind={viewState.kind}
+-                          readFailure={readFailure}
+-                          cue={historyPhase !== 'unread'}
+-                          pane={{ slot: install.slot, agent: activeAgent, tabId: props.tabId }}
+-                        />
+-                      ) : (
+-                        <NativeChatRowActionsProvider
+-                          pane={activeProps}
+-                          chat={submits.rows}
+-                          forks={forks}
+-                        >
+-                          <NativeChatOrcaStopContext.Provider value={continuation.view}>
+-                            <NativeChatHostSetupContext.Provider value={setup}>
+-                              <NativeChatWorkerApprovalTimeline
+-                                party={workerApprovalParty}
+-                                target={props.target}
+-                              >
+-                                {(timedRows) => (
+-                                  <NativeChatSubagentTranscripts
+-                                    find={surface.find}
+-                                    // A rewind or a /clear replaces the conversation; switching chats reuses the list.
+-                                    key={transcriptResetCount}
+-                                    paneKey={paneKey}
+-                                    ref={submits.messageListRef}
+-                                    session={session}
+-                                    journalItems={controller.journalItems}
+-                                    journalSubmissions={controller.submissions}
+-                                    journalLatestTurn={controller.latestTurn}
+-                                    journalHostWork={controller.hostWork}
+-                                    subagentRoster={controller.subagentRoster}
+-                                    railOutline={controller.railOutline}
+-                                    isVisible={parentShown}
+-                                    isWorking={controller.isWorking}
+-                                    runningTurnId={controller.turnId}
+-                                    expandSignal={false}
+-                                    workingStartedAt={controller.workingStartedAt}
+-                                    settledTurns={controller.settledTurns}
+-                                    awaitingInput={prompt === null ? null : 'shown'}
+-                                    turnActivity={controller.turnActivity}
+-                                    stopping={bot.stopControls.stopping}
+-                                    structuredAttachments
+-                                    runtimeContext={imageRuntimeContext}
+-                                    deliveryNotices={deliveryNotices}
+-                                    {...{ turnBot, botHome: bot.kickoff, timedRows }}
+-                                    workerChip={<NativeChatWorkerChipSlot />}
+-                                  />
+-                                )}
+-                              </NativeChatWorkerApprovalTimeline>
+-                            </NativeChatHostSetupContext.Provider>
+-                          </NativeChatOrcaStopContext.Provider>
+-                        </NativeChatRowActionsProvider>
+-                      )}
+-                    </NativeChatContextClearFade>
+-                  </NativeChatWorkerChipHost>
+-                </NativeChatDockTranscript>
+-                <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
+-                  {subagents.dock}
+-                  {subagents.pairedAsks}
+-                  {parentShown ? sessionLinkOwnerQuestion(activeProps) : null}
+-                  {prompt ? null : (
+-                    <NativeChatStructuredComposerTabStrips
+-                      runtimeContext={imageRuntimeContext}
+-                      threadGoal={controller.threadGoal}
+-                      transport={transport}
+-                      isWorking={controller.isWorking}
+-                      isVisible={parentShown}
+-                      turnId={controller.turnId}
+-                      workingStartedAt={controller.workingStartedAt}
+-                      target={props.target}
+-                      focusComposer={focusComposer}
+-                    />
+-                  )}
+-                  {composerShown ? null : <NativeChatPromptSlotNotices notices={notices} />}
+-                  {subagents.promptSlot(
+-                    <NativeChatStructuredPromptCard
+-                      key={prompt ? `${prompt.itemId}:${prompt.revision}` : undefined}
+-                      prompt={prompt}
+-                      promptResponse={promptResponse}
+-                      onCancel={() => cancelStructuredPrompt(controller, prompt)}
+-                      shouldFocus={!promptsUnanswerable && parentShown && props.isFocusedGroup}
+-                      answerInputRef={questionAnswerInputRef}
+-                    />
+-                  )}
+-                  {nativeChatStructuredAsyncQuestion(
+-                    activeProps,
+-                    controller,
+-                    session,
+-                    transport,
+-                    submits
+-                  )}
+-                  <NativeChatQueuedMessageList
+-                    controller={submits.queuedMessages}
+-                    chatWorktreeId={ownerWorktreeId ?? null}
+-                    agentName={agentLabel}
+-                    statedFailures={startFailures}
+-                    steerHeld={
+-                      bot.stopControls.stopping || hostHeld || hostExecution.pendingSwitch !== null
+-                    }
+-                    focusComposer={focusComposer}
+-                    editAttachTo={{ terminalTabId: props.tabId, agent: activeAgent, transport }}
+-                  />
+-                  <NativeChatStructuredDockFooter
+-                    pane={activeProps}
+-                    paneKey={paneKey}
+-                    composerRef={composerRef}
+-                    composerShown={composerShown}
+-                    botServerDown={botServerDown}
+-                    hostOutage={hostOutage}
+-                    install={install}
+-                    agentLabel={agentLabel}
+-                    setupFailedInCard={viewState.kind === 'ready' && bot.setupFailed}
+-                    composerStopControls={bot.stopControls.composer}
+-                    steerHead={
+-                      bot.stopControls.stopping || hostExecution.pendingSwitch !== null
+-                        ? undefined
+-                        : submits.queuedMessages.steerHead
+-                    }
+-                    transport={transport}
+-                    notices={notices}
+-                    messages={session.messages}
+-                  />
+-                </NativeChatUsageLimitActionsProvider>
+-              </NativeChatSubagentSheetLayer>
+-            </NativeChatPaneFileDropScope>
+-            {childNavigator.child ? (
+-              <NativeChatChildTranscriptStack
+-                messageListRef={childMessageListRef}
+-                path={childNavigator.path}
+-                onBack={childNavigator.back}
+-                session={session}
+-                roster={controller.subagentRoster}
+-                isVisible={props.isVisible}
+-                onLinkClick={surface.onLinkClick}
+-                runtimeContext={imageRuntimeContext}
+-              />
+-            ) : null}
+-            {handOff.dialog}
+-          </NativeChatSurface>
+-        </NativeChatChildNavigationContext.Provider>
+-      </NativeChatSlackMirrorContext.Provider>
+-    </NativeChatAntigravityAuthProvider>
++              {viewState.kind !== 'ready' ? (
++                <NativeChatHistoryPlaceholder
++                  kind={viewState.kind}
++                  readFailure={readFailure}
++                  cue={historyPhase !== 'unread'}
++                  pane={{ slot: install.slot, agent: activeAgent, tabId: props.tabId }}
++                />
++              ) : (
++                <NativeChatRowActionsProvider pane={activeProps} chat={submits.rows} forks={forks}>
++                  <NativeChatOrcaStopContext.Provider value={continuation.view}>
++                    <NativeChatHostSetupContext.Provider value={setup}>
++                      <NativeChatWorkerApprovalTimeline
++                        party={workerApprovalParty}
++                        target={props.target}
++                      >
++                        {(timedRows) => (
++                          <NativeChatSubagentTranscripts
++                            find={surface.find}
++                            // A rewind or a /clear replaces the conversation; switching chats reuses the list.
++                            key={transcriptResetCount}
++                            paneKey={paneKey}
++                            ref={submits.messageListRef}
++                            session={session}
++                            journalItems={controller.journalItems}
++                            journalSubmissions={controller.submissions}
++                            journalLatestTurn={controller.latestTurn}
++                            journalHostWork={controller.hostWork}
++                            subagentRoster={controller.subagentRoster}
++                            railOutline={controller.railOutline}
++                            isVisible={parentShown}
++                            isWorking={controller.isWorking}
++                            runningTurnId={controller.turnId}
++                            expandSignal={false}
++                            workingStartedAt={controller.workingStartedAt}
++                            settledTurns={controller.settledTurns}
++                            awaitingInput={prompt === null ? null : 'shown'}
++                            turnActivity={controller.turnActivity}
++                            stopping={bot.stopControls.stopping}
++                            structuredAttachments
++                            runtimeContext={imageRuntimeContext}
++                            deliveryNotices={deliveryNotices}
++                            {...{ turnBot, botHome: bot.kickoff, timedRows }}
++                            workerChip={<NativeChatWorkerChipSlot />}
++                          />
++                        )}
++                      </NativeChatWorkerApprovalTimeline>
++                    </NativeChatHostSetupContext.Provider>
++                  </NativeChatOrcaStopContext.Provider>
++                </NativeChatRowActionsProvider>
++              )}
++            </NativeChatContextClearFade>
++          </NativeChatWorkerChipHost>
++        </NativeChatDockTranscript>
++        <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
++          {subagents.dock}
++          {subagents.pairedAsks}
++          {parentShown ? sessionLinkOwnerQuestion(activeProps) : null}
++          {prompt ? null : (
++            <NativeChatStructuredComposerTabStrips
++              runtimeContext={imageRuntimeContext}
++              threadGoal={controller.threadGoal}
++              transport={transport}
++              isWorking={controller.isWorking}
++              isVisible={parentShown}
++              turnId={controller.turnId}
++              workingStartedAt={controller.workingStartedAt}
++              target={props.target}
++              focusComposer={focusComposer}
++            />
++          )}
++          {composerShown ? null : <NativeChatPromptSlotNotices notices={notices} />}
++          {subagents.promptSlot(
++            <NativeChatStructuredPromptCard
++              key={prompt ? `${prompt.itemId}:${prompt.revision}` : undefined}
++              prompt={prompt}
++              promptResponse={promptResponse}
++              onCancel={() => cancelStructuredPrompt(controller, prompt)}
++              shouldFocus={!promptsUnanswerable && parentShown && props.isFocusedGroup}
++              answerInputRef={questionAnswerInputRef}
++            />
++          )}
++          {nativeChatStructuredAsyncQuestion(activeProps, controller, session, transport, submits)}
++          <NativeChatQueuedMessageList
++            controller={submits.queuedMessages}
++            chatWorktreeId={ownerWorktreeId ?? null}
++            agentName={agentLabel}
++            statedFailures={startFailures}
++            steerHeld={
++              bot.stopControls.stopping || hostHeld || hostExecution.pendingSwitch !== null
++            }
++            focusComposer={focusComposer}
++            editAttachTo={{ terminalTabId: props.tabId, agent: activeAgent, transport }}
++          />
++          <NativeChatStructuredDockFooter
++            pane={activeProps}
++            paneKey={paneKey}
++            composerRef={composerRef}
++            composerShown={composerShown}
++            botServerDown={botServerDown}
++            hostOutage={hostOutage}
++            install={install}
++            agentLabel={agentLabel}
++            setupFailedInCard={viewState.kind === 'ready' && bot.setupFailed}
++            composerStopControls={bot.stopControls.composer}
++            steerHead={
++              bot.stopControls.stopping || hostExecution.pendingSwitch !== null
++                ? undefined
++                : submits.queuedMessages.steerHead
++            }
++            transport={transport}
++            notices={notices}
++            messages={session.messages}
++          />
++        </NativeChatUsageLimitActionsProvider>
++      </NativeChatSubagentSheetLayer>
++    </NativeChatStructuredPaneFrame>
+   )
+   return nativeChatForegroundTasks(props.sessionId, controller, content)
+ }
+diff --git a/src/renderer/src/components/native-chat/composer/editor/use-native-chat-composer-draft-session.ts b/src/renderer/src/components/native-chat/composer/editor/use-native-chat-composer-draft-session.ts
+index 39a5a07152db3e2392cf563409e95cf06b46e05f..d64636debdfa882373ee80782efc6aeec213b289 100644
+--- a/src/renderer/src/components/native-chat/composer/editor/use-native-chat-composer-draft-session.ts
++++ b/src/renderer/src/components/native-chat/composer/editor/use-native-chat-composer-draft-session.ts
+@@ -1,4 +1,4 @@
+-import { useState } from 'react'
++import { useNativeChatComposerCaret } from './use-native-chat-composer-caret'
+ import { useNativeChatDraft } from '../../drafts/use-native-chat-draft'
+ import { useNativeChatLaunchDraftAdoption } from '../../drafts/use-native-chat-launch-draft-adoption'
+ 
+@@ -12,7 +12,7 @@ export function useNativeChatComposerDraftSession(
+ ) {
+   const draftState = useNativeChatDraft(scope, isComposing)
+   const { draft, setDraft } = draftState
+-  const [caret, setCaret] = useState(draft.length)
+-  useNativeChatLaunchDraftAdoption({ ...launch, draft, setDraft, setCaret })
+-  return { draftState, caret, setCaret }
++  const caretState = useNativeChatComposerCaret(scope, draft.length)
++  useNativeChatLaunchDraftAdoption({ ...launch, draft, setDraft, setCaret: caretState.setCaret })
++  return { draftState, ...caretState }
+ }
+diff --git a/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx b/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
+index 17f4e3e543d526eb6b2c7f5d10f60cd48904f06e..8411a12b36fba3cdcb16ac93756eada6a6b7698b 100644
+--- a/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
++++ b/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
+@@ -12,16 +12,13 @@ import {
+   type SessionOptionValue
+ } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
+ import {
+-  nativeChatModelPillLabel,
+-  nativeChatOptionValuesLabel,
+-  nativeChatOptionsPillTitle,
+   nativeChatSessionOptionActionLabel,
+-  nativeChatSessionChoiceLabel,
+-  nativeChatSessionChoiceShortLabel,
+-  selectedNativeChatChoice,
+   nativeChatSessionOptionDisabledReason
+ } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
+-import { pillAccessibleName, sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
++import {
++  nativeChatPickerTriggerLabels,
++  sayNativeChatSessionOptionTranslated as say
++} from './native-chat-session-option-labels-text'
+ import type { NativeChatOptionPickerRequest } from './native-chat-option-picker-request'
+ import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
+ import { NativeChatModelCombobox } from './NativeChatModelCombobox'
+@@ -29,7 +26,6 @@ import { useNativeChatPickerFocusReturn } from '../../../composer/focus/native-c
+ import { NativeChatSessionOptionRows } from './NativeChatSessionOptionRows'
+ import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
+ import { NativeChatSessionOptionPickerTrigger } from './NativeChatSessionOptionPickerTrigger'
+-import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
+ import { NativeChatHarnessSwitcherPopover } from './NativeChatHarnessSwitcherPopover'
+ import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
+ import { useNativeChatViewGuard } from '../../../pane/ownership/native-chat-view-memory'
+@@ -96,65 +92,20 @@ function SessionOptionPopover(props: {
+     wasOpen.current = open
+   }, [open, demandModelCatalog])
+   const focusReturn = useNativeChatPickerFocusReturn(props.focusComposer)
+-  const modelTitle = t('components.native-chat.composer.model', 'Model')
+-  const defaultSelected = model.defaultChoice?.selected === true
+-  const resolved = model.valueSource !== 'unknown' && model.valueSource !== 'default'
+-  const liveModelLabel =
+-    defaultSelected && !resolved
+-      ? t('components.native-chat.composer.defaultModel', 'Default')
+-      : nativeChatModelPillLabel(model, say)
+-  const effort = options.find((option) => option.id === 'effort')
+-  const effortChoice =
+-    effort && effort.valueSource !== 'unknown' ? selectedNativeChatChoice(effort) : null
+-  const knownModel =
+-    (defaultSelected && !resolved) ||
+-    (model.valueSource !== 'unknown' && selectedNativeChatChoice(model))
+-  const pendingSwitch = harnessSwitch?.pendingSwitch ?? null
+-  const shownAgent = harnessSwitch ? harnessSwitch.selectedAgent : null
+-  const shownAgentLabel = shownAgent ? structuredAgentLabel(shownAgent) : null
+-  const modelLabel = pendingSwitch
+-    ? (pendingSwitch.model ?? shownAgentLabel ?? liveModelLabel)
+-    : liveModelLabel
+-  const liveOptionsLabel = nativeChatOptionValuesLabel(options, say)
+-  const optionsLabel = pendingSwitch
+-    ? pendingSwitch.effort
+-      ? nativeChatSessionChoiceShortLabel(
+-          { value: pendingSwitch.effort, label: pendingSwitch.effort },
+-          say,
+-          'effort'
+-        )
+-      : ''
+-    : liveOptionsLabel
+-  const baseTooltipLabel = pendingSwitch
+-    ? [modelLabel, shownAgentLabel !== modelLabel ? shownAgentLabel : null, optionsLabel || null]
+-        .filter(Boolean)
+-        .join(' · ')
+-    : knownModel
+-      ? [
+-          modelLabel,
+-          shownAgentLabel && shownAgentLabel !== modelLabel ? shownAgentLabel : null,
+-          effortChoice ? nativeChatSessionChoiceLabel(effortChoice, say, 'effort') : null
+-        ]
+-          .filter(Boolean)
+-          .join(' · ')
+-      : (shownAgentLabel ?? t('components.native-chat.composer.modelAndEffort', 'Model and effort'))
+-  const pendingSwitchHint = pendingSwitch
+-    ? t(
+-        'components.native-chat.harnessSwitch.pendingNextTurn',
+-        'Switches to {{agent}} for your next message',
+-        { agent: structuredAgentLabel(pendingSwitch.agent) }
+-      )
+-    : null
+-  const modelName =
+-    knownModel || pendingSwitch
+-      ? pillAccessibleName(modelTitle, baseTooltipLabel, t)
+-      : baseTooltipLabel
++  const {
++    defaultSelected,
++    resolved,
++    liveModelLabel,
++    pendingSwitch,
++    shownAgent,
++    shownAgentLabel,
++    modelLabel,
++    optionsLabel,
++    baseTooltipLabel,
++    pendingSwitchHint,
++    accessibleOptions
++  } = nativeChatPickerTriggerLabels(model, options, harnessSwitch, t)
+   const forFutureTurn = props.isWorking && model.transport === 'agent-session'
+-  const accessibleOptions =
+-    optionsLabel && !pendingSwitch
+-      ? `${modelName}, ${pillAccessibleName(optionsTitle, optionsLabel, t)}`
+-      : modelName
+-  const optionsTitle = nativeChatOptionsPillTitle(options, say)
+   const modelReason = nativeChatSessionOptionDisabledReason(model.disabledReason, say)
+   const optionsReason =
+     options.length > 0 && options.every((descriptor) => !descriptor.settable)
+diff --git a/src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-labels-text.ts b/src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-labels-text.ts
+index 0de81e907cb18241e00af104e6baae9ca2e40354..88f15dd4a179b177b7ce43c5bdc344d97ba48cf4 100644
+--- a/src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-labels-text.ts
++++ b/src/renderer/src/components/native-chat/session/options/controls/native-chat-session-option-labels-text.ts
+@@ -1,3 +1,14 @@
++import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
++import type { SessionOptionDescriptor } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
++import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
++import {
++  nativeChatModelPillLabel,
++  nativeChatOptionValuesLabel,
++  nativeChatOptionsPillTitle,
++  nativeChatSessionChoiceLabel,
++  nativeChatSessionChoiceShortLabel,
++  selectedNativeChatChoice
++} from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
+ import { translate } from '@/i18n/i18n'
+ import type { Translate } from '@/i18n/use-translate'
+ import type {
+@@ -71,3 +82,83 @@ export function pillAccessibleName(title: string, value: string, t: Translate =
+         value1: value
+       })
+ }
++
++export function nativeChatPickerTriggerLabels(
++  model: SessionOptionDescriptor,
++  options: readonly SessionOptionDescriptor[],
++  harnessSwitch: NativeChatHarnessSwitchControl | null | undefined,
++  t: Translate
++) {
++  const say = sayNativeChatSessionOptionTranslated
++  const modelTitle = t('components.native-chat.composer.model', 'Model')
++  const defaultSelected = model.defaultChoice?.selected === true
++  const resolved = model.valueSource !== 'unknown' && model.valueSource !== 'default'
++  const liveModelLabel =
++    defaultSelected && !resolved
++      ? t('components.native-chat.composer.defaultModel', 'Default')
++      : nativeChatModelPillLabel(model, say)
++  const effort = options.find((option) => option.id === 'effort')
++  const effortChoice =
++    effort && effort.valueSource !== 'unknown' ? selectedNativeChatChoice(effort) : null
++  const knownModel =
++    (defaultSelected && !resolved) ||
++    (model.valueSource !== 'unknown' && selectedNativeChatChoice(model))
++  const pendingSwitch = harnessSwitch?.pendingSwitch ?? null
++  const shownAgent = harnessSwitch ? harnessSwitch.selectedAgent : null
++  const shownAgentLabel = shownAgent ? structuredAgentLabel(shownAgent) : null
++  const modelLabel = pendingSwitch
++    ? (pendingSwitch.model ?? shownAgentLabel ?? liveModelLabel)
++    : liveModelLabel
++  const liveOptionsLabel = nativeChatOptionValuesLabel(options, say)
++  const optionsLabel = pendingSwitch
++    ? pendingSwitch.effort
++      ? nativeChatSessionChoiceShortLabel(
++          { value: pendingSwitch.effort, label: pendingSwitch.effort },
++          say,
++          'effort'
++        )
++      : ''
++    : liveOptionsLabel
++  const baseTooltipLabel = pendingSwitch
++    ? [modelLabel, shownAgentLabel !== modelLabel ? shownAgentLabel : null, optionsLabel || null]
++        .filter(Boolean)
++        .join(' · ')
++    : knownModel
++      ? [
++          modelLabel,
++          shownAgentLabel && shownAgentLabel !== modelLabel ? shownAgentLabel : null,
++          effortChoice ? nativeChatSessionChoiceLabel(effortChoice, say, 'effort') : null
++        ]
++          .filter(Boolean)
++          .join(' · ')
++      : (shownAgentLabel ?? t('components.native-chat.composer.modelAndEffort', 'Model and effort'))
++  const pendingSwitchHint = pendingSwitch
++    ? t(
++        'components.native-chat.harnessSwitch.pendingNextTurn',
++        'Switches to {{agent}} for your next message',
++        { agent: structuredAgentLabel(pendingSwitch.agent) }
++      )
++    : null
++  const modelName =
++    knownModel || pendingSwitch
++      ? pillAccessibleName(modelTitle, baseTooltipLabel, t)
++      : baseTooltipLabel
++  const optionsTitle = nativeChatOptionsPillTitle(options, say)
++  const accessibleOptions =
++    optionsLabel && !pendingSwitch
++      ? `${modelName}, ${pillAccessibleName(optionsTitle, optionsLabel, t)}`
++      : modelName
++  return {
++    defaultSelected,
++    resolved,
++    liveModelLabel,
++    pendingSwitch,
++    shownAgent,
++    shownAgentLabel,
++    modelLabel,
++    optionsLabel,
++    baseTooltipLabel,
++    pendingSwitchHint,
++    accessibleOptions
++  }
++}
+diff --git a/src/renderer/src/components/native-chat/session/options/structured/structured-session-model-default.test-fixture.tsx b/src/renderer/src/components/native-chat/session/options/structured/structured-session-model-default.test-fixture.tsx
+index 8ab00de59cb2c2f106625255c07afd4ff014ae21..d6a9f42f4cf45fbd6770f2725d4409e1cd7fcee2 100644
+--- a/src/renderer/src/components/native-chat/session/options/structured/structured-session-model-default.test-fixture.tsx
++++ b/src/renderer/src/components/native-chat/session/options/structured/structured-session-model-default.test-fixture.tsx
+@@ -256,8 +256,11 @@ function renderOptions(initial: RenderProps, mutate: StructuredAgentSessionMutat
+           : {})
+       })
+       const capture = useStructuredAgentSessionSendOptions(
+-        props.sessionId ?? 'session-1',
+-        undefined,
++        {
++          sessionId: props.sessionId ?? 'session-1',
++          agent: props.agent ?? 'codex',
++          target: props.paired ? PAIRED_TARGET : LOCAL_TARGET
++        },
+         options.sendSource
+       )
+       return { ...options, capture }
+diff --git a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default-writes.test.tsx b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default-writes.test.tsx
+index ae8b684bf0c11e7323652abf053b50a0431b8e81..994a0845a23365386565e5dde4597c47dad7f2fd 100644
+--- a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default-writes.test.tsx
++++ b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-model-default-writes.test.tsx
+@@ -82,8 +82,7 @@ function renderSession(initial = { sessionId: 'session-1', fence: 1 }) {
+         mutate
+       })
+       const sendOptions = useStructuredAgentSessionSendOptions(
+-        sessionId,
+-        undefined,
++        { sessionId, agent: 'claude', target: TARGET },
+         options.sendSource
+       )
+       const isModelWritePending = useStructuredAgentSessionModelWritePending(options.sendSource)
+diff --git a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-options.test-fixture.tsx b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-options.test-fixture.tsx
+index d317681fd51afa56b917891ce762f13482ad82d4..fa3909f42f9742b47048a16884d8589ef7fb83db 100644
+--- a/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-options.test-fixture.tsx
++++ b/src/renderer/src/components/native-chat/session/options/structured/use-structured-agent-session-options.test-fixture.tsx
+@@ -256,8 +256,11 @@ function renderOptions(initial: RenderProps, mutate: StructuredAgentSessionMutat
+           : {})
+       })
+       const capture = useStructuredAgentSessionSendOptions(
+-        props.sessionId ?? 'session-1',
+-        undefined,
++        {
++          sessionId: props.sessionId ?? 'session-1',
++          agent: props.agent ?? 'codex',
++          target: props.paired ? PAIRED_TARGET : LOCAL_TARGET
++        },
+         options.sendSource
+       )
+       return { ...options, capture }
+diff --git a/src/renderer/src/lib/workspace/activation/worktree-activation.ts b/src/renderer/src/lib/workspace/activation/worktree-activation.ts
+index f1c41f0702261fa8a0d9f9488a8d8a1477ab8dac..7252ce6046cde8252dfbf29a0c634a518e90bf1b 100644
+--- a/src/renderer/src/lib/workspace/activation/worktree-activation.ts
++++ b/src/renderer/src/lib/workspace/activation/worktree-activation.ts
+@@ -274,14 +274,10 @@ export function activateAndRevealWorktreeWithOutcome(
+   }
+ 
+   if (opts?.revealInSidebar !== false && !inHiddenProject) {
+-    if (opts?.sidebarRevealBehavior || opts?.executionHostId) {
+-      state.revealWorktreeInSidebar(worktreeId, {
+-        ...(opts.sidebarRevealBehavior ? { behavior: opts.sidebarRevealBehavior } : {}),
+-        ...(opts.executionHostId ? { executionHostId: opts.executionHostId } : {})
+-      })
+-    } else {
+-      state.revealWorktreeInSidebar(worktreeId)
+-    }
++    state.revealWorktreeInSidebar(worktreeId, {
++      ...(opts?.sidebarRevealBehavior ? { behavior: opts.sidebarRevealBehavior } : {}),
++      ...(opts?.executionHostId ? { executionHostId: opts.executionHostId } : {})
++    })
+   }
+ 
+   const startupAccepted =
+diff --git a/src/shared/agent-session/failures/agent-session-failure-copy.ts b/src/shared/agent-session/failures/agent-session-failure-copy.ts
+index 5e7ab014f753121f4648462bcdc640ed59bda4ab..f73076104a16b5603a289f976754b173c5853417 100644
+--- a/src/shared/agent-session/failures/agent-session-failure-copy.ts
++++ b/src/shared/agent-session/failures/agent-session-failure-copy.ts
+@@ -1,11 +1,10 @@
++import { agentCliTooOldWords } from './agent-session-installation-copy'
+ import {
+   CLAUDE_PROFILE_MISSING_MESSAGE,
+   CLAUDE_PROFILE_SETUP_FAILED_MESSAGE
+ } from '../../agent-accounts/claude/claude-profile-routing'
+ import type { AgentSessionRefusalReference } from './agent-session-wire-refusals'
+ import { agentSessionRefusalAgentInstallation } from './agent-session-write-failure'
+-import type { AgentCliInstallationProblem } from '../../agent-launch/catalog/agent-cli-installation-problem'
+-import { tuiAgentDisplayName } from '../../agent-launch/catalog/tui-agent-display-names'
+ // Share whole English sentence pieces: the host interpolates them; desktop translates each with the same fallback.
+ 
+ /** Sentences a refusal notice shows too, so a chat says them one way. */
+@@ -251,20 +250,6 @@ export type AgentSessionFailureSay = (
+   values?: AgentSessionFailureCopyValues
+ ) => string
+ 
+-/** `host` is the reader's name for the chat's host; the host itself can only say this computer. */
+-export function agentCliTooOldWords(
+-  { agent, installedVersion, minimumVersion }: AgentCliInstallationProblem,
+-  say: AgentSessionFailureSay,
+-  host = 'this computer'
+-): string {
+-  return say('cliTooOld', {
+-    agent: tuiAgentDisplayName(agent) ?? agent,
+-    host,
+-    installedVersion,
+-    minimumVersion
+-  })
+-}
+-
+ /** A refusal's installation sentence; a refusal saved before `agentInstallation` is Codex's. */
+ export function agentCliInstallationFailureWords(
+   refusal: AgentSessionRefusalReference | undefined,
+@@ -311,11 +296,11 @@ export function agentSessionForkSourceFailureWords(
+     'forkOriginalLatestOnlyNamed'
+   ] as const) {
+     const [prefix, suffix] = sayAgentSessionFailureEnglish(id, { agent }).split('{{detail}}')
+-    if (
++    const matches =
+       suffix === undefined
+         ? message === prefix
+         : message.startsWith(prefix) && message.endsWith(suffix)
+-    ) {
++    if (matches) {
+       return say(id, {
+         agent,
+         ...(suffix === undefined ? {} : { detail: message.slice(prefix.length, -suffix.length) })
+@@ -324,3 +309,5 @@ export function agentSessionForkSourceFailureWords(
+   }
+   return null
+ }
++
++export { agentCliTooOldWords } from './agent-session-installation-copy'
+diff --git a/src/shared/agent-session/failures/agent-session-installation-copy.ts b/src/shared/agent-session/failures/agent-session-installation-copy.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..5e9230cd8a7a3210f05ef38d08d3255f48f6a335
+--- /dev/null
++++ b/src/shared/agent-session/failures/agent-session-installation-copy.ts
+@@ -0,0 +1,17 @@
++import type { AgentCliInstallationProblem } from '../../agent-launch/catalog/agent-cli-installation-problem'
++import { tuiAgentDisplayName } from '../../agent-launch/catalog/tui-agent-display-names'
++import type { AgentSessionFailureSay } from './agent-session-failure-copy'
++
++/** `host` is the reader's name for the chat's host; the host itself can only say this computer. */
++export function agentCliTooOldWords(
++  { agent, installedVersion, minimumVersion }: AgentCliInstallationProblem,
++  say: AgentSessionFailureSay,
++  host = 'this computer'
++): string {
++  return say('cliTooOld', {
++    agent: tuiAgentDisplayName(agent) ?? agent,
++    host,
++    installedVersion,
++    minimumVersion
++  })
++}
+diff --git a/src/shared/settings/default-global-settings.ts b/src/shared/settings/default-global-settings.ts
+index 125f7b642ed0d083815e3d1c51ac3b2664473a42..d22c8686e5b1d8c4bc98a2c7edd6cfbd30af48bd 100644
+--- a/src/shared/settings/default-global-settings.ts
++++ b/src/shared/settings/default-global-settings.ts
+@@ -261,7 +261,6 @@ export function buildDefaultSettings(args: {
+     defaultRepoSelection: null,
+     defaultLinearTeamSelection: null,
+     ...DEFAULT_PROVIDER_QUOTA_SETTINGS,
+-    antigravityUsageEnabled: false,
+     agentCmdOverrides: {},
+     // Arguments hold only the user's own text; the permission flag comes from the choice below.
+     agentDefaultArgs: {},
+diff --git a/src/main/native-chat/agent-session-wire/delivery/structured-agent-session-send-admission.ts b/src/main/native-chat/agent-session-wire/delivery/structured-agent-session-send-admission.ts
+index 5e2539edd89..29c47eb67a8 100644
+--- a/src/main/native-chat/agent-session-wire/delivery/structured-agent-session-send-admission.ts
++++ b/src/main/native-chat/agent-session-wire/delivery/structured-agent-session-send-admission.ts
+@@ -91,7 +91,7 @@ export async function admitStructuredAgentSessionSend(
+       ? { options: undefined }
+       : params.steer && params.delivery !== 'queue-if-active'
+         ? await captureStructuredSteerOptions(ctx, params.options, params.selection)
+-      : captureStructuredExecutionOptions(ctx, params.options, params.selection)
++        : captureStructuredExecutionOptions(ctx, params.options, params.selection)
+   if ('refusal' in captured) {
+     return { ok: false as const, refusal: captured.refusal }
+   }
+diff --git a/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-send-options.ts b/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-send-options.ts
+index 77bf2b32842..df4438817cb 100644
+--- a/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-send-options.ts
++++ b/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-send-options.ts
+@@ -26,7 +26,9 @@ export function useStructuredAgentSessionSendOptions(
+     'optionStateRef' | 'optionView' | 'takesSendOptions' | 'takesSelection'
+   > &
+     Partial<Pick<ReturnType<typeof useStructuredAgentSessionOptionState>, 'controller'>>
+-): () => Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'> | undefined {
++): () =>
++  | Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'>
++  | undefined {
+   const { sessionId, agent, target, launch } = args
+   const { optionStateRef, optionView, controller, takesSendOptions, takesSelection } = source
+   const remoteSwitchSupported =
+diff --git a/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts b/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts
+index 058e13d89e3..c8595b21a25 100644
+--- a/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts
++++ b/src/renderer/src/components/native-chat/session/structured/delivery/use-structured-agent-session-sends.ts
+@@ -46,10 +46,9 @@ export function useStructuredAgentSessionSends(args: {
+   /** The chat reads Stopping: a send made now is drawn after the turn being stopped. */
+   stopping?: boolean
+   /** The composer's model and effort each send carries; undefined to a host that takes none. */
+-  sendSelection?: () => Pick<
+-    StructuredAgentSessionSendControl,
+-    'options' | 'selection' | 'optionsAgent'
+-  > | undefined
++  sendSelection?: () =>
++    | Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'>
++    | undefined
+   /** A model write the next message must wait for. */
+   isModelWritePending?: () => boolean
+   sendOptions?: () => Readonly<Record<string, string>> | undefined
+diff --git a/mobile/src/session/native-chat/subagents/use-mobile-native-chat-subagents.tsx b/mobile/src/session/native-chat/subagents/use-mobile-native-chat-subagents.tsx
+index 6320082323d..0151625a2f4 100644
+--- a/mobile/src/session/native-chat/subagents/use-mobile-native-chat-subagents.tsx
++++ b/mobile/src/session/native-chat/subagents/use-mobile-native-chat-subagents.tsx
+@@ -13,10 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import type { AgentType } from '../../../../../src/shared/agent-status/contracts/agent-status-types'
+ import type { NativeChatMessage } from '../../../../../src/shared/native-chat/native-chat-types'
+ import { normalizeSubagentState } from '../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-summary'
+-import {
+-  formatSubagentTokens,
+-  subagentStateLabel
+-} from '../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-group-header'
++import { formatContextTokenCount } from '../../../../../src/shared/native-chat/native-chat-context-usage-summary'
++import { subagentStateLabel } from '../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-group-header'
+ import { useBackClaim } from '../../../navigation/use-back-claim'
+ import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
+ import { pressedStyle, radii, spacing, typography } from '../../../theme/mobile-theme'
+@@ -168,7 +166,7 @@ function SubagentScreen({
+             </>
+           ) : null}
+           {typeof entry?.tokens === 'number'
+-            ? ` · ${say('tokens', { value0: formatSubagentTokens(entry.tokens) })}`
++            ? ` · ${say('tokens', { value0: formatContextTokenCount(entry.tokens) })}`
+             : null}
+         </Text>
+       </View>
