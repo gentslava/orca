@@ -35,7 +35,10 @@ type DraftEntry = EntryBase & {
   readonly draft: StoredNativeChatComposerDraft | null
   readonly transfer?: PaneTransfer
 }
-type AdditionEntry = EntryBase & { readonly addition: NativeChatComposerDraftAddition }
+type AdditionEntry = EntryBase & {
+  readonly addition: NativeChatComposerDraftAddition
+  readonly textFormat?: 'literal'
+}
 type JournalEntry = DraftEntry | AdditionEntry
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -70,7 +73,7 @@ function parseEntry(entry: unknown, pane: boolean): JournalEntry[] {
   if (pane || !isRecord(addition)) {
     const parsed = parseStoredNativeChatComposerDraft(draft)
     const transfer = pane ? parsePaneTransfer(scopeKey, entry.transfer) : undefined
-    if (pane && (!transfer || (!parsed && draft !== null))) {
+    if ((pane && !transfer) || (draft !== null && !parsed)) {
       return []
     }
     return [{ scopeKey, draft: parsed, at, run, transfer }]
@@ -80,6 +83,7 @@ function parseEntry(entry: unknown, pane: boolean): JournalEntry[] {
     document: addition.document,
     skillOrigin: addition.skillOrigin,
     pastedTextFiles: addition.pastedTextFiles,
+    textFormat: entry.textFormat,
     images: Array.isArray(addition.images) ? addition.images : [],
     savedAt: at
   })
@@ -89,6 +93,7 @@ function parseEntry(entry: unknown, pane: boolean): JournalEntry[] {
           scopeKey,
           at,
           run,
+          textFormat: 'literal',
           addition: {
             text: parsed.text,
             images: parsed.images,
@@ -175,6 +180,7 @@ export function replayNativeChatComposerDraftJournal(
     drafts.set(scopeKey, {
       ...from,
       ...next,
+      textFormat: 'literal',
       savedAt: at
     })
     changed.add(scopeKey)
@@ -293,7 +299,7 @@ export function journalNativeChatComposerDraftAddition(
 ): boolean {
   const entries: JournalEntry[] = [
     ...readEntries(JOURNAL_KEY),
-    { scopeKey, at, run: THIS_RUN, addition }
+    { scopeKey, at, run: THIS_RUN, addition, textFormat: 'literal' }
   ]
   const additions = JSON.stringify(entries.filter(isAddition)).length
   return additions <= MAX_JOURNAL_ADDITIONS_CHARS && writeDraftJournal(JOURNAL_KEY, entries)
