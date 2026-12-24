@@ -234,7 +234,6 @@ export function WorkerDockRoster(props: {
   const named = chip.named
   // The panel lists delegated chats' workers among its rows too.
   const workers = named.workers + elsewhere.lines
-  const bulk = clearable >= 2 || Boolean(props.stopAll)
   return (
     <div
       ref={root}
@@ -294,6 +293,7 @@ export function WorkerDockRoster(props: {
         >
           <WorkerDockPill
             pill={pill}
+            kind={topRow?.kind}
             glyph={
               top
                 ? topRow?.workflow?.state !== 'stopped' &&
@@ -340,7 +340,7 @@ export function WorkerDockRoster(props: {
               !props.expanded && 'pointer-events-none'
             )}
           >
-            {bulk ? (
+            {clearable >= 2 || props.stopAll ? (
               <div className="@container/dock-header flex justify-end border-b border-border px-1.5 py-1">
                 <WorkerDockHeadActions
                   stopAll={props.stopAll}
