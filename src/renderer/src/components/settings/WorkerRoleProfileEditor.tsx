@@ -1,3 +1,5 @@
+import { LOCAL_SETTINGS_HOST_SCOPE, type SettingsHostScope } from './host-scope/settings-host-scope'
+import { isFastServiceTier } from '../../../../shared/agent-session/options/model-catalog/structured-agent-session-discovered-model'
 import { sayNativeChatSessionOptionTranslated as say } from '../native-chat/session/options/controls/native-chat-session-option-labels-text'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { useTranslate } from '@/i18n/use-translate'
@@ -19,7 +21,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 const INHERIT = '_inherit'
 
 export function WorkerRoleProfileEditor({
-  role,
+  target = LOCAL_SETTINGS_HOST_SCOPE.target,
+  roleId,
   profile,
   disabled,
   disabledAgents,
@@ -27,7 +30,8 @@ export function WorkerRoleProfileEditor({
   structuredFast,
   onChange
 }: {
-  role: string
+  target?: SettingsHostScope['target']
+  roleId: string
   profile: WorkerRoleProfile | undefined
   disabled: boolean
   disabledAgents: readonly string[]
@@ -46,7 +50,7 @@ export function WorkerRoleProfileEditor({
     isRefreshing,
     error,
     unavailable: catalogUnavailable
-  } = useWorkerRoleModelCatalog(profile?.agent, agentAvailable)
+  } = useWorkerRoleModelCatalog(profile?.agent, agentAvailable, target, profile?.model)
   const unavailable = t('settings.orchestration.roles.unavailable', 'Unavailable')
   const notListed = t('settings.orchestration.roles.notListed', 'Not listed')
   const agentLabel =
@@ -66,9 +70,14 @@ export function WorkerRoleProfileEditor({
   const model = catalog && profile?.model ? findCatalogModel(catalog, profile.model) : undefined
   const effort = findCatalogOption(model, 'effort')
   const fast = findCatalogOption(model, 'fastMode')
+  const tier = findCatalogOption(model, 'serviceTier')
   const supportsFast =
-    fast?.kind.type === 'boolean' &&
-    (fast.apply.launchArgs || fast.apply.composedIntoModel || structuredFast)
+    (structuredFast &&
+      profile?.agent === 'codex' &&
+      tier?.kind.type === 'select' &&
+      tier.kind.choices.some(isFastServiceTier)) ||
+    (fast?.kind.type === 'boolean' &&
+      (fast.apply.launchArgs || fast.apply.composedIntoModel || structuredFast))
   const writeOption = (key: 'model' | 'effort' | 'fastMode', value: string) => {
     if (!profile) {
       return
@@ -91,15 +100,15 @@ export function WorkerRoleProfileEditor({
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="space-y-1">
-        <Label htmlFor={`worker-role-${role}-agent`}>
+        <Label htmlFor={`worker-role-${roleId}-agent`}>
           {t('settings.orchestration.roles.agent', 'Agent')}
         </Label>
         <Select
           value={profile?.agent ?? INHERIT}
-          disabled={disabled}
+          disabled={disabled || agents.length === 0}
           onValueChange={(agent) => onChange(agent === INHERIT ? undefined : { agent })}
         >
-          <SelectTrigger id={`worker-role-${role}-agent`}>
+          <SelectTrigger id={`worker-role-${roleId}-agent`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -125,22 +134,22 @@ export function WorkerRoleProfileEditor({
         </Select>
       </div>
       <div className="space-y-1">
-        <Label htmlFor={`worker-role-${role}-model`}>
+        <Label htmlFor={`worker-role-${roleId}-model`}>
           {t('settings.orchestration.roles.model', 'Model')}
         </Label>
         <Select
           value={profile?.model ?? INHERIT}
           disabled={disabled || !profile || !agentAvailable}
           onOpenChange={(open) => {
-            if (open) {
+            if (open && !isRefreshing && !catalog) {
               refresh()
             }
           }}
           onValueChange={(value) => writeOption('model', value)}
         >
           <SelectTrigger
-            id={`worker-role-${role}-model`}
-            aria-describedby={catalogError ? `worker-role-${role}-model-error` : undefined}
+            id={`worker-role-${roleId}-model`}
+            aria-describedby={catalogError ? `worker-role-${roleId}-model-error` : undefined}
           >
             <SelectValue />
           </SelectTrigger>
@@ -160,10 +169,15 @@ export function WorkerRoleProfileEditor({
             ) : null}
             {!isRefreshing && !catalogError && models.length === 0 ? (
               <div role="status" className="px-2 py-1.5 text-xs text-muted-foreground">
-                {t(
-                  'settings.orchestration.roles.modelsUnavailable',
-                  'No models reported by this host.'
-                )}
+                {catalog && !catalog.supportsWorkerLaunchPreferences
+                  ? t(
+                      'settings.orchestration.roles.noModelChoice',
+                      'This agent uses its own model for workers.'
+                    )
+                  : t(
+                      'settings.orchestration.roles.modelsUnavailable',
+                      'No models reported by this host.'
+                    )}
               </div>
             ) : null}
             {models.map((candidate) => (
@@ -176,7 +190,7 @@ export function WorkerRoleProfileEditor({
         {catalogError ? (
           <div className="space-y-1">
             <p
-              id={`worker-role-${role}-model-error`}
+              id={`worker-role-${roleId}-model-error`}
               role="status"
               className="text-xs text-muted-foreground"
             >
@@ -205,7 +219,7 @@ export function WorkerRoleProfileEditor({
         ) : null}
       </div>
       <div className="space-y-1">
-        <Label htmlFor={`worker-role-${role}-effort`}>
+        <Label htmlFor={`worker-role-${roleId}-effort`}>
           {t('settings.orchestration.roles.effort', 'Reasoning effort')}
         </Label>
         <Select
@@ -215,7 +229,7 @@ export function WorkerRoleProfileEditor({
           }
           onValueChange={(value) => writeOption('effort', value)}
         >
-          <SelectTrigger id={`worker-role-${role}-effort`}>
+          <SelectTrigger id={`worker-role-${roleId}-effort`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -240,7 +254,7 @@ export function WorkerRoleProfileEditor({
         </Select>
       </div>
       <div className="space-y-1">
-        <Label htmlFor={`worker-role-${role}-fast`}>
+        <Label htmlFor={`worker-role-${roleId}-fast`}>
           {t('settings.orchestration.roles.fast', 'Fast')}
         </Label>
         <Select
@@ -250,7 +264,7 @@ export function WorkerRoleProfileEditor({
           }
           onValueChange={(value) => writeOption('fastMode', value)}
         >
-          <SelectTrigger id={`worker-role-${role}-fast`}>
+          <SelectTrigger id={`worker-role-${roleId}-fast`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

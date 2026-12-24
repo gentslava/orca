@@ -7202,7 +7202,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "使用情况分析提供商：{{value0}}",
-          "c79f073d4c": "使用情况分析",
           "a58aba506f": "已创建 PR",
           "1c96f433e2": "智能体工作时间",
           "9dbec9e675": "已启动智能体",
@@ -7215,25 +7214,7 @@
           "trackingSince": "自 {{value0}} 起跟踪"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "供应商",
-          "70f36452d4": "缓存共享",
-          "327603fe8b": "活跃天数",
-          "0eaf937335": "预计成本",
-          "3887b94ce5": "Token 总数",
-          "2d13e57f72": "启用 OpenCode",
-          "2f1ee2878b": "启用 Codex",
-          "0ea0cae435": "启用 Claude",
-          "6c00c46815": "启用提供商以扫描本地智能体日志并构建组合的 Token 账本",
-          "49405ccc8d": "开始跟踪 Token",
-          "ca6bc5fded": "刷新",
-          "e06d1baf5c": "刷新使用概览",
-          "c760c481c5": "使用概述",
-          "55c910f4f1": "- 部分模型价格不详",
-          "enableMuse": "启用 Muse",
-          "noLocalUsageYet": "尚未找到本地 Claude、Codex、OpenCode 或 Muse 使用情况，概览将在下一个智能体会话写入token日志后填充",
-          "providersEnabledWithData": "{{enabled}} 个已启用 - {{withData}} 个有数据",
-          "sessionCount_other": "{{formatted}} 个会话",
-          "sessionCount_one": "{{formatted}} 个会话"
+          "3887b94ce5": "Token 总数"
         },
         "share": {
           "card": {
@@ -7327,17 +7308,6 @@
           "e5a6b7c8d9": "已用每周额度",
           "f6b7c8d9e0": "计费周期重置",
           "a7b8c9d0e1": "Grok 账户设置"
-        },
-        "MuseUsagePane": {
-          "title": "Muse 使用情况跟踪",
-          "enableLabel": "启用 Muse 使用情况分析",
-          "disabledDescription": "读取本地 Muse 会话日志以显示token、模型和会话统计信息",
-          "scopeAll": "所有本地 Muse 使用情况",
-          "optionsLabel": "Muse 使用情况选项",
-          "refreshAriaLabel": "刷新 Muse 使用情况",
-          "emptyMessage": "尚未找到此范围内的本地 Muse 使用情况",
-          "noCostNote": "Muse 会话日志只记录token而不记录费用，因此不显示费用估算",
-          "recentSessionsDescription": "此范围内最近的本地 Muse 会话"
         },
         "usageFormatters": {
           "notScannedYet": "尚未扫描",
@@ -16149,11 +16119,11 @@
             "a1f2c8d901": "查看"
           },
           "SourceControl": {
+            "1406954883": "清除所有笔记...",
             "memberPushSkipped": "已在本地提交。另一项操作正在进行，请在操作完成后推送",
             "memberReviewChanged": "仓库已发生变化。请刷新并检查更改后重试",
             "incompleteTaskIndex": "源代码控制无法显示所有更改。请缩小更改范围并刷新，然后再提交",
             "createPrIntentReviewStaged": "请检查已暂存的更改，然后重试“创建 PR”",
-            "1406954883": "清除所有笔记...",
             "conflictsSection": "冲突",
             "cc05b2d088": "在文件资源管理器中打开",
             "03194cfff4": "本地会话状态源自你在此处打开的冲突",
@@ -17578,7 +17548,6 @@
           "githubAvatar": "GitHub 头像",
           "websiteIcon": "网站图标",
           "fetchIcon": "获取",
-          "uploadTooLarge": "超过 256 KB",
           "options": "选项"
         }
       },
@@ -25255,23 +25224,19 @@
           "previewEmpty": "目前没有工作区符合此规则。",
           "dryRunNote": "仅供预览。此规则只有启用后才会删除内容。",
           "nextRunNote": "将在下次清理时移除。",
-          "branchNote": "已合并的分支会随工作区一起删除，未合并的分支会保留",
           "recommended": "推荐",
           "inactiveDescription": "{{count}} 天没有活动",
           "advancedDescription": "自动化和编排工作者的工作区",
           "inactiveFor": "不活跃时长",
           "days": "天",
           "then": "然后",
-          "archiveDescription": "归档会释放磁盘空间，并将工作区保留在侧边栏中",
           "deleteDescription": "删除会移除工作区及其文件夹",
-          "archive": "归档",
           "delete": "删除",
           "merged": "删除已合并的工作区",
           "mergedDescription": "所有更改均已包含在已合并的拉取请求中，或已通过 Squash 或 Rebase 纳入基准分支。",
           "unchanged": "删除无改动的工作区",
           "unchangedDescription": "没有未提交的更改，也没有领先于基准分支的提交。包括未通过 PR 进行快进合并的情况。",
           "inactiveCleanUp": "清理不活跃的工作区",
-          "inactive": "删除不活跃的工作区",
           "automationRuns": "删除已完成的自动化工作区",
           "automationRunsDescription": "自动化完成后删除。",
           "orchestrationWorkers": "删除已释放的工作者工作区",
@@ -25291,8 +25256,7 @@
           "title": "保护",
           "keepIgnoredFiles": "保留含有被忽略文件的工作区",
           "keepIgnoredFilesDescription": "不保护已完成的 bot 工作区、node_modules 或构建产物。已删除的 .env 和本地配置文件无法恢复。",
-          "alwaysKeptLabel": "始终保留",
-          "alwaysKeptList": "已置顶的工作区、正在运行的智能体或终端、编辑器中未保存的更改、未提交的更改、未推送的提交"
+          "alwaysKeptLabel": "始终保留"
         },
         "activity": {
           "loadFailed": "无法加载活动记录：{{error}}",
@@ -25400,13 +25364,11 @@
         "status": {
           "lastRunFailed": "上次运行（{{when}}）未能完成：{{error}}",
           "lastRunNothing": "上次运行（{{when}}）没有移除任何工作区",
-          "lastRunFreed_other": "上次运行（{{when}}）移除了 {{count}} 个工作区，释放了 {{size}}",
           "lastRunRemoved_other": "上次运行（{{when}}）移除了 {{count}} 个工作区",
           "nextRun": "下次运行：{{when}}",
           "justNow": "刚刚",
           "inUnderAMinute": "不到一分钟后",
           "lastRunChats_other": "上次运行（{{when}}）从已删除的工作区中删除了 {{count}} 个聊天",
-          "lastRunFreed_one": "上次运行（{{when}}）移除了 1 个工作区，释放了 {{size}}。",
           "lastRunRemoved_one": "上次运行（{{when}}）移除了 1 个工作区。",
           "lastRunChats_one": "上次运行（{{when}}）从已删除的工作区中删除了 1 个聊天。"
         },
@@ -25432,10 +25394,8 @@
         "disableIgnoredFiles": {
           "title": "关闭被忽略文件保护？",
           "description": "对于使用这些清理规则的项目，被忽略的文件将不再阻止自动清理。.env 和本地配置这类文件可能会被删除，且无法恢复",
-          "matches_other": "如果不置顶，关闭保护几秒后将额外删除 {{count}} 个工作区",
           "noMatches": "当前没有额外匹配的工作区，此设置会影响使用这些规则的项目今后的清理",
-          "turnOff": "关闭保护",
-          "matches_one": "如果不置顶，关闭保护的几秒内还将删除 {{count}} 个工作区。"
+          "turnOff": "关闭保护"
         },
         "pinAndKeep": {
           "keptWithFolder": "随文件夹保留",

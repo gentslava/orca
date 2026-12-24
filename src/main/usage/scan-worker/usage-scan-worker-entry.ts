@@ -26,7 +26,8 @@ import type {
   UsageScanWorkerValue
 } from './usage-scan-worker-protocol'
 import {
-  canKeepCodexUsageCache,
+  canKeepUsageSourceCache,
+  loadUsageSourceCache,
   readUsageSourceCache,
   readUsageSourceCacheForScan,
   splitUsageCacheFile,

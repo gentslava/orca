@@ -1,12 +1,20 @@
 import type {
   AntigravityAccountUsage,
+  ProviderRateLimits,
   InactiveAntigravityRead
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { InactiveAntigravityQueueHost } from './service-inactive-antigravity'
 import { publishedInactiveAntigravityReads } from './inactive-antigravity-read-status'
 import { MuseWeeklyExpiry, withoutExpiredMuseWeekly } from './service-muse-usage-fetch'
+import {
+  ACTIVE_FAILURE_REFETCH_MS,
+  MAX_ACTIVE_FAILURE_REFETCH_MS,
+  INDIVIDUALLY_REFRESHABLE_PROVIDERS,
+  MIN_REFETCH_MS,
+  type ActiveRateLimitProvider,
+  type InternalRateLimitState
+} from './service-types'
 import { RateLimitServicePublication } from './service-publication'
-import type { InternalRateLimitState } from './service-types'
 
 export abstract class RateLimitServiceFetchControl extends RateLimitServicePublication {
   protected readonly museWeeklyExpiry = new MuseWeeklyExpiry()
@@ -213,5 +221,25 @@ export abstract class RateLimitServiceFetchControl extends RateLimitServicePubli
     for (const resolve of antigravityResolvers) {
       resolve()
     }
+  }
+  /** When a provider's reading was last checked; Claude counts its last completed check. */
+  protected providerCheckedAt(
+    provider: ActiveRateLimitProvider,
+    limits: ProviderRateLimits
+  ): number | null {
+    return provider === 'claude' ? this.lastClaudeCheckCompletedAt : limits.updatedAt
+  }
+
+  /** Whether a failing provider's backoff allows another automatic read now. */
+  protected failureRetryDue(provider: ActiveRateLimitProvider, now: number): boolean {
+    const throttleMs = INDIVIDUALLY_REFRESHABLE_PROVIDERS.has(provider)
+      ? Math.min(
+          ACTIVE_FAILURE_REFETCH_MS *
+            2 ** Math.max(0, this.activeFailureStreakByProvider[provider] - 1),
+          MAX_ACTIVE_FAILURE_REFETCH_MS
+        )
+      : MIN_REFETCH_MS
+    const elapsed = now - this.lastActiveFailureRetryAtByProvider[provider]
+    return elapsed < 0 || elapsed >= throttleMs
   }
 }
