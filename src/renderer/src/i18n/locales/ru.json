@@ -460,6 +460,10 @@
       "madeWithCli": "Создано через Orca CLI",
       "stopPort": "Остановить",
       "stopNamedPort": "Остановить {{name}}"
+    },
+    "workspaceDelete": {
+      "startFailed": "Не удалось запустить удаление",
+      "startFailedDetail": "Ничего не было удалено. Попробуйте ещё раз."
     }
   },
   "app": {
@@ -1090,7 +1094,8 @@
       "passwordsUndecryptableCsvHint_few": "Не удалось расшифровать {{count}} сохранённых пароля. Экспортируйте CSV из {{browser}}, чтобы выполнить импорт.",
       "passwordsUndecryptableCsvHint_many": "Не удалось расшифровать {{count}} сохранённых паролей. Экспортируйте CSV из {{browser}}, чтобы выполнить импорт.",
       "passwordsUndecryptableCsvHint_other": "Не удалось расшифровать {{count}} сохранённого пароля. Экспортируйте CSV из {{browser}}, чтобы выполнить импорт.",
-      "passwordsUnsupportedBrowser": "Пароли нельзя импортировать напрямую из {{browser}}."
+      "passwordsUnsupportedBrowser": "Пароли нельзя импортировать напрямую из {{browser}}.",
+      "detectFailed": "Не удалось найти установленные браузеры."
     },
     "signInImport": {
       "title": "Импортировать вход на {{site}} из {{browser}}?",
@@ -1382,7 +1387,17 @@
         "increase": "Увеличить размер шрифта"
       },
       "manageSessions": {
-        "degraded": "При выходе из Orca новые локальные оболочки завершат работу. Перезапустите службу, чтобы сеансы терминала снова сохранялись при выходе."
+        "degraded": "При выходе из Orca новые локальные оболочки завершат работу. Перезапустите службу, чтобы сеансы терминала снова сохранялись при выходе.",
+        "currentHost": "На текущем хосте терминала",
+        "hostStarted": "Хост запущен {{when}}",
+        "olderHosts": "На предыдущих хостах терминала, оставшихся до обновления",
+        "olderHostsRemaining": "Некоторые сессии на предыдущих хостах всё ещё могут выполняться.",
+        "olderHostsStopFailed": "Не удалось остановить сессии на предыдущих хостах.",
+        "olderHostsStopped": "Все сессии на предыдущих хостах остановлены.",
+        "stopAll": "Остановить все",
+        "stopAllOlderHosts": "Остановить все на предыдущих хостах",
+        "stopOlderHostsDescription": "Принудительно завершает все перечисленные сессии на предыдущем хосте терминала и их агентов, включая сессии с открытой вкладкой. Все несохранённые данные будут потеряны. Это действие нельзя отменить.",
+        "stopOlderHostsTitle": "Остановить все сессии на предыдущих хостах?"
       }
     },
     "appearance": {
@@ -5995,7 +6010,27 @@
         "dd94111c18": "Свернуть всё",
         "openFileOnGitHub": "Открыть файл на GitHub",
         "review": "Проверить",
-        "reviewOnGitHub": "Проверить на GitHub"
+        "reviewOnGitHub": "Проверить на GitHub",
+        "reviewSubmitAction": "Отправить ревью",
+        "reviewPlaceholder": "Оставить комментарий",
+        "reviewSummary": "Итог ревью",
+        "reviewComment": "Комментарий",
+        "reviewCommentNote": "Оставить отзыв без одобрения.",
+        "reviewApprove": "Одобрить",
+        "reviewApproveNote": "Эти изменения можно слить.",
+        "reviewRequestChanges": "Запросить изменения",
+        "reviewRequestChangesNote": "Замечания, которые нужно исправить до слияния.",
+        "reviewSubmit": "Отправить ревью",
+        "reviewApproved": "PR одобрен",
+        "reviewChangesRequested": "Запрошены изменения",
+        "reviewCommented": "Ревью отправлено",
+        "reviewFailed": "Не удалось отправить ревью",
+        "approveCommentPlaceholder": "Оставить комментарий (необязательно)",
+        "approveSubmit": "Одобрить PR",
+        "approvedState": "Одобрен",
+        "approvedByYou": "Вы одобрили этот PR",
+        "approveOwnUnavailable": "GitHub не позволяет одобрять собственный PR",
+        "reviewOwnVerdictUnavailable": "Недоступно для собственного PR."
       },
       "QuickOpen": {
         "1dbd3f59ff": "Перемещение",
@@ -18978,7 +19013,9 @@
             "currentProjectLower": "текущий проект",
             "project": "Проект",
             "hostScopeAriaLabel": "Сервер истории сессий: {{value0}}",
-            "host": "Сервер"
+            "host": "Сервер",
+            "viewOptionsChangedAriaLabel": "Параметры отображения истории сессий (изменено от значений по умолчанию: {{count}})",
+            "viewOptionsChanged": "Параметры отображения (изменено: {{count}})"
           },
           "AiVaultSessionDetails": {
             "latestTurns": "Последние сообщения",
@@ -32008,7 +32045,11 @@
         "rerunPermissionDenied": "У вас нет разрешения на повторный запуск проверок в этом репозитории. Проверьте права токена GitHub.",
         "rerunTargetNotFound": "Ресурс GitHub для повторного запуска не найден — возможно, срок его действия истёк или он был удалён.",
         "rerunRejected": "Не удалось повторно запустить проверки — {{detail}}",
-        "rerunFailed": "Не удалось повторно запустить проверки: {{detail}}"
+        "rerunFailed": "Не удалось повторно запустить проверки: {{detail}}",
+        "reviewBodyRequired": "Напишите комментарий, чтобы отправить это ревью.",
+        "reviewHeadChanged": "Обновите PR и проверьте его последний коммит перед отправкой ревью.",
+        "reviewOwnPullRequest": "GitHub не позволяет одобрять собственный PR или запрашивать в нём изменения.",
+        "reviewPendingElsewhere": "У вас уже есть незавершённое ревью этого PR на GitHub. Сначала отправьте или удалите его на GitHub."
       },
       "gitlab": {
         "projectUnresolved": "Не удалось определить проект GitLab для этого репозитория",
