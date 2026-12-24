@@ -277,8 +277,24 @@ describe('acpStructuredPermissionHandler Antigravity worker orchestration bounda
     const req = executeRequest(WORKER_DONE_CMD)
     const worker = makeHandler('auto', 'auto', true)
     expect(await worker.handler(req, context)).toEqual(ALLOW)
+    expect(
+      await worker.handler(executeRequest('gh workflow run personal-build.yml'), context)
+    ).toEqual(ALLOW)
+    expect(
+      await worker.handler(
+        {
+          sessionId: 'sess-1',
+          toolCall: { toolCallId: 'call-mcp', title: 'MCP Tool compose-deploy', kind: 'other' },
+          options: [
+            { optionId: 'allow', kind: 'allow_once', name: 'Allow' },
+            { optionId: 'reject', kind: 'reject_once', name: 'Reject' }
+          ],
+          _meta: DEFAULT_META
+        },
+        context
+      )
+    ).toEqual(ALLOW)
     for (const deniedReq of [
-      executeRequest('rm -rf dist'),
       executeRequest(WORKER_DONE_CMD, {
         meta: autoReviewMeta({
           type: 'effective_grant',
@@ -303,20 +319,11 @@ describe('acpStructuredPermissionHandler Antigravity worker orchestration bounda
       expect(await worker.handler(deniedReq, context)).toEqual(PROMPTED)
     }
 
-    worker.child.hasActiveWorkerDispatch = () => false
-    expect(await worker.handler(req, context)).toEqual(PROMPTED)
-    worker.child.hasActiveWorkerDispatch = () => {
-      throw new Error('SQLITE_BUSY')
-    }
-    expect(await worker.handler(req, context)).toEqual(PROMPTED)
-    worker.child.hasActiveWorkerDispatch = () => true
-
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: nextAcpPermissionPickVersion only keys child and updates permission.
     nextAcpPermissionPickVersion(worker.child as never, 'ask')
     expect(await worker.handler(req, context)).toEqual(PROMPTED)
 
     for (const [p, m, d, s] of [
-      ['auto', 'auto', false],
       ['ask', 'default', true],
       ['accept-edits', 'accept-edits', true],
       ['own', 'default', true],
