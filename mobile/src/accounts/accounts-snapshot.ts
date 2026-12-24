@@ -1,5 +1,7 @@
+import { CodexAutomaticResetFields } from './usage/codex-automatic-reset-fields'
+import { AccountsSnapshotError } from './accounts-snapshot-error'
+export { AccountsSnapshotError } from './accounts-snapshot-error'
 import * as z from 'zod'
-import { translate } from '../i18n/mobile-i18n'
 import {
   AccountIdSchema,
   AccountProviderRateLimitsSchema,
@@ -104,7 +106,8 @@ const CodexAccountSummarySchema = z
     workspaceAccountId: z.string().nullable().optional(),
     createdAt: TimestampSchema.optional(),
     updatedAt: TimestampSchema,
-    lastAuthenticatedAt: TimestampSchema.optional()
+    lastAuthenticatedAt: TimestampSchema.optional(),
+    ...CodexAutomaticResetFields
   })
   .passthrough()
   .superRefine((account, context) => {
@@ -224,18 +227,6 @@ export type ClaudeAccountSummary = z.infer<typeof ClaudeAccountSummarySchema>
 export type CodexAccountSummary = z.infer<typeof CodexAccountSummarySchema>
 export type ManagedDataAccountsState = z.infer<typeof ManagedDataAccountsStateSchema>
 export type AccountsSnapshot = z.infer<typeof AccountsSnapshotSchema>
-
-export class AccountsSnapshotError extends Error {
-  constructor() {
-    super(
-      translate(
-        'components.accountsSnapshot.invalidSnapshot',
-        'Invalid accounts snapshot from host'
-      )
-    )
-    this.name = 'AccountsSnapshotError'
-  }
-}
 
 export function decodeAccountsSnapshot(value: unknown): AccountsSnapshot {
   const result = AccountsSnapshotSchema.safeParse(value)
