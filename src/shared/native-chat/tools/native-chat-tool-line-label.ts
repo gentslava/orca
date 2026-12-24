@@ -69,7 +69,7 @@ export type NativeChatToolLineLabel = {
   filePath: string | null
   /** The whole command a command row ran; null when its input names none. */
   fullCommand: string | null
-  /** The whole command, when the row had to shorten it. */
+  /** The command as given, when it is the call's whole input. */
   commandDetail: string | null
   /** Grammar of `commandDetail`; null when the row holds no command text. */
   commandLanguage: string | null
@@ -278,7 +278,9 @@ export function nativeChatToolLineLabel(
       fullCommand = row.command
       target = row.text
       described = row.described
-      commandDetail = row.detail
+      const plainCommand = nativeChatPlainCommandInput(input)
+      const plain = plainCommand?.trim() === fullCommand
+      commandDetail = row.detail ?? (plain ? plainCommand : null)
     }
     if (running) {
       verb = 'running'
