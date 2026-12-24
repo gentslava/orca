@@ -59,13 +59,14 @@ const DECLARED_PAGE_ROUTES = [
   {
     pathname: '/h/[hostId]/files/[worktreeId]',
     grants: ['navigate', 'storage', 'externalLink', 'haptics', 'native.clipboard.write'],
-    // Older shells cannot open PDFs or Office files; the preview asks for an app update instead. Without native.file.share the row sheet has no Share.
+    // Older shells cannot open PDFs or Office files; the preview asks for an app update instead. Without native.file.share the row sheet has no Share; native.artifact.share enables granted files outside the workspace.
     // Match preview grants for in-document navigation; older shells render inert HTML links.
     optionalGrants: [
       'externalNavigation',
       'native.pdf.view',
       'native.document.view',
       'native.file.share',
+      'native.artifact.share',
       'native.image.act',
       DEVICE_STORE_GRANT
     ]
@@ -79,6 +80,7 @@ const DECLARED_PAGE_ROUTES = [
       'native.pdf.view',
       'native.document.view',
       'native.file.share',
+      'native.artifact.share',
       'native.image.act',
       DEVICE_STORE_GRANT
     ]
@@ -184,7 +186,7 @@ const DECLARED_PAGE_ROUTES = [
       'native.audio.read',
       'native.audio.stop'
     ],
-    // Optional media.name falls back to the file type; terminalKeyRail falls back to the page's row; the image viewer drops its actions without native.image.act; the docked Files has no Share without native.file.share; dictation uses the computer without native.speech.act; without native.a11y.announce only the page's live region speaks; without native.link.open a link counts as opened once the shell takes it.
+    // Optional media.name falls back to the file type; terminalKeyRail falls back to the page's row; the image viewer drops its actions without native.image.act; the docked Files has no Share without native.file.share, nor a chat-linked file outside the workspace without native.artifact.share; dictation uses the computer without native.speech.act; without native.a11y.announce only the page's live region speaks; without native.link.open a link counts as opened once the shell takes it.
     optionalGrants: [
       'externalNavigation',
       'native.media.name',
@@ -192,6 +194,7 @@ const DECLARED_PAGE_ROUTES = [
       'native.pdf.view',
       'native.document.view',
       'native.file.share',
+      'native.artifact.share',
       'native.image.act',
       'native.speech.act',
       'native.a11y.announce',
