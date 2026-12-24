@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
@@ -16,6 +16,14 @@ import type { WorkspaceCleanupRuleChangeRequest } from './workspace-cleanup-rule
 import { mergeWorkspaceCleanupRuleDraft } from './workspace-cleanup-rule-draft'
 
 type RulesChange = (rules: WorkspaceCleanupRules) => WorkspaceCleanupRules
+
+async function runWithFinally(work: () => Promise<void>, onFinally: () => void): Promise<void> {
+  try {
+    await work()
+  } finally {
+    onFinally()
+  }
+}
 
 type Draft = { ownerKey: string; before: WorkspaceCleanupRules; rules: WorkspaceCleanupRules }
 type Operation = { ownerKey: string; phase: 'checking' | 'saving'; revision: number }
@@ -77,11 +85,17 @@ export function useWorkspaceCleanupRulesDraft(options: {
   const context = useRef(options)
   const owner = useRef(options.ownerKey)
   const revision = useRef(0)
-  if (owner.current !== options.ownerKey) {
-    owner.current = options.ownerKey
-    revision.current += 1
-  }
-  context.current = options
+  const [renderedRevision, setRenderedRevision] = useState(0)
+  useEffect(() => {
+    context.current = options
+  })
+  useEffect(() => {
+    if (owner.current !== options.ownerKey) {
+      owner.current = options.ownerKey
+      revision.current += 1
+      setRenderedRevision(revision.current)
+    }
+  }, [options.ownerKey])
   const active = useRef<Operation | null>(null)
   const [operation, setOperation] = useState<Operation | null>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
@@ -115,6 +129,7 @@ export function useWorkspaceCleanupRulesDraft(options: {
       return
     }
     revision.current += 1
+    setRenderedRevision(revision.current)
     if (active.current?.phase === 'checking') {
       finish(active.current)
     }
@@ -135,6 +150,7 @@ export function useWorkspaceCleanupRulesDraft(options: {
       return
     }
     revision.current += 1
+    setRenderedRevision(revision.current)
     if (active.current?.phase === 'checking') {
       finish(active.current)
     }
@@ -215,27 +231,34 @@ export function useWorkspaceCleanupRulesDraft(options: {
     }
     active.current = work
     setOperation(work)
-    try {
-      const latest = await context.current.readLatest()
-      if (!latest || !isCurrent(work)) {
-        return
-      }
-      const next = mergeWorkspaceCleanupRuleDraft(currentDraft.before, currentDraft.rules, latest)
-      const preview = await context.current.previewRules(next)
-      if (!isCurrent(work)) {
-        return
-      }
-      const nextReview = createReview(work, currentDraft, latest, next, preview)
-      if (nextReview.request.rows.length > 0 || nextReview.request.kind !== 'apply') {
-        setReview(nextReview)
-      } else {
-        await commit(work, currentDraft, latest, next, preview, [])
-      }
-    } catch (error) {
-      reportFailure(work, error)
-    } finally {
-      finish(work)
-    }
+    await runWithFinally(
+      async () => {
+        try {
+          const latest = await context.current.readLatest()
+          if (!latest || !isCurrent(work)) {
+            return
+          }
+          const next = mergeWorkspaceCleanupRuleDraft(
+            currentDraft.before,
+            currentDraft.rules,
+            latest
+          )
+          const preview = await context.current.previewRules(next)
+          if (!isCurrent(work)) {
+            return
+          }
+          const nextReview = createReview(work, currentDraft, latest, next, preview)
+          if (nextReview.request.rows.length > 0 || nextReview.request.kind !== 'apply') {
+            setReview(nextReview)
+          } else {
+            await commit(work, currentDraft, latest, next, preview, [])
+          }
+        } catch (error) {
+          reportFailure(work, error)
+        }
+      },
+      () => finish(work)
+    )
   }
 
   const confirm = async (kept: WorkspaceCleanupPreviewRow[]): Promise<void> => {
@@ -254,13 +277,16 @@ export function useWorkspaceCleanupRulesDraft(options: {
     }
     active.current = work
     setOperation(work)
-    try {
-      await commit(work, review.draft, review.hostRules, review.rules, review.preview, kept)
-    } catch (error) {
-      reportFailure(work, error)
-    } finally {
-      finish(work)
-    }
+    await runWithFinally(
+      async () => {
+        try {
+          await commit(work, review.draft, review.hostRules, review.rules, review.preview, kept)
+        } catch (error) {
+          reportFailure(work, error)
+        }
+      },
+      () => finish(work)
+    )
   }
 
   return {
@@ -273,7 +299,7 @@ export function useWorkspaceCleanupRulesDraft(options: {
     apply,
     confirm,
     request:
-      review?.ownerKey === options.ownerKey && review.revision === revision.current
+      review?.ownerKey === options.ownerKey && review.revision === renderedRevision
         ? review.request
         : null,
     cancelReview: () => setReview(null)

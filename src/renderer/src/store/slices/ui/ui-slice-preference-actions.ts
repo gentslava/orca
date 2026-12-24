@@ -1,15 +1,9 @@
-import {
-  DEFAULT_STATUS_BAR_USAGE_FORMAT,
-  normalizeStatusBarUsageFormat
-} from '../../../../../shared/status-bar/status-bar-usage-format'
+import * as usageFormat from '../../../../../shared/status-bar/status-bar-usage-format'
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import { normalizeUsageMachine } from '../../../../../shared/agent-usage/display/usage-machine'
 import { workspaceHostScopeForVisibleHosts } from '../../../../../shared/workspace-view/workspace-host-visibility'
 import { createAgentsViewPreferenceActions } from './ui-slice-agents-view-preference-actions'
-import {
-  DEFAULT_AGENT_ACTIVITY_DISPLAY_MODE,
-  normalizeAgentActivityDisplayMode
-} from '../../../../../shared/agent-status/presentation/agent-activity-display-mode'
+import * as activityDisplay from '../../../../../shared/agent-status/presentation/agent-activity-display-mode'
 import { DEFAULT_SHOW_SLEEPING_WORKSPACES } from '../../../../../shared/workspace-view/sleeping-workspace-visibility'
 import { DEFAULT_STATUS_BAR_ITEMS } from '../../../../../shared/status-bar/status-bar-defaults'
 import {
@@ -44,22 +38,27 @@ import {
 import { createHostWorkspaceStatusActions } from './ui-slice-host-workspace-statuses'
 import { createUiBotPreferenceActions } from './ui-slice-bot-preference-actions'
 import { createGroupPreferenceActions } from './collapsed-group-toggle'
+import { createUiProjectOrderActions } from './ui-slice-project-order-actions'
+import { DEFAULT_SIDEBAR_VIEW } from '../../../../../shared/ui-chrome/sidebar-body'
 
 /** Builds preference defaults and setters for the UI slice, leaving durable writes to the persistence layer. */
 export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
     gitGraphFiltersByWorktree: {},
-    sidebarBody: 'workspaces',
+    sidebarBody: DEFAULT_SIDEBAR_VIEW,
     setSidebarBody: (body) => set({ sidebarBody: body }),
+    sidebarView: DEFAULT_SIDEBAR_VIEW,
+    chooseSidebarView: (view) => {
+      set({ sidebarView: view, sidebarBody: view })
+      window.api.ui.set({ sidebarView: view }).catch(console.error)
+    },
 
     ...createGroupPreferenceActions(set, get),
 
     sortBy: 'recent',
     setSortBy: (s) => set({ sortBy: s }),
 
-    // Why: bare set — persists only via the debounced window.api.ui.set writer in App.tsx, not on its own.
-    projectOrderBy: 'manual',
-    setProjectOrderBy: (p) => set({ projectOrderBy: p }),
+    ...createUiProjectOrderActions(),
 
     showActiveOnly: false,
     setShowActiveOnly: (v) => set({ showActiveOnly: v }),
@@ -212,9 +211,9 @@ export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Par
       set({ showAgentModels: show })
       window.api.ui.set({ showAgentModels: show }).catch(console.error)
     },
-    agentActivityDisplayMode: DEFAULT_AGENT_ACTIVITY_DISPLAY_MODE,
+    agentActivityDisplayMode: activityDisplay.DEFAULT_AGENT_ACTIVITY_DISPLAY_MODE,
     setAgentActivityDisplayMode: (mode) => {
-      const normalized = normalizeAgentActivityDisplayMode(mode)
+      const normalized = activityDisplay.normalizeAgentActivityDisplayMode(mode)
       window.api.ui.set({ agentActivityDisplayMode: normalized }).catch(console.error)
       set({ agentActivityDisplayMode: normalized })
     },
@@ -287,9 +286,9 @@ export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Par
         usagePercentageDisplayChangeNoticeDismissed: true
       })
     },
-    statusBarUsageFormat: { ...DEFAULT_STATUS_BAR_USAGE_FORMAT },
+    statusBarUsageFormat: { ...usageFormat.DEFAULT_STATUS_BAR_USAGE_FORMAT },
     setStatusBarUsageFormat: (format) => {
-      const normalized = normalizeStatusBarUsageFormat(format)
+      const normalized = usageFormat.normalizeStatusBarUsageFormat(format)
       window.api.ui.set({ statusBarUsageFormat: normalized }).catch(console.error)
       set({ statusBarUsageFormat: normalized })
     },

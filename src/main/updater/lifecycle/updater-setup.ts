@@ -1,9 +1,8 @@
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
-import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
+import type { ReleaseChannel } from '../../../shared/updater/release-channel'
 import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
-import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
 import {
   managesUpdates,
   requiredMinimumVersion,
@@ -12,9 +11,7 @@ import {
 } from '../releases/updater-release-policy'
 import type {
   LinuxPackageInstallInstructions,
-  QuitAndInstallAdmission,
-  UpdateCheckOptions,
-  UpdateStatus
+  UpdateCheckOptions
 } from '../../../shared/updater/update-status-types'
 import type {
   RemoteServerUpdateInstallOptions,
@@ -27,17 +24,14 @@ import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-in
 import { registerAutoUpdaterHandlers } from '../updater-events'
 import { getServeUpdateHandoffFailure } from '../serve-update-handoff'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
-import { UpdaterDownloadInstall } from './updater-download-install'
+import { UpdaterForkPreviewGuard } from './updater-fork-preview-guard'
+import { isForkMacUpdateBuild } from '../releases/updater-fork-release-feed'
 import type { TeamRestartOptions } from './updater-required-restart'
 import { sameTeamUpdateRestartScope } from './team-update-restart-record'
 import { configureMacShipItScheduling } from '../mac-install/macos-shipit-scheduling'
 import { handleElectronUpdaterProxyLogin } from './electron-updater-proxy-session'
 import { resolveWindowsUpdateInstallDirectory } from './windows-update-install-directory'
-import type {
-  PreQuitCleanupFailureMode,
-  UpdateInstallMode,
-  UpdateInstallTrigger
-} from './updater-state'
+import type { PreQuitCleanupFailureMode, UpdateInstallMode } from './updater-state'
 import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
 
 export type UpdaterSetupOptions = {
@@ -60,19 +54,7 @@ export type UpdaterSetupOptions = {
   onBeforeQuitFailure?: PreQuitCleanupFailureMode
 }
 
-export class UpdaterSetup extends UpdaterDownloadInstall {
-  checkForUpdates(): void {
-    this.checkForUpdatesInBackground()
-  }
-
-  checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
-    super.checkForUpdatesFromMenu(options)
-  }
-
-  downloadUpdate(automatic = false): void {
-    super.downloadUpdate(automatic)
-  }
-
+export class UpdaterSetup extends UpdaterForkPreviewGuard {
   applyAutomaticUpdatesSetting(): void {
     if (!this.areBackgroundUpdateChecksEnabled()) {
       this.clearAutomaticUpdateTimers()
@@ -82,7 +64,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     if (this.autoUpdaterInitialized) {
       this.armAutomaticUpdateSchedules()
     }
-    if (!this.isAutomaticDownloadAndInstallEnabled()) {
+    if (this.usesForkPreviewDownload() || !this.isAutomaticDownloadAndInstallEnabled()) {
       return
     }
     if (this.currentStatus.state === 'downloaded' && !this.currentStatus.installing) {
@@ -92,19 +74,8 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     }
   }
 
-  override quitAndInstall(
-    trigger: UpdateInstallTrigger,
-    isCurrentTeamRestart?: () => boolean
-  ): QuitAndInstallAdmission {
-    return super.quitAndInstall(trigger, isCurrentTeamRestart)
-  }
-
   isQuittingForUpdate(): boolean {
     return super.isQuittingForUpdate()
-  }
-
-  getUpdateStatus(): UpdateStatus {
-    return super.getUpdateStatus()
   }
 
   getRemoteServerUpdateSupport(): RemoteServerUpdateSupport {
@@ -143,13 +114,6 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
 
   async showLinuxPackage(): Promise<void> {
     return super.showLinuxPackage()
-  }
-
-  async listAvailableReleaseBuilds(
-    channel: ReleaseChannel,
-    options?: ReleaseBuildListOptions
-  ): Promise<ReleaseBuild[]> {
-    return super.listAvailableReleaseBuilds(channel, options)
   }
 
   dismissNudge(): void {
@@ -200,6 +164,23 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       return
     }
 
+    if (this.usesForkPreviewDownload()) {
+      if (!this.autoUpdaterInitialized) {
+        this.autoUpdaterInitialized = true
+        const policy = this.trackTeamUpdatePolicy(opts?.onTeamUpdatePolicyChanged)
+        this.startAutomaticUpdateMonitors({
+          lastUpdateCheckAt: opts?.getLastUpdateCheckAt?.() ?? null,
+          forceImmediate: Boolean(
+            policy?.forceUpdates || requiredMinimumVersion(policy, app.getVersion())
+          )
+        })
+      }
+      return
+    }
+    if (this.rejectForkPreviewUpdate()) {
+      return
+    }
+
     const autoUpdater = this.getAutoUpdater()
     configureMacShipItScheduling()
     // Start automatic downloads after Orca publishes the offer and finishes release checks.
@@ -227,7 +208,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     }
 
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
-    if (this.activeUpdateSource === 'release') {
+    if (!isForkMacUpdateBuild() && this.activeUpdateSource === 'release') {
       autoUpdater.setFeedURL(
         getGenericUpdateFeedOptions('https://github.com/stablyai/orca/releases/latest/download')
       )
@@ -238,22 +219,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     this.autoUpdaterInitialized = true
     autoUpdater.on('login', handleElectronUpdaterProxyLogin)
 
-    let previousPolicy = this.getTeamUpdatePolicy?.()
-    let previousScope = this.teamRestartOptions?.scope()
-    opts?.onTeamUpdatePolicyChanged?.(() => {
-      const next = this.getTeamUpdatePolicy?.()
-      const nextScope = this.teamRestartOptions?.scope()
-      const checkNeeded =
-        (managesUpdates(previousPolicy) || managesUpdates(next)) &&
-        (!sameTeamUpdatePolicy(previousPolicy, next) ||
-          !sameTeamUpdateRestartScope(previousScope, nextScope))
-      previousPolicy = next
-      previousScope = nextScope
-      if (!checkNeeded || this.invalidateTeamRestart()) {
-        return
-      }
-      this.applyTeamPolicyUpdateChange(next)
-    })
+    const previousPolicy = this.trackTeamUpdatePolicy(opts?.onTeamUpdatePolicyChanged)
 
     registerAutoUpdaterHandlers({
       autoUpdater,
@@ -326,5 +292,25 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
         previousPolicy?.forceUpdates || requiredMinimumVersion(previousPolicy, app.getVersion())
       )
     })
+  }
+
+  private trackTeamUpdatePolicy(register: UpdaterSetupOptions['onTeamUpdatePolicyChanged']) {
+    let previousPolicy = this.getTeamUpdatePolicy?.()
+    let previousScope = this.teamRestartOptions?.scope()
+    register?.(() => {
+      const next = this.getTeamUpdatePolicy?.()
+      const nextScope = this.teamRestartOptions?.scope()
+      const checkNeeded =
+        (managesUpdates(previousPolicy) || managesUpdates(next)) &&
+        (!sameTeamUpdatePolicy(previousPolicy, next) ||
+          !sameTeamUpdateRestartScope(previousScope, nextScope))
+      previousPolicy = next
+      previousScope = nextScope
+      if (!checkNeeded || this.invalidateTeamRestart()) {
+        return
+      }
+      this.applyTeamPolicyUpdateChange(next)
+    })
+    return previousPolicy
   }
 }

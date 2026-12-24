@@ -10,7 +10,9 @@ import { createIndexedDbNativeChatComposerDraftStorage } from './native-chat-com
 import type { StructuredAgentSessionTargetSelection } from '../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { isAgentSessionProviderSwitchReleased } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import { isStructuredAgentId } from '../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+import { isStoredNativeChatEditorDocument } from './native-chat-composer-draft-document-guard'
 import { isNativeChatDocumentPickedSkill } from '../composer/editor/native-chat-prompt-skill-offset'
+import { nativeChatDraftWithoutLegacyImages } from '../native-chat-composer-legacy-images'
 
 export type NativeChatComposerDraftImage = {
   id: string
@@ -48,6 +50,8 @@ export type NativeChatComposerDraftOwner = {
 }
 
 export type StoredNativeChatComposerDraft = NativeChatComposerDraft & {
+  /** Unmarked documentless drafts may still contain automatic legacy image tokens. */
+  readonly textFormat?: 'literal'
   readonly savedAt: number
   readonly owner?: NativeChatComposerDraftOwner
   readonly paneTransferId?: string
@@ -187,11 +191,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-/** Only the editor's own root node is restored; anything else falls back to the plain text. */
-function isEditorDocument(value: unknown): value is JSONContent {
-  return isRecord(value) && value.type === 'doc'
-}
-
 function parseImage(value: unknown): NativeChatComposerDraftImage | null {
   if (!isRecord(value)) {
     return null
@@ -274,7 +273,7 @@ export function parseStoredNativeChatComposerDraft(
     : undefined
   const owner = parseOwner(value.owner)
   const span = value.paneTransferSpan
-  const parsedDocument = isEditorDocument(document) ? document : undefined
+  const parsedDocument = isStoredNativeChatEditorDocument(document) ? document : undefined
   const rawSkillOrigin =
     typeof value.skillOrigin === 'string' && value.skillOrigin !== ''
       ? value.skillOrigin
@@ -288,9 +287,13 @@ export function parseStoredNativeChatComposerDraft(
     ? parseTargetSelection(value.targetSelection)
     : undefined
   return {
-    text,
+    ...nativeChatDraftWithoutLegacyImages(
+      text,
+      parsedDocument,
+      value.textFormat === 'literal' ? 'literal' : undefined
+    ),
+    textFormat: 'literal',
     ...(pastedTextFiles ? { pastedTextFiles } : {}),
-    ...(parsedDocument ? { document: parsedDocument } : {}),
     ...(skillOrigin ? { skillOrigin } : {}),
     images: images.flatMap((image) => parseImage(image) ?? []),
     savedAt,

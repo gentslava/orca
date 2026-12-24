@@ -23,6 +23,7 @@ import {
 import { htmlPieces, restoreImageTokens, unindentImages } from './mobile-markdown-html-images'
 import { normalizeMobileMarkdownPreviewHtml } from './mobile-markdown-preview-html'
 import { endLinkifyUrlsAtProsePunctuation } from './markdown-linkify-prose-boundary'
+import { mobileMarkdownCodexFileCitations } from './mobile-markdown-codex-file-citations'
 import { withLastBlockClosed } from './mobile-markdown-forming-tail'
 
 // Like desktop and GitHub, support only reference-style footnotes. Pandoc's ^[...] eats regex classes like ^[0-9] and x^[2].
@@ -31,6 +32,7 @@ const markdown = new MarkdownIt({ html: true, linkify: true })
   .disable('footnote_inline')
   .use(cjkFriendly)
   .use(mobileMarkdownMath)
+  .use(mobileMarkdownCodexFileCitations)
 // Every href parses as a link, file: included; routeMarkdownHref decides what a tap opens.
 markdown.validateLink = () => true
 endLinkifyUrlsAtProsePunctuation(markdown.linkify)
@@ -301,7 +303,6 @@ function hasBlockTableAt(source: string, line: number): boolean {
     (token) => token.type === 'table_open' && token.map !== null && token.map[0] === line
   )
 }
-
 /** `growing`: the text is still arriving, so markup its end leaves open is closed first, instead
  *  of flashing raw markers and half-written links. `chatMath`: chat's `\(` and `\[` math too.
  *  `parsed`: the source's tokens and their env, when the caller has read them already.
@@ -314,13 +315,11 @@ export function parseMobileMarkdownTree(
   documentImages = false
 ): Root {
   const env = parsed?.env ?? { chatMath }
-  let tokens = parsed?.tokens ?? markdown.parse(source, env)
-  let text = source
-  if (growing) {
-    text = withLastBlockClosed(source, tokens, chatMath, hasBlockTableAt)
-    tokens = text === source ? tokens : markdown.parse(text, env)
-  }
-  const root = toTree(tokens, text, env)
+  const initialTokens = parsed?.tokens ?? markdown.parse(source, env)
+  const text = growing
+    ? withLastBlockClosed(source, initialTokens, chatMath, hasBlockTableAt)
+    : source
+  const root = toTree(text === source ? initialTokens : markdown.parse(text, env), text, env)
   const images: Image[] | null = documentImages ? [] : null
   withoutHtml(root, false, env, images)
   return restoreImageTokens(root, images)

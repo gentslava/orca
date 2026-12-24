@@ -1,3 +1,4 @@
+import type { PersonalProjectOrder } from '../../personal-project-order'
 import {
   ALL_EXECUTION_HOSTS_SCOPE,
   normalizeExecutionHostOrder,
@@ -59,6 +60,7 @@ import {
 
 /** The host's view settings a reader shows the list with; the host's own phone reads them off ui.get. */
 export type SidebarFeedView = {
+  personalProjectOrder?: PersonalProjectOrder
   groupBy: WorktreeGroupBy
   sortBy: SortBy
   projectOrderBy: ProjectOrderBy
@@ -284,7 +286,9 @@ export function planSidebarFeedRows(
       projectWindowScope
     ),
     pendingCreations,
-    projectGrouping: catalog.projectGrouping,
+    projectGrouping: view.personalProjectOrder
+      ? { ...catalog.projectGrouping, personalProjectOrder: view.personalProjectOrder }
+      : catalog.projectGrouping,
     folderWorkspaces: visibleFolderWorkspaces,
     hostLabelById: new Map(hostOptions.map((host) => [host.id, host.label])),
     defaultHostId,

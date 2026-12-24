@@ -21,13 +21,10 @@ export type SettingScope = 'host' | 'this-computer'
 export type AutomaticAccountSwitching = boolean
 export { AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS }
 export type AutomaticAccountSwitchProvider = (typeof AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS)[number]
-export type AccountCooldowns = Partial<
-  Record<AutomaticAccountSwitchProvider, Record<string, number>>
->
-export type AutomaticAccountSwitchHandledCuts = Partial<
-  Record<AutomaticAccountSwitchProvider, string[]>
->
-export type AutomaticAccountSwitchFloors = Partial<Record<AutomaticAccountSwitchProvider, number>>
+type SwitchProvider = AutomaticAccountSwitchProvider
+export type AccountCooldowns = Partial<Record<SwitchProvider, Record<string, number>>>
+export type AutomaticAccountSwitchHandledCuts = Partial<Record<SwitchProvider, string[]>>
+export type AutomaticAccountSwitchFloors = Partial<Record<SwitchProvider, number>>
 export type AutomaticAccountSwitchSettings = {
   automaticAccountSwitching?: AutomaticAccountSwitching
   accountCooldowns?: AccountCooldowns

@@ -1,6 +1,11 @@
 import type { CommandHandler } from '../dispatch/dispatch'
 import { formatEnvironment, formatEnvironmentList } from './environment-format'
-import { formatHostList, formatHostName, type HostNameResult } from './host-format'
+import {
+  describeRuntimeHost,
+  formatHostList,
+  formatHostName,
+  type HostNameResult
+} from './host-format'
 import { printResult } from '../output/command-result-output'
 import { parseHostFlag } from './execution-host-flag'
 import {
@@ -23,6 +28,7 @@ import {
   addEnvironmentFromPairingCode,
   addOrUpdateEnvironmentFromPairingCode,
   removeEnvironment,
+  renameEnvironment,
   resolveEnvironment,
   type EnvironmentAddResult,
   type EnvironmentRemoveResult
@@ -190,6 +196,17 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
       formatEnvironment(value)
     )
   },
+  'environment rename': async ({ flags, json }) => {
+    const selector = getRequiredStringFlag(flags, 'environment')
+    const name = getRequiredStringFlag(flags, 'name')
+    refuseReservedEnvironmentName(name)
+    const environment = redactRuntimeEnvironment(
+      await renameEnvironment(getDefaultUserDataPath(), selector, name)
+    )
+    printResult(localSuccess({ environment }), json, ({ environment: value }) =>
+      formatEnvironment(value)
+    )
+  },
   'environment rm': async ({ flags, json }) => {
     const selector = getRequiredStringFlag(flags, 'environment')
     const removed = redactRuntimeEnvironment(
@@ -233,13 +250,6 @@ async function listRelayedWslHostsForCli(
         validateStatus
       )
   })
-}
-
-function describeRuntimeHost(status: RuntimeStatus): HostNameResult {
-  return {
-    ...(status.machineName ? { machineName: status.machineName } : {}),
-    ...(status.hostPlatform ? { platform: status.hostPlatform } : {})
-  }
 }
 
 /** The local row of `host list` still prints when this machine's runtime is not running. */
@@ -301,12 +311,5 @@ function getRequiredStringFlag(
 }
 
 function localSuccess<TResult>(result: TResult): RuntimeRpcSuccess<TResult> {
-  return {
-    id: 'local',
-    ok: true,
-    result,
-    _meta: {
-      runtimeId: 'local'
-    }
-  }
+  return { id: 'local', ok: true, result, _meta: { runtimeId: 'local' } }
 }

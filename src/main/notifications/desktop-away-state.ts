@@ -7,15 +7,23 @@ type IdleMonitor = {
 
 export function readDesktopAwayState(
   monitor: IdleMonitor,
-  thresholdSeconds = DESKTOP_AWAY_SECONDS
+  recentInputSeconds?: number
 ): boolean | undefined {
   try {
-    const state = monitor.getSystemIdleState(thresholdSeconds)
+    const threshold = recentInputSeconds ?? DESKTOP_AWAY_SECONDS
+    const state = monitor.getSystemIdleState(threshold)
     if (state === 'locked' || state === 'idle') {
       return true
     }
     const idle = monitor.getSystemIdleTime()
-    return Number.isFinite(idle) && idle >= 0 ? idle >= thresholdSeconds : undefined
+    // Linux can report active with zero idle time indefinitely without an idle provider.
+    if (
+      recentInputSeconds !== undefined &&
+      (state !== 'active' || (process.platform === 'linux' && idle === 0))
+    ) {
+      return undefined
+    }
+    return Number.isFinite(idle) && idle >= 0 ? idle >= threshold : undefined
   } catch {
     // Unknown presence must not silence a phone.
     return undefined
