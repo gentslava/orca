@@ -1,3 +1,4 @@
+import { structuredOptionPickIsPending } from '../../../../../../../shared/agent-session/options/selection/structured-agent-session-option-pick-book'
 import { useCallback } from 'react'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { AGENT_SESSION_SWITCH_PROVIDER_CAPABILITY } from '../../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
@@ -23,10 +24,13 @@ export function useStructuredAgentSessionSendOptions(
   source: Pick<
     ReturnType<typeof useStructuredAgentSessionOptionState>,
     'optionStateRef' | 'optionView' | 'takesSendOptions' | 'takesSelection'
-  >
-): () => Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'> {
+  > &
+    Partial<Pick<ReturnType<typeof useStructuredAgentSessionOptionState>, 'controller'>>
+): () =>
+  | Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'>
+  | undefined {
   const { sessionId, agent, target, launch } = args
-  const { optionStateRef, optionView, takesSendOptions, takesSelection } = source
+  const { optionStateRef, optionView, controller, takesSendOptions, takesSelection } = source
   const remoteSwitchSupported =
     useStructuredAgentSessionHostCapabilityState(
       target.kind === 'local' ? null : target,
@@ -35,6 +39,9 @@ export function useStructuredAgentSessionSendOptions(
     ) === 'supported'
   const takesOptionsAgent = target.kind === 'local' || remoteSwitchSupported
   return useCallback(() => {
+    if (!takesSelection && controller?.isPending('model')) {
+      return undefined
+    }
     if (!takesSendOptions && !takesSelection) {
       return {}
     }
@@ -67,6 +74,7 @@ export function useStructuredAgentSessionSendOptions(
         }
   }, [
     agent,
+    controller,
     launch,
     optionStateRef,
     optionView,
@@ -75,4 +83,27 @@ export function useStructuredAgentSessionSendOptions(
     takesSendOptions,
     takesSelection
   ])
+}
+
+type ModelWriteSource = Pick<
+  ReturnType<typeof useStructuredAgentSessionOptionState>,
+  'optionPicks' | 'controller' | 'takesSelection'
+>
+
+function structuredAgentSessionModelWritePending(source: ModelWriteSource): boolean {
+  return (
+    structuredOptionPickIsPending(source.optionPicks.current, 'model') ||
+    (!source.takesSelection && source.controller.isPending('model'))
+  )
+}
+
+/** A model write on its way decides what the next message runs on, so sends wait for it. */
+export function useStructuredAgentSessionModelWritePending(
+  source: ModelWriteSource
+): () => boolean {
+  const { optionPicks, controller, takesSelection } = source
+  return useCallback(
+    () => structuredAgentSessionModelWritePending({ optionPicks, controller, takesSelection }),
+    [controller, optionPicks, takesSelection]
+  )
 }
