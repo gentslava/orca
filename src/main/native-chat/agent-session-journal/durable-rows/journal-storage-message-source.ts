@@ -56,6 +56,7 @@ const orchestration = lazyZodSchema(() =>
 )
 export const storedMessageSource = lazyZodSchema(() =>
   z.object({
+    link: z.object({ id: salvaged, title: salvaged, eventId: salvaged }).nullable().optional(),
     kind: salvaged,
     senders: z.array(storedMessageSender.nullable()).nullable().optional(),
     orchestration: orchestration.nullable().optional()
