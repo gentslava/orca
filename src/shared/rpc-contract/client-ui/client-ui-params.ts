@@ -1,3 +1,4 @@
+import { clientUiBrowserFields } from './client-ui-browser-fields-params'
 import { GitHistoryRefName } from '../source-control/git-params'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
@@ -21,6 +22,7 @@ import {
   THREAD_READ_FILTER_VALUES
 } from '../../agent-status/presentation/agents-view-thread-filters'
 import { isReleaseChannel } from '../../updater/release-channel'
+import { SIDEBAR_VIEWS } from '../../ui-chrome/sidebar-body'
 import type { ReleaseChannel } from '../../updater/release-channel'
 import { ClientUiWorkspaceFilterFields } from './client-ui-workspace-filter-fields-params'
 import { TaskResumeState } from './task-resume-state-params'
@@ -143,7 +145,8 @@ export const UiUpdateFields = lazyZodSchema(() =>
       groupBy: z.enum(['none', 'workspace-status', 'repo', 'pr-status']).optional(),
       showWorkspaceLineage: z.boolean().optional(),
       sortBy: z.enum(['name', 'smart', 'recent', 'repo', 'manual']).optional(),
-      projectOrderBy: z.enum(['manual', 'recent']).optional(),
+      sidebarView: z.enum(SIDEBAR_VIEWS).optional(),
+      projectOrderBy: z.enum(['manual', 'recent', 'frequent', 'name']).optional(),
       showActiveOnly: z.boolean().optional(),
       hideSleepingWorkspaces: z.boolean().optional(),
       showSleepingWorkspaces: z.boolean().optional(),
@@ -223,21 +226,7 @@ export const UiUpdateFields = lazyZodSchema(() =>
       acknowledgedAgentsByPaneKey: z.record(z.string(), z.number().finite()).optional(),
       activityClearedAtByPaneKey: z.record(z.string(), z.number().finite()).optional(),
       manuallyUnreadTurnsByPaneKey: z.record(z.string(), z.number().finite()).optional(),
-      browserDefaultUrl: NullableString.optional(),
-      browserDefaultSearchEngine: z
-        .enum(['google', 'duckduckgo', 'bing', 'kagi'])
-        .nullable()
-        .optional(),
-      browserDefaultZoomLevel: z.number().finite().optional(),
-      browserKagiSessionLink: NullableString.optional(),
-      browserDevToolsDock: z
-        .object({
-          side: z.enum(['bottom', 'right']),
-          bottomFraction: z.number().finite(),
-          rightFraction: z.number().finite()
-        })
-        .optional(),
-      browserExtensionSidePanelWidth: z.number().finite().optional(),
+      ...clientUiBrowserFields(),
       windowBounds: z
         .object({
           x: z.number().finite(),
