@@ -1,3 +1,4 @@
+import { newerPersonalProjectOrder } from '../../../../../shared/personal-project-order'
 import { normalizeStatusBarUsageFormat } from '../../../../../shared/status-bar/status-bar-usage-format'
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import type { AppState } from '../../types'
@@ -43,10 +44,9 @@ import {
 import {
   hydrateTrustedOrcaHooks,
   hydrateUnexpectedSignoutDismissal,
-  sanitizeHydratedActiveView,
+  hydrateStartupViews,
   sanitizePersistedRepoIds,
   sanitizeWorkspaceCleanupDismissals,
-  sanitizePersistedSidebarWidth,
   keepUnchangedHydratedFields,
   hydratedFieldsAreState
 } from './ui-slice-hydration-sanitizers'
@@ -56,6 +56,7 @@ import {
   sanitizeTaskResumeState
 } from './ui-slice-bot-sidebar-hydration'
 import { hydratePet } from './pet-hydration'
+import { hydrateSidebarWidths } from './ui-slice-hydration-values'
 import { hydrateWslMovedSection } from './ui-slice-wsl-moved-section-actions'
 import { hydrateBrowserPaneLayout } from './browser-pane-layout-hydration'
 import { hydrateStatusBarItems } from './ui-slice-hydration-status-bar-items'
@@ -65,10 +66,6 @@ import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { isTabWindow } from '@/lib/workspace/ownership/window-ownership-identity'
 import { hydrateChatReadMarks } from './hydrate-chat-read-marks'
 import { rebaseWebReadMarks, rebaseWindowActivityMarks } from './activity-mark-write-rebase'
-import {
-  MAX_LEFT_SIDEBAR_WIDTH,
-  MAX_RIGHT_SIDEBAR_WIDTH
-} from '../../../../../shared/ui-chrome/window-chrome-ui-state'
 /** Builds hydration actions that reconcile authoritative UI state without discarding pending local edits. */
 export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Partial<UISlice> {
   return {
@@ -92,16 +89,7 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
         const statusBarItemsWithGrok = hydrateStatusBarItems(ui, { applyDefaults: !web })
         const hydrated = {
           // Why: persisted widths may be stale/corrupt/hand-edited; clamp during hydration so invalid values can't break layout.
-          sidebarWidth: sanitizePersistedSidebarWidth(
-            ui.sidebarWidth,
-            s.sidebarWidth,
-            MAX_LEFT_SIDEBAR_WIDTH
-          ),
-          rightSidebarWidth: sanitizePersistedSidebarWidth(
-            ui.rightSidebarWidth,
-            s.rightSidebarWidth,
-            MAX_RIGHT_SIDEBAR_WIDTH
-          ),
+          ...hydrateSidebarWidths(ui, s),
           markdownTocPanelWidth: clampMarkdownTocPanelWidth(
             ui.markdownTocPanelWidth,
             undefined,
@@ -121,6 +109,10 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
           sortBy,
           // Why: main-process getUI() already normalized this (defaulting to 'manual'); read it through without migrating.
           projectOrderBy: ui.projectOrderBy,
+          personalProjectOrder: newerPersonalProjectOrder(
+            s.personalProjectOrder,
+            ui.personalProjectOrder
+          ),
           // Why: Active-only was retired; force the old flag off so an old profile can't invisibly narrow the workspace list.
           showActiveOnly: false,
           ...hydrateWorkspaceFilters(
@@ -212,7 +204,7 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
             ui.workspaceCleanup?.dismissals
           ),
           // Why: restore only on startup; on 'sync' broadcasts it would clobber the window's current per-window view.
-          activeView: source === 'sync' ? s.activeView : sanitizeHydratedActiveView(ui.activeView),
+          ...hydrateStartupViews(ui, source === 'startup', s),
           persistedUIReady: true
         }
         keepUnchangedHydratedFields(s, hydrated as Partial<UISlice>)
