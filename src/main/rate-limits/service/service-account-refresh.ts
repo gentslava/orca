@@ -143,14 +143,6 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceCur
       this.fetchAntigravityOnly({ force: true, allowDisabled: options?.allowDisabled ?? true })
     )
 
-  private pendingOrDisabledSnapshot(
-    provider: 'opencode-go' | 'minimax' | 'zcode'
-  ): ProviderRateLimits {
-    return this.isProviderUsageEnabled(provider)
-      ? this.withFetchingStatus(null, provider)
-      : providerDisabledUsageSnapshot(provider)
-  }
-
   invalidateOpenCodeGoCredentialState(options: { apiKeyCleared?: boolean } = {}): void {
     this.providerUsageGate.clearConfiguredOnlySkipped('opencode-go')
     this.providerUsageGate.clearSuspendedReading('opencode-go')
@@ -252,6 +244,7 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceCur
     idempotencyKey: string
     target: RateLimitRuntimeTarget
     codexHomePath: string | null
+    beforeDispatch?: () => void
   }): Promise<CodexRateLimitResetResult> {
     const codexTarget = normalizeCodexAccountSelectionTarget(options.target)
     const codexHomePath = options.codexHomePath
@@ -270,6 +263,7 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceCur
       const outcome = await consumeCodexRateLimitResetCredit({
         codexHomePath,
         idempotencyKey: options.idempotencyKey,
+        beforeDispatch: options.beforeDispatch,
         networkProxySettings: this.networkProxySettingsResolver?.()
       })
       const state = await this.fetchCodexResetResultState(
