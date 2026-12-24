@@ -1,9 +1,11 @@
+import type { AcpTimelineTranslatorOptions } from './acp-timeline-translator-options'
+export type { AcpTimelineTranslatorOptions } from './acp-timeline-translator-options'
 import { BoundedMap } from '../../../shared/collections/bounded-map'
 import type { ProviderTimelineEvent } from '../../native-chat/agent-session-timeline/provider-timeline-event'
 import { acpNotificationEnvelopeSchema, type AcpSessionEvent } from '../protocol/acp-session-events'
 import { AcpContextTimeline } from './acp-context-usage'
 import { AcpThreadGoalTimeline } from './acp-thread-goal-timeline'
-import { AcpBackgroundTaskTimeline, type AcpLocalPidProbe } from './acp-background-task-timeline'
+import { AcpBackgroundTaskTimeline } from './acp-background-task-timeline'
 import { AcpIdleWork } from './acp-idle-work'
 import { AcpAgentTurns } from './acp-agent-turns'
 import { GENERIC_ACP_DIALECT } from '../acp-dialects/acp-dialect'
@@ -27,21 +29,8 @@ import { AcpTimelineOwnership } from './acp-timeline-ownership'
 import type { PromptResponse, SessionUpdate } from '../generated/acp-protocol.generated'
 import { AcpTurnFailures } from './acp-turn-failures'
 import { acpAuthenticationRequired, acpPromptErrorDetail } from '../turns/acp-prompt-failure'
-import type { AcpTextDrop } from './acp-turn-messages'
 import type { PendingAcpFailureNotice } from './acp-provisional-failure-notices'
 import type { NativeChatSubagentState } from '../../../shared/native-chat/native-chat-types'
-
-export type AcpTimelineTranslatorOptions = {
-  sessionId: string
-  dialect?: AcpDialect
-  agentName?: string
-  onTextDropped?: (drop: AcpTextDrop) => void
-  /** Number every turn's messages: a relayed agent's rows outlive the acquisition, and its
-   *  replay rewrites the rows it saved. */
-  numbersMessages?: boolean
-  /** Present only when the provider child shares this OS PID namespace. */
-  probeLocalPid?: AcpLocalPidProbe
-}
 
 /** Consume frames once; callers retry returned events. State lasts only for this provider child. */
 export class AcpTimelineTranslator {
@@ -272,9 +261,11 @@ export class AcpTimelineTranslator {
     return events
   }
 
-  request(method: string, params: unknown, id: string | number) {
+  request(method: string, params: unknown, id: string | number, expectsAutoReview?: boolean) {
     const { sessionId } = this.options
-    const options = { sessionId, dialect: this.dialect, tools: this.ownership.tools }
+    const { dialect } = this
+    const { tools } = this.ownership
+    const options = { sessionId, dialect, tools, expectsAutoReview }
     const translated = translateAcpRequest(method, params, id, options)
     // A card the session's own agent opens live, never on load, before the card joins a turn.
     const read = this.beforeRequest && acpSteerReadRequest(method, params, translated, options)
