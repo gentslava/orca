@@ -18,6 +18,7 @@ export type StructuredAgentSessionPendingSend = {
   /** Staged uploads join the dispatch queue only after their files are ready. */
   dispatchQueuedAt?: number
   delivery?: 'queue-if-active'
+  steer?: true
   selection?: Readonly<Record<string, string>>
   options?: Readonly<Record<string, string>>
   optionsAgent?: string
