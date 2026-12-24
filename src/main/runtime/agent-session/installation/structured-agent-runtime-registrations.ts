@@ -183,6 +183,7 @@ function createClaudeAdapter(
     atRestCommandProbe: createClaudeCommandCatalogProbe(claudeListingDeps(context)),
     atRestDiscovery: claudeAtRestDiscovery(deps),
     onLifecycleEvent: context.deliverLifecycle,
+    onForegroundTasksChanged: (sessionId) => host()?.publishForegroundTasks(sessionId),
     logger: deps.logger,
     onChildWorkEvidence: (sessionId, evidence, producer) =>
       host()?.publishChildWorkEvidence(sessionId, evidence, producer),
@@ -261,6 +262,9 @@ function createAcpAdapter(
           model
         }),
       hasActiveWorkerDispatch: deps.hasActiveWorkerDispatch,
+      ...(deps.externalPermissionReviewer
+        ? { externalPermissionReviewer: deps.externalPermissionReviewer }
+        : {}),
       ...optionalBackgroundCompaction(deps.nativeChatBackgroundCompaction),
       onDispatchSettledLate: followUps.onDispatchSettledLate,
       persistResumePoint: async ({ sessionId, fence, handle }) => {
