@@ -3,7 +3,6 @@ import type { WorkerThreadFactory } from '../../worker-threads/worker-thread-tra
 import type { ClaudeUsageDailyAggregate, ClaudeUsageSession } from '../../claude-usage/types'
 import type { CodexUsageDailyAggregate, CodexUsageSession } from '../../codex-usage/types'
 import type { OpenCodeUsageDailyAggregate, OpenCodeUsageSession } from '../../opencode-usage/types'
-import type { MuseUsageDailyAggregate, MuseUsageSession } from '../../muse-usage/types'
 import type { UsageScanWorktreeRef } from '../provider-lifecycle/usage-provider-contract'
 import type {
   UsageScanWorkerProviderId,
@@ -135,10 +134,26 @@ export async function scanMuseUsageOnWorker(
   scan: (body: UsageScanWorkerScanBody) => Promise<UsageScanWorkerValue>,
   worktrees: UsageScanWorktreeRef[],
   sourceCache: UsageSourceCacheRef
-): Promise<ProviderScanResult<MuseUsageSession, MuseUsageDailyAggregate>> {
+) {
   const value = await scan({ operation: 'scan', providerId: 'muse', worktrees, sourceCache })
   if (value.operation !== 'scan' || value.providerId !== 'muse') {
     throw wrongProvider('muse', value)
   }
   return { sessions: value.sessions, dailyAggregates: value.dailyAggregates }
+}
+
+export type AntigravityUsageScanRequest = Extract<
+  UsageScanWorkerScanBody,
+  { providerId: 'antigravity' }
+>
+
+export async function scanAntigravityUsageOnWorker(
+  scan: (body: UsageScanWorkerScanBody) => Promise<UsageScanWorkerValue>,
+  request: AntigravityUsageScanRequest
+) {
+  const value = await scan(request)
+  if (value.operation !== 'scan' || value.providerId !== 'antigravity') {
+    throw wrongProvider('antigravity', value)
+  }
+  return value
 }
