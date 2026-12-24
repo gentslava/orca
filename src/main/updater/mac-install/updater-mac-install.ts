@@ -105,6 +105,10 @@ let macInstallerReady: { version: string | null } | null = null
 let shipItHoldsUpdate = false
 let macInstallPreflightInProgress = false
 
+export function isMacInstallPreflightInProgress(): boolean {
+  return macInstallPreflightInProgress
+}
+
 export function setMacInstallPreflightInProgress(value: boolean): void {
   macInstallPreflightInProgress = value
   if (value) {
