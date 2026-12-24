@@ -1,3 +1,4 @@
+import { scheduleSessionLinkDelivery } from '../../session-links/session-link-delivery'
 import type { TerminalIdentityReadContext } from '../../../terminal/query/terminal-identity-read-context'
 import { ptyRecordForPaneKey } from '../../../terminal/query/pty-pane-record'
 import {
@@ -17,7 +18,6 @@ import {
   GENERIC_PROCESS_NAME_AGENTS,
   recognizeAgentProcess
 } from '../../../../../shared/agent-status/process/agent-process-recognition'
-import { resolveStructuredWorkerAuthority } from '../../terminal-authority/structured-sessions/structured-worker-authority'
 import type { StructuredPointerTarget } from '../structured-pointer/structured-mailbox-pointer-delivery'
 import { OrchestrationMailboxTerminals } from './mailbox-terminal-identity'
 import { StructuredSessionMail } from './structured-session-mail'
@@ -182,18 +182,6 @@ export abstract class OrcaRuntimeWithGetPtyRecordForPaneKey extends RuntimeSlept
     }
   }
 
-  /** Read-only live-agent identity in either lane, without terminal.show's writable-looking pane payload. */
-  resolveTerminalIdentity(handle: string) {
-    return resolveTerminalIdentityFromProbes(handle, {
-      isLiveStructuredWorker: () =>
-        Boolean(resolveStructuredWorkerAuthority(handle, this._orchestrationDb)),
-      hasLivePty: () => Boolean(this.getLivePtyForHandle(handle)),
-      assertLiveLeaf: () => {
-        this.getLiveLeafForHandle(handle)
-      }
-    })
-  }
-
   deliverPendingMessagesForHandle(handle: string, reservedTypes?: ReadonlySet<string>): void {
     this.restoredMailRedrive.taken(handle)
     this.orchestrationMailboxNotifications.deliverForHandle(handle, reservedTypes)
@@ -206,6 +194,10 @@ export abstract class OrcaRuntimeWithGetPtyRecordForPaneKey extends RuntimeSlept
     if (ptyId) {
       holds.agentTurnChanged(ptyId)
     }
+  }
+
+  notifyStructuredSessionJournalActivity(sessionId: string): void {
+    this.structuredSessionMail.onJournalActivity(sessionId)
   }
 
   forgetStructuredSessionMail(sessionId: string): void {
@@ -230,6 +222,7 @@ export abstract class OrcaRuntimeWithGetPtyRecordForPaneKey extends RuntimeSlept
   /** Chats get this mail through the restored-mail redrive, which paces it and starts no agent that
    *  must stay stopped; the timers are for terminals. */
   protected scheduleRestoredMessageRepoints(): void {
+    scheduleSessionLinkDelivery(this._orchestrationDb)
     const restored = scanRestoredMailboxes(this._orchestrationDb, this.orchestrationMailboxOwner)
     if (!restored) {
       return
