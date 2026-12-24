@@ -15,8 +15,13 @@ describe('readWorkspaceCleanupHostRules', () => {
     const read = readWorkspaceCleanupHostRules({ workspaceCleanupPolicy: legacyHostPolicy })
     expect(read).toEqual({
       state: 'ready',
-      rules: legacyHostPolicy,
-      supportsBotWorkspaces: true
+      rules: {
+        ...legacyHostPolicy,
+        inactive: { ...legacyHostPolicy.inactive, discardLocalChanges: false }
+      },
+      supportsDiscardLocalChanges: false,
+      supportsBotWorkspaces: true,
+      supportsHiddenExternalWorktrees: true
     })
     if (read.state !== 'ready') {
       throw new Error('Expected ready host rules')
@@ -25,7 +30,11 @@ describe('readWorkspaceCleanupHostRules', () => {
     // Disabling an unrelated rule must not rewrite the remote host's inactive.action to 'delete'.
     const afterDisablingBot = setWorkspaceCleanupRuleEnabled(read.rules, 'botWorkspaces', false)
     expect(
-      serializeWorkspaceCleanupRulesForHost(afterDisablingBot, read.supportsBotWorkspaces).inactive
+      serializeWorkspaceCleanupRulesForHost(
+        afterDisablingBot,
+        read.supportsBotWorkspaces,
+        read.supportsHiddenExternalWorktrees
+      ).inactive
     ).toEqual({ enabled: true, afterDays: 14, action: 'archive' })
 
     // Explicitly re-enabling the inactive rule still switches action to 'delete' (which runs preview).
@@ -33,7 +42,8 @@ describe('readWorkspaceCleanupHostRules', () => {
     expect(afterReenablingInactive.inactive).toEqual({
       enabled: true,
       afterDays: 14,
-      action: 'delete'
+      action: 'delete',
+      discardLocalChanges: false
     })
   })
 })

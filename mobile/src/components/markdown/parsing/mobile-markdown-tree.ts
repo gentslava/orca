@@ -23,6 +23,7 @@ import {
 import { htmlPieces, restoreImageTokens, unindentImages } from './mobile-markdown-html-images'
 import { normalizeMobileMarkdownPreviewHtml } from './mobile-markdown-preview-html'
 import { endLinkifyUrlsAtProsePunctuation } from './markdown-linkify-prose-boundary'
+import { mobileMarkdownCodexFileCitations } from './mobile-markdown-codex-file-citations'
 import { mobileMarkdownSpacedFileDestinations } from './mobile-markdown-spaced-file-destinations'
 import { withLastBlockClosed } from './mobile-markdown-forming-tail'
 
@@ -32,6 +33,7 @@ const markdown = new MarkdownIt({ html: true, linkify: true })
   .disable('footnote_inline')
   .use(cjkFriendly)
   .use(mobileMarkdownMath)
+  .use(mobileMarkdownCodexFileCitations)
   .use(mobileMarkdownSpacedFileDestinations)
 // Every href parses as a link, file: included; routeMarkdownHref decides what a tap opens.
 markdown.validateLink = () => true
@@ -47,19 +49,11 @@ const LINE_BREAK_TAG = /^<br\s*\/?>$/i
 const HEADING_DEPTHS = [1, 2, 3, 4, 5, 6] as const
 /** Parents that hold blocks; any other parent holds inline content. */
 const BLOCK_PARENTS = new Set(['root', 'blockquote', 'listItem', 'footnoteDefinition', 'details'])
-const CLOSING_TOKENS = new Set([
-  'paragraph_close',
-  'heading_close',
-  'blockquote_close',
-  'bullet_list_close',
-  'ordered_list_close',
-  'list_item_close',
-  'table_close',
-  'tr_close',
-  'th_close',
-  'td_close',
-  'footnote_close'
-])
+const CLOSING_TOKENS = new Set(
+  'paragraph heading blockquote bullet_list ordered_list list_item table tr th td footnote'
+    .split(' ')
+    .map((name) => `${name}_close`)
+)
 
 function pushText(nodes: PhrasingContent[], value: string): void {
   if (!value) {
@@ -303,7 +297,6 @@ function hasBlockTableAt(source: string, line: number): boolean {
     (token) => token.type === 'table_open' && token.map !== null && token.map[0] === line
   )
 }
-
 /** `growing`: the text is still arriving, so markup its end leaves open is closed first, instead
  *  of flashing raw markers and half-written links. `chatMath`: chat's `\(` and `\[` math too.
  *  `parsed`: the source's tokens and their env, when the caller has read them already.

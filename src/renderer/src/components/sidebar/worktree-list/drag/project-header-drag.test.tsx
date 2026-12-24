@@ -57,7 +57,6 @@ function setupHarness(repos: readonly Repo[], canReorder = true) {
   const onCommitProjectGroupOrder = vi.fn()
   const orderedRepoIds = repos.map((repo) => repo.id)
   const sidebarRepoHeaderIdsByBucket = new Map([['ungrouped', orderedRepoIds]])
-  const repoById = new Map(repos.map((repo) => [repo.id, repo]))
   let draggingRepoId: string | null = null
   let dropIndicatorY: number | null = null
 
@@ -67,7 +66,18 @@ function setupHarness(repos: readonly Repo[], canReorder = true) {
       canReorder,
       orderedRepoIds,
       sidebarRepoHeaderIdsByBucket,
-      repoById,
+      sidebarRepoHeaderRowsByBucket: new Map([
+        [
+          'ungrouped',
+          repos.map((repo) => ({
+            repo,
+            type: 'header' as const,
+            key: repo.id,
+            count: 0,
+            icon: { kind: 'project' as const }
+          }))
+        ]
+      ]),
       getLiveRepos: () => repos,
       usesProjectGroupOrdering: false,
       onCommitRepoOrder,

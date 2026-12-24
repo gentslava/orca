@@ -39,6 +39,7 @@ function mount(scrollHeight: number) {
     const { findActive } = useContext(NativeChatToolRunWindowContext)
     const history = useNativeChatOlderHistoryAutoload({
       scrollRef,
+      contentRef: scrollRef,
       historyKey: 'bot-home',
       isVisible: true,
       hasMore: true,
