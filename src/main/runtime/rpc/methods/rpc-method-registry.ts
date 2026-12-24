@@ -23,12 +23,14 @@ import { LINEAR_METHODS } from './integrations/linear/linear'
 import { LINEAR_AGENT_ACCESS_METHODS } from './integrations/linear/linear-agent-access'
 import { JIRA_METHODS } from './integrations/jira/jira'
 import { COMPUTER_METHODS } from './computer/computer'
+import { USAGE_HISTORY_METHODS } from './usage-history'
 import { AUTOMATION_METHODS } from './automations/automations'
 import { AUTOMATIC_WORK_METHODS } from './automations/automatic-work'
 import { ARTIFACT_METHODS } from './artifacts/artifacts'
 import { SKILL_METHODS } from './skills/skills'
 import { LINK_PREVIEW_METHODS } from './link-preview/link-preview'
 import { DIAGNOSTICS_METHODS } from './host-management/diagnostics'
+import { HEAVY_COMMAND_METHODS } from './host-management/heavy-commands'
 import { MANAGED_SERVER_METHODS } from './host-management/managed-server'
 import { AI_VAULT_METHODS } from './history/ai-vault'
 import { MANAGED_RUNTIME_INSTALL_METHODS } from './host-management/managed-runtime-install'
@@ -71,6 +73,7 @@ import { ORCA_ACCOUNT_METHODS } from './orca-account'
 import { USAGE_CREDENTIAL_METHODS } from './accounts/usage-credentials'
 import { GITHUB_METHODS } from './source-control/github/github'
 import { ORCAD_MIGRATION_METHODS } from './orcad/orcad-migration'
+import { WORKSPACE_CLEANUP_STORAGE_METHODS } from './workspaces/workspace-cleanup-storage-methods'
 import { WORKSPACE_CLEANUP_RUNNER_METHODS } from './workspaces/workspace-cleanup-runner-methods'
 import { WORKSPACE_CLEANUP_SCAN_METHODS } from './workspaces/workspace-cleanup-scan-method'
 import { WORKSPACE_SPACE_METHODS } from './workspaces/workspace-space-methods'
@@ -114,6 +117,7 @@ const CORE_RPC_METHODS = [
   ...PAIRED_SERVER_ASKS_METHODS,
   ...REFERENCE_METHODS,
   ...ORCAD_MIGRATION_METHODS,
+  ...WORKSPACE_CLEANUP_STORAGE_METHODS,
   ...WORKSPACE_CLEANUP_RUNNER_METHODS,
   ...WORKSPACE_CLEANUP_SCAN_METHODS,
   ...WORKSPACE_SPACE_METHODS,
@@ -154,6 +158,7 @@ const SERVICE_RPC_METHODS = [
   ...SKILL_METHODS,
   ...LINK_PREVIEW_METHODS,
   ...DIAGNOSTICS_METHODS,
+  ...HEAVY_COMMAND_METHODS,
   ...MANAGED_SERVER_METHODS,
   ...SSH_METHODS,
   ...PLUGIN_LIST_METHODS,
@@ -192,6 +197,7 @@ const SERVICE_RPC_METHODS = [
   SESSION_TAB_OPEN_FILE_METHOD,
   ...GITHUB_METHODS,
   ...NOTIFICATION_METHODS,
+  ...USAGE_HISTORY_METHODS,
   ...FILE_METHODS,
   ...GIT_METHODS,
   ...CLIPBOARD_METHODS,

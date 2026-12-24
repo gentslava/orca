@@ -1,3 +1,5 @@
+import { localUsageDay } from '../../shared/usage-history-range'
+import { projectEventUsageHistory } from '../usage/usage-history-projection'
 import { codexOpenCodeTokenDays } from '../usage/reporting/token-usage/agent-token-usage'
 import { join } from 'node:path'
 import type {
@@ -31,6 +33,7 @@ import {
   buildOpenCodeUsageSummary
 } from './snapshot-rollups'
 import { buildScopedUsageRecentSessions } from '../usage/rollups/scoped-recent-session-rows'
+import { selectEventUsageSessions } from '../usage/usage-session-selection'
 import { UsageProviderStoreLifecycle } from '../usage/provider-lifecycle/usage-provider-store-lifecycle'
 import {
   scanOpenCodeUsageDatabasesViaWorker,
@@ -55,9 +58,11 @@ export class OpenCodeUsageStore extends UsageProviderStoreLifecycle<
       sourceKey: 'processedDatabases',
       dataPresenceKey: 'hasAnyOpenCodeData',
       scan: async (worktrees, sourceCache) => {
-        const accountDataDirs = await host.openCodeAccountDataDirs()
+        const accountSources = host.accountRoots
+          ? await host.accountRoots('opencode')
+          : await host.openCodeAccountDataDirs()
         host.signal.throwIfAborted()
-        return scanOpenCodeUsageDatabasesViaWorker(worktrees, sourceCache, accountDataDirs)
+        return scanOpenCodeUsageDatabasesViaWorker(worktrees, sourceCache, accountSources)
       },
       splitCacheFile: splitUsageCacheFileViaWorker
     })
@@ -66,10 +71,17 @@ export class OpenCodeUsageStore extends UsageProviderStoreLifecycle<
   getSnapshot(
     scope: OpenCodeUsageScope,
     range: OpenCodeUsageRange,
-    recentSessionLimit = 10
+    recentSessionLimit = 10,
+    includeHistory = false
   ): OpenCodeUsageSnapshot {
     return {
       scanState: this.getScanState(),
+      ...(includeHistory
+        ? {
+            historyToday: localUsageDay(new Date()),
+            history: projectEventUsageHistory('opencode', this.getFilteredDaily(scope, range))
+          }
+        : {}),
       summary: this.buildSummary(scope, range),
       daily: this.buildDaily(scope, range),
       modelBreakdown: this.buildBreakdown(scope, range, 'model'),
@@ -164,7 +176,19 @@ export class OpenCodeUsageStore extends UsageProviderStoreLifecycle<
     range: OpenCodeUsageRange,
     limit = 10
   ): OpenCodeUsageSessionRow[] {
-    return buildScopedUsageRecentSessions(scope, this.getFilteredSessions(scope, range), limit)
+    const sessions = this.getFilteredSessions(scope, range)
+    const selected = selectEventUsageSessions(
+      'opencode',
+      this.getFilteredDaily(scope, range),
+      sessions
+    )
+    if (selected) {
+      return selected.slice(0, limit)
+    }
+    return buildScopedUsageRecentSessions(scope, sessions, limit).map((row) => ({
+      ...row,
+      ...(range !== 'all' ? { totalsScope: 'lifetime' as const } : {})
+    }))
   }
 
   private getFilteredDaily(
