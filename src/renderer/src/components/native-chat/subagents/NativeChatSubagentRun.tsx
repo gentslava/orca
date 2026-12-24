@@ -87,7 +87,6 @@ function NativeChatSubagentRow({
   const stateWord =
     state === 'completed' || state === 'idle' ? null : sayNativeChatSubagentStateHeading(state)
   const details = subagentDetails(agent, t)
-<<<<<<< HEAD
   const name = subagentGivenName(agent.label)
   const saysKind = !listed || name === '' || name !== agent.label.trim()
   const kind = t('components.native-chat.subagents.unnamed', 'Subagent')
@@ -95,36 +94,20 @@ function NativeChatSubagentRow({
   const openLabel = t('components.native-chat.backgroundTasks.openAgent', 'Open {{value0}}', {
     value0: words
   })
-  return (
-    <NativeChatEventRow
-      label={[details || !onOpen ? words : openLabel, stateWord].filter(Boolean).join(', ')}
-      cutTitle={name}
-      onOpen={onOpen ? () => onOpen(agent.id) : undefined}
-      chevronInline
-=======
   const open = onOpen
     ? () => onOpen(agent.id)
     : navigation
       ? () => navigation.open({ agentId: agent.id, label: agent.label })
-      : null
+      : undefined
+  const shownStateWord = stateLabel ?? stateWord
   return (
     <NativeChatEventRow
-      icon={<Bot aria-hidden className="size-3.5" />}
-      badge={state === 'working' ? 'running' : state === 'failed' ? 'failed' : null}
-      staticWorkingBadge
-      label={stateLabel ? `${agent.label}, ${stateLabel}` : agent.label}
-      action={
-        open ? (
-          <NativeChatEventOpenButton
-            name={t('components.native-chat.backgroundTasks.openAgent', 'Open {{value0}}', {
-              value0: agent.label
-            })}
-            onOpen={open}
-          />
-        ) : null
-      }
-      timestamp={agent.startedAt ?? null}
->>>>>>> 09f8b61264c (fork: integrate PR 34895)
+      label={[details || entryDetail || !open ? words : openLabel, shownStateWord]
+        .filter(Boolean)
+        .join(', ')}
+      cutTitle={name}
+      onOpen={open}
+      chevronInline
       disclosureKey={disclosureKey}
       details={
         details || entryDetail ? (
@@ -139,12 +122,6 @@ function NativeChatSubagentRow({
                 className="text-sm"
               />
             ) : null}
-<<<<<<< HEAD
-=======
-            {details?.facts ? (
-              <p className="text-xs text-chat-foreground-faint">{details.facts}</p>
-            ) : null}
->>>>>>> 09f8b61264c (fork: integrate PR 34895)
           </>
         ) : null
       }
@@ -156,11 +133,11 @@ function NativeChatSubagentRow({
           )}
         >
           {details?.facts}
-          {onOpen ? (
+          {open ? (
             <button
               type="button"
               aria-label={openLabel}
-              onClick={() => onOpen(agent.id)}
+              onClick={open}
               className="ml-auto rounded-sm font-medium text-chat-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {t('components.native-chat.importDone.open', 'Open')}
@@ -169,18 +146,13 @@ function NativeChatSubagentRow({
         </div>
       }
     >
-<<<<<<< HEAD
       {saysKind ? <span className="shrink-0">{kind}</span> : null}
       {name ? <span className="truncate text-chat-foreground">{name}</span> : null}
-      {stateWord ? (
+      {shownStateWord ? (
         <span className={cn('shrink-0', state === 'failed' && 'text-destructive')}>
-          {stateWord}
+          {shownStateWord}
         </span>
       ) : null}
-=======
-      <span className="text-chat-foreground">{agent.label}</span>
-      {stateLabel ? <span> · {stateLabel}</span> : null}
->>>>>>> 09f8b61264c (fork: integrate PR 34895)
     </NativeChatEventRow>
   )
 }

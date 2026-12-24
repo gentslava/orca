@@ -20,6 +20,7 @@ export const ORCAD_SERVER_BUILD_TARGET = 'node24'
 // Host entry points must load before Orca selects its bundled runtime.
 const ORCAD_COMPAT_BUILD_TARGET = 'node18'
 export const ORCAD_CHILD_ENTRY_POINTS = {
+  heavyCommand: 'src/main/host-workloads/heavy-command-worker-entry.ts',
   environmentStore:
     'src/shared/remote-runtime/host-store/runtime-environment-store-worker-entry.ts',
   watcher: 'src/main/ipc/filesystem/watcher-process/parcel-watcher-process-entry.ts',
@@ -36,6 +37,8 @@ export const ORCAD_CHILD_ENTRY_POINTS = {
   orchestrationReader:
     'src/main/runtime/orchestration/db/reader-worker/orchestration-reader-entry.ts',
   pageMetadataWorker: 'src/main/network/page-metadata/page-metadata-worker-entry.ts',
+  sessionLinkWorker:
+    'src/main/runtime/orchestration/session-links/worker/session-link-worker-entry.ts',
   portScanCommandWorker: 'src/main/ports/port-scan-command-worker-entry.ts',
   commandPathDirectoryWorker: 'src/main/command-path/command-path-directory-worker-entry.ts',
   sessionScanner: 'src/main/ai-vault/scan-service/session-scanner-service-entry.ts',
@@ -259,6 +262,29 @@ function buildOrcadEntryBundle(outfile, minify) {
     sourcemap: false,
     define: {
       ...ORCAD_COMMONJS_MODULE_OPTIONS.define,
+      'process.env.NODE_ENV': '"production"'
+    },
+    logLevel: 'error'
+  })
+}
+
+export function buildOrcadChild(entryPoint, outfile, enableAot = false) {
+  return build({
+    ...ORCAD_COMMONJS_MODULE_OPTIONS,
+    entryPoints: [join(root, entryPoint)],
+    bundle: true,
+    platform: 'node',
+    target: ORCAD_SERVER_BUILD_TARGET,
+    format: 'cjs',
+    outfile,
+    external: ORCAD_EXTERNAL_MODULES,
+    plugins: ORCAD_BUNDLE_PLUGINS,
+    metafile: true,
+    minify: true,
+    sourcemap: false,
+    define: {
+      ...ORCAD_COMMONJS_MODULE_OPTIONS.define,
+      __ORCA_BUN_AOT__: JSON.stringify(enableAot),
       'process.env.NODE_ENV': '"production"'
     },
     logLevel: 'error'
