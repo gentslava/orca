@@ -113,7 +113,11 @@ export class StructuredAgentSessionTurnCompletionFeed {
   }
 
   /** Cancel pending prompt holds and block new ones once shutdown begins. */
-  stopPromptHolds = (): void => (this.reopened.clear(), this.promptHoldGate.stop())
+  stopPromptHolds = (): void => {
+    this.reopened.clear()
+    this.promptHoldGate.stop()
+    this.subscribers.clearDelayed()
+  }
 
   /** Cancel pending prompt hold timers and drop baselines on host teardown. */
   clear(): void {
@@ -176,10 +180,10 @@ export class StructuredAgentSessionTurnCompletionFeed {
     const baseline = this.baselines.get(sessionId)
     if (!baseline || options?.historical || [...baseline.prompts].some((id) => !prompts.has(id))) {
       // The cursor bounds the settlement to prompts raised by then.
-      const { pendingPromptIds } = state
-      this.subscribers.notifyState({ scope, sessionId, pendingPromptIds, journalCursor: cursor })
+      this.subscribers.publishState(scope, sessionId, state.pendingPromptIds, cursor)
     }
     if (!baseline || options?.historical) {
+      this.subscribers.cancelDelayed(sessionId)
       this.promptHoldGate.delete(baseline?.promptHolds)
       const next: SessionBaseline = {
         ...cursor,
@@ -204,7 +208,7 @@ export class StructuredAgentSessionTurnCompletionFeed {
                 )
               : null,
           broadcastPromptAware: (event, heard) =>
-            this.subscribers.broadcast(event, 'prompt-aware', heard)
+            this.subscribers.broadcast(event, 'prompt-aware', heard, next.prompts.size === 1)
         })
       }
       this.baselines.set(sessionId, next)
@@ -212,6 +216,7 @@ export class StructuredAgentSessionTurnCompletionFeed {
     }
     if (baseline.epoch !== cursor.epoch || cursor.sequence < baseline.sequence) {
       // Rewind/import changes identity without a provider edge; silently replace the baseline.
+      this.subscribers.cancelDelayed(sessionId)
       baseline.promptHolds.clear()
       baseline.epoch = cursor.epoch
       baseline.sequence = cursor.sequence
