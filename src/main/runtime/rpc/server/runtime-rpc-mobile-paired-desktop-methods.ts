@@ -9,6 +9,8 @@ import { MOBILE_MANAGED_SERVER_RPC_METHODS } from './runtime-rpc-mobile-host-upd
 
 /** Phone methods the relaying Mac always answers itself, even when the call names a server. */
 export const PAIRED_DESKTOP_METHODS = [
+  'artifacts.getPublishedDocumentLink',
+  'artifacts.publishDocument',
   // Device and pairing concerns of the phone's own pairing.
   'mobileWeb.bundle.brotliRange',
   'mobileWeb.bundle.chunk',
@@ -58,6 +60,9 @@ export const PAIRED_DESKTOP_METHODS = [
   'ui.get',
   'ui.mutateOrcaHookTrust',
   'ui.recordFeatureInteraction',
+  'ui.setConversationPreference',
+  'ui.recordProjectOpen',
+  'ui.setProjectPinned',
   'ui.set',
   'ui.setWorkspaceNotificationMuted',
   // The desktop's accounts pane and project pickers target its active runtime, not a workspace's host.
@@ -76,6 +81,7 @@ export const PAIRED_DESKTOP_METHODS = [
   'accounts.renameCodex',
   'accounts.usageLimitedAgents',
   'accounts.continueLimitedAgents',
+  'accounts.setCodexAutoUseExpiringReset',
   'accounts.selectClaude',
   'accounts.selectCodex',
   'accounts.selectCodexForTarget',
