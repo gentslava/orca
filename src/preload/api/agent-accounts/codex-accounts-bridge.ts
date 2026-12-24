@@ -4,6 +4,8 @@ import { CODEX_PENDING_LOGIN_URL_CHANGED_CHANNEL } from '../../../shared/agent-a
 import type { PreloadApi } from '../../api-types'
 
 export const codexAccountsApi = {
+  setAutoUseExpiringReset: (args: { accountId: string; enabled: boolean }) =>
+    ipcRenderer.invoke('codexAccounts:setAutoUseExpiringReset', args),
   list: () => ipcRenderer.invoke('codexAccounts:list'),
   add: (args?: Parameters<PreloadApi['codexAccounts']['add']>[0]) =>
     ipcRenderer.invoke('codexAccounts:add', args),

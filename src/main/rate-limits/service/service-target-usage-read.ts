@@ -1,15 +1,5 @@
-import type {
-  AntigravityTargetUsageRead,
-  ClaudeRateLimitResetResult,
-  RateLimitRuntimeTarget,
-  RuntimeTargetUsageRead,
-  UseClaudeResetGrantRequest
-} from '../../../shared/agent-usage/rate-limits/rate-limit-types'
-import {
-  antigravityTargetUsageReadError,
-  executeAntigravityTargetUsageRead,
-  resolveNormalizedAntigravityTargetKey
-} from './antigravity-target-usage-read'
+import type * as usageTypes from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import * as antigravityUsage from './antigravity-target-usage-read'
 import { hostSystemDefaultUsageId } from '../../../shared/agent-accounts/host-system-default-usage'
 import { RuntimeTargetUsageReader } from './runtime-target-usage-reader'
 import { RateLimitServiceAccountRefresh } from './service-account-refresh'
@@ -36,8 +26,8 @@ export abstract class RateLimitServiceTargetUsageRead extends RateLimitServiceAc
   }
 
   async useClaudeResetGrant(
-    options: UseClaudeResetGrantRequest
-  ): Promise<ClaudeRateLimitResetResult> {
+    options: usageTypes.UseClaudeResetGrantRequest
+  ): Promise<usageTypes.ClaudeRateLimitResetResult> {
     if (this.publicationStopped || this.claudeResetInFlight) {
       return { outcome: this.publicationStopped ? 'staleOffer' : 'failed' }
     }
@@ -86,21 +76,37 @@ export abstract class RateLimitServiceTargetUsageRead extends RateLimitServiceAc
     }
   }
 
+  async refreshCodexForExpiringReset(
+    target: usageTypes.RateLimitRuntimeTarget
+  ): Promise<usageTypes.RateLimitState> {
+    if (this.isSameCodexTarget(this.codexFetchTarget, target)) {
+      await this.fetchCodexOnly({ force: true })
+    }
+    return this.getState()
+  }
+
+  async refreshDeepSeek(): Promise<usageTypes.RateLimitState> {
+    await this.fetchDeepSeekOnly({ force: true })
+    return this.getState()
+  }
+
   /** A WSL distro's selected-account readings; never switches this desktop's fetch target or publishes state (#42644). */
   readUsageForRuntimeTarget(
     ...args: Parameters<RuntimeTargetUsageReader['read']>
-  ): Promise<RuntimeTargetUsageRead> {
+  ): Promise<usageTypes.RuntimeTargetUsageRead> {
     return this.runtimeTargetUsage.read(...args)
   }
 
   /** A WSL distro's Antigravity reading on its own lane; never switches this desktop's fetch target or publishes state. */
   async readAntigravityUsageForTarget(
-    target: RateLimitRuntimeTarget,
+    target: usageTypes.RateLimitRuntimeTarget,
     explicit = false
-  ): Promise<AntigravityTargetUsageRead> {
+  ): Promise<usageTypes.AntigravityTargetUsageRead> {
     if (target.runtime === 'wsl' && process.platform !== 'win32') {
       return {
-        reading: antigravityTargetUsageReadError(new Error('WSL is not available on this device.')),
+        reading: antigravityUsage.antigravityTargetUsageReadError(
+          new Error('WSL is not available on this device.')
+        ),
         accounts: []
       }
     }
@@ -116,12 +122,15 @@ export abstract class RateLimitServiceTargetUsageRead extends RateLimitServiceAc
       AbortSignal.timeout(ANTIGRAVITY_TARGET_KEY_RESOLVE_TIMEOUT_MS),
       providerSignal
     ])
-    const targetKey = await resolveNormalizedAntigravityTargetKey(target, resolveSignal)
+    const targetKey = await antigravityUsage.resolveNormalizedAntigravityTargetKey(
+      target,
+      resolveSignal
+    )
     if (isStoppedOrDisabled()) {
       return { reading: null, accounts: [] }
     }
     return this.antigravityTargetUsageReads.run(targetKey, explicit, (flightSignal) =>
-      executeAntigravityTargetUsageRead(
+      antigravityUsage.executeAntigravityTargetUsageRead(
         {
           target,
           targetKey,

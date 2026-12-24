@@ -1,5 +1,6 @@
 import { isBackgroundRefreshSuspended } from '../../power/system-power-lifecycle'
 import { nextReset } from './service-reset-poll'
+import { CodexAutoResetSchedule } from './codex-auto-reset-schedule'
 import { RateLimitServiceFetchQueue } from './service-fetch-queue'
 import {
   collectActiveProviderStates,
@@ -21,6 +22,13 @@ import {
 } from './service-types'
 
 export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue {
+  private readonly codexAutoReset = new CodexAutoResetSchedule()
+  setCodexAutoResetPoller(poller: (() => Promise<void>) | null): void {
+    if (this.codexAutoReset.set(poller)) {
+      this.syncPollTimer()
+    }
+  }
+
   setPollingInterval(ms: number): void {
     this.pollInterval = normalizePollingInterval(ms)
     this.pollScheduler.clear()
@@ -52,6 +60,8 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
           streaks: this.activeFailureStreakByProvider,
           lastRetryAt: this.lastActiveFailureRetryAtByProvider
         }),
+      nextBackgroundTaskAt: (now) => this.codexAutoReset.dueAt(now),
+      onBackgroundTask: () => this.codexAutoReset.run(),
       onRegularPoll: () => this.fetchAll({ scheduled: true }),
       onOneOff: (retryDue) => this.runScheduledOneOff(retryDue),
       resync: () => this.syncPollTimer()
