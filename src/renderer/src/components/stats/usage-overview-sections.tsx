@@ -2,7 +2,7 @@ import { AlertCircle } from 'lucide-react'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 import { formatUsageCost } from './usage-overview-model'
-import { formatTokens } from './usage-formatters'
+import { formatUsageDayLabel, formatReasoningTokens, formatTokens } from './usage-formatters'
 import type {
   UsageHeatmapDay,
   UsageOverviewDailyPoint,
@@ -67,17 +67,6 @@ function providerSessionsSummary(
   )
 }
 
-function formatDayLabel(day: string, intlLocale: string = getIntlLocale()): string {
-  const parsed = new Date(`${day}T12:00:00`)
-  if (Number.isNaN(parsed.getTime())) {
-    return day
-  }
-  return parsed.toLocaleDateString(intlLocale, {
-    month: 'short',
-    day: 'numeric'
-  })
-}
-
 export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
@@ -118,9 +107,14 @@ export function TokenMixBar({ overview }: { overview: UsageOverviewModel }): Rea
             )}
           </p>
         </div>
-        {overview.reasoningTokens > 0 ? (
+        {overview.reasoningTokens > 0 || overview.reasoningIncomplete ? (
           <Badge variant="outline" className="shrink-0">
-            {formatTokens(overview.reasoningTokens, intlLocale)}{' '}
+            {formatReasoningTokens(
+              overview.reasoningTokens,
+              overview.reasoningIncomplete,
+              t,
+              intlLocale
+            )}{' '}
             {t('auto.components.stats.usage.overview.sections.e65084cb4b', 'reasoning')}
           </Badge>
         ) : null}
@@ -189,14 +183,14 @@ export function DailyIntensityGrid({
           <p className="text-xs text-muted-foreground">
             {t(
               'auto.components.stats.usage.overview.sections.recentCombinedActivity',
-              'Recent combined Claude, Codex, OpenCode, and Muse token activity.'
+              'Recent combined Antigravity, Claude, Codex, OpenCode, and Muse token activity.'
             )}
           </p>
         </div>
         {bestDay && bestDay.totalTokens > 0 ? (
           <Badge variant="outline" className="shrink-0">
             {t('auto.components.stats.usage.overview.sections.c424eb3f8e', 'Best:')}
-            {formatDayLabel(bestDay.day, intlLocale)}
+            {formatUsageDayLabel(bestDay.day, false, intlLocale)}
           </Badge>
         ) : null}
       </div>
@@ -233,7 +227,7 @@ export function DailyIntensityGrid({
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
-        <span>{formatDayLabel(days[0]?.day ?? '', intlLocale)}</span>
+        <span>{formatUsageDayLabel(days[0]?.day ?? '', false, intlLocale)}</span>
         <span>{t('auto.components.stats.usage.overview.sections.1dd166c920', 'Less')}</span>
         <div className="flex items-center gap-1" aria-hidden>
           {[0, 1, 2, 3, 4].map((intensity) => (
@@ -244,7 +238,7 @@ export function DailyIntensityGrid({
           ))}
         </div>
         <span>{t('auto.components.stats.usage.overview.sections.f6df0d7d6d', 'More')}</span>
-        <span>{formatDayLabel(days.at(-1)?.day ?? '', intlLocale)}</span>
+        <span>{formatUsageDayLabel(days.at(-1)?.day ?? '', false, intlLocale)}</span>
       </div>
     </section>
   )
