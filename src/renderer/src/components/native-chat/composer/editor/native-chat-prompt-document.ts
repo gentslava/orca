@@ -82,7 +82,7 @@ export const NativeChatBotMention = Node.create({
 })
 
 /** The composer's pill nodes, with the keys that delete and step over them in one press. */
-export const nativeChatPromptPills = [
+const nativeChatPromptPills = [
   NativeChatSkill,
   NativeChatFileReference,
   NativeChatImageReference,
@@ -90,8 +90,15 @@ export const nativeChatPromptPills = [
   NativeChatPromptPillKeys
 ]
 
-/** Replaces text offsets `from`..`to` with `lead`, a picked mention's token and a space; a bot's
- *  token becomes its pill. Its own undo step, as a picked skill is: undo gives back the typed `@query`. */
+/** An editor's pills; only one given its image row holds image chips. */
+export function nativeChatPromptPillsFor(imageChips: boolean) {
+  return nativeChatPromptPills.filter(
+    (pill) => imageChips || pill.name !== NativeChatImageReference.name
+  )
+}
+
+/** Replaces text offsets `from`..`to` with a picked mention's token and a space; a bot's token
+ *  becomes its pill. Its own undo step, as a picked skill is: undo gives back the typed `@query`. */
 export function insertPromptMention(
   editor: Editor,
   from: number,

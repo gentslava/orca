@@ -37,14 +37,13 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { listedRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { nativeChatImageNumberLabel } from '../../composer/editor/NativeChatImageReferencePill'
 
 // Named annotations keep their filename and put the paste ID on the parent folder.
 const NAMED_PASTE_FOLDER = /^orca-paste-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 type Props = {
   attachment: NativeChatComposerImageAttachment
-  /** Structured-chat image position, shared by prompt chips and send markers. */
+  /** Its place in the ordered image attachments sent to the provider. */
   number?: number
   /** The paired server the chat runs on; a file stored there is read back through it. */
   hostEnvironmentId?: string
@@ -100,8 +99,14 @@ function ImageNumberBadge({ number }: { number?: number }): React.JSX.Element | 
   )
 }
 
-function numberedLabel(number: number | undefined, label: string, t?: Translate): string {
-  return number === undefined ? label : `${nativeChatImageNumberLabel(number, t)}: ${label}`
+function numberedLabel(
+  number: number | undefined,
+  label: string,
+  t: Translate = translate
+): string {
+  return number === undefined
+    ? label
+    : `${t('components.native-chat.composer.imageNumber', 'Image #{{number}}', { number })}: ${label}`
 }
 
 function attachmentLabel(path: string, t: Translate = translate): string {
