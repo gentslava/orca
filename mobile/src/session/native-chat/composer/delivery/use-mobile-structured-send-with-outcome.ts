@@ -48,14 +48,7 @@ export function useMobileStructuredSendWithOutcome(
     argsRef.current = args
   })
   return useCallback(
-    async (
-      text: string,
-      images?: string[],
-      deadline?: number,
-      attachments?: readonly StructuredMobileSendAttachment[],
-      pickedSkills?: readonly AgentJournalSkillRef[],
-      intent?: MobileNativeChatSendIntent
-    ): Promise<MobileNativeChatSendOutcome> => {
+    async (text, images, deadline, attachments, pickedSkills, intent) => {
       const a = argsRef.current
       if (a.client !== originClient || a.sessionId !== originSessionId) {
         return 'rejected'
@@ -218,6 +211,7 @@ export function useMobileStructuredSendWithOutcome(
         switchCapable,
         state: stateRef.current,
         alternate: intent?.alternate,
+        delivery: intent?.delivery,
         isWorking: mobileStructuredAgentSessionWorking(stateRef.current) || queueSendsNext,
         isOrdinaryComposerSend: !intent?.usageLimitContinuationOfTurnItemId && !intent?.message,
         pinActiveAgent: Boolean(intent?.message),
