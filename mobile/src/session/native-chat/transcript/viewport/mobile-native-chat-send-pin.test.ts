@@ -37,10 +37,11 @@ function mount() {
       })),
       keys,
       first: 0,
-      // A saved message takes a new key, and its echo's key leads nowhere.
       rowKeys: { scope: 'chat', current: (key) => (keys.includes(key) ? key : undefined) }
     }),
-    write: () => {},
+    write: (s, to) => {
+      s.scrollTop = to
+    },
     resting: () => true,
     turnLive: () => true,
     onPinned,
@@ -57,53 +58,25 @@ function mount() {
         return row
       })
     )
-    pin.layout(scroller)
+    return pin.layout(scroller)
   }
-  return { pin, draw, onPinned }
+  return { pin, scroller, draw, onPinned }
 }
 
-it('pins the new message, not an earlier one saved under a new key while it waits', () => {
-  const { pin, draw, onPinned } = mount()
-  draw(['first-pending'])
+it('never adds a bottom minHeight cushion or pins sent messages', () => {
+  const { pin, scroller, draw, onPinned } = mount()
+  draw(['first'])
   pin.expect()
-  draw(['first-saved'])
+  expect(draw(['first', 'second-echo'])).toBe(false)
+  expect(box.parentElement!.style.minHeight).toBe('')
   expect(onPinned).not.toHaveBeenCalled()
-
-  draw(['first-saved', 'second-pending'])
-  expect(onPinned).toHaveBeenCalledTimes(1)
+  expect(pin.dropRoom(scroller)).toBe(false)
 })
 
-it('pins a message drawn in the same commit that saves the earlier one', () => {
-  const { pin, draw, onPinned } = mount()
-  draw(['first-pending'])
-  pin.expect()
-  draw(['first-saved', 'second-pending'])
-  expect(onPinned).toHaveBeenCalledTimes(1)
-})
-
-it('holds the sent message, not the earlier one, while a mid-reply send is redrawn under a new key', () => {
-  const { pin, draw } = mount()
-  const room = () => box.parentElement!.style.minHeight
-  draw(['first'])
-  pin.expect()
-  draw(['first', 'second-echo'])
-  expect(room()).toBe('700px')
-
-  draw(['first'])
-  expect(room()).toBe('700px')
-
-  draw(['new-first-page', 'first', 'second-queued'])
-  expect(room()).toBe('800px')
-})
-
-it('waits for the new message when an earlier one is redrawn after it was sent', () => {
-  const { pin, draw, onPinned } = mount()
-  draw(['first', 'second-echo'])
-  pin.expect()
-  draw(['first'])
-  draw(['first', 'second-queued'])
-  expect(onPinned).not.toHaveBeenCalled()
-
-  draw(['first', 'second-queued', 'third-echo'])
-  expect(onPinned).toHaveBeenCalledTimes(1)
+it('still eases to the end when jumping back from scrolled-up history', () => {
+  const { pin, scroller } = mount()
+  scroller.scrollTop = -1200
+  pin.easeToEnd(scroller)
+  expect(Math.abs(scroller.scrollTop)).toBe(0)
+  expect(pin.easing()).toBe(false)
 })
