@@ -28,6 +28,7 @@ import type { AcpLaunchSpec } from '../../../acp/launch/acp-launch-contract'
 import { acpStructuredAgentDefinition } from '../../../acp/session/acp-structured-agent-definitions'
 import type { SavedProviderTurnReads } from '../../../native-chat/agent-session-journal/chat-reads/journal-provider-turn-saved'
 import { createAcpAgentConnection } from '../../../acp/process/acp-agent-connection'
+import { bindExternalPermissionReviewerJournal } from '../../../acp/requests/acp-external-permission-reviewer-journal'
 import { createOpenCodeAcpConnection } from '../../../opencode/acp/opencode-acp-connection'
 import { acpStructuredLaunchPart } from '../../../acp/launch/acp-structured-launch-resolution'
 import { AcpStructuredSessionAdapter } from '../../../acp/session/acp-structured-session-adapter'
@@ -61,11 +62,8 @@ function savedProviderTurns(context: StructuredAgentAdapterContext): SavedProvid
   }
 }
 
-function optionalBackgroundCompaction(backgroundCompaction?: () => boolean): {
-  backgroundCompaction?: () => boolean
-} {
-  return backgroundCompaction ? { backgroundCompaction } : {}
-}
+const optionalBackgroundCompaction = (backgroundCompaction?: () => boolean) =>
+  backgroundCompaction ? { backgroundCompaction } : {}
 
 function createCodexAdapter(context: StructuredAgentAdapterContext): StructuredAgentRuntimeAdapter {
   const { deps, followUps, host } = context
@@ -264,7 +262,12 @@ function createAcpAdapter(
         }),
       hasActiveWorkerDispatch: deps.hasActiveWorkerDispatch,
       ...(deps.externalPermissionReviewer
-        ? { externalPermissionReviewer: deps.externalPermissionReviewer }
+        ? {
+            externalPermissionReviewer: bindExternalPermissionReviewerJournal(
+              deps.externalPermissionReviewer,
+              context.journalDatabase.readers
+            )
+          }
         : {}),
       ...optionalBackgroundCompaction(deps.nativeChatBackgroundCompaction),
       onDispatchSettledLate: followUps.onDispatchSettledLate,
