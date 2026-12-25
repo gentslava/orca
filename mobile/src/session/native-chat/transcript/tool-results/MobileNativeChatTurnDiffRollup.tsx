@@ -140,8 +140,8 @@ function FileBody({
   )
 }
 
-/** A turn's file changes as a card under the reply: "Changed 3 files +12 −4" over the files, which
- *  folds away on its own header and eases open and shut. */
+/** A turn's file changes as a card under the reply: "Changed 3 files +12 −4", collapsed by default
+ *  and easing open and shut on its header. */
 export function MobileNativeChatTurnDiffRollup({
   diff,
   fontScale,
@@ -156,8 +156,14 @@ export function MobileNativeChatTurnDiffRollup({
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const turnKey = diff.turnKey
-  // Open until folded: the card is how a turn shows what it changed.
-  const [open, setOpen] = useMobileNativeChatDisclosure(`turn-diff-open:${turnKey}`, true)
+  // Fork preference: start collapsed so changed-file lists don't expand every turn by default.
+  const [open, setOpen] = useMobileNativeChatDisclosure(`turn-diff-open:${turnKey}`, false)
+  // Restored cards land open. A first tap still animates from zero, and closing keeps its frame.
+  const [startCollapsed] = useState(!open)
+  const [hasOpened, setHasOpened] = useState(open)
+  if (open && !hasOpened) {
+    setHasOpened(true)
+  }
   const [showAll, setShowAll] = useMobileNativeChatDisclosure(`turn-diff-files:${turnKey}`, false)
   const { visible: files, hiddenCount: remaining } = visibleWithOverflow(
     diff.files,
@@ -190,26 +196,28 @@ export function MobileNativeChatTurnDiffRollup({
           </DisclosureChevron>
         </View>
       </Pressable>
-      <AutoHeight open={open}>
-        <View style={styles.files}>
-          {files.map((file) => (
-            <FileRow key={file.path} file={file} fontScale={fontScale} />
-          ))}
-          {remaining > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.file, pressed && pressedStyle]}
-              onPress={() => setShowAll(true)}
-            >
-              <Text style={[styles.note, chatMetaType(fontScale)]}>
-                {t('components.native-chat.turnDiff.showMoreFiles', 'Show {{count}} more', {
-                  count: remaining
-                })}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-      </AutoHeight>
+      {hasOpened ? (
+        <AutoHeight open={open} startCollapsed={startCollapsed}>
+          <View style={styles.files}>
+            {files.map((file) => (
+              <FileRow key={file.path} file={file} fontScale={fontScale} />
+            ))}
+            {remaining > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.file, pressed && pressedStyle]}
+                onPress={() => setShowAll(true)}
+              >
+                <Text style={[styles.note, chatMetaType(fontScale)]}>
+                  {t('components.native-chat.turnDiff.showMoreFiles', 'Show {{count}} more', {
+                    count: remaining
+                  })}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </AutoHeight>
+      ) : null}
     </View>
   )
 }
