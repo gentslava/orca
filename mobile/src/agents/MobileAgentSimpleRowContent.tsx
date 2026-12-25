@@ -1,8 +1,5 @@
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
 import { Pressable, Text, View } from 'react-native'
-import { isRestartContinuationMessage } from '../../../src/shared/agent-session/lifecycle/stopping/agent-session-restart-continuation'
-import { getAgentRowPrimaryText } from '../../../src/shared/agent-status/presentation/agent-row-primary-text'
-import { BOT_HOME_NAME } from '../../../src/shared/bots/chats/bot-home-of'
 import { MobileBotAvatar } from '../bots/avatars/MobileBotAvatar'
 import { mobileBotAvatarSource } from '../bots/host-bot-row-facts'
 import { hostBotsKey } from '../bots/core/host-bots-read'
@@ -15,7 +12,9 @@ import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { AgentListSection } from './agent-list-model'
 import { rowNeedsYou, type AgentListRow } from './agent-list-rows'
 import { useAgentAge } from './presentation/AgentRelativeTime'
-import { markdownPreviewLine } from '../components/markdown/parsing/markdown-preview-line'
+import { simpleSessionLines } from './simple-session-lines'
+
+export { simpleSessionLines, type SimpleSessionLines } from './simple-session-lines'
 
 /** A Simple session row's text: the name with the agent's mark, then where and when, then its workers. */
 export function MobileAgentSimpleRowContent(props: {
@@ -26,7 +25,7 @@ export function MobileAgentSimpleRowContent(props: {
   onToggleWorkers: () => void
   /** The row's computer when the list names computers; a bot with no request shows it. */
   computer: string | null
-  feedLead?: FeedRowLead
+  feedPlace?: boolean
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -47,7 +46,7 @@ export function MobileAgentSimpleRowContent(props: {
   const { agent } = row.entry
   const age = useAgentAge(row.timeAt)
   // The age sits under the mark, so the right edge scans for recency.
-  const lines = simpleSessionLines(row, props.footer, props.computer, props.feedLead)
+  const lines = simpleSessionLines(row, props.footer, props.computer, props.feedPlace)
   const where = lines.detail || lines.place
   const mark = row.entry.bot ? (
     <MobileBotAvatar
@@ -188,81 +187,3 @@ const stylesSheet = themedStyleSheet((colors) => ({
   workersText: { ...type.rowSubtitle, flexShrink: 1, color: colors.textMuted },
   needYou: { color: colors.agentQuestionText }
 }))
-
-/** 'chat' when another shown row has the same workspace, whose name then tells neither apart. */
-export type FeedRowLead = 'workspace' | 'chat'
-
-export type SimpleSessionLines = {
-  title: string
-  /** The title is the chat's own (a bot's, a worker's, or a row grouped under its workspace). */
-  chatTitle: boolean
-  /** The chat or request under the title, capped so where and when stay visible. */
-  detail: string | null
-  /** Where it runs: its relay host, and its computer when the list names computers. */
-  place: string | null
-}
-
-/** A Simple session row leads with the workspace, the name its owner gave the work, and puts the chat
- *  (its name, else the first message) under it; Feed (`feedLead`) puts its project there instead. A
- *  bot's Home leads with the bot's name, its other chats with their title, over the last request; a
- *  worker, and a row whose section already names its workspace, keep the chat's title. With neither
- *  detail nor place the row is one line, its name centred. */
-export function simpleSessionLines(
-  row: AgentListRow,
-  footer: AgentListSection['footer'],
-  computer: string | null,
-  feedLead?: FeedRowLead
-): SimpleSessionLines {
-  const at = [row.entry.executionHost?.label, computer].filter(Boolean).join(' · ') || null
-  // Beside a chat's name or message the computer only crowds it; the list's filter picks one.
-  const placeBy = (detail: string | null) => (feedLead || !detail ? at : null)
-  if (row.entry.bot) {
-    const { agent } = row.entry
-    const detail =
-      botLatestRequestLine(agent) || agent.lastAssistantMessage?.trim().split('\n')[0] || null
-    // Every bot's Home is named alike, so only the bot's name tells them apart.
-    const namesBot = footer === 'workspace' && row.title === BOT_HOME_NAME
-    return {
-      title: namesBot ? row.entry.bot.name : row.title,
-      chatTitle: !namesBot,
-      detail: detail && markdownPreviewLine(detail),
-      place: placeBy(detail)
-    }
-  }
-  const workspace = row.entry.workspaceName.trim()
-  if (footer === 'workspace' && row.depth === 0 && workspace) {
-    const chat = row.title === workspace ? null : row.title
-    if (feedLead === 'chat' && chat) {
-      const detail = [workspace, row.entry.repo].filter(Boolean).join(' · ')
-      return { title: chat, chatTitle: true, detail, place: at }
-    }
-    const detail = (feedLead ? row.entry.repo : chat) || null
-    return {
-      title: workspace,
-      chatTitle: false,
-      detail: detail && markdownPreviewLine(detail),
-      place: placeBy(detail)
-    }
-  }
-  return { title: row.title, chatTitle: true, detail: null, place: at }
-}
-
-// A person's request names them when the host knows who ("Ana · …"); an automation's run names the
-// automation, not its prompt. Null from the host: only Orca has written. Older hosts send no field.
-function botLatestRequestLine(agent: AgentListRow['entry']['agent']): string {
-  const request = agent.botLatestRequest
-  if (request === undefined) {
-    if (isRestartContinuationMessage(agent.prompt.trim())) {
-      return ''
-    }
-    return oneLine(getAgentRowPrimaryText({ prompt: agent.prompt }))
-  }
-  if (request === null) {
-    return ''
-  }
-  return request.from === 'automation'
-    ? request.name
-    : [request.name, oneLine(request.text)].filter(Boolean).join(' · ')
-}
-
-const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim()
