@@ -61,6 +61,13 @@ export function botAskCount(rows: readonly FeedAskRow[]): number {
   return rows.reduce((sum, row) => sum + (row.kind === 'bot' ? 1 + row.more : 0), 0)
 }
 
+/** Who asks on a Feed Needs you row: the bot's name, or the chat's title (workspace if untitled). */
+export function feedAskTitle(line: FeedAskRow): string {
+  return line.kind === 'bot'
+    ? line.bot.title
+    : line.ask.row.title.trim() || line.ask.row.entry.workspaceName
+}
+
 /** What a waiting thing says, in one line: an item's question, a person's request, a chat's ask. */
 export function feedAskText(ask: FeedAsk, t: Translate): string {
   return ask.kind === 'agent'
