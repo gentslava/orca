@@ -90,7 +90,7 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
     this.sendStatus({ state: 'checking', userInitiated })
     void this.resolveForkPreviewOffer(attempt, userInitiated, ignoreDelay).catch(
       (error: unknown) => {
-        if (this.isActiveUpdateCheckAttempt(attempt)) {
+        if (this.checkAttempts.isActive(attempt)) {
           const wasUserInitiated = this.userInitiatedCheck
           this.userInitiatedCheck = false
           void this.sendCheckFailureStatus(String(error), wasUserInitiated, 'promise', error)
@@ -111,13 +111,13 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
       delayDays,
       requireSigned: false
     })
-    if (!this.isActiveUpdateCheckAttempt(attempt)) {
+    if (!this.checkAttempts.isActive(attempt)) {
       return
     }
     this.delayedUpdate = delayedUpdate
     if (this.isTeamUpdatesDisabled()) {
       this.userInitiatedCheck = false
-      this.finishActiveUpdateCheckAttempt()
+      this.checkAttempts.finish()
       this.sendStatus({ state: 'not-available', userInitiated })
       return
     }
@@ -127,7 +127,7 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
       return
     }
     const decision = await evaluateForkPreviewOffer(release)
-    if (!this.isActiveUpdateCheckAttempt(attempt)) {
+    if (!this.checkAttempts.isActive(attempt)) {
       return
     }
     this.userInitiatedCheck = false
@@ -214,7 +214,7 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
     if (!isForkMacUpdateBuild()) {
       return super.pinDefaultReleaseFeed(variant)
     }
-    const attempt = this.activeUpdateCheckAttemptId
+    const attempt = this.checkAttempts.activeId
     const delayDays = this.ignoreUpdateDelayOnce ? 0 : (this.getUpdateDelayDays?.() ?? 0)
     this.ignoreUpdateDelayOnce = false
     const { release, delayedUpdate } = await selectForkReleaseWithDelay({
@@ -222,7 +222,7 @@ export class UpdaterForkPreviewGuard extends UpdaterDownloadInstall {
       delayDays,
       requireSigned: true
     })
-    if (attempt === null || !this.isActiveUpdateCheckAttempt(attempt)) {
+    if (attempt === null || !this.checkAttempts.isActive(attempt)) {
       return 'not-available'
     }
     this.delayedUpdate = delayedUpdate

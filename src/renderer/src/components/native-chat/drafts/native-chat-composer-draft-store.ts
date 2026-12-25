@@ -28,21 +28,14 @@ import {
   type DraftSubmission,
   type NativeChatDraftPosition
 } from './native-chat-composer-draft-memory'
-import { nativeChatDraftWithoutLegacyImages } from '../native-chat-composer-legacy-images'
-
 import {
   captureLaunchDraftDestination,
   currentDraftScope,
   retainLaunchDraftSource
 } from './native-chat-launch-draft-source'
 
-import { nativeChatPastedTextToken } from '../paste/native-chat-pasted-text-reference'
-import { isNativeChatDocumentPickedSkill } from '../composer/editor/native-chat-prompt-skill-offset'
-import {
-  sameNativeChatComposerDraftDocument,
-  sameNativeChatComposerDraftImages,
-  samePastedTextFiles
-} from './native-chat-composer-draft-comparison'
+import { sameNativeChatComposerDraftImages } from './native-chat-composer-draft-comparison'
+import { resolveNativeChatComposerDraftUpdate } from './native-chat-composer-draft-normalization'
 import { persistNativeChatComposerDraft } from './native-chat-composer-draft-persistence'
 import {
   type DraftAppend,
@@ -131,47 +124,25 @@ export function updateNativeChatComposerDraft(
     return
   }
   const current = records.get(scopeKey) ?? EMPTY_DRAFT
-  const proposedText = change.text ?? current.text
-  const proposedDocument = 'document' in change ? change.document : current.document
-  const { text, document } = proposedDocument
-    ? nativeChatDraftWithoutLegacyImages(proposedText, proposedDocument)
-    : { text: proposedText, document: proposedDocument }
-  const pastedTextFiles = Object.fromEntries(
-    Object.entries(change.pastedTextFiles ?? current.pastedTextFiles ?? {}).filter(([id]) =>
-      text.includes(nativeChatPastedTextToken(id))
-    )
-  )
-  const images = change.images ?? current.images
-  const unsavedText = change.unsavedText ?? current.unsavedText
-  const candidateOrigin =
-    'skillOrigin' in change
-      ? change.skillOrigin
-      : 'document' in change && change.document === undefined && current.document !== undefined
-        ? undefined
-        : current.skillOrigin
-  const skillOrigin =
-    candidateOrigin && isNativeChatDocumentPickedSkill(candidateOrigin, text, document)
-      ? candidateOrigin
-      : undefined
-  const targetSelection =
-    'targetSelection' in change ? change.targetSelection : current.targetSelection
-  if (
-    !position &&
-    !change.launchReceipt &&
-    targetSelection === current.targetSelection &&
-    skillOrigin === current.skillOrigin &&
-    text === current.text &&
-    unsavedText === current.unsavedText &&
-    samePastedTextFiles(pastedTextFiles, current.pastedTextFiles) &&
-    sameNativeChatComposerDraftDocument(document, current.document) &&
-    sameNativeChatComposerDraftImages(images, current.images)
-  ) {
+  const {
+    text,
+    document,
+    pastedTextFiles,
+    images,
+    unsavedText,
+    skillOrigin,
+    targetSelection,
+    imagesUnchanged,
+    unchanged,
+    isEmpty
+  } = resolveNativeChatComposerDraftUpdate(current, change, Boolean(position))
+  if (unchanged) {
     if (persist === 'immediate' && dirtyScopes.has(scopeKey)) {
       persistNativeChatComposerDraft(scopeKey, 'immediate')
     }
     return
   }
-  if (text === '' && images.length === 0 && !targetSelection) {
+  if (isEmpty) {
     installNativeChatDraftRecord(scopeKey)
     reconcileRestoredImageChecks(scopeKey, [])
     notifyScope(scopeKey)
@@ -195,9 +166,7 @@ export function updateNativeChatComposerDraft(
     ...(document ? { document } : {}),
     ...(skillOrigin ? { skillOrigin } : {}),
     // Why: an unchanged row keeps its identity, so typing does not re-render every image consumer.
-    images: sameNativeChatComposerDraftImages(images, current.images)
-      ? current.images
-      : [...images],
+    images: imagesUnchanged ? current.images : [...images],
     savedAt: nextSavedAt(),
     ...(current.paneTransferId ? { paneTransferId: current.paneTransferId } : {}),
     ...(owner ? { owner } : {}),

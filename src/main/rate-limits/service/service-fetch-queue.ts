@@ -326,4 +326,5 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceProvide
     }
     return null
   }
+  protected abstract shouldRefreshAntigravityNow(now: number): boolean
 }

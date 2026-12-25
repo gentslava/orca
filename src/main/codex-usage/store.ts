@@ -1,9 +1,5 @@
 import { localUsageDay } from '../../shared/usage-history-range'
-import {
-  dailyRowsFrom,
-  dailyRowsOn,
-  filterUsageDaily
-} from '../usage/reporting/range-query/usage-scope-filters'
+import { dailyRowsOn, filterUsageDaily } from '../usage/reporting/range-query/usage-scope-filters'
 import { projectEventUsageHistory } from '../usage/usage-history-projection'
 import { codexOpenCodeTokenDays } from '../usage/reporting/token-usage/agent-token-usage'
 import { join } from 'node:path'

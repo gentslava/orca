@@ -226,7 +226,7 @@ export function createCodexHistoryObservations(input: {
         }
         const constrained = native
           ? observed
-          : constrainSavedHistoryItem(chosen.saved, observed, turnId)
+          : constrainSavedHistoryItem(chosen.saved, observed, input.sessionId, turnId)
         const anchorOnly: CodexThreadItem = {
           ...historyInvocationFields(observed),
           type: observed.type,
@@ -234,7 +234,8 @@ export function createCodexHistoryObservations(input: {
         }
         const invocationValid =
           (!previous || compatibleHistoryInvocation(previous.item, observed)) &&
-          (native || constrainSavedHistoryItem(chosen.saved, anchorOnly) !== null)
+          (native ||
+            constrainSavedHistoryItem(chosen.saved, anchorOnly, input.sessionId, turnId) !== null)
         if (!invocationValid) {
           refusedInvocations.add(parsed.id)
           continue

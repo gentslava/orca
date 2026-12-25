@@ -13,7 +13,19 @@ import { useOptionalRouteCapability } from '../../worktree/execution-hosts/use-r
 import { useLayoutEffect, useRef } from 'react'
 
 export function useMobileSessionDocumentSharing(
-  controller: MobileSessionController,
+  controller: Pick<
+    MobileSessionController,
+    | 'hostId'
+    | 'worktreeId'
+    | 'worktreeHostId'
+    | 'activeSessionTabId'
+    | 'activeSessionTabIdRef'
+    | 'connState'
+    | 'client'
+    | 'markdownDocs'
+    | 'fileDocs'
+    | 'showToast'
+  >,
   tab: MobileSessionTab | null
 ) {
   const t = useMobileTranslation()

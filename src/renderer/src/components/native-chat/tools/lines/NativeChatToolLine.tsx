@@ -195,7 +195,9 @@ export function NativeChatToolLine({
                 dir={command === null ? undefined : 'auto'}
                 className={cn(
                   TARGET_CLASS,
-                  expanded || found !== null || (expanded && command !== null && fullCommand === null)
+                  expanded ||
+                    found !== null ||
+                    (expanded && command !== null && fullCommand === null)
                     ? 'whitespace-normal break-words'
                     : 'truncate'
                 )}

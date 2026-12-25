@@ -20,6 +20,7 @@ import { durableTemporaryArchiveFile } from './native-chat-temporary-archive-fil
 import { temporaryGitDependents } from './native-chat-temporary-dependency-graph.ts'
 import { chatTemporaryRoot, ownedByOrca } from './native-chat-temporary-folder.ts'
 import type { ChatTemporaryBudgetOptions } from './native-chat-temporary-budget.ts'
+import { errorMessage } from '../../../shared/errors/error-message.ts'
 
 export type TemporaryCheckoutHold = {
   path: string
@@ -86,7 +87,7 @@ export async function reclaimTemporaryCheckouts(
       result.held.push({
         path,
         originalPath: path,
-        reason: error instanceof Error ? error.message : String(error)
+        reason: errorMessage(error)
       })
       options.onCheckoutHeld?.(path, error)
     }
@@ -199,7 +200,7 @@ export async function reclaimTemporaryCheckouts(
         result.held.push({
           path,
           originalPath: path,
-          reason: error instanceof Error ? error.message : String(error)
+          reason: errorMessage(error)
         })
         options.onCheckoutHeld?.(path, error)
       }

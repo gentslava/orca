@@ -2,6 +2,7 @@
 import type { Dirent } from 'node:fs'
 import { lstat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { isFileMissing } from '../../../shared/errors/errno-code.ts'
 import {
   temporaryEntryKeptBy,
   temporaryScanBudget,
@@ -53,16 +54,12 @@ export async function ownsFolder(
   return info?.isDirectory() === true && !info.isSymbolicLink()
 }
 
-function hasCode(error: unknown, code: string): boolean {
-  return error instanceof Error && 'code' in error && error.code === code
-}
-
 async function listDirectory(path: string, budget: TemporaryScanBudget): Promise<Dirent[]> {
   try {
     // Never list through a symlink: its target is not ours to age.
     return await temporaryDirectoryEntries(path, budget)
   } catch (error) {
-    if (hasCode(error, 'ENOENT')) {
+    if (isFileMissing(error)) {
       return []
     }
     throw error

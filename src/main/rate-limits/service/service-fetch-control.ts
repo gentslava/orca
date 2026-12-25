@@ -1,14 +1,14 @@
 import { isCodexFullGateRecent } from './service-window-lifecycle'
 import { failureRetryThrottleMs } from './service-poll-scheduler'
-import type { ActiveRateLimitProvider, InternalRateLimitState } from './service-types'
 import type {
-  ProviderRateLimits,
   AntigravityAccountUsage,
+  ProviderRateLimits,
   InactiveAntigravityRead
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { InactiveAntigravityQueueHost } from './service-inactive-antigravity'
 import { publishedInactiveAntigravityReads } from './inactive-antigravity-read-status'
 import { MuseWeeklyExpiry, withoutExpiredMuseWeekly } from './service-muse-usage-fetch'
+import type { ActiveRateLimitProvider, InternalRateLimitState } from './service-types'
 import { RateLimitServicePublication } from './service-publication'
 
 export abstract class RateLimitServiceFetchControl extends RateLimitServicePublication {

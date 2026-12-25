@@ -1,23 +1,12 @@
 import { worktreeRemovalLifetime } from '../../../workspaces/removal/worktree-removal-lifetime'
 import type { GitPushTarget, GitWorktreeInfo } from '../../../../shared/worktree/types'
-import { nativeWindowsMarkerMissing } from '../../../git/worktrees/removal/windows-worktree-removal'
-import { isCheckoutMarkerAbsentForArchiveHook } from '../../../workspaces/removal/worktree-removal-gitdir-identity'
 import { clearFailedWorktreeRemovalRecord } from '../../../workspaces/removal/worktree-removal-table'
 import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-types'
-import type {
-  ArchiveHookOverride,
-  ArchiveHookSkipped
-} from '../../../../shared/worktree/removal/archive-hook-removal-gate'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { LocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
-import {
-  getWorktreeSharedLinkPathsAsync,
-  readWorktreeRemovalConfig
-} from '../../../git/worktrees/content-paths/worktree-shared-directories'
-import {
-  runRegisteredArchiveHook,
-  prepareRegisteredLocalWorktreeRemoval
-} from '../../../ipc/worktrees/removal/registered-local-worktree-preflight'
+import { getWorktreeSharedLinkPathsAsync } from '../../../git/worktrees/content-paths/worktree-shared-directories'
+import { prepareRegisteredLocalWorktreeRemoval } from '../../../ipc/worktrees/removal/registered-local-worktree-preflight'
+import { evaluateRegisteredWorktreeArchiveHook } from './runtime-worktree-archive-hook-gate'
 import { cleanupRemovedWorktreePushTarget } from './runtime-worktree-push-target-cleanup'
 export { cleanupRemovedWorktreePushTarget } from './runtime-worktree-push-target-cleanup'
 import type { RuntimePreservedBranchCleanup } from '../../repositories/runtime-preserved-branch-cleanup'
@@ -113,45 +102,8 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
 }): Promise<RemoveWorktreeResult & { warning?: string }> {
   const { repo, registeredWorktree, localOptions } = args
   const canonicalPath = registeredWorktree.path
-  const {
-    hooks,
-    linkedPaths: initialLinks,
-    archiveOnlyInCheckout
-  } = await readWorktreeRemovalConfig(repo, canonicalPath)
-  let warning: string | undefined
-  // Archive refusal precedes refresh, preflights, PTY stop and Git deletion; failure must leave them untouched (#19334).
-  let archiveHookOverride: ArchiveHookOverride | undefined
-  let archiveHookRan = false
-  let archiveHookSkipped: ArchiveHookSkipped | undefined
-  if (hooks?.scripts.archive) {
-    if (!args.runHooks) {
-      warning = `orca.yaml archive hook skipped for ${canonicalPath}; pass --run-hooks to run it.`
-      console.warn(`[hooks] ${warning}`)
-      archiveHookSkipped = { reason: 'skipped' }
-    } else if (
-      (await nativeWindowsMarkerMissing(canonicalPath, localOptions)) ||
-      (await isCheckoutMarkerAbsentForArchiveHook(canonicalPath, localOptions))
-    ) {
-      archiveHookSkipped = { reason: 'checkout-missing' }
-    } else {
-      assertRuntimeWorktreeRemovalInstanceUnchanged(args.store, args.target)
-      archiveHookOverride = await runRegisteredArchiveHook({
-        registeredWorktree,
-        repo,
-        localOptions: args.hasLocalOptions ? localOptions : undefined,
-        worktreeId: args.target.id,
-        hooks,
-        projectStore: args.store,
-        checkoutGuard: args.target.checkoutGuard,
-        verifyInstance: () =>
-          assertRuntimeWorktreeRemovalInstanceUnchanged(args.store, args.target),
-        allowFailure: args.allowFailedArchiveHook
-      })
-      archiveHookRan = !archiveHookOverride
-    }
-  } else if (archiveOnlyInCheckout) {
-    archiveHookSkipped = { reason: 'checkout-only' }
-  }
+  const { hooks, initialLinks, warning, archiveHookOverride, archiveHookRan, archiveHookSkipped } =
+    await evaluateRegisteredWorktreeArchiveHook(args)
 
   const hostId = getRepoExecutionHostId(repo)
   await assertStoredWorktreeCompanionsClean(

@@ -2,7 +2,7 @@ import { SessionLinkStore } from '../../session-links/session-link-store'
 import { inProcessSessionLinks } from '../../session-links/worker/session-link-worker.test-fixture'
 import { SessionLinkParticipant } from '../../../../../shared/session-link'
 import { queuedCardTexts } from './structured-chat-coordinator-journal.test-fixture'
-import { readTestHostJournal } from '../../../../native-chat/agent-session-journal/journal-observation.test-support'
+import { readTestHostJournal } from '../../../../native-chat/agent-session-journal/chat-reads/journal-observation.test-support'
 // A finished structured worker takes follow-up work in its own chat through worker-start --terminal <handle>, or a send to its Dispatch.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

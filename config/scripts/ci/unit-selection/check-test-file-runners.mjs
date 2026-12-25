@@ -2,7 +2,7 @@
 // Static gate: a checked-in test file that no runner collects passes vacuously, so every one must be collected.
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
@@ -17,6 +17,12 @@ const TEST_FILE_NAME = /\.(?:test|spec|e2e|bench)\.[cm]?[jt]sx?$/
 
 // Mirror literals must appear in runner sources; list manual rows each run so their lack of CI remains visible.
 const NON_UNIT_TEST_RUNNERS = [
+  {
+    name: 'personal build node:test',
+    include: ['config/fork-build/*.test.mjs'],
+    sources: ['.github/workflows/personal-build.yml'],
+    mirrors: ['config/fork-build/*.test.mjs']
+  },
   {
     name: 'Playwright e2e',
     include: ['tests/e2e/**/*.spec.ts'],
@@ -252,15 +258,23 @@ function trackedCodeSources(root) {
 }
 
 function main(root) {
-  const drift = findRunnerDrift(TEST_RUNNERS, (file) => {
+  const controlRoot = process.env.ORCA_FORK_BUILD_CONTROL_ROOT
+  const hasPersonalBuildControl =
+    Boolean(controlRoot) || existsSync(path.join(root, '.github/workflows/personal-build.yml'))
+  const runners = hasPersonalBuildControl
+    ? TEST_RUNNERS
+    : TEST_RUNNERS.filter((runner) => runner.name !== 'personal build node:test')
+  const drift = findRunnerDrift(runners, (file) => {
+    const runnerRoot =
+      controlRoot && file === '.github/workflows/personal-build.yml' ? controlRoot : root
     try {
-      return readFileSync(path.join(root, file), 'utf8')
+      return readFileSync(path.join(runnerRoot, file), 'utf8')
     } catch {
       return null
     }
   })
   const sources = trackedCodeSources(root)
-  const uncollected = findUncollectedTestFiles(sources, TEST_RUNNERS)
+  const uncollected = findUncollectedTestFiles(sources, runners)
   for (const problem of drift) {
     console.error(`Runner list is out of date: ${problem}`)
   }

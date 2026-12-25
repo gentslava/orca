@@ -27,6 +27,7 @@ import {
   type StructuredMailboxCustody
 } from './structured-session-mail-target'
 import { scanRestoredMailboxes } from './restored-mailbox-scan'
+import { resolveStructuredWorkerAuthority } from '../../terminal-authority/structured-sessions/structured-worker-authority'
 import { resolveTerminalIdentityFromProbes } from '../../../terminal/identity/terminal-identity-probe'
 import { physicalWorkspaceOf } from '../../../../../shared/workspace/identity/person-workspace-key'
 
@@ -241,6 +242,18 @@ export abstract class OrcaRuntimeWithGetPtyRecordForPaneKey extends RuntimeSlept
     } catch {
       // The unref'd repair can outlive a test/runtime-owned database during shutdown.
     }
+  }
+
+  /** Read-only live-agent identity in either lane, without terminal.show's writable-looking pane payload. */
+  resolveTerminalIdentity(handle: string) {
+    return resolveTerminalIdentityFromProbes(handle, {
+      isLiveStructuredWorker: () =>
+        Boolean(resolveStructuredWorkerAuthority(handle, this._orchestrationDb)),
+      hasLivePty: () => Boolean(this.getLivePtyForHandle(handle)),
+      assertLiveLeaf: () => {
+        this.getLiveLeafForHandle(handle)
+      }
+    })
   }
 
   protected repointPendingMessagesForHandle(handle: string): void {

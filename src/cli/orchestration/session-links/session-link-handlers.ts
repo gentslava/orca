@@ -8,6 +8,7 @@ import {
   getRequiredStringFlag
 } from '../../arguments/flags'
 import { sessionLinkSendReceipt } from '../../../shared/session-link-receipt'
+import { errorMessage } from '../../../shared/errors/error-message'
 import {
   SessionLinkSnapshot,
   LinkSendParams,
@@ -17,7 +18,7 @@ import {
 import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 
 function linkOperationError(error: unknown, guidance: string): Error {
-  const message = `${error instanceof Error ? error.message : String(error)}\n${guidance}`
+  const message = `${errorMessage(error)}\n${guidance}`
   if (error instanceof RuntimeRpcFailureError) {
     return new RuntimeRpcFailureError({
       ...error.response,

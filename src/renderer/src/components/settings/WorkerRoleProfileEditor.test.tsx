@@ -25,7 +25,7 @@ afterEach(() => {
   mocks.error = ''
 })
 const props = {
-  role: 'implementation',
+  roleId: 'implementation',
   profile: { agent: 'codex' },
   disabled: false,
   disabledAgents: ['claude'],

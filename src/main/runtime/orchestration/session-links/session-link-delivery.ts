@@ -1,4 +1,5 @@
 import { sessionLinkNextMessage } from '../../../../shared/session-link-wait'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { sessionLinkMessageBody } from './session-link-message'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { canAdmitBackgroundMessage } from '../../../native-chat/agent-session-wire/structured-agent-session-background-message'
@@ -39,10 +40,7 @@ export async function redriveSessionLinks(db: OrchestrationDb, sessionId?: strin
       flight.running.add(participant.sessionId)
       const job = deliverNext(db, links, link.id, participant.sessionId)
         .catch((error) => {
-          console.warn(
-            '[session-link] delivery retained',
-            error instanceof Error ? error.message : String(error)
-          )
+          console.warn('[session-link] delivery retained', errorMessage(error))
         })
         .finally(() => {
           flight.running.delete(participant.sessionId)

@@ -33,7 +33,7 @@ export abstract class RuntimeStructuredChatServices extends RuntimeStructuredAge
     requireStore: () => this.requireStore()
   })
 
-  protected readonly chatWorkerEvents = new ChatWorkerRuntimeEvents({
+  readonly chatWorkerEvents = new ChatWorkerRuntimeEvents({
     getTurnStopReportDeps: () => this.workerTurnStopReportDeps,
     getRuntimeId: () => this.getRuntimeId(),
     botRequestFailed: (failure) => this.botSessions.requestFailed(failure)

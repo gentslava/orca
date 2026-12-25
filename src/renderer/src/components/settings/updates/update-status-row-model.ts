@@ -164,8 +164,11 @@ function getPrimaryModel(
     case 'available':
       return {
         line: { kind: 'available', version: status.version },
-        // A package manager owns this install, so the only useful action is another check.
-        action: act(status.externallyManaged ? 'check' : 'download'),
+        action: act(
+          status.externallyManaged || status.manualDownloadResult?.state === 'completed'
+            ? 'check'
+            : 'download'
+        ),
         details: status.externallyManaged ? 'externally-managed' : null,
         notesVersion: notesFor(status, status.version)
       }

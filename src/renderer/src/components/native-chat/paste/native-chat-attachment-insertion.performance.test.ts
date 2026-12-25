@@ -3,7 +3,7 @@ import { Editor } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import { renderHook, act } from '@testing-library/react'
 import { it, expect, vi } from 'vitest'
-import { nativeChatPromptPills } from '../composer/editor/native-chat-prompt-document'
+import { nativeChatPromptPillsFor } from '../composer/editor/native-chat-prompt-document'
 import { createPromptTextPositionTracking } from '../composer/editor/native-chat-prompt-text-position'
 import { useNativeChatComposerPaste } from './use-native-chat-composer-paste'
 import { createNativeChatPromptInput } from '../composer/editor/native-chat-prompt-input-adapter'
@@ -101,7 +101,7 @@ it.each([
   const textPositions = createPromptTextPositionTracking()
   const steps: number[] = []
   const editor = new Editor({
-    extensions: [StarterKit, ...nativeChatPromptPills],
+    extensions: [StarterKit, ...nativeChatPromptPillsFor(true)],
     onTransaction: ({ transaction }) => steps.push(transaction.steps.length)
   })
   const input = createNativeChatPromptInput({

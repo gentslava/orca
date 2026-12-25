@@ -11,6 +11,11 @@ import { FORK_SWAP_SCRIPT, launchForkMacSwapInstaller } from './mac-fork-swap-in
 import type { MacToolRunner } from './mac-fork-update-preflight'
 import type { StagedForkMacUpdate } from './mac-fork-update-staging'
 
+vi.mock('electron', () => ({
+  app: { getVersion: () => '', isPackaged: false },
+  net: { fetch: vi.fn() }
+}))
+
 const execFileAsync = promisify(execFile)
 const tempDirs: string[] = []
 

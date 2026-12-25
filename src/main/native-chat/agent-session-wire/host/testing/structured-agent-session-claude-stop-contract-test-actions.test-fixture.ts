@@ -1,4 +1,4 @@
-import { readTestHostJournal } from '../../../agent-session-journal/journal-observation.test-support'
+import { readTestHostJournal } from '../../../agent-session-journal/chat-reads/journal-observation.test-support'
 import { createStoppedClaudeDeadline } from './structured-agent-session-stop-deadline.test-fixture'
 import { expect, vi } from 'vitest'
 import { computeAgentSessionPayloadFingerprint } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
