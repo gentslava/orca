@@ -102,7 +102,8 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
       await withUpdaterSpan({ stage: 'install' }, async (span) => {
         span.setAttribute('updater.version', pendingVersion || 'unknown')
         span.setAttribute('updater.platform', process.platform)
-        const macInstallerReady = process.platform === 'darwin' ? isMacInstallerReady() : true
+        const macInstallerReady =
+          process.platform === 'darwin' ? this.isNativeMacInstallReady() : true
         span.setAttribute('updater.macosInstallerReady', macInstallerReady)
         recordUpdaterLifecycle('quit_and_install_started', {
           version: pendingVersion || null,
@@ -161,9 +162,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
         // Invoke before destroying PTYs/close guards so synchronous failure leaves the app usable.
         const supervisorOwnsRelaunch = this.updateInstallMode === 'supervised-headless-serve'
         const silent = trigger !== 'manual' || supervisorOwnsRelaunch
-        runWithLaunchPath(() =>
-          this.getAutoUpdater().quitAndInstall(silent, !supervisorOwnsRelaunch)
-        )
+        await this.invokeNativeQuitAndInstall(silent, !supervisorOwnsRelaunch)
         span.addEvent('native_quit_and_install_invoked')
 
         // Synchronous error dispatch may already have cleared the handoff; skip destructive prep.
@@ -178,7 +177,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
         }
 
         // Deferred Squirrel staging outlives quitAndInstall; keep the server intact until staging succeeds.
-        if (this.isMacStagingDeferredToInstall() && !isMacInstallerReady()) {
+        if (this.isMacStagingDeferredToInstall() && !this.isNativeMacInstallReady()) {
           // MacUpdater's retained completion listener can install late; report timeout without abandoning the live handoff.
           this.macDeferredStagingTimer = setTimeout(() => {
             this.macDeferredStagingTimer = null
@@ -204,7 +203,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
         span.addEvent('window_close_listeners_removed', { windowCount })
 
         // Keep activate blocked after commit; unstaged macOS installs remain recoverable on late native errors.
-        if (process.platform !== 'darwin' || isMacInstallerReady()) {
+        if (process.platform !== 'darwin' || this.isNativeMacInstallReady()) {
           this.commitInFlightInstall()
         }
       })
@@ -243,6 +242,17 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
           : updaterCodedMessage('restartToInstallFailedMac'))
       })
     }
+  }
+
+  protected isNativeMacInstallReady(): boolean {
+    return isMacInstallerReady()
+  }
+
+  protected invokeNativeQuitAndInstall(
+    silent: boolean,
+    isForceRunAfter: boolean
+  ): void | Promise<void> {
+    runWithLaunchPath(() => this.getAutoUpdater().quitAndInstall(silent, isForceRunAfter))
   }
 
   // These downloads reach Squirrel inside quitAndInstall, after the final policy check.
