@@ -841,13 +841,11 @@ describe('agent mail between paired Orca servers', () => {
     expect(mailFor(a, 'term_a')).toEqual([])
   })
 
+  const sendAsk = (subject = 'Ask') =>
+    mutation(a, 'orchestration.send', { from: 'term_a', on: 'devB', to: 'term_b', subject })
+
   it('keeps a queued reply when the server resets its tasks', async () => {
-    await mutation(a, 'orchestration.send', {
-      from: 'term_a',
-      on: 'devB',
-      to: 'term_b',
-      subject: 'Ask'
-    })
+    await sendAsk()
     a.runtime.stopOrchestrationFederationRelay()
     const [onB] = mailFor(b, 'term_b')
     await mutation(b, 'orchestration.reply', { id: onB!.id, body: 'Kept.', from: 'term_b' })
@@ -861,12 +859,7 @@ describe('agent mail between paired Orca servers', () => {
   })
 
   it('keeps pulling after a failed pull when the server list cannot be read', async () => {
-    await mutation(a, 'orchestration.send', {
-      from: 'term_a',
-      on: 'devB',
-      to: 'term_b',
-      subject: 'Ask'
-    })
+    await sendAsk()
     a.runtime.stopOrchestrationFederationRelay()
     const [onB] = mailFor(b, 'term_b')
     await mutation(b, 'orchestration.reply', { id: onB!.id, body: 'Later.', from: 'term_b' })

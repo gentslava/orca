@@ -80,17 +80,8 @@ export type StructuredSendHostParams = Pick<
 
 type SendContext = Pick<
   AgentSessionTurnContext,
-  | 'resolvedBy'
-  | 'sessionId'
-  | 'logger'
-  | 'journal'
-  | 'fence'
-  | 'operationReceipt'
-  | 'agents'
-  | 'agent'
-  | 'persistedOptions'
-  | 'currentWork'
-  | 'readWork'
+  | 'resolvedBy' | 'sessionId' | 'logger' | 'journal' | 'fence' | 'operationReceipt'
+  | 'agents' | 'agent' | 'persistedOptions' | 'currentWork' | 'readWork'
 >
 
 /** Capture only live host authority; the writer decides and persists queue or immediate admission. */
@@ -304,13 +295,11 @@ export async function admitStructuredAgentSessionSend(
 }
 
 /** Commands share the queue decision, then execute their own immediate operation. */
-export function maybeQueueStructuredAgentSessionSend(
+export const maybeQueueStructuredAgentSessionSend = (
   context: StructuredAgentSessionMutationContext,
   ctx: SendContext,
   params: StructuredSendAdmissionParams
-) {
-  return admitStructuredAgentSessionSend(context, ctx, params, true)
-}
+) => admitStructuredAgentSessionSend(context, ctx, params, true)
 
 /** A command runs now only past the composer's command gate; behind work it queues as a card. */
 export async function admitStructuredAgentSessionCommandSend(

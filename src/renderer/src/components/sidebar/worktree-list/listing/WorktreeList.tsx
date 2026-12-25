@@ -1,6 +1,5 @@
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { hasMultipleVisibleProjects } from '../../../../../../shared/project/catalog/hidden-projects'
-import { getProjectGroupingSettings } from '../../../../../../shared/project/grouping/project-grouping-settings'
 import React, { useCallback, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { useAppStore } from '@/store'
@@ -12,7 +11,7 @@ import {
   useAllWorktrees,
   useWorktreeMap
 } from '@/store/slices/worktrees/listing/use-worktree-catalog'
-import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
+import { useProjectGroupingProjection } from '@/store/projects/use-project-host-setup-projection'
 import { ProjectOrderPreview, useSidebarProjectOrder } from '../drag/sidebar-project-order'
 import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
@@ -147,16 +146,7 @@ const WorktreeList = React.memo(function WorktreeList({
   )
   const pinnedDisplayPolicy = getPinnedWorktreeDisplayPolicy(settings)
   const defaultHostId = getSettingsFocusedExecutionHostId(settings)
-  const projectHostSetupProjection = useProjectHostSetupProjection()
-  const groupingSettings = getProjectGroupingSettings(settings)
-  const projectGrouping = useMemo(
-    () => ({
-      projects: projectHostSetupProjection.projects,
-      projectHostSetups: projectHostSetupProjection.setups,
-      groupingSettings
-    }),
-    [projectHostSetupProjection, groupingSettings]
-  )
+  const projectGrouping = useProjectGroupingProjection()
 
   const agentSendTargetWorktreeId = useAgentSendTargetWorktreeId()
   const projectWindowScope = useCurrentWindowProjectScope()

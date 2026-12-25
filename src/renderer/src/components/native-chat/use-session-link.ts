@@ -193,7 +193,7 @@ export function useSessionLink(sessionId: string, target: RuntimeClientTarget, o
       setUncertain
     })
 
-  const mutate = (method: string, fields: Record<string, unknown>) => {
+  const mutate = (method: LinkMutation['method'], fields: Record<string, unknown>) => {
     if (request.current) {
       setError(
         t(

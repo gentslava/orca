@@ -123,7 +123,13 @@ it('anchors an unanchored opening window when a reader parks, and leaves followi
   act(() => {
     state!.notePlace(scroller)
   })
-  expect(state!.drawn).toEqual({ scope: 'park-opening', firstKey: 'm76', count: 24 })
+  expect(state!.drawn).toEqual({
+    scope: 'park-opening',
+    firstKey: 'm76',
+    count: 24,
+    fromStart: false,
+    detached: true
+  })
 
   // An already-anchored window keeps its existing head key.
   act(() => {
@@ -132,7 +138,18 @@ it('anchors an unanchored opening window when a reader parks, and leaves followi
   act(() => {
     state!.notePlace(scroller)
   })
-  expect(state!.drawn).toEqual({ scope: 'park-opening', firstKey: 'm64', count: 36 })
+  expect(state!.drawn).toEqual({
+    scope: 'park-opening',
+    firstKey: 'm64',
+    count: 36,
+    detached: true
+  })
+
+  following = true
+  act(() => {
+    state!.notePlace(scroller)
+  })
+  expect(state!.drawn).toEqual({ scope: 'park-opening', firstKey: null, count: 0 })
 })
 
 it('re-anchors a stale drawn key that no longer exists in the transcript when parked', () => {
@@ -150,5 +167,11 @@ it('re-anchors a stale drawn key that no longer exists in the transcript when pa
     state!.keepPlace(scroller)
     state!.notePlace(scroller)
   })
-  expect(state!.drawn).toEqual({ scope: 'park-stale', firstKey: 'r76', count: 24 })
+  expect(state!.drawn).toEqual({
+    scope: 'park-stale',
+    firstKey: 'r76',
+    count: 24,
+    fromStart: false,
+    detached: true
+  })
 })

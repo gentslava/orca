@@ -1,4 +1,4 @@
-import { readTestHostJournal } from '../../../../native-chat/agent-session-journal/journal-observation.test-support'
+import { readTestHostJournal } from '../../../../native-chat/agent-session-journal/chat-reads/journal-observation.test-support'
 // End-to-end coordinator-mail rig: real session/orchestration state and RPC, fake Codex child. Import registers lifecycle hooks.
 
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -262,12 +262,12 @@ beforeEach(async () => {
     resolveClaudeAuthPolicy: () => ({ account: 'managed' }),
     resolveEnvironment: async () => ({ PATH: '/usr/bin' }),
     ...scriptedCodexTransport(codex.openConnection),
-    onRequestFailure: (failure) => runtime.onStructuredRequestFailureForErrorMail(failure),
+    onRequestFailure: (failure) => runtime.chatWorkerEvents.requestFailed(failure),
     onSessionStatusChanged: (summary) => {
-      runtime.onStructuredSessionStatusForMail(summary)
+      runtime.structuredSessionMail.onStatus(summary)
     },
-    onSessionTabHidden: (sessionId) => runtime.onStructuredSessionTabHidden(sessionId),
-    queuedAgentMessageOwed: (sessionId, from) => runtime.structuredChatMailOwed(sessionId, from)
+    onSessionTabHidden: (sessionId) => runtime.structuredSessionMail.onTabHidden(sessionId),
+    queuedAgentMessageOwed: (sessionId, from) => runtime.structuredSessionMail.owed(sessionId, from)
   })
   dispatcher = new RpcDispatcher({ runtime, methods: ORCHESTRATION_METHODS })
 })

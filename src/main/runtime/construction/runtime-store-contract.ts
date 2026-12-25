@@ -2,6 +2,7 @@ import type { Store } from '../../persistence/loading-store/store'
 import type { NativeChatPromptSuggestionSettingsSlice } from '../../../shared/native-chat/settings/native-chat-appearance-settings'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { VoiceSettings } from '../../../shared/speech/speech-types'
+import type { RuntimeStoreCleanupAndAiSettings } from './runtime-store-cleanup-and-ai-settings'
 
 export type RuntimeStore = {
   getRepos: Store['getRepos']
@@ -147,7 +148,8 @@ export type RuntimeStore = {
   removeSparsePreset?: Store['removeSparsePreset']
   getMobileClientTabSelections?: Store['getMobileClientTabSelections']
   setMobileClientTabSelections?: Store['setMobileClientTabSelections']
-  getSettings(): Partial<Pick<GlobalSettings, 'uiLanguage' | 'claudeFlaggedRequestAction'>> & {
+  getSettings(): Partial<Pick<GlobalSettings, 'uiLanguage' | 'claudeFlaggedRequestAction'>> &
+    RuntimeStoreCleanupAndAiSettings & {
     agentCliUpdateMode?: GlobalSettings['agentCliUpdateMode']
     checkAgentCliUpdates?: boolean
     agentCliAutoUpdateDefault?: GlobalSettings['agentCliAutoUpdateDefault']
@@ -292,8 +294,6 @@ export type RuntimeStore = {
     nativeChatInheritShellEnvironment?: GlobalSettings['nativeChatInheritShellEnvironment']
     nativeChatShellEnvironmentVariables?: GlobalSettings['nativeChatShellEnvironmentVariables']
     aiVaultSearch?: GlobalSettings['aiVaultSearch']
-    sourceControlAi?: GlobalSettings['sourceControlAi']
-    commitMessageAi?: GlobalSettings['commitMessageAi']
   } & NativeChatPromptSuggestionSettingsSlice &
     Pick<GlobalSettings, 'nativeChatCiResultLines' | 'nativeChatLinkBareGitHubReferences'>
   // Unknown return lets mocks return void; runtime reads persisted settings on next access, never this return.

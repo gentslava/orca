@@ -291,12 +291,10 @@ export const getGeneralUpdatesHeadingSearchEntries = createLocalizedCatalog(() =
   }))
 )
 
-export function getGeneralUpdatesCardSearchEntries(
+export const getGeneralUpdatesCardSearchEntries = (
   options?: GeneralUpdateSearchOptions
-): SettingsSearchEntry[] {
-  return [
-    ...getGeneralUpdatesHeadingSearchEntries(),
-    ...getGeneralUpdateSearchEntries(options),
-    ...getGeneralSupportSearchEntries()
-  ]
-}
+): SettingsSearchEntry[] => [
+  ...getGeneralUpdatesHeadingSearchEntries(),
+  ...getGeneralUpdateSearchEntries(options),
+  ...getGeneralSupportSearchEntries()
+]

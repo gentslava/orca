@@ -9,14 +9,15 @@ import { AGENT_SESSION_BACKGROUND_TASK_ROW_STOP_CAPABILITY } from '../../../../s
 import { AGENT_SESSION_BACKGROUND_TASK_CHILD_VIEWS_CAPABILITY } from '../../../../shared/agent-session/background-tasks/agent-session-background-task-child-views-capability'
 import { remoteRuntimeClientCapabilities } from '../../../../shared/remote-runtime/remote-runtime-client-capabilities'
 import type { AgentSessionSubscribeInput } from '../../../native-chat/agent-session-wire/publication/subscribers/agent-session-subscribe-input'
+import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   call,
   clearStructuredHostStub,
   hostCalls,
-  installStructuredHostStub
+  hostStub
 } from './structured-sessions/protocol/structured-agent-session-rpc.test-fixture'
 
-beforeEach(installStructuredHostStub)
+beforeEach(() => setStructuredAgentSessionHost(hostStub()))
 afterEach(clearStructuredHostStub)
 
 const CURRENT_CLIENT = {

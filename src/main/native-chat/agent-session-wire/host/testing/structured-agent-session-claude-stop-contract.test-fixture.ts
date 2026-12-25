@@ -121,6 +121,7 @@ beforeEach(async () => {
     adapter: Object.assign(adapter, { supportsCreate: () => true }),
     journalDatabase: await openTestAgentSessionDatabase(root),
     claimKeyId: 'key-1',
+    checkpointFolder: (_location, folder) => folder,
     mintSpawnToken: () => 'spawn-a',
     logger: logs.logger,
     statusSink: {

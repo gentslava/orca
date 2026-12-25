@@ -192,6 +192,7 @@ export function useCreateRepo(
           )
           if (folderWorktree && !folderHandoff) {
             activateAndRevealWorktree(folderWorktree.id, {
+              navigationIntent: 'user-open',
               sidebarRevealBehavior: 'auto',
               ...(ownerOptions.executionHostId
                 ? { executionHostId: ownerOptions.executionHostId }
