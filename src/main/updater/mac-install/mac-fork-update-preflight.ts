@@ -22,7 +22,11 @@ export function sha256Buffer(bytes: Uint8Array): string {
 export async function sha256File(filePath: string): Promise<string> {
   const hash = createHash('sha256')
   for await (const chunk of createReadStream(filePath)) {
-    hash.update(chunk as Uint8Array)
+    if (typeof chunk === 'string' || chunk instanceof Uint8Array) {
+      hash.update(chunk)
+    } else {
+      throw new TypeError('Unexpected non-binary chunk while hashing file.')
+    }
   }
   return hash.digest('hex')
 }

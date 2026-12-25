@@ -6,6 +6,7 @@ import {
   type NativeChatUsageLimitCut
 } from '../../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
 import type { SwitchReset } from './structured-agent-session-usage-limit-chain'
+import { usageLimitWindowRenewedAt } from './structured-agent-session-usage-limit-renewed-window'
 import type {
   UsageLimitAccountScope,
   UsageLimitAccountVerdict
@@ -156,6 +157,7 @@ export function accountHoldVerdict({
       Math.max(cut.turnEndedAt, hold.spentSeenAt ?? Number.NEGATIVE_INFINITY) &&
     stoppingWindowRecovered(cut, currentReading)
   // Room too old to schedule from never replaces the reset; the normal reading wait asks again.
+  const recent = reading && now - reading.updatedAt <= NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS
   const room =
     !relaunched &&
     (movedCut || sameAccountRoom) &&
@@ -164,7 +166,14 @@ export function accountHoldVerdict({
     now - currentReading.updatedAt <= NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS &&
     demandEval.demandReadingShowsRoom(currentReading, demand, now)
       ? currentReading.updatedAt
-      : roomAt(account?.key, reading, demand)
+      : (roomAt(account?.key, reading, demand) ??
+        (!movedCut &&
+        account &&
+        reading &&
+        recent &&
+        reading.updatedAt > (hold.spentSeenAt ?? Number.NEGATIVE_INFINITY)
+          ? usageLimitWindowRenewedAt(cut, reading)
+          : undefined))
   // Room read since a relaunch outranks any earlier spending, as it does for a resetless cut.
   if (relaunched && room !== undefined) {
     hold.unknownReset = false

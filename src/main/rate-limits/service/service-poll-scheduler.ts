@@ -249,7 +249,12 @@ export class UsagePollScheduler {
     const regularDueAt = watched ? this.lastRegularPollAt + args.pollInterval : Infinity
     const failureRetryAt = watched ? args.nextFailureRetryAt(now) : null
     const resetAt = watched ? args.nextResetAt(now) : Infinity
-    const targetAt = Math.min(regularDueAt, failureRetryAt ?? Infinity, resetAt, backgroundAt ?? Infinity)
+    const targetAt = Math.min(
+      regularDueAt,
+      failureRetryAt ?? Infinity,
+      resetAt,
+      backgroundAt ?? Infinity
+    )
     if (!Number.isFinite(targetAt)) {
       this.clear()
       return

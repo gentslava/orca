@@ -1,3 +1,4 @@
+import { matchesViewedImageSource } from '../../structured/items/codex-viewed-image-source'
 import { isDeepStrictEqual } from 'node:util'
 import type {
   AgentJournalBoundedPayload,
@@ -29,6 +30,7 @@ import {
 export function constrainSavedHistoryItem(
   saved: AgentJournalRenderItem | null,
   observed: CodexThreadItem,
+  sessionId?: string,
   turnId?: string
 ): CodexThreadItem | null {
   const body = saved?.body
@@ -80,7 +82,11 @@ export function constrainSavedHistoryItem(
     if (item.type === 'imageView') {
       const image = body.blocks.find((block) => block.type === 'image-ref')
       if (image?.type === 'image-ref' && image.path !== undefined) {
-        if (item.path !== undefined && item.path !== image.path) {
+        if (
+          item.path !== undefined &&
+          item.path !== image.path &&
+          !matchesViewedImageSource(sessionId, image.path, item.path)
+        ) {
           return null
         }
         item.path = image.path
@@ -296,8 +302,6 @@ function holdCutHelperMessage(item: CodexThreadItem, saved: AgentJournalBoundedP
   }
   const snapshots = readRecord(item.agentsStates)
   const { threadId } = reported[0]
-  item.agentsStates = {
-    ...snapshots,
-    [threadId]: { ...readRecord(snapshots[threadId]), message: saved.head.slice(prefix.length) }
-  }
+  const current = { ...readRecord(snapshots[threadId]), message: saved.head.slice(prefix.length) }
+  item.agentsStates = { ...snapshots, [threadId]: current }
 }

@@ -250,6 +250,10 @@ export function useMobileStructuredAgentOptions(args: {
         ? { options: structuredAgentSessionSendSelection(view) }
         : {}
   }, [controller, hostSupport?.sendSelection, hostSupport?.sendOptions])
+  const isModelWritePending = useCallback(
+    () => !hostSupport?.sendSelection && controller.isPending('model'),
+    [controller, hostSupport?.sendSelection]
+  )
 
   const { optionPickerRequest, invokeStructuredOption, optionSurface } =
     useMobileStructuredOptionSurface({
@@ -298,6 +302,7 @@ export function useMobileStructuredAgentOptions(args: {
     heldPick: held.heldPick,
     setStructuredOption,
     invokeStructuredOption,
-    sendSelection
+    sendSelection,
+    isModelWritePending
   }
 }

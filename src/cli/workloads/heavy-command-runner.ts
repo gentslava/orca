@@ -6,6 +6,7 @@ import {
   heavyCommandBasename
 } from '../../shared/host-workloads/heavy-command-classification'
 import { heavyCommandChildLimits } from '../../shared/host-workloads/heavy-command-child-limits'
+import { errorMessage } from '../../shared/errors/error-message'
 import type { HeavyCommandLease } from '../../main/host-workloads/heavy-command-queue'
 import { HeavyCommandWorkerClient } from '../../main/host-workloads/heavy-command-worker-client'
 import { prepareMcpCommandLaunch } from '../mcp/mcp-command-launch'
@@ -184,9 +185,7 @@ export async function runHeavyCommandCli(
   try {
     process.exitCode = await runHeavyCommand(argv, cwd, force)
   } catch (error) {
-    process.stderr.write(
-      `Orca command queue: ${error instanceof Error ? error.message : String(error)}\n`
-    )
+    process.stderr.write(`Orca command queue: ${errorMessage(error)}\n`)
     process.exitCode = 1
   }
 }

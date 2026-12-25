@@ -1,10 +1,10 @@
 import { readStructuredConversationJournalPreviews } from './structured-conversation-journal-preview'
-import { migrateJournalDomainSchema } from '../native-chat/agent-session-journal/journal-domain-schema'
+import { migrateJournalDomainSchema } from '../native-chat/agent-session-journal/database/journal-domain-schema'
 import { prepareJournalDomainImport } from '../native-chat/agent-session-journal/journal-domain-import'
 import {
   insertJournalDomainImportPage,
   finishJournalDomainImport
-} from '../native-chat/agent-session-journal/journal-domain-import-rows'
+} from '../native-chat/agent-session-journal/history-import/journal-domain-import-rows'
 import { readJournalSqlPoint } from '../native-chat/agent-session-journal/journal-sql-point-read'
 import {
   openJournalDatabase,

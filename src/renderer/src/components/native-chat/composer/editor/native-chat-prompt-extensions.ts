@@ -12,7 +12,7 @@ import { NativeChatComposerUndoGroups } from './markdown/native-chat-composer-un
 
 /** The composer's plain-text schema: paragraphs, hard breaks and the pills only Orca inserts;
  *  Markdown is styled over it, never parsed into it. */
-export function nativeChatPromptExtensions(imageChips: boolean): Extensions {
+export function nativeChatPromptExtensions(imageChips = false): Extensions {
   return [
     StarterKit.configure({
       paragraph: {

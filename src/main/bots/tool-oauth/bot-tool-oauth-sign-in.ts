@@ -342,7 +342,7 @@ function makeAttempt(
  */
 export function createBotToolSignIn(key: BotToolOAuthKey, url: string): Promise<void> {
   return inTransaction(key, () => {
-    commitBotToolOAuth(key.folder, key.credentialId, (current) =>
+    void commitBotToolOAuth(key.folder, key.credentialId, (current) =>
       current ? undefined : { url, grant: 0, record: { resource: url } }
     )
   })

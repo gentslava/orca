@@ -35,7 +35,7 @@ import {
   hostTestOperationId,
   resetHostTestOperationIds
 } from './structured-agent-session-host-test-data.test-fixture'
-import { recordingProductionStructuredAgentSessionLogger } from './structured-agent-session-logger.test-fixture'
+import { recordingStructuredAgentSessionLogger } from './structured-agent-session-logger.test-fixture'
 import { codexProviderHandle } from '../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { claudeAndCodexDeclared } from '../../providers/testing/structured-agent-session-adapter-router.test-fixture'
 import { startsWhenPublished } from './structured-agent-session-instant-start.test-fixture'
@@ -72,7 +72,7 @@ let root: string
 let recoveryCapsule: TrackedTestRecoveryCapsule
 let store: AgentSessionRecordStore
 let host: StructuredAgentSessionHost
-let log: ReturnType<typeof recordingProductionStructuredAgentSessionLogger>
+let log: ReturnType<typeof recordingStructuredAgentSessionLogger>
 let acquire: Mock<StructuredAgentSessionAdapter['acquire']>
 let releaseAcquisition: Mock<NonNullable<StructuredAgentSessionAdapter['releaseAcquisition']>>
 let dispatch: Mock<StructuredAgentSessionAdapter['dispatch']>
@@ -172,7 +172,7 @@ beforeEach(async () => {
   setOption = vi.fn(async () => undefined)
   store = await openTestAgentSessionRecordStore(root)
   recoveryCapsule = new TrackedTestRecoveryCapsule(root)
-  log = recordingProductionStructuredAgentSessionLogger()
+  log = recordingStructuredAgentSessionLogger()
   host = new StructuredAgentSessionHost({
     agents: claudeAndCodexDeclared(),
     logger: log.logger,
@@ -181,6 +181,7 @@ beforeEach(async () => {
     journalDatabase: await openTestAgentSessionDatabase(root),
     recoveryCapsule,
     claimKeyId: 'key-1',
+    checkpointFolder: (_location, folder) => folder,
     mintSpawnToken: () => 'spawn-a',
     now: () => NOW
   })

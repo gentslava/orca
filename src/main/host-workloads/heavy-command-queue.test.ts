@@ -55,7 +55,7 @@ async function openQueue() {
   return { directory, queue }
 }
 
-// ast-grep-ignore: test-timeout-needs-reason -- Six independent runtimes must complete real SQLite contention.
+// Six independent runtimes must complete real SQLite contention.
 it('reserves at most two host slots across six independent processes', async () => {
   const { directory, queue } = await openQueue()
   const fixture = resolve('src/main/host-workloads/heavy-command-process.test-fixture.ts')

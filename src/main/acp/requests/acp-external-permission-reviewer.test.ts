@@ -187,7 +187,17 @@ describe('external permission reviewer protocol', () => {
     })
     expect(longTitlePrompt).not.toBeNull()
     const jsonBlock = longTitlePrompt!.split('REQUESTED_ACTION_JSON:\n')[1]!
-    const parsedPayload = JSON.parse(jsonBlock) as { toolTitle: string; rawInput: string }
+    const parsedPayload: unknown = JSON.parse(jsonBlock)
+    if (
+      typeof parsedPayload !== 'object' ||
+      parsedPayload === null ||
+      !('toolTitle' in parsedPayload) ||
+      !('rawInput' in parsedPayload) ||
+      typeof parsedPayload.toolTitle !== 'string' ||
+      typeof parsedPayload.rawInput !== 'string'
+    ) {
+      throw new Error('Expected parsed payload with string toolTitle and rawInput')
+    }
     expect(parsedPayload.toolTitle).toBe(longCommand.slice(0, 500))
     expect(parsedPayload.rawInput).toContain('--tail-sentinel')
     expect(JSON.parse(parsedPayload.rawInput)).toEqual({
