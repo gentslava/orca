@@ -31,11 +31,7 @@ import { agentWorkersDisclosureKey } from './agent-list-window'
 import { areStructurallyEqual } from '../worktree/catalog/structural-equality'
 import type { AgentListSection } from './agent-list-model'
 import { agentStatusGroup, type AgentListRow } from './agent-list-rows'
-import {
-  MobileAgentSimpleRowContent,
-  simpleSessionLines,
-  type FeedRowLead
-} from './MobileAgentSimpleRowContent'
+import { MobileAgentSimpleRowContent, simpleSessionLines } from './MobileAgentSimpleRowContent'
 import { agentListPreview } from './agent-list-row-text'
 
 export const WORKER_INDENT = 22
@@ -125,8 +121,8 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
   visibilityKey?: string
   /** The one-line rows Sessions shares with Workspaces. */
   simple?: boolean
-  /** On Feed a Simple row says which project it works in, led by this name. */
-  feedLead?: FeedRowLead
+  /** On Feed a Simple row keeps its computer/relay label beside a bot's request. */
+  feedPlace?: boolean
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -190,7 +186,7 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
   const computer = props.nameDesktop ? desktop : null
   // A Simple row with nothing under its name centres it; the state dot follows.
   const lines = props.simple
-    ? simpleSessionLines(row, props.footer, computer, props.feedLead)
+    ? simpleSessionLines(row, props.footer, computer, props.feedPlace)
     : null
   const lone = !!lines && props.workersOpen === undefined && !lines.detail && !lines.place
   return (
@@ -214,7 +210,7 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
                   row.stale && props.staleStateEmpty ? null : agentRowGlyph(row, props.simple)
                 }
                 visibilityKey={props.visibilityKey}
-                inStep={props.feedLead !== undefined}
+                inStep={props.feedPlace === true}
                 largeQuestion
               />
             </View>
@@ -225,7 +221,7 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
                 workersOpen={props.workersOpen}
                 onToggleWorkers={guardPress(() => props.onToggleWorkers(workersKey(row)))}
                 computer={computer}
-                feedLead={props.feedLead}
+                feedPlace={props.feedPlace}
               />
             ) : (
               <View style={[styles.text, row.stale && homeListStyles.rowDisabled]}>
