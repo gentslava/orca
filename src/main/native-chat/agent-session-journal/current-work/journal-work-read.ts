@@ -1,3 +1,4 @@
+import type { AgentSessionExecutionOptions } from '../../../../shared/agent-session/options/protocol/agent-session-execution-options'
 import type { JournalSqlQueueFacts } from '../queued-messages/journal-sql-queue-read'
 import type { JournalQueuePickAnswer } from '../submissions/journal-domain-submission-consume'
 import type { JournalSqlFailure } from '../journal-sql-failure'
@@ -10,6 +11,7 @@ import type {
 
 export type JournalWorkRead =
   | { kind: 'state' }
+  | { kind: 'steer-options'; fence: number }
   | {
       kind: 'input'
       now: number
@@ -25,6 +27,7 @@ export type JournalWorkRead =
   | { kind: 'attempt-ended'; clientMessageId: string }
 
 export type JournalWorkReadResult =
+  | { kind: 'steer-options'; working: boolean; options?: AgentSessionExecutionOptions }
   | { kind: 'opening-send'; opening: boolean }
   | { kind: 'state'; state: JournalObserverResult['work'] }
   | {
