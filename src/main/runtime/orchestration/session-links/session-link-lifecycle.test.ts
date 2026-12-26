@@ -6,7 +6,7 @@ import { pauseSessionLinkForSession } from './session-link-lifecycle'
 import { inProcessSessionLinks } from './worker/session-link-worker.test-fixture'
 class RuntimeWithRestore extends OrcaRuntimeService {
   restoreMail() {
-    this.scheduleRestoredMessageRepoints()
+    this.parts.mail.scheduleRestoredMessageRepoints()
   }
 }
 afterEach(() => vi.restoreAllMocks())

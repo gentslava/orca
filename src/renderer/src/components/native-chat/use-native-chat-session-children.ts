@@ -40,7 +40,7 @@ async function readSessionChildren(
   const visited = new Set<string>()
   let cursor: string | null = null
   do {
-    const page: OrchestrationSessionChildren = await callRuntimeRpc(
+    const page: OrchestrationSessionChildren = await callRuntimeRpc<OrchestrationSessionChildren>(
       target,
       'orchestration.sessionChildren',
       {

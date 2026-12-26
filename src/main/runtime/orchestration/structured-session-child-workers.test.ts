@@ -41,13 +41,13 @@ afterEach(() => db.close())
 function start(sessionId: OrcaSessionId, creator = PARENT, runId?: string) {
   const run =
     runId ??
-    db.createRun({
+    db.runs.createRun({
       objective: 'parent',
       coordinatorHandle: null,
       coordinatorPaneKey: null,
       coordinatorOrcaSessionId: creator
     }).id
-  const started = db.createStartingWorkerDispatch({
+  const started = db.workerStarts.createStartingWorkerDispatch({
     taskSpec: 'Inspect full conversation',
     taskTitle: 'Review',
     taskRunId: run,
@@ -55,7 +55,7 @@ function start(sessionId: OrcaSessionId, creator = PARENT, runId?: string) {
     creator: { kind: 'session', orcaSessionId: creator },
     maxDepth: 100
   })
-  db.prepareStartingWorkerAuthority({
+  db.workerAuthority.prepareStartingWorkerAuthority({
     dispatchId: started.dispatch.id,
     handle: mintStructuredWorkerHandle(),
     paneKey: mintStructuredWorkerPaneKey(sessionId),
@@ -66,7 +66,7 @@ function start(sessionId: OrcaSessionId, creator = PARENT, runId?: string) {
     hostScope: JSON.stringify({ kind: 'local', hostId: 'local' }),
     terminalOwnership: 'created'
   })
-  db.markWorkerDispatchReady(started.dispatch.id)
+  db.workerDispatches.markWorkerDispatchReady(started.dispatch.id)
   return started
 }
 
@@ -82,7 +82,7 @@ describe('supervised conversations', () => {
     db.db
       .prepare('UPDATE dispatch_contexts SET dispatched_at = ? WHERE id = ?')
       .run('2026-10-24 17:00:00', own.dispatch.id)
-    const before = db.getDispatchContextById(own.dispatch.id)
+    const before = db.dispatches.getDispatchContextById(own.dispatch.id)
     expect(children().children).toMatchObject([
       {
         runId: own.dispatch.run_id,
@@ -99,23 +99,23 @@ describe('supervised conversations', () => {
     ])
     expect(children().children.some((row) => row.dispatchId === unrelated.dispatch.id)).toBe(false)
     expect(children().children[0]?.startedAt).toBe(Date.parse('2026-10-24T17:00:00Z'))
-    expect(db.getDispatchContextById(own.dispatch.id)).toEqual(before)
+    expect(db.dispatches.getDispatchContextById(own.dispatch.id)).toEqual(before)
     expect(records.get(WORKER)?.lease).toEqual(record(WORKER).lease)
   })
 
   it('retains completed/released result and reads the full durable journal identity after custody ends', () => {
     const own = start(WORKER)
     expect(
-      db.settleWorkerReport({
+      db.workerReports.settleWorkerReport({
         taskId: own.task.id,
         dispatchId: own.dispatch.id,
         outcome: 'succeeded',
         result: 'Original recorded result'
       }).action
     ).toBe('settled')
-    const resource = db.getWorkerTerminalResourceByOwner(own.dispatch.id)!
+    const resource = db.workerTerminals.getWorkerTerminalResourceByOwner(own.dispatch.id)!
     expect(
-      db.settleDeadWorkerTerminalRelease({
+      db.terminalReleases.settleDeadWorkerTerminalRelease({
         requestingDispatchId: own.dispatch.id,
         resourceId: resource.id,
         processIncarnation: resource.process_incarnation!,
@@ -141,13 +141,17 @@ describe('supervised conversations', () => {
         conversation: { kind: 'journal', sessionId: WORKER }
       }
     ])
-    expect(db.getWorkerTerminalResourceByOwner(own.dispatch.id)?.release_state).toBe('released')
+    expect(
+      db.workerTerminals.getWorkerTerminalResourceByOwner(own.dispatch.id)?.release_state
+    ).toBe('released')
   })
 
   it('keeps nested workers under the exact parent attempt and excludes sibling, self and unrelated runs', () => {
     const own = start(WORKER)
     const nested = start(OTHER, WORKER, own.dispatch.run_id)
-    expect(db.getDispatchContextById(nested.dispatch.id)?.creator_dispatch_id).toBe(own.dispatch.id)
+    expect(db.dispatches.getDispatchContextById(nested.dispatch.id)?.creator_dispatch_id).toBe(
+      own.dispatch.id
+    )
     expect(children(PARENT).children.map((row) => row.dispatchId)).toEqual([own.dispatch.id])
     expect(children(WORKER, own.dispatch.id).children.map((row) => row.dispatchId)).toEqual([
       nested.dispatch.id
@@ -211,13 +215,13 @@ describe('supervised conversations', () => {
   )
 
   it('exposes terminal-only and still-starting workers without fabricating a transcript', () => {
-    const run = db.createRun({
+    const run = db.runs.createRun({
       objective: 'work',
       coordinatorHandle: null,
       coordinatorPaneKey: null,
       coordinatorOrcaSessionId: PARENT
     })
-    const pending = db.createStartingWorkerDispatch({
+    const pending = db.workerStarts.createStartingWorkerDispatch({
       taskSpec: 'pending',
       taskRunId: run.id,
       startOptions: {},
@@ -231,7 +235,7 @@ describe('supervised conversations', () => {
         conversation: { kind: 'unavailable' }
       }
     ])
-    db.prepareStartingWorkerAuthority({
+    db.workerAuthority.prepareStartingWorkerAuthority({
       dispatchId: pending.dispatch.id,
       handle: 'term_external',
       paneKey: 'tab:11111111-1111-4111-8111-111111111111',
@@ -240,7 +244,7 @@ describe('supervised conversations', () => {
       effects: [],
       setupState: 'ready'
     })
-    db.markWorkerDispatchReady(pending.dispatch.id)
+    db.workerDispatches.markWorkerDispatchReady(pending.dispatch.id)
     expect(children().children[0]?.conversation).toEqual({
       kind: 'unavailable',
       reason: 'terminal-worker'
@@ -248,7 +252,7 @@ describe('supervised conversations', () => {
   })
 
   it('pages every durable attempt without losing older workers', () => {
-    const run = db.createRun({
+    const run = db.runs.createRun({
       objective: 'Many workers',
       coordinatorHandle: null,
       coordinatorPaneKey: null,
@@ -257,7 +261,7 @@ describe('supervised conversations', () => {
     const attempts = Array.from(
       { length: 103 },
       (_, index) =>
-        db.createStartingWorkerDispatch({
+        db.workerStarts.createStartingWorkerDispatch({
           taskSpec: `worker ${index}`,
           taskRunId: run.id,
           startOptions: {},
@@ -275,20 +279,20 @@ describe('supervised conversations', () => {
 
   it('keeps a failed attempt’s recorded result distinct from a successful retry', () => {
     const first = start(WORKER)
-    db.settleWorkerReport({
+    db.workerReports.settleWorkerReport({
       taskId: first.task.id,
       dispatchId: first.dispatch.id,
       outcome: 'failed',
       result: 'Original failure report'
     })
-    const retry = db.createStartingWorkerDispatch({
+    const retry = db.workerStarts.createStartingWorkerDispatch({
       taskId: first.task.id,
       retryOf: first.dispatch.id,
       startOptions: {},
       creator: { kind: 'session', orcaSessionId: PARENT },
       maxDepth: 10
     })
-    db.prepareStartingWorkerAuthority({
+    db.workerAuthority.prepareStartingWorkerAuthority({
       dispatchId: retry.dispatch.id,
       handle: mintStructuredWorkerHandle(),
       paneKey: mintStructuredWorkerPaneKey(OTHER),
@@ -297,8 +301,8 @@ describe('supervised conversations', () => {
       effects: [],
       setupState: 'ready'
     })
-    db.markWorkerDispatchReady(retry.dispatch.id)
-    db.settleWorkerReport({
+    db.workerDispatches.markWorkerDispatchReady(retry.dispatch.id)
+    db.workerReports.settleWorkerReport({
       taskId: first.task.id,
       dispatchId: retry.dispatch.id,
       outcome: 'succeeded',

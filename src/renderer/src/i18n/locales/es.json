@@ -7365,7 +7365,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "Proveedor de análisis de uso: {{value0}}",
-          "c79f073d4c": "Análisis de uso",
           "a58aba506f": "PRs creados",
           "1c96f433e2": "Tiempo trabajado por agentes",
           "9dbec9e675": "Agents iniciados",
@@ -7378,26 +7377,7 @@
           "trackingSince": "Seguimiento desde {{value0}}"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "Proveedores",
-          "70f36452d4": "Porcentaje de caché",
-          "327603fe8b": "Días activos",
-          "0eaf937335": "Est. costo",
-          "3887b94ce5": "Tokens totales",
-          "2d13e57f72": "Habilitar OpenCode",
-          "2f1ee2878b": "Habilitar Codex",
-          "0ea0cae435": "Habilitar Claude",
-          "6c00c46815": "Habilita un proveedor para escanear registros locales de agentes y crear el historial combinado de tokens.",
-          "49405ccc8d": "Empezar a rastrear tokens",
-          "ca6bc5fded": "Actualizar",
-          "e06d1baf5c": "Actualizar resumen de uso",
-          "c760c481c5": "Resumen de uso",
-          "55c910f4f1": "- algunos precios de modelos no están disponibles",
-          "enableMuse": "Activar Muse",
-          "noLocalUsageYet": "Aún no se encontró uso local de Claude, Codex, OpenCode ni Muse. El resumen se completará después de que la próxima sesión de agente escriba registros de tokens.",
-          "providersEnabledWithData": "Habilitados: {{enabled}} - con datos: {{withData}}",
-          "sessionCount_one": "{{formatted}} sesión",
-          "sessionCount_other": "{{formatted}} sesiones",
-          "sessionCount_many": "{{formatted}} sesiones"
+          "3887b94ce5": "Tokens totales"
         },
         "share": {
           "card": {
@@ -7440,29 +7420,9 @@
         },
         "usage": {
           "overview": {
-            "model": {
-              "bc474051e5": "OpenCode",
-              "eb220d193b": "Codex",
-              "544d6d4c16": "Claude"
-            },
             "sections": {
-              "32330a6e66": "{{value0}}: {{value1}} tokens",
               "57d1448ef8": "Habilitar",
-              "f6df0d7d6d": "Más",
-              "1dd166c920": "Menos",
-              "52d9221dc0": "Heatmap de actividad reciente de tokens",
-              "c424eb3f8e": "Mejor:",
-              "69e2b50427": "Intensidad diaria",
-              "3a795542fa": "Mix combinado de tokens",
-              "e65084cb4b": "razonamiento",
-              "3bc4a01b24": "Tokens combinados de entrada, salida y caché en proveedores habilitados.",
-              "4ff104da47": "Mix de tokens",
-              "0015facc1f": "Caché",
-              "7f270458af": "Salida",
-              "9365b14a4e": "Nueva entrada",
               "3de9bf87fc": "Aún no hay modelo",
-              "recentCombinedActivity": "Actividad combinada reciente de tokens de Claude, Codex, OpenCode y Muse.",
-              "usageUnavailableForDay": "No hay datos de uso disponibles para el {{day}}.",
               "statusScanning": "Exploración",
               "statusEnabled": "Activado",
               "statusOff": "Apagado",
@@ -7495,26 +7455,10 @@
           "f6b7c8d9e0": "Restablecimiento del periodo de facturación",
           "a7b8c9d0e1": "Configuración de la cuenta de Grok"
         },
-        "MuseUsagePane": {
-          "title": "Seguimiento de uso de Muse",
-          "enableLabel": "Activar análisis de uso de Muse",
-          "disabledDescription": "Lee los registros de sesión locales de Muse para mostrar estadísticas de tokens, modelos y sesiones.",
-          "scopeAll": "Todo el uso local de Muse",
-          "optionsLabel": "Opciones de uso de Muse",
-          "refreshAriaLabel": "Actualizar uso de Muse",
-          "emptyMessage": "Aún no se encontró uso local de Muse para este ámbito.",
-          "noCostNote": "Los registros de sesión de Muse registran tokens pero no el costo, por lo que no se muestra una estimación de costo.",
-          "recentSessionsDescription": "Sesiones locales de Muse más recientes en este ámbito."
-        },
         "usageFormatters": {
           "notScannedYet": "Aún no se ha escaneado",
           "updatedAt": "Actualizado: {{time}}",
           "unknownLocation": "Ubicación desconocida"
-        },
-        "StatsHostScope": {
-          "remoteCaption": "Estadísticas y uso registrados en {{value0}}. Activar y Actualizar actúan sobre {{value0}}.",
-          "tooOldTitle": "{{value0}} aún no puede informar del uso",
-          "tooOldBody": "Ejecuta una versión anterior de Orca. Actualiza Orca en {{value0}} para ver aquí su uso de tokens."
         }
       },
       "sparse": {
@@ -17881,7 +17825,6 @@
           "githubAvatar": "Avatar de GitHub",
           "websiteIcon": "Icono del sitio web",
           "fetchIcon": "Obtener",
-          "uploadTooLarge": "Más de 256 KB",
           "options": "Opciones"
         }
       },
@@ -25603,23 +25546,19 @@
           "previewEmpty": "Ahora mismo ningún espacio de trabajo cumple esta regla.",
           "dryRunNote": "Solo una simulación. Esta regla no elimina nada hasta que la actives.",
           "nextRunNote": "Se eliminarán en la próxima limpieza.",
-          "branchNote": "Las ramas fusionadas se eliminan con su espacio de trabajo. Las ramas sin fusionar se conservan.",
           "recommended": "Recomendado",
           "inactiveDescription": "Sin actividad durante {{count}} días.",
           "advancedDescription": "Espacios de trabajo de automatizaciones y de trabajadores de orquestación",
           "inactiveFor": "Inactivo durante",
           "days": "días",
           "then": "Luego",
-          "archiveDescription": "Archivar libera espacio en disco y mantiene el espacio de trabajo en la barra lateral.",
           "deleteDescription": "Eliminar quita el espacio de trabajo y su carpeta.",
-          "archive": "Archivar",
           "delete": "Eliminar",
           "merged": "Eliminar espacios de trabajo fusionados",
           "mergedDescription": "Todos los cambios están en un pull request fusionado o llegaron a la rama base mediante squash o rebase.",
           "unchanged": "Eliminar espacios de trabajo sin cambios",
           "unchangedDescription": "Sin ediciones ni commits por delante de la rama base. Incluye avances rápidos sin PR.",
           "inactiveCleanUp": "Limpiar espacios de trabajo inactivos",
-          "inactive": "Eliminar espacios de trabajo inactivos",
           "automationRuns": "Eliminar espacios de trabajo de automatizaciones terminadas",
           "automationRunsDescription": "Elimina cuando termine la automatización.",
           "orchestrationWorkers": "Eliminar espacios de trabajo de trabajadores liberados",
@@ -25636,8 +25575,7 @@
           "title": "Protección",
           "keepIgnoredFiles": "Conservar espacios de trabajo con archivos ignorados",
           "keepIgnoredFilesDescription": "No protege los espacios de trabajo de bots finalizados, node_modules ni la salida de compilación. Los archivos .env y de configuración local eliminados no se pueden recuperar.",
-          "alwaysKeptLabel": "Siempre se conservan",
-          "alwaysKeptList": "Espacios de trabajo fijados, agentes o terminales en ejecución, cambios sin guardar en el editor, cambios sin confirmar y confirmaciones sin enviar."
+          "alwaysKeptLabel": "Siempre se conservan"
         },
         "activity": {
           "loadFailed": "No se pudo cargar la actividad: {{error}}",
@@ -25751,9 +25689,6 @@
         "status": {
           "lastRunFailed": "La última ejecución ({{when}}) no pudo terminar: {{error}}",
           "lastRunNothing": "La última ejecución ({{when}}) no quitó nada.",
-          "lastRunFreed_one": "La última ejecución ({{when}}) quitó 1 espacio de trabajo y liberó {{size}}.",
-          "lastRunFreed_other": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo y liberó {{size}}.",
-          "lastRunFreed_many": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo y liberó {{size}}.",
           "lastRunRemoved_one": "La última ejecución ({{when}}) quitó 1 espacio de trabajo.",
           "lastRunRemoved_other": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo.",
           "lastRunRemoved_many": "La última ejecución ({{when}}) quitó {{count}} espacios de trabajo.",
@@ -25787,9 +25722,6 @@
         "disableIgnoredFiles": {
           "title": "¿Desactivar la protección de archivos ignorados?",
           "description": "En los proyectos que usan estas reglas de limpieza, los archivos ignorados ya no impedirán la limpieza automática. Los archivos como .env y la configuración local pueden eliminarse y no se pueden recuperar.",
-          "matches_one": "Si no lo fijas, {{count}} espacio de trabajo más se eliminará unos segundos después de desactivar la protección.",
-          "matches_other": "Si no los fijas, {{count}} espacios de trabajo más se eliminarán unos segundos después de desactivar la protección.",
-          "matches_many": "Si no los fijas, {{count}} espacios de trabajo más se eliminarán unos segundos después de desactivar la protección.",
           "noMatches": "Ahora mismo no coincide ningún espacio de trabajo más. Este ajuste afecta a las limpiezas futuras de los proyectos que usan estas reglas.",
           "turnOff": "Desactivar la protección"
         },

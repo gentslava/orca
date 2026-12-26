@@ -2,22 +2,16 @@ import { closedEditorFileSnapshot } from './closed-editor-file-snapshot'
 import { closedEditorTabOrder } from './recently-closed-editor-tabs'
 import { keepEditsTypedWhileClosing } from './keep-edits-typed-while-closing'
 import { findAdjacentOpenFileId } from '../tabs/editor-tab-close-target'
-import {
-  editorContentIsReferenced,
-  editorPlacementIndex,
-  workspaceEditorFiles
-} from '../tabs/workspace-editor-files'
+import * as editorFiles from '../tabs/workspace-editor-files'
 import type { EditorSlice } from '../types/editor-slice'
 import { getRecentlyClosedTabPosition } from '../../tabs/recently-closed-tab-position'
 import { pushRecentlyClosedTabKind } from '../../tabs/recently-closed-tabs'
 import { notifyHostOfMirroredEditorClose } from '@/runtime/web-session-tabs-sync/closing/close-mirrored-editor-tab'
 import { type ClosedEditorTabSnapshot, MAX_RECENT_CLOSED_EDITOR_TABS } from '../types/open-file'
 import { removeMarkdownVisibilityKeys } from '../tabs/workspace-editor-item'
-import {
-  deleteUntouchedUntitledFile,
-  shouldDeleteUntouchedUntitledFile
-} from '../tabs/untitled-file-cleanup'
+import * as untitledCleanup from '../tabs/untitled-file-cleanup'
 import { unifiedTabsKeepWorktreeSelected } from '../tabs/unified-tabs-keep-worktree-selected'
+import { keepsEmptiedWorkspaceOpen } from '../../tabs/split-landing-groups'
 import { mayShareEditorBackingFile } from '../file-ids/editor-file-ids'
 import { isSameOwnedDocument } from '../file-ids/same-owned-editor-document'
 import { omitFileKeys } from '../buffers/editor-draft-state'
@@ -34,9 +28,9 @@ export function createCloseFileAction(
       // Why: capture untitled+dirty state before set() mutates the store, so cleanup of throwaway untitled files can decide after removal.
       const preClose = get().openFiles.find((f) => f.id === fileId)
       const state = get()
-      const owners = editorPlacementIndex(state.unifiedTabsByWorktree).workspacesByEntityId.get(
-        fileId
-      )
+      const owners = editorFiles
+        .editorPlacementIndex(state.unifiedTabsByWorktree)
+        .workspacesByEntityId.get(fileId)
       const placementId =
         opts?.placementWorkspaceId ??
         (preClose && owners?.has(preClose.worktreeId)
@@ -56,7 +50,7 @@ export function createCloseFileAction(
         state.closeUnifiedTabs(tabIds)
         return
       }
-      if (!owners?.size && editorContentIsReferenced(state, fileId)) {
+      if (!owners?.size && editorFiles.editorContentIsReferenced(state, fileId)) {
         return
       }
       // Why: stale same-owner records survive tab close; retain other owners and pending drafts.
@@ -75,9 +69,9 @@ export function createCloseFileAction(
                       (tab) => tab.entityId === file.id && tab.isPinned
                     ) &&
                     ![
-                      ...(editorPlacementIndex(
-                        get().unifiedTabsByWorktree
-                      ).workspacesByEntityId.get(file.id) ?? [])
+                      ...(editorFiles
+                        .editorPlacementIndex(get().unifiedTabsByWorktree)
+                        .workspacesByEntityId.get(file.id) ?? [])
                     ].some((id) => id !== placementId) &&
                     !file.isDirty &&
                     !(file.id in get().editorDrafts))
@@ -86,7 +80,9 @@ export function createCloseFileAction(
           : [fileId]
       )
       const unifiedTabIdsToClose = [...fileIdsToClose].flatMap((id) => [
-        ...(editorPlacementIndex(state.unifiedTabsByWorktree).tabIdsByEntityId.get(id) ?? [])
+        ...(editorFiles
+          .editorPlacementIndex(state.unifiedTabsByWorktree)
+          .tabIdsByEntityId.get(id) ?? [])
       ])
       const closedTabOrderIds = new Set([...fileIdsToClose, ...unifiedTabIdsToClose])
       const preCloseFiles = get().openFiles.filter((file) => fileIdsToClose.has(file.id))
@@ -94,7 +90,7 @@ export function createCloseFileAction(
       const hasDraft = fileId in get().editorDrafts
       const shouldDeleteFromDisk =
         preClose !== undefined &&
-        shouldDeleteUntouchedUntitledFile(preClose, hasDraft) &&
+        untitledCleanup.shouldDeleteUntouchedUntitledFile(preClose, hasDraft) &&
         !get().openFiles.some(
           (file) => !fileIdsToClose.has(file.id) && mayShareEditorBackingFile(file, preClose)
         )
@@ -160,14 +156,14 @@ export function createCloseFileAction(
           if (s.activeFileId && fileIdsToClose.has(s.activeFileId)) {
             const worktreeId = placementId ?? closedFile?.worktreeId ?? s.activeWorktreeId
             const worktreeFiles = worktreeId
-              ? workspaceEditorFiles(s.openFiles, s.unifiedTabsByWorktree[worktreeId])
+              ? editorFiles.workspaceEditorFiles(s.openFiles, s.unifiedTabsByWorktree[worktreeId])
               : s.openFiles
             newActiveId = findAdjacentOpenFileId(worktreeFiles, fileIdsToClose, s.activeFileId)
           }
 
           const closedWorktreeId = placementId ?? closedFile?.worktreeId
           if (closedWorktreeId) {
-            const worktreeFiles = workspaceEditorFiles(
+            const worktreeFiles = editorFiles.workspaceEditorFiles(
               s.openFiles,
               s.unifiedTabsByWorktree[closedWorktreeId]
             )
@@ -186,7 +182,7 @@ export function createCloseFileAction(
           // Why: editors share a mixed tab strip with browser tabs; closing the last editor should reveal a browser tab before falling back to a terminal.
           const activeWorktreeId = s.activeWorktreeId
           const remainingForWorktree = activeWorktreeId
-            ? workspaceEditorFiles(newFiles, s.unifiedTabsByWorktree[activeWorktreeId])
+            ? editorFiles.workspaceEditorFiles(newFiles, s.unifiedTabsByWorktree[activeWorktreeId])
             : newFiles
           const browserTabsForWorktree = activeWorktreeId
             ? (s.browserTabsByWorktree[activeWorktreeId] ?? [])
@@ -225,6 +221,7 @@ export function createCloseFileAction(
             )
           const shouldDeactivateWorktree =
             activeWorktreeId !== null &&
+            !keepsEmptiedWorkspaceOpen(activeWorktreeId) &&
             !closesBackgroundFile &&
             remainingForWorktree.length === 0 &&
             browserTabsForWorktree.length === 0 &&
@@ -304,22 +301,23 @@ export function createCloseFileAction(
 
         // Eagerly created empty untitled paths are bindable placeholders; delete them after close to avoid disk clutter.
         if (deletesFromDisk && preClose && typeof window !== 'undefined') {
-          deleteUntouchedUntitledFile(get, preClose)
+          untitledCleanup.deleteUntouchedUntitledFile(get, preClose)
         }
       }
 
       // The file's content goes once main's frame dropped its tabs; a refusal keeps both.
-      if (unifiedTabIdsToClose.length > 0) {
-        closeFileTabsThroughLayoutOwner(
-          get,
-          unifiedTabIdsToClose,
-          { worktreeId: preClose?.worktreeId ?? '', fileId },
-          cleanUp,
-          opts?.captureRecentlyClosed === false ? 'cleanup' : undefined
-        )
+      if (unifiedTabIdsToClose.length === 0) {
+        cleanUp()
         return
       }
-      cleanUp()
+      const reason = opts?.captureRecentlyClosed === false ? 'cleanup' : undefined
+      closeFileTabsThroughLayoutOwner(
+        get,
+        unifiedTabIdsToClose,
+        { worktreeId: preClose?.worktreeId ?? '', fileId },
+        cleanUp,
+        reason
+      )
     }
   }
 }

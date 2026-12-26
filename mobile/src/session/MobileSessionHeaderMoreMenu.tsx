@@ -19,6 +19,7 @@ import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useMobileBrowserProfiles } from '../browser/tab-navigation/use-mobile-browser-profiles'
 import { browserSessionProfileLabel } from '../../../src/shared/browser/profiles/browser-session-profile-label'
+import type { useMobileChatHandoff } from './native-chat/history/use-mobile-chat-handoff'
 import { getMobileNativeChatCliForkActions } from './native-chat/history/mobile-native-chat-cli-fork'
 import {
   getMobileTerminalChatContinuationActions,
@@ -45,11 +46,13 @@ type Props = {
   controller: MobileSessionHeaderMoreMenuController
   anchorRef: RefObject<HostInstance | null>
   align?: 'end' | 'center'
+  handoff: ReturnType<typeof useMobileChatHandoff>
 }
 
 export type MobileSessionHeaderMoreMenuController = Pick<
   MobileSessionGroups,
   | 'route'
+  | 'workspace'
   | 'connection'
   | 'tabState'
   | 'terminalState'
@@ -57,6 +60,7 @@ export type MobileSessionHeaderMoreMenuController = Pick<
   | 'sheets'
   | 'selection'
   | 'hostFeatures'
+  | 'feedback'
   | 'nativeChat'
   | 'streamDisplay'
   | 'documentReaders'
@@ -72,7 +76,7 @@ export type MobileSessionHeaderMoreMenuController = Pick<
   MobileTerminalChatContinuationScope
 
 /** The header's one menu, from ⋯ or the title: this tab's actions, the workspace's, then Close. */
-export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Props) {
+export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align, handoff }: Props) {
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const hostUpdateLine = useHostUpdateToast().message
@@ -187,6 +191,7 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
     }
     // Open a copy in terminal for a chat, resume in new chat for a terminal: [] for any other tab.
     const continueIn: ActionSheetAction[] = [
+      ...handoff.actionsForTab(tab, tabActionsDisabled),
       ...getMobileNativeChatCliForkActions({
         controller,
         tab: tab.type === 'agent-session' ? tab : null,

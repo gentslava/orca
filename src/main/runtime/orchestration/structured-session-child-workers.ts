@@ -45,7 +45,7 @@ export function structuredSessionChildWorkers(args: {
   }
   const parentId = canonicalOrcaSessionId(args.sessionId, records)
   if (args.dispatchId) {
-    const owner = db.getDispatchContextById(args.dispatchId)
+    const owner = db.dispatches.getDispatchContextById(args.dispatchId)
     if (owner?.assignee_orca_session_id !== parentId) {
       throw new OrchestrationError(
         'worker_identity_changed',
@@ -54,7 +54,7 @@ export function structuredSessionChildWorkers(args: {
     }
   }
   if (args.cursor) {
-    const cursor = db.getDispatchContextById(args.cursor)
+    const cursor = db.dispatches.getDispatchContextById(args.cursor)
     if (
       cursor?.creator_orca_session_id !== parentId ||
       (args.dispatchId !== undefined && cursor.creator_dispatch_id !== args.dispatchId)
@@ -89,15 +89,15 @@ export function structuredSessionChildWorkers(args: {
   const page = ids.slice(0, PAGE_SIZE)
   return {
     children: page.flatMap(({ id, startedAt, settledAt }) => {
-      const dispatch = db.getDispatchContextById(id)
-      const task = dispatch ? db.getTask(dispatch.task_id) : undefined
+      const dispatch = db.dispatches.getDispatchContextById(id)
+      const task = dispatch ? db.tasks.getTask(dispatch.task_id) : undefined
       if (!dispatch || !task) {
         return []
       }
-      const worker = db.getWorkerDispatch(id)
+      const worker = db.workerDispatches.getWorkerDispatch(id)
       const workerState = worker?.state ?? dispatch.status
-      const resource = db.getWorkerTerminalResourceByOwner(id)
-      const federation = db.getFederatedDispatch(id)
+      const resource = db.workerTerminals.getWorkerTerminalResourceByOwner(id)
+      const federation = db.federatedDispatches.getFederatedDispatch(id)
       const resourceMatches =
         (resource?.process_incarnation == null ||
           resource.process_incarnation === dispatch.process_incarnation) &&
@@ -139,7 +139,7 @@ export function structuredSessionChildWorkers(args: {
           ...(settledAt === null ? {} : { settledAt }),
           // A Task can be retried; its new attempt's result never belongs to an older Dispatch.
           result:
-            db.getDispatchContext(dispatch.task_id)?.id === id
+            db.dispatches.getDispatchContext(dispatch.task_id)?.id === id
               ? task.result
               : dispatch.last_failure,
           conversation: childConversation(dispatch, resource, federation, resourceMatches, running),

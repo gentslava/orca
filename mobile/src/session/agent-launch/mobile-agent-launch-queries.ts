@@ -17,7 +17,7 @@ import { findFreshHostQuery, hostReadClient } from '../../query/host-read-client
 import { invalidateHostSettingsCache, readHostSettingsReply } from '../../query/host-settings-query'
 import { useHostSettingsChangeSignal } from '../../query/settings-change-signal'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import { isSyntheticWorkspaceRoute } from '../synthetic-workspace-route'
+import { isSyntheticWorkspaceRoute } from '../floating-workspace'
 import type { NativeChatDefaultSettings } from '../../../../src/shared/agent-launch/choices/structured-native-chat-launch-route'
 import {
   normalizeAgentDefaultSurface,

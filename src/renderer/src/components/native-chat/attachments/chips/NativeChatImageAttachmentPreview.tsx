@@ -21,10 +21,7 @@ import {
 import { useIsNativeChatStagedFileInScope } from '@/store/native-chat/drafts/native-chat-draft-attachment-staging'
 import { retryNativeChatStagedUpload } from '@/store/native-chat/drafts/native-chat-staged-uploads'
 import { useComposerUploadState } from '../uploads/native-chat-upload-refusal-copy'
-import {
-  copyableNativeChatImageSrc,
-  keepPreviewOpenForChatMenu
-} from '../../media/images/native-chat-image-copy'
+import * as imageCopy from '../../media/images/native-chat-image-copy'
 import {
   isAgentConvertibleImagePath,
   isAgentInlineImagePath
@@ -393,8 +390,8 @@ function NativeChatImageThumbnail({
             ? nativeChatSentNotesNumberMax(readNativeChatComposerDraft(notesScopeKey).text)
             : 0
         }
-        onInteractOutside={keepPreviewOpenForChatMenu}
-        copySrc={copyableNativeChatImageSrc(fileSrc)}
+        onInteractOutside={imageCopy.keepPreviewOpenForChatMenu}
+        copySrc={imageCopy.copyableNativeChatImageSrc(fileSrc)}
         fallback={
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             {isPending ? (

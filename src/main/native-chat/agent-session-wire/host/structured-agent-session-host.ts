@@ -25,7 +25,7 @@ import * as conversation from '../delivery/structured-agent-session-host-deliver
 import { wireStructuredAgentSessionQueuedMessages as wireQueuedMessages } from '../delivery/structured-agent-session-queued-wiring'
 import * as sessionLogger from './structured-agent-session-logger'
 import { createStructuredAgentSessionWorkspaceSleeper } from '../termination/structured-agent-session-workspace-sleep'
-import { assessUpdateChats } from '../termination/structured-agent-session-update'
+import { assessUpdateChats as assessUpdates } from '../termination/structured-agent-session-update'
 import { createStructuredAgentSessionRewindCheckpoints as createCheckpoints } from '../../checkpoints/rewind-checkpoint-host'
 
 import { moveAccount, type AccountMove } from './structured-agent-session-manual-account-move'
@@ -50,11 +50,11 @@ export class StructuredAgentSessionHost {
     () => this.deps,
     this.queued,
     (sessionId) => this.restartResume.onAgentStarted(sessionId),
-    (sessionId) => {
-      this.background.publish(sessionId)
-      const pending = this.conversationDelivery?.hasPendingOffAccount(sessionId)
-      if (pending && !this.clientDelivery.childWorkOpen(sessionId)) {
-        this.conversationDelivery.retryOffAccount(sessionId)
+    (id) => {
+      this.background.publish(id)
+      const delivery = this.conversationDelivery
+      if (delivery?.hasPendingOffAccount(id) && !this.clientDelivery.childWorkOpen(id)) {
+        delivery.retryOffAccount(id)
       }
     },
     (sessionId) => this.background.read(sessionId),
@@ -153,15 +153,12 @@ export class StructuredAgentSessionHost {
 
   hasSession = (sessionId: string): boolean => this.sessions.has(sessionId)
   loadedSessionIds = this.sessions.loadedSessionIds
-  startingSessionIds = (): string[] => [
-    ...new Set([
-      ...this.runtimeState.startFlights.startingSessionIds(),
-      ...this.runtimeState.acquireAborts.activeSessionIds()
-    ])
-  ]
+  startingSessionIds = (): string[] => {
+    const { startFlights, acquireAborts } = this.runtimeState
+    return [...new Set([...startFlights.startingSessionIds(), ...acquireAborts.activeSessionIds()])]
+  }
   chatSessionCount = (): number => this.runtimeState.startFlights.countWith(this.loadedSessionIds())
-  assessUpdateChats = (stillFenced?: () => boolean, allowRestartResume?: boolean) =>
-    assessUpdateChats(this.collaborators(), stillFenced, allowRestartResume)
+  assessUpdateChats = (f?: () => boolean, r?: boolean) => assessUpdates(this.collaborators(), f, r)
   private readonly contexts = createStructuredAgentSessionHostContexts(() => ({
     deps: this.deps,
     tasks: this.tasks,
@@ -255,7 +252,7 @@ export class StructuredAgentSessionHost {
     mutationWiring.createStructuredAgentSessionHostMutationContext({
       ...this.collaborators(),
       queued: this.queued,
-      rewindCheckpoints: this.rewindCheckpoints,
+      rewindCheckpoints: this.checkpoints,
       attachContext: () => this.attachContext(),
       trackProviderOperation: (operation) => this.tasks.trackAttach(operation)
     })
@@ -306,7 +303,6 @@ export class StructuredAgentSessionHost {
   /** A conversation's bounded journal reads, opened at rest. */
   journalReads = async (id: string) => (await this.conversation(id)).journal.reads
   historyItem = (id: string, itemId: string) => this.background.historyItem(id, itemId)
-  subagentAssignment = this.reads.subagentAssignment
   conversationOutline = (sessionId: string) => this.background.conversationOutline(sessionId)
   namingPrompt = this.reads.namingPrompt
   approvalPrompt = this.reads.approvalPrompt
@@ -337,8 +333,7 @@ export class StructuredAgentSessionHost {
   publishForegroundTasks = (id: string): void => this.publishBackgroundTasks(id)
   publishChildWorkEvidence = this.clientDelivery.publishChildWork
   hasChildWorkOpen = this.clientDelivery.childWorkOpen
-  publishPromptSuggestion: StructuredAgentSessionClientDelivery['subscribers']['promptSuggestions']['publish'] =
-    (id, s) => this.clientDelivery.subscribers.promptSuggestions.publish(id, s)
+  publishPromptSuggestion = this.clientDelivery.subscribers.promptSuggestions.publish
   unsubscribe = (id: string, key: string): void => this.clientDelivery.subscribers.close(id, key)
 
   subscribeStatus = this.clientDelivery.subscribeStatus

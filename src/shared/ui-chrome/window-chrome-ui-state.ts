@@ -5,8 +5,6 @@ import { DEFAULT_HIDE_SLEEPING_WORKSPACES } from '../workspace-view/sleeping-wor
 import { parseWindowChromeUIState } from './window-chrome-ui-state-parse'
 
 export {
-  MAX_LEFT_SIDEBAR_WIDTH,
-  MAX_RIGHT_SIDEBAR_WIDTH,
   clampSidebarWidth,
   parseRightSidebarExplorerView,
   parseRightSidebarTab,

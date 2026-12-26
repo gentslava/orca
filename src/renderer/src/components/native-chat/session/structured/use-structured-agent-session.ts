@@ -4,10 +4,7 @@ import type { StructuredAgentSessionViewArgs } from './structured-agent-session-
 import { useStructuredAgentSessionCommandMenu } from '../../composer/pickers/structured-agent-session-command-refresh'
 import { useQueuedMessageIds } from '../../queue/use-structured-agent-session-queue-actions'
 import { useMemo } from 'react'
-import {
-  useStructuredAgentSessionModelWritePending,
-  useStructuredAgentSessionSendOptions
-} from './delivery/use-structured-agent-session-send-options'
+import { useStructuredAgentSessionSendOptions } from './delivery/use-structured-agent-session-send-options'
 import { useStructuredAgentSessionSends } from './delivery/use-structured-agent-session-sends'
 import { useStructuredAgentSessionCommandWrite } from './writes/use-structured-agent-session-command-write'
 import { structuredAgentSessionQueueControls } from '../../queue/structured-agent-session-queue-request'
@@ -104,7 +101,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     ...(launch ? { launch } : {})
   })
   const sendOptions = useStructuredAgentSessionSendOptions(args, options.sendSource)
-  const isModelWritePending = useStructuredAgentSessionModelWritePending(options.sendSource)
+  const isModelWritePending = () => false
   // Only a capable host may see `delivery`; a card any host publishes shows, with its actions.
   const queueCapability = useStructuredAgentSessionHostQueuesMessagesState(target)
   const queuedMessageIds = useQueuedMessageIds(transportState.queuedMessages)

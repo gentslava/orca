@@ -33,7 +33,7 @@ function signedRelease(tag: string, version: string, { manifest = true, draft = 
 function previewRelease(
   tag: string,
   version: string,
-  { omit = [] as string[], draft = false } = {}
+  { omit = [], draft = false }: { omit?: string[]; draft?: boolean } = {}
 ) {
   const names = [
     `Orca-${version}-arm64-mac.zip`,

@@ -17,7 +17,6 @@ import { resolveOpenCodeModelLaunchRoute } from '../../../../opencode/model-laun
 import { resolveEffectiveWindowsTerminalShellAsync } from '../../../../pty/shell-startup/git-bash'
 import type { RuntimeStore } from '../../../construction/runtime-store-contract'
 import type { WorkspaceLookups } from '../../../workspaces/catalog/workspace-lookups-contract'
-import type { AgentLaunchScope } from '../../../session-tabs/chat/structured-session-tab-restoration'
 import {
   newWorktreeLaunchScope,
   resolveAgentLaunchRuntime,
@@ -176,7 +175,11 @@ export class WorkerAgentLaunchers {
       platform: launchRuntime.platform,
       isRemote: Boolean(workspace.connectionId),
       shell: agentLaunchQuotingShell(launchRuntime),
-      ...(preferences ? { sessionOptions: { ...preferences } } : {})
+      ...(preferences
+        ? {
+            sessionOptions: (({ listedEfforts: _listedEfforts, ...rest }) => rest)(preferences)
+          }
+        : {})
     })
     const command = resolveAgentLaunchCommand({
       ...inputs,

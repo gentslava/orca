@@ -107,8 +107,8 @@ describe('the chat strip and the session list read the same host child records',
       publish: (summary, subject) => server.ingestStructuredStatus(summary, subject),
       forget: (subject) => server.dropStructuredStatus(subject),
       publishChildWork: (subject, evidence, provider) =>
-        server.ingestStructuredChildWork(subject, evidence, provider),
-      readChildWork: (subject) => server.getStructuredChildWorkViews(subject)
+        server.structuredChildWork.ingest(subject, evidence, provider),
+      readChildWork: (subject) => server.structuredChildWork.views(subject)
     }
     const host = await ensureStructuredAgentSessionHost({
       logger: createStructuredAgentSessionLogger(),
@@ -326,7 +326,7 @@ describe('the chat strip and the session list read the same host child records',
       ])
     )
     expect(strip.at(-1)).toMatchObject({ supportsStopAll: false })
-    const stored = () => rows(server.getStructuredChildWorkViews(parentSubject(summaries)))
+    const stored = () => rows(server.structuredChildWork.views(parentSubject(summaries)))
     expect(stored()).toEqual([
       {
         kind: 'agent',
@@ -412,7 +412,7 @@ describe('the chat strip and the session list read the same host child records',
     const subject = parentSubject(summaries)
     await host.setSessionTabVisibility(SESSION, false)
     await host.close(SESSION, 'user-close')
-    expect(server.getStructuredChildWorkViews(subject)).toEqual([])
+    expect(server.structuredChildWork.views(subject)).toEqual([])
     expect(summaries.at(-1)).not.toHaveProperty('children')
     expect(summaries.at(-1)).not.toHaveProperty('backgroundTasks')
   })

@@ -14,7 +14,6 @@ agent-launch-route-input.ts AgentLaunchRouteKeysAreComplete
 agent-session-context-usage-schema.ts CanonicalContextUsageIsAdmissible
 agent-session-journal-schemas.ts CanonicalJournalTypesAreAdmissible
 agent-session-journal-submission-schema.ts CanonicalJournalSubmissionIsAdmissible
-agent-session-record-store-test-harness.ts ensureTestStructuredAgentSessionHost
 agy-non-google-auth.ts agyAdminSettingsUsesGateway
 agy-non-google-auth.ts agySettingsUseNonGoogleAuth
 agy-non-google-auth.ts agyUserConfigUsesGateway
@@ -178,7 +177,6 @@ schedule-driver.ts interruptionSchedules
 schedule-driver.ts siblingSchedules
 send-delivery-hold.ts sendDeliveryHoldWarning
 session-host-partitions.ts withRequiredWorkspaceSessionMaps
-session-scanner-antigravity-metadata.ts antigravityWorkspacePath
 session-workers-method.ts workerResultSummary
 session-write-trace.ts SessionWriteTraceOp
 setup-script-prompt-inspection-cache.ts clearSetupScriptPromptInspectionCache

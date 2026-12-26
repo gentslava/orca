@@ -368,6 +368,9 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'heavyCommands.configure': { phone: 'refused', teammate: 'refused' },
+  'heavyCommands.control': { phone: 'refused', teammate: 'refused' },
+  'heavyCommands.status': { phone: 'refused', teammate: 'refused' },
   'hostedReview.create': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }

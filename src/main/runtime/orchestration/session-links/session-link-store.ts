@@ -16,10 +16,15 @@ const storedDocument = lazyZodSchema(() => z.object({ document: z.string() }))
 const storedId = lazyZodSchema(() => z.object({ link_id: z.string() }))
 
 /** The orchestration database connection the store runs on: the worker's own, or a test's. */
-export type SessionLinkDatabase = {
-  readonly db: Database.Database
-  insertMessage(message: MessageInsert): { id: string }
-}
+export type SessionLinkDatabase =
+  | {
+      readonly db: Database.Database
+      insertMessage(message: MessageInsert): { id: string }
+    }
+  | {
+      readonly db: Database.Database
+      readonly messages: { insertMessage(message: MessageInsert): { id: string } }
+    }
 
 /** Runs only in the session link worker; the event loop reaches it through `sessionLinks`. */
 export class SessionLinkStore {

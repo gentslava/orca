@@ -88,7 +88,7 @@ describe('owner-controlled collaboration policy', () => {
 
   it('refuses a paired peer coordinator as both a link owner and a participant without effects', async () => {
     const peer = peerCoordinatorCaller(
-      db.admitPeerRun({
+      db.peerRuns.admitPeerRun({
         peerFingerprint: 'paired-server',
         peerRun: { runId: 'remote-run', conversationId: 'remote-conversation', label: 'Peer' }
       })

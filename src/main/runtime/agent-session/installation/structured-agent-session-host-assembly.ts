@@ -239,7 +239,10 @@ export async function installOnJournal(
       const onTurnAttention = turnAttention.onTurnAttention
       stopTurnAttention = installed.subscribeTurnCompletions({
         id: 'host-turn-attention',
-        routeWorkerPrompt: (event) => onTurnAttention(event, installed.readStatusSummary),
+        routeWorkerPrompt: async (event) => {
+          const result = await onTurnAttention(event, installed.readStatusSummary)
+          return typeof result === 'boolean' ? null : (result ?? null)
+        },
         includePrompts: true,
         emit: (event) => onTurnAttention(event, installed.readStatusSummary)
       })

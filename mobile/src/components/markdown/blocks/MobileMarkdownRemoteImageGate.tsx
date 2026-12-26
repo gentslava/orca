@@ -18,12 +18,14 @@ export function MobileMarkdownRemoteImageGate({
   remote,
   alt,
   approvalScope = 'chat',
-  renderLoaded
+  renderLoaded,
+  failed = false
 }: {
   remote: RemoteChatImageUrl
   alt?: string
   approvalScope?: 'chat' | 'instance'
   renderLoaded: () => ReactNode
+  failed?: boolean
 }): React.JSX.Element {
   const colors = useMobileColors()
   const inTable = useContext(MarkdownTableContext)
@@ -43,8 +45,9 @@ export function MobileMarkdownRemoteImageGate({
     }
   }, [])
 
+  const canLoad = remote.kind === 'https' && !failed
   if (
-    remote.kind === 'https' &&
+    canLoad &&
     (loadedUrl === remote.url ||
       (approvalScope === 'chat' && isApprovedRemoteChatImageUrl(remote.url)))
   ) {
@@ -52,10 +55,9 @@ export function MobileMarkdownRemoteImageGate({
   }
 
   const trimmedAlt = alt?.trim() ?? ''
-  const actionLabel =
-    remote.kind === 'https'
-      ? t('markdown.remoteImage.load', 'Load image')
-      : t('markdown.remoteImage.openInBrowser', 'Open in browser')
+  const actionLabel = canLoad
+    ? t('markdown.remoteImage.load', 'Load image')
+    : t('markdown.remoteImage.openInBrowser', 'Open in browser')
   const copyLabel = copied
     ? t('markdown.remoteImage.copied', 'Copied URL')
     : t('markdown.remoteImage.copyUrl', 'Copy image URL')
@@ -82,7 +84,7 @@ export function MobileMarkdownRemoteImageGate({
   return (
     <View style={styles.chip}>
       <Pressable
-        accessibilityRole={remote.kind === 'https' ? 'button' : 'link'}
+        accessibilityRole={canLoad ? 'button' : 'link'}
         accessibilityLabel={accessibilityLabel}
         style={({ pressed }) => [
           styles.primary,
@@ -90,7 +92,7 @@ export function MobileMarkdownRemoteImageGate({
           pressed && pressedStyle
         ]}
         onPress={() => {
-          if (remote.kind === 'https') {
+          if (canLoad) {
             if (approvalScope === 'chat') {
               approveRemoteChatImageUrl(remote.url)
             }
@@ -112,9 +114,7 @@ export function MobileMarkdownRemoteImageGate({
           </Text>
         </View>
         <View style={styles.action}>
-          {remote.kind === 'http' ? (
-            <ExternalLink size={12} color={colors.textPrimary} strokeWidth={2} />
-          ) : null}
+          {!canLoad ? <ExternalLink size={12} color={colors.textPrimary} strokeWidth={2} /> : null}
           <Text style={styles.actionText}>{actionLabel}</Text>
         </View>
       </Pressable>

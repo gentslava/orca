@@ -115,20 +115,20 @@ it('opens released worker history and a live reader through RPC without acquirin
   await rig.store.setSessionTabVisibility(WORKER, false)
 
   db = new OrchestrationDb(':memory:')
-  const run = db.createRun({
+  const run = db.runs.createRun({
     objective: 'Inspect',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
     coordinatorOrcaSessionId: PARENT
   })
-  const started = db.createStartingWorkerDispatch({
+  const started = db.workerStarts.createStartingWorkerDispatch({
     taskSpec: 'Worker',
     taskRunId: run.id,
     startOptions: {},
     creator: { kind: 'session', orcaSessionId: PARENT },
     maxDepth: 10
   })
-  db.prepareStartingWorkerAuthority({
+  db.workerAuthority.prepareStartingWorkerAuthority({
     dispatchId: started.dispatch.id,
     handle: mintStructuredWorkerHandle(),
     paneKey: mintStructuredWorkerPaneKey(WORKER),
@@ -138,15 +138,15 @@ it('opens released worker history and a live reader through RPC without acquirin
     setupState: 'ready',
     terminalOwnership: 'created'
   })
-  db.markWorkerDispatchReady(started.dispatch.id)
-  db.settleWorkerReport({
+  db.workerDispatches.markWorkerDispatchReady(started.dispatch.id)
+  db.workerReports.settleWorkerReport({
     taskId: started.task.id,
     dispatchId: started.dispatch.id,
     outcome: 'succeeded',
     result: 'Full original recorded answer'
   })
-  const resource = db.getWorkerTerminalResourceByOwner(started.dispatch.id)!
-  db.settleDeadWorkerTerminalRelease({
+  const resource = db.workerTerminals.getWorkerTerminalResourceByOwner(started.dispatch.id)!
+  db.terminalReleases.settleDeadWorkerTerminalRelease({
     requestingDispatchId: started.dispatch.id,
     resourceId: resource.id,
     processIncarnation: resource.process_incarnation!,
@@ -163,7 +163,7 @@ it('opens released worker history and a live reader through RPC without acquirin
   rig.adapter.acquire.mockClear()
   rig.adapter.dispatch.mockClear()
   const lease = rig.store.getRecord(WORKER)?.lease
-  const dispatch = db.getDispatchContextById(started.dispatch.id)
+  const dispatch = db.dispatches.getDispatchContextById(started.dispatch.id)
 
   const runtime = new OrcaRuntimeService()
   vi.spyOn(runtime, 'getOrchestrationDb').mockReturnValue(db)
@@ -215,5 +215,5 @@ it('opens released worker history and a live reader through RPC without acquirin
   expect(rig.adapter.acquire).not.toHaveBeenCalled()
   expect(rig.adapter.dispatch).not.toHaveBeenCalled()
   expect(rig.store.getRecord(WORKER)?.lease).toEqual(lease)
-  expect(db.getDispatchContextById(started.dispatch.id)).toEqual(dispatch)
+  expect(db.dispatches.getDispatchContextById(started.dispatch.id)).toEqual(dispatch)
 })

@@ -1,3 +1,4 @@
+import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import { UsageProviderFacade } from '../usage/usage-provider-facade'
 import type { StatsCollector } from '../stats/collector'
 import { attachAgentStatusStore } from './agent-session/status/attach-agent-status-store'
@@ -38,6 +39,13 @@ export class OrcaRuntimeService {
 
   attachAgentStatusStore(store: AgentStatusStoreView): () => void {
     return attachAgentStatusStore(this.parts, store)
+  }
+
+  async resolveStructuredAgentSessionLocalWorkspacePath(
+    worktreeSelector: string
+  ): Promise<string | null> {
+    const target = await this.resolveRuntimeFileTarget(worktreeSelector)
+    return target.executionHostId === LOCAL_EXECUTION_HOST_ID ? target.worktree.path : null
   }
 }
 

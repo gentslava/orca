@@ -1,4 +1,3 @@
-import type { AgentJournalMessageItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type {
   ClaudeStreamJsonConnection,
@@ -20,12 +19,6 @@ import {
 import { identityFor, PROVIDER_SESSION_ID } from './claude-structured-session-identity.test-fixture'
 
 export { identityFor, PROVIDER_SESSION_ID } from './claude-structured-session-identity.test-fixture'
-
-export const USER_MESSAGE: AgentJournalMessageItem = {
-  kind: 'message',
-  role: 'user',
-  blocks: [{ type: 'text', text: 'ship it' }]
-}
 
 type Route = (params: Record<string, unknown> | undefined) => unknown
 
@@ -306,8 +299,4 @@ export const tick = (): Promise<void> => new Promise((resolve) => setImmediate(r
 
 export function claudeFrame(connection: FakeConnection, message: Record<string, unknown>): void {
   connection.handlers.onMessage?.({ session_id: PROVIDER_SESSION_ID, ...message })
-}
-
-export function claudeWasSent(connection: FakeConnection, text: string): boolean {
-  return connection.sent.some((message) => JSON.stringify(message).includes(text))
 }

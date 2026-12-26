@@ -34,6 +34,7 @@ let cleanups: OrcadRuntimeCleanup[]
 
 function event(day: string): CodexUsageAttributedEvent {
   return {
+    rootSessionId: null,
     sessionId: 'multi-day-session',
     timestamp: `${day}T10:00:00Z`,
     eventKey: day,
@@ -46,12 +47,14 @@ function event(day: string): CodexUsageAttributedEvent {
     worktreeId: 'folder',
     inputTokens: 1000,
     cachedInputTokens: 900,
+    cacheWriteTokens: 0,
     outputTokens: 200,
     reasoningOutputTokens: 150,
     totalTokens: 1200,
     hasInferredPricing: false,
     longContextInputTokens: 0,
     longContextCachedInputTokens: 0,
+    longContextCacheWriteTokens: 0,
     longContextOutputTokens: 0
   }
 }
@@ -208,7 +211,13 @@ describe('owner historical usage RPC', () => {
         includeHistory: true
       })
     ).toMatchObject({
-      history: [expect.objectContaining({ sessionId: 'multi-day-session', totalTokens: 1200 })]
+      history: [
+        expect.objectContaining({
+          rootSessionId: null,
+          sessionId: 'multi-day-session',
+          totalTokens: 1200
+        })
+      ]
     })
   })
 
@@ -233,6 +242,7 @@ describe('owner historical usage RPC', () => {
         history: [
           expect.objectContaining({
             day: '2026-10-23',
+            rootSessionId: null,
             sessionId: 'multi-day-session',
             newInputTokens: 100,
             cacheReadTokens: 900,
@@ -243,6 +253,7 @@ describe('owner historical usage RPC', () => {
           }),
           expect.objectContaining({
             day: '2026-10-24',
+            rootSessionId: null,
             sessionId: 'multi-day-session',
             totalTokens: 1200
           })
