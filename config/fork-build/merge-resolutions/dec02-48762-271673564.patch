@@ -1,0 +1,36 @@
+--- a/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRow.tsx
++++ b/src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRow.tsx
+@@ -9,7 +9,7 @@
+ import { memo } from 'react'
+ import { cn } from '@/lib/class-names'
+ import { WorkerDockRowAction } from './WorkerDockRowAction'
+-import { WorkerDockGlyph } from './WorkerDockGlyph'
++import { WorkerDockGlyph, WorkerDockKindIcon } from './WorkerDockGlyph'
+ import { workerDockGlyph } from './worker-dock-card-order'
+ import { useNowSnapshot } from '@/lib/window-activity/use-now'
+ import { formatShortTimeAgo } from '../../../../../../../shared/time-format/short-time-ago'
+@@ -179,13 +179,17 @@
+         }
+         title={
+           // A command reads as mono; a loading row is muted.
+-          <span
+-            className={cn(
+-              row?.kind === 'command' && 'font-mono text-xs font-normal',
+-              !row && 'text-muted-foreground'
+-            )}
+-          >
+-            {title}
++          <span className="flex min-w-0 items-center gap-1.5">
++            {row && row.kind !== 'worker' ? <WorkerDockKindIcon kind={row.kind} /> : null}
++            <span
++              className={cn(
++                'min-w-0 truncate',
++                row?.kind === 'command' && 'font-mono text-xs font-normal',
++                !row && 'text-muted-foreground'
++              )}
++            >
++              {title}
++            </span>
+           </span>
+         }
+         meta={
