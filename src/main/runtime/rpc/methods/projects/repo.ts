@@ -159,7 +159,7 @@ export const REPO_METHODS = [
   defineMethod({
     name: 'repo.show',
     ...notShared('workspace'),
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: RepoWithHost,
     handler: async (params, context) => ({
       repo: projectRepoVisibilityForClient(
