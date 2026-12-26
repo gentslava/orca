@@ -38,7 +38,6 @@ import {
   admitNativeChatPastedText,
   projectNativeChatPastedText
 } from '../../native-chat/paste/native-chat-composer-pasted-text-references'
-import { imageReferencesToPromptMarkers } from '../../../../../shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import { botItemHeldAnswersLimitNotice } from './bot-item-held-answers'
 import {
   focusBotItemCommentPaddingClick,
@@ -154,7 +153,7 @@ function BotItemCommentField({
   const attachments = useNativeChatComposerAttachments({
     attachmentScopeKey: scopeKey,
     allowWithoutTarget: true,
-    imageReferences: true,
+    imageReferences: false,
     caret,
     disabled: false,
     isComposing: ime.isComposing,
@@ -256,11 +255,7 @@ function BotItemCommentField({
     }
     const submitted = readNativeChatComposerDraft(scopeKey)
     const sent = images.filter((image) => image.path)
-    // Chips become the [Image #N] of the images sent, as chat numbers them.
-    const text = imageReferencesToPromptMarkers(
-      projectNativeChatPastedText(draft, submitted.pastedTextFiles),
-      sent.map((image) => image.id)
-    ).trim()
+    const text = projectNativeChatPastedText(draft, submitted.pastedTextFiles).trim()
     const paths = sent.map((image) => image.path)
     const skills = commentSkills(text, submitted.document)
     if (!skills) {
