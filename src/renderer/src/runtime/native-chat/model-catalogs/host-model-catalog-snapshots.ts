@@ -165,33 +165,52 @@ export function hostModelCatalogSnapshotAgents(target: RuntimeClientTarget): str
     .map((key) => key.slice(prefix.length))
 }
 
-/** Preload account-level lists per agent; failed reads prove no absence. Send savedOnly only when host advertises it, avoiding unsaved CLI listing. */
-export async function preloadHostModelCatalogSnapshots(
+/** Return the requested account reply; cross-workspace snapshot eligibility is a separate decision. */
+export async function loadHostModelCatalogSnapshot(
   target: RuntimeClientTarget,
-  agents: readonly string[],
-  options: { savedOnly?: true } = {}
-): Promise<void> {
+  agent: string,
+  options: { savedOnly?: true; awaitListing?: true } = {}
+): Promise<AgentSessionModelCatalogResult | undefined> {
   const hostKey = structuredAgentSessionHostKey(target)
   const generation = generations.get(hostKey) ?? nextGeneration++
   generations.set(hostKey, generation)
+  const key = snapshotKey(hostKey, agent)
+  const answersAtSend = chatAnswers.get(key) ?? 0
+  let catalog = await callStructuredAgentSession<AgentSessionModelCatalogResult>(
+    target,
+    'agentSession.modelCatalog',
+    { agent, ...(options.savedOnly ? { savedOnly: true } : {}) }
+  )
+  if (
+    options.awaitListing &&
+    !options.savedOnly &&
+    catalog.listingInProgress &&
+    generations.get(hostKey) === generation
+  ) {
+    catalog = await callStructuredAgentSession<AgentSessionModelCatalogResult>(
+      target,
+      'agentSession.modelCatalog',
+      { agent, waitForListing: true }
+    )
+  }
+  if (generations.get(hostKey) !== generation) {
+    return undefined
+  }
+  if ((chatAnswers.get(key) ?? 0) === answersAtSend) {
+    recordHostModelCatalogSnapshot(target, agent, null, catalog)
+  }
+  return catalog
+}
+
+/** Preload saved lists only on capable hosts; failed reads prove no absence. */
+export async function preloadHostModelCatalogSnapshots(
+  target: RuntimeClientTarget,
+  agents: readonly string[],
+  options: { savedOnly?: true; awaitListing?: true } = {}
+): Promise<void> {
   await Promise.all(
-    agents.map((agent) => {
-      const key = snapshotKey(hostKey, agent)
-      const answersAtSend = chatAnswers.get(key) ?? 0
-      return callStructuredAgentSession<AgentSessionModelCatalogResult>(
-        target,
-        'agentSession.modelCatalog',
-        { agent, ...options }
-      )
-        .then((catalog) => {
-          if (
-            generations.get(hostKey) === generation &&
-            (chatAnswers.get(key) ?? 0) === answersAtSend
-          ) {
-            recordHostModelCatalogSnapshot(target, agent, null, catalog)
-          }
-        })
-        .catch(() => undefined)
-    })
+    agents.map((agent) =>
+      loadHostModelCatalogSnapshot(target, agent, options).catch(() => undefined)
+    )
   )
 }
