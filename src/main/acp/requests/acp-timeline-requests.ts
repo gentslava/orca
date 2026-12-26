@@ -167,6 +167,7 @@ export function translateAcpRequest(
     sessionId: string
     dialect: AcpDialect
     tools: AcpToolTimeline
+    expectsAutoReview?: boolean
   }
 ): {
   events: ProviderTimelineEvent[]
@@ -251,6 +252,15 @@ export function translateAcpRequest(
         }
       ]
     }
+  }
+  const review =
+    method === 'session/request_permission' && presentation.body.kind === 'approval'
+      ? options.dialect.permissionReview?.(params, {
+          expectsAutoReview: options.expectsAutoReview
+        })
+      : undefined
+  if (presentation.body.kind === 'approval' && review) {
+    presentation.body = { ...presentation.body, ...review }
   }
   return {
     presentation,
