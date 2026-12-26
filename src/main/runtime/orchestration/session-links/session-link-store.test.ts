@@ -56,7 +56,7 @@ describe('durable session link boundaries', () => {
     expect(restored?.operationId).toBe(first.operationId)
     expect(restored?.body).toBe('checkpoint-1')
     expect(store.get('link-1').turns).toBe(1)
-    expect(db.getUndeliveredUnreadMessages('orca_session_id:claude_review')).toEqual([])
+    expect(db.inbox.getUndeliveredUnreadMessages('orca_session_id:claude_review')).toEqual([])
   })
 
   it('persists owner choices across restart and rejects changed retry choices', () => {
@@ -85,7 +85,7 @@ describe('durable session link boundaries', () => {
     ).toThrow('different content')
     expect(() => store.append({ ...input, allowOther: true })).toThrow('different content')
     expect(store.events('link-1').filter((event) => event.kind === 'owner-request')).toHaveLength(1)
-    expect(db.getUndeliveredUnreadMessages('orca_session_id:claude_review')).toEqual([])
+    expect(db.inbox.getUndeliveredUnreadMessages('orca_session_id:claude_review')).toEqual([])
   })
 
   it('keeps a queued checkpoint on pause and refuses a raced wakeup', () => {
@@ -155,7 +155,7 @@ describe('durable session link boundaries', () => {
   })
   it('keeps the link journal intact when ordinary orchestration mail is reset', () => {
     store.append(message('report'))
-    db.resetMessages()
+    db.resets.resetMessages()
     expect(store.events('link-1')[0].body).toBe('report')
     expect(store.append(message('report')).body).toBe('report')
   })

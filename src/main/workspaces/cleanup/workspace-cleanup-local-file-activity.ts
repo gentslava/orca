@@ -6,10 +6,10 @@ import { isPathInsideOrEqual } from '../../../shared/file-access/cross-platform-
 import { scanWorkspaceSpaceEntryTree } from '../../../shared/workspace-disk-space/workspace-space-entry-traversal'
 import { getStatus } from '../../git/source-control/status/status-read'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import { withWorkspaceCleanupTimeout } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-primitives'
+import { withWorkspaceCleanupTimeout } from './scan/workspace-cleanup-scan-primitives'
 import type { WorktreeAtRiskLocalFiles } from '../../../shared/worktree/removal/at-risk-local-files'
 import type { WorkspaceCleanupKeepWhen } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
-import { readWorkspaceCleanupFilesystemActivity } from '../../ipc/workspace-cleanup/workspace-cleanup-activity'
+import { readWorkspaceCleanupFilesystemActivity } from './scan/workspace-cleanup-activity'
 
 /** Directory timestamps alone miss an external edit to an existing tracked file. */
 export async function readWorkspaceCleanupLocalFileActivity(

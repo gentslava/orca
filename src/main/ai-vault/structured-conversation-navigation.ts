@@ -173,7 +173,7 @@ export function aiVaultOrchestrationChildSessionIds(
 ): ReadonlySet<string> | null {
   try {
     const db = typeof source === 'function' ? source() : source
-    if (!db?.hasAnyDispatchContexts()) {
+    if (!db?.dispatchLookup.hasAnyDispatchContexts()) {
       return new Set()
     }
     const rows = z.array(z.object({ sessionId: z.string() })).parse(

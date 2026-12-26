@@ -3,7 +3,7 @@ import { vi, type Mock } from 'vitest'
 import { dispatchStructuredAgentSessionComposerCommand } from '../../../../shared/agent-session/view/structured-agent-session-composer'
 import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'
 import type { NativeChatStructuredComposerTransport } from './composer/submit/native-chat-structured-composer-transport'
-import type { NativeChatComposerImageAttachment } from './attachments/chips/native-chat-image-attachment'
+import type { NativeChatComposerImageAttachment } from '@/store/native-chat/attachments/native-chat-image-attachment'
 import {
   useNativeChatStructuredComposerSend,
   type NativeChatStructuredComposerSend,

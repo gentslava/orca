@@ -299,7 +299,7 @@ export async function runCleanupScenario(args: {
     const runner = new WorkspaceCleanupRunner({ runtime, store, historyDirectory })
     runner.start()
     try {
-      const run = await runner['execute'](args.trigger)
+      const run = await runner['execute'](args.trigger, 'test-run-id')
       return { repo, worktreePath, prHead, capturedOptions, ptysStopped, outcome: run.rows[0]! }
     } finally {
       runner.stop()

@@ -8,9 +8,11 @@ import {
   verifyWorkspaceCleanupDiscardHead
 } from './workspace-cleanup-discard-guard'
 import { parseWorktreeList } from '../../../shared/git/worktrees/git-worktree-porcelain-parser'
-import { mergeWorktree } from '../../ipc/worktrees/metadata/worktree-metadata-merge'
-import { buildWorkspaceCleanupCandidate } from '../../ipc/workspace-cleanup/workspace-cleanup-candidate'
-import { createWorkspaceCleanupRepoRefs } from '../../ipc/workspace-cleanup/workspace-cleanup-merge-evidence'
+import { mergeWorktree } from '../catalog/worktree-metadata-merge'
+import { buildWorkspaceCleanupCandidate } from './scan/workspace-cleanup-candidate'
+import { createCleanupRepoReads } from './scan/workspace-cleanup-companion-evidence'
+import { createWorkspaceCleanupListing } from './scan/workspace-cleanup-worktree-listing'
+import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 import { evaluateWorkspaceCleanup } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
 import { getDefaultWorkspaceCleanupRules } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import type { WorkspaceCleanupWorkspace } from './workspace-cleanup-run-evidence'
@@ -40,16 +42,23 @@ it('pins a detached commit without overwriting another recovery ref and refuses 
     const checkout = parseWorktreeList(await git('worktree', 'list', '--porcelain'))[0]!
     expect(checkout.branch).toBe('')
     const repo = { id: 'repo', path: root, displayName: 'repo', badgeColor: '', addedAt: 0 }
+    const store = partialRuntimeStore({
+      getRepos: () => [repo],
+      getRepoForHost: (id) => (id === repo.id ? repo : undefined),
+      getSettings: () => ({})
+    })
     const candidate = await buildWorkspaceCleanupCandidate({
       repo,
       worktree: mergeWorktree(repo.id, checkout, undefined),
+      lockedByGit: false,
       scannedAt: Date.parse('2026-12-07T12:00:00Z'),
       route: { kind: 'local', hostId: 'local' },
       prCache: {},
       skipGit: true,
       forceGitCheck: false,
       findAutomationRun: () => undefined,
-      repoRefs: createWorkspaceCleanupRepoRefs(repo)
+      repoReads: createCleanupRepoReads(store, createWorkspaceCleanupListing(store), {}),
+      companions: []
     })
     expect(candidate.git.detachedHead).toBe(head)
     const expected = { ref: null, head }

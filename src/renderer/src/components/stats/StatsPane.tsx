@@ -10,7 +10,7 @@ import { OpenCodeUsagePane } from './OpenCodeUsagePane'
 import { TokenUsagePane } from './TokenUsagePane'
 import { UsageOverviewPane } from './UsageOverviewPane'
 import { StatsAccountQuotas } from './StatsAccountQuotas'
-import type { SettingsHostScope } from '../settings/host-scope/settings-host-scope'
+import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import { SettingsHostScopeUnavailableNotice } from '../settings/host-scope/SettingsHostScopePicker'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import {

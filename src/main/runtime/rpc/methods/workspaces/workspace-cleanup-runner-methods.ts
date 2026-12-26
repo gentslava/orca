@@ -64,6 +64,7 @@ export const WORKSPACE_CLEANUP_RUNNER_METHODS = [
     name: 'workspaceCleanup.start',
     share: 'not-shared',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WorkspaceCleanupRunNowParams,
     handler: async (params, { runtime }) =>
       (await ensureWorkspaceCleanupRunner(runtime)).startNow(params.trigger ?? 'run-now')
@@ -72,6 +73,7 @@ export const WORKSPACE_CLEANUP_RUNNER_METHODS = [
     name: 'workspaceCleanup.schedule',
     share: 'not-shared',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WorkspaceCleanupScheduleParams,
     handler: async (params, { runtime }) => {
       const runner = await ensureWorkspaceCleanupRunner(runtime)

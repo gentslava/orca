@@ -66,20 +66,17 @@ const getAllOrchestrationPaneSearchEntries = createLocalizedCatalog(() => [
       'settings.orchestration.roles.search',
       'Configure research, implementation and review agents, models, reasoning effort and Fast.'
     ),
-    keywords: [
-      ...translateSearchKeyword('settings.orchestration.roles.keyword.role', 'role'),
-      ...translateSearchKeyword('settings.orchestration.roles.keyword.profile', 'profile'),
-      ...translateSearchKeyword('settings.orchestration.roles.keyword.research', 'research'),
-      ...translateSearchKeyword(
-        'settings.orchestration.roles.keyword.implementation',
-        'implementation'
-      ),
-      ...translateSearchKeyword('settings.orchestration.roles.keyword.review', 'review'),
-      ...translateSearchKeyword('settings.orchestration.roles.keyword.model', 'model'),
-      ...translateSearchKeyword('settings.orchestration.roles.keyword.effort', 'effort'),
-      ...translateSearchKeyword('settings.orchestration.roles.keyword.fast', 'fast'),
-      ...translateSearchKeyword('settings.orchestration.roles.keyword.provider', 'provider')
-    ]
+    keywords: searchKeywords([
+      ['settings.orchestration.roles.keyword.role', 'role'],
+      ['settings.orchestration.roles.keyword.profile', 'profile'],
+      ['settings.orchestration.roles.keyword.research', 'research'],
+      ['settings.orchestration.roles.keyword.implementation', 'implementation'],
+      ['settings.orchestration.roles.keyword.review', 'review'],
+      ['settings.orchestration.roles.keyword.model', 'model'],
+      ['settings.orchestration.roles.keyword.effort', 'effort'],
+      ['settings.orchestration.roles.keyword.fast', 'fast'],
+      ['settings.orchestration.roles.keyword.provider', 'provider']
+    ])
   },
   {
     id: NESTED_WORKER_DEPTH_SEARCH_ENTRY_ID,

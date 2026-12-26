@@ -32,8 +32,3 @@ export function getAgentSessionIdsKey(
   cache.set(agentStatusByPaneKey, key)
   return key
 }
-
-export function resetAgentSessionIdsRefreshKeys(): void {
-  agentSessionIdsKeyBySnapshot = new WeakMap<object, string>()
-  terminalSessionIdsKeyBySnapshot = new WeakMap<object, string>()
-}

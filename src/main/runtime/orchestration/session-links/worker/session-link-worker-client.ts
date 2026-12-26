@@ -13,6 +13,7 @@ import {
   type CrewMessageFacts
 } from '../../crew/crew-mutation-notifications'
 import { OrchestrationError } from '../../orchestration-error'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import {
   SESSION_LINK_OPS,
   type SessionLinkOp,
@@ -79,9 +80,7 @@ class SessionLinkWorkerClient {
         OPERATION_TIMEOUT_MS
       )
     } catch (error) {
-      throw error instanceof OrchestrationError
-        ? error
-        : unavailable(error instanceof Error ? error.message : String(error))
+      throw error instanceof OrchestrationError ? error : unavailable(errorMessage(error))
     }
     if (response.ok) {
       this.onMail(response.mail)

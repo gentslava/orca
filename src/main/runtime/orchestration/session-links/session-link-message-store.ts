@@ -130,10 +130,27 @@ export function appendSessionLinkMessage(
           : agent && !link.policy && link.messages >= SESSION_LINK_MESSAGE_LIMIT
             ? 'message-limit'
             : null
+    const insertLinkMessage = (
+      msg: Parameters<
+        SessionLinkStore['orchestration'] extends never
+          ? never
+          : (message: {
+              from: string
+              to: string
+              subject: string
+              body: string
+              threadId: string
+              deliveryContract: 'audit_only'
+            }) => { id: string }
+      >[0]
+    ) =>
+      'messages' in store.orchestration
+        ? store.orchestration.messages.insertMessage(msg)
+        : store.orchestration.insertMessage(msg)
     const message =
       input.kind === 'owner-request'
         ? null
-        : store.orchestration.insertMessage({
+        : insertLinkMessage({
             from:
               input.actor === 'host'
                 ? 'session-link'

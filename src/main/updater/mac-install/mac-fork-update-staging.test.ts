@@ -22,6 +22,7 @@ vi.mock('electron', () => ({
 }))
 
 const tempDirs: string[] = []
+const FIXED_NOW_MS = 1_700_000_000_000
 const COMMIT = 'a'.repeat(40)
 const FINGERPRINT = 'b'.repeat(64)
 const TARGET_VERSION = `1.4.323-local.forkpreview.101.${COMMIT.slice(0, 12)}`
@@ -90,7 +91,7 @@ function buildFixture(
   const offer: ForkMacReleaseOffer = {
     tag: TAG,
     version: TARGET_VERSION,
-    releasedAt: Date.now(),
+    releasedAt: FIXED_NOW_MS,
     zip: {
       name: zipName,
       url: `${base}/${zipName}`,
@@ -383,11 +384,13 @@ describe('macOS fork update staging and verification', () => {
     const deadFresh = join(cacheRoot, 'personal-12-1-99999998-12345678')
     await Promise.all([mkdir(deadOld), mkdir(liveOld), mkdir(deadFresh)])
 
-    const oldDate = new Date(Date.now() - 48 * 60 * 60 * 1000)
+    const oldDate = new Date(FIXED_NOW_MS - 48 * 60 * 60 * 1000)
+    const freshDate = new Date(FIXED_NOW_MS - 60 * 60 * 1000)
     await utimes(deadOld, oldDate, oldDate)
     await utimes(liveOld, oldDate, oldDate)
+    await utimes(deadFresh, freshDate, freshDate)
 
-    await sweepStaleForkUpdateStagingDirs(cacheRoot)
+    await sweepStaleForkUpdateStagingDirs(cacheRoot, FIXED_NOW_MS)
     expect(existsSync(deadOld)).toBe(false)
     expect(existsSync(liveOld)).toBe(true)
     expect(existsSync(deadFresh)).toBe(true)

@@ -1,4 +1,3 @@
-import { pickTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { newAgentLaunchesMayOpenChats } from '@/runtime/native-chat/local-sessions/local-structured-chats'
 import { acquireAgentLaunchChoices } from '../../../agent-session/launch/inventory/host-chat-program-acquisition'
 import { useAppStore } from '@/store/index'
@@ -12,16 +11,8 @@ import {
   ensureDetectedAgentsForTarget,
   readDetectedAgentsForTarget
 } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
-import { workspaceKindForWorktreeId } from '../../../../../../shared/agent-launch/contracts/workspace-launch-kind'
 import { worktreeLaunchWorkspace } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
-import {
-  chosenAgentChatUnlearned,
-  agentChoiceOpensAsChat
-} from '@/lib/agent-session/launch/inventory/host-chat-program'
-import { planAgentSessionLaunch } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
-
-import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
-import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
+import { chosenAgentChatUnlearned } from '@/lib/agent-session/launch/inventory/host-chat-program'
 import { readAgentLaunchPreferencesForWorktree } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
 import type { AgentLaunchPreferences } from '@/runtime/agent-launch-settings/host-agent-launch-preferences-resource'
 
@@ -67,51 +58,4 @@ export async function loadEmptyWorkspaceDefaultChatDetection(worktreeId: string)
     undefined,
     true
   ).catch(() => undefined)
-}
-
-/** Open the configured default chat for an empty workspace; null or host decline seeds a shell, never an unrequested agent TUI. */
-export function openDefaultAgentChatInEmptyWorkspace(
-  worktreeId: string,
-  seedShell: () => boolean,
-  initialCwd?: string
-): { primaryTabId: string | null } | null {
-  const state = useAppStore.getState()
-  const host = defaultChatHost(state, worktreeId)
-  if (!host) {
-    return null
-  }
-  const detected = readDetectedAgentsForTarget(state, host.target)
-  const agent = pickTuiAgent(
-    host.preferences.defaultTuiAgent,
-    detected ?? [],
-    host.preferences.disabledTuiAgents,
-    (chosen) => agentChoiceOpensAsChat(state, chosen, worktreeLaunchWorkspace(worktreeId), detected)
-  )
-  if (!agent) {
-    return null
-  }
-  // No user gesture: opening this empty workspace is the one action this chat serves.
-  const agentSessionLaunchPlan = planAgentSessionLaunch(state, {
-    requestId: createNonSecureContextUuid(),
-    agent,
-    workspace: { kind: workspaceKindForWorktreeId(worktreeId), worktreeId },
-    tuiCustomization: { cwd: initialCwd }
-  })
-  // Why: an agent that can only open as a TUI here would replace the shell with a process nobody asked for.
-  if (agentSessionLaunchPlan.route === 'terminal-tui') {
-    return null
-  }
-  const result = launchAgentInNewTabWithOutcome({
-    agent,
-    worktreeId,
-    initialCwd,
-    launchSource: 'unknown',
-    agentSessionLaunchPlan,
-    pendingActivationSpawn: true,
-    onStructuredHostDeclined: () => ({ opened: seedShell() })
-  })
-  if (!result || 'refused' in result) {
-    return null
-  }
-  return { primaryTabId: result.surface.kind === 'host-published' ? null : result.surface.tabId }
 }

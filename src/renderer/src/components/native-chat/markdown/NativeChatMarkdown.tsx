@@ -24,11 +24,7 @@ import { withoutPendingCodexAutomationCard } from '../../../../../shared/agent-s
 import { withoutPendingNativeChatVisualDirectiveTail } from '../../../../../shared/native-chat/visuals/native-chat-visual-directive'
 import { NativeChatMarkdownCodeBlockContext } from './native-chat-markdown-code-block-context'
 import { useNativeChatVisualMarkdownExtension } from '../media/visuals/native-chat-visual-markdown-extension'
-import {
-  useNativeChatFileLinkExists,
-  useNativeChatFileLinkWindowsHost,
-  useNativeChatFileLinkRootName
-} from '../links/actions/use-native-chat-file-link-existence'
+import * as fileLinks from '../links/actions/use-native-chat-file-link-existence'
 import {
   NativeChatMarkdownImageLinkContext,
   NativeChatMarkdownImage
@@ -382,12 +378,12 @@ export function NativeChatMarkdown({
       visualExtension
     ]
   )
-  const fileLinkExists = useNativeChatFileLinkExists(
+  const fileLinkExists = fileLinks.useNativeChatFileLinkExists(
     linkifyFilePaths && onLinkClick !== undefined,
     streaming
   )
-  const fileLinkWindowsHost = useNativeChatFileLinkWindowsHost()
-  const fileLinkRootName = useNativeChatFileLinkRootName()
+  const fileLinkWindowsHost = fileLinks.useNativeChatFileLinkWindowsHost()
+  const fileLinkRootName = fileLinks.useNativeChatFileLinkRootName()
   const { githubRepo: chatRepo } = useContext(NativeChatLinkPeekContext)
   // Only the document variant's links can peek; bare #123 links follow it.
   const githubRepo = variant === 'document' ? chatRepo : null

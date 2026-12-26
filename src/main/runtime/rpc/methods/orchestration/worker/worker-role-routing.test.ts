@@ -116,7 +116,7 @@ describe('worker role routing through durable worker-start', () => {
           launchPreferences
         })
       )
-      const worker = state.db.getWorkerDispatch(dispatchId)
+      const worker = state.db.workerDispatches.getWorkerDispatch(dispatchId)
       expect(worker?.state).toBe('ready')
       expect(JSON.parse(worker?.start_options ?? '{}')).toMatchObject({
         launch: { role, requested: { agent, ...launchPreferences } }
@@ -247,12 +247,12 @@ describe('worker role routing through durable worker-start', () => {
           effective: null
         }
       })
-      expect(state.db.getFederatedDispatch(dispatchId)).toMatchObject({
+      expect(state.db.federatedDispatches.getFederatedDispatch(dispatchId)).toMatchObject({
         remote_runtime_epoch: 'remote_1',
         remote_worktree_id: 'remote_folder',
         remote_terminal_handle: 'term_remote'
       })
-      expect(state.db.getWorkerDispatch(dispatchId)?.state).toBe('start_unknown')
+      expect(state.db.workerDispatches.getWorkerDispatch(dispatchId)?.state).toBe('start_unknown')
       expect(state.db.db.prepare('SELECT count(*) AS count FROM tasks').get()).toEqual({ count: 1 })
       expect(
         remote.mock.calls.filter((call) => call[1] === 'orchestration.federationAttachStart')
@@ -303,12 +303,12 @@ describe('worker role routing through durable worker-start', () => {
       state: ready ? 'ready' : 'outcome_unknown',
       launch: { requested: receipt.requested, effective: ready ? receipt.effective : null }
     })
-    expect(state.db.getFederatedDispatch(dispatchId)).toMatchObject({
+    expect(state.db.federatedDispatches.getFederatedDispatch(dispatchId)).toMatchObject({
       remote_runtime_epoch: 'remote_1',
       remote_worktree_id: 'remote_folder',
       remote_terminal_handle: 'term_remote'
     })
-    const worker = state.db.getWorkerDispatch(dispatchId)
+    const worker = state.db.workerDispatches.getWorkerDispatch(dispatchId)
     expect(worker?.state).toBe(ready ? 'ready' : 'start_unknown')
     expect(JSON.parse(worker?.start_options ?? '{}')).toMatchObject({
       launch: { requested: receipt.requested }

@@ -1,10 +1,7 @@
-import { z } from 'zod'
-import { lazyZodSchema } from '../../../../../../../../shared/schema/lazy-zod-schema'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { AgentMessageSender } from '../../../../../../../../shared/agent-session/journal/agent-session-message-source'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
-import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 import { structuredWorkerSession } from '../../../../../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
 
 export type OrchestrationWorkerLaunchSelection = {
@@ -21,36 +18,6 @@ export type OrchestrationWorkerLaunchReceipt = {
   effectiveSource?: 'launch_configuration' | 'session' | 'unavailable'
   requested: OrchestrationWorkerLaunchSelection
   effective: (OrchestrationWorkerLaunchSelection & { savedArguments?: string[] }) | null
-}
-
-const PreflightSelection = lazyZodSchema(() =>
-  z.object({
-    agent: z.custom<TuiAgent>((value) => typeof value === 'string' && isTuiAgent(value)),
-    model: z.string().nullable(),
-    effort: z.string().nullable(),
-    fastMode: z.boolean().optional(),
-    serviceTier: z.string().optional()
-  })
-)
-
-export function parseWorkerLaunchPreflight(value: unknown): OrchestrationWorkerLaunchReceipt {
-  const parsed = z
-    .object({
-      launch: z.object({
-        role: z.string().optional(),
-        requested: PreflightSelection,
-        effective: z.null()
-      })
-    })
-    .safeParse(value)
-  if (!parsed.success) {
-    throw new OrchestrationError(
-      'capability_unsupported',
-      'The execution host returned an invalid launch preflight receipt. No effects were applied.',
-      { effectsApplied: false }
-    )
-  }
-  return parsed.data.launch
 }
 
 export function createWorkerLaunchReceipt(args: {

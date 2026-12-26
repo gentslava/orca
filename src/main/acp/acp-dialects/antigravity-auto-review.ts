@@ -1,3 +1,4 @@
+import type { AgentJournalApprovalItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import {
   APPROVAL_AUTO_REVIEW_LIMITS,
   approvalAutoReviewText,
@@ -5,6 +6,13 @@ import {
 } from '../../../shared/agent-session/requests/prompts/approval-auto-review'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+
+export type AcpPermissionReviewDialect = {
+  permissionReview?(
+    params: unknown,
+    context?: { expectsAutoReview?: boolean }
+  ): Pick<AgentJournalApprovalItem, 'decisionReason' | 'automaticReview'> | undefined
+}
 
 const autoReviewSchema = lazyZodSchema(() =>
   z.object({

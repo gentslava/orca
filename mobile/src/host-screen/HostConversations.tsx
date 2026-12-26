@@ -97,7 +97,7 @@ export function HostConversations({
         repos: [...controller.sectionsResult.repoById.values()],
         tabs: data.tabs,
         history: data.history,
-        now: now,
+        now,
         untitled: copy.untitled,
         query,
         projectCatalog,

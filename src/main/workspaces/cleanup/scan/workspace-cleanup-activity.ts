@@ -1,5 +1,6 @@
 import { lstat, open, readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { isFileMissing } from '#shared/errors/errno-code'
 import type { Worktree } from '#shared/worktree/types'
 import { resolveGitMetadataPath } from '#shared/git/metadata/git-metadata-path'
 import { getPersistedWorkspaceCleanupActivityAt } from '#shared/workspace-cleanup/workspace-cleanup'
@@ -147,7 +148,7 @@ async function readNewestReflogEntryAt(
     // Oversized entries can place their timestamp before the tail window.
     return parseNewestReflogEntryAt(await readTextFile(reflogPath))
   } catch (error) {
-    if (strict && !isAbsent(error)) {
+    if (strict && !isFileMissing(error)) {
       throw error
     }
     return 0
@@ -205,16 +206,13 @@ async function readMtime(
     const stats = await statPath(targetPath)
     return Number.isFinite(stats.mtimeMs) ? stats.mtimeMs : 0
   } catch (error) {
-    if (strict && !(optional && isAbsent(error))) {
+    if (strict && !(optional && isFileMissing(error))) {
       throw error
     }
     return 0
   }
 }
 
-function isAbsent(error: unknown) {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
-}
 export async function resolveWorkspaceCleanupActivityWithTimeout(
   route: WorkspaceCleanupGitRoute,
   worktree: Worktree,

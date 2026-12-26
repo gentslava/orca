@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
 import type { AgentStatusStructuredSessionSubject } from '../../../../../shared/agent-status/contracts/agent-status-subject'
 import { AgentHookServer } from '../../../../agent-hooks/server/agent-hook-server'
-import { runClaudeControl } from '../../../../claude/sdk-transport/claude-agent-sdk-control-requests'
 import { ClaudeStructuredSessionAdapter } from '../../../../claude/structured/claude-structured-session-adapter'
 import type { ClaudeStructuredSessionEvent } from '../../../../claude/structured/lifecycle/claude-structured-session-event'
 import {
@@ -62,11 +61,6 @@ let statusSubject: AgentStatusStructuredSessionSubject | undefined
 
 let declaresClaude = false
 
-/** Call at module scope: hosts then declare Claude's real capabilities. */
-export function declareClaudeCapabilities(): void {
-  declaresClaude = true
-}
-
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'orca-claude-stop-ends-session-'))
   resetHostTestOperationIds()
@@ -121,6 +115,7 @@ beforeEach(async () => {
     adapter: Object.assign(adapter, { supportsCreate: () => true }),
     journalDatabase: await openTestAgentSessionDatabase(root),
     claimKeyId: 'key-1',
+    checkpointFolder: (_location, folder) => folder,
     mintSpawnToken: () => 'spawn-a',
     logger: logs.logger,
     statusSink: {
@@ -130,8 +125,8 @@ beforeEach(async () => {
       },
       forget: (subject) => server.dropStructuredStatus(subject),
       publishChildWork: (subject, evidence, provider) =>
-        server.ingestStructuredChildWork(subject, evidence, provider),
-      readChildWork: (subject) => server.getStructuredChildWorkViews(subject)
+        server.structuredChildWork.ingest(subject, evidence, provider),
+      readChildWork: (subject) => server.structuredChildWork.views(subject)
     },
     now: () => NOW
   })
@@ -158,36 +153,6 @@ afterEach(async () => {
   await closeTestJournalHostDatabases()
   await rm(root, { recursive: true, force: true })
 })
-
-export const laneDrained = (): Promise<void> => host['tasks'].serialize(SESSION, async () => {})
-
-export const INTERRUPTED_RESULT = {
-  type: 'result',
-  subtype: 'error_during_execution',
-  is_error: true,
-  terminal_reason: 'aborted_streaming',
-  uuid: 'interrupted-result'
-}
-
-// Exercise the real control deadline with a request that never answers.
-
-export const NEVER_ANSWERS = (options?: Record<string, unknown>) =>
-  runClaudeControl(
-    'interrupt',
-    () => new Promise(() => {}),
-    typeof options?.timeoutMs === 'number' ? options.timeoutMs : undefined
-  )
-
-export const BRANCH_QUESTION = {
-  questions: [
-    {
-      question: 'Which branch?',
-      header: 'Branch',
-      multiSelect: false,
-      options: [{ label: 'main' }, { label: 'dev' }]
-    }
-  ]
-}
 export const fixture = {
   get adapter() {
     return adapter

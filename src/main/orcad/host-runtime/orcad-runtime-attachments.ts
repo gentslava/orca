@@ -1,4 +1,5 @@
 import { loadStoredBotGroups } from '../../bots/groups/bot-group-runtime-registry'
+import { bindHostUsageHistory } from '../../usage/host-usage-analytics'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
@@ -65,6 +66,7 @@ export async function attachOrcadRuntimeServices(args: {
   const { installOrcadEmulatorBridge } = await import('./orcad-emulator-bridge')
   installOrcadEmulatorBridge(runtime, registerCleanup)
   const relay = await installOrcadRelayAndAccount(runtime, registerCleanup)
+  bindHostUsageHistory(runtime.usageHistory)
   const { configureSharedCloudServices } = await import('../../backend/shared-runtime-construction')
   configureSharedCloudServices(runtime, {
     userDataPath,

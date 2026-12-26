@@ -10,9 +10,7 @@ import {
 } from '../../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
-import { lazyZodSchema } from '../../../../../../../../shared/schema/lazy-zod-schema'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
-import { z } from 'zod'
 
 import {
   createPendingWorkerLaunchReceipt,
@@ -23,12 +21,10 @@ import {
 export {
   createPendingWorkerLaunchReceipt,
   createWorkerLaunchReceipt,
-  parseWorkerLaunchPreflight,
   resolveFederatedWorkerLaunchReceipt,
   reusedWorkerLaunchReceipt,
   structuredWorkerLaunchReceipt,
-  type OrchestrationWorkerLaunchReceipt,
-  type OrchestrationWorkerLaunchSelection
+  type OrchestrationWorkerLaunchReceipt
 } from './worker-launch-receipt'
 
 export function formatDroppedInheritedLaunchWarning(
@@ -120,7 +116,10 @@ export function resolveWorkerLaunchPreferences(
         effort: undefined,
         inheritedLaunchPreferences: false
       })
-      return { ...launch, warning: formatDroppedInheritedLaunchWarning(args, checked.refusal.message) }
+      return {
+        ...launch,
+        warning: formatDroppedInheritedLaunchWarning(args, checked.refusal.message)
+      }
     }
     throw new OrchestrationError(checked.refusal.code, checked.refusal.message)
   }
@@ -243,56 +242,5 @@ export function resolveFederatedWorkerLaunchPreferences(args: {
     effort,
     requestedLaunch: createPendingWorkerLaunchReceipt({ agent: tuiAgent, model, effort }),
     ...(warning ? { warning } : {})
-  }
-}
-
-const RecordedStartOptions = lazyZodSchema(() =>
-  z.looseObject({
-    agent: z.string().nullish(),
-    resolvedWorktreeId: z.string().nullish(),
-    launch: z
-      .looseObject({
-        requested: z
-          .looseObject({
-            agent: z.string().nullish(),
-            model: z.string().nullish(),
-            effort: z.string().nullish()
-          })
-          .nullish()
-      })
-      .nullish()
-  })
-)
-
-export type RecordedWorkerLaunchOptions = {
-  agent?: string
-  requestedAgent?: string
-  model?: string
-  effort?: string
-  resolvedWorktreeId?: string
-}
-
-const nonEmptyOption = (value: string | null | undefined): string | undefined =>
-  value?.trim() || undefined
-
-export function parseRecordedWorkerLaunchOptions(raw: string): RecordedWorkerLaunchOptions {
-  let decoded: unknown
-  try {
-    decoded = JSON.parse(raw)
-  } catch {
-    return {}
-  }
-  const parsed = RecordedStartOptions.safeParse(decoded)
-  if (!parsed.success) {
-    return {}
-  }
-  const requested = parsed.data.launch?.requested
-  const requestedAgent = nonEmptyOption(requested?.agent)
-  return {
-    agent: nonEmptyOption(parsed.data.agent) ?? requestedAgent,
-    requestedAgent,
-    model: nonEmptyOption(requested?.model),
-    effort: nonEmptyOption(requested?.effort),
-    resolvedWorktreeId: nonEmptyOption(parsed.data.resolvedWorktreeId)
   }
 }

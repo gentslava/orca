@@ -16,6 +16,7 @@ export const WORKSPACE_CLEANUP_STORAGE_METHODS = [
     name: 'workspaceCleanup.profileStorage.temporaryPreview',
     share: 'not-shared',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WorkspaceCleanupTemporaryParams,
     handler: (params, { runtime, signal }) =>
       previewWorkspaceCleanupTemporaryStorage(
@@ -31,6 +32,7 @@ export const WORKSPACE_CLEANUP_STORAGE_METHODS = [
     name: 'workspaceCleanup.profileStorage.temporaryCleanup',
     share: 'not-shared',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WorkspaceCleanupTemporaryParams,
     handler: (params, { runtime }) =>
       startWorkspaceCleanupTemporaryStorage(
@@ -45,6 +47,7 @@ export const WORKSPACE_CLEANUP_STORAGE_METHODS = [
     name: 'workspaceCleanup.profileStorage.status',
     share: 'not-shared',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: async () => workspaceCleanupProfileStorageStatus(getProfileUserDataPath())
   }),
@@ -52,6 +55,7 @@ export const WORKSPACE_CLEANUP_STORAGE_METHODS = [
     name: 'workspaceCleanup.profileStorage.start',
     share: 'not-shared',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WorkspaceCleanupProfileStorageStartParams,
     handler: async (params) =>
       startWorkspaceCleanupProfileStorage(getProfileUserDataPath(), params.refresh)

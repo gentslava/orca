@@ -5,7 +5,7 @@ import {
 } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
 import type { WorkspaceCleanupWorkspace } from './workspace-cleanup-run-evidence'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import { withWorkspaceCleanupTimeout } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-primitives'
+import { withWorkspaceCleanupTimeout } from './scan/workspace-cleanup-scan-primitives'
 import { CheckoutIdentityRefusal } from '../../../shared/worktree/removal/removal'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { retainCleanupDetachedHead } from '../../git/refs/maintenance/retained-cleanup-detached-head'

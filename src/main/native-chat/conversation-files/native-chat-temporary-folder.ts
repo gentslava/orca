@@ -1,12 +1,10 @@
 import { lstat, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { hasErrorCode } from '../../../shared/errors/errno-code.ts'
 
 const ROOT_NAME = 'chat-temporary'
 export const CHAT_FOLDER_NAME = /^[0-9a-f]{32}$/
 export const OWNER_MARKER = '.orca-owner'
-function hasCode(error: unknown, code: string): boolean {
-  return error instanceof Error && 'code' in error && error.code === code
-}
 
 export function chatTemporaryRoot(stateDirectory: string): string {
   return join(stateDirectory, ROOT_NAME)
@@ -32,7 +30,7 @@ export async function prepareChatTemporaryFolder(
     // Exclusive creation never writes through a symlink left in the marker's place.
     await writeFile(join(folder, OWNER_MARKER), sessionKey, { flag: 'wx', mode: 0o600 })
   } catch (error) {
-    if (!hasCode(error, 'EEXIST')) {
+    if (!hasErrorCode(error, 'EEXIST')) {
       throw error
     }
   }

@@ -5,35 +5,19 @@ import { isBotGroupMemberSession } from '../../../../../../shared/bots/groups/bo
 import { loadGroupMember } from '../../../../../bots/groups/bot-group-runtime-registry'
 import { randomUUID } from 'node:crypto'
 import { runtimeBotChats } from '../../../../../bots/chats/bot-chat-session'
-import {
-  failureHeldChat,
-  heldChatSentNext,
-  type HeldChat
-} from '../../../../../bots/chats/bot-held-chat-request'
+import * as heldChat from '../../../../../bots/chats/bot-held-chat-request'
 import { admitInNewChat, sessionAddress } from './bot-request-conversation'
 import { ownerChatCard } from './bot-request-owner-card'
 import { botRequestPayload } from '../../../../../bots/requests/bot-request-view'
 import type { BotRequestRecord } from '../../../../../bots/requests/bot-request-view'
 import { requestAskersOf } from '../../../../../bots/access/bot-request-askers-of'
 import type { BotRequestAdmission } from '../../../../orchestration/db/bot-requests/bot-request-store'
-import {
-  BOT_REQUEST_TYPE_REFUSAL,
-  botNotFound,
-  botRequestRefusal,
-  isBotRequestPurpose
-} from '../../../../../bots/requests/bot-request-policy'
+import * as policy from '../../../../../bots/requests/bot-request-policy'
 import { generateId } from '../../../../orchestration/db/generated-id'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import type { RunRow } from '../../../../orchestration/db/orchestration-records'
 import type { RpcContext } from '../../../core'
-import {
-  botAddressReach,
-  readActingSender,
-  receivingBot,
-  refuse,
-  toOtherChat,
-  type ActingMail
-} from './bot-recipient'
+import * as recipientHelpers from './bot-recipient'
 import { exposeMessage } from './mailbox-message-receipt'
 import { botChatMailReachNow } from '../../bots-chats'
 import { resolveItem } from '../../bots-items-write-support'
@@ -50,7 +34,7 @@ import type { SendBotRequestArgs, SendParamsInput } from './bot-request-send-arg
 /** Mail that reaches a bot, by any address, is held to who the sending turn is for; null for other mail. */
 export async function sendToBot(
   context: RpcContext,
-  mail: ActingMail & {
+  mail: recipientHelpers.ActingMail & {
     params: SendParamsInput
     from: string
     to: string
@@ -68,8 +52,8 @@ export async function sendToBot(
 ): Promise<{ receipt: unknown; nudge: () => void } | null> {
   const { runtime } = context
   const db = runtime.getOrchestrationDb()
-  const reach = botAddressReach(runtime, db, mail.to, mail.sender)
-  const found = await receivingBot(runtime, reach, mail.to)
+  const reach = recipientHelpers.botAddressReach(runtime, db, mail.to, mail.sender)
+  const found = await recipientHelpers.receivingBot(runtime, reach, mail.to)
   if (!found) {
     return null
   }
@@ -79,7 +63,13 @@ export async function sendToBot(
   if (mail.to.includes('bot-group-member-')) {
     assertOwnGroupSeat(runtime, callerSessionId, receiving)
   }
-  const acting = await readActingSender(runtime, db, callerSessionId, mail, receiving)
+  const acting = await recipientHelpers.readActingSender(
+    runtime,
+    db,
+    callerSessionId,
+    mail,
+    receiving
+  )
   if (!acting) {
     return null
   }
@@ -127,7 +117,7 @@ async function admitBotRequestMail(
     assertOwnGroupSeat(runtime, acting.worker ? null : acting.sessionId, receiving)
     const bot = runtime.bots.list().find((entry) => entry.id === receiving.bot.id)
     const refusal = bot
-      ? botRequestRefusal({
+      ? policy.botRequestRefusal({
           enabled: runtime.bots.enabled(),
           target: bot,
           senderBotId: acting.bot?.id ?? null,
@@ -136,13 +126,13 @@ async function admitBotRequestMail(
           fromWorker: acting.worker !== undefined,
           inGroup
         })
-      : botNotFound(receiving.bot.name, runtime.bots.list())
-    if (refusal || !bot || !isBotRequestPurpose(params.type)) {
-      return refuse(refusal ?? BOT_REQUEST_TYPE_REFUSAL)
+      : policy.botNotFound(receiving.bot.name, runtime.bots.list())
+    if (refusal || !bot || !policy.isBotRequestPurpose(params.type)) {
+      return recipientHelpers.refuse(refusal ?? policy.BOT_REQUEST_TYPE_REFUSAL)
     }
     return { bot, purpose: params.type }
   }
-  const namesOtherChat = toOtherChat(receiving, acting.sessionId)
+  const namesOtherChat = recipientHelpers.toOtherChat(receiving, acting.sessionId)
   const { bot: target, purpose } = check(namesOtherChat)
   // Lets the asking worker's turn stop wait for the bot's answer.
   const senderDispatchId =
@@ -234,7 +224,7 @@ async function admitBotRequestMail(
   const linkBoundary = await sessionLinkMailBoundary(db, acting.sessionId)
   /** `reserved`: the request's place is already held, so only its mail is stored. */
   /** `held`: the chat a failed turn holds that this request queues in, named to the sender. */
-  const admit = (address: string, reserved = false, held?: HeldChat | null) => {
+  const admit = (address: string, reserved = false, held?: heldChat.HeldChat | null) => {
     const recipient =
       address.startsWith('run:') && receiving.via === 'address'
         ? { ok: true as const, to: address, runId: address.slice('run:'.length) }
@@ -280,7 +270,7 @@ async function admitBotRequestMail(
       args.recordMutationReceipt,
       {
         message: exposeMessage(message),
-        next: heldChatSentNext(record, held, questionLinked)
+        next: heldChat.heldChatSentNext(record, held, questionLinked)
       },
       () => runtime.notifyMessageArrived(message.to_handle, message.type)
     )
@@ -312,19 +302,23 @@ async function admitBotRequestMail(
   }
   // A chat whose last turn failed queues it like its owner's own follow-ups; the sender is told.
   if (receiving.via === 'address') {
-    const home = receiving.chat !== null && receiving.chat === target.chatSessionId
-    const held = await failureHeldChat(runtime, receiving.chat, home)
+    const { chat } = receiving
+    const held = await heldChat.failureHeldChat(
+      runtime,
+      chat,
+      chat !== null && chat === target.chatSessionId
+    )
     const closedToHome =
       args.homeOnceClosed === true &&
-      receiving.chat !== null &&
-      botChatMailReachNow(runtime, target, receiving.chat).kind === 'closed'
+      chat !== null &&
+      botChatMailReachNow(runtime, target, chat).kind === 'closed'
     if (!closedToHome) {
       return admit(args.to, false, held).receipt
     }
   }
   // Held through the store, so a new Chat can't retire it before mailing; a teammate's goes to their Home.
   return runtimeBotChats(runtime).withChat(target.id, teammate ?? 'owner', async (sessionId) => {
-    const held = await failureHeldChat(runtime, sessionId, true)
+    const held = await heldChat.failureHeldChat(runtime, sessionId, true)
     return admit(sessionAddress(sessionId), false, held).receipt
   })
 }

@@ -289,20 +289,13 @@ export function createClaudeJournalTranslator(
       adoptKeptClaudeWork(turn, tools, kept, backgroundTasks, subagents, toolOrigins)
     },
     dispose: () => {
-      delivery.dispose()
       flush()
-      context.dispose()
-      streamedText.dispose()
-      streamedThinking.dispose()
       unbind()
-      tools.clear()
-      prompts.clear()
-      streamedBlocks.clear()
       corrections.abandon()
-      subagents.dispose()
-      backgroundTasks.dispose()
-      taskInvocations.clear()
-      toolOrigins.clear()
+      ;[delivery, context, streamedText, streamedThinking, subagents, backgroundTasks].forEach(
+        (d) => d.dispose()
+      )
+      ;[tools, prompts, streamedBlocks, taskInvocations, toolOrigins].forEach((c) => c.clear())
     }
   }
 }

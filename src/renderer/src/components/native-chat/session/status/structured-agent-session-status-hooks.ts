@@ -62,6 +62,18 @@ export function useStructuredAgentSessionPermissionStatus(
   return { permissionReport, launchPermissionMode, runningPermissionMode, observation }
 }
 
+export function useStructuredAgentSessionOptionStamp(
+  sessionId: string,
+  target: RuntimeClientTarget
+): string {
+  const { feed, subscribe } = useSessionFeed(sessionId, target)
+  return useSyncExternalStore(
+    subscribe,
+    () => structuredAgentSessionOptionStamp(feed.getSnapshot().get(sessionId)),
+    () => ''
+  )
+}
+
 /** Subscribe only to startup phase changes, avoiding unrelated status renders. */
 export function useStructuredAgentSessionHostExecutionPhase(
   sessionId: string,

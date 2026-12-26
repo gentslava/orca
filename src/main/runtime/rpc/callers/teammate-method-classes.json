@@ -655,9 +655,6 @@
     "google.sheets.read",
     "google.sheets.upsert",
     "google.sheets.write",
-    "heavyCommands.configure",
-    "heavyCommands.control",
-    "heavyCommands.status",
     "host.declareClient",
     "host.gitBash.isAvailable",
     "host.peerDesktops",
@@ -733,10 +730,6 @@
     "ui.setJiraQuickFilters",
     "ui.setWorkspaceNotificationMuted",
     "webhooks.call",
-    "workspaceCleanup.profileStorage.start",
-    "workspaceCleanup.profileStorage.status",
-    "workspaceCleanup.profileStorage.temporaryCleanup",
-    "workspaceCleanup.profileStorage.temporaryPreview",
     "workspacePorts.probePage"
   ],
   "hostWindow": {

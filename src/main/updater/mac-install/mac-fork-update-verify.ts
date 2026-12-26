@@ -271,9 +271,9 @@ export async function verifyStagedForkApp(params: {
   if (plistMinMacos && !isCurrentDarwinSatisfyingMacosFloor(plistMinMacos, darwinRelease)) {
     throw new Error(`Staged Orca.app requires macOS ${plistMinMacos} or newer.`)
   }
-  const localBuildRaw = JSON.parse(
+  const localBuildRaw: unknown = JSON.parse(
     await readFile(join(stagedAppPath, 'Contents', 'Resources', 'orca-local-build.json'), 'utf8')
-  ) as unknown
+  )
   if (
     !isObject(localBuildRaw) ||
     localBuildRaw.commit !== metadata.commit ||

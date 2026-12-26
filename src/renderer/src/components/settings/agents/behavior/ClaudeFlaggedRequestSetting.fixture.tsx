@@ -3,7 +3,7 @@ import { appStoreActions } from '@/store/actions'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { LOCAL_SETTINGS_HOST_SCOPE } from '../../host-scope/settings-host-scope'
+import { LOCAL_SETTINGS_HOST_SCOPE } from '@/runtime/hosts/selection/settings-host-scope'
 import { ClaudeFlaggedRequestSetting } from './ClaudeFlaggedRequestSetting'
 
 function FlaggedRequestFixture(): React.JSX.Element | null {

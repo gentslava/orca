@@ -3,8 +3,6 @@ import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../shared/sidebar-list/fee
 
 /** Phone methods the relaying Mac always answers itself, even when the call names a server. */
 export const PAIRED_DESKTOP_METHODS = [
-  'artifacts.getPublishedDocumentLink',
-  'artifacts.publishDocument',
   'ui.get',
   'ui.mutateOrcaHookTrust',
   'ui.recordFeatureInteraction',

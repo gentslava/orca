@@ -76,7 +76,7 @@
 1 src/main/backend/backend-ipc-rows.ts # one-shot catalog Git router registration moved from backend-runtime-host.ts (3 -> 2)
 2 src/main/backend/backend-runtime-host.ts # one-shot backend utility startup via activateBackendRuntime and acquireProfileStateRuntimeAdmission
 2 src/main/backend/backend-wsl-startup.ts # one-shot backend core startup: main's WSL steps (UNC conversion, move recovery), run here when main skips its foundation
-12 src/main/backend/core-runtime-activation.ts # +1 one-shot: registerRuntimeMetadataCleanup, which only runs its delete at the end of shutdown
+11 src/main/backend/core-runtime-activation.ts # +1 one-shot: registerRuntimeMetadataCleanup, which only runs its delete at the end of shutdown
 2 src/main/backend/core-runtime.ts
 1 src/main/backend/runtime-metadata-cleanup.ts # one-shot: clears this runtime's metadata file at the end of shutdown (the desktop does the same on quit)
 1 src/main/bots/access/bot-access-request-watch.ts
@@ -264,8 +264,6 @@
 1 src/main/codex-accounts/runtime-home/wsl/wsl-codex-auth-batch-reader.ts
 1 src/main/codex-accounts/service.ts
 5 src/main/codex-cli/command.ts
-1 src/main/codex-usage/codex-usage-provider.ts
-1 src/main/codex-usage/store.ts
 1 src/main/codex/app-server/codex-app-server-connection.ts
 2 src/main/codex/app-server/codex-app-server-session.ts
 1 src/main/codex/app-server/shared-servers/codex-shared-server-windows-job.ts # the windows-process-tree loader: one cached readFileSync per process (relay addon check)
@@ -1355,6 +1353,7 @@
 1 src/main/runtime/rpc/methods/connector-react.ts
 1 src/main/runtime/rpc/methods/connectors/connector.ts
 1 src/main/runtime/rpc/methods/google-files.ts
+1 src/main/runtime/rpc/methods/history/ai-vault.ts # reviewed fork PR 34895: calls aiVaultOrchestrationChildSessionIds on history list
 1 src/main/runtime/rpc/methods/mcp-servers-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 2 src/main/runtime/rpc/methods/mcp-servers.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 1 src/main/runtime/rpc/methods/orcad/orcad-migration.ts
@@ -1418,6 +1417,9 @@
 1 src/main/runtime/rpc/methods/orchestration/runs/mutation-request-show.ts
 4 src/main/runtime/rpc/methods/orchestration/runs/reset-methods.ts
 6 src/main/runtime/rpc/methods/orchestration/runs/runs.ts
+2 src/main/runtime/rpc/methods/orchestration/session-children.ts # reviewed fork PR 34895: orchestration RPC handler reads structured child workers
+8 src/main/runtime/rpc/methods/orchestration/session-link-methods.ts # reviewed fork PR 37744: orchestration session-link RPC methods
+1 src/main/runtime/rpc/methods/orchestration/session-link-rpc-state.ts # reviewed fork PR 37744: orchestration session-link RPC state helper
 13 src/main/runtime/rpc/methods/orchestration/worker-dock-methods.ts
 1 src/main/runtime/rpc/methods/orchestration/worker/fleet/worker-list-projection.ts
 2 src/main/runtime/rpc/methods/orchestration/worker/follow-up/worker-follow-up-choice.ts
@@ -1445,6 +1447,7 @@
 1 src/main/runtime/rpc/methods/orchestration/worker/worker-approval-answer.ts
 4 src/main/runtime/rpc/methods/orchestration/worker/worker-control.ts
 7 src/main/runtime/rpc/methods/orchestration/worker/worker-keep-open.ts
+1 src/main/runtime/rpc/methods/orchestration/worker/worker-launch-preflight-method.ts # reviewed fork PR 33369: worker launch preflight orchestration RPC method
 2 src/main/runtime/rpc/methods/orchestration/worker/worker-list-method.ts
 8 src/main/runtime/rpc/methods/orchestration/worker/worker-release.ts
 6 src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts

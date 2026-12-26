@@ -43,7 +43,6 @@ const readLiveRepos = (): readonly Repo[] => useAppStore.getState().repos
 
 const EMPTY_BUCKET_MAP = new Map<string, string[]>()
 const EMPTY_INDEX_MAP = new Map<string, number>()
-const EMPTY_STRING_MAP = new Map<string, string>()
 const EMPTY_OWNER_HOST_MAP = new Map<string, ExecutionHostId | null>()
 
 export type WorktreeSidebarHeaderDrag = ReturnType<typeof useWorktreeSidebarHeaderDrag>

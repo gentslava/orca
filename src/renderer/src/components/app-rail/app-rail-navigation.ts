@@ -79,8 +79,11 @@ export function returnToTerminalView(store: RailNavigationStore): void {
 /** The list column's two rail items: Workspaces shows the workspace list, Activity the inbox. */
 export type ListRailItemId = 'workspaces' | 'activity'
 
-function listRailItemBody(item: ListRailItemId): UISlice['sidebarBody'] {
-  return item === 'activity' ? 'agents' : 'workspaces'
+function listRailItemBody(
+  item: ListRailItemId,
+  state?: Pick<UISlice, 'sidebarView'>
+): UISlice['sidebarBody'] {
+  return item === 'activity' ? 'agents' : (state?.sidebarView ?? 'workspaces')
 }
 
 export function isListRailItemActive(
@@ -89,7 +92,9 @@ export function isListRailItemActive(
 ): boolean {
   return (
     state.activeView === 'terminal' &&
-    (state.sidebarBody ?? 'workspaces') === listRailItemBody(item)
+    (item === 'activity'
+      ? state.sidebarBody === 'agents'
+      : (state.sidebarBody ?? 'workspaces') !== 'agents')
   )
 }
 
@@ -104,7 +109,7 @@ export function activateListRailItem(store: RailNavigationStore, item: ListRailI
     return
   }
   returnToTerminalView(store)
-  getState().setSidebarBody(listRailItemBody(item))
+  getState().setSidebarBody(listRailItemBody(item, getState()))
   if (!getState().sidebarOpen) {
     getState().setSidebarOpen(true)
   }

@@ -3,29 +3,16 @@ import { assertUpdateAllowsSend } from '../termination/structured-agent-session-
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionSendResult } from '../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import {
-  USER_MESSAGE_SOURCE,
-  AGENT_MESSAGE_SOURCE
-} from '../../../../shared/agent-session/journal/agent-session-message-source'
+import * as messageSource from '../../../../shared/agent-session/journal/agent-session-message-source'
 import { agentSessionSendBodyFingerprint } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { StructuredAgentSessionTargetSelection } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
-import {
-  structuredAgentSessionSendDelivery,
-  structuredAgentSessionSendSwitchesAgent
-} from '../../../../shared/agent-session/requests/structured-agent-session-send-delivery'
+import * as sendDelivery from '../../../../shared/agent-session/requests/structured-agent-session-send-delivery'
 import { copyJournalCurrentWorkAuthority } from '../../agent-session-journal/status/journal-observer-read'
-import type {
-  JournalSendAdmission,
-  JournalSendAdmissionResult
-} from '../../agent-session-journal/journal-send-admission'
+import type * as journalSend from '../../agent-session-journal/journal-send-admission'
 import { captureHostStructuredAgentSessionWork } from '../observations/structured-agent-session-read-work'
 import { hostStructuredAgentSessionCurrentWork } from '../observations/structured-agent-session-host-current-work'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
-import {
-  type AgentSessionTurnContext,
-  type TurnOutcome,
-  agentSessionAdmissionWriteRefusal
-} from '../operations/structured-agent-session-turns'
+import * as turns from '../operations/structured-agent-session-turns'
 import {
   captureStructuredExecutionOptions,
   captureStructuredSteerOptions
@@ -47,7 +34,7 @@ import {
 } from '../operations/structured-conversation-command-admission'
 
 type JournalSendParams = Pick<
-  JournalSendAdmission,
+  journalSend.JournalSendAdmission,
   | 'steerIntoTurnItemId'
   | 'steerWithRunningTurnOptions'
   | 'expectedContinuationLaunch'
@@ -79,7 +66,7 @@ export type StructuredSendHostParams = JournalSendParams &
   Pick<StructuredSendAdmissionParams, 'admitting' | 'failedTurnContinuationOfTurnItemId'>
 
 type SendContext = Pick<
-  AgentSessionTurnContext,
+  turns.AgentSessionTurnContext,
   | 'resolvedBy'
   | 'sessionId'
   | 'logger'
@@ -99,19 +86,19 @@ export async function admitStructuredAgentSessionSend(
   ctx: SendContext,
   params: StructuredSendAdmissionParams,
   queueOnly?: false
-): Promise<TurnOutcome<AgentSessionSendResult>>
+): Promise<turns.TurnOutcome<AgentSessionSendResult>>
 export async function admitStructuredAgentSessionSend(
   context: StructuredAgentSessionMutationContext,
   ctx: SendContext,
   params: StructuredSendAdmissionParams,
   queueOnly: true
-): Promise<TurnOutcome<AgentSessionSendResult> | null>
+): Promise<turns.TurnOutcome<AgentSessionSendResult> | null>
 export async function admitStructuredAgentSessionSend(
   context: StructuredAgentSessionMutationContext,
   ctx: SendContext,
   params: StructuredSendAdmissionParams,
   queueOnly = false
-): Promise<TurnOutcome<AgentSessionSendResult> | null> {
+): Promise<turns.TurnOutcome<AgentSessionSendResult> | null> {
   const record = context.deps.store.getRecord?.(ctx.sessionId)
   const fromPerson = params.userSend === true || params.personsMessage === true
   const fromAgent = !fromPerson && params.body.from !== undefined
@@ -138,7 +125,7 @@ export async function admitStructuredAgentSessionSend(
   // Refused now, with a reason the composer words, rather than as a card that can never send.
   // Staged targets inherited by non-composer wakes defer refusal to handover so failSwitch
   // records the typed agentSwitchFailed card and clears the stale staged pick.
-  const switchesAgent = structuredAgentSessionSendSwitchesAgent(
+  const switchesAgent = sendDelivery.structuredAgentSessionSendSwitchesAgent(
     targetSelection?.agent,
     record?.provider
   )
@@ -179,9 +166,9 @@ export async function admitStructuredAgentSessionSend(
     return { ok: false as const, refusal: captured.refusal }
   }
   const source = fromPerson
-    ? USER_MESSAGE_SOURCE
+    ? messageSource.USER_MESSAGE_SOURCE
     : params.body.from
-      ? AGENT_MESSAGE_SOURCE
+      ? messageSource.AGENT_MESSAGE_SOURCE
       : undefined
   // A senderless host opener means Continue in a room. A room post or Send again starts new work.
   const roomOpener =
@@ -197,7 +184,7 @@ export async function admitStructuredAgentSessionSend(
         : context.deps.hasOpenDispatch?.(record) === true
       : false
   // Never steer a message meant for a newly selected harness into the old harness's running turn.
-  const requested = structuredAgentSessionSendDelivery({
+  const requested = sendDelivery.structuredAgentSessionSendDelivery({
     requested: params.delivery,
     targetAgent: targetSelection?.agent,
     currentAgent: record?.provider
@@ -282,7 +269,7 @@ export async function admitStructuredAgentSessionSend(
       }
     )
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this named command returns its admission result.
-    const result = commit.value as JournalSendAdmissionResult
+    const result = commit.value as journalSend.JournalSendAdmissionResult
     if (result.kind === 'immediate') {
       if (!queueOnly) {
         throw new Error('send admission did not accept the message')
@@ -300,7 +287,7 @@ export async function admitStructuredAgentSessionSend(
     if (refused) {
       throw refused.error
     }
-    return agentSessionAdmissionWriteRefusal(ctx, error)
+    return turns.agentSessionAdmissionWriteRefusal(ctx, error)
   }
 }
 
@@ -318,7 +305,7 @@ export async function admitStructuredAgentSessionCommandSend(
   context: StructuredAgentSessionMutationContext,
   ctx: SendContext & ConversationCommandAdmissionContext,
   params: StructuredSendAdmissionParams
-): Promise<TurnOutcome<AgentSessionSendResult>> {
+): Promise<turns.TurnOutcome<AgentSessionSendResult>> {
   const queued = await maybeQueueStructuredAgentSessionSend(context, ctx, params)
   if (queued) {
     return queued

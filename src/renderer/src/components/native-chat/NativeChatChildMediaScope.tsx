@@ -8,7 +8,7 @@ import { NativeChatMarkdownImageOwnerContext } from './media/images/native-chat-
 import {
   NativeChatVisualOwnerContext,
   type NativeChatVisualOwner
-} from './media/visuals/native-chat-visual-owner'
+} from '@/lib/agent-session/tab-identity/native-chat-visual-owner'
 
 export function NativeChatChildMediaScope({
   target,

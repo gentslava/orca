@@ -16,7 +16,7 @@ import { proveTemporaryGeneratedOutput } from '../../native-chat/conversation-fi
 import { readWorkspaceCleanupTerminalActivity } from './workspace-cleanup-terminal-activity'
 import { join } from 'node:path'
 import { realpath } from 'node:fs/promises'
-import { withWorkspaceCleanupTimeout } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-primitives'
+import { withWorkspaceCleanupTimeout } from './scan/workspace-cleanup-scan-primitives'
 
 export function createWorkspaceCleanupTemporaryOptions(
   runtime: WorkspaceCleanupTerminalRuntime,

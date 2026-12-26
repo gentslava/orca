@@ -178,7 +178,7 @@ function JournalTranscript({
     isVisible: props.isVisible,
     isViewed: false
   })
-  const presentation = useStructuredAgentSessionTransportState(read.state, true)
+  const presentation = useStructuredAgentSessionTransportState(read.state, true, source.agent)
   const projected = useStructuredAgentSessionMessages(
     read.state.items,
     NO_OPTIMISTIC,

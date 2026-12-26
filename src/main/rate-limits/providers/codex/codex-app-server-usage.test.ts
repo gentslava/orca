@@ -63,6 +63,98 @@ beforeEach(() => {
 })
 
 describe('Codex reset credit redemption via app-server first', () => {
+  it('rechecks consent after initialization without dispatching or falling back after refusal', async () => {
+    const refusal = new Error('Automatic reset disabled during initialization')
+    let allowed = true
+    const requests: string[] = []
+    spawn.mockImplementation(() =>
+      createFakeAppServerChild((req, emitStdout) => {
+        requests.push(req.method)
+        if (req.method === 'initialize') {
+          allowed = false
+          emitStdout(JSON.stringify({ jsonrpc: '2.0', id: req.id, result: {} }))
+        }
+      })
+    )
+    await expect(
+      consumeCodexRateLimitResetCredit({
+        codexHomePath: homeWithAuth(chatgptAuth(NOW_SECONDS + 3600)),
+        idempotencyKey: 'revoked-reset',
+        beforeDispatch: () => {
+          if (!allowed) {
+            throw refusal
+          }
+        }
+      })
+    ).rejects.toBe(refusal)
+    expect(requests).not.toContain('account/rateLimitResetCredit/consume')
+    expect(httpFetch).not.toHaveBeenCalled()
+  })
+
+  it.each(['reset', 'nothingToReset', 'noCredit', 'alreadyRedeemed'] as const)(
+    'sends account/rateLimitResetCredit/consume via app-server first and maps %s',
+    async (outcome) => {
+      const seenParams: unknown[] = []
+      spawn.mockImplementation(() =>
+        createFakeAppServerChild((req, emitStdout) => {
+          if (req.method === 'initialize') {
+            emitStdout(JSON.stringify({ jsonrpc: '2.0', id: req.id, result: {} }))
+          } else if (req.method === 'account/rateLimitResetCredit/consume') {
+            seenParams.push(req.params)
+            emitStdout(JSON.stringify({ jsonrpc: '2.0', id: req.id, result: { outcome } }))
+          }
+        })
+      )
+      const home = homeWithAuth(chatgptAuth(NOW_SECONDS + 3600))
+      const actual = await consumeCodexRateLimitResetCredit({
+        codexHomePath: home,
+        idempotencyKey: 'key-123'
+      })
+      expect(actual).toBe(outcome)
+      expect(seenParams).toEqual([{ idempotencyKey: 'key-123' }])
+      expect(httpFetch).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each([
+    ['-32601 Method not found', -32601, 'Method not found'],
+    [
+      '-32600 unknown variant (Codex serde refusal)',
+      -32600,
+      'Invalid request: unknown variant `account/rateLimitResetCredit/consume`, expected one of `account/read`'
+    ]
+  ])(
+    'falls back to honest-client HTTP when an older Codex CLI returns %s',
+    async (_, code, message) => {
+      spawn.mockImplementation(() =>
+        createFakeAppServerChild((req, emitStdout) => {
+          if (req.method === 'initialize') {
+            emitStdout(JSON.stringify({ jsonrpc: '2.0', id: req.id, result: {} }))
+          } else if (req.method === 'account/rateLimitResetCredit/consume') {
+            emitStdout(
+              JSON.stringify({
+                jsonrpc: '2.0',
+                id: req.id,
+                error: { code, message }
+              })
+            )
+          }
+        })
+      )
+      httpFetch.mockResolvedValue(new Response(JSON.stringify({ code: 'reset' }), { status: 200 }))
+      const home = homeWithAuth(chatgptAuth(NOW_SECONDS + 3600))
+      const actual = await consumeCodexRateLimitResetCredit({
+        codexHomePath: home,
+        idempotencyKey: 'key-old-cli'
+      })
+      expect(actual).toBe('reset')
+      expect(httpFetch).toHaveBeenCalledTimes(1)
+      const headers = new Headers(httpFetch.mock.calls[0]?.[1]?.headers)
+      expect(headers.get('user-agent')).toBe('Orca')
+      expect(headers.get('originator')).toBe('orca')
+    }
+  )
+
   it('does not fall back to HTTP on -32603 runtime errors even if message mentions unknown method', async () => {
     spawn.mockImplementation(() =>
       createFakeAppServerChild((req, emitStdout) => {

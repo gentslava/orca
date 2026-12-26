@@ -50,7 +50,7 @@ describe('linked peer mail boundary', () => {
     await expect(assertSessionLinkMailBoundary(db, sender, 'term_other')).resolves.toBeUndefined()
   })
   it('resolves Run and Dispatch aliases, including older handle-only bindings, before allowing mail', async () => {
-    const run = db.createRun({
+    const run = db.runs.createRun({
       objective: 'Review',
       coordinatorHandle: 'term_review',
       coordinatorPaneKey: null
@@ -58,8 +58,8 @@ describe('linked peer mail boundary', () => {
     await expect(assertSessionLinkMailBoundary(db, sender, `run:${run.id}`)).rejects.toThrow(
       'link-send'
     )
-    const task = db.createTask({ runId: run.id, spec: 'Review checkpoint' })
-    const dispatch = db.createDispatchContext({
+    const task = db.tasks.createTask({ runId: run.id, spec: 'Review checkpoint' })
+    const dispatch = db.dispatches.createDispatchContext({
       taskId: task.id,
       assigneeHandle: 'term_review',
       creator: { kind: 'system' },
@@ -68,7 +68,7 @@ describe('linked peer mail boundary', () => {
     await expect(
       assertSessionLinkMailBoundary(db, sender, `dispatch:${dispatch.id}`)
     ).rejects.toThrow('link-send')
-    const chatRun = db.createRun({
+    const chatRun = db.runs.createRun({
       objective: 'Chat review',
       coordinatorHandle: null,
       coordinatorPaneKey: null,

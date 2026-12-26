@@ -7,7 +7,7 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import type { BundledSkillTarget } from '@/lib/skills/runtime/bundled-skill-target'
 import { ManageInstalledSkillsButton } from './ManageInstalledSkillsButton'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
 const runtime = vi.hoisted(() => ({
   manager: ((): RuntimeClientTarget | null => ({ kind: 'local' }))(),
   target: ((): BundledSkillTarget | null => ({ kind: 'local' }))()

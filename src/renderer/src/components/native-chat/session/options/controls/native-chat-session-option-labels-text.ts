@@ -1,17 +1,7 @@
-import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
-import type {
-  SessionOptionDescriptor,
-  SessionOptionSelectChoice
-} from '../../../../../../../shared/native-chat/input/native-chat-session-options'
-import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
-import { harnessSwitchOptionsLabel } from './native-chat-harness-switcher-options'
+import type { SessionOptionSelectChoice } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import {
-  nativeChatModelPillLabel,
-  nativeChatOptionValuesLabel,
-  nativeChatOptionsPillTitle,
   nativeChatSessionChoiceLabel,
-  sayNativeChatSessionOptionEnglish,
-  selectedNativeChatChoice
+  sayNativeChatSessionOptionEnglish
 } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -90,80 +80,6 @@ export function pillAccessibleName(title: string, value: string, t: Translate = 
         value0: title,
         value1: value
       })
-}
-
-export function nativeChatPickerTriggerLabels(
-  model: SessionOptionDescriptor,
-  options: readonly SessionOptionDescriptor[],
-  harnessSwitch: NativeChatHarnessSwitchControl | null | undefined,
-  t: Translate
-) {
-  const say = sayNativeChatSessionOptionTranslated
-  const modelTitle = t('components.native-chat.composer.model', 'Model')
-  const defaultSelected = model.defaultChoice?.selected === true
-  const resolved = model.valueSource !== 'unknown' && model.valueSource !== 'default'
-  const liveModelLabel =
-    defaultSelected && !resolved
-      ? t('components.native-chat.composer.defaultModel', 'Default')
-      : nativeChatModelPillLabel(model, say)
-  const effort = options.find((option) => option.id === 'effort')
-  const effortChoice =
-    effort && effort.valueSource !== 'unknown' ? selectedNativeChatChoice(effort) : null
-  const knownModel =
-    (defaultSelected && !resolved) ||
-    (model.valueSource !== 'unknown' && selectedNativeChatChoice(model))
-  const pendingSwitch = harnessSwitch?.pendingSwitch ?? null
-  const targetSelection = harnessSwitch?.pickedTargetSelection
-  const shownAgent = harnessSwitch ? harnessSwitch.selectedAgent : null
-  const shownAgentLabel = shownAgent ? structuredAgentLabel(shownAgent) : null
-  const modelLabel =
-    harnessSwitch?.targetModelLabel ??
-    targetSelection?.options?.model ??
-    (pendingSwitch ? (pendingSwitch.model ?? shownAgentLabel ?? liveModelLabel) : liveModelLabel)
-  const liveOptionsLabel = nativeChatOptionValuesLabel(options, say)
-  const optionsLabel = harnessSwitchOptionsLabel(pendingSwitch, liveOptionsLabel, say)
-  const baseTooltipLabel = pendingSwitch
-    ? [modelLabel, shownAgentLabel !== modelLabel ? shownAgentLabel : null, optionsLabel || null]
-        .filter(Boolean)
-        .join(' · ')
-    : knownModel
-      ? [
-          modelLabel,
-          shownAgentLabel && shownAgentLabel !== modelLabel ? shownAgentLabel : null,
-          effortChoice ? nativeChatSessionChoiceLabel(effortChoice, say, 'effort') : null
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      : (shownAgentLabel ?? t('components.native-chat.composer.modelAndEffort', 'Model and effort'))
-  const pendingSwitchHint = pendingSwitch
-    ? t(
-        'components.native-chat.harnessSwitch.pendingNextTurn',
-        'Switches to {{agent}} for your next message',
-        { agent: structuredAgentLabel(pendingSwitch.agent) }
-      )
-    : null
-  const modelName =
-    knownModel || pendingSwitch
-      ? pillAccessibleName(modelTitle, baseTooltipLabel, t)
-      : baseTooltipLabel
-  const optionsTitle = nativeChatOptionsPillTitle(options, say)
-  const accessibleOptions =
-    optionsLabel && !pendingSwitch
-      ? `${modelName}, ${pillAccessibleName(optionsTitle, optionsLabel, t)}`
-      : modelName
-  return {
-    defaultSelected,
-    resolved,
-    liveModelLabel,
-    pendingSwitch,
-    shownAgent,
-    shownAgentLabel,
-    modelLabel,
-    optionsLabel,
-    baseTooltipLabel,
-    pendingSwitchHint,
-    accessibleOptions
-  }
 }
 
 export function translatedSessionChoiceLabel(

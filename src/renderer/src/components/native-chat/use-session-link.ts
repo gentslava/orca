@@ -2,6 +2,7 @@ import { installWindowVisibilityInterval } from '@/lib/window-activity/window-vi
 import { executeSessionLinkMutation, type LinkMutation } from './session-link-mutation'
 import { subscribeRuntimeHostContactRegained } from '@/runtime/hosts/connections/runtime-host-contact-regained'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
 import {
@@ -141,7 +142,7 @@ export function useSessionLink(sessionId: string, target: RuntimeClientTarget, o
         }
       } catch (e) {
         if (!cancelled) {
-          setError(e instanceof Error ? e.message : String(e))
+          setError(errorMessage(e))
         }
       }
     }
@@ -172,7 +173,7 @@ export function useSessionLink(sessionId: string, target: RuntimeClientTarget, o
       })
       .catch((e) => {
         if (!cancelled) {
-          setError(e instanceof Error ? e.message : String(e))
+          setError(errorMessage(e))
         }
       })
     return () => {
@@ -193,7 +194,7 @@ export function useSessionLink(sessionId: string, target: RuntimeClientTarget, o
       setUncertain
     })
 
-  const mutate = (method: string, fields: Record<string, unknown>) => {
+  const mutate = (method: LinkMutation['method'], fields: Record<string, unknown>) => {
     if (request.current) {
       setError(
         t(
@@ -219,7 +220,7 @@ export function useSessionLink(sessionId: string, target: RuntimeClientTarget, o
       if (issuedAt === generation.current && selected.current === id) {
         selected.current = null
         invalidateReads()
-        setError(e instanceof Error ? e.message : String(e))
+        setError(errorMessage(e))
       }
     }
   }
