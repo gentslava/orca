@@ -1,7 +1,10 @@
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
+import type { AgentLaunchPreferences } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { resolveAgentStartupPlanInputs } from '../../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
+import { agentLaunchQuotingShell } from '../../../../../shared/agent-launch/startup/agent-launch-runtime'
+import { resolveAgentLaunchCommand } from '../../../../../shared/agent-launch/startup/tui-agent-launch-command'
 import {
   resolveStartupShell,
   type AgentStartupShell
@@ -14,6 +17,7 @@ import { resolveOpenCodeModelLaunchRoute } from '../../../../opencode/model-laun
 import { resolveEffectiveWindowsTerminalShellAsync } from '../../../../pty/shell-startup/git-bash'
 import type { RuntimeStore } from '../../../construction/runtime-store-contract'
 import type { WorkspaceLookups } from '../../../workspaces/catalog/workspace-lookups-contract'
+import type { AgentLaunchScope } from '../../../session-tabs/chat/structured-session-tab-restoration'
 import {
   newWorktreeLaunchScope,
   resolveAgentLaunchRuntime,
@@ -144,6 +148,52 @@ export class WorkerAgentLaunchers {
       hostIdentity: this.host.getRuntimeId()
     })
     return true
+  }
+
+  async preflight(
+    agent: TuiAgent,
+    preferences: AgentLaunchPreferences | undefined,
+    target: { repo?: string; worktree?: string }
+  ): Promise<void> {
+    const store = this.host.requireStore()
+    const settings = store.getSettings()
+    let workspace: ReturnType<typeof newWorktreeLaunchScope>
+    if (target.repo) {
+      workspace = newWorktreeLaunchScope(await this.host.resolveRepoSelector(target.repo), settings)
+    } else if (target.worktree) {
+      workspace = await this.host.resolveLaunchScope(target.worktree)
+    } else {
+      throw new OrchestrationError(
+        'invalid_argument',
+        'Worker launch requires a repository or workspace.',
+        { effectsApplied: false }
+      )
+    }
+    const launchRuntime = resolveAgentLaunchRuntime(store, workspace, undefined, agent)
+    const inputs = resolveAgentStartupPlanInputs({
+      agent,
+      settings,
+      platform: launchRuntime.platform,
+      isRemote: Boolean(workspace.connectionId),
+      shell: agentLaunchQuotingShell(launchRuntime),
+      ...(preferences ? { sessionOptions: { ...preferences } } : {})
+    })
+    const command = resolveAgentLaunchCommand({
+      ...inputs,
+      shell: resolveStartupShell(inputs.platform, inputs.shell)
+    })
+    if (!command.ok) {
+      throw new OrchestrationError('invalid_argument', command.error, { effectsApplied: false })
+    }
+    for (const [option, value] of Object.entries(preferences ?? {})) {
+      if (command.appliedSessionOptions[option] !== value) {
+        throw new OrchestrationError(
+          'capability_unsupported',
+          `Agent ${agent} cannot apply launch option ${option}. No effects were applied.`,
+          { effectsApplied: false }
+        )
+      }
+    }
   }
 
   assertEnabled(agent: TuiAgent): void {

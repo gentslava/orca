@@ -4,10 +4,7 @@ import {
 } from './worker-configured-agent-preflight'
 import { formatDroppedInheritedLaunchWarning } from './worker-launch-preferences'
 import { readWorkerListedEfforts } from './worker-listed-efforts'
-import {
-  prepareLocalWorkerStart,
-  type prepareFederationAttachmentWorkerStart
-} from './worker-start-validation'
+import type { prepareFederationAttachmentWorkerStart } from './worker-start-validation'
 import {
   refuseUnmatchedWorkerSelector,
   type WorkerStartSelectorLabel
@@ -30,7 +27,7 @@ export async function probeWorkerOpenCodeModelLaunchSupport(
   )
 }
 
-export async function resolveLocalWorkerStartLaunch(args: {
+export async function resolveLocalWorkerStartPreferences(args: {
   params: WorkerStartInput
   createsWorktree: boolean
   existingWorktree: string
@@ -72,17 +69,14 @@ export async function resolveLocalWorkerStartLaunch(args: {
       }
     }
   }
-  const prepared = await prepareLocalWorkerStart({
-    params: probeDropWarning
+  return {
+    launchParams: probeDropWarning
       ? { ...launchParams, model: undefined, effort: undefined, inheritedLaunchPreferences: false }
       : launchParams,
-    createsWorktree,
-    runtime,
     openCodeModelLaunchSupported,
+    probeDropWarning,
     listedEfforts: await readWorkerListedEfforts(runtime, launchParams, resolveTarget)
-  })
-  const warning = probeDropWarning ?? prepared.launch.warning
-  return { ...prepared, ...(warning ? { warning } : {}) }
+  }
 }
 
 export async function prepareFederationWorkerLaunchOnHost(
@@ -99,5 +93,17 @@ export async function prepareFederationWorkerLaunchOnHost(
     (await probeWorkerOpenCodeModelLaunchSupport(args.runtime, params, {
       worktree: params.worktree
     }))
-  return prepareFederationConfiguredWorkerStart({ ...args, params, openCodeModelLaunchSupported })
+  const prepared = await prepareFederationConfiguredWorkerStart({
+    ...args,
+    params,
+    openCodeModelLaunchSupported
+  })
+  if (prepared.agent && (params.role || params.fastMode !== undefined)) {
+    await args.runtime.preflightOrchestrationWorkerLaunch(
+      prepared.agent,
+      prepared.launch.preferences,
+      args.createsWorktree ? { repo: params.repo } : { worktree: params.worktree }
+    )
+  }
+  return prepared
 }
