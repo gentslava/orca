@@ -14,6 +14,9 @@ export const sessionOptionPickerStylesSheet = themedStyleSheet(() => ({
     flex: 1,
     minHeight: 0
   },
+  modelOptions: { gap: spacing.sm },
+  modelOptionsLandscape: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  modelOptionColumn: { flex: 1, minWidth: 0 },
   header: {
     marginTop: -spacing.xs
   },
