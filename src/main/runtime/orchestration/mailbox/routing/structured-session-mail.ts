@@ -15,6 +15,11 @@ import type { ChatWorkerModelWait } from '../../workers/turn-stops/chat-worker-m
 import type { WorkerTurnStopReportDeps } from '../../workers/turn-stops/worker-turn-stop-report'
 import type { RuntimeMessageWaiter } from '../runtime-message-waiters'
 import type { OrchestrationStructuredMailboxPointerDelivery } from '../structured-pointer/structured-mailbox-pointer-delivery'
+import { scheduleSessionLinkDelivery } from '../../session-links/session-link-delivery'
+import {
+  pauseSessionLinkForSession,
+  readAvailableSessionLinkDb
+} from '../../session-links/session-link-lifecycle'
 import { structuredSessionIdleEdgeMailboxes } from './structured-session-mail-target'
 
 export type StructuredSessionMailHost = {
@@ -40,8 +45,12 @@ export class StructuredSessionMail {
   constructor(private readonly host: StructuredSessionMailHost) {}
 
   /** The structured idle edge: any journal movement is a chance to redrive parked mail. */
-  private onJournalActivity(sessionId: string): void {
+  onJournalActivity(sessionId: string): void {
     this.host.getPointerDelivery().onJournalActivity(sessionId)
+    scheduleSessionLinkDelivery(
+      readAvailableSessionLinkDb(() => this.host.getExistingDb()),
+      sessionId
+    )
   }
 
   /** Retry parked mail on working/idle edges; at idle re-derive owned mailboxes for workers and chats. */
@@ -89,6 +98,7 @@ export class StructuredSessionMail {
   onTabHidden(sessionId: string): void {
     try {
       const db = this.host.getExistingDb()
+      void pauseSessionLinkForSession(db, sessionId)
       for (const worker of db ? closedChatWorkersForSession(sessionId, db) : []) {
         this.host.failDispatchOnExit(worker.handle, worker.paneKey, OPERATOR_CLOSE_EXIT_CAUSE)
       }
@@ -102,6 +112,10 @@ export class StructuredSessionMail {
   /** Settlement drops anything parked for the session; nothing will ever redrive it again. */
   forget(sessionId: string): void {
     this.host.getPointerDelivery().forgetSession(sessionId)
+    void pauseSessionLinkForSession(
+      readAvailableSessionLinkDb(() => this.host.getExistingDb()),
+      sessionId
+    )
     this.host.getModelWait().end(sessionId)
   }
 

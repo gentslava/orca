@@ -3,15 +3,12 @@ import type {
   MessageType
 } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
+import { sessionLinkMailBoundary } from '../../../../orchestration/session-links/session-link-mail-boundary'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { resolveGroupAddress } from '../../../../orchestration/addressing/groups/group-addressing'
 import { isEquivalentPaneKey } from '../../../../orchestration/db/pane-key-match'
-import {
-  resolveBareOrchestrationRecipient,
-  type BareRecipientResolution
-} from './recipient-routing'
-import type { SendReceipt, SendRecipientWarning } from './send-recipient-warning'
+import * as recipientRouting from './recipient-routing'
 import {
   listAddressableStructuredWorkers,
   type OrchestrationAddressableAgent
@@ -50,7 +47,7 @@ function listRunGroupCandidates(args: {
   senderRunId: string
   groupAddress: string
   agents: readonly GroupAgentSnapshot[]
-  warnings: SendRecipientWarning[]
+  warnings: recipientRouting.SendRecipientWarning[]
 }): GroupCandidate[] {
   const { db, runtime, senderRunId, groupAddress, agents, warnings } = args
   const live = db.terminalListing
@@ -121,7 +118,6 @@ export async function sendGroupMessage(args: {
   legacyCoordinatorRunId: string | undefined
   revalidateLegacyCoordinator: (() => string) | undefined
   recordMutationReceipt: ((receipt: unknown) => void) | undefined
-  withSendWarnings: SendReceipt
 }): Promise<unknown> {
   const {
     params,
@@ -174,13 +170,13 @@ export async function sendGroupMessage(args: {
   // Authority, audience and candidates are read after the last wait, before any effect.
   function selectCandidates(): {
     candidates: GroupCandidate[]
-    groupWarnings: SendRecipientWarning[]
+    groupWarnings: recipientRouting.SendRecipientWarning[]
   } {
     revalidateLegacyCoordinator?.()
     if (!worktreeGroup) {
       audienceRunId = resolveAudienceRunId()
     }
-    const groupWarnings: SendRecipientWarning[] = []
+    const groupWarnings: recipientRouting.SendRecipientWarning[] = []
     const candidates: GroupCandidate[] =
       worktreeGroup || !audienceRunId
         ? agents
@@ -234,11 +230,11 @@ export async function sendGroupMessage(args: {
   }
 
   const legacyAdoptedMailboxOwner = db.runs.getLegacyAdoptedRunMailboxOwner()
-  const resolvedRecipients = handles.map((handle): BareRecipientResolution => {
+  const resolvedRecipients = handles.map((handle): recipientRouting.BareRecipientResolution => {
     const mailbox = candidates.find((candidate) => candidate.handle === handle)?.mailbox
     return mailbox
       ? { ok: true, ...mailbox }
-      : resolveBareOrchestrationRecipient({
+      : recipientRouting.resolveBareOrchestrationRecipient({
           runtime,
           db,
           handle,
@@ -249,7 +245,7 @@ export async function sendGroupMessage(args: {
         })
   })
   const deliverableRecipients = resolvedRecipients.filter((recipient) => recipient.ok)
-  const senderRecipient = resolveBareOrchestrationRecipient({
+  const senderRecipient = recipientRouting.resolveBareOrchestrationRecipient({
     runtime,
     db,
     handle: from,
@@ -277,6 +273,11 @@ export async function sendGroupMessage(args: {
       'terminal_not_found',
       `No recipient of ${groupAddress} resolved to a live terminal or durable Run/Dispatch mailbox.`
     )
+  }
+
+  const linkBoundary = await sessionLinkMailBoundary(db, sender.orcaSessionId)
+  for (const recipient of uniqueRecipients) {
+    linkBoundary.assert(recipient.to)
   }
 
   const threadId = params.threadId ?? `thread_${Date.now()}`
