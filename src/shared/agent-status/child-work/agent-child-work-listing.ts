@@ -1,5 +1,3 @@
-// Sidebar/chat list running children from host records; finished history stays in transcripts. Derive on read without storing another roster.
-
 import { settledOwnersOfLiveWork } from './agent-status-child-work-liveness'
 import type { AgentChildWorkView } from './agent-status-child-work-view'
 
@@ -11,7 +9,7 @@ export function agentChildWorkIsRunning(child: {
   return !child.settled || child.ownsLiveWork
 }
 
-/** A session's running children, in store order: what the sidebar and the strip list. */
+/** A session's running children, in store order. */
 export function structuredRunningChildWork(
   views: readonly AgentChildWorkView[]
 ): AgentChildWorkView[] {
@@ -55,4 +53,11 @@ export function finishedChildWork(views: readonly AgentChildWorkView[]): AgentCh
   const agents = settled.filter((view) => view.kind === 'agent' && view.outcome === 'succeeded')
   const kept = [...newestFinishedRuns(settled), ...newestSettled(agents, FINISHED_AGENT_LIMIT)]
   return newestSettled(kept, kept.length)
+}
+
+export function structuredInspectableChildWork(
+  views: readonly AgentChildWorkView[]
+): AgentChildWorkView[] {
+  const running = new Set(structuredRunningChildWork(views).map((view) => view.id))
+  return views.filter((view) => view.kind === 'agent' || running.has(view.id))
 }
