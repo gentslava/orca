@@ -1,3 +1,10 @@
+import { localUsageDay } from '../../shared/usage-history-range'
+import {
+  dailyRowsFrom,
+  dailyRowsOn,
+  filterUsageDaily
+} from '../usage/reporting/range-query/usage-scope-filters'
+import { projectEventUsageHistory } from '../usage/usage-history-projection'
 import { codexOpenCodeTokenDays } from '../usage/reporting/token-usage/agent-token-usage'
 import { join } from 'node:path'
 import type {
@@ -15,7 +22,6 @@ import type { UsageStoreHost } from '../usage/usage-store-host'
 import type { CodexUsagePersistedState } from './types'
 import type { UsageTodayTotals } from '../usage/provider-lifecycle/usage-provider-store-contract'
 import { formatLocalDay } from '../usage/reporting/range-query/usage-calendar-range'
-import { dailyRowsOn } from '../usage/reporting/range-query/usage-scope-filters'
 import type { AutomationUsageInput } from '../../shared/backend/backend-service-contract'
 import { CODEX_USAGE_SCHEMA_VERSION, codexUsageProvider } from './codex-usage-provider'
 import { resolveCodexAutomationRunUsage } from './codex-automation-run-attribution'
@@ -93,10 +99,20 @@ export class CodexUsageStore extends UsageProviderStoreLifecycle<
   getSnapshot(
     scope: CodexUsageScope,
     range: CodexUsageRange,
-    recentSessionLimit = 10
+    recentSessionLimit = 10,
+    includeHistory = false
   ): CodexUsageSnapshot {
     return {
       scanState: this.getScanState(),
+      ...(includeHistory
+        ? {
+            historyToday: localUsageDay(new Date()),
+            history: projectEventUsageHistory(
+              'codex',
+              filterUsageDaily(this.state.dailyAggregates, scope, range)
+            )
+          }
+        : {}),
       summary: buildSummary(this.state, scope, range),
       daily: buildDaily(this.state, scope, range),
       modelBreakdown: buildBreakdown(this.state, scope, range, 'model'),
