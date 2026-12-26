@@ -1,4 +1,8 @@
+import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { bindCodexUser, codexLoginFields, savedCodexUser } from '../credentials/saved-codex-user'
+import { markManagedAccountSignedOut } from '../../providers/accounts/host-account-mutation-queue'
+import { CodexAutomaticResetSettings } from './codex-automatic-reset-settings'
+import type { CodexAutomaticResetKind } from '../../../shared/agent-accounts/codex/codex-automatic-reset-policy'
 import { isDeepStrictEqual } from 'node:util'
 import type {
   CodexManagedAccount,
@@ -6,7 +10,6 @@ import type {
   CodexSystemDefaultIdentity
 } from '../../../shared/agent-accounts/managed-account-types'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import type { Store } from '../../persistence/loading-store/store'
 import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
 import type { CodexRuntimeHomeService } from '../runtime-home-service'
@@ -37,7 +40,7 @@ import {
 } from '../../../shared/agent-accounts/codex/codex-selection-lane'
 import { hostSystemDefaultUsageId } from '../../../shared/agent-accounts/host-system-default-usage'
 
-type CodexAccountSelectionDependencies = {
+export type CodexAccountSelectionDependencies = {
   store: Store
   rateLimits: RateLimitService
   runtimeHome: CodexRuntimeHomeService
@@ -55,7 +58,25 @@ type CodexAccountSelectionDependencies = {
 }
 
 export class CodexAccountSelection {
-  constructor(private readonly dependencies: CodexAccountSelectionDependencies) {}
+  private readonly changeListeners = new Set<() => void>()
+  private readonly automaticResets: CodexAutomaticResetSettings
+
+  constructor(private readonly dependencies: CodexAccountSelectionDependencies) {
+    this.automaticResets = new CodexAutomaticResetSettings(dependencies.store, () =>
+      this.publishAccountDetails()
+    )
+  }
+
+  async markAccountSignedOut(accountId: string, signedOutAt: number): Promise<void> {
+    const next = markManagedAccountSignedOut(
+      this.dependencies.store.getSettings().codexManagedAccounts,
+      accountId,
+      signedOutAt
+    )
+    if (next) {
+      this.dependencies.store.updateSettings({ codexManagedAccounts: next })
+    }
+  }
 
   async list(): Promise<CodexRateLimitAccountsState> {
     this.normalizeActiveSelection()
@@ -68,14 +89,39 @@ export class CodexAccountSelection {
     const selection = normalizeCodexRuntimeSelection(settings)
     return {
       accounts: settings.codexManagedAccounts
-        .map((account) =>
-          toCodexManagedAccountSummary(account, settings.managedAccountDisplayNames)
-        )
+        .map((account) => {
+          const summary = toCodexManagedAccountSummary(account, settings.managedAccountDisplayNames)
+          return { ...summary, ...this.automaticResets.status(account) }
+        })
         .sort((a, b) => b.updatedAt - a.updatedAt),
       activeAccountId: selection.host,
       activeAccountIdsByRuntime: { host: selection.host, wsl: selection.wsl },
       systemDefault: await this.dependencies.resolveSystemDefault()
     }
+  }
+
+  setAutoUseExpiringReset(
+    accountId: string,
+    enabled: boolean,
+    policy: CodexAutomaticResetKind = 'expiry'
+  ): Promise<CodexRateLimitAccountsState> {
+    this.automaticResets.set(this.requireAccount(accountId), enabled, policy)
+    return this.snapshot()
+  }
+
+  recordExpiringResetStatus(...args: Parameters<CodexAutomaticResetSettings['record']>): void {
+    this.automaticResets.record(...args)
+  }
+
+  onAccountDetailsChanged(listener: () => void): () => void {
+    this.changeListeners.add(listener)
+    return () => {
+      this.changeListeners.delete(listener)
+    }
+  }
+
+  private publishAccountDetails(): void {
+    this.changeListeners.forEach((listener) => listener())
   }
 
   requireAccount(accountId: string): CodexManagedAccount {
@@ -155,6 +201,7 @@ export class CodexAccountSelection {
     )
     if (names) {
       this.saveSettings({ managedAccountDisplayNames: names })
+      this.publishAccountDetails()
     }
     return this.snapshot()
   }
