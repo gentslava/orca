@@ -1,4 +1,4 @@
-import { acpEffortOption, acpSelectByCategory, acpWithCurrentMode } from './acp-select-choices'
+import * as choices from './acp-select-choices'
 import * as menu from './acp-model-menu'
 import { AcpSessionModelListing } from './acp-session-model-listing'
 export type { AcpOptionWrite } from './acp-model-menu'
@@ -8,10 +8,7 @@ import type { AgentSessionSlashCommand } from '../../../shared/agent-session/age
 
 import type { AgentSessionOptionsResult } from '../../../shared/agent-session/options/protocol/agent-session-options-result'
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
-import {
-  unpickedSessionConfiguredChoice,
-  type AgentModelCatalogConfiguredChoice
-} from '../../native-chat/agent-model-catalog/agent-model-catalog-entry'
+import * as catalogEntry from '../../native-chat/agent-model-catalog/agent-model-catalog-entry'
 
 import type {
   AvailableCommand,
@@ -43,6 +40,8 @@ export class AcpStructuredOptions {
   // A control without refreshed options leaves the prior current values unproven.
   private readonly unobservedCurrent = new Set<string>()
   writeRevision = 0
+  /** Increments whenever the agent's observed mode or permission config value changes. */
+  modeTransitionVersion = 0
   /** Orca's own writes in flight; config changes outside them are the agent's own. */
   writing = 0
   /** While Orca's hidden model command runs, its reply belongs to it, never to the chat. */
@@ -91,7 +90,7 @@ export class AcpStructuredOptions {
     },
     origin: 'new' | 'loaded' = 'loaded'
   ): void {
-    this.configOptions = response.configOptions ?? []
+    choices.acpApplyConfigOptions(this, response.configOptions ?? [], this.dialect)
     this.models = response.models ?? null
     this.resolvesConfig = origin === 'new'
     this.needsModelPin = this.dialect.pinInitialModel === true
@@ -186,7 +185,10 @@ export class AcpStructuredOptions {
   }
 
   adoptCurrentMode(modeId: string): void {
-    this.configOptions = acpWithCurrentMode(this.configOptions, modeId) ?? this.configOptions
+    const next = choices.acpWithCurrentMode(this.configOptions, modeId)
+    if (next) {
+      choices.acpApplyConfigOptions(this, next, this.dialect)
+    }
   }
 
   notePick(key: string): void {
@@ -198,7 +200,7 @@ export class AcpStructuredOptions {
       return
     }
     const applied = this.dialect.requiresModelWrite ? this.appliedInput.get('model') : undefined
-    this.configOptions = configOptions
+    choices.acpApplyConfigOptions(this, configOptions, this.dialect)
     if (
       applied &&
       this.currentValues().model !== (this.dialect.chatModelIds?.get(applied) ?? applied)
@@ -293,9 +295,9 @@ export class AcpStructuredOptions {
     menu.buildAcpOptionsMenu(this.dialect, this.configOptions, this.models, this.forkSupport)
 
   /** Unpicked new-session default: null if unlisted, undefined if the session cannot establish it. */
-  configuredDefault(): AgentModelCatalogConfiguredChoice | null | undefined {
+  configuredDefault(): catalogEntry.AgentModelCatalogConfiguredChoice | null | undefined {
     const { models, current } = this.read()
-    return unpickedSessionConfiguredChoice({
+    return catalogEntry.unpickedSessionConfiguredChoice({
       resolvesConfig: this.resolvesConfig,
       picked: this.picked,
       models,
@@ -352,7 +354,7 @@ export class AcpStructuredOptions {
   private currentValues = (): Readonly<Record<string, string | undefined>> =>
     menu.acpCurrentModelAndEffort(this.dialect, this.configOptions, this.models)
 
-  private effortOption = (): SelectOption | null => acpEffortOption(this.configOptions)
+  private effortOption = (): SelectOption | null => choices.acpEffortOption(this.configOptions)
 
   private idSelect(id: string | undefined): SelectOption | null {
     const option = id ? this.configOptions.find((entry) => entry.id === id) : undefined
@@ -360,6 +362,6 @@ export class AcpStructuredOptions {
   }
 
   private select(category: string): SelectOption | null {
-    return acpSelectByCategory(this.configOptions, category)
+    return choices.acpSelectByCategory(this.configOptions, category)
   }
 }
