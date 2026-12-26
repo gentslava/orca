@@ -10,7 +10,7 @@ import { replayedPaneEdits } from './native-chat-pane-draft-edits'
 import type { UnconfirmedDraftChange } from './native-chat-composer-draft-memory'
 import * as launches from './native-chat-launch-draft-checkpoint'
 import {
-  parseLaunchAddition,
+  buildJournalAddition,
   withNativeChatComposerDraftAddition,
   type NativeChatComposerDraftAddition
 } from './native-chat-composer-draft-addition'
@@ -81,29 +81,7 @@ function parseEntry(entry: unknown, pane: boolean): JournalEntry[] {
     images: Array.isArray(addition.images) ? addition.images : [],
     savedAt: at
   })
-  return parsed
-    ? [
-        {
-          scopeKey,
-          at,
-          run,
-          addition: {
-            ...parseLaunchAddition(addition),
-            text: parsed.text,
-            images: parsed.images,
-            targetSelection: parsed.targetSelection,
-            document: parsed.document,
-            ...(parsed.skillOrigin ? { skillOrigin: parsed.skillOrigin } : {}),
-            pastedTextFiles: parsed.pastedTextFiles,
-            ...(addition.fromUser === true ? { fromUser: true } : {}),
-            ...(typeof addition.before === 'string' ? { before: addition.before } : {}),
-            ...(Array.isArray(addition.fills)
-              ? { fills: addition.fills.filter((id) => typeof id === 'string') }
-              : {})
-          }
-        }
-      ]
-    : []
+  return parsed ? [{ scopeKey, at, run, addition: buildJournalAddition(parsed, addition) }] : []
 }
 
 function readEntries(key: string): JournalEntry[] {
@@ -295,7 +273,7 @@ export function journalNativeChatComposerDraftAddition(
   at: number
 ): boolean {
   const entries = readEntries(JOURNAL_KEY)
-  entries.push({ scopeKey, at, run: THIS_RUN, addition })
+  entries.push({ scopeKey, at, run: THIS_RUN, addition: { ...addition, textFormat: 'literal' } })
   const additions = JSON.stringify(entries.filter(isAddition)).length
   return additions <= MAX_JOURNAL_ADDITIONS_CHARS && writeDraftJournal(JOURNAL_KEY, entries)
 }
