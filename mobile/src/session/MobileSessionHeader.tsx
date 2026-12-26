@@ -75,7 +75,7 @@ export function MobileSessionHeader({
   const t = useMobileTranslation()
   const { hostId, worktreeId } = controller.route
   const { forceReconnectHost, connState } = controller.connection
-  const { worktreeName } = controller.workspace
+  const { worktreeName, worktreeProjectName } = controller.workspace
   const { setHeaderMoreActionsTarget } = controller.sheets
   const { requestLeaveSession } = controller.markdownActions
   const { showConnectionRetry, terminalSummary, statusDot } = controller.presentation
@@ -132,9 +132,17 @@ export function MobileSessionHeader({
   }
   const workspace = routeBot
     ? routeBot.bot.name
-    : worktreeName || t('session.header.terminalTitle', 'Terminal')
+    : worktreeProjectName || worktreeName || t('session.header.terminalTitle', 'Terminal')
+  const workspacePlace =
+    worktreeName && worktreeProjectName && worktreeName !== worktreeProjectName
+      ? `${worktreeProjectName} · ${worktreeName}`
+      : workspace
   // A bot's place line says how it's doing (Paused, Working…), as its header always has.
-  const place = routeBot && botStatus ? `${routeBot.bot.name} · ${botStatus.line}` : workspace
+  const place = routeBot
+    ? botStatus
+      ? `${routeBot.bot.name} · ${botStatus.line}`
+      : workspace
+    : workspacePlace
   const tabStatus = connectionIssue ? terminalSummary : place
   const tabSubtitle =
     workerLabel === 'header'
@@ -241,6 +249,7 @@ export function MobileSessionHeader({
             edges={topChrome.space ? [] : ['top']}
           >
             <NavBar
+              reserveTwoButtonSides
               leading={leading}
               center={title}
               trailing={trailing}
