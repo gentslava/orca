@@ -48,7 +48,7 @@ type Props = {
   /** The prose's face; code keeps mono. */
   fontFamily?: string
   // File targets call this with relative/absolute path and optional :line(:col); omit on screens without viewer to leave paths plain.
-  onOpenFile?: (pathText: string) => void
+  onOpenFile?: (pathText: string, pathKind?: 'literal') => void
   /** Leaves bare file paths and code spans plain; only links the author wrote call `onOpenFile`. */
   authoredFileLinksOnly?: boolean
   // Enable ::orca-visual directives only in assistant native-chat prose; keep callback identity stable for memoization.
