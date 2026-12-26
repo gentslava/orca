@@ -18,6 +18,7 @@ type ElementRef = React.RefObject<HTMLDivElement | null>
 export function NativeChatApprovalContext({
   approval,
   countdown,
+  reasonText,
   neededPath,
   newerSubject,
   quiet,
@@ -29,6 +30,7 @@ export function NativeChatApprovalContext({
 }: {
   approval: ChatApproval
   countdown: string | undefined
+  reasonText?: string | null
   neededPath: string | null
   /** The subject comes from a newer Orca, so only the card's cancel answers it. */
   newerSubject: boolean
@@ -61,12 +63,12 @@ export function NativeChatApprovalContext({
       {approval.description ? (
         <p className="whitespace-pre-wrap break-words">{approval.description}</p>
       ) : null}
-      {approval.decisionReason ? (
+      {reasonText || approval.decisionReason ? (
         <p className="whitespace-pre-wrap break-words">
           <span className={cn('font-medium', quiet ? 'text-chat-foreground' : 'text-foreground')}>
             {t('components.native-chat.approval.reason', 'Reason')}:{' '}
           </span>
-          {approval.decisionReason}
+          {reasonText ?? approval.decisionReason}
         </p>
       ) : null}
       {neededPath ? (

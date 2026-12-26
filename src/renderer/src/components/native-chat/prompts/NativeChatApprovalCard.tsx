@@ -1,3 +1,4 @@
+import { approvalDecisionReason } from '../../../../../shared/agent-session/requests/prompts/approval-auto-review'
 import { SecuritySurface } from '@/components/ui/security-surface'
 import { useId, useRef } from 'react'
 import { NativeChatApprovalContext, NativeChatApprovalRequest } from './NativeChatApprovalContext'
@@ -109,10 +110,11 @@ export function NativeChatApprovalCard({
     setOpen: setQuietDetailOpen,
     showsToggle: showsQuietDetailToggle
   } = useNativeChatApprovalQuietDetail(approval, quiet, memoryKey)
+  const reasonText = approvalDecisionReason(approval, t)
   const hasContext = Boolean(
     countdown ||
     approval.description ||
-    approval.decisionReason ||
+    reasonText ||
     neededPath ||
     approval.subject ||
     approval.detail
@@ -122,7 +124,7 @@ export function NativeChatApprovalCard({
   useNativeChatDockRefit(cardRef, !stacked, [
     countdown,
     approval.description,
-    approval.decisionReason,
+    reasonText,
     neededPath,
     approval.subject,
     approval.detail
@@ -212,6 +214,7 @@ export function NativeChatApprovalCard({
                 <NativeChatApprovalContext
                   approval={approval}
                   countdown={countdown}
+                  reasonText={reasonText}
                   neededPath={neededPath}
                   newerSubject={newerSubject}
                   quiet={quiet}
