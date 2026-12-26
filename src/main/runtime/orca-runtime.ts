@@ -1,3 +1,4 @@
+import { UsageProviderFacade } from '../usage/usage-provider-facade'
 import type { StatsCollector } from '../stats/collector'
 import { attachAgentStatusStore } from './agent-session/status/attach-agent-status-store'
 import { installCommandSurfaces } from './construction/install-command-surfaces'
@@ -21,6 +22,7 @@ import { startRuntimeSubscriptions } from './parts/runtime-subscriptions'
  */
 // oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- SAFETY: the constructor installs every name of the merged interface.
 export class OrcaRuntimeService {
+  readonly usageHistory = new UsageProviderFacade()
   readonly parts: RuntimeParts
 
   constructor(
