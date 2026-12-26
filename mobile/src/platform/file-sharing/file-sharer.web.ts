@@ -29,9 +29,12 @@ export function useFileSharer(): FileSharer | null {
     }
     const host = executionHost ? { executionHost } : {}
     return {
+      canShareGrantedFiles: verbs.canShareArtifacts,
       share: async (file) => {
         try {
-          await verbs.shareFile({ ...file, ...host })
+          await ('grantId' in file
+            ? verbs.shareArtifact({ ...file, ...host })
+            : verbs.shareFile({ ...file, ...host }))
         } catch (error) {
           throw withRefusalCopy(
             error,
@@ -46,6 +49,7 @@ export function useFileSharer(): FileSharer | null {
           )
         }
       },
+      // Both share verbs run on one download in the shell, so this cancel covers a granted file too.
       cancel: () => {
         void verbs.cancelFileShare().catch(() => {})
       },
