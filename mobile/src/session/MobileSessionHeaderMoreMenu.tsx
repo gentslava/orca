@@ -1,6 +1,7 @@
 import type { MobileSessionGroups } from './mobile-session-groups'
 import { useEffect, useState, type RefObject } from 'react'
 import { useHostUpdateToast } from '../host-update-notice/HostUpdateNotice'
+import { useMobileSessionDocumentSharing } from '../files/session-documents/use-mobile-session-document-sharing'
 import type { HostInstance } from 'react-native'
 import {
   Columns2,
@@ -106,6 +107,7 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
     setRenderedTab(menu.tab)
   }
   const menuTab = menu.visible ? menu.tab : renderedTab
+  const documentSharing = useMobileSessionDocumentSharing(controller, menuTab)
   const workspaceOnPairedHost = useWorkspaceOnPairedHost()
   // Hosts that can't take a phone's rename leave the row out.
   const renamesChats = useRouteCapability(AGENT_SESSION_PHONE_RENAME_RUNTIME_CAPABILITY)
@@ -250,6 +252,7 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
           tab.type === 'markdown' ? controller.documents.markdownDocs.get(tab.id) : undefined
         const path = tab.filePath || tab.relativePath
         return [
+          ...documentSharing.actions,
           // Copies what the phone shows, edits included, and leaves the draft in place.
           ...(doc?.status === 'ready'
             ? [
@@ -311,18 +314,21 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
       ? controller.bulkClose.bulkCloseActions(tab.id)
       : controller.bulkClose.closeWithBulkActions(tab)
   return (
-    <PullDownMenu
-      visible={menu.visible}
-      anchorRef={anchorRef}
-      align={align}
-      footer={browserProfileFooter}
-      // A builder, so a closed menu scans no tabs on the header's renders.
-      groups={() => [
-        [...tabRows(), ...workerActions],
-        workspace,
-        menuTab ? closeActions(menuTab) : []
-      ]}
-      onClose={() => setHeaderMoreActionsTarget(null)}
-    />
+    <>
+      <PullDownMenu
+        visible={menu.visible}
+        anchorRef={anchorRef}
+        align={align}
+        footer={browserProfileFooter}
+        // A builder, so a closed menu scans no tabs on the header's renders.
+        groups={() => [
+          [...tabRows(), ...workerActions],
+          workspace,
+          menuTab ? closeActions(menuTab) : []
+        ]}
+        onClose={() => setHeaderMoreActionsTarget(null)}
+      />
+      {documentSharing.sheet}
+    </>
   )
 }
