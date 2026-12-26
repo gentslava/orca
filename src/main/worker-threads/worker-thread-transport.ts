@@ -1,6 +1,7 @@
 import type { TransferListItem, Worker } from 'node:worker_threads'
 
 export type WorkerRequestTransport = Pick<Worker, 'unref' | 'postMessage' | 'terminate'> & {
+  ref?(): unknown
   on(...args: Parameters<Worker['on']>): unknown
   off(...args: Parameters<Worker['off']>): unknown
   removeAllListeners(): unknown
@@ -32,6 +33,7 @@ export type WorkerThreadRequestQueueOptions<TRequest> = {
   deadlineIncludesQueue?: boolean
   /** Refuse new work until the terminated worker exits; native calls can delay its exit. */
   awaitRetirement?: boolean
+  keepProcessAliveDuringRequests?: boolean
 }
 
 export type WorkerThreadRequestOwner = { readonly signal: AbortSignal }
@@ -52,4 +54,18 @@ export type WorkerQueuePendingCall<TRequest, TResponse> = {
   /** Send only if this exact worker instance is still live; never spawn a replacement. */
   targetWorker?: WorkerRequestTransport
   cleanupAbort: () => void
+}
+
+export class WorkerQueueFailures extends WeakMap<
+  WorkerThreadRequestOwner,
+  WorkerQueueOwnerFailures
+> {
+  forOwner(owner: WorkerThreadRequestOwner): WorkerQueueOwnerFailures {
+    let failures = this.get(owner)
+    if (!failures) {
+      failures = { consecutiveDeaths: 0, refused: null }
+      this.set(owner, failures)
+    }
+    return failures
+  }
 }
