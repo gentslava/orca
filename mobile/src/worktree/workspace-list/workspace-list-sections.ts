@@ -1,4 +1,3 @@
-import { orderMainWorktreeFirst } from '../../../../src/shared/sidebar-list/sections/section-order'
 import { withFolderWorkspacesLast } from './folder-workspace-lane-order'
 import { prGroupOfPsLinkedPR } from '../../../../src/shared/sidebar-list/feed-facts/workspace-review-facts'
 import {
@@ -20,7 +19,7 @@ import {
   getPRLaneKey,
   PR_GROUP_ORDER
 } from '../../../../src/shared/workspace-view/workspace-pr-groups'
-import type { FilterState, Section, SectionRepo, Worktree } from './workspace-list-types'
+import type { FilterState, Section, Worktree } from './workspace-list-types'
 import type {
   WorkspaceGroupBy,
   WorkspaceSortBy
@@ -30,19 +29,16 @@ import { getWorktreeRowIdentity } from '../row-presentation/worktree-host-row-id
 import { NO_WORKTREE_HOST_CONTEXT } from '../row-presentation/worktree-host-context-labels'
 import type { WorktreeHostContextOf } from '../row-presentation/worktree-host-context-labels'
 import {
-  getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../src/shared/execution-host/execution-host'
 import {
   buildProjectGroupingIndex,
-  buildProjectSections,
   getProjectGroupingForRepo
 } from '../../../../src/shared/sidebar-list/sections/project-section-grouping'
 import type { Translate } from '../../i18n/mobile-i18n'
 import {
   indexHiddenProjects,
-  isRepoHidden,
   withoutHiddenFilterRepoIds
 } from '../../../../src/shared/project/catalog/hidden-projects'
 import { filterWorktrees, phoneHiddenRowChecks } from './workspace-row-filtering'
@@ -51,39 +47,24 @@ import {
   NO_PROJECT_SECTION_CATALOG,
   type ProjectSectionCatalog
 } from '../project-sections/project-section-catalog'
-import { withoutUnlistedHostPlaceholders } from '../project-sections/projects-listed-elsewhere'
 import { translateWorkspaceStatusLabel } from './workspace-status-label'
 import { keepHiddenRowsBelowFolders } from '../../../../src/shared/sidebar-list/folders/folder-workspace-occurrences'
 import {
   placeInProjectGroupTree,
-  planProjectGroupTree,
-  bindGroupFolderRows,
   type GroupTreePlacement
 } from '../project-sections/project-group-tree-sections'
 import { buildProjectGroupSearchScope, EMPTY_COLLAPSED_GROUPS } from './workspace-list-search'
+import {
+  buildMobileRepoWorkspaceSections,
+  makePlannedSection,
+  type PlannedSection
+} from './workspace-list-repo-sections'
 
-export type { FilterState, Section, SectionRepo, Worktree } from './workspace-list-types'
+export type { FilterState, Section, Worktree } from './workspace-list-types'
 export {
   NO_PROJECT_SECTION_CATALOG,
   type ProjectSectionCatalog
 } from '../project-sections/project-section-catalog'
-// A section before lineage expansion: host rows only, no per-row view yet.
-type PlannedSection = Omit<Section, 'data'> & { data: Worktree[] }
-
-function makeSection(
-  key: string,
-  title: string,
-  data: readonly Worktree[],
-  decoration: { icon?: 'pin'; repo?: SectionRepo } = {}
-): PlannedSection {
-  return {
-    key,
-    title,
-    ...(decoration.icon ? { icon: decoration.icon } : {}),
-    ...(decoration.repo ? { repo: decoration.repo } : {}),
-    data: [...data]
-  }
-}
 
 export function isWorktreePinned(w: Worktree, localPins: Set<string>): boolean {
   return w.isPinned || localPins.has(w.worktreeId)
@@ -172,72 +153,32 @@ export function buildMobileWorkspacePlan({
       const sections: PlannedSection[] = []
       if (pinned.length > 0) {
         const pinnedRows = withFolderWorkspacesLast(pinned)
-        sections.push(makeSection('pinned', groupLabels.pinned, pinnedRows, { icon: 'pin' }))
+        sections.push(makePlannedSection('pinned', groupLabels.pinned, pinnedRows, { icon: 'pin' }))
       }
       if (groupMode === 'none') {
         if (canonicalGroupWorktrees.length > 0) {
           sections.push(
-            makeSection('all', groupLabels.all, withFolderWorkspacesLast(canonicalGroupWorktrees))
+            makePlannedSection(
+              'all',
+              groupLabels.all,
+              withFolderWorkspacesLast(canonicalGroupWorktrees)
+            )
           )
         }
       } else if (groupMode === 'repo') {
-        const folderLane = bindGroupFolderRows(
+        const tree = buildMobileRepoWorkspaceSections({
           canonicalGroupWorktrees,
-          projectCatalog.projectGroups,
-          (w) => displayRootByIdentity.get(getWorktreeRowIdentity(w)) ?? w,
-          childrenByParentIdentity,
-          hiddenRows.isHidden
-        )
-        const representedRepoIds = new Set(worktrees.map((w) => w.repoId))
-        const placeholderRepoIds = withoutUnlistedHostPlaceholders(
-          projectCatalog.repos.filter(
-            (repo) =>
-              !representedRepoIds.has(repo.id) &&
-              !isRepoHidden(repo) &&
-              (listedFilterIds.length === 0 || listedFilterIds.includes(repo.id)) &&
-              (!query ||
-                groupSearch.matchesRepoName(repo) ||
-                (repo.projectGroupId != null &&
-                  groupSearch.matchedGroupIds.has(repo.projectGroupId)))
-          ),
-          folderLane.projectRows,
-          (w) => folderLane.groupingRootOf(w).repoId,
-          projectCatalog.unlistedHostIds,
-          (repoId) => getProjectGroupingForRepo(repoId, repoMap, projectIndex).key
-        ).map((repo) => repo.id)
-        const projectSections = buildProjectSections({
-          items: folderLane.projectRows,
-          repoIdOf: (w) => w.repoId,
-          repoOfItem: (w) =>
-            projectCatalog.repos.find(
-              (repo) =>
-                repo.id === w.repoId && getRepoExecutionHostId(repo) === (w.hostId ?? 'local')
-            ),
-          displayRepoIdOf: (w) => folderLane.groupingRootOf(w).repoId,
+          worktrees,
+          query,
+          listedFilterIds,
+          sortMode,
+          projectCatalog,
           repoMap,
           projectIndex,
-          placeholderRepoIds,
-          repoOrder: projectCatalog.repoOrder,
-          projectOrderBy: projectCatalog.projectOrderBy
-        })
-        const projectSection = ([
-          key,
-          { label, items, repo }
-        ]: (typeof projectSections)[number]) => {
-          const shown = items.filter((w) => !folderLane.bound.has(w))
-          return {
-            ...makeSection(key, label, orderMainWorktreeFirst(shown, sortMode), { repo }),
-            ...(shown.length < items.length ? { count: items.length } : {})
-          }
-        }
-        const tree = planProjectGroupTree({
-          entries: projectSections,
-          catalog: projectCatalog,
-          folderRowsByGroupId: folderLane.folderRowsByGroupId,
-          narrowed: query.length > 0 || listedFilterIds.length > 0,
-          projectSection,
-          groupSection: (key, title, rows) =>
-            makeSection(key, title, withFolderWorkspacesLast(rows))
+          displayRootByIdentity,
+          childrenByParentIdentity,
+          isHiddenRow: hiddenRows.isHidden,
+          groupSearch
         })
         groupTreePlacements = tree.placements
         sections.push(...tree.sections)
@@ -254,7 +195,7 @@ export function buildMobileWorkspacePlan({
           const items = byStatus.get(status.id)
           if (items?.length) {
             sections.push(
-              makeSection(
+              makePlannedSection(
                 getWorkspaceStatusGroupKey(status.id),
                 translateWorkspaceStatusLabel(status, t),
                 withFolderWorkspacesLast(items)
@@ -277,7 +218,7 @@ export function buildMobileWorkspacePlan({
           const items = byGroup.get(groupKey)
           if (items && items.length > 0) {
             sections.push(
-              makeSection(
+              makePlannedSection(
                 getPRLaneKey(groupKey),
                 groupLabels[groupKey],
                 withFolderWorkspacesLast(items)

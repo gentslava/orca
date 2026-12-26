@@ -2,7 +2,7 @@ import { SessionLinkStore } from '../../session-links/session-link-store'
 import { inProcessSessionLinks } from '../../session-links/worker/session-link-worker.test-fixture'
 import { SessionLinkParticipant } from '../../../../../shared/session-link'
 import { queuedCardTexts } from './structured-chat-coordinator-journal.test-fixture'
-import { readTestHostJournal } from '../../../../native-chat/agent-session-journal/journal-observation.test-support'
+import { readTestHostJournal } from '../../../../native-chat/agent-session-journal/chat-reads/journal-observation.test-support'
 // A finished structured worker takes follow-up work in its own chat through worker-start --terminal <handle>, or a send to its Dispatch.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -101,7 +101,7 @@ async function finishedStructuredWorker(
 ) {
   // Each release of the worker's binding frees its handle.
   const forget = vi.spyOn(structuredWorkerIdentities, 'forget')
-  const started = db.createStartingWorkerDispatch({
+  const started = db.workerStarts.createStartingWorkerDispatch({
     creator: {
       kind: 'session',
       orcaSessionId: testOrcaSessionId(COORDINATOR),
@@ -118,7 +118,7 @@ async function finishedStructuredWorker(
     dispatchId: started.dispatch.id,
     person: 'owner'
   })
-  db.prepareStartingWorkerAuthority({
+  db.workerAuthority.prepareStartingWorkerAuthority({
     dispatchId: started.dispatch.id,
     handle: identity.handle,
     paneKey: identity.paneKey,
@@ -129,7 +129,7 @@ async function finishedStructuredWorker(
     setupState: 'not_applicable',
     terminalOwnership: 'created'
   })
-  db.markWorkerDispatchReady(started.dispatch.id)
+  db.workerDispatches.markWorkerDispatchReady(started.dispatch.id)
   if (settle === 'abandon') {
     await call(
       'orchestration.workerAbandon',
@@ -161,7 +161,7 @@ describe('a finished structured worker', () => {
     const { taskId } = await coordinatorRunAndTask()
     const { identity, firstDispatchId } = await finishedStructuredWorker(taskId)
     const worker = connectionFor(identity.sessionId)
-    expect(db.keepWorkerTerminalOpen(identity.paneKey)).toBe(1)
+    expect(db.terminalListing.keepWorkerTerminalOpen(identity.paneKey)).toBe(1)
 
     const followUp = await followUpTask()
     const started = call(
@@ -174,7 +174,7 @@ describe('a finished structured worker', () => {
     const dispatchId = String((await started).dispatchId)
     expect(await reportDone(identity.sessionId, followUp, dispatchId)).toMatchObject({ ok: true })
 
-    expect(db.getWorkerTerminalResourceByOwner(dispatchId)).toMatchObject({
+    expect(db.workerTerminals.getWorkerTerminalResourceByOwner(dispatchId)).toMatchObject({
       prior_owner_dispatch_ids: JSON.stringify([firstDispatchId]),
       release_state: 'retained',
       retained_reason: 'user_kept',
@@ -205,10 +205,10 @@ describe('a finished structured worker', () => {
         )
       }
     })
-    db.keepWorkerTerminalOpen(identity.paneKey)
+    db.terminalListing.keepWorkerTerminalOpen(identity.paneKey)
     expect(await dispatch()).toMatchObject({ ok: false, error: { code: 'invalid_argument' } })
     expect(worker.turns).toHaveLength(0)
-    expect(db.getWorkerTerminalResourceByOwner(firstDispatchId)).toBeDefined()
+    expect(db.workerTerminals.getWorkerTerminalResourceByOwner(firstDispatchId)).toBeDefined()
   })
 })
 
@@ -242,7 +242,7 @@ describe('a send to a finished structured worker', () => {
     await openChat(COORDINATOR)
     const { taskId } = await coordinatorRunAndTask()
     const { identity, firstDispatchId } = await finishedStructuredWorker(taskId)
-    expect(db.keepWorkerTerminalOpen(identity.paneKey)).toBe(1)
+    expect(db.terminalListing.keepWorkerTerminalOpen(identity.paneKey)).toBe(1)
     const worker = connectionFor(identity.sessionId)
     structuredWorkerIdentities.clear()
 
@@ -254,7 +254,9 @@ describe('a send to a finished structured worker', () => {
       const receipt = await pending
       const dispatchId = String(receipt.dispatchId)
       expect(receipt).toMatchObject({ delivery: 'follow_up', followUpOf: previous })
-      expect(JSON.parse(db.getWorkerDispatch(dispatchId)!.start_options)).toMatchObject({
+      expect(
+        JSON.parse(db.workerDispatches.getWorkerDispatch(dispatchId)!.start_options)
+      ).toMatchObject({
         agent: null
       })
       const projected = await readSessionWorkers(runtime, COORDINATOR)
@@ -286,7 +288,7 @@ describe('a send to a finished structured worker', () => {
       expect(
         (await readSessionWorkers(runtime, COORDINATOR)).every((row) => row.state === 'completed')
       ).toBe(true)
-      expect(db.getWorkerTerminalResourceByOwner(dispatchId)).toMatchObject({
+      expect(db.workerTerminals.getWorkerTerminalResourceByOwner(dispatchId)).toMatchObject({
         retained_reason: 'user_kept',
         auto_release_at: null
       })
@@ -327,7 +329,7 @@ describe('a send to a finished structured worker', () => {
     expect(steered).toMatchObject({
       message: { to_handle: `dispatch:${String(followUp.dispatchId)}` }
     })
-    expect(db.getDispatchContextById(String(followUp.dispatchId))).toMatchObject({
+    expect(db.dispatches.getDispatchContextById(String(followUp.dispatchId))).toMatchObject({
       follow_up_of_dispatch_id: firstDispatchId,
       assignee_orca_session_id: identity.sessionId
     })
@@ -386,7 +388,9 @@ describe('a send to a finished structured worker', () => {
         expect.objectContaining({ followUp: { of: firstDispatchId, reopened: true } })
       ])
     }, WAIT)
-    expect(db.getWorkerTerminalResourceByOwner(String((await followUp).dispatchId))).toMatchObject({
+    expect(
+      db.workerTerminals.getWorkerTerminalResourceByOwner(String((await followUp).dispatchId))
+    ).toMatchObject({
       terminal_handle: identity.handle,
       ownership_state: 'owned'
     })
@@ -446,10 +450,10 @@ describe('a send to a finished structured worker', () => {
 
       const followUp = getFollowUpDispatch(db, firstDispatchId)!
       await vi.waitFor(
-        () => expect(db.getUnreadMessages(`dispatch:${followUp.id}`)).toEqual([]),
+        () => expect(db.inbox.getUnreadMessages(`dispatch:${followUp.id}`)).toEqual([]),
         WAIT
       )
-      expect(db.getUnreadMessages(`dispatch:${firstDispatchId}`)).toEqual([])
+      expect(db.inbox.getUnreadMessages(`dispatch:${firstDispatchId}`)).toEqual([])
     } finally {
       reply.resolve()
     }

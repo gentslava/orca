@@ -4,7 +4,7 @@ import type { GlobalSettings } from '../../../../../../shared/settings/global-se
 import { CLAUDE_FLAGGED_REQUEST_ACTIONS } from '../../../../../../shared/agent-launch/startup/claude-flagged-request-launch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../ui/select'
 import { SettingsRow } from '../../form-controls/SettingsFormControls'
-import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import { useHostSetting, useSettingsHostLabel } from '../../host-scope/use-host-setting'
 import {
   getClaudeFlaggedRequestActionLabel,

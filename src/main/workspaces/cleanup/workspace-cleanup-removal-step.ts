@@ -1,5 +1,4 @@
-import { dirtyEditorWorktreeIds } from './workspace-cleanup-host-evidence'
-import { worktreeIdentityKey } from '../../../shared/worktree/id'
+import { readCleanupSessions } from './workspace-cleanup-session-evidence'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
@@ -21,9 +20,7 @@ import {
   type WorkspaceCleanupWorkspace
 } from './workspace-cleanup-run-evidence'
 import * as paired from './workspace-cleanup-paired-folder-children'
-import * as termAct from './workspace-cleanup-terminal-activity'
 import { tagCleanupFailure } from '../../telemetry/bot-cleanup-outcomes'
-import { evaluateWithCleanupBlocker } from './workspace-cleanup-host-evidence'
 import { keptRunOutcome } from './workspace-cleanup-run-summary'
 import { createWorkspaceCleanupDiscardGuard } from './workspace-cleanup-discard-guard'
 import {
@@ -35,57 +32,7 @@ import {
   type BotAutomationIndex
 } from './workspace-cleanup-bot-holds'
 
-/** The evaluator's verdict plus the checks only a live host can make; any doubt keeps the workspace. */
-async function decideWorkspaceCleanup(
-  runtime: OrcaRuntimeService,
-  workspace: WorkspaceCleanupWorkspace,
-  now: number,
-  usageLimitChecker: BotUsageLimitHoldChecker | null
-): Promise<WorkspaceCleanupEvaluation> {
-  if (workspace.removing) {
-    return { action: 'keep', cause: 'removing' }
-  }
-  const evaluation = evaluateWorkspaceCleanup(workspace.input, workspace.policy, now)
-  if (evaluation.action === 'keep') {
-    return evaluation
-  }
-  const { reason } = evaluation
-  // An unattended run never runs repo scripts nobody approved, and never skips the teardown they do.
-  // The checkout's own orca.yaml can add one the repo root lacks.
-  if (
-    (await getEffectiveHooksAsync(workspace.repo))?.scripts.archive ||
-    (await getEffectiveHooksAsync(workspace.repo, workspace.ref.path))?.scripts.archive
-  ) {
-    return { action: 'keep', cause: 'archive-script', reason }
-  }
-  const terminals = await termAct.readWorkspaceCleanupTerminalActivity(
-    runtime,
-    workspace.ref.worktreeId,
-    workspace.paneAgentStates
-  )
-  const terminalBlocker = termAct.TERMINAL_ACTIVITY_BLOCKER[terminals]
-  if (terminalBlocker) {
-    // Probed only for a would-remove verdict; the evaluator still owns the cause and its priority.
-    return evaluateWithCleanupBlocker(workspace.input, terminalBlocker, workspace.policy, now)
-  }
-  // Cold usage-limit reads run ONLY after every cheaper blocker and live terminal check passed.
-  if (usageLimitChecker) {
-    const waitOutcome = await usageLimitChecker.checkWorkspace({
-      worktreeId: workspace.ref.worktreeId,
-      path: workspace.ref.path,
-      repo: workspace.repo
-    })
-    if (waitOutcome !== 'none') {
-      return evaluateWithCleanupBlocker(
-        workspace.input,
-        waitOutcome === 'waiting' ? 'bot-work-active' : 'bot-storage-unverified',
-        workspace.policy,
-        now
-      )
-    }
-  }
-  return evaluation
-}
+import { decideWorkspaceCleanup } from './workspace-cleanup-host-verdict'
 /** Every workspace's verdict, in order; a folder workspace's worktrees go together or not at all. */
 export async function decideWorkspaceCleanups(
   runtime: OrcaRuntimeService,
@@ -307,9 +254,7 @@ export async function removeWorkspacesForCleanup<TRef>(args: {
             !store.getWorktreeMetaForHost ||
             store.getWorktreeMetaForHost(workspace.ref.worktreeId, LOCAL_EXECUTION_HOST_ID)
               ?.isPinned === true ||
-            dirtyEditorWorktreeIds(store, runtime).has(
-              worktreeIdentityKey(workspace.ref.worktreeId)
-            ),
+            readCleanupSessions(store, runtime)(workspace.ref.worktreeId).dirtyEditor,
           workspace: entry.workspace,
           now: args.now,
           signal,

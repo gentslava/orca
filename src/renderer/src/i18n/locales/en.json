@@ -445,7 +445,16 @@
       "startFailed": "Couldn't start the delete",
       "startFailedDetail": "Nothing was deleted. Try again."
     },
-    "workspaceChangeNotSaved": "Couldn't save the change. Try again."
+    "workspaceChangeNotSaved": "Couldn't save the change. Try again.",
+    "projectOrder": {
+      "frequent": "Frequent",
+      "frequentDescription": "Most project openings by you",
+      "nameDescription": "Project name, A to Z",
+      "pin": "Pin project",
+      "recentDescription": "Most recently opened by you",
+      "saveFailed": "Could not save project order",
+      "unpin": "Unpin project"
+    }
   },
   "app": {
     "saving": {
@@ -1398,7 +1407,7 @@
         "lineHeightKeywordLineSpacing": "line spacing",
         "lineHeightKeywordLeading": "leading",
         "width": "Width",
-        "widthDescription": "Limit the width of messages and the message box.",
+        "widthDescription": "How wide chats and Settings pages can grow.",
         "resetAppearance": "Reset chat appearance",
         "resetDescription": "Restore the defaults above.",
         "resetKeyword": "reset",
@@ -1851,6 +1860,40 @@
       "reasoningEffort": "Reasoning effort",
       "search": {
         "duration": "duration"
+      },
+      "claudeFlaggedRequest": {
+        "description": "When a safety check flags a request, Claude can re-run it on its fallback model and keep using that model, or end the turn with an error. Applies to Claude chats and terminals started after you change it.",
+        "searchFallback": "fallback",
+        "searchModel": "model",
+        "searchRefusal": "refusal",
+        "searchSafety": "safety",
+        "stop": "Stop with an error",
+        "switchModel": "Switch to Claude's fallback model",
+        "title": "When Claude flags a request",
+        "unsupported": "Update Orca on {{host}} to change this setting there.",
+        "updateFailed": "Could not update the setting on {{host}}."
+      },
+      "permissionReviewer": {
+        "agentDescription": "Runs strictly tool-free on this host to approve, deny, or escalate prompts.",
+        "agentLabel": "Reviewer agent",
+        "description": "Use another tool-free Orca agent to review permission prompts silently before alerting you.",
+        "enableDescription": "Security warnings, questions, plan mode, and unreadable reviewer replies always escalate to you.",
+        "enableLabel": "Review permissions with an external agent",
+        "modelAutoResolved": "Auto ({{model}})",
+        "modelDescription": "Leave on Auto to pick a fast, low-cost model from the reviewer agent’s catalog.",
+        "modelLabel": "Reviewer model (optional)",
+        "modelPlaceholder": "Default",
+        "policyDescription": "Short guidance passed to the reviewer (e.g. tools to allow or destructive commands to deny).",
+        "policyLabel": "Review policy (optional)",
+        "policyPlaceholder": "Allow routine git/gh reads, tests, and safe MCP tools; deny force pushes and destructive deletes.",
+        "scopeAutoAndFallback": "Missing Auto + Auto fallbacks",
+        "scopeDescription": "Cover agents without native Auto mode, or also review Auto default-fallback escalations.",
+        "scopeLabel": "When to review",
+        "scopeMissingAuto": "Agents without native Auto",
+        "thinkingDefault": "Default (Low)",
+        "thinkingDescription": "Defaults to Low so background permission checks stay fast.",
+        "thinkingLabel": "Reasoning effort (optional)",
+        "title": "External permission reviewer"
       }
     },
     "followSymlinkedDirectoriesKeywords": {
@@ -2192,7 +2235,9 @@
     "repository": {
       "iconPickErrors": {
         "notPng": "Repo icons must be PNG files.",
-        "tooLarge": "Repo icon image must be 256KB or smaller."
+        "tooLarge": "Repo icon image must be 256KB or smaller.",
+        "sourceTooLarge": "Repo icon image must be 10MB or smaller.",
+        "unsupportedImage": "Choose a PNG, JPEG, SVG, WebP, GIF, BMP, ICO or AVIF image."
       }
     },
     "editor": {
@@ -3599,6 +3644,59 @@
     "openIn": {
       "labelRequired": "Enter a menu label to save this app.",
       "commandRequired": "Enter a terminal command to save this app."
+    },
+    "agentDefaults": {
+      "fallback": "Showing built-in models. Speed options require a host model list.",
+      "newChats": "Defaults for new chats on this host. Changes in a chat apply only to that chat.",
+      "reload": "Refresh models",
+      "speed": "Chat speed",
+      "standard": "Standard (Fast off)"
+    },
+    "orchestration": {
+      "roles": {
+        "add": "Add",
+        "agent": "Agent",
+        "agentDefault": "Agent default",
+        "catalog": "Agents keep their configured commands and permissions. Fast availability depends on the provider, account and workspace.",
+        "checking": "Checking…",
+        "clear": "Clear profile",
+        "description": "Choose which agent handles each role, with a model and reasoning level for each. These profiles are saved on this Orca host.",
+        "effort": "Reasoning effort",
+        "emptyHost": "No enabled agents found. Check Agents on this host.",
+        "fast": "Fast",
+        "implementation": "Implementation",
+        "keyword": {
+          "effort": "effort",
+          "fast": "fast",
+          "implementation": "implementation",
+          "model": "model",
+          "profile": "profile",
+          "provider": "provider",
+          "research": "research",
+          "review": "review",
+          "role": "role"
+        },
+        "model": "Model",
+        "modelErrorDetails": "Details",
+        "modelsFailed": "Could not load models.",
+        "modelsUnavailable": "No models reported by this host.",
+        "nameHint": "Use lowercase letters, digits and hyphens. Select an agent to save the role.",
+        "new": "Add a role",
+        "noModelChoice": "This agent uses its own model for workers.",
+        "notListed": "Not listed",
+        "off": "Off",
+        "on": "On",
+        "refreshingModels": "Refreshing models…",
+        "research": "Research",
+        "retryHost": "Refresh agents",
+        "retryModels": "Retry",
+        "review": "Review",
+        "search": "Configure research, implementation and review agents, models, reasoning effort and Fast.",
+        "startHere": "Select an agent first, then a model. Fast requires a verified model in an existing workspace.",
+        "title": "Worker roles",
+        "unavailable": "Unavailable",
+        "unconfigured": "Not configured"
+      }
     }
   },
   "menu": {
@@ -3795,7 +3893,8 @@
         "remotePairingUnreachable": "Cannot reach Orca at {{endpoint}}.",
         "remotePairingInvalidDetails": "This access link contains invalid connection details.",
         "remotePairingSaveFailed": "Orca verified the host but could not save it. Check browser storage and try again.",
-        "remotePairingRepairUnavailable": "Re-pairing is not available in the browser. Pair this browser with the server again."
+        "remotePairingRepairUnavailable": "Re-pairing is not available in the browser. Pair this browser with the server again.",
+        "runtimeEnvironmentNameRequired": "A server name is required."
       },
       "web": {
         "preload": {
@@ -4129,7 +4228,8 @@
           "qoder_cn_label": "Qoder CLI China",
           "jcode_label": "Jcode",
           "reasonix_label": "Reasonix",
-          "minimax_code_label": "MiniMax Code"
+          "minimax_code_label": "MiniMax Code",
+          "ollama_label": "Ollama"
         }
       },
       "remotePairingCopy": {
@@ -4978,7 +5078,7 @@
         "94a5afe910": "SSH Hosts",
         "40d80bad8a": "Beta",
         "de0c2907a1": "Remote Orca Servers",
-        "b351014180": "Orca stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.",
+        "b351014180": "Orca stats plus Antigravity, Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.",
         "d72a58b5b9": "Stats & Usage",
         "dcd0d9b74f": "Keyboard shortcuts for common actions.",
         "94295ebfb3": "Shortcuts",
@@ -8389,7 +8489,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "Usage analytics provider: {{value0}}",
-          "c79f073d4c": "Usage Analytics",
           "a58aba506f": "PRs created",
           "1c96f433e2": "Time agents worked",
           "9dbec9e675": "Agents spawned",
@@ -8402,25 +8501,7 @@
           "trackingSince": "Tracking since {{value0}}"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "Providers",
-          "70f36452d4": "Cache share",
-          "327603fe8b": "Active days",
-          "0eaf937335": "Est. cost",
-          "3887b94ce5": "Total tokens",
-          "2d13e57f72": "Enable OpenCode",
-          "2f1ee2878b": "Enable Codex",
-          "0ea0cae435": "Enable Claude",
-          "6c00c46815": "Enable a provider to scan local agent logs and build the combined token ledger.",
-          "49405ccc8d": "Start tracking tokens",
-          "ca6bc5fded": "Refresh",
-          "e06d1baf5c": "Refresh usage overview",
-          "c760c481c5": "Usage Overview",
-          "55c910f4f1": "- some model prices are unavailable",
-          "enableMuse": "Enable Muse",
-          "noLocalUsageYet": "No local Claude, Codex, OpenCode, or Muse usage found yet. The overview will populate after the next agent session writes token logs.",
-          "providersEnabledWithData": "{{enabled}} enabled - {{withData}} with data",
-          "sessionCount_one": "{{formatted}} session",
-          "sessionCount_other": "{{formatted}} sessions"
+          "3887b94ce5": "Total tokens"
         },
         "share": {
           "card": {
@@ -8452,7 +8533,7 @@
             "0bba8ca244": "statistics",
             "0e2a0b6431": "usage",
             "372debfac0": "stats",
-            "26bb901fcd": "Orca stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.",
+            "26bb901fcd": "Orca stats plus Antigravity, Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.",
             "cb2430ae6a": "Stats & Usage",
             "f8a1b2c3d4": "grok",
             "e7f0a1b2c3": "subscription",
@@ -8464,32 +8545,12 @@
         },
         "usage": {
           "overview": {
-            "model": {
-              "bc474051e5": "OpenCode",
-              "eb220d193b": "Codex",
-              "544d6d4c16": "Claude"
-            },
             "sections": {
-              "32330a6e66": "{{value0}}: {{value1}} tokens",
               "57d1448ef8": "Enable",
-              "f6df0d7d6d": "More",
-              "1dd166c920": "Less",
-              "52d9221dc0": "Recent token activity heatmap",
-              "c424eb3f8e": "Best:",
-              "69e2b50427": "Daily intensity",
-              "3a795542fa": "Combined token mix",
-              "e65084cb4b": "reasoning",
-              "3bc4a01b24": "Combined input, output, and cache tokens across enabled providers.",
-              "4ff104da47": "Token mix",
-              "0015facc1f": "Cache",
-              "7f270458af": "Output",
-              "9365b14a4e": "New input",
               "3de9bf87fc": "No model yet",
               "statusScanning": "Scanning",
               "statusEnabled": "Enabled",
               "statusOff": "Off",
-              "recentCombinedActivity": "Recent combined Claude, Codex, OpenCode, and Muse token activity.",
-              "usageUnavailableForDay": "Usage data is unavailable for {{day}}.",
               "sessionCount_one": "{{formatted}} session",
               "sessionCount_other": "{{formatted}} sessions",
               "turnCount_one": "{{formatted}} turn",
@@ -8516,26 +8577,10 @@
           "f6b7c8d9e0": "Billing period reset",
           "a7b8c9d0e1": "Grok account settings"
         },
-        "MuseUsagePane": {
-          "title": "Muse Usage Tracking",
-          "enableLabel": "Enable Muse usage analytics",
-          "disabledDescription": "Reads local Muse session logs to show token, model, and session stats.",
-          "scopeAll": "All local Muse usage",
-          "optionsLabel": "Muse usage options",
-          "refreshAriaLabel": "Refresh Muse usage",
-          "emptyMessage": "No local Muse usage found yet for this scope.",
-          "noCostNote": "Muse session logs record tokens but not cost, so no cost estimate is shown.",
-          "recentSessionsDescription": "Most recent local Muse sessions in this scope."
-        },
         "usageFormatters": {
           "notScannedYet": "Not scanned yet",
           "updatedAt": "Updated {{time}}",
           "unknownLocation": "Unknown location"
-        },
-        "StatsHostScope": {
-          "remoteCaption": "Stats and usage recorded on {{value0}}. Enable and Refresh act on {{value0}}.",
-          "tooOldTitle": "{{value0}} can't report usage yet",
-          "tooOldBody": "It runs an older version of Orca. Update Orca on {{value0}} to see its token usage here."
         }
       },
       "sparse": {
@@ -11879,10 +11924,10 @@
         "RepositoryIconPicker": {
           "2b7d27b93c": "Use {{value0}} repo color",
           "useRepoIcon": "Use {{value0}} repo icon",
-          "fde066a63b": "PNG uploads must be 256KB or smaller.",
+          "fde066a63b": "PNG, JPEG, SVG, WebP, GIF, BMP, ICO or AVIF. Up to 10MB and 32 megapixels.",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "Upload PNG",
+          "381b4844fd": "Upload image",
           "7da623abcc": "Used by default — GitHub always provides one, even when the owner hasn't set a custom image.",
           "c490787d24": "Emoji",
           "b2d7fd2116": "Icon",
@@ -11908,7 +11953,8 @@
           "cc76342291": "Use GitHub avatar",
           "43bf3709dd": "Project icon",
           "autoColor": "Automatic color (kept distinct from other projects)",
-          "lettersDescription": "Letters “{{text}}”"
+          "lettersDescription": "Letters “{{text}}”",
+          "imageTooLarge": "Image exceeds the 10MB or 32-megapixel limit."
         },
         "RepositoryPane": {
           "15a99d9b9f": "Relative paths resolve from this project root.",
@@ -12062,7 +12108,12 @@
             "removeFailed": "Failed to remove runtime environment.",
             "switchBlocked": "Could not switch servers. Fix the issue and try again.",
             "switchFailed": "Failed to switch servers."
-          }
+          },
+          "renameConfirm": "Rename",
+          "renameDescription": "Only the display name changes. Pairing, connection details and projects stay as they are.",
+          "renameNameLabel": "Name",
+          "renameTitle": "Rename Server",
+          "serverRenamed": "Renamed to {{value0}}."
         },
         "RuntimePairingGeneratedUrlRows": {
           "0495f68959": "Copy {{value0}}"
@@ -12126,7 +12177,7 @@
           "c40dadaac8": "Mobile",
           "c2ee313198": "Use existing machines over SSH for files, terminals, Git, and workspaces.",
           "7686cb5c36": "Connect to a saved Orca server.",
-          "8acf3f22e0": "Orca stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.",
+          "8acf3f22e0": "Orca stats plus Antigravity, Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.",
           "a737a4bb22": "Keyboard shortcuts for common actions.",
           "23bf7a1ad4": "Shortcuts",
           "7210ac09c4": "Native desktop notifications for agent activity and terminal events.",
@@ -13098,7 +13149,8 @@
               "description": "Use placeholders to format each provider’s usage in the status bar.",
               "format": "format",
               "template": "template",
-              "placeholder": "placeholder"
+              "placeholder": "placeholder",
+              "resetCountdown": "reset countdown"
             },
             "37e6b58b0e": "UI zoom",
             "931c53cd16": "Claude usage",
@@ -13142,7 +13194,16 @@
             "mistralVibeUsage": "Mistral Vibe usage",
             "mistralVibeUsageDescription": "Show the Mistral Vibe monthly budget in the status bar.",
             "mistral": "mistral",
-            "vibe": "vibe"
+            "vibe": "vibe",
+            "sidebarView": {
+              "chats": "chats",
+              "conversations": "conversations",
+              "description": "What the left sidebar lists: projects and their workspaces, or agent sessions by project.",
+              "projects": "projects",
+              "sessions": "sessions",
+              "title": "Sidebar view",
+              "workspaces": "workspaces"
+            }
           }
         },
         "auto": {
@@ -16364,7 +16425,8 @@
           "add": "Add",
           "noServers": "No servers",
           "makeLocalDefault": "Open new projects on this computer",
-          "updateArrow": "→ {{version}}"
+          "updateArrow": "→ {{version}}",
+          "rename": "Rename…"
         },
         "sshBulkRemove": {
           "removedCount": "{{count}} removed",
@@ -16950,7 +17012,8 @@
             "resetAt": "reset clock time, e.g. 20:50",
             "optional": "dropped when a placeholder inside is empty",
             "namedUsagePools": "named usage pools, e.g. Antigravity and Cursor plan pools"
-          }
+          },
+          "compactResetCountdown": "Show reset countdown in Compact mode"
         },
         "RepositoryRemoveProjectSection": {
           "filesNoteVmRecipe": "VM recipes decide whether their environments and files are deleted.",
@@ -18769,7 +18832,6 @@
           "githubAvatar": "GitHub avatar",
           "websiteIcon": "Website icon",
           "fetchIcon": "Fetch",
-          "uploadTooLarge": "Over 256 KB",
           "options": "Options"
         }
       },
@@ -22586,7 +22648,8 @@
           "clear": "Clear",
           "selected_one": "{{count}} selected",
           "selected_other": "{{count}} selected"
-        }
+        },
+        "publicationConflict": "This file already has a saved publication. Manage the existing copy before publishing again."
       },
       "native": {
         "chat": {
@@ -23432,7 +23495,8 @@
         "runCommandWhenDone": "Run /{{command}} when it's done.",
         "commandAfterAnswer": "Answer the agent's question or approval, then run /{{command}}.",
         "attachmentsExpired": "{{names}} expired.",
-        "permissionCheckUnavailable": "{{agent}} couldn't check tool permissions. Some actions did not run. You can continue in this chat."
+        "permissionCheckUnavailable": "{{agent}} couldn't check tool permissions. Some actions did not run. You can continue in this chat.",
+        "flaggedRequestNotSwitched": "{{agent}} declined this request, and switching models on flagged requests is off. Rephrase it and send again, or change \"When Claude flags a request\" in Settings → Agents."
       },
       "writeNotice": {
         "notDoneReadHistory": "This chat's history couldn't be loaded.",
@@ -23519,7 +23583,8 @@
         "compactAfterSending": "Your earlier message is still being sent. Run /compact once it has gone.",
         "pendingWork": "Wait for pending work and messages to finish before using this command.",
         "reattachFiles": "Remove them and attach them again.",
-        "mailOwnerUnconfirmed": "Orca couldn't confirm this message is still meant for this chat."
+        "mailOwnerUnconfirmed": "Orca couldn't confirm this message is still meant for this chat.",
+        "notDoneBackgroundTask": "Couldn't move the task to the background."
       },
       "taskList": {
         "title": "Tasks",
@@ -23821,7 +23886,12 @@
         "uploadNotSent": "Not sent: can't reach {{host}}.",
         "uploadHostUnreachable": "Can't reach {{host}}.",
         "uploadIncomplete": "{{name}} didn't finish uploading. {{reason}}",
-        "searchBotChats": "Search chats"
+        "searchBotChats": "Search chats",
+        "defaultModel": "Default",
+        "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works.",
+        "nextTurnOptionsLabel": "Next turn: {{options}}",
+        "queueUnavailable": "This host cannot queue drafts yet. Update Orca on this host; your draft has been kept.",
+        "steerUnavailable": "This host cannot send drafts immediately yet. Update Orca on this host, or change the Enter action in Chat settings."
       },
       "tool": {
         "exitCode": "exit {{value0}}",
@@ -23927,7 +23997,13 @@
         "runPlan_one": "Updated the plan {{count}} time",
         "runLiveBrowser_one": "Using the browser {{count}} time",
         "runLivePlan_one": "Updating the plan {{count}} time",
-        "openCurrentFile": "{{action}} (current version)"
+        "openCurrentFile": "{{action}} (current version)",
+        "activity": "Activity",
+        "copyInput": "Copy input",
+        "input": "Input",
+        "inputUnavailable": "Input is not available in this transcript.",
+        "output": "Output",
+        "showFullInput": "Show full input"
       },
       "providerFrame": {
         "byteCount_one": "{{count}} byte",
@@ -24001,7 +24077,9 @@
         "groupMonitors": "Monitors",
         "groupWorkflows": "Workflows",
         "groupTasks": "Tasks",
-        "openAgent": "Open {{value0}}"
+        "openAgent": "Open {{value0}}",
+        "background": "Background",
+        "backgrounding": "Backgrounding…"
       },
       "jumpToLatest": "Jump to latest",
       "newRowsAnnouncement": "New messages arrived while you were away",
@@ -25745,6 +25823,31 @@
         "phaseTitle": "Phase {{index}}",
         "phasePosition": "Phase {{position}}/{{phases}}",
         "notListed": "{{count}} more not listed"
+      },
+      "children": {
+        "back": "Back to conversation",
+        "finished": "Finished {{value0}}",
+        "identityUnavailable": "This worker’s conversation identity could not be verified.",
+        "loadEarlier": "Load earlier history",
+        "loading": "Loading agent history…",
+        "metadata": {
+          "agent": "Agent",
+          "environment": "Environment {{value0}}",
+          "host": "Execution host",
+          "localHost": "Local execution host",
+          "ssh": "SSH · {{value0}}",
+          "unknown": "Unknown",
+          "wsl": "WSL · {{value0}}"
+        },
+        "remoteUnavailable": "This worker’s execution host has not supplied an inspectable conversation.",
+        "result": "Recorded result",
+        "retainedUnavailable": "The worker’s identity could not be verified. Showing retained history.",
+        "started": "Started {{value0}}",
+        "starting": "Starting",
+        "terminalUnavailable": "This worker runs in a terminal. Its conversation history is unavailable here.",
+        "unavailable": "This host has not supplied the agent’s conversation history.",
+        "unavailableState": "Unavailable",
+        "workersUnavailable": "This host’s worker history is unavailable."
       }
     },
     "tab": {
@@ -26494,23 +26597,19 @@
         "previewFailed": "Couldn't check which workspaces this change matches.",
         "pinFailed": "Couldn't keep {{name}}.",
         "rules": {
-          "branchNote": "Merged branches are deleted with their workspace. Unmerged branches are kept.",
           "recommended": "Recommended",
           "inactiveDescription": "No activity for {{count}} days.",
           "advancedDescription": "Automation and orchestration worker workspaces",
           "inactiveFor": "Inactive for",
           "days": "days",
           "then": "Then",
-          "archiveDescription": "Archive frees disk space and keeps the workspace in the sidebar.",
           "deleteDescription": "Delete removes the workspace and its folder.",
-          "archive": "Archive",
           "delete": "Delete",
           "merged": "Delete merged workspaces",
           "mergedDescription": "All changes are in a merged pull request or reached the base branch via squash or rebase.",
           "unchanged": "Delete unchanged workspaces",
           "unchangedDescription": "No edits or commits ahead of the base branch. Includes fast-forwards without a PR.",
           "inactiveCleanUp": "Clean up inactive workspaces",
-          "inactive": "Delete inactive workspaces",
           "automationRuns": "Delete finished automation workspaces",
           "automationRunsDescription": "Delete once the automation finishes.",
           "orchestrationWorkers": "Delete released worker workspaces",
@@ -26535,14 +26634,21 @@
           "previewMatches": "Preview matches",
           "previewEmpty": "No workspaces match this rule right now.",
           "dryRunNote": "Dry run only. Nothing is deleted until you turn this rule on.",
-          "nextRunNote": "Will be removed on the next cleanup run."
+          "nextRunNote": "Will be removed on the next cleanup run.",
+          "keepLocalBranch": "Keep local branch",
+          "keepLocalBranchDescription": "Releases the checkout and keeps its branch and commits on this computer. Restore it from Cleanup Activity.",
+          "retainedBranchNote": "Ordinary deletion removes merged branches and keeps unmerged ones. Archiving a checkout keeps its local branch."
         },
         "protection": {
           "title": "Protection",
           "keepIgnoredFiles": "Keep workspaces with ignored files",
           "keepIgnoredFilesDescription": "Doesn’t protect finished bot workspaces, node_modules or build output. Deleted .env and local config files can’t be recovered.",
           "alwaysKeptLabel": "Always kept",
-          "alwaysKeptList": "Pinned workspaces, running agents or terminals, unsaved editor changes, uncommitted changes, and unpushed commits (bot workspaces on a named branch keep their branch)."
+          "alwaysKeptCore": "Pinned workspaces, running agents or terminals, and unsaved editor changes are always protected. Uncommitted files and unpushed commits also protect a workspace unless discarding abandoned local changes is enabled.",
+          "discardLocalChanges": "Discard local changes in abandoned workspaces",
+          "discardLocalChangesDescription": "After the inactive period, permanently delete uncommitted and untracked files when removing the checkout. Local branches are retained.",
+          "includeHiddenWorktrees": "Include hidden external worktrees",
+          "includeHiddenWorktreesDescription": "Apply automatic cleanup rules to registered worktrees hidden from the sidebar."
         },
         "activity": {
           "loadFailed": "Couldn't load activity: {{error}}",
@@ -26568,7 +26674,11 @@
           "chatsDeleted_one": "Deleted 1 chat from a deleted workspace",
           "chatsDeleted_other": "Deleted {{count}} chats from deleted workspaces",
           "chatsFailed_one": "1 chat couldn't be deleted",
-          "chatsFailed_other": "{{count}} chats couldn't be deleted"
+          "chatsFailed_other": "{{count}} chats couldn't be deleted",
+          "restore": "Restore",
+          "restoreFailed": "Couldn't restore workspace: {{error}}",
+          "restored": "Restored",
+          "retainedCommit": "Keep {{branch}} at {{commit}}"
         },
         "runFailed": "Couldn't run cleanup.",
         "updateFailed": "Couldn't save the cleanup rules.",
@@ -26614,7 +26724,8 @@
           "botWorkActive": "Bot work still active",
           "botWorkspaceShared": "Still needed by a bot",
           "botStorageUnverified": "Couldn't verify bot state",
-          "openPr": "Pull request still open"
+          "openPr": "Pull request still open",
+          "activityUnknown": "Activity could not be verified"
         },
         "trigger": {
           "startup": "On startup",
@@ -26650,8 +26761,6 @@
         "status": {
           "lastRunFailed": "Last run {{when}} couldn't finish: {{error}}",
           "lastRunNothing": "Last run {{when}} removed nothing.",
-          "lastRunFreed_one": "Last run {{when}} removed 1 workspace and freed {{size}}.",
-          "lastRunFreed_other": "Last run {{when}} removed {{count}} workspaces and freed {{size}}.",
           "lastRunRemoved_one": "Last run {{when}} removed 1 workspace.",
           "lastRunRemoved_other": "Last run {{when}} removed {{count}} workspaces.",
           "nextRun": "Next run {{when}}.",
@@ -26659,7 +26768,9 @@
           "inUnderAMinute": "in under a minute",
           "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
           "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
-          "lastRunAppStorage": "Last run {{when}} freed {{size}} of caches and temporary data."
+          "lastRunAppStorage": "Last run {{when}} freed {{size}} of caches and temporary data.",
+          "lastRunRemovedData_one": "Last run {{when}} removed 1 workspace containing approximately {{size}} of data.",
+          "lastRunRemovedData_other": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data."
         },
         "change": {
           "title": "Change {{rule}}?",
@@ -26683,8 +26794,6 @@
         "disableIgnoredFiles": {
           "title": "Turn off ignored-file protection?",
           "description": "For projects using these cleanup rules, ignored files will no longer prevent automatic cleanup. Files such as .env and local config may be deleted and cannot be recovered.",
-          "matches_one": "Without pinning, {{count}} additional workspace will be deleted a few seconds after you turn off protection.",
-          "matches_other": "Without pinning, {{count}} additional workspaces will be deleted a few seconds after you turn off protection.",
           "noMatches": "No additional workspaces match right now. This setting affects future cleanup in projects using these rules.",
           "turnOff": "Turn off protection"
         },
@@ -26723,6 +26832,97 @@
           "label": "Folder workspace",
           "wholeFolderKept": "Whole folder kept",
           "deleteTogether": "All members delete together"
+        },
+        "discard": {
+          "confirm": "Allow discarding local changes",
+          "description": "After {{days}} days of inactivity, cleanup may permanently discard uncommitted and untracked files. Local branches are retained, but these files cannot be recovered. This also applies to future cleanup runs.",
+          "title": "Allow discarding abandoned local changes?"
+        },
+        "draft": {
+          "apply": "Apply changes",
+          "applyFailed": "Couldn't apply the cleanup changes.",
+          "checking": "Checking matches…",
+          "reset": "Reset changes",
+          "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run.",
+          "reviewDescription_other": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
+          "reviewTitle": "Apply cleanup rules?",
+          "saving": "Saving…",
+          "unsaved": "Changes have not been applied. Rules keep their saved values until you apply them."
+        },
+        "reviewUpdateHost": "Update Orca on this host to apply reviewed cleanup changes safely.",
+        "schedule": {
+          "daily": "Daily",
+          "frequency": "Run cleanup",
+          "hostTime": "Runs on the selected computer, using its local time. Missed daily runs resume once the computer is available.",
+          "hourly": "Hourly",
+          "idle": "Only when this computer is idle",
+          "idleDescription": "Wait for inactivity before scheduled cleanup. Clean up now can still run immediately.",
+          "idleMinutes": "Idle for",
+          "idleUnsupported": "This host cannot observe desktop idle time. Time-based cleanup is still available.",
+          "loading": "Loading schedule…",
+          "minutes": "minutes",
+          "readFailed": "Couldn't read the cleanup schedule.",
+          "saveFailed": "Couldn't save the cleanup schedule.",
+          "startup": "On startup",
+          "time": "Local time",
+          "title": "Schedule",
+          "unsupported": "Update this computer to configure its cleanup schedule.",
+          "waitingIdle": "Waiting for this computer to become idle.",
+          "waitingUnavailable": "Waiting: this host's idle state is unavailable."
+        },
+        "storage": {
+          "accounts": "Agent account storage",
+          "allocation": "Sizes count allocated file blocks and deduplicate hard links within each top-level directory. APFS clones and snapshots can share blocks, so these estimates do not equal space that deleting files would free. Measuring storage does not delete files.",
+          "background": "Measuring file metadata in the background. You can close this page; the result will be kept.",
+          "caches": "Profile caches",
+          "empty": "Measure storage to locate profile data outside workspace cleanup. Opening this page does not start a scan.",
+          "failed": "Could not read storage sizes. Try again when the computer is available.",
+          "fallback": "This filesystem does not report all allocated blocks. File sizes are used where allocation is unavailable.",
+          "hostDescription": "Profile storage on the selected computer. Workspaces outside this directory are separate; other computers are not included.",
+          "measure": "Measure storage",
+          "measured": "Measured profile storage",
+          "other": "Other profile entries ({{count}})",
+          "partial": "Partial measurement: some entries could not be read or the scan limit was reached. Sizes shown are lower bounds.",
+          "reclaim": {
+            "archivePending": "Archive maintenance is incomplete; unverified data is retained.",
+            "archivePolicy": "Recovery archive: {{used}} GiB of {{budget}} GiB. Records expire after {{days}} days; oldest records expire first when the budget is exceeded.",
+            "blocked": "Sessions kept: {{active}} active, {{unverified}} unverified. Recovery directories kept: {{parks}}.",
+            "chatRemovedReason": "Temporary data from a removed chat",
+            "checking": "Checking temporary files…",
+            "checkoutsKept": "Temporary checkouts kept",
+            "confirm": "Clean eligible temporary files",
+            "confirmTitle": "Review temporary cleanup",
+            "description": "Review expired temporary files. Disposable Git copies and build caches in old report folders are separate options; reports stay in place.",
+            "expireGitOptIn": "Include disposable Git copies idle for seven days, permanently deleting their source files and Git history.",
+            "generatedOptIn": "Include verified build caches in old temporary copies.",
+            "generatedReason": "Reproducible build output",
+            "idleReason": "Expired temporary data",
+            "incomplete": "The preview is incomplete. Cleanup will remove only verified eligible data and keep anything it cannot check.",
+            "legacyScratchOptIn": "Also clean verified build caches in old chat-scratch copies. Keep reports, source files and Git history.",
+            "matches": "Eligible: {{count}}. Protected or unverified items kept: {{kept}}.",
+            "noMatches": "No temporary data is eligible with these options.",
+            "previewFailed": "Could not check temporary files. Try again when the computer is available.",
+            "refreshSizes": "Cleanup finished after these sizes were measured. Refresh sizes to update the totals.",
+            "result": "Last temporary cleanup: {{removed}} removed, {{failed}} failed.",
+            "resultIncomplete": "Some temporary files could not be checked and were kept. Review cleanup again to retry.",
+            "retainedOriginal": "Original location: {{path}}",
+            "retainedTitle": "Recovery directories kept",
+            "review": "Review cleanup",
+            "running": "Temporary cleanup is running on the selected computer. You can close this page.",
+            "scope": "Only eligible data selected below is permanently removed. Active or unverified sessions are kept. Report cleanup removes verified build caches while keeping reports, source files and Git history. Every item is rechecked before deletion.",
+            "startFailed": "Cleanup could not be confirmed. Close this review and check the selected computer before trying again.",
+            "title": "Clean temporary files",
+            "unsupported": "Update this computer to clean temporary files."
+          },
+          "refresh": "Refresh sizes",
+          "scanning": "Measuring…",
+          "scratch": "Chat reports and scratch files",
+          "temporary": "Chat temporary files",
+          "title": "Storage on this computer",
+          "unsupported": "Update this computer to inspect its profile storage.",
+          "volume": "Profile volume",
+          "volumeDetail": "{{available}} available · {{free}} free · {{total}} total",
+          "volumeUnknown": "Volume capacity is unavailable on this computer."
         }
       },
       "repository": {
@@ -27330,6 +27530,118 @@
         "moreFailures": "…and {{count}} more",
         "addedCount_other": "Added {{count}} files"
       }
+    },
+    "sessionLink": {
+      "accepted": "Delivered",
+      "active": "Link active. Busy agents receive messages after their current turn.",
+      "addParticipants": "Add agents",
+      "addSelected": "Add selected agents",
+      "agentAsksYou": "{{agent}} asks you",
+      "answerResume": "Answer and continue",
+      "availableEmpty": "No available chats on this host.",
+      "blocked": "Needs review",
+      "cancelled": "Cancelled",
+      "changePartner": "Change partner",
+      "checkedRecipient": "I checked the recipient chat",
+      "checkpoint": "Checkpoint",
+      "chooseAgents": "Choose agents",
+      "chooseParticipants": "Choose chats to connect.",
+      "continue": "Continue link",
+      "control": "Link control",
+      "create": "Create link and introduce agents",
+      "creating": "Creating link…",
+      "customLimit": "Limit automatic turns",
+      "deliveryReviewed": "Delivery reviewed by the owner; automatic resend is disabled.",
+      "details": "Delivery details",
+      "dispatching": "Sending",
+      "end": "End link",
+      "ended": "Link ended. The journal is retained.",
+      "endedShort": "Ended",
+      "goal": "Goal",
+      "groupHostDescription": "Connect existing chats on this host. You control the story, permissions and continuation.",
+      "groupOptionalNote": "Optional note to all participants",
+      "groupOwnerAnswer": "Your decision for all participants",
+      "groupOwnerMessage": "Your message to all participants",
+      "groupSameWorkspace": "Some participants use the same workspace. Coordinate file writes before editing.",
+      "history": "Previous links",
+      "implementer": "Implements",
+      "implementerRole": "implementer",
+      "introduction": "Introduction",
+      "journal": "Link journal",
+      "legacyAnswer": "This host needs two steps: send your answer, then continue the link. Update the desktop app for one-step continuation.",
+      "limits": "Up to 6 automatic turns, including introductions, or 12 agent messages before the owner continues. Agent messages do not grant permissions. Transport and journal stay on this host; model requests use each session’s provider and account.",
+      "link": "Link",
+      "linkedAgent": "Linked with {{agent}} ({{role}})",
+      "linkedGroup": "Linked agents: {{agents}}",
+      "loading": "Loading available sessions…",
+      "localTransport": "Agent messages do not grant permissions. Transport and journal stay on this host; model requests use each session’s provider and account.",
+      "message": "Message",
+      "messages": "agent messages",
+      "noAutomaticRead": "Links and plan files are references. Their contents are not read or shared automatically.",
+      "otherLink": "This chat is already linked to another partner. End that link before connecting these two chats.",
+      "ownerAnswered": "Answered by the owner",
+      "ownerNote": "Owner message",
+      "ownerQuestion": "Question for you",
+      "ownerRequest": "Owner decision",
+      "participants": "Participants",
+      "participantsAdded": "Agents added by the owner",
+      "partnerUnavailable": "The selected chat is no longer available. Choose another partner.",
+      "pause": "Pause",
+      "paused": "Paused",
+      "policyChanged": "Collaboration limits changed by the owner",
+      "policyHelp": "One turn is one automatic agent wake-up, including introductions. Repeated messages still pause the link. Spending and other owner decisions require your answer.",
+      "policyLabel": "Automatic collaboration",
+      "policyResumed": "Collaboration limits changed and link continued",
+      "policySettings": "Collaboration limits",
+      "question": "Question",
+      "queued": "Queued",
+      "reasonEnd": "Link ended",
+      "reasonHeld": "Delivery held before dispatch. Review and continue to retry.",
+      "reasonMessages": "Agent message limit reached",
+      "reasonOwner": "Owner decision needed. Answer the question below to continue.",
+      "reasonParticipants": "A chat closed or changed context. Verify the participant chats before continuing.",
+      "reasonPause": "Paused by the owner",
+      "reasonRefused": "The session refused delivery. Review the chat before retrying.",
+      "reasonRepeated": "Repeated messages; owner review needed",
+      "reasonResume": "Continued by the owner",
+      "reasonStop": "Urgent stop requested",
+      "reasonTurns": "Automatic turn limit reached",
+      "reasonUnknown": "Delivery is unconfirmed. Check the chat; this message will not be sent again.",
+      "recorded": "Recorded",
+      "reply": "Reply",
+      "resolveDelivery": "Mark reviewed; do not resend",
+      "retry": "Retry the unconfirmed action",
+      "retryFirst": "The previous action is unconfirmed. Retry that action before starting another.",
+      "reviewBeforeContinue": "Review the unconfirmed delivery before continuing",
+      "reviewDelivery": "Review unconfirmed delivery",
+      "reviewDeliveryHelp": "This message may already have reached the agent. Check the recipient chat. Marking it reviewed keeps the link paused and allows later messages after you continue; this message will never be resent.",
+      "reviewer": "Leads and reviews",
+      "reviewerRole": "reviewer",
+      "roleImplementer": "implementer",
+      "roleReviewer": "reviewer",
+      "savePolicy": "Save limits",
+      "saveResume": "Save and continue",
+      "search": "Search agent, chat, workspace or branch…",
+      "sendAll": "Send to all",
+      "sendResume": "Send and continue",
+      "stop": "Stop link turns",
+      "stopAcknowledged": "Link turn stopped",
+      "stopIdle": "No active turn to stop",
+      "stopPending": "Stop requested",
+      "stopUnconfirmed": "Stop unconfirmed. Use Stop in the agent chat.",
+      "stopUnrelated": "The current turn was started outside this link and was left running.",
+      "story": "Shared story",
+      "storyPlaceholder": "Goal, issue link or local plan path; existing spending and privacy boundaries…",
+      "swap": "Swap roles",
+      "title": "Work together",
+      "turnLimit": "Turn limit (1–10,000)",
+      "turnLimitReached": "Turn limit reached ({{count}})",
+      "turns": "automatic turns",
+      "untilAccepted": "Until the reviewer accepts the result",
+      "waiting": "Waiting for a reply",
+      "waitingShort": "Waiting",
+      "workTogether": "Work together…",
+      "you": "You"
     }
   },
   "dashboardPopout": {
@@ -27415,7 +27727,11 @@
       "openActivity": "View activity",
       "closeActivity": "Turn off activity view",
       "projects": "Projects",
-      "workspaces": "Workspaces"
+      "workspaces": "Workspaces",
+      "activity": "Activity",
+      "loadingChatAgents": "Loading chat agents…",
+      "noChatAgents": "No chat agents available on this host",
+      "sessions": "Sessions"
     }
   },
   "runtimeRpc": {
@@ -28817,7 +29133,15 @@
       "signInAgain": "Sign in again",
       "usageSignInLabel": "Signed out",
       "usageSignInMessage": "Sign in to see usage.",
-      "usageSignInSettingsMessage": "Open Settings → Accounts to sign in."
+      "usageSignInSettingsMessage": "Open Settings → Accounts to sign in.",
+      "autoResetApplied": "Free reset applied.",
+      "autoResetDidNothing": "Codex reported no usage to reset.",
+      "autoResetOfferChanged": "The free reset is no longer available.",
+      "autoResetUnconfirmed": "The last automatic attempt could not be verified.",
+      "autoUseExpiringReset": "Use expiring free resets automatically",
+      "autoUseExpiringResetDescription": "Uses a free reset in its last 30 minutes while this account is active.",
+      "autoUseLowQuotaReset": "Use a free reset at 1% remaining",
+      "autoUseLowQuotaResetDescription": "While this account is selected, uses a free reset when its session or weekly limit has 1% or less remaining."
     },
     "managedData": {
       "description": "Run this command on the Orca host. Your choice applies to new explicit launches there. Direct SSH relay and Windows-hosted WSL launches use their own credentials.",
@@ -29334,6 +29658,12 @@
         "provisionFailed": "The VM was not created, or creation was interrupted. Open Settings to destroy or remove it."
       },
       "suspendFailed": "Failed to suspend VM workspace"
+    },
+    "start": {
+      "agents": "Agents",
+      "description": "Choose an agent or a tool for this project.",
+      "manageAgents": "Manage agents",
+      "title": "What would you like to open?"
     }
   },
   "tabHoverCard": {
@@ -29463,7 +29793,11 @@
       "deadline": "Restart by {{deadline}}. Orca saves your sessions before restarting.",
       "download": "Open downloads"
     },
-    "remoteUpdateBusy": "This server is already updating. Check again once it finishes."
+    "remoteUpdateBusy": "This server is already updating. Check again once it finishes.",
+    "forkPreview": {
+      "downloadUpdate": "Download update",
+      "manualInstall": "Install the downloaded update manually."
+    }
   },
   "jira": {
     "connect": {
@@ -30237,6 +30571,10 @@
         "hostRestarted": "The host restarted during the attachment upload.",
         "overLimit": "'{{fileName}}' is {{fileSize}}, over the {{limit}} chat attachment limit"
       }
+    },
+    "approval": {
+      "antigravityAutoReviewSummary": "Antigravity automatic review: {{decision}} ({{mode}}).",
+      "antigravityAutoReviewUnavailable": "Antigravity automatic review result and escalation reason are unavailable."
     }
   },
   "quitAndStopAllSessions": {
@@ -30820,6 +31158,145 @@
       "events_other": "{{count}} events",
       "sessions_other": "{{count}} sessions",
       "turns_other": "{{count}} turns"
+    },
+    "usage": {
+      "account": {
+        "coverage": "{{tokens}} tokens across {{rows}} rows have unknown account ownership and are excluded from named-account totals. Shared history and older records cannot be assigned from the current login.",
+        "multiple": "Multiple accounts",
+        "recorded": "Recorded account {{id}}",
+        "unknown": "Unknown account"
+      },
+      "accounts": {
+        "title": "By account · tokens / API estimate"
+      },
+      "activity": {
+        "scope": "Local Orca events only. These counters use a different source and lifetime period from the historical log scan.",
+        "title": "Local Orca activity · since first launch"
+      },
+      "breakdown": {
+        "total": "Share of {{total}} selected tokens"
+      },
+      "cache": {
+        "explanation": "Cache share = cache read / (new input + cache read + cache write). Cached input is included once; reasoning is already included in output.",
+        "title": "Cache read share of input"
+      },
+      "coverage": {
+        "counts": "Recorded coverage: {{providers}} providers · {{models}} models · {{projects}} projects · {{days}} days.",
+        "partial": "Coverage is incomplete. Disabled, unavailable or failed sources do not mean zero usage; totals include recorded rows only."
+      },
+      "daily": {
+        "cost": "API estimate",
+        "description": "Select a day to inspect its usage. Days without recorded usage are shown at zero.",
+        "inspect": "{{day}}: {{tokens}} tokens",
+        "inspectCost": "{{day}}: {{cost}} API-equivalent estimate",
+        "metric": "Chart metric",
+        "partialCost": "Some usage has no recorded price. The chart shows the priced portion; * marks a partial estimate. This is not a billing statement.",
+        "providers": "Provider series",
+        "title": "Daily usage",
+        "unpriced": "Price unavailable",
+        "updating": "Showing the last completed scan. Recent days may be incomplete while logs update."
+      },
+      "days": "Recorded days",
+      "estimate": {
+        "calculation": "How these figures are calculated",
+        "explanation": "Dollar amounts are API-equivalent estimates from token logs, not subscription charges or billed spend. Unavailable model prices are excluded; OpenCode cost telemetry and Muse pricing are not treated as billing sources.",
+        "partial": "Partial API-equivalent estimate",
+        "title": "API-equivalent estimate",
+        "unpriced": "{{tokens}} tokens have no API price estimate."
+      },
+      "filter": {
+        "account": "Account",
+        "allAccounts": "All accounts",
+        "allLocal": "All local projects",
+        "allModels": "All models",
+        "allProjects": "All projects",
+        "allProviders": "All providers",
+        "clearDay": "{{day}} · Clear day filter",
+        "model": "Model",
+        "noMatches": "No matches",
+        "orca": "Orca projects and folders",
+        "period": "History period",
+        "project": "Project",
+        "provider": "Provider",
+        "scope": "Project scope",
+        "search": "Search {{filter}}…"
+      },
+      "format": {
+        "notAvailable": "n/a"
+      },
+      "history": {
+        "detail": "History detail",
+        "empty": "No recorded usage matches this selection. Enable a provider, refresh its scan, or change the filters.",
+        "owner": "{{host}} · Recorded agent logs",
+        "ownerUnavailable": "Historical usage is unavailable from {{host}}. Check the host connection and update it if it does not support historical usage.",
+        "providerDetails": "Original provider view",
+        "providerDetailsScope": "This provider view has its own period and project filters. Account filters above apply to the historical ledger.",
+        "refresh": "Refresh historical usage",
+        "refreshing": "Updating historical usage… Recorded totals stay visible while logs are scanned.",
+        "title": "Historical usage"
+      },
+      "localHost": "This device",
+      "models": {
+        "title": "By model · tokens / API estimate"
+      },
+      "period": {
+        "30d": "30 days",
+        "7d": "7 days",
+        "90d": "90 days",
+        "all": "All time"
+      },
+      "projects": {
+        "title": "By project · tokens / API estimate"
+      },
+      "quota": {
+        "currentAccount": "Current account · identity unavailable",
+        "defaultWsl": "WSL default",
+        "lastKnown": "Last known quota; the latest check failed.",
+        "manage": "Manage accounts",
+        "neverUpdated": "Quota has not been checked",
+        "noSources": "No account quota source is available. Manage provider accounts to check your subscription.",
+        "ownerUnverifiable": "The account host cannot be verified.",
+        "partialAccounts": "The account list is unavailable or incomplete. Only reported accounts and current provider quota snapshots are shown.",
+        "refresh": "Refresh account quotas",
+        "refreshing": "Refreshing quota…",
+        "reportedAccountCoverage": "Claude and Codex show accounts reported by this host. Other providers show the current account only; unavailable windows do not mean zero usage.",
+        "resetUnavailable": "Reset time unavailable",
+        "resetsAt": "Resets {{time}}",
+        "scope": "{{host}} · Account-wide subscription windows. History filters do not change these limits.",
+        "title": "Current account quotas",
+        "unavailable": "Quota data unavailable",
+        "updatedAt": "Quota checked {{time}}",
+        "used": "{{percent}}% used"
+      },
+      "refresh": "Refresh",
+      "session": {
+        "activity": "Events / turns",
+        "description": "Tokens match the selected period, account, provider, model, project and day. Select the last recorded day to inspect a session.",
+        "estimate": "API-equivalent estimate: {{cost}}",
+        "input": "All input",
+        "lastDay": "Last recorded day",
+        "legacy": "Some cached rows have no session attribution. Their tokens remain in the ledger; a new scan rebuilds session detail from available logs.",
+        "lifetime": "Some session rows show lifetime totals because period attribution is unavailable. Refresh the scan to rebuild their detail.",
+        "multipleModels": "Multiple models",
+        "multipleProjects": "Multiple projects",
+        "output": "Output",
+        "showMore": "Show more sessions",
+        "title": "Session drilldown",
+        "unavailable": "Session attribution unavailable"
+      },
+      "source": {
+        "disabled": "Tracking disabled",
+        "enable": "Enable {{provider}}",
+        "failed": "Historical source unavailable",
+        "loading": "Loading scan state…",
+        "needsRescan": "Saved totals need a new scan before they can be included. Refresh to rebuild history from available logs.",
+        "neverScanned": "Not scanned yet",
+        "ownerUnsupported": "History unavailable on this host",
+        "scanning": "Scanning logs…",
+        "updated": "Scanned {{time}}"
+      },
+      "tokens": "Tokens",
+      "unknown": "Unknown"
     }
   },
   "github": {
@@ -35845,6 +36322,25 @@
       "refresh": "The previous Refresh could not be completed. Try Refresh again.",
       "read": "Usage could not be loaded. Try Refresh again.",
       "retry": "Refresh"
+    },
+    "antigravity": {
+      "beforeFilters": "Before filters",
+      "conflicts": "Sessions with conflicting counts ({{value}}) — usage estimated from records selected by Orca",
+      "disabledDescription": "Reads Antigravity session databases and logs stored locally on the selected host to show token, model, and session stats.",
+      "logs": "Sessions counted from logs ({{value}})",
+      "reasoningIncomplete": "Some events did not report reasoning tokens. Only reported counts are shown.",
+      "undated": "Undated events excluded ({{value}})"
+    },
+    "measured": {
+      "disabledDescription": "Reads local {{provider}} session logs to show token, model, and session stats.",
+      "emptyMessage": "No local {{provider}} usage found yet for this scope.",
+      "enableLabel": "Enable {{provider}} usage analytics",
+      "noCostNote": "This view shows token usage without a cost estimate.",
+      "optionsLabel": "{{provider}} usage options",
+      "recentSessionsDescription": "Most recent local {{provider}} sessions in this scope.",
+      "refreshAriaLabel": "Refresh {{provider}} usage",
+      "scopeAll": "All local {{provider}} usage",
+      "title": "{{provider}} Usage Tracking"
     }
   },
   "installedBundleReplaced": {
@@ -36732,5 +37228,81 @@
     "hint": "Agents are still working. Hold ⌘Q to quit.",
     "hintAlways": "Hold ⌘Q to quit",
     "unavailable": "Hold-to-quit is unavailable. Use the application menu to quit."
+  },
+  "heavyCommands": {
+    "bypass": "Run outside queue",
+    "cancel": "Cancel",
+    "concurrent": "Concurrent commands",
+    "description": "Share host resources between tests, builds and installs without limiting your agents.",
+    "disconnected": "Reconnect to view this host’s command queue.",
+    "disk": "Keep disk space free (GiB)",
+    "empty": "No managed heavy commands on this host.",
+    "enable": "Queue heavy commands",
+    "failed": "Couldn’t confirm this host’s queue.",
+    "heap": "Default Node heap per command (MiB)",
+    "invalid": "Enter values within the allowed ranges.",
+    "loading": "Loading command queue…",
+    "localTitle": "Heavy commands · this host",
+    "memory": "Keep memory available (GiB)",
+    "off": "Queue disabled",
+    "release": "Release slot",
+    "retry": "Retry",
+    "save": "Save",
+    "search": {
+      "build": "build",
+      "concurrency": "concurrency",
+      "heavy": "heavy",
+      "memory": "memory",
+      "queue": "queue",
+      "test": "test",
+      "workers": "workers"
+    },
+    "state": {
+      "bypassed": "Outside queue",
+      "queued": "Queued",
+      "running": "Running",
+      "starting": "Starting"
+    },
+    "summary": "{{used}} of {{limit}} slots occupied · {{queued}} queued",
+    "tab": "Commands",
+    "title": "Heavy commands",
+    "unsupported": "Update Orca on this host to manage heavy commands.",
+    "wait": {
+      "capacity": "Waiting for a command to finish",
+      "disk": "Waiting for free disk space",
+      "memory": "Waiting for available memory",
+      "swap": "Waiting for memory pressure to ease",
+      "unavailable": "Waiting for host resource information"
+    },
+    "workers": "Default workers per command"
+  },
+  "projectConversations": {
+    "allChats": "Chats",
+    "archive": "Archive chat",
+    "archived": "Archived",
+    "defaultGroupName": "{{project}} group",
+    "hiddenProjects": "Hidden projects",
+    "hideProject": "Hide project from list",
+    "keepFiles": "Files and history are kept",
+    "loading": "Loading chats…",
+    "moveDown": "Move down",
+    "moveUp": "Move up",
+    "needsYou": "Needs you",
+    "newChatInProject": "New chat in {{project}}",
+    "noArchived": "No archived chats",
+    "noChats": "No chats yet",
+    "noMatching": "No matching chats",
+    "pin": "Pin chat",
+    "projectOptionsFor": "Project options for {{project}}",
+    "projectOrder": "Project order",
+    "restore": "Restore chat",
+    "restoreProject": "Restore {{project}}",
+    "saveFailed": "Could not save chat preferences. Update Orca or try again.",
+    "search": "Search chats",
+    "showMore": "Show more",
+    "unpin": "Unpin chat",
+    "untitled": "Untitled chat",
+    "visibilityFailed": "Could not save project visibility. Update Orca or try again.",
+    "working": "Working"
   }
 }

@@ -86,7 +86,7 @@ export class StructuredChatHostPart implements StructuredChatHost {
     requireStore: () => this.deps.host.requireStore()
   })
 
-  private readonly chatWorkerEvents = new ChatWorkerRuntimeEvents({
+  readonly chatWorkerEvents = new ChatWorkerRuntimeEvents({
     getTurnStopReportDeps: () => this.deps.workers().workerTurnStopReportDeps,
     getRuntimeId: () => this.deps.host.runtimeId,
     botRequestFailed: (failure) => this.deps.bots.botSessions.requestFailed(failure)

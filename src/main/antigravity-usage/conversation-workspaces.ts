@@ -23,7 +23,26 @@ import {
   wslGatedLstat,
   wslGatedReadFile
 } from '../native-chat/transcript-filesystem/wsl-transcript-fs-access'
+import {
+  openAntigravitySummaryDb,
+  queryAntigravitySummaryWorkspaces
+} from '../ai-vault/scanners/antigravity/session-scanner-antigravity-summaries-db-query'
 import type { CachedConversation, Source } from './conversation-sources'
+
+export function readLocalAntigravitySummaryWorkspaces(
+  dbPath: string,
+  ids: readonly string[]
+): Map<string, string> {
+  const opened = openAntigravitySummaryDb(dbPath)
+  if (!opened) {
+    return new Map()
+  }
+  try {
+    return new Map(queryAntigravitySummaryWorkspaces(opened, ids) ?? [])
+  } finally {
+    opened.close()
+  }
+}
 
 // Older CLI histories may keep the workspace only in history.jsonl or the metadata index.
 export async function resolveLegacyWorkspaces(

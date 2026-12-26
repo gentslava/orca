@@ -18,17 +18,7 @@ import {
   type CodexThreadItem
 } from '../../structured/items/codex-thread-item-identity'
 import { codexTurnLifecycleIdentity } from '../../structured/journal/codex-structured-journal-translation-turns'
-import {
-  type HistoryAnchor,
-  type CodexHistoryObservation,
-  type CodexHistoryObservedTurn,
-  compatibleHistoryStatus,
-  compatibleHistoryInvocation,
-  historyInvocationFields,
-  historyItemFinality,
-  reconcileHistoryItem,
-  terminalHistoryStatus
-} from './codex-history-source-facts'
+import * as sourceFacts from './codex-history-source-facts'
 import { CODEX_RESTORE_MAX_BYTES } from '../../structured/journal/codex-structured-journal-translation-restore'
 import { readCodexJournalRecord } from '../../structured/journal/codex-structured-journal-translation-values'
 
@@ -44,7 +34,7 @@ export function createCodexHistoryObservations(input: {
   helper?: CodexHistoryHelper
 }) {
   const live = input.helper !== undefined
-  let group: CodexHistoryObservedTurn | null = null
+  let group: sourceFacts.CodexHistoryObservedTurn | null = null
   let bytes = 0
   const charge = (delta: number) => {
     bytes += delta
@@ -104,10 +94,10 @@ export function createCodexHistoryObservations(input: {
       target.reported = next.status ?? target.reported
       const constraints = {
         ...target.source,
-        ...savedTurnFacts(target.saved, terminalHistoryStatus(next.status))
+        ...savedTurnFacts(target.saved, sourceFacts.terminalHistoryStatus(next.status))
       }
       const validTurn =
-        compatibleHistoryStatus(constraints.status, next.status) &&
+        sourceFacts.compatibleHistoryStatus(constraints.status, next.status) &&
         !(constraints.completedAt != null && next.status === 'inProgress') &&
         !(
           constraints.startedAt != null &&
@@ -116,7 +106,7 @@ export function createCodexHistoryObservations(input: {
         )
       if (validTurn) {
         const merged = { ...target.source, ...next }
-        if (terminalHistoryStatus(target.source.status)) {
+        if (sourceFacts.terminalHistoryStatus(target.source.status)) {
           merged.status = target.source.status
         }
         for (const key of ['startedAt', 'completedAt', 'durationMs']) {
@@ -166,7 +156,7 @@ export function createCodexHistoryObservations(input: {
       }
       const refusedInvocations = new Set<string>()
       const parents = new Map<string, string | null>()
-      const prior = new Map<string, CodexHistoryObservation | undefined>()
+      const prior = new Map<string, sourceFacts.CodexHistoryObservation | undefined>()
       for (const { key: sourceKey, raw, identity } of entries) {
         input.check()
         const parsed = readCodexThreadItem(raw)
@@ -221,28 +211,32 @@ export function createCodexHistoryObservations(input: {
           refusedInvocations.add(parsed.id)
           continue
         }
-        if (!validTurn && chosen.saved && !previous && !historyItemFinality(observed)) {
+        if (!validTurn && chosen.saved && !previous && !sourceFacts.historyItemFinality(observed)) {
           continue
         }
         const anchorOnly: CodexThreadItem = {
-          ...historyInvocationFields(observed),
+          ...sourceFacts.historyInvocationFields(observed),
           type: observed.type,
           id: observed.id
         }
         const invocationValid =
-          (!previous || compatibleHistoryInvocation(previous.item, observed)) &&
-          (native || constrainSavedHistoryItem(chosen.saved, anchorOnly, turnId) !== null)
+          (!previous || sourceFacts.compatibleHistoryInvocation(previous.item, observed)) &&
+          (native ||
+            constrainSavedHistoryItem(chosen.saved, anchorOnly, input.sessionId, turnId) !== null)
         if (!invocationValid) {
           refusedInvocations.add(parsed.id)
           continue
         }
         refusedInvocations.delete(parsed.id)
-        const terminal = validTurn && terminalHistoryStatus(next.status)
+        const terminal = validTurn && sourceFacts.terminalHistoryStatus(next.status)
         const capped = capHistoryToolOutput(
           observed,
           chosen.saved,
           input.check,
-          { turnId, final: terminal || previous?.final || historyItemFinality(observed) },
+          {
+            turnId,
+            final: terminal || previous?.final || sourceFacts.historyItemFinality(observed)
+          },
           previous?.item,
           continued && sourceEntry.raw === undefined ? null : sourceEntry.raw
         )
@@ -251,17 +245,18 @@ export function createCodexHistoryObservations(input: {
         }
         const constrained = native
           ? observed
-          : constrainSavedHistoryItem(chosen.saved, observed, turnId)
-        const accepted = constrained && reconcileHistoryItem(previous, constrained, terminal)
+          : constrainSavedHistoryItem(chosen.saved, observed, input.sessionId, turnId)
+        const accepted =
+          constrained && sourceFacts.reconcileHistoryItem(previous, constrained, terminal)
         if (!accepted) {
           continue
         }
         const parent = accepted.item.parentCallId ?? accepted.item.parentToolCallId
         parents.set(key, typeof parent === 'string' ? parent : null)
-        const anchors: HistoryAnchor[] = chosen.saved
+        const anchors: sourceFacts.HistoryAnchor[] = chosen.saved
           ? [{ key: chosen.key, saved: chosen.saved }, ...chosen.aliases]
           : []
-        const observation: CodexHistoryObservation = {
+        const observation: sourceFacts.CodexHistoryObservation = {
           ...accepted,
           identity: chosen.identity,
           saved: chosen.saved,
@@ -280,8 +275,9 @@ export function createCodexHistoryObservations(input: {
           chosen.saved
         )
         const rollback = typeof parent === 'string' ? previous : undefined
-        charge(observation.bytes - (prior.has(key) || !rollback ? (previous?.bytes ?? 0) : 0))
-        if (!prior.has(key) && rollback) {
+        const keepPrior = !prior.has(key) && rollback
+        charge(observation.bytes - (!keepPrior ? (previous?.bytes ?? 0) : 0))
+        if (keepPrior) {
           prior.set(key, rollback)
         }
         target.items.set(key, observation)

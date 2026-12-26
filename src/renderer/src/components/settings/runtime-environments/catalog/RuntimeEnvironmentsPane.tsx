@@ -14,6 +14,7 @@ import {
 import { isRuntimeEnvironmentRemovalBlocked } from './runtime-environment-host-details'
 import {
   RuntimeEnvironmentRemoveDialog,
+  RuntimeEnvironmentRenameDialog,
   RuntimeEnvironmentSwitchDialog
 } from './runtime-environment-dialogs'
 import { RuntimeAddServerDialog } from '../pairing/runtime-add-server-dialog'
@@ -49,6 +50,7 @@ export function RuntimeEnvironmentsPane({
 }: RuntimeEnvironmentsPaneProps): React.JSX.Element {
   const t = useTranslate()
   const { dialog, setDialog, restoreAddFocus, addButtonRef } = useRuntimeServersPage()
+  const [pendingRename, setPendingRename] = useState<PublicKnownRuntimeEnvironment | null>(null)
   const [pendingSwitchValue, setPendingSwitchValue] = useState<string | null>(null)
   const switchTriggerRef = useRef<HTMLButtonElement | null>(null)
   const [pendingRemove, setPendingRemove] = useState<PublicKnownRuntimeEnvironment | null>(null)
@@ -98,6 +100,9 @@ export function RuntimeEnvironmentsPane({
   const {
     isSaving,
     removingId,
+    renamingId,
+    renameError,
+    setRenameError,
     removeError,
     setRemoveError,
     name,
@@ -107,6 +112,7 @@ export function RuntimeEnvironmentsPane({
     addServerFailure,
     setAddServerFailure,
     closeAddServerForm,
+    renameEnvironment,
     addEnvironment,
     removeEnvironment
   } = useRuntimeEnvironmentMutationActions({
@@ -147,11 +153,23 @@ export function RuntimeEnvironmentsPane({
   const activeValue =
     settings.activeRuntimeEnvironmentId ??
     (allowLocalRuntime ? LOCAL_RUNTIME_VALUE : NO_RUNTIME_VALUE)
+  const confirmRename = (name: string): void => {
+    const environment = pendingRename
+    if (!environment) {
+      return
+    }
+    void renameEnvironment(environment, name).then((renamed) => {
+      if (renamed && mountedRef.current) {
+        setPendingRename(null)
+      }
+    })
+  }
   const isBusy =
     isSaving ||
     connectingId !== null ||
     switchingValue !== null ||
     removingId !== null ||
+    renamingId !== null ||
     disconnectingId !== null
   const removingActiveServer = pendingRemove
     ? isRuntimeEnvironmentRemovalBlocked(settings.activeRuntimeEnvironmentId, pendingRemove.id)
@@ -222,6 +240,10 @@ export function RuntimeEnvironmentsPane({
           managedCatalog={managedCatalog}
           onConnect={(environment) => void connectEnvironment(environment)}
           onDisconnect={(environment) => void disconnectEnvironment(environment)}
+          onRename={(environment) => {
+            setRenameError(null)
+            setPendingRename(environment)
+          }}
           onRemove={(environment) => {
             setRemoveError(null)
             setPendingRemove(environment)
@@ -295,6 +317,23 @@ export function RuntimeEnvironmentsPane({
           }}
         />
       ) : null}
+
+      <RuntimeEnvironmentRenameDialog
+        pendingRename={pendingRename}
+        renamingId={renamingId}
+        renameError={renameError}
+        onOpenChange={(open) => {
+          if (!open && renamingId === null) {
+            setRenameError(null)
+            setPendingRename(null)
+          }
+        }}
+        onCancel={() => {
+          setRenameError(null)
+          setPendingRename(null)
+        }}
+        onSubmit={confirmRename}
+      />
 
       <RuntimeEnvironmentSwitchDialog
         pendingSwitchValue={pendingSwitchValue}

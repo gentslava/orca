@@ -44,7 +44,7 @@ function assertOutsideLink(
 ): void {
   let recipient: string | null | undefined
   if (to.startsWith('run:')) {
-    const run = db.getRun(to.slice(4))
+    const run = db.runs.getRun(to.slice(4))
     recipient = run
       ? (currentRunCoordinatorOrcaSessionId(run) ??
         (run.coordinator_handle
@@ -52,7 +52,7 @@ function assertOutsideLink(
           : null))
       : undefined
   } else if (to.startsWith('dispatch:')) {
-    const dispatch = db.getDispatchContextById(to.slice(9))
+    const dispatch = db.dispatches.getDispatchContextById(to.slice(9))
     recipient =
       dispatch?.assignee_orca_session_id ??
       (dispatch?.assignee_handle

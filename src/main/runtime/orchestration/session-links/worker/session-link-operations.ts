@@ -12,8 +12,14 @@ import type {
 } from '../../../../../shared/session-link'
 import type Database from '../../../../sqlite/sync-database'
 import type { CrewMessageFacts } from '../../crew/crew-mutation-notifications'
-import { insertMessageInto } from '../../db/messages/message-insert'
-import { getRunRaw, requireRun } from '../../db/runs/run-lookup'
+import { ORCHESTRATION_UNBOUND_RUN_ID as UNBOUND_RUN_ID } from '../../../../../shared/orchestration/orchestration-rpc-contract'
+import type { MessageInsert } from '../../db/messages/message-insert'
+import { callerMailProvenance } from '../../db/messages/message-orca-provenance'
+import { MESSAGE_COLUMN_LIST } from '../../db/row-column-lists'
+import type { MessageRow } from '../../db/orchestration-records'
+import { generateId } from '../../db/generated-id'
+import { exposeMessageTimestamps } from '../../db/utc-timestamp'
+import { notifyPeerMailQueued } from '../../federation/peer-mail/peer-mail-waiters'
 import type { OrchestrationCliCommand } from '../../workers/launch/orchestration-cli-command'
 import type { SessionLinkAppend } from '../session-link-message-store'
 import { SessionLinkStore } from '../session-link-store'
@@ -128,13 +134,21 @@ export class SessionLinkConnection {
   private mail: CrewMessageFacts[] = []
 
   constructor(db: Database.Database) {
-    const runs = { db, getRunRaw, requireRun }
+    const runs = {
+      db,
+      requireRun: (runId: string) => {
+        const exists = db.prepare('SELECT 1 FROM runs WHERE id = ?').get(runId)
+        if (!exists) {
+          throw new Error(`Run not found: ${runId}`)
+        }
+      }
+    }
     this.operations = new SessionLinkOperations(
       new SessionLinkStore({
         db,
         // Link messages are also inspect-only mail, written in the link's own transaction.
         insertMessage: (message) => {
-          const row = insertMessageInto(runs, message)
+          const row = insertWorkerSessionLinkMessage(runs, message)
           const { type, delivery_contract, from_handle, to_handle } = row
           this.mail.push({ type, delivery_contract, from_handle, to_handle })
           return row
@@ -160,4 +174,59 @@ export class SessionLinkConnection {
       }
     }
   }
+}
+
+function insertWorkerSessionLinkMessage(
+  target: { readonly db: Database.Database; requireRun(runId: string): void },
+  msg: MessageInsert
+): MessageRow {
+  const type = msg.type ?? 'status'
+  const id = msg.id ?? generateId('msg')
+  const runId = msg.runId ?? UNBOUND_RUN_ID
+  if (msg.runId == null) {
+    target.db
+      .prepare(
+        `INSERT OR IGNORE INTO runs (id, objective, home_database, consumer_generation, legacy)
+         VALUES (?, 'Mail from terminals in no Run', 'this_database', 0, 0)`
+      )
+      .run(UNBOUND_RUN_ID)
+  }
+  const payload = callerMailProvenance(msg)
+  const deliveryContract = msg.deliveryContract ?? 'current_delivery'
+  target.requireRun(runId)
+  const handled = type === 'heartbeat' || msg.handled ? 1 : 0
+  target.db
+    .prepare(
+      `INSERT INTO messages (
+        id, run_id, delivery_contract, from_handle, to_handle, subject, body,
+        type, priority, thread_id, payload, sender_pane_key, answer_sender_snapshot, reply_to, read,
+        delivered_at
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 1 THEN datetime('now') END)`
+    )
+    .run(
+      id,
+      runId,
+      deliveryContract,
+      msg.from,
+      msg.to,
+      msg.subject,
+      msg.body ?? '',
+      type,
+      msg.priority ?? 'normal',
+      msg.threadId ?? null,
+      payload ?? null,
+      msg.senderPaneKey ?? null,
+      msg.answerSenderSnapshot ?? null,
+      msg.replyTo ?? null,
+      handled,
+      handled
+    )
+  notifyPeerMailQueued(target.db)
+  return exposeMessageTimestamps(
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the column list names every column of the row type, and a missing one fails compilation.
+    target.db
+      .prepare(`SELECT ${MESSAGE_COLUMN_LIST} FROM messages WHERE id = ?`)
+      .get(id) as MessageRow
+  )
 }

@@ -1,14 +1,10 @@
-import { readTestHostJournal } from '../../../agent-session-journal/journal-observation.test-support'
-import { createStoppedClaudeDeadline } from './structured-agent-session-stop-deadline.test-fixture'
+import { readTestHostJournal } from '../../../agent-session-journal/chat-reads/journal-observation.test-support'
 import { expect, vi } from 'vitest'
 import { computeAgentSessionPayloadFingerprint } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
 import { readAgentJournalTurn } from '../../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import { activeStructuredAgentSessionTurnId } from '../../../../../shared/agent-session/view/structured-agent-session-live-turn'
-import { projectStructuredAgentSessionStatusState } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
-import { structuredAgentSessionAgentStatus } from '../../../../../shared/agent-session/view/structured-agent-session-agent-status'
 import {
   claudeFrame as frame,
-  claudeWasSent as wrote,
   type FakeConnection
 } from '../../../../claude/structured/claude-structured-session-test-support'
 import { invokeCanUseTool } from '../../../../claude/structured/permissions/claude-can-use-tool-test-support'
@@ -21,8 +17,7 @@ import {
 import {
   fixture,
   CALLER,
-  CAPABILITIES,
-  laneDrained
+  CAPABILITIES
 } from './structured-agent-session-claude-stop-contract.test-fixture'
 export function eventually<T>(assertion: () => T | Promise<T>): Promise<T> {
   return vi.waitFor(assertion, { timeout: 10_000 })
@@ -104,66 +99,11 @@ export function stop(turnId?: string) {
   })
 }
 
-/** Drain through Stop’s queued second step. */
-
-export function stopEventsAtClose(connection: FakeConnection): () => number | undefined {
-  let atClose: number | undefined
-  const close = connection.close
-  connection.close = async () => {
-    const journal = fixture.host.collaboratorsForTests().sessions.get(SESSION)?.journal
-    atClose ??= (await journal?.stopMarks.latest())?.event.reason === 'user-stop' ? 1 : 0
-    return close()
-  }
-  return () => atClose
-}
-
-export async function interruptSent(connection: FakeConnection): Promise<void> {
-  await eventually(() =>
-    expect(connection.calls.some((call) => call.subtype === 'interrupt')).toBe(true)
-  )
-}
-
 export async function turnOutcome(): Promise<string | undefined> {
   await fixture.host.flushStreamedEvents(SESSION)
   const snapshot = await readTestHostJournal(fixture.host, SESSION)
   return readAgentJournalTurn(snapshot.items.findLast((item) => item.body.kind === 'turn')?.body)
     ?.outcome
-}
-
-export async function statusTexts(): Promise<string[]> {
-  await fixture.host.flushStreamedEvents(SESSION)
-  return (await readTestHostJournal(fixture.host, SESSION)).items.flatMap((item) =>
-    item.body.kind === 'status' ? [String(item.body.text)] : []
-  )
-}
-
-export async function sendUnechoed(connection: FakeConnection): Promise<string> {
-  const clientMessageId = await send('Write a long reply.')
-  await eventually(() => expect(wrote(connection, 'Write a long reply.')).toBe(true))
-  return clientMessageId
-}
-
-export function childRecords() {
-  return fixture.statusSubject
-    ? fixture.server.getStructuredChildWorkViews(fixture.statusSubject)
-    : []
-}
-
-export async function agentStatus() {
-  await fixture.host.flushStreamedEvents(SESSION)
-  const { items, submissions } = await readTestHostJournal(fixture.host, SESSION)
-  const { summary } = projectStructuredAgentSessionStatusState(
-    items,
-    submissions,
-    fixture.store.getRecord(SESSION)!.lease.runtimeFence
-  )
-  return summary.status
-    ? structuredAgentSessionAgentStatus({
-        status: summary.status,
-        turnOutcome: summary.turnOutcome,
-        childWork: childRecords()
-      })
-    : null
 }
 
 export async function ask(
@@ -189,28 +129,3 @@ export async function ask(
   })
   return { answered, card }
 }
-
-export function cancelCard(turnId: string, prompt: { itemId: string; expectedRevision: number }) {
-  const fields = { turnId, prompt }
-  return fixture.host.cancel(CALLER, {
-    envelope: envelope('agentSession.cancel', fields),
-    ...fields
-  })
-}
-
-export async function cardResolution(itemId: string): Promise<unknown> {
-  await fixture.host.flushStreamedEvents(SESSION)
-  const body = (await readTestHostJournal(fixture.host, SESSION)).items.find(
-    (item) => item.itemId === itemId
-  )?.body
-  return body?.kind === 'approval' || body?.kind === 'question' ? body.resolution : undefined
-}
-
-export const stopAcrossGrace = createStoppedClaudeDeadline({
-  host: () => fixture.host,
-  adapter: () => fixture.adapter,
-  claude: () => fixture.claude,
-  sessionId: SESSION,
-  stop,
-  laneDrained
-})

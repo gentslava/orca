@@ -25,7 +25,7 @@ import {
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import { SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
 import { usePickedSettingsHostName } from '../../host-scope/setting-scope-label'
-import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import {
   getHostSettingUnsupportedNote,
   getHostSettingUpdateFailedMessage,

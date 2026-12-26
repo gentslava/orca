@@ -40,6 +40,7 @@ function turn(sessionId: string): ClaudeUsageAttributedTurn {
 
 function event(sessionId: string): CodexUsageAttributedEvent {
   return {
+    rootSessionId: null,
     sessionId,
     timestamp: '2026-10-24T10:00:00Z',
     eventKey: sessionId,
@@ -95,7 +96,12 @@ describe('historical usage projection', () => {
       }
     }
     expect(claudeSessions(state, 'all', 'all')).toEqual([
-      expect.objectContaining({ sessionId: 'persisted', inputTokens: 100, cacheReadTokens: 300 })
+      expect.objectContaining({
+        rootSessionId: null,
+        sessionId: 'persisted',
+        inputTokens: 100,
+        cacheReadTokens: 300
+      })
     ])
   })
 
@@ -146,6 +152,7 @@ describe('historical usage projection', () => {
     )
     expect(codexSessions(state, 'orca', '7d')).toEqual([
       expect.objectContaining({
+        rootSessionId: null,
         sessionId: 'multi-day',
         lastActiveDay: '2026-10-24',
         totalTokens: 1200,
@@ -176,6 +183,7 @@ describe('historical usage projection', () => {
     })
     expect(claudeSessions(claudeState, 'all', '7d')).toEqual([
       expect.objectContaining({
+        rootSessionId: null,
         sessionId: 'multi-day',
         lastActiveDay: '2026-10-24',
         turns: 1,

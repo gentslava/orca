@@ -8268,7 +8268,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "Kullanım analizi sağlayıcısı: {{value0}}",
-          "c79f073d4c": "Kullanım Analizleri",
           "a58aba506f": "Oluşturulan PR'lar",
           "1c96f433e2": "Ajanların çalıştığı süre",
           "9dbec9e675": "Başlatılan ajanlar",
@@ -8281,25 +8280,7 @@
           "trackingSince": "{{value0}} tarihinden beri takip ediliyor"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "Sağlayıcılar",
-          "70f36452d4": "Önbellek payı",
-          "327603fe8b": "Etkin gün",
-          "0eaf937335": "Tahmini maliyet",
-          "3887b94ce5": "Toplam token",
-          "2d13e57f72": "OpenCode'u etkinleştir",
-          "2f1ee2878b": "Codex'i etkinleştir",
-          "0ea0cae435": "Claude'u etkinleştir",
-          "6c00c46815": "Yerel ajan günlüklerini taramak ve birleşik token defterini oluşturmak için bir sağlayıcı etkinleştirin.",
-          "49405ccc8d": "Token takibini başlat",
-          "ca6bc5fded": "Yenile",
-          "e06d1baf5c": "Kullanım genel bakışını yenile",
-          "c760c481c5": "Kullanım Genel Bakışı",
-          "55c910f4f1": "- bazı model fiyatları kullanılamıyor",
-          "enableMuse": "Muse'u etkinleştir",
-          "noLocalUsageYet": "Henüz yerel Claude, Codex, OpenCode veya Muse kullanımı bulunamadı. Bir sonraki ajan oturumu token günlüklerini yazdığında genel görünüm doldurulacak.",
-          "providersEnabledWithData": "{{enabled}} etkin - {{withData}} tanesinde veri var",
-          "sessionCount_other": "{{formatted}} oturum",
-          "sessionCount_one": "{{formatted}} oturum"
+          "3887b94ce5": "Toplam token"
         },
         "share": {
           "card": {
@@ -8342,32 +8323,12 @@
         },
         "usage": {
           "overview": {
-            "model": {
-              "bc474051e5": "OpenCode",
-              "eb220d193b": "Codex",
-              "544d6d4c16": "Claude"
-            },
             "sections": {
-              "32330a6e66": "{{value0}}: {{value1}} token",
               "57d1448ef8": "Etkinleştir",
-              "f6df0d7d6d": "Daha fazla",
-              "1dd166c920": "Daha az",
-              "52d9221dc0": "Son token etkinliği ısı haritası",
-              "c424eb3f8e": "En iyi:",
-              "69e2b50427": "Günlük yoğunluk",
-              "3a795542fa": "Birleşik token dağılımı",
-              "e65084cb4b": "akıl yürütme",
-              "3bc4a01b24": "Etkin sağlayıcılardaki birleşik girdi, çıktı ve önbellek token'ları.",
-              "4ff104da47": "Token dağılımı",
-              "0015facc1f": "Önbellek",
-              "7f270458af": "Çıktı",
-              "9365b14a4e": "Yeni girdi",
               "3de9bf87fc": "Henüz model yok",
               "statusScanning": "Taranıyor",
               "statusEnabled": "Etkin",
               "statusOff": "Kapalı",
-              "recentCombinedActivity": "Son Claude, Codex, OpenCode ve Muse token etkinliklerinin toplamı.",
-              "usageUnavailableForDay": "{{day}} tarihine ait kullanım verileri mevcut değil.",
               "sessionsAndActivity": "{{sessions}} - {{activity}}",
               "tokenTotal": "{{tokens}} token",
               "sessionCount_other": "{{formatted}} oturum",
@@ -8394,26 +8355,10 @@
           "f6b7c8d9e0": "Fatura dönemi sıfırlanması",
           "a7b8c9d0e1": "Grok hesap ayarları"
         },
-        "MuseUsagePane": {
-          "title": "Muse Kullanım Takibi",
-          "enableLabel": "Muse kullanım analizlerini etkinleştir",
-          "disabledDescription": "Token, model ve oturum istatistiklerini göstermek için yerel Muse oturum günlüklerini okur.",
-          "scopeAll": "Tüm yerel Muse kullanımı",
-          "optionsLabel": "Muse kullanım seçenekleri",
-          "refreshAriaLabel": "Muse kullanımını yenile",
-          "emptyMessage": "Bu kapsam için henüz yerel Muse kullanımı bulunamadı.",
-          "noCostNote": "Muse oturum günlükleri token'ları kaydeder ancak maliyeti kaydetmez; bu nedenle maliyet tahmini gösterilmez.",
-          "recentSessionsDescription": "Bu kapsamdaki en son yerel Muse oturumları."
-        },
         "usageFormatters": {
           "notScannedYet": "Henüz taranmadı",
           "updatedAt": "Güncellendi: {{time}}",
           "unknownLocation": "Konum bilinmiyor"
-        },
-        "StatsHostScope": {
-          "remoteCaption": "İstatistikler ve kullanım verileri {{value0}} üzerinde kaydedilir. Etkinleştir ve Yenile işlemleri {{value0}} üzerinde çalışır.",
-          "tooOldTitle": "{{value0}} henüz kullanım bilgisi bildiremiyor",
-          "tooOldBody": "Bu cihazda eski bir Orca sürümü çalışıyor. Token kullanımını burada görmek için {{value0}} üzerindeki Orca’yı güncelleyin."
         }
       },
       "sparse": {
@@ -18630,7 +18575,6 @@
           "githubAvatar": "GitHub avatarı",
           "websiteIcon": "Web sitesi simgesi",
           "fetchIcon": "Getir",
-          "uploadTooLarge": "256 KB'tan büyük",
           "options": "Seçenekler"
         }
       },
@@ -26298,23 +26242,19 @@
           "previewEmpty": "Şu anda hiçbir çalışma alanı bu kuralla eşleşmiyor.",
           "dryRunNote": "Yalnızca önizleme. Bu kural ancak açıldığında silme yapabilir.",
           "nextRunNote": "Bir sonraki temizlikte kaldırılır.",
-          "branchNote": "Merge edilmiş branch'ler çalışma alanlarıyla birlikte silinir. Merge edilmemiş branch'ler korunur.",
           "recommended": "Önerilen",
           "inactiveDescription": "{{count}} gündür etkinlik yok.",
           "advancedDescription": "Otomasyonlara ve orkestrasyon alt ajanlarına ait çalışma alanları",
           "inactiveFor": "Etkin olmadığı süre",
           "days": "gün",
           "then": "Ardından",
-          "archiveDescription": "Arşivleme diskte yer açar; çalışma alanı kenar çubuğunda kalır.",
           "deleteDescription": "Silme işlemi hem çalışma alanını hem de klasörünü kaldırır.",
-          "archive": "Arşivle",
           "delete": "Sil",
           "merged": "Merge edilmiş çalışma alanlarını sil",
           "mergedDescription": "Tüm değişiklikler birleştirilmiş bir PR’da yer alır veya squash ya da rebase ile temel branch’e aktarılmıştır.",
           "unchanged": "Değişiklik yapılmamış çalışma alanlarını sil",
           "unchangedDescription": "Düzenleme veya temel branch’in ilerisinde commit yok. PR olmadan yapılan fast-forward işlemleri de dahildir.",
           "inactiveCleanUp": "Etkin olmayan çalışma alanlarını temizle",
-          "inactive": "Etkin olmayan çalışma alanlarını sil",
           "automationRuns": "Tamamlanmış otomasyonların çalışma alanlarını sil",
           "automationRunsDescription": "Otomasyon tamamlanınca silin.",
           "orchestrationWorkers": "Serbest bırakılan işçi çalışma alanlarını sil",
@@ -26330,8 +26270,7 @@
           "title": "Koruma",
           "keepIgnoredFiles": "Yok sayılan dosyalar içeren çalışma alanlarını koru",
           "keepIgnoredFilesDescription": "Tamamlanmış bot çalışma alanlarını, node_modules veya derleme çıktılarını korumaz. Silinen .env ve yerel yapılandırma dosyaları kurtarılamaz.",
-          "alwaysKeptLabel": "Her zaman korunur",
-          "alwaysKeptList": "Sabitlenmiş çalışma alanları, çalışan ajan veya terminaller, düzenleyicide kaydedilmemiş değişiklikler, commit edilmemiş değişiklikler ve push edilmemiş commit’ler."
+          "alwaysKeptLabel": "Her zaman korunur"
         },
         "activity": {
           "loadFailed": "Etkinlik yüklenemedi: {{error}}",
@@ -26439,8 +26378,6 @@
         "status": {
           "lastRunFailed": "Son temizleme ({{when}}) tamamlanamadı: {{error}}",
           "lastRunNothing": "Son temizlemede ({{when}}) hiçbir şey kaldırılmadı.",
-          "lastRunFreed_one": "Son temizlemede ({{when}}) 1 çalışma alanı kaldırıldı ve diskte {{size}} yer açıldı.",
-          "lastRunFreed_other": "Son temizlemede ({{when}}) {{count}} çalışma alanı kaldırıldı ve diskte {{size}} yer açıldı.",
           "lastRunRemoved_one": "Son temizlemede ({{when}}) 1 çalışma alanı kaldırıldı.",
           "lastRunRemoved_other": "Son temizlemede ({{when}}) {{count}} çalışma alanı kaldırıldı.",
           "nextRun": "Sonraki temizleme: {{when}}.",
@@ -26471,8 +26408,6 @@
         "disableIgnoredFiles": {
           "title": "Yok sayılan dosyaların korunması kapatılsın mı?",
           "description": "Bu kuralları kullanan projelerde, yok sayılan dosyaların bulunması artık otomatik temizlemeyi engellemeyecek. .env ve yerel yapılandırma dosyaları gibi dosyalar silinebilir. Silinen dosyalar kurtarılamaz.",
-          "matches_one": "Sabitlenmezse {{count}} çalışma alanı daha, korumayı kapattıktan birkaç saniye sonra silinecek.",
-          "matches_other": "Sabitlenmezse {{count}} çalışma alanı daha, korumayı kapattıktan birkaç saniye sonra silinecek.",
           "noMatches": "Şu anda eşleşen başka çalışma alanı yok. Bu ayar, bu kuralları kullanan projelerde bundan sonraki temizlemeleri etkiler.",
           "turnOff": "Korumayı kapat"
         },

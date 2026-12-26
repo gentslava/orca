@@ -8346,7 +8346,6 @@
         },
         "StatsPane": {
           "42d3e0bdf7": "Anbieter der Nutzungsanalyse: {{value0}}",
-          "c79f073d4c": "Nutzungsanalyse",
           "a58aba506f": "Erstellte PRs",
           "1c96f433e2": "Arbeitszeit der Agenten",
           "9dbec9e675": "Gestartete Agenten",
@@ -8359,25 +8358,7 @@
           "trackingSince": "Erfassung seit {{value0}}"
         },
         "UsageOverviewPane": {
-          "33f7b043d2": "Anbieter",
-          "70f36452d4": "Cache-Anteil",
-          "327603fe8b": "Aktive Tage",
-          "0eaf937335": "Geschätzte Kosten",
-          "3887b94ce5": "Token insgesamt",
-          "2d13e57f72": "OpenCode aktivieren",
-          "2f1ee2878b": "Codex aktivieren",
-          "0ea0cae435": "Claude aktivieren",
-          "6c00c46815": "Einen Anbieter aktivieren, um lokale Agentenprotokolle zu durchsuchen und eine gemeinsame Token-Übersicht zu erstellen.",
-          "49405ccc8d": "Token-Erfassung starten",
-          "ca6bc5fded": "Aktualisieren",
-          "e06d1baf5c": "Nutzungsübersicht aktualisieren",
-          "c760c481c5": "Nutzungsübersicht",
-          "55c910f4f1": "- einige Modellpreise sind nicht verfügbar",
-          "enableMuse": "Muse aktivieren",
-          "noLocalUsageYet": "Bisher wurde keine lokale Nutzung von Claude, Codex, OpenCode oder Muse gefunden. Die Übersicht wird gefüllt, sobald die nächste Agentensitzung Token-Protokolle schreibt.",
-          "providersEnabledWithData": "{{enabled}} aktiviert - {{withData}} mit Daten",
-          "sessionCount_one": "{{formatted}} Sitzung",
-          "sessionCount_other": "{{formatted}} Sitzungen"
+          "3887b94ce5": "Token insgesamt"
         },
         "share": {
           "card": {
@@ -8420,32 +8401,12 @@
         },
         "usage": {
           "overview": {
-            "model": {
-              "bc474051e5": "OpenCode",
-              "eb220d193b": "Codex",
-              "544d6d4c16": "Claude"
-            },
             "sections": {
-              "32330a6e66": "{{value0}}: {{value1}} Token",
               "57d1448ef8": "Aktivieren",
-              "f6df0d7d6d": "Mehr",
-              "1dd166c920": "Weniger",
-              "52d9221dc0": "Wärmekarte der jüngsten Token-Aktivität",
-              "c424eb3f8e": "Bester Wert:",
-              "69e2b50427": "Tägliche Intensität",
-              "3a795542fa": "Kombinierte Token-Verteilung",
-              "e65084cb4b": "Denkprozesse",
-              "3bc4a01b24": "Kombinierte Eingabe-, Ausgabe- und Cache-Token aller aktivierten Anbieter.",
-              "4ff104da47": "Token-Verteilung",
-              "0015facc1f": "Cache",
-              "7f270458af": "Ausgabe",
-              "9365b14a4e": "Neue Eingabe",
               "3de9bf87fc": "Noch kein Modell",
               "statusScanning": "Wird durchsucht",
               "statusEnabled": "Aktiviert",
               "statusOff": "Aus",
-              "recentCombinedActivity": "Jüngste gemeinsame Token-Aktivität von Claude, Codex, OpenCode und Muse.",
-              "usageUnavailableForDay": "Für den {{day}} sind keine Nutzungsdaten verfügbar.",
               "sessionsAndActivity": "{{sessions}} - {{activity}}",
               "tokenTotal": "{{tokens}} Token",
               "sessionCount_one": "{{formatted}} Sitzung",
@@ -8472,26 +8433,10 @@
           "f6b7c8d9e0": "Zurücksetzung des Abrechnungszeitraums",
           "a7b8c9d0e1": "Grok-Kontoeinstellungen"
         },
-        "MuseUsagePane": {
-          "title": "Erfassung der Muse-Nutzung",
-          "enableLabel": "Nutzungsanalyse für Muse aktivieren",
-          "disabledDescription": "Liest lokale Muse-Sitzungsprotokolle, um Statistiken zu Token, Modellen und Sitzungen anzuzeigen.",
-          "scopeAll": "Gesamte lokale Muse-Nutzung",
-          "optionsLabel": "Optionen zur Muse-Nutzung",
-          "refreshAriaLabel": "Muse-Nutzungsdaten aktualisieren",
-          "emptyMessage": "Bisher wurde keine lokale Muse-Nutzung in diesem Geltungsbereich gefunden.",
-          "noCostNote": "Muse-Sitzungsprotokolle erfassen Token, aber keine Kosten. Daher wird keine Kostenschätzung angezeigt.",
-          "recentSessionsDescription": "Neueste lokale Muse-Sitzungen in diesem Geltungsbereich."
-        },
         "usageFormatters": {
           "notScannedYet": "Noch nicht gescannt",
           "updatedAt": "Aktualisiert: {{time}}",
           "unknownLocation": "Unbekannter Standort"
-        },
-        "StatsHostScope": {
-          "remoteCaption": "Statistiken und Nutzung erfasst auf {{value0}}. Aktivieren und Aktualisieren wirken auf {{value0}}.",
-          "tooOldTitle": "{{value0}} kann noch keine Nutzung melden",
-          "tooOldBody": "Dort läuft eine ältere Orca-Version. Aktualisiere Orca auf {{value0}}, um die Token-Nutzung hier zu sehen."
         }
       },
       "sparse": {
@@ -18717,7 +18662,6 @@
           "githubAvatar": "GitHub-Avatar",
           "websiteIcon": "Website-Symbol",
           "fetchIcon": "Abrufen",
-          "uploadTooLarge": "Über 256 KB",
           "options": "Optionen"
         }
       },
@@ -26424,23 +26368,19 @@
           "previewEmpty": "Derzeit entspricht kein Arbeitsbereich dieser Regel.",
           "dryRunNote": "Nur Vorschau. Diese Regel kann erst nach dem Einschalten etwas löschen.",
           "nextRunNote": "Entfernung bei der nächsten Bereinigung.",
-          "branchNote": "Gemergte Branches werden mit ihrem Arbeitsbereich gelöscht. Nicht gemergte Branches bleiben erhalten.",
           "recommended": "Empfohlen",
           "inactiveDescription": "Seit {{count}} Tagen keine Aktivität.",
           "advancedDescription": "Arbeitsbereiche von Automatisierungen und Orchestrierungs-Workern",
           "inactiveFor": "Inaktiv seit",
           "days": "Tag(en)",
           "then": "Dann",
-          "archiveDescription": "„Archivieren“ gibt Speicherplatz frei und behält den Arbeitsbereich in der Seitenleiste.",
           "deleteDescription": "„Löschen“ entfernt den Arbeitsbereich und seinen Ordner.",
-          "archive": "Archivieren",
           "delete": "Löschen",
           "merged": "Gemergte Arbeitsbereiche löschen",
           "mergedDescription": "Alle Änderungen sind in einem gemergten Pull Request oder per Squash oder Rebase im Basis-Branch.",
           "unchanged": "Unveränderte Arbeitsbereiche löschen",
           "unchangedDescription": "Keine lokalen Änderungen. Alle Commits sind im Basis-Branch enthalten. Auch Fast-Forwards ohne PR zählen.",
           "inactiveCleanUp": "Inaktive Arbeitsbereiche bereinigen",
-          "inactive": "Inaktive Arbeitsbereiche löschen",
           "automationRuns": "Abgeschlossene Automatisierungs-Arbeitsbereiche löschen",
           "automationRunsDescription": "Nach Abschluss der Automatisierung löschen.",
           "orchestrationWorkers": "Arbeitsbereiche freigegebener Worker löschen",
@@ -26456,8 +26396,7 @@
           "title": "Schutz",
           "keepIgnoredFiles": "Arbeitsbereiche mit ignorierten Dateien behalten",
           "keepIgnoredFilesDescription": "Schützt abgeschlossene Bot-Arbeitsbereiche, node_modules und Build-Ausgaben nicht. Gelöschte .env- und lokale Konfigurationsdateien lassen sich nicht wiederherstellen.",
-          "alwaysKeptLabel": "Immer behalten",
-          "alwaysKeptList": "Angeheftete Arbeitsbereiche, laufende Agenten oder Terminals, ungespeicherte Editor-Änderungen, nicht committete Änderungen, nicht gepushte Commits."
+          "alwaysKeptLabel": "Immer behalten"
         },
         "activity": {
           "loadFailed": "Aktivität konnte nicht geladen werden: {{error}}",
@@ -26565,8 +26504,6 @@
         "status": {
           "lastRunFailed": "Die letzte Ausführung {{when}} konnte nicht abgeschlossen werden: {{error}}",
           "lastRunNothing": "Die letzte Ausführung {{when}} hat nichts entfernt.",
-          "lastRunFreed_one": "Die letzte Ausführung {{when}} hat 1 Arbeitsbereich entfernt und {{size}} freigegeben.",
-          "lastRunFreed_other": "Die letzte Ausführung {{when}} hat {{count}} Arbeitsbereiche entfernt und {{size}} freigegeben.",
           "lastRunRemoved_one": "Die letzte Ausführung {{when}} hat 1 Arbeitsbereich entfernt.",
           "lastRunRemoved_other": "Die letzte Ausführung {{when}} hat {{count}} Arbeitsbereiche entfernt.",
           "nextRun": "Nächste Ausführung {{when}}.",
@@ -26597,8 +26534,6 @@
         "disableIgnoredFiles": {
           "title": "Schutz für ignorierte Dateien deaktivieren?",
           "description": "Bei Projekten mit diesen Bereinigungsregeln verhindern ignorierte Dateien die automatische Bereinigung nicht mehr. Dateien wie .env und lokale Konfiguration können gelöscht werden und lassen sich nicht wiederherstellen.",
-          "matches_one": "Ohne Anheften wird {{count}} weiterer Arbeitsbereich wenige Sekunden nach dem Deaktivieren des Schutzes gelöscht.",
-          "matches_other": "Ohne Anheften werden {{count}} weitere Arbeitsbereiche wenige Sekunden nach dem Deaktivieren des Schutzes gelöscht.",
           "noMatches": "Ohne diesen Schutz würden derzeit keine weiteren Arbeitsbereiche bereinigt. Diese Einstellung wirkt sich auf künftige Bereinigungen in Projekten mit diesen Regeln aus.",
           "turnOff": "Schutz deaktivieren"
         },

@@ -1,10 +1,16 @@
 import type { RefObject } from 'react'
 import { SessionLinkSnapshot } from '../../../../shared/session-link'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 
-export type LinkMutation = { method: string; fields: Record<string, unknown>; operationId: string }
+export type LinkMutation = {
+  method: RpcMethodName
+  fields: Record<string, unknown>
+  operationId: string
+}
 
 type SessionLinkMutationState = {
   selected: RefObject<string | null>
@@ -73,7 +79,7 @@ export async function executeSessionLinkMutation(
       request.current = null
     }
     setUncertain(request.current !== null)
-    setError(e instanceof Error ? e.message : String(e))
+    setError(errorMessage(e))
     return false
   } finally {
     if (issuedAt === generation.current) {

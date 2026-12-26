@@ -9,6 +9,7 @@ import {
   getUsageRangeCutoff,
   type UsageCalendarRange
 } from '../usage/reporting/range-query/usage-calendar-range'
+import { AntigravityUsageStore } from '../antigravity-usage/store'
 import type { UsageStoreHost } from '../usage/usage-store-host'
 import { stopUsageScanWorker } from '../usage/scan-worker/usage-scan-worker-spawn'
 import type { UsageProviderKey } from '../../shared/backend/backend-service-contract'
@@ -18,7 +19,8 @@ const rangeSchema = lazyZodSchema(() =>
   z.object({
     scope: z.string().max(4096),
     range: z.string().max(128),
-    limit: z.number().int().nonnegative().optional()
+    limit: z.number().int().nonnegative().optional(),
+    includeHistory: z.boolean().optional()
   })
 )
 const automationSchema = lazyZodSchema(() =>
@@ -37,7 +39,12 @@ type QueryStore<Scope, Range, Kind> = {
   getScanState(): { lastScanCompletedAt: number | null; lastScanError: string | null }
   setEnabled(enabled: boolean): unknown
   refresh(force?: boolean): unknown
-  getSnapshot(scope: Scope, range: Range, limit?: number): { summary: { range: Range } }
+  getSnapshot(
+    scope: Scope,
+    range: Range,
+    limit?: number,
+    includeHistory?: boolean
+  ): { summary: { range: Range } }
   getSummary(scope: Scope, range: Range): unknown
   getDaily(scope: Scope, range: Range): unknown
   getBreakdown(scope: Scope, range: Range, kind: Kind): unknown
@@ -55,11 +62,13 @@ function registerUsageQueries<
   readTodaySpend?: () => Promise<ProviderApiSpend | null>
 ): void {
   const query =
-    (fn: (scope: Scope, range: Range, limit?: number) => unknown): Handler =>
+    (
+      fn: (scope: Scope, range: Range, limit?: number, includeHistory?: boolean) => unknown
+    ): Handler =>
     (raw) => {
       const args = rangeSchema.parse(raw)
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Each registered provider uses the same public scope/range contract; the generic preserves its query signature.
-      return fn(args.scope as Scope, args.range as Range, args.limit)
+      return fn(args.scope as Scope, args.range as Range, args.limit, args.includeHistory)
     }
   handlers.set(`${prefix}:getScanState`, async () => {
     await store.whenLoaded()
@@ -88,14 +97,15 @@ function registerUsageQueries<
   )
   handlers.set(
     `${prefix}:getSnapshot`,
-    query(async (scope, range, limit) => {
+    query(async (scope, range, limit, includeHistory) => {
       await store.whenLoaded()
       // The caller may be a calendar day ahead of or behind this host.
       const before = getUsageRangeCutoff(range)
-      const first = store.getSnapshot(scope, range, limit)
+      const first = store.getSnapshot(scope, range, limit, includeHistory)
       // Summary, daily rows and breakdowns must agree if this read crossed local midnight.
       const rangeStartDay = getUsageRangeCutoff(range)
-      const snapshot = rangeStartDay === before ? first : store.getSnapshot(scope, range, limit)
+      const snapshot =
+        rangeStartDay === before ? first : store.getSnapshot(scope, range, limit, includeHistory)
       return {
         ...snapshot,
         summary: { ...snapshot.summary, rangeStartDay }
@@ -126,7 +136,8 @@ export function createUsageService(host: UsageStoreHost) {
     claudeUsage: new ClaudeUsageStore(host),
     codexUsage: new CodexUsageStore(host),
     openCodeUsage: new OpenCodeUsageStore(host),
-    museUsage: new MuseUsageStore(host)
+    museUsage: new MuseUsageStore(host),
+    antigravityUsage: new AntigravityUsageStore(host)
   }
   const all = Object.values(stores)
   const handlers = new Map<string, Handler>()
@@ -179,6 +190,7 @@ export function createUsageService(host: UsageStoreHost) {
       }
     )
   })
+  registerUsageQueries(handlers, 'antigravityUsage', stores.antigravityUsage)
   let accepting = true
   const active = new Set<Promise<unknown>>()
   const stop = async (): Promise<void> => {

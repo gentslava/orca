@@ -300,13 +300,8 @@ export function setCodexAutoUseExpiringReset(
   setting: { accountId: string; enabled: boolean }
 ): Promise<CodexRateLimitAccountsState> {
   return target.kind === 'environment'
-    ? callRuntimeRpc<CodexRateLimitAccountsState>(
-        target,
-        'accounts.setCodexAutoUseExpiringReset',
-        setting,
-        {
-          timeoutMs: REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS
-        }
-      )
+    ? callRuntimeRpc(target, 'accounts.setCodexAutoUseExpiringReset', setting, {
+        timeoutMs: REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS
+      })
     : window.api.codexAccounts.setAutoUseExpiringReset(setting)
 }

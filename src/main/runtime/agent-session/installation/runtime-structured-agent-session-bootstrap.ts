@@ -22,7 +22,6 @@ import { maybeAutoRenameWorkspaceOnFirstStructuredTurn } from '../../../agent-ho
 import { firstWorkRenameDeps } from '../../../agent-hooks/first-work/first-work-rename-runtime'
 import { createStructuredChatNamingHandler } from '../../../native-chat/structured-chat-naming'
 import { structuredChatNamingDeps } from '../naming/structured-chat-naming-runtime'
-import { createStructuredPromptSuggestionFallback } from '../prompt-suggestion/prompt-suggestion-fallback-runtime'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { chatWorkerTurnStopReporter } from '../../orchestration/workers/turn-stops/chat-worker-turn-stops'
 import {
@@ -42,6 +41,7 @@ import { botStructuredSessionWiring } from '../../../bots/chats/bot-structured-s
 import { workerDockSourceOfSession } from '../../orchestration/dock/worker-dock-source'
 import type { WorkerAutoReleaseActivity } from '../../orchestration/terminal-authority/release/worker-auto-release-activity'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { hostAntigravityChatCanSwitchAccount } from '../../../antigravity/chat/antigravity-chat-can-switch-account'
 import { acpAutoVersionFallbackAllowed } from '../../../acp/launch/acp-launch-registry'
@@ -62,7 +62,6 @@ type NamingRuntime = Parameters<typeof structuredChatNamingDeps>[1]
 type PrWatchSourcesRuntime = Parameters<typeof prWatchWorkspaceSources>[0]
 
 type HostDep<K extends keyof StructuredHostDeps> = NonNullable<StructuredHostDeps[K]>
-type SessionStatusSummary = Parameters<HostDep<'onSessionStatusChanged'>>[0]
 
 export type RuntimeStructuredAgentSessionHostBootstrapContext = {
   getLocalProvider?: OrcaRuntimeService['getLocalProvider']
@@ -126,22 +125,9 @@ export async function ensureRuntimeStructuredAgentSessionHost(
   await installStructuredAgentSessionHost(() => {
     installs = true
     const logger = createStructuredAgentSessionLogger()
-    const resolveWorkspace = async (workspaceId: string) => {
-      const target = await context.resolveRuntimeFileTarget(`id:${workspaceId}`)
-      return { path: target.worktree.path, executionHostId: target.executionHostId }
-    }
     const hostDeps = context.botStructuredSessionHostDeps(
       () => context.requireStore(),
       botStructuredSessionWiring
-    )
-    const promptSuggestionFallback = createStructuredPromptSuggestionFallback(
-      () => context.requireStore(),
-      {
-        resolveWorkspace,
-        getAgentEnvResolvers: () => context.getCommitMessageAgentEnvironmentResolvers(),
-        isBotHome: hostDeps.isBotHome
-      },
-      logger
     )
     const nameChat = createStructuredChatNamingHandler(
       structuredChatNamingDeps(
@@ -254,9 +240,6 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         context.onStructuredSessionStatusForMail(summary)
         context.workerAutoReleaseActivity.observeChat(summary)
         nameChat(summary, options)
-        if (!options.replay) {
-          void promptSuggestionFallback.observeStatus(summary)
-        }
         void maybeAutoRenameWorkspaceOnFirstStructuredTurn(
           summary,
           options,
@@ -264,8 +247,6 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         )
       },
       onSessionAtRest: (sessionId) => context.workerAutoReleaseActivity.observeChatRest(sessionId),
-      onPromptSuggestionInterest: (sessionId, wanted) =>
-        promptSuggestionFallback.interestChanged(sessionId, wanted),
       statusSink: workerDockFailureSink(context.structuredAgentStatusSinkFn, {
         withOrchestrationDb: context.withOrchestrationDb
       }),

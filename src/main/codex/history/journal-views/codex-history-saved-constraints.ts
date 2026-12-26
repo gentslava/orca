@@ -1,3 +1,4 @@
+import { matchesViewedImageSource } from '../../structured/items/codex-viewed-image-source'
 import { isDeepStrictEqual } from 'node:util'
 import type {
   AgentJournalItemBody,
@@ -23,6 +24,7 @@ import { constrainToolResult } from './codex-history-saved-tool-result'
 export function constrainSavedHistoryItem(
   saved: AgentJournalRenderItem | null,
   observed: CodexThreadItem,
+  sessionId?: string,
   turnId?: string
 ): CodexThreadItem | null {
   if (!saved?.body) {
@@ -33,7 +35,7 @@ export function constrainSavedHistoryItem(
     return null
   }
   const item = { ...observed }
-  if (body.kind === 'message' && !constrainMessage(item, body)) {
+  if (body.kind === 'message' && !constrainMessage(item, body, sessionId)) {
     return null
   }
   if (body.kind === 'tool-call') {
@@ -85,7 +87,11 @@ function contradictsProducer(saved: AgentJournalRenderItem, observed: CodexThrea
 }
 
 /** Each constrain function fills the sparse item in place; false means it contradicts the saved row. */
-function constrainMessage(item: CodexThreadItem, body: AgentJournalMessageItem): boolean {
+function constrainMessage(
+  item: CodexThreadItem,
+  body: AgentJournalMessageItem,
+  sessionId?: string
+): boolean {
   if (item.type === 'userMessage') {
     return (
       !Object.hasOwn(item, 'content') || isDeepStrictEqual(body.blocks, codexMessageBlocks(item))
@@ -94,7 +100,11 @@ function constrainMessage(item: CodexThreadItem, body: AgentJournalMessageItem):
   if (item.type === 'imageView') {
     const image = body.blocks.find((block) => block.type === 'image-ref')
     if (image?.type === 'image-ref' && image.path !== undefined) {
-      if (item.path !== undefined && item.path !== image.path) {
+      if (
+        item.path !== undefined &&
+        item.path !== image.path &&
+        !matchesViewedImageSource(sessionId, image.path, item.path)
+      ) {
         return false
       }
       item.path = image.path

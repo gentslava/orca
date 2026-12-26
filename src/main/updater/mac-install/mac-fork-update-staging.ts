@@ -13,8 +13,6 @@ import {
 import { validateForkReleaseMetadata, verifyStagedForkApp } from './mac-fork-update-verify'
 
 export type { ForkFetchLike } from './mac-fork-update-transport'
-export { assertAllowedForkDownloadUrl, fetchAllowedForkResponse } from './mac-fork-update-transport'
-
 const STALE_STAGING_AGE_MS = 24 * 60 * 60 * 1000
 const STAGE_DIR_PATTERN = /^personal-\d+-\d+-(\d+)-[a-f0-9]+$/
 
@@ -102,14 +100,17 @@ export async function stageForkMacUpdate(
       fetchVerifiedMetadataAsset(offer.appTreeManifest, options.fetchImpl, options.signal)
     ])
 
+  const buildInfoRaw: unknown = JSON.parse(buildInfoBuf.toString('utf8'))
+  const releaseVerificationRaw: unknown = JSON.parse(releaseVerificationBuf.toString('utf8'))
+  const appTreeManifestRaw: unknown = JSON.parse(appTreeManifestBuf.toString('utf8'))
   const metadata = validateForkReleaseMetadata({
     offer,
     currentVersion,
     darwinRelease,
-    buildInfoRaw: JSON.parse(buildInfoBuf.toString('utf8')) as unknown,
-    releaseVerificationRaw: JSON.parse(releaseVerificationBuf.toString('utf8')) as unknown,
+    buildInfoRaw,
+    releaseVerificationRaw,
     sha256SumsText: sha256SumsBuf.toString('utf8'),
-    appTreeManifestRaw: JSON.parse(appTreeManifestBuf.toString('utf8')) as unknown,
+    appTreeManifestRaw,
     runningProtocol: options.runningProtocol
   })
 

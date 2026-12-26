@@ -48,6 +48,17 @@ export class LazyWorkerThreadHost<TResponse> {
     return this.lastSpawnFailure
   }
 
+  get unavailableReason(): string {
+    const failure = this.spawnFailure
+    const paused =
+      failure instanceof Error && 'code' in failure && failure.code === UTILITY_WORKER_HOST_PAUSED
+    return this.isRetiring
+      ? 'previous worker still exiting'
+      : paused
+        ? failure.message
+        : 'worker spawn failed'
+  }
+
   /** Returns null if spawning fails or a previous worker is still retiring. */
   ensure(): WorkerRequestTransport | null {
     if (this.worker) {

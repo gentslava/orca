@@ -7,6 +7,7 @@
 14 src/main/ai-vault/parse-cache/session-resume-points-table.ts # scanner child only: resume_points side table created at database open, read on a restart restore, written per grown >=8 MB Codex rollout, deleted with its row; not Electron main
 13 src/main/ai-vault/parse-cache/session-scope-cwds-table.ts
 1 src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-open.ts
+2 src/main/ai-vault/structured-conversation-navigation.ts # reviewed fork PR 34895: read child session ids from orchestration db on AI vault open
 2 src/main/bots/chats/bot-launch-sync.ts
 8 src/main/bots/items/bot-items-edits.ts
 2 src/main/bots/items/bot-items-linked-worker-print-reads.ts
@@ -311,6 +312,8 @@
 2 src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-coalesce.ts
 2 src/main/runtime/orchestration/mailbox/structured-mail/structured-mail-custody.ts
 2 src/main/runtime/orchestration/mailbox/structured-pointer/structured-mail-card-resend.ts
+2 src/main/runtime/orchestration/session-links/session-link-group.ts # reviewed fork PR 37744: session-link worker group helper
+2 src/main/runtime/orchestration/structured-session-child-workers.ts # reviewed fork PR 34895: read child worker rows on conversation inspection
 2 src/main/runtime/orchestration/terminal-authority/release/in-process-worker-exit-evidence.ts
 2 src/main/runtime/orchestration/terminal-authority/release/stopped-worker-terminal-release.ts
 2 src/main/runtime/orchestration/terminal-authority/release/worker-terminal-boot-exit-proof.ts

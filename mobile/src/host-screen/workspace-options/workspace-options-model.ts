@@ -43,6 +43,7 @@ export type WorkspaceOptionsModel = {
     | 'clearFilters'
     | 'setAgentActivityDisplayMode'
     | 'setCardLayout'
+    | 'supportsPersonalProjectOrder'
     | 'setProjectOrderBy'
     | 'toggleCardProperty'
     | 'handleSortChange'

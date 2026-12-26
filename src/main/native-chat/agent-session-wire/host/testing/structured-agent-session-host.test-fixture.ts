@@ -35,7 +35,7 @@ import {
   hostTestOperationId,
   resetHostTestOperationIds
 } from './structured-agent-session-host-test-data.test-fixture'
-import { recordingProductionStructuredAgentSessionLogger } from './structured-agent-session-logger.test-fixture'
+import { recordingStructuredAgentSessionLogger } from './structured-agent-session-logger.test-fixture'
 import { codexProviderHandle } from '../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { claudeAndCodexDeclared } from '../../providers/testing/structured-agent-session-adapter-router.test-fixture'
 import { startsWhenPublished } from './structured-agent-session-instant-start.test-fixture'
@@ -72,7 +72,7 @@ let root: string
 let recoveryCapsule: TrackedTestRecoveryCapsule
 let store: AgentSessionRecordStore
 let host: StructuredAgentSessionHost
-let log: ReturnType<typeof recordingProductionStructuredAgentSessionLogger>
+let log: ReturnType<typeof recordingStructuredAgentSessionLogger>
 let acquire: Mock<StructuredAgentSessionAdapter['acquire']>
 let releaseAcquisition: Mock<NonNullable<StructuredAgentSessionAdapter['releaseAcquisition']>>
 let dispatch: Mock<StructuredAgentSessionAdapter['dispatch']>
@@ -172,7 +172,7 @@ beforeEach(async () => {
   setOption = vi.fn(async () => undefined)
   store = await openTestAgentSessionRecordStore(root)
   recoveryCapsule = new TrackedTestRecoveryCapsule(root)
-  log = recordingProductionStructuredAgentSessionLogger()
+  log = recordingStructuredAgentSessionLogger()
   host = new StructuredAgentSessionHost({
     agents: claudeAndCodexDeclared(),
     logger: log.logger,
@@ -181,6 +181,7 @@ beforeEach(async () => {
     journalDatabase: await openTestAgentSessionDatabase(root),
     recoveryCapsule,
     claimKeyId: 'key-1',
+    checkpointFolder: (_location, folder) => folder,
     mintSpawnToken: () => 'spawn-a',
     now: () => NOW
   })
@@ -198,15 +199,6 @@ afterEach(async () => {
 /** Drain recovery work from current and replaced hosts. */
 function hostTestRecoveryCapsuleSettled(): Promise<void> {
   return recoveryCapsule.settled()
-}
-
-/** Update helper closures after restarting the host/store over the same directories. */
-export function replaceHostTestState(next: {
-  store: AgentSessionRecordStore
-  host: StructuredAgentSessionHost
-}): void {
-  store = next.store
-  host = next.host
 }
 
 /** Install before attach, whose publication supplies the child-work row address. */
@@ -242,29 +234,4 @@ export {
   journals,
   seedApproval,
   seedPrompt
-}
-
-import type { AgentChildWorkEvidence } from '../../../../../shared/agent-status/child-work/agent-status-child-work-evidence'
-
-/** Mirror display records into provider evidence so stub sinks and host open-work state agree. */
-export function reportedChildWork(
-  views: readonly AgentChildWorkView[],
-  observedAt: number
-): AgentChildWorkEvidence[] {
-  return views.map((view) => {
-    const handle = { idKind: 'task_id' as const, id: view.providerId ?? view.id }
-    return view.membership === 'settled'
-      ? { type: 'ended', observedAt, handle, outcome: view.outcome ?? 'unknown' }
-      : {
-          type: 'live',
-          observedAt,
-          child: {
-            handle,
-            kind: view.kind,
-            residency: 'background',
-            state: view.state === 'done' ? 'idle' : view.state,
-            stoppable: view.stoppable
-          }
-        }
-  })
 }

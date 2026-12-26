@@ -34,57 +34,29 @@ export class RateLimitService {
     networkProxySettings: () => this.networkProxySettingsResolver?.()
   })
 
-  start(options?: { fetchImmediately?: boolean }): void {
-    this.parts.lifecycle.start(options)
-  }
-
-  stop(): void {
-    this.parts.lifecycle.stop()
-  }
-
+  start = (options?: { fetchImmediately?: boolean }): void => this.parts.lifecycle.start(options)
+  stop = (): void => this.parts.lifecycle.stop()
   attach(mainWindow: BrowserWindow, publishToWindows?: (state: RateLimitState) => void): void {
     this.parts.lifecycle.attach(mainWindow, publishToWindows)
   }
-
-  refreshOnOwnerReturn(): Promise<void> {
-    return this.parts.lifecycle.refreshOnOwnerReturn()
-  }
-
-  addUsageViewer(): () => void {
-    return this.parts.enablement.addViewer()
-  }
-
+  refreshOnOwnerReturn = (): Promise<void> => this.parts.lifecycle.refreshOnOwnerReturn()
+  addUsageViewer = (): (() => void) => this.parts.enablement.addViewer()
   async getState(): Promise<RateLimitState> {
     return (await this.getStateForAccountStream()).rateLimits
   }
-
-  getStateForAccountStream(): Promise<AccountStreamUsage> {
-    return this.parts.readState()
-  }
-
-  onStateChange(listener: (state: AccountStreamUsage) => void): () => void {
-    return this.parts.publisher.onStateChange(listener)
-  }
-
+  getStateForAccountStream = (): Promise<AccountStreamUsage> => this.parts.readState()
+  onStateChange = (listener: (state: AccountStreamUsage) => void): (() => void) =>
+    this.parts.publisher.onStateChange(listener)
   onUsageChange(...args: Args<Parts['publisher']['deltas'], 'subscribe'>) {
     return this.parts.publisher.deltas.subscribe(...args)
   }
-
-  onUsageRevision(listener: () => void): () => void {
-    return this.parts.publisher.onUsageRevision(listener)
-  }
-
+  onUsageRevision = (listener: () => void): (() => void) =>
+    this.parts.publisher.onUsageRevision(listener)
   setAccountUsageDeltasEnabled(read: () => boolean): void {
     this.parts.publisher.deltasEnabled = read
   }
-
-  accountUsageDeltasEnabled(): boolean {
-    return this.parts.publisher.deltasEnabled()
-  }
-
-  cachedUsageRevision(): number {
-    return this.parts.publisher.revision
-  }
+  accountUsageDeltasEnabled = (): boolean => this.parts.publisher.deltasEnabled()
+  cachedUsageRevision = (): number => this.parts.publisher.revision
 
   getAccountRefreshGenerations(): readonly [claude: number, codex: number] {
     return [this.parts.claude.generation, this.parts.codex.generation]

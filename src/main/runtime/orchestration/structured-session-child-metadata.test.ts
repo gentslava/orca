@@ -30,7 +30,7 @@ beforeEach(() => {
   db = new OrchestrationDb(':memory:')
   const parent = agentSessionRecordFixture(agentSessionLeaseFixture({ sessionId: PARENT }))
   records = new Map([[PARENT, parent]])
-  runId = db.createRun({
+  runId = db.runs.createRun({
     objective: 'Inspect worker metadata',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
@@ -44,10 +44,12 @@ function start(
     agent?: unknown
     hostScope?: string | null
     session?: AgentSessionRecord
-    federation?: Parameters<OrchestrationDb['createStartingWorkerDispatch']>[0]['federation']
+    federation?: Parameters<
+      OrchestrationDb['workerStarts']['createStartingWorkerDispatch']
+    >[0]['federation']
   } = {}
 ) {
-  const started = db.createStartingWorkerDispatch({
+  const started = db.workerStarts.createStartingWorkerDispatch({
     taskSpec: 'Review retained identity',
     taskRunId: runId,
     startOptions: { agent: args.agent ?? null },
@@ -59,13 +61,13 @@ function start(
     records.set(WORKER, args.session)
   }
   if (args.federation) {
-    db.updateFederatedDispatchResources({
+    db.federatedDispatches.updateFederatedDispatchResources({
       dispatchId: started.dispatch.id,
       remoteRuntimeEpoch: 'remote-epoch',
       worktreeId: 'remote-folder',
       terminalHandle: 'term_remote'
     })
-    db.reconcileFederatedWorkerStart({
+    db.federatedWorkerStarts.reconcileFederatedWorkerStart({
       dispatchId: started.dispatch.id,
       state: 'ready',
       stage: 'ready',
@@ -74,7 +76,7 @@ function start(
     })
     return started
   }
-  db.prepareStartingWorkerAuthority({
+  db.workerAuthority.prepareStartingWorkerAuthority({
     dispatchId: started.dispatch.id,
     handle: args.session ? mintStructuredWorkerHandle() : 'term_worker',
     paneKey: args.session
@@ -87,7 +89,7 @@ function start(
     hostScope: args.hostScope,
     terminalOwnership: 'created'
   })
-  db.markWorkerDispatchReady(started.dispatch.id)
+  db.workerDispatches.markWorkerDispatchReady(started.dispatch.id)
   return started
 }
 
@@ -114,15 +116,15 @@ describe('retained supervised worker metadata', () => {
       }
       expect(children()[0]).toMatchObject(expected)
       expect(db.db.prepare('SELECT * FROM dispatch_contexts').all()).toEqual(before)
-      db.settleWorkerReport({
+      db.workerReports.settleWorkerReport({
         taskId: own.task.id,
         dispatchId: own.dispatch.id,
         outcome: 'succeeded',
         result: 'Retained structured result'
       })
-      const resource = db.getWorkerTerminalResourceByOwner(own.dispatch.id)!
+      const resource = db.workerTerminals.getWorkerTerminalResourceByOwner(own.dispatch.id)!
       expect(
-        db.settleDeadWorkerTerminalRelease({
+        db.terminalReleases.settleDeadWorkerTerminalRelease({
           requestingDispatchId: own.dispatch.id,
           resourceId: resource.id,
           processIncarnation: resource.process_incarnation!,
@@ -159,15 +161,15 @@ describe('retained supervised worker metadata', () => {
       }
     }
     expect(children()[0]).toMatchObject(expected)
-    db.settleWorkerReport({
+    db.workerReports.settleWorkerReport({
       taskId: own.task.id,
       dispatchId: own.dispatch.id,
       outcome: 'succeeded',
       result: 'Retained terminal result'
     })
-    const resource = db.getWorkerTerminalResourceByOwner(own.dispatch.id)!
+    const resource = db.workerTerminals.getWorkerTerminalResourceByOwner(own.dispatch.id)!
     expect(
-      db.settleDeadWorkerTerminalRelease({
+      db.terminalReleases.settleDeadWorkerTerminalRelease({
         requestingDispatchId: own.dispatch.id,
         resourceId: resource.id,
         processIncarnation: resource.process_incarnation!,
@@ -209,13 +211,13 @@ describe('retained supervised worker metadata', () => {
       conversation: { kind: 'unavailable', reason: 'remote-worker' }
     }
     expect(children()[0]).toMatchObject(expected)
-    db.settleWorkerReport({
+    db.workerReports.settleWorkerReport({
       taskId: own.task.id,
       dispatchId: own.dispatch.id,
       outcome: 'succeeded',
       result: 'Retained federated result'
     })
-    db.transitionLifecycle({
+    db.lifecycle.transitionLifecycle({
       entity: 'worker',
       id: own.dispatch.id,
       from: 'succeeded',
@@ -227,7 +229,7 @@ describe('retained supervised worker metadata', () => {
         'UPDATE federated_dispatches SET remote_terminal_handle = NULL WHERE dispatch_id = ?'
       )
       .run(own.dispatch.id)
-    expect(db.getWorkerTerminalResourceByOwner(own.dispatch.id)).toBeUndefined()
+    expect(db.workerTerminals.getWorkerTerminalResourceByOwner(own.dispatch.id)).toBeUndefined()
     expect(children()[0]).toMatchObject({ ...expected, result: 'Retained federated result' })
   })
 
@@ -273,7 +275,7 @@ describe('retained supervised worker metadata', () => {
   it('distinguishes a retained legacy local resource from a launch without host facts', () => {
     start({ agent: 'codex' })
     expect(children()[0]?.metadata).toEqual({ agent: 'codex', executionHost: { kind: 'local' } })
-    db.createStartingWorkerDispatch({
+    db.workerStarts.createStartingWorkerDispatch({
       taskSpec: 'Not launched yet',
       taskRunId: runId,
       startOptions: {},
