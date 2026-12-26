@@ -15,6 +15,7 @@ const RECORDS_FILE_NAME = 'orca-worktree-removals.json'
 const RECORDS_VERSION = 1
 // An unreadable journal may hold accepted removals, so the next write moves it aside instead of replacing it.
 const unreadableJournals = new Set<string>()
+const CLEANUP_DISCARD_RECORDS_VERSION = 2
 
 /** Accepted choices needed to resume this host's removal after a restart. */
 export type WorktreeRemovalRecord = {
@@ -32,6 +33,8 @@ export type WorktreeRemovalRecord = {
   gitdir?: string
   deleteBranch: boolean
   force: boolean
+  /** Automatic discard needs fresh policy checks before any resumed deletion of the original path. */
+  cleanupDiscard?: true
   requestedAt: number
   /** Cleanup failed; files, Git ownership or metadata may still need an explicit retry. */
   failure?: WorktreeRemovalFailure
@@ -73,6 +76,7 @@ function parseRecord(value: unknown): WorktreeRemovalRecord | null {
     typeof value.head !== 'string' ||
     typeof value.deleteBranch !== 'boolean' ||
     typeof value.force !== 'boolean' ||
+    (value.cleanupDiscard !== undefined && value.cleanupDiscard !== true) ||
     typeof value.requestedAt !== 'number'
   ) {
     return null
@@ -89,6 +93,7 @@ function parseRecord(value: unknown): WorktreeRemovalRecord | null {
     head: value.head,
     deleteBranch: value.deleteBranch,
     force: value.force,
+    ...(value.cleanupDiscard === true ? { cleanupDiscard: true as const } : {}),
     requestedAt: value.requestedAt,
     ...(typeof value.gitdir === 'string' && value.gitdir ? { gitdir: value.gitdir } : {}),
     ...(failure ? { failure } : {})
@@ -108,7 +113,7 @@ export async function readWorktreeRemovalRecords(
     const parsed: unknown = JSON.parse(await readFile(file, 'utf-8'))
     if (
       !isPlainRecord(parsed) ||
-      parsed.version !== RECORDS_VERSION ||
+      (parsed.version !== RECORDS_VERSION && parsed.version !== CLEANUP_DISCARD_RECORDS_VERSION) ||
       !Array.isArray(parsed.removals)
     ) {
       throw new Error('Unsupported worktree removal journal format')
@@ -151,7 +156,12 @@ export function writeWorktreeRemovalRecords(
     }
     await writeSidecarSnapshot(
       file,
-      { version: RECORDS_VERSION, removals } satisfies PersistedWorktreeRemovalRecords,
+      {
+        version: removals.some((record) => record.cleanupDiscard)
+          ? CLEANUP_DISCARD_RECORDS_VERSION
+          : RECORDS_VERSION,
+        removals
+      } satisfies PersistedWorktreeRemovalRecords,
       () => moveUnreadableJournalAside(file)
     )
     committed?.()
