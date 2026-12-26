@@ -17,17 +17,22 @@ import type { RenderRow } from '../listing/render-row'
 import {
   getProjectGroupHeaderSectionEndByGroupId,
   getRootProjectHeaderSectionEndByKey,
-  getRepoHeaderSectionEndByRepoId
+  getRepoHeaderSectionEndByKey
 } from '../viewport/worktree-header-section-boundaries'
 import { projectGroupWindowDrop } from './sidebar-window-drop'
 import { useHostHeaderDrag } from './host-header-drag'
 import { useRepoHeaderDrag } from './project-header-drag'
-import { getSidebarOrderedRepoHeaderIdsByBucket } from './project-header-drop'
+import {
+  getSidebarOrderedRepoHeaderRowsByBucket,
+  indexSidebarProjectHeaders
+} from './project-header-drop'
 import { useProjectGroupHeaderDrag } from './project-group-header-drag'
 import {
   getProjectGroupsInSidebarOrder,
   getProjectGroupTabOrderUpdates,
-  getSidebarOrderedProjectGroupHeaderIdsByBucket
+  getSidebarOrderedProjectGroupHeaderIdsByBucket,
+  getProjectGroupHeaderIndexById,
+  getProjectGroupHeaderBucketById
 } from './project-group-header-drop'
 import {
   getRootProjectHeaderCountByOccurrenceKey,
@@ -42,32 +47,6 @@ const EMPTY_STRING_MAP = new Map<string, string>()
 const EMPTY_OWNER_HOST_MAP = new Map<string, ExecutionHostId | null>()
 
 export type WorktreeSidebarHeaderDrag = ReturnType<typeof useWorktreeSidebarHeaderDrag>
-
-function indexById(byBucket: ReadonlyMap<string, readonly string[]>): Map<string, number> {
-  if (byBucket.size === 0) {
-    return EMPTY_INDEX_MAP
-  }
-  const map = new Map<string, number>()
-  for (const ids of byBucket.values()) {
-    ids.forEach((id, index) => {
-      map.set(id, index)
-    })
-  }
-  return map
-}
-
-function bucketById(byBucket: ReadonlyMap<string, readonly string[]>): Map<string, string> {
-  if (byBucket.size === 0) {
-    return EMPTY_STRING_MAP
-  }
-  const map = new Map<string, string>()
-  for (const [bucketKey, ids] of byBucket) {
-    for (const id of ids) {
-      map.set(id, bucketKey)
-    }
-  }
-  return map
-}
 
 export function useWorktreeSidebarHeaderDrag(args: {
   rows: HostSectionRow[]
@@ -88,7 +67,6 @@ export function useWorktreeSidebarHeaderDrag(args: {
     renderRows,
     firstHeaderIndex,
     allRepoIds,
-    repoMap,
     projectGroups,
     groupBy,
     projectOrderBy,
@@ -168,9 +146,18 @@ export function useWorktreeSidebarHeaderDrag(args: {
   }, [hostDrag.state.draggingHostId, onHostDragActiveChange])
   useEffect(() => () => onHostDragActiveChange(false), [onHostDragActiveChange])
 
-  const sidebarRepoHeaderIdsByBucket = useMemo(
-    () => getSidebarOrderedRepoHeaderIdsByBucket(nonHostRows),
+  const sidebarRepoHeaderRowsByBucket = useMemo(
+    () => getSidebarOrderedRepoHeaderRowsByBucket(nonHostRows),
     [nonHostRows]
+  )
+  const {
+    repoIdsByBucket: sidebarRepoHeaderIdsByBucket,
+    keysByBucket: sidebarRepoHeaderKeysByBucket,
+    bucketByRowKey: repoHeaderBucketByRowKey,
+    indexByRowKey: repoHeaderIndexByRowKey
+  } = useMemo(
+    () => indexSidebarProjectHeaders(sidebarRepoHeaderRowsByBucket),
+    [sidebarRepoHeaderRowsByBucket]
   )
   const sidebarProjectGroupHeaderIdsByBucket = useMemo(
     () =>
@@ -179,20 +166,12 @@ export function useWorktreeSidebarHeaderDrag(args: {
         : EMPTY_BUCKET_MAP,
     [hasProjectGroups, nonHostRows, groupById]
   )
-  const repoHeaderIndexByRepoId = useMemo(
-    () => indexById(sidebarRepoHeaderIdsByBucket),
-    [sidebarRepoHeaderIdsByBucket]
-  )
-  const repoHeaderBucketByRepoId = useMemo(
-    () => bucketById(sidebarRepoHeaderIdsByBucket),
-    [sidebarRepoHeaderIdsByBucket]
-  )
   const projectGroupHeaderIndexByGroupId = useMemo(
-    () => indexById(sidebarProjectGroupHeaderIdsByBucket),
+    () => getProjectGroupHeaderIndexById(sidebarProjectGroupHeaderIdsByBucket),
     [sidebarProjectGroupHeaderIdsByBucket]
   )
   const projectGroupHeaderBucketByGroupId = useMemo(
-    () => bucketById(sidebarProjectGroupHeaderIdsByBucket),
+    () => getProjectGroupHeaderBucketById(sidebarProjectGroupHeaderIdsByBucket),
     [sidebarProjectGroupHeaderIdsByBucket]
   )
   const commitProjectGroupOrder = useCallback(
@@ -242,7 +221,7 @@ export function useWorktreeSidebarHeaderDrag(args: {
     canReorder: canReorderRepoHeaders,
     orderedRepoIds: allRepoIds,
     sidebarRepoHeaderIdsByBucket,
-    repoById: repoMap,
+    sidebarRepoHeaderRowsByBucket,
     getLiveRepos: readLiveRepos,
     usesProjectGroupOrdering: hasProjectGroups,
     onCommitRepoOrder: commitRepoReorder,
@@ -260,13 +239,16 @@ export function useWorktreeSidebarHeaderDrag(args: {
     onCommitRootProjectOrder: commitRootProjectOrder,
     getScrollContainer: () => scrollRef.current
   })
-  const repoHeaderSectionEndByRepoId = useMemo(
+  const repoHeaderSectionEndByRowKey = useMemo(
     () =>
-      getRepoHeaderSectionEndByRepoId({
+      getRepoHeaderSectionEndByKey({
         rows: renderRows,
-        firstHeaderIndex
+        firstHeaderIndex,
+        sidebarRepoHeaderKeysByBucket,
+        repoHeaderBucketByKey: repoHeaderBucketByRowKey,
+        keyOf: (row) => row.key
       }),
-    [firstHeaderIndex, renderRows]
+    [firstHeaderIndex, renderRows, repoHeaderBucketByRowKey, sidebarRepoHeaderKeysByBucket]
   )
   const projectGroupHeaderSectionEndByGroupId = useMemo(
     () =>
@@ -300,11 +282,11 @@ export function useWorktreeSidebarHeaderDrag(args: {
     },
     sidebarRepoHeaderIdsByBucket,
     sidebarProjectGroupHeaderIdsByBucket,
-    repoHeaderIndexByRepoId,
-    repoHeaderBucketByRepoId,
+    repoHeaderIndexByRowKey,
+    repoHeaderBucketByRowKey,
     projectGroupHeaderIndexByGroupId,
     projectGroupHeaderBucketByGroupId,
-    repoHeaderSectionEndByRepoId,
+    repoHeaderSectionEndByRowKey,
     projectGroupHeaderSectionEndByGroupId
   }
 }

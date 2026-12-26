@@ -36,6 +36,7 @@ export function buildSidebarOccurrenceSections(args: {
   folders: ReturnType<typeof getSidebarFolderOccurrences>
   lineageChildren: ReadonlyMap<string, readonly Worktree[]>
   repoMap: Map<string, Repo>
+  repoOfWorktree: (worktree: Worktree) => Repo | undefined
   prGroupOf: SidebarPRGroupReader
   workspaceStatuses: readonly WorkspaceStatusDefinition[]
   projectIndex: ProjectGroupingIndex | null
@@ -57,6 +58,7 @@ export function buildSidebarOccurrenceSections(args: {
     folders,
     lineageChildren,
     repoMap,
+    repoOfWorktree,
     prGroupOf,
     workspaceStatuses,
     projectIndex,
@@ -82,6 +84,7 @@ export function buildSidebarOccurrenceSections(args: {
           groupBy,
           naturalWorktrees,
           repoMap,
+          repoOfWorktree,
           prGroupOf,
           workspaceStatuses,
           doneLaneOrder: args.doneLaneOrder,
