@@ -187,8 +187,12 @@ export class OrchestrationDb extends OrchestrationConnection {
   readonly peerRuns: PeerRunStore
   readonly mutationReceipts: MutationReceiptStore
 
+  /** The file this database opened; the session link worker joins it on its own connection. */
+  readonly path: (string & {}) | ':memory:'
+
   constructor(dbPath: (string & {}) | ':memory:') {
     super()
+    this.path = dbPath
     try {
       this.open(dbPath)
     } catch (error) {
