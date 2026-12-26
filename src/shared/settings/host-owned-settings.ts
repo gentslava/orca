@@ -1,27 +1,20 @@
+import { WorkerRoleProfilesSchema } from '../orchestration-worker-roles'
 import * as z from 'zod'
+import { CLAUDE_FLAGGED_REQUEST_ACTIONS } from '../agent-launch/startup/claude-flagged-request-launch'
 import type { GlobalSettings } from './global-settings-types'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { HOST_OWNED_INTEGRATIONS, type HostOwnedIntegration } from './host-owned-integrations'
 import { AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS } from '../agent-accounts/automatic-switch-providers'
-import {
-  finiteTimestamp,
-  mergeAutomaticAccountSwitchHandledCuts
-} from './automatic-switch-walk-cuts'
+import * as walkCuts from './automatic-switch-walk-cuts'
 export * from './automatic-switch-walk-cuts'
-import {
-  ProviderAccountOrderSchema,
-  ProviderAccountOrderUpdateSchema
-} from './provider-account-order-schema'
+import * as providerOrder from './provider-account-order-schema'
+import * as permissionReviewer from './external-permission-reviewer-settings'
 import { PausedAccountsSchema } from './paused-accounts'
 import { HOST_SETTINGS_WRITABLE_WHEN_REPORTED } from './host-setting-write-compatibility'
 import { DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES } from '../native-chat/settings/native-chat-idle-stop'
 import * as promptSuggestionsHost from '../native-chat/prompt-suggestions/prompt-suggestion-predictor-schema'
 import { NESTED_WORKER_MAX_DEPTH_DEFAULT } from '../orchestration/workers/nested-worker-depth'
-import {
-  DEFAULT_TERMINAL_THEME_DARK,
-  DEFAULT_TERMINAL_THEME_LIGHT,
-  TERMINAL_THEME_NAME_MAX_LENGTH
-} from '../terminal-themes/terminal-theme-defaults'
+import * as terminalThemes from '../terminal-themes/terminal-theme-defaults'
 
 /** Where a setting is saved: on the host the Settings picker names, or on the computer showing Settings. */
 export type SettingScope = 'host' | 'this-computer'
@@ -62,8 +55,8 @@ export function automaticAccountSwitchAfter(
     return 0
   }
   return Math.max(
-    finiteTimestamp(settings.automaticAccountSwitchHistory?.[provider]?.through),
-    finiteTimestamp(settings.automaticAccountSwitchFloors?.[provider])
+    walkCuts.finiteTimestamp(settings.automaticAccountSwitchHistory?.[provider]?.through),
+    walkCuts.finiteTimestamp(settings.automaticAccountSwitchFloors?.[provider])
   )
 }
 /** A person decided what the host runs: quota stops that ended by `now` no longer move it. */
@@ -75,7 +68,7 @@ export function dismissAutomaticAccountSwitchCuts(
   const floors: AutomaticAccountSwitchFloors = {}
   for (const provider of AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS) {
     const floor = Math.max(
-      finiteTimestamp(settings.automaticAccountSwitchFloors?.[provider]),
+      walkCuts.finiteTimestamp(settings.automaticAccountSwitchFloors?.[provider]),
       providers.includes(provider) ? now : 0
     )
     if (floor > 0) {
@@ -131,7 +124,7 @@ export function nextAutomaticAccountSwitchState(
     accountCooldowns: { ...settings.accountCooldowns, [provider]: nextCooldowns },
     automaticAccountSwitchHandledCuts: {
       ...settings.automaticAccountSwitchHandledCuts,
-      [provider]: mergeAutomaticAccountSwitchHandledCuts(seen, handledCutIds)
+      [provider]: walkCuts.mergeAutomaticAccountSwitchHandledCuts(seen, handledCutIds)
     }
   }
 }
@@ -146,7 +139,7 @@ const HostOwnedSettingsSchema = z.object({
   localBaseRefSuggestionDismissed: z.boolean(),
   codexShareHistoryAcrossAccounts: z.boolean(),
   codexTerminalServerIsolation: z.boolean(),
-  providerAccountOrder: ProviderAccountOrderSchema,
+  providerAccountOrder: providerOrder.ProviderAccountOrderSchema,
   automaticAccountSwitching: z.boolean(),
   pausedAccounts: PausedAccountsSchema,
   deleteChatHistoryWithWorkspace: z.boolean(),
@@ -167,9 +160,11 @@ const HostOwnedSettingsSchema = z.object({
   // Launches the host starts itself (CLI, orchestration workers); desktop launches send their own.
   agentDefaultSurface: z.enum(['chat', 'terminal']),
   terminalScopeHistoryByWorktree: z.boolean(),
+  // Claude launches on this host read it, chats and terminals alike.
+  claudeFlaggedRequestAction: z.enum(CLAUDE_FLAGGED_REQUEST_ACTIONS),
   // Unbounded catalog check omitted so custom/plugin and newer-host theme IDs survive mixed versions.
-  terminalThemeDark: z.string().max(TERMINAL_THEME_NAME_MAX_LENGTH),
-  terminalThemeLight: z.string().max(TERMINAL_THEME_NAME_MAX_LENGTH),
+  terminalThemeDark: z.string().max(terminalThemes.TERMINAL_THEME_NAME_MAX_LENGTH),
+  terminalThemeLight: z.string().max(terminalThemes.TERMINAL_THEME_NAME_MAX_LENGTH),
   terminalUseSeparateLightTheme: z.boolean(),
   // Retired with Orca's Antigravity server; still accepted so older clients' updates don't fail.
   antigravityGoogleSignIn: z.enum(['auto', 'agy', 'orca']),
@@ -177,9 +172,12 @@ const HostOwnedSettingsSchema = z.object({
   artifactSharingEnabled: z.boolean(),
   agentSkillSharingEnabled: z.boolean(),
   nestedWorkerMaxDepth: z.number().int().min(1),
+  orchestrationWorkerRoles: WorkerRoleProfilesSchema,
   orchestrationWorkerAutoReleaseEnabled: z.boolean(),
   // The host that runs a worker answers its permission prompts, so the value must live there.
   orchestrationCoordinatorApprovalsEnabled: z.boolean(),
+  // Lets a chosen tool-free Orca agent review permission prompts on this host; paired-desktop writable only.
+  externalPermissionReviewer: permissionReviewer.ExternalPermissionReviewerSettingsSchema,
   experimentalSlackQuestionCards: z.boolean(),
   // The host that owns the clone does the repacking.
   experimentalShallowCloneRepack: z.boolean(),
@@ -218,16 +216,19 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   nativeChatShellEnvironmentVariables: [],
   agentDefaultSurface: 'terminal',
   terminalScopeHistoryByWorktree: true,
-  terminalThemeDark: DEFAULT_TERMINAL_THEME_DARK,
-  terminalThemeLight: DEFAULT_TERMINAL_THEME_LIGHT,
+  claudeFlaggedRequestAction: 'switch-model',
+  terminalThemeDark: terminalThemes.DEFAULT_TERMINAL_THEME_DARK,
+  terminalThemeLight: terminalThemes.DEFAULT_TERMINAL_THEME_LIGHT,
   terminalUseSeparateLightTheme: true,
   antigravityGoogleSignIn: 'auto',
   antigravityServerAutoUpdateEnabled: true,
   artifactSharingEnabled: false,
   agentSkillSharingEnabled: false,
   nestedWorkerMaxDepth: NESTED_WORKER_MAX_DEPTH_DEFAULT,
+  orchestrationWorkerRoles: {},
   orchestrationWorkerAutoReleaseEnabled: true,
   orchestrationCoordinatorApprovalsEnabled: false,
+  externalPermissionReviewer: permissionReviewer.DEFAULT_EXTERNAL_PERMISSION_REVIEWER_SETTINGS,
   experimentalSlackQuestionCards: false,
   experimentalShallowCloneRepack: false,
   giteaApiBaseUrl: null
@@ -256,9 +257,12 @@ export const PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS: readonly HostOwnedSettingKey
   'artifactSharingEnabled',
   'agentSkillSharingEnabled',
   'nestedWorkerMaxDepth',
+  'orchestrationWorkerRoles',
   'orchestrationWorkerAutoReleaseEnabled',
   // Lets an agent allow a worker's permission prompt, so no agent, CLI, phone or browser may turn it on.
-  'orchestrationCoordinatorApprovalsEnabled'
+  'orchestrationCoordinatorApprovalsEnabled',
+  // Lets another agent approve permission prompts on this host, so only a paired desktop app may change it.
+  'externalPermissionReviewer'
 ]
 
 /** `host` for every setting declared above. Host settings still on their own transports (agent launch,
@@ -286,7 +290,9 @@ export const HOST_OWNED_SETTING_UPDATE_SHAPE = {
     z.union([z.boolean(), z.null().transform(() => false)]).optional()
   ),
   experimentalAccountSwitching: lazyZodSchema(() => z.literal(false).optional()),
-  providerAccountOrder: lazyZodSchema(() => ProviderAccountOrderUpdateSchema.optional()),
+  providerAccountOrder: lazyZodSchema(() =>
+    providerOrder.ProviderAccountOrderUpdateSchema.optional()
+  ),
   pausedAccounts: lazyZodSchema(() => PausedAccountsSchema.strict().optional())
 }
 
@@ -313,19 +319,17 @@ export function projectHostOwnedSettings(
   settings: Readonly<Record<string, unknown>>,
   withheld: readonly WithholdableHostOwnedSettingKey[] = []
 ): ReportedHostOwnedSettings {
-  const withheldKeys: ReadonlySet<string> = new Set(withheld)
-  const reported = HOST_OWNED_SETTING_KEYS.filter((key) => !withheldKeys.has(key))
-  const automaticAccountSwitching = resolveHostOwnedSetting(settings, 'automaticAccountSwitching')
+  const reported = HOST_OWNED_SETTING_KEYS.filter((key) => !withheld.some((item) => item === key))
+  const entries = reported.map((key) => [key, resolveHostOwnedSetting(settings, key)])
+  const automatic = resolveHostOwnedSetting(settings, 'automaticAccountSwitching')
   return {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every key but the withheld ones is resolved to its schema type.
-    ...(Object.fromEntries(
-      reported.map((key) => [key, resolveHostOwnedSetting(settings, key)])
-    ) as Omit<HostOwnedSettings, WithholdableHostOwnedSettingKey>),
-    experimentalAccountSwitching: automaticAccountSwitching,
+    ...(Object.fromEntries(entries) as Omit<HostOwnedSettings, WithholdableHostOwnedSettingKey>),
+    experimentalAccountSwitching: automatic,
     hostSettingWrites: [
       ...reported,
       ...HOST_OWNED_INTEGRATIONS,
-      ...(automaticAccountSwitching ? (['experimentalAccountSwitching'] as const) : [])
+      ...(automatic ? (['experimentalAccountSwitching'] as const) : [])
     ]
   }
 }
