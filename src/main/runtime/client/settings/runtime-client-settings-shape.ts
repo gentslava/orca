@@ -13,6 +13,8 @@ import { hostNativeChatDefaults } from '../../../../shared/native-chat/settings/
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
   mergeWorkspaceCleanupRulesInput,
+  workspaceCleanupRulesEqual,
+  WORKSPACE_CLEANUP_RULES_CHANGED,
   type WorkspaceCleanupRules
 } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { legacyLaunchTextUpdates } from '../../../../shared/agent-launch/choices/agent-launch-permission-updates'
@@ -215,9 +217,20 @@ export function buildRuntimeClientSettingsPatch(
     agentDefaultEnv,
     hostNotifications,
     workspaceCleanupPolicy,
+    expectedWorkspaceCleanupPolicy,
+    workspaceCleanupKeepWorktreeIds: _keep,
     chatNaming,
     ...otherUpdates
   } = updates
+  if (
+    expectedWorkspaceCleanupPolicy !== undefined &&
+    !workspaceCleanupRulesEqual(
+      beforeSettings.workspaceCleanupPolicy,
+      expectedWorkspaceCleanupPolicy
+    )
+  ) {
+    throw new Error(WORKSPACE_CLEANUP_RULES_CHANGED)
+  }
   return {
     ...otherUpdates,
     ...(chatNaming !== undefined

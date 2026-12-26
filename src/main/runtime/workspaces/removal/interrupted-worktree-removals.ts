@@ -87,6 +87,7 @@ export class InterruptedWorktreeRemovals {
             interruptedLocalWorktreeRemovalJob(record, {
               ...this.jobHost(store),
               discardSubmoduleWork: options.force === true && allowUnverifiedPtyStop,
+              explicitCleanupDiscardRetry: options.force === true && !options.cleanupDiscardGuard,
               stopPtys: () =>
                 this.host.stopPtys(record.worktreeId, {
                   allowUnverifiedStop: allowUnverifiedPtyStop,
