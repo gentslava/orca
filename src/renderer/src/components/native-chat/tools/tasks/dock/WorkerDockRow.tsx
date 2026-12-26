@@ -1,3 +1,4 @@
+import { NativeChatForegroundTaskAction } from '../../../NativeChatForegroundTaskAction'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { AgentSessionCommandDetailTuple } from '../../../../../../../shared/agent-session/background-tasks/agent-session-command-details'
 import {
@@ -15,7 +16,7 @@ import type { WorkflowRunView } from '../../../../../../../shared/agent-status/p
 import type { WorkerDockExpandedDetail } from './worker-dock-open'
 import { WorkerDockRowHoverCard, type WorkerDockRowDetails } from './WorkerDockRowHoverCard'
 import { WorkerDockRowLine, WorkerDockWorkflowProgress } from './WorkerDockRowLine'
-import { WorkerDockGlyph } from './WorkerDockGlyph'
+import { WorkerDockGlyph, WorkerDockKindIcon } from './WorkerDockGlyph'
 import { workflowStateWord } from './worker-dock-workflow-words'
 import { workerDockAgentFacts } from './worker-dock-agent-facts'
 import { useWorkerDockLiveTool } from './use-worker-dock-live-tool'
@@ -283,15 +284,18 @@ export const WorkerDockRow = memo(function WorkerDockRow({
               <WorkerDockRowLine
                 title={
                   // A command reads as mono; a loading row is muted.
-                  <span
-                    className={cn(
-                      // The shared row's 13px, following the chat's label size.
-                      'text-[length:calc(var(--chat-ui-size,14px)*13/14)]',
-                      row?.kind === 'command' && 'font-mono text-xs font-normal',
-                      !row && 'text-muted-foreground'
-                    )}
-                  >
-                    {title}
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    {row && row.kind !== 'worker' ? <WorkerDockKindIcon kind={row.kind} /> : null}
+                    <span
+                      className={cn(
+                        // The shared row's 13px, following the chat's label size.
+                        'min-w-0 truncate text-[length:calc(var(--chat-ui-size,14px)*13/14)]',
+                        row?.kind === 'command' && 'font-mono text-xs font-normal',
+                        !row && 'text-muted-foreground'
+                      )}
+                    >
+                      {title}
+                    </span>
                   </span>
                 }
                 detail={
@@ -366,6 +370,9 @@ export const WorkerDockRow = memo(function WorkerDockRow({
                 'opacity-0 group-[:hover]/worker:opacity-100 group-[:hover]/worker:[&>[data-worker-dock-action-box]]:pointer-events-auto group-focus-within/worker:opacity-100 group-focus-within/worker:[&>[data-worker-dock-action-box]]:pointer-events-auto [@media(pointer:coarse)]:opacity-100 [@media(pointer:coarse)]:[&>[data-worker-dock-action-box]]:pointer-events-auto'
           )}
         >
+          {row?.providerId && row.kind !== 'worker' && !expandedDetail ? (
+            <NativeChatForegroundTaskAction taskId={row.providerId} />
+          ) : null}
           {row && !expandedDetail ? (
             <WorkerDockRowAction row={row} pending={pending} onAction={onAction} />
           ) : null}
