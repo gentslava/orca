@@ -110,6 +110,10 @@ let shipItHoldsUpdate = false
 let macInstallPreflightInProgress = false
 let quitDeferred = false
 
+export function isMacInstallPreflightInProgress(): boolean {
+  return macInstallPreflightInProgress
+}
+
 export function setMacInstallPreflightInProgress(value: boolean): void {
   macInstallPreflightInProgress = value
   if (value) {
