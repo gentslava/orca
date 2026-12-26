@@ -1,3 +1,4 @@
+import { agentCliTooOldWords } from './agent-session-installation-copy'
 import {
   CLAUDE_PROFILE_MISSING_MESSAGE,
   CLAUDE_PROFILE_SETUP_FAILED_MESSAGE
@@ -138,6 +139,8 @@ export const AGENT_SESSION_FAILURE_COPY = {
     "{{agent}} couldn't respond because the service is busy. Pick another model, or wait a little and send again.",
   providerSafetyStopped:
     '{{agent}} stopped this response after a safety check. Review your request and send again.',
+  flaggedRequestNotSwitched:
+    '{{agent}} declined this request, and switching models on flagged requests is off. Rephrase it and send again, or change "When Claude flags a request" in Settings → Agents.',
   providerResponseFailed:
     "{{agent}} couldn't finish this response. Open Details for more information.",
   providerResponseFailedQuoted: "{{agent}} couldn't finish this response: {{detail}}.",
@@ -283,20 +286,6 @@ export type AgentSessionFailureSay = (
   values?: AgentSessionFailureCopyValues
 ) => string
 
-/** `host` is the reader's name for the chat's host; the host itself can only say this computer. */
-export function agentCliTooOldWords(
-  { agent, installedVersion, minimumVersion }: AgentCliInstallationProblem,
-  say: AgentSessionFailureSay,
-  host = 'this computer'
-): string {
-  return say('cliTooOld', {
-    agent: tuiAgentDisplayName(agent) ?? agent,
-    host,
-    installedVersion,
-    minimumVersion
-  })
-}
-
 /** A refusal's installation sentence; a refusal saved before `agentInstallation` is Codex's. */
 export function agentCliInstallationFailureWords(
   refusal: AgentSessionRefusalReference | undefined,
@@ -327,3 +316,5 @@ export const sayAgentSessionFailureEnglish: AgentSessionFailureSay = (id, values
     (placeholder, name: string) => filled.get(name) ?? placeholder
   )
 }
+
+export { agentCliTooOldWords } from './agent-session-installation-copy'
