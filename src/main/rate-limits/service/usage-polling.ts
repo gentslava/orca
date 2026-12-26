@@ -12,6 +12,7 @@ import {
 import type { ProviderUsageGate } from './provider-usage-gate'
 import { buildImmediateFullFetchOptions, type FullFetchOptions } from './service-claude-freshness'
 import { UsagePollScheduler } from './service-poll-scheduler'
+import { CodexAutoResetSchedule } from './codex-auto-reset-schedule'
 import {
   DEFAULT_POLL_MS,
   DEFERRED_STARTUP_ACTIVE_REFRESH_MS,
@@ -31,6 +32,7 @@ import type { UsageWindow } from './usage-window'
 export class UsagePolling {
   private pollInterval: number = DEFAULT_POLL_MS
   private readonly scheduler = new UsagePollScheduler()
+  private readonly codexAutoReset = new CodexAutoResetSchedule()
   private deferredStartupTimer: ReturnType<typeof setTimeout> | null = null
 
   constructor(
@@ -48,6 +50,12 @@ export class UsagePolling {
       getState: () => Promise<RateLimitState>
     }
   ) {}
+
+  setCodexAutoResetPoller(poller: (() => Promise<void>) | null): void {
+    if (this.codexAutoReset.set(poller)) {
+      this.sync()
+    }
+  }
 
   setInterval(ms: number): void {
     this.pollInterval = normalizePollingInterval(ms)
@@ -72,6 +80,8 @@ export class UsagePolling {
       pollInterval: this.pollInterval,
       nextResetAt: (now) => this.deps.plan.nextReset(now).at,
       nextFailureRetryAt: (now) => this.deps.plan.nextFailureRetryAt(now),
+      nextBackgroundTaskAt: (now) => this.codexAutoReset.dueAt(now),
+      onBackgroundTask: () => this.codexAutoReset.run(),
       onRegularPoll: () => this.fetchAll({ scheduled: true }),
       onOneOff: (retryDue) => this.runOneOff(retryDue),
       resync: () => this.sync()
