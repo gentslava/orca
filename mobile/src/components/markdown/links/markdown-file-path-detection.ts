@@ -124,12 +124,15 @@ function hasMidTokenAt(candidate: string): boolean {
 }
 
 // Split trailing numeric :line(:col); preserve Windows drive colons and encoded file: URI colons.
-export function splitFilePathLineSuffix(pathText: string): {
+export function splitFilePathLineSuffix(
+  pathText: string,
+  pathKind?: 'literal'
+): {
   path: string
   line: number | null
   column: number | null
 } {
-  if (/^file:\//i.test(pathText)) {
+  if (pathKind !== 'literal' && /^file:\//i.test(pathText)) {
     const fileUri = parseTerminalFileUriDestination(pathText)
     if (fileUri) {
       const hashIndex = pathText.indexOf('#')
@@ -141,7 +144,7 @@ export function splitFilePathLineSuffix(pathText: string): {
       return { path: fileUri.pathText, line: fileUri.line, column: fileUri.column }
     }
   }
-  const parsed = parseFileLinkLocation(pathText)
+  const parsed = pathKind === 'literal' ? null : parseFileLinkLocation(pathText)
   if (!parsed || (parsed.line === null && parsed.column === null)) {
     return { path: pathText, line: null, column: null }
   }
