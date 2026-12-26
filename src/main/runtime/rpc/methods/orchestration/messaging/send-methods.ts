@@ -1,3 +1,4 @@
+import { assertSessionLinkMailBoundary } from '../../../../orchestration/session-links/session-link-mail-boundary'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { isGroupAddress } from '../../../../orchestration/addressing/groups/group-addressing'
@@ -182,6 +183,7 @@ export const ORCHESTRATION_SEND_METHODS = [
           sendWarnings.push(recipient.warning)
         }
       }
+      await assertSessionLinkMailBoundary(db, orchestrationCaller?.orcaSessionId, to)
       const withSendWarnings = withRecipientWarnings(sendWarnings)
 
       if (!isGroupAddress(to)) {
@@ -302,8 +304,7 @@ export const ORCHESTRATION_SEND_METHODS = [
         explicitRunId: params.run,
         legacyCoordinatorRunId: context.legacyCoordinatorRunId,
         revalidateLegacyCoordinator,
-        recordMutationReceipt,
-        withSendWarnings
+        recordMutationReceipt
       })
     })
   })
