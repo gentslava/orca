@@ -11,6 +11,7 @@ import {
 import { fetchNudge, shouldApplyNudge } from '../nudges/nudge-campaign'
 import type { UpdateNudgeCampaign } from '../nudges/update-nudge-campaign'
 import { isTeamUpdatesDisabled, type TeamUpdatePolicy } from '../releases/updater-release-policy'
+import { isForkMacBuild } from '../releases/updater-fork-release-feed'
 import type { UpdateCheckResults } from './update-check-results'
 import type { UpdateCheckRun } from './update-check-run'
 import type { UpdateCheckSchedule } from './update-check-schedule'
@@ -36,6 +37,9 @@ export class UpdateCheckMonitors {
   ) {}
 
   private async checkForNudge(): Promise<void> {
+    if (isForkMacBuild()) {
+      return
+    }
     const { settings, status, checks, nudges } = this.updater
     if (!app.isPackaged) {
       return
@@ -76,6 +80,9 @@ export class UpdateCheckMonitors {
   }
 
   private scheduleNudgeCheck(): void {
+    if (isForkMacBuild()) {
+      return
+    }
     if (this.nudgeCheckTimer) {
       clearTimeout(this.nudgeCheckTimer)
       this.nudgeCheckTimer = null
