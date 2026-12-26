@@ -1,5 +1,6 @@
 // Live and prior workspace roots a saved session's cwd is matched against.
 
+import { createNormalizedAiVaultScopeCwdMatcher } from '../scanning/ai-vault-scope-cwd-match'
 import { parseWslUncPath } from '../../file-access/wsl-paths'
 import {
   getRepoExecutionHostId,
@@ -8,7 +9,6 @@ import {
   type ExecutionHostId
 } from '../../execution-host/execution-host'
 import {
-  createNormalizedPathInsideOrEqualMatcher,
   isRuntimePathAbsolute,
   normalizeRuntimePathForComparison
 } from '../../file-access/cross-platform-path'
@@ -37,7 +37,7 @@ export type AiVaultWorktreeCandidate = {
   status: 'active' | 'archived'
   source: 'current-path' | 'prior-path'
   // Precomputed so a 500-session scan doesn't re-normalize ~500 roots per session.
-  ownsNormalizedCwd: (normalizedCwd: string) => boolean
+  ownsNormalizedCwd: ReturnType<typeof createNormalizedAiVaultScopeCwdMatcher>
   normalizedPathLength: number
   normalizedPath: string
   isFolder: boolean
@@ -80,7 +80,7 @@ function makeWorktreeCandidates(
     hostId,
     status: worktree.isArchived ? 'archived' : 'active',
     source,
-    ownsNormalizedCwd: createNormalizedPathInsideOrEqualMatcher(cwdPath),
+    ownsNormalizedCwd: createNormalizedAiVaultScopeCwdMatcher([path]),
     normalizedPath: normalizeRuntimePathForComparison(cwdPath),
     isFolder: parseWorkspaceKey(worktree.id)?.type === 'folder',
     normalizedPathLength: normalizeRuntimePathForComparison(path).length
