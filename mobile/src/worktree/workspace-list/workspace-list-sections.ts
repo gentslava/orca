@@ -30,6 +30,7 @@ import { getWorktreeRowIdentity } from '../row-presentation/worktree-host-row-id
 import { NO_WORKTREE_HOST_CONTEXT } from '../row-presentation/worktree-host-context-labels'
 import type { WorktreeHostContextOf } from '../row-presentation/worktree-host-context-labels'
 import {
+  getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../src/shared/execution-host/execution-host'
@@ -61,6 +62,11 @@ import {
 } from '../project-sections/project-group-tree-sections'
 import { buildProjectGroupSearchScope, EMPTY_COLLAPSED_GROUPS } from './workspace-list-search'
 
+export type { FilterState, Section, SectionRepo, Worktree } from './workspace-list-types'
+export {
+  NO_PROJECT_SECTION_CATALOG,
+  type ProjectSectionCatalog
+} from '../project-sections/project-section-catalog'
 // A section before lineage expansion: host rows only, no per-row view yet.
 type PlannedSection = Omit<Section, 'data'> & { data: Worktree[] }
 
@@ -202,6 +208,11 @@ export function buildMobileWorkspacePlan({
         const projectSections = buildProjectSections({
           items: folderLane.projectRows,
           repoIdOf: (w) => w.repoId,
+          repoOfItem: (w) =>
+            projectCatalog.repos.find(
+              (repo) =>
+                repo.id === w.repoId && getRepoExecutionHostId(repo) === (w.hostId ?? 'local')
+            ),
           displayRepoIdOf: (w) => folderLane.groupingRootOf(w).repoId,
           repoMap,
           projectIndex,
