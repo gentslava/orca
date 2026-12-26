@@ -1,3 +1,4 @@
+import { app } from 'electron'
 import { withUpdaterSpan } from '../../observability/instrumentation'
 import { runWithLaunchPath } from '../../startup/shell-environment/hydrate-shell-path'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
@@ -30,6 +31,7 @@ import type { InstallPreparation } from './install-preparation'
 import { preflightMacInstall } from './mac-install-preflight'
 import type { QuitTimeInstall } from './quit-time-install'
 import type { RequiredTeamRestart } from './required-team-restart'
+import type { UpdaterForkPreviewGuard } from '../lifecycle/updater-fork-preview-guard'
 
 /** Runs one admitted restart into the native installer, and rolls it back if that fails. */
 export class UpdateInstaller {
@@ -43,6 +45,10 @@ export class UpdateInstaller {
       preparation: InstallPreparation
       quitTimeInstall: QuitTimeInstall
       requiredRestart: RequiredTeamRestart
+      forkPreview?: Pick<
+        UpdaterForkPreviewGuard,
+        'usesForkPreviewSelfUpdate' | 'hasStagedUpdate' | 'launchStagedInstaller'
+      >
     }
   ) {}
 
@@ -120,7 +126,8 @@ export class UpdateInstaller {
       await withUpdaterSpan({ stage: 'install' }, async (span) => {
         span.setAttribute('updater.version', pendingVersion || 'unknown')
         span.setAttribute('updater.platform', process.platform)
-        const macInstallerReady = process.platform === 'darwin' ? isMacInstallerReady() : true
+        const macInstallerReady =
+          process.platform === 'darwin' ? this.isNativeMacInstallReady() : true
         span.setAttribute('updater.macosInstallerReady', macInstallerReady)
         recordUpdaterLifecycle('quit_and_install_started', {
           version: pendingVersion || null,
@@ -179,7 +186,11 @@ export class UpdateInstaller {
         // Invoke before destroying PTYs/close guards so synchronous failure leaves the app usable.
         const supervisorOwnsRelaunch = settings.installMode === 'supervised-headless-serve'
         const silent = trigger !== 'manual' || supervisorOwnsRelaunch
-        runWithLaunchPath(() => feed.autoUpdater().quitAndInstall(silent, !supervisorOwnsRelaunch))
+        if (this.updater.forkPreview?.usesForkPreviewSelfUpdate()) {
+          await this.updater.forkPreview.launchStagedInstaller(!supervisorOwnsRelaunch)
+        } else {
+          runWithLaunchPath(() => feed.autoUpdater().quitAndInstall(silent, !supervisorOwnsRelaunch))
+        }
         span.addEvent('native_quit_and_install_invoked')
 
         // Synchronous error dispatch may already have cleared the handoff; skip destructive prep.
@@ -194,7 +205,7 @@ export class UpdateInstaller {
         }
 
         // Deferred Squirrel staging outlives quitAndInstall; keep the server intact until staging succeeds.
-        if (quitTimeInstall.isMacStagingDeferred() && !isMacInstallerReady()) {
+        if (quitTimeInstall.isMacStagingDeferred() && !this.isNativeMacInstallReady()) {
           // MacUpdater's retained completion listener can install late; report timeout without abandoning the live handoff.
           handoff.awaitMacStaging(() => {
             recordUpdaterLifecycle(
@@ -219,8 +230,11 @@ export class UpdateInstaller {
         span.addEvent('window_close_listeners_removed', { windowCount })
 
         // Keep activate blocked after commit; unstaged macOS installs remain recoverable on late native errors.
-        if (process.platform !== 'darwin' || isMacInstallerReady()) {
+        if (process.platform !== 'darwin' || this.isNativeMacInstallReady()) {
           handoff.commit()
+          if (this.updater.forkPreview?.usesForkPreviewSelfUpdate()) {
+            app.quit()
+          }
         }
       })
     } catch (error) {
@@ -258,6 +272,12 @@ export class UpdateInstaller {
           : updaterCodedMessage('restartToInstallFailedMac'))
       })
     }
+  }
+
+  private isNativeMacInstallReady(): boolean {
+    return this.updater.forkPreview?.usesForkPreviewSelfUpdate()
+      ? this.updater.forkPreview.hasStagedUpdate()
+      : isMacInstallerReady()
   }
 
   isAwaitingMacStaging(): boolean {

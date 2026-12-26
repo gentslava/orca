@@ -7,6 +7,7 @@ import type { MacStagingWatch } from '../install/mac-staging-watch'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
 import type { UpdaterSettings } from '../lifecycle/updater-settings'
+import type { UpdaterForkPreviewGuard } from '../lifecycle/updater-fork-preview-guard'
 import { isPendingTeamRestart } from '../lifecycle/updater-state'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
 import type { UpdateNudgeCampaign } from '../nudges/update-nudge-campaign'
@@ -50,11 +51,18 @@ export class UpdateChecks {
       nudges: Pick<UpdateNudgeCampaign, 'getPendingId' | 'setActive'>
       handoff: Pick<InstallHandoff, 'isAdmitted'>
       macStaging: Pick<MacStagingWatch, 'version'>
+      forkPreview?: Pick<
+        UpdaterForkPreviewGuard,
+        'usesForkPreviewDownload' | 'runBackgroundUpdateCheck'
+      >
     }
   ) {}
 
   /** Returns false when the check was deferred instead of launched, so timer-driven callers can re-arm. */
   runInBackground(nudgeId: string | null = this.updater.nudges.getPendingId()): boolean {
+    if (this.updater.forkPreview?.usesForkPreviewDownload()) {
+      return this.updater.forkPreview.runBackgroundUpdateCheck()
+    }
     const {
       settings,
       feed,

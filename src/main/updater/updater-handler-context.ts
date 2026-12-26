@@ -88,7 +88,7 @@ export function createUpdaterHandlerContext(
     getMissingManifestPrereleaseFallbackUserInitiated: () => prereleaseFallback.getUserInitiated(),
     getCurrentStatus: () => status.current,
     getActiveUpdateCheckEventAttemptId: () => attempts.activeEventId,
-    getKnownReleaseUrl: () => available.releaseUrl ?? undefined,
+    getKnownReleaseUrl: () => updater.forkPreview.releaseUrl ?? available.releaseUrl ?? undefined,
     getPendingInstallVersion: () => status.pendingInstallVersion(),
     getUserInitiatedCheck: () => check.userInitiated,
     handleQuitAndInstallFailure: (error) => installer.recoverFromFailure(error),
