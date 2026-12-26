@@ -13,6 +13,7 @@ import type { StructuredAgentSessionTargetSelection } from '../../../../../share
 import { isAgentSessionProviderSwitchReleased } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import { isStructuredAgentId } from '../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { isNativeChatDocumentPickedSkill } from './native-chat-prompt-skill-offset'
+import { nativeChatDraftWithoutLegacyImages } from './native-chat-composer-legacy-images'
 import { isPlainRecord } from '../../../../../shared/validation/plain-record'
 
 export type NativeChatComposerDraftImage = {
@@ -52,6 +53,7 @@ export type NativeChatComposerDraftOwner = {
 
 export type StoredNativeChatComposerDraft = NativeChatComposerDraft & {
   readonly savedAt: number
+  readonly textFormat?: 'literal'
   readonly owner?: NativeChatComposerDraftOwner
   readonly launchMoveTarget?: LaunchMoveTarget
   readonly launchReceipt?: string
@@ -241,10 +243,15 @@ export function parseStoredNativeChatComposerDraft(
   if (!isPlainRecord(value)) {
     return null
   }
-  const { text, document, images, savedAt } = value
-  if (typeof text !== 'string' || typeof savedAt !== 'number' || !Array.isArray(images)) {
+  const { text: rawText, document, images, savedAt } = value
+  if (typeof rawText !== 'string' || typeof savedAt !== 'number' || !Array.isArray(images)) {
     return null
   }
+  const { text, document: parsedDocument } = nativeChatDraftWithoutLegacyImages(
+    rawText,
+    isEditorDocument(document) ? document : undefined,
+    value.textFormat === 'literal' ? 'literal' : undefined
+  )
   const pastedTextFiles = isPlainRecord(value.pastedTextFiles)
     ? Object.fromEntries(
         Object.entries(value.pastedTextFiles).flatMap(([id, path]): [string, string][] =>
@@ -260,7 +267,6 @@ export function parseStoredNativeChatComposerDraft(
   const owner = parseDraftOwner(value.owner)
   const launchMoveTarget = parseLaunchMoveTarget(value.launchMoveTarget)
   const span = value.paneTransferSpan
-  const parsedDocument = isEditorDocument(document) ? document : undefined
   const rawSkillOrigin =
     typeof value.skillOrigin === 'string' && value.skillOrigin !== ''
       ? value.skillOrigin
@@ -275,6 +281,7 @@ export function parseStoredNativeChatComposerDraft(
     : undefined
   return {
     text,
+    textFormat: 'literal',
     ...(pastedTextFiles ? { pastedTextFiles } : {}),
     ...(parsedDocument ? { document: parsedDocument } : {}),
     ...(skillOrigin ? { skillOrigin } : {}),

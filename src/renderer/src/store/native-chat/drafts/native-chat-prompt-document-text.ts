@@ -1,10 +1,7 @@
 import type { JSONContent } from '@tiptap/react'
 import type { AgentJournalSkillRef } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentReferenceToken } from '../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
-import {
-  imageReferenceToken,
-  splitImageReferences
-} from '../../../../../shared/native-chat/attachments/native-chat-image-reference'
+import { imageReferenceToken } from '../../../../../shared/native-chat/attachments/native-chat-image-reference'
 import { NATIVE_CHAT_PASTED_TEXT_TOKEN } from './native-chat-pasted-text-reference'
 import {
   BOT_MENTION_NODE,
@@ -69,29 +66,25 @@ export function restorePromptBotMentions(document: JSONContent): JSONContent {
   return changed ? { ...document, content } : document
 }
 
-/** All text-to-document paths must reconstruct image chips, bot mentions and pending-paste pills. */
-/** The editor's opening content: an adopted draft's document with bot pills restored, else its text. */
+/** All text-to-document paths reconstruct bot mentions and pending-paste pills without inline image chips. */
+/** The editor's opening content: an adopted draft's document with bot pills restored and any legacy image nodes removed, else its text. */
 export function openingPromptContent(document: JSONContent | undefined, text: string): JSONContent {
   return document
-    ? restorePromptBotMentions(promptParagraphLines(document))
+    ? restorePromptBotMentions(promptParagraphLines(withoutAllImageReferenceNodes(document)))
     : promptTextContent(text)
 }
 
 export function promptTextContent(text: string): JSONContent {
   return promptDocument(text, (line) =>
-    splitImageReferences(line).flatMap((part) =>
-      typeof part === 'string'
-        ? part
-            .split(NATIVE_CHAT_PASTED_TEXT_TOKEN)
-            .flatMap((piece, index): JSONContent[] =>
-              piece === ''
-                ? []
-                : index % 2 === 1
-                  ? [{ type: FILE_REFERENCE_NODE, attrs: { token: piece, path: '' } }]
-                  : botMentionContent(piece)
-            )
-        : [{ type: IMAGE_REFERENCE_NODE, attrs: { attachmentId: part.attachmentId } }]
-    )
+    line
+      .split(NATIVE_CHAT_PASTED_TEXT_TOKEN)
+      .flatMap((piece, index): JSONContent[] =>
+        piece === ''
+          ? []
+          : index % 2 === 1
+            ? [{ type: FILE_REFERENCE_NODE, attrs: { token: piece, path: '' } }]
+            : botMentionContent(piece)
+      )
   )
 }
 
@@ -158,6 +151,44 @@ export function seedPromptSkillReferences(
       return pieces
     })
   }
+}
+
+/** Strip any legacy image reference nodes so tray-only composers never mount inline image chips. */
+function withoutAllImageReferenceNodes(document: JSONContent): JSONContent {
+  if (!document.content) {
+    return document
+  }
+  let changed = false
+  const content: JSONContent[] = []
+  let afterImage = false
+  for (const node of document.content) {
+    if (node?.type === IMAGE_REFERENCE_NODE) {
+      afterImage = true
+      changed = true
+      continue
+    }
+    if (afterImage && node.type === 'text' && node.text?.startsWith(' ')) {
+      const text = node.text.slice(1)
+      afterImage = false
+      changed = true
+      if (text) {
+        content.push({ ...node, text })
+      }
+      continue
+    }
+    afterImage = false
+    const cleaned = withoutAllImageReferenceNodes(node)
+    changed ||= cleaned !== node
+    content.push(cleaned)
+  }
+  if (!changed) {
+    return document
+  }
+  if (content.length > 0 || document.type === 'doc') {
+    return { ...document, content }
+  }
+  const { content: _removed, ...rest } = document
+  return rest
 }
 
 /** The document side of withoutImageReference: each chip goes with one space after it. */
