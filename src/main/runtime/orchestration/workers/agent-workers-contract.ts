@@ -108,6 +108,7 @@ export const AGENT_WORKERS_API = [
   'isWorkerAgentInTurn',
   'observeWorkerAgentExit',
   'observeWorkerModelWait',
+  'preflightOrchestrationWorkerLaunch',
   'probeOrchestrationOpenCodeModelLaunchSupport',
   'releaseUsageLimitStalls',
   'reportUnconfirmedWorkerStart',
