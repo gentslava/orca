@@ -35,16 +35,7 @@ import {
   SessionOptionLockCaption,
   SessionOptionSummaryRow
 } from './MobileNativeChatSessionOptionRows'
-import {
-  MobileHarnessSwitchQueryBridge,
-  MobileNativeChatAgentSubPage,
-  MobileNativeChatAgentSummaryRow,
-  MobileNativeChatHarnessSwitchFooter,
-  resolvePickerLists,
-  resolvePickerPillCopy,
-  SESSION_OPTIONS_AGENT,
-  sessionOptionHomeRow
-} from './MobileNativeChatHarnessSwitchSection'
+import * as harness from './MobileNativeChatHarnessSwitchSection'
 import { MobileNativeChatNoticeContext } from '../../transcript/notices/mobile-native-chat-notice-context'
 import type { MobileStructuredHarnessSwitch } from '../../agent-session/mobile-structured-agent-session-contract'
 import type {
@@ -98,13 +89,13 @@ export function MobileNativeChatSessionOptionPickers(
 ): React.JSX.Element | null {
   if (props.harnessSwitch && props.harnessSwitchContext && !props.harnessSwitchPicker) {
     return (
-      <MobileHarnessSwitchQueryBridge
+      <harness.MobileHarnessSwitchQueryBridge
         harnessSwitch={props.harnessSwitch}
         context={props.harnessSwitchContext}
         sheetOpen={props.presentation?.page != null}
       >
         {(pickerData) => <PickersBody {...props} pickerData={pickerData} />}
-      </MobileHarnessSwitchQueryBridge>
+      </harness.MobileHarnessSwitchQueryBridge>
     )
   }
   return <PickersBody {...props} pickerData={props.harnessSwitchPicker ?? null} />
@@ -137,7 +128,7 @@ function PickersBody(
   }, [open, controller.optionSurface])
   const { pendingId } = controller
   const page = presentation?.page ?? null
-  const v = resolvePickerLists(controller.snapshot, harnessSwitch, pickerData, page)
+  const v = harness.resolvePickerLists(controller.snapshot, harnessSwitch, pickerData, page)
   const { permission, model, homeRows, activeDescriptor } = v
   const canOpen = !sendInFlight && pendingId === null && v.hasControls
   useEffect(() => {
@@ -188,6 +179,12 @@ function PickersBody(
     return null
   }
   const busy = pendingId !== null || sendInFlight
+  const resetModel =
+    controller.optionSurface?.resetOption && activeDescriptor?.defaultChoice
+      ? () => {
+          void controller.optionSurface?.resetOption?.(activeDescriptor.id)
+        }
+      : undefined
   const locked = (d: SessionOptionDescriptor) => busy || (isWorking && locksMidTurn(d))
   const reason = nativeChatSessionOptionDisabledReason(activeDescriptor?.disabledReason, say)
   const permissionValue = mobileEffectivePermissionValue(permission)
@@ -199,7 +196,7 @@ function PickersBody(
   const deferredPermission = permission ? mobileDeferredPermissionSummary(permission, t) : null
   const permissionDeferred = deferredPermission?.full
   const permissionReported = mobileReportedPermissionAccessibleValue(permission, t)
-  const { primary, accessibleName: pillAccessibleName } = resolvePickerPillCopy(
+  const { primary, accessibleName: pillAccessibleName } = harness.resolvePickerPillCopy(
     v,
     pickerData?.targetModelLabel,
     permissionColor,
@@ -317,7 +314,7 @@ function PickersBody(
             </View>
             <View style={styles.pageTop} />
             {v.agentView && harnessSwitch ? (
-              <MobileNativeChatAgentSubPage
+              <harness.MobileNativeChatAgentSubPage
                 agents={v.agentList}
                 harnessSwitch={harnessSwitch}
                 busy={busy}
@@ -339,6 +336,7 @@ function PickersBody(
                     model={activeDescriptor}
                     disabled={locked(activeDescriptor)}
                     moreChoices={moreModels}
+                    onReset={resetModel}
                     onSetOption={(v) => applyOption(activeDescriptor, v)}
                   />
                 ) : (
@@ -347,6 +345,7 @@ function PickersBody(
                       {
                         descriptor: activeDescriptor,
                         disabled: locked(activeDescriptor),
+                        onReset: resetModel,
                         onSetOption: (v) => applyOption(activeDescriptor, v),
                         onInvokeAction: () => invokeAction(activeDescriptor),
                         ...(activeDescriptor === model ? { moreChoices: moreModels } : {}),
@@ -377,14 +376,14 @@ function PickersBody(
                 {v.hasAgentSwitch || homeRows.length > 0 || permission ? (
                   <ListGroup>
                     {v.hasAgentSwitch ? (
-                      <MobileNativeChatAgentSummaryRow
+                      <harness.MobileNativeChatAgentSummaryRow
                         agent={v.selectedAgent ?? v.activeAgent!}
                         disabled={busy}
-                        onPress={() => onNavigate(SESSION_OPTIONS_AGENT)}
+                        onPress={() => onNavigate(harness.SESSION_OPTIONS_AGENT)}
                       />
                     ) : null}
                     {homeRows.flatMap((descriptor) =>
-                      sessionOptionHomeRow(descriptor, locked, applyOption, onNavigate, t)
+                      harness.sessionOptionHomeRow(descriptor, locked, applyOption, onNavigate, t)
                     )}
                     {permission ? (
                       <SessionOptionSummaryRow
@@ -402,7 +401,7 @@ function PickersBody(
                     ) : null}
                   </ListGroup>
                 ) : null}
-                <MobileNativeChatHarnessSwitchFooter harnessSwitch={harnessSwitch} />
+                <harness.MobileNativeChatHarnessSwitchFooter harnessSwitch={harnessSwitch} />
                 {showWorkingNotice ? <SessionOptionLockCaption /> : null}
               </>
             )}
