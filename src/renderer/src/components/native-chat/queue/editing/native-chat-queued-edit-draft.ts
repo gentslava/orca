@@ -10,10 +10,6 @@ import { nativeChatQuotedPromptDocument } from './native-chat-queued-edit-quote'
 import type { AgentJournalMessageItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { withoutImageReference } from '../../../../../../shared/native-chat/attachments/native-chat-image-reference'
 import {
-  imageReferencesToPromptMarkers,
-  promptMarkersToImageReferences
-} from '../../../../../../shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
-import {
   queuedEditKeptImages,
   queuedMessageEditableText,
   type QueuedMessageEdit
@@ -79,10 +75,7 @@ export function createNativeChatQueuedEditDraft(
   if (reply) {
     setNativeChatReplyTarget(scopeKey, reply, { ephemeral: true })
   }
-  const text = promptMarkersToImageReferences(
-    rest,
-    kept.map(({ id }) => id)
-  )
+  const text = rest
   const initial: NativeChatComposerDraft = {
     text,
     document: seedPromptSkillReferences(promptTextContent(text), body.skills),
@@ -105,10 +98,7 @@ export function nativeChatQueuedEditInput(
   skillsCapable: boolean
 ): QueuedMessageEdit {
   const draft = readNativeChatComposerDraft(edit.scopeKey)
-  const words = imageReferencesToPromptMarkers(
-    resolveNativeChatPastedText(edit.scopeKey, draft.text),
-    draft.images.map(({ id }) => id)
-  )
+  const words = resolveNativeChatPastedText(edit.scopeKey, draft.text)
   const reply = readNativeChatReplyTarget(edit.scopeKey)
   const text = withNativeChatReplyContext(words, reply, 'the agent')
   const images = draft.images.map(
