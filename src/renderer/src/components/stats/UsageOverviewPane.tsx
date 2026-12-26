@@ -283,6 +283,7 @@ export function UsageOverviewPane({
               <Button
                 variant="outline"
                 size="sm"
+                className="h-auto min-h-8 max-w-full whitespace-normal text-center"
                 disabled={isRefreshing}
                 onClick={() => {
                   recordFeatureInteraction('usage-tracking')
