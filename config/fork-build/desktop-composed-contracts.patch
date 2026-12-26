@@ -1,0 +1,45 @@
+diff --git a/src/main/runtime/terminal/launch/orchestration-agent-launch.ts b/src/main/runtime/terminal/launch/orchestration-agent-launch.ts
+index b65ab1c7d6a..cd89716d4ab 100644
+--- a/src/main/runtime/terminal/launch/orchestration-agent-launch.ts
++++ b/src/main/runtime/terminal/launch/orchestration-agent-launch.ts
+@@ -7,6 +7,7 @@ import { agentLaunchQuotingShell } from '../../../../shared/agent-launch/startup
+ import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
+ import { OrchestrationError } from '../../orchestration/orchestration-error'
+ import { resolveLocalWindowsAgentStartupShell } from '../../../../shared/shell/launch/windows-terminal-shell'
++import { resolveEffectiveWindowsTerminalShellAsync } from '../../../pty/shell-startup/git-bash'
+ import {
+   resolveStartupShell,
+   type AgentStartupShell
+@@ -53,7 +54,11 @@ export abstract class OrcaRuntimeWithOrchestrationAgentLaunch extends OrcaRuntim
+       resolveLocalWindowsAgentStartupShell({
+         platform,
+         isRemote: Boolean(workspace.connectionId),
+-        terminalWindowsShell: this.store?.getSettings().terminalWindowsShell
++        terminalWindowsShell: workspace.connectionId
++          ? undefined
++          : await resolveEffectiveWindowsTerminalShellAsync(
++              this.store?.getSettings().terminalWindowsShell
++            )
+       })
+     )
+     return this.resolveOrchestrationAgentLauncher(selector, platform, shell)
+diff --git a/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx b/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
+index f87c713fa42..02c7b42f159 100644
+--- a/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
++++ b/src/renderer/src/components/native-chat/conversation/slots/native-chat-usage-limit-notice-row.test.tsx
+@@ -298,6 +298,7 @@ describe('pure usage-limit notice rows in the main transcript', () => {
+       const { result } = renderHook(
+         () =>
+           useNativeChatTranscriptSlots({
++            scopeKey: 'usage-limit-account-recovery-test',
+             agentName: 'Antigravity',
+             messages,
+             turnKeys: messages.map(() => undefined),
+@@ -305,7 +306,6 @@ describe('pure usage-limit notice rows in the main transcript', () => {
+             receipts: new Map(),
+             turnStatuses: { active: null, completedByTurn: {} },
+             turnDiffs: new Map(),
+-            expandedTurnKeys: new Set(),
+             isWorking: false,
+             lifecycleWorking: false,
+             line: { tailRow: null, thinking: false }
