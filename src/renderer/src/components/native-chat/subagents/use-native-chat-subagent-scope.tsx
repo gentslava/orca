@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useContext, useEffect, useMemo } from 'react'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { latestAgentSessionContextClearSequence } from '../../../../../shared/agent-session/conversation-context/agent-session-context-clear'
 import type { AgentSessionLatestTurn } from '../../../../../shared/agent-session/agent-session-wire'
@@ -31,7 +31,7 @@ import {
   nativeChatSubagentEndingKey,
   nativeChatSubagentEndingMessage,
   type NativeChatSubagentAside
-} from './native-chat-subagent-ending'
+} from '../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-ending'
 import {
   NativeChatSubagentNeedsYouLine,
   NativeChatSubagentReadOnlyBar,
@@ -40,7 +40,8 @@ import {
 } from './NativeChatSubagentSheetHeader'
 import { NativeChatSubagentViewBar } from './NativeChatSubagentViewBar'
 import { NativeChatSubagentPrompt } from './NativeChatSubagentPrompt'
-import { nativeChatSubagentHandoff } from './native-chat-subagent-handoff'
+import { nativeChatSubagentHandoff } from '../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-handoff'
+import { NativeChatRecoveredSubagentAssignment } from './NativeChatSubagentAssignmentProvider'
 import {
   projectionBesideStreamedText,
   noteStreamedTextRevisedList,
@@ -135,6 +136,7 @@ export function useNativeChatSubagentView({
   isWorking
 }: SubagentViewInput) {
   const agentId = view?.agentId ?? null
+  const recovered = useContext(NativeChatRecoveredSubagentAssignment)
   // Entries, heads and child rows in order read no reply text, so they hold while a reply or a
   // child streams; drawn rows still come from the current lists.
   const savedConversation = projectionBesideStreamedText(conversation)
@@ -256,6 +258,7 @@ export function useNativeChatSubagentView({
   const open = view?.open
   const prompt = view?.prompt ?? handoff?.prompt
   const sheetWaiting = view?.sheet?.waiting
+  const prompt = handoff?.prompt ?? (recovered?.agentId === agentId ? recovered.prompt : null)
   return {
     agentId,
     open,
