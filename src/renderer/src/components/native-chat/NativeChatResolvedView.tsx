@@ -1,12 +1,21 @@
 import { useAgentStatusSelector } from '@/runtime/agent-status/use-agent-status'
 import { useShallow } from '@/store/shallow'
-import { useNativeChatDeliveryProjection } from './session/terminal/delivery/use-native-chat-delivery-projection'
+import {
+  useNativeChatDeliveryProjection,
+  useNativeChatPendingProjection
+} from './session/terminal/delivery/use-native-chat-delivery-projection'
+import { NativeChatPaneFileDropScope } from './attachments/intake/NativeChatPaneFileDropSurface'
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import { useAppStoreEntry, useAppStoreFields } from '@/store/use-app-store-keys'
 import { useNativeChatLaunchDraftSignal } from './drafts/use-native-chat-launch-draft-adoption'
 import { useNativeChatRetainedSession } from './session/terminal/read/use-native-chat-retained-session'
 import { selectNativeChatViewState } from './session/status/native-chat-view-state'
+import { NativeChatChildTranscriptStack } from './NativeChatChildTranscript'
+import {
+  NativeChatChildNavigationContext,
+  useNativeChatChildNavigator
+} from './native-chat-child-navigation'
 import { NativeChatSubagentTranscripts } from './subagents/NativeChatSubagentTranscripts'
 import { NativeChatSubagentSheetLayer } from './subagents/NativeChatSubagentSheetLayer'
 import { NativeChatDock, NativeChatDockTranscript } from './pane/dock/NativeChatDock'
@@ -29,22 +38,11 @@ import { useNativeChatInteractiveSend } from './session/terminal/send/use-native
 import { shouldClearNativeChatWorkingSuppression } from '../../../../shared/native-chat/transcript/streaming/native-chat-working-suppression'
 import { resolveNativeChatTerminalTurn } from '../../../../shared/native-chat/transcript/turns/native-chat-terminal-turn'
 import { useNativeChatTerminalTurnTiming } from './conversation/turns/use-native-chat-terminal-turn-timing'
-import { shouldPruneLaunchPrompt } from './session/terminal/delivery/native-chat-pending'
-import { pendingSendsAsMessages } from '../../../../shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
 import {
   useNativeChatPendingDelivery,
   useNativeChatOptimisticSend
 } from './session/terminal/delivery/use-native-chat-pending-delivery'
-import {
-  appendCommandMarkerCache,
-  commandMarkersAsMessages,
-  readCommandMarkerCache,
-  type NativeChatCommandMarker
-} from './session/terminal/delivery/native-chat-command-marker'
-import {
-  deriveNativeChatStreamingText,
-  nativeChatStreamingMessage
-} from '../../../../shared/native-chat/transcript/streaming/native-chat-streaming'
+import { useNativeChatCommandMarkers } from './session/terminal/delivery/use-native-chat-command-markers'
 import { createNativeChatRuntimeSelector } from './pane/ownership/native-chat-runtime-owner'
 import type { NativeChatResolvedViewProps } from './native-chat-view-types'
 import { useNativeChatSurface, type NativeChatSurfaceArgs } from './use-native-chat-surface'
@@ -54,8 +52,6 @@ import { NativeChatMarkdownImageOwnerContext } from './media/images/native-chat-
 import { useRecheckNativeChatFileLinksWhenTurnEnds } from './links/actions/use-native-chat-file-link-existence'
 import { useNativeChatLocalCommandAnswer } from './session/options/terminal/use-native-chat-local-command-answer'
 import { appStoreActions } from '@/store/actions'
-import { useLatestHandler } from '@/lib/use-latest-handler'
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
 export function NativeChatResolvedView({
   paneKey,
@@ -77,6 +73,9 @@ export function NativeChatResolvedView({
     ['tabsByWorktree', ...workspaceOwnerKeys],
     selectOwner
   )
+  const childNavigator = useNativeChatChildNavigator(
+    JSON.stringify([paneKey, runtimeEnvironmentId, sessionId])
+  )
   const imageOwner = useContext(NativeChatMarkdownImageOwnerContext)
   const fileLinkContext = imageOwner?.fileLinkContext ?? null
   const imageRuntimeContext = imageOwner?.runtimeContext ?? null
@@ -93,7 +92,6 @@ export function NativeChatResolvedView({
     terminalTabId,
     (entry) => entry ?? null
   )
-  const clearNativeChatLaunchPrompt = appStoreActions.clearNativeChatLaunchPrompt
   const paneLaunchPrompt = launchPrompt?.agent === agent ? launchPrompt : null
   // Adopt the TUI’s unsent launch context into the GUI composer.
   const launchDraftSignal = useNativeChatLaunchDraftSignal({ terminalTabId, agent, session })
@@ -122,51 +120,41 @@ export function NativeChatResolvedView({
   const [workingInterrupted, setWorkingInterrupted] = useState(false)
   const previousWorkingEpochRef = useRef<number | null>(null)
   const composerRef = useRef<NativeChatComposerHandle>(null)
+  const parentShown = isVisible && childNavigator.child === null
+  const readOnlyComposerRef = useRef<NativeChatComposerHandle>(null)
+  const activeComposerRef = childNavigator.child ? readOnlyComposerRef : composerRef
   // Keep Paste targeted while the question card replaces the composer.
   const questionAnswerInputRef = useRef<HTMLTextAreaElement>(null)
+  const readOnlyQuestionAnswerInputRef = useRef<HTMLTextAreaElement>(null)
+  const activeQuestionAnswerInputRef = childNavigator.child
+    ? readOnlyQuestionAnswerInputRef
+    : questionAnswerInputRef
 
   // Keep optimistic echoes until their transcript turns land so sent messages never disappear during catch-up.
   const commandMarkerScope = useMemo(
     () => ({ paneKey, agent, sessionId }),
     [paneKey, agent, sessionId]
   )
-  const delivery = useNativeChatPendingDelivery({
+  const { clear: clearDelivery, ...delivery } = useNativeChatPendingDelivery({
     paneKey,
     agent,
     session,
     composerRef,
     workingEpoch: sendWorkingEpoch
   })
-  const { pending, record, clear } = delivery
-  // Slash commands are local session-scoped feedback, not user turns; cap and cache their markers.
-  const [commandMarkers, setCommandMarkers] = useState<NativeChatCommandMarker[]>(() =>
-    readCommandMarkerCache(commandMarkerScope)
+  const { commandMarkers, onSlashCommand } = useNativeChatCommandMarkers(
+    commandMarkerScope,
+    setWorkingInterrupted,
+    session,
+    runtimeEnvironmentId
   )
-  const [prevCommandMarkerScope, setPrevCommandMarkerScope] = useState(commandMarkerScope)
-  if (prevCommandMarkerScope !== commandMarkerScope) {
-    setPrevCommandMarkerScope(commandMarkerScope)
-    setCommandMarkers(readCommandMarkerCache(commandMarkerScope))
-    setWorkingInterrupted(false)
-  }
-  useEffect(() => {
-    if (!paneLaunchPrompt || !shouldPruneLaunchPrompt(paneLaunchPrompt, session.messages)) {
-      return
-    }
-    clearNativeChatLaunchPrompt(terminalTabId)
-  }, [clearNativeChatLaunchPrompt, paneLaunchPrompt, session.messages, terminalTabId])
-  const onOptimisticSend = useNativeChatOptimisticSend(record, setWorkingInterrupted)
-  // Why stable: a per-frame identity would rebuild the session-options surface on every transcript update.
-  const onSlashCommand = useLatestHandler((command: string, output?: string) => {
-    const { messages, readPhase } = session
-    const remote = Boolean(runtimeEnvironmentId) || isWebClientLocation()
-    const transcript = { messages, readPhase, remote }
-    setCommandMarkers(appendCommandMarkerCache(commandMarkerScope, command, transcript, output))
-  })
+  const onOptimisticSend = useNativeChatOptimisticSend(delivery.record, setWorkingInterrupted)
 
   const { launchPromptMessage, sessionAfterCommandBoundaries } = useNativeChatDeliveryProjection(
     paneLaunchPrompt,
     session,
-    commandMarkers
+    commandMarkers,
+    terminalTabId
   )
   // Why: answer from the conversation the pane shows, so a `/clear` sent here reads as reset.
   const answerLocally = useNativeChatLocalCommandAnswer(agent, sessionAfterCommandBoundaries)
@@ -200,38 +188,15 @@ export function NativeChatResolvedView({
   const { card: shownPromptCard, collapsedCard } = promptCardPresentation
   const mountedPromptCard = shownPromptCard ?? collapsedCard
   const composerReady = shownPromptCard === null && targetPtyId !== null && canSend
-  const pendingMessages = useMemo(
-    () => pendingSendsAsMessages(pending, sessionAfterCommandBoundaries.messages, sendWorkingEpoch),
-    [pending, sessionAfterCommandBoundaries.messages, sendWorkingEpoch]
+  const sessionWithPending = useNativeChatPendingProjection(
+    sessionAfterCommandBoundaries,
+    delivery.pending,
+    commandMarkers,
+    sendWorkingEpoch,
+    hookPreview,
+    liveWorking,
+    hookPreviewIsToolOutput
   )
-  const messagesWithPending = useMemo(
-    () =>
-      pendingMessages.length === 0
-        ? sessionAfterCommandBoundaries.messages
-        : [...sessionAfterCommandBoundaries.messages, ...pendingMessages],
-    [sessionAfterCommandBoundaries.messages, pendingMessages]
-  )
-  const streamingText = useMemo(() => {
-    return deriveNativeChatStreamingText({
-      messages: messagesWithPending,
-      previewText: hookPreview,
-      working: liveWorking
-    })
-  }, [messagesWithPending, hookPreview, liveWorking])
-  const sessionWithPending = useMemo<typeof session>(() => {
-    if (pending.length === 0 && commandMarkers.length === 0 && !streamingText) {
-      return sessionAfterCommandBoundaries
-    }
-    return {
-      ...sessionAfterCommandBoundaries,
-      messages: [
-        ...sessionAfterCommandBoundaries.messages,
-        ...commandMarkersAsMessages(commandMarkers),
-        ...(streamingText ? [nativeChatStreamingMessage(streamingText)] : []),
-        ...pendingMessages
-      ]
-    }
-  }, [sessionAfterCommandBoundaries, pending, pendingMessages, commandMarkers, streamingText])
   // Include pending sends when selecting view state so the first echo leaves the empty screen immediately.
   const viewState = selectNativeChatViewState(sessionWithPending)
 
@@ -267,9 +232,9 @@ export function NativeChatResolvedView({
   const stopAgent = useCallback(() => {
     setWorkingInterrupted(true)
     // Stop can outlive its delayed-write handle; clear cached echoes explicitly to prevent ghost prompts.
-    clear()
+    clearDelivery()
     interactiveSend.cancel()
-  }, [interactiveSend, clear])
+  }, [interactiveSend, clearDelivery])
   const onSplit = useMemo<NativeChatSurfaceArgs['onSplit']>(
     () =>
       contextMenuActions
@@ -282,12 +247,12 @@ export function NativeChatResolvedView({
     sessionId,
     isVisible,
     isFocusedGroup,
-    composerRef,
-    questionAnswerInputRef,
-    transcriptRef: messageListRef,
+    composerRef: activeComposerRef,
+    questionAnswerInputRef: activeQuestionAnswerInputRef,
+    transcriptRef: childNavigator.child ? childNavigator.messageListRef : messageListRef,
     fileLinkContext,
-    composerReady,
-    surfaceReady: shownPromptCard !== null,
+    composerReady: composerReady && childNavigator.child === null,
+    surfaceReady: shownPromptCard !== null || childNavigator.child !== null,
     conversationShown: isConversation,
     menu: { onSwitchToTerminal, actions: contextMenuActions },
     onSplit,
@@ -300,98 +265,123 @@ export function NativeChatResolvedView({
   })
 
   return (
-    // Relative: a subagent sheet slides up over this pane.
-    <NativeChatSurface surface={surface} working={isWorking} className="relative">
-      <NativeChatSubagentSheetLayer paneKey={paneKey} sessionKey={`${agent}:${sessionId ?? ''}`}>
-        <NativeChatDockTranscript>
-          <NativeChatSurfaceFindBar surface={surface} isVisible={isVisible} />
-          {viewState.kind === 'loading' ? (
-            <NativeChatEmptyState kind="loading" />
-          ) : viewState.kind === 'error' ? (
-            <NativeChatEmptyState kind="error" message={viewState.message} />
-          ) : viewState.kind === 'empty' ? (
-            <NativeChatEmptyState kind="empty" agent={agent} />
-          ) : (
-            <NativeChatSubagentTranscripts
-              find={surface.find}
-              paneKey={paneKey}
-              ref={messageListRef}
-              session={sessionWithPending}
-              isVisible={isVisible}
-              isWorking={turnActive}
-              expandSignal={false}
-              {...turnTiming}
-              awaitingInput={awaitingInput}
-              deliveryNotices={deliveryNotices}
-              runtimeContext={imageRuntimeContext}
-            />
-          )}
-        </NativeChatDockTranscript>
-        <NativeChatDock active={isVisible}>
-          {/* A collapsed card stays mounted but hidden, so a partly answered question survives. */}
-          {mountedPromptCard ? (
-            <div
-              data-native-chat-dock-contents
-              hidden={collapsedCard !== null}
-              inert={collapsedCard !== null}
-              className="contents"
-            >
-              <NativeChatInteractiveCard
-                key={actionKey}
-                card={mountedPromptCard}
-                send={interactiveSend}
-                requiresTerminal={nativeChatAskRequiresTerminal(agent)}
-                onAnswerInTerminal={onSwitchToTerminal}
-                onDismiss={promptCardPresentation.dismiss}
-                onCollapse={
-                  mountedPromptCard?.kind === 'approval' &&
-                  approvalHoldsComposer(mountedPromptCard.approval)
-                    ? undefined
-                    : promptCardPresentation.collapse
-                }
-                shouldFocus={shownPromptCard !== null && isVisible && isFocusedGroup}
-                answerInputRef={questionAnswerInputRef}
-              />
-            </div>
-          ) : null}
-          {collapsedCard ? (
-            <NativeChatPromptStrip card={collapsedCard} onExpand={promptCardPresentation.expand} />
-          ) : null}
-          <NativeChatComposerTrayStack />
-          {/* Honor mobile PTY ownership; retain the hidden composer’s state but detach its ref from typing, paste and focus routes. */}
-          <div
-            data-native-chat-dock-contents
-            data-native-chat-composer-dock-sibling=""
-            hidden={shownPromptCard !== null}
-            className="contents"
+    <NativeChatChildNavigationContext.Provider value={childNavigator.navigation}>
+      {/* Relative: a subagent sheet slides up over this pane. */}
+      <NativeChatSurface surface={surface} working={isWorking} className="relative">
+        <NativeChatPaneFileDropScope
+          enabled={childNavigator.child === null}
+          hidden={childNavigator.child !== null}
+          inert={childNavigator.child !== null}
+          className={childNavigator.child ? 'hidden' : 'flex min-h-0 flex-1 flex-col'}
+        >
+          <NativeChatSubagentSheetLayer
+            paneKey={paneKey}
+            sessionKey={`${agent}:${sessionId ?? ''}`}
           >
-            <NativeChatComposer
-              ref={shownPromptCard ? undefined : composerRef}
-              inputOwnedByCard={shownPromptCard !== null}
-              terminalTabId={terminalTabId}
-              paneKey={paneKey}
-              targetPtyId={targetPtyId}
-              agent={agent}
-              canSend={canSend}
-              isWorking={isWorking}
-              onStop={stopAgent}
-              onOptimisticSend={onOptimisticSend}
-              onOptimisticSendCanceled={delivery.cancel}
-              optimisticSendOutcome={{
-                reject: delivery.reject,
-                holdUnconfirmed: delivery.holdUnconfirmed
-              }}
-              onSlashCommand={onSlashCommand}
-              onSubmitted={revealLatest}
-              answerCommandLocally={answerLocally}
-              onSwitchToTerminal={onSwitchToTerminal}
-              launchSeed={{ ...launchDraftSignal, ownsTabWideLaunchDraft, readTerminalDraft }}
-              // Recall uses sent prompts plus commands. Streaming assistant text changes on every update.
-              recallSource={{ messages: messagesWithPending, commands: commandMarkers }}
-            />
-          </div>
-        </NativeChatDock>
-      </NativeChatSubagentSheetLayer>
-    </NativeChatSurface>
+            <NativeChatDockTranscript>
+              <NativeChatSurfaceFindBar surface={surface} isVisible={parentShown} />
+              {viewState.kind === 'loading' ? (
+                <NativeChatEmptyState kind="loading" />
+              ) : viewState.kind === 'error' ? (
+                <NativeChatEmptyState kind="error" message={viewState.message} />
+              ) : viewState.kind === 'empty' ? (
+                <NativeChatEmptyState kind="empty" agent={agent} />
+              ) : (
+                <NativeChatSubagentTranscripts
+                  find={surface.find}
+                  paneKey={paneKey}
+                  ref={messageListRef}
+                  session={sessionWithPending}
+                  isVisible={parentShown}
+                  isWorking={turnActive}
+                  expandSignal={false}
+                  {...turnTiming}
+                  awaitingInput={awaitingInput}
+                  deliveryNotices={deliveryNotices}
+                  runtimeContext={imageRuntimeContext}
+                />
+              )}
+            </NativeChatDockTranscript>
+            <NativeChatDock active={parentShown}>
+              {/* A collapsed card stays mounted but hidden, so a partly answered question survives. */}
+              {mountedPromptCard ? (
+                <div
+                  data-native-chat-dock-contents
+                  hidden={collapsedCard !== null}
+                  inert={collapsedCard !== null}
+                  className="contents"
+                >
+                  <NativeChatInteractiveCard
+                    key={actionKey}
+                    card={mountedPromptCard}
+                    send={interactiveSend}
+                    requiresTerminal={nativeChatAskRequiresTerminal(agent)}
+                    onAnswerInTerminal={onSwitchToTerminal}
+                    onDismiss={promptCardPresentation.dismiss}
+                    onCollapse={
+                      mountedPromptCard?.kind === 'approval' &&
+                      approvalHoldsComposer(mountedPromptCard.approval)
+                        ? undefined
+                        : promptCardPresentation.collapse
+                    }
+                    shouldFocus={shownPromptCard !== null && parentShown && isFocusedGroup}
+                    answerInputRef={questionAnswerInputRef}
+                  />
+                </div>
+              ) : null}
+              {collapsedCard ? (
+                <NativeChatPromptStrip
+                  card={collapsedCard}
+                  onExpand={promptCardPresentation.expand}
+                />
+              ) : null}
+              <NativeChatComposerTrayStack />
+              {/* Honor mobile PTY ownership; retain the hidden composer’s state but detach its ref from typing, paste and focus routes. */}
+              <div
+                data-native-chat-dock-contents
+                data-native-chat-composer-dock-sibling=""
+                hidden={shownPromptCard !== null}
+                className="contents"
+              >
+                <NativeChatComposer
+                  ref={shownPromptCard ? undefined : composerRef}
+                  inputOwnedByCard={shownPromptCard !== null}
+                  terminalTabId={terminalTabId}
+                  paneKey={paneKey}
+                  targetPtyId={targetPtyId}
+                  agent={agent}
+                  canSend={canSend}
+                  isWorking={isWorking}
+                  onStop={stopAgent}
+                  onOptimisticSend={onOptimisticSend}
+                  onOptimisticSendCanceled={delivery.cancel}
+                  optimisticSendOutcome={{
+                    reject: delivery.reject,
+                    holdUnconfirmed: delivery.holdUnconfirmed
+                  }}
+                  onSlashCommand={onSlashCommand}
+                  onSubmitted={revealLatest}
+                  answerCommandLocally={answerLocally}
+                  onSwitchToTerminal={onSwitchToTerminal}
+                  launchSeed={{ ...launchDraftSignal, ownsTabWideLaunchDraft, readTerminalDraft }}
+                  recallSource={{ messages: sessionWithPending.messages, commands: commandMarkers }}
+                />
+              </div>
+            </NativeChatDock>
+          </NativeChatSubagentSheetLayer>
+        </NativeChatPaneFileDropScope>
+        {childNavigator.child ? (
+          <NativeChatChildTranscriptStack
+            messageListRef={childNavigator.messageListRef}
+            path={childNavigator.path}
+            onBack={childNavigator.back}
+            session={sessionWithPending}
+            isVisible={isVisible}
+            onLinkClick={surface.onLinkClick}
+            runtimeContext={imageRuntimeContext}
+          />
+        ) : null}
+      </NativeChatSurface>
+    </NativeChatChildNavigationContext.Provider>
   )
 }
