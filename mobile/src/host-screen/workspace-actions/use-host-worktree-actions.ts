@@ -1,21 +1,23 @@
+import type { HostWorktreeActionsArgs } from '../host-worktree-actions-contract'
+
+import {
+  captureHostListPersonalOpening,
+  acknowledgeMobilePersonalOpening
+} from '../../worktree/personal-project-opening'
 import { useCallback, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../src/shared/sidebar-list/feed/sidebar-inputs-switch'
-import type { useRouter } from 'expo-router'
 import { BRIDGE_OPEN_INTENT_ROUTE_PARAM } from '../../mobile-web-shell/bridge/page-lifecycle/bridge-route-update'
 import { floatingWorkspaceSessionPath } from '../../session/floating-workspace'
 import { holdSessionLeave } from '../../session/session-leave-guard'
 import { savePinnedIds } from '../../storage/preferences'
-import type { useForgetHostClient } from '../../transport/connection/host-client-hooks'
 import { removeHostAndCloseClient } from '../../host-catalog/host-removal-lifecycle'
 import { isPageHostRemovalUnavailable } from '../../host-catalog/page-host-removal-refusal'
-import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import {
   rpcClientForExecutionHost,
   workspaceRouteExecutionHost
 } from '../../worktree/execution-hosts/execution-host-scoped-rpc-client'
 import { serverUpdateNeededNotice } from '../../host-route-notice'
-import type { ConnectionState } from '../../transport/connection/connection-state'
 import { leaveHostRoute } from '../../host-route-exit'
 import {
   getWorktreeRowIdentity,
@@ -25,26 +27,16 @@ import { noteLastVisitedWorktree } from '../../worktree/navigation/last-visited-
 import { isWorktreePinned } from '../../worktree/workspace-list/workspace-list-sections'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import { worktreeActivate, worktreePinWrite, worktreeSleep } from '../host-screen-operations'
-import type { HostScreenState } from '../use-host-screen-state'
+
 import { removeHostErrorMessage, useHostWorktreeDelete } from './use-host-worktree-delete'
 import { useHostWorktreeRowWrites } from './use-host-worktree-row-writes'
 import { useHostMutation, type HostMutationPhase } from '../../query/host-mutation'
+
 import { workspaceRename } from './workspace-rename-mutation'
 
 type OpenTarget = Pick<Worktree, 'worktreeId' | 'hostId' | 'displayName' | 'repo'>
 
-export function useHostWorktreeActions(args: {
-  client: RpcClient | null
-  connState: ConnectionState
-  embedded: boolean
-  fetchWorktrees: (options?: { allowDuringModal?: boolean }) => Promise<void>
-  forgetHostClient: ReturnType<typeof useForgetHostClient>
-  hostCapabilities: readonly string[]
-  hostId: string | undefined
-  pathname: string
-  router: ReturnType<typeof useRouter>
-  state: HostScreenState
-}) {
+export function useHostWorktreeActions(args: HostWorktreeActionsArgs) {
   const {
     client,
     connState,
@@ -66,7 +58,7 @@ export function useHostWorktreeActions(args: {
     setOptimisticActiveWorktreeIdentity,
     setPinnedIds,
     serverWorkspaces,
-    setNewWorktreeVisible,
+    setNewWorktreeVisible: setNewWorkspace,
     setServerNotice,
     setServerWorkspaces,
     setSleptIds,
@@ -88,14 +80,8 @@ export function useHostWorktreeActions(args: {
     }
   }, [router])
 
-  const openNewWorktreeModal = useCallback(
-    () => setNewWorktreeVisible(true),
-    [setNewWorktreeVisible]
-  )
-  const closeNewWorktreeModal = useCallback(
-    () => setNewWorktreeVisible(false),
-    [setNewWorktreeVisible]
-  )
+  const openNewWorktreeModal = useCallback(() => setNewWorkspace(true), [setNewWorkspace])
+  const closeNewWorktreeModal = useCallback(() => setNewWorkspace(false), [setNewWorkspace])
 
   const updateLocalPins = useCallback(
     (worktreeId: string, pinned: boolean) => {
@@ -268,7 +254,7 @@ export function useHostWorktreeActions(args: {
   const openWorktreeSession = useCallback(
     // A row not listed yet (a bot's home just made) opens from these fields alone.
     // onArrive runs only once the open is accepted: a held leave keeps the target untouched.
-    (item: OpenTarget, paneKey?: string, onArrive?: () => void) => {
+    async (item: OpenTarget, paneKey?: string, onArrive?: () => void) => {
       const server = serverWorkspaces.hosts.find((host) => host.hostId === item.hostId)
       if (server?.relay === 'update-needed') {
         setServerNotice(serverUpdateNeededNotice(server.label))
@@ -278,6 +264,8 @@ export function useHostWorktreeActions(args: {
       if (routeHost === null) {
         return
       }
+      const capture = captureHostListPersonalOpening(args, item)
+      const personalOpening = capture ? await capture : null
       // Use an empty missing hostId: the shell refuses /h//session, whereas the string undefined would name an accepted host.
       const executionHost = routeHost ? `&executionHost=${encodeURIComponent(routeHost)}` : ''
       const target = `/h/${encodeURIComponent(hostId ?? '')}/session/${encodeURIComponent(item.worktreeId)}?name=${encodeURIComponent(item.displayName || item.repo)}${executionHost}${paneKey ? `&paneKey=${encodeURIComponent(paneKey)}` : ''}&${BRIDGE_OPEN_INTENT_ROUTE_PARAM}=1`
@@ -297,6 +285,7 @@ export function useHostWorktreeActions(args: {
               notifyClients: false,
               navigation: 'caller'
             })
+            .then(acknowledgeMobilePersonalOpening(personalOpening, state, client))
             .catch(() => null)
         }
       })
@@ -308,7 +297,13 @@ export function useHostWorktreeActions(args: {
       hostCapabilities,
       hostId,
       navigateFromHostList,
-      serverWorkspaces
+      serverWorkspaces,
+      state.servedProjectSections,
+      args,
+      state.worktrees,
+      state.clientRef,
+      state.viewRef,
+      state.setView
     ]
   )
 

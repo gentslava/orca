@@ -1,5 +1,7 @@
 import type { MobileSessionGroups } from './mobile-session-groups'
 import { useEffect } from 'react'
+import { recordPersonalProjectRouteIntent } from '../worktree/personal-project-route-intent'
+import { useWorkspaceExecutionHost } from '../navigation/workspace-execution-host'
 import { translate } from '../i18n/mobile-i18n'
 import { worktreeActivate } from '../host-screen/host-screen-operations'
 import { headlessActivationNeedsHostRenderer } from '../worktree/navigation/worktree-activation-result'
@@ -27,6 +29,7 @@ export function useMobileSessionStartup(
     | 'tabReconciliation'
   >
 ) {
+  const executionHost = useWorkspaceExecutionHost()
   const { worktreeId, created, isFloatingWorkspaceRoute } = scope.route
   const { connState, client } = scope.connection
   const { setTerminals, terminalsRef, setTerminalsLoaded } = scope.terminalState
@@ -156,6 +159,14 @@ export function useMobileSessionStartup(
       // Interpret only actual replies; preserve absent activation replies as null rather than inventing refusals.
       const reportActivationOutcome = (response: RpcResponse | null): void => {
         const activation = response === null ? null : worktreeActivate.interpret(response)
+        if (activation?.accepted) {
+          void recordPersonalProjectRouteIntent({
+            intent: scope.route.projectOpen,
+            viewClient: scope.connection.uiViewClient,
+            activation: activation.value,
+            executionHost
+          }).catch(() => {})
+        }
         if (
           !disposed &&
           activation?.accepted === true &&

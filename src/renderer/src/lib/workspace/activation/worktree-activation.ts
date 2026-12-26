@@ -3,6 +3,7 @@ import { signalWorkspaceActivation } from './workspace-activation-signal'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '../ownership/worktree-runtime-owner'
 import { noteUserWorkspaceOpen } from './workspace-switch-user-act'
 import { useAppStore } from '@/store/index'
+import { capturePersonalProjectOpening } from '@/lib/personal-project-opening'
 import { activateWebRuntimeSessionWorktree } from '@/runtime/web-session-tabs-sync/actions/web-runtime-worktree-activation'
 import { isWebRuntimeSessionActive } from '@/runtime/web-session-tabs-sync/identity/web-runtime-session-environment'
 import { registerWorktreeActivation } from '@/lib/workspace/activation/worktree-activation-nav-registration'
@@ -139,7 +140,7 @@ function revealInWorkspaceList(
   if (opts.revealInSidebar === false) {
     return
   }
-  if (opts.sidebarRevealBehavior || opts.executionHostId) {
+  if (opts.sidebarRevealBehavior || opts.executionHostId || opts.keepFolds) {
     state.revealWorktreeInSidebar(worktreeId, {
       ...(opts.sidebarRevealBehavior ? { behavior: opts.sidebarRevealBehavior } : {}),
       ...(opts.executionHostId ? { executionHostId: opts.executionHostId } : {}),
@@ -168,6 +169,8 @@ function activateAndRevealWorktreeInternal(
     state.setActiveView('terminal')
     return { opened: { primaryTabId: null } }
   }
+  const personalOpening = capturePersonalProjectOpening(state, wt.repoId, worktreeId, opts)
+  let activationAcknowledgement: Promise<boolean> = Promise.resolve(true)
   const hasActivationWork = activationHasLaunchWork(opts)
   const structuredChatTab = openingStructuredChatTab(state, wt, opts)
   const providesInitialSurface =
@@ -207,7 +210,7 @@ function activateAndRevealWorktreeInternal(
       : runtimeEnvironmentIdOrLocalUnlessTwin(postActivationState, wt.id)
   if (opts?.notifyHostRuntime !== false && isWebRuntimeSessionActive(ownerRuntimeEnvironmentId)) {
     // Why: paired web clients own only local selection, so the desktop host publishes session surfaces without treating it as a nav command.
-    void activateWebRuntimeSessionWorktree({
+    activationAcknowledgement = activateWebRuntimeSessionWorktree({
       worktreeId,
       environmentId: ownerRuntimeEnvironmentId
     })
@@ -256,6 +259,7 @@ function activateAndRevealWorktreeInternal(
     })
   recordShownTabFocus(useAppStore.getState(), worktreeId, isPlainAlreadyActiveTerminal)
 
+  personalOpening?.(activated, activationAcknowledgement)
   return { opened: { primaryTabId, ...(startupAccepted ? { startupAccepted } : {}) } }
 }
 
