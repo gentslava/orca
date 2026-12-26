@@ -1,9 +1,9 @@
 import { LazyWorkerThreadHost } from './lazy-worker-thread-host'
-import type {
-  WorkerQueueOwnerFailures as OwnerFailures,
-  WorkerQueuePendingCall as PendingCall,
-  WorkerThreadRequestOwner,
-  WorkerThreadRequestQueueOptions
+import {
+  WorkerQueueFailures,
+  type WorkerQueuePendingCall as PendingCall,
+  type WorkerThreadRequestOwner,
+  type WorkerThreadRequestQueueOptions
 } from './worker-thread-transport'
 
 export type { WorkerThreadRequestOwner }
@@ -17,7 +17,7 @@ export class WorkerThreadRequestQueue<
   private active: PendingCall<TRequest, TResponse> | null = null
   private queue: PendingCall<TRequest, TResponse>[] = []
   private consecutiveDeaths = 0
-  private readonly ownerFailures = new WeakMap<WorkerThreadRequestOwner, OwnerFailures>()
+  private readonly ownerFailures = new WorkerQueueFailures()
   private nextId = 1
   private disposed = false
   private readonly host: LazyWorkerThreadHost<TResponse>
@@ -185,6 +185,9 @@ export class WorkerThreadRequestQueue<
       return
     }
     this.active = call
+    if (this.options.keepProcessAliveDuringRequests) {
+      worker.ref?.()
+    }
     this.host.clearIdleTimer()
     this.armDeadline(call)
     try {
@@ -223,7 +226,7 @@ export class WorkerThreadRequestQueue<
       return
     }
     if (call.owner) {
-      this.failuresFor(call.owner).consecutiveDeaths = 0
+      this.ownerFailures.forOwner(call.owner).consecutiveDeaths = 0
     } else {
       this.consecutiveDeaths = 0
     }
@@ -255,7 +258,7 @@ export class WorkerThreadRequestQueue<
       return
     }
     const deaths = failed.owner
-      ? ++this.failuresFor(failed.owner).consecutiveDeaths
+      ? ++this.ownerFailures.forOwner(failed.owner).consecutiveDeaths
       : ++this.consecutiveDeaths
     this.settle(failed, () => failed.reject(error))
     if (deaths >= this.options.maxConsecutiveDeaths) {
@@ -272,7 +275,7 @@ export class WorkerThreadRequestQueue<
     this.queue = this.queue.filter((call) => call.owner !== owner)
     const drainError = new Error(this.options.describeCrashLoop(error.message))
     if (owner) {
-      this.failuresFor(owner).refused = drainError
+      this.ownerFailures.forOwner(owner).refused = drainError
     } else {
       this.consecutiveDeaths = 0
     }
@@ -280,15 +283,6 @@ export class WorkerThreadRequestQueue<
       this.settle(call, () => call.reject(drainError))
     }
     this.afterSettle()
-  }
-
-  private failuresFor(owner: WorkerThreadRequestOwner): OwnerFailures {
-    let failures = this.ownerFailures.get(owner)
-    if (!failures) {
-      failures = { consecutiveDeaths: 0, refused: null }
-      this.ownerFailures.set(owner, failures)
-    }
-    return failures
   }
 
   private failQueuedAsUnavailable(): void {
@@ -319,6 +313,9 @@ export class WorkerThreadRequestQueue<
     if (this.queue.length > 0) {
       this.pump()
     } else {
+      if (!this.active && this.options.keepProcessAliveDuringRequests) {
+        this.host.current?.unref()
+      }
       this.host.scheduleIdleTeardown()
     }
   }
