@@ -3,9 +3,15 @@ import { useEffect, useLayoutEffect, type KeyboardEvent, type RefObject } from '
 import { ChevronUp } from 'lucide-react'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import { cn } from '@/lib/class-names'
-import { WorkerDockGlyph, type WorkerDockChipMark as ChipMark } from './WorkerDockGlyph'
+import {
+  WorkerDockGlyph,
+  WorkerDockKindIcon,
+  type WorkerDockChipMark as ChipMark
+} from './WorkerDockGlyph'
 import { workerChipAnchor } from './worker-chip-slot'
 import type { WorkerDockGlyph as Glyph } from './worker-dock-card-order'
+import type { WorkerDockEntry } from '../../../../../../../shared/orchestration/dock/worker-dock'
+import { workerDockKindLabel, workerDockSpokenTitle } from './worker-dock-labels'
 
 // Where Jump to latest rests: above the chip, or 8px above the open panel.
 const JUMP_LIFT = '--native-chat-worker-jump-lift'
@@ -42,6 +48,7 @@ function WorkerDockChipLabel({ label }: { label: string }) {
 export function WorkerDockPill({
   pill,
   glyph,
+  kind,
   label,
   spokenLabel = label,
   ariaLabel,
@@ -55,6 +62,7 @@ export function WorkerDockPill({
 }: {
   pill: RefObject<HTMLButtonElement | null>
   glyph: Glyph | false
+  kind?: WorkerDockEntry['kind']
   /** The chip's text: how many run or need you, or what is known. */
   label: string
   /** The chip's count for assistive technology, both groups in full. */
@@ -74,6 +82,11 @@ export function WorkerDockPill({
   onEnterList: () => void
 }) {
   const t = useTranslate()
+  const commandsOnly = mark === 'terminal'
+  const accessibleTitle =
+    kind && !commandsOnly
+      ? workerDockSpokenTitle(kind, `${workerDockKindLabel(t, kind)} · ${latest}`)
+      : latest
   return (
     <button
       ref={pill}
@@ -88,7 +101,7 @@ export function WorkerDockPill({
           ? undefined
           : t('components.native-chat.workerDock.chipLabel', '{{label}}, latest: {{title}}', {
               label: spokenLabel,
-              title: latest
+              title: accessibleTitle
             }))
       }
       className={cn(
@@ -106,6 +119,11 @@ export function WorkerDockPill({
     >
       {/* The worst state among the workers, marked as its row is; unread draws the hollow ring. */}
       <WorkerDockGlyph glyph={glyph || 'queued'} chip mark={mark} />
+      {kind &&
+      !(commandsOnly && kind === 'command' && glyph === 'running') &&
+      !(mark === 'workflow' && kind === 'workflow' && glyph === 'running') ? (
+        <WorkerDockKindIcon kind={kind} />
+      ) : null}
       <WorkerDockChipLabel label={label} />
       <ChevronUp
         aria-hidden="true"
