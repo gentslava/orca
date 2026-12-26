@@ -165,7 +165,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
     isPinned: (worktree) => worktree.isPinned === true,
     duplicatePinned: pinnedDisplayPolicy === 'duplicate-in-groups',
     owningSectionKeyOf: (worktree) =>
-      getProjectGroupingForRepo(worktree.repoId, repoMap, projectIndex).key,
+      getProjectGroupingForRepo(worktree.repoId, repoMap, projectIndex, repoOf(worktree)).key,
     projectIdOf: (worktree) => worktree.repoId,
     sectionsOf: ({ pinned, natural, displayRootByIdentity }) => {
       if (pinnedDisplayPolicy === 'single-location') {
@@ -181,6 +181,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
         folders: naturalFolders,
         lineageChildren,
         repoMap,
+        repoOfWorktree: repoOf,
         prGroupOf,
         workspaceStatuses,
         projectIndex,
