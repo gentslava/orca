@@ -1,0 +1,39 @@
+--- a/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
++++ b/src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx
+@@ -179,6 +179,11 @@
+     knownModel || pendingSwitch
+       ? pillAccessibleName(modelTitle, baseTooltipLabel, t)
+       : baseTooltipLabel
++  const forFutureTurn = props.isWorking && model.transport === 'agent-session'
++  const accessibleOptions =
++    optionsLabel && !pendingSwitch
++      ? `${modelName}, ${pillAccessibleName(optionsTitle, optionsLabel, t)}`
++      : modelName
+   const optionsTitle = nativeChatOptionsPillTitle(options, say)
+   const modelReason = nativeChatSessionOptionDisabledReason(model.disabledReason, say)
+   const optionsReason =
+@@ -227,9 +232,11 @@
+         tooltipLabel={baseTooltipLabel}
+         pendingSwitchHint={pendingSwitchHint}
+         accessibleName={
+-          optionsLabel && !pendingSwitch
+-            ? `${modelName}, ${pillAccessibleName(optionsTitle, optionsLabel, t)}`
+-            : modelName
++          forFutureTurn && !pendingSwitch
++            ? t('components.native-chat.composer.nextTurnOptionsLabel', 'Next turn: {{options}}', {
++                options: accessibleOptions
++              })
++            : accessibleOptions
+         }
+         disabled={!canOpen}
+         disabledReason={harnessSwitch ? null : (modelReason ?? optionsReason)}
+@@ -298,6 +305,9 @@
+           }
+         }}
+       >
++        {forFutureTurn && !harnessSwitch && model.disabledReason === 'host-update-required' ? (
++          <p className="px-2 py-1 text-xs text-muted-foreground">{modelReason}</p>
++        ) : null}
+         {harnessSwitch ? (
+           open ? (
+             <NativeChatHarnessSwitcherPopover
