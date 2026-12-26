@@ -1,3 +1,5 @@
+import type { CodexRateLimitResetRpcResult } from './runtime-account-reset-result'
+export type { CodexRateLimitResetRpcResult } from './runtime-account-reset-result'
 import type { ClaudeAccountSwitchRunningSessions } from '../../../../shared/agent-accounts/claude/claude-account-switch-settings'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { getManagedDataAccountService } from '../../../managed-data-accounts/service'
@@ -11,7 +13,7 @@ import type {
   ManagedDataAccountProvider,
   ManagedDataAccountsState
 } from '../../../../shared/agent-accounts/managed-account-types'
-import type { CodexResetCreditRejectedBeforeProviderReason } from '../../../codex-accounts/account-management/codex-account-service-types'
+import type { CodexAccountService } from '../../../codex-accounts/service'
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import type {
@@ -19,10 +21,7 @@ import type {
   HostAccountSignInProvider,
   HostAccountSignInStatus
 } from '../../../../shared/agent-accounts/host-account-sign-in-types'
-import type {
-  CodexRateLimitResetOutcome,
-  RuntimeTargetUsageProvider
-} from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { RuntimeTargetUsageProvider } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { CodexResetCreditExpectedScope } from '../../../../shared/agent-accounts/codex/codex-reset-credit-scope'
 import type { CommitMessageAgentEnvironmentResolvers } from '../../../text-generation/execution/commit-message-agent-environment'
 import {
@@ -48,18 +47,6 @@ import type { ManagedAccountNameProvider } from '../../../../shared/agent-accoun
 import type { AccountsSnapshot, RuntimeAccountServices } from './runtime-account-services'
 import { withCodexUsageRetry } from '../../../rate-limits/providers/codex/codex-usage-refresh-retry'
 
-export type CodexRateLimitResetRpcResult = {
-  scope: CodexResetCreditExpectedScope
-  snapshot: AccountsSnapshot
-} & (
-  | { outcome: CodexRateLimitResetOutcome }
-  | {
-      status: 'rejectedBeforeProvider'
-      retryDisposition: 'discardAttempt'
-      reason: CodexResetCreditRejectedBeforeProviderReason
-    }
-)
-
 export class RuntimeAccountController {
   private services: RuntimeAccountServices | null = null
   readonly onRateLimits = new Set<(service: RateLimitService) => void>()
@@ -84,14 +71,14 @@ export class RuntimeAccountController {
   }
 
   /** Refused where this host has account services of its own: they already decide every launch. */
-  setHostLaunchEnv(launchEnv: HostAccountLaunchEnv): void {
-    this.hostAccounts.setHostLaunchEnv(launchEnv)
+  setHostLaunchEnv(launchEnv: HostAccountLaunchEnv): Promise<void> {
+    return this.hostAccounts.setHostLaunchEnv(launchEnv)
   }
 
   /** orcad's store: starts from the last pushed env, so launches before a reconnect keep it. */
   restoreHostLaunchEnv(
     saved: HostAccountLaunchEnv | null,
-    persist: (launchEnv: HostAccountLaunchEnv) => void,
+    persist: (launchEnv: HostAccountLaunchEnv) => Promise<void>,
     options: { expectDesktopPush?: boolean; refreshClaudeProfile?: HostClaudeProfileRefresh } = {}
   ): void {
     this.hostAccounts.restoreHostLaunchEnv(saved, persist, options)
@@ -239,6 +226,10 @@ export class RuntimeAccountController {
   ): Promise<CodexRateLimitAccountsState> {
     return this.requireServices().codexAccounts.selectAccountForTarget(accountId, target)
   }
+
+  setCodexAutoUseExpiringReset = (
+    ...args: Parameters<CodexAccountService['setAutoUseExpiringReset']>
+  ) => this.requireServices().codexAccounts.setAutoUseExpiringReset(...args)
 
   async consumeCodexResetCredit(
     idempotencyKey: string,

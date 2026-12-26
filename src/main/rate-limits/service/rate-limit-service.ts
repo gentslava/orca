@@ -4,6 +4,7 @@ import type {
   AntigravityAccountUsage,
   CursorAccountStatus,
   ProviderRateLimits,
+  RateLimitRuntimeTarget,
   RateLimitState,
   RuntimeTargetUsageProvider
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
@@ -12,7 +13,7 @@ import type { LocalAccountRuntimeTarget } from '../../../shared/agent-accounts/l
 import type { ClaudeAccountSelectionTarget } from '../../claude-accounts/selection/runtime-selection'
 import type { AntigravityAccountUsageRecorder } from '../providers/antigravity/antigravity-account-usage'
 import type { InactiveClaudeAccount } from '../providers/claude/claude-managed-account-usage'
-import type { UsageReadingSource } from './usage-reading-source'
+import { isSameUsageTarget, type UsageReadingSource } from './usage-reading-source'
 import type { CodexAccountSelectionTarget } from '../../../shared/agent-accounts/codex/codex-selection-lane'
 import type { LiveUsageAccountResolver } from '../../providers/accounts/provider-live-usage-accounts'
 import type { ClaudeUsageProxySettings } from '../providers/claude/claude-settings-proxy'
@@ -137,6 +138,10 @@ export class RateLimitService {
       })
     )
 
+  setCodexAutoResetPoller(poller: (() => Promise<void>) | null): void {
+    this.parts.polling.setCodexAutoResetPoller(poller)
+  }
+
   setPollingInterval(ms: number): void {
     this.parts.polling.setInterval(ms)
   }
@@ -197,6 +202,13 @@ export class RateLimitService {
   /** A person's Codex refresh: a held Codex login it checks may send once more. */
   refreshCodexForUser = (target?: CodexAccountSelectionTarget): Promise<RateLimitState> =>
     withCodexUsageRetry(() => this.refreshCodexForTarget(target, true))
+
+  async refreshCodexForExpiringReset(target: RateLimitRuntimeTarget): Promise<RateLimitState> {
+    if (isSameUsageTarget(this.parts.codex.target, target)) {
+      await this.parts.queue.fetchCodex({ force: true })
+    }
+    return this.getState()
+  }
 
   consumeCodexRateLimitResetCredit(...args: Args<Parts['codexReset'], 'consume'>) {
     return this.parts.codexReset.consume(...args)
