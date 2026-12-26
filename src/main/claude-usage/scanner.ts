@@ -1,15 +1,16 @@
+import { planClaudeUsageFile, type ClaudeUsageFilePlan } from './claude-usage-file-plan'
 import type {
   ClaudeUsageDailyAggregate,
-  ClaudeUsageParseResumeState,
   ClaudeUsagePersistedFile,
   ClaudeUsageSession
 } from './types'
 import { listClaudeTranscriptFiles } from './transcript-file-discovery'
 import {
-  getClaudeUsageProcessedFileStat,
-  readClaudeUsageScanFile,
-  type ClaudeUsageScanFile
-} from './transcript-record-parser'
+  createUsageAccountAttribution,
+  createUsageAccountRootResolver,
+  type UsageAccountRoot
+} from '../usage/usage-account-attribution'
+import { readClaudeUsageScanFile, type ClaudeUsageScanFile } from './transcript-record-parser'
 import { buildWorktreeLookup, type ClaudeUsageWorktreeRef } from './worktree-attribution'
 import {
   finalizeClaudeSessions,
@@ -17,7 +18,6 @@ import {
   mergeClaudeSessions
 } from './usage-aggregation'
 import {
-  CLAUDE_USAGE_PROJECTION_VERSION,
   getClaudeUsageProjectionTimeZoneKey,
   projectClaudeUsageScanFile
 } from './transcript-usage-projection'
@@ -35,52 +35,6 @@ import {
 
 const FILE_SCAN_BATCH_SIZE = 4
 
-type ClaudeUsageFilePlan = {
-  previous: ClaudeUsagePersistedFile | undefined
-  reusable: boolean
-  resume: ClaudeUsageParseResumeState | null
-  /** Bytes a changed file's read covers: its unread suffix when resumed. */
-  readBytes: number
-}
-
-async function planClaudeUsageFile(
-  filePath: string,
-  previous: ClaudeUsagePersistedFile | undefined,
-  resumable: ReadonlySet<ClaudeUsagePersistedFile>,
-  timeZone: string
-): Promise<ClaudeUsageFilePlan> {
-  const fileInfo = await getClaudeUsageProcessedFileStat(filePath)
-  const validProjection =
-    previous &&
-    Array.isArray(previous.sessions) &&
-    Array.isArray(previous.dailyAggregates) &&
-    Array.isArray(previous.ownedDedupeKeys) &&
-    typeof previous.hasDeferredClaims === 'boolean' &&
-    previous.projectionVersion === CLAUDE_USAGE_PROJECTION_VERSION &&
-    previous.projectionTimeZone === timeZone
-  const previousId = previous?.physicalFileId ?? previous?.parseResumeState?.physicalFileId
-  const reusable = Boolean(
-    validProjection &&
-    previous.physicalFileId !== undefined &&
-    typeof previous.ctimeMs === 'number' &&
-    previous.mtimeMs === fileInfo.mtimeMs &&
-    previous.size === fileInfo.size &&
-    (previous.ctimeMs === undefined || previous.ctimeMs === fileInfo.ctimeMs) &&
-    (!previousId || !fileInfo.physicalFileId || previousId === fileInfo.physicalFileId)
-  )
-  const resume =
-    !reusable && validProjection && fileInfo.size > previous.size && resumable.has(previous)
-      ? previous.parseResumeState
-      : null
-  const resumeState = resume && previous?.parseResumeState ? previous.parseResumeState : null
-  return {
-    previous,
-    reusable,
-    resume: resumeState,
-    readBytes: reusable ? 0 : fileInfo.size - (resumeState?.parsedBytes ?? 0)
-  }
-}
-
 async function yieldToEventLoop(): Promise<void> {
   await new Promise((resolve) => setImmediate(resolve))
 }
@@ -91,6 +45,8 @@ export async function scanClaudeUsageFiles(
   onFilesScanned?: (count: number) => void,
   profileDirs?: string[],
   verifiedSources?: ClaudeUsageVerifiedSources,
+  accountRoots: UsageAccountRoot[] = [],
+  reuseProjections = true,
   onCheckpoint?: UsageScanCheckpoint<ClaudeUsagePersistedFile>
 ): Promise<{
   processedFiles: ClaudeUsagePersistedFile[]
@@ -102,14 +58,29 @@ export async function scanClaudeUsageFiles(
   const normalized = normalizeClaudeUsageSourceFiles(previousProcessedFiles, verifiedSources)
   previousProcessedFiles = normalized.processedFiles
   const previousByPath = new Map(previousProcessedFiles.map((file) => [file.path, file]))
+  const accountAttribution = createUsageAccountAttribution(
+    previousProcessedFiles.map((file) => ({
+      keys: file.ownedDedupeKeys ?? [],
+      accountIds: file.ownedAccountIds
+    }))
+  )
+  const resolveAccount = createUsageAccountRootResolver(accountRoots)
+  const sourceAccounts = new Map<string, string | null>()
   const worktreeLookup = await buildWorktreeLookup(worktrees)
   const plans = new Map<string, ClaudeUsageFilePlan>()
   for (let index = 0; index < files.length; index += FILE_SCAN_BATCH_SIZE) {
     const batch = files.slice(index, index + FILE_SCAN_BATCH_SIZE)
     const batchPlans = await Promise.all(
-      batch.map((path) =>
-        planClaudeUsageFile(path, previousByPath.get(path), normalized.resumable, timeZone)
-      )
+      batch.map(async (path) => {
+        sourceAccounts.set(path, await resolveAccount(path))
+        return planClaudeUsageFile(
+          path,
+          previousByPath.get(path),
+          normalized.resumable,
+          reuseProjections,
+          timeZone
+        )
+      })
     )
     for (const [offset, plan] of batchPlans.entries()) {
       plans.set(batch[offset], plan)
@@ -178,7 +149,14 @@ export async function scanClaudeUsageFiles(
         ownerByKey.set(key, path)
         return true
       },
-      previous
+      previous,
+      undefined,
+      (key) =>
+        key
+          ? accountAttribution.observe(key, sourceAccounts.get(path) ?? null)
+          : previous
+            ? null
+            : (sourceAccounts.get(path) ?? null)
     )
     const retainedKeys = new Set(projected.ownedDedupeKeys)
     lateOwnerLoss ||= releasedKeys.some((key) => !retainedKeys.has(key))
@@ -238,6 +216,20 @@ export async function scanClaudeUsageFiles(
       await readBudget.consume(previous.size)
     }
   }
+  for (const path of files) {
+    const current = projections.get(path)
+    if (
+      current &&
+      accountAttribution.needsReprojection({
+        keys: current.ownedDedupeKeys,
+        accountIds: current.ownedAccountIds
+      })
+    ) {
+      await publishRead(path, await readClaudeUsageScanFile(path), current)
+      onFilesScanned?.(1)
+      await readBudget.consume(current.size)
+    }
+  }
   // Coalesce deferred maxima only for changed or checkpoint-interrupted files, then update each affected owner once.
   await reconcileDeferredClaudeTokenMaxima({
     projections,
@@ -274,7 +266,11 @@ export async function scanClaudeUsageFiles(
           return true
         },
         undefined,
-        updates
+        updates,
+        (key) =>
+          key
+            ? accountAttribution.observe(key, sourceAccounts.get(ownerPath) ?? null)
+            : (sourceAccounts.get(ownerPath) ?? null)
       )
       // If the owner grew with new deferred rows before this re-read, reconcile them on the next scan.
       const hasNewDeferred = Boolean(

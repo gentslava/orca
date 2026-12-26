@@ -21,10 +21,13 @@ export const LAZY_REPOSITORY_RPC_METHOD_GROUPS = [
   }),
   group(['github.'], async () => (await import('./source-control/github/github')).GITHUB_METHODS),
   group(['stats.'], async () => (await import('./host-management/stats')).STATS_METHODS),
-  group(
-    ['usage.'],
-    async () => (await import('./host-management/usage-analytics')).USAGE_ANALYTICS_METHODS
-  ),
+  group(['usage.'], async () => {
+    const [{ USAGE_ANALYTICS_METHODS }, { USAGE_HISTORY_METHODS }] = await Promise.all([
+      import('./host-management/usage-analytics'),
+      import('./usage-history')
+    ])
+    return [...USAGE_ANALYTICS_METHODS, ...USAGE_HISTORY_METHODS]
+  }),
   group(['pairedServerAsks.'], async () => {
     const [{ PAIRED_SERVER_ASKS_METHODS }] = await Promise.all([
       import('./paired-server-asks/paired-server-asks-methods'),
