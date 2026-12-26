@@ -44,6 +44,7 @@ export type CodexRolloutParseOptions = {
   legacySourceSkipBytes?: number
   canClaimEventKey?: (eventKey: string) => boolean
   commitEventKey?: (eventKey: string) => void
+  accountIdForEvent?: (eventKey: string) => string | null
   /** Resume point verified by the caller, with the cached projection to extend. */
   resume?: { state: CodexUsageParseResumeState; previous: CodexUsagePersistedFile }
 }
@@ -69,7 +70,7 @@ function defaultSessionId(filePath: string): string {
 
 type CodexRolloutProjection = Pick<
   CodexUsagePersistedFile,
-  'sessions' | 'dailyAggregates' | 'ownedEventKeys' | 'hasDeferredClaims'
+  'sessions' | 'dailyAggregates' | 'ownedEventKeys' | 'ownedAccountIds' | 'hasDeferredClaims'
 >
 
 const EMPTY_ROLLOUT_PROJECTION: CodexRolloutProjection = {
@@ -84,6 +85,7 @@ class CodexRolloutEventCollector {
   private readonly accumulator = codexUsageAggregation.createAccumulator()
   private readonly ownedEventKeys = new Set<string>()
   private readonly rootSessionIds = new Map<string, string | null>()
+  private readonly accountIds = new Map<string, string | null>()
   private hasDeferredClaims = false
 
   constructor(
@@ -92,6 +94,7 @@ class CodexRolloutEventCollector {
   ) {}
 
   add(parsed: CodexUsageParsedEvent): void {
+    const accountId = this.options.accountIdForEvent?.(parsed.eventKey)
     // Deferred records still advance cumulative totals without retaining their copies.
     if (this.options.canClaimEventKey && !this.options.canClaimEventKey(parsed.eventKey)) {
       this.hasDeferredClaims = true
@@ -99,9 +102,10 @@ class CodexRolloutEventCollector {
     }
     this.ownedEventKeys.add(parsed.eventKey)
     this.rootSessionIds.set(parsed.sessionId, parsed.rootSessionId)
+    this.accountIds.set(parsed.eventKey, accountId ?? null)
     const attributed = attributeCodexUsageEvent(parsed, this.resolveWorktree)
     if (attributed) {
-      this.accumulator.add(attributed)
+      this.accumulator.add(accountId ? { ...attributed, accountId } : attributed)
     }
   }
 
@@ -111,13 +115,16 @@ class CodexRolloutEventCollector {
       this.options.commitEventKey?.(eventKey)
     }
     const { sessions, dailyAggregates } = this.accumulator.finalize()
+    const ownedEventKeys = [...this.ownedEventKeys]
+    const ownedAccountIds = ownedEventKeys.map((key) => this.accountIds.get(key) ?? null)
     return {
       sessions: sessions.map((session) => ({
         ...session,
         rootSessionId: this.rootSessionIds.get(session.sessionId) ?? null
       })),
       dailyAggregates,
-      ownedEventKeys: [...this.ownedEventKeys],
+      ownedEventKeys,
+      ...(ownedAccountIds.some((id) => id !== null) ? { ownedAccountIds } : {}),
       hasDeferredClaims: this.hasDeferredClaims
     }
   }
@@ -133,10 +140,23 @@ function mergeRolloutProjections(
   const dailyByKey = new Map<string, CodexUsageDailyAggregate>()
   mergeDailyAggregates(dailyByKey, previous.dailyAggregates)
   mergeDailyAggregates(dailyByKey, appended.dailyAggregates)
+  const retainedAccounts = new Map(
+    previous.ownedEventKeys.map((key, index) => [key, previous.ownedAccountIds?.[index] ?? null])
+  )
+  const appendedAccounts = new Map(
+    appended.ownedEventKeys.map((key, index) => [key, appended.ownedAccountIds?.[index] ?? null])
+  )
+  const ownedEventKeys = [...new Set([...previous.ownedEventKeys, ...appended.ownedEventKeys])]
+  const ownedAccountIds = ownedEventKeys.map((key) =>
+    appendedAccounts.has(key)
+      ? (appendedAccounts.get(key) ?? null)
+      : (retainedAccounts.get(key) ?? null)
+  )
   return {
     sessions: finalizeSessions(sessionsById),
     dailyAggregates: sortDailyAggregates(dailyByKey),
-    ownedEventKeys: [...new Set([...previous.ownedEventKeys, ...appended.ownedEventKeys])],
+    ownedEventKeys,
+    ...(ownedAccountIds.some((id) => id !== null) ? { ownedAccountIds } : {}),
     hasDeferredClaims: previous.hasDeferredClaims || appended.hasDeferredClaims
   }
 }
