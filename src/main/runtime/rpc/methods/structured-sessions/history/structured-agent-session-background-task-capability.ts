@@ -16,6 +16,7 @@ import {
 import type { AgentChildWorkView } from '../../../../../../shared/agent-status/child-work/agent-status-child-work-view'
 import { WORKFLOW_RUN_PHASE_AGENT_LIMIT } from '../../../../../../shared/agent-status/presentation/workflow-run-view'
 import type { RpcContext } from '../../../core'
+import { AGENT_SESSION_FOREGROUND_TASK_CAPABILITY } from '../../../../../../shared/agent-session/agent-session-foreground-task-capability'
 
 type BackgroundTaskReader = Pick<RpcContext, 'clientKind' | 'clientCapabilities'>
 
@@ -68,8 +69,17 @@ function withoutRunData(
  *  Exact-command availability names child views, so it goes with them. */
 function withoutChildViews(
   state: AgentSessionBackgroundTaskState
-): AgentSessionBackgroundTaskState {
-  const { children: _children, commandDetailsAvailable: _available, ...legacy } = state
+): AgentSessionBackgroundTaskState | null {
+  const { children, commandDetailsAvailable: _available, ...legacy } = state
+  if (
+    !state.incomplete &&
+    !state.tasks?.length &&
+    !state.settledTasks?.length &&
+    children?.length &&
+    children.every((child) => child.membership === 'settled')
+  ) {
+    return null
+  }
   return legacy
 }
 
@@ -131,13 +141,27 @@ function withoutUnstoppableRows(
     return state
   }
   const tasks = state.tasks.filter((task) => task.stoppable !== false)
-  return tasks.length > 0 ? { ...state, tasks } : null
+  return tasks.length > 0 || state.settledTasks?.length ? { ...state, tasks } : null
 }
 
 function projectState(
   state: AgentSessionBackgroundTaskState | null | undefined,
   ctx: BackgroundTaskReader
 ): AgentSessionBackgroundTaskState | null | undefined {
+  if (
+    state?.foregroundTasks !== undefined &&
+    ctx.clientKind !== undefined &&
+    !ctx.clientCapabilities?.includes(AGENT_SESSION_FOREGROUND_TASK_CAPABILITY)
+  ) {
+    const { foregroundTasks: _targets, ...legacy } = state
+    state =
+      !legacy.incomplete &&
+      !legacy.tasks?.length &&
+      !legacy.children?.length &&
+      !legacy.finishedRuns?.length
+        ? null
+        : legacy
+  }
   const runs = state && !readsFinishedRuns(ctx) ? withoutRunData(state) : state
   const views = !runs
     ? runs
