@@ -1,0 +1,644 @@
+diff --git a/src/main/runtime/orchestration/terminal-authority/release/worker-terminal-release-runtime.ts b/src/main/runtime/orchestration/terminal-authority/release/worker-terminal-release-runtime.ts
+index 0bfeee263a68429e5af5adae2245e77b61caed35..cb25dda904746fe35945cd84464f346d113d70a8 100644
+--- a/src/main/runtime/orchestration/terminal-authority/release/worker-terminal-release-runtime.ts
++++ b/src/main/runtime/orchestration/terminal-authority/release/worker-terminal-release-runtime.ts
+@@ -28,10 +28,17 @@ export type WorkerTerminalReleaseRuntime = StructuredSessionSurfaceRuntime &
+     | 'isWorkerAgentInTurn'
+     | 'sleptAgentHandleForPane'
+   > &
+-  // Lower runtime layers declare neither; without them a release closes its chat.
++  // Lower runtime layers may lack desktop preferences, automations or workspace sleep.
+   Partial<
+     Pick<
+       OrcaRuntimeService,
+-      'sleepWorkspaces' | 'bots' | 'listMobileSessionTabs' | 'savedTabsForWorktree'
++      | 'getUIState'
++      | 'updateUIState'
++      | 'listAutomations'
++      | 'listAutomationRuns'
++      | 'sleepWorkspaces'
++      | 'bots'
++      | 'listMobileSessionTabs'
++      | 'savedTabsForWorktree'
+     >
+   >
+diff --git a/src/main/runtime/rpc/methods/orchestration/worker/release/chat-worker-release-sleep.test.ts b/src/main/runtime/rpc/methods/orchestration/worker/release/chat-worker-release-sleep.test.ts
+index 93dae6a88cc0168fc5f1fd607f269510627b96c4..36bcd0935b452d6dffdccf890130dff1a834abd5 100644
+--- a/src/main/runtime/rpc/methods/orchestration/worker/release/chat-worker-release-sleep.test.ts
++++ b/src/main/runtime/rpc/methods/orchestration/worker/release/chat-worker-release-sleep.test.ts
+@@ -11,6 +11,8 @@ import {
+ import type { WorkerTerminalReleaseRuntime } from '../../../../../orchestration/terminal-authority/release/worker-terminal-release-runtime'
+ import type { StructuredWorkerIdentity } from '../../../../../orchestration/terminal-authority/structured-sessions/structured-worker-identity'
+ import type { ProviderDetachedJobs } from '../../../../../../provider-process/provider-detached-jobs'
++import type { ConversationPreferences } from '../../../../../../../shared/conversation-navigation-preferences'
++import { workerKeepOpenByDefault } from '../start/worker-keep-open-default'
+ import { stopStructuredWorkerForRelease } from './structured-worker-release-stop'
+ 
+ const BOT_CHAT = createOrcaSessionId(randomUUID)
+@@ -101,6 +103,11 @@ describe('releasing a bot chat worker sleeps the workspace made for it', () => {
+       isSessionTabVisible: () => true,
+       deps: {
+         store: {
++          getConversation: (sessionId: string) => ({
++            sessionId,
++            location: { executionHostId: 'local', workspaceId: 'wt-parent' },
++            ownerObservation: { claimStatus: 'released' }
++          }),
+           listConversations: () => conversations,
+           getRecord: () => ({
+             location: { executionHostId: 'local' },
+@@ -195,9 +202,37 @@ describe('releasing a bot chat worker sleeps the workspace made for it', () => {
+           WHERE owner_dispatch_id = ?`
+       )
+       .run(dispatchId)
++    recordAnswer(dispatchId)
+     return dispatchId
+   }
+ 
++  function recordAnswer(id: string) {
++    db.db.prepare("UPDATE worker_dispatches SET state = 'succeeded' WHERE dispatch_id = ?").run(id)
++    db.db
++      .prepare(
++        "UPDATE tasks SET status = 'completed', result = 'answer' WHERE id = (SELECT task_id FROM dispatch_contexts WHERE id = ?)"
++      )
++      .run(id)
++    db.db
++      .prepare(
++        "UPDATE worker_terminal_resources SET terminal_handle = ?, host_scope = ?, archive_status = 'captured', archive_source = 'transcript' WHERE owner_dispatch_id = ?"
++      )
++      .run(`structworker_${id}`, JSON.stringify({ kind: 'local', hostId: 'local' }), id)
++    const resource = db.workerTerminals.getWorkerTerminalResourceByOwner(id)!
++    db.terminalArchives.storeWorkerTerminalArchive({
++      dispatchId: id,
++      resourceId: resource.id,
++      kind: 'structured_journal',
++      content: JSON.stringify({ version: 3, processIncarnation: resource.process_incarnation })
++    })
++    Object.assign(runtime, {
++      getUIState: () => ({}),
++      updateUIState: vi.fn(),
++      listAutomations: () => [],
++      listAutomationRuns: () => []
++    })
++  }
++
+   async function release(dispatchId: string) {
+     const resource = db.workerTerminals.getWorkerTerminalResourceByOwner(dispatchId)!
+     const structured: StructuredWorkerIdentity = {
+@@ -221,6 +256,115 @@ describe('releasing a bot chat worker sleeps the workspace made for it', () => {
+     return { receipt, row: db.workerTerminals.getWorkerTerminalResource(resource.id)! }
+   }
+ 
++  function finishedChat() {
++    const id = armAutoRelease(
++      startWorker({
++        from: createOrcaSessionId(randomUUID),
++        worktreeId: 'wt-parent',
++        createdIt: false
++      })
++    )
++    const key = JSON.stringify(['local', 'structured', 'worker-chat'])
++    const ui: ConversationPreferences = {
++      revision: 3,
++      entries: { parent: { pinned: true }, [key]: {} }
++    }
++    const save = vi.fn()
++    Object.assign(runtime, {
++      getUIState: () => ({ conversationPreferences: ui }),
++      updateUIState: save
++    })
++    mocks.close.mockImplementationOnce(async (_worker, _runtime, options) => {
++      const stopped = options.admitClose(laneWork) && laneProvesStop
++      return { stopped, closeAttempted: stopped }
++    })
++    return { id, key, ui, save }
++  }
++
++  it('archives only the released child and keeps its saved output', async () => {
++    const { id, key, ui, save } = finishedChat()
++    expect(workerKeepOpenByDefault(db, 'new-child', id, () => false)).toBe(false)
++    expect(workerKeepOpenByDefault(db, 'new-top-level', id, () => false)).toBe(true)
++    expect((await release(id)).receipt.state).toBe('released')
++    expect(save).toHaveBeenCalledExactlyOnceWith({
++      conversationPreferences: {
++        revision: 4,
++        entries: { ...ui.entries, [key]: { workerArchived: true } }
++      }
++    })
++    expect(db.terminalArchives.hasWorkerTerminalArchive(id)).toBe(true)
++  })
++
++  it.each([
++    'pin',
++    'restored',
++    'automation',
++    'no answer',
++    'no archive',
++    'no preferences',
++    'no automations',
++    'wrong journal',
++    'parent',
++    'busy',
++    'new mail',
++    'disabled'
++  ])('holds an automatic close for %s', async (reason) => {
++    const { id, key, ui, save } = finishedChat()
++    if (reason === 'no preferences') {
++      delete runtime.getUIState
++    }
++    if (reason === 'no automations') {
++      delete runtime.listAutomations
++    }
++    if (reason === 'pin') {
++      ui.entries[key] = { pinned: true }
++    }
++    if (reason === 'restored') {
++      ui.entries[key] = { archived: false }
++    }
++    if (reason === 'automation') {
++      Object.assign(runtime, { listAutomationRuns: () => [{ chatSessionId: 'worker-chat' }] })
++    }
++    if (reason === 'no answer') {
++      db.db.prepare("UPDATE tasks SET result = ''").run()
++    }
++    if (reason === 'no archive') {
++      db.db.prepare('DELETE FROM worker_terminal_archives WHERE dispatch_id = ?').run(id)
++    }
++    if (reason === 'parent') {
++      db.db
++        .prepare(
++          "UPDATE dispatch_contexts SET creator_orca_session_id = 'worker-chat' WHERE id = ?"
++        )
++        .run(id)
++    }
++    if (reason === 'wrong journal') {
++      db.db
++        .prepare('UPDATE worker_terminal_archives SET content = ? WHERE dispatch_id = ?')
++        .run(JSON.stringify({ version: 3, processIncarnation: 'other' }), id)
++    }
++    if (reason === 'busy') {
++      laneWork.state = 'busy'
++    }
++    if (reason === 'new mail') {
++      db.db
++        .prepare("UPDATE dispatch_contexts SET follow_up_mail_at = datetime('now') WHERE id = ?")
++        .run(id)
++    }
++    if (reason === 'disabled') {
++      db.workerAutoReleaseEnabled = () => false
++    }
++    expect((await release(id)).receipt.state).toBe('retained')
++    expect(save).not.toHaveBeenCalled()
++  })
++
++  it('keeps history visible when stop is not proven', async () => {
++    const { id, save } = finishedChat()
++    laneProvesStop = false
++    expect((await release(id)).receipt.state).toBe('release_unknown')
++    expect(save).not.toHaveBeenCalled()
++  })
++
+   it('sleeps instead of closing, settles the release, and drops the parked mail', async () => {
+     const { receipt, row } = await release(
+       startWorker({ from: BOT_CHAT, worktreeId: 'wt-made', createdIt: true })
+diff --git a/src/main/runtime/rpc/methods/orchestration/worker/release/structured-worker-release-stop.ts b/src/main/runtime/rpc/methods/orchestration/worker/release/structured-worker-release-stop.ts
+index 84d02529d3fd01fa268c4b679374430c112cba30..f4abc089769d9168a4437111970e4467406e05aa 100644
+--- a/src/main/runtime/rpc/methods/orchestration/worker/release/structured-worker-release-stop.ts
++++ b/src/main/runtime/rpc/methods/orchestration/worker/release/structured-worker-release-stop.ts
+@@ -27,6 +27,7 @@ import {
+ } from './worker-terminal-resource-presentation'
+ import type { WorkerReleaseReceipt } from './worker-release-completion'
+ import { releaseUnknownRecovery } from './worker-release-unknown-recovery'
++import { allowAutomaticWorkerChatClose, archiveReleasedWorkerChat } from './worker-chat-cleanup'
+ import { sleepChatWorkerForRelease } from './chat-worker-release-sleep'
+ import { releaseStructuredWorkerSession } from '../../structured-workers/orchestration-structured-worker-session'
+ import { closeWorkerBoundTerminals } from './worker-bound-terminal-close'
+@@ -46,7 +47,12 @@ export async function stopStructuredWorkerForRelease(args: {
+ }): Promise<WorkerReleaseReceipt> {
+   const { structured, dispatchId, resource, runtime, db } = args
+   // Only an automatic release can be refused; an explicit one keeps cutting through a hung start.
+-  const admitClose = resource.auto_release_at ? automaticReleaseAdmission(args) : undefined
++  let autoClose = false
++  const admitClose = resource.auto_release_at
++    ? automaticReleaseAdmission(args, () => {
++        autoClose = true
++      })
++    : undefined
+   // A job it left running holds the close; the restarted countdown asks again.
+   if (
+     admitClose &&
+@@ -95,7 +101,7 @@ export async function stopStructuredWorkerForRelease(args: {
+       recovery: releaseUnknownRecovery(dispatchId)
+     }
+   }
+-  return settleStructuredRelease(args)
++  return settleStructuredRelease(args, autoClose)
+ }
+ 
+ /** Read on the session running the worker now, which a cleared context may have replaced. */
+@@ -111,11 +117,16 @@ async function workerDetachedJobs(worker: StructuredWorkerIdentity): Promise<Pro
+ }
+ 
+ /** An automatic release's last word in the session lane: still this worker's row and chat, and resting. */
+-function automaticReleaseAdmission(args: {
+-  structured: StructuredWorkerIdentity
+-  resource: WorkerTerminalResourceRow
+-  db: OrchestrationDb
+-}): (work: StructuredAgentSessionCloseWork) => boolean {
++function automaticReleaseAdmission(
++  args: {
++    runtime: WorkerTerminalReleaseRuntime
++    dispatchId: string
++    structured: StructuredWorkerIdentity
++    resource: WorkerTerminalResourceRow
++    db: OrchestrationDb
++  },
++  onAutoClose: () => void
++): (work: StructuredAgentSessionCloseWork) => boolean {
+   const { structured, resource, db } = args
+   return (work) => {
+     const current = db.workerTerminals.getWorkerTerminalResource(resource.id)
+@@ -134,26 +145,47 @@ function automaticReleaseAdmission(args: {
+         return false
+       }
+     })()
++    const protectedChat =
++      sameSubject &&
++      work.state === 'idle' &&
++      current.auto_release_at &&
++      current.auto_release_dispatch_id === args.dispatchId &&
++      !allowAutomaticWorkerChatClose(args, work.sessionId)
+     const admitted = db.terminalAutoRelease.admitWorkerChatReleaseClose(
+       resource.id,
+-      () => !sameSubject || work.state !== 'idle',
++      () => !sameSubject || work.state !== 'idle' || !!protectedChat,
+       !sameSubject || work.state === 'unknown'
+     )
++    if (
++      sameSubject &&
++      admitted &&
++      current.auto_release_at &&
++      current.auto_release_dispatch_id === args.dispatchId
++    ) {
++      onAutoClose()
++    }
+     return sameSubject && admitted
+   }
+ }
+ 
+-function settleStructuredRelease(args: {
+-  dispatchId: string
+-  resource: WorkerTerminalResourceRow
+-  runtime: WorkerTerminalReleaseRuntime
+-  db: OrchestrationDb
+-}): WorkerReleaseReceipt {
++function settleStructuredRelease(
++  args: {
++    structured: StructuredWorkerIdentity
++    dispatchId: string
++    resource: WorkerTerminalResourceRow
++    runtime: WorkerTerminalReleaseRuntime
++    db: OrchestrationDb
++  },
++  closedChat = false
++): WorkerReleaseReceipt {
+   const { dispatchId, resource, runtime, db } = args
+   const settled = db.terminalArchives.settleWorkerTerminalRelease(resource.id, dispatchId)
+   if (settled.owner_dispatch_id !== dispatchId || settled.release_state !== 'released') {
+     return receiptForUnchangedRelease(dispatchId, settled, 'closed_agent_terminal')
+   }
++  if (closedChat) {
++    archiveReleasedWorkerChat(args, settled)
++  }
+   runtime.notifyMessageArrived(`dispatch:${dispatchId}`, 'status')
+   return {
+     dispatchId,
+diff --git a/src/main/runtime/rpc/methods/orchestration/worker/release/worker-chat-cleanup.ts b/src/main/runtime/rpc/methods/orchestration/worker/release/worker-chat-cleanup.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..bb0cd99ac94f1505159bb1fac33d27d25e15c3a2
+--- /dev/null
++++ b/src/main/runtime/rpc/methods/orchestration/worker/release/worker-chat-cleanup.ts
+@@ -0,0 +1,151 @@
++import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../../shared/execution-host/execution-host'
++import {
++  structuredConversationKey,
++  normalizeConversationPreferences
++} from '../../../../../../../shared/conversation-navigation-preferences'
++import {
++  isWorkerOutputReference,
++  readWorkerOutputReference
++} from '../../../../../orchestration/workers/archives/worker-output-archive'
++import { getFollowUpDispatch } from '../../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
++import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
++import type { WorkerTerminalReleaseRuntime } from '../../../../../orchestration/terminal-authority/release/worker-terminal-release-runtime'
++import type { WorkerTerminalResourceRow } from '../../../../../orchestration/terminal-authority/release/worker-terminal-ownership'
++import { readStructuredAgentSessionRecord } from '../../../../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
++import type { StructuredWorkerIdentity } from '../../../../../orchestration/terminal-authority/structured-sessions/structured-worker-identity'
++
++type Subject = {
++  runtime: WorkerTerminalReleaseRuntime
++  structured: StructuredWorkerIdentity
++  dispatchId: string
++  db: OrchestrationDb
++  resource: WorkerTerminalResourceRow
++}
++
++function protectedChat(runtime: WorkerTerminalReleaseRuntime, id: string): boolean {
++  const key = structuredConversationKey(LOCAL_EXECUTION_HOST_ID, id)
++  const preference = runtime.getUIState?.().conversationPreferences?.entries[key]
++  if (preference?.pinned || preference?.archived === false) {
++    return true
++  }
++  if (!runtime.listAutomations || !runtime.listAutomationRuns) {
++    return true
++  }
++  return (
++    runtime
++      .listAutomations()
++      .some(
++        (item) =>
++          item.bot?.chat?.sessionId === id ||
++          item.prompt.includes(id) ||
++          item.precheck?.command.includes(id)
++      ) || runtime.listAutomationRuns().some((run) => run.chatSessionId === id)
++  )
++}
++
++// Called in the session lane after the worker's transcript reference has been committed.
++export function allowAutomaticWorkerChatClose(subject: Subject, sessionId: string | null): boolean {
++  const { runtime, structured, db, dispatchId } = subject
++  if (structured.hostScope.kind !== 'local') {
++    return true
++  }
++  if (!runtime.getUIState || !runtime.updateUIState) {
++    return false
++  }
++  try {
++    const dispatch = db.dispatches.getDispatchContextById(dispatchId)
++    if (
++      dispatch?.status !== 'completed' ||
++      dispatch.follow_up_mail_at ||
++      db.workerDispatches.getWorkerDispatch(dispatchId)?.state !== 'succeeded' ||
++      getFollowUpDispatch(db, dispatchId)
++    ) {
++      return false
++    }
++    const coordinator = db.runs.getRun(dispatch.run_id)?.coordinator_orca_session_id
++    const task = db.tasks.getTask(dispatch.task_id)
++    const output = db.terminalArchives.getWorkerTerminalArchive(dispatchId)
++    const archive = db.workerTerminals.getWorkerTerminalResource(subject.resource.id)
++    if (
++      !(dispatch.creator_orca_session_id ?? (!dispatch.creator_dispatch_id && coordinator)) ||
++      task?.status !== 'completed' ||
++      !task.result?.trim() ||
++      archive?.archive_status !== 'captured' ||
++      archive.archive_source !== 'transcript' ||
++      output?.resource_id !== archive.id ||
++      output.kind !== 'structured_journal' ||
++      !isWorkerOutputReference(output) ||
++      readWorkerOutputReference(output).processIncarnation !== structured.processIncarnation ||
++      sessionId === coordinator ||
++      sessionId === dispatch.creator_orca_session_id ||
++      sessionId !== structured.sessionId ||
++      protectedChat(runtime, sessionId)
++    ) {
++      return false
++    }
++    return db.workerAutoReleaseEnabled?.() !== false
++  } catch {
++    return false
++  }
++}
++
++// A failed preference save must never undo a proven release or trigger another stop.
++export function archiveReleasedWorkerChat(
++  subject: Subject,
++  settled: WorkerTerminalResourceRow
++): void {
++  const { runtime, structured, dispatchId, db, resource } = subject
++  if (
++    !resource.auto_release_at ||
++    resource.auto_release_dispatch_id !== dispatchId ||
++    structured.hostScope.kind !== 'local' ||
++    !runtime.getUIState ||
++    !runtime.updateUIState ||
++    settled.owner_dispatch_id !== dispatchId ||
++    settled.release_state !== 'released' ||
++    settled.archive_status !== 'captured' ||
++    settled.archive_source !== 'transcript' ||
++    settled.process_incarnation !== structured.processIncarnation ||
++    settled.terminal_handle !== structured.handle
++  ) {
++    return
++  }
++  try {
++    const dispatch = db.dispatches.getDispatchContextById(dispatchId)
++    if (!dispatch) {
++      return
++    }
++    const creator =
++      dispatch.creator_orca_session_id ??
++      db.runs.getRun(dispatch.run_id)?.coordinator_orca_session_id
++    const id = structured.sessionId
++    const row = readStructuredAgentSessionRecord(id)
++    if (
++      !creator ||
++      !row ||
++      row.sessionId !== id ||
++      row.location.executionHostId !== LOCAL_EXECUTION_HOST_ID ||
++      row.location.workspaceId !== structured.worktreeId ||
++      row.ownerObservation.claimStatus !== 'released' ||
++      !allowAutomaticWorkerChatClose(subject, id)
++    ) {
++      return
++    }
++    const prefs = normalizeConversationPreferences(runtime.getUIState().conversationPreferences)
++    const key = structuredConversationKey(LOCAL_EXECUTION_HOST_ID, id)
++    const entry = prefs.entries[key]
++    if (entry?.archived !== undefined || entry?.workerArchived || entry?.pinned) {
++      return
++    }
++    runtime.updateUIState({
++      conversationPreferences: {
++        ...prefs,
++        revision: prefs.revision + 1,
++        entries: { ...prefs.entries, [key]: { ...entry, workerArchived: true } }
++      }
++    })
++    db.sessionWorkersListener?.(creator)
++  } catch {
++    console.warn('[orchestration] Could not archive released worker in Sessions')
++  }
++}
+diff --git a/src/main/runtime/rpc/methods/orchestration/worker/start/worker-keep-open-default.ts b/src/main/runtime/rpc/methods/orchestration/worker/start/worker-keep-open-default.ts
+index 0dc9f521cbeda6f0bd5726eee67f85c4ca5b9f1b..db73fb827de0efc8ae4cd95b9fd51123d2a573f1 100644
+--- a/src/main/runtime/rpc/methods/orchestration/worker/start/worker-keep-open-default.ts
++++ b/src/main/runtime/rpc/methods/orchestration/worker/start/worker-keep-open-default.ts
+@@ -1,10 +1,10 @@
++import { isStructuredWorkerHandle } from '../../../../../../../shared/orchestration/workers/structured-worker-handle'
++import { parseWorkerTerminalHostScope } from '../../../../../../../shared/orchestration/workers/worker-terminal-host-scope'
+ import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+ import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
+ import { botOfSession } from '../../../../../../bots/chats/bot-session-tabs'
+ 
+-/** Whether a started worker stays open after it reports when the caller asked nothing. A worker in its
+- *  own new workspace is that workspace's chat, so it stays; one a bot's chat started (itself, or through
+- *  a worker of its own) closes, since the bot follows that work on its items. */
++/** Whether a started worker stays open after it reports when the caller asked nothing. A local child chat can return its result to its parent. Keep independent new workspaces open. */
+ export function workerKeepOpenByDefault(
+   db: OrchestrationDb,
+   worktree: string | undefined,
+@@ -14,6 +14,19 @@ export function workerKeepOpenByDefault(
+   if (worktree !== 'new-child' && worktree !== 'new-top-level') {
+     return false
+   }
++  if (
++    worktree === 'new-child' &&
++    db.dispatches.getDispatchContextById(dispatchId)?.creator_orca_session_id
++  ) {
++    const resource = db.workerTerminals.getWorkerTerminalResourceByOwner(dispatchId)
++    if (
++      resource?.ownership_state === 'owned' &&
++      isStructuredWorkerHandle(resource.terminal_handle) &&
++      parseWorkerTerminalHostScope(resource.host_scope)?.kind === 'local'
++    ) {
++      return false
++    }
++  }
+   return !startedForBot(db, dispatchId, isBotChat)
+ }
+ 
+diff --git a/src/renderer/src/components/sidebar/ProjectConversationList.tsx b/src/renderer/src/components/sidebar/ProjectConversationList.tsx
+index 17e3fbbdd39cdaaca0476b68798a87c868d2a71f..584ffb69e086328321d37db8a37b2dd5a6178650 100644
+--- a/src/renderer/src/components/sidebar/ProjectConversationList.tsx
++++ b/src/renderer/src/components/sidebar/ProjectConversationList.tsx
+@@ -88,9 +88,10 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+       projectConversations(
+         props.groups.flatMap((group) => group.sessions),
+         preferences,
+-        archived
++        archived,
++        props.isStructuredSessionOpen
+       ),
+-    [props.groups, preferences, archived]
++    [props.groups, preferences, archived, props.isStructuredSessionOpen]
+   )
+   const groups = useMemo(
+     () =>
+@@ -246,7 +247,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+               key={conversationPreferenceKey(session)}
+               session={session}
+               move={moveButton}
+-              preference={preferences.entries[conversationPreferenceKey(session)]}
++              preference={{ ...preferences.entries[conversationPreferenceKey(session)], archived }}
+               selected={
+                 activeTab?.contentType === 'agent-session' &&
+                 activeTab.entityId === session.structuredSession?.sessionId &&
+diff --git a/src/renderer/src/components/sidebar/use-conversation-preferences.ts b/src/renderer/src/components/sidebar/use-conversation-preferences.ts
+index 6d91c132ddefcab1076dad5f51c8afec00ce7327..03b4740004b1c59d10f2d93d27e5822f92e1f0ab 100644
+--- a/src/renderer/src/components/sidebar/use-conversation-preferences.ts
++++ b/src/renderer/src/components/sidebar/use-conversation-preferences.ts
+@@ -67,8 +67,27 @@ export function useConversationPreferences() {
+     const onFocus = () => {
+       void refresh()
+     }
++    let timer: ReturnType<typeof setTimeout> | undefined
++    const unsubscribe = window.api?.runtime?.onOrchestrationSessionWorkersChanged?.(() => {
++      if (timer !== undefined) {
++        return
++      }
++      timer = setTimeout(async () => {
++        timer = undefined
++        if (flight) {
++          await flight
++        }
++        if (listeners.size) {
++          void refresh()
++        }
++      }, 500)
++    })
+     window.addEventListener('focus', onFocus)
+-    return () => window.removeEventListener('focus', onFocus)
++    return () => {
++      unsubscribe?.()
++      clearTimeout(timer)
++      window.removeEventListener('focus', onFocus)
++    }
+   }, [])
+   const setPreference = async (key: string, patch: ConversationPreference): Promise<void> => {
+     try {
+diff --git a/src/shared/conversation-navigation-preferences.ts b/src/shared/conversation-navigation-preferences.ts
+index e3f698eb9645dcda6aec9257c2884d1672d7d6a4..4f06b7861901823be018123905cb61c5c3301e37 100644
+--- a/src/shared/conversation-navigation-preferences.ts
++++ b/src/shared/conversation-navigation-preferences.ts
+@@ -9,7 +9,11 @@ export const CONVERSATION_NAVIGATION_CAPABILITY = 'ui.conversationPreferences.v1
+ export const CONVERSATION_PROJECT_VISIBILITY_CAPABILITY = 'ui.conversationProjectVisibility.v1'
+ export const CONVERSATION_FOLDERS_CAPABILITY = 'ui.conversationFolders.v1'
+ const Preference = lazyZodSchema(() =>
+-  z.object({ pinned: z.boolean().optional(), archived: z.boolean().optional() })
++  z.object({
++    pinned: z.boolean().optional(),
++    archived: z.boolean().optional(),
++    workerArchived: z.literal(true).optional()
++  })
+ )
+ export const ConversationPreferencesSchema = lazyZodSchema(() =>
+   z.object({
+@@ -53,6 +57,10 @@ export function normalizeConversationPreferences(value: unknown): ConversationPr
+   return result.success ? result.data : { revision: 0, entries: {} }
+ }
+ 
++export function structuredConversationKey(host: string, sessionId: string): string {
++  return JSON.stringify([host, 'structured', sessionId])
++}
++
+ export function conversationPreferenceKey(
+   session: Pick<AiVaultSession, 'executionHostId' | 'structuredSession' | 'sessionId'> & {
+     agent: string
+@@ -60,14 +68,10 @@ export function conversationPreferenceKey(
+     id?: string
+   }
+ ): string {
+-  const owner = [
+-    session.executionHostId,
+-    session.structuredSession ? 'structured' : session.agent,
+-    session.structuredSession?.sessionId ?? session.sessionId
+-  ]
+   if (session.structuredSession) {
+-    return JSON.stringify(owner)
++    return structuredConversationKey(session.executionHostId, session.structuredSession.sessionId)
+   }
++  const owner = [session.executionHostId, session.agent, session.sessionId]
+   if (!session.filePath) {
+     return JSON.stringify([...owner, 'unknown', session.id ?? session.sessionId])
+   }
+diff --git a/src/shared/project-conversation-list.ts b/src/shared/project-conversation-list.ts
+index ec74841e922177c0deb2662a420e2b6ac4734ef2..29dff59c36403e203384ed8c4fde0ac2a4155045 100644
+--- a/src/shared/project-conversation-list.ts
++++ b/src/shared/project-conversation-list.ts
+@@ -52,14 +52,19 @@ export function projectConversationTitle(
+ export function projectConversations(
+   sessions: readonly AiVaultSession[],
+   preferences: ConversationPreferences,
+-  archived = false
++  archived = false,
++  isOpen?: (session: AiVaultSession) => boolean
+ ): AiVaultSession[] {
+   return sessions
+-    .filter(
+-      (session) =>
+-        session.conversationContent !== 'empty' &&
+-        (preferences.entries[conversationPreferenceKey(session)]?.archived === true) === archived
+-    )
++    .filter((session) => {
++      if (session.conversationContent === 'empty') {
++        return false
++      }
++      const entry = preferences.entries[conversationPreferenceKey(session)]
++      const hidden =
++        entry?.archived ?? (entry?.workerArchived === true && !entry.pinned && !isOpen?.(session))
++      return hidden === archived
++    })
+     .sort((a, b) => {
+       const pinned =
+         Number(preferences.entries[conversationPreferenceKey(b)]?.pinned === true) -

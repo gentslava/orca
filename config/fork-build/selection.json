@@ -548,7 +548,8 @@
   "statusIssue": 12,
   "compatibilityPatches": [
     "reviewed-724-upstream-compatibility.patch",
-    "session-topic-folders.patch"
+    "session-topic-folders.patch",
+    "worker-chat-cleanup.patch"
   ],
   "retainClosed": {
     "34365": "Owner retains bounded photo-picker refusal diagnostics; upstream issue 34351 was closed as not reproducible.",
