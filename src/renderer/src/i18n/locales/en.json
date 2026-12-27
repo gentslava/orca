@@ -36733,5 +36733,14 @@
   "resetUndo": {
     "message": "{{setting}} reset to default",
     "undo": "Undo"
+  },
+  "conversationFolders": {
+    "add": "New folder",
+    "root": "Unfiled",
+    "move": "Move chat to folder",
+    "rename": "Rename folder",
+    "options": "Folder options for {{name}}",
+    "remove": "Remove folder and keep chats",
+    "failed": "Could not save folders. Check the name and try again."
   }
 }
