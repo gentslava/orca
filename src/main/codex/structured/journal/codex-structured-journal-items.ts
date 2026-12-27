@@ -38,11 +38,7 @@ import {
 import { readCodexJournalString } from './codex-structured-journal-translation-values'
 import { readCodexTurnId } from '../../app-server/codex-structured-thread-facts'
 import { readCodexDispatchEcho } from '../turns/codex-dispatch-receipt-correlation'
-import {
-  codexCompletedItem,
-  interruptedCodexItemBody,
-  withCodexItemLifecycle
-} from '../items/codex-unfinished-item-body'
+import { codexCompletedItem, interruptedCodexItemBody } from '../items/codex-unfinished-item-body'
 import {
   endedJournalReasoning,
   type JournalReasoningLifecycle
@@ -139,12 +135,10 @@ export class CodexJournalItems {
           ? // Without a recorded start, completion cannot establish a duration.
             endedJournalReasoning(active?.startedAt === undefined ? undefined : receivedAt)
           : { state: 'running' }
-    const translated = withCodexItemLifecycle(
-      codexCompletedItem(
-        codexJournalItem(item, this.helperName, active?.item),
-        active,
-        this.streams
-      ),
+    const translated = codexCompletedItem(
+      codexJournalItem(item, this.helperName, active?.item),
+      active,
+      this.streams,
       lifecycle
     )
     const command = readCodexJournalString(item, 'command')

@@ -5,7 +5,7 @@ import {
   faviconUrlFromWebsite,
   MAX_REPO_ICON_UPLOAD_BYTES
 } from '../../../../../../shared/repository/appearance/repo-icon'
-import { CLIPBOARD_IMAGE_TOO_LARGE_ERROR } from '../../../../../../shared/clipboard/clipboard-image'
+import { CLIPBOARD_IMAGE_TOO_LARGE_ERROR } from '#shared/clipboard/clipboard-image'
 import { blobToBase64, convertImageBlobToPng } from '@/lib/clipboard/images/image-blob-png'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'

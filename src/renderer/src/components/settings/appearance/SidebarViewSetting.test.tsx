@@ -5,8 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import SidebarHeader from '@/components/sidebar/chrome/SidebarHeader'
-import { getDefaultUIState } from '../../../../../shared/orca-profiles/constants'
-import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
+import { getDefaultUIState } from '#shared/orca-profiles/constants'
+import type { PersistedUIState } from '#shared/orca-profiles/persisted-ui-state-types'
 import { SidebarViewSetting } from './SidebarViewSetting'
 
 const initial = useAppStore.getState()

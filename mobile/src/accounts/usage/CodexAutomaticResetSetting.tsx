@@ -1,4 +1,5 @@
 import type { CodexAutomaticResetKind } from '../../../../src/shared/agent-accounts/codex/codex-automatic-reset-policy'
+import { errorMessage } from '../../../../src/shared/errors/error-message'
 import { useState } from 'react'
 import { MobileSwitch } from '../../components/controls/MobileSwitch'
 import { ListRow } from '../../components/list/ListGroup'
@@ -96,7 +97,7 @@ export function CodexAutomaticResetSetting({
                     'accounts.screen.autoResetChangeFailed',
                     'Could not change the reset setting'
                   ),
-                  message: error instanceof Error ? error.message : String(error)
+                  message: errorMessage(error)
                 })
               } finally {
                 setSaving(false)

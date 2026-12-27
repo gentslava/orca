@@ -22,7 +22,7 @@ import {
   LinkResolveParams,
   LinkSendParams,
   LinkListParams
-} from '../../../../../shared/session-link'
+} from '#shared/session-link'
 import { sessionLinks } from '../../../orchestration/session-links/worker/session-link-worker-client'
 import { sessionLinkCandidates } from '../../../orchestration/session-links/session-link-participants'
 import { redriveSessionLinks } from '../../../orchestration/session-links/session-link-delivery'
@@ -40,6 +40,7 @@ export const SESSION_LINK_METHODS = [
     name: 'orchestration.linkSetPolicy',
     access: { kind: 'writes', targets: { id: 'sessionLink' } },
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LinkSetPolicyParams,
     handler: async (params, context) => {
       requireSessionLinkOwner(context)
@@ -63,6 +64,7 @@ export const SESSION_LINK_METHODS = [
     name: 'orchestration.linkCandidates',
     access: { kind: 'reads', targets: { sessionId: 'session' }, collection: true },
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LinkListParams,
     handler: async ({ sessionId, groupSupport }, context) => {
       requireSessionLinkOwner(context)
@@ -103,6 +105,7 @@ export const SESSION_LINK_METHODS = [
     name: 'orchestration.linkAddParticipants',
     access: { kind: 'writes', targets: { id: 'sessionLink', sessionIds: 'session' } },
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LinkAddParticipantsParams,
     handler: async (params, context) => {
       requireSessionLinkOwner(context)
@@ -131,6 +134,7 @@ export const SESSION_LINK_METHODS = [
       }
     },
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LinkCreateParams,
     handler: async (params, context) => {
       requireSessionLinkOwner(context)
@@ -199,6 +203,7 @@ export const SESSION_LINK_METHODS = [
     name: 'orchestration.linkCurrent',
     access: { kind: 'reads', targets: { sessionId: 'session' } },
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LinkListParams,
     handler: async ({ sessionId, groupSupport }, context) => {
       const root = canonicalOrcaSessionId(sessionId)
@@ -216,6 +221,7 @@ export const SESSION_LINK_METHODS = [
     name: 'orchestration.linkSend',
     access: { kind: 'writes', targets: { id: 'sessionLink', to: 'session' } },
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LinkSendParams,
     handler: async (params, context) => {
       const db = context.runtime.getOrchestrationDb()
@@ -257,6 +263,7 @@ export const SESSION_LINK_METHODS = [
     name: 'orchestration.linkResolve',
     access: { kind: 'writes', targets: { id: 'sessionLink' } },
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LinkResolveParams,
     handler: async (params, context) => {
       requireSessionLinkOwner(context)
@@ -272,6 +279,7 @@ export const SESSION_LINK_METHODS = [
     name: 'orchestration.linkControl',
     access: { kind: 'writes', targets: { id: 'sessionLink' } },
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LinkControlParams,
     handler: async (params, context) => {
       const db = context.runtime.getOrchestrationDb()

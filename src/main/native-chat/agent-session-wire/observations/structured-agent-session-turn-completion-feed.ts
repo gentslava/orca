@@ -2,10 +2,8 @@
 // Completion and prompt events are live-only; late subscribers receive no replay.
 
 import { chatAwaitsPerson, chatTurnRunning } from './chat-turn-running'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionTurnCompletion } from '../../../../shared/agent-session/view/agent-session-turn-completion-wire'
 import type { AgentChildWorkLivenessCandidate } from '../../../../shared/agent-status/child-work/agent-status-child-work-liveness'
-import type { StructuredAgentSessionLatestRequest } from '../../../../shared/agent-session/requests/structured-agent-session-latest-request'
 import type { AgentSessionJournal } from '../../agent-session-journal/store/journal-store'
 import {
   TurnCompletionSubscriberRegistry,
@@ -15,25 +13,19 @@ export type { StructuredAgentSessionTurnCompletionSubscriber }
 import { structuredAgentSessionTurnHold } from './structured-agent-session-turn-hold'
 import { ReopenedPrompts } from './structured-agent-session-reopened-prompts'
 import { TurnReplyEnds } from './structured-agent-session-turn-reply-ends'
-import {
-  onlyQuestions,
-  PromptHoldGate,
-  sameMark,
-  type SessionPromptHolds
-} from './structured-agent-session-prompt-hold'
+import { PromptHoldGate, sameMark } from './structured-agent-session-prompt-hold'
 import type { HostUsageLimitCut } from '../recovery/structured-agent-session-usage-limit-chain'
 import type {
   StructuredAgentSessionStatusState,
   StructuredAgentSessionJournalProjection
 } from './structured-agent-session-status-journal-projection'
-
-type CompletionFeedCursor = { epoch: string; sequence: number }
-
-type CompletionFeedSession = {
-  journal: Pick<AgentSessionJournal, 'cursor'>
-  params: { location: AgentSessionRecord['location'] }
-  child?: { phase: 'starting' | 'ready' } | null
-}
+import {
+  buildTurnCompletion,
+  settledMark,
+  type CompletionFeedCursor,
+  type CompletionFeedSession,
+  type SessionBaseline
+} from './structured-agent-session-turn-completion-record'
 
 export type StructuredAgentSessionTurnCompletionFeedDeps = {
   sessions: ReadonlyMap<string, CompletionFeedSession>
@@ -51,25 +43,6 @@ export type StructuredAgentSessionTurnCompletionFeedDeps = {
     sessionId: string,
     cut: HostUsageLimitCut | null | undefined
   ) => boolean | 'pending' | 'quiet' | 'moved'
-}
-
-type RequestMark = Pick<StructuredAgentSessionLatestRequest, 'kind' | 'id'>
-
-/** Missing baseline makes first observation silent; settled/prompts track already-accounted edges. */
-type SessionBaseline = CompletionFeedCursor & {
-  settled: RequestMark | null
-  // The end running workers hold, and the subscribers already told it.
-  held: (RequestMark & { heard: Set<string> }) | null
-  // Usage-limit cut held for an automatic switch; kept until the next turn starts so accepting the continuation does not expose the old failed turn.
-  switchHeld?: (RequestMark & { cut: HostUsageLimitCut }) | null
-  prompts: ReadonlySet<string>
-  asksOnlyQuestions: boolean
-  latestState: StructuredAgentSessionStatusState
-  promptHolds: SessionPromptHolds
-}
-
-function settledMark(request: StructuredAgentSessionLatestRequest | null): RequestMark | null {
-  return request && request.turnState !== 'running' ? { kind: request.kind, id: request.id } : null
 }
 
 export class StructuredAgentSessionTurnCompletionFeed {
@@ -298,41 +271,31 @@ export class StructuredAgentSessionTurnCompletionFeed {
         return null
       }
       baseline.held = { kind: request.kind, id: request.id, heard: new Set() }
-      const completion = this.completionOf(sessionId, session, state, request.id, 'success')
+      const completion = buildTurnCompletion(
+        sessionId,
+        session,
+        state,
+        request.id,
+        'success',
+        this.deps.now()
+      )
       return { completion, held: baseline.held.heard }
     }
     baseline.settled = settledMark(request)
     return request.outcome
       ? {
-          completion: this.completionOf(sessionId, session, state, request.id, request.outcome),
+          completion: buildTurnCompletion(
+            sessionId,
+            session,
+            state,
+            request.id,
+            request.outcome,
+            this.deps.now()
+          ),
           ...(baseline.held && sameMark(baseline.held, request)
             ? { heard: baseline.held.heard }
             : {})
         }
       : null
-  }
-
-  private completionOf(
-    sessionId: string,
-    session: CompletionFeedSession,
-    state: StructuredAgentSessionStatusState,
-    turnId: string,
-    outcome: AgentSessionTurnCompletion['outcome']
-  ): AgentSessionTurnCompletion {
-    return {
-      scope: session.params.location,
-      sessionId,
-      turnId,
-      outcome,
-      completedAt: this.deps.now(),
-      ...(state.summary.status === 'attention'
-        ? {
-            awaitingUser: true as const,
-            ...onlyQuestions(state.summary.attentionAsksOnlyQuestions)
-          }
-        : {}),
-      ...(state.turnFailure ? { failure: state.turnFailure } : {}),
-      ...(state.quiet ? { quiet: true as const } : {})
-    }
   }
 }

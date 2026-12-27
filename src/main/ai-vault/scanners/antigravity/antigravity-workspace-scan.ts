@@ -1,7 +1,11 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
-import type { AiVaultScanIssue } from '../../../../shared/ai-vault/contracts/ai-vault-types'
+import type {
+  AiVaultScanIssue,
+  AiVaultSession
+} from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import type { SessionFileChoice, SessionFileDiscovery } from '../../session-scanner-types'
 import { ANTIGRAVITY_WORKSPACE_INDEX_BUDGET_BYTES } from './antigravity-history-prompt'
+import { createAntigravitySharedCandidateWindows } from './antigravity-shared-candidate-windows'
 import {
   createAntigravityWorkspaceResolver,
   EMPTY_ALREADY_RESOLVED,
@@ -25,6 +29,7 @@ import {
 type ActiveAntigravityScan = {
   resolver: AntigravityWorkspaceResolver
   title: (sessionId: string, historyPath: string) => Promise<string | null>
+  isSubagent: (sessionId: string, historyPath: string) => Promise<boolean>
 }
 
 const activeWorkspaceResolver = new AsyncLocalStorage<ActiveAntigravityScan>()
@@ -33,9 +38,20 @@ export function activeAntigravityWorkspaceResolver(): AntigravityWorkspaceResolv
   return activeWorkspaceResolver.getStore()?.resolver
 }
 
-/** A `/resume` rename rewrites only the summaries DB, so each scanned row re-reads its name. */
-export function activeAntigravityScanTitle(): ActiveAntigravityScan['title'] | undefined {
-  return activeWorkspaceResolver.getStore()?.title
+/** Drop subagents and overlay `/resume` titles from the active scan's summaries DB. */
+export async function applyActiveAntigravityScanMetadata(
+  session: AiVaultSession,
+  historyPath: string
+): Promise<AiVaultSession | null> {
+  const scan = activeWorkspaceResolver.getStore()
+  if (!scan) {
+    return session
+  }
+  if (await scan.isSubagent(session.sessionId, historyPath)) {
+    return null
+  }
+  const title = await scan.title(session.sessionId, historyPath)
+  return title ? { ...session, title, titleKind: 'named' } : session
 }
 
 /** Group interleaved Antigravity candidates contiguously by root in their original slots. */
@@ -179,6 +195,12 @@ export async function withAntigravityWorkspaceScan<T>(
     ((): ReadonlyMap<string, ReadonlySet<string>> =>
       (lazyCandidateIds ??= collectAntigravityCandidateIds(args.discoveries)))
   const getTitleCandidateIds = args.titleCandidateIds ?? getCandidateIds
+  const { nextTitleWindow, nextSubagentWindow } =
+    createAntigravitySharedCandidateWindows(getTitleCandidateIds)
+  const lookupSummarySubagent = createAntigravitySummaryWorkspaceLookup(
+    summarySession.readSubagents,
+    nextSubagentWindow
+  )
   try {
     const buildResolver = (
       overrideIds?: AntigravityCandidateIds,
@@ -244,8 +266,24 @@ export async function withAntigravityWorkspaceScan<T>(
         }
       }
     }
-    const title = buildTitleLookup(resolver, getTitleCandidateIds)
-    return await activeWorkspaceResolver.run({ resolver, title }, () =>
+    const title = buildTitleLookup(resolver, nextTitleWindow)
+    const isSubagent = async (sessionId: string, historyPath: string): Promise<boolean> => {
+      try {
+        const parent = await lookupSummarySubagent(
+          antigravitySummariesDbPath(historyPath),
+          sessionId,
+          EMPTY_ALREADY_RESOLVED,
+          historyPath
+        )
+        return Boolean(parent)
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') {
+          throw error
+        }
+        return false
+      }
+    }
+    return await activeWorkspaceResolver.run({ resolver, title, isSubagent }, () =>
       fn({
         resolver,
         createFreshResolver: (overrideIds) => buildResolver(overrideIds, true),
@@ -262,9 +300,13 @@ export async function withAntigravityWorkspaceScan<T>(
         },
         sawPreparingReader: summarySession.sawPreparingReader,
         sawMetadataFailure: (historyPath) => failedMetadataRoots.has(historyPath),
-        sawSummaryFailure: (dbPath) => summarySession.sawTransientFailure(dbPath),
+        sawSummaryFailure: (dbPath) =>
+          summarySession.sawTransientFailure(dbPath) ||
+          summarySession.sawSubagentTransientFailure(dbPath),
         sawTransientFailure: (historyPath, dbPath) =>
-          failedMetadataRoots.has(historyPath) || summarySession.sawTransientFailure(dbPath)
+          failedMetadataRoots.has(historyPath) ||
+          summarySession.sawTransientFailure(dbPath) ||
+          summarySession.sawSubagentTransientFailure(dbPath)
       })
     )
   } finally {

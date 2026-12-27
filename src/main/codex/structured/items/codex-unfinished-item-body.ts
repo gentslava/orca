@@ -45,13 +45,6 @@ export function codexCompletedItem(
     : result
 }
 
-export function withCodexItemLifecycle(
-  item: CodexJournalItem,
-  state: JournalReasoningLifecycle
-): CodexJournalItem {
-  return item.body ? { ...item, body: withJournalReasoningLifecycle(item.body, state) } : item
-}
-
 export function interruptedCodexItemBody(
   active: CodexActiveJournalItem,
   streams: Pick<CodexStructuredItemStreams, 'snapshot' | 'heldOutput'>,

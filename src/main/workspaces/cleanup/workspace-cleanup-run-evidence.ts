@@ -24,7 +24,7 @@ import {
   evaluateWorkspaceCleanup,
   type WorkspaceCleanupEvaluationInput
 } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
-import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
 import { readWorkspaceCleanupLocalFileActivity } from './workspace-cleanup-local-file-activity'
 import type { WorkspaceCleanupWorkspaceRef } from '../../../shared/workspace-cleanup/workspace-cleanup-run'
 import { shortWorkspaceCleanupBranchName } from '../../../shared/workspace-cleanup/workspace-cleanup-candidate-fields'

@@ -3,7 +3,7 @@ import { access } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
 import { waitForPromiseWithSignal } from '../../../../../shared/concurrency/abort-signal-reason'
-import { sharedPromiseSettlementWaiters } from '../../../../../shared/concurrency/promise-settlement-waiters'
+import { sharedPromiseSettlementWaiters } from '#shared/concurrency/promise-settlement-waiters'
 import type { ServerTarget } from '../../../../../shared/node-runtime/node-runtime-pin'
 import { OPENCODE_SQLITE_READER_FILENAME } from '../../../../../shared/remote-runtime/orcad-distribution/remote-bundle-artifacts'
 import { parseWslUncPath, toWindowsWslUncPath } from '../../../../../shared/file-access/wsl-paths'
@@ -73,12 +73,10 @@ async function startPreparation(
       databaseProbe,
       entry.controller.signal,
       mayUseGuestProgram
-    ).catch(
-      (error: unknown): OpenCodeWslRuntime => ({
-        distro,
-        error: errorMessage(error)
-      })
-    )
+    ).catch((error: unknown): OpenCodeWslRuntime => ({
+      distro,
+      error: errorMessage(error)
+    }))
     if (preparation.get(key) !== entry || entry.controller.signal.aborted) {
       return
     }

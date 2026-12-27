@@ -1,5 +1,5 @@
 import { WebContentsView, type BaseWindow, type BrowserWindow, type WebContents } from 'electron'
-import { HOLD_QUIT_DURATION_MS, type HoldQuitNotice } from '../../../../shared/mac-hold-quit'
+import { HOLD_QUIT_DURATION_MS, type HoldQuitNotice } from '#shared/mac-hold-quit'
 import { translateMain } from '../../../i18n/main-i18n'
 import {
   registerNativePopupQuitSurface,

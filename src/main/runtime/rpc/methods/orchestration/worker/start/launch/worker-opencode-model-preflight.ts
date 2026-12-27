@@ -13,7 +13,6 @@ import { readAntigravityListedEfforts } from '../../../../../../agent-session/mo
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { AgentWorkersPart } from '../../../../../../orchestration/workers/agent-workers-part'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
-import { OPENCODE_RESUME_PREFERENCES_REFUSAL } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 
 export async function probeWorkerOpenCodeModelLaunchSupport(
   workers: Pick<
@@ -35,7 +34,6 @@ export async function resolveLocalWorkerStartPreferences(args: {
   params: WorkerStartInput
   createsWorktree: boolean
   existingWorktree: string
-  reopensTerminal?: true
   targetLabel: WorkerStartSelectorLabel
   runtime: OrcaRuntimeService
   resolveTarget: () => Promise<{ repo?: string; worktree?: string }>
@@ -46,17 +44,7 @@ export async function resolveLocalWorkerStartPreferences(args: {
   )
   let openCodeModelLaunchSupported = false
   let probeDropWarning: string | undefined
-  if (
-    args.reopensTerminal &&
-    launchParams.agent === 'opencode' &&
-    (launchParams.model || launchParams.effort)
-  ) {
-    // A follow-up's model and effort are always inherited, so they drop rather than refuse.
-    probeDropWarning = formatDroppedInheritedLaunchWarning(
-      launchParams,
-      OPENCODE_RESUME_PREFERENCES_REFUSAL
-    )
-  } else if (!createsWorktree && launchParams.agent === 'opencode' && launchParams.model) {
+  if (!createsWorktree && launchParams.agent === 'opencode' && launchParams.model) {
     try {
       openCodeModelLaunchSupported = await refuseUnmatchedWorkerSelector(targetLabel, () =>
         probeWorkerOpenCodeModelLaunchSupport(runtime.parts.workers, launchParams, {

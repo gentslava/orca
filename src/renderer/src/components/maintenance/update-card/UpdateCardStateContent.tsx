@@ -171,6 +171,7 @@ export function UpdateCardStateContent({
       <UpdateDownloadingContent
         version={status.version}
         percent={status.percent}
+        manualProgress={status.manualProgress}
         changelog={changelog}
         prefersReducedMotion={prefersReducedMotion}
         mediaFailed={mediaFailed}
@@ -178,7 +179,7 @@ export function UpdateCardStateContent({
         onMediaError={onMediaError}
         onMediaLoad={onMediaLoad}
         onCollapse={onCollapse}
-        showReleaseNotes={!isLocalBuild}
+        showReleaseNotes={!isLocalBuild && !status.manualProgress}
       />
     )
   }
@@ -205,6 +206,8 @@ export function UpdateCardStateContent({
     <UpdateAvailableSimpleContent
       version={status.version}
       releaseUrl={releaseUrl}
+      manualInstall={Boolean(status.manualDownloadUrl)}
+      result={status.manualDownloadResult}
       onUpdate={onUpdate}
       onClose={onDismiss}
       externallyManaged={status.externallyManaged}

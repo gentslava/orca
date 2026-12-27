@@ -51,7 +51,6 @@ import { runNativeChatTerminalPaneShortcut } from './pane/routing/native-chat-pa
 import { NativeChatMarkdownImageOwnerContext } from './media/images/native-chat-markdown-image-owner'
 import { useRecheckNativeChatFileLinksWhenTurnEnds } from './links/actions/use-native-chat-file-link-existence'
 import { useNativeChatLocalCommandAnswer } from './session/options/terminal/use-native-chat-local-command-answer'
-import { appStoreActions } from '@/store/actions'
 
 export function NativeChatResolvedView({
   paneKey,
@@ -195,7 +194,7 @@ export function NativeChatResolvedView({
     sendWorkingEpoch,
     hookPreview,
     liveWorking,
-    hookPreviewIsToolOutput
+    false
   )
   // Include pending sends when selecting view state so the first echo leaves the empty screen immediately.
   const viewState = selectNativeChatViewState(sessionWithPending)

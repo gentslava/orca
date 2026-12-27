@@ -1,6 +1,6 @@
 // Tracks trusted direct human prompts and compact, output-free recent tool metadata for external permission review.
-import type { AgentJournalMessageItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type { AgentSessionPrependedContext } from '../../native-chat/agent-session-wire/providers/structured-agent-session-dispatch-input'
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
 import type { SessionUpdate, ToolCallUpdate } from '../generated/acp-protocol.generated'

@@ -17,12 +17,7 @@ import {
 } from '../lifecycle/updater-state'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { getMacUpdateRunningInstances } from '../mac-install/macos-update-running-instances'
-import {
-  isMacInstallerReady,
-  markMacQuitAndInstallInFlight,
-  prepareRestart,
-  setMacInstallPreflightInProgress
-} from '../mac-install/updater-mac-install'
+import * as macInstall from '../mac-install/updater-mac-install'
 import type { UpdateFeed } from '../releases/update-feed'
 import { failServeUpdateHandoff, requestServeUpdateHandoff } from '../serve-update-handoff'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
@@ -45,10 +40,7 @@ export class UpdateInstaller {
       preparation: InstallPreparation
       quitTimeInstall: QuitTimeInstall
       requiredRestart: RequiredTeamRestart
-      forkPreview?: Pick<
-        UpdaterForkPreviewGuard,
-        'usesForkPreviewSelfUpdate' | 'hasStagedUpdate' | 'launchStagedInstaller'
-      >
+      forkPreview?: UpdaterForkPreviewGuard
     }
   ) {}
 
@@ -122,7 +114,7 @@ export class UpdateInstaller {
       if (!(await preflightMacInstall(this.updater, pendingVersion))) {
         return
       }
-      markMacQuitAndInstallInFlight()
+      macInstall.markMacQuitAndInstallInFlight()
       await withUpdaterSpan({ stage: 'install' }, async (span) => {
         span.setAttribute('updater.version', pendingVersion || 'unknown')
         span.setAttribute('updater.platform', process.platform)
@@ -147,7 +139,7 @@ export class UpdateInstaller {
         }
         await commitServeSupervisorPark(() => getMacUpdateRunningInstances())
         // Deferred staging begins inside the native install call below.
-        await (quitTimeInstall.isMacStagingDeferred() ? prepareRestart() : null)
+        await (quitTimeInstall.isMacStagingDeferred() ? macInstall.prepareRestart() : null)
         recordUpdaterLifecycle('quit_and_install_invoking_native', {
           version: pendingVersion || null
         })
@@ -180,7 +172,7 @@ export class UpdateInstaller {
         }
 
         // Mark before native invoke so synchronous errors can recover; pre-native errors cannot.
-        setMacInstallPreflightInProgress(false)
+        macInstall.setMacInstallPreflightInProgress(false)
         handoff.markNativeInvoked()
         installerSessionRelease.freezeWindowListForInstaller()
         // Invoke before destroying PTYs/close guards so synchronous failure leaves the app usable.
@@ -189,7 +181,9 @@ export class UpdateInstaller {
         if (this.updater.forkPreview?.usesForkPreviewSelfUpdate()) {
           await this.updater.forkPreview.launchStagedInstaller(!supervisorOwnsRelaunch)
         } else {
-          runWithLaunchPath(() => feed.autoUpdater().quitAndInstall(silent, !supervisorOwnsRelaunch))
+          runWithLaunchPath(() =>
+            feed.autoUpdater().quitAndInstall(silent, !supervisorOwnsRelaunch)
+          )
         }
         span.addEvent('native_quit_and_install_invoked')
 
@@ -274,16 +268,12 @@ export class UpdateInstaller {
     }
   }
 
-  private isNativeMacInstallReady(): boolean {
-    return this.updater.forkPreview?.usesForkPreviewSelfUpdate()
+  private isNativeMacInstallReady = (): boolean =>
+    this.updater.forkPreview?.usesForkPreviewSelfUpdate()
       ? this.updater.forkPreview.hasStagedUpdate()
-      : isMacInstallerReady()
-  }
-
-  isAwaitingMacStaging(): boolean {
-    const { handoff, quitTimeInstall } = this.updater
-    return quitTimeInstall.isMacStagingDeferred() && handoff.isRecoverable
-  }
+      : macInstall.isMacInstallerReady()
+  isAwaitingMacStaging = (): boolean =>
+    this.updater.quitTimeInstall.isMacStagingDeferred() && this.updater.handoff.isRecoverable
 
   /** Squirrel staged the bundle that quitAndInstall asked for; the installer now owns the swap. */
   commitStagedMacInstall(): void {
@@ -304,7 +294,7 @@ export class UpdateInstaller {
     }
   }
 
-  private recordPostCommitCleanupFailure(error: unknown): void {
+  private recordPostCommitCleanupFailure = (error: unknown): void =>
     recordUpdaterLifecycle(
       'post_commit_cleanup_failed',
       { errorType: error instanceof Error ? error.name : typeof error },
@@ -313,10 +303,8 @@ export class UpdateInstaller {
         message: 'Update install cleanup failed after commit; install already applied'
       }
     )
-  }
-
   // Only Squirrel errors end staging; unrelated background-check errors must leave it active.
-  failMacStaging(error: unknown): void {
+  failMacStaging = (error: unknown): void => {
     if (this.isAwaitingMacStaging()) {
       this.recoverFromFailure(error)
     }

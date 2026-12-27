@@ -2,11 +2,7 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import { useTranslate } from '@/i18n/use-translate'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { AGENT_SESSION_USAGE_LIMIT_AUTO_CONTINUE_RUNTIME_CAPABILITY } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
-import {
-  useChatSettingsOwnPermissions,
-  useStructuredAgentSessionHostCapabilityState,
-  useStructuredAgentSessionHostQueuesMessages
-} from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
+import * as hostCap from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ChatPermissionSetting } from './ChatPermissionSetting'
 import { NativeChatShellEnvironmentSetting } from './NativeChatShellEnvironmentSetting'
@@ -17,10 +13,7 @@ import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-
 import { nativeChatSendShortcut } from '../../../../../shared/native-chat/input/composer/native-chat-send-shortcut'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { nativeChatQueueFollowUps } from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
-import {
-  nativeChatMarksNewMessages,
-  nativeChatScrollsToLatestOnSend
-} from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import * as appearance from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { ChatPromptSuggestionsSetting } from './ChatPromptSuggestionsSetting'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
@@ -48,12 +41,13 @@ export function ChatBehaviorSetting({
   forceVisible = false
 }: ChatBehaviorSettingProps): React.JSX.Element | null {
   const t = useTranslate()
-  const typedPermissions = useChatSettingsOwnPermissions()
+  const typedPermissions = hostCap.useChatSettingsOwnPermissions()
   const query = useAppStoreKey('settingsSearchQuery')
   // A host without the capability ignores the preference; the choice would do nothing.
-  const hostQueuesMessages = useStructuredAgentSessionHostQueuesMessages(STRUCTURED_CHAT_HOST)
+  const hostQueuesMessages =
+    hostCap.useStructuredAgentSessionHostQueuesMessages(STRUCTURED_CHAT_HOST)
   const hostContinuesUsageLimits =
-    useStructuredAgentSessionHostCapabilityState(
+    hostCap.useStructuredAgentSessionHostCapabilityState(
       hostScope.target,
       AGENT_SESSION_USAGE_LIMIT_AUTO_CONTINUE_RUNTIME_CAPABILITY
     ) === 'supported'
@@ -90,8 +84,9 @@ export function ChatBehaviorSetting({
   }
   const sendShortcut = nativeChatSendShortcut(settings)
   const queueFollowUps = nativeChatQueueFollowUps(settings)
-  const scrollToLatestOnSend = nativeChatScrollsToLatestOnSend(settings)
-  const markNewMessages = nativeChatMarksNewMessages(settings)
+  const scrollToLatestOnSend = appearance.nativeChatScrollsToLatestOnSend(settings)
+  const markNewMessages = appearance.nativeChatMarksNewMessages(settings)
+  const hostSwitchBase = { settings, hostScope }
   const linkPreviewsEnabled = settings.nativeChatLinkPreviews !== false
   const linksBareGitHubReferences = settings.nativeChatLinkBareGitHubReferences !== false
   const composerSpellcheckEnabled = settings.nativeChatComposerSpellcheck !== false
@@ -112,8 +107,7 @@ export function ChatBehaviorSetting({
         className="max-w-none"
       >
         <NativeChatHostSwitchSetting
-          settings={settings}
-          hostScope={hostScope}
+          {...hostSwitchBase}
           settingKey="nativeChatResumeWorkOnRestart"
           label={entries.resumeOnRestart.title}
           description={entries.resumeOnRestart.description}
@@ -158,8 +152,7 @@ export function ChatBehaviorSetting({
             />
           ) : (
             <NativeChatHostSwitchSetting
-              settings={settings}
-              hostScope={hostScope}
+              {...hostSwitchBase}
               settingKey="nativeChatAutoContinueAfterUsageLimit"
               label={entries.autoContinueAfterUsageLimit.title}
               description={entries.autoContinueAfterUsageLimit.description}
@@ -178,8 +171,7 @@ export function ChatBehaviorSetting({
         className="max-w-none"
       >
         <NativeChatHostSwitchSetting
-          settings={settings}
-          hostScope={hostScope}
+          {...hostSwitchBase}
           settingKey="nativeChatIdleCompaction"
           label={entries.idleCompaction.title}
           description={entries.idleCompaction.description}
@@ -196,8 +188,7 @@ export function ChatBehaviorSetting({
         className="max-w-none"
       >
         <NativeChatHostSwitchSetting
-          settings={settings}
-          hostScope={hostScope}
+          {...hostSwitchBase}
           settingKey="nativeChatBackgroundCompaction"
           label={entries.backgroundCompaction.title}
           description={entries.backgroundCompaction.description}
@@ -214,8 +205,7 @@ export function ChatBehaviorSetting({
         className="max-w-none"
       >
         <NativeChatHostSwitchSetting
-          settings={settings}
-          hostScope={hostScope}
+          {...hostSwitchBase}
           settingKey="nativeChatClaudeArtifactTool"
           label={entries.claudeArtifactTool.title}
           description={entries.claudeArtifactTool.description}

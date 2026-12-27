@@ -17,10 +17,20 @@ vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({
 // STA-10671: an older host held for its permission mode would run a queued card unprompted.
 it('sends no queued card and retries no start on a host held for its permission mode', async () => {
   const queuedMessages = {
+    reorder: undefined,
+    sendAll: undefined,
+    steerInterrupts: false,
+    mailSteerInterrupts: false,
     queueCapable: true,
+    holds: () => false,
+    agentMail: [],
+    agentMailEditable: () => false,
+    mailLeads: false,
+    stopping: false,
     clearCapable: true,
     cards: [],
-    pause: { reason: 'stopped' },
+    held: [],
+    pause: { reason: 'stopped' as const },
     queuePending: null,
     pending: () => null,
     clear: vi.fn(async () => true),
@@ -37,6 +47,7 @@ it('sends no queued card and retries no start on a host held for its permission 
   const controller = {
     capturePresentation: () => () => true,
     respond: vi.fn(async () => null),
+    rewind: { surface: undefined },
     queuedMessages
   }
   const retryLaunch = vi.fn()
@@ -49,7 +60,8 @@ it('sends no queued card and retries no start on a host held for its permission 
     const gate = useNativeChatHostPermissionGate(
       { kind: 'environment', environmentId: 'server' },
       'claude',
-      'Claude'
+      'Claude',
+      false
     )
     const reveal = useStructuredNativeChatSubmitReveal(
       controller,

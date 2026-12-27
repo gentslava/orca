@@ -1,10 +1,10 @@
 import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { getDefaultSettings } from '../../shared/orca-profiles/constants'
-import type { GlobalSettings } from '../../shared/settings/global-settings-types'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type { HoldQuitWatchEvent } from './hold-quit-gesture'
-import { isHoldQuitEnabled, type HoldQuitMode } from '../../shared/mac-hold-quit'
-import type { KeybindingOverrides } from '../../shared/keybindings/types'
+import { isHoldQuitEnabled, type HoldQuitMode } from '#shared/mac-hold-quit'
+import type { KeybindingOverrides } from '#shared/keybindings/types'
 import { registerNativePopupQuitSurface } from '../browser/guest-lifecycle/popups/presentation/native-browser-popup-windows'
 
 const mocks = vi.hoisted(() => {

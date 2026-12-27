@@ -24,7 +24,7 @@ import {
   nativeChatToolCallInputView,
   nativeChatToolLineView
 } from '../../../../../../shared/native-chat/tools/native-chat-tool-line-view'
-import type { NativeChatToolLineLabel } from '../../../../../../shared/native-chat/tools/native-chat-tool-line-label'
+import type { NativeChatToolLineLabel } from '#shared/native-chat/tools/native-chat-tool-line-label'
 import type { NativeChatWebSearchResult } from '../../../../../../shared/native-chat/tools/native-chat-tool-identity'
 import { diffFromText } from '../../../../../../shared/native-chat/tools/native-chat-diff'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
@@ -92,7 +92,7 @@ function ToolLineDetail({
 export function NativeChatToolLine({
   block,
   result,
-  hasDiffRow,
+  hasDiffRow = false,
   disclosureKey,
   defaultOpen = false
 }: {
@@ -100,7 +100,7 @@ export function NativeChatToolLine({
   /** Pair output with its call instead of adding a separate Result row. */
   result?: NativeChatToolResultBlock
   /** The run also draws this call's change as a Diff row. */
-  hasDiffRow: boolean
+  hasDiffRow?: boolean
   /** Identity this line's open state is remembered under while it is unmounted. */
   disclosureKey?: string
   defaultOpen?: boolean
@@ -200,7 +200,9 @@ export function NativeChatToolLine({
                 dir={command === null ? undefined : 'auto'}
                 className={cn(
                   TARGET_CLASS,
-                  expanded || found !== null || (expanded && command !== null && fullCommand === null)
+                  expanded ||
+                    found !== null ||
+                    (expanded && command !== null && fullCommand === null)
                     ? 'whitespace-normal break-words'
                     : 'truncate'
                 )}

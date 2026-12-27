@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { spawnProcess } from '@orca/process-host'
-import { defaultHeavyCommandPolicy } from '../../shared/host-workloads/heavy-command-policy'
+import { defaultHeavyCommandPolicy } from '#shared/host-workloads/heavy-command-policy'
 import { HeavyCommandQueue } from './heavy-command-queue'
 import { readHeavyCommandOwner } from './heavy-command-owner'
 import { unknownHeavyCommandPressure } from './heavy-command-pressure'
@@ -55,7 +55,7 @@ async function openQueue() {
   return { directory, queue }
 }
 
-// ast-grep-ignore: test-timeout-needs-reason -- Six independent runtimes must complete real SQLite contention.
+// Six independent runtimes must complete real SQLite contention.
 it('reserves at most two host slots across six independent processes', async () => {
   const { directory, queue } = await openQueue()
   const fixture = resolve('src/main/host-workloads/heavy-command-process.test-fixture.ts')

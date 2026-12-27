@@ -1,14 +1,14 @@
 // Security boundary: fail-closed canonicalization, response parser, and eligibility gate for
 // delegating ACP permission review to an independent, tool-free Orca agent.
 import * as z from 'zod'
-import { agentChatPermissionModes } from '../../../shared/agent-launch/permissions/agent-chat-permission-support'
-import type { AgentChatPermissionChoice } from '../../../shared/agent-launch/permissions/agent-chat-permission-mode'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { agentChatPermissionModes } from '#shared/agent-launch/permissions/agent-chat-permission-support'
+import type { AgentChatPermissionChoice } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import {
   normalizeExternalPermissionReviewerSettings,
   type ExternalPermissionReviewerSettings
-} from '../../../shared/settings/external-permission-reviewer-settings'
-import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+} from '#shared/settings/external-permission-reviewer-settings'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type { RequestPermissionRequest } from '../generated/acp-protocol.generated'
 import { isDegradedAcpPermissionRequest } from '../protocol/acp-permission-requests'
 import * as workerApproval from './acp-antigravity-worker-orchestration-approval'

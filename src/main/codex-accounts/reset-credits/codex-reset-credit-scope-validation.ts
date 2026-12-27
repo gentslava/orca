@@ -2,7 +2,7 @@ import {
   codexAutomaticResetStillAllowed,
   codexUsageNeedsReset,
   type CodexAutomaticResetPolicy
-} from '../../../shared/agent-accounts/codex/codex-automatic-reset-policy'
+} from '#shared/agent-accounts/codex/codex-automatic-reset-policy'
 import type {
   CodexManagedAccount,
   CodexManagedAccountSummary

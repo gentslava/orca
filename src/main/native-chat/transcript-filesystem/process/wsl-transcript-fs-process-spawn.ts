@@ -13,10 +13,7 @@ import {
   nodeModeEnv
 } from '../../../../shared/runtime/install-sibling-require'
 import { buildOrcaInternalChildArgs } from '../../../../shared/runtime/orcad-internal-child'
-import {
-  getAppEnvironment,
-  hasAppEnvironment
-} from '../../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment, hasAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import {
   pickAllowedEnv,
   RUNTIME_ENV_ALLOWLIST

@@ -97,4 +97,3 @@ export type AgentWorkersDeps = {
   usageLimits: Late<AgentUsageLimits, 'terminalUsageLimit'>
   ingestion: Late<PtyOutputIngestion, 'applyTrackedPtyTitle' | 'clearAgentTitleAtShell'>
 }
-

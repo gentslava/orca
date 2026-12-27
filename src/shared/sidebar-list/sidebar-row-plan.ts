@@ -15,11 +15,7 @@ import {
 import { ALL_GROUP_KEY, PINNED_GROUP_KEY } from './sections/group-keys'
 import { appendOrderedGroups, type SectionAppendContext } from './sections/group-sections'
 
-import {
-  getLaneHostWorktreeScope,
-  getMixedWorktreeHostContextLabels,
-  getNoticeHostContextLabels
-} from './hosts/host-labels'
+import * as hostLabels from './hosts/host-labels'
 import {
   buildProjectGroupingIndex,
   getProjectGroupingForRepo,
@@ -214,7 +210,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
         ? []
         : pendingCreations.map((creation) => buildPendingCreationRow(creation, repoMap))
     // Include pinned-only rows when testing mixed hosts or pinned remotes lose host labels.
-    const mixedWorktreeHostContextLabels = getMixedWorktreeHostContextLabels(
+    const mixedWorktreeHostContextLabels = hostLabels.getMixedWorktreeHostContextLabels(
       worktrees,
       renderableFolderWorkspaces,
       repoOf,
@@ -227,10 +223,10 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
       [...newExternalWorktreesInboxByRepo.values()],
       ({ repo }) => repo.id
     )
-    let noticeHostContextLabelByRepoId: ReturnType<typeof getNoticeHostContextLabels>
+    let noticeHostContextLabelByRepoId: ReturnType<typeof hostLabels.getNoticeHostContextLabels>
     if (importedWorktreesByRepo.size > 0 || newExternalWorktreesInboxByRepo.size > 0) {
       const noticeRepoIds = new Set([...importedById.keys(), ...inboxById.keys()])
-      noticeHostContextLabelByRepoId = getNoticeHostContextLabels(
+      noticeHostContextLabelByRepoId = hostLabels.getNoticeHostContextLabels(
         noticeRepoIds,
         repoMap.keys(),
         repoMap,
@@ -257,7 +253,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
           : orderedGroups.flatMap(([, group]) => group.items)
       // Folder-only accounts must still render flat rows (#15362).
       if (naturalWorktrees.length > 0 || naturalFolders.renderable.length > 0) {
-        const { hostWorktreeCounts, hostWorktreeIds } = getLaneHostWorktreeScope(
+        const { hostWorktreeCounts, hostWorktreeIds } = hostLabels.getLaneHostWorktreeScope(
           naturalWorktrees,
           naturalFolders.renderable,
           repoOf,

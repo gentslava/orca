@@ -1,15 +1,15 @@
-import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   isOrcaSessionId,
   formatOrcaSessionAddress
-} from '../../../../shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/identity/orca-session-address'
 import {
   sessionLinkPeers,
   SESSION_LINK_MESSAGE_BYTES,
   type SessionLink,
   type SessionLinkEvent,
   type SessionLinkParticipant
-} from '../../../../shared/session-link'
+} from '#shared/session-link'
 import { sessionLinkPolicyInstructions } from './session-link-policy-instructions'
 import {
   localOrchestrationCliCommand,

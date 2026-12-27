@@ -10,7 +10,7 @@ import {
 import type {
   AgentSessionForegroundTask,
   AgentSessionBackgroundResult
-} from '../../../../shared/agent-session/agent-session-foreground-task'
+} from '#shared/agent-session/agent-session-foreground-task'
 
 afterEach(cleanup)
 

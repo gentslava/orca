@@ -1,4 +1,4 @@
-import { registerAgentProcess } from '../memory/agent-process-registry'
+import { registerAgentProcess } from '../agent-processes/agent-process-registry'
 import type {
   ManagedProviderProcess,
   ProviderProcessExit,

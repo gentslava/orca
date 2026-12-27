@@ -12,7 +12,7 @@ import type {
 } from '../../../shared/shell/opening/shell-open-types'
 import type { RuntimeFileOpenPosition } from '../../../shared/file-access/runtime-editor-file-open'
 import { MAX_REPO_ICON_SOURCE_BYTES } from '../../../shared/repository/appearance/repo-icon'
-import { IMAGE_FILE_MIME_TYPES } from '../../../shared/file-preview/image-mime-types'
+import { IMAGE_FILE_MIME_TYPES } from '#shared/file-preview/image-mime-types'
 import {
   repoIconPickFailure,
   type RepoIconPickResult

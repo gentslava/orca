@@ -2,13 +2,13 @@ import type { Paragraph } from 'mdast'
 import type { Extension as FromMarkdownExtension } from 'mdast-util-from-markdown'
 import type { Construct, Extension, State, Tokenizer } from 'micromark-util-types'
 import type { Processor } from 'unified'
-import { parseFileLinkLocation } from '../../../../../shared/file-links/file-link-location'
-import { routeNativeChatHref } from '../../../../../shared/native-chat/file-access/native-chat-href-routing'
+import { parseFileLinkLocation } from '#shared/file-links/file-link-location'
+import { routeNativeChatHref } from '#shared/native-chat/file-access/native-chat-href-routing'
 import {
   CODEX_FILE_CITATION_MAX_LENGTH,
   CODEX_FILE_CITATION_START,
   parseCodexFileCitation
-} from '../../../../../shared/native-chat/file-access/codex-file-citation'
+} from '#shared/native-chat/file-access/codex-file-citation'
 
 declare module 'micromark-util-types' {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- declaration merging needs an interface.

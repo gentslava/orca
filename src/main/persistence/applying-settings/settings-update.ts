@@ -10,7 +10,7 @@ import {
   normalizeNativeChatProviderChoices
 } from '../../../shared/native-chat/settings/native-chat-providers'
 import { resolveNestedWorkerMaxDepth } from '../../../shared/orchestration/workers/nested-worker-depth'
-import { sanitizeWorkerRoleProfileUpdates } from '../../../shared/orchestration-worker-roles'
+import { sanitizeWorkerRoleProfileUpdates } from '#shared/orchestration-worker-roles'
 import { sanitizeAgentLaunchProfileUpdates } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { normalizeTerminalQuickCommands } from '../../../shared/terminal/quick-commands/terminal-quick-commands'
 import { assertTerminalQuickCommandsStorable } from '../../../shared/terminal/quick-commands/terminal-quick-command-prompt-limit'
@@ -48,7 +48,7 @@ import {
 import { chatHistoryDeletionUpdates } from '../../../shared/settings/workspace-chat-history-settings'
 import { applyProviderAccountOrderUpdate } from './provider-account-order-update'
 import { applyAutomaticAccountSwitchSettingsUpdate } from './automatic-account-switch-settings-update'
-import { normalizeHoldQuitMode } from '../../../shared/mac-hold-quit'
+import { normalizeHoldQuitMode } from '#shared/mac-hold-quit'
 
 export type SettingsMutationOperations = {
   state: PersistedState
@@ -281,12 +281,10 @@ export function updateSettings(
       )
     }
   }
-  const historyWithPreviousLayout = buildWorkspaceDirHistoryForUpdate(
-    operations.state.settings,
-    sanitizedUpdates
-  )
-  if (historyWithPreviousLayout) {
-    sanitizedUpdates.workspaceDirHistory = historyWithPreviousLayout
+  const previousSettings = operations.state.settings
+  const workspaceDirHistory = buildWorkspaceDirHistoryForUpdate(previousSettings, sanitizedUpdates)
+  if (workspaceDirHistory) {
+    sanitizedUpdates.workspaceDirHistory = workspaceDirHistory
   }
   // Partial telemetry updates must preserve siblings such as installId.
   const mergedTelemetry =
@@ -294,12 +292,11 @@ export function updateSettings(
       ? { ...operations.state.settings.telemetry, ...sanitizedUpdates.telemetry }
       : operations.state.settings.telemetry
   reconcileSourceControlSettingsUpdate(operations.state.settings, sanitizedUpdates)
-  const previousSettings = operations.state.settings
   operations.state.settings = {
-    ...operations.state.settings,
+    ...previousSettings,
     ...sanitizedUpdates,
     notifications: normalizeNotificationSettings({
-      ...operations.state.settings.notifications,
+      ...previousSettings.notifications,
       ...sanitizedUpdates.notifications
     }),
     ...(mergedTelemetry !== undefined ? { telemetry: mergedTelemetry } : {})

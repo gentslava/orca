@@ -8,7 +8,7 @@ import {
   decideNativeChatEscapeStop,
   nativeChatEscapeStopBehavior,
   type NativeChatEscapeConfirmPending
-} from '../../../../../../shared/native-chat/input/composer/native-chat-escape-stop'
+} from '#shared/native-chat/input/composer/native-chat-escape-stop'
 import type { NativeChatResolvedTarget } from './native-chat-composer-target'
 
 // Write ESC through the PTY path so existing input observers infer interrupt intent just as for xterm.

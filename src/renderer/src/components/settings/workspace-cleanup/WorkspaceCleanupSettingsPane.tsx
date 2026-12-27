@@ -7,7 +7,7 @@ import {
   getDisabledWorkspaceCleanupRules,
   getRecommendedWorkspaceCleanupRules,
   isFullRecommendedCleanupEnabled
-} from '../../../../../shared/workspace-cleanup/workspace-cleanup-preset'
+} from '#shared/workspace-cleanup/workspace-cleanup-preset'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'

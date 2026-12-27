@@ -1,4 +1,4 @@
-import { approvalDecisionReason } from '../../../../../shared/agent-session/requests/prompts/approval-auto-review'
+import { approvalDecisionReason } from '#shared/agent-session/requests/prompts/approval-auto-review'
 import { SecuritySurface } from '@/components/ui/security-surface'
 import { useId, useRef } from 'react'
 import { NativeChatApprovalContext, NativeChatApprovalRequest } from './NativeChatApprovalContext'

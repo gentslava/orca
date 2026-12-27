@@ -86,6 +86,7 @@ function controller(edited: QueuedMessageCard): StructuredAgentSessionQueuedMess
     },
     edit: noop,
     steerHead: undefined,
+    steerLast: undefined,
     isWorking: true
   }
 }

@@ -5,7 +5,7 @@ import { aiVaultOrchestrationChildSessionIds } from '../../../../ai-vault/struct
 import {
   requestedAiVaultSessionDepth,
   truncateAiVaultListResult
-} from '../../../../../shared/ai-vault/scanning/ai-vault-session-depth'
+} from '#shared/ai-vault/scanning/ai-vault-session-depth'
 import { writeAiVaultSessionHandoffSnapshot } from '../../../../ai-vault/session-handoff-snapshot'
 import { prepareAiVaultSessionHandoffPrompts } from '../../../../ai-vault/session-handoff-prompt'
 import {

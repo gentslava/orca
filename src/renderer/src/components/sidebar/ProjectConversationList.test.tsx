@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { ConfirmationDialogProvider } from '@/components/dismiss/confirmation/confirmation-dialog'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { projectHostSetupProjectionFromRepos } from '../../../../shared/project/host-setup/project-host-setup-projection'
+import { projectHostSetupProjectionFromRepos } from '#shared/project/host-setup/project-host-setup-projection'
 import { ProjectConversationList } from './ProjectConversationList'
 import {
   conversationListProps,
@@ -19,7 +19,7 @@ import {
   conversationPreferenceKey,
   updateConversationPreference,
   type ConversationPreferences
-} from '../../../../shared/conversation-navigation-preferences'
+} from '#shared/conversation-navigation-preferences'
 const state = vi.hoisted(() => {
   const preferences: ConversationPreferences = { revision: 0, entries: {} }
   return {

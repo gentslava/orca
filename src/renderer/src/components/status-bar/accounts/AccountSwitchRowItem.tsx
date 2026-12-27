@@ -23,7 +23,7 @@ export function AccountSwitchRowItem({
   detail?: string | null
   active: boolean
   paused?: boolean
-  /** Usage shown in the fixed-width right column so rows line up. */
+  /** Usage details beneath the account identity. */
   children?: React.ReactNode
   /** Rendered beside the item, not inside it, so its own menu item stays separately focusable. */
   action?: React.ReactNode
@@ -55,7 +55,12 @@ export function AccountSwitchRowItem({
         variant="account-row"
         className={cn('min-w-0 flex-1', className)}
       >
-        <span className={cn('flex w-4 shrink-0 justify-center', paused && 'opacity-60')}>
+        <span
+          className={cn(
+            'flex w-4 shrink-0 self-start justify-center pt-0.5',
+            paused && 'opacity-60'
+          )}
+        >
           {active ? (
             <>
               <Check className="size-3.5" />
@@ -65,7 +70,7 @@ export function AccountSwitchRowItem({
             </>
           ) : null}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className={cn('min-w-0 truncate', paused && 'opacity-60')}>{label}</span>
             {paused ? <PausedAccountBadge keyboardOpen={keyboardFocused} /> : null}
@@ -75,7 +80,7 @@ export function AccountSwitchRowItem({
               {detail}
             </span>
           ) : null}
-        </span>
+        </div>
         {/* Why: a disabled (current) row drops hit testing, which would hide its meters' hover reasons. */}
         {children ? (
           <div

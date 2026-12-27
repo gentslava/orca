@@ -26,7 +26,7 @@ import type {
 import type { TitleBarOverlayColors } from '../../../shared/app-lifecycle/windows/title-bar-overlay-colors'
 import type { AppMenuSelectionAction } from '../../../shared/ui-chrome/app-menu-selection-action'
 import type { PreloadApi } from '../../api-types'
-import type { HoldQuitNotice } from '../../../shared/mac-hold-quit'
+import type { HoldQuitNotice } from '#shared/mac-hold-quit'
 
 let clipboardRevision = 0
 

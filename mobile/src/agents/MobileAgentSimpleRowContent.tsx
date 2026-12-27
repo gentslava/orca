@@ -14,7 +14,7 @@ import { rowNeedsYou, type AgentListRow } from './agent-list-rows'
 import { useAgentAge } from './presentation/AgentRelativeTime'
 import { simpleSessionLines } from './simple-session-lines'
 
-export { simpleSessionLines, type SimpleSessionLines } from './simple-session-lines'
+export { simpleSessionLines } from './simple-session-lines'
 
 /** A Simple session row's text: the name with the agent's mark, then where and when, then its workers. */
 export function MobileAgentSimpleRowContent(props: {

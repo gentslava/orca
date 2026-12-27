@@ -2,13 +2,9 @@ import {
   NativeChatWorkerApprovalTimeline,
   nativeChatWorkerApprovalParty
 } from './worker-approvals/NativeChatWorkerApprovals'
-import { NativeChatSessionChildren } from './NativeChatSessionChildren'
 import type { NativeChatStructuredViewProps } from './native-chat-view-types'
 import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
-import type { ComponentProps, ReactNode, Ref } from 'react'
-import { NativeChatAntigravityAuthProvider } from './antigravity-auth/native-chat-antigravity-auth'
-import { NativeChatSlackMirrorContext } from './slack-mirror/native-chat-slack-mirror'
-import { NativeChatChildNavigationContext } from './native-chat-child-navigation'
+import type { ComponentProps, Ref } from 'react'
 import { NativeChatSubagentTranscripts } from './subagents/NativeChatSubagentTranscripts'
 import { NativeChatRowActionsProvider } from './messages/actions/NativeChatRowActionsProvider'
 import {
@@ -86,46 +82,5 @@ export function NativeChatStructuredTranscript({
         </NativeChatHostSetupContext.Provider>
       </NativeChatOrcaStopContext.Provider>
     </NativeChatRowActionsProvider>
-  )
-}
-
-/** The transcript area, with this chat's retained children above the conversation. */
-export function NativeChatStructuredTranscriptFrame({
-  pane,
-  isVisible,
-  children
-}: {
-  pane: Omit<NativeChatStructuredViewProps, 'mode'>
-  isVisible: boolean
-  children: ReactNode
-}): React.JSX.Element {
-  return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
-      <NativeChatSessionChildren {...pane} isVisible={isVisible} />
-      {children}
-    </div>
-  )
-}
-
-/** What every part of a chat pane reads: its Antigravity sign-in, Slack mirror and child navigation. */
-export function NativeChatStructuredContexts({
-  antigravityAuth,
-  slackMirror,
-  childNavigation,
-  children
-}: {
-  antigravityAuth: ComponentProps<typeof NativeChatAntigravityAuthProvider>['target']
-  slackMirror: ComponentProps<typeof NativeChatSlackMirrorContext.Provider>['value']
-  childNavigation: ComponentProps<typeof NativeChatChildNavigationContext.Provider>['value']
-  children: ReactNode
-}): React.JSX.Element {
-  return (
-    <NativeChatAntigravityAuthProvider target={antigravityAuth}>
-      <NativeChatSlackMirrorContext.Provider value={slackMirror}>
-        <NativeChatChildNavigationContext.Provider value={childNavigation}>
-          {children}
-        </NativeChatChildNavigationContext.Provider>
-      </NativeChatSlackMirrorContext.Provider>
-    </NativeChatAntigravityAuthProvider>
   )
 }

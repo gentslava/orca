@@ -279,8 +279,7 @@ export function nativeChatToolLineLabel(
       target = row.text
       described = row.described
       const plainCommand = nativeChatPlainCommandInput(input)
-      const plain = plainCommand?.trim() === fullCommand
-      commandDetail = row.detail ?? (plain ? plainCommand : null)
+      commandDetail = row.detail ?? (plainCommand?.trim() === fullCommand ? plainCommand : null)
     }
     if (running) {
       verb = 'running'
@@ -289,13 +288,11 @@ export function nativeChatToolLineLabel(
     }
   } else if (category === 'read' || category === 'fileChange') {
     const read = category === 'read'
-    if (running) {
-      verb = read ? 'reading' : 'editing'
-    } else if (failed) {
-      verb = read ? 'triedRead' : 'triedEdit'
-    } else if (completed) {
-      verb = read ? 'read' : 'edited'
-    }
+    verb = phaseVerb(phase, {
+      running: read ? 'reading' : 'editing',
+      completed: read ? 'read' : 'edited',
+      failed: read ? 'triedRead' : 'triedEdit'
+    })
     target = (filePath && getRuntimePathBasename(filePath)) || target
   } else if (category === 'subAgentActivity') {
     verb = 'subagent'

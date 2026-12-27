@@ -126,6 +126,8 @@ const FILES_REPAIR_SQL =
   filesRepairSql('droid_visibility_files_version', 'droid') +
   // Antigravity transcripts indexed before leading Orca context blocks were stripped.
   filesRepairSql('antigravity_orca_context_files_version', 'antigravity') +
+  // Antigravity subagent transcripts indexed as top-level sessions before subagent filtering.
+  filesRepairSql('antigravity_subagent_files_version', 'antigravity') +
   // Jcode transcripts indexed before injected <system-reminder> messages were skipped.
   filesRepairSql('jcode_system_reminder_files_version', 'jcode') +
   // OpenCode transcripts indexed before text added for the model only was skipped.

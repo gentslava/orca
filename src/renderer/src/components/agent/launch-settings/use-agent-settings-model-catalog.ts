@@ -50,7 +50,12 @@ export function useAgentSettingsModelCatalog(
   agent: TuiAgent,
   target: RuntimeClientTarget | null,
   selectedModel?: string
-): { catalog: AgentSessionModelCatalogResult | undefined; usesSeedModels: boolean } {
+): {
+  catalog: AgentSessionModelCatalogResult | undefined
+  usesSeedModels: boolean
+  refresh: () => void
+  loading: boolean
+} {
   const key = target ? `${structuredAgentSessionHostKey(target)}\u0000${agent}` : null
   // Same array until one changes: a new account or command lists different models.
   const accountSettings = useAppStoreFields(
@@ -251,5 +256,15 @@ export function useAgentSettingsModelCatalog(
       ? readHostModelCatalogSnapshot(target, agent, SETTINGS_LAUNCH)
       : undefined
   const listed = catalog && catalog.origin !== 'unknown' && catalog.models.length > 0
-  return { catalog, usesSeedModels: !listed && (!target || settled !== null) }
+  return {
+    catalog,
+    refresh: () => setHostRevision((revision) => revision + 1),
+    loading:
+      !!target &&
+      sourceControlActionAgentPicksModel(agent) &&
+      (settled?.hostRevision !== hostRevision ||
+        !!catalog?.waitExpired ||
+        !!catalog?.listingInProgress),
+    usesSeedModels: !listed && (!target || settled !== null)
+  }
 }
