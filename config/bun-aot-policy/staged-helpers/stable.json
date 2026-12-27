@@ -1,8 +1,0 @@
-{
-  "revision": 3,
-  "helpers": {
-    "macos-daemon": { "killSwitch": true, "rolloutPercent": 0 },
-    "macos-computer-sidecar": { "rolloutPercent": 0 },
-    "terminal-daemon": { "killSwitch": true, "rolloutPercent": 0 }
-  }
-}
