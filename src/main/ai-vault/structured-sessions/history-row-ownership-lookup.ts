@@ -49,11 +49,13 @@ export function rowConversationOwners(
   return (rowAgent, sessionId) =>
     historyRowOwners(rowAgent).flatMap((provider) => {
       const key = ownershipKey({ provider, providerSessionId: sessionId })
-      return store
-        .conversationsKeyedBy(historyOwnershipKeys, key)
-        // Only this host's chats own its history rows.
-        .filter((view) => view.location.executionHostId === LOCAL_EXECUTION_HOST_ID)
-        .flatMap((view) => activeOf(view).get(key) ?? pastOwnership(view, provider, sessionId))
+      return (
+        store
+          .conversationsKeyedBy(historyOwnershipKeys, key)
+          // Only this host's chats own its history rows.
+          .filter((view) => view.location.executionHostId === LOCAL_EXECUTION_HOST_ID)
+          .flatMap((view) => activeOf(view).get(key) ?? pastOwnership(view, provider, sessionId))
+      )
     })
 }
 

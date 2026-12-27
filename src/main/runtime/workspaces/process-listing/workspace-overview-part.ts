@@ -31,7 +31,8 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
     {
       viewer = 'owner',
       agentInventory = false,
-      hostReadMarks = false
+      hostReadMarks = false,
+      includeSidebarHidden = false
     }: {
       /** Whose terminals it counts: the owner's, and for a teammate their own too, in its Home's row. */
       viewer?: TabPerson
@@ -39,6 +40,8 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
       agentInventory?: boolean
       /** Rows carry the host's own read state with no window: the owner's devices only (`ownsHostReadMarks`). */
       hostReadMarks?: boolean
+      /** Include worktrees hidden from the sidebar without including floating workspaces. */
+      includeSidebarHidden?: boolean
     } = {}
   ): Promise<RuntimeWorktreePsResult> {
     if (!Number.isInteger(limit) || limit <= 0) {
@@ -49,7 +52,7 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
       catalog.visibleResolvedWorktreeSnapshot(
         await catalog.listResolvedWorktreeSnapshot(),
         sourceDefaultsSupported,
-        agentInventory
+        agentInventory || includeSidebarHidden
       )
     const freshPtyLiveness = await this.deps
       .registry()

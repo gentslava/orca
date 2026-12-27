@@ -44,7 +44,7 @@ import { ONE_SHOT_MIGRATION_MARKERS } from './new-profile-cohort-seeds'
 import { isTaskViewPresetId } from '../../../../shared/work-items/task-preset-query'
 import { normalizeAllowedUncHosts } from '../../../../shared/file-access/unc-host'
 import { normalizePausedAccounts } from '../../../../shared/settings/paused-accounts'
-import { normalizeHoldQuitMode } from '../../../../shared/mac-hold-quit'
+import { normalizeHoldQuitMode } from '#shared/mac-hold-quit'
 import { normalizeWorkspaceDirHistory } from '../../../../shared/worktree/paths/orca-workspace-layout'
 
 export function normalizeLoadedGlobalSettings(

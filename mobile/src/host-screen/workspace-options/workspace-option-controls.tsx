@@ -302,11 +302,37 @@ export const WORKSPACE_OPTION_CONTROLS: Record<WorkspaceViewOptionKey, Workspace
     (model) => model.view.sortBy,
     (model) => model.settings.handleSortChange
   ),
-  projectOrderBy: choicePage(
-    projectOrderChoices,
-    (model) => model.projectOrderBy,
-    (model) => model.settings.setProjectOrderBy
-  ),
+  projectOrderBy: {
+    kind: 'page',
+    value: ({ model }, t) => choiceLabel(projectOrderChoices(t), model.projectOrderBy),
+    Page: function ProjectOrderPage({ model }) {
+      const t = useMobileTranslation()
+      return (
+        <ListGroup>
+          {projectOrderChoices(t).map((choice) => (
+            <CheckRow
+              key={choice.id}
+              label={choice.label}
+              radio
+              checked={model.projectOrderBy === choice.id}
+              detail={
+                !model.settings.supportsPersonalProjectOrder && choice.id === 'recent'
+                  ? t('workspaceOptions.recentActivity', 'Most recent workspace activity')
+                  : choice.description
+              }
+              disabled={
+                !model.settings.supportsPersonalProjectOrder &&
+                (choice.id === 'name' || choice.id === 'frequent')
+              }
+              onPress={() => {
+                void model.settings.setProjectOrderBy(choice.id)
+              }}
+            />
+          ))}
+        </ListGroup>
+      )
+    }
+  },
   cardLayout: choicePage(
     cardLayoutChoices,
     (model) => (model.view.compactWorktreeCards ? 'compact' : 'detailed'),

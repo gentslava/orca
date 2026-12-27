@@ -1,7 +1,7 @@
 import { runProcess } from '@orca/process-host'
 import { readFile } from 'node:fs/promises'
 import os from 'node:os'
-import type { HeavyCommandPressure } from '../../shared/host-workloads/heavy-command-types'
+import type { HeavyCommandPressure } from '#shared/host-workloads/heavy-command-types'
 import { collectHostMemory } from '../memory/host-memory'
 import { readSystemVolumeFreeSpaceBytes } from '../filesystem/system-volume-space'
 import { getSystemMemoryDetails } from '../crash-reporting/memory/system-memory-details'

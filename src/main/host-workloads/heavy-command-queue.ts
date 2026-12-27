@@ -2,14 +2,14 @@ import { randomUUID } from 'node:crypto'
 import {
   defaultHeavyCommandPolicy,
   heavyCommandWaitReason
-} from '../../shared/host-workloads/heavy-command-policy'
+} from '#shared/host-workloads/heavy-command-policy'
 import type {
   HeavyCommandJob,
   HeavyCommandKind,
   HeavyCommandPolicy,
   HeavyCommandPressure,
   HeavyCommandQueueStatus
-} from '../../shared/host-workloads/heavy-command-types'
+} from '#shared/host-workloads/heavy-command-types'
 import type SyncDatabase from '../sqlite/sync-database'
 import { HeavyCommandDatabase } from './heavy-command-database'
 import { HeavyCommandNotReadyError } from './heavy-command-worker-protocol'

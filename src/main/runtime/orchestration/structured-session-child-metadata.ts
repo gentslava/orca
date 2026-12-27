@@ -1,17 +1,17 @@
-import type { AgentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { isStructuredAgentId } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
-import { parseRoutableExecutionHostId } from '../../../shared/execution-host/execution-host'
-import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
+import type { AgentSessionConversationView } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { isStructuredAgentId } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+import { parseRoutableExecutionHostId } from '#shared/execution-host/execution-host'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type {
   OrchestrationChildExecutionHost,
   OrchestrationChildMetadata
-} from '../../../shared/orchestration-session-children'
-import { FederationAttachStartParams } from '../../../shared/rpc-contract/orchestration/orchestration-federation-start-params'
+} from '#shared/orchestration-session-children'
+import { FederationAttachStartParams } from '#shared/rpc-contract/orchestration/orchestration-federation-start-params'
 import {
   readWorkerTerminalHostScope,
   type WorkerTerminalHostScopeRead
-} from '../../../shared/orchestration/workers/worker-terminal-host-scope'
+} from '#shared/orchestration/workers/worker-terminal-host-scope'
 import type {
   DispatchContextRow,
   FederatedDispatchRow,

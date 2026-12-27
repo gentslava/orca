@@ -52,10 +52,6 @@ export type HeavyCommandQueueStatus = {
   waitReason: HeavyCommandWaitReason | null
 }
 
-export type HeavyCommandPolicyUpdate = Omit<HeavyCommandPolicy, 'revision'> & {
-  revision: string
-}
-
 export function isHeavyCommandKind(value: unknown): value is HeavyCommandKind {
   return (
     value === 'test' ||

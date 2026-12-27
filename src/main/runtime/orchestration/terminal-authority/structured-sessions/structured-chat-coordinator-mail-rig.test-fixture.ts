@@ -1,16 +1,16 @@
-import { readTestHostJournal } from '../../../../native-chat/agent-session-journal/journal-observation.test-support'
+import { readTestHostJournal } from '../../../../native-chat/agent-session-journal/chat-reads/journal-observation.test-support'
 // End-to-end coordinator-mail rig: real session/orchestration state and RPC, fake Codex child. Import registers lifecycle hooks.
 
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
-import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
-import { computeAgentSessionPayloadFingerprint } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
-import '../../../../../shared/remote-runtime/protocol/protocol-version'
-import { ORCHESTRATION_CONTRACT_VERSION } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { computeAgentSessionPayloadFingerprint } from '#shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
+import '#shared/remote-runtime/protocol/protocol-version'
+import { ORCHESTRATION_CONTRACT_VERSION } from '#shared/orchestration/orchestration-runtime-capabilities'
 import type { StructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { activeProviderContext } from '../../../../../shared/agent-session/conversation-context/agent-session-provider-context'
+import { activeProviderContext } from '#shared/agent-session/conversation-context/agent-session-provider-context'
 import { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   createStore,
@@ -85,7 +85,7 @@ export async function call(
 export async function openChat(sessionId: string): Promise<FakeConnection> {
   const attached = await host.attach({ callerKey: 'test-surface' }, attachParams(sessionId, root))
   expect(attached, JSON.stringify(attached)).toMatchObject({ ok: true })
-  await host.setSessionTabVisibility(sessionId, true)
+  await host.tabs.setSessionTabVisibility(sessionId, true)
   threadBySession.set(sessionId, codex.connections.at(-1)!.threadId!)
   return connectionFor(sessionId)
 }
@@ -161,13 +161,13 @@ export async function finishWorker(
   taskId: string,
   worker: { handle: string; paneKey: string } = { handle: 'term_worker', paneKey: WORKER_PANE }
 ): Promise<string> {
-  const started = db.createStartingWorkerDispatch({
+  const started = db.workerStarts.createStartingWorkerDispatch({
     creator: { kind: 'system' },
     maxDepth: Number.MAX_SAFE_INTEGER,
     taskId,
     startOptions: {}
   })
-  db.prepareStartingWorkerAuthority({
+  db.workerAuthority.prepareStartingWorkerAuthority({
     dispatchId: started.dispatch.id,
     handle: worker.handle,
     paneKey: worker.paneKey,
@@ -176,7 +176,7 @@ export async function finishWorker(
     effects: [],
     setupState: 'not_applicable'
   })
-  db.markWorkerDispatchReady(started.dispatch.id)
+  db.workerDispatches.markWorkerDispatchReady(started.dispatch.id)
   await call('orchestration.send', {
     from: worker.handle,
     subject: 'Done',
@@ -262,12 +262,12 @@ beforeEach(async () => {
     resolveClaudeAuthPolicy: () => ({ account: 'managed' }),
     resolveEnvironment: async () => ({ PATH: '/usr/bin' }),
     ...scriptedCodexTransport(codex.openConnection),
-    onRequestFailure: (failure) => runtime.onStructuredRequestFailureForErrorMail(failure),
+    onRequestFailure: (failure) => runtime.parts.chatHost.chatWorkerEvents.requestFailed(failure),
     onSessionStatusChanged: (summary) => {
-      runtime.onStructuredSessionStatusForMail(summary)
+      runtime.structuredSessionMail.onStatus(summary)
     },
-    onSessionTabHidden: (sessionId) => runtime.onStructuredSessionTabHidden(sessionId),
-    queuedAgentMessageOwed: (sessionId, from) => runtime.structuredChatMailOwed(sessionId, from)
+    onSessionTabHidden: (sessionId) => runtime.structuredSessionMail.onTabHidden(sessionId),
+    queuedAgentMessageOwed: (sessionId, from) => runtime.structuredSessionMail.owed(sessionId, from)
   })
   dispatcher = new RpcDispatcher({ runtime, methods: ORCHESTRATION_METHODS })
 })
@@ -275,7 +275,7 @@ beforeEach(async () => {
 /** Restart reuses the same database with a fresh runtime. */
 export function startRuntime(): OrcaRuntimeService {
   const started = new OrcaRuntimeService(profile)
-  started.setOrchestrationDb(db)
+  started.parts.crew.setOrchestrationDb(db)
   vi.spyOn(started, 'ensureStructuredAgentSessionHost').mockResolvedValue()
   vi.spyOn(started, 'getTerminalPaneKey').mockImplementation((handle) =>
     handle === 'term_worker' ? WORKER_PANE : handle === 'term_worker_2' ? WORKER_2_PANE : null

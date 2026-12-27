@@ -1,3 +1,7 @@
+import {
+  readAntigravityUsageEnvironment,
+  readEnvCaseInsensitive
+} from './antigravity-usage-environment'
 import { stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -25,7 +29,6 @@ import {
   inheritWindowsDiscoveryPath,
   readWindowsDiscoveryPath
 } from '../../../pty/environment/windows-app-path'
-import { hostShellEnvironment } from '../../../runtime/agent-session/environment/structured-agent-shell-environment'
 import {
   ANTIGRAVITY_MIN_USAGE_VERSION,
   ANTIGRAVITY_PROBE_ENV,
@@ -48,9 +51,6 @@ const MIN_PROXY_FAILOVER_REMAINING_MS = 3_000
 
 // Keyed by runner so production `runProcess` shares one bounded cache while test mocks stay isolated.
 const verifiedHostVersionsByRunner = new WeakMap<typeof runProcess, Map<string, string>>()
-
-const readEnvCaseInsensitive = (env: NodeJS.ProcessEnv, key: string): string | undefined =>
-  env[key] ?? Object.entries(env).find(([k]) => k.toUpperCase() === key.toUpperCase())?.[1]
 
 const definedEnv = (env: NodeJS.ProcessEnv): Record<string, string> =>
   Object.fromEntries(Object.entries(env).filter((e): e is [string, string] => e[1] !== undefined))
@@ -234,11 +234,9 @@ export async function prepareHostAntigravityRunner(
 ): Promise<HostAntigravityRunner | null> {
   const platform = options.platform ?? process.platform
   const now = options.now ?? Date.now
+  const resolveEnvironment = options.resolveEnvironment ?? readAntigravityUsageEnvironment
   // Why the env agent launches use: agy lives on the login-shell or saved Windows PATH, not Electron's.
-  const env = buildAntigravityHostProbeEnv(
-    await (options.resolveEnvironment ?? hostShellEnvironment)(),
-    platform
-  )
+  const env = buildAntigravityHostProbeEnv(await resolveEnvironment(), platform)
   const program = await resolveAntigravityHostProgram(command, {
     platform,
     env,

@@ -115,11 +115,10 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
     this.adapters().forEach((adapter) => adapter.stopProviderNaming?.())
 
   // Every adapter, so a session still starting hears it; only one that holds the session acts.
-  promptSuggestionInterestChanged = (sessionId: string, wanted: boolean): void => {
-    for (const adapter of this.adapters()) {
+  promptSuggestionInterestChanged = (sessionId: string, wanted: boolean): void =>
+    this.adapters().forEach((adapter) =>
       adapter.promptSuggestionInterestChanged?.(sessionId, wanted)
-    }
-  }
+    )
 
   renameProviderSession: NonNullable<Adapter['renameProviderSession']> = (input) =>
     this.capabilityOwner(

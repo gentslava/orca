@@ -55,6 +55,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'accounts.selectCodex': { phone: 'paired-desktop', teammate: 'refused' },
   'accounts.selectCodexForTarget': { phone: 'paired-desktop', teammate: 'refused' },
   'accounts.selectData': { phone: 'paired-desktop', teammate: 'refused' },
+  'accounts.setCodexAutoUseExpiringReset': { phone: 'paired-desktop', teammate: 'refused' },
   'accounts.setHostLaunchEnv': { phone: 'refused', teammate: 'refused' },
   'accounts.subscribe': { phone: 'paired-desktop', teammate: 'refused', viewWindow: 'own-fact' },
   'accounts.unsubscribe': { phone: 'paired-desktop', teammate: 'refused' },
@@ -121,6 +122,10 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   },
   'agentSession.backgroundCommand': {
     phone: 'refused',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
+  'agentSession.backgroundTask': {
+    phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
   'agentSession.cancel': {
@@ -400,11 +405,13 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'aiVault.searchStatus': { phone: 'execution-host', teammate: 'refused' },
   'aiVault.setSearchEnabled': { phone: 'refused', teammate: 'refused' },
   'artifacts.delete': { phone: 'refused', teammate: 'refused' },
+  'artifacts.getPublishedDocumentLink': { phone: 'paired-desktop', teammate: 'refused' },
   'artifacts.getPublishedLink': { phone: 'refused', teammate: 'refused' },
   'artifacts.list': { phone: 'refused', teammate: 'refused' },
   'artifacts.mobileAvailability': { phone: 'paired-desktop', teammate: 'refused' },
   'artifacts.mobileList': { phone: 'paired-desktop', teammate: 'refused' },
   'artifacts.publish': { phone: 'refused', teammate: 'refused' },
+  'artifacts.publishDocument': { phone: 'paired-desktop', teammate: 'refused' },
   'artifacts.share': { phone: 'refused', teammate: 'refused' },
   'artifacts.unshare': { phone: 'refused', teammate: 'refused' },
   'artifacts.update': { phone: 'refused', teammate: 'refused' },
@@ -1963,6 +1970,9 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
   'google.status': { phone: 'execution-host', teammate: { class: 'filtered', hostWindow: 'none' } },
+  'heavyCommands.configure': { phone: 'refused', teammate: 'refused' },
+  'heavyCommands.control': { phone: 'refused', teammate: 'refused' },
+  'heavyCommands.status': { phone: 'refused', teammate: 'refused' },
   'host.declareAccount': { phone: 'refused', teammate: { class: 'own', hostWindow: 'none' } },
   'host.declareClient': { phone: 'refused', teammate: 'refused' },
   'host.gitBash.isAvailable': {
@@ -2191,6 +2201,15 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.gateList': { phone: 'refused', teammate: 'refused' },
   'orchestration.gateResolve': { phone: 'refused', teammate: 'refused' },
   'orchestration.inbox': { phone: 'refused', teammate: 'refused' },
+  'orchestration.linkAddParticipants': { phone: 'refused', teammate: 'refused' },
+  'orchestration.linkCandidates': { phone: 'refused', teammate: 'refused' },
+  'orchestration.linkControl': { phone: 'refused', teammate: 'refused' },
+  'orchestration.linkCreate': { phone: 'refused', teammate: 'refused' },
+  'orchestration.linkCurrent': { phone: 'refused', teammate: 'refused' },
+  'orchestration.linkResolve': { phone: 'refused', teammate: 'refused' },
+  'orchestration.linkSend': { phone: 'refused', teammate: 'refused' },
+  'orchestration.linkSetPolicy': { phone: 'refused', teammate: 'refused' },
+  'orchestration.linkShow': { phone: 'refused', teammate: 'refused' },
   'orchestration.partyLocation': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
@@ -2229,6 +2248,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'orchestration.sessionChildren': { phone: 'refused', teammate: 'refused' },
   'orchestration.sessionWorkers': { phone: 'refused', teammate: 'refused', viewWindow: 'own-fact' },
   'orchestration.taskCreate': { phone: 'refused', teammate: 'refused' },
   'orchestration.taskList': { phone: 'refused', teammate: 'refused' },
@@ -2274,6 +2294,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'orchestration.workerLaunchPreflight': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerList': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerRead': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerRelease': { phone: 'refused', teammate: 'refused' },
@@ -2434,7 +2455,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
-  'repo.show': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+  'repo.show': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
   'repo.sparsePresets': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
@@ -2722,9 +2743,12 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'ui.mutateJiraSavedFilters': { phone: 'execution-host', teammate: 'refused' },
   'ui.mutateOrcaHookTrust': { phone: 'paired-desktop', teammate: 'refused' },
   'ui.recordFeatureInteraction': { phone: 'paired-desktop', teammate: 'refused' },
+  'ui.recordProjectOpen': { phone: 'paired-desktop', teammate: 'refused' },
   'ui.set': { phone: 'paired-desktop', teammate: 'refused' },
   'ui.setCollapsed': { phone: 'paired-desktop', teammate: 'refused' },
+  'ui.setConversationPreference': { phone: 'paired-desktop', teammate: 'refused' },
   'ui.setJiraQuickFilters': { phone: 'execution-host', teammate: 'refused' },
+  'ui.setProjectPinned': { phone: 'paired-desktop', teammate: 'refused' },
   'ui.setWorkspaceNotificationMuted': { phone: 'paired-desktop', teammate: 'refused' },
   'updater.check': { phone: 'execution-host', teammate: 'refused' },
   'updater.download': { phone: 'execution-host', teammate: 'refused' },
@@ -2732,6 +2756,9 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'updater.install': { phone: 'execution-host', teammate: 'refused' },
   'updater.restartImpact': { phone: 'execution-host', teammate: 'refused' },
   'usage.call': { phone: 'refused', teammate: 'refused' },
+  'usage.getSnapshot': { phone: 'refused', teammate: 'refused' },
+  'usage.refresh': { phone: 'refused', teammate: 'refused' },
+  'usage.setEnabled': { phone: 'refused', teammate: 'refused' },
   'webhooks.call': { phone: 'refused', teammate: 'refused' },
   'webhooks.calls': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
   'webhooks.card': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
@@ -2756,12 +2783,18 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'workspaceCleanup.oldOrcaChats': { phone: 'refused', teammate: 'refused' },
   'workspaceCleanup.orcaChatHistoryDiskUsage': { phone: 'refused', teammate: 'refused' },
   'workspaceCleanup.preview': { phone: 'refused', teammate: 'refused' },
+  'workspaceCleanup.profileStorage.start': { phone: 'refused', teammate: 'refused' },
+  'workspaceCleanup.profileStorage.status': { phone: 'refused', teammate: 'refused' },
+  'workspaceCleanup.profileStorage.temporaryCleanup': { phone: 'refused', teammate: 'refused' },
+  'workspaceCleanup.profileStorage.temporaryPreview': { phone: 'refused', teammate: 'refused' },
   'workspaceCleanup.releaseCodexHistoryDiskUsage': { phone: 'refused', teammate: 'refused' },
   'workspaceCleanup.report': { phone: 'refused', teammate: 'refused' },
   'workspaceCleanup.reportUnsavedEditors': { phone: 'refused', teammate: 'refused' },
   'workspaceCleanup.runNow': { phone: 'refused', teammate: 'refused' },
   'workspaceCleanup.scan': { phone: 'refused', teammate: 'refused' },
   'workspaceCleanup.scanStream': { phone: 'refused', teammate: 'refused' },
+  'workspaceCleanup.schedule': { phone: 'refused', teammate: 'refused' },
+  'workspaceCleanup.start': { phone: 'refused', teammate: 'refused' },
   'workspacePorts.kill': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'workspacePorts.killHost': {
     phone: 'refused',

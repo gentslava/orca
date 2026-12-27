@@ -53,4 +53,5 @@ export type AccountRpcResults = {
   'accounts.selectCodex': CodexRateLimitAccountsState
   'accounts.selectCodexForTarget': CodexRateLimitAccountsState
   'accounts.selectData': ManagedDataAccountsState
+  'accounts.setCodexAutoUseExpiringReset': CodexRateLimitAccountsState
 }
