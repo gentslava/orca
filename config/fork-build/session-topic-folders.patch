@@ -1,0 +1,983 @@
+diff --git a/src/renderer/src/components/sidebar/ConversationFolders.tsx b/src/renderer/src/components/sidebar/ConversationFolders.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..0835e43c88209b649ae3e4f8a20121eaf2b498ef
+--- /dev/null
++++ b/src/renderer/src/components/sidebar/ConversationFolders.tsx
+@@ -0,0 +1,291 @@
++import { agentListStatusNeedsYou } from '../../../../shared/agent-status/presentation/agent-list-status'
++import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
++import { useRef, useState, type ReactNode } from 'react'
++import { ChevronRight, Folder, FolderInput, FolderPlus, MoreHorizontal } from 'lucide-react'
++import { useTranslate } from '@/i18n/use-translate'
++import { Button } from '@/components/ui/button'
++import {
++  DropdownMenu,
++  DropdownMenuContent,
++  DropdownMenuItem,
++  DropdownMenuTrigger
++} from '@/components/ui/dropdown-menu'
++import { ProjectGroupNameDialog } from './worktree-list/rows/ProjectGroupNameDialog'
++import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
++import type { ChatFolder, FolderTree, FolderChange } from '../../../../shared/conversation-folders'
++import { conversationPreferenceKey } from '../../../../shared/conversation-navigation-preferences'
++import type { AgentDotState } from '@/components/agent/status/AgentStateDot'
++import { PROJECT_CONVERSATION_PAGE_SIZE } from '../../../../shared/project-conversation-list'
++
++type Props = {
++  tree: FolderTree
++  sessions: AiVaultSession[]
++  save: (change: FolderChange) => Promise<boolean>
++  renderRow: (session: AiVaultSession, move?: ReactNode) => ReactNode
++  getStatus: (session: AiVaultSession) => AgentDotState | null
++  revision: number
++}
++export function ConversationFolders({
++  tree,
++  sessions,
++  save,
++  renderRow,
++  getStatus,
++  revision
++}: Props) {
++  const t = useTranslate()
++  const [editing, setEditing] = useState<{ folder: ChatFolder; create: boolean } | null>(null)
++  const [sizes, setSizes] = useState<Record<string, number>>({})
++  const drag = useRef<{ key: string; revision: number } | null>(null)
++  const [over, setOver] = useState<string | null>(null)
++  const buckets = new Map<string, AiVaultSession[]>()
++  const parents = new Map(tree.folders.map((f) => [f.id, f]))
++  const alerts = new Map<string, Set<string>>()
++  const byParent = new Map<string | null, ChatFolder[]>()
++  const names = new Map<string, string>()
++  for (const f of tree.folders) {
++    const siblings = byParent.get(f.parent) ?? []
++    siblings.push(f)
++    byParent.set(f.parent, siblings)
++    names.set(f.id, f.parent ? `${names.get(f.parent)} / ${f.name}` : f.name)
++  }
++  for (const session of sessions) {
++    const key = conversationPreferenceKey(session)
++    const id = tree.members[key] ?? ''
++    const bucket = buckets.get(id) ?? []
++    bucket.push(session)
++    buckets.set(id, bucket)
++    const status = getStatus(session)
++    if (status && agentListStatusNeedsYou(status)) {
++      let current: string | null = id
++      while (current !== null) {
++        const set = alerts.get(current) ?? new Set<string>()
++        set.add(key)
++        alerts.set(current, set)
++        current = parents.get(current)?.parent ?? null
++      }
++    }
++  }
++  const root = t('conversationFolders.root', 'Unfiled')
++  const assign = (key: string, id: string) =>
++    void save({ action: 'assign', key, target: id || null })
++  const dropTarget = (id: string) => ({
++    onDragOver: (e: React.DragEvent) => {
++      if (!drag.current || drag.current.revision !== revision) {
++        return
++      }
++      e.preventDefault()
++      e.dataTransfer.dropEffect = 'move'
++      setOver(id)
++    },
++    onDragLeave: () => setOver(null),
++    onDrop: (e: React.DragEvent) => {
++      if (!drag.current || drag.current.revision !== revision) {
++        return
++      }
++      e.preventDefault()
++      assign(drag.current.key, id)
++      drag.current = null
++      setOver(null)
++    }
++  })
++  const rows = (id: string) => {
++    const list = buckets.get(id) ?? []
++    const size = sizes[id] ?? PROJECT_CONVERSATION_PAGE_SIZE
++    return (
++      <>
++        {list.slice(0, size).map((session) => {
++          const key = conversationPreferenceKey(session)
++          return (
++            <div
++              key={key}
++              draggable
++              onDragStart={(event) => {
++                drag.current = { key, revision }
++                event.dataTransfer.setData('application/x-orca-conversation', 'move')
++                event.dataTransfer.effectAllowed = 'move'
++              }}
++              onDragEnd={() => {
++                drag.current = null
++                setOver(null)
++              }}
++            >
++              {renderRow(
++                session,
++                <DropdownMenu>
++                  <DropdownMenuTrigger asChild>
++                    <Button
++                      variant="ghost"
++                      size="icon-xs"
++                      aria-label={t('conversationFolders.move', 'Move chat to folder')}
++                    >
++                      <FolderInput className="size-3.5" />
++                    </Button>
++                  </DropdownMenuTrigger>
++                  <DropdownMenuContent align="end" className="max-w-xs">
++                    <DropdownMenuItem disabled={!id} onSelect={() => assign(key, '')}>
++                      {root}
++                    </DropdownMenuItem>
++                    {tree.folders.map((f) => (
++                      <DropdownMenuItem
++                        key={f.id}
++                        disabled={id === f.id}
++                        onSelect={() => assign(key, f.id)}
++                      >
++                        <span className="break-all">{names.get(f.id)}</span>
++                      </DropdownMenuItem>
++                    ))}
++                  </DropdownMenuContent>
++                </DropdownMenu>
++              )}
++            </div>
++          )
++        })}
++        {list.length > size ? (
++          <Button
++            type="button"
++            variant="ghost"
++            size="sm"
++            className="ml-6"
++            onClick={() => setSizes({ ...sizes, [id]: size + PROJECT_CONVERSATION_PAGE_SIZE })}
++          >
++            {t('projectConversations.showMore', 'Show more')}
++          </Button>
++        ) : null}
++      </>
++    )
++  }
++  const add = t('conversationFolders.add', 'New folder')
++  const rename = t('conversationFolders.rename', 'Rename folder')
++  const children = (parent: string | null, depth: number): ReactNode => {
++    const siblings = byParent.get(parent) ?? []
++    return siblings.map((f, i) => {
++      const { id, name, collapsed } = f
++      const count = alerts.get(id)?.size ?? 0
++      return (
++        <div key={id} className="ml-3">
++          <div
++            {...dropTarget(id)}
++            className={`group/folder flex min-w-0 items-center rounded-md hover:bg-sidebar-accent ${
++              over === id ? 'bg-sidebar-accent ring-1 ring-ring' : ''
++            }`}
++          >
++            <button
++              type="button"
++              className="flex min-h-8 min-w-0 flex-1 items-center gap-1.5 rounded-md px-1 text-left text-sm text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring"
++              aria-expanded={!collapsed}
++              onClick={() => void save({ action: 'collapse', id, collapsed: !collapsed })}
++            >
++              <ChevronRight
++                className={`size-3 shrink-0 text-muted-foreground ${collapsed ? '' : 'rotate-90'}`}
++              />
++              <Folder className="size-3.5 shrink-0 text-muted-foreground" />
++              <span className="truncate font-medium">{name}</span>
++              {count > 0 ? (
++                <span
++                  className="ml-auto text-xs tabular-nums text-(--status-warning)"
++                  aria-label={`${t('projectConversations.needsYou', 'Needs you')} ${count}`}
++                >
++                  {count}
++                </span>
++              ) : null}
++            </button>
++            <DropdownMenu>
++              <DropdownMenuTrigger asChild>
++                <Button
++                  className="opacity-0 group-hover/folder:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100"
++                  size="icon-xs"
++                  variant="ghost"
++                  aria-label={t('conversationFolders.options', 'Folder options for {{name}}', {
++                    name
++                  })}
++                >
++                  <MoreHorizontal />
++                </Button>
++              </DropdownMenuTrigger>
++              <DropdownMenuContent align="end">
++                <DropdownMenuItem
++                  disabled={depth >= 4}
++                  onSelect={() => setEditing({ folder: f, create: true })}
++                >
++                  <FolderPlus />
++                  {add}
++                </DropdownMenuItem>
++                <DropdownMenuItem onSelect={() => setEditing({ folder: f, create: false })}>
++                  {rename}
++                </DropdownMenuItem>
++                <DropdownMenuItem
++                  disabled={i === 0}
++                  onSelect={() => void save({ action: 'order', id, direction: -1 })}
++                >
++                  {t('projectConversations.moveUp', 'Move up')}
++                </DropdownMenuItem>
++                <DropdownMenuItem
++                  disabled={i === siblings.length - 1}
++                  onSelect={() => void save({ action: 'order', id, direction: 1 })}
++                >
++                  {t('projectConversations.moveDown', 'Move down')}
++                </DropdownMenuItem>
++                <DropdownMenuItem
++                  disabled={byParent.has(id)}
++                  onSelect={() => void save({ action: 'remove', id })}
++                >
++                  {t('conversationFolders.remove', 'Remove folder and keep chats')}
++                </DropdownMenuItem>
++              </DropdownMenuContent>
++            </DropdownMenu>
++          </div>
++          {!collapsed ? (
++            <>
++              {children(id, depth + 1)}
++              {rows(id)}
++            </>
++          ) : null}
++        </div>
++      )
++    })
++  }
++  return (
++    <>
++      {children(null, 1)}
++      <div
++        {...dropTarget('')}
++        className={`ml-3 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground ${
++          over === '' ? 'bg-sidebar-accent ring-1 ring-ring' : ''
++        }`}
++      >
++        {root}
++      </div>
++      {rows('')}
++      {editing ? (
++        <ProjectGroupNameDialog
++          open
++          title={editing.create ? add : rename}
++          description={names.get(editing.folder.id) ?? editing.folder.name}
++          initialName={editing.create ? '' : editing.folder.name}
++          confirmLabel={editing.create ? add : rename}
++          onOpenChange={(open) => {
++            if (!open) {
++              setEditing(null)
++            }
++          }}
++          onSubmit={async (name) => {
++            const ok = await save(
++              editing.create
++                ? {
++                    action: 'create',
++                    parent: editing.folder.id,
++                    id: createNonSecureContextUuid(),
++                    name
++                  }
++                : { action: 'rename', id: editing.folder.id, name }
++            )
++            if (!ok) {
++              throw new Error('Folder edit rejected')
++            }
++          }}
++        />
++      ) : null}
++    </>
++  )
++}
+diff --git a/src/renderer/src/components/sidebar/ConversationProjectMenu.tsx b/src/renderer/src/components/sidebar/ConversationProjectMenu.tsx
+index 2ab1080165e645d7c146644b86e3753c13f589a8..5662c48d8b78d1f508bd3806f5d594eff8ab61bd 100644
+--- a/src/renderer/src/components/sidebar/ConversationProjectMenu.tsx
++++ b/src/renderer/src/components/sidebar/ConversationProjectMenu.tsx
+@@ -54,7 +54,10 @@ export function ConversationProjectMenu({
+           </TooltipTrigger>
+           <TooltipContent>{label}</TooltipContent>
+         </Tooltip>
+-        <DropdownMenuContent align="end">{hide}</DropdownMenuContent>
++        <DropdownMenuContent align="end">
++          {children}
++          {hide}
++        </DropdownMenuContent>
+       </DropdownMenu>
+     )
+   }
+diff --git a/src/renderer/src/components/sidebar/ProjectConversationList.fixture.tsx b/src/renderer/src/components/sidebar/ProjectConversationList.fixture.tsx
+index 86a56f5adf456d151b688e98e6b64f6b3dc752f7..3bdec1e2947442ce5672f5ab8d703f7bc6a1f15f 100644
+--- a/src/renderer/src/components/sidebar/ProjectConversationList.fixture.tsx
++++ b/src/renderer/src/components/sidebar/ProjectConversationList.fixture.tsx
+@@ -27,6 +27,7 @@ function fixture(
+   state: 'default' | 'discovered' | 'hidden' | 'registered' | 'loading' = 'default'
+ ) {
+   const props = conversationListProps()
++  props.getSessionLiveState = (session) => (session.id === 'chat-1' ? 'waiting' : null)
+   if (state === 'loading') {
+     props.groups = []
+     props.loading = true
+@@ -65,6 +66,7 @@ function fixture(
+         runtimeProtocolVersion: 3,
+         minCompatibleRuntimeClientVersion: 2,
+         capabilities: [
++          'ui.conversationFolders.v1',
+           'ui.conversationPreferences.v1',
+           'ui.conversationProjectVisibility.v1',
+           'ui.personalProjectOrder.v1'
+diff --git a/src/renderer/src/components/sidebar/ProjectConversationList.tsx b/src/renderer/src/components/sidebar/ProjectConversationList.tsx
+index 8b64236033f94cde25e05c92ce3a61e3f98b635b..17e3fbbdd39cdaaca0476b68798a87c868d2a71f 100644
+--- a/src/renderer/src/components/sidebar/ProjectConversationList.tsx
++++ b/src/renderer/src/components/sidebar/ProjectConversationList.tsx
+@@ -1,6 +1,8 @@
++import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
++import { useConversationKeyboard } from './use-conversation-keyboard'
+ import { selectActiveTabForWorktree } from '@/store/slices/tabs/active-tab-selection'
+ import { useAppStoreKey, useAppStoreFields } from '@/store/use-app-store-keys'
+-import { useMemo, useState, useRef, useImperativeHandle, type ComponentProps } from 'react'
++import { useMemo, useState, type ComponentProps } from 'react'
+ import { useTranslation } from 'react-i18next'
+ import { Archive, ChevronDown, ArrowUp, ArrowDown } from 'lucide-react'
+ import { toast } from 'sonner'
+@@ -36,6 +38,8 @@ import {
+ import { PROJECT_ORDER_OPTIONS } from './worktree-list/controls/sidebar-workspace-option-items'
+ import { ProjectOrderMenuItems } from './ProjectOrderMenuItems'
+ import { useConversationPreferences } from './use-conversation-preferences'
++import { ConversationFolders } from './ConversationFolders'
++import { ProjectGroupNameDialog } from './worktree-list/rows/ProjectGroupNameDialog'
+ import { ProjectConversationRow } from './ProjectConversationRow'
+ import { ProjectConversationSection } from './ProjectConversationSection'
+ import { SidebarConversationStart } from './SidebarConversationStart'
+@@ -65,8 +69,18 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+     (state) =>
+       state.activeWorktreeId ? selectActiveTabForWorktree(state, state.activeWorktreeId) : null
+   )
+-  const { preferences, setPreference, projectVisibilitySupported, setProjectHidden } =
+-    useConversationPreferences()
++  const {
++    preferences,
++    foldersSupported,
++    saveFolders,
++    setPreference,
++    projectVisibilitySupported,
++    setProjectHidden
++  } = useConversationPreferences()
++  const [creating, setCreating] = useState<{ key: string; label: string; revision: number } | null>(
++    null
++  )
++  const add = t('conversationFolders.add', 'New folder')
+   const [archived, setArchived] = useState(false)
+   const [pageSizes, setPageSizes] = useState<Record<string, number>>({})
+   const sessions = useMemo(
+@@ -109,41 +123,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+       activeWorkspaceId
+     ]
+   )
+-  const listRef = useRef<HTMLDivElement>(null)
+-  useImperativeHandle(props.keyboardRef, () => ({
+-    handleKeyDown: (event) => {
+-      if (
+-        event.defaultPrevented ||
+-        event.altKey ||
+-        event.ctrlKey ||
+-        event.metaKey ||
+-        event.shiftKey
+-      ) {
+-        return
+-      }
+-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+-        const buttons = Array.from(
+-          listRef.current?.querySelectorAll<HTMLButtonElement>('button[data-conversation-open]') ??
+-            []
+-        )
+-        const focused = document.activeElement
+-        const index = focused instanceof HTMLButtonElement ? buttons.indexOf(focused) : -1
+-        const next =
+-          index === -1
+-            ? event.key === 'ArrowDown'
+-              ? 0
+-              : buttons.length - 1
+-            : Math.max(
+-                0,
+-                Math.min(buttons.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1))
+-              )
+-        if (buttons[next]) {
+-          event.preventDefault()
+-          buttons[next].focus()
+-        }
+-      }
+-    }
+-  }))
++  const { listRef, onKeyDown } = useConversationKeyboard(props.keyboardRef)
+   const query = props.query?.trim() ?? ''
+   const visibleGroups = groups.filter(
+     (group) =>
+@@ -254,28 +234,29 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+       <div
+         ref={listRef}
+         className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 pb-3 scrollbar-sleek"
+-        onKeyDown={(event) => {
+-          if (
+-            (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') ||
+-            event.target instanceof HTMLInputElement
+-          ) {
+-            return
+-          }
+-          const buttons = Array.from(
+-            event.currentTarget.querySelectorAll<HTMLButtonElement>(
+-              'button[data-conversation-open]'
+-            )
+-          )
+-          const focused = document.activeElement
+-          const index = focused instanceof HTMLButtonElement ? buttons.indexOf(focused) : -1
+-          const target = buttons[index + (event.key === 'ArrowDown' ? 1 : -1)]
+-          if (target) {
+-            event.preventDefault()
+-            target.focus()
+-          }
+-        }}
++        onKeyDown={onKeyDown}
+       >
+         {visibleGroups.map((group, index) => {
++          const tree =
++            foldersSupported && !query && !archived
++              ? preferences.projectFolders?.[group.key]
++              : undefined
++          const renderRow = (session: AiVaultSession, moveButton?: React.ReactNode) => (
++            <ProjectConversationRow
++              key={conversationPreferenceKey(session)}
++              session={session}
++              move={moveButton}
++              preference={preferences.entries[conversationPreferenceKey(session)]}
++              selected={
++                activeTab?.contentType === 'agent-session' &&
++                activeTab.entityId === session.structuredSession?.sessionId &&
++                (activeTab.executionHostId ?? 'local') === session.executionHostId
++              }
++              liveState={props.getSessionLiveState(session)}
++              onOpen={() => open(session)}
++              onPreference={(patch) => setPreference(conversationPreferenceKey(session), patch)}
++            />
++          )
+           const size = query
+             ? group.sessions.length
+             : (pageSizes[group.key] ?? PROJECT_CONVERSATION_PAGE_SIZE)
+@@ -287,7 +268,7 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+               icon={group.repo?.repoIcon}
+               collapsed={collapsed}
+               onToggle={() => props.onToggleGroup(group.key)}
+-              more={group.sessions.length > size}
++              more={!tree?.folders.length && group.sessions.length > size}
+               onMore={() =>
+                 setPageSizes((current) => ({
+                   ...current,
+@@ -312,6 +293,19 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+                       : undefined
+                   }
+                 >
++                  {foldersSupported && !archived && !query ? (
++                    <DropdownMenuItem
++                      onSelect={() =>
++                        setCreating({
++                          key: group.key,
++                          label: group.label,
++                          revision: preferences.revision
++                        })
++                      }
++                    >
++                      {add}
++                    </DropdownMenuItem>
++                  ) : null}
+                   {order === 'manual' ? (
+                     <>
+                       <DropdownMenuSeparator />
+@@ -331,21 +325,20 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+                 </ConversationProjectMenu>
+               }
+             >
+-              {group.sessions.slice(0, size).map((session) => (
+-                <ProjectConversationRow
+-                  key={conversationPreferenceKey(session)}
+-                  session={session}
+-                  preference={preferences.entries[conversationPreferenceKey(session)]}
+-                  selected={
+-                    activeTab?.contentType === 'agent-session' &&
+-                    activeTab.entityId === session.structuredSession?.sessionId &&
+-                    (activeTab.executionHostId ?? 'local') === session.executionHostId
++              {tree?.folders.length ? (
++                <ConversationFolders
++                  tree={tree}
++                  revision={preferences.revision}
++                  sessions={group.sessions}
++                  getStatus={props.getSessionLiveState}
++                  save={(change) =>
++                    saveFolders({ projectKey: group.key, revision: preferences.revision, change })
+                   }
+-                  liveState={props.getSessionLiveState(session)}
+-                  onOpen={() => open(session)}
+-                  onPreference={(patch) => setPreference(conversationPreferenceKey(session), patch)}
++                  renderRow={renderRow}
+                 />
+-              ))}
++              ) : (
++                group.sessions.slice(0, size).map((session) => renderRow(session))
++              )}
+               {group.sessions.length === 0 && !props.loading ? (
+                 <p className="py-1 pl-7 text-xs text-muted-foreground">
+                   {t('projectConversations.noChats', 'No chats yet')}
+@@ -354,6 +347,30 @@ export function ProjectConversationList(props: ProjectConversationListProps): Re
+             </ProjectConversationSection>
+           )
+         })}
++        {creating ? (
++          <ProjectGroupNameDialog
++            open
++            title={add}
++            description={creating.label}
++            initialName=""
++            confirmLabel={add}
++            onOpenChange={(open) => {
++              if (!open) {
++                setCreating(null)
++              }
++            }}
++            onSubmit={async (name) => {
++              const ok = await saveFolders({
++                projectKey: creating.key,
++                revision: creating.revision,
++                change: { action: 'create', id: createNonSecureContextUuid(), parent: null, name }
++              })
++              if (!ok) {
++                setCreating(null)
++              }
++            }}
++          />
++        ) : null}
+         {visibleGroups.length === 0 ? (
+           <p className="px-2 py-4 text-sm text-muted-foreground">
+             {props.loading
+diff --git a/src/renderer/src/components/sidebar/ProjectConversationRow.tsx b/src/renderer/src/components/sidebar/ProjectConversationRow.tsx
+index 94505536751a03dfdfa3e65d980c0f420d127abf..fbbde140c7e28f483bee916c476b89d737474f9a 100644
+--- a/src/renderer/src/components/sidebar/ProjectConversationRow.tsx
++++ b/src/renderer/src/components/sidebar/ProjectConversationRow.tsx
+@@ -1,3 +1,4 @@
++import { agentListStatusNeedsYou } from '../../../../shared/agent-status/presentation/agent-list-status'
+ import { useState } from 'react'
+ import { Archive, ArchiveRestore, Pin, PinOff, Loader2 } from 'lucide-react'
+ import { Button } from '@/components/ui/button'
+@@ -15,12 +16,14 @@ import { useAiVaultSessionDisplayTitle } from '../right-sidebar/ai-vault/session
+ export function ProjectConversationRow({
+   session,
+   preference,
++  move,
+   selected,
+   liveState,
+   onOpen,
+   onPreference
+ }: {
+   session: AiVaultSession
++  move?: React.ReactNode
+   preference?: ConversationPreference
+   selected: boolean
+   liveState: AgentDotState | null
+@@ -64,7 +67,12 @@ export function ProjectConversationRow({
+             data-conversation-open=""
+             onClick={onOpen}
+             aria-current={selected ? 'page' : undefined}
+-            className="flex min-w-0 flex-1 items-center gap-1.5 py-1.5 pr-1 group-hover/chat:pr-12 group-focus-within/chat:pr-12 [@media(hover:none)]:pr-12 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring rounded-sm"
++            className={cn(
++              'flex min-w-0 flex-1 items-center gap-1.5 py-1.5 pr-1 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring rounded-sm',
++              move
++                ? 'group-hover/chat:pr-18 group-focus-within/chat:pr-18 [@media(hover:none)]:pr-18'
++                : 'group-hover/chat:pr-12 group-focus-within/chat:pr-12 [@media(hover:none)]:pr-12'
++            )}
+           >
+             <span
+               aria-hidden="true"
+@@ -81,7 +89,7 @@ export function ProjectConversationRow({
+                 className="size-3 shrink-0 animate-spin text-muted-foreground"
+               />
+             ) : null}
+-            {liveState === 'blocked' ? (
++            {liveState && agentListStatusNeedsYou(liveState) ? (
+               <span
+                 className="size-1.5 shrink-0 rounded-full bg-(--status-warning)"
+                 aria-label={t('projectConversations.needsYou', 'Needs you')}
+@@ -95,6 +103,7 @@ export function ProjectConversationRow({
+         <TooltipContent side="right">{title}</TooltipContent>
+       </Tooltip>
+       <div className="absolute right-1 inset-y-0 flex shrink-0 items-center opacity-0 group-hover/chat:opacity-100 group-focus-within/chat:opacity-100 [@media(hover:none)]:opacity-100">
++        {move}
+         <Tooltip>
+           <TooltipTrigger asChild>
+             <Button
+diff --git a/src/renderer/src/components/sidebar/use-conversation-keyboard.ts b/src/renderer/src/components/sidebar/use-conversation-keyboard.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..710792c22fe96893d396069d4820e7ab1eb4aa8f
+--- /dev/null
++++ b/src/renderer/src/components/sidebar/use-conversation-keyboard.ts
+@@ -0,0 +1,58 @@
++import { useImperativeHandle, useRef } from 'react'
++import type { ProjectConversationListProps } from './ProjectConversationList'
++export function useConversationKeyboard(keyboardRef: ProjectConversationListProps['keyboardRef']) {
++  const listRef = useRef<HTMLDivElement>(null)
++  useImperativeHandle(keyboardRef, () => ({
++    handleKeyDown: (event) => {
++      if (
++        event.defaultPrevented ||
++        event.altKey ||
++        event.ctrlKey ||
++        event.metaKey ||
++        event.shiftKey
++      ) {
++        return
++      }
++      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
++        const buttons = Array.from(
++          listRef.current?.querySelectorAll<HTMLButtonElement>('button[data-conversation-open]') ??
++            []
++        )
++        const focused = document.activeElement
++        const index = focused instanceof HTMLButtonElement ? buttons.indexOf(focused) : -1
++        const next =
++          index === -1
++            ? event.key === 'ArrowDown'
++              ? 0
++              : buttons.length - 1
++            : Math.max(
++                0,
++                Math.min(buttons.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1))
++              )
++        if (buttons[next]) {
++          event.preventDefault()
++          buttons[next].focus()
++        }
++      }
++    }
++  }))
++  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
++    if (
++      (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') ||
++      event.target instanceof HTMLInputElement
++    ) {
++      return
++    }
++    const buttons = Array.from(
++      event.currentTarget.querySelectorAll<HTMLButtonElement>('button[data-conversation-open]')
++    )
++    const focused = document.activeElement
++    const index = focused instanceof HTMLButtonElement ? buttons.indexOf(focused) : -1
++    const target = buttons[index + (event.key === 'ArrowDown' ? 1 : -1)]
++    if (target) {
++      event.preventDefault()
++      target.focus()
++    }
++  }
++  return { listRef, onKeyDown }
++}
+diff --git a/src/renderer/src/components/sidebar/use-conversation-preferences.ts b/src/renderer/src/components/sidebar/use-conversation-preferences.ts
+index 9e6a388948adbfd56ba5f9e8e8586f292ff64f6d..6d91c132ddefcab1076dad5f51c8afec00ce7327 100644
+--- a/src/renderer/src/components/sidebar/use-conversation-preferences.ts
++++ b/src/renderer/src/components/sidebar/use-conversation-preferences.ts
+@@ -4,6 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
+ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+ import { ensureLocalRuntimeCapabilities } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
+ import {
++  CONVERSATION_FOLDERS_CAPABILITY,
+   CONVERSATION_NAVIGATION_CAPABILITY,
+   CONVERSATION_PROJECT_VISIBILITY_CAPABILITY,
+   normalizeConversationPreferences,
+@@ -11,6 +12,9 @@ import {
+   type ConversationPreferences
+ } from '../../../../shared/conversation-navigation-preferences'
+ 
++import type { FolderRequest } from '../../../../shared/conversation-folders'
++
++let foldersSupported = false
+ let current: ConversationPreferences = { revision: 0, entries: {} }
+ let supported = false
+ let projectVisibilitySupported = false
+@@ -29,6 +33,7 @@ function accept(next: unknown): void {
+ function refresh(): Promise<void> {
+   flight ??= (async () => {
+     const capabilities = await ensureLocalRuntimeCapabilities()
++    foldersSupported = capabilities?.includes(CONVERSATION_FOLDERS_CAPABILITY) === true
+     supported = capabilities?.includes(CONVERSATION_NAVIGATION_CAPABILITY) === true
+     projectVisibilitySupported =
+       capabilities?.includes(CONVERSATION_PROJECT_VISIBILITY_CAPABILITY) === true
+@@ -123,5 +128,29 @@ export function useConversationPreferences() {
+       )
+     }
+   }
+-  return { preferences, setPreference, projectVisibilitySupported, setProjectHidden }
++  const saveFolders = async (request: FolderRequest): Promise<boolean> => {
++    try {
++      const reply = await callRuntimeRpc<{ preferences: ConversationPreferences }>(
++        { kind: 'local' },
++        'ui.setConversationPreference',
++        request
++      )
++      accept(reply.preferences)
++      return true
++    } catch {
++      void refresh()
++      toast.error(
++        t('conversationFolders.failed', 'Could not save folders. Check the name and try again.')
++      )
++      return false
++    }
++  }
++  return {
++    preferences,
++    foldersSupported,
++    saveFolders,
++    setPreference,
++    projectVisibilitySupported,
++    setProjectHidden
++  }
+ }
+diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
+index fca7ce751e6716e599a7a5fcb5f8b87b044c2ad2..a8ab607431de8551dda624df70daa80adc8ba0be 100644
+--- a/src/renderer/src/i18n/locales/en.json
++++ b/src/renderer/src/i18n/locales/en.json
+@@ -37313,6 +37313,15 @@
+     },
+     "workers": "Default workers per command"
+   },
++  "conversationFolders": {
++    "add": "New folder",
++    "root": "Unfiled",
++    "move": "Move chat to folder",
++    "rename": "Rename folder",
++    "options": "Folder options for {{name}}",
++    "remove": "Remove folder and keep chats",
++    "failed": "Could not save folders. Check the name and try again."
++  },
+   "projectConversations": {
+     "allChats": "Chats",
+     "archive": "Archive chat",
+diff --git a/src/shared/conversation-folders.ts b/src/shared/conversation-folders.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0681d1414cfa22315005ef512cb6b68253a56400
+--- /dev/null
++++ b/src/shared/conversation-folders.ts
+@@ -0,0 +1,139 @@
++import * as z from 'zod'
++import { lazyZodSchema } from './schema/lazy-zod-schema'
++
++const folderId = lazyZodSchema(() => z.uuid())
++const label = lazyZodSchema(() => z.string().trim().min(1).max(80))
++const scope = lazyZodSchema(() => z.string().min(1).max(2048).startsWith('['))
++export const conversationFolders = lazyZodSchema(() =>
++  z
++    .object({
++      folders: z
++        .array(
++          z.object({
++            id: folderId,
++            parent: folderId.nullable(),
++            name: label,
++            collapsed: z.boolean()
++          })
++        )
++        .max(256),
++      members: z.record(scope, folderId)
++    })
++    .refine(({ folders, members }) => {
++      const depths = new Map<string, number>()
++      for (const folder of folders) {
++        const depth = folder.parent === null ? 1 : (depths.get(folder.parent) ?? 4) + 1
++        if (depth > 4 || depths.has(folder.id)) {
++          return false
++        }
++        depths.set(folder.id, depth)
++      }
++      return Object.values(members).every((id) => depths.has(id))
++    })
++)
++export const projectFolders = lazyZodSchema(() => z.record(scope, conversationFolders))
++export type FolderTree = z.infer<typeof conversationFolders>
++export type ChatFolder = FolderTree['folders'][number]
++
++export const folderRequest = lazyZodSchema(() =>
++  z
++    .object({
++      projectKey: scope,
++      revision: z.number().int().nonnegative(),
++      change: z.discriminatedUnion('action', [
++        z.object({
++          action: z.literal('create'),
++          id: folderId,
++          parent: folderId.nullable(),
++          name: label
++        }),
++        z.object({ action: z.literal('rename'), id: folderId, name: label }),
++        z.object({ action: z.literal('collapse'), id: folderId, collapsed: z.boolean() }),
++        z.object({
++          action: z.literal('order'),
++          id: folderId,
++          direction: z.union([z.literal(-1), z.literal(1)])
++        }),
++        z.object({ action: z.literal('remove'), id: folderId }),
++        z.object({ action: z.literal('assign'), key: scope, target: folderId.nullable() })
++      ])
++    })
++    .strict()
++)
++export type FolderRequest = z.infer<typeof folderRequest>
++export type FolderChange = FolderRequest['change']
++
++export function editFolders(current: FolderTree | undefined, change: FolderChange): FolderTree {
++  const folders = current?.folders.slice() ?? []
++  const members = { ...current?.members }
++  if (change.action === 'assign') {
++    if (change.target === null) {
++      delete members[change.key]
++    } else {
++      members[change.key] = change.target
++    }
++  } else if (change.action === 'create') {
++    folders.push({ id: change.id, parent: change.parent, name: change.name, collapsed: false })
++  } else {
++    const i = folders.findIndex((item) => item.id === change.id)
++    const folder = folders[i]
++    if (!folder) {
++      throw new Error('Missing conversation folder')
++    }
++    switch (change.action) {
++      case 'collapse':
++        folders[i] = { ...folder, collapsed: change.collapsed }
++        break
++      case 'rename':
++        folders[i] = { ...folder, name: change.name }
++        break
++      case 'order': {
++        const siblings = folders.filter((item) => item.parent === folder.parent)
++        const target = siblings[siblings.indexOf(folder) + change.direction]
++        if (!target) {
++          throw new Error('Missing adjacent conversation folder')
++        }
++        const j = folders.indexOf(target)
++        folders[i] = target
++        folders[j] = folder
++        break
++      }
++      case 'remove':
++        if (folders.some((item) => item.parent === folder.id)) {
++          throw new Error('Folder has children')
++        }
++        folders.splice(i, 1)
++        for (const [key, id] of Object.entries(members)) {
++          if (id === folder.id) {
++            delete members[key]
++          }
++        }
++        break
++    }
++  }
++  // Preserve sibling order while storing each parent before its descendants.
++  const ordered: ChatFolder[] = []
++  const children = new Map<string | null, ChatFolder[]>()
++  for (const folder of folders) {
++    const list = children.get(folder.parent) ?? []
++    if (list.some((other) => other.name.toLowerCase() === folder.name.toLowerCase())) {
++      throw new Error('Duplicate folder name')
++    }
++    list.push(folder)
++    children.set(folder.parent, list)
++  }
++  const visit = (parent: string | null, depth: number) => {
++    for (const folder of children.get(parent) ?? []) {
++      if (depth > 4) {
++        throw new Error('Invalid folder depth')
++      }
++      ordered.push(folder)
++      visit(folder.id, depth + 1)
++    }
++  }
++  visit(null, 1)
++  if (ordered.length !== folders.length) {
++    throw new Error('Invalid folder parent')
++  }
++  return conversationFolders.parse({ folders: ordered, members })
++}
+diff --git a/src/shared/conversation-navigation-preferences.ts b/src/shared/conversation-navigation-preferences.ts
+index bb44fefdb4d2d9f1d5a730d5bdcb7aa2102a6ba0..e3f698eb9645dcda6aec9257c2884d1672d7d6a4 100644
+--- a/src/shared/conversation-navigation-preferences.ts
++++ b/src/shared/conversation-navigation-preferences.ts
+@@ -1,3 +1,4 @@
++import { projectFolders, folderRequest, editFolders } from './conversation-folders'
+ import * as z from 'zod'
+ import { lazyZodSchema } from './schema/lazy-zod-schema'
+ import type { AiVaultSession } from './ai-vault/contracts/ai-vault-types'
+@@ -6,6 +7,7 @@ import { antigravitySessionOrigin } from './agent-session/lifecycle/provider-han
+ 
+ export const CONVERSATION_NAVIGATION_CAPABILITY = 'ui.conversationPreferences.v1'
+ export const CONVERSATION_PROJECT_VISIBILITY_CAPABILITY = 'ui.conversationProjectVisibility.v1'
++export const CONVERSATION_FOLDERS_CAPABILITY = 'ui.conversationFolders.v1'
+ const Preference = lazyZodSchema(() =>
+   z.object({ pinned: z.boolean().optional(), archived: z.boolean().optional() })
+ )
+@@ -13,6 +15,7 @@ export const ConversationPreferencesSchema = lazyZodSchema(() =>
+   z.object({
+     revision: z.number().int().nonnegative().catch(0),
+     entries: z.record(z.string().max(2048), Preference.catch({})).catch({}),
++    projectFolders: projectFolders.optional().catch(undefined),
+     hiddenProjects: z.record(z.string().max(2048), z.string().max(1024)).optional().catch(undefined)
+   })
+ )
+@@ -38,7 +41,7 @@ export const SetConversationProjectVisibilityParams = lazyZodSchema(() =>
+     .strict()
+ )
+ export const SetConversationPreferenceParams = lazyZodSchema(() =>
+-  z.union([SetChatPreferenceParams, SetConversationProjectVisibilityParams])
++  z.union([SetChatPreferenceParams, SetConversationProjectVisibilityParams, folderRequest])
+ )
+ 
+ export function conversationProjectVisibilityKey(host: string, projectKey: string): string {
+@@ -93,6 +96,19 @@ export function updateConversationPreference(
+ ): ConversationPreferences {
+   const state = normalizeConversationPreferences(current)
+   const revision = Math.min(Number.MAX_SAFE_INTEGER, state.revision + 1)
++  if ('change' in request) {
++    if (request.revision !== state.revision) {
++      throw new Error('Conversation preferences changed')
++    }
++    const folders = { ...state.projectFolders }
++    const tree = editFolders(folders[request.projectKey], request.change)
++    if (tree.folders.length) {
++      folders[request.projectKey] = tree
++    } else {
++      delete folders[request.projectKey]
++    }
++    return { ...state, revision, projectFolders: folders }
++  }
+   if ('projectKey' in request) {
+     const hiddenProjects = { ...state.hiddenProjects }
+     if (request.hidden) {
+diff --git a/src/shared/remote-runtime/protocol/protocol-version.ts b/src/shared/remote-runtime/protocol/protocol-version.ts
+index 0f1ede90a50dc274d9652338fd2f6ede20f2b0a0..9f6f0d9dd28210b4ced011d388e7e3433c0eb033 100644
+--- a/src/shared/remote-runtime/protocol/protocol-version.ts
++++ b/src/shared/remote-runtime/protocol/protocol-version.ts
+@@ -6,6 +6,7 @@ import {
+ import { EMULATOR_RUNTIME_CAPABILITIES } from './emulator-runtime-capabilities'
+ import { PERSONAL_PROJECT_ORDER_CAPABILITY } from '../../personal-project-order'
+ import {
++  CONVERSATION_FOLDERS_CAPABILITY,
+   CONVERSATION_NAVIGATION_CAPABILITY,
+   CONVERSATION_PROJECT_VISIBILITY_CAPABILITY
+ } from '../../conversation-navigation-preferences'
+@@ -86,6 +87,7 @@ export const RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
+     ...EMULATOR_RUNTIME_CAPABILITIES,
+     SAVED_RESUME_ORIGIN_RUNTIME_CAPABILITY,
+     PERSONAL_PROJECT_ORDER_CAPABILITY,
++    CONVERSATION_FOLDERS_CAPABILITY,
+     CONVERSATION_NAVIGATION_CAPABILITY,
+     CONVERSATION_PROJECT_VISIBILITY_CAPABILITY,
+     ...HOST_RUNTIME_CAPABILITIES,
