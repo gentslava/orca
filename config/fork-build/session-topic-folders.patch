@@ -764,10 +764,10 @@ index fca7ce751e6716e599a7a5fcb5f8b87b044c2ad2..a8ab607431de8551dda624df70daa80a
      "archive": "Archive chat",
 diff --git a/src/shared/conversation-folders.ts b/src/shared/conversation-folders.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..0681d1414cfa22315005ef512cb6b68253a56400
+index 0000000000000000000000000000000000000000..e8f066018c43bbd3d1b45191c49213bf13b06fa5
 --- /dev/null
 +++ b/src/shared/conversation-folders.ts
-@@ -0,0 +1,139 @@
+@@ -0,0 +1,144 @@
 +import * as z from 'zod'
 +import { lazyZodSchema } from './schema/lazy-zod-schema'
 +
@@ -801,7 +801,12 @@ index 0000000000000000000000000000000000000000..0681d1414cfa22315005ef512cb6b682
 +      return Object.values(members).every((id) => depths.has(id))
 +    })
 +)
-+export const projectFolders = lazyZodSchema(() => z.record(scope, conversationFolders))
++export const projectFolders = lazyZodSchema(() =>
++  z.record(
++    z.string(),
++    conversationFolders.catch(() => ({ folders: [], members: {} }))
++  )
++)
 +export type FolderTree = z.infer<typeof conversationFolders>
 +export type ChatFolder = FolderTree['folders'][number]
 +
