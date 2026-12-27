@@ -1,4 +1,4 @@
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { RelayPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
@@ -16,13 +16,17 @@ export function relayBundleCandidates(
   platform: RelayPlatform | 'wsl',
   appPath = currentAppPath()
 ): string[] {
+  // The compiled desktop backend receives Electron's appPath without process.resourcesPath.
+  const resourcesPath =
+    process.resourcesPath ??
+    (appPath && basename(appPath) === 'app.asar' ? dirname(appPath) : undefined)
   return [
     ...new Set([
       ...(process.env.ORCA_RELAY_PATH ? [join(process.env.ORCA_RELAY_PATH, platform)] : []),
-      ...(process.resourcesPath
+      ...(resourcesPath
         ? [
-            join(process.resourcesPath, 'relay', platform),
-            join(process.resourcesPath, 'app.asar.unpacked', 'out', 'relay', platform)
+            join(resourcesPath, 'relay', platform),
+            join(resourcesPath, 'app.asar.unpacked', 'out', 'relay', platform)
           ]
         : []),
       ...(appPath

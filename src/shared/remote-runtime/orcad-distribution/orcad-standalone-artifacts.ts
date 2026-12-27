@@ -18,6 +18,7 @@ const STANDALONE_COMMON_FILES: readonly string[] = [
   'profile-state-backup-worker-entry.js',
   'command-path-directory-worker-entry.js',
   'foreign-sqlite-reader-entry.js',
+  'wsl-transcript-fs-process-entry.js',
   'journal-sql-worker-entry.js',
   'journal-sql-reader-entry.js',
   'agent-identity-worker-entry.js',
