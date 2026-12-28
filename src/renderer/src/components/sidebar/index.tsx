@@ -37,6 +37,7 @@ import { UnkeptTerminalsBanner } from '../maintenance/terminal-daemon/UnkeptTerm
 import { WslSidebarAskSlot } from '../wsl-move/WslSidebarAskSlot'
 import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
 import { SidebarContentViewport } from './SidebarContentViewport'
+import { SidebarConversationsList } from './SidebarConversationsList'
 import { SidebarSectionDragArea } from './SidebarSectionDragOverlay'
 import { useSidebarSectionLayout } from './use-sidebar-section-layout'
 import { useWorktreeRefreshOnRepoCountChange } from './use-worktree-refresh-on-repo-count-change'
@@ -125,12 +126,13 @@ function Sidebar({
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
 
-  useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody === 'agents')
+  useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody !== 'workspaces')
   const sections = useSidebarSectionLayout({
     settings,
     popoutWindow: setScoped,
     showingAgents: sidebarBody === 'agents'
   })
+  const projectsCollapsed = sections.projects.hidden
   const sidebarRef = React.useCallback(
     (node: HTMLDivElement | null) => {
       containerRef.current = node
@@ -144,7 +146,7 @@ function Sidebar({
     sections.bots.shown && (sidebarOpen || MainSidebarBotsSection.isLoaded()) ? (
       <SidebarBotsSplit
         key="bots"
-        projectsCollapsed={sections.projects.collapsed}
+        projectsCollapsed={projectsCollapsed}
         projectsHidden={sections.projects.hidden}
         standalone={sections.bots.standalone}
         projectsFirst={sections.projectsFirst}
@@ -171,7 +173,6 @@ function Sidebar({
       onWorkspaceBoardMenuOpenChange={setWorkspaceBoardMenuOpen}
       activityOptionsTarget={setAgentOptionsTarget}
       activityCountTarget={setActivityCountTarget}
-      collapsible={sections.bots.shown}
       reorderable={sections.bots.shown || sections.threads.shown}
       projectsCollapseTarget={setCollapseTarget}
       projectScoped={projectScoped}
@@ -204,9 +205,16 @@ function Sidebar({
           scrollTopRef={agentsScrollTopRef}
         />
       )}
-      {sidebarBody !== 'agents' && (
+      {sidebarBody === 'conversations' && (
+        <SidebarConversationsList
+          botsShown={sections.bots.shown || sections.threads.shown}
+          collapsed={projectsCollapsed}
+          onOpen={closeWorkspaceBoard}
+        />
+      )}
+      {sidebarBody === 'workspaces' && (
         <>
-          {sections.projects.collapsed ? null : (
+          {projectsCollapsed ? null : (
             <>
               <LocalGitToolchainScanBanner />
               <WslSidebarAskSlot />
@@ -215,10 +223,10 @@ function Sidebar({
           )}
           <SidebarProjectsListSlot
             botsShown={sections.bots.shown || sections.threads.shown}
-            collapsed={sections.projects.collapsed}
+            collapsed={projectsCollapsed}
           >
             <WorktreeListGate
-              visible={sidebarOpen && !sections.projects.collapsed}
+              visible={sidebarOpen && !projectsCollapsed}
               scrollOffsetRef={worktreeScrollOffsetRef}
               scrollAnchorRef={worktreeScrollAnchorRef}
               workspaceBoardOpen={workspaceBoardOpen}
@@ -234,7 +242,7 @@ function Sidebar({
               projectsCollapseTarget={collapseTarget}
             />
           </SidebarProjectsListSlot>
-          {sections.projects.collapsed || projectScoped ? null : <WslMovedProjectsSection />}
+          {projectsCollapsed || projectScoped ? null : <WslMovedProjectsSection />}
         </>
       )}
     </React.Fragment>
@@ -248,7 +256,7 @@ function Sidebar({
         visible={sections.threads.shown && sidebarOpen}
         onOpen={closeWorkspaceBoard}
         standalone={sections.threads.standalone}
-        projectsCollapsed={sections.projects.collapsed}
+        projectsCollapsed={projectsCollapsed}
         projectsFirst={sections.threads.belowOpenSection}
       />
     )
