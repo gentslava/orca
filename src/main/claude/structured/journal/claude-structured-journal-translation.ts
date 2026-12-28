@@ -5,11 +5,7 @@ import { ClaudeJournalBoundDelivery } from './claude-journal-bound-delivery'
 import type * as contract from './claude-journal-translator-contract'
 import * as items from './claude-structured-item-translation'
 import { createClaudeTurnActivityPublisher } from '../turns/claude-turn-activity'
-import {
-  claudeProviderFrameKind,
-  createClaudeProviderFrameFallback,
-  isClaudeProgressFrame
-} from '../launch/claude-structured-provider-fallback'
+import * as frame from '../launch/claude-structured-provider-fallback'
 import { ClaudeBackgroundTaskRows } from '../../background-tasks/claude-background-task-rows'
 import { ClaudeToolOriginRegistry } from '../../subagents/claude-tool-origin-registry'
 import { createClaudeStreamedThinking } from './claude-streamed-thinking'
@@ -77,7 +73,7 @@ export function createClaudeJournalTranslator(
   const turnActivity = createClaudeTurnActivityPublisher(turn, deps.sink)
   const promptCache = new ClaudePromptCacheClock()
   const fallbackId = deps.fallbackIdPrefix ?? 'acquisition'
-  const providerFallback = createClaudeProviderFrameFallback(deps.sink, fallbackId, turnScope)
+  const providerFallback = frame.createClaudeProviderFrameFallback(deps.sink, fallbackId, turnScope)
   const isMonitorCall = (id: string) => toolOrigins.has(id) && tools.get(id)?.name === 'Monitor'
   const taskInvocations = new ClaudeTaskInvocations(journaled, isMonitorCall)
   const taskAnswers = new ClaudeUnansweredResults(turn, toolOrigins, taskInvocations)
@@ -139,7 +135,12 @@ export function createClaudeJournalTranslator(
     providerFallback,
     corrections,
     turn,
-    assistantFailures: new ClaudeAssistantFailures(deps.account, deps.model, deps.externalAuth),
+    assistantFailures: new ClaudeAssistantFailures(
+      deps.account,
+      deps.model,
+      deps.externalAuth,
+      deps.stopsOnFlaggedRequest
+    ),
     usageLimits,
     threadGoal: new ClaudeThreadGoal(() => deps.sink.journalSnapshot?.()?.threadGoal),
     ...(deps.mcpApps ? { mcpApps: deps.mcpApps } : {})
@@ -190,7 +191,7 @@ export function createClaudeJournalTranslator(
     // Observe announcements before flushing so buffered rows receive their resolved producer stamp.
     const announced = event.type === 'message' && subagents.observeFrame(event.message)
     // Only ahead of a frame that can write a row: one per thinking token rewrote the whole row.
-    if (!(event.type === 'message' && isClaudeProgressFrame(event.message))) {
+    if (!(event.type === 'message' && frame.isClaudeProgressFrame(event.message))) {
       flush()
     }
     if (announced) {
@@ -218,10 +219,11 @@ export function createClaudeJournalTranslator(
           at,
           event.requestedAt,
           event.clientMessageId
-        )
+        ) &&
+        !messageContext.assistantFailures.foldsNoFallbackNotice(event.message)
       ) {
         providerFallback.append(
-          claudeProviderFrameKind(event.message),
+          frame.claudeProviderFrameKind(event.message),
           event.message,
           undefined,
           undefined,
@@ -274,8 +276,7 @@ export function createClaudeJournalTranslator(
     taskInvocations,
     taskAnswers,
     childTaskParent: subagents.parentOf,
-    childToolOwner: childQueries.childToolOwner,
-    childActivity: childQueries.childActivity,
+    ...childQueries,
     retryPendingTaskRows: () => backgroundTasks.retryPendingWrites(),
     retryPendingCancellations: () => prompts.retryPendingCancellations(),
     get pendingStreamedBlocks() {
