@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useState, type ComponentProps } from 'react'
-import { AccessibilityInfo, View } from 'react-native'
+import { AccessibilityInfo, Pressable, Text, View } from 'react-native'
 import { CircleAlert } from 'lucide-react-native'
 import { MobileStateView } from '../components/feedback/MobileStateView'
 import { TransientToast } from '../components/feedback/TransientToast'
@@ -14,6 +14,9 @@ import { useHostScreenController, type HostScreenController } from './use-host-s
 import type { Worktree } from '../worktree/workspace-list/workspace-list-types'
 import { useMobileBotGroupEditor } from '../bots/use-mobile-bot-group-editor'
 import { useThemedStyles } from '../theme/themed-styles'
+import { HostConversations } from './HostConversations'
+import { conversationCopy } from './conversation-copy'
+import { conversationStylesSheet } from './conversation-styles'
 
 // As long as the app's other transient toasts stay up.
 const NOTICE_TOAST_MS = 3_000
@@ -75,6 +78,8 @@ const HostWorkspaceListWhenVisible = memo(
 export function HostScreenView({ controller }: { controller: HostScreenController }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
+  const [advanced, setAdvanced] = useState(false)
+  const conversationStyles = useThemedStyles(conversationStylesSheet)
   const [bottomBarHeight, setBottomBarHeight] = useState(0)
   const botGroupEditor = useMobileBotGroupEditor(controller)
   if (controller.state.error) {
@@ -89,10 +94,29 @@ export function HostScreenView({ controller }: { controller: HostScreenControlle
     )
   }
 
+  const pairingRefused = controller.connectionVerdict.kind === 'auth-failed'
+  if (!advanced && !pairingRefused) {
+    return (
+      <View style={styles.container}>
+        <HostConversations controller={controller} onWorkspaces={() => setAdvanced(true)} />
+        <HostScreenOverlays controller={controller} />
+      </View>
+    )
+  }
+
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.topChromeSafeArea} edges={['top']}>
         <HostScreenHeader controller={controller} />
+        {pairingRefused ? null : (
+          <Pressable
+            onPress={() => setAdvanced(false)}
+            style={conversationStyles.agentButton}
+            accessibilityRole="button"
+          >
+            <Text style={conversationStyles.actionText}>{conversationCopy().back}</Text>
+          </Pressable>
+        )}
       </SafeAreaView>
       <HostWorkspaceListWhenVisible
         hidden={controller.hidden}
