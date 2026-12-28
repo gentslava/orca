@@ -260,6 +260,8 @@ const ORCA_CLI_MARKDOWN = [
   "",
   "The first makes a new worktree, the second starts an agent in one that exists, the third reaches an agent that is already running. Use one of them, once.",
   "",
+  "`agent launch` and `worktree create --agent` start independent sessions and do not report back automatically. If you expect a result back, run `ORCA skills get orchestration` and use `ORCA orchestration worker-start` before launching work; `prompt.outcome: journaled` proves prompt delivery, not a return channel.",
+  "",
   "- Leave out `--base-branch` unless the user asks for stacked work, \"branch from current\" or a named base. Put branch context in the prompt.",
   "- Add `--model <id>` and `--effort <level>` only when the user named them; `--effort` needs `--model`.",
   "- When the user names no agent, use the one with `default: true` in `ORCA agent installed --json`. Add `--worktree <selector>` to `agent installed` to check where that workspace runs agents.",
