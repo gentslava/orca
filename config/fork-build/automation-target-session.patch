@@ -1,0 +1,909 @@
+diff --git a/src/cli/automations/automation-destination.ts b/src/cli/automations/automation-destination.ts
+index 8d6a494c6debbb6d4d554c33d1fc91a1fae755cc..8b661a0486ac26ac41cea8049931758f85500201 100644
+--- a/src/cli/automations/automation-destination.ts
++++ b/src/cli/automations/automation-destination.ts
+@@ -152,6 +152,12 @@ export async function createRepoAutomation(
+ ) {
+   const clientCapabilities = await assertAutomationFieldsSupported(client, create)
+   const { writer, params } = await routeAutomationCreate(client, target, create)
++  if (
++    create.targetSessionId !== undefined &&
++    (writer !== client || params.destination?.selector.kind === 'ssh')
++  ) {
++    throw new Error('--target-session requires a chat on the current host.')
++  }
+   const writerCapabilities =
+     writer === client ? clientCapabilities : await assertAutomationFieldsSupported(writer, create)
+   // The host rejects requests that combine a launch patch with legacy extra arguments.
+@@ -163,7 +169,11 @@ export async function createRepoAutomation(
+   const { extraAgentArgs: _blank, ...rest } = params
+   // The caller's chat lives on this client's host, so only a local write names it.
+   return writer.call<{ automation: Automation }>('automation.create', {
+-    ...(useTerminalPatch ? { ...rest, launchSetupPatch: { surface: 'terminal' } } : params),
++    ...(create.targetSessionId !== undefined
++      ? { ...params, launchSetupPatch: { surface: 'chat' } }
++      : useTerminalPatch
++        ? { ...rest, launchSetupPatch: { surface: 'terminal' } }
++        : params),
+     ...(writer === client ? callerChat() : {})
+   })
+ }
+diff --git a/src/cli/automations/automation-format.ts b/src/cli/automations/automation-format.ts
+index 9c81dc3e80c4f817b3b9f59bd6db390e8cf600f2..c100028a02df373557909422197339acace1fd99 100644
+--- a/src/cli/automations/automation-format.ts
++++ b/src/cli/automations/automation-format.ts
+@@ -209,6 +209,7 @@ export function formatAutomationShow(result: AutomationShowPayload): string {
+       : []),
+     `workspaceId: ${automation.workspaceId ?? 'null'}`,
+     `baseBranch: ${automation.baseBranch ?? 'null'}`,
++    ...(automation.targetSessionId ? [`targetSessionId: ${automation.targetSessionId}`] : []),
+     `reuseSession: ${automation.reuseSession}`,
+     `target: ${automation.executionTargetType}:${automation.executionTargetId}`,
+     ...(result.owner ? [`host: ${formatOwnerSelector(result.owner.selector)}`] : []),
+diff --git a/src/cli/automations/automation-host-support.ts b/src/cli/automations/automation-host-support.ts
+index b5409d496b911c7a1fa987c4f0d43e348c7a752c..1b98edff92700e121d345901b918cecdbd73bc45 100644
+--- a/src/cli/automations/automation-host-support.ts
++++ b/src/cli/automations/automation-host-support.ts
+@@ -1,4 +1,5 @@
+ import {
++  AUTOMATION_TARGET_SESSION_RUNTIME_CAPABILITY,
+   AUTOMATION_EXTRA_AGENT_ARGS_RUNTIME_CAPABILITY,
+   AUTOMATION_SETUP_CHOICE_RUNTIME_CAPABILITY
+ } from '../../shared/automations/automation-runtime-capabilities'
+@@ -20,13 +21,26 @@ export async function readAutomationHostCapabilities(client: RuntimeClient) {
+ // Older runtimes silently strip these fields and would run without the requested arguments or setup choice.
+ export async function assertAutomationFieldsSupported(
+   client: RuntimeClient,
+-  fields: { extraAgentArgs?: string; setupDecision?: 'run' | 'skip' }
++  fields: { targetSessionId?: string; extraAgentArgs?: string; setupDecision?: 'run' | 'skip' }
+ ) {
+   const needsExtraAgentArgs = hasExtraAgentArgs(fields.extraAgentArgs)
+-  if (!needsExtraAgentArgs && fields.setupDecision === undefined) {
++  if (
++    !needsExtraAgentArgs &&
++    fields.setupDecision === undefined &&
++    fields.targetSessionId === undefined
++  ) {
+     return
+   }
+   const capabilities = await readAutomationHostCapabilities(client)
++  if (
++    fields.targetSessionId !== undefined &&
++    !capabilities.includes(AUTOMATION_TARGET_SESSION_RUNTIME_CAPABILITY)
++  ) {
++    throw new RuntimeClientError(
++      'incompatible_runtime',
++      'Update Orca on this host before using --target-session.'
++    )
++  }
+   if (
+     needsExtraAgentArgs &&
+     !capabilities.includes(AUTOMATION_EXTRA_AGENT_ARGS_RUNTIME_CAPABILITY)
+diff --git a/src/cli/automations/automation-target-flags.ts b/src/cli/automations/automation-target-flags.ts
+index fc8607523834fc590daf6e500e25f9227b908052..411ead8f5b1c452bb3973f3b522396d39f0cf37f 100644
+--- a/src/cli/automations/automation-target-flags.ts
++++ b/src/cli/automations/automation-target-flags.ts
+@@ -4,7 +4,7 @@ import {
+ } from '../../shared/work-items/task-source-context'
+ import type { ProjectHostSetup } from '../../shared/project/project-types'
+ import type { CommandHandler } from '../dispatch/dispatch'
+-import { getPresentStringFlag } from '../arguments/flags'
++import { getPresentStringFlag, getRequiredStringFlag } from '../arguments/flags'
+ import { RuntimeClientError } from '../runtime/connection/types'
+ import { getOptionalWorktreeSelector } from '../workspace-selection/workspace-selector'
+ import {
+@@ -59,3 +59,19 @@ function buildAutomationRunContextFromSetup(setup: ProjectHostSetup): WorkspaceR
+   }
+   return runContext
+ }
++
++export function getTargetSessionFlag(flags: Map<string, string | boolean>): string | undefined {
++  const targetSessionId = flags.has('target-session')
++    ? getRequiredStringFlag(flags, 'target-session')
++    : undefined
++  if (
++    targetSessionId !== undefined &&
++    ['bot', 'fresh-session', 'extra-agent-args'].some((flag) => flags.has(flag))
++  ) {
++    throw new RuntimeClientError(
++      'invalid_argument',
++      '--target-session cannot be combined with --bot, --fresh-session or --extra-agent-args.'
++    )
++  }
++  return targetSessionId
++}
+diff --git a/src/cli/automations/automation-target-session.test.ts b/src/cli/automations/automation-target-session.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..681e7a6f2242a44535239dc79eecbfe8384cc2d0
+--- /dev/null
++++ b/src/cli/automations/automation-target-session.test.ts
+@@ -0,0 +1,71 @@
++import { describe, expect, it, vi } from 'vitest'
++import type { RuntimeClient } from '../runtime/client'
++import { AUTOMATION_RUNTIME_CAPABILITIES } from '../../shared/automations/automation-runtime-capabilities'
++import { AUTOMATION_HANDLERS } from './automations'
++import { AUTOMATION_COMMAND_SPECS } from '../specs/automations'
++
++vi.mock('../output/stdout-line', () => ({ writeStdoutLine: vi.fn() }))
++
++function command(capabilities: readonly string[] = AUTOMATION_RUNTIME_CAPABILITIES) {
++  const flags = new Map<string, string | boolean>([
++    ['target-session', 'existing-chat'],
++    ['workspace', 'id:r1::wt1'],
++    ['provider', 'antigravity'],
++    ['trigger', '0 * * * 6,0'],
++    ['name', 'Review'],
++    ['prompt', 'Check']
++  ])
++  const call = vi.fn(async (name: string, params?: unknown) => {
++    if (name === 'status.get') {
++      return { result: { capabilities } }
++    }
++    if (name === 'worktree.show') {
++      return { result: { worktree: { id: 'r1::wt1', repoId: 'r1' } } }
++    }
++    if (name === 'repo.show') {
++      return { result: { repo: { id: 'r1', path: '/repo' } } }
++    }
++    if (name === 'automation.create') {
++      return { ok: true, result: { automation: params } }
++    }
++    throw new Error(`Unexpected RPC ${name}`)
++  })
++  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the stubbed local RPCs are used.
++  const client = { isRemote: false, call } as unknown as RuntimeClient
++  return {
++    call,
++    flags,
++    run: () =>
++      AUTOMATION_HANDLERS['automations create']!({ client, flags, cwd: '/repo', json: true })
++  }
++}
++
++describe('automations create --target-session', () => {
++  it('sends the fixed destination and chat surface to a capable host', async () => {
++    expect(
++      AUTOMATION_COMMAND_SPECS.find((spec) => spec.path[1] === 'create')?.allowedFlags
++    ).toContain('target-session')
++    const { run, call } = command()
++    await run()
++    expect(call).toHaveBeenCalledWith(
++      'automation.create',
++      expect.objectContaining({
++        targetSessionId: 'existing-chat',
++        workspaceMode: 'existing',
++        reuseSession: true,
++        launchSetupPatch: { surface: 'chat' }
++      })
++    )
++  })
++  it('does not write when the host would discard the ID', async () => {
++    const { run, call } = command([])
++    await expect(run()).rejects.toThrow('--target-session')
++    expect(call.mock.calls.map(([name]) => name)).not.toContain('automation.create')
++  })
++  it.each(['bot', 'extra-agent-args', 'fresh-session'])('refuses --%s', async (flag) => {
++    const { run, flags, call } = command()
++    flags.set(flag, true)
++    await expect(run()).rejects.toThrow('--target-session')
++    expect(call).not.toHaveBeenCalled()
++  })
++})
+diff --git a/src/cli/automations/automations.ts b/src/cli/automations/automations.ts
+index 8061412d011a37d5ce159a57b32dc7926844ac51..947719d7580b270c39a4f778def982e4ac6974cd 100644
+--- a/src/cli/automations/automations.ts
++++ b/src/cli/automations/automations.ts
+@@ -38,7 +38,7 @@ import {
+ } from './automation-runs-paging'
+ import { RuntimeClientError } from '../runtime/connection/types'
+ import { resolveCurrentWorktreeSelector } from '../workspace-selection/workspace-selector'
+-import { getExplicitTarget } from './automation-target-flags'
++import { getExplicitTarget, getTargetSessionFlag } from './automation-target-flags'
+ import {
+   getBaseBranchFlag,
+   getEnabledFlag,
+@@ -123,6 +123,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
+     printAutomationResult(result, json, formatAutomationShow)
+   },
+   'automations create': async ({ flags, client, cwd, json }) => {
++    const targetSessionId = getTargetSessionFlag(flags)
+     const setupDecision = getAutomationSetupFlag(flags)
+     const on = getEventTriggersFlag(flags)
+     const once = getOnceFlags(flags)
+@@ -140,6 +141,12 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
+     const sourceContext = getSourceContextFlag(flags)
+     const workspaceMode =
+       getWorkspaceModeFlag(flags) ?? (target.workspace ? 'existing' : 'new_per_run')
++    if (targetSessionId !== undefined && workspaceMode !== 'existing') {
++      throw new RuntimeClientError(
++        'invalid_argument',
++        '--target-session requires an existing workspace.'
++      )
++    }
+     assertAutomationSetupMode(setupDecision, workspaceMode, flags)
+     // Built before the destination read so a contradictory flag still fails without a runtime call.
+     const create = {
+@@ -155,7 +162,9 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
+       workspace: target.workspace,
+       workspaceMode,
+       baseBranch: getBaseBranchFlag(flags) ?? undefined,
+-      reuseSession: getReuseSessionFlag(flags),
++      reuseSession:
++        getReuseSessionFlag(flags) ?? (targetSessionId !== undefined ? true : undefined),
++      ...(targetSessionId !== undefined ? { targetSessionId } : {}),
+       ...getTimezoneFlags(flags),
+       enabled: getEnabledFlag(flags),
+       missedRunGraceMinutes: getOptionalNonNegativeIntegerFlag(flags, 'missed-run-grace-minutes'),
+diff --git a/src/cli/specs/automations.ts b/src/cli/specs/automations.ts
+index f266e1fd88780f4fcf23116b954e7df9adfceab8..ee6c54bb2d8e37550f8c43c544cd165116bbdc0c 100644
+--- a/src/cli/specs/automations.ts
++++ b/src/cli/specs/automations.ts
+@@ -44,13 +44,14 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
+     summary: 'Create a scheduled Orca automation',
+     rootHelp: { section: 'Automations' },
+     usage:
+-      'orca automations create --name <name> (--trigger <preset|cron|rrule> | --on "<source>.<event> ..."... | --once --by <time> with --bot) --prompt <text> (--provider <agent> [--setup run|skip] [--repo <selector>|--workspace <selector>|--project <id-or-name> [--host <host>]|--project-host-setup <id>] | --bot <name> [--agent <agent> [--model <id>] [--effort <level>]] [--runs-in new|chat|chat:<id>] [--results-to chat|thread|owner|none|channel:<channel>] [--once [--by <time>]] [--item <n>]) [--precheck <command>] [--json]',
++      'orca automations create --name <name> (--trigger <preset|cron|rrule> | --on "<source>.<event> ..."... | --once --by <time> with --bot) --prompt <text> (--provider <agent> [--target-session <orcaSessionId>] [--setup run|skip] [--repo <selector>|--workspace <selector>|--project <id-or-name> [--host <host>]|--project-host-setup <id>] | --bot <name> [--agent <agent> [--model <id>] [--effort <level>]] [--runs-in new|chat|chat:<id>] [--results-to chat|thread|owner|none|channel:<channel>] [--once [--by <time>]] [--item <n>]) [--precheck <command>] [--json]',
+     allowedFlags: [
+       ...GLOBAL_FLAGS,
+       'item',
+       'name',
+       'prompt',
+       'provider',
++      'target-session',
+       'extra-agent-args',
+       'bot',
+       'agent',
+@@ -79,6 +80,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
+       'Use --precheck to run a command only before scheduled runs; exit code 0 continues, any other exit, error, or timeout skips the run.',
+       'Use --precheck-timeout <seconds> to set the time limit (default 60 seconds). Skips appear in Orca run history and orca automations runs --id <automation-id> as skipped_precheck.',
+       'Run now in Orca and orca automations run intentionally bypass the precheck so you can test or override the scheduled condition.',
++      'Use --target-session <orcaSessionId> with the matching --provider and existing --workspace to queue every run in one local chat, including the first run after restart. An unavailable or mismatched target fails the run without launching a replacement. Create a new automation to change the target.',
+       'Use --reuse-session only with existing-workspace automations to submit later runs to the previous live automation session when it is still available. Use --fresh-session to disable reuse.',
+       "Use --bot <name> to run as a bot, in its folder with its agent; --provider and the project flags do not apply. --runs-in new (default) starts a new conversation each run, except that one made from a chat other than its Home Chat runs in that chat, so its results reach whoever asked there, and one made from a group room runs in that room as its owner's post (only the human owner, or that room seat's own bot from the room or its owner's chats, can create or edit one that runs in a group room); chat continues the bot's Chat; chat:<id> (from `orca bot chats`) continues that chat, a group room's member chat included, where each run posts in that room, and a run fails if it was closed. --results-to says where the result goes: chat (the default), thread, owner (your Feishu, Telegram or iMessage DM with the bot), none, channel:<channel> (a #name, link or id), or linear:<issue> (a bot on Linear; ENG-123 or a link); keep the default unless asked for another place. thread answers in the Slack thread, pull request or issue the event happened on, where the run can also post updates with `orca bot reply`; it is the default for eligible event-only automations that start a new conversation, except for --once. create and show print where the result goes as `results to:`.",
+       THREAD_RESULTS_NOTE,
+diff --git a/src/main/automations/automation-target-session.test.ts b/src/main/automations/automation-target-session.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d87341ac9cb62684967e0cd87c18ad98d24a743
+--- /dev/null
++++ b/src/main/automations/automation-target-session.test.ts
+@@ -0,0 +1,275 @@
++import { AutomationService } from './automation-service'
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
++import { mkdtempSync, rmSync } from 'node:fs'
++import { join } from 'node:path'
++import { tmpdir } from 'node:os'
++import { closeTestStores, createStore, testState } from '../persistence/persistence-test-harness'
++import { AutomationCreate } from '../../shared/rpc-contract/automations/automation-params'
++import { createRuntimeAutomations } from '../runtime/integrations/automations/create-runtime-automations'
++import type { OrcaRuntimeService } from '../runtime/orca-runtime'
++import { launchAutomationChatAgent } from './launch/automation-chat-agent-launch'
++import { createAutomationLaunchGate } from './launch/automation-launch-gate'
++import { automationRunOperationId } from './launch/automation-run-operation'
++import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
++import { launchAgentOnHost } from '../runtime/rpc/methods/agent-launch/agent-launch'
++
++vi.mock('../runtime/rpc/methods/agent-launch/agent-launch', () => ({ launchAgentOnHost: vi.fn() }))
++vi.mock('electron', () => ({
++  app: { getPath: () => testState.dir },
++  safeStorage: {
++    isEncryptionAvailable: () => true,
++    encryptString: (value: string) => Buffer.from(value),
++    decryptString: (value: Buffer) => value.toString()
++  }
++}))
++
++const id = 'target-chat-1'
++const workspaceId = 'r1::wt1'
++const repo = { id: 'r1', path: '/repo', displayName: 'test', badgeColor: '#fff', addedAt: 1 }
++const input = AutomationCreate.parse({
++  targetSessionId: id,
++  workspace: `id:${workspaceId}`,
++  agentId: 'antigravity',
++  name: 'Scheduled check',
++  prompt: 'Check',
++  timezone: 'UTC',
++  rrule: '*/15 13-23 * * 1-5',
++  dtstart: Date.parse('2026-11-01T00:00:00Z')
++})
++
++function fixture() {
++  const store = createStore()
++  store.addRepo(repo)
++  const current = {
++    sessionId: id,
++    provider: 'antigravity',
++    currentFence: 7,
++    location: { workspaceId, executionHostId: 'local', wslDistro: null }
++  }
++  const records = {
++    readOnly: false,
++    latestClearedFrom: () => null,
++    selectWritableRecord: () => ({ kind: 'writable' }),
++    isSessionUnreadable: () => false,
++    getConversation: () => current,
++    getOperationRow: vi.fn()
++  }
++  const send = vi.fn(async () => ({ ok: true }))
++  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only send and revealSession are exercised.
++  setStructuredAgentSessionHost({
++    send,
++    revealSession: async () => current
++  } as unknown as Parameters<typeof setStructuredAgentSessionHost>[0])
++  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal local record store and background tab access.
++  const runtime = {
++    openAgentSessionRecordStore: async () => records,
++    ensureStructuredAgentSessionHost: async () => {},
++    getExistingOrchestrationDbForReceipts: () => null,
++    chatTabPersonOf: () => 'owner',
++    publishStructuredAgentSessionTab: async () => {},
++    showManagedWorktree: async () => ({
++      id: workspaceId,
++      repoId: repo.id,
++      path: repo.path,
++      hostId: 'local'
++    }),
++    showRepo: async () => repo
++  } as unknown as OrcaRuntimeService
++  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: exercise the production resolver adapter with only its local lookups.
++  const { automation: controller } = createRuntimeAutomations({
++    host: { store, service: runtime },
++    catalog: runtime,
++    projects: () => ({ repositories: { settings: { show: runtime.showRepo } } })
++  } as unknown as Parameters<typeof createRuntimeAutomations>[0])
++  return { store, controller, records, runtime, send, current }
++}
++
++describe('scheduled delivery to one existing local chat', () => {
++  beforeEach(() => {
++    testState.dir = mkdtempSync(join(tmpdir(), 'orca-fixed-chat-'))
++  })
++  afterEach(async () => {
++    setStructuredAgentSessionHost(null)
++    await closeTestStores()
++    rmSync(testState.dir, { recursive: true, force: true })
++    expect(launchAgentOnHost).not.toHaveBeenCalled()
++    vi.clearAllMocks()
++  })
++
++  it('does not repeat the same slot across restarts and delivers the next one', async () => {
++    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval'] })
++    vi.setSystemTime(new Date('2026-12-07T13:04:00Z'))
++    const { controller, runtime, send } = fixture()
++    const auto = await controller.create(input)
++    await closeTestStores()
++    const tick = async (when: number, expected: number) => {
++      vi.setSystemTime(when)
++      const store = createStore()
++      const service = new AutomationService(store, {
++        chatDispatcher: async (request) => {
++          const response = await launchAutomationChatAgent(runtime, {
++            ...request,
++            runs: store.listAutomationRuns(request.automation.id)
++          })
++          return { ...response, completion: Promise.resolve({ status: 'completed' as const }) }
++        },
++        terminalLauncher: {
++          available: () => true,
++          launch: async () => {
++            throw new Error('no terminals')
++          }
++        }
++      })
++      try {
++        service.start()
++        await vi.advanceTimersByTimeAsync(65000)
++        await vi.waitFor(() =>
++          expect(
++            store
++              .listAutomationRuns(auto.id)
++              .filter((r) => r.status === 'completed' && r.chatSessionId === id)
++          ).toHaveLength(expected)
++        )
++        expect(send).toHaveBeenCalledTimes(expected)
++        expect(store.listAutomationRuns(auto.id)).toHaveLength(expected)
++      } finally {
++        service.stop()
++        await closeTestStores()
++      }
++    }
++    try {
++      // First start after the slot's spread, then a second restart inside that same slot.
++      await tick(auto.nextRunAt + 125000, 1)
++      await tick(auto.nextRunAt + 240000, 1)
++      await tick(auto.nextRunAt + 15 * 60000 + 125000, 2)
++    } finally {
++      vi.useRealTimers()
++    }
++  })
++
++  it('persists the binding through an edit and a store restart, then queues the first tick once', async () => {
++    const { controller, runtime, send } = fixture()
++    const created = await controller.create(input)
++    await controller.update(created.id, { prompt: 'Updated' })
++    await closeTestStores()
++    const store = createStore()
++    const automation = store.listAutomations()[0]!
++    expect(automation).toMatchObject({
++      targetSessionId: id,
++      surface: 'chat',
++      reuseSession: true,
++      prompt: 'Updated'
++    })
++    const run = store.parts.automations.createAutomationRun(
++      automation,
++      automation.nextRunAt,
++      'scheduled'
++    )
++    const launched = await launchAutomationChatAgent(runtime, {
++      automation,
++      run,
++      runs: [],
++      target: { ok: true, cwd: repo.path, repo },
++      gate: createAutomationLaunchGate(() => true)
++    })
++    expect(launched.chatSessionId).toBe(id)
++    expect(send).toHaveBeenCalledTimes(1)
++    expect(send).toHaveBeenCalledWith(
++      expect.anything(),
++      expect.objectContaining({
++        delivery: 'queue-if-active',
++        envelope: expect.objectContaining({
++          sessionId: id,
++          expectedRuntimeFence: 7,
++          clientOperationId: automationRunOperationId(run, 'reuse-send')
++        })
++      })
++    )
++  })
++
++  it.each(['missing', 'workspace', 'provider', 'host', 'sleep', 'worker', 'other owner'])(
++    'never sends to a substitute on %s',
++    async (reason) => {
++      const { store, controller, runtime, send, current, records } = fixture()
++      const automation = await controller.create(input)
++      const run = store.parts.automations.createAutomationRun(
++        automation,
++        automation.nextRunAt,
++        'scheduled'
++      )
++      if (reason === 'missing') {
++        records.selectWritableRecord = () => ({ kind: 'missing' })
++      }
++      if (reason === 'workspace') {
++        current.location.workspaceId = 'elsewhere'
++      }
++      if (reason === 'provider') {
++        current.provider = 'claude'
++      }
++      if (reason === 'host') {
++        current.location.executionHostId = 'ssh:other'
++      }
++      if (reason === 'worker') {
++        Object.assign(runtime, {
++          getExistingOrchestrationDbForReceipts: () => ({
++            workerTerminals: { getWorkerTerminalResourceByProcessIncarnation: () => null },
++            dispatchLookup: { hasRecordedStructuredWorkerSession: () => true }
++          })
++        })
++      }
++      if (reason === 'other owner') {
++        Object.assign(runtime, { chatTabPersonOf: () => 'no-one' })
++      }
++      if (reason === 'sleep') {
++        Object.assign(current, { sleptAt: 42 })
++      }
++      await expect(controller.create(input)).rejects.toThrow('Target chat')
++      await expect(
++        launchAutomationChatAgent(runtime, {
++          automation,
++          run,
++          runs: [{ ...run, id: 'old', sessionKind: 'chat', chatSessionId: 'another-chat' }],
++          target: { ok: true, cwd: repo.path, repo },
++          gate: createAutomationLaunchGate(() => true)
++        })
++      ).rejects.toThrow('Target chat')
++      expect(send).not.toHaveBeenCalled()
++    }
++  )
++
++  it('recovers the saved receipt if the reply was lost without sending twice', async () => {
++    const { store, controller, runtime, send, records } = fixture()
++    const automation = await controller.create(input)
++    const run = store.parts.automations.createAutomationRun(
++      automation,
++      automation.nextRunAt,
++      'scheduled'
++    )
++    send.mockRejectedValueOnce(new Error('lost reply'))
++    records.getOperationRow.mockImplementation((_caller, operation) =>
++      operation === automationRunOperationId(run, 'reuse-send')
++        ? { outcome: { status: 'succeeded', sessionId: id } }
++        : null
++    )
++    const result = await launchAutomationChatAgent(runtime, {
++      automation,
++      run,
++      runs: [],
++      target: { ok: true, cwd: repo.path, repo },
++      gate: createAutomationLaunchGate(() => true)
++    })
++    expect(result.chatSessionId).toBe(id)
++    expect(send).toHaveBeenCalledTimes(1)
++  })
++
++  it('refuses changes that would turn delivery into a launch', async () => {
++    const { controller } = fixture()
++    const automation = await controller.create(input)
++    await expect(controller.update(automation.id, { reuseSession: false })).rejects.toThrow()
++    await expect(
++      controller.update(automation.id, { launchSetupPatch: { surface: 'terminal' } })
++    ).rejects.toThrow()
++    await expect(controller.update(automation.id, { agentId: 'claude' })).rejects.toThrow()
++    expect(controller.show(automation.id).targetSessionId).toBe(id)
++  })
++})
+diff --git a/src/main/automations/automation-target-session.ts b/src/main/automations/automation-target-session.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..45ed0cf9d1b8ae11e87b8642a923d1eafb0029d1
+--- /dev/null
++++ b/src/main/automations/automation-target-session.ts
+@@ -0,0 +1,70 @@
++import type { OrcaRuntimeService } from '../runtime/orca-runtime'
++import type { AgentSessionRecordStore } from '../runtime/agent-session/records/agent-session-record-store'
++import { isNativeLocalLocation } from '../../shared/execution-host/execution-host'
++import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
++import type { AgentSessionConversationView } from '../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
++import type { Automation } from '../../shared/automations/automation-definition'
++import { windowsDriveSeparatorKey } from '../../shared/terminal/pty/lifecycle/pty-session-id-format'
++
++export function assertAutomationSessionTarget(automation: Automation, previous?: Automation): void {
++  const id = automation.targetSessionId
++  if (
++    previous &&
++    (previous.targetSessionId !== id ||
++      (id !== undefined &&
++        (automation.workspaceId !== previous.workspaceId ||
++          automation.agentId !== previous.agentId ||
++          automation.projectId !== previous.projectId)))
++  ) {
++    throw new Error('Create a new automation to change the target session, workspace or provider.')
++  }
++  if (id === undefined) {
++    return
++  }
++  if (
++    !isOrcaSessionId(id) ||
++    automation.bot ||
++    automation.createdBy ||
++    automation.surface !== 'chat' ||
++    !automation.reuseSession ||
++    automation.workspaceMode !== 'existing' ||
++    !automation.workspaceId ||
++    automation.executionTargetType !== 'local'
++  ) {
++    throw new Error('A target session requires an existing local chat and session reuse.')
++  }
++}
++
++export type AutomationSessionHost = Pick<
++  OrcaRuntimeService,
++  'getExistingOrchestrationDbForReceipts' | 'chatTabPersonOf' | 'openAgentSessionRecordStore'
++>
++
++export async function matchesAutomationChat(
++  host: AutomationSessionHost,
++  store: AgentSessionRecordStore,
++  current: AgentSessionConversationView,
++  id: string,
++  agent: string,
++  workspaceId: string
++): Promise<boolean> {
++  if (!isOrcaSessionId(id) || host.chatTabPersonOf(id) !== 'owner') {
++    return false
++  }
++  const { isStructuredWorkerSession } =
++    await import('../runtime/orchestration/addressing/orchestration-party')
++  const { conversationRecordReader } =
++    await import('../runtime/orchestration/addressing/session-lineage/structured-session-lineage')
++  return (
++    !isStructuredWorkerSession(
++      id,
++      host.getExistingOrchestrationDbForReceipts(),
++      conversationRecordReader(store)
++    ) &&
++    current.sessionId === id &&
++    current.provider === agent &&
++    isNativeLocalLocation(current.location) &&
++    current.sleptAt === undefined &&
++    windowsDriveSeparatorKey(current.location.workspaceId) === windowsDriveSeparatorKey(workspaceId)
++  )
++}
+diff --git a/src/main/automations/dispatch/automation-launch-runner.ts b/src/main/automations/dispatch/automation-launch-runner.ts
+index 83c325438584e7bedc8b2eb5840635286fb40845..5c1ec13ab5009a87b74d69e69a7be0d70969e66b 100644
+--- a/src/main/automations/dispatch/automation-launch-runner.ts
++++ b/src/main/automations/dispatch/automation-launch-runner.ts
+@@ -1,3 +1,4 @@
++import { assertAutomationSessionTarget } from '../automation-target-session'
+ import type { Automation } from '../../../shared/automations/automation-definition'
+ import type {
+   AutomationDispatchResult,
+@@ -73,6 +74,7 @@ export async function runAutomationLaunch<Target extends RunTarget>(
+   ctx: AutomationLaunchContext<Target>
+ ): Promise<AutomationRun> {
+   const { automation, run, target } = ctx
++  assertAutomationSessionTarget(automation)
+   let dispatched = false
+   // A late wake-up of a timed-out step finds the gate closed, so it never starts, sends or posts.
+   const gate = createAutomationLaunchGate(() => dispatched || ctx.isDispatching())
+diff --git a/src/main/automations/launch/automation-chat-agent-launch.ts b/src/main/automations/launch/automation-chat-agent-launch.ts
+index 6d23e019081e999ed7c634e2e8e8609fed179501..907b838e811626d71d20b742ab39d7f0146bc94e 100644
+--- a/src/main/automations/launch/automation-chat-agent-launch.ts
++++ b/src/main/automations/launch/automation-chat-agent-launch.ts
+@@ -115,6 +115,11 @@ async function launchChat(
+       return reused
+     }
+   }
++  if (automation.targetSessionId !== undefined) {
++    throw new AutomationRunLaunchError(
++      'Target chat unavailable. Check its workspace, provider and sleep status.'
++    )
++  }
+   const setup = automationCanonicalLaunchSetup(automation)
+   const views = automationLaunchInputs(automation.agentId, setup)
+   const operationId = automationRunOperationId(run, 'fresh-launch')
+diff --git a/src/main/automations/launch/automation-chat-session-reuse.ts b/src/main/automations/launch/automation-chat-session-reuse.ts
+index 6bbd383e67565a94d05b9bd65d8f01748913542c..9039e59d4ef58f7e14a6c6c7ed9e5070af38450f 100644
+--- a/src/main/automations/launch/automation-chat-session-reuse.ts
++++ b/src/main/automations/launch/automation-chat-session-reuse.ts
+@@ -1,3 +1,4 @@
++import { matchesAutomationChat } from '../automation-target-session'
+ import type { AutomationRun } from '../../../shared/automations/history/automation-run'
+ import type { Automation } from '../../../shared/automations/automation-definition'
+ import type { AutomationRunCompletionObservation } from '../observation/run-completion-watcher'
+@@ -36,9 +37,14 @@ export async function reuseAutomationChat(
+   }
+   const host = getStructuredAgentSessionHost()
+   const seen = new Set<string>()
+-  for (const previous of runs
+-    .filter((entry) => entry.automationId === automation.id && entry.id !== run.id)
+-    .toSorted((a, b) => automationRunRecency(b) - automationRunRecency(a))) {
++  // A fixed target is independent of run history, including on the very first tick.
++  const candidates =
++    automation.targetSessionId !== undefined
++      ? [{ sessionKind: 'chat', chatSessionId: automation.targetSessionId }]
++      : runs
++          .filter((entry) => entry.automationId === automation.id && entry.id !== run.id)
++          .toSorted((a, b) => automationRunRecency(b) - automationRunRecency(a))
++  for (const previous of candidates) {
+     const id = previous.chatSessionId
+     if (previous.sessionKind !== 'chat' || !id || seen.has(id)) {
+       continue
+@@ -71,6 +77,16 @@ export async function reuseAutomationChat(
+         throw new Error('Chat record is unavailable')
+       }
+       if (
++        (automation.targetSessionId !== undefined &&
++          (store.readOnly ||
++            !(await matchesAutomationChat(
++              runtime,
++              store,
++              current,
++              id,
++              automation.agentId,
++              automation.workspaceId!
++            )))) ||
+         current.provider !== automation.agentId ||
+         // Either drive-separator spelling names the same workspace.
+         !automation.workspaceId ||
+diff --git a/src/main/persistence/scheduling-automations/automation-definition-operations.ts b/src/main/persistence/scheduling-automations/automation-definition-operations.ts
+index ead957be55b3a49b9edec329b4b9a6242121a116..ea1d13e27b4e14cfd0e77fee3c17eb341c7b183e 100644
+--- a/src/main/persistence/scheduling-automations/automation-definition-operations.ts
++++ b/src/main/persistence/scheduling-automations/automation-definition-operations.ts
+@@ -1,3 +1,4 @@
++import { assertAutomationSessionTarget } from '../../automations/automation-target-session'
+ import { automationCreateIdentity } from './automation-create-identity'
+ import { getRepoSshConnectionId } from '../../../shared/execution-host/execution-host'
+ import type { Repo } from '../../../shared/repository/repo-types'
+@@ -138,6 +139,7 @@ export function createAutomation(
+       input.workspaceMode,
+       input.setupDecision
+     ),
++    ...(input.targetSessionId !== undefined ? { targetSessionId: input.targetSessionId } : {}),
+     reuseSession: input.workspaceMode === 'existing' ? (input.reuseSession ?? false) : false,
+     timezone: input.timezone,
+     rrule: canonicalAutomationSchedule(input.rrule),
+@@ -150,6 +152,7 @@ export function createAutomation(
+     updatedAt: now
+   }
+   applyAutomationSetupTrust(automation, input)
++  assertAutomationSessionTarget(automation)
+   assertAutomationExtraAgentArgs(automation)
+   settleAutomationTriggers(automation)
+   operations.state.automations = [...(operations.state.automations ?? []), automation]
+diff --git a/src/main/persistence/scheduling-automations/automation-definition-update.ts b/src/main/persistence/scheduling-automations/automation-definition-update.ts
+index 721b419c25d9e82f640c893611ec94b6ea0679a0..f32c608614c54e43a9513c635eb41f5c22950999 100644
+--- a/src/main/persistence/scheduling-automations/automation-definition-update.ts
++++ b/src/main/persistence/scheduling-automations/automation-definition-update.ts
+@@ -1,3 +1,4 @@
++import { assertAutomationSessionTarget } from '../../automations/automation-target-session'
+ import { retainAutomationReselectionContexts } from './automation-host-reselection'
+ import { getRepoSshConnectionId } from '../../../shared/execution-host/execution-host'
+ import type { Repo } from '../../../shared/repository/repo-types'
+@@ -233,9 +234,11 @@ export function mergeAutomationUpdate(
+   if (options?.destination) {
+     assertExecutionTargetMatchesDestination(executionTarget, options.destination, workspaceSshPin)
+   }
+-  return applyAutomationExecutionTarget(
++  const updated = applyAutomationExecutionTarget(
+     merged,
+     executionTarget,
+     workspaceSshPinMoved ? undefined : workspaceSshPin
+   )
++  assertAutomationSessionTarget(updated, current)
++  return updated
+ }
+diff --git a/src/main/runtime/integrations/automations/create-runtime-automations.ts b/src/main/runtime/integrations/automations/create-runtime-automations.ts
+index d586c687042fa29c31b5948ef014e32e282c1574..368d7a035a483ca114083a61402dbfd18c9fcdd3 100644
+--- a/src/main/runtime/integrations/automations/create-runtime-automations.ts
++++ b/src/main/runtime/integrations/automations/create-runtime-automations.ts
+@@ -38,6 +38,10 @@ class RuntimeAutomationsTarget
+     return this.#deps.catalog.showManagedWorktree(...args)
+   }
+ 
++  automationSessionHost() {
++    return this.#deps.host.service
++  }
++
+   supportsAutomationChat(
+     ...args: Parameters<AutomationChatSupport>
+   ): ReturnType<AutomationChatSupport> {
+diff --git a/src/main/runtime/integrations/automations/runtime-automation-controller.ts b/src/main/runtime/integrations/automations/runtime-automation-controller.ts
+index 61639d7770c0e6e27413621f7172af1e9b64ccd7..6f98438a3c04d79341926ed92b9f6b432b67d0ca 100644
+--- a/src/main/runtime/integrations/automations/runtime-automation-controller.ts
++++ b/src/main/runtime/integrations/automations/runtime-automation-controller.ts
+@@ -36,7 +36,7 @@ import type { Bot } from '../../../../shared/bot-types'
+ import type { TriggerPeopleSearch } from '../../../automations/bot-trigger-people'
+ import { NO_CLOUD_TRIGGERS } from '../../../automations/bot-trigger-people'
+ import type { BotChatLookup, RuntimeAutomationTargetResolvers } from './runtime-automation-target'
+-import type { AutomationChatSupport } from './runtime-automation-default-surface'
++import type { AutomationChatSupportHost } from './runtime-automation-default-surface'
+ 
+ export class RuntimeAutomationController {
+   /** Null until the runtime starts automations. */
+@@ -59,9 +59,7 @@ export class RuntimeAutomationController {
+ 
+   constructor(
+     private readonly store: RuntimeStore | null,
+-    private readonly resolvers: RuntimeAutomationTargetResolvers & {
+-      supportsAutomationChat?: AutomationChatSupport
+-    }
++    private readonly resolvers: RuntimeAutomationTargetResolvers & AutomationChatSupportHost
+   ) {}
+ 
+   setService(service: AutomationService): void {
+@@ -177,7 +175,8 @@ export class RuntimeAutomationController {
+           baseBranch: input.baseBranch,
+           setupDecision: input.setupDecision,
+           setupTrustHash: input.setupTrustHash,
+-          reuseSession: input.reuseSession,
++          reuseSession: launch.reuseSession,
++          targetSessionId: launch.targetSessionId,
+           timezone: input.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+           timezoneExplicit: input.timezoneExplicit,
+           rrule: input.rrule,
+diff --git a/src/main/runtime/integrations/automations/runtime-automation-default-surface.ts b/src/main/runtime/integrations/automations/runtime-automation-default-surface.ts
+index 9701e5829b27c7a326d6e544b47c9f93b6b2451a..ffca3c0c99da2a0acc6433b832b2f0109f7d7901 100644
+--- a/src/main/runtime/integrations/automations/runtime-automation-default-surface.ts
++++ b/src/main/runtime/integrations/automations/runtime-automation-default-surface.ts
+@@ -1,3 +1,8 @@
++import {
++  matchesAutomationChat,
++  type AutomationSessionHost
++} from '../../../automations/automation-target-session'
++import { isOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
+ import { hasExtraAgentArgs } from '../../../../shared/agent-launch/startup/automation-extra-agent-args'
+ import { applyAutomationLaunchSetupPatch } from '../../../../shared/automations/launch/automation-launch-setup'
+ import type { RuntimeStore } from '../../construction/runtime-store-contract'
+@@ -10,12 +15,50 @@ export type AutomationChatSupport = (
+   agent: TuiAgent
+ ) => Promise<boolean>
+ 
++export type AutomationChatSupportHost = {
++  automationSessionHost?: () => AutomationSessionHost
++  supportsAutomationChat?: AutomationChatSupport
++}
++
+ export async function defaultAutomationLaunchSetup(
+   store: RuntimeStore,
+   target: RuntimeAutomationTarget,
+   input: RuntimeAutomationCreateInput,
+-  support: { supportsAutomationChat?: AutomationChatSupport }
++  support: AutomationChatSupportHost
+ ): Promise<RuntimeAutomationCreateInput> {
++  const id = input.targetSessionId
++  if (id !== undefined) {
++    if (
++      !isOrcaSessionId(id) ||
++      input.bot ||
++      input.createdBy ||
++      input.reuseSession === false ||
++      input.launchSetupPatch?.surface === 'terminal' ||
++      !target.workspaceId ||
++      target.workspaceMode !== 'existing'
++    ) {
++      throw new Error('Use a local Orca chat ID with its existing workspace and provider.')
++    }
++    const host = support.automationSessionHost?.()
++    const records = await host?.openAgentSessionRecordStore()
++    const current = records?.getConversation(id)
++    if (
++      !host ||
++      !records ||
++      records.readOnly ||
++      records.selectWritableRecord(id).kind !== 'writable' ||
++      records.isSessionUnreadable(id) ||
++      !current ||
++      !(await matchesAutomationChat(host, records, current, id, input.agentId, target.workspaceId))
++    ) {
++      throw new Error('Target chat is unavailable or does not match this workspace and provider.')
++    }
++    return {
++      ...input,
++      reuseSession: true,
++      launchSetupPatch: { ...input.launchSetupPatch, surface: 'chat' }
++    }
++  }
+   if (input.bot) {
+     return input
+   }
+diff --git a/src/shared/automations/automation-definition.ts b/src/shared/automations/automation-definition.ts
+index 6d7aeda6155698cb097c1f91c4b18ee65d094f22..9eabd525856a44e2dba0bcb9a45fbf903e293e58 100644
+--- a/src/shared/automations/automation-definition.ts
++++ b/src/shared/automations/automation-definition.ts
+@@ -86,6 +86,8 @@ export type Automation = {
+   /** Hash of the setup content approved with `run`; a run whose branch content differs skips setup. Older automations omit it. */
+   setupTrustHash?: string
+   reuseSession: boolean
++  /** Fixed local Chat destination. Never fall back to a fresh launch. */
++  targetSessionId?: string
+   timezone: string
+   /**
+    * The owner named the zone (`--timezone`), so it holds on every host. Otherwise it is the zone
+@@ -128,6 +130,8 @@ export type AutomationCreateInput = {
+   setupDecision?: SetupDecision
+   setupTrustHash?: string
+   reuseSession?: boolean
++  /** Fixed local Chat destination. Never fall back to a fresh launch. */
++  targetSessionId?: string
+   timezone: string
+   timezoneExplicit?: boolean
+   rrule: string
+diff --git a/src/shared/automations/automation-runtime-capabilities.ts b/src/shared/automations/automation-runtime-capabilities.ts
+index 7fbae6d58e49c1bd27fce8f858b0e3ffeca40f01..4864e092248f26dfdb90efdb9332a2a41f215d87 100644
+--- a/src/shared/automations/automation-runtime-capabilities.ts
++++ b/src/shared/automations/automation-runtime-capabilities.ts
+@@ -22,7 +22,11 @@ export const AUTOMATION_SURFACE_RUNTIME_CAPABILITY = 'automations.surface.v1' as
+ 
+ export const AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY = 'automations.launch-setup.v1' as const
+ 
++// Older runtimes can silently strip the chat id and open an unrelated session.
++export const AUTOMATION_TARGET_SESSION_RUNTIME_CAPABILITY = 'automations.target-session.v1' as const
++
+ export const AUTOMATION_RUNTIME_CAPABILITIES = [
++  AUTOMATION_TARGET_SESSION_RUNTIME_CAPABILITY,
+   AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY,
+   AUTOMATION_SURFACE_RUNTIME_CAPABILITY,
+   AUTOMATION_LIST_HOST_SCOPE_RUNTIME_CAPABILITY,
+diff --git a/src/shared/rpc-contract/automations/automation-params.ts b/src/shared/rpc-contract/automations/automation-params.ts
+index 26a13546505b05a01413054fb0961724c7b394d4..88b4f8f2c94416c566e1d18758b26174602b14f3 100644
+--- a/src/shared/rpc-contract/automations/automation-params.ts
++++ b/src/shared/rpc-contract/automations/automation-params.ts
+@@ -124,6 +124,7 @@ export const AutomationCreate = lazyZodSchema(() =>
+       setupDecision: SetupDecision,
+       setupTrustHash: z.string().max(128).optional(),
+       reuseSession: OptionalBoolean,
++      targetSessionId: z.string().min(1).max(128).optional(),
+       timezone: OptionalString,
+       timezoneExplicit: OptionalBoolean,
+       rrule: AutomationSchedule,
