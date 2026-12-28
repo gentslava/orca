@@ -1,0 +1,19 @@
+diff --git a/mobile/src/session/native-chat/input/tasks/MobileNativeChatBackgroundTasks.tsx b/mobile/src/session/native-chat/input/tasks/MobileNativeChatBackgroundTasks.tsx
+--- a/mobile/src/session/native-chat/input/tasks/MobileNativeChatBackgroundTasks.tsx
++++ b/mobile/src/session/native-chat/input/tasks/MobileNativeChatBackgroundTasks.tsx
+@@ -49,6 +49,7 @@
+   mobileAgentChildRowText
+ } from '../../../../worktree/agent-lineage/mobile-agent-child-row-text'
+ import { trayStripStylesSheet, useTrayStripListStyle } from './mobile-native-chat-tray-strip-styles'
++import { MobileNativeChatForegroundTaskAction } from '../MobileNativeChatForegroundTaskAction'
+ 
+ type TaskKind = AgentSessionBackgroundTask['kind']
+ 
+@@ -137,6 +138,7 @@
+             onPress={() => onStop(stopId)}
+           />
+         ) : null}
++        <MobileNativeChatForegroundTaskAction taskId={row.providerId} />
+       </View>
+       {row.owned.length > 0 ? (
+         // Work a child owns (its shell, a nested agent) reads beneath it, not in its kind's group.
