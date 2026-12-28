@@ -72,6 +72,7 @@ export function AccountCard({
   info,
   usage,
   actions,
+  footer,
   stackActions = false,
   onSelect,
   selecting = false,
@@ -93,6 +94,7 @@ export function AccountCard({
   info?: React.ReactNode
   usage?: React.ReactNode
   actions?: React.ReactNode
+  footer?: React.ReactNode
   stackActions?: boolean
   onSelect?: () => void
   selecting?: boolean
@@ -250,6 +252,7 @@ export function AccountCard({
           </div>
         </div>
       </div>
+      {footer ? <div className="relative mt-2 border-t border-border pt-2">{footer}</div> : null}
     </div>
   )
 }
