@@ -18,6 +18,7 @@ import { codexAccountRowCopy } from './codex-account-row-copy'
 import { codexAccountSignInState } from './codex-account-sign-in-state'
 import { CodexAccountRowActions } from './codex-account-row-actions'
 import { getObservedCodexAccountPlan } from '@/lib/provider-accounts/observed-account-plans'
+import { CodexAccountExpiringResetControls } from './CodexAccountExpiringResetControls'
 
 export function renderCodexAccountRow(
   account: CodexRateLimitAccountsState['accounts'][number],
@@ -197,6 +198,18 @@ export function renderCodexAccountRow(
       }
       onSelect={selectAccount}
       selectDisabled={isBusy}
+      footer={
+        typeof account.autoUseExpiringReset !== 'boolean' &&
+        typeof account.autoUseResetOnLowQuota !== 'boolean' ? undefined : (
+          <CodexAccountExpiringResetControls
+            account={account}
+            accountOwner={accountOwner}
+            isBusy={isBusy}
+            runCodexAccountAction={runCodexAccountAction}
+            t={t}
+          />
+        )
+      }
       actions={
         <CodexAccountRowActions
           identity={copy.identity}
