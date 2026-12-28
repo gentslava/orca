@@ -51,6 +51,7 @@ type RuntimeServerListProps = {
   onConnect: (environment: PublicKnownRuntimeEnvironment) => void
   onDisconnect: (environment: PublicKnownRuntimeEnvironment) => void
   onRemove: (environment: PublicKnownRuntimeEnvironment) => void
+  onRename: (environment: PublicKnownRuntimeEnvironment) => void
   onMakeDefault: (
     environment: PublicKnownRuntimeEnvironment,
     trigger: HTMLButtonElement | null
@@ -77,6 +78,7 @@ export function RuntimeServerList({
   onConnect,
   onDisconnect,
   onRemove,
+  onRename,
   onMakeDefault,
   onMakeLocalDefault,
   onCheckForUpdates,
@@ -126,6 +128,7 @@ export function RuntimeServerList({
           onConnect,
           onDisconnect,
           onRemove,
+          onRename,
           onMakeDefault,
           onMakeLocalDefault,
           onCheckForUpdates,
