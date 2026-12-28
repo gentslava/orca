@@ -6,7 +6,12 @@ import { createHash } from 'node:crypto'
 import { chmodSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import process from 'node:process'
-import { ORCAD_EXTERNAL_MODULES } from '../orcad-distribution/server-bundle/orcad-entry-build.mjs'
+import {
+  buildOrcadChild,
+  ORCAD_CHILD_ENTRY_POINTS,
+  ORCAD_EXTERNAL_MODULES,
+  orcadChildOutputFilename
+} from '../orcad-distribution/server-bundle/orcad-entry-build.mjs'
 import { BUN_AOT_TYPED_SOURCE_ARGS } from '../desktop-build/bun-aot-typed-source.mjs'
 import { verifyNativeBinaryFormat } from '../native-build/native-binary-format.mjs'
 
@@ -49,6 +54,7 @@ const bunArgs = [
   '--minify',
   '--aot',
   ...BUN_AOT_TYPED_SOURCE_ARGS,
+  '--aot-allow-code-from-disk',
   ...(supportsTrim ? ['--trim'] : []),
   ...(supportsNoSource ? ['--no-compile-function-source'] : []),
   ...(explainKind ? [`--explain=${explainKind}`] : []),
@@ -77,8 +83,19 @@ if (!isWindows) {
 }
 verifyNativeBinaryFormat(cliBinPath, process.platform, process.arch)
 
+const workerPath = join(outDir, orcadChildOutputFilename(ORCAD_CHILD_ENTRY_POINTS.heavyCommand))
+await buildOrcadChild(ORCAD_CHILD_ENTRY_POINTS.heavyCommand, workerPath)
+writeFileSync(
+  join(outDir, 'package.json'),
+  `${JSON.stringify({ type: 'commonjs', private: true })}\n`
+)
+
 const rawBytes = statSync(cliBinPath).size
-const buildHash = createHash('sha256').update(readFileSync(cliBinPath)).digest('hex').slice(0, 16)
+const buildHash = createHash('sha256')
+  .update(readFileSync(cliBinPath))
+  .update(readFileSync(workerPath))
+  .digest('hex')
+  .slice(0, 16)
 writeFileSync(join(outDir, '.build-hash'), `${buildHash}\n`)
 console.log(
   `[build-cli-bun-aot] Built ${cliBinPath} in ${buildSec}s (${(rawBytes / 1048576).toFixed(1)} MB, trim=${supportsTrim ? 'on' : 'off'}, buildHash=${buildHash})`
