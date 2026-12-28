@@ -34,11 +34,19 @@ import type { PageFaultStacks } from '../bridge/protocol/bridge-page-fault-stack
 import type { BridgeNativeVerb } from '../bridge/native-capabilities/bridge-native-verbs'
 import type { BridgeNotifyRefusal } from '../bridge/protocol/bridge-notify-grants'
 import type { PageStorageForInit } from '../page-storage/page-storage-keys'
+import type { BridgeMediaSource } from '../bridge/native-capabilities/bridge-media-verbs'
+import type { BridgeNativeRefusalCode } from './bridge-host-errors'
 
 // Only popped moves the stack; nothing-to-pop means root entry, while pop-pending means a duplicate frame before the queued pop commits.
 export type BridgeNavigateBackOutcome = 'popped' | 'nothing-to-pop' | 'pop-pending'
 
 export type BridgeHostDiagnostic =
+  | {
+      kind: 'native-media-pick-refused'
+      source: BridgeMediaSource | 'unreported'
+      stage: 'pre-dispatch' | 'handler' | 'result'
+      reason: BridgeNativeRefusalCode
+    }
   | { kind: 'refused'; refusal: BridgeRefusal }
   | { kind: 'post-failed'; error: unknown }
   // Only a leaked view can post after host disposal; log rather than silently hide it.
