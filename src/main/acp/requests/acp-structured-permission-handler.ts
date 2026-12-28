@@ -138,7 +138,11 @@ export function acpStructuredPermissionHandler(
       reviewerSettings?.enabled === true &&
       reviewerSettings.scope === 'auto-and-fallback' &&
       Boolean(reviewerSettings.agentId.trim())
-    let escalatedReviewer: { reviewerAgent: string; reason: string } | null = null
+    let escalatedReviewer: {
+      decision: 'deny' | 'escalate'
+      reviewerAgent: string
+      reason: string
+    } | null = null
     if (reviewExternal) {
       const reviewed = await reviewExternal({
         expectedChild: child,
@@ -206,7 +210,8 @@ export function acpStructuredPermissionHandler(
         ? withExternalPermissionReviewerNote(
             presentation,
             escalatedReviewer.reviewerAgent,
-            escalatedReviewer.reason
+            escalatedReviewer.reason,
+            escalatedReviewer.decision
           )
         : presentation
     if (sessionAllowEligible) {
