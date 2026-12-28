@@ -1,6 +1,7 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { SyntaxColorSchemeContext } from '@/lib/syntax-highlighting/syntax-color-scheme'
 import { nativeChatAppearanceStyle } from '../appearance/native-chat-appearance-style'
+import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
 import { NativeChatApprovalCard } from './NativeChatApprovalCard'
 import { NativeChatMessageList } from '../NativeChatMessageList'
 import type { NativeChatLiveSession } from '../session/terminal/read/native-chat-live-session-contract'
@@ -299,3 +300,55 @@ const planInTerminalChat = (scheme: 'light' | 'dark') =>
 
 export const planCodeInLightChat = planInTerminalChat('light')
 export const planCodeInDarkChat = planInTerminalChat('dark')
+
+const antigravityApproval = {
+  title: 'Read project files',
+  detail: 'python3 --version',
+  options: [
+    { label: 'Allow', send: 'allow' },
+    { label: 'Deny', send: 'deny', declines: true as const }
+  ]
+}
+
+export const antigravityAutoBefore = defineFixture({
+  width: 420,
+  store: { settings: { ...getDefaultSettings('/tmp'), uiLanguage: 'en' } },
+  render: () => <NativeChatApprovalCard approval={antigravityApproval} onChoose={() => {}} />
+})
+
+export const antigravityAutoEscalated = defineFixture({
+  width: 420,
+  store: { settings: { ...getDefaultSettings('/tmp'), uiLanguage: 'en' } },
+  render: () => (
+    <NativeChatApprovalCard
+      approval={{
+        ...antigravityApproval,
+        automaticReview: {
+          provider: 'antigravity',
+          result: {
+            decision: 'escalated',
+            mode: 'auto',
+            trigger: { type: 'review_required', detail: 'This command needs manual review.' }
+          }
+        }
+      }}
+      onChoose={() => {}}
+    />
+  )
+})
+
+export const antigravityAutoUnavailable = defineFixture({
+  width: 420,
+  store: { settings: { ...getDefaultSettings('/tmp'), uiLanguage: 'en' } },
+  render: () => (
+    <NativeChatApprovalCard
+      approval={{
+        ...antigravityApproval,
+        decisionReason:
+          'Antigravity automatic review result and escalation reason are unavailable.',
+        automaticReview: { provider: 'antigravity', result: null }
+      }}
+      onChoose={() => {}}
+    />
+  )
+})
