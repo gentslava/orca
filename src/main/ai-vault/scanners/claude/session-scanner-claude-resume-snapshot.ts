@@ -9,7 +9,13 @@ import { CLAUDE_RECENT_RESPONSES, type ClaudeUsageTokens } from './claude-respon
 import type { ClaudeSessionParseState } from './session-scanner-primary-parsers'
 
 // Bump when the Claude fold changes meaning, so older snapshots fall back to one full parse.
-const CLAUDE_SNAPSHOT_VERSION = 1
+const CLAUDE_SNAPSHOT_VERSION = 2
+
+function isConversationContent(
+  value: unknown
+): value is ClaudeSessionParseState['conversationContent'] {
+  return value === 'empty' || value === 'present' || value === 'unknown'
+}
 
 export function claudeParseStateSnapshot(state: ClaudeSessionParseState): unknown {
   return {
@@ -20,7 +26,8 @@ export function claudeParseStateSnapshot(state: ClaudeSessionParseState): unknow
     firstUserTitle: state.firstUserTitle,
     afterLocalCommandCaveat: state.afterLocalCommandCaveat,
     pendingBucket: state.pendingBucket,
-    responseUsage: [...state.responseUsage]
+    responseUsage: [...state.responseUsage],
+    conversationContent: state.conversationContent
   }
 }
 
@@ -39,8 +46,14 @@ export function readClaudeParseStateSnapshot(
     messages
   )
   const responseUsage = readResponseUsage(value.responseUsage)
-  const { metaTitle, generatedTitle, firstUserTitle, afterLocalCommandCaveat, pendingBucket } =
-    value
+  const {
+    metaTitle,
+    generatedTitle,
+    firstUserTitle,
+    afterLocalCommandCaveat,
+    pendingBucket,
+    conversationContent
+  } = value
   if (
     !accumulator ||
     !responseUsage ||
@@ -48,7 +61,8 @@ export function readClaudeParseStateSnapshot(
     !isNullableString(generatedTitle) ||
     !isNullableString(firstUserTitle) ||
     typeof afterLocalCommandCaveat !== 'boolean' ||
-    !isNullableString(pendingBucket)
+    !isNullableString(pendingBucket) ||
+    !isConversationContent(conversationContent)
   ) {
     return null
   }
@@ -59,7 +73,8 @@ export function readClaudeParseStateSnapshot(
     firstUserTitle,
     afterLocalCommandCaveat,
     pendingBucket,
-    responseUsage
+    responseUsage,
+    conversationContent
   }
 }
 

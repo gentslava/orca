@@ -1,4 +1,4 @@
-import { isPathInsideOrEqual } from '../../../shared/file-access/cross-platform-path'
+import { isPathInsideOrEqual } from '#shared/file-access/cross-platform-path'
 import { realpath } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ChatTemporaryGitExpiry } from './native-chat-temporary-expiry'

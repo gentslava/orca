@@ -1,6 +1,11 @@
 import type { CommandHandler } from '../dispatch/dispatch'
 import { formatEnvironment, formatEnvironmentList } from './environment-format'
-import { formatHostList, formatHostName, type HostNameResult } from './host-format'
+import {
+  describeRuntimeHost,
+  formatHostList,
+  formatHostName,
+  type HostNameResult
+} from './host-format'
 import { printResult } from '../output/command-result-output'
 import { parseHostFlag } from './execution-host-flag'
 import {
@@ -20,14 +25,7 @@ import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-
 import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
 import { redactRuntimeEnvironment } from '../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import {
-  addEnvironmentFromPairingCode,
-  addOrUpdateEnvironmentFromPairingCode,
-  removeEnvironment,
-  resolveEnvironment,
-  type EnvironmentAddResult,
-  type EnvironmentRemoveResult
-} from '../runtime/pairing/environments'
+import * as pairingEnvs from '../runtime/pairing/environments'
 import { probeCliPairingCode } from '../runtime/pairing/environment-pairing-exchange'
 import { exchangeSavedEnvironmentPairing } from '../../shared/remote-runtime/host-store/runtime-environment-pairing-exchange'
 import { refuseReservedEnvironmentName } from './local-environment-selector'
@@ -65,14 +63,17 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
     const userDataPath = getDefaultUserDataPath()
     // Only a host that just accepted this code may replace a saved pairing (#52599).
     const { environment: saved, updatedExisting } = probe
-      ? await addOrUpdateEnvironmentFromPairingCode(userDataPath, {
+      ? await pairingEnvs.addOrUpdateEnvironmentFromPairingCode(userDataPath, {
           name,
           pairingCode,
           runtimeId: probe.runtimeId,
           hostPlatform: probe.hostPlatform
         })
       : {
-          environment: await addEnvironmentFromPairingCode(userDataPath, { name, pairingCode }),
+          environment: await pairingEnvs.addEnvironmentFromPairingCode(userDataPath, {
+            name,
+            pairingCode
+          }),
           updatedExisting: false
         }
     // Exchange only once saved: a refused save (taken name) must leave the single-use link unused.
@@ -89,7 +90,7 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
     printResult(
       localSuccess({ environment, ...(updatedExisting ? { updatedExisting: true as const } : {}) }),
       json,
-      (result: EnvironmentAddResult) =>
+      (result: pairingEnvs.EnvironmentAddResult) =>
         result.updatedExisting
           ? `This server is already paired as "${result.environment.name}"; updated its connection.`
           : `Saved environment ${result.environment.name} (${result.environment.id}).`
@@ -185,7 +186,18 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
   'environment show': async ({ flags, json }) => {
     const selector = getRequiredStringFlag(flags, 'environment')
     const environment = redactRuntimeEnvironment(
-      await resolveEnvironment(getDefaultUserDataPath(), selector)
+      await pairingEnvs.resolveEnvironment(getDefaultUserDataPath(), selector)
+    )
+    printResult(localSuccess({ environment }), json, ({ environment: value }) =>
+      formatEnvironment(value)
+    )
+  },
+  'environment rename': async ({ flags, json }) => {
+    const selector = getRequiredStringFlag(flags, 'environment')
+    const name = getRequiredStringFlag(flags, 'name')
+    refuseReservedEnvironmentName(name)
+    const environment = redactRuntimeEnvironment(
+      await pairingEnvs.renameEnvironment(getDefaultUserDataPath(), selector, name)
     )
     printResult(localSuccess({ environment }), json, ({ environment: value }) =>
       formatEnvironment(value)
@@ -193,20 +205,20 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
   },
   'environment rm': async ({ client, flags, json }) => {
     const userDataPath = getDefaultUserDataPath()
-    const { id } = await resolveEnvironment(
+    const { id } = await pairingEnvs.resolveEnvironment(
       userDataPath,
       getRequiredStringFlag(flags, 'environment')
     )
     // Before the removal, after which the running Orca deletes them.
     const unsaved = await countServerUnsavedFiles(client, id)
-    const removed = redactRuntimeEnvironment(await removeEnvironment(userDataPath, id))
+    const removed = redactRuntimeEnvironment(await pairingEnvs.removeEnvironment(userDataPath, id))
     printResult(
       localSuccess({
         removed,
         ...(typeof unsaved === 'number' ? { discardedUnsavedFiles: unsaved } : {})
       }),
       json,
-      (result: EnvironmentRemoveResult) => formatRemovedEnvironment(result, unsaved)
+      (result: pairingEnvs.EnvironmentRemoveResult) => formatRemovedEnvironment(result, unsaved)
     )
   }
 }
@@ -240,13 +252,6 @@ async function listRelayedWslHostsForCli(
         validateStatus
       )
   })
-}
-
-function describeRuntimeHost(status: RuntimeStatus): HostNameResult {
-  return {
-    ...(status.machineName ? { machineName: status.machineName } : {}),
-    ...(status.hostPlatform ? { platform: status.hostPlatform } : {})
-  }
 }
 
 /** The local row of `host list` still prints when this machine's runtime is not running. */
@@ -297,23 +302,16 @@ function getRequiredStringFlag(
   nextStep?: string
 ): string {
   const value = flags.get(name)
-  if (typeof value !== 'string' || value.length === 0) {
-    throw new RuntimeClientError(
-      'invalid_argument',
-      `Missing required --${name}`,
-      nextStep ? { nextSteps: [nextStep] } : undefined
-    )
+  if (typeof value === 'string' && value.length > 0) {
+    return value
   }
-  return value
+  const opts = nextStep ? { nextSteps: [nextStep] } : undefined
+  throw new RuntimeClientError('invalid_argument', `Missing required --${name}`, opts)
 }
 
-function localSuccess<TResult>(result: TResult): RuntimeRpcSuccess<TResult> {
-  return {
-    id: 'local',
-    ok: true,
-    result,
-    _meta: {
-      runtimeId: 'local'
-    }
-  }
-}
+const localSuccess = <TResult>(result: TResult): RuntimeRpcSuccess<TResult> => ({
+  id: 'local',
+  ok: true,
+  result,
+  _meta: { runtimeId: 'local' }
+})

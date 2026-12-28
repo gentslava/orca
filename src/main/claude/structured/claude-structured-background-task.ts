@@ -1,4 +1,4 @@
-import type { AgentSessionForegroundTask } from '../../../shared/agent-session/agent-session-foreground-task'
+import type { AgentSessionForegroundTask } from '#shared/agent-session/agent-session-foreground-task'
 import type { ClaudeSession } from './claude-structured-session-state'
 
 export function claudeForegroundTasks(

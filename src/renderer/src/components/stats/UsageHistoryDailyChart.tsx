@@ -2,8 +2,8 @@ import { HoverCard, HoverCardTrigger } from '../ui/hover-card'
 import { UsageHistoryDayHoverCard } from './UsageHistoryDayHoverCard'
 import { useId, useMemo, useState, type KeyboardEvent } from 'react'
 import { area as svgArea, curveMonotoneX, line as svgLine } from 'd3-shape'
-import type { UsageHistoryRange, UsageHistoryRow } from '../../../../shared/usage-history-types'
-import { SettingsSegmentedControl } from '../settings/form-controls/SettingsFormControls'
+import type { UsageHistoryRange, UsageHistoryRow } from '#shared/usage-history-types'
+import { SettingsSegmentedControl } from '../ui/segmented-control'
 import { usageHistoryChartDays } from './usage-history-model'
 import {
   USAGE_PROVIDER_COLORS,

@@ -43,6 +43,7 @@ export type WorkspaceOptionsModel = {
     HostViewSettings,
     | 'clearFilters'
     | 'setCardLayout'
+    | 'supportsPersonalProjectOrder'
     | 'setProjectOrderBy'
     | 'toggleCardProperty'
     | 'handleSortChange'

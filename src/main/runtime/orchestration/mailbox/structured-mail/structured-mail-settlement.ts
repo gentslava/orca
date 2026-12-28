@@ -22,6 +22,7 @@ export async function settleStructuredMailSends(input: {
   mailboxHandle: string
   host: Pick<StructuredMailboxPointerHost, 'observe' | 'observeMail' | 'withdraw' | 'wakeQueue'>
   cliCommand: OrchestrationCliCommand
+  scope?: { sessionId: string; cardIds: ReadonlySet<string> }
   owed: (sessionId: string, messageIds: readonly string[]) => QueuedMessageOwed
   repoint?: (row: StructuredMailSendRow) => boolean
   /** Whether a send the chat still holds as waiting is overdue, so in doubt; and, after the settle,
@@ -52,6 +53,13 @@ export async function settleStructuredMailSends(input: {
   // A card's rows settle together, against one observation taken after any withdrawal.
   const cards = new Map<string, StructuredMailSendRow[]>()
   for (const row of db.structuredMailSends.getStructuredMailSends(mailboxHandle)) {
+    if (
+      input.scope &&
+      (row.session_id !== input.scope.sessionId ||
+        !input.scope.cardIds.has(structuredMailCardIdOf(row.operation_id)))
+    ) {
+      continue
+    }
     const key = `${row.session_id}\0${row.operation_id}`
     const card = cards.get(key)
     if (card) {

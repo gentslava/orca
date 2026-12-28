@@ -10,8 +10,7 @@ import { OpenCodeUsagePane } from './OpenCodeUsagePane'
 import { TokenUsagePane } from './TokenUsagePane'
 import { UsageOverviewPane } from './UsageOverviewPane'
 import { StatsAccountQuotas } from './StatsAccountQuotas'
-import type { SettingsHostScope } from '../settings/host-scope/settings-host-scope'
-import { SettingsHostScopeUnavailableNotice } from '../settings/host-scope/SettingsHostScopePicker'
+import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import {
   getUsageOwnerHostScope,
@@ -29,6 +28,18 @@ import { getIntlLocale, translate } from '@/i18n/i18n'
 import { formatUiNarrowDuration } from '@/i18n/relative-time-format'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
+
+function HostScopeUnavailableNotice(): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <p className="text-sm text-muted-foreground">
+      {t(
+        'auto.components.settings.SettingsHostScopePicker.unavailableNotice',
+        'This server is no longer saved, so nothing can be shown for it. Choose another host at the top of Settings.'
+      )}
+    </p>
+  )
+}
 
 function formatDuration(ms: number, intlLocale: string): string {
   const narrow = (value: number, unit: 'day' | 'hour' | 'minute'): string =>
@@ -129,7 +140,7 @@ export function StatsPane({
   host
 }: { hostScope?: SettingsHostScope; host?: StatsHost } = {}): React.JSX.Element {
   return hostScope?.available === false ? (
-    <SettingsHostScopeUnavailableNotice />
+    <HostScopeUnavailableNotice />
   ) : (
     <OwnedStatsPane hostTarget={hostScope?.target ?? host?.target} />
   )
@@ -180,7 +191,7 @@ function OwnedStatsPane({
   }, [fetchStatsSummary])
 
   if (!historyTarget) {
-    return <SettingsHostScopeUnavailableNotice />
+    return <HostScopeUnavailableNotice />
   }
 
   return (

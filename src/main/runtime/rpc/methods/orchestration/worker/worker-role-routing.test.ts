@@ -7,7 +7,7 @@ import {
   ORCHESTRATION_FEDERATION_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_ROLE_ROUTING_RUNTIME_CAPABILITY
-} from '../../../../../../shared/orchestration/orchestration-runtime-capabilities'
+} from '#shared/orchestration/orchestration-runtime-capabilities'
 
 const harness = createOrchestrationRpcHarness()
 let state: ReturnType<typeof harness.setup>
@@ -30,16 +30,18 @@ beforeEach(() => {
       orchestrationWorkerRoles: profiles
     })
   } as never)
-  vi.spyOn(runtime, 'validateOrchestrationAgentLauncher').mockImplementation(() => {})
-  vi.spyOn(runtime, 'preflightOrchestrationWorkerLaunch').mockResolvedValue(undefined)
-  vi.spyOn(runtime, 'resolveOrchestrationAgentLauncherForTarget').mockResolvedValue(undefined)
+  vi.spyOn(runtime.parts.workers, 'validateOrchestrationAgentLauncher').mockImplementation(() => {})
+  vi.spyOn(runtime.parts.workers, 'preflightOrchestrationWorkerLaunch').mockResolvedValue(undefined)
+  vi.spyOn(runtime.parts.workers, 'resolveOrchestrationAgentLauncherForTarget').mockResolvedValue(
+    undefined
+  )
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: worker placement reads only the workspace id and repository id.
   vi.spyOn(runtime, 'showManagedTerminalWorkspace').mockResolvedValue({
     id: 'repo::folder',
     repoId: 'repo'
   } as never)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: caller workspace resolution reads only worktreeId from this terminal.
-  vi.spyOn(runtime, 'showTerminal').mockResolvedValue({
+  vi.spyOn(runtime.parts.queries, 'showTerminal').mockResolvedValue({
     handle: 'term_coord',
     worktreeId: 'repo::folder',
     status: 'running'
@@ -47,19 +49,19 @@ beforeEach(() => {
   vi.mocked(runtime.getTerminalPaneKey).mockImplementation((handle) =>
     handle === 'term_coord' ? harness.coordinatorPaneKey : 'tab_worker:leaf_worker'
   )
-  vi.spyOn(runtime, 'createTerminal').mockResolvedValue({
+  vi.spyOn(runtime.parts.launches, 'createTerminal').mockResolvedValue({
     handle: 'term_worker',
     worktreeId: 'repo::folder',
     title: 'worker'
   })
-  vi.spyOn(runtime, 'waitForTerminal').mockResolvedValue({
+  vi.spyOn(runtime.parts.input, 'waitForTerminal').mockResolvedValue({
     handle: 'term_worker',
     condition: 'tui-idle',
     satisfied: true,
     status: 'running',
     exitCode: null
   })
-  vi.spyOn(runtime, 'sendTerminalAgentPrompt').mockResolvedValue({
+  vi.spyOn(runtime.parts.input, 'sendTerminalAgentPrompt').mockResolvedValue({
     handle: 'term_worker',
     accepted: true,
     bytesWritten: 1
@@ -90,7 +92,7 @@ function expectNoTaskEffects() {
   expect(state.db.db.prepare('SELECT count(*) AS count FROM dispatch_contexts').get()).toEqual({
     count: 0
   })
-  expect(state.runtime.createTerminal).not.toHaveBeenCalled()
+  expect(state.runtime.parts.launches.createTerminal).not.toHaveBeenCalled()
 }
 
 describe('worker role routing through durable worker-start', () => {
@@ -108,7 +110,7 @@ describe('worker role routing through durable worker-start', () => {
           effective: { agent, ...launchPreferences }
         }
       })
-      expect(state.runtime.createTerminal).toHaveBeenCalledWith(
+      expect(state.runtime.parts.launches.createTerminal).toHaveBeenCalledWith(
         'id:repo::folder',
         expect.objectContaining({
           startupAgent: agent,
@@ -116,12 +118,12 @@ describe('worker role routing through durable worker-start', () => {
           launchPreferences
         })
       )
-      const worker = state.db.getWorkerDispatch(dispatchId)
+      const worker = state.db.workerDispatches.getWorkerDispatch(dispatchId)
       expect(worker?.state).toBe('ready')
       expect(JSON.parse(worker?.start_options ?? '{}')).toMatchObject({
         launch: { role, requested: { agent, ...launchPreferences } }
       })
-      expect(state.runtime.createTerminal).toHaveBeenCalledWith(
+      expect(state.runtime.parts.launches.createTerminal).toHaveBeenCalledWith(
         'id:repo::folder',
         expect.not.objectContaining({ command: expect.anything() })
       )
@@ -139,7 +141,7 @@ describe('worker role routing through durable worker-start', () => {
   })
 
   it('refuses a host command conflict before task creation', async () => {
-    vi.mocked(state.runtime.preflightOrchestrationWorkerLaunch).mockRejectedValue(
+    vi.mocked(state.runtime.parts.workers.preflightOrchestrationWorkerLaunch).mockRejectedValue(
       new Error('Agent command override conflicts with the requested launch preferences.')
     )
     await expect(start()).rejects.toThrow('command override conflicts')
@@ -158,9 +160,9 @@ describe('worker role routing through durable worker-start', () => {
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: folder-workspace admission reads only the repository kind.
       vi.spyOn(state.runtime, 'showRepo').mockResolvedValue({ id: 'repo', kind: 'git' } as never)
       const create = vi
-        .spyOn(state.runtime, 'createManagedWorktree')
+        .spyOn(state.runtime.parts.workspaceCreation, 'createManagedWorktree')
         .mockRejectedValue(new Error('Worktree effects must not begin'))
-      vi.mocked(state.runtime.preflightOrchestrationWorkerLaunch).mockRejectedValue(
+      vi.mocked(state.runtime.parts.workers.preflightOrchestrationWorkerLaunch).mockRejectedValue(
         new Error('Agent command override conflicts with the requested launch preferences.')
       )
 
@@ -247,17 +249,17 @@ describe('worker role routing through durable worker-start', () => {
           effective: null
         }
       })
-      expect(state.db.getFederatedDispatch(dispatchId)).toMatchObject({
+      expect(state.db.federatedDispatches.getFederatedDispatch(dispatchId)).toMatchObject({
         remote_runtime_epoch: 'remote_1',
         remote_worktree_id: 'remote_folder',
         remote_terminal_handle: 'term_remote'
       })
-      expect(state.db.getWorkerDispatch(dispatchId)?.state).toBe('start_unknown')
+      expect(state.db.workerDispatches.getWorkerDispatch(dispatchId)?.state).toBe('start_unknown')
       expect(state.db.db.prepare('SELECT count(*) AS count FROM tasks').get()).toEqual({ count: 1 })
       expect(
         remote.mock.calls.filter((call) => call[1] === 'orchestration.federationAttachStart')
       ).toHaveLength(1)
-      expect(state.runtime.createTerminal).not.toHaveBeenCalled()
+      expect(state.runtime.parts.launches.createTerminal).not.toHaveBeenCalled()
     }
   )
 
@@ -303,12 +305,12 @@ describe('worker role routing through durable worker-start', () => {
       state: ready ? 'ready' : 'outcome_unknown',
       launch: { requested: receipt.requested, effective: ready ? receipt.effective : null }
     })
-    expect(state.db.getFederatedDispatch(dispatchId)).toMatchObject({
+    expect(state.db.federatedDispatches.getFederatedDispatch(dispatchId)).toMatchObject({
       remote_runtime_epoch: 'remote_1',
       remote_worktree_id: 'remote_folder',
       remote_terminal_handle: 'term_remote'
     })
-    const worker = state.db.getWorkerDispatch(dispatchId)
+    const worker = state.db.workerDispatches.getWorkerDispatch(dispatchId)
     expect(worker?.state).toBe(ready ? 'ready' : 'start_unknown')
     expect(JSON.parse(worker?.start_options ?? '{}')).toMatchObject({
       launch: { requested: receipt.requested }
@@ -322,7 +324,7 @@ describe('worker role routing through durable worker-start', () => {
       'orchestration.workerLaunchPreflight',
       'orchestration.federationAttachStart'
     ])
-    expect(state.runtime.createTerminal).not.toHaveBeenCalled()
+    expect(state.runtime.parts.launches.createTerminal).not.toHaveBeenCalled()
   })
 })
 

@@ -1,16 +1,16 @@
 import { resolveOrcaSessionParty } from '../addressing/orchestration-party'
-import { isOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
-import { SessionLinkParticipant } from '../../../../shared/session-link'
+import { isOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
+import { SessionLinkParticipant } from '#shared/session-link'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { OrcaRuntimeService } from '../../orca-runtime'
-import { isNativeLocalLocation } from '../../../../shared/execution-host/execution-host'
+import { isNativeLocalLocation } from '#shared/execution-host/execution-host'
 import { canonicalOrcaSessionId } from '../addressing/session-lineage/canonical-orca-session-id'
 import {
   conversationRecordReader,
   clearedInto
 } from '../addressing/session-lineage/structured-session-lineage'
 import { structuredSessionMailReach } from '../mailbox/routing/structured-session-mail-address'
-import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 
 export async function sessionLinkCandidates(
   runtime: OrcaRuntimeService
@@ -25,7 +25,7 @@ export async function sessionLinkCandidates(
     throw new Error('Open the agent chats before choosing a partner.')
   }
   const reader = conversationRecordReader(host.deps.store)
-  const workspaces = await runtime.getWorktreePs(100)
+  const workspaces = await runtime.parts.overview.getWorktreePs(100)
   const result: SessionLinkParticipant[] = []
   for (const record of reader.listRecords()) {
     if (
