@@ -148,7 +148,7 @@ export async function activateBackendRuntime(
   await host.prepareFirstRunEducation?.(profileStore)
   installOrcadDaemonProviderRelayRoute(daemonStartup, profileStore)
   const { installOrcadUsageService } = await import('../orcad/host-runtime/orcad-usage-service')
-  const usageClients = installOrcadUsageService(profileStore, runtimeUserDataPath, registerCleanup)
+  const usage = installOrcadUsageService(profileStore, runtimeUserDataPath, registerCleanup, host)
   registerCleanup(() => worktreeRemovalLifetime.close())
   await timed('worktree-removals', () => prepareWorktreeRemovalsForStore(profileStore))
   const observedPaneIdentities = new AgentStatusObservedPaneIdentities()
@@ -254,7 +254,7 @@ export async function activateBackendRuntime(
   // Restore prior desktop-pushed account selection before automations or CLI launches.
   const { restoreOrcadHostAccountLaunchEnv } =
     await import('../orcad/account-launch/orcad-host-account-launch-env-store')
-  restoreOrcadHostAccountLaunchEnv(runtime, runtimeUserDataPath)
+  await restoreOrcadHostAccountLaunchEnv(runtime, runtimeUserDataPath)
   featureReadiness.open('accounts')
   sessionSearch = await startOrcadHostSearchAndModels(profileStore, runtimeUserDataPath)
   featureReadiness.open('sessionSearch')
@@ -333,7 +333,7 @@ export async function activateBackendRuntime(
   void scheduleRebootRecovery(runtime, profileStore, agentHookServer, getDaemonProvider())
   worktreeRemovalLifetime.resume(() => runtime.parts.workspaces.finishInterruptedWorktreeRemovals())
   sweepOrcadWorktreeTrash(profileStore, worktreeRemovalLifetime.signal)
-  const { automations } = startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
+  const { automations } = startOrcadSchedulers(runtime, profileStore, usage, registerCleanup)
   connector.connect()
   relay.start(rpc)
   startOrcadDesktopPushService(runtime, rpc)
