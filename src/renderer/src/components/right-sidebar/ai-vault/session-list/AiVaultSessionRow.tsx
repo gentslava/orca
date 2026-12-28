@@ -30,14 +30,17 @@ import { useAiVaultSessionDeleteHost } from '../session-actions/ai-vault-session
 import type { AiVaultSessionResumeActions } from '@/lib/agent-session/resume/history/ai-vault-session-resume'
 import type { AiVaultSessionWorktreeInfo } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-worktree'
 import { conversationRoleLabel, SessionMetadata } from './ai-vault-session-row-display'
-import type { AgentDotState } from '@/components/agent/status/AgentStateDot'
 import type { AiVaultSearchHit } from '../../../../../../shared/ai-vault/search/ai-vault-search-types'
 import { AiVaultSearchEvidence } from '../search/AiVaultSearchEvidence'
 import { useAiVaultSessionDisplayTitle } from './use-ai-vault-session-display-title'
+import { AgentStateDot, type AgentDotState } from '@/components/agent/status/AgentStateDot'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { ForkMarkedName } from '@/components/native-chat/fork/ForkMarkedName'
 import type { AiVaultOriginalPaneTarget } from '../session-actions/ai-vault-original-pane'
 
 export function VaultSessionRow({
+  compact = false,
+  onOpen,
   session,
   liveState,
   resumeStartup,
@@ -73,6 +76,8 @@ export function VaultSessionRow({
   sourceHostLabel,
   onPick
 }: {
+  compact?: boolean
+  onOpen?: () => void
   session: AiVaultSession
   liveState: AgentDotState | null
   resumeStartup: AiVaultResumeStartup
@@ -187,6 +192,8 @@ export function VaultSessionRow({
         }
         if (onPick) {
           onPick()
+        } else if (onOpen) {
+          onOpen()
         } else {
           onToggleDetails()
         }
@@ -216,6 +223,12 @@ export function VaultSessionRow({
             window.dispatchEvent(new Event(AI_VAULT_SESSION_DRAG_END_EVENT))
           }}
         >
+          {compact ? (
+            <span className="mr-1.5 inline-flex items-center gap-1.5 align-middle text-muted-foreground">
+              <AgentIcon agent={session.agent} size={14} />
+              {liveState && liveState !== 'done' ? <AgentStateDot state={liveState} /> : null}
+            </span>
+          ) : null}
           {forked ? <ForkMarkedName name={title} /> : title}
         </div>
         <SessionRowTrailingActions
@@ -248,7 +261,7 @@ export function VaultSessionRow({
         />
       </div>
       {searchHit ? <AiVaultSearchEvidence hit={searchHit} session={session} /> : null}
-      {!detailsExpanded && !searchHit ? (
+      {!compact && !detailsExpanded && !searchHit ? (
         <div
           dir="auto"
           className="mt-0.5 min-w-0 truncate text-start text-xs leading-4 text-muted-foreground"
@@ -273,15 +286,17 @@ export function VaultSessionRow({
           )}
         </div>
       ) : null}
-      <SessionMetadata
-        session={session}
-        liveState={liveState}
-        detailsExpanded={detailsExpanded}
-        id={`${detailsId}-metadata`}
-        worktreeInfo={worktreeInfo}
-        vaultScope={vaultScope}
-        sourceHostLabel={sourceHostLabel}
-      />
+      {!compact || detailsExpanded ? (
+        <SessionMetadata
+          session={session}
+          liveState={liveState}
+          detailsExpanded={detailsExpanded}
+          id={`${detailsId}-metadata`}
+          worktreeInfo={worktreeInfo}
+          vaultScope={vaultScope}
+          sourceHostLabel={sourceHostLabel}
+        />
+      ) : null}
       {detailsExpanded ? (
         <SessionInlineDetails
           id={detailsId}
