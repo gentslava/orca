@@ -129,7 +129,7 @@ export type RuntimeStore = {
   saveBot: Store['saveBot']
   removeBot: Store['removeBot']
   saveBotOfferDraft: Store['saveBotOfferDraft']
-  getSettings(): Partial<Pick<GlobalSettings, 'uiLanguage'>> & {
+  getSettings(): Partial<Pick<GlobalSettings, 'uiLanguage' | 'claudeFlaggedRequestAction'>> & {
     agentCliUpdateMode?: GlobalSettings['agentCliUpdateMode']
     checkAgentCliUpdates?: boolean
     agentCliAutoUpdateDefault?: GlobalSettings['agentCliAutoUpdateDefault']
@@ -204,7 +204,6 @@ export type RuntimeStore = {
     terminalInlineImages?: GlobalSettings['terminalInlineImages']
     worktreeVisibilityDefaults?: GlobalSettings['worktreeVisibilityDefaults']
     allowedUncHosts?: GlobalSettings['allowedUncHosts']
-    workspaceCleanupPolicy?: GlobalSettings['workspaceCleanupPolicy']
     hostSettingOverrides?: GlobalSettings['hostSettingOverrides']
     activeRuntimeEnvironmentId?: GlobalSettings['activeRuntimeEnvironmentId']
     nativeChatSessionOptions?: GlobalSettings['nativeChatSessionOptions']
@@ -220,6 +219,7 @@ export type RuntimeStore = {
   } & Partial<HostOwnedSettings> &
     Partial<ClientReadableSettings> &
     Pick<GlobalSettings, 'nativeChatCiResultLines' | 'nativeChatPromptSuggestions'>
+  // Unknown return lets mocks return void; runtime reads persisted settings on next access, never this return.
   updateSettings?: (
     updates: Partial<GlobalSettings>,
     options?: { notifyListeners?: boolean; originWebContentsId?: number }
