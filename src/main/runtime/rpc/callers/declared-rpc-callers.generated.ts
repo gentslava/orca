@@ -2010,6 +2010,9 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
   'google.status': { phone: 'execution-host', teammate: { class: 'filtered', hostWindow: 'none' } },
+  'heavyCommands.configure': { phone: 'refused', teammate: 'refused' },
+  'heavyCommands.control': { phone: 'refused', teammate: 'refused' },
+  'heavyCommands.status': { phone: 'refused', teammate: 'refused' },
   'host.declareAccount': { phone: 'refused', teammate: { class: 'own', hostWindow: 'none' } },
   'host.declareClient': { phone: 'refused', teammate: 'refused' },
   'host.gitBash.isAvailable': {
