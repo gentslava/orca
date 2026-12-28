@@ -35,7 +35,7 @@ import {
   retainLaunchDraftSource
 } from './native-chat-launch-draft-source'
 
-import { nativeChatPastedTextToken } from './native-chat-pasted-text-reference'
+import { cleanDraftUpdate } from './native-chat-composer-legacy-images'
 import { isNativeChatDocumentPickedSkill } from './native-chat-prompt-skill-offset'
 import {
   sameNativeChatComposerDraftDocument,
@@ -130,14 +130,7 @@ export function updateNativeChatComposerDraft(
     return
   }
   const current = records.get(scopeKey) ?? EMPTY_DRAFT
-  const text = change.text ?? current.text
-  const document = 'document' in change ? change.document : current.document
-  const sourcePasted = change.pastedTextFiles ?? current.pastedTextFiles
-  const pastedTextFiles = sourcePasted
-    ? Object.fromEntries(
-        Object.entries(sourcePasted).filter(([id]) => text.includes(nativeChatPastedTextToken(id)))
-      )
-    : undefined
+  const { text, document, textFormat, pastedTextFiles } = cleanDraftUpdate(current, change)
   const images = change.images ?? current.images
   const unsavedText = change.unsavedText ?? current.unsavedText
   const candidateOrigin =
@@ -187,6 +180,7 @@ export function updateNativeChatComposerDraft(
     ...(launchMoveTarget ? { launchMoveTarget } : {}),
     ...(launchReceipt ? { launchReceipt } : {}),
     text,
+    textFormat,
     ...(pastedTextFiles && Object.keys(pastedTextFiles).length ? { pastedTextFiles } : {}),
     ...(document ? { document } : {}),
     ...(skillOrigin ? { skillOrigin } : {}),
