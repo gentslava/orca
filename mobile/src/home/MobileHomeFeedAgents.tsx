@@ -1,7 +1,6 @@
 import { ChevronRight } from 'lucide-react-native'
 import { memo, type ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { agentRowWorkspaceKey } from '../agents/agent-list-model'
 import { rowWorks, type AgentListRow } from '../agents/agent-list-rows'
 import { MobileAgentListRow, type AgentListRowHandlers } from '../agents/MobileAgentListRows'
 import { LIST_LEADING_SLOT } from '../components/list/ListRow'
@@ -12,7 +11,7 @@ import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { formatTimeAgo } from '../worktree/agent-lineage/agent-row-display'
 import { MobileHomeFeedAskRow } from './MobileHomeFeedAskRow'
-import { feedAskRows, feedAskText, type FeedAskRow } from './feed-ask-rows'
+import { feedAskRows, feedAskText, feedAskTitle, type FeedAskRow } from './feed-ask-rows'
 import type { HomeBotRow } from './bots/home-bot-row-views'
 import { MobileAgentIcon } from '../components/icons/MobileAgentIcon'
 import { MobileBotAvatar } from '../bots/avatars/MobileBotAvatar'
@@ -65,9 +64,6 @@ export const MobileHomeFeedAgents = memo(function MobileHomeFeedAgents(props: {
   // Named only when what's working really spans computers.
   const nameDesktop = new Set(working.map((agent) => agent.hostId)).size > 1
   const shownWorking = working.slice(0, FEED_WORKING_SHOWN)
-  const shownWorkspaces = shownWorking.map(agentRowWorkspaceKey)
-  const sharesWorkspace = (key: string) =>
-    shownWorkspaces.indexOf(key) !== shownWorkspaces.lastIndexOf(key)
   const row = (agent: AgentListRow) => (
     <MobileAgentListRow
       key={agent.key}
@@ -80,21 +76,20 @@ export const MobileHomeFeedAgents = memo(function MobileHomeFeedAgents(props: {
       staleStateEmpty
       visibilityKey={agent.key}
       simple
-      feedLead={sharesWorkspace(agentRowWorkspaceKey(agent)) ? 'chat' : 'workspace'}
+      feedPlace
     />
   )
   const { openAsk, openBotLine } = useOpenFeedAsk(props.handlers.onOpen)
   const askRow = (line: FeedAskRow) => {
     const age = formatTimeAgo(line.at, props.now, t)
     if (line.kind === 'agent') {
-      // A plain chat is known by its workspace.
       const { row: agent } = line.ask
       const { agentType } = agent.entry.agent
       return (
         <MobileHomeFeedAskRow
           key={line.key}
           leading={agentType ? <MobileAgentIcon agentId={agentType} size={16} /> : null}
-          title={agent.entry.workspaceName}
+          title={feedAskTitle(line)}
           ask={feedAskText(line.ask, t)}
           more={0}
           age={age}
@@ -116,7 +111,7 @@ export const MobileHomeFeedAgents = memo(function MobileHomeFeedAgents(props: {
             circular
           />
         }
-        title={bot.title}
+        title={feedAskTitle(line)}
         ask={feedAskText(line.first, t)}
         more={line.more}
         age={age}
