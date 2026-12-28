@@ -1,12 +1,12 @@
-import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import { useNativeChatChildHistory } from './use-native-chat-child-history'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { NativeChatSubagentEntry } from '../../../../shared/native-chat/native-chat-types'
-import type { OrchestrationSessionChild } from '../../../../shared/orchestration-session-children'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { NativeChatSubagentEntry } from '#shared/native-chat/native-chat-types'
+import type { OrchestrationSessionChild } from '#shared/orchestration-session-children'
 import type { NativeChatChildTranscriptProps } from './NativeChatChildTranscript'
 import { NativeChatChildTranscriptFrame } from './NativeChatChildTranscriptFrame'
 import {
@@ -178,7 +178,7 @@ function JournalTranscript({
     isVisible: props.isVisible,
     isViewed: false
   })
-  const presentation = useStructuredAgentSessionTransportState(read.state, true)
+  const presentation = useStructuredAgentSessionTransportState(read.state, true, source.agent)
   const projected = useStructuredAgentSessionMessages(
     read.state.items,
     NO_OPTIMISTIC,

@@ -7,10 +7,10 @@ import {
   conversationStore,
   conversationSessions
 } from './ProjectConversationList.test-fixture'
-import { getDefaultSettings, getDefaultUIState } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings, getDefaultUIState } from '#shared/orca-profiles/constants'
 import { refreshLocalRuntimeCapabilities } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
-import type { ConversationPreferences } from '../../../../shared/conversation-navigation-preferences'
-import { updateConversationPreference } from '../../../../shared/conversation-navigation-preferences'
+import type { ConversationPreferences } from '#shared/conversation-navigation-preferences'
+import { updateConversationPreference } from '#shared/conversation-navigation-preferences'
 
 const discovered = {
   ...conversationSessions[0]!,
@@ -78,7 +78,7 @@ function fixture(
         }
         if (request.method === 'ui.setConversationPreference') {
           const parsed = (
-            await import('../../../../shared/conversation-navigation-preferences')
+            await import('#shared/conversation-navigation-preferences')
           ).SetConversationPreferenceParams.parse(request.params)
           preferences = updateConversationPreference(preferences, parsed)
           result = { preferences }

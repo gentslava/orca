@@ -10,7 +10,7 @@ import {
 } from './WorkerDockGlyph'
 import { workerChipAnchor } from './worker-chip-slot'
 import type { WorkerDockGlyph as Glyph } from './worker-dock-card-order'
-import type { WorkerDockEntry } from '../../../../../../../shared/orchestration/dock/worker-dock'
+import type { WorkerDockEntry } from '#shared/orchestration/dock/worker-dock'
 import { workerDockKindLabel, workerDockSpokenTitle } from './worker-dock-labels'
 
 // Where Jump to latest rests: above the chip, or 8px above the open panel.
