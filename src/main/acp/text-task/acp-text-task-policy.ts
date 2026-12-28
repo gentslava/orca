@@ -1,3 +1,5 @@
+import { conversationNameTaskPrompt } from '../../../shared/source-control/ai/generation/conversation-name-generation'
+import { PROMPT_SUGGESTION_TASK_INSTRUCTION } from '../../../shared/source-control/ai/generation/prompt-suggestion-generation'
 import { AcpRpcError } from '../transport/acp-errors'
 import type { AcpStructuredConnection } from '../process/acp-structured-connection'
 import type { AcpSessionEvent } from '../protocol/acp-session-events'
@@ -15,6 +17,17 @@ import type {
 } from '../generated/acp-protocol.generated'
 
 const envelope = lazyZodSchema(() => z.looseObject({ sessionId: z.string() }))
+
+export function resolveAcpTextTaskPrompt(
+  prompt: string,
+  dialect: AcpLaunchSpec['dialect']
+): string {
+  const raw = prompt.trimEnd().endsWith(PROMPT_SUGGESTION_TASK_INSTRUCTION)
+    ? prompt
+    : conversationNameTaskPrompt(prompt)
+  // The text task runs no command, including one quoted in the user's request.
+  return dialect.escapeContextCommands?.(raw) ?? raw
+}
 
 export function denyAcpTextTaskPermission(
   request: RequestPermissionRequest
@@ -72,6 +85,7 @@ export const TASK_ENV_TO_DELETE = [
   'ORCA_AGENT_SESSION_SPAWN_TOKEN',
   'ORCA_STRUCTURED_SESSION',
   'ORCA_CHAT_SCRATCH_DIR',
+  'ORCA_CHAT_TEMP_DIR',
   'ORCA_CHAT_VISUALS_DIR'
 ]
 
