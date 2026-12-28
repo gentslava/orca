@@ -45,7 +45,14 @@ export function describeRemovalError(error: unknown): string {
 
 export type RemovalOutcome = Pick<
   WorkspaceCleanupRunRow,
-  'outcome' | 'reason' | 'keepCause' | 'waiting' | 'keptOnRecheck' | 'branchKept' | 'error'
+  | 'outcome'
+  | 'reason'
+  | 'keepCause'
+  | 'waiting'
+  | 'keptOnRecheck'
+  | 'branchKept'
+  | 'branchHeadKept'
+  | 'error'
 >
 
 class WorkspaceCleanupHold extends Error {
@@ -230,9 +237,15 @@ export async function deleteCheckedWorkspace(args: {
     if (recheck.action === 'archive') {
       const archived = await runtime.parts.workspaces.archiveManagedWorktree(selector, {
         hostId,
-        beforePtyStop
+        beforePtyStop,
+        ...(recheck.localBranch ? { expectedLocalBranch: recheck.localBranch } : {})
       })
-      return { outcome: 'archived', reason: recheck.reason, branchKept: archived.branch }
+      return {
+        outcome: 'archived',
+        reason: recheck.reason,
+        branchKept: archived.branch,
+        ...(recheck.localBranch ? { branchHeadKept: recheck.localBranch.head } : {})
+      }
     }
     // Never forced: Git's dirty-checkout refusal, or removal's own clean recheck for submodule checkouts, stays the last guard.
     // Missing checkouts take stale-registration removal, which intentionally preserves local branches.
