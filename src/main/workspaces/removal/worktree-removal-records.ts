@@ -16,7 +16,7 @@ import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 const RECORDS_FILE_NAME = 'orca-worktree-removals.json'
 const RECORDS_VERSION = 1
-// Older workers would discard the root check and resume deletion at a reused path.
+// Older workers would discard the root check or cleanup discard guard and resume deletion at a reused path.
 const PROTECTED_RECORDS_VERSION = 2
 // An unreadable journal may hold accepted removals, so the next write moves it aside instead of replacing it.
 const unreadableJournals = new Set<string>()
@@ -40,6 +40,8 @@ export type WorktreeRemovalRecord = {
   preservedBranch?: PreservedWorktreeBranch
   deleteBranch: boolean
   force: boolean
+  /** Automatic discard needs fresh policy checks before any resumed deletion of the original path. */
+  cleanupDiscard?: true
   requestedAt: number
   /** Cleanup failed; files, Git ownership or metadata may still need an explicit retry. */
   failure?: WorktreeRemovalFailure
@@ -101,6 +103,7 @@ function parseRecord(value: unknown): WorktreeRemovalRecord | null {
     typeof value.head !== 'string' ||
     typeof value.deleteBranch !== 'boolean' ||
     typeof value.force !== 'boolean' ||
+    (value.cleanupDiscard !== undefined && value.cleanupDiscard !== true) ||
     typeof value.requestedAt !== 'number'
   ) {
     return null
@@ -118,6 +121,7 @@ function parseRecord(value: unknown): WorktreeRemovalRecord | null {
     head: value.head,
     deleteBranch: value.deleteBranch,
     force: value.force,
+    ...(value.cleanupDiscard === true ? { cleanupDiscard: true as const } : {}),
     requestedAt: value.requestedAt,
     ...(typeof value.gitdir === 'string' && value.gitdir ? { gitdir: value.gitdir } : {}),
     ...(typeof value.checkoutRootId === 'string' && value.checkoutRootId
@@ -182,7 +186,7 @@ export function writeWorktreeRemovalRecords(
     if (removals === null) {
       return
     }
-    const version = removals.some((record) => record.checkoutRootId)
+    const version = removals.some((record) => record.checkoutRootId || record.cleanupDiscard)
       ? PROTECTED_RECORDS_VERSION
       : RECORDS_VERSION
     await writeSidecarSnapshot(

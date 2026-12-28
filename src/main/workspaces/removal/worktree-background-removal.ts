@@ -113,7 +113,14 @@ export function startBackgroundWorktreeRemoval(
   args: {
     removal: Pick<
       WorktreeRemovalRecord,
-      'worktreeId' | 'repoId' | 'repoPath' | 'deleteBranch' | 'force' | 'gitdir' | 'checkoutRootId'
+      | 'worktreeId'
+      | 'repoId'
+      | 'repoPath'
+      | 'deleteBranch'
+      | 'force'
+      | 'gitdir'
+      | 'checkoutRootId'
+      | 'cleanupDiscard'
     > & { worktree: Pick<GitWorktreeInfo, 'path' | 'branch' | 'head'> }
   } & BackgroundWorktreeRemovalJob
 ): Promise<RemoveWorktreeResult> {
