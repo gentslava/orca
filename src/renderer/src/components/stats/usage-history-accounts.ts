@@ -1,4 +1,4 @@
-import type { UsageHistoryRow } from '../../../../shared/usage-history-types'
+import type { UsageHistoryRow } from '#shared/usage-history-types'
 import type { ProviderAccountsSnapshot } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
 import { buildClaudeStatusSwitchGroups } from '../status-bar/accounts/status-bar-claude-accounts'
 import { buildCodexStatusSwitchGroups } from '../status-bar/accounts/status-bar-codex-accounts'

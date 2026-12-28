@@ -1,6 +1,6 @@
-import type { AgentJournalRenderItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { isAdmissibleAgentJournalRenderItem } from '../../../shared/agent-session/journal/agent-session-journal-schemas'
-import { firstStructuredAgentSessionPrompt } from '../../../shared/agent-session/requests/structured-agent-session-first-prompt'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { isAdmissibleAgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-schemas'
+import { firstStructuredAgentSessionPrompt } from '#shared/agent-session/requests/structured-agent-session-first-prompt'
 import type { StructuredConversationJournalPreview } from '../../ai-vault/structured-conversation-journal-preview'
 import type { JournalSqlScope } from './chat-reads/journal-sql-scope'
 

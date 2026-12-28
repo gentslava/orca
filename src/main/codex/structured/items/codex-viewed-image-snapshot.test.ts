@@ -1,5 +1,6 @@
 import { constrainSavedHistoryItem } from '../../history/journal-views/codex-history-saved-constraints'
 import { codexImageItemBody } from './codex-image-item-translation'
+import { viewedImageScope } from './codex-viewed-image-source'
 import { renameSync } from 'node:fs'
 import { lstat, mkdir, mkdtemp, rm, truncate, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -8,7 +9,11 @@ import { expect, it, vi } from 'vitest'
 import { agentSessionAttachmentStoreRoot } from '../../../native-chat/agent-session-attachments/agent-session-attachment-references'
 import { AgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store'
 import { setAgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
-import { nativeChatScratchFolderFor } from '../../../native-chat/conversation-files/native-chat-scratch-folder'
+import {
+  nativeChatScratchFolderFor,
+  nativeChatScratchFolderName
+} from '../../../native-chat/conversation-files/native-chat-scratch-folder'
+import { chatTemporaryRoot } from '../../../native-chat/conversation-files/native-chat-temporary-storage'
 import { readRecord, readString } from '../../app-server/codex-item-field-readers'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
 import { codexAcquisitionNotificationHandler } from '../acquisition/codex-structured-acquisition-notification'
@@ -151,3 +156,47 @@ it('preserves each viewed image when a chat reuses and then removes the original
     await rm(stateDirectory, { recursive: true, force: true })
   }
 })
+
+it.skipIf(process.platform === 'win32')(
+  'matches macOS temp roots as Codex spelled them without treating chat state as temporary',
+  ({ onTestFinished }) => {
+    using _platform = vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin')
+    vi.stubEnv('TMPDIR', '/var/folders/ab/cd/T')
+    onTestFinished(() => void vi.unstubAllEnvs())
+    const scope = (file: string) => viewedImageScope('/tmp/orca', 'session-a', file)
+    expect(scope('/private/tmp/shot.png')).toEqual({
+      boundary: '/private/tmp',
+      scope: '/private/tmp'
+    })
+    expect(scope('/private/var/folders/ab/cd/T/shot.png')).toEqual({
+      boundary: '/private/var/folders/ab/cd/T',
+      scope: '/private/var/folders/ab/cd/T'
+    })
+    expect(scope('/private/tmp/orca/shot.png')).toBeNull()
+    const tempSessionScope = join(
+      chatTemporaryRoot('/tmp/orca'),
+      nativeChatScratchFolderName('session-a')
+    )
+    expect(
+      scope(
+        join(
+          chatTemporaryRoot('/private/tmp/orca'),
+          nativeChatScratchFolderName('session-a'),
+          'x.png'
+        )
+      )
+    ).toEqual({
+      boundary: '/tmp/orca',
+      scope: tempSessionScope
+    })
+    expect(
+      scope(
+        join(
+          chatTemporaryRoot('/private/tmp/orca'),
+          nativeChatScratchFolderName('session-b'),
+          'x.png'
+        )
+      )
+    ).toBeNull()
+  }
+)

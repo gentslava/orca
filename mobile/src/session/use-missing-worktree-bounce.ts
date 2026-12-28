@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { isSyntheticWorkspaceRoute } from './synthetic-workspace-route'
+import { isSyntheticWorkspaceRoute } from './floating-workspace'
 import type { WorktreeShowResolution } from '../worktree/navigation/worktree-show-resolution'
 
 export function shouldBounceMissingWorktree(
