@@ -144,11 +144,13 @@ export class WorkspaceLookupsPart implements Lookups {
   visibleResolvedWorktreeSnapshot(
     snapshot: ResolvedWorktreeSnapshot,
     sourceDefaultsSupported?: boolean,
-    includeSidebarHidden?: boolean
+    includeSidebarHidden?: boolean,
+    includeHiddenExternalWorktrees?: boolean
   ): ResolvedWorktreeSnapshot {
     return visibleWorktreeSnapshot(this.deps.host.store, this.managedWorktreeQueries, snapshot, {
       sourceDefaultsSupported,
-      includeSidebarHidden
+      includeSidebarHidden,
+      includeHiddenExternalWorktrees
     })
   }
 
