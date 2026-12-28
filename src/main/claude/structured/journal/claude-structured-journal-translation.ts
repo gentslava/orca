@@ -139,7 +139,8 @@ export function createClaudeJournalTranslator(
       deps.account,
       deps.model,
       deps.externalAuth,
-      () => context.cliVersion
+      () => context.cliVersion,
+      deps.stopsOnFlaggedRequest
     ),
     usageLimits,
     threadGoal: new ClaudeThreadGoal(() => deps.sink.journalSnapshot?.()?.threadGoal),
