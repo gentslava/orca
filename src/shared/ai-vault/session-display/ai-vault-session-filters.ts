@@ -55,6 +55,7 @@ export type AiVaultSessionFilterState = {
   projectLabelByKey?: ReadonlyMap<string, string>
   sessionKind?: AiVaultSessionKind
   hideEmptySessions: boolean
+  preserveStructuredSessions?: boolean
 }
 
 export type AiVaultSessionGroup = {
@@ -105,7 +106,11 @@ export function filterAiVaultSessions(
     if (!agentSet.has(session.agent) || !matchesAiVaultSessionKind(session, filters.sessionKind)) {
       return false
     }
-    if (filters.hideEmptySessions && isAiVaultSessionEmpty(session)) {
+    if (
+      filters.hideEmptySessions &&
+      !(filters.preserveStructuredSessions && session.structuredSession) &&
+      isAiVaultSessionEmpty(session)
+    ) {
       return false
     }
     if (filters.scope === 'workspace' && !aiVaultSessionInScope(inWorkspace, session)) {
@@ -256,6 +261,7 @@ function sessionSearchableText(session: AiVaultSession): SearchableSessionText {
   if (searchable === undefined) {
     const lower = [
       session.title,
+      session.firstUserPrompt,
       session.sessionId,
       session.agent,
       session.branch,

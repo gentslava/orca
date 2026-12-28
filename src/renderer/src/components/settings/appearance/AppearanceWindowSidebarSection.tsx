@@ -14,6 +14,7 @@ import { LeftSidebarAppearanceSetting } from './LeftSidebarAppearanceSetting'
 import { AppearanceFileExplorerSettings } from './AppearanceFileExplorerSettings'
 import { AppearanceSidebarAdvancedSettings } from './AppearanceSidebarAdvancedSettings'
 import { AppearanceStatusBarSetting } from './AppearanceStatusBarSetting'
+import { SidebarViewSetting } from './SidebarViewSetting'
 import { WorktreeCardStyleSetting } from './WorktreeCardStyleSetting'
 
 import {
@@ -83,6 +84,7 @@ export function AppearanceWindowSidebarSection({
           {tilingModeRestartPending ? <TilingModeRestartBanner /> : null}
         </SearchableSetting>
       )}
+      <SidebarViewSetting forceVisible={forceVisiblePrimary} />
       {leftSidebarAppearanceEntry ? (
         <SearchableSetting
           {...leftSidebarAppearanceEntry}

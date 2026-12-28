@@ -54,6 +54,7 @@ import {
   DesktopBrowserBridgeResultParams,
   DesktopBrowserBridgeSetUnroutedStatusParams
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
+import { SetConversationPreferenceParams } from '../conversation-navigation-preferences'
 import {
   MobileWebBundleChunkParamsSchema,
   MobileWebBundlePackStreamCancelParamsSchema,
@@ -119,6 +120,7 @@ import {
   SelectClaudeAccountParams,
   SelectCodexAccountForTargetParams,
   SelectDataAccountParams,
+  SetCodexAutoUseExpiringResetParams,
   UsageLimitedAgentsParams,
   UseClaudeResetGrantParams
 } from './accounts/accounts-params'
@@ -169,6 +171,8 @@ import {
 } from './ai-vault/ai-vault-params'
 import {
   ArtifactsDeleteParams,
+  DocumentSourceRequest,
+  DocumentWriteRequest,
   ListOptions,
   MobileArtifactListParams,
   SourceRequest,
@@ -691,6 +695,7 @@ import {
   GmailDraftRefParams,
   GmailModifyParams
 } from './google-write-params'
+import { HeavyCommandControlParams, HeavyCommandPolicyParams } from './host-heavy-command-params'
 import {
   AgentCliAutoPlanParams,
   AgentCliAutoResultParams,
@@ -839,7 +844,10 @@ import {
   FederationImportParams,
   FederationPullParams
 } from './orchestration/orchestration-federation-relay-params'
-import { FederationAttachStartParams } from './orchestration/orchestration-federation-start-params'
+import {
+  FederationAttachStartParams,
+  FederationWorkerLaunchParams
+} from './orchestration/orchestration-federation-start-params'
 import {
   GateCreateParams,
   GateListParams,
@@ -858,6 +866,7 @@ import {
   ReplyParams,
   ResetParams,
   SessionAddressParams,
+  SessionChildrenParams,
   TaskCreateParams,
   TaskListParams,
   WorkerTranscriptParams
@@ -898,6 +907,7 @@ import {
   PairedServerServersParams,
   PairedServerSetAccessParams
 } from './paired-server-asks-params'
+import { RecordProjectOpenParams, SetProjectPinnedParams } from './personal-project-order-params'
 import {
   PluginCatalogAddParams,
   PluginCatalogRemoveParams,
@@ -1100,6 +1110,7 @@ import {
   SshTargetAdd,
   SshTargetUpdate
 } from './ssh/ssh-params'
+import { BackgroundTaskParams } from './structured-agent-session-background-params'
 import {
   AttachmentReadParams,
   AttachmentTextReadParams,
@@ -1126,7 +1137,6 @@ import {
   QueuedMessagesResumeParams,
   QueuedMessagesSendAllParams,
   RespondParams,
-  SendParams,
   SetOptionParams,
   SetTargetSelectionParams
 } from './structured-agent-session/structured-agent-session-core-params'
@@ -1138,6 +1148,7 @@ import {
   AgentSessionMcpAppReadResourceParams
 } from './structured-agent-session/structured-agent-session-mcp-app-params'
 import { AgentSessionMcpParams } from './structured-agent-session/structured-agent-session-mcp-params'
+import { SendParams } from './structured-agent-session/structured-agent-session-message-params'
 import {
   AcknowledgeAttentionParams,
   AgentsParams,
@@ -1178,6 +1189,7 @@ import {
   EarlierOperationsParams,
   SendRecordedParams
 } from './structured-agent-session/structured-agent-session-send-recorded-params'
+import { SubagentAssignmentParams } from './structured-agent-session/structured-agent-session-subagent-assignment-params'
 import {
   LiveTextShownParams,
   SubscribeParams
@@ -1237,6 +1249,11 @@ import {
 } from './terminal/terminal-viewport-schemas-params'
 import { UpdaterCheckParams, UpdaterInstallParams } from './updater/updater-params'
 import {
+  UsageRefreshParams,
+  UsageSetEnabledParams,
+  UsageSnapshotParams
+} from './usage-history-params'
+import {
   WebhookCallShow,
   WebhookCalls,
   WebhookCard,
@@ -1263,9 +1280,14 @@ import {
   WorkspaceCleanupPreviewParams,
   WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
   WorkspaceCleanupReportUnsavedEditorsParams,
-  WorkspaceCleanupRunNowParams
+  WorkspaceCleanupRunNowParams,
+  WorkspaceCleanupScheduleParams
 } from './workspace-cleanup/workspace-cleanup-runner-params'
 import { WorkspaceCleanupScanParams } from './workspace-cleanup/workspace-cleanup-scan-params'
+import {
+  WorkspaceCleanupProfileStorageStartParams,
+  WorkspaceCleanupTemporaryParams
+} from './workspace-cleanup/workspace-cleanup-storage-params'
 import { LayoutReopenHeldPanesParams } from './workspace-layout/workspace-layout-held-panes-params'
 import {
   LayoutApplyParams,
@@ -1316,6 +1338,16 @@ import {
   WorktreeTeardownMissingTerminalsParams
 } from './workspaces/worktree-params'
 import { WorktreeAdoptProvisionedRoot } from './workspaces/worktree-provisioned-root-params'
+import {
+  LinkAddParticipantsParams,
+  LinkControlParams,
+  LinkCreateParams,
+  LinkListParams,
+  LinkResolveParams,
+  LinkSendParams,
+  LinkSetPolicyParams,
+  LinkShowParams
+} from '../session-link'
 import { RepoIconDataUrlsParams } from '../sidebar-list/catalog/repo-icon-data-urls-contract'
 import { SidebarInputsReadParams } from '../sidebar-list/feed/sidebar-inputs-feed-contract'
 import {
@@ -1393,6 +1425,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.selectCodex': SelectAccountParams,
   'accounts.selectCodexForTarget': SelectCodexAccountForTargetParams,
   'accounts.selectData': SelectDataAccountParams,
+  'accounts.setCodexAutoUseExpiringReset': SetCodexAutoUseExpiringResetParams,
   'accounts.setHostLaunchEnv': HostAccountLaunchEnvParams,
   'accounts.subscribe': null,
   'accounts.unsubscribe': AccountsUnsubscribeParams,
@@ -1431,6 +1464,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.agents': AgentsParams,
   'agentSession.approveAutoReviewDenial': AutoReviewApprovalParams,
   'agentSession.backgroundCommand': BackgroundCommandParams,
+  'agentSession.backgroundTask': BackgroundTaskParams,
   'agentSession.cancel': CancelParams,
   'agentSession.cancelUsageLimitContinue': CancelUsageLimitContinueParams,
   'agentSession.close': OptionsParams,
@@ -1488,6 +1522,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.signInEnv': OptionsParams,
   'agentSession.skipAsyncQuestions': SkipAsyncQuestionsParams,
   'agentSession.sleepWorkspace': SleepWorkspaceParams,
+  'agentSession.subagentAssignment': SubagentAssignmentParams,
   'agentSession.subscribe': SubscribeParams,
   'agentSession.subscribeAvailability': AvailabilityParams,
   'agentSession.subscribeStatus': null,
@@ -1515,11 +1550,13 @@ export const RPC_PARAMS_BY_METHOD = {
   'aiVault.searchStatus': AiVaultSearchStatusRequestSchema,
   'aiVault.setSearchEnabled': AiVaultSetSearchEnabledParamsSchema,
   'artifacts.delete': ArtifactsDeleteParams,
+  'artifacts.getPublishedDocumentLink': DocumentSourceRequest,
   'artifacts.getPublishedLink': SourceRequest,
   'artifacts.list': ListOptions,
   'artifacts.mobileAvailability': null,
   'artifacts.mobileList': MobileArtifactListParams,
   'artifacts.publish': WriteRequest,
+  'artifacts.publishDocument': DocumentWriteRequest,
   'artifacts.share': WriteRequest,
   'artifacts.unshare': SourceRequest,
   'artifacts.update': WriteRequest,
@@ -2183,6 +2220,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'google.signIn.start': GoogleSignInStartParams,
   'google.signIn.wait': GoogleSignInWaitParams,
   'google.status': GoogleStatusParams,
+  'heavyCommands.configure': HeavyCommandPolicyParams,
+  'heavyCommands.control': HeavyCommandControlParams,
+  'heavyCommands.status': null,
   'host.declareAccount': DeclareOrcaAccountParamsSchema,
   'host.declareClient': OrcadDeclareClientParamsSchema,
   'host.gitBash.isAvailable': null,
@@ -2376,6 +2416,15 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.gateList': GateListParams,
   'orchestration.gateResolve': GateResolveParams,
   'orchestration.inbox': InboxParams,
+  'orchestration.linkAddParticipants': LinkAddParticipantsParams,
+  'orchestration.linkCandidates': LinkListParams,
+  'orchestration.linkControl': LinkControlParams,
+  'orchestration.linkCreate': LinkCreateParams,
+  'orchestration.linkCurrent': LinkListParams,
+  'orchestration.linkResolve': LinkResolveParams,
+  'orchestration.linkSend': LinkSendParams,
+  'orchestration.linkSetPolicy': LinkSetPolicyParams,
+  'orchestration.linkShow': LinkShowParams,
   'orchestration.partyLocation': PartyLocationParams,
   'orchestration.partyOpen': PartyLocationParams,
   'orchestration.peerMailAck': PeerMailAckParams,
@@ -2395,6 +2444,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.runUse': RunUseParams,
   'orchestration.sessionActiveRuns': SessionAddressParams,
   'orchestration.sessionAddress': SessionAddressParams,
+  'orchestration.sessionChildren': SessionChildrenParams,
   'orchestration.sessionWorkers': SessionWorkersParams,
   'orchestration.taskCreate': TaskCreateParams,
   'orchestration.taskList': TaskListParams,
@@ -2409,6 +2459,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerDockStop': WorkerDockStop,
   'orchestration.workerDockSubscribe': WorkerDockSubscribe,
   'orchestration.workerKeepOpen': OrchestrationWorkerKeepOpenParams,
+  'orchestration.workerLaunchPreflight': FederationWorkerLaunchParams,
   'orchestration.workerList': WorkerListParams,
   'orchestration.workerRead': WorkerReadParams,
   'orchestration.workerRelease': WorkerDispatchParamsOfOrchestrationWorkerReleaseSchemasParams,
@@ -2671,9 +2722,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'ui.mutateJiraSavedFilters': JiraSavedFilterMutationParam,
   'ui.mutateOrcaHookTrust': UiMutateOrcaHookTrust,
   'ui.recordFeatureInteraction': FeatureInteractionIdParam,
+  'ui.recordProjectOpen': RecordProjectOpenParams,
   'ui.set': UiUpdate,
   'ui.setCollapsed': SetCollapsedParams,
+  'ui.setConversationPreference': SetConversationPreferenceParams,
   'ui.setJiraQuickFilters': JiraQuickFilterStateParam,
+  'ui.setProjectPinned': SetProjectPinnedParams,
   'ui.setWorkspaceNotificationMuted': UiSetWorkspaceNotificationMuted,
   'updater.check': UpdaterCheckParams,
   'updater.download': null,
@@ -2681,6 +2735,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'updater.install': UpdaterInstallParams,
   'updater.restartImpact': null,
   'usage.call': UsageCallParams,
+  'usage.getSnapshot': UsageSnapshotParams,
+  'usage.refresh': UsageRefreshParams,
+  'usage.setEnabled': UsageSetEnabledParams,
   'webhooks.call': WebhookCallShow,
   'webhooks.calls': WebhookCalls,
   'webhooks.card': WebhookCard,
@@ -2705,6 +2762,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspaceCleanup.oldOrcaChats': null,
   'workspaceCleanup.orcaChatHistoryDiskUsage': null,
   'workspaceCleanup.preview': WorkspaceCleanupPreviewParams,
+  'workspaceCleanup.profileStorage.start': WorkspaceCleanupProfileStorageStartParams,
+  'workspaceCleanup.profileStorage.status': null,
+  'workspaceCleanup.profileStorage.temporaryCleanup': WorkspaceCleanupTemporaryParams,
+  'workspaceCleanup.profileStorage.temporaryPreview': WorkspaceCleanupTemporaryParams,
   'workspaceCleanup.releaseCodexHistoryDiskUsage':
     WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
   'workspaceCleanup.report': null,
@@ -2712,6 +2773,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspaceCleanup.runNow': WorkspaceCleanupRunNowParams,
   'workspaceCleanup.scan': WorkspaceCleanupScanParams,
   'workspaceCleanup.scanStream': WorkspaceCleanupScanParams,
+  'workspaceCleanup.schedule': WorkspaceCleanupScheduleParams,
+  'workspaceCleanup.start': WorkspaceCleanupRunNowParams,
   'workspacePorts.kill': WorkspacePortKillParams,
   'workspacePorts.killHost': WorkspacePortKillHostParams,
   'workspacePorts.probePage': WorkspacePortProbePageParams,
