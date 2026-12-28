@@ -1,4 +1,7 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
+import { SyntaxColorSchemeContext } from '@/lib/syntax-highlighting/syntax-color-scheme'
+import { nativeChatAppearanceStyle } from '../appearance/native-chat-appearance-style'
+import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
 import { NativeChatApprovalCard } from './NativeChatApprovalCard'
 import { NativeChatMessageList } from '../NativeChatMessageList'
 import type { NativeChatLiveSession } from '../session/terminal/read/native-chat-live-session-contract'
@@ -256,6 +259,95 @@ export const planReplyTyped = defineFixture({
       onChoose={() => {}}
       onCancel={() => {}}
       declineWords={replyWords('make the new line say "goodbye"', true)}
+    />
+  )
+})
+const planWithCode = {
+  ...planApproval,
+  subject: {
+    kind: 'plan' as const,
+    text: '## Plan\n\nAdd `greeting.txt`:\n\n```\nhello from the plan\n```\n\nThen print it:\n\n```ts\nconst text = await readFile("greeting.txt", "utf8")\nconsole.log(text)\n```'
+  }
+}
+
+/** A chat matching a terminal of either scheme; shoot with `--theme both` for the mismatched pairs. */
+const planInTerminalChat = (scheme: 'light' | 'dark') =>
+  defineFixture({
+    width: 760,
+    render: () => (
+      <SyntaxColorSchemeContext.Provider value={scheme}>
+        <div
+          className="native-chat-appearance bg-chat-pane pb-3"
+          data-native-chat-scheme={scheme}
+          style={nativeChatAppearanceStyle({
+            theme: scheme,
+            nativeChatAppearance: { matchTerminalInterface: true },
+            terminalUseSeparateLightTheme: true,
+            terminalThemeLight: 'Builtin Tango Light'
+          })}
+        >
+          <NativeChatApprovalCard
+            approval={planWithCode}
+            onChoose={() => {}}
+            onCancel={() => {}}
+            declineWords={replyWords('', true)}
+          />
+        </div>
+      </SyntaxColorSchemeContext.Provider>
+    )
+  })
+
+export const planCodeInLightChat = planInTerminalChat('light')
+export const planCodeInDarkChat = planInTerminalChat('dark')
+
+const antigravityApproval = {
+  title: 'Read project files',
+  detail: 'python3 --version',
+  options: [
+    { label: 'Allow', send: 'allow' },
+    { label: 'Deny', send: 'deny', declines: true as const }
+  ]
+}
+
+export const antigravityAutoBefore = defineFixture({
+  width: 420,
+  store: { settings: { ...getDefaultSettings('/tmp'), uiLanguage: 'en' } },
+  render: () => <NativeChatApprovalCard approval={antigravityApproval} onChoose={() => {}} />
+})
+
+export const antigravityAutoEscalated = defineFixture({
+  width: 420,
+  store: { settings: { ...getDefaultSettings('/tmp'), uiLanguage: 'en' } },
+  render: () => (
+    <NativeChatApprovalCard
+      approval={{
+        ...antigravityApproval,
+        automaticReview: {
+          provider: 'antigravity',
+          result: {
+            decision: 'escalated',
+            mode: 'auto',
+            trigger: { type: 'review_required', detail: 'This command needs manual review.' }
+          }
+        }
+      }}
+      onChoose={() => {}}
+    />
+  )
+})
+
+export const antigravityAutoUnavailable = defineFixture({
+  width: 420,
+  store: { settings: { ...getDefaultSettings('/tmp'), uiLanguage: 'en' } },
+  render: () => (
+    <NativeChatApprovalCard
+      approval={{
+        ...antigravityApproval,
+        decisionReason:
+          'Antigravity automatic review result and escalation reason are unavailable.',
+        automaticReview: { provider: 'antigravity', result: null }
+      }}
+      onChoose={() => {}}
     />
   )
 })
