@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
-import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../shared/agent-session/journal/agent-session-journal-types'
+import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
+import { AGENT_JOURNAL_THREAD_SCOPE } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   createQueuedMessageTestRig,
   QUEUED_RIG_CALLER,
@@ -70,7 +70,7 @@ it('steers the complete draft once with running choices while future picks and q
   for (const [key, value] of Object.entries(futureChoices)) {
     const fields = { key, value }
     expect(
-      await rig.host.setOption(QUEUED_RIG_CALLER, {
+      await rig.host.mutations.setOption(QUEUED_RIG_CALLER, {
         envelope: rig.envelope(fields, 'agentSession.setOption', hostTestOperationId()),
         ...fields
       })

@@ -1,6 +1,6 @@
 import * as gate from './workspace-cleanup-run-gate'
 import type * as cleanup from '../../../shared/workspace-cleanup/workspace-cleanup-run'
-import type { WorkspaceCleanupApplyResult } from '../../../shared/workspace-cleanup/workspace-cleanup-run'
+import type { WorkspaceCleanupApplyResult } from '#shared/workspace-cleanup/workspace-cleanup-run'
 import type { WorkspaceCleanupRunnerDeps } from './workspace-cleanup-runner-evaluation'
 export type { WorkspaceCleanupRunnerDeps } from './workspace-cleanup-runner-evaluation'
 import * as evaluation from './workspace-cleanup-runner-evaluation'
@@ -8,7 +8,7 @@ import { WorkspaceCleanupPreviews } from './workspace-cleanup-previews'
 import { randomUUID } from 'node:crypto'
 import { WorkspaceCleanupScheduleClock } from './workspace-cleanup-schedule-clock'
 import * as scheduleSettings from './workspace-cleanup-schedule-settings'
-import type * as scheduleTypes from '../../../shared/workspace-cleanup/workspace-cleanup-schedule'
+import type * as scheduleTypes from '#shared/workspace-cleanup/workspace-cleanup-schedule'
 import {
   getDefaultWorkspaceCleanupRules,
   type WorkspaceCleanupRules

@@ -4,7 +4,7 @@ import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-des
 import {
   normalizeWorkspaceCleanupSchedule,
   type WorkspaceCleanupSchedule
-} from '../../../shared/workspace-cleanup/workspace-cleanup-schedule'
+} from '#shared/workspace-cleanup/workspace-cleanup-schedule'
 
 export async function saveWorkspaceCleanupSchedule(
   store: RuntimeStore,

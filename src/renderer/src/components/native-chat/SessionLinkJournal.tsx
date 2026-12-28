@@ -1,6 +1,6 @@
 import { SessionLinkDeliveryReview } from './SessionLinkDeliveryReview'
 import { useEffect, useRef } from 'react'
-import type { SessionLinkSnapshot } from '../../../../shared/session-link'
+import type { SessionLinkSnapshot } from '#shared/session-link'
 import { useTranslate, useIntlLocale } from '@/i18n/use-translate'
 import {
   sessionLinkDeliveryState,

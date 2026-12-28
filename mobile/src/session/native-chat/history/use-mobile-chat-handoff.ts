@@ -15,7 +15,7 @@ import type { MobileNewTabAgentOption } from '../../agent-launch/mobile-new-tab-
 import { useMobileSendCompletionGeneration } from '../../use-mobile-send-completion-generation'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import type { MobileSessionTab } from '../../tabs/mobile-session-tabs'
-import type { MobileSessionController } from '../../use-mobile-session-controller'
+import type { MobileSessionGroups } from '../../mobile-session-groups'
 import { callAgentSession } from '../agent-session/mobile-structured-agent-session-rpc'
 import { AGENT_SESSION_CONTINUATION_CONTEXT_RUNTIME_CAPABILITY } from '../../../../../src/shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import type {
@@ -37,23 +37,21 @@ type ChatHandoff = {
   client: RpcClient
 }
 
-export function useMobileChatHandoff(scope: MobileSessionController) {
+export function useMobileChatHandoff(
+  scope: Pick<
+    MobileSessionGroups,
+    'route' | 'connection' | 'workspace' | 'selection' | 'feedback' | 'nativeChat'
+  >
+) {
   const t = useMobileTranslation()
   const hostUpdate = useHostUpdateToast().message
   const openLaunchedAgent = useOpenLaunchedAgent()
-  const {
-    activeSessionTab,
-    client,
-    connState,
-    hostCapabilities,
-    hostId,
-    nativeChatController,
-    isFloatingWorkspaceRoute,
-    showNativeChat,
-    showToast,
-    worktreeId,
-    worktreePath
-  } = scope
+  const { hostId, worktreeId, isFloatingWorkspaceRoute } = scope.route
+  const { client, connState, hostCapabilities } = scope.connection
+  const { worktreePath } = scope.workspace
+  const { activeSessionTab } = scope.selection
+  const { showToast } = scope.feedback
+  const { nativeChatController, showNativeChat } = scope.nativeChat
   const { nativeChatAgent, continuationEpoch, nativeChatSession, nativeChatVisualSource } =
     nativeChatController
   const [target, setTarget] = useState<ChatHandoff | null>(null)

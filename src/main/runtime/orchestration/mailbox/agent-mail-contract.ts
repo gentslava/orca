@@ -132,7 +132,6 @@ export const AGENT_MAIL_API = [
   'notifyCommittedEscalation',
   'notifyMessageArrived',
   'notifyPeerMailReturned',
-  'notifyStructuredSessionJournalActivity',
   'orchestrationSenderNames',
   'readTerminalMailHold',
   'redriveRestoredStructuredMail',

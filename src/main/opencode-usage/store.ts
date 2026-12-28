@@ -1,4 +1,4 @@
-import { localUsageDay } from '../../shared/usage-history-range'
+import { localUsageDay } from '#shared/usage-history-range'
 import { projectEventUsageHistory } from '../usage/usage-history-projection'
 import { codexOpenCodeTokenDays } from '../usage/reporting/token-usage/agent-token-usage'
 import { join } from 'node:path'
