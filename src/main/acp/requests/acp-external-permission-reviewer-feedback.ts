@@ -1,6 +1,6 @@
 // Autonomous denial notice formatting and follow-up feedback dispatch for external permission review.
 import { randomUUID } from 'node:crypto'
-import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import * as childState from '../session/children/acp-structured-child'
 import { formatExternalPermissionReviewerAgentLabel } from './acp-external-permission-reviewer-runner'
 
@@ -95,7 +95,7 @@ export function scheduleAcpExternalReviewerDenialFollowUp(
       !current.turns ||
       current.turns.stopped ||
       current.turns.withdrawnSince(withdrawalEpoch) !== null ||
-      current.turns.holdsSteers
+      current.turns.holdsSteers()
     ) {
       return
     }

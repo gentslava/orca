@@ -2,8 +2,8 @@
 import type {
   AgentJournalItemBody,
   AgentJournalMessageItem
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { journalSqlReads } from '../../native-chat/agent-session-journal/journal-sql-reads'
 import type { JournalSqlReaderPool } from '../../native-chat/agent-session-journal/journal-sql-reader-pool'
 import type { AgentSessionPrependedContext } from '../../native-chat/agent-session-wire/providers/structured-agent-session-dispatch-input'

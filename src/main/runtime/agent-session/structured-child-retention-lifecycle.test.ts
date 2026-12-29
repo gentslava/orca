@@ -1,14 +1,14 @@
-import { computeAgentSessionPayloadFingerprint } from '../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
+import { computeAgentSessionPayloadFingerprint } from '#shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
 // Exercise host child-work projections without a renderer. Use literal expectations: comparing with the provider tracker would share the producer's observation bugs.
 
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AgentSessionStatusSummary } from '../../../shared/agent-session/agent-session-wire'
-import type { AgentSessionBackgroundTaskState } from '../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
-import type { AgentChildWorkView } from '../../../shared/agent-status/child-work/agent-status-child-work-view'
-import { makeStructuredAgentStatusSubject } from '../../../shared/agent-status/contracts/agent-status-subject'
+import type { AgentSessionStatusSummary } from '#shared/agent-session/agent-session-wire'
+import type { AgentSessionBackgroundTaskState } from '#shared/agent-session/background-tasks/agent-session-background-task-wire'
+import type { AgentChildWorkView } from '#shared/agent-status/child-work/agent-status-child-work-view'
+import { makeStructuredAgentStatusSubject } from '#shared/agent-status/contracts/agent-status-subject'
 import type {
   CodexAppServerConnection,
   CodexAppServerConnectionHandlers
@@ -107,8 +107,8 @@ describe('the chat strip and the session list read the same host child records',
       publish: (summary, subject) => server.ingestStructuredStatus(summary, subject),
       forget: (subject) => server.dropStructuredStatus(subject),
       publishChildWork: (subject, evidence, provider) =>
-        server.ingestStructuredChildWork(subject, evidence, provider),
-      readChildWork: (subject) => server.getStructuredChildWorkViews(subject)
+        server.structuredChildWork.ingest(subject, evidence, provider),
+      readChildWork: (subject) => server.structuredChildWork.views(subject)
     }
     const host = await ensureStructuredAgentSessionHost({
       logger: createStructuredAgentSessionLogger(),
@@ -326,7 +326,7 @@ describe('the chat strip and the session list read the same host child records',
       ])
     )
     expect(strip.at(-1)).toMatchObject({ supportsStopAll: false })
-    const stored = () => rows(server.getStructuredChildWorkViews(parentSubject(summaries)))
+    const stored = () => rows(server.structuredChildWork.views(parentSubject(summaries)))
     expect(stored()).toEqual([
       {
         kind: 'agent',
@@ -362,7 +362,7 @@ describe('the chat strip and the session list read the same host child records',
     await vi.waitFor(async () =>
       expect(
         (
-          await host.automationRun(SESSION, clientOperationId, [clientOperationId])
+          await host.reads.automationRun(SESSION, clientOperationId, [clientOperationId])
         ).submissions.find((entry) => entry.clientMessageId === clientOperationId)?.handedOverAt
       ).toBeDefined()
     )
@@ -410,9 +410,9 @@ describe('the chat strip and the session list read the same host child records',
     // Closing its tab lets go of the session: its row, and every child record with it, leave the
     // store.
     const subject = parentSubject(summaries)
-    await host.setSessionTabVisibility(SESSION, false)
+    await host.tabs.setSessionTabVisibility(SESSION, false)
     await host.close(SESSION, 'user-close')
-    expect(server.getStructuredChildWorkViews(subject)).toEqual([])
+    expect(server.structuredChildWork.views(subject)).toEqual([])
     expect(summaries.at(-1)).not.toHaveProperty('children')
     expect(summaries.at(-1)).not.toHaveProperty('backgroundTasks')
   })

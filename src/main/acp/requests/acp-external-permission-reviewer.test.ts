@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ANTIGRAVITY_LAUNCH_SPEC } from '../../antigravity/antigravity-acp-launch-spec'
+import { ANTIGRAVITY_LAUNCH_SPEC } from '../../antigravity/acp/antigravity-acp-launch-spec'
 import { GEMINI_LAUNCH_SPEC } from '../../gemini/gemini-acp-launch-spec'
 import { pendingAcpResolution, type AcpRequestPresentation } from '../acp-dialects/acp-dialect'
 import type {
@@ -98,7 +98,7 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
       stopped: false,
       whenIdle: vi.fn(async () => undefined),
       withdrawnSince: vi.fn(() => null),
-      holdsSteers: false,
+      holdsSteers: vi.fn(() => false),
       dispatch: vi.fn(
         (_send: { prompt: { type: string; text?: string }[] }, _mode: string) => undefined
       )

@@ -12,9 +12,12 @@ import {
   NativeChatFindQueryContext,
   nativeChatFindQuery
 } from './viewport/find/native-chat-find-query'
+import {
+  NativeChatHostFindContext,
+  type NativeChatHostFind
+} from './viewport/find/native-chat-host-find'
 import { NativeChatSessionHistoryScopeContext } from './native-chat-session-history-scope'
 import { NativeChatLinkProviders } from './links/actions/NativeChatLinkProviders'
-import type { NativeChatHostFind } from './viewport/find/native-chat-host-find'
 import type { NativeChatSurfaceState } from './use-native-chat-surface'
 import { NativeChatVideoNotesHost } from './media/notes/video/NativeChatVideoNotesHost'
 
@@ -99,4 +102,18 @@ export function NativeChatSurfaceFindBar({
   return surface.find.isOpen ? (
     <NativeChatFindBar key={surface.findKey} find={surface.find} isVisible={isVisible} />
   ) : null
+}
+
+export function nativeChatStoredFindOverlay(
+  surface: NativeChatSurfaceState,
+  isVisible: boolean,
+  sessionId: string,
+  hostFind: NativeChatHostFind | null
+): React.JSX.Element {
+  return (
+    <NativeChatHostFindContext value={hostFind}>
+      {/* A pending search must not follow a slot into a different conversation. */}
+      <NativeChatSurfaceFindBar key={sessionId} surface={surface} isVisible={isVisible} />
+    </NativeChatHostFindContext>
+  )
 }

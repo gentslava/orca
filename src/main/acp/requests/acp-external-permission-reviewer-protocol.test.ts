@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeExternalPermissionReviewerSettings } from '../../../shared/settings/external-permission-reviewer-settings'
-import { getCommitMessageAgentSpec } from '../../../shared/source-control/ai/generation/commit-message-agent-spec'
+import { normalizeExternalPermissionReviewerSettings } from '#shared/settings/external-permission-reviewer-settings'
+import { getCommitMessageAgentSpec } from '#shared/source-control/ai/generation/commit-message-agent-spec'
 import { pendingAcpResolution, type AcpRequestPresentation } from '../acp-dialects/acp-dialect'
 import type { RequestPermissionRequest } from '../generated/acp-protocol.generated'
 import { externalPermissionReviewCacheKey } from './acp-external-permission-reviewer-gate'

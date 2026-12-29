@@ -1,4 +1,4 @@
-import { SessionLinkParticipant } from '../../../../shared/session-link'
+import { SessionLinkParticipant } from '#shared/session-link'
 
 export const sessionLinkTestParticipants: [SessionLinkParticipant, SessionLinkParticipant] = [
   SessionLinkParticipant.parse({

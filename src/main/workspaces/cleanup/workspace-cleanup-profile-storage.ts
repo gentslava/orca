@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { realpath, statfs } from 'node:fs/promises'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import type {
   WorkspaceCleanupProfileStorageStatus,
   ProfileStorageVolume
-} from '../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
+} from '#shared/workspace-cleanup/workspace-cleanup-profile-storage'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { reclaimWorkspaceCleanupTemporaryStorage } from './workspace-cleanup-temporary-storage'
 import { inspectAgentStorage } from '../../native-chat/conversation-files/agent-storage-overview'
