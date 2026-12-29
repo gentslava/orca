@@ -1,4 +1,6 @@
-import { useCallback, useRef } from 'react'
+import { useHostProjectOrder } from '../use-host-project-order'
+import type { ServedProjectSections } from '../../worktree/project-sections/project-sections-operations'
+import { useCallback, useEffect, useRef } from 'react'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import { getMobileWorkspaceLineageGroupKey } from '../../worktree/agent-lineage/mobile-workspace-lineage'
@@ -10,20 +12,10 @@ import {
   type MobileViewState,
   type WorkspaceViewSettings
 } from '../../worktree/workspace-list/workspace-view-settings'
-import {
-  changedWorkspaceRowFilters,
-  NO_WORKSPACE_ROW_FILTERS
-} from '../../../../src/shared/workspace-view/workspace-row-filters'
-import {
-  hostCardLayoutWrite,
-  hostViewSettingsRead,
-  hostViewSettingsWrite
-} from '../host-screen-operations'
+import * as rowFilters from '../../../../src/shared/workspace-view/workspace-row-filters'
+import * as hostOps from '../host-screen-operations'
 import { hostListSettingsRead } from './host-list-settings-operations'
-import type {
-  ProjectOrderBy,
-  WorktreeCardProperty
-} from '../../../../src/shared/ui-chrome/ui-chrome-types'
+import type { WorktreeCardProperty } from '../../../../src/shared/ui-chrome/ui-chrome-types'
 import { getWorktreeCardModeUpdates } from '../../../../src/shared/worktree/row-display/card-properties'
 import type { HostScreenState } from '../use-host-screen-state'
 import {
@@ -51,6 +43,8 @@ export function useHostViewSettings(args: {
   client: RpcClient | null
   connState: ConnectionState
   state: HostScreenState
+  hostCapabilities?: readonly string[]
+  projectCatalog?: ServedProjectSections | null
 }) {
   const { client, connState, state } = args
   const { clientRef, setActionError, setShowPinnedInGroups, setView, viewRef, rememberView } = state
@@ -70,6 +64,14 @@ export function useHostViewSettings(args: {
     [rememberView]
   )
 
+  useEffect(() => {
+    if (viewRef.current.personalProjectOrder === undefined) {
+      return
+    }
+    const next = { ...viewRef.current, personalProjectOrder: undefined }
+    applyViewState(next)
+  }, [client, applyViewState])
+
   const syncViewSettingsFromDesktop = useCallback(
     async (options: { resend?: boolean } = {}) => {
       if (!client || connState !== 'connected') {
@@ -80,7 +82,7 @@ export function useHostViewSettings(args: {
       const opsAtRequest = pendingChanges?.lastOpId() ?? 0
       try {
         const [uiReply, settingsReply] = await Promise.all([
-          hostViewSettingsRead.request(requestClient).catch(() => null),
+          hostOps.hostViewSettingsRead.request(requestClient).catch(() => null),
           hostListSettingsRead.request(requestClient).catch(() => null)
         ])
         // Why the client, not the host id: a new host always arrives with a new client.
@@ -93,7 +95,7 @@ export function useHostViewSettings(args: {
         if (hostSettings.accepted) {
           setShowPinnedInGroups(hostSettings.value.showPinnedWorktreesInGroups)
         }
-        const uiRead = uiReply ? hostViewSettingsRead.interpret(uiReply) : null
+        const uiRead = uiReply ? hostOps.hostViewSettingsRead.interpret(uiReply) : null
         const read = uiRead?.accepted ? uiRead.value : undefined
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Preserve the established response shape at this boundary.
         const ui = read as WorkspaceViewSettings | undefined
@@ -166,7 +168,7 @@ export function useHostViewSettings(args: {
           .then((outcome) => outcome === 'refused' && refused())
         return
       }
-      void hostViewSettingsWrite.request(client, payload).catch(() => {})
+      void hostOps.hostViewSettingsWrite.request(client, payload).catch(() => {})
     },
     [client, applyViewState, pendingChanges, refused]
   )
@@ -200,7 +202,10 @@ export function useHostViewSettings(args: {
   const clearFilters = useCallback(() => {
     persistViewSettings({
       // Only what differs: an older host's strict ui.set refuses a key it does not know.
-      filters: changedWorkspaceRowFilters(viewRef.current.filters, NO_WORKSPACE_ROW_FILTERS)
+      filters: rowFilters.changedWorkspaceRowFilters(
+        viewRef.current.filters,
+        rowFilters.NO_WORKSPACE_ROW_FILTERS
+      )
     })
   }, [persistViewSettings])
 
@@ -211,9 +216,13 @@ export function useHostViewSettings(args: {
     [persistViewSettings]
   )
 
-  const setProjectOrderBy = useCallback(
-    (value: ProjectOrderBy) => persistViewSettings({ projectOrderBy: value }),
-    [persistViewSettings]
+  const { supportsPersonalProjectOrder, setProjectOrderBy, toggleProjectPin } = useHostProjectOrder(
+    {
+      ...args,
+      applyViewState,
+      refused,
+      syncViewSettingsFromDesktop
+    }
   )
 
   const toggleCardProperty = useCallback(
@@ -244,11 +253,11 @@ export function useHostViewSettings(args: {
           while (choice.compact !== viewRef.current.compactWorktreeCards) {
             const mode = choice.compact ? 'Compact' : 'Default'
             const { settings, ui } = getWorktreeCardModeUpdates(mode)
-            const reply = await hostCardLayoutWrite.request(client, settings)
+            const reply = await hostOps.hostCardLayoutWrite.request(client, settings)
             if (
               clientRef.current !== client ||
               pendingLayout.current !== choice ||
-              !hostCardLayoutWrite.interpret(reply).accepted
+              !hostOps.hostCardLayoutWrite.interpret(reply).accepted
             ) {
               return
             }
@@ -310,6 +319,8 @@ export function useHostViewSettings(args: {
 
   return {
     clearFilters,
+    supportsPersonalProjectOrder,
+    toggleProjectPin,
     pendingViewChanges: pendingViewChanges?.status ?? NOTHING_PENDING,
     setCardLayout,
     setProjectOrderBy,
