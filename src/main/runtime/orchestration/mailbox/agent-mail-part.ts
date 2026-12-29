@@ -1,3 +1,4 @@
+import { scheduleSessionLinkDelivery } from '../session-links/session-link-delivery'
 import { botGroupOfRoomMailAddress } from '#shared/bots/groups/bot-group-room-mail'
 import * as BotHosts from '../../construction/lazy-bot-runtime-hosts'
 import type { TerminalTurnStopTarget } from '../../terminal/stop/terminal-turn-stops'
@@ -182,6 +183,10 @@ export class AgentMailPart implements AgentMail {
     return this.restored.chatOf(mailboxHandle)
   }
 
+  notifyStructuredSessionJournalActivity(sessionId: string): void {
+    this.structuredSessionMail.onJournalActivity(sessionId)
+  }
+
   forgetStructuredSessionMail(sessionId: string): void {
     this.structuredSessionMail.forget(sessionId)
   }
@@ -197,6 +202,7 @@ export class AgentMailPart implements AgentMail {
   // Mail held across a restart, a reload or a sleep
 
   scheduleRestoredMessageRepoints(): void {
+    scheduleSessionLinkDelivery(this.deps.orchestration.openedDb)
     this.restored.scheduleAll()
   }
 
