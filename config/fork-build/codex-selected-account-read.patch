@@ -1,0 +1,160 @@
+diff --git a/src/main/native-chat/agent-session-wire/recovery/structured-agent-session-outgrown-child.ts b/src/main/native-chat/agent-session-wire/recovery/structured-agent-session-outgrown-child.ts
+--- a/src/main/native-chat/agent-session-wire/recovery/structured-agent-session-outgrown-child.ts
++++ b/src/main/native-chat/agent-session-wire/recovery/structured-agent-session-outgrown-child.ts
+@@ -17,6 +17,7 @@
+ import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+ import {
+   agentSessionAccountHomesEqual,
++  isLegacyAgentSessionAccountHome,
+   type AgentSessionAccountHome
+ } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+ 
+@@ -75,14 +76,25 @@
+ async function launchedUnderOtherAccount(
+   child: OutgrownChildReading['child'],
+   current: (() => Promise<AgentSessionAccountHome | null>) | undefined,
+-  currentKey: (() => string | null) | undefined
++  currentKey: (() => string | null) | undefined,
++  refuseUnreadableCodexAccount = false
+ ): Promise<boolean> {
+   if (!child || child.phase === 'starting' || child.close) {
+     return false
+   }
+-  if (child.accountHome && current) {
+-    const home = await current().catch(() => null)
+-    if (home !== null && !agentSessionAccountHomesEqual(home, child.accountHome)) {
++  const previousHome = child.accountHome
++  if (previousHome && current) {
++    const home = await current().catch((error: unknown) => {
++      if (
++        refuseUnreadableCodexAccount &&
++        isLegacyAgentSessionAccountHome(previousHome) &&
++        previousHome.variable === 'CODEX_HOME'
++      ) {
++        throw error
++      }
++      return null
++    })
++    if (home !== null && !agentSessionAccountHomesEqual(home, previousHome)) {
+       return true
+     }
+   }
+@@ -172,6 +184,12 @@
+     fence: child.fence,
+     ...(deps.next ? { nextClientMessageId: deps.next.clientMessageId } : {})
+   })
++  const accountChanged = await launchedUnderOtherAccount(
++    session.child,
++    deps.launchAccountHome,
++    deps.launchAccountKey,
++    true
++  )
+   const reason =
+     child.phase !== 'starting' && !child.close && facts.signedOut
+       ? 'signed-out'
+@@ -185,11 +203,7 @@
+                 deps.permissionRequiresAcquisition
+               ))
+             ? 'permission-mode'
+-            : (await launchedUnderOtherAccount(
+-                  session.child,
+-                  deps.launchAccountHome,
+-                  deps.launchAccountKey
+-                ))
++            : accountChanged
+               ? 'account'
+               : (await launchedWithOtherTools(session.child, deps.launchToolsChanged))
+                 ? 'tools'
+diff --git a/src/main/native-chat/agent-session-wire/recovery/testing/structured-agent-session-account-read.test.ts b/src/main/native-chat/agent-session-wire/recovery/testing/structured-agent-session-account-read.test.ts
+new file mode 100644
+index 0000000000..62169d7b1c
+--- /dev/null
++++ b/src/main/native-chat/agent-session-wire/recovery/testing/structured-agent-session-account-read.test.ts
+@@ -0,0 +1,87 @@
++import { mkdtemp, rm } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { afterEach, expect, it, vi } from 'vitest'
++import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
++import { agentSessionFailureWords } from '../../../../../shared/agent-session/failures/agent-session-failure-words'
++import { retireOutgrownStructuredAgentSessionChild } from '../structured-agent-session-outgrown-child'
++import { createTrackedJournalOpener } from '../../../agent-session-journal/store-lifecycle/journal-host-database-test-support'
++
++const journals = createTrackedJournalOpener()
++const roots: string[] = []
++afterEach(async () => {
++  await journals.closeAll()
++  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })))
++})
++
++async function session(variable: string, signedOut = false) {
++  const root = await mkdtemp(join(tmpdir(), 'orca-account-read-'))
++  roots.push(root)
++  const journal = await journals.open({
++    stateDirectory: root,
++    identity: {
++      sessionId: 'session-1',
++      workspaceId: 'workspace-1',
++      hostId: 'local',
++      agent: variable === 'CODEX_HOME' ? 'codex' : 'claude',
++      providerHandle: null
++    }
++  })
++  if (signedOut) {
++    await journal.appendItem(
++      { provider: 'codex', threadId: 'thread-1', turnId: 'turn-1', ordinal: 0 },
++      {
++        kind: 'status',
++        ...agentSessionFailureWords({ kind: 'notSignedIn' }, { surface: 'row', agentName: 'Codex' })
++      },
++      { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
++    )
++  }
++  return {
++    child: {
++      phase: 'ready' as const,
++      generation: 'generation-1',
++      fence: 1,
++      accountHome: { variable, path: '/accounts/a' }
++    },
++    journal
++  }
++}
++
++const work = {
++  currentWork: async () => null,
++  childWorkOpen: () => false,
++  hasOpenDispatch: () => false,
++  providerHoldsDispatch: () => false,
++  childWork: () => []
++}
++
++it('refuses an unreadable Codex selection even when a signed-out child still owes work', async () => {
++  const stopAgent = vi.fn(async () => {})
++  await expect(
++    retireOutgrownStructuredAgentSessionChild('session-1', await session('CODEX_HOME', true), {
++      work: { ...work, hasOpenDispatch: () => true },
++      launchAccountHome: async () => {
++        throw new Error('Selected Codex account unavailable')
++      },
++      stopAgent,
++      logger: { warn: vi.fn(), error: vi.fn() }
++    })
++  ).rejects.toThrow('Selected Codex account unavailable')
++  expect(stopAgent).not.toHaveBeenCalled()
++})
++
++it('keeps the existing Claude child when account selection evidence cannot be read', async () => {
++  const stopAgent = vi.fn(async () => {})
++  await expect(
++    retireOutgrownStructuredAgentSessionChild('session-1', await session('CLAUDE_CONFIG_DIR'), {
++      work,
++      launchAccountHome: async () => {
++        throw new Error('Claude account evidence unreadable')
++      },
++      stopAgent,
++      logger: { warn: vi.fn(), error: vi.fn() }
++    })
++  ).resolves.toBeUndefined()
++  expect(stopAgent).not.toHaveBeenCalled()
++})
