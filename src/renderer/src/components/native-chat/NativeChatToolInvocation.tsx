@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
-import { mcpToolIdentity } from '../../../../shared/native-chat/tools/native-chat-tool-identity'
+import { mcpToolIdentity } from '#shared/native-chat/tools/native-chat-tool-identity'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import type { NativeChatToolCallBlock } from '../../../../shared/native-chat/native-chat-types'
+import type { NativeChatToolCallBlock } from '#shared/native-chat/native-chat-types'
 import {
   formatToolInput,
   MAX_TOOL_DETAIL_LENGTH,
   truncateToolDetail
-} from '../../../../shared/native-chat/tools/native-chat-tool-summary'
+} from '#shared/native-chat/tools/native-chat-tool-summary'
 import { NativeChatCopyButton } from './messages/actions/NativeChatCopyButton'
 
 export function NativeChatToolInvocation({

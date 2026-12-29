@@ -1,4 +1,4 @@
-import { newerPersonalProjectOrder } from '../../../../../shared/personal-project-order'
+import { newerPersonalProjectOrder } from '#shared/personal-project-order'
 import { normalizeStatusBarUsageFormat } from '../../../../../shared/status-bar/status-bar-usage-format'
 import type { UISlice } from './ui-slice-contract'
 import type { AppState, AppStoreGet, AppStoreSet } from '../../types'

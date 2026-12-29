@@ -4,7 +4,7 @@ import {
   type NativeChatMessage
 } from '../../../../../shared/native-chat/native-chat-types'
 import type { NativeChatSubagentRow } from '../../../../../shared/native-chat/transcript/native-chat-transcript-projection'
-import type { NativeChatSubagentHistory } from '../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-ending'
+import type { NativeChatSubagentHistory } from '#shared/native-chat/transcript/subagents/native-chat-subagent-ending'
 
 function namesAgent(message: NativeChatMessage, agentId: string): boolean {
   return message.blocks.some(

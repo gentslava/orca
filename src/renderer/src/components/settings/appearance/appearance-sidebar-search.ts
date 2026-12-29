@@ -2,7 +2,7 @@ import type { SettingsSearchEntry } from '../search/settings-search'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { searchKeywords, translateSearchKeyword } from '../search/settings-search-keywords'
+import { searchKeywords } from '../search/settings-search-keywords'
 
 export const getSidebarSectionsEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
   title: translate('settings.sidebarSections.title', 'Sidebar sections'),
@@ -44,44 +44,17 @@ export const getSidebarViewEntry = (t: Translate = translate): SettingsSearchEnt
     'auto.components.settings.appearance.search.sidebarView.description',
     'What the left sidebar lists: projects and their workspaces, or agent sessions by project.'
   ),
-  keywords: [
-    ...translateSearchKeyword(
-      'auto.components.settings.appearance.search.5bff6a2ef0',
-      'sidebar',
-      undefined,
-      t
-    ),
-    ...translateSearchKeyword(
-      'auto.components.settings.appearance.search.sidebarView.sessions',
-      'sessions',
-      undefined,
-      t
-    ),
-    ...translateSearchKeyword(
-      'auto.components.settings.appearance.search.sidebarView.chats',
-      'chats',
-      undefined,
-      t
-    ),
-    ...translateSearchKeyword(
-      'auto.components.settings.appearance.search.sidebarView.conversations',
-      'conversations',
-      undefined,
-      t
-    ),
-    ...translateSearchKeyword(
-      'auto.components.settings.appearance.search.sidebarView.projects',
-      'projects',
-      undefined,
-      t
-    ),
-    ...translateSearchKeyword(
-      'auto.components.settings.appearance.search.sidebarView.workspaces',
-      'workspaces',
-      undefined,
-      t
-    )
-  ]
+  keywords: searchKeywords(
+    [
+      ['auto.components.settings.appearance.search.5bff6a2ef0', 'sidebar'],
+      ['auto.components.settings.appearance.search.sidebarView.sessions', 'sessions'],
+      ['auto.components.settings.appearance.search.sidebarView.chats', 'chats'],
+      ['auto.components.settings.appearance.search.sidebarView.conversations', 'conversations'],
+      ['auto.components.settings.appearance.search.sidebarView.projects', 'projects'],
+      ['auto.components.settings.appearance.search.sidebarView.workspaces', 'workspaces']
+    ],
+    t
+  )
 })
 
 export const getWorkspaceCardLayoutEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
