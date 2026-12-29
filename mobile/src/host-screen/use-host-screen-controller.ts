@@ -82,7 +82,6 @@ export function useHostScreenController({
   } = useHostProtocolGates()
   const storedHost = peekStoredHost(hostId)
   const state = useHostScreenState(hostId, storedHost)
-  const settings = useHostViewSettings({ client, connState, state })
   const connectionVerdict = classifyConnection(
     {
       state: connState,
@@ -112,6 +111,17 @@ export function useHostScreenController({
     : { client, hostId, state }
   const sidebarFeed = useSwitchedHostSidebarFeed(client, hostId, !listHidden)
   const queryClient = useQueryClient()
+  const projectCatalog =
+    sidebarFeed?.feed.kind === 'ready'
+      ? (sidebarFeed.feed.domains.projectCatalog ?? state.servedProjectSections)
+      : state.servedProjectSections
+  const settings = useHostViewSettings({
+    client,
+    connState,
+    state,
+    hostCapabilities,
+    projectCatalog
+  })
   // The computer New bot starts on, while it is open.
   const [newBotHostId, setNewBotHostId] = useState<ExecutionHostId | null>(null)
   // Close sidebar-owned sheets if the sidebar collapses (e.g. flattening out of book posture).
@@ -176,6 +186,7 @@ export function useHostScreenController({
     connState,
     embedded,
     fetchWorktrees: catalog.fetchWorktrees,
+    projectCatalog,
     forgetHostClient,
     hostCapabilities,
     hostId,
@@ -264,11 +275,13 @@ export function useHostScreenController({
     collapsedGroups,
     feed,
     projectOrderBy,
+    projectCatalog,
     client,
     connectionVerdict,
     connState,
     contentMaxWidth,
     displayWorktrees,
+    hostContextOf,
     embedded,
     floatingWorkspaceEnabled,
     forceReconnectHost,

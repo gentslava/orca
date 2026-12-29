@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { UsageHistoryRow } from '../../../../shared/usage-history-types'
+import type { UsageHistoryRow } from '#shared/usage-history-types'
 import {
   filterUsageHistory,
   formatCacheReadShare,

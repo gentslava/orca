@@ -99,7 +99,7 @@ export function HostScreenView({ controller }: { controller: HostScreenControlle
     return (
       <View style={styles.container}>
         <HostConversations controller={controller} onWorkspaces={() => setAdvanced(true)} />
-        <HostScreenOverlays controller={controller} />
+        <HostScreenOverlays controller={controller} bottomBarHeight={bottomBarHeight} />
       </View>
     )
   }

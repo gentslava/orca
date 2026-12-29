@@ -9,12 +9,3 @@ export async function queuedCardTexts(sessionId = COORDINATOR): Promise<string[]
     card.body.blocks.map((block) => (block.type === 'text' ? block.text : ''))
   )
 }
-
-export function journalOf(sessionId: string) {
-  const session = host.collaboratorsForTests().sessions.get(sessionId)
-  if (!session) {
-    throw new Error('Conversation was not opened')
-  }
-  return session.journal
-}
-export const queuedRows = (sessionId: string) => journalOf(sessionId).queuedMessages.list()

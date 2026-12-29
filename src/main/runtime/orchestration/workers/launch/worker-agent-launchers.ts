@@ -1,10 +1,10 @@
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
-import type { AgentLaunchPreferences } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
+import type { AgentLaunchPreferences } from '#shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { resolveAgentStartupPlanInputs } from '../../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
-import { agentLaunchQuotingShell } from '../../../../../shared/agent-launch/startup/agent-launch-runtime'
-import { resolveAgentLaunchCommand } from '../../../../../shared/agent-launch/startup/tui-agent-launch-command'
+import { agentLaunchQuotingShell } from '#shared/agent-launch/startup/agent-launch-runtime'
+import { resolveAgentLaunchCommand } from '#shared/agent-launch/startup/tui-agent-launch-command'
 import {
   resolveStartupShell,
   type AgentStartupShell
@@ -18,7 +18,6 @@ import { resolveEffectiveWindowsTerminalShellAsync } from '../../../../pty/shell
 import type { RuntimeStore } from '../../../construction/runtime-store-contract'
 import type { RuntimeRepoSelector } from '../../../workspaces/catalog/runtime-repo-selector'
 import type { WorkspaceLookups } from '../../../workspaces/catalog/workspace-lookups-contract'
-import type { AgentLaunchScope } from '../../../session-tabs/chat/structured-session-tab-restoration'
 import {
   newWorktreeLaunchScope,
   resolveAgentLaunchRuntime,
@@ -177,7 +176,11 @@ export class WorkerAgentLaunchers {
       platform: launchRuntime.platform,
       isRemote: Boolean(workspace.connectionId),
       shell: agentLaunchQuotingShell(launchRuntime),
-      ...(preferences ? { sessionOptions: { ...preferences } } : {})
+      ...(preferences
+        ? {
+            sessionOptions: (({ listedEfforts: _listedEfforts, ...rest }) => rest)(preferences)
+          }
+        : {})
     })
     const command = resolveAgentLaunchCommand({
       ...inputs,
