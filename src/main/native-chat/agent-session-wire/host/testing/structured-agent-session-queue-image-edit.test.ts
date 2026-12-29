@@ -11,7 +11,7 @@ import {
   hostTestOperationId,
   hostTestMessage
 } from './structured-agent-session-host-test-data.test-fixture'
-import type { AgentSessionQueuedMessageMoveAnchor } from '../../../../../shared/agent-session/requests/agent-session-queued-message-wire'
+import type { AgentSessionQueuedMessageMoveAnchor } from '#shared/agent-session/requests/agent-session-queued-message-wire'
 
 let rig: QueuedMessageTestRig
 beforeEach(async () => {
@@ -40,7 +40,7 @@ function move(
   id = hostTestOperationId()
 ) {
   const fields = { messageId, ...anchor }
-  return rig.host.queuedMessageMove(QUEUED_RIG_CALLER, {
+  return rig.host.queued.queuedMessageMove(QUEUED_RIG_CALLER, {
     envelope: rig.envelope(fields, 'agentSession.queuedMessageMove', id),
     ...fields
   })
@@ -77,7 +77,7 @@ it('reorders and edits durable image cards without changing attachments or captu
     text: 'edited image caption'
   }
   expect(
-    await rig.host.queuedMessageUpdate(QUEUED_RIG_CALLER, {
+    await rig.host.queued.queuedMessageUpdate(QUEUED_RIG_CALLER, {
       envelope: rig.envelope(edit, 'agentSession.queuedMessageUpdate', hostTestOperationId()),
       ...edit
     })
