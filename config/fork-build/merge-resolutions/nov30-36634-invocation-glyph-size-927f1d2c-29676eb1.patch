@@ -1,0 +1,128 @@
+diff --git a/src/renderer/src/i18n/locales/en.json b/src/renderer/src/i18n/locales/en.json
+--- a/src/renderer/src/i18n/locales/en.json
++++ b/src/renderer/src/i18n/locales/en.json
+@@ -22090,6 +22090,11 @@
+         "runPlan_one": "Updated the plan {{count}} time",
+         "runLiveBrowser_one": "Using the browser {{count}} time",
+         "runLivePlan_one": "Updating the plan {{count}} time",
++        "input": "Input",
++        "output": "Output",
++        "copyInput": "Copy input",
++        "showFullInput": "Show full input",
++        "inputUnavailable": "Input is not available in this transcript.",
+         "activity": "Activity",
+         "openCurrentFile": "{{action}} (current version)"
+       },
+@@ -22558,6 +22563,7 @@
+       "explicitChatWslMoveToHost": "Chat is not available in a WSL folder opened from Windows. Run the project on a WSL host to chat there, or open the agent in a terminal.",
+       "explicitChatWslRunAsHost": "Run {{distro}} as a host",
+       "explicitChatSsh": "Chat is not available over SSH. Open the agent in a terminal instead.",
++      "explicitChatWorkspaceAccess": "Orca doesn't have permission to open this workspace folder. Check the folder's permissions and try again.",
+       "explicitChatUnavailable": "This workspace cannot run the chat. Check the agent installation or open it in a terminal.",
+       "structuredSessionHostDeclined": "Opened {{value0}} in a terminal",
+       "structuredSessionTerminalNotVisible": "Orca opened {{value0}} in a terminal, but couldn't show it here when the launch finished. Your chat draft was kept.",
+@@ -22749,31 +22755,6 @@
+         "noLiveTerminal": "No live terminal is available.",
+         "commandCanceled": "Chat UI command was canceled because the composer closed.",
+         "commandRejected": "The terminal did not accept the command."
+-      },
+-      "children": {
+-        "metadata": {
+-          "localHost": "Local execution host",
+-          "environment": "Environment {{value0}}",
+-          "wsl": "WSL · {{value0}}",
+-          "ssh": "SSH · {{value0}}",
+-          "unknown": "Unknown",
+-          "agent": "Agent",
+-          "host": "Execution host"
+-        },
+-        "back": "Back to conversation",
+-        "started": "Started {{value0}}",
+-        "finished": "Finished {{value0}}",
+-        "loading": "Loading agent history…",
+-        "unavailable": "This host has not supplied the agent’s conversation history.",
+-        "loadEarlier": "Load earlier history",
+-        "result": "Recorded result",
+-        "starting": "Starting",
+-        "unavailableState": "Unavailable",
+-        "workersUnavailable": "This host’s worker history is unavailable.",
+-        "identityUnavailable": "This worker’s conversation identity could not be verified.",
+-        "terminalUnavailable": "This worker runs in a terminal. Its conversation history is unavailable here.",
+-        "remoteUnavailable": "This worker’s execution host has not supplied an inspectable conversation.",
+-        "retainedUnavailable": "The worker’s identity could not be verified. Showing retained history."
+       },
+       "sessionOptionErrors": {
+         "startOnly": "This option can only be set when the session starts.",
+@@ -23502,7 +23483,31 @@
+         "sampleNote": "Starts a real run",
+         "send": "Send"
+       },
+-      "explicitChatWorkspaceAccess": "Orca doesn't have permission to open this workspace folder. Check the folder's permissions and try again.",
++      "children": {
++        "metadata": {
++          "localHost": "Local execution host",
++          "environment": "Environment {{value0}}",
++          "wsl": "WSL · {{value0}}",
++          "ssh": "SSH · {{value0}}",
++          "unknown": "Unknown",
++          "agent": "Agent",
++          "host": "Execution host"
++        },
++        "back": "Back to conversation",
++        "started": "Started {{value0}}",
++        "finished": "Finished {{value0}}",
++        "loading": "Loading agent history…",
++        "unavailable": "This host has not supplied the agent’s conversation history.",
++        "loadEarlier": "Load earlier history",
++        "result": "Recorded result",
++        "starting": "Starting",
++        "unavailableState": "Unavailable",
++        "workersUnavailable": "This host’s worker history is unavailable.",
++        "identityUnavailable": "This worker’s conversation identity could not be verified.",
++        "terminalUnavailable": "This worker runs in a terminal. Its conversation history is unavailable here.",
++        "remoteUnavailable": "This worker’s execution host has not supplied an inspectable conversation.",
++        "retainedUnavailable": "The worker’s identity could not be verified. Showing retained history."
++      },
+       "attachment": {
+         "preview": "Preview attachment"
+       }
+@@ -24940,7 +24945,6 @@
+         "removing": "Removing…"
+       }
+     },
+-    "tab-bar": {},
+     "notes": {
+       "sendButton": {
+         "sendCommentsToAgent_one": "Send {{count}} comment to an agent",
+@@ -24960,7 +24964,8 @@
+         "sentNotesStillListed": "Notes sent, but they're still in the list.",
+         "removeSentNotes": "Remove"
+       }
+-    }
++    },
++    "tab-bar": {}
+   },
+   "dashboardPopout": {
+     "recoverableError": {
+@@ -32020,10 +32025,6 @@
+       "next": "Next month"
+     }
+   },
+-  "holdQuit": {
+-    "hint": "Agents are still working. Hold ⌘Q to quit.",
+-    "unavailable": "Hold-to-quit is unavailable. Use the application menu to quit."
+-  },
+   "appRail": {
+     "navigationLabel": "App navigation",
+     "toolsLabel": "App tools",
+@@ -32070,6 +32071,10 @@
+       "badJson": "Check the pasted JSON: it doesn’t parse.",
+       "none": "Orca found no server it can add. SSE servers, servers with their own OAuth client or tool filters, and values read from the environment (${VAR}) aren’t supported."
+     }
++  },
++  "holdQuit": {
++    "hint": "Agents are still working. Hold ⌘Q to quit.",
++    "unavailable": "Hold-to-quit is unavailable. Use the application menu to quit."
+   },
+   "projectConversations": {
+     "defaultGroupName": "{{project}} group",
