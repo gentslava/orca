@@ -219,11 +219,16 @@ export class UsagePollScheduler {
     pollInterval: number
     nextResetAt: (now: number) => number
     nextFailureRetryAt: (now: number) => number | null
+    nextBackgroundTaskAt?: (now: number) => number | null
+    onBackgroundTask?: () => Promise<void>
     onRegularPoll: () => Promise<void>
     onOneOff: (retryDue: boolean) => Promise<void>
     resync: () => void
   }): void {
-    if (!this.started || args.isStopped() || !args.isWatched()) {
+    const now = Date.now()
+    const watched = args.isWatched()
+    const backgroundAt = args.nextBackgroundTaskAt?.(now) ?? null
+    if (!this.started || args.isStopped() || (!watched && backgroundAt === null)) {
       this.wasWatched = false
       this.clear()
       return
@@ -231,9 +236,8 @@ export class UsagePollScheduler {
     if (this.tickInFlight) {
       return
     }
-    const now = Date.now()
-    const rearmedFromUnwatched = !this.wasWatched
-    this.wasWatched = true
+    const rearmedFromUnwatched = watched && !this.wasWatched
+    this.wasWatched = watched
     if (
       rearmedFromUnwatched &&
       (this.lastRegularPollAt === 0 ||
@@ -242,9 +246,14 @@ export class UsagePollScheduler {
     ) {
       this.lastRegularPollAt = now
     }
-    const regularDueAt = this.lastRegularPollAt + args.pollInterval
-    const failureRetryAt = args.nextFailureRetryAt(now)
-    const targetAt = Math.min(regularDueAt, failureRetryAt ?? Infinity, args.nextResetAt(now))
+    const regularDueAt = watched ? this.lastRegularPollAt + args.pollInterval : Infinity
+    const failureRetryAt = watched ? args.nextFailureRetryAt(now) : null
+    const resetAt = watched ? args.nextResetAt(now) : Infinity
+    const targetAt = Math.min(regularDueAt, failureRetryAt ?? Infinity, resetAt, backgroundAt ?? Infinity)
+    if (!Number.isFinite(targetAt)) {
+      this.clear()
+      return
+    }
     if (this.timer && this.timerTargetAt === targetAt) {
       return
     }
@@ -254,15 +263,21 @@ export class UsagePollScheduler {
       () => {
         this.timer = null
         this.timerTargetAt = null
-        if (!this.started || args.isStopped() || !args.isWatched()) {
+        if (!this.started || args.isStopped()) {
           return
         }
         const fireNow = Date.now()
+        const fireWatched = args.isWatched()
+        const fireBackgroundAt = args.nextBackgroundTaskAt?.(fireNow) ?? null
         this.tickInFlight = true
         const run =
-          fireNow >= this.lastRegularPollAt + args.pollInterval
+          fireWatched && fireNow >= this.lastRegularPollAt + args.pollInterval
             ? ((this.lastRegularPollAt = fireNow), args.onRegularPoll())
-            : args.onOneOff(failureRetryAt !== null && fireNow >= failureRetryAt)
+            : fireBackgroundAt !== null && fireNow >= fireBackgroundAt
+              ? (args.onBackgroundTask?.() ?? Promise.resolve())
+              : fireWatched
+                ? args.onOneOff(failureRetryAt !== null && fireNow >= failureRetryAt)
+                : Promise.resolve()
         void run
           .catch(() => {})
           .finally(() => {
@@ -274,7 +289,6 @@ export class UsagePollScheduler {
     )
   }
 }
-
 export function shouldRefreshAntigravityReading(args: {
   active: boolean
   limits: ProviderRateLimits | null
