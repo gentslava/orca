@@ -47,6 +47,7 @@ export function useAiVaultPanelSessions(
     projectLabelByKey,
     sessionKind,
     hideEmptySessions,
+    preserveStructuredSessions,
     alwaysHideEmptySessions = false,
     searchHits,
     titleFallback = null,
@@ -74,7 +75,8 @@ export function useAiVaultPanelSessions(
         activeProjectKey,
         sessionProjectById,
         projectLabelByKey,
-        hideEmptySessions: alwaysHideEmptySessions || hideEmptySessions
+        hideEmptySessions: alwaysHideEmptySessions || hideEmptySessions,
+        preserveStructuredSessions: !alwaysHideEmptySessions && preserveStructuredSessions
       })
     if (mode !== 'search-hits') {
       return roomRows.fold(titleMatches(sessions))
@@ -112,6 +114,7 @@ export function useAiVaultPanelSessions(
     alwaysHideEmptySessions,
     hitEvidence,
     titleFallback,
+    preserveStructuredSessions,
     roomRows
   ])
   // Count the same deduplicated rows that each session-type choice will list.
