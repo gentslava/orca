@@ -1,13 +1,13 @@
-import { agentSessionConversationView } from '../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+import { agentSessionConversationView } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import {
   agentSessionLeaseFixture,
   agentSessionRecordFixture
-} from '../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
-import { claudeProviderHandle } from '../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
-import type { AiVaultListResult } from '../../shared/ai-vault/contracts/ai-vault-types'
-import { filterAiVaultSessions } from '../../shared/ai-vault/session-display/ai-vault-session-filters'
+} from '#shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
+import { claudeProviderHandle } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+import type { AiVaultListResult } from '#shared/ai-vault/contracts/ai-vault-types'
+import { filterAiVaultSessions } from '#shared/ai-vault/session-display/ai-vault-session-filters'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { AgentSessionConversationKeys } from '../runtime/agent-session/records/agent-session-conversation-key-index'
 import {
@@ -19,8 +19,8 @@ import { parseAiVaultListResult } from './listing/session-list-result-validation
 import { restampAiVaultListResult } from './listing/session-list-results'
 import { aiVaultOrchestrationChildSessionIds } from './structured-conversation-navigation'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address-test-fixture'
-import { formatOrcaSessionAddress } from '../../shared/agent-session/identity/orca-session-address'
+import { testOrcaSessionId } from '#shared/agent-session/identity/orca-session-address-test-fixture'
+import { formatOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
 import {
   mintStructuredWorkerHandle,
   mintStructuredWorkerPaneKey,
@@ -80,7 +80,7 @@ describe('primary conversation navigation from the durable session catalog', () 
   it('keeps the conversation list available when child custody lookup fails', () => {
     const db = new OrchestrationDb(':memory:')
     try {
-      vi.spyOn(db, 'hasAnyDispatchContexts').mockReturnValue(true)
+      vi.spyOn(db.dispatchLookup, 'hasAnyDispatchContexts').mockReturnValue(true)
       const prepare = db.db.prepare.bind(db.db)
       const spy = vi
         .spyOn(db.db, 'prepare')
@@ -110,20 +110,20 @@ describe('primary conversation navigation from the durable session catalog', () 
     try {
       const parent = testOrcaSessionId('4a1f6c2e-8b3d-4e7a-9c15-0d2b6e8f1a37')
       const worker = testOrcaSessionId('7e3b9d15-2c4a-4f86-a0b1-5c9e2d7f3b64')
-      const run = db.createRun({
+      const run = db.runs.createRun({
         objective: 'Inspect',
         coordinatorHandle: null,
         coordinatorPaneKey: null,
         coordinatorOrcaSessionId: parent
       })
-      const started = db.createStartingWorkerDispatch({
+      const started = db.workerStarts.createStartingWorkerDispatch({
         taskSpec: 'Worker',
         taskRunId: run.id,
         startOptions: {},
         creator: { kind: 'session', orcaSessionId: parent },
         maxDepth: 10
       })
-      db.prepareStartingWorkerAuthority({
+      db.workerAuthority.prepareStartingWorkerAuthority({
         dispatchId: started.dispatch.id,
         handle: mintStructuredWorkerHandle(),
         paneKey: mintStructuredWorkerPaneKey(worker),
@@ -133,15 +133,15 @@ describe('primary conversation navigation from the durable session catalog', () 
         setupState: 'ready',
         terminalOwnership: 'created'
       })
-      db.markWorkerDispatchReady(started.dispatch.id)
-      db.settleWorkerReport({
+      db.workerDispatches.markWorkerDispatchReady(started.dispatch.id)
+      db.workerReports.settleWorkerReport({
         taskId: started.task.id,
         dispatchId: started.dispatch.id,
         outcome: 'succeeded',
         result: 'Done'
       })
-      const resource = db.getWorkerTerminalResourceByOwner(started.dispatch.id)!
-      db.settleDeadWorkerTerminalRelease({
+      const resource = db.workerTerminals.getWorkerTerminalResourceByOwner(started.dispatch.id)!
+      db.terminalReleases.settleDeadWorkerTerminalRelease({
         requestingDispatchId: started.dispatch.id,
         resourceId: resource.id,
         processIncarnation: resource.process_incarnation!,
@@ -185,14 +185,14 @@ describe('primary conversation navigation from the durable session catalog', () 
         const parent = testOrcaSessionId('4a1f6c2e-8b3d-4e7a-9c15-0d2b6e8f1a37')
         const worker = testOrcaSessionId('7e3b9d15-2c4a-4f86-a0b1-5c9e2d7f3b64')
         const standalone = testOrcaSessionId('561bb50e-6281-43a7-a761-4e15dc4c730a')
-        const run = db.createRun({
+        const run = db.runs.createRun({
           objective: 'Adopt an existing conversation',
           coordinatorHandle: null,
           coordinatorPaneKey: null,
           coordinatorOrcaSessionId: parent
         })
-        const dispatch = db.createDispatchContext({
-          taskId: db.createTask({ runId: run.id, spec: 'Inspect' }).id,
+        const dispatch = db.dispatches.createDispatchContext({
+          taskId: db.tasks.createTask({ runId: run.id, spec: 'Inspect' }).id,
           ...(kind === 'chat'
             ? { assigneeHandle: formatOrcaSessionAddress(worker) }
             : {
@@ -207,21 +207,21 @@ describe('primary conversation navigation from the durable session catalog', () 
           assignee_orca_session_id: worker,
           creator_orca_session_id: parent
         })
-        expect(db.getWorkerTerminalResourceByOwner(dispatch.id)).toBeUndefined()
-        db.createDispatchContext({
-          taskId: db.createTask({ runId: run.id, spec: 'Coordinator bookkeeping' }).id,
+        expect(db.workerTerminals.getWorkerTerminalResourceByOwner(dispatch.id)).toBeUndefined()
+        db.dispatches.createDispatchContext({
+          taskId: db.tasks.createTask({ runId: run.id, spec: 'Coordinator bookkeeping' }).id,
           assigneeHandle: formatOrcaSessionAddress(parent),
           creator: { kind: 'session', orcaSessionId: parent },
           maxDepth: 10
         })
-        db.createDispatchContext({
-          taskId: db.createTask({ runId: run.id, spec: 'Root assignment' }).id,
+        db.dispatches.createDispatchContext({
+          taskId: db.tasks.createTask({ runId: run.id, spec: 'Root assignment' }).id,
           assigneeHandle: formatOrcaSessionAddress(standalone),
           creator: { kind: 'system' },
           maxDepth: 10
         })
-        db.createDispatchContext({
-          taskId: db.createTask({ runId: run.id, spec: 'Legacy terminal' }).id,
+        db.dispatches.createDispatchContext({
+          taskId: db.tasks.createTask({ runId: run.id, spec: 'Legacy terminal' }).id,
           assigneeHandle: 'term_without_session_identity',
           creator: { kind: 'session', orcaSessionId: parent },
           maxDepth: 10
@@ -239,7 +239,7 @@ describe('primary conversation navigation from the durable session catalog', () 
         expect(aiVaultOrchestrationChildSessionIds(db)).toEqual(new Set([worker]))
         expect(topLevel()).toEqual([parent, standalone])
         expect(
-          db.settleWorkerReport({
+          db.workerReports.settleWorkerReport({
             taskId: dispatch.task_id,
             dispatchId: dispatch.id,
             outcome: 'succeeded',

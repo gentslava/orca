@@ -1,11 +1,11 @@
-import { ANTIGRAVITY_ANALYTICS_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/protocol/host-runtime-capabilities'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { UsageHistoryProvider } from '../../../../shared/usage-history-types'
+import { ANTIGRAVITY_ANALYTICS_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/host-runtime-capabilities'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { UsageHistoryProvider } from '#shared/usage-history-types'
 import {
   USAGE_HISTORY_RUNTIME_CAPABILITY,
   type UsageHistorySnapshot,
   type UsageSnapshotQuery
-} from '../../../../shared/usage-history-rpc'
+} from '#shared/usage-history-rpc'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
@@ -13,8 +13,7 @@ import {
   fetchProviderAccountsSnapshot,
   type ProviderAccountsSnapshot
 } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
-import type { ManagedDataAccountsState } from '../../../../shared/agent-accounts/managed-account-types'
-import type { BackendConnectionPurpose } from '../../../../shared/backend/backend-service-contract'
+import type { BackendConnectionPurpose } from '#shared/backend/backend-service-contract'
 import { usageApiForHost } from '../../store/slices/usage/usage-host'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 
@@ -28,10 +27,7 @@ export async function usageHistoryAccounts(
     return accounts
   }
   try {
-    const data = await callRuntimeRpc<{ opencode?: ManagedDataAccountsState }>(
-      target,
-      'accounts.listData'
-    )
+    const data = await callRuntimeRpc(target, 'accounts.listData')
     return { ...accounts, opencode: data.opencode }
   } catch {
     return accounts

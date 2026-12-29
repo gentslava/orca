@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,7 +17,7 @@ import { sessionLinkStatus } from './session-link-presentation'
 import { SessionLinkOwnerDecision } from './SessionLinkOwnerDecision'
 import { SessionLinkPolicySettings } from './SessionLinkPolicySettings'
 import { SessionLinkTrigger } from './SessionLinkTrigger'
-import { sessionLinkOwnerRequest } from '../../../../shared/session-link-wait'
+import { sessionLinkOwnerRequest } from '#shared/session-link-wait'
 import { useSessionLink } from './use-session-link'
 
 export function SessionLinkControl({

@@ -16,7 +16,7 @@ import {
 import type { AgentChildWorkView } from '../../../../../../shared/agent-status/child-work/agent-status-child-work-view'
 import { WORKFLOW_RUN_PHASE_AGENT_LIMIT } from '../../../../../../shared/agent-status/presentation/workflow-run-view'
 import type { RpcContext } from '../../../core'
-import { AGENT_SESSION_FOREGROUND_TASK_CAPABILITY } from '../../../../../../shared/agent-session/agent-session-foreground-task-capability'
+import { AGENT_SESSION_FOREGROUND_TASK_CAPABILITY } from '#shared/agent-session/agent-session-foreground-task-capability'
 
 type BackgroundTaskReader = Pick<RpcContext, 'clientKind' | 'clientCapabilities'>
 

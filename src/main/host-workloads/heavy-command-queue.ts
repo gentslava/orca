@@ -2,14 +2,14 @@ import { randomUUID } from 'node:crypto'
 import {
   defaultHeavyCommandPolicy,
   heavyCommandWaitReason
-} from '../../shared/host-workloads/heavy-command-policy'
+} from '#shared/host-workloads/heavy-command-policy'
 import type {
   HeavyCommandJob,
   HeavyCommandKind,
   HeavyCommandPolicy,
   HeavyCommandPressure,
   HeavyCommandQueueStatus
-} from '../../shared/host-workloads/heavy-command-types'
+} from '#shared/host-workloads/heavy-command-types'
 import type SyncDatabase from '../sqlite/sync-database'
 import { HeavyCommandDatabase } from './heavy-command-database'
 import { HeavyCommandNotReadyError } from './heavy-command-worker-protocol'
@@ -282,8 +282,7 @@ export class HeavyCommandQueue {
   async samplePressure(collect: () => Promise<HeavyCommandPressure>): Promise<void> {
     const claim = randomUUID()
     const now = Date.now()
-    let claimedLatestActive: number | null = null
-    const claimed = await this.database.write((db) => {
+    const { claimed, latestActive: claimedLatestActive } = await this.database.write((db) => {
       const snapshot = pressure(db)
       const entries = records(db)
       const occupiedSlots = entries.filter(
@@ -295,16 +294,15 @@ export class HeavyCommandQueue {
         hasQueued &&
         needsFreshPostAdmissionSample(policy(db), snapshot, occupiedSlots, latestActive)
       if (now - snapshot.collectedAt < 5_000 && !refreshAfterStart) {
-        return false
+        return { claimed: false, latestActive: null }
       }
-      claimedLatestActive = latestActive
-      return (
+      const updated =
         db
           .prepare(
             'UPDATE heavy_command_pressure SET claim = ?, claim_deadline = ? WHERE id = 1 AND claim_deadline < ?'
           )
           .run(claim, now + 10_000, now).changes !== 0
-      )
+      return { claimed: updated, latestActive }
     })
     if (!claimed) {
       return

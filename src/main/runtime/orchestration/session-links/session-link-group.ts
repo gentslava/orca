@@ -4,8 +4,8 @@ import type {
   LinkSendParams,
   SessionLink,
   SessionLinkParticipant
-} from '../../../../shared/session-link'
-import { sessionLinkPeers } from '../../../../shared/session-link'
+} from '#shared/session-link'
+import { sessionLinkPeers } from '#shared/session-link'
 import { sessionLinkEventId } from './session-link-owner-control'
 import { appendSessionLinkIntroductions } from './session-link-message'
 import type { SessionLinkStore } from './session-link-store'

@@ -6,7 +6,7 @@ import AiVaultPanel from './ai-vault/panel/AiVaultPanel'
 import type * as AiVaultViewOptionsModule from './ai-vault/scope/use-persisted-ai-vault-view-options'
 import { conversationSessions } from '../sidebar/ProjectConversationList.test-fixture'
 import type { AiVaultSessionListGroup } from './ai-vault/session-list/ai-vault-session-filters'
-import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
+import type { AiVaultSession } from '#shared/ai-vault/contracts/ai-vault-types'
 
 const state = {
   settings: { aiVaultSearch: { enabled: true } },

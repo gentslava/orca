@@ -40,7 +40,7 @@ async function tryMobileStructuredHostGoal(args: {
   intent: MobileNativeChatSendIntent | undefined
   willSwitchAgent: boolean
   currentFence: number | null
-  setGoalObjective: MobileStructuredGoalCommands['setGoalObjective']
+  setGoalObjective: MobileStructuredSendInput['controller']['setGoalObjective']
 }): Promise<
   | { kind: 'handled'; outcome: MobileNativeChatSendOutcome }
   | { kind: 'continue'; objective: string | null }

@@ -113,7 +113,7 @@ export function RuntimeEnvironmentRenameDialog({
     <Dialog open={pendingRename !== null} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm sm:max-w-sm" showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle className="text-sm">
+          <DialogTitle>
             {t('auto.components.settings.RuntimeEnvironmentsPane.renameTitle', 'Rename Server')}
           </DialogTitle>
           <DialogDescription>
