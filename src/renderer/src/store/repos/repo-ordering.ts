@@ -1,6 +1,9 @@
 import type { AppStoreGet, AppStoreSet } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import { getManualRepoOrder } from '../../../../shared/repository/manual-repo-order'
+import {
+  applyManualRepoOrder,
+  getManualRepoOrder
+} from '../../../../shared/repository/manual-repo-order'
 import { splitRepoReorderByHost } from './repo-reorder-host-split'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -13,11 +16,11 @@ export function createRepoOrderingActions(
   return {
     setActiveRepo: (projectId) => set({ activeRepoId: projectId }),
 
-    reorderRepos: async (orderedIds) => {
+    reorderRepos: async (orderedIds, ownerOrder) => {
       // Optimistically apply the new order for instant sidebar update; resync only if main rejects (racing add/remove).
       const previous = get().repos
       const remainingById = new Map<string, { repos: Repo[]; nextIndex: number }>()
-      for (const repo of previous) {
+      for (const repo of ownerOrder ? applyManualRepoOrder(previous, ownerOrder) : previous) {
         const existing = remainingById.get(repo.id)
         if (existing) {
           existing.repos.push(repo)
