@@ -1,11 +1,11 @@
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { lstat, readFile, readdir, rm, rename } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { durableTemporaryArchiveFile } from './native-chat-temporary-archive-files'
 import { parseCompactTemporaryRecoveryRecord } from './native-chat-temporary-recovery-validation'
 import type { TemporaryCheckoutArchive } from './native-chat-temporary-checkout-archive'
-import { syncDirectory } from '../../../shared/file-write/sync-directory'
+import { syncDirectory } from '#shared/file-write/sync-directory'
 
 export const TEMPORARY_ARCHIVE_RETENTION_MS = 30 * 24 * 60 * 60_000
 export const TEMPORARY_ARCHIVE_PROFILE_BYTES = 10 * 1024 ** 3

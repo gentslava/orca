@@ -1,4 +1,4 @@
-import type { AgentJournalSubmission } from '../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { StructuredAgentSessionWorkPolicy } from '../agent-session-wire/observations/structured-agent-session-work-policy'
 import type { JournalSqlStatusContext } from './status/journal-sql-status-context'
 import { journalDomainNewestTurn } from './input-order/journal-domain-input-populations'

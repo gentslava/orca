@@ -10,8 +10,8 @@ import {
   normalizeConversationPreferences,
   type ConversationPreference,
   type ConversationPreferences
-} from '../../../../shared/conversation-navigation-preferences'
-import type { FolderRequest } from '../../../../shared/conversation-folders'
+} from '#shared/conversation-navigation-preferences'
+import type { FolderRequest } from '#shared/conversation-folders'
 
 let foldersSupported = false
 let current: ConversationPreferences = { revision: 0, entries: {} }

@@ -20,7 +20,7 @@ import {
   hasAgentProcessRegistrations,
   listAgentProcessRoots,
   readAgentProcessChat
-} from './agent-process-registry'
+} from '../agent-processes/agent-process-registry'
 import type { ProcRow } from './process-index'
 import { recordPairedReplyParts } from './memory-snapshot-paired-reply'
 import {

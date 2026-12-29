@@ -121,7 +121,6 @@ export async function sendGroupMessage(args: {
   legacyCoordinatorRunId: string | undefined
   revalidateLegacyCoordinator: (() => string) | undefined
   recordMutationReceipt: ((receipt: unknown) => void) | undefined
-  withSendWarnings: SendReceipt
 }): Promise<OrchestrationSendResult> {
   const {
     params,

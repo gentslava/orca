@@ -1,6 +1,6 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
-import type { SidebarBody } from '../../../../../shared/ui-chrome/sidebar-body'
+import type { SidebarBody } from '#shared/ui-chrome/sidebar-body'
 
 /** Each sidebar body's name, shared by its header and Settings; upstream's list keeps its grouping title. */
 export function useSidebarBodyTitles(): Record<SidebarBody, string> {

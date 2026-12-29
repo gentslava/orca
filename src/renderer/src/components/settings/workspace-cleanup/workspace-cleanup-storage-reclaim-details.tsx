@@ -1,5 +1,5 @@
 import { useTranslate } from '@/i18n/use-translate'
-import type { WorkspaceCleanupTemporaryPreview } from '../../../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
+import type { WorkspaceCleanupTemporaryPreview } from '#shared/workspace-cleanup/workspace-cleanup-profile-storage'
 
 export function WorkspaceCleanupStorageHeldSummary({
   blocked

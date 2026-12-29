@@ -9,7 +9,7 @@ import {
   latestUnresolvedNativeChatUsageLimitCut,
   type NativeChatUsageLimitCut
 } from '#shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
-import { nativeChatSendFollowUp } from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
+import { nativeChatSendFollowUp } from '#shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import type { StructuredAgentSessionHostCapabilityState } from '../../../../../shared/agent-session/capabilities/structured-agent-session-host-capability'
 import {
   structuredAgentSessionFollowUpsQueue,
