@@ -22,6 +22,7 @@ import { prepareElectronUpdaterProxySession } from './electron-updater-proxy-ses
 import type { TeamUpdateRules } from './team-update-rules'
 import type { UpdateStatusPublisher } from './update-status-publisher'
 import type { UpdaterSettings } from './updater-settings'
+import type { UpdaterForkPreviewGuard } from './updater-fork-preview-guard'
 import { AUTO_UPDATE_RETRY_INTERVAL_MS } from './updater-state'
 
 /** Offers a found update, downloads it, and passes a finished download on to be installed. */
@@ -42,6 +43,10 @@ export class UpdateDownloads {
       preparation: Pick<InstallPreparation, 'deferUnsupervisedServe'>
       installs: Pick<InstallRequests, 'request'>
       recheck: (options?: UpdateCheckOptions) => void
+      forkPreview?: Pick<
+        UpdaterForkPreviewGuard,
+        'usesForkPreviewDownload' | 'downloadUpdate' | 'rejectForkPreviewUpdate'
+      >
     }
   ) {}
 
@@ -141,6 +146,16 @@ export class UpdateDownloads {
   }
 
   download(automatic = false): void {
+    const { forkPreview } = this.updater
+    if (forkPreview) {
+      if (forkPreview.usesForkPreviewDownload()) {
+        forkPreview.downloadUpdate(automatic)
+        return
+      }
+      if (forkPreview.rejectForkPreviewUpdate(!automatic)) {
+        return
+      }
+    }
     const {
       feed,
       available,
