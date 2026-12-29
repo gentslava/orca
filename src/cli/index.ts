@@ -22,12 +22,27 @@ function writeVersionIfRequested(argv: readonly string[]): boolean {
   return true
 }
 
+function isHeavyCommandInvocation(argv: readonly string[]): boolean {
+  return (
+    argv[0] === 'work' &&
+    (argv[1] === 'wrap' || argv[1] === 'run') &&
+    argv.length > 2 &&
+    argv[2] !== '--help' &&
+    argv[2] !== '-h'
+  )
+}
+
 export async function main(
   argv = process.argv.slice(2),
   cwd = resolveInvocationCwd(),
   configureExecutable?: (commandPath: readonly string[]) => void
 ): Promise<void> {
   if (writeVersionIfRequested(argv)) {
+    return
+  }
+  if (isHeavyCommandInvocation(argv)) {
+    const { runHeavyCommandCli } = await import('./workloads/heavy-command-runner.js')
+    await runHeavyCommandCli(argv.slice(2), cwd, argv[1] === 'run')
     return
   }
   if (argv[0] === 'mcp' && argv[1] === 'stdio-bridge') {
@@ -43,7 +58,7 @@ if (require.main === module) {
   const argv = process.argv.slice(2)
   if (!writeVersionIfRequested(argv)) {
     const cwd = resolveInvocationCwd()
-    if (argv[0] === 'mcp' && argv[1] === 'stdio-bridge') {
+    if ((argv[0] === 'mcp' && argv[1] === 'stdio-bridge') || isHeavyCommandInvocation(argv)) {
       void main(argv, cwd)
     } else {
       void import('./cli-main.js').then(({ runCliExecutable }) => runCliExecutable(argv, cwd))
