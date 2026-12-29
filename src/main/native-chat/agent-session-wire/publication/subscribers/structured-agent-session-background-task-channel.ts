@@ -11,7 +11,7 @@ import type { AgentChildWorkView } from '../../../../../shared/agent-status/chil
 import { structuredChildWorkLegacyTasks } from '../../../../../shared/agent-session/background-tasks/structured-agent-session-child-work-legacy'
 import {
   finishedChildWork,
-  structuredRunningChildWork
+  structuredInspectableChildWork
 } from '../../../../../shared/agent-status/child-work/agent-child-work-listing'
 import { readStructuredAgentSessionHistoryResult } from '../history/structured-agent-session-history-result'
 import { captureJournalFrame, captureRequestFrame } from './agent-session-subscriber-frame-capture'
@@ -243,14 +243,20 @@ export class StructuredAgentSessionBackgroundTaskChannel {
     const session = this.sessions.get(sessionId)
     const workerDock = this.deps.readWorkerDockPresence?.(sessionId)
     const all = (session && this.readChildWork(sessionId)) ?? []
-    const views = structuredRunningChildWork(all)
-    const finishedRuns = finishedChildWork(all)
+    const views = structuredInspectableChildWork(all)
+    const listed = new Set(views.map((view) => view.id))
+    const finishedRuns = finishedChildWork(all).filter((view) => !listed.has(view.id))
     const lastSendAt = this.childWork.lastSendAt?.(sessionId)
     // Untracked work still needs a visible Stop.
     const incomplete = this.childWorkIncomplete(sessionId)
+    const foregroundTasks = this.deps.adapter.foregroundTasks?.(sessionId)
     if (
       !session ||
-      (views.length === 0 && finishedRuns.length === 0 && !incomplete && !workerDock)
+      (views.length === 0 &&
+        finishedRuns.length === 0 &&
+        !incomplete &&
+        !foregroundTasks?.length &&
+        !workerDock)
     ) {
       return null
     }
@@ -259,6 +265,7 @@ export class StructuredAgentSessionBackgroundTaskChannel {
     const commandDetailsAvailable = this.commandDetailsAvailable(sessionId, views)
     return {
       state: 'monitoring',
+      ...(foregroundTasks?.length ? { foregroundTasks } : {}),
       ...(workerDock ? { workerDock } : {}),
       ...(tasks ? { tasks } : {}),
       ...(settledTasks ? { settledTasks } : {}),
