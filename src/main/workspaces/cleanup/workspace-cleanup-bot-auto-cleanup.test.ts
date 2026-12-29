@@ -52,15 +52,13 @@ import { deleteBranchAfterWorktreeRemoval } from '../../git/worktrees/removal/wo
 
 describe('bot worktree auto-cleanup policy defaults and opt-out preservation', () => {
   it('enables botWorkspaces by default while keeping all human/general cleanup rules OFF', () => {
-    const defaults = getDefaultWorkspaceCleanupRules()
-    expect(defaults.botWorkspaces.enabled).toBe(true)
-    expect(defaults.merged.enabled).toBe(false)
-    expect(defaults.unchanged.enabled).toBe(false)
-    expect(defaults.inactive).toEqual({ enabled: false, afterDays: 30, action: 'delete' })
-    expect(defaults.automationRuns.enabled).toBe(false)
-    expect(defaults.orchestrationWorkers.enabled).toBe(false)
-    expect(defaults.keepWhen).toBe('any-local-files')
-    expect(defaults.includeHiddenExternalWorktrees).toBe(false)
+    const d = getDefaultWorkspaceCleanupRules()
+    expect(d.botWorkspaces.enabled && !d.merged.enabled && !d.unchanged.enabled).toBe(true)
+    expect(d.inactive).toEqual({ enabled: false, afterDays: 30, action: 'delete' })
+    expect(d.automationRuns.enabled).toBe(false)
+    expect(d.orchestrationWorkers.enabled).toBe(false)
+    expect(d.keepWhen).toBe('any-local-files')
+    expect(d.includeHiddenExternalWorktrees).toBe(false)
   })
 
   it('preserves external cleanup opt-in across old client writes and supports turning it off', () => {
@@ -804,8 +802,8 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
         seedSettledBotWorker(db, 'linked', worktreeId)
         itemWrite = items.add(itemInput('dispatch', 'linked'), itemActor)
       } else if (
-        change === 'pending question' ||
         switchRules ||
+        change === 'pending question' ||
         change === 'pending question with a general rule'
       ) {
         addQuestion()

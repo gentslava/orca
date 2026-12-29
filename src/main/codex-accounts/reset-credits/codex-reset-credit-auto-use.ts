@@ -2,26 +2,26 @@ import {
   buildCodexResetCreditExpectedScope,
   codexResetCreditScopeExpiry,
   type CodexResetCreditExpectedScope
-} from '../../../shared/agent-accounts/codex/codex-reset-credit-scope'
-import type { RateLimitState } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+} from '#shared/agent-accounts/codex/codex-reset-credit-scope'
+import type { RateLimitState } from '#shared/agent-usage/rate-limits/rate-limit-types'
 import type {
   CodexExpiringResetStatus,
   CodexManagedAccount
-} from '../../../shared/agent-accounts/managed-account-types'
+} from '#shared/agent-accounts/managed-account-types'
 import type { Store } from '../../persistence/loading-store/store'
 import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
 import { getSelectedCodexAccountIdForTarget } from '../account-management/runtime-selection'
 import type { CodexResetCreditConsumeResult } from '../account-management/codex-account-service-types'
 import type { CodexResetCreditLedger } from './codex-reset-credit-ledger'
 
-export { CODEX_EXPIRING_RESET_WINDOW_MS } from '../../../shared/agent-accounts/codex/codex-automatic-reset-policy'
+export { CODEX_EXPIRING_RESET_WINDOW_MS } from '#shared/agent-accounts/codex/codex-automatic-reset-policy'
 import {
   codexAutomaticResetEnabled,
   codexAutomaticResetPolicy,
   codexUsageNeedsReset,
   type CodexAutomaticResetKind,
   type CodexAutomaticResetPolicy
-} from '../../../shared/agent-accounts/codex/codex-automatic-reset-policy'
+} from '#shared/agent-accounts/codex/codex-automatic-reset-policy'
 import { expiringResetKey, lowQuotaResetKey } from './codex-automatic-reset-attempt-key'
 
 type AutoUseDependencies = {

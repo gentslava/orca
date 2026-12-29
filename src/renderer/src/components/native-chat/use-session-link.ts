@@ -1,7 +1,8 @@
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { executeSessionLinkMutation, type LinkMutation } from './session-link-mutation'
 import { subscribeRuntimeHostContactRegained } from '@/runtime/hosts/connections/runtime-host-contact-regained'
-import { createNonSecureContextUuid as createBrowserUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid as createBrowserUuid } from '#shared/identifiers/non-secure-context-uuid'
+import { errorMessage } from '#shared/errors/error-message'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
 import {
@@ -12,8 +13,8 @@ import {
   SESSION_LINK_CAPABILITY,
   SESSION_LINK_PAIRED_DESKTOP_CAPABILITY,
   SESSION_LINK_GROUP_CAPABILITY
-} from '../../../../shared/session-link'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/session-link'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { useTranslate } from '@/i18n/use-translate'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { structuredAgentSessionHostSupports } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-support'
@@ -141,7 +142,7 @@ export function useSessionLink(sessionId: string, target: RuntimeClientTarget, o
         }
       } catch (e) {
         if (!cancelled) {
-          setError(e instanceof Error ? e.message : String(e))
+          setError(errorMessage(e))
         }
       }
     }
@@ -172,7 +173,7 @@ export function useSessionLink(sessionId: string, target: RuntimeClientTarget, o
       })
       .catch((e) => {
         if (!cancelled) {
-          setError(e instanceof Error ? e.message : String(e))
+          setError(errorMessage(e))
         }
       })
     return () => {
@@ -193,7 +194,7 @@ export function useSessionLink(sessionId: string, target: RuntimeClientTarget, o
       setUncertain
     })
 
-  const mutate = (method: string, fields: Record<string, unknown>) => {
+  const mutate = (method: LinkMutation['method'], fields: Record<string, unknown>) => {
     if (request.current) {
       setError(
         t(
@@ -219,7 +220,7 @@ export function useSessionLink(sessionId: string, target: RuntimeClientTarget, o
       if (issuedAt === generation.current && selected.current === id) {
         selected.current = null
         invalidateReads()
-        setError(e instanceof Error ? e.message : String(e))
+        setError(errorMessage(e))
       }
     }
   }

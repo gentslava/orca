@@ -26,7 +26,10 @@ import {
 } from './running-terminal-close-guard'
 import { closeLocalTerminalTabState } from './close-local-terminal-tab-state'
 import { runAsAutomaticDeselection } from '@/store/workspaces/selection/active-worktree-deselection-intent'
-import { hasSplitLandingGroup } from '@/store/slices/tabs/split-landing-groups'
+import {
+  hasSplitLandingGroup,
+  keepsEmptiedWorkspaceOpen
+} from '@/store/slices/tabs/split-landing-groups'
 import { getTerminalIncarnationHandle } from './terminal-close-incarnation'
 import {
   terminalTabCloseStoreReason,
@@ -299,10 +302,12 @@ function selectSurfaceAfterLastTerminal(worktreeId: string, closedByPtyExit: boo
   if (browserTab) {
     current.setActiveBrowserTab(browserTab.id)
     current.setActiveTabType('browser', worktreeId)
-  } else if (closedByPtyExit) {
-    runAsAutomaticDeselection(() => current.setActiveWorktree(null))
-  } else {
-    current.setActiveWorktree(null)
+  } else if (!keepsEmptiedWorkspaceOpen(worktreeId)) {
+    if (closedByPtyExit) {
+      runAsAutomaticDeselection(() => current.setActiveWorktree(null))
+    } else {
+      current.setActiveWorktree(null)
+    }
   }
 }
 

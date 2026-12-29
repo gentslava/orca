@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { UsageHistoryRow } from '../../../../shared/usage-history-types'
+import type { UsageHistoryRow } from '#shared/usage-history-types'
 import { usageHistoryChartDays } from './usage-history-model'
 import { usageHistoryProviderSeries, usageHistoryLineSegments } from './usage-history-chart-model'
 
