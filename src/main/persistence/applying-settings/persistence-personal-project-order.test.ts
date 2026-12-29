@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { closeTestStores, createStore, testState } from '../persistence-test-harness'
-import { mutatePersonalProjectOrder } from '../../../shared/personal-project-order-writes'
+import { mutatePersonalProjectOrder } from '#shared/personal-project-order-writes'
 
 beforeEach(() => {
   testState.dir = mkdtempSync(join(tmpdir(), 'orca-project-order-'))

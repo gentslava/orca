@@ -9,17 +9,17 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useTranslate } from '@/i18n/use-translate'
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
-import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type {
   CommitMessageModel,
   ThinkingLevel
-} from '../../../../../../shared/source-control/ai/generation/commit-message-agent-spec'
+} from '#shared/source-control/ai/generation/commit-message-agent-spec'
 import {
   EXTERNAL_PERMISSION_REVIEWER_POLICY_MAX_CHARS,
   type ExternalPermissionReviewerScope,
   type ExternalPermissionReviewerSettings
-} from '../../../../../../shared/settings/external-permission-reviewer-settings'
+} from '#shared/settings/external-permission-reviewer-settings'
 
 const DEFAULT_OPTION_VALUE = '__default__'
 

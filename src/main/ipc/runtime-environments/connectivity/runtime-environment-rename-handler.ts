@@ -2,11 +2,11 @@ import { ipcMain } from 'electron'
 import {
   renameEnvironment,
   resolveEnvironment
-} from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
+} from '#shared/remote-runtime/host-store/runtime-environment-store'
 import {
   redactRuntimeEnvironment,
   type PublicKnownRuntimeEnvironment
-} from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 
 export function registerRuntimeEnvironmentRenameHandler(getUserDataPath: () => string): void {
   ipcMain.handle(

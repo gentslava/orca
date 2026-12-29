@@ -81,6 +81,24 @@ export class AcpStructuredPrompts {
     return this._withdrawalGeneration
   }
 
+  /** Appends a non-interactive system notice into the active transcript when the session admits output. */
+  emitSystemNotice(key: string, text: string): boolean {
+    const lane = this.lane()
+    if (!lane || !this.admits()) {
+      return false
+    }
+    const body: AgentJournalMessageItem = {
+      kind: 'message',
+      role: 'system',
+      blocks: [{ type: 'text', text }]
+    }
+    lane.apply([
+      { type: 'item.open', item: key, body },
+      { type: 'item.close', item: key, body }
+    ])
+    return true
+  }
+
   handle(
     method: string,
     params: unknown,

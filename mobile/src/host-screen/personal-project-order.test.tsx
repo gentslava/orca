@@ -1,5 +1,5 @@
 import { translate } from '../i18n/mobile-i18n'
-import { documentQueryClient } from '../test-support/rpc-recording/react-mounting/hook-mount'
+import { documentQueryClient } from '../test-support/query-client-test-renderer'
 import { buildProjectSectionCatalog } from '../worktree/project-sections/project-section-catalog'
 import { buildSections } from '../worktree/workspace-list/workspace-list-sections'
 import { NO_WORKSPACE_ROW_FILTERS } from '../../../src/shared/workspace-view/workspace-row-filters'

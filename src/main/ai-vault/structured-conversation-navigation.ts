@@ -1,6 +1,6 @@
-import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
-import { agentSessionConversationView } from '../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
-import { defaultAgentChatLabel } from '../../shared/agent-session/conversation-naming/agent-session-chat-label'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import { agentSessionConversationView } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+import { defaultAgentChatLabel } from '#shared/agent-session/conversation-naming/agent-session-chat-label'
 import {
   isAiVaultAgent,
   isAiVaultSessionResumableContent,
@@ -8,9 +8,9 @@ import {
   type AiVaultListArgs,
   type AiVaultListResult,
   type AiVaultSession
-} from '../../shared/ai-vault/contracts/ai-vault-types'
-import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
-import { splitWorktreeIdForFilesystem } from '../../shared/worktree/id'
+} from '#shared/ai-vault/contracts/ai-vault-types'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { splitWorktreeIdForFilesystem } from '#shared/worktree/id'
 import { structuredAgentRuntimeMetadata } from '../runtime/agent-session/installation/structured-agent-runtime-metadata'
 import type { StructuredChatOpener } from './structured-sessions/structured-session-ownership'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
@@ -18,11 +18,11 @@ import { z } from 'zod'
 import {
   requestedAiVaultSessionDepth,
   truncateAiVaultListResult
-} from '../../shared/ai-vault/scanning/ai-vault-session-depth'
+} from '#shared/ai-vault/scanning/ai-vault-session-depth'
 import { conditionalAiVaultListResult } from './listing/session-list-fingerprint'
 import { clearedInto } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
-import { isGenericConversationTitle } from '../../shared/project-conversation-list'
-import { conversationNameSeed } from '../../shared/source-control/ai/generation/conversation-name-generation'
+import { isGenericConversationTitle } from '#shared/project-conversation-list'
+import { conversationNameSeed } from '#shared/source-control/ai/generation/conversation-name-generation'
 import type { StructuredConversationJournalPreview } from './structured-conversation-journal-preview'
 
 export function boundedAiVaultConversationList(
@@ -173,7 +173,7 @@ export function aiVaultOrchestrationChildSessionIds(
 ): ReadonlySet<string> | null {
   try {
     const db = typeof source === 'function' ? source() : source
-    if (!db?.hasAnyDispatchContexts()) {
+    if (!db?.dispatchLookup.hasAnyDispatchContexts()) {
       return new Set()
     }
     const rows = z.array(z.object({ sessionId: z.string() })).parse(
