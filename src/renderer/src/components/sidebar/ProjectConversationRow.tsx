@@ -1,3 +1,4 @@
+import { agentListStatusNeedsYou } from '../../../../shared/agent-status/presentation/agent-list-status'
 import { useState } from 'react'
 import { Archive, ArchiveRestore, Pin, PinOff, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -15,12 +16,14 @@ import { useAiVaultSessionDisplayTitle } from '../right-sidebar/ai-vault/session
 export function ProjectConversationRow({
   session,
   preference,
+  move,
   selected,
   liveState,
   onOpen,
   onPreference
 }: {
   session: AiVaultSession
+  move?: React.ReactNode
   preference?: ConversationPreference
   selected: boolean
   liveState: AgentDotState | null
@@ -64,7 +67,12 @@ export function ProjectConversationRow({
             data-conversation-open=""
             onClick={onOpen}
             aria-current={selected ? 'page' : undefined}
-            className="flex min-w-0 flex-1 items-center gap-1.5 py-1.5 pr-1 group-hover/chat:pr-12 group-focus-within/chat:pr-12 [@media(hover:none)]:pr-12 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring rounded-sm"
+            className={cn(
+              'flex min-w-0 flex-1 items-center gap-1.5 py-1.5 pr-1 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring rounded-sm',
+              move
+                ? 'group-hover/chat:pr-18 group-focus-within/chat:pr-18 [@media(hover:none)]:pr-18'
+                : 'group-hover/chat:pr-12 group-focus-within/chat:pr-12 [@media(hover:none)]:pr-12'
+            )}
           >
             <span
               aria-hidden="true"
@@ -81,7 +89,7 @@ export function ProjectConversationRow({
                 className="size-3 shrink-0 animate-spin text-muted-foreground"
               />
             ) : null}
-            {liveState === 'blocked' ? (
+            {liveState && agentListStatusNeedsYou(liveState) ? (
               <span
                 className="size-1.5 shrink-0 rounded-full bg-(--status-warning)"
                 aria-label={t('projectConversations.needsYou', 'Needs you')}
@@ -95,6 +103,7 @@ export function ProjectConversationRow({
         <TooltipContent side="right">{title}</TooltipContent>
       </Tooltip>
       <div className="absolute right-1 inset-y-0 flex shrink-0 items-center opacity-0 group-hover/chat:opacity-100 group-focus-within/chat:opacity-100 [@media(hover:none)]:opacity-100">
+        {move}
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
