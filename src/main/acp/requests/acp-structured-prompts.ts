@@ -1,5 +1,6 @@
 // Claim requests through journal commit before replying so competing clients cannot answer twice.
 
+import type { AgentJournalMessageItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionPromptResponse } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import { errorMessage } from '../../../shared/errors/error-message'
 import {

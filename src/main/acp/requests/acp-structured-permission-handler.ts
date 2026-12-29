@@ -278,6 +278,25 @@ export function acpStructuredPermissionHandler(
           .then((reply) => RequestPermissionResponseSchema.parse(reply))
       }
     }
+    let escalatedReviewer: {
+      decision: 'deny' | 'escalate'
+      reviewerAgent: string
+      reason: string
+    } | null = null
+    if (reviewExternal) {
+      const reviewed = await reviewExternal({
+        expectedChild: child,
+        request,
+        signal: context.signal,
+        isDialectRequest
+      })
+      if (reviewed?.kind === 'resolved') {
+        return reviewed.response
+      }
+      if (reviewed?.kind === 'escalated') {
+        escalatedReviewer = reviewed
+      }
+    }
     return prompts
       .handle('session/request_permission', request, context, {
         expectsAutoReview,
