@@ -1,12 +1,15 @@
 import { mcpHostListFolder } from './mcp-host-list-folder'
 import { setTimeout as delay } from 'node:timers/promises'
-import type { McpServer } from '../../shared/mcp-servers/mcp-servers'
-import { getFreshShellForegroundSnapshot } from '../../shared/process-observation/tables/process-table-snapshot-reader'
+import type { McpServer } from '#shared/mcp-servers/mcp-servers'
+import { getFreshShellForegroundSnapshot } from '#shared/process-observation/tables/process-table-snapshot-reader'
 import {
   getFirstCommandToken,
   getCommandTokenPathBasename
-} from '../../shared/shell/command-resolution/command-token-scanner'
-import { agentRegistrationMark, listAgentProcessRoots } from '../memory/agent-process-registry'
+} from '#shared/shell/command-resolution/command-token-scanner'
+import {
+  agentRegistrationMark,
+  listAgentProcessRoots
+} from '../agent-processes/agent-process-registry'
 import { readWindowsProcessTableFresh } from '../windows/windows-process-table'
 import { readHostEntries, readMcpHostList, type HostEntry } from './mcp-host-list'
 import { commandLaunchDigest, deliveredCommandDigests } from './session-host-mcp-delivery'

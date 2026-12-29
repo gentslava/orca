@@ -5,12 +5,12 @@ import {
   conversationWorktrees,
   conversationSessions
 } from './ProjectConversationList.test-fixture'
-import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
-import { folderWorkspaceToWorktree } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
-import { projectHostSetupProjectionFromRepos } from '../../../../shared/project/host-setup/project-host-setup-projection'
+import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
+import { folderWorkspaceToWorktree } from '#shared/folder-workspaces/folder-workspace-worktree'
+import { projectHostSetupProjectionFromRepos } from '#shared/project/host-setup/project-host-setup-projection'
 import { buildAiVaultSessionProjectById } from '../right-sidebar/ai-vault/scope/ai-vault-session-projects'
-import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import type { AiVaultSession } from '#shared/ai-vault/contracts/ai-vault-types'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 
 const localFolder: FolderWorkspace = {
   projectGroupId: 'notes',

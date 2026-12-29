@@ -55,6 +55,30 @@ export type WorkspaceCleanupHostReport =
   | { state: 'ready'; report: WorkspaceCleanupReport; readAt: number }
 
 /** What the selected host's runner did and would do now; refreshed when it finishes a run. */
+async function startWorkspaceCleanupRun(
+  owner: RuntimeClientTarget
+): Promise<{ id: string; running: true } | null> {
+  try {
+    return await callRuntimeRpc(
+      owner,
+      'workspaceCleanup.start',
+      { trigger: 'run-now' },
+      { timeoutMs: REPORT_TIMEOUT_MS }
+    )
+  } catch (error) {
+    if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_259)) {
+      throw error
+    }
+    await callRuntimeRpc(
+      owner,
+      'workspaceCleanup.runNow',
+      { trigger: 'run-now' },
+      { timeoutMs: EVALUATE_TIMEOUT_MS }
+    )
+    return null
+  }
+}
+
 export function useWorkspaceCleanupHostActivity(
   owner: RuntimeClientTarget,
   rules: WorkspaceCleanupRules | null,
@@ -189,13 +213,8 @@ export function useWorkspaceCleanupHostActivity(
   const cleanUpNow = useCallback(async () => {
     setCleaningUp(true)
     try {
-      try {
-        const started = await callRuntimeRpc<{ id: string; running: true }>(
-          owner,
-          'workspaceCleanup.start',
-          { trigger: 'run-now' },
-          { timeoutMs: REPORT_TIMEOUT_MS }
-        )
+      const started = await startWorkspaceCleanupRun(owner)
+      if (started) {
         setAccepted({ ownerKey, id: started.id })
         setReportRevision((value) => value + 1)
         setReportState((previous) => {
@@ -215,18 +234,6 @@ export function useWorkspaceCleanupHostActivity(
             }
           }
         })
-      } catch (error) {
-        if (!hasRuntimeRpcErrorCode(error, 'method_not_found')) {
-          throw error
-        }
-        await callRuntimeRpc(
-          owner,
-          'workspaceCleanup.runNow',
-          { trigger: 'run-now' },
-          {
-            timeoutMs: EVALUATE_TIMEOUT_MS
-          }
-        )
       }
     } catch (error) {
       toast.error(t('components.settings.workspaceCleanup.runFailed', "Couldn't run cleanup."), {
@@ -239,7 +246,7 @@ export function useWorkspaceCleanupHostActivity(
 
   const previewRules = useCallback(
     (nextRules: WorkspaceCleanupRules): Promise<WorkspaceCleanupPreview> =>
-      callRuntimeRpc<WorkspaceCleanupPreview>(
+      callRuntimeRpc(
         owner,
         'workspaceCleanup.preview',
         {

@@ -1,5 +1,5 @@
 import { partialRuntimeStore } from '../runtime/construction/test-context/runtime-store-partial-fixture'
-import { getDefaultSettings } from '../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -21,6 +21,7 @@ vi.mock('electron', () => ({
 }))
 
 import { registerShellHandlers } from './shell/shell'
+import { createStoreShellCorePort } from './shell/shell-core-port'
 
 let directory: string
 
@@ -29,11 +30,11 @@ beforeEach(async () => {
   handlers.clear()
   showOpenDialog.mockReset()
   registerShellHandlers(
-    {
+    createStoreShellCorePort({
       ...partialRuntimeStore(),
       getSshTarget: () => undefined,
       getSettings: () => getDefaultSettings(directory)
-    },
+    }),
     async () => []
   )
 })

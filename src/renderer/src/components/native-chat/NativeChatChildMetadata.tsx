@@ -4,10 +4,10 @@ import { useTranslate } from '@/i18n/use-translate'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
-import { isStructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
-import { toSshExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { OrchestrationSessionChild } from '../../../../shared/orchestration-session-children'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { isStructuredAgentId } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+import { toSshExecutionHostId } from '#shared/execution-host/execution-host'
+import type { OrchestrationSessionChild } from '#shared/orchestration-session-children'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 export function NativeChatChildMetadata({
   worker,

@@ -1,5 +1,5 @@
-import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 /** Opens accounts.subscribe on this device's runtime or on a paired host. */
 export function openProviderAccountsStream(
@@ -20,4 +20,9 @@ export function openProviderAccountsStream(
         { selector: target.environmentId, method: 'accounts.subscribe', timeoutMs },
         callbacks
       )
+}
+
+export function getProviderAccountsOwnerKey(target: RuntimeClientTarget): string {
+  // Prefix target kinds because user-chosen remote IDs such as local can collide with desktop pending reads.
+  return target.kind === 'local' ? 'local' : `environment:${target.environmentId}`
 }

@@ -4,7 +4,8 @@ import {
   toSshExecutionHostId,
   type ExecutionHostId
 } from '../execution-host/execution-host'
-import type { WorkspaceCleanupCandidate } from './workspace-cleanup'
+
+export const WORKSPACE_CLEANUP_CLASSIFIER_VERSION = 2
 
 /** Host evidence a cleanup row carries; `worktreeId` alone repeats across hosts. */
 export type WorkspaceCleanupHostFacts = {
@@ -12,8 +13,9 @@ export type WorkspaceCleanupHostFacts = {
   executionHostId?: ExecutionHostId
 }
 
-export type WorkspaceCleanupIdentityFacts = WorkspaceCleanupHostFacts &
-  Pick<WorkspaceCleanupCandidate, 'worktreeId'>
+export type WorkspaceCleanupIdentityFacts = WorkspaceCleanupHostFacts & {
+  worktreeId: string
+}
 
 const WORKSPACE_CLEANUP_IDENTITY_SEPARATOR = '\0'
 
@@ -58,4 +60,25 @@ export function getWorkspaceCleanupIdentityWorktreeId(identity: string): string 
   return separatorIndex === -1
     ? identity
     : identity.slice(separatorIndex + WORKSPACE_CLEANUP_IDENTITY_SEPARATOR.length)
+}
+
+export function shouldHideWorkspaceCleanupCandidate(
+  candidate: WorkspaceCleanupIdentityFacts & { fingerprint: string },
+  dismissal:
+    | {
+        worktreeId: string
+        fingerprint: string
+        classifierVersion: number
+        executionHostId?: ExecutionHostId
+      }
+    | undefined
+): boolean {
+  return (
+    dismissal?.worktreeId === candidate.worktreeId &&
+    dismissal.fingerprint === candidate.fingerprint &&
+    dismissal.classifierVersion === WORKSPACE_CLEANUP_CLASSIFIER_VERSION &&
+    // New dismissals hide only their host’s row; legacy unqualified ones retain fingerprint-only matching.
+    (dismissal.executionHostId === undefined ||
+      dismissal.executionHostId === getWorkspaceCleanupCandidateHostId(candidate))
+  )
 }
