@@ -71,6 +71,12 @@ export class AgentWorkersPart implements AgentWorkers {
     return this.controls.launchers.probeOpenCodeModelSupport(...args)
   }
 
+  preflightOrchestrationWorkerLaunch(
+    ...args: Parameters<WorkerAgentLaunchers['preflight']>
+  ): Promise<void> {
+    return this.controls.launchers.preflight(...args)
+  }
+
   startsOrchestrationAgentOnNativeHost(
     ...args: Parameters<WorkerAgentLaunchers['startsOnNativeHost']>
   ): Promise<boolean> {
