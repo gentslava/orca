@@ -1,11 +1,11 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useEffect } from 'react'
-import type { ExecutionHostScope } from '../../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostScope } from '#shared/execution-host/execution-host'
 import {
   parseRoutableExecutionHostId,
   requestedExecutionHostScope
-} from '../../../../../../shared/execution-host/execution-host'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/execution-host/execution-host'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 
 /** Names and new journal identities change independently of provider files and tab visibility. */

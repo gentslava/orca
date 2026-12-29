@@ -2,21 +2,21 @@
 import { mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
-import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
   getCommitMessageAgentSpec,
   isNamingOnlyTextAgent
-} from '../../../shared/source-control/ai/generation/commit-message-agent-spec'
-import { resolveExternalPermissionReviewerSelection } from '../../../shared/settings/external-permission-reviewer-model-selection'
-import { LOCAL_COMMIT_MESSAGE_HOST_KEY } from '../../../shared/source-control/ai/generation/commit-message-host-key'
+} from '#shared/source-control/ai/generation/commit-message-agent-spec'
+import { resolveExternalPermissionReviewerSelection } from '#shared/settings/external-permission-reviewer-model-selection'
+import { LOCAL_COMMIT_MESSAGE_HOST_KEY } from '#shared/source-control/ai/generation/commit-message-host-key'
 import {
   getFreshAccountModelListing,
   getTextGenerationModels
-} from '../../../shared/source-control/ai/settings/source-control-ai-model-selection'
-import { normalizeSourceControlAiSettings } from '../../../shared/source-control/ai/settings/source-control-ai-settings'
-import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+} from '#shared/source-control/ai/settings/source-control-ai-model-selection'
+import { normalizeSourceControlAiSettings } from '#shared/source-control/ai/settings/source-control-ai-settings'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { resolveGenerationTarget } from '../../agent-hooks/first-work/first-work-generation-target'
 import type { StructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import { runGenerationRequest } from '../../text-generation/agent-generation-request'

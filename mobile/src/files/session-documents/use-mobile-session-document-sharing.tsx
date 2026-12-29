@@ -1,7 +1,7 @@
 import { normalizeExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { Share } from 'lucide-react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import type { MobileSessionController } from '../../session/use-mobile-session-controller'
+import type { MobileSessionGroups } from '../../session/mobile-session-groups'
 import type { MobileSessionTab } from '../../session/tabs/mobile-session-tabs'
 import type { ActionSheetAction } from '../../components/sheets/ActionSheetModal'
 import { useMobileFileExplorerShare } from '../explorer/use-mobile-file-explorer-share'
@@ -13,28 +13,27 @@ import { useOptionalRouteCapability } from '../../worktree/execution-hosts/use-r
 import { useLayoutEffect, useRef } from 'react'
 
 export function useMobileSessionDocumentSharing(
-  controller: MobileSessionController,
+  controller: Pick<
+    MobileSessionGroups,
+    'route' | 'workspace' | 'connection' | 'tabState' | 'documents' | 'feedback'
+  >,
   tab: MobileSessionTab | null
 ) {
+  const { hostId, worktreeId } = controller.route
+  const { worktreeHostId } = controller.workspace
+  const { connState, client } = controller.connection
+  const { activeSessionTabId, activeSessionTabIdRef } = controller.tabState
+  const { markdownDocs, fileDocs } = controller.documents
+  const { showToast } = controller.feedback
   const t = useMobileTranslation()
   const executionHost = useWorkspaceExecutionHost()
   const taskFolders = useOptionalRouteCapability('mobile.task-folders.v1')
   const file =
     tab?.type === 'markdown' || (tab?.type === 'file' && tab.mode !== 'diff') ? tab : null
   const doc =
-    file?.type === 'markdown'
-      ? controller.markdownDocs.get(file.id)
-      : file
-        ? controller.fileDocs.get(file.id)
-        : undefined
-  const scope = JSON.stringify([
-    controller.hostId,
-    executionHost,
-    controller.worktreeId,
-    file?.id,
-    controller.activeSessionTabId
-  ])
-  const share = useMobileFileExplorerShare(scope, controller.worktreeId, controller.showToast)
+    file?.type === 'markdown' ? markdownDocs.get(file.id) : file ? fileDocs.get(file.id) : undefined
+  const scope = JSON.stringify([hostId, executionHost, worktreeId, file?.id, activeSessionTabId])
+  const share = useMobileFileExplorerShare(scope, worktreeId, showToast)
   const lifetime = useRef(0)
   useLayoutEffect(() => {
     lifetime.current += 1
@@ -53,15 +52,15 @@ export function useMobileSessionDocumentSharing(
   }, [unsaved])
   const artifact = useMobileDocumentArtifactShare({
     scope,
-    worktreeId: controller.worktreeId,
-    executionHostId: normalizeExecutionHostId(controller.worktreeHostId),
-    isCurrent: () => controller.activeSessionTabIdRef.current === file?.id,
+    worktreeId,
+    executionHostId: normalizeExecutionHostId(worktreeHostId),
+    isCurrent: () => activeSessionTabIdRef.current === file?.id,
     path: file?.filePath || file?.relativePath || '',
     name: file?.title || '',
     content,
     truncated,
-    client: controller.client,
-    showToast: controller.showToast
+    client,
+    showToast
   })
   const actions: ActionSheetAction[] = []
   const relativePath = file?.relativePath
@@ -71,7 +70,7 @@ export function useMobileSessionDocumentSharing(
       label: t('files.documentSharing.shareFile', 'Share / Save to device'),
       icon: Share,
       loading: share.sharing !== null,
-      disabled: unsaved || controller.connState !== 'connected',
+      disabled: unsaved || connState !== 'connected',
       hint: unsaved
         ? t('files.filePreviewActions.saveFirst', 'Save your changes first')
         : undefined,
@@ -79,33 +78,26 @@ export function useMobileSessionDocumentSharing(
       onPress: async () => {
         const generation = lifetime.current
         const isCurrent = () =>
-          generation === lifetime.current && controller.activeSessionTabIdRef.current === file.id
+          generation === lifetime.current && activeSessionTabIdRef.current === file.id
         if (!isCurrent()) {
           return
         }
         try {
           const sharePath =
-            controller.client &&
-            taskFolders &&
-            !isFloatingWorkspaceWorktreeId(controller.worktreeId)
-              ? await mobileTaskFilePath(
-                  controller.client,
-                  controller.worktreeId,
-                  relativePath,
-                  file.filePath
-                )
+            client && taskFolders && !isFloatingWorkspaceWorktreeId(worktreeId)
+              ? await mobileTaskFilePath(client, worktreeId, relativePath, file.filePath)
               : relativePath
           if (!isCurrent()) {
             return
           }
           if (latestUnsaved.current) {
-            controller.showToast(t('files.filePreviewActions.saveFirst', 'Save your changes first'))
+            showToast(t('files.filePreviewActions.saveFirst', 'Save your changes first'))
             return
           }
           share.share({ name: file.title, relativePath: sharePath }, () => {})
         } catch (error) {
           if (isCurrent()) {
-            controller.showToast(
+            showToast(
               error instanceof Error
                 ? error.message
                 : t('files.fileExplorerRowActions.shareFailed', "Couldn't share {{name}}", {

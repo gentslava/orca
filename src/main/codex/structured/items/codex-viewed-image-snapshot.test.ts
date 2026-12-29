@@ -9,7 +9,11 @@ import { expect, it, vi } from 'vitest'
 import { agentSessionAttachmentStoreRoot } from '../../../native-chat/agent-session-attachments/agent-session-attachment-references'
 import { AgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store'
 import { setAgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
-import { nativeChatScratchFolderFor } from '../../../native-chat/conversation-files/native-chat-scratch-folder'
+import {
+  nativeChatScratchFolderFor,
+  nativeChatScratchFolderName
+} from '../../../native-chat/conversation-files/native-chat-scratch-folder'
+import { chatTemporaryRoot } from '../../../native-chat/conversation-files/native-chat-temporary-storage'
 import { readRecord, readString } from '../../app-server/codex-item-field-readers'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
 import { codexAcquisitionNotificationHandler } from '../acquisition/codex-structured-acquisition-notification'
@@ -174,6 +178,31 @@ it.skipIf(process.platform === 'win32')(
     const other = nativeChatScratchFolderFor('/private/var/folders/ab/cd/T/state', 'session-b')
     expect(
       viewedImageScope('/var/folders/ab/cd/T/state', 'session-a', join(other, 'shot.png'))
+    ).toBeNull()
+    const tempSessionScope = join(
+      chatTemporaryRoot('/tmp/orca'),
+      nativeChatScratchFolderName('session-a')
+    )
+    expect(
+      scope(
+        join(
+          chatTemporaryRoot('/private/tmp/orca'),
+          nativeChatScratchFolderName('session-a'),
+          'x.png'
+        )
+      )
+    ).toEqual({
+      boundary: '/tmp/orca',
+      scope: tempSessionScope
+    })
+    expect(
+      scope(
+        join(
+          chatTemporaryRoot('/private/tmp/orca'),
+          nativeChatScratchFolderName('session-b'),
+          'x.png'
+        )
+      )
     ).toBeNull()
   }
 )

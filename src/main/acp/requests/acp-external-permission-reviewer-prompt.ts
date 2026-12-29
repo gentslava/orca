@@ -1,6 +1,6 @@
 // Prompt builder for the independent, tool-free external permission reviewer.
 // Follows Claude Code Auto Mode & Codex Guardian trust-boundary and risk x user-authorization principles.
-import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type { RequestPermissionRequest } from '../generated/acp-protocol.generated'
 import type { ExternalPermissionReviewContext } from './acp-external-permission-reviewer-context'
 import {

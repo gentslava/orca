@@ -1,6 +1,6 @@
 import { lstat, rm, writeFile } from 'node:fs/promises'
 import { join, sep } from 'node:path'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import {
   checkedTemporaryArchivePath,
   temporaryArchiveDirectory

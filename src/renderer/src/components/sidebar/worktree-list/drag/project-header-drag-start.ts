@@ -19,7 +19,14 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 export function createProjectHeaderDragSession(args: {
   event: Pick<
     PointerEvent<HTMLElement>,
-    'button' | 'target' | 'currentTarget' | 'pointerId' | 'pointerType' | 'clientX' | 'clientY'
+    | 'button'
+    | 'target'
+    | 'currentTarget'
+    | 'pointerId'
+    | 'pointerType'
+    | 'clientX'
+    | 'clientY'
+    | 'nativeEvent'
   >
   repo: Repo
   canReorder: boolean

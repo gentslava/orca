@@ -1,12 +1,10 @@
 import type { WorkerStartReceipt } from '#shared/orchestration/workers/orchestration-worker-start-result'
 import { createLocalWorkerStartDispatch } from './local-worker-start-dispatch'
-import { resolveLocalWorkerStartLaunch } from './launch/worker-opencode-model-preflight'
 import { resolveDispatchCallerWorktreeId } from '../../orchestration-caller-workspace'
 import {
   refuseUnmatchedWorkerSelector,
   workerStartTargetLabel
 } from './worker-start-selector-refusal'
-import { preflightWorkerLaunchMode } from './launch/worker-agent-host-preflight'
 import { EXISTING_WORKTREE_SETUP, placeWorkerAgent } from './placement/worker-start-agent-placement'
 import { resolveExistingWorkerWorkspace } from './placement/folder-worktree-placement'
 import { resolveWorkerWorktreeCreationTarget } from './placement/worker-worktree-creation'
@@ -42,6 +40,10 @@ import {
 } from '../../../../../orchestration/workers/launch/worker-start-card'
 import { rebindReusedStructuredWorker } from '../../structured-workers/orchestration-structured-worker-session'
 import { placedWorkerParty } from '../follow-up/worker-follow-up-placement'
+import {
+  preflightLocalWorkerStartLaunch,
+  preflightPreparedWorkerStart
+} from '../worker-start-launch-preflight'
 
 export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<WorkerStartReceipt> {
   const { runtime, db, coordinator, callerSession, orchestrationMutation, followUp } = args
@@ -67,26 +69,27 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<W
   const existingWorktree =
     requestedWorktree === 'current' ? `id:${coordinatorWorktreeId}` : requestedWorktree
   const targetLabel = workerStartTargetLabel({ ...args.params, createsWorktree, requestedWorktree })
-  const resolvedLaunch = await resolveLocalWorkerStartLaunch({
+  const launchStart = await preflightLocalWorkerStartLaunch({
+    runtime,
     params,
-    createsWorktree,
     existingWorktree,
     reopensTerminal: followUp?.reopensTerminal,
     targetLabel,
-    runtime,
-    resolveTarget: async () =>
-      createsWorktree
-        ? { repo: (await creationTargetFor(coordinatorWorktreeId)).repoSelector }
-        : { worktree: existingWorktree }
+    createsWorktree,
+    creationTargetFor: () => creationTargetFor(coordinatorWorktreeId),
+    mode: args.mode,
+    chatLineage: args.chatLineage
   })
-  const { agent } = resolvedLaunch
+  const { agent, fastWorkspace } = launchStart
+
   const creationTarget = createsWorktree
     ? await creationTargetFor(coordinatorWorktreeId)
     : undefined
-  let resolvedWorktree: { id: string; repoId: string } | undefined =
-    await refuseUnmatchedWorkerSelector(targetLabel, () =>
+  let resolvedWorktree: Awaited<ReturnType<typeof placeWorkerAgent>>['worktree'] | undefined =
+    fastWorkspace ??
+    (await refuseUnmatchedWorkerSelector(targetLabel, () =>
       resolveExistingWorkerWorkspace(runtime, creationTarget, existingWorktree)
-    )
+    ))
   if (terminal) {
     await assertExplicitWorkerUsable({
       runtime,
@@ -98,16 +101,19 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<W
       resolvedWorktreeId: resolvedWorktree?.id
     })
   }
-  const preflight = await preflightWorkerLaunchMode({
-    ...args,
-    params,
-    agent,
-    resolvedWorktree,
-    creationTarget,
-    chat,
-    reopensTerminal: followUp?.reopensTerminal,
-    resolvedLaunch
-  })
+  const preflight = await preflightPreparedWorkerStart(
+    {
+      ...args,
+      params,
+      agent,
+      resolvedWorktree,
+      creationTarget,
+      chat,
+      createsWorktree,
+      reopensTerminal: followUp?.reopensTerminal
+    },
+    launchStart
+  )
   let { mode } = preflight
   const { warning: retryLaunchWarning } = preflight
   if (followUp?.retainedChat) {
@@ -166,7 +172,7 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<W
       workerAddress: terminalHandle,
       task: task.spec,
       agent: agent ?? null,
-      followUp: args.followUp && { of: args.followUp.of, reopened: Boolean(placed?.reopened) }
+      followUp: followUp && { of: followUp.of, reopened: Boolean(placed?.reopened) }
     })
   }
   try {

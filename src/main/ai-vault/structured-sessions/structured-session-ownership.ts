@@ -42,7 +42,7 @@ import {
 import type { StructuredAgentId } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { projectDurableAiVaultConversations } from '../structured-conversation-navigation'
 import type { StructuredConversationJournalPreview } from '../structured-conversation-journal-preview'
-import { isGenericConversationTitle } from '../../../shared/project-conversation-list'
+import { isGenericConversationTitle } from '#shared/project-conversation-list'
 
 /** Hide chat-owned rows from clients unable to open that agent’s chat. */
 export type StructuredChatOpener = (agent: StructuredAgentId) => boolean

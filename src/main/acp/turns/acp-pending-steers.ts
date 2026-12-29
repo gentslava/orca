@@ -1,16 +1,12 @@
 import { AgentSessionOptionRejectedError } from '../../native-chat/agent-session-wire/options/structured-agent-session-option-error'
-import type { AcpStructuredSession } from '../session/acp-structured-session-contract'
-import { acpSteerCommandText } from '../../../shared/agent-session/requests/acp-command-text'
 import {
   agentSessionFailureFact,
   type SubmissionRejectionFact
 } from '../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../shared/agent-session/failures/agent-session-failure-words'
 import type { AgentJournalItemIdentity } from '../../../shared/agent-session/journal/agent-session-journal-identity'
-import type {
-  AgentJournalMessageItem,
-  AgentJournalNotAnswered
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalNotAnswered } from '../../../shared/agent-session/journal/agent-session-journal-types'
+export { acpSteerCommand } from './acp-steer-command'
 import type { AcpSteeringOutcome } from '../acp-dialects/acp-steering-dialect'
 import { AcpAgentError } from '../transport/acp-errors'
 import type {
@@ -26,33 +22,6 @@ function undelivered() {
 /** A /model prompt takes the steering slot by cancelling the running prompt. */
 export function refuseLiveModelCommand(): never {
   throw new AgentSessionOptionRejectedError('notDelivered', 'optionRejected', undelivered())
-}
-
-export function acpSteerCommand(session: AcpStructuredSession, body: AgentJournalMessageItem) {
-  const { options, connection } = session
-  const text =
-    options.hasSteerCommand && session.turns.running ? acpSteerCommandText(body) : undefined
-  if (!text) {
-    return undefined
-  }
-  return () => {
-    if (!options.hasSteerCommand || !connection.sideCommand) {
-      return undefined
-    }
-    const receipt = options.dialect.steerCommand?.receipt(text)
-    options.steerReceipt = receipt
-    const clear = () => {
-      if (options.steerReceipt === receipt) {
-        options.steerReceipt = undefined
-      }
-    }
-    try {
-      return connection.sideCommand(`/steer ${text}`, 30_000, clear).finally(clear)
-    } catch (error) {
-      clear()
-      throw error
-    }
-  }
 }
 
 type Steer = { send: AcpTurnSend; mode: AcpSteerMode | 'wait'; seq: number }
@@ -314,12 +283,8 @@ export class AcpPendingSteers {
       }
       this.queue.unshift(entry)
       this.advance()
-      if (
-        mode === 'steer' &&
-        outcome === 'promptRequired' &&
-        !this.ended &&
-        this.queue[0] === entry
-      ) {
+      const grace = mode === 'steer' && outcome === 'promptRequired'
+      if (grace && !this.ended && this.queue[0] === entry) {
         this.armPromptRequiredCancel(entry)
       }
       this.turns.onSettled()
