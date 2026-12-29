@@ -169,6 +169,7 @@ export class AcpStructuredSessionAdapter implements SessionAdapter {
         msgOptions.assertAcpConfirmedModel(session, prepared.confirmedModel)
         assertLiveInputTurn(liveTurnId, session.lane.openTurnId)
         const fresh = !session.turns.running
+        session.reviewContext?.recordUserMessage(input.body, input.prependedContext)
         session.turns.dispatch(
           {
             clientMessageId: input.clientMessageId,
