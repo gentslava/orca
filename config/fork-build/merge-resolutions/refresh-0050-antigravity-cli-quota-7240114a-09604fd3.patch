@@ -1,0 +1,48 @@
+diff --git a/src/main/antigravity/native-account-service.ts b/src/main/antigravity/native-account-service.ts
+--- a/src/main/antigravity/native-account-service.ts
++++ b/src/main/antigravity/native-account-service.ts
+@@ -1,6 +1,7 @@
+ import { randomUUID } from 'node:crypto'
+ import type { AntigravityAccountState } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
+ import {
++  antigravityUsageLoginFingerprint,
+   parseAntigravityNativeCredential,
+   type AntigravityNativeCredential
+ } from './native-credential-codec'
+@@ -86,11 +87,8 @@
+ 
+   /** Reads only Orca's saved accounts, never agy's login, and waits on no other account work. */
+   async readSelection(): Promise<{ selectedAccountId: string | null; accountIds: string[] }> {
+-    const vault = await this.store.read()
+-    return {
+-      selectedAccountId: vault.selectedAccountId,
+-      accountIds: vault.accounts.map((account) => account.id)
+-    }
++    const { selectedAccountId, accounts } = await this.store.read()
++    return { selectedAccountId, accountIds: accounts.map((account) => account.id) }
+   }
+ 
+   /** The saved account agy's login holds; only where reading it raises no dialog (Windows). */
+@@ -104,6 +102,10 @@
+   /** Reads agy's login even where that may raise a keychain dialog; only for an explicit request. */
+   readCurrentAccount(): Promise<AntigravityAccountState> {
+     return this.serialize(async () => this.state(await this.reconcile()))
++  }
++
++  readUsageLogin(): Promise<string | null> {
++    return this.serialize(async () => antigravityUsageLoginFingerprint(await this.backend.read()))
+   }
+ 
+   addCurrentAccount(options?: saved.AntigravityLoginSaveOptions): Promise<AntigravityAccountState> {
+@@ -292,10 +294,7 @@
+     return { readback, switching }
+   }
+ 
+-  private matches(
+-    account: StoredAntigravityAccount,
+-    current: AntigravityNativeCredential
+-  ): boolean {
++  private matches(account: StoredAntigravityAccount, current: AntigravityNativeCredential) {
+     return antigravityLoginMatches(account, current, this.backend.parse)
+   }
+ 
