@@ -47,9 +47,15 @@ export type RestoreArchivedWorktreeResult = {
 export type ArchiveManagedWorktreeOptions = Pick<
   RemoveManagedWorktreeOptions,
   'hostId' | 'resolvedTarget' | 'beforePtyStop'
->
+> & {
+  expectedLocalBranch?: { ref: string; head: string }
+}
 
-export type RestoreArchivedWorktreeOptions = { hostId?: string; setupDecision?: SetupDecision }
+export type RestoreArchivedWorktreeOptions = {
+  hostId?: string
+  setupDecision?: SetupDecision
+  expectedArchivedHead?: string
+}
 
 export type RuntimeWorkspaceArchiveHost = {
   requireStore(): RuntimeStore
@@ -104,19 +110,34 @@ export class RuntimeWorkspaceArchive {
     return this.exclusiveArchiveOperation(target.id, async () => {
       const {
         markWorktreeCheckoutArchived,
+        assertLocalBranchSafeToArchive,
         resolveArchivableCheckout,
         unmarkArchiveIfCheckoutRemains
       } = await import('./workspace-archive-checkout')
       const checkout = await resolveArchivableCheckout(store, target, requiredHostId)
-      const { hostId } = checkout
+      const { hostId, repo, gitOptions } = checkout
+      const expected = options.expectedLocalBranch
       let warning: string | undefined
       try {
         const removal = await this.host.removeManagedWorktree(`id:${target.id}`, {
           archive: {
-            markArchived: (worktree) =>
-              markWorktreeCheckoutArchived(store, target.id, checkout, worktree)
+            markArchived: async (worktree) => {
+              if (expected) {
+                if (worktree.branch !== expected.ref || worktree.head !== expected.head) {
+                  throw new Error('The local branch changed after the cleanup check.')
+                }
+                await assertLocalBranchSafeToArchive(repo, worktree.path, gitOptions, expected)
+              }
+              await markWorktreeCheckoutArchived(
+                store,
+                target.id,
+                checkout,
+                worktree,
+                expected?.head
+              )
+            }
           },
-          runHooks: true,
+          runHooks: expected === undefined,
           deleteBranch: false,
           waitForBackgroundRemoval: true,
           resolvedTarget: target,
@@ -196,6 +217,9 @@ export class RuntimeWorkspaceArchive {
     if (!archived) {
       throw new Error('This workspace is not archived.')
     }
+    if (options.expectedArchivedHead && archived.head !== options.expectedArchivedHead) {
+      throw new Error('This workspace was archived again. Refresh Cleanup Activity to restore it.')
+    }
     // The owning host restores; a client never recreates another host's checkout.
     resolveWorktreeRemovalRoute(hostId)
     assertWslMoveRepoWritable(store, repo)
@@ -210,7 +234,8 @@ export class RuntimeWorkspaceArchive {
         repo,
         worktreeId,
         path,
-        archived.branch
+        archived.branch,
+        archived.head
       )
       // Fresh activity so an inactive-workspace rule doesn't archive it again right away.
       store.setWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId }), {
