@@ -1,3 +1,4 @@
+import { createWorktreeNameTimers } from './worktree-name-timers'
 import { useCallback, useContext, useRef, useState } from 'react'
 import { BotHomeEntry } from '../../session/bot-home-entry'
 import { AppState } from 'react-native'
@@ -17,6 +18,7 @@ import {
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import {
   classifyWorktreeShowResponse,
+  confirmMissingWorktree,
   type WorktreeShowResolution
 } from '../navigation/worktree-show-resolution'
 
@@ -100,18 +102,13 @@ export function useLiveWorktreeName({
       let eventStreamReady = false
       let reusedAdmission = false
       let hasSuccessfulRefresh = false
-      let cancelPoll: (() => void) | undefined
       let refreshInFlight = false
       let refreshSuperseded = false
       let refreshProjectName = true
       let projectGeneration = 0
-      let projectRetryTimer: ReturnType<typeof setTimeout> | null = null
+      const timers = createWorktreeNameTimers(WORKTREE_NAME_FALLBACK_POLL_MS)
       const repoId = getRepoIdFromWorktreeId(worktreeId)
 
-      const stopFallbackPoll = (): void => {
-        cancelPoll?.()
-        cancelPoll = undefined
-      }
       const refreshWorktreeName = async (): Promise<void> => {
         if (stale || refreshInFlight) {
           return
@@ -134,19 +131,13 @@ export function useLiveWorktreeName({
             return
           }
           const classified = classifyWorktreeShowResponse(response)
-          const streak = missingStreakRef.current
-          missingStreakRef.current = {
-            client,
-            worktreeId,
-            count:
-              classified === 'missing'
-                ? (streak.client === client && streak.worktreeId === worktreeId
-                    ? streak.count
-                    : 0) + 1
-                : 0
-          }
-          const resolution =
-            classified === 'missing' && missingStreakRef.current.count < 2 ? 'unknown' : classified
+          const key = { client, worktreeId }
+          const { streak, resolution } = confirmMissingWorktree(
+            classified,
+            key,
+            missingStreakRef.current
+          )
+          missingStreakRef.current = streak
           setResolved((current) =>
             current.client === client &&
             current.worktreeId === worktreeId &&
@@ -190,8 +181,7 @@ export function useLiveWorktreeName({
             if (refreshProjectName && (!hostId || projectHost)) {
               refreshProjectName = false
               let projectRetries = 0
-              clearTimeout(projectRetryTimer ?? undefined)
-              projectRetryTimer = null
+              timers.cancelRetry()
               const readProjectName = (): void => {
                 const projectRequest = ++projectGeneration
                 void sessionProjectNameRead
@@ -217,13 +207,12 @@ export function useLiveWorktreeName({
                       return
                     }
                     projectRetries += 1
-                    projectRetryTimer = setTimeout(() => {
-                      projectRetryTimer = null
+                    timers.scheduleRetry(() => {
                       if (stale || projectRequest !== projectGeneration) {
                         return
                       }
                       readProjectName()
-                    }, WORKTREE_NAME_FALLBACK_POLL_MS)
+                    })
                   })
               }
               readProjectName()
@@ -231,7 +220,7 @@ export function useLiveWorktreeName({
           }
           hasSuccessfulRefresh = true
           if (eventStreamReady) {
-            stopFallbackPoll()
+            timers.stopPoll()
           }
         } catch {
           // Non-fatal: the route param remains a usable label until the next refresh.
@@ -245,10 +234,15 @@ export function useLiveWorktreeName({
       }
 
       const startFallbackPoll = (): void => {
-        if (stale || cancelPoll) {
+        if (stale) {
           return
         }
-        cancelPoll = pollWorktreeName(refreshWorktreeName)
+        timers.startPoll(() => {
+          // Skip fallback polling while backgrounded so inactive phones don't wake the radio every 3s.
+          if (AppState.currentState === 'active') {
+            void refreshWorktreeName()
+          }
+        })
       }
       const invalidateAndRefresh = (): void => {
         hasSuccessfulRefresh = false
@@ -275,7 +269,7 @@ export function useLiveWorktreeName({
             }
             invalidateAndRefresh()
           } else if (hasSuccessfulRefresh) {
-            stopFallbackPoll()
+            timers.stopPoll()
           }
           return
         }
@@ -298,8 +292,7 @@ export function useLiveWorktreeName({
       void refreshWorktreeName()
       return () => {
         stale = true
-        stopFallbackPoll()
-        clearTimeout(projectRetryTimer ?? undefined)
+        timers.dispose()
         unsubscribe()
       }
     }, [client, connState, worktreeId, isFloatingWorkspace])
@@ -327,14 +320,4 @@ export function useLiveWorktreeName({
         ? resolved.resolution
         : 'unknown'
   }
-}
-
-function pollWorktreeName(refresh: () => Promise<void>): () => void {
-  const timer = setInterval(() => {
-    // Skip fallback polling while backgrounded so inactive phones don't wake the radio every 3s.
-    if (AppState.currentState === 'active') {
-      void refresh()
-    }
-  }, WORKTREE_NAME_FALLBACK_POLL_MS)
-  return () => clearInterval(timer)
 }

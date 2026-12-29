@@ -5,10 +5,7 @@ import { useAppStore } from '@/store'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ConfirmationDialogProvider } from '@/components/dismiss/confirmation/confirmation-dialog'
 import { resetStructuredAgentSessionStatusFeedsForTests } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
-import type {
-  AiVaultListArgs,
-  AiVaultListResult
-} from '../../../../shared/ai-vault/contracts/ai-vault-types'
+import type { AiVaultListArgs, AiVaultListResult } from '#shared/ai-vault/contracts/ai-vault-types'
 import AiVaultPanel from './ai-vault/panel/AiVaultPanel'
 import {
   conversationSessions,

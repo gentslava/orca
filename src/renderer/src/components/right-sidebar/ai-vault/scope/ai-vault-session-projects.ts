@@ -4,9 +4,9 @@ export type { AiVaultProjectContext } from './ai-vault-project-context'
 import {
   getRepoHostIdentity,
   getRepoHostIdentityForParts
-} from '../../../../../../shared/repository/repo-host-identity'
+} from '#shared/repository/repo-host-identity'
 
-import { managedWorktreeDirectories } from '../../../../../../shared/worktree/visibility/ownership'
+import { managedWorktreeDirectories } from '#shared/worktree/visibility/ownership'
 import { aiVaultPriorWorktreePaths } from '../../../../../../shared/ai-vault/scanning/ai-vault-prior-worktree-paths'
 import {
   compareProjectCandidates,
@@ -21,7 +21,7 @@ import {
 } from '../../../../../../shared/execution-host/execution-host'
 import type { ProjectHostSetupProjection } from '../../../../../../shared/project/host-setup/project-host-setup-projection'
 import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
-import { getProjectHostSetupLookup } from '../../../../../../shared/project/host-setup/project-host-setup-lookup'
+import { getProjectHostSetupLookup } from '#shared/project/host-setup/project-host-setup-lookup'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 
@@ -43,7 +43,7 @@ import {
   resolveStructuredAiVaultSessionProject
 } from './ai-vault-structured-session-project'
 
-export type { AiVaultSessionProject } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
+export type { AiVaultSessionProject } from '#shared/ai-vault/session-display/ai-vault-session-filters'
 
 export function buildAiVaultProjectContext({
   folderWorkspaces,

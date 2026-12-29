@@ -1,12 +1,12 @@
 import { app, type BrowserWindow } from 'electron'
 import { basename } from 'node:path'
-import { errorMessage } from '../../../shared/errors/error-message'
-import { updateDelayDaysToMs } from '../../../shared/updater/update-delay'
+import { errorMessage } from '#shared/errors/error-message'
+import { updateDelayDaysToMs } from '#shared/updater/update-delay'
 import type {
   DelayedUpdate,
   ManualDownloadResult,
   UpdateStatus
-} from '../../../shared/updater/update-status-types'
+} from '#shared/updater/update-status-types'
 import type { ElectronAutoUpdater } from '../electron-updater-loader'
 import { preflightForkMacDestination } from '../mac-install/mac-fork-update-preflight'
 import {

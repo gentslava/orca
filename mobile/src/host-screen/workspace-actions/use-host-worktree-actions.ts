@@ -1,4 +1,5 @@
 import { useCallback, useRef } from 'react'
+import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { HostWorktreeActionsArgs } from '../host-worktree-actions-contract'
 import {
   captureHostListPersonalOpening,
