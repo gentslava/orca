@@ -11,30 +11,17 @@ import { bindAtRestCommandContexts } from '../../../native-chat/agent-session-wi
 import { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { StructuredAgentSessionAdapterRouter } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-router'
 import { StructuredAgentRegistry } from '../../../native-chat/agent-session-wire/providers/structured-agent-registry'
-import {
-  createStructuredAgentSessionProviderNaming,
-  withProviderNaming
-} from '../../../native-chat/agent-session-wire/providers/structured-agent-session-provider-naming'
+import * as providerNamingApi from '../../../native-chat/agent-session-wire/providers/structured-agent-session-provider-naming'
 import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { areKeptSharedToolCallersReady } from './kept-shared-tool-callers-ready'
 import { createAgentHomeSessionFileEntry } from '../../../native-chat/chat-files/agent-home-session-file-cleanup'
-import {
-  bindHostChatFileCleanup,
-  createChatFileCleanup,
-  type ChatFileCleanup
-} from '../../../native-chat/chat-files/chat-file-cleanup'
+import * as chatFileCleanupApi from '../../../native-chat/chat-files/chat-file-cleanup'
 import { sharedToolProcessCaller } from '../environment/shared-tool-process-callers'
-import {
-  createPendingWritesDrainer,
-  type InstalledRuntime
-} from './structured-agent-session-runtime-teardown'
+import * as runtimeTeardown from './structured-agent-session-runtime-teardown'
 import { AgentSessionRecoveryCapsule } from '../records/agent-session-recovery-capsule'
 import type { OpenedAgentSessionRecordStore } from '../records/agent-session-record-store-slot'
 import { installAgentSessionAttachments } from './structured-agent-session-attachment-wiring'
-import {
-  createStructuredAgentSessionOwnerProbe,
-  createStructuredAgentSessionOwnerProbes
-} from '../ownership/structured-agent-session-owner-probe'
+import * as ownerProbeApi from '../ownership/structured-agent-session-owner-probe'
 import { installProviderRelayDurability } from '../../../provider-relay/app-provider-relays'
 import { readProviderDetachedJobs } from '../../../provider-process/provider-detached-jobs'
 import { installProviderRelayRecords } from '../../../provider-relay/provider-relay-placed-records'
@@ -53,9 +40,9 @@ export async function installOnJournal(
   deps: StructuredAgentSessionRuntimeDeps,
   { journalDatabase, store }: OpenedAgentSessionRecordStore,
   catalogOwner: CatalogOwner
-): Promise<InstalledRuntime> {
+): Promise<runtimeTeardown.InstalledRuntime> {
   let host: StructuredAgentSessionHost | null = null
-  let chatFileCleanup: ChatFileCleanup | null = null
+  let chatFileCleanup: chatFileCleanupApi.ChatFileCleanup | null = null
   const lifecycle = createStructuredAgentSessionLifecycleDelivery({
     handle: (event) => host?.handleAdapterEvent(event),
     noteOutcomeLost: (event) => host?.eventRecovery.noteLost(event),
@@ -86,7 +73,7 @@ export async function installOnJournal(
   const adapter = new StructuredAgentSessionAdapterRouter(agents, async () => {
     await Promise.all(registrations.map((registration) => registration.adapter.closeAll()))
   })
-  const providerNaming = createStructuredAgentSessionProviderNaming({
+  const providerNaming = providerNamingApi.createStructuredAgentSessionProviderNaming({
     adapter,
     logger: deps.logger
   })
@@ -113,8 +100,8 @@ export async function installOnJournal(
     ...(deps.restartContinued ? { restartContinued: deps.restartContinued } : {}),
     ...(deps.idleSweep ? { idleSweep: deps.idleSweep } : {}),
     ...(deps.idleCompaction ? { idleCompaction: deps.idleCompaction } : {}),
-    probeOwner: createStructuredAgentSessionOwnerProbe(deps.hostId),
-    probeOwners: createStructuredAgentSessionOwnerProbes(deps.hostId),
+    probeOwner: ownerProbeApi.createStructuredAgentSessionOwnerProbe(deps.hostId),
+    probeOwners: ownerProbeApi.createStructuredAgentSessionOwnerProbes(deps.hostId),
     resolveLaunchEnv: (provider) => context.environment.resolveAgentEnvironment(provider),
     resolveWorkspacePath: deps.resolveWorkspacePath,
     checkpointFolder: wslMovedChatCheckpointFolder,
@@ -148,11 +135,19 @@ export async function installOnJournal(
     onSessionAtRest: deps.onSessionAtRest,
     readDetachedJobs: readProviderDetachedJobs,
     bindWorkerRuntime: deps.bindWorkerRuntime,
+    ...(deps.onPromptSuggestionInterest
+      ? { onPromptSuggestionInterest: deps.onPromptSuggestionInterest }
+      : {}),
     ...(deps.readWorkerDockPresence ? { readWorkerDockPresence: deps.readWorkerDockPresence } : {}),
     sessionMembershipCurrent: deps.sessionMembershipCurrent,
     ...(deps.statusSink ? { statusSink: deps.statusSink } : {}),
     ...(deps.conversationNaming
-      ? { conversationNaming: withProviderNaming(deps.conversationNaming, nameProvider) }
+      ? {
+          conversationNaming: providerNamingApi.withProviderNaming(
+            deps.conversationNaming,
+            nameProvider
+          )
+        }
       : {}),
     ...(deps.turnContext ? { turnContext: deps.turnContext } : {}),
     ...(deps.hasOpenDispatch ? { hasOpenDispatch: deps.hasOpenDispatch } : {}),
@@ -265,8 +260,9 @@ export async function installOnJournal(
       logger: deps.logger
     })
     const installedHost = host
-    chatFileCleanup = createChatFileCleanup({
+    chatFileCleanup = chatFileCleanupApi.createChatFileCleanup({
       stateDirectory: deps.stateDirectory,
+      temporaryStorage: deps.nativeChatVisuals,
       listHeldSessionIds: () => (store.readOnly ? null : store.listHeldSessionIds()),
       listRecords: () => (store.readOnly ? null : store.listRecords()),
       getRecord: (sessionId) => store.getRecord(sessionId),
@@ -285,7 +281,7 @@ export async function installOnJournal(
       ],
       logger: deps.logger
     })
-    bindHostChatFileCleanup(installedHost, chatFileCleanup)
+    chatFileCleanupApi.bindHostChatFileCleanup(installedHost, chatFileCleanup)
     stopChatFileSweep = chatFileCleanup.start()
     stopCommands = bindAtRestCommandContexts(
       registrations.map(({ adapter }) => adapter.atRestCommands)
@@ -303,7 +299,7 @@ export async function installOnJournal(
     adapter,
     journalDatabase,
     waitForRecovery: lifecycle.drain,
-    drainPendingWrites: createPendingWritesDrainer(
+    drainPendingWrites: runtimeTeardown.createPendingWritesDrainer(
       registrations.map(({ adapter }) => adapter),
       store,
       deps.logger
