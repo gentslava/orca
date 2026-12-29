@@ -7,6 +7,7 @@ import type { AgentHookServer } from '../agent-hooks/server/agent-hook-server'
 import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { CodexRuntimeAuthSync } from '../providers/accounts/agent-auth-restart-preservation'
+import type { UsageStoreHost } from '../usage/usage-store-host'
 import type { StatsCollector } from '../stats/collector'
 import { activateBackendServices, type BackendServiceCleanup } from './service-composition'
 import { BackendCoreProfileShutdown } from './core-profile-shutdown'
@@ -29,6 +30,7 @@ export type BackendCoreHost = {
   /** The desktop's own profile, which keeps the desktop's defaults; a server's does not get them. */
   desktopProfile?: boolean
   options: OrcadOptions
+  antigravityWslSources?: UsageStoreHost['antigravityWslSources']
   agentHookEnv?: 'development' | 'production'
   agentHookEndpointNamespace?: string
   installDesktopAgentStatusPublisher?(
