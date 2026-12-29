@@ -162,7 +162,7 @@ describe('external permission reviewer protocol', () => {
     })
     expect(longTitlePrompt).not.toBeNull()
     const jsonBlock = longTitlePrompt!.split('REQUESTED_ACTION_JSON:\n')[1]!
-    const parsedPayload = JSON.parse(jsonBlock) as { toolTitle: string; rawInput: string }
+    const parsedPayload: { toolTitle: string; rawInput: string } = JSON.parse(jsonBlock)
     expect(parsedPayload.toolTitle).toBe(longCommand.slice(0, 500))
     expect(parsedPayload.rawInput).toContain('--tail-sentinel')
     expect(JSON.parse(parsedPayload.rawInput)).toEqual({

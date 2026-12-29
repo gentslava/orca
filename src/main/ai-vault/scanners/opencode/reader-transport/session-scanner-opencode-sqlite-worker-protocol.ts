@@ -99,6 +99,13 @@ export type AntigravitySummaryTitlesRequest = {
   conversationIds: readonly string[]
 }
 
+export type AntigravitySummarySubagentsRequest = {
+  id: number
+  kind: 'antigravity-summary-subagents'
+  dbPath: string
+  conversationIds: readonly string[]
+}
+
 export type OpenCodeNativeChatReadValue =
   | OpenCodeTranscriptPage
   | OpenCodeTranscriptSignal
@@ -118,6 +125,7 @@ export type OpenCodeSqliteWorkerRequest = (
   | AntigravitySummaryWorkspacesRequest
   | AntigravitySummaryWorkspacesCloseRequest
   | AntigravitySummaryTitlesRequest
+  | AntigravitySummarySubagentsRequest
 ) & { timeoutMs?: number }
 
 export type OpenCodeSqliteListValue = {

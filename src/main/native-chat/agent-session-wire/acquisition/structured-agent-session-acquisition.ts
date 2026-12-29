@@ -38,7 +38,7 @@ import { rethrowAfterAgentSessionAcquisitionCleanup } from '../termination/struc
 import { journalIdentityFor } from './structured-agent-session-attach'
 import type { AttachFlowInput } from './structured-agent-session-attach-flow'
 import { mintStructuredAgentSessionStartupAttempt } from '../startup/structured-agent-session-startup-attempt-mint'
-import { noteAgentProcessChat } from '../../../memory/agent-process-registry'
+import { noteAgentProcessChat } from '../../../agent-processes/agent-process-registry'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 
 /** Runtime labels identify the holder, not process identity. */

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { WORKSPACE_FILE_PATH_MIME } from '@/lib/files/drop/workspace-file-drag'
+import { WORKSPACE_FILE_PATHS_MIME } from '@/lib/files/drop/workspace-file-drag'
 import { NativeChatResolvedView } from './NativeChatResolvedView'
 import {
   NativeChatPaneFileDropSurface,
@@ -85,7 +85,7 @@ it('keeps terminal-backed parent drafts unchanged by child drops and restores at
   )
   fireEvent.click(screen.getByRole('button', { name: 'Inspect child' }))
   const feed = await screen.findByTestId('feed:terminal-parent:child:child')
-  const dataTransfer = { types: [WORKSPACE_FILE_PATH_MIME] }
+  const dataTransfer = { types: [WORKSPACE_FILE_PATHS_MIME] }
   fireEvent.dragOver(feed, { dataTransfer })
   fireEvent.drop(feed, { dataTransfer })
   const draft = screen.getByLabelText<HTMLTextAreaElement>('Parent draft')

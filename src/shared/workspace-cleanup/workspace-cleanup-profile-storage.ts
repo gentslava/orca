@@ -6,9 +6,6 @@ export type TemporaryRecoveryArchiveStatus = {
   pending: boolean
 }
 
-export const WORKSPACE_CLEANUP_PROFILE_STORAGE_CAPABILITY =
-  'workspace-cleanup.profile-storage.v1' as const
-
 export const WORKSPACE_CLEANUP_PROFILE_STORAGE_RECLAIM_CAPABILITY =
   'workspace-cleanup.profile-storage-reclaim.v1' as const
 

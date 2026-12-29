@@ -1,6 +1,7 @@
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Database from '../../../sqlite/sync-database'
 import { scanAiVaultSessions } from '../../session-scanner'
@@ -10,7 +11,12 @@ import {
   writeAntigravityTranscript
 } from '../../scanner-fixtures/session-scanner-test-fixtures'
 import { closeCachedAntigravitySummaryDb } from './session-scanner-antigravity-summaries-db-cache'
-import { antigravitySummariesDbPath } from './session-scanner-antigravity-metadata'
+import {
+  antigravityHomePathsForScanRoot,
+  antigravityMetadataWorkspaces,
+  antigravitySummariesDbPath,
+  antigravityWorkspacePath
+} from './session-scanner-antigravity-metadata'
 import { readLocalAntigravitySummaryWorkspaces } from './session-scanner-antigravity-summaries-db'
 
 vi.mock('../opencode/reader-transport/session-scanner-opencode-sqlite-shared-client', async () => {
@@ -274,5 +280,160 @@ describe('Antigravity conversation_summaries.db workspace resolution', () => {
         '\\\\wsl.localhost\\Ubuntu\\home\\dev\\.gemini\\antigravity\\history.jsonl'
       )
     ).toBe('\\\\wsl.localhost\\Ubuntu\\home\\dev\\.gemini\\antigravity\\conversation_summaries.db')
+  })
+
+  it('treats the scanned install\u2019s own home as home, including WSL guest and UNC homes', () => {
+    const wslHomes = antigravityHomePathsForScanRoot(
+      '\\\\wsl.localhost\\Ubuntu\\home\\ada\\.gemini\\antigravity-cli\\conversation_summaries.db'
+    )
+    expect(wslHomes).toEqual(['/home/ada', '\\\\wsl.localhost\\Ubuntu\\home\\ada'])
+    expect(
+      antigravityHomePathsForScanRoot(
+        '\\\\wsl$\\Debian\\home\\ada\\.gemini\\antigravity\\conversation_summaries.db'
+      )
+    ).toEqual(['/home/ada', '\\\\wsl$\\Debian\\home\\ada'])
+    expect(
+      antigravityHomePathsForScanRoot(
+        'C:\\Users\\ada\\.gemini\\antigravity-cli\\conversation_summaries.db'
+      )
+    ).toEqual(['C:\\Users\\ada'])
+    expect(
+      antigravityHomePathsForScanRoot('/home/ada/.gemini/antigravity-cli/conversation_summaries.db')
+    ).toEqual(['/home/ada'])
+    expect(antigravityHomePathsForScanRoot('/tmp/elsewhere.db')).toEqual([])
+
+    expect(antigravityWorkspacePath(['file:///home/ada', 'file:///home/ada/repo'], wslHomes)).toBe(
+      '/home/ada/repo'
+    )
+    expect(antigravityWorkspacePath(['file:///home/ada/repo', 'file:///home/ada'], wslHomes)).toBe(
+      '/home/ada/repo'
+    )
+    expect(
+      antigravityWorkspacePath(
+        ['file://wsl.localhost/Ubuntu/home/ada', 'file://wsl.localhost/Ubuntu/home/ada/repo'],
+        wslHomes
+      )
+    ).toBe('\\\\wsl.localhost\\Ubuntu\\home\\ada\\repo')
+
+    // The metadata cache resolves the same rows, so it takes the same homes.
+    const metadata = JSON.stringify({
+      conversations: {
+        c1: { summary: { WorkspaceURIs: ['file:///home/ada', 'file:///home/ada/repo'] } },
+        c2: { summary: { WorkspaceURIs: ['file:///home/ada/repo', 'file:///home/ada'] } }
+      }
+    })
+    const resolved = antigravityMetadataWorkspaces(
+      { metadata, projects: null, lastConversations: null },
+      ['/home/ada']
+    )
+    expect([
+      resolved.workspaceUriPathById.get('c1'),
+      resolved.workspaceUriPathById.get('c2')
+    ]).toEqual(['/home/ada/repo', '/home/ada/repo'])
+  })
+
+  it('excludes Antigravity subagents recorded in conversation_summaries.db from top-level scan results', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'orca-antigravity-subagents-'))
+    tempRoots.push(root)
+    const agHome = join(root, '.gemini', 'antigravity-cli')
+    const brainDir = join(agHome, 'brain')
+    await mkdir(brainDir, { recursive: true })
+
+    const parentId = 'be9a2176-2a10-484c-9b7c-3b39ffba8ae8'
+    const subagentSysId = 'b4891a60-7bbd-4d9c-9d4f-97744ce6f497'
+    const subagentDbOnlyId = '2c828087-2ce4-46a6-9394-f6b9dcb6223d'
+    const projectUri = pathToFileURL(join(root, 'djinn')).href
+
+    await Promise.all([
+      writeAntigravityTranscript(brainDir, parentId, [
+        {
+          source: 'USER_EXPLICIT',
+          type: 'USER_INPUT',
+          content: '<USER_REQUEST>Demo access merge</USER_REQUEST>',
+          created_at: '2026-12-22T09:00:00.000Z'
+        }
+      ]),
+      writeAntigravityTranscript(brainDir, subagentSysId, [
+        {
+          source: 'SYSTEM',
+          type: 'SYSTEM_MESSAGE',
+          content:
+            'The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system.',
+          created_at: '2026-12-22T09:01:00.000Z'
+        },
+        {
+          source: 'MODEL',
+          type: 'PLANNER_RESPONSE',
+          content: 'Inspecting files.',
+          created_at: '2026-12-22T09:01:05.000Z'
+        }
+      ]),
+      writeAntigravityTranscript(brainDir, subagentDbOnlyId, [
+        {
+          source: 'USER_EXPLICIT',
+          type: 'USER_INPUT',
+          content: '<USER_REQUEST>Subagent prompt</USER_REQUEST>',
+          created_at: '2026-12-22T09:02:00.000Z'
+        }
+      ])
+    ])
+
+    const db = new Database(join(agHome, 'conversation_summaries.db'))
+    try {
+      db.exec(`
+        CREATE TABLE conversation_summaries (
+          conversation_id TEXT PRIMARY KEY,
+          workspace_uris TEXT NOT NULL,
+          title TEXT NOT NULL DEFAULT '',
+          parent_conversation_id TEXT NOT NULL DEFAULT '',
+          nesting_depth INTEGER NOT NULL DEFAULT 0,
+          agent_name TEXT NOT NULL DEFAULT '',
+          last_user_input_step_index INTEGER NOT NULL DEFAULT -1,
+          last_modified_time DATETIME NOT NULL DEFAULT ''
+        );
+      `)
+      const ins = db.prepare('INSERT INTO conversation_summaries VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      ins.run(
+        parentId,
+        JSON.stringify([projectUri]),
+        'Demo Access Merge',
+        '',
+        0,
+        '',
+        2,
+        '2026-12-22T09:00:00Z'
+      )
+      ins.run(
+        subagentSysId,
+        JSON.stringify([projectUri]),
+        '',
+        parentId,
+        1,
+        'research',
+        -1,
+        '2026-12-22T09:01:05Z'
+      )
+      ins.run(
+        subagentDbOnlyId,
+        JSON.stringify([projectUri]),
+        '',
+        parentId,
+        1,
+        'self',
+        -1,
+        '2026-12-22T09:02:00Z'
+      )
+    } finally {
+      db.close()
+    }
+
+    const result = await scanAiVaultSessions({
+      ...isolatedScanRoots(root),
+      antigravityAppHome: root,
+      antigravityBrainDir: brainDir
+    })
+
+    expect(result.sessions.map((session) => session.sessionId)).toEqual([parentId])
+    expect(result.sessions[0]?.title).toBe('Demo Access Merge')
   })
 })
