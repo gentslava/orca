@@ -1,0 +1,11 @@
+diff --git a/src/shared/rpc-contract/client-ui/client-ui-status-bar-params.ts b/src/shared/rpc-contract/client-ui/client-ui-status-bar-params.ts
+--- a/src/shared/rpc-contract/client-ui/client-ui-status-bar-params.ts
++++ b/src/shared/rpc-contract/client-ui/client-ui-status-bar-params.ts
+@@ -32,6 +32,7 @@
+ const StatusBarUsageFormat = lazyZodSchema(() =>
+   z.object({
+     template: z.string(),
++    compactResetCountdown: z.boolean().optional(),
+     byProvider: z
+       .object({
+         claude: z.string().optional(),
