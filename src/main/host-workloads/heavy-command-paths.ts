@@ -1,6 +1,6 @@
 import { dirname, join } from 'node:path'
 import { lstat, mkdir } from 'node:fs/promises'
-import { isSafeOwnedDirectory } from '../../shared/secure-storage/owned-private-directory'
+import { isSafeOwnedDirectory } from '#shared/secure-storage/owned-private-directory'
 import { defaultHostTerminalLedgerDir } from '../daemon/admission/host-terminal-ledger'
 
 export type HeavyCommandPaths = {

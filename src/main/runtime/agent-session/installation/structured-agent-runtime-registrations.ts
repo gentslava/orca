@@ -261,7 +261,12 @@ function createAcpAdapter(
         }),
       hasActiveWorkerDispatch: deps.hasActiveWorkerDispatch,
       ...(deps.externalPermissionReviewer
-        ? { externalPermissionReviewer: deps.externalPermissionReviewer }
+        ? {
+            externalPermissionReviewer: bindExternalPermissionReviewerJournal(
+              deps.externalPermissionReviewer,
+              context.journalDatabase.readers
+            )
+          }
         : {}),
       ...optionalBackgroundCompaction(deps.nativeChatBackgroundCompaction),
       onDispatchSettledLate: followUps.onDispatchSettledLate,

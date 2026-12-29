@@ -6,8 +6,8 @@ import {
 import type { AiVaultSession } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import { inSessionParseFileLane } from './session-parse-file-lane'
 import {
-  activeAntigravityScanTitle,
-  activeAntigravityWorkspaceResolver
+  activeAntigravityWorkspaceResolver,
+  applyActiveAntigravityScanMetadata
 } from '../scanners/antigravity/antigravity-workspace-scan'
 import { countSubagentTranscripts } from '../scanners/claude/session-scanner-subagent-transcripts'
 import { countOmpSubagentTranscripts } from '../scanners/omp/session-scanner-omp-subagent-transcripts'
@@ -176,15 +176,8 @@ async function parseCachedInLane(
       return enriched.session
     }
     try {
-      let resolved = await resolver.enrich(enriched.session, candidate.antigravityHistoryPath)
-      const title = await activeAntigravityScanTitle()?.(
-        resolved.sessionId,
-        candidate.antigravityHistoryPath
-      )
-      if (title) {
-        resolved = { ...resolved, title, titleKind: 'named' }
-      }
-      return resolved
+      const resolved = await resolver.enrich(enriched.session, candidate.antigravityHistoryPath)
+      return await applyActiveAntigravityScanMetadata(resolved, candidate.antigravityHistoryPath)
     } catch (error) {
       throwIfAiVaultScanCancelled(signal)
       if (error instanceof Error && error.name === 'AbortError') {

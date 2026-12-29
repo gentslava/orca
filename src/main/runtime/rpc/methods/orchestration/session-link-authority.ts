@@ -1,7 +1,7 @@
 import type { SessionLinks } from '../../../orchestration/session-links/worker/session-link-worker-protocol'
 import type { SessionLinkControlTurn } from '../../../orchestration/session-links/session-link-stop'
 import type { RpcContext } from '../../core'
-import type { SessionLink } from '../../../../../shared/session-link'
+import type { SessionLink } from '#shared/session-link'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 
 export function isSessionLinkOwner(context: RpcContext): boolean {
