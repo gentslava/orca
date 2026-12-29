@@ -8,7 +8,7 @@ const { handleMock, renameEnvironmentMock, resolveEnvironmentMock } = vi.hoisted
 
 vi.mock('electron', () => ({ ipcMain: { handle: handleMock } }))
 
-vi.mock('../../../shared/remote-runtime/host-store/runtime-environment-store', () => ({
+vi.mock('#shared/remote-runtime/host-store/runtime-environment-store', () => ({
   addEnvironmentFromPairingCode: vi.fn(),
   listEnvironments: vi.fn(() => []),
   removeEnvironment: vi.fn(),

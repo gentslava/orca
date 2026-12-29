@@ -1,15 +1,15 @@
 import { lstat } from 'node:fs/promises'
 import type { Dirent } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { openDirectory } from '../../../shared/open-directory'
-import { scanWorkspaceSpaceEntryTree } from '../../../shared/workspace-disk-space/workspace-space-entry-traversal'
-import { WorkspaceSpaceScanCapacityError } from '../../../shared/workspace-disk-space/workspace-space-scan-budget'
+import { openDirectory } from '#shared/open-directory'
+import { scanWorkspaceSpaceEntryTree } from '#shared/workspace-disk-space/workspace-space-entry-traversal'
+import { WorkspaceSpaceScanCapacityError } from '#shared/workspace-disk-space/workspace-space-scan-budget'
 import type {
   AgentStorageOverview,
   AgentStorageTotals
-} from '../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
+} from '#shared/workspace-cleanup/workspace-cleanup-profile-storage'
 
-export type { AgentStorageOverview } from '../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
+export type { AgentStorageOverview } from '#shared/workspace-cleanup/workspace-cleanup-profile-storage'
 
 const MAX_SCAN_ENTRIES = 1_000_000
 const MAX_SCAN_MS = 120_000

@@ -9,7 +9,7 @@ import { resetLocalImageCacheState as resetLocalImageSrcStateForTests } from '@/
 import { NativeChatChildTranscriptFrame } from './NativeChatChildTranscriptFrame'
 import { NativeChatMarkdown } from './markdown/NativeChatMarkdown'
 import { NativeChatMarkdownImageOwnerContext } from './media/images/native-chat-markdown-image-owner'
-import { NativeChatVisualOwnerContext } from './media/visuals/native-chat-visual-owner'
+import { NativeChatVisualOwnerContext } from '@/lib/agent-session/tab-identity/native-chat-visual-owner'
 import type { NativeChatChildTranscriptProps } from './NativeChatChildTranscript'
 
 const reads = vi.hoisted(() => ({ image: vi.fn(), visual: vi.fn() }))

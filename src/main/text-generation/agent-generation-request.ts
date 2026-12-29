@@ -63,8 +63,8 @@ export async function runGenerationRequest(input: {
     backslash: commandBackslashMode(input.target),
     toolFree:
       input.operation === 'dictation-cleanup' ||
-      input.operation === 'prompt-suggestion' ||
-      input.operation === 'permission-review',
+      input.operation === 'permission-review' ||
+      input.operation === 'prompt-suggestion',
     ...(input.systemPrompt ? { systemPrompt: input.systemPrompt } : {})
   }
   const prompt =

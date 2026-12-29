@@ -1,13 +1,13 @@
 import type { WorkspaceCleanupTerminalRuntime } from './workspace-cleanup-terminal-activity'
 import { peekOpenedAgentSessionRecordStore } from '../../runtime/agent-session/records/agent-session-record-store-slot'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { agentSessionLeasePossiblyWriting } from '../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
+import { agentSessionLeasePossiblyWriting } from '#shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
 import {
   nativeChatScratchFolderName,
   nativeChatScratchRootFor
 } from '../../native-chat/conversation-files/native-chat-scratch-folder'
-import { listAgentProcessRoots } from '../../memory/agent-process-registry'
-import { isPathInsideOrEqual } from '../../../shared/file-access/cross-platform-path'
+import { listAgentProcessRoots } from '../../agent-processes/agent-process-registry'
+import { isPathInsideOrEqual } from '#shared/file-access/cross-platform-path'
 import {
   chatTemporaryRoot,
   type ChatTemporaryOptions
@@ -16,7 +16,7 @@ import { proveTemporaryGeneratedOutput } from '../../native-chat/conversation-fi
 import { readWorkspaceCleanupTerminalActivity } from './workspace-cleanup-terminal-activity'
 import { join } from 'node:path'
 import { realpath } from 'node:fs/promises'
-import { withWorkspaceCleanupTimeout } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-primitives'
+import { withWorkspaceCleanupTimeout } from './scan/workspace-cleanup-scan-primitives'
 
 export function createWorkspaceCleanupTemporaryOptions(
   runtime: WorkspaceCleanupTerminalRuntime,
@@ -103,7 +103,7 @@ export function createWorkspaceCleanupTemporaryOptions(
           return active()
         }
       }
-      const provider = runtime.getLocalProvider()
+      const provider = runtime.parts.host.getLocalProvider()
       if (!provider) {
         return unknown()
       }
