@@ -1,3 +1,4 @@
+import { projectFolders, folderRequest, editFolders } from './conversation-folders'
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 import type { AiVaultSession } from './ai-vault/contracts/ai-vault-types'
@@ -6,6 +7,7 @@ import { antigravitySessionOrigin } from './agent-session/lifecycle/provider-han
 
 export const CONVERSATION_NAVIGATION_CAPABILITY = 'ui.conversationPreferences.v1'
 export const CONVERSATION_PROJECT_VISIBILITY_CAPABILITY = 'ui.conversationProjectVisibility.v1'
+export const CONVERSATION_FOLDERS_CAPABILITY = 'ui.conversationFolders.v1'
 const Preference = lazyZodSchema(() =>
   z.object({ pinned: z.boolean().optional(), archived: z.boolean().optional() })
 )
@@ -13,6 +15,7 @@ export const ConversationPreferencesSchema = lazyZodSchema(() =>
   z.object({
     revision: z.number().int().nonnegative().catch(0),
     entries: z.record(z.string().max(2048), Preference.catch({})).catch({}),
+    projectFolders: projectFolders.optional().catch(undefined),
     hiddenProjects: z.record(z.string().max(2048), z.string().max(1024)).optional().catch(undefined)
   })
 )
@@ -38,7 +41,7 @@ export const SetConversationProjectVisibilityParams = lazyZodSchema(() =>
     .strict()
 )
 export const SetConversationPreferenceParams = lazyZodSchema(() =>
-  z.union([SetChatPreferenceParams, SetConversationProjectVisibilityParams])
+  z.union([SetChatPreferenceParams, SetConversationProjectVisibilityParams, folderRequest])
 )
 
 export function conversationProjectVisibilityKey(host: string, projectKey: string): string {
@@ -93,6 +96,19 @@ export function updateConversationPreference(
 ): ConversationPreferences {
   const state = normalizeConversationPreferences(current)
   const revision = Math.min(Number.MAX_SAFE_INTEGER, state.revision + 1)
+  if ('change' in request) {
+    if (request.revision !== state.revision) {
+      throw new Error('Conversation preferences changed')
+    }
+    const folders = { ...state.projectFolders }
+    const tree = editFolders(folders[request.projectKey], request.change)
+    if (tree.folders.length) {
+      folders[request.projectKey] = tree
+    } else {
+      delete folders[request.projectKey]
+    }
+    return { ...state, revision, projectFolders: folders }
+  }
   if ('projectKey' in request) {
     const hiddenProjects = { ...state.hiddenProjects }
     if (request.hidden) {
