@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { AGENT_LAUNCH_RUNTIME_CAPABILITIES } from '../../shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { AGENT_LAUNCH_RUNTIME_CAPABILITIES } from '#shared/agent-launch/contracts/agent-launch-runtime-capability'
 import { RuntimeClient } from '../runtime/client'
 import {
   callAgentLaunch,

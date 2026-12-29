@@ -135,7 +135,8 @@ export function prepareSourceControlReadOnlyPlan(input: {
     const toolFree =
       plan.toolFree === true ||
       input.operation === 'dictation-cleanup' ||
-      input.operation === 'permission-review'
+      input.operation === 'permission-review' ||
+      input.operation === 'prompt-suggestion'
     if (isNamingOnlyTextAgent(input.agentId)) {
       if (naming) {
         return plan

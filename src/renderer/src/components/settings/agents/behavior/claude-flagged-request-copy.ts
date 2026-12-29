@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { ClaudeFlaggedRequestAction } from '../../../../../../shared/agent-launch/startup/claude-flagged-request-launch'
+import type { ClaudeFlaggedRequestAction } from '#shared/agent-launch/startup/claude-flagged-request-launch'
 import { searchKeywords } from '../../search/settings-search-keywords'
 
 export function getClaudeFlaggedRequestTitle(t: Translate = translate): string {
@@ -41,15 +41,11 @@ export function getClaudeFlaggedRequestUpdateFailed(host: string): string {
 
 export function getClaudeFlaggedRequestSearchKeywords(): string[] {
   return searchKeywords([
-    {
-      key: 'auto.components.settings.agents.search.f412abbba5',
-      fallback: 'claude',
-      englishOnly: true
-    },
-    { key: 'settings.agents.claudeFlaggedRequest.searchFallback', fallback: 'fallback' },
-    { key: 'settings.agents.claudeFlaggedRequest.searchModel', fallback: 'model' },
-    { key: 'settings.agents.claudeFlaggedRequest.searchRefusal', fallback: 'refusal' },
-    { key: 'settings.agents.claudeFlaggedRequest.searchSafety', fallback: 'safety' }
+    ['auto.components.settings.agents.search.f412abbba5', 'claude', { englishOnly: true }],
+    ['settings.agents.claudeFlaggedRequest.searchFallback', 'fallback'],
+    ['settings.agents.claudeFlaggedRequest.searchModel', 'model'],
+    ['settings.agents.claudeFlaggedRequest.searchRefusal', 'refusal'],
+    ['settings.agents.claudeFlaggedRequest.searchSafety', 'safety']
   ])
 }
 

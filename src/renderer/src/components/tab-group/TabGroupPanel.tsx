@@ -9,6 +9,7 @@ import {
   type TabGroupEdgeTouch
 } from './panel/tab-group-frame'
 import { TabGroupBodyDroppable } from './drag/TabGroupBodyDroppable'
+import { WorkspaceStartPageForGroup } from './WorkspaceStartPageForGroup'
 import type { HoveredTabInsertion } from './drag/tab-insertion'
 import { tabGroupBodyAnchorName } from './retained-pane/tab-group-body-anchor'
 import { registerTabGroupBody } from './retained-pane/tab-group-body-geometry'
@@ -46,6 +47,7 @@ export type TabGroupBodyState = {
   activeTabIsStructured: boolean
   showsSplitLanding: boolean
   groupIsEmpty: boolean
+  showsWorkspaceStart: boolean
 }
 
 /** Caches per-workspace bucket identities before searching so unchanged workspaces skip traversal. */
@@ -93,6 +95,12 @@ export function createTabGroupBodyStateSelector(): (
       activeTab !== undefined && (isStructuredTab(activeTab) || activeTab.contentType === 'room')
     const showsSplitLanding = isSplitLandingGroup(state, worktreeId, group)
     const groupIsEmpty = (group?.tabOrder.length ?? 0) === 0
+    const showsWorkspaceStart = Boolean(
+      group &&
+      !showsSplitLanding &&
+      !activeTab &&
+      !unifiedTabs?.some((tab) => tab.groupId === groupId)
+    )
     if (
       last &&
       last.activeTabId === activeTabId &&
@@ -100,7 +108,8 @@ export function createTabGroupBodyStateSelector(): (
       last.activeTabContentType === activeTabContentType &&
       last.activeTabIsStructured === activeTabIsStructured &&
       last.showsSplitLanding === showsSplitLanding &&
-      last.groupIsEmpty === groupIsEmpty
+      last.groupIsEmpty === groupIsEmpty &&
+      last.showsWorkspaceStart === showsWorkspaceStart
     ) {
       return last
     }
@@ -110,7 +119,8 @@ export function createTabGroupBodyStateSelector(): (
       activeTabContentType,
       activeTabIsStructured,
       showsSplitLanding,
-      groupIsEmpty
+      groupIsEmpty,
+      showsWorkspaceStart
     }
     return last
   }
@@ -159,7 +169,8 @@ export default function TabGroupPanel({
     activeTabContentType,
     activeTabIsStructured,
     showsSplitLanding,
-    groupIsEmpty
+    groupIsEmpty,
+    showsWorkspaceStart
   } = useAppStore((state) => selectBodyState(state, worktreeId, groupId))
   // Every tab moved to tab windows: keep the new-tab landing and say where they went.
   const allTabsElsewhere = useAllTabsElsewhere(worktreeId, isVisible && groupIsEmpty)
@@ -289,6 +300,9 @@ export default function TabGroupPanel({
         className="relative isolate flex-1 min-h-0 overflow-hidden"
         style={bodyAnchorStyle}
       >
+        {isVisible && showsWorkspaceStart && !allTabsElsewhere ? (
+          <WorkspaceStartPageForGroup worktreeId={worktreeId} groupId={groupId} />
+        ) : null}
         {activeTabId &&
           activeTabEntityId &&
           activeTabContentType &&

@@ -1,7 +1,7 @@
 import type {
   HeavyCommandPolicy,
   HeavyCommandQueueStatus
-} from '../../shared/host-workloads/heavy-command-types'
+} from '#shared/host-workloads/heavy-command-types'
 import type { HeavyCommandQueue, HeavyCommandLease } from './heavy-command-queue'
 
 export class HeavyCommandNotReadyError extends Error {}

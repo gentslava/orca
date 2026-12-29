@@ -2,7 +2,7 @@ import {
   APPROVAL_AUTO_REVIEW_LIMITS,
   ApprovalAutoReviewSchema,
   type ApprovalAutoReview
-} from '../../../../../shared/agent-session/requests/prompts/approval-auto-review'
+} from '#shared/agent-session/requests/prompts/approval-auto-review'
 /** A worker's permission prompt as its coordinator sees it: which option an answer picks, and the
  *  structured payload its escalation and closing message carry. */
 import type {

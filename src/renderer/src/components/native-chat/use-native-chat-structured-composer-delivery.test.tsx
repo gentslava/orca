@@ -1,11 +1,11 @@
-import { clearNativeChatComposerDraftsForTests } from './drafts/native-chat-draft-reset'
+import { clearNativeChatComposerDraftsForTests } from '@/store/native-chat/drafts/native-chat-draft-reset'
 // @vitest-environment happy-dom
 import { cleanup } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   readNativeChatComposerDraft,
   updateNativeChatComposerDraft
-} from './drafts/native-chat-composer-draft-store'
+} from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import { ATTACHMENT, harness } from './use-native-chat-structured-composer-send.test-fixture'
 
 vi.mock('@/components/native-chat/telemetry/native-chat-telemetry', () => ({

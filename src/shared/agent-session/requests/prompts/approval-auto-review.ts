@@ -55,7 +55,14 @@ export function approvalDecisionReason(
   approval: { decisionReason?: string; automaticReview?: ApprovalAutoReview },
   t: CopyTranslate
 ): string | undefined {
-  return approval.automaticReview
-    ? approvalAutoReviewText(approval.automaticReview, t)
-    : approval.decisionReason
+  if (!approval.automaticReview) {
+    return approval.decisionReason
+  }
+  const autoText = approvalAutoReviewText(approval.automaticReview, t)
+  const extra = approval.decisionReason
+    ?.split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && !autoText.includes(line))
+    .join('\n')
+  return extra ? `${autoText}\n${extra}` : autoText
 }
