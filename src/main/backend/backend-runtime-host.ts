@@ -302,8 +302,6 @@ export async function startDesktopBackendRuntimeHost(args: {
       }
       return invokeHostUsageAnalytics({ method, params })
     },
-    async invokeDocument(_binding, method, params) {
-      return invokeHostUsageAnalytics({ method, params })
-    }
+    invokeDocument: (_binding, method, params) => invokeHostUsageAnalytics({ method, params })
   }
 }

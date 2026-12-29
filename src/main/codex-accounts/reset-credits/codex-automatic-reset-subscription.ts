@@ -1,7 +1,7 @@
 import {
   codexAutomaticResetEnabled,
   codexUsageNeedsReset
-} from '../../../shared/agent-accounts/codex/codex-automatic-reset-policy'
+} from '#shared/agent-accounts/codex/codex-automatic-reset-policy'
 import type { Store } from '../../persistence/loading-store/store'
 import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
 import type { CodexAccountService } from '../service'

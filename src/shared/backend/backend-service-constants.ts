@@ -55,7 +55,21 @@ export type BackendConnectionListener = (
   detail?: BackendConnectionDetail
 ) => void
 
-export type UsageProviderKey = 'claudeUsage' | 'codexUsage' | 'openCodeUsage' | 'museUsage'
+export type UsageProviderKey =
+  | 'claudeUsage'
+  | 'codexUsage'
+  | 'openCodeUsage'
+  | 'museUsage'
+  | 'antigravityUsage'
+export type UsageAction =
+  | 'getScanState'
+  | 'setEnabled'
+  | 'refresh'
+  | 'getSnapshot'
+  | 'getSummary'
+  | 'getDaily'
+  | 'getBreakdown'
+  | 'getRecentSessions'
 export type UsageCall = {
   method: string
   params?: unknown
@@ -96,6 +110,8 @@ const BACKEND_USAGE_CAPABILITIES = [
   'usage.catalog',
   'usage.claudeProfileDirs',
   'usage.openCodeAccountDataDirs',
+  'usage.accountRoots',
+  'usage.antigravityWslSources',
   'usage.telemetry'
 ] as const
 export const BACKEND_CAPABILITIES = [...BACKEND_USAGE_CAPABILITIES, 'runtime'] as const

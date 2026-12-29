@@ -37,7 +37,6 @@ import {
 import { workflowAgentIdOfView } from '../../../../../shared/native-chat/transcript/subagents/native-chat-workflow-agent-view'
 import { NativeChatInSubagentSheet } from './native-chat-subagent-sheet-context'
 import { NativeChatSubagentSheetHost } from './NativeChatSubagentSheetLayer'
-import { NativeChatSubagentAssignmentProvider } from './NativeChatSubagentAssignmentProvider'
 
 /** Where focus goes once the sheet closes: what opened it, else its roster entry or strip row, else the composer. */
 function returnFocusTarget(
@@ -230,58 +229,45 @@ export function NativeChatSubagentTranscripts({
         </NativeChatSlackPeopleContext>
       </div>
       {shown && openId !== null ? (
-        <NativeChatSubagentSheet
-          paneKey={paneKey}
-          agentId={openId}
-          titleId={titleId}
-          onClose={() => open(null)}
-        >
-          <NativeChatSubagentAssignmentProvider
-            agentId={openId}
-            sessionId={props.session.agent === 'codex' ? props.session.sessionId : null}
-            target={props.runtimeContext?.target}
-            journalItems={props.journalItems}
-            roster={props.subagentRoster}
-          >
-            {/* `/btw` forks from the conversation, never from a subagent's rows. */}
-            <NativeChatSideChatForkPointContext value={undefined}>
-              <NativeChatInSubagentSheet value>
-                {/* The conversation's waiting mail draws in the conversation, not in a subagent's rows. */}
-                <NativeChatWaitingAgentMailRowsContext value={null}>
-                  {workflowAgentId !== null && workflowAgents ? (
-                    <NativeChatWorkflowAgentTranscript
-                      key={openId}
-                      agentId={workflowAgentId}
-                      paneKey={paneKey}
-                      source={workflowAgents}
-                      view={shown}
+        <NativeChatSubagentSheet paneKey={paneKey} agentId={openId} titleId={titleId}>
+          {/* `/btw` forks from the conversation, never from a subagent's rows. */}
+          <NativeChatSideChatForkPointContext value={undefined}>
+            <NativeChatInSubagentSheet value>
+              {/* The conversation's waiting mail draws in the conversation, not in a subagent's rows. */}
+              <NativeChatWaitingAgentMailRowsContext value={null}>
+                {workflowAgentId !== null && workflowAgents ? (
+                  <NativeChatWorkflowAgentTranscript
+                    key={openId}
+                    agentId={workflowAgentId}
+                    paneKey={paneKey}
+                    source={workflowAgents}
+                    view={shown}
+                    session={props.session}
+                    isVisible={isVisible}
+                    expandSignal={props.expandSignal}
+                    structuredAttachments={props.structuredAttachments}
+                    runtimeContext={props.runtimeContext}
+                  />
+                ) : (
+                  <NativeChatHostClockOffsetContext key={openId} value={hostClockOffsetMs}>
+                    <NativeChatMessageList
                       session={props.session}
+                      journalItems={props.journalItems}
+                      journalSubmissions={props.journalSubmissions}
+                      journalLatestTurn={props.journalLatestTurn}
+                      subagentRoster={props.subagentRoster}
+                      subagentView={shown}
                       isVisible={isVisible}
+                      isWorking={false}
                       expandSignal={props.expandSignal}
                       structuredAttachments={props.structuredAttachments}
                       runtimeContext={props.runtimeContext}
                     />
-                  ) : (
-                    <NativeChatHostClockOffsetContext key={openId} value={hostClockOffsetMs}>
-                      <NativeChatMessageList
-                        session={props.session}
-                        journalItems={props.journalItems}
-                        journalSubmissions={props.journalSubmissions}
-                        journalLatestTurn={props.journalLatestTurn}
-                        subagentRoster={props.subagentRoster}
-                        subagentView={shown}
-                        isVisible={isVisible}
-                        isWorking={false}
-                        expandSignal={props.expandSignal}
-                        structuredAttachments={props.structuredAttachments}
-                        runtimeContext={props.runtimeContext}
-                      />
-                    </NativeChatHostClockOffsetContext>
-                  )}
-                </NativeChatWaitingAgentMailRowsContext>
-              </NativeChatInSubagentSheet>
-            </NativeChatSideChatForkPointContext>
-          </NativeChatSubagentAssignmentProvider>
+                  </NativeChatHostClockOffsetContext>
+                )}
+              </NativeChatWaitingAgentMailRowsContext>
+            </NativeChatInSubagentSheet>
+          </NativeChatSideChatForkPointContext>
         </NativeChatSubagentSheet>
       ) : null}
     </NativeChatToolRunWindowProvider>

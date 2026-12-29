@@ -14,7 +14,7 @@ import {
 } from '../../../../../shared/workspace-cleanup/workspace-cleanup'
 import { isTopLevelView } from '../../../../../shared/ui-chrome/top-level-view'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { normalizeSidebarView } from '../../../../../shared/ui-chrome/sidebar-body'
+import { normalizeSidebarView } from '#shared/ui-chrome/sidebar-body'
 import { resolveVisibleWorkspaceHostIds } from '../../../../../shared/workspace-view/workspace-host-visibility'
 import { persistedUIValuesEqual } from '../../../../../shared/collections/persisted-ui-equality'
 import type { UISlice } from './ui-slice-contract'

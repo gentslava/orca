@@ -1,10 +1,7 @@
 import { Link2 } from 'lucide-react'
-import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
-import type { SessionLinkSnapshot } from '../../../../shared/session-link'
-import {
-  sessionLinkOwnerRequest,
-  sessionLinkWaitingFor
-} from '../../../../shared/session-link-wait'
+import { tuiAgentDisplayName } from '#shared/agent-launch/catalog/tui-agent-display-names'
+import type { SessionLinkSnapshot } from '#shared/session-link'
+import { sessionLinkOwnerRequest, sessionLinkWaitingFor } from '#shared/session-link-wait'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'

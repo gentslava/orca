@@ -124,6 +124,7 @@ function NewWorkspaceButton({
 export function SidebarHeaderActions({
   onWorkspaceBoardMenuOpenChange,
   inboxShowing = false,
+  conversationNavigation = false,
   activityOptionsTarget,
   projectScoped = false,
   windowScoped = false,
@@ -136,6 +137,7 @@ export function SidebarHeaderActions({
   onWorkspaceBoardMenuOpenChange: (open: boolean) => void
   /** Rail on with Activity open: the header is Activity's alone, so the project controls leave. */
   inboxShowing?: boolean
+  conversationNavigation?: boolean
   activityOptionsTarget?: React.Ref<HTMLDivElement>
   projectScoped?: boolean
   windowScoped?: boolean
@@ -190,7 +192,7 @@ export function SidebarHeaderActions({
       data-sidebar-actions-open={actionsPinned || undefined}
     >
       {createInSearchRow && !inboxShowing && !hideAddProject && !agentsViewActive ? (
-        <div className={cn('flex shrink-0 items-center', reveal)}>
+        <div className={cn('flex shrink-0 items-center', !conversationNavigation && reveal)}>
           <AddProjectButton
             preserveWorkspaceBoardOpen
             compactIcon
@@ -198,30 +200,34 @@ export function SidebarHeaderActions({
           />
         </div>
       ) : null}
-      <div
-        ref={activityOptionsTarget}
-        // The inbox adds Mark all read beside its options, so its slot grows with them.
-        className={
-          inboxShowing
-            ? 'flex h-6 shrink-0 items-center gap-1'
-            : cn(
-                'flex size-6 shrink-0 items-center',
-                createInSearchRow ? (folded ? reveal : 'empty:hidden') : reveal
-              )
-        }
-      >
-        {agentsViewActive ? null : (
-          <SidebarWorkspaceOptionsMenu
-            preserveWorkspaceBoardOpen
-            onMenuOpenChange={(open) => updateMenuOpen('options', open)}
-          />
-        )}
-      </div>
-      {createInSearchRow && !inboxShowing ? <UnifiedNewButton inHeading /> : null}
+      {conversationNavigation ? null : (
+        <div
+          ref={activityOptionsTarget}
+          // The inbox adds Mark all read beside its options, so its slot grows with them.
+          className={
+            inboxShowing
+              ? 'flex h-6 shrink-0 items-center gap-1'
+              : cn(
+                  'flex size-6 shrink-0 items-center',
+                  createInSearchRow ? (folded ? reveal : 'empty:hidden') : reveal
+                )
+          }
+        >
+          {agentsViewActive ? null : (
+            <SidebarWorkspaceOptionsMenu
+              preserveWorkspaceBoardOpen
+              onMenuOpenChange={(open) => updateMenuOpen('options', open)}
+            />
+          )}
+        </div>
+      )}
+      {createInSearchRow && !inboxShowing && !conversationNavigation ? (
+        <UnifiedNewButton inHeading />
+      ) : null}
       {inboxShowing ? null : (
         <>
           {createInSearchRow || hideAddProject || agentsViewActive ? null : (
-            <div className={cn('flex shrink-0 items-center', reveal)}>
+            <div className={cn('flex shrink-0 items-center', !conversationNavigation && reveal)}>
               <AddProjectButton
                 preserveWorkspaceBoardOpen
                 onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
@@ -231,11 +237,13 @@ export function SidebarHeaderActions({
           {createInSearchRow ? null : (
             <div className="relative -mr-2 flex shrink-0 items-center gap-0.5 bg-worktree-sidebar pr-2">
               {activityBell}
-              <NewWorkspaceButton
-                preserveWorkspaceBoardOpen
-                projectScoped={projectScoped}
-                windowScoped={windowScoped}
-              />
+              {conversationNavigation ? null : (
+                <NewWorkspaceButton
+                  preserveWorkspaceBoardOpen
+                  projectScoped={projectScoped}
+                  windowScoped={windowScoped}
+                />
+              )}
             </div>
           )}
         </>
