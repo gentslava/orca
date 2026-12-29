@@ -1045,3 +1045,13 @@ fe3bdda6d4040b52fbbcc386d0bd58df4820ed47	refs/heads/maintenance/nov29-evening-re
 fe981df9a28bce907905b69071963c2e261d0053	refs/heads/archive/master-fe981df9a28bce907905b69071963c2e261d0053
 feca02755d2863b256cf5d4e7957d5f932fe093f	refs/heads/integration/dec05-reviewed-pr-40298
 ff5c9af8d543a6f1d1ea62eac4d63feb3068967f	refs/heads/maintenance/current-history-and-mobile
+refs/heads/fix/approval-decline-reply-immediate-steer	6d9009922badfcfc10b01e57c3a7970f85664286
+refs/heads/fix/codex-delegation-transcript	687ba294eb8f2901b3898a3cd74f3d513c88cae9
+refs/heads/fix/codex-local-writer-resume	5a4c36779b3ac9f13d0a06c680a29debc8ef8669
+refs/heads/fix/markdown-spaced-file-destinations	8a6deadfe3cc756d000e3836ba80ac9095f62aa3
+refs/heads/fix/mobile-viewed-image	e0390449e5d447688f0a76e3113dff570907371c
+refs/heads/fix/remember-session-project-collapse	2ea19141dfc3f2947b43290259dd5483997819c0
+refs/heads/fix/stalled-window-input-recovery-20261210	b1577d1fd0f8b9b20d41c624e73e2d269775e12a
+refs/heads/gentslava/upstream-macos-gui-preflight	1a5283fd9c1903d9ac78c43c46b6ecbcff7c9966
+refs/heads/fix/desktop-remote-ai-vault-staged-reply	9bc02b0cd238c46ab744e6909d7b25631920ddb3
+refs/heads/integration/dec06-cleanup-pr-55139	ae4262fbf5808880d3d7a633647357a4239845a4
