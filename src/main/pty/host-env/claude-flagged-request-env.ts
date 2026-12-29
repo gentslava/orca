@@ -1,6 +1,6 @@
-import { claudeFlaggedRequestEnv } from '../../../shared/agent-launch/startup/claude-flagged-request-launch'
-import { overlayEnvironmentVariables } from '../../../shared/shell/launch/environment-overlay'
-import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
+import { claudeFlaggedRequestEnv } from '#shared/agent-launch/startup/claude-flagged-request-launch'
+import { overlayEnvironmentVariables } from '#shared/shell/launch/environment-overlay'
+import { addWslEnvKeys } from '#shared/shell/wsl/wsl-env'
 
 /** A Claude terminal this host launches gets the host's flagged-request choice, as its chats do. */
 export function withClaudeFlaggedRequestTerminalEnv<Env extends Record<string, string> | undefined>(

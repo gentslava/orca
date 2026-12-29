@@ -15,7 +15,7 @@ import { measureVirtualRowRetainingHiddenSize } from '@/lib/list-interaction/vir
 import { getActiveStickyHeaderIndexForScroll } from '../../../sidebar/worktree-list/viewport/virtual-rows'
 import type { AiVaultSessionListGroup } from './ai-vault-session-filters'
 import type { AiVaultOriginalPaneTarget } from '../session-actions/ai-vault-original-pane'
-import type { AiVaultSessionProject } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
+import type { AiVaultSessionProject } from '#shared/ai-vault/session-display/ai-vault-session-filters'
 import type * as sessionResume from '@/lib/agent-session/resume/history/ai-vault-session-resume'
 import type { AiVaultSessionWorktreeInfo } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-worktree'
 import * as virtualRows from './ai-vault-virtual-rows'

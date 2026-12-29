@@ -1,9 +1,9 @@
 import { appStoreActions } from '@/store/actions'
-import { pendingSendsAsMessages } from '../../../../../../../shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
+import { pendingSendsAsMessages } from '#shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
 import {
   deriveNativeChatStreamingText,
   nativeChatStreamingMessage
-} from '../../../../../../../shared/native-chat/transcript/streaming/native-chat-streaming'
+} from '#shared/native-chat/transcript/streaming/native-chat-streaming'
 import { useEffect, useMemo } from 'react'
 import type { NativeChatLaunchPrompt } from '@/lib/agent-session/launch/prompt/native-chat-launch-prompt'
 import type { useNativeChatRetainedSession } from '../read/use-native-chat-retained-session'

@@ -14,10 +14,6 @@ import {
 import { LAZY_REPOSITORY_RPC_METHOD_GROUPS } from './lazy-repository-rpc-method-groups'
 
 const SERVICE_GROUPS = [
-  group(
-    ['heavyCommands.'],
-    async () => (await import('./host-management/heavy-commands')).HEAVY_COMMAND_METHODS
-  ),
   group(['ssh.'], async () => (await import('./ssh/ssh')).SSH_METHODS),
   group([], async () => (await import('./plugins/plugin-list-rpc')).PLUGIN_LIST_METHODS, {
     exactNames: ['plugins.list']
@@ -84,6 +80,10 @@ const SERVICE_GROUPS = [
     ['agentCliUpdate.'],
     async () => (await import('./host-management/agent-cli-update')).AGENT_CLI_UPDATE_METHODS,
     { streamingNames: ['agentCliUpdate.subscribe'] }
+  ),
+  group(
+    ['heavyCommands.'],
+    async () => (await import('./host-management/heavy-commands')).HEAVY_COMMAND_METHODS
   ),
   group(['pairing.'], async () => (await import('./pairing/pairing')).PAIRING_METHODS, {
     exactNames: ['host.peerDesktops', 'host.declareClient', 'host.declareAccount']

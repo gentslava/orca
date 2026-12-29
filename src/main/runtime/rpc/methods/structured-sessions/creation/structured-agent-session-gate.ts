@@ -118,7 +118,7 @@ export async function requireCloseStructuredHost(
     ctx.caller?.kind === 'local-cli' ||
     ctx.clientCapabilities?.includes(AGENT_SESSION_CLOSE_ONLY_CLIENT_CAPABILITY) === true
   if (fromCli && !getStructuredAgentSessionHost()) {
-    await ctx.runtime.ensureStructuredAgentSessionHost()
+    await ctx.runtime.parts.chatHost.ensureStructuredAgentSessionHost()
   }
   return requireHostOrRefusal()
 }
