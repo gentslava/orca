@@ -50,6 +50,7 @@ type Props = {
 export type MobileSessionHeaderMoreMenuController = Pick<
   MobileSessionGroups,
   | 'route'
+  | 'workspace'
   | 'connection'
   | 'tabState'
   | 'terminalState'
