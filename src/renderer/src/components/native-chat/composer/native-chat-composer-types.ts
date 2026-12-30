@@ -133,13 +133,10 @@ export type NativeChatComposerProps = {
   }
   /** Cmd/Ctrl+Shift+Enter steers the head queued card; false when it can't. */
   steerHead?: () => boolean
-<<<<<<< f770bf6143e134785fa900fbabffc46233022021
   /** Up in an empty composer edits the newest queued message; false when there is none to edit. */
   editNewestQueued?: () => boolean
-=======
   /** Empty Cmd/Ctrl+Enter sends the newest queued card. */
   steerLast?: () => boolean
->>>>>>> 60fa81607bd0507695b9a8138423deaf89928b6c
   /** The chat's own notices, shown in the composer's notice card above its input. */
   notices?: readonly NativeChatComposerNotice[]
   /** The conversation Up/Down recalls prompts from. */

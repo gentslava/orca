@@ -1,7 +1,7 @@
 import type {
   CodexAutomaticResetPolicy,
   CodexAutomaticResetKind
-} from '../../../shared/agent-accounts/codex/codex-automatic-reset-policy'
+} from '#shared/agent-accounts/codex/codex-automatic-reset-policy'
 import { randomUUID } from 'node:crypto'
 import type {
   CodexManagedAccount,

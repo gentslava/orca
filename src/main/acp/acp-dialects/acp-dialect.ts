@@ -18,6 +18,8 @@ import type { AcpIdleWorkChange } from '../timeline/acp-idle-work'
 import type { AcpAgentError } from '../transport/acp-errors'
 import type { AcpProtocolDialect } from '../protocol/acp-session-runtime-options'
 import type { AcpHiddenCommands } from './acp-context-report-dialect'
+export { pendingAcpResolution } from './acp-context-report-dialect'
+import type { AcpPermissionReviewDialect } from './antigravity-auto-review'
 import type { AcpSessionSteering } from './acp-steering-dialect'
 import type { AcpUpdateNormalization } from './acp-update-normalization-dialect'
 import type { AcpAgentTaskKill, AcpBackgroundTaskStop } from './acp-background-task-kill-dialect'
@@ -39,13 +41,6 @@ import {
   genericToolSubagents,
   ORCA_CHILD_SESSION_CAPABILITY
 } from './generic-subagents'
-
-export const pendingAcpResolution = {
-  state: 'pending',
-  selectedOptionId: null,
-  resolvedBy: null,
-  resolvedAt: null
-} as const
 
 export type AcpAdvertisedEfforts = Pick<
   AgentSessionModelOption,
@@ -233,7 +228,10 @@ export type AcpListedChatModel = {
   thinking: 'true' | 'false'
 }
 
-type AcpDialectBase = AcpHiddenCommands & AcpProtocolDialect & AcpUpdateNormalization
+type AcpDialectBase = AcpHiddenCommands &
+  AcpProtocolDialect &
+  AcpUpdateNormalization &
+  AcpPermissionReviewDialect
 
 /** Hooks interpret extensions; lifecycle and row identity stay shared. */
 export type AcpDialect = AcpDialectBase & {

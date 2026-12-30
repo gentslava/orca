@@ -6,13 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import type * as I18nModule from '@/i18n/i18n'
 
 import { useNativeChatPasteBridge } from './use-native-chat-paste-bridge'
-import type { NativeChatComposerHandle } from '../composer/native-chat-composer-types'
+import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 import { NativeChatPaneCover } from '../../terminal-pane/chat/NativeChatPaneCover'
-import { registerNativeChatComposerDestination } from '../composer/focus/native-chat-composer-destination'
+import { registerNativeChatComposerDestination } from '@/store/native-chat/mounted-composers/native-chat-composer-destination'
 import { dispatchAppMenuPasteEvent } from '@/lib/clipboard/menu/app-menu-paste'
 
 import { registerTerminalPanePasteListeners } from '../../terminal-pane/input/paste/terminal-pane-paste-listeners'
-import type { TerminalPaneCloseController } from '../../terminal-pane/layout/close/use-terminal-pane-close-actions'
 import type { TerminalPanePasteExecution } from '../../terminal-pane/input/paste/terminal-pane-paste-execution'
 import {
   pasteTerminalPaneMenuClipboard,
@@ -139,24 +138,28 @@ function fixture(options: { platform?: NodeJS.Platform } = {}) {
   document.body.append(container, outside)
   const pasteFromClipboard = vi.fn()
   const executePanePasteText = vi.fn()
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the listeners use only these controller fields.
-  const controller = {
-    forceBracketedMultilineTextPaste: false,
-    keybindings: {},
-    worktreeId: 'workspace',
-    managerRef: { current: { getActivePane: () => pane, getPanes: () => [pane, sibling] } },
-    paneTransportsRef: { current: new Map() },
-    setTerminalError: vi.fn()
-  } as unknown as TerminalPaneCloseController
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: these are the execution callbacks read by the listener.
   const execution = {
     pasteFromClipboard,
     executePanePasteText,
     resolvePaneProtectedMultilinePasteOptions: () => undefined
   } as unknown as TerminalPanePasteExecution
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the listeners use only these group fields.
+  const groups = {
+    tabSurface: { worktreeId: 'workspace' },
+    paneHost: {
+      managerRef: { current: { getActivePane: () => pane, getPanes: () => [pane, sibling] } },
+      paneTransportsRef: { current: new Map() }
+    },
+    errors: { setTerminalError: vi.fn() },
+    config: { keybindings: {} }
+  } as unknown as Pick<
+    Parameters<typeof registerTerminalPanePasteListeners>[0],
+    'tabSurface' | 'paneHost' | 'errors' | 'config'
+  >
   dispose = registerTerminalPanePasteListeners({
+    ...groups,
     container,
-    controller,
     execution,
     isMac: options.platform === 'darwin',
     shortcutPlatform: options.platform ?? 'win32'

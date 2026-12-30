@@ -1,6 +1,7 @@
 import { defineOrchestrationMethod } from './access/orchestration-method-access'
 import { notShared } from '../../core'
-import { LinkShowParams } from '../../../../../shared/session-link'
+import { LinkShowParams } from '#shared/session-link'
+import { errorMessage } from '#shared/errors/error-message'
 import type { RpcContext } from '../../core'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import { sessionLinks } from '../../../orchestration/session-links/worker/session-link-worker-client'
@@ -17,15 +18,13 @@ export async function linkWrite<T>(action: () => T | Promise<T>): Promise<T> {
     if (error instanceof OrchestrationError && error.code === 'session_link_unavailable') {
       throw error
     }
-    throw new OrchestrationError(
-      'session_link_refused',
-      error instanceof Error ? error.message : String(error),
-      { effectsApplied: false }
-    )
+    throw new OrchestrationError('session_link_refused', errorMessage(error), {
+      effectsApplied: false
+    })
   }
 }
 export async function snapshot(context: RpcContext, id: string, groupSupport?: true) {
-  const links = sessionLinks(context.runtime.getOrchestrationDb())
+  const links = sessionLinks(context.runtime.parts.orchestration.getOrchestrationDb())
   const link = await links.get(id)
   sessionLinkActor(context, link)
   await linkWrite(() => requireSessionLinkGroupSupport(link, groupSupport))
@@ -63,6 +62,7 @@ export const SESSION_LINK_SHOW_METHOD = defineOrchestrationMethod({
   name: 'orchestration.linkShow',
   access: { kind: 'reads', targets: { id: 'sessionLink' } },
   ...notShared('workspace'),
+  callers: { phone: 'refused', teammate: 'refused' },
   params: LinkShowParams,
   handler: ({ id, groupSupport }, context) => snapshot(context, id, groupSupport)
 })

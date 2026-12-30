@@ -8,8 +8,8 @@ import {
   renameFileWithWindowsRetry,
   renameFileWithWindowsRetryAsync
 } from '../../shared/file-write/windows-retry-file-operations'
-import { syncDirectory } from '../../shared/file-write/sync-directory'
-export { syncDirectory } from '../../shared/file-write/sync-directory'
+import { syncDirectory } from '#shared/file-write/sync-directory'
+export { syncDirectory } from '#shared/file-write/sync-directory'
 import { enterSyncCall, exitSyncCall } from '../diagnostics/main-sync-calls'
 
 export type DurableFilePayload =

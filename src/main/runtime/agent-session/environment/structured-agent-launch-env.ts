@@ -4,7 +4,7 @@ import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-co
 import { resolveTuiAgentLaunchEnv } from '../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import { claudeFlaggedRequestEnv } from '../../../../shared/agent-launch/startup/claude-flagged-request-launch'
+import { claudeFlaggedRequestEnv } from '#shared/agent-launch/startup/claude-flagged-request-launch'
 
 export type StructuredAgentLaunchEnvSettings = Pick<
   GlobalSettings,

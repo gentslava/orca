@@ -25,9 +25,8 @@ import {
 import { noteLastVisitedWorktree } from '../../worktree/navigation/last-visited-worktree-by-host'
 import { isWorktreePinned } from '../../worktree/workspace-list/workspace-list-sections'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
-import { worktreeActivate, worktreePinWrite, worktreeSleep } from '../host-screen-operations'
+import { worktreeActivate, worktreeSleep } from '../host-screen-operations'
 import { useNativeLauncher } from '../../new-workspace/use-native-launcher'
-import type { HostScreenState } from '../use-host-screen-state'
 import { removeHostErrorMessage, useHostWorktreeDelete } from './use-host-worktree-delete'
 import { useHostWorktreeRowWrites } from './use-host-worktree-row-writes'
 import { useHostMutation, type HostMutationPhase } from '../../query/host-mutation'
@@ -66,7 +65,7 @@ export function useHostWorktreeActions(
     setOptimisticActiveWorktreeIdentity,
     setPinnedIds,
     serverWorkspaces,
-    setNewWorktreeVisible: setNewWorkspace,
+    setNewWorktreeVisible,
     setServerNotice,
     setSleptIds,
     worktrees

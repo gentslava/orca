@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { readNodeFileWithinLimit } from '../../shared/file-content/node-bounded-file-reader'
-import { renameFileWithWindowsRetryAsync } from '../../shared/file-write/windows-retry-file-operations'
-import { isHeavyCommandPolicy } from '../../shared/host-workloads/heavy-command-policy'
-import type { HeavyCommandPolicy } from '../../shared/host-workloads/heavy-command-types'
+import { readNodeFileWithinLimit } from '#shared/file-content/node-bounded-file-reader'
+import { renameFileWithWindowsRetryAsync } from '#shared/file-write/windows-retry-file-operations'
+import { isHeavyCommandPolicy } from '#shared/host-workloads/heavy-command-policy'
+import type { HeavyCommandPolicy } from '#shared/host-workloads/heavy-command-types'
 import { ensureHeavyCommandDirectory } from './heavy-command-paths'
 
 export function parseHeavyCommandPolicy(value: unknown): HeavyCommandPolicy {

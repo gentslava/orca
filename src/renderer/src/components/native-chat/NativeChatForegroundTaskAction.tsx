@@ -13,7 +13,7 @@ import {
   agentSessionForegroundTaskKey,
   type AgentSessionForegroundTask,
   type AgentSessionBackgroundResult
-} from '../../../../shared/agent-session/agent-session-foreground-task'
+} from '#shared/agent-session/agent-session-foreground-task'
 
 type Actions = {
   tasks: readonly AgentSessionForegroundTask[]

@@ -8,7 +8,18 @@ export type MobileNativeChatPinScroller = {
   getBoundingClientRect: () => { top: number; bottom: number }
 }
 type Box = HTMLElement
-type Ease = { from: number; start: number; ms: number }
+type Ease = { kind: 'end'; from: number; start: number; ms: number }
+
+/** A shortened chat clamps the scroll; go on from there so regrowth cannot throw the ease back up. */
+function rebaseEndEase(ease: Ease, s: MobileNativeChatPinScroller): Ease {
+  const limit = Math.min(0, s.clientHeight - s.scrollHeight)
+  const now = performance.now()
+  const p = ease.ms <= 0 ? 1 : Math.min(1, (now - ease.start) / ease.ms)
+  if (ease.from * (1 - scrollEase(p)) >= limit) {
+    return ease
+  }
+  return { kind: 'end', from: limit, start: now, ms: scrollEaseMs(-limit, s.clientHeight) }
+}
 
 export type MobileNativeChatSendPin<
   S extends MobileNativeChatPinScroller = MobileNativeChatPinScroller
@@ -118,6 +129,7 @@ export function createMobileNativeChatSendPin<S extends MobileNativeChatPinScrol
       }
       const from = s.scrollTop
       ease = {
+        kind: 'end',
         from,
         start: performance.now(),
         ms: scrollEaseMs(-from, s.clientHeight)

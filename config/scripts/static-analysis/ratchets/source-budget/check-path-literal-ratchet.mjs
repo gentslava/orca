@@ -42,7 +42,11 @@ const SOURCE_ROOTS = 'main|renderer|shared|cli|preload|packages|types|wsl-guest'
 const FILE_NAME = /\.(?:[cm]?[jt]sx?|json|css|html|node|wasm)$/
 const RESOLVED_EXTENSIONS = ['.ts', '.tsx', '.js', '.mjs', '.cjs', '/index.ts']
 // Generated timings; a stale row only skews shard balance and is rewritten by its generator.
-const EXCLUDED_FILES = new Set(['config/scripts/ci/sharding/ci-shard-timings.json'])
+const EXCLUDED_FILES = new Set([
+  'config/scripts/ci/sharding/ci-shard-timings.json',
+  // Merge targets are checked against composed Git blobs, not this control checkout.
+  'config/fork-build/merge-resolutions/manifest.json'
+])
 const GATE_MANIFEST = 'config/reliability-gates.jsonc'
 // Command strings in manifests and scripts name paths unquoted; in code only quoted literals count.
 const UNQUOTED_ALLOWED = /\.(?:jsonc?|ya?ml|sh|ps1)$/

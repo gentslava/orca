@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { SessionLinkParticipant } from '../../../../shared/session-link'
+import type { SessionLinkParticipant } from '#shared/session-link'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { SessionLinkParticipantPicker } from './SessionLinkParticipantPicker'

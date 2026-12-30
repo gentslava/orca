@@ -7,7 +7,7 @@ import {
   claudeProfileTranscriptDirs,
   claudeProfileTranscriptSources
 } from '../../claude-usage/transcript-file-discovery'
-import { openCodeUsageAccountRoots } from '../../opencode-usage/opencode-usage-account-roots'
+import { openCodeUsageAccountRoots } from '../../opencode/accounts/opencode-usage-account-roots'
 import { managedOpenCodeAccountDataDirs } from '../../opencode/accounts/opencode-managed-account-data-dirs'
 import { provideHostUsageAnalytics } from '../../usage/host-usage-analytics'
 import type { UsageStoreHost } from '../../usage/usage-store-host'
