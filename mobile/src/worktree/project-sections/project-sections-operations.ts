@@ -5,6 +5,7 @@ import {
   ProjectSectionCatalogSchema,
   type ServedProjectSections
 } from '../../../../src/shared/sidebar-list/catalog/project-section-catalog-schema'
+export type { ServedProjectSections }
 import { salvagingArray } from '../../../../src/shared/validation/zod-salvage'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'

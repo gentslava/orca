@@ -23,6 +23,7 @@ const COMPUTER_VERBS = [
   'native.pdf.view',
   'native.document.view',
   'native.file.share',
+  'native.artifact.share',
   'native.store.rows',
   'native.video.save'
 ] as const

@@ -48,211 +48,17 @@ import { collectWorkspaceCleanupWorkspaces } from './workspace-cleanup-run-evide
 import { listEnabledWorkspaceCleanupRules } from './workspace-cleanup-rules-state'
 import { readWorkspaceCleanupRemovalEvidence } from './workspace-cleanup-terminal-activity'
 import { peekWorktreeMetaForHost } from '../../persistence/loading-store/worktree-metadata/worktree-identity-metadata'
-import { lastKnownWslMappedDrives } from '../../wsl/filesystem/wsl-mapped-drive-last-known-read'
-import { installRealWorkerThreadChildProcesses } from '../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
 import { deleteBranchAfterWorktreeRemoval } from '../../git/worktrees/removal/worktree-branch-removal'
-
-const DAY_MS = 24 * 60 * 60 * 1000
-
-const NOW = 1_800_000_000_000
-const OLD_ACTIVITY = NOW - WORKSPACE_CLEANUP_RULE_GRACE_MS - 60_000
-const tempDirs: string[] = []
-const openDbs: { close: () => void }[] = []
-
-function makeTempDir(prefix: string): string {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix)))
-  tempDirs.push(dir)
-  return dir
-}
-
-function testGitEnv(): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = {
-    ...process.env,
-    GIT_AUTHOR_NAME: 'Test',
-    GIT_AUTHOR_EMAIL: 'test@example.com',
-    GIT_COMMITTER_NAME: 'Test',
-    GIT_COMMITTER_EMAIL: 'test@example.com'
-  }
-  delete env.GIT_DIR
-  delete env.GIT_WORK_TREE
-  delete env.GIT_INDEX_FILE
-  delete env.GIT_COMMON_DIR
-  delete env.GIT_OBJECT_DIRECTORY
-  delete env.GIT_ALTERNATE_OBJECT_DIRECTORIES
-  return env
-}
-
-function git(cwd: string, args: string[]): string {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', env: testGitEnv() }).trim()
-}
-
-function createRealGitRepoAndWorktree(options?: {
-  branch?: string
-  commitFeature?: boolean
-  pushToRemote?: boolean
-}): { repo: Repo; worktreePath: string; worktreeId: string } {
-  const root = makeTempDir('orca-bot-cleanup-')
-  const remotePath = join(root, 'remote.git')
-  const repoPath = join(root, 'repo')
-  // Git lists checkouts with forward slashes on Windows, and a worktree's id carries that path.
-  const worktreePath = join(root, 'wt-bot').replaceAll('\\', '/')
-  const branch = options?.branch ?? 'bot/task-1'
-  const env = testGitEnv()
-  execFileSync('git', ['init', '--bare', remotePath], { encoding: 'utf8', env })
-  execFileSync('git', ['init', '-b', 'main', repoPath], { encoding: 'utf8', env })
-  writeFileSync(join(repoPath, 'README.md'), 'init\n')
-  git(repoPath, ['add', 'README.md'])
-  git(repoPath, ['commit', '-m', 'init'])
-  git(repoPath, ['remote', 'add', 'origin', remotePath])
-  git(repoPath, ['push', '-u', 'origin', 'main'])
-  git(repoPath, ['worktree', 'add', '-b', branch, worktreePath, 'main'])
-  if (options?.commitFeature) {
-    writeFileSync(join(worktreePath, 'feature.txt'), 'bot change\n')
-    git(worktreePath, ['add', 'feature.txt'])
-    git(worktreePath, ['commit', '-m', 'bot work'])
-  }
-  if (options?.pushToRemote) {
-    git(worktreePath, ['push', '-u', 'origin', branch])
-  }
-  const repo = { id: 'repo-1', path: repoPath, displayName: 'app', badgeColor: '#000', addedAt: 0 }
-  return { repo, worktreePath, worktreeId: `${repo.id}::${worktreePath}` }
-}
-
-function makeSummary(args: {
-  worktreeId: string
-  repoId: string
-  path: string
-  branch: string
-}): RuntimeWorktreePsSummary {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture stub provides the subset of fields exercised by this test.
-  return {
-    workspaceKind: 'git',
-    worktreeId: args.worktreeId,
-    repoId: args.repoId,
-    path: args.path,
-    displayName: 'bot-wt',
-    branch: args.branch,
-    isMainWorktree: false,
-    isPinned: false,
-    isActive: false,
-    isArchived: false,
-    createdAt: OLD_ACTIVITY - 60_000,
-    lastActivityAt: OLD_ACTIVITY,
-    unverifiableTerminalCount: 0,
-    agents: []
-  } as unknown as RuntimeWorktreePsSummary
-}
-
-function makePR(overrides: Partial<PRInfo> = {}): PRInfo {
-  return {
-    number: 42,
-    title: 'Bot PR',
-    state: 'merged',
-    url: 'https://github.com/org/repo/pull/42',
-    checksStatus: 'success',
-    updatedAt: '',
-    mergeable: 'UNKNOWN',
-    ...overrides
-  }
-}
-
-function seedSettledBotWorker(db: OrchestrationDb, dispatchId: string, worktreeId: string): void {
-  db.db.prepare(`INSERT OR IGNORE INTO runs (id, objective) VALUES ('run-1', 'bot work')`).run()
-  db.db
-    .prepare(
-      `INSERT INTO dispatch_contexts (id, run_id, task_id, assignee_handle, status, origin_ref)
-       VALUES (?, 'run-1', ?, ?, 'completed', 'bot-item:item-1')`
-    )
-    .run(dispatchId, `task-${dispatchId}`, `worker:${dispatchId}`)
-  db.db
-    .prepare(
-      `INSERT INTO worker_dispatches (dispatch_id, state, worktree_id, agent_terminal_handle, effects)
-       VALUES (?, 'succeeded', ?, ?, ?)`
-    )
-    .run(
-      dispatchId,
-      worktreeId,
-      `worker:${dispatchId}`,
-      JSON.stringify([{ kind: 'worktree', id: worktreeId, action: 'created_child' }])
-    )
-  const createdAt = new Date(OLD_ACTIVITY - 30_000).toISOString().replace('T', ' ').slice(0, 19)
-  db.db
-    .prepare(
-      `INSERT INTO worker_terminal_resources (
-         id, origin_dispatch_id, owner_dispatch_id, worktree_id, terminal_handle,
-         ownership_state, release_state, created_at
-       ) VALUES (?, ?, ?, ?, ?, 'released', 'released', ?)`
-    )
-    .run(`res-${dispatchId}`, dispatchId, dispatchId, worktreeId, `worker:${dispatchId}`, createdAt)
-}
-
-function metadataWithRemoteLegacyOwner(repo: Repo, worktreeId: string) {
-  const state = getDefaultPersistedState(repo.path)
-  const remote: WorktreeMeta = {
-    hostId: 'ssh:other-host',
-    instanceId: 'remote-instance',
-    displayName: 'Remote worktree',
-    comment: '',
-    linkedIssue: null,
-    linkedPR: null,
-    linkedLinearIssue: null,
-    isArchived: false,
-    isUnread: false,
-    isPinned: false,
-    sortOrder: 0,
-    lastActivityAt: OLD_ACTIVITY
-  }
-  const local: WorktreeMeta = {
-    ...remote,
-    hostId: LOCAL_EXECUTION_HOST_ID,
-    instanceId: 'local-instance',
-    displayName: 'Local automation worktree',
-    automationProvenance: {
-      kind: 'created-by-automation',
-      automationId: 'local-automation',
-      automationRunId: 'local-run',
-      automationNameSnapshot: 'Local automation',
-      automationRunTitleSnapshot: 'Local per-run worktree',
-      executionTargetType: 'local',
-      executionTargetId: LOCAL_EXECUTION_HOST_ID,
-      projectId: repo.id,
-      repoId: repo.id,
-      createdAt: OLD_ACTIVITY
-    }
-  }
-  const localKey = canonicalWorktreeIdentity({
-    worktreeId,
-    executionHostId: LOCAL_EXECUTION_HOST_ID,
-    instanceId: local.instanceId!
-  })
-  state.worktreeMeta[worktreeId] = remote
-  state.worktreeMetaByIdentity = { [localKey]: local }
-  state.worktreeIdentityAliases = {
-    [composeWorktreeHostIdentity(LOCAL_EXECUTION_HOST_ID, worktreeId)]: [localKey]
-  }
-  return state
-}
-
-afterEach(() => {
-  while (openDbs.length > 0) {
-    openDbs.pop()!.close()
-  }
-  while (tempDirs.length > 0) {
-    rmSync(tempDirs.pop()!, { recursive: true, force: true })
-  }
-})
 
 describe('bot worktree auto-cleanup policy defaults and opt-out preservation', () => {
   it('enables botWorkspaces by default while keeping all human/general cleanup rules OFF', () => {
-    const defaults = getDefaultWorkspaceCleanupRules()
-    expect(defaults.botWorkspaces.enabled).toBe(true)
-    expect(defaults.merged.enabled).toBe(false)
-    expect(defaults.unchanged.enabled).toBe(false)
-    expect(defaults.inactive).toEqual({ enabled: false, afterDays: 30, action: 'delete' })
-    expect(defaults.automationRuns.enabled).toBe(false)
-    expect(defaults.orchestrationWorkers.enabled).toBe(false)
-    expect(defaults.keepWhen).toBe('any-local-files')
-    expect(defaults.includeHiddenExternalWorktrees).toBe(false)
+    const d = getDefaultWorkspaceCleanupRules()
+    expect(d.botWorkspaces.enabled && !d.merged.enabled && !d.unchanged.enabled).toBe(true)
+    expect(d.inactive).toEqual({ enabled: false, afterDays: 30, action: 'delete' })
+    expect(d.automationRuns.enabled).toBe(false)
+    expect(d.orchestrationWorkers.enabled).toBe(false)
+    expect(d.keepWhen).toBe('any-local-files')
+    expect(d.includeHiddenExternalWorktrees).toBe(false)
   })
 
   it('preserves external cleanup opt-in across old client writes and supports turning it off', () => {
@@ -376,13 +182,6 @@ describe('bot worktree auto-cleanup policy defaults and opt-out preservation', (
       )
     ).toEqual({ action: 'keep', cause: 'uncommitted-changes', reason: 'bot-workspace' })
   })
-})
-
-// Unanswered, a temp folder's drive other than C: may lead into a stopped WSL distro, and cleanup keeps it.
-lastKnownWslMappedDrives.set(tmpdir().charAt(0).toUpperCase(), {
-  share: null,
-  at: 0,
-  lookup: 'read'
 })
 
 describe('dedicated bot worktree qualification and human-only fast path', () => {
@@ -1003,8 +802,8 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
         seedSettledBotWorker(db, 'linked', worktreeId)
         itemWrite = items.add(itemInput('dispatch', 'linked'), itemActor)
       } else if (
-        change === 'pending question' ||
         switchRules ||
+        change === 'pending question' ||
         change === 'pending question with a general rule'
       ) {
         addQuestion()

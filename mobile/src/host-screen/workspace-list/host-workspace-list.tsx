@@ -13,14 +13,8 @@ import { worktreeListRowStylesSheet as rowStylesSheet } from '../../worktree/row
 import { spacing } from '../../theme/mobile-theme'
 import { useMobileColorScheme, useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { getWorktreeRowIdentity } from '../../worktree/row-presentation/worktree-host-row-identity'
-import {
-  HostWorkspaceListReopen,
-  HostWorkspaceListStates
-} from '../../worktree/execution-hosts/host-workspace-list-states'
-import {
-  getWorktreeDotStatus,
-  hasWorktreeAgentState
-} from '../../worktree/workspace-list/workspace-list-ordering'
+import * as listStates from '../../worktree/execution-hosts/host-workspace-list-states'
+import * as ordering from '../../worktree/workspace-list/workspace-list-ordering'
 import type {
   Section,
   WorkspaceListItem,
@@ -42,11 +36,7 @@ import { useThemedStyles } from '../../theme/themed-styles'
 import { SimpleSectionBlock } from '../../home/list-style/SimpleSectionHeading'
 import { SimpleWorkspaceRow } from '../../home/list-style/SimpleWorkspaceRow'
 import { isLastLineageChild } from '../../home/list-style/simple-workspace-fold'
-import {
-  useChildrenNeedingYou,
-  useCombinedFoldPhase,
-  useInactiveFolds
-} from '../../home/list-style/use-simple-workspace-parts'
+import * as simpleParts from '../../home/list-style/use-simple-workspace-parts'
 import { useLineageFolds } from '../../home/list-style/use-lineage-folds'
 import { useActiveWorktreeScroll } from '../../hooks/use-active-worktree-scroll'
 
@@ -105,12 +95,15 @@ export function HostWorkspaceList({
   const { groupBy, agentActivityDisplayMode } = state.view
   const { toggleCollapsed: saveCollapsed, toggleWorktreeLineage } = settings
   const reduced = useReduceMotion()
-  const childrenNeedingYou = useChildrenNeedingYou(displayWorktrees, getWorktreeRowIdentity)
+  const childrenNeedingYou = simpleParts.useChildrenNeedingYou(
+    displayWorktrees,
+    getWorktreeRowIdentity
+  )
   const holdsAttention = useCallback(
     ({ row }: WorkspaceListItem) => (childrenNeedingYou.get(getWorktreeRowIdentity(row)) ?? 0) > 0,
     [childrenNeedingYou]
   )
-  const inactive = useInactiveFolds(sections, !isSearching, holdsAttention, reduced)
+  const inactive = simpleParts.useInactiveFolds(sections, !isSearching, holdsAttention, reduced)
   const folds = useHostListFolds({
     sections: inactive.sections,
     collapsedGroups,
@@ -137,7 +130,7 @@ export function HostWorkspaceList({
     Platform.OS === 'web'
       ? { onTouchMove: cancelScrollRetry, onWheel: cancelScrollRetry }
       : { onScrollBeginDrag: cancelScrollRetry }
-  const simplePhase = useCombinedFoldPhase(lineagePhaseOf, inactive.phaseOf)
+  const simplePhase = simpleParts.useCombinedFoldPhase(lineagePhaseOf, inactive.phaseOf)
   const { setActionTarget } = state
   const { openWorktreeSession, setWorktreeUnread, togglePin } = actions
   const canCreate = connState === 'connected' && !isReadOnly
@@ -155,15 +148,14 @@ export function HostWorkspaceList({
   const toggleRowPin = useCallback((row: Worktree) => rowWrites.current.togglePin(row), [])
   // Opening a workspace reads its flag, as arriving at it on the desktop does.
   const openRow = useCallback(
-    (row: Worktree, paneKey?: string) => {
+    (row: Worktree, paneKey?: string) =>
       openWorktreeSession(
         row,
         paneKey,
         row.unread && !isReadOnly
           ? () => rowWrites.current.setWorktreeUnread(row, false, 'arrival')
           : undefined
-      )
-    },
+      ),
     [isReadOnly, openWorktreeSession]
   )
   const statusLive = connState === 'connected'
@@ -171,17 +163,18 @@ export function HostWorkspaceList({
   const renderSectionHeader = useCallback(
     ({ section }: { section: Section }) => {
       const collapseKey = section.collapseKey ?? section.key
+      const { repo } = section
       const projectKey =
-        section.repo && controller.projectCatalog
+        repo && controller.projectCatalog
           ? resolveProjectPreferenceKey(
-              section.repo.id,
+              repo.id,
               controller.projectCatalog.setups,
-              getRepoExecutionHostId(section.repo)
+              getRepoExecutionHostId(repo)
             )
           : null
-      const pinned = projectKey
-        ? state.view.personalProjectOrder?.projects[projectKey]?.pinned === true
-        : false
+      const pinned = Boolean(
+        projectKey && state.view.personalProjectOrder?.projects[projectKey]?.pinned
+      )
       return (
         bots.header(section, collapsedGroups, pendingCollapseKeys, toggleCollapsed) ?? (
           <SimpleSectionBlock
@@ -245,7 +238,11 @@ export function HostWorkspaceList({
                 <SimpleWorkspaceRow
                   item={item}
                   view={view}
-                  status={hasWorktreeAgentState(item) ? getWorktreeDotStatus(item) : null}
+                  status={
+                    ordering.hasWorktreeAgentState(item)
+                      ? ordering.getWorktreeDotStatus(item)
+                      : null
+                  }
                   computer={null}
                   hideProject={groupBy === 'repo' && !view.showProjectName}
                   onBase
@@ -273,7 +270,9 @@ export function HostWorkspaceList({
                 item={item}
                 view={view}
                 isReadOnly={isReadOnly}
-                status={hasWorktreeAgentState(item) ? getWorktreeDotStatus(item) : null}
+                status={
+                  ordering.hasWorktreeAgentState(item) ? ordering.getWorktreeDotStatus(item) : null
+                }
                 repoColor={repoLookById.get(item.repoId)?.color ?? DEFAULT_REPO_BADGE_COLOR}
                 repoIcon={repoLookById.get(item.repoId)?.icon ?? null}
                 hideRepo={groupBy === 'repo' && !view.showProjectName}
@@ -338,43 +337,34 @@ export function HostWorkspaceList({
   const offlineHelp =
     offline && isComputerOff(connectionVerdict) ? connectionVerdict.detail : undefined
   const displayCount = controller.feed ? sections.length : displayWorktrees.length
+  const onRepair = () => router.push('/pair-scan')
   // Group headers can exist before any row loads; the state then sits under them, not above the title.
   const listState =
     controller.feed?.kind === 'reopen' ? null : (
-      <HostWorkspaceListStates
-        connState={connState}
+      <listStates.HostWorkspaceListStates
+        {...{ connState, canCreate, onRepair, sectionCount: sections.length }}
+        {...{ catalogError: state.catalogError, search: state.search }}
         connectionVerdict={connectionVerdict}
-        // A feed-built list is loaded once the feed installs; rows draw before worktree.ps answers.
         worktreesLoaded={controller.feed ? controller.feed.kind === 'ready' : state.worktreesLoaded}
-        // A feed-built list counts its sections, so collapsed ones and a failing worktree.ps never blank it.
         displayCount={displayCount}
-        sectionCount={sections.length}
-        catalogError={state.catalogError}
-        search={state.search}
         activeFilterCount={controller.activeFilterCount}
         pausedBotMatches={sectionsResult.pausedBotMatches}
         onShowPausedBots={sectionsResult.showPausedBots}
         bottomInset={hasRows ? 0 : Math.max(bottomBarHeight, insets.bottom)}
         onClearSearch={() => state.setSearch('')}
         onReconnect={controller.reconnect}
-        // A refusal's Retry rebuilds the client; a page's nudge can't clear one.
         onRetryPairing={hostId && forceReconnectHost ? () => void forceReconnectHost(hostId) : null}
-        canCreate={canCreate}
         onClearFilters={settings.clearFilters}
         onRetryLoad={() => void catalog.onRefresh()}
-        onRepair={() => router.push('/pair-scan')}
       />
     )
 
   const listHeader = (
     <HostListHeader
-      connState={connState}
+      {...{ connState, onRepair, linkBanner: chatsHidden, hostName: state.hostName }}
       offlineHelp={displayCount > 0 || controller.feed?.kind === 'reopen' ? offlineHelp : undefined}
-      linkBanner={chatsHidden}
-      onRepair={() => router.push('/pair-scan')}
       serverHosts={state.serverWorkspaces.hosts}
       serverRows={state.serverWorkspaces.worktrees}
-      hostName={state.hostName}
     />
   )
 
@@ -383,7 +373,7 @@ export function HostWorkspaceList({
       {hasRows ? null : listHeader}
 
       {controller.feed?.kind === 'reopen' ? (
-        <HostWorkspaceListReopen aboveRows={sections.length > 0} />
+        <listStates.HostWorkspaceListReopen aboveRows={sections.length > 0} />
       ) : hasRows ? null : (
         listState
       )}
@@ -398,26 +388,21 @@ export function HostWorkspaceList({
           initialNumToRender={16}
           maxToRenderPerBatch={12}
           windowSize={7}
-          // Avoid Android blanking clipped subviews inside a display:none embedded sidebar on re-show.
           removeClippedSubviews={Platform.OS === 'android' && !embedded}
-          keyExtractor={({ row, view }) => view.sectionListKey ?? getWorktreeRowIdentity(row)}
+          keyExtractor={rowKeyOf}
           stickySectionHeadersEnabled={false}
-          // Why: keep the search IME up while tapping clear.
           keyboardShouldPersistTaps="handled"
-          // React Native Web dismisses on-drag for any scroll, including one caused by narrowing search.
           keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'}
           onScrollToIndexFailed={activeWorktreeScroll.onScrollToIndexFailed}
           {...userScrollHandlers}
           contentContainerStyle={[
             styles.list,
-            // Before the bar measures, the safe area still keeps the last row off the home indicator.
             { paddingBottom: Math.max(bottomBarHeight, insets.bottom) + spacing.sm },
             isWideLayout &&
               !embedded && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' }
           ]}
           renderSectionHeader={renderSectionHeader}
           renderSectionFooter={renderSectionFooter}
-          // Why (#8498): manual pull-to-refresh forces a fresh snapshot after a stale-cache reconnect.
           refreshControl={
             <RefreshControl
               refreshing={catalog.refreshing}

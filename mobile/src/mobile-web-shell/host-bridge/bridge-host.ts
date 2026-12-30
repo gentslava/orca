@@ -11,7 +11,7 @@ import {
   readBridgeClientMessage,
   type BridgeClientMessage
 } from '../bridge/protocol/bridge-envelope'
-import { BridgePageRouteGrantsSchema } from '../bridge/protocol/bridge-page-route-grants'
+import { readBridgePageRouteGrants } from '../bridge/protocol/bridge-page-route-grants'
 import type { BridgeInitRoute } from '../bridge/protocol/bridge-init-route'
 import { createBridgeInitFrame } from '../bridge/protocol/bridge-init-frame'
 import { createBridgeHostReplySender } from './bridge-host-reply-sender'
@@ -29,10 +29,7 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
   const { client, buildId, sessionId, pageRoutes, host, readHostStatus, bypassesVerdict } = options
   const granted: readonly string[] = [...bridgeShellGrants(options), ...options.routeGrants]
   // Validate manifest pairs like the route: a pair refused by the page would invalidate the entire init.
-  const parsedRouteGrants =
-    options.pageRouteGrants === undefined
-      ? null
-      : BridgePageRouteGrantsSchema.safeParse(options.pageRouteGrants)
+  const parsedRouteGrants = readBridgePageRouteGrants(options.pageRouteGrants)
   const routeGrantsIssue =
     parsedRouteGrants !== null && !parsedRouteGrants.success
       ? (parsedRouteGrants.error.issues[0]?.message ?? 'unknown')

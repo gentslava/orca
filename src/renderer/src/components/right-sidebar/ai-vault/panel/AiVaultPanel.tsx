@@ -3,7 +3,7 @@ import type { AiVaultSearchSort, AiVaultSort } from '#shared/ai-vault/contracts/
 import { isFloatingWorkspaceId } from '#shared/workspace/identity/floating-workspace-worktree'
 import { useAiVaultSearchFilter, useResolvedAiVaultAgents } from './ai-vault-panel-agents'
 import { useShallow } from '@/store/shallow'
-import { AI_VAULT_AGENTS } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
+import { AI_VAULT_AGENTS } from '#shared/ai-vault/contracts/ai-vault-types'
 import { useAiVaultConversationSearch } from '../search/ai-vault-conversation-search'
 import { useAppStore } from '@/store/index'
 import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
@@ -141,7 +141,6 @@ export default function AiVaultPanel({
   const paneActions = useAiVaultOriginalPaneActions()
   const searchInputRef = useRef<HTMLInputElement>(null)
   const listKeyboardRef = useRef<AiVaultSessionListKeyboard>(null)
-  const keyboardRows = onSessionOpened !== undefined
   const configuredCustomAgents = useMemo(
     () => (resumeTargetState.settings?.customAcpAgents ?? []).map((entry) => entry.id),
     [resumeTargetState.settings?.customAcpAgents]
@@ -369,9 +368,9 @@ export default function AiVaultPanel({
         '@container/ai-vault flex h-full min-h-0 flex-col outline-none',
         !conversationNavigation && 'bg-sidebar'
       )}
-      tabIndex={keyboardRows ? -1 : undefined}
+      tabIndex={onSessionOpened ? -1 : undefined}
       onKeyDown={
-        keyboardRows
+        onSessionOpened
           ? (e) => e.target === e.currentTarget && listKeyboardRef.current?.handleKeyDown(e)
           : undefined
       }
@@ -473,7 +472,7 @@ export default function AiVaultPanel({
               getSessionLiveState={paneActions.getSessionLiveState}
               getWorktreeInfo={getSessionWorktreeInfo}
               onToggleGroup={toggleGroup}
-              keyboardRef={keyboardRows ? listKeyboardRef : undefined}
+              keyboardRef={onSessionOpened ? listKeyboardRef : undefined}
               query={query}
               resumeHere={resumeHere}
               onJumpToWorktree={paneActions.jumpToWorktree}

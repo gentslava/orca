@@ -10,9 +10,16 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { preloadSidebarActivityList } from '@/components/activity/sidebar/sidebar-activity-list-preload'
-import { Bell } from 'lucide-react'
 import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/hooks/use-latched-open'
+import { Bell, ChevronsUpDown, FolderTree, MessagesSquare, Activity } from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import { useSidebarBodyTitles } from './sidebar-view-titles'
 import { appStoreActions } from '@/store/actions'
 
 const LazyAgentsSidebarIntroPopoverContent = lazyWithPreload(
@@ -69,6 +76,9 @@ const SidebarHeader = React.memo(function SidebarHeader({
   const sidebarBody = useAppStoreKey('sidebarBody', (sidebarBody) =>
     scopedWindow ? 'workspaces' : (sidebarBody ?? 'workspaces')
   )
+  const sidebarView = useAppStoreKey('sidebarView', (sidebarView) =>
+    scopedWindow ? 'workspaces' : (sidebarView ?? 'workspaces')
+  )
   const groupBy = useAppStoreKey('groupBy')
   const setSidebarBody = appStoreActions.setSidebarBody
   const updateSettings = appStoreActions.updateSettings
@@ -109,7 +119,8 @@ const SidebarHeader = React.memo(function SidebarHeader({
     'collapsedGroups',
     (collapsedGroups) => collapsible && collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
   )
-  const toggleCollapsedGroup = appStoreActions.toggleCollapsedGroup
+  const { toggleCollapsedGroup } = appStoreActions
+  const sectionId = groupBy === 'repo' ? 'projects' : 'workspaces'
   const inboxShowing = !scopedWindow && activityInbox && agentsViewActive
   const sidebarTitle = inboxShowing
     ? t('appRail.activity', 'Activity')
@@ -147,7 +158,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
                   aria-label={activityLabel}
                   aria-pressed={agentsViewActive}
                   aria-describedby={activityBadgeId}
-                  onClick={() => setSidebarBody?.(agentsViewActive ? 'workspaces' : 'agents')}
+                  onClick={() => setSidebarBody?.(agentsViewActive ? sidebarView : 'agents')}
                 >
                   <Bell className="size-3.5" />
                   <span
@@ -200,10 +211,51 @@ const SidebarHeader = React.memo(function SidebarHeader({
     <SidebarSectionHeader
       customizeSection={scopedWindow || agentsViewActive ? undefined : 'projects'}
       title={sidebarTitle}
-      sectionId={inboxShowing ? 'activity' : groupBy === 'repo' ? 'projects' : 'workspaces'}
+      sectionId={inboxShowing ? 'activity' : sectionId}
       reorderable={reorderable ?? collapsible}
       flushTop={flushTop}
       fold={fold}
+      titleControl={
+        inboxShowing ? undefined : (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="xs"
+                // relative lifts the trigger above the header's full-width fold button.
+                className="relative min-w-0"
+                data-sidebar-section-title={
+                  sidebarBody === 'conversations'
+                    ? 'sessions'
+                    : sidebarBody === 'agents'
+                      ? 'activity'
+                      : sectionId
+                }
+              >
+                {/* Truncate localized titles because fixed-width actions cannot shrink inside the short header row. */}
+                <span className="truncate font-semibold text-muted-foreground/80">
+                  {sidebarTitle}
+                </span>
+                <ChevronsUpDown aria-hidden="true" className="size-3 text-muted-foreground/80" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem onSelect={() => chooseSidebarView('workspaces')}>
+                <FolderTree />
+                {titles.workspaces}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => chooseSidebarView('conversations')}>
+                <MessagesSquare />
+                {titles.conversations}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setSidebarBody('agents')}>
+                <Activity />
+                {titles.agents}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )
+      }
       tourTarget={groupBy === 'repo' && !inboxShowing ? 'projects-collapse-all' : undefined}
       // Removing the portal target also dismisses the collapse-all tour when folded.
       titleAccessory={
@@ -222,6 +274,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
       actions={
         <SidebarHeaderActions
           onWorkspaceBoardMenuOpenChange={onWorkspaceBoardMenuOpenChange}
+          conversationNavigation={sidebarBody === 'conversations'}
           agentsViewActive={agentsViewActive}
           inboxShowing={inboxShowing}
           activityOptionsTarget={activityOptionsTarget}

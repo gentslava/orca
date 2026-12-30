@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
-import { Text, View } from 'react-native'
+import { useContext, useMemo, useState } from 'react'
+import { Pressable, Text, View } from 'react-native'
+import { ArrowUpRight } from 'lucide-react-native'
 import {
   nativeChatSubagentGroupHeader,
   subagentStateLabel
@@ -28,8 +29,11 @@ import { formatNativeChatDuration } from '../../../../../../src/shared/native-ch
 import { mobileNativeChatFirstSentence } from '../tool-results/mobile-native-chat-step-words'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import type { Translate } from '../../../../i18n/mobile-i18n'
+import { pressedStyle } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
+import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { MobileNativeChatEventName, MobileNativeChatEventRow } from './MobileNativeChatEventRow'
+import { MobileNativeChatRowOverlaysContext } from '../message-actions/mobile-native-chat-row-overlays'
 
 /** What it is doing or said, then its role, where it runs and its tokens; null when it has none. */
 function subagentDetails(
@@ -67,6 +71,7 @@ function SubagentRow({
   groupId: string
   fontScale: number
 }): React.JSX.Element {
+  const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const name = subagentGivenName(agent.label)
@@ -74,6 +79,7 @@ function SubagentRow({
   const kind = saysKind ? t('chat.nativeChatToolLine.subagent', 'Subagent') : ''
   const words = [kind, name].filter(Boolean).join(' ')
   const [sheet, setSheet] = useState<'closed' | 'open' | 'closing'>('closed')
+  const { openSubagent } = useContext(MobileNativeChatRowOverlaysContext)
   const state = normalizeSubagentState(agent.state)
   // Shown and spoken; null once finished.
   const stateWord =
@@ -124,6 +130,21 @@ function SubagentRow({
         testID="subagent-row"
         label={result ? `${spoken}: ${result}` : spoken}
         preview={result}
+        action={
+          openSubagent ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('chat.subagentGroup.openAgent', 'Open {{value0}}', {
+                value0: agent.label
+              })}
+              hitSlop={12}
+              onPress={() => openSubagent(agent.id)}
+              style={({ pressed }) => pressed && pressedStyle}
+            >
+              <ArrowUpRight size={14} color={colors.textMuted} />
+            </Pressable>
+          ) : null
+        }
         value={value}
         valueTone={state === 'failed' ? 'failed' : undefined}
         disclosureKey={`subagent:${groupId}:${agent.id}`}

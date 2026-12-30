@@ -26,6 +26,14 @@ import {
   closeWorktreeRemovalRecords,
   setWorktreeRemovalRecordsDirectory
 } from '../removal/worktree-removal-table'
+import { lastKnownWslMappedDrives } from '../../wsl/filesystem/wsl-mapped-drive-last-known-read'
+
+// Unanswered, a temp folder's drive other than C: may lead into a stopped WSL distro, and cleanup keeps it.
+lastKnownWslMappedDrives.set(tmpdir().charAt(0).toUpperCase(), {
+  share: null,
+  at: 0,
+  lookup: 'read'
+})
 
 export const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -263,7 +271,7 @@ export async function withHiddenExternalCleanupHarness<T>(
   })
   const provider = new LocalPtyProvider()
   const runtime = new OrcaRuntimeService(store, undefined, { getLocalProvider: () => provider })
-  runtime.setPtyController({
+  runtime.parts.ptyHost.setPtyController({
     write: () => false,
     kill: () => false,
     getForegroundProcess: async () => null,

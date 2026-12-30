@@ -7,13 +7,12 @@ import {
   claudeProfileTranscriptDirs,
   claudeProfileTranscriptSources
 } from '../../claude-usage/transcript-file-discovery'
-import { openCodeUsageAccountRoots } from '../../opencode-usage/opencode-usage-account-roots'
+import { openCodeUsageAccountRoots } from '../../opencode/accounts/opencode-usage-account-roots'
 import { managedOpenCodeAccountDataDirs } from '../../opencode/accounts/opencode-managed-account-data-dirs'
 import { provideHostUsageAnalytics } from '../../usage/host-usage-analytics'
-import type { UsageStoreHost } from '../../usage/usage-store-host'
+import type { UsageStoreHost, UsageTelemetryHost } from '../../usage/usage-store-host'
 import { UsageWorktreeHistory } from '../../usage/worktree-attribution/usage-worktree-history'
 import { readUsageWorktreeCatalog } from '../../usage/worktree-attribution/usage-worktree-metadata'
-import type { UsageTelemetryHost } from '../../usage/usage-store-host'
 import { UsageBackgroundRefresh } from '../../usage/usage-background-refresh'
 
 export type OrcadUsageClients = {

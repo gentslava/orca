@@ -9,7 +9,7 @@ import {
 import { ProviderStderrTail, STDERR_TAIL_MAX_CHARS } from './provider-stderr-tail'
 import { DirectProviderChild } from './direct-provider-child'
 import { providerWriterExitObserved } from './provider-writer-exit-proof'
-import { registerAgentProcess } from '../memory/agent-process-registry'
+import { registerAgentProcess } from '../agent-processes/agent-process-registry'
 import { noteRuntimeReleaseUser } from '../node-runtime/managed-runtime-release-users'
 import { spawnProviderProcess, type ProviderProcessSpawner } from './provider-process-spawn'
 import { RetryableProcessExitProof } from '@orca/process-host/retryable-process-exit-proof'

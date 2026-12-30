@@ -1,5 +1,5 @@
 import type { UsageFailure } from '../../store/slices/usage/usage-provider-types'
-import type { UsageHistoryProvider, UsageHistoryRow } from '../../../../shared/usage-history-types'
+import type { UsageHistoryProvider, UsageHistoryRow } from '#shared/usage-history-types'
 
 export type UsageHistorySource = {
   provider: UsageHistoryProvider
