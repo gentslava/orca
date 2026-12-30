@@ -1,3 +1,4 @@
+import { assertSessionLinkMailBoundary } from '../../../../orchestration/session-links/session-link-mail-boundary'
 import { acceptedAnswerSender } from '../../../../orchestration/mailbox/senders/accepted-answer-sender'
 import { resolveTerminalAgentRecipient, type TerminalAgentRecipient } from './session-recipient'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
@@ -99,6 +100,11 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
         joinWorker?.({ to: dispatch?.assignee_handle ?? question.asker_handle, answers: true })
       }
     }
+    await assertSessionLinkMailBoundary(
+      db,
+      orchestrationCaller?.orcaSessionId,
+      original.from_handle
+    )
     const answerWithHold = <T extends { message: { to_handle: string } }>(
       receipt: T,
       question: { message_id: string; dispatch_id: string; run_id: string },
