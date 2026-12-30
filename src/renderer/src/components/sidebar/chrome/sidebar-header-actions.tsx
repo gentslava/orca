@@ -221,8 +221,11 @@ export function SidebarHeaderActions({
           )}
         </div>
       )}
-      {createInSearchRow && !inboxShowing && !conversationNavigation ? (
-        <UnifiedNewButton inHeading />
+      {createInSearchRow && !inboxShowing ? (
+        <>
+          {activityBell}
+          {conversationNavigation ? null : <UnifiedNewButton inHeading />}
+        </>
       ) : null}
       {inboxShowing ? null : (
         <>

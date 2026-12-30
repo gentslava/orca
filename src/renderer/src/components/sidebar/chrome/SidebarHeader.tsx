@@ -5,7 +5,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { SidebarHeaderActions } from './sidebar-header-actions'
 import { cancelPendingProjectsReveal } from '../worktree-list/navigation/pending-reveal-inputs'
 import { SidebarSectionHeader } from '../SidebarSectionHeader'
-import { useSidebarListTitle } from '../use-sidebar-list-title'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../../shared/sidebar-list/sections/group-keys'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor } from '@/components/ui/popover'
@@ -92,8 +91,8 @@ const SidebarHeader = React.memo(function SidebarHeader({
     (settings) => !scopedWindow && showsThreadListOnly(settings)
   )
   const chooseSidebarView = appStoreActions.chooseSidebarView
-  const titles = useSidebarBodyTitles()
-  const agentsViewActive = (!unified || activityInbox) && sidebarBody === 'agents'
+  const titles = useSidebarBodyTitles({ scopedWindow })
+  const agentsViewActive = sidebarBody === 'agents'
   const activityBadgeId = useId()
   const agentsSidebarIntroShown = useAppStoreKey(
     'settings',
@@ -123,19 +122,20 @@ const SidebarHeader = React.memo(function SidebarHeader({
   const { toggleCollapsedGroup } = appStoreActions
   const sectionId = groupBy === 'repo' ? 'projects' : 'workspaces'
   const inboxShowing = !scopedWindow && activityInbox && agentsViewActive
-  const listTitle = useSidebarListTitle(threadListOnly)
   const sidebarTitle = inboxShowing
     ? t('appRail.activity', 'Activity')
-    : sidebarBody === 'conversations'
-      ? titles[sidebarBody]
-      : listTitle
+    : agentsViewActive
+      ? titles.agents
+      : sidebarBody === 'conversations'
+        ? titles.conversations
+        : titles.workspaces
   const activityLabel = t(
     agentsViewActive ? 'dashboard.sidebar.closeActivity' : 'dashboard.sidebar.openActivity',
     agentsViewActive ? 'Turn off activity view' : 'View activity'
   )
 
   const activityBell =
-    unified || activityInbox || scopedWindow || hideActivityBell ? null : (
+    activityInbox || scopedWindow || hideActivityBell ? null : (
       <Popover
         open={introOpen}
         onOpenChange={(open) => {
