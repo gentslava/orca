@@ -58,6 +58,7 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
     {
       viewer = 'owner',
       agentInventory = false,
+      includeHiddenExternalWorktrees = false,
       hostReadMarks = false,
       includeEmptyChats = false
     }: {
@@ -65,6 +66,8 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
       viewer?: TabPerson
       /** Agents run in worktrees the sidebar hides and in the floating workspace, so an agent list keeps both. */
       agentInventory?: boolean
+      /** Automatic cleanup opt-in: include hidden `external` worktrees without admitting agent-scratch or floating rows. */
+      includeHiddenExternalWorktrees?: boolean
       /** Rows carry the host's own read state with no window: the owner's devices only (`ownsHostReadMarks`). */
       hostReadMarks?: boolean
       includeEmptyChats?: boolean
@@ -78,7 +81,8 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
       catalog.visibleResolvedWorktreeSnapshot(
         await catalog.listResolvedWorktreeSnapshot(),
         sourceDefaultsSupported,
-        agentInventory
+        agentInventory,
+        includeHiddenExternalWorktrees
       )
     const freshPtyLiveness = await this.deps
       .registry()

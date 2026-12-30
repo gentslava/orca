@@ -1,15 +1,25 @@
-import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import {
+  DAY_MS,
+  NOW,
+  OLD_ACTIVITY,
+  openDbs,
+  git,
+  withHiddenExternalCleanupHarness,
+  createRealGitRepoAndWorktree,
+  makeSummary,
+  makePR,
+  seedSettledBotWorker,
+  metadataWithRemoteLegacyOwner
+} from './workspace-cleanup-bot-auto-cleanup.test-fixture'
+
+import { existsSync, writeFileSync } from 'node:fs'
+
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import type { Bot } from '../../../shared/bot-types'
-import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
+
 import type { Repo } from '../../../shared/repository/repo-types'
-import { getDefaultPersistedState } from '../../../shared/orca-profiles/constants'
-import type { RuntimeWorktreePsSummary } from '../../../shared/worktree/catalog/runtime-worktree-contracts'
-import { composeWorktreeHostIdentity } from '../../../shared/worktree/host-qualified-identity'
-import { canonicalWorktreeIdentity } from '../../../shared/worktree/identity'
+
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import {
   folderWorkspaceKey,
@@ -21,22 +31,22 @@ import {
   normalizeRepoWorkspaceCleanupPolicy,
   normalizeWorkspaceCleanupRules
 } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
-import {
-  evaluateWorkspaceCleanup,
-  WORKSPACE_CLEANUP_RULE_GRACE_MS
-} from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
+import { evaluateWorkspaceCleanup } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { BotItemsStore } from '../../bots/items/bot-items-store'
 import { BotItemsHost, type BotItemsHostDeps } from '../../bots/items/bot-items-runtime'
 import type { BotItemsRemote } from '../../bots/items/bot-items-ops'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { WorkspaceLifecycleQueue } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-queue'
 import { workspaceLifecycleKey } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-commands'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { removeWorkspacesForCleanup } from './workspace-cleanup-removal-step'
+import { mergeWorktreeMetaForWrite } from '../../persistence/loading-store/worktree-metadata/worktree-meta-write-normalization'
+import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { collectWorkspaceCleanupWorkspaces } from './workspace-cleanup-run-evidence'
+import { listEnabledWorkspaceCleanupRules } from './workspace-cleanup-rules-state'
+import { readWorkspaceCleanupRemovalEvidence } from './workspace-cleanup-terminal-activity'
 import { peekWorktreeMetaForHost } from '../../persistence/loading-store/worktree-metadata/worktree-identity-metadata'
 import { lastKnownWslMappedDrives } from '../../wsl/filesystem/wsl-mapped-drive-last-known-read'
 import { installRealWorkerThreadChildProcesses } from '../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
@@ -233,6 +243,26 @@ afterEach(() => {
 })
 
 describe('bot worktree auto-cleanup policy defaults and opt-out preservation', () => {
+  it('enables botWorkspaces by default while keeping all human/general cleanup rules OFF', () => {
+    const defaults = getDefaultWorkspaceCleanupRules()
+    expect(defaults.botWorkspaces.enabled).toBe(true)
+    expect(defaults.merged.enabled).toBe(false)
+    expect(defaults.unchanged.enabled).toBe(false)
+    expect(defaults.inactive).toEqual({ enabled: false, afterDays: 30, action: 'delete' })
+    expect(defaults.automationRuns.enabled).toBe(false)
+    expect(defaults.orchestrationWorkers.enabled).toBe(false)
+    expect(defaults.keepWhen).toBe('any-local-files')
+    expect(defaults.includeHiddenExternalWorktrees).toBe(false)
+  })
+
+  it('preserves external cleanup opt-in across old client writes and supports turning it off', () => {
+    const enabled = normalizeWorkspaceCleanupRules({ includeHiddenExternalWorktrees: true })
+    expect(mergeWorkspaceCleanupRulesInput(enabled, {}).includeHiddenExternalWorktrees).toBe(true)
+    expect(
+      mergeWorkspaceCleanupRulesInput(enabled, { includeHiddenExternalWorktrees: false })
+        .includeHiddenExternalWorktrees
+    ).toBe(false)
+  })
   it('preserves explicit botWorkspaces opt-out across normalization and 5-rule paired-client writes', () => {
     const optedOut = normalizeWorkspaceCleanupRules({ botWorkspaces: { enabled: false } })
     expect(optedOut.botWorkspaces.enabled).toBe(false)
@@ -245,34 +275,53 @@ describe('bot worktree auto-cleanup policy defaults and opt-out preservation', (
       orchestrationWorkers: { enabled: false },
       keepWhen: 'any-local-files' as const
     }
-    const expectedLegacyRules = {
-      ...legacyWrite,
-      inactive: { enabled: false, afterDays: 30, action: 'delete' as const },
-      botWorkspaces: { enabled: false }
-    }
-    const expectedRepo = { mode: 'custom' as const, rules: expectedLegacyRules }
-    expect(mergeWorkspaceCleanupRulesInput(optedOut, legacyWrite)).toEqual(expectedLegacyRules)
-    expect(
-      normalizeRepoWorkspaceCleanupPolicy(
-        { mode: 'custom', rules: legacyWrite },
-        { mode: 'custom', rules: optedOut }
-      )
-    ).toEqual(expectedRepo)
+    const mergedGlobal = mergeWorkspaceCleanupRulesInput(optedOut, legacyWrite)
+    expect(mergedGlobal.botWorkspaces.enabled).toBe(false)
+    expect(mergedGlobal.merged.enabled).toBe(true)
+
+    const mergedRepo = normalizeRepoWorkspaceCleanupPolicy(
+      { mode: 'custom', rules: legacyWrite },
+      { mode: 'custom', rules: optedOut }
+    )
+    expect(mergedRepo).toEqual({
+      mode: 'custom',
+      rules: {
+        ...legacyWrite,
+        inactive: { ...legacyWrite.inactive, action: 'delete' },
+        botWorkspaces: { enabled: false },
+        includeHiddenExternalWorktrees: false
+      }
+    })
+
     // Older 5-rule client switching from inherited global opt-out or from 'off' must NOT silently re-enable botWorkspaces.
-    expect(
-      normalizeRepoWorkspaceCleanupPolicy(
-        { mode: 'custom', rules: legacyWrite },
-        undefined,
-        optedOut
-      )
-    ).toEqual(expectedRepo)
-    expect(
-      normalizeRepoWorkspaceCleanupPolicy(
-        { mode: 'custom', rules: legacyWrite },
-        { mode: 'off' },
-        getDefaultWorkspaceCleanupRules()
-      )
-    ).toEqual(expectedRepo)
+    const fromGlobalOptOut = normalizeRepoWorkspaceCleanupPolicy(
+      { mode: 'custom', rules: legacyWrite },
+      undefined,
+      optedOut
+    )
+    expect(fromGlobalOptOut).toEqual({
+      mode: 'custom',
+      rules: {
+        ...legacyWrite,
+        inactive: { ...legacyWrite.inactive, action: 'delete' },
+        botWorkspaces: { enabled: false },
+        includeHiddenExternalWorktrees: false
+      }
+    })
+    const fromOff = normalizeRepoWorkspaceCleanupPolicy(
+      { mode: 'custom', rules: legacyWrite },
+      { mode: 'off' },
+      getDefaultWorkspaceCleanupRules()
+    )
+    expect(fromOff).toEqual({
+      mode: 'custom',
+      rules: {
+        ...legacyWrite,
+        inactive: { ...legacyWrite.inactive, action: 'delete' },
+        botWorkspaces: { enabled: false },
+        includeHiddenExternalWorktrees: false
+      }
+    })
   })
 
   it('allows ignored files and named-branch unpushed commits for botWorkspaces while keeping human rules protected', () => {
@@ -337,7 +386,184 @@ lastKnownWslMappedDrives.set(tmpdir().charAt(0).toUpperCase(), {
 })
 
 describe('dedicated bot worktree qualification and human-only fast path', () => {
-  installRealWorkerThreadChildProcesses()
+  it('includes hidden external worktrees consistently while keeping hidden agent-scratch excluded and visible worktrees unchanged', async () => {
+    const clean = createRealGitRepoAndWorktree({ branch: 'external-clean' })
+    const dirty = join(clean.worktreePath, '..', 'external-dirty')
+    const scratch = join(clean.repo.path, '.claude', 'worktrees', 'scratch-clean')
+    const workspaceDir = join(clean.worktreePath, '..', 'orca-workspaces')
+    const visibleManaged = join(workspaceDir, 'app', 'managed-clean')
+    git(clean.repo.path, ['worktree', 'add', '-b', 'external-dirty', dirty, 'main'])
+    writeFileSync(join(dirty, 'README.md'), 'local change\n')
+    git(clean.repo.path, ['worktree', 'add', '-b', 'agent-scratch-clean', scratch, 'main'])
+    git(clean.repo.path, ['worktree', 'add', '-b', 'managed-clean', visibleManaged, 'main'])
+    const customRepoRules = {
+      ...getDefaultWorkspaceCleanupRules(),
+      botWorkspaces: { enabled: false },
+      inactive: { enabled: true, afterDays: 14, action: 'delete' as const },
+      includeHiddenExternalWorktrees: false
+    }
+    const repo: Repo = {
+      ...clean.repo,
+      externalWorktreeVisibility: 'hide',
+      externalWorktreeVisibilityLegacy: false,
+      workspaceCleanupPolicy: { mode: 'custom', rules: customRepoRules }
+    }
+    const globalRules = {
+      ...getDefaultWorkspaceCleanupRules(),
+      botWorkspaces: { enabled: false },
+      includeHiddenExternalWorktrees: false
+    }
+    const managedId = `${repo.id}::${visibleManaged}`
+    const scratchId = `${repo.id}::${scratch}`
+    await withHiddenExternalCleanupHarness(
+      {
+        repo,
+        workspaceDir,
+        globalRules,
+        historyPrefix: 'orca-cleanup-preview-',
+        initialMeta: [
+          [
+            managedId,
+            mergeWorktreeMetaForWrite(undefined, {
+              hostId: LOCAL_EXECUTION_HOST_ID,
+              orcaCreatedAt: 1,
+              createdAt: 1
+            })
+          ]
+        ]
+      },
+      async ({ store, runtime, runner }) => {
+        const byPath = (preview: Awaited<ReturnType<typeof runner.preview>>) =>
+          Object.fromEntries(preview.rows.map((row) => [row.path, row.evaluation]))
+        const off = byPath(await runner.preview())
+        expect(off[clean.worktreePath]).toBeUndefined()
+        expect(off[dirty]).toBeUndefined()
+        expect(off[scratch]).toBeUndefined()
+        expect(off[visibleManaged]).toEqual({ action: 'delete', reason: 'inactive' })
+
+        const on = byPath(
+          await runner.preview({ ...globalRules, includeHiddenExternalWorktrees: true })
+        )
+        expect(on[clean.worktreePath]).toEqual({ action: 'delete', reason: 'inactive' })
+        expect(on[dirty]).toEqual({
+          action: 'keep',
+          cause: 'uncommitted-changes',
+          reason: 'inactive'
+        })
+        expect(on[scratch]).toBeUndefined()
+        expect(on[visibleManaged]).toEqual({ action: 'delete', reason: 'inactive' })
+
+        // Fresh pre-removal evidence read enforces the exact same external-only rule.
+        expect(
+          await readWorkspaceCleanupRemovalEvidence(
+            runtime,
+            runtime.parts.overview,
+            clean.worktreeId,
+            true
+          )
+        ).not.toBeNull()
+        expect(
+          await readWorkspaceCleanupRemovalEvidence(
+            runtime,
+            runtime.parts.overview,
+            scratchId,
+            true
+          )
+        ).toBeNull()
+
+        const sidebar = await runtime.parts.overview.getWorktreePs()
+        expect(sidebar.worktrees.map((row) => row.path)).not.toContain(clean.worktreePath)
+        expect(sidebar.worktrees.map((row) => row.path)).not.toContain(scratch)
+        expect(sidebar.worktrees.map((row) => row.path)).toContain(visibleManaged)
+
+        const enabledBefore = listEnabledWorkspaceCleanupRules(store)
+        globalRules.includeHiddenExternalWorktrees = true
+        const enabledAfter = listEnabledWorkspaceCleanupRules(store)
+        expect([...enabledAfter].some((entry) => !enabledBefore.has(entry))).toBe(true)
+
+        runner.start()
+        const run = await runner.runNow('run-now')
+        const removedExternal = run.rows.find((row) => row.path === clean.worktreePath)
+        expect(removedExternal, removedExternal?.error).toMatchObject({
+          outcome: 'removed',
+          reason: 'inactive'
+        })
+        const removedManaged = run.rows.find((row) => row.path === visibleManaged)
+        expect(removedManaged, removedManaged?.error).toMatchObject({
+          outcome: 'removed',
+          reason: 'inactive'
+        })
+        expect(run.rows.find((row) => row.path === scratch)).toBeUndefined()
+        expect(existsSync(clean.worktreePath)).toBe(false)
+        expect(existsSync(visibleManaged)).toBe(false)
+        expect(existsSync(join(dirty, 'README.md'))).toBe(true)
+        expect(existsSync(scratch)).toBe(true)
+      }
+    )
+  })
+
+  it('excludes forgotten external worktrees from preview, runNow, and removal evidence even when includeHiddenExternalWorktrees is enabled', async () => {
+    const clean = createRealGitRepoAndWorktree({ branch: 'external-clean' })
+    const forgotten = join(clean.worktreePath, '..', 'external-forgotten')
+    const workspaceDir = join(clean.worktreePath, '..', 'orca-workspaces')
+    git(clean.repo.path, ['worktree', 'add', '-b', 'external-forgotten', forgotten, 'main'])
+    const repoRules = {
+      ...getDefaultWorkspaceCleanupRules(),
+      botWorkspaces: { enabled: false },
+      inactive: { enabled: true, afterDays: 14, action: 'delete' as const },
+      includeHiddenExternalWorktrees: false
+    }
+    const repo: Repo = {
+      ...clean.repo,
+      externalWorktreeVisibility: 'hide',
+      externalWorktreeVisibilityLegacy: false,
+      forgottenWorktreePaths: [forgotten],
+      workspaceCleanupPolicy: { mode: 'custom', rules: repoRules }
+    }
+    const globalRules = {
+      ...getDefaultWorkspaceCleanupRules(),
+      botWorkspaces: { enabled: false },
+      includeHiddenExternalWorktrees: true
+    }
+    const forgottenId = `${repo.id}::${forgotten}`
+    await withHiddenExternalCleanupHarness(
+      { repo, workspaceDir, globalRules, historyPrefix: 'orca-cleanup-forgotten-' },
+      async ({ runtime, runner }) => {
+        const preview = await runner.preview(globalRules)
+        const byPath = Object.fromEntries(preview.rows.map((row) => [row.path, row.evaluation]))
+        expect(byPath[clean.worktreePath]).toEqual({ action: 'delete', reason: 'inactive' })
+        expect(byPath[forgotten]).toBeUndefined()
+
+        expect(
+          await readWorkspaceCleanupRemovalEvidence(
+            runtime,
+            runtime.parts.overview,
+            clean.worktreeId,
+            true
+          )
+        ).not.toBeNull()
+        expect(
+          await readWorkspaceCleanupRemovalEvidence(
+            runtime,
+            runtime.parts.overview,
+            forgottenId,
+            true
+          )
+        ).toBeNull()
+
+        runner.start()
+        const run = await runner.runNow('run-now')
+        const removedExternal = run.rows.find((row) => row.path === clean.worktreePath)
+        expect(removedExternal, removedExternal?.error).toMatchObject({
+          outcome: 'removed',
+          reason: 'inactive'
+        })
+        expect(run.rows.find((row) => row.path === forgotten)).toBeUndefined()
+        expect(existsSync(clean.worktreePath)).toBe(false)
+        expect(existsSync(forgotten)).toBe(true)
+      }
+    )
+  })
 
   it('qualifies clean no-change and closed-pushed bot workers while excluding human and handed-over worktrees', async () => {
     const cleanNoChange = createRealGitRepoAndWorktree({ branch: 'bot/clean' })
@@ -629,6 +855,7 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
     let duringGitScan: (() => void) | undefined
     const store = partialRuntimeStore({
       getProjects: () => [],
+      getProjectGroups: () => [],
       getRepos: () => [repo],
       getWorktreeMeta: (id) => metadata?.state.worktreeMeta[id],
       peekWorktreeMetaForHost: (id, hostId) =>
