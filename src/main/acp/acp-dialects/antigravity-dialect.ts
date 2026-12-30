@@ -22,6 +22,7 @@ import { ANTIGRAVITY_AGENT_TASK_KILL } from './antigravity-task-kill'
 import { antigravityAutoReview } from './antigravity-auto-review'
 import {
   ANTIGRAVITY_LOST_MODELS_MESSAGE,
+  antigravityDeferredPromptSteer,
   antigravityExecutorErrorWords,
   antigravityPredictionDeniedPromptWords,
   antigravityVerificationPromptWords,
@@ -340,6 +341,7 @@ export const ANTIGRAVITY_ACP_DIALECT: AcpDialect = {
   promptSteers: true,
   // Custom agents can omit /compact and pass it to the model as ordinary text.
   compactCommandIsOptional: true,
+  deferPromptSteer: antigravityDeferredPromptSteer,
   // agy's compaction usage_update carries the summarization call's pre-compaction total.
   compactionUsageIsStale: true,
   workingContextWindow: antigravityContextWindow,
