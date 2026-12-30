@@ -1,3 +1,5 @@
+import { localUsageDay } from '../../shared/usage-history-range'
+import { projectEventUsageHistory } from '../usage/usage-history-projection'
 import { join } from 'node:path'
 import type {
   MuseUsageBreakdownKind,
@@ -27,6 +29,7 @@ import {
   buildMuseUsageSummary
 } from './snapshot-rollups'
 import { buildScopedUsageRecentSessions } from '../usage/rollups/scoped-recent-session-rows'
+import { selectEventUsageSessions } from '../usage/usage-session-selection'
 import type { MuseUsageDailyAggregate, MuseUsagePersistedState, MuseUsageSession } from './types'
 
 // Muse rereads a growing log from its start, so spend polls rescan at most hourly.
@@ -53,17 +56,24 @@ export class MuseUsageStore extends UsageProviderStoreLifecycle<
   getSnapshot(
     scope: MuseUsageScope,
     range: MuseUsageRange,
-    recentSessionLimit = 10
+    recentSessionLimit = 10,
+    includeHistory = false
   ): MuseUsageSnapshot {
     const daily = this.getFilteredDaily(scope, range)
     const sessions = this.getFilteredSessions(scope, range)
     return {
       scanState: this.getScanState(),
+      ...(includeHistory
+        ? {
+            historyToday: localUsageDay(new Date()),
+            history: projectEventUsageHistory('muse', this.getFilteredDaily(scope, range))
+          }
+        : {}),
       summary: buildMuseUsageSummary(scope, range, daily, sessions),
       daily: buildMuseUsageDailyPoints(daily),
       modelBreakdown: buildMuseUsageBreakdownRows('model', scope, daily, sessions),
       projectBreakdown: buildMuseUsageBreakdownRows('project', scope, daily, sessions),
-      recentSessions: buildScopedUsageRecentSessions(scope, sessions, recentSessionLimit)
+      recentSessions: this.buildRecentSessions(scope, range, recentSessionLimit, daily, sessions)
     }
   }
 
@@ -111,7 +121,30 @@ export class MuseUsageStore extends UsageProviderStoreLifecycle<
     limit = 10
   ): Promise<MuseUsageSessionRow[]> {
     await this.refresh(false)
-    return buildScopedUsageRecentSessions(scope, this.getFilteredSessions(scope, range), limit)
+    return this.buildRecentSessions(
+      scope,
+      range,
+      limit,
+      this.getFilteredDaily(scope, range),
+      this.getFilteredSessions(scope, range)
+    )
+  }
+
+  private buildRecentSessions(
+    scope: MuseUsageScope,
+    range: MuseUsageRange,
+    limit: number,
+    daily: MuseUsageDailyAggregate[],
+    sessions: MuseUsageSession[]
+  ): MuseUsageSessionRow[] {
+    const selected = selectEventUsageSessions('muse', daily, sessions)
+    if (selected) {
+      return selected.slice(0, limit)
+    }
+    return buildScopedUsageRecentSessions(scope, sessions, limit).map((row) => ({
+      ...row,
+      ...(range !== 'all' ? { totalsScope: 'lifetime' as const } : {})
+    }))
   }
 
   private buildSummary(scope: MuseUsageScope, range: MuseUsageRange): MuseUsageSummary {

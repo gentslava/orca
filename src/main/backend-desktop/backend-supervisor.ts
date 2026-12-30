@@ -2,6 +2,7 @@ import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reaso
 import { DesktopRuntimeSenderLifecycle } from '../window/desktop-runtime-sender-lifecycle'
 import { BACKEND_DOCUMENT_OPEN } from '#shared/backend/backend-service-constants'
 import { BACKEND_RUNTIME_CLEANUP_CONNECTION_METHOD } from '#shared/backend/backend-runtime-contract'
+import { createBackendAutomationUsageClient } from './backend-automation-usage-client'
 import { app, ipcMain, type IpcMainEvent, type UtilityProcess, type WebContents } from 'electron'
 import type {
   BackendPortRpc,
@@ -12,17 +13,13 @@ import {
   BACKEND_STALL_REPORT,
   type AutomationUsageClient,
   type BackendConnectionState,
+  type BackendConnectionPurpose,
   type BackendSupervisorRole
 } from '../../shared/backend/backend-service-contract'
 import { isDesktopCoreOwnerBackend } from '../../shared/backend/desktop-core-owner-switch'
 import { ManagedOrcadEventWindow } from '../managed-server/lifecycle/orcad-managed-event-window'
 import { ORCAD_SHUTDOWN_DEADLINE_MS } from '../orcad/host-lifecycle/managed-stop/orcad-stop-deadlines'
-import {
-  backendDocumentRole,
-  BackendIdleStopTimer,
-  listBackendWindows,
-  terminateBackendChild
-} from './backend-desktop-capabilities'
+import * as desktop from './backend-desktop-capabilities'
 import { BackendDocumentPortBroker } from './backend-document-port-broker'
 import {
   backendRoleMessages,
@@ -52,7 +49,7 @@ export class BackendSupervisor {
   private incarnation: string | undefined
   private readonly documents: BackendDocumentPortBroker
   private readonly connectionTracker: ReturnType<typeof createConnectionStateTracker>
-  private readonly idleStop = new BackendIdleStopTimer()
+  private readonly idleStop = new desktop.BackendIdleStopTimer()
   private readonly idleRetired = new WeakSet<UtilityProcess>()
   private readonly opened = new Map<string, Promise<string>>()
   readonly rendererSenders = new DesktopRuntimeSenderLifecycle(
@@ -77,7 +74,7 @@ export class BackendSupervisor {
     this.documents.retireContents(contents.id)
 
   private readonly onStallReport = (event: IpcMainEvent): void => {
-    if (this.desiredRunning && backendDocumentRole(event.sender) !== null) {
+    if (this.desiredRunning && desktop.backendDocumentRole(event.sender) !== null) {
       this.control?.probeLiveness()
     }
   }
@@ -110,7 +107,7 @@ export class BackendSupervisor {
       getIncarnation: () => this.incarnation,
       listBroadcastTargets:
         this.role === 'runtime'
-          ? (options?.listTrustedWindows ?? (() => listBackendWindows(true)))
+          ? (options?.listTrustedWindows ?? (() => desktop.listBackendWindows(true)))
           : undefined
     })
     this.connectionTracker = createConnectionStateTracker(
@@ -118,7 +115,7 @@ export class BackendSupervisor {
       () => this.desiredRunning,
       (connected, unavailable) => this.documents.notifyConnectionChanged(connected, unavailable),
       this.role === 'runtime'
-        ? (options?.listTrustedWindows ?? (() => listBackendWindows(false)))
+        ? (options?.listTrustedWindows ?? (() => desktop.listBackendWindows(false)))
         : undefined
     )
     app.on('render-process-gone', this.retireRenderer)
@@ -166,13 +163,7 @@ export class BackendSupervisor {
   restart = (): Promise<void> => this.ensureReady(true)
 
   automationClient(provider: 'claudeUsage' | 'codexUsage'): AutomationUsageClient {
-    return {
-      getAutomationRunUsage: async (input) =>
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The private usage service returns its typed automation result for this provider method.
-        (await this.callControl(`${provider}:getAutomationRunUsage`, input)) as Awaited<
-          ReturnType<AutomationUsageClient['getAutomationRunUsage']>
-        >
-    }
+    return createBackendAutomationUsageClient(provider, this.callControl)
   }
 
   /** Forwards a runtime call without starting the backend. */
@@ -208,6 +199,11 @@ export class BackendSupervisor {
   }
   callControl = (method: string, params: unknown, signal?: AbortSignal): Promise<unknown> =>
     this.invokeControl(method, params, signal, true)
+  invokeUsage = (
+    method: string,
+    params: unknown,
+    purpose?: BackendConnectionPurpose
+  ): Promise<unknown> => this.invokeControl(method, params, undefined, purpose !== 'recovery')
   private async invokeControl(
     method: string,
     params: unknown,
@@ -259,7 +255,7 @@ export class BackendSupervisor {
         const { child, control } = this
         this.idleRetired.add(child)
         this.clearChildState()
-        terminateBackendChild(child, control)
+        desktop.terminateBackendChild(child, control)
       }
     })
   }
