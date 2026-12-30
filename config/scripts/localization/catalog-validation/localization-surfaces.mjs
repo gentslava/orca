@@ -56,6 +56,15 @@ const NATIVE_CHAT_SHARED_FORMATTERS = [
   )
 ]
 
+const APPROVAL_AUTO_REVIEW_COPY = path.join(
+  'src',
+  'shared',
+  'agent-session',
+  'requests',
+  'prompts',
+  'approval-auto-review.ts'
+)
+
 // Desktop and mobile ship separate catalogs under one contract: same call shape, key rules and gates.
 export const LOCALIZATION_SURFACES = {
   desktop: {
@@ -110,7 +119,8 @@ export const LOCALIZATION_SURFACES = {
       path.join('src', 'shared', 'github', 'comments', 'hidden-comment-label.ts'),
       path.join('src', 'shared', 'remote-runtime', 'relay', 'relayed-wsl-hosts.ts'),
       path.join('src', 'shared', 'agent-usage', 'rate-limits', 'cursor-usage-buckets.ts'),
-      path.join('src', 'shared', 'native-chat', 'tools', 'native-chat-tool-identity.ts')
+      path.join('src', 'shared', 'native-chat', 'tools', 'native-chat-tool-identity.ts'),
+      APPROVAL_AUTO_REVIEW_COPY
     ],
     runtimeRequiredPath: path.join('src', 'renderer', 'src', 'i18n', 'en-runtime-required.json'),
     // Keys built at runtime whose every call passes the source's own English (pinned equal to
@@ -188,7 +198,8 @@ export const LOCALIZATION_SURFACES = {
       QUEUE_BATCH_COPY,
       GOOGLE_HOST_COPY,
       TOOL_INPUT_HOST_COPY,
-      ...NATIVE_CHAT_SHARED_FORMATTERS
+      ...NATIVE_CHAT_SHARED_FORMATTERS,
+      APPROVAL_AUTO_REVIEW_COPY
     ],
     runtimeRequiredPath: path.join('mobile', 'src', 'i18n', 'en-runtime-required.json'),
     // Keys built at runtime whose every call passes the source's own English, which
