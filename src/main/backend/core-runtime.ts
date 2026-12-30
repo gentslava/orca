@@ -7,6 +7,7 @@ import type { AgentHookServer } from '../agent-hooks/server/agent-hook-server'
 import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { CodexRuntimeAuthSync } from '../providers/accounts/agent-auth-restart-preservation'
+import type { UsageStoreHost } from '../usage/usage-store-host'
 import type { StatsCollector } from '../stats/collector'
 import type { UsageTelemetryHost } from '../usage/usage-store-host'
 import type { OrcadProfileStateAuthoritySelection } from '../orcad/profile-state/orcad-profile-state-telemetry'
@@ -30,6 +31,7 @@ export type BackendCoreHost = {
   desktopProfile?: boolean
   hasSavedTabWindows?: boolean
   options: OrcadOptions
+  antigravityWslSources?: UsageStoreHost['antigravityWslSources']
   agentHookEnv?: 'development' | 'production'
   agentHookEndpointNamespace?: string
   installDesktopAgentStatusPublisher?(

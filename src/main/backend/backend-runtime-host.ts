@@ -50,7 +50,7 @@ import { invokeHostUsageAnalytics } from '../usage/host-usage-analytics'
 import { acquireProfileStateRuntimeAdmission } from '../persistence/profile-state/access/profile-state-access'
 import type { Store } from '../persistence/loading-store/store'
 import { BackendCoreProfileShutdown } from './core-profile-shutdown'
-import type { BackendExposedCoreServices } from './core-runtime'
+import type { BackendCoreHost, BackendExposedCoreServices } from './core-runtime'
 import { activateBackendRuntime } from './core-runtime-activation'
 import { createBackendCoreIpcHost } from './backend-core-ipc-host'
 import { BackendDocumentSenderLifecycle } from './backend-document-sender-lifecycle'
@@ -83,6 +83,7 @@ export async function startDesktopBackendRuntimeHost(args: {
   config: BackendBootstrap
   control: BackendPortRpc
   registerWorkerReceiver: (receive: ReturnType<typeof installBackendHeavyWorkerHost>) => void
+  antigravityWslSources?: BackendCoreHost['antigravityWslSources']
   abortSignal: AbortSignal
   progress: (stage: string) => void
   registerCleanup: (cleanup: BackendServiceCleanup) => void
@@ -174,6 +175,7 @@ export async function startDesktopBackendRuntimeHost(args: {
       supervised: true,
       desktopProfile: true,
       hasSavedTabWindows: config.windowRestore?.records.some((record) => record.kind === 'tab'),
+      antigravityWslSources: args.antigravityWslSources,
       desktopTerminal: terminalIpcHost.desktopTerminal,
       options: { bind: '127.0.0.1', port: 0, noPairing: true },
       agentHookEnv: config.isPackaged ? 'production' : 'development',
