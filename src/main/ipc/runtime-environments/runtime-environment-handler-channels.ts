@@ -7,6 +7,7 @@ export const RUNTIME_ENVIRONMENT_HANDLER_CHANNELS = [
   'runtimeEnvironments:resolve',
   'runtimeEnvironments:bindTeammateView',
   'runtimeEnvironments:remove',
+  'runtimeEnvironments:rename',
   'runtimeEnvironments:disconnect',
   'runtimeEnvironments:connect',
   'runtimeEnvironments:prepareBrowserClientHostPlacement',
