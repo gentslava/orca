@@ -198,26 +198,33 @@ export function SidebarHeaderActions({
           />
         </div>
       ) : null}
-      <div
-        ref={activityOptionsTarget}
-        // The inbox adds Mark all read beside its options, so its slot grows with them.
-        className={
-          inboxShowing
-            ? 'flex h-6 shrink-0 items-center gap-1'
-            : cn(
-                'flex size-6 shrink-0 items-center',
-                createInSearchRow ? (folded ? reveal : 'empty:hidden') : reveal
-              )
-        }
-      >
-        {agentsViewActive ? null : (
-          <SidebarWorkspaceOptionsMenu
-            preserveWorkspaceBoardOpen
-            onMenuOpenChange={(open) => updateMenuOpen('options', open)}
-          />
-        )}
-      </div>
-      {createInSearchRow && !inboxShowing ? <UnifiedNewButton inHeading /> : null}
+      {conversationNavigation ? null : (
+        <div
+          ref={activityOptionsTarget}
+          // The inbox adds Mark all read beside its options, so its slot grows with them.
+          className={
+            inboxShowing
+              ? 'flex h-6 shrink-0 items-center gap-1'
+              : cn(
+                  'flex size-6 shrink-0 items-center',
+                  createInSearchRow ? (folded ? reveal : 'empty:hidden') : reveal
+                )
+          }
+        >
+          {agentsViewActive ? null : (
+            <SidebarWorkspaceOptionsMenu
+              preserveWorkspaceBoardOpen
+              onMenuOpenChange={(open) => updateMenuOpen('options', open)}
+            />
+          )}
+        </div>
+      )}
+      {createInSearchRow && !inboxShowing ? (
+        <>
+          {activityBell}
+          {conversationNavigation ? null : <UnifiedNewButton inHeading />}
+        </>
+      ) : null}
       {inboxShowing ? null : (
         <>
           {createInSearchRow || hideAddProject || agentsViewActive ? null : (
