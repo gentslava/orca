@@ -18,6 +18,7 @@ import {
   type AgentPermissionsRenderer
 } from './AgentLaunchSettingsCatalog'
 import { AgentLaunchSettingsLoading } from './AgentLaunchSettingsLoading'
+import { ExternalPermissionReviewerSetting } from './ExternalPermissionReviewerSetting'
 import { HostAgentLaunchSettings } from './HostAgentLaunchSettings'
 import { SettingsHostScopeUnavailableNotice } from '../../host-scope/SettingsHostScopePicker'
 import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
@@ -70,6 +71,7 @@ export function AgentLaunchSettingsSection({
       ) : (
         <AgentLaunchSettingsLoading />
       )}
+      <ExternalPermissionReviewerSetting hostScope={hostScope} settings={settings} />
     </section>
   )
 }
