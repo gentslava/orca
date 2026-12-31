@@ -66,6 +66,7 @@ export function MobileBotHostMcpServersRow(props: {
           .interpret(reply)
           .servers.filter(
             (server) =>
+              !server.disabled &&
               !server.agentsOff.includes(canonicalAgent) &&
               isMcpServerOnInWorkspace(server.workspaces, workspaceKey)
           )
