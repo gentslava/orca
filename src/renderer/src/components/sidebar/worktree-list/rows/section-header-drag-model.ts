@@ -51,7 +51,7 @@ export function sectionHeaderDragModel({
       ? (row.anchorRepo ?? row.repo)
       : getHeaderDragRepo(row)
     : undefined
-  const repoBucket = repo && headerDrag.repoHeaderBucketByRepoId.get(repo.id)
+  const repoBucket = repo && headerDrag.repoHeaderBucketByRowKey.get(row.key)
   const isRepoDraggable = Boolean(
     repo?.id &&
     repoBucket &&
@@ -90,10 +90,10 @@ export function sectionHeaderDragModel({
         ? headerDrag.rootProjectHeaderSectionEndByKey.get(rootOccurrenceKey)
         : undefined,
       'data-repo-header-id': repo?.id,
-      'data-repo-header-index': repo && headerDrag.repoHeaderIndexByRepoId.get(repo.id),
+      'data-repo-header-index': repo && headerDrag.repoHeaderIndexByRowKey.get(row.key),
       'data-repo-header-bucket': repoBucket,
       'data-repo-header-section-end': repo?.id
-        ? headerDrag.repoHeaderSectionEndByRepoId.get(repo.id)
+        ? headerDrag.repoHeaderSectionEndByRowKey.get(row.key)
         : undefined,
       'data-project-group-header-id': groupId,
       'data-project-group-header-index':
