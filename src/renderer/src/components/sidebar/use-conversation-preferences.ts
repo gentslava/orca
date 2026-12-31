@@ -4,13 +4,16 @@ import { useTranslate } from '@/i18n/use-translate'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { ensureLocalRuntimeCapabilities } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
 import {
+  CONVERSATION_FOLDERS_CAPABILITY,
   CONVERSATION_NAVIGATION_CAPABILITY,
   CONVERSATION_PROJECT_VISIBILITY_CAPABILITY,
   normalizeConversationPreferences,
   type ConversationPreference,
   type ConversationPreferences
 } from '../../../../shared/conversation-navigation-preferences'
+import type { FolderRequest } from '../../../../shared/conversation-folders'
 
+let foldersSupported = false
 let current: ConversationPreferences = { revision: 0, entries: {} }
 let supported = false
 let projectVisibilitySupported = false
@@ -29,6 +32,7 @@ function accept(next: unknown): void {
 function refresh(): Promise<void> {
   flight ??= (async () => {
     const capabilities = await ensureLocalRuntimeCapabilities()
+    foldersSupported = capabilities?.includes(CONVERSATION_FOLDERS_CAPABILITY) === true
     supported = capabilities?.includes(CONVERSATION_NAVIGATION_CAPABILITY) === true
     projectVisibilitySupported =
       capabilities?.includes(CONVERSATION_PROJECT_VISIBILITY_CAPABILITY) === true
@@ -123,5 +127,29 @@ export function useConversationPreferences() {
       )
     }
   }
-  return { preferences, setPreference, projectVisibilitySupported, setProjectHidden }
+  const saveFolders = async (request: FolderRequest): Promise<boolean> => {
+    try {
+      const reply = await callRuntimeRpc<{ preferences: ConversationPreferences }>(
+        { kind: 'local' },
+        'ui.setConversationPreference',
+        request
+      )
+      accept(reply.preferences)
+      return true
+    } catch {
+      void refresh()
+      toast.error(
+        t('conversationFolders.failed', 'Could not save folders. Check the name and try again.')
+      )
+      return false
+    }
+  }
+  return {
+    preferences,
+    foldersSupported,
+    saveFolders,
+    setPreference,
+    projectVisibilitySupported,
+    setProjectHidden
+  }
 }
