@@ -4,10 +4,11 @@ import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-co
 import { resolveTuiAgentLaunchEnv } from '../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import { claudeFlaggedRequestEnv } from '../../../../shared/agent-launch/startup/claude-flagged-request-launch'
 
 export type StructuredAgentLaunchEnvSettings = Pick<
   GlobalSettings,
-  'agentDefaultEnv' | 'httpProxyUrl' | 'httpProxyBypassRules'
+  'agentDefaultEnv' | 'httpProxyUrl' | 'httpProxyBypassRules' | 'claudeFlaggedRequestAction'
 >
 
 /** Keep pushed CODEX_HOME only on Codex's own overlay; other chats get it at spawn composition. */
@@ -23,17 +24,21 @@ export function scopeHostAccountLaunchEnv(
 }
 
 /** The settings overlay with the host's account overlay for `agent` on top: the configured proxy, as
- * terminals get it, under the agent's own env and account. */
+ * terminals get it, under the agent's own env, this host's Claude choices and account. */
 export function structuredAgentLaunchEnv(
   agent: string,
   settings: Partial<StructuredAgentLaunchEnvSettings>,
   accountEnv: Readonly<Record<string, string>>,
   platform: NodeJS.Platform = process.platform
 ): Record<string, string> {
-  const agentEnv = isTuiAgent(agent)
-    ? withoutFullAccessEnv(agent, resolveTuiAgentLaunchEnv(agent, settings), platform)
-    : {}
   const scopedAccountEnv = scopeHostAccountLaunchEnv(agent, accountEnv)
+  const agentEnv = overlayEnvironmentVariables(
+    isTuiAgent(agent)
+      ? withoutFullAccessEnv(agent, resolveTuiAgentLaunchEnv(agent, settings), platform)
+      : {},
+    agent === 'claude' ? claudeFlaggedRequestEnv(settings) : {},
+    platform
+  )
   const explicit = overlayEnvironmentVariables(
     overlayEnvironmentVariables({}, agentEnv, platform),
     scopedAccountEnv,

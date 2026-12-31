@@ -1,5 +1,6 @@
 import { withClaudeProfileTerminalEnv } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { customCliNamesClaudeFolder } from '../../../claude-accounts/runtime-auth/pane-launch-account'
+import { withClaudeFlaggedRequestTerminalEnv } from '../../../pty/host-env/claude-flagged-request-env'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 import { LocalPtyProvider } from '../../../providers/local-pty/local-pty-provider'
 import { isValidTerminalTabId } from '../../../../shared/workspace-layout/terminal-surfaces/terminal-tab-id'
@@ -114,6 +115,11 @@ export async function prepareRuntimePtySpawn(
   if (!namesClaudeFolder) {
     args.env = withClaudeProfileTerminalEnv(args.env, ctx.codexSelectionTarget)
   }
+  args.env = withClaudeFlaggedRequestTerminalEnv(
+    args.env,
+    ctx.isClaudeLaunch || (!ctx.preAdoptedStablePane && args.launchAgent === 'claude'),
+    ctx.deps.getSettings?.()
+  )
   ctx.claudeAuth =
     ctx.isClaudeLaunch && !namesClaudeFolder && ctx.deps.prepareClaudeAuth
       ? await ctx.deps.prepareClaudeAuth(ctx.codexSelectionTarget)
