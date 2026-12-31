@@ -11,14 +11,10 @@ import type {
   AiVaultScanIssue,
   AiVaultScope,
   AiVaultSession
-<<<<<<< HEAD
 } from '#shared/ai-vault/contracts/ai-vault-types'
 import type { Worktree } from '../worktree/workspace-list/workspace-list-types'
-=======
-} from '../../../src/shared/ai-vault/contracts/ai-vault-types'
 import type { MobileAgentHistoryStateParams } from './mobile-agent-history-state-contract'
-import { AI_VAULT_SELECTED_SESSION_RUNTIME_CAPABILITY } from '../../../src/shared/ai-vault/contracts/ai-vault-runtime-capabilities'
->>>>>>> 9afd433c9c9 (fork: integrate PR 33383)
+import { AI_VAULT_SELECTED_SESSION_RUNTIME_CAPABILITY } from '#shared/ai-vault/contracts/ai-vault-runtime-capabilities'
 import { useWorkspaceExecutionHost } from '../navigation/workspace-execution-host'
 import { defineHostQuery, readHostQueryLive, useHostQuery } from '../query/host-query'
 import { hostScreenState } from '../query/host-query-screen-state'
