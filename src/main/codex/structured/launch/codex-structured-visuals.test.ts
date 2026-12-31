@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { NativeChatVisualsLaunch } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import { prepareCodexThreadSkills } from './codex-structured-skill-roots'
-import { codexStructuredPermissionPolicy } from '../../../../shared/agent-launch/permissions/codex-permission-policy'
+import { codexStructuredPermissionPolicy } from '#shared/agent-launch/permissions/codex-permission-policy'
 
 const VISUALS: NativeChatVisualsLaunch = {
   folder: '/state/chat-scratch/abc',

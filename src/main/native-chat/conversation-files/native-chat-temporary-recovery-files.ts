@@ -1,5 +1,5 @@
 import { basename } from 'node:path'
-import { readFileHead } from '../../../shared/shell/launch/cli-runtime-pairing-inputs'
+import { readFileHead } from '#shared/shell/launch/cli-runtime-pairing-inputs'
 import { isRegenerablePath } from '../../git/worktrees/removal/regenerable-local-paths'
 import {
   checkedTemporaryArchivePath,

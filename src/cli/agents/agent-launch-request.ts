@@ -2,8 +2,8 @@
 
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { randomUUID } from 'node:crypto'
-import { hasStructuredSessionMarker } from '../../shared/agent-launch/environment/structured-session-marker'
-import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { hasStructuredSessionMarker } from '#shared/agent-launch/environment/structured-session-marker'
+import { readInjectedAgentSessionId } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type {
   AgentLaunchPrompt,
   AgentLaunchResult

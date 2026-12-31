@@ -1,8 +1,8 @@
-import { projectHostSetupProjectionFromRepos } from '../../../src/shared/project/host-setup/project-host-setup-projection'
+import { projectHostSetupProjectionFromRepos } from '#shared/project/host-setup/project-host-setup-projection'
 import { describe, expect, it } from 'vitest'
-import { conversationPreferenceKey } from '../../../src/shared/conversation-navigation-preferences'
+import { conversationPreferenceKey } from '#shared/conversation-navigation-preferences'
 import type { ProjectSectionCatalog } from '../worktree/workspace-list/workspace-list-sections'
-import { chatPaneKey } from '../../../src/shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import { getWorktreeRowIdentity } from '../worktree/row-presentation/worktree-host-row-identity'
 import {
   buildProjectConversations,

@@ -1,5 +1,5 @@
-import type { UsageHistoryProvider } from '../../../../shared/usage-history-types'
-import type { UsageHistoryTotals } from '../../../../shared/usage-history-aggregation'
+import type { UsageHistoryProvider } from '#shared/usage-history-types'
+import type { UsageHistoryTotals } from '#shared/usage-history-aggregation'
 import { HoverCardContent } from '../ui/hover-card'
 import { USAGE_PROVIDER_COLORS, type UsageHistoryChartPoint } from './usage-history-chart-model'
 import { formatUsageCost, formatUsageTokens } from './usage-overview-model'

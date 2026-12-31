@@ -190,9 +190,10 @@ export async function activateBackendRuntime(
   const stats = startOrcadStats(runtimeUserDataPath, agentHookServer, registerCleanup, profileStore)
   let activeRuntime: Parameters<NonNullable<BackendCoreHost['exposeRuntime']>>[0] | null = null
   // Start the new-profile check before hook server or startup installs can read or write hooks.
-  const birthProof = isDesktop ? ensureAgentHookBirthProof(profileStore) : null
-  if (birthProof) {
-    void birthProof.then(() => applyHookSettings(agentHookServer, profileStore.getSettings()))
+  if (isDesktop) {
+    void ensureAgentHookBirthProof(profileStore)?.then(() =>
+      applyHookSettings(agentHookServer, profileStore.getSettings())
+    )
   }
   const publishStatus = host.installDesktopAgentStatusPublisher?.(agentHookServer, registerCleanup)
   let desktopHome: CodexRuntimeHomeService | null = null
@@ -281,10 +282,7 @@ export async function activateBackendRuntime(
           desktopHome = home
         }
       )
-    : {
-        accountLaunch: createAccounts(),
-        desktopTerminal: host.desktopTerminal
-      }
+    : { accountLaunch: createAccounts(), desktopTerminal: host.desktopTerminal }
   const { loadAgentSessionClaimSigner } =
     await import('../runtime/agent-session/ownership/agent-session-claim-identity')
   const { createOrcadPairedEnvironmentOptions } =

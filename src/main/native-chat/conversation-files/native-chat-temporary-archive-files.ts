@@ -1,4 +1,4 @@
-import { mapWithConcurrencyUntilFailure } from '../../../shared/concurrency/map-with-concurrency.ts'
+import { mapWithConcurrencyUntilFailure } from '#shared/concurrency/map-with-concurrency'
 import { constants } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import {
@@ -16,7 +16,7 @@ import {
 } from 'node:fs/promises'
 import { dirname, isAbsolute, join, relative, sep } from 'node:path'
 import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
-import { syncDirectory } from '../../../shared/file-write/sync-directory.ts'
+import { syncDirectory } from '#shared/file-write/sync-directory'
 
 const reservedCopyBytes = new Map<number, number>()
 

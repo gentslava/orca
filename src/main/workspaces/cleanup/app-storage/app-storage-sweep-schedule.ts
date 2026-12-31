@@ -1,4 +1,4 @@
-import type { WorkspaceCleanupRunTrigger } from '../../../../shared/workspace-cleanup/workspace-cleanup-run'
+import type { WorkspaceCleanupRunTrigger } from '#shared/workspace-cleanup/workspace-cleanup-run'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
 import {

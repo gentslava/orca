@@ -1,26 +1,23 @@
 import type { WorktreeHostContextOf } from '../worktree/row-presentation/worktree-host-context-labels'
-import { toAiVaultProjectKey } from '../../../src/shared/ai-vault/scanning/ai-vault-project-key'
-import { createConversationWorkspaceMatcher } from '../../../src/shared/conversation-workspace-matcher'
+import { toAiVaultProjectKey } from '#shared/ai-vault/scanning/ai-vault-project-key'
+import { createConversationWorkspaceMatcher } from '#shared/conversation-workspace-matcher'
 import {
   folderGroupKey,
   folderLabel
-} from '../../../src/shared/ai-vault/session-display/ai-vault-session-filters'
+} from '#shared/ai-vault/session-display/ai-vault-session-filters'
 import {
   conversationPreferenceKey,
   conversationProjectVisibilityKey,
   type ConversationPreferences
-} from '../../../src/shared/conversation-navigation-preferences'
-import { projectConversationTitle } from '../../../src/shared/project-conversation-list'
+} from '#shared/conversation-navigation-preferences'
+import { projectConversationTitle } from '#shared/project-conversation-list'
 import {
   buildProjectGroupingIndex,
   getProjectGroupingForRepo
-} from '../../../src/shared/sidebar-list/sections/project-section-grouping'
+} from '#shared/sidebar-list/sections/project-section-grouping'
 import type { ProjectSectionCatalog } from '../worktree/workspace-list/workspace-list-sections'
-import {
-  getRepoExecutionHostId,
-  type ExecutionHostId
-} from '../../../src/shared/execution-host/execution-host'
-import { chatPaneKey } from '../../../src/shared/agent-session/view/structured-agent-session-projection'
+import { getRepoExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import { agentDotState, agentRowTimeAt } from '../worktree/agent-lineage/agent-row-display'
 import { getWorktreeRowIdentity } from '../worktree/row-presentation/worktree-host-row-identity'
 import { createConversationHistoryIndex } from './conversation-history-index'

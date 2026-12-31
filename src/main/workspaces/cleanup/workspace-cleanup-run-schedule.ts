@@ -6,8 +6,6 @@ import { readWorkspaceCleanupRunHistory } from './workspace-cleanup-run-history'
 // Let the window restore its terminals and session drafts before the first evidence read.
 export const STARTUP_DELAY_MS = 2 * 60 * 1000
 export const HOURLY_MS = 60 * 60 * 1000
-// One settings write per toggle; coalesce a burst of them into one run.
-export const SETTINGS_DEBOUNCE_MS = 10 * 1000
 const MAX_SCHEDULED_DELAY_MS = 12 * HOURLY_MS
 // Idling only as long as a run took let a profile with thousands of workspaces scan half of every day.
 const IDLE_PER_RUN_RATIO = 5
@@ -165,22 +163,13 @@ export async function awakeMsOf(run: () => Promise<unknown>): Promise<number> {
   return Math.max(0, awakeNow() - startedAt)
 }
 
-/** With only chat history on, hourly ticks before its sweep is due run nothing, so report the one that does. */
-export function reportedWorkspaceCleanupNextRunAt(args: {
-  nextRunAt: number | null
-  nextTrigger: WorkspaceCleanupRunTrigger | null
-  rulesOn: boolean
-  chatHistoryOn: boolean
-  chatHistoryDueAt: () => number
-}): number | null {
-  const next = args.nextRunAt
-  if (next === null || (!args.rulesOn && !args.chatHistoryOn)) {
-    return null
-  }
-  if (args.rulesOn || args.nextTrigger !== 'hourly') {
-    return next
-  }
-  // Rule-less ticks finish at once, so each later tick is an hour on.
-  const due = args.chatHistoryDueAt()
-  return due <= next ? next : next + Math.ceil((due - next) / HOURLY_MS) * HOURLY_MS
+export async function readWorkspaceCleanupStartupDelay(
+  historyDirectory: string,
+  savedLastRun: Parameters<typeof deferStartupRun>[1] = Promise.resolve(null)
+): Promise<number> {
+  let delay = STARTUP_DELAY_MS
+  await deferStartupRun(historyDirectory, savedLastRun, (next) => {
+    delay = next
+  })
+  return delay
 }

@@ -1,4 +1,4 @@
-import { newerPersonalProjectOrder } from '../../../../src/shared/personal-project-order'
+import { newerPersonalProjectOrder } from '#shared/personal-project-order'
 // Sync phone view settings through the shared ui.get/ui.set store so edits converge across clients.
 
 import type { WorkspaceStatusDefinition } from '#shared/worktree/types'

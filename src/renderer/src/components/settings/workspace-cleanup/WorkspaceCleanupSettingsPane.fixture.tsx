@@ -1,6 +1,6 @@
 import { setRendererUiLanguage } from '@/i18n/i18n'
-import type { WorkspaceCleanupScheduleStatus } from '../../../../../shared/workspace-cleanup/workspace-cleanup-schedule'
-import type { WorkspaceCleanupProfileStorageStatus } from '../../../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
+import type { WorkspaceCleanupScheduleStatus } from '#shared/workspace-cleanup/workspace-cleanup-schedule'
+import type { WorkspaceCleanupProfileStorageStatus } from '#shared/workspace-cleanup/workspace-cleanup-profile-storage'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { getDefaultWorkspaceCleanupRules } from '#shared/workspace-cleanup/workspace-cleanup-policy'

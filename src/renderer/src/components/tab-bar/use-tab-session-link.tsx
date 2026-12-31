@@ -11,7 +11,7 @@ import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/statu
 import {
   SESSION_LINK_CAPABILITY,
   SESSION_LINK_PAIRED_DESKTOP_CAPABILITY
-} from '../../../../shared/session-link'
+} from '#shared/session-link'
 import { SessionLinkControl } from '../native-chat/SessionLinkControl'
 import { isLinkableChatTab, tabSessionLinkRequest } from './tab-session-link'
 
