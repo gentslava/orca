@@ -1,5 +1,7 @@
 // mcpServers.*: the host's own MCP server list, for any of the user's clients. Every change tells
 // the other clients to re-read.
+import { readMcpListWithCounts } from '../../../mcp-servers/mcp-process-counts'
+import { isPersonRpcCaller } from '../callers/rpc-caller-identity'
 import { join } from 'node:path'
 import type { McpHostList, McpServer } from '#shared/mcp-servers/mcp-servers'
 import {
@@ -89,9 +91,12 @@ export const MCP_SERVER_METHODS = [
     // A phone shows and edits the list of the host it names; gated on mcp-servers.v1.
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: McpServersList,
-    handler: (_params, context): Promise<RpcResultByMethod['mcpServers.list']> =>
+    handler: (params, context): Promise<RpcResultByMethod['mcpServers.list']> =>
       onHost(context, async () => {
-        const list = withMcpAgentProblems(await readMcpHostList())
+        const withCounts = params.includeProcessCounts && isPersonRpcCaller(context)
+        const list = withMcpAgentProblems(
+          await (withCounts ? readMcpListWithCounts() : readMcpHostList())
+        )
         const projectBoundBotHomeKeys = listProjectBoundBotHomeKeys(context.runtime)
         return projectBoundBotHomeKeys.length > 0
           ? ({ ...list, projectBoundBotHomeKeys } satisfies AddedReplyField<
