@@ -5,7 +5,7 @@ import {
   SessionLinkSnapshot,
   SESSION_LINK_CAPABILITY,
   SESSION_LINK_POLICY_CAPABILITY
-} from '../../../../shared/session-link'
+} from '#shared/session-link'
 import { setLocalRuntimeCapabilitiesForTests } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
 
 const rows = [

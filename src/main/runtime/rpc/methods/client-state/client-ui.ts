@@ -9,10 +9,14 @@ import {
   mutateJiraSavedFilterState
 } from '../../../../../shared/jira/jira-saved-filters'
 import { JiraSavedFilterMutationParam } from '../../../../../shared/rpc-contract/jira/jira-saved-filter-params'
-import { omitPairingLocalUiFields } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
+import {
+  omitPairingLocalUiFields,
+  type PairingLocalUiField
+} from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
+import { NativeChatSessionOptionsMutation } from '../../../../../shared/rpc-contract/client-ui/client-settings-params'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import { isWorkspaceHostScope } from '../../../../../shared/orcad-migration/orcad-migration-client-state-value-validation'
-import { defineMethod, InvalidArgumentError } from '../../core'
+import { defineMethod, InvalidArgumentError, type RpcContext } from '../../core'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
 import { remembersInteractiveChatPicks } from '#shared/native-chat/input/native-chat-session-options'
 import { keepSessionPicksOnBot } from '../../../../bots/chats/bot-session-option-picks'

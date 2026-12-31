@@ -9,11 +9,11 @@ vi.mock('@/runtime/native-chat/requests/structured-agent-session-call', () => ({
   callStructuredAgentSession: mocks.call
 }))
 
-import { resetStructuredAgentSessionSendsForTests } from './structured-agent-session-message-sender'
+import { resetStructuredAgentSessionSendsForTests } from '@/lib/agent-session/messaging/structured-delivery/structured-agent-session-message-sender'
 import { useStructuredAgentSessionSends } from './use-structured-agent-session-sends'
 import { setLocalRuntimeCapabilitiesForTests } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
 import { AGENT_SESSION_STEER_DRAFT_RUNTIME_CAPABILITY } from '../../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
-import { getStructuredAgentSessionPendingSends } from './structured-agent-session-pending-sends'
+import { getStructuredAgentSessionPendingSends } from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
 
 const QUEUEING = {
   capability: 'supported',

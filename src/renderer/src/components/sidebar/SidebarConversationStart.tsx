@@ -3,7 +3,7 @@ import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-o
 import { useState } from 'react'
 import { useAppStore } from '@/store'
 import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { useTranslation } from 'react-i18next'
 import { SquarePen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -21,10 +21,10 @@ import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
-import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
-import { captureNativeChatComposerFocusIntent } from '@/components/native-chat/composer/focus/native-chat-composer-focus-intent'
-import { workspaceKindForWorktreeId } from '../../../../shared/agent-launch/contracts/workspace-launch-kind'
-import type { NewTabAgentMenuRow } from '../../../../shared/agent-launch/picker/agent-launch-picker-rows'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
+import { captureNativeChatComposerFocusIntent } from '@/lib/text-input/focus/native-chat-composer-focus-intent'
+import { workspaceKindForWorktreeId } from '#shared/agent-launch/contracts/workspace-launch-kind'
+import type { NewTabAgentMenuRow } from '#shared/agent-launch/picker/agent-launch-picker-rows'
 
 export function SidebarConversationStart({
   worktreeId,

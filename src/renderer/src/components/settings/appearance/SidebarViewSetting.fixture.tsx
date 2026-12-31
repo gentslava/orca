@@ -1,5 +1,5 @@
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
-import type { BuiltInUiLanguage } from '../../../../../shared/i18n/ui-language'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import type { BuiltInUiLanguage } from '#shared/i18n/ui-language'
 import { useTranslate } from '@/i18n/use-translate'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { SettingsGroup } from '../section-layout/SettingsGroup'

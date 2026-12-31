@@ -26,7 +26,6 @@ import {
   ORCAD_BUN_COMMONJS_MODULE_OPTIONS,
   ORCAD_EXTERNAL_MODULES,
   ORCAD_PRODUCTION_DEFINES,
-  ORCAD_SERVER_BUILD_TARGET,
   orcadChildOutputFilename
 } from './orcad-entry-build.mjs'
 import {

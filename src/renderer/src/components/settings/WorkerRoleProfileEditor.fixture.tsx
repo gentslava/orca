@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { i18n, loadRendererUiLanguage } from '@/i18n/i18n'
 import { setLocalRuntimeCapabilitiesForTests } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
-import { AGENT_SESSION_MODEL_CATALOG_SAVED_ONLY_RUNTIME_CAPABILITY } from '../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
-import type { AgentSessionModelCatalogResult } from '../../../../shared/agent-session/agent-session-wire'
+import { AGENT_SESSION_MODEL_CATALOG_SAVED_ONLY_RUNTIME_CAPABILITY } from '#shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
+import type { AgentSessionModelCatalogResult } from '#shared/agent-session/agent-session-wire'
 import { WorkerRoleProfileEditor } from './WorkerRoleProfileEditor'
 
 function WorkerRoleFixture(): React.JSX.Element {
@@ -11,7 +11,7 @@ function WorkerRoleFixture(): React.JSX.Element {
   return (
     <div className="rounded-md border border-border bg-card p-4 text-card-foreground">
       <WorkerRoleProfileEditor
-        role="implementation"
+        roleId="implementation"
         profile={{ agent: 'codex', model: 'gpt-6.1-sol', effort: 'high' }}
         detectedIds={['codex']}
         disabledAgents={[]}

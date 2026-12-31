@@ -194,7 +194,7 @@ export const AI_VAULT_METHODS = [
           ...(params.includeStructuredSessions
             ? {
                 childSessionIds: aiVaultOrchestrationChildSessionIds(() =>
-                  runtime.getExistingOrchestrationDb()
+                  runtime.parts.orchestration.getExistingOrchestrationDb()
                 )
               }
             : {})

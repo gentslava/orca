@@ -5,7 +5,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { recomputeOn } from '../hooks/recompute-on'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
-import type { ExecutionHostId } from '../../../src/shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   rpcClientForExecutionHost,
   reachableServerClients

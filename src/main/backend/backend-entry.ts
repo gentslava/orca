@@ -173,8 +173,6 @@ async function bootstrap(raw: unknown, port: BackendNativePort): Promise<void> {
   ) {
     throw new Error('Backend contract is unsupported.')
   }
-  const aotUsageOnly =
-    typeof __ORCA_DESKTOP_AOT_USAGE_ONLY__ === 'boolean' && __ORCA_DESKTOP_AOT_USAGE_ONLY__
   const isRuntime = config.services.includes('runtime')
   if (isRuntime) {
     setDesktopCoreOwnerForProcess('backend')

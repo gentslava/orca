@@ -16,7 +16,7 @@ import { cn } from '@/lib/class-names'
 import { observeOffscreenAnimation } from '@/lib/window-activity/offscreen-animation-pause'
 import type { WorkerDockGlyph as Glyph } from './worker-dock-card-order'
 
-import type { WorkerDockEntry } from '../../../../../../../shared/orchestration/dock/worker-dock'
+import type { WorkerDockEntry } from '#shared/orchestration/dock/worker-dock'
 const DOCK_KIND_ICONS = {
   worker: Bot,
   agent: Bot,

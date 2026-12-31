@@ -9,4 +9,5 @@ export type MobileAgentHistoryStateParams = {
   // Distinguish unfetched worktree list from fetched-but-missing workspace; only first holds loading.
   worktreesLoaded: boolean
   projectSetups?: readonly MobileAiVaultProjectSetup[]
+  reloadWorkspaceContext?: () => void
 }
