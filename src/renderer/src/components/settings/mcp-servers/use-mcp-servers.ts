@@ -57,7 +57,7 @@ function pruneStaleProblems(
   for (const id of keys) {
     const server = nextById.get(id)
     const previous = previousById.get(id)
-    if (server && (!previous || sameBotToolSettings(previous, server))) {
+    if (server && !server.disabled && (!previous || sameBotToolSettings(previous, server))) {
       kept[id] = problems[id]!
     } else {
       changed = true
@@ -153,12 +153,18 @@ export function useMcpServers(target: RuntimeClientTarget, withChecks = false): 
             problemsRequestRef.current = null
             setState((prev) => {
               const base = prev.hostId === hostId ? prev : emptyState(hostId)
+              const disabledIds = new Set(
+                (base.list?.servers ?? []).filter((server) => server.disabled).map((s) => s.id)
+              )
               if (!ids) {
-                return { ...base, hostId, problems: found }
+                const enabledFound = Object.fromEntries(
+                  Object.entries(found).filter(([id]) => !disabledIds.has(id))
+                )
+                return { ...base, hostId, problems: enabledFound }
               }
               const nextProblems = { ...base.problems }
               for (const id of ids) {
-                if (found[id]) {
+                if (found[id] && !disabledIds.has(id)) {
                   nextProblems[id] = found[id]
                 } else {
                   delete nextProblems[id]
