@@ -5,6 +5,7 @@ import type { ProviderTimelineEvent } from '../../native-chat/agent-session-time
 import { ANTIGRAVITY_ACP_DIALECT } from '../acp-dialects/antigravity-dialect'
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
 import { AcpLiveChildWork } from '../journal/acp-live-child-work'
+import { acpPromptTurnId } from './acp-prompt-turns'
 import { AcpTimelineTranslator } from './acp-timeline-translator'
 
 const SESSION = 'agy-session-1'
@@ -515,3 +516,219 @@ it.each(['20s cron', '5m timer', '40m timer'] as const)(
     }
   }
 )
+
+describe('Antigravity in-turn schedule background-task handoff', () => {
+  it('hands off running duration and cron schedule calls mid-turn with readable labels and ignores pending/other calls', () => {
+    const h = createHarness()
+    h.translator.openPrompt('msg-1', 10)
+
+    h.update(
+      {
+        sessionUpdate: 'tool_call',
+        toolCallId: 'timer_dur',
+        name: 'schedule',
+        title: 'schedule',
+        kind: 'other',
+        status: 'in_progress',
+        rawInput: { DurationSeconds: 1200, Prompt: 'Check   deploy\nstatus' }
+      },
+      100
+    )
+    h.update(
+      {
+        sessionUpdate: 'tool_call',
+        toolCallId: 'timer_cron',
+        name: 'schedule',
+        title: 'schedule',
+        kind: 'other',
+        status: 'in_progress',
+        rawInput: { CronExpression: '*/5 * * * *', Prompt: 'Poll CI build' }
+      },
+      110
+    )
+    h.update(
+      {
+        sessionUpdate: 'tool_call',
+        toolCallId: 'timer_pending',
+        name: 'schedule',
+        title: 'schedule',
+        kind: 'other',
+        status: 'pending',
+        rawInput: { DurationSeconds: 60, Prompt: 'Wait for approval' }
+      },
+      120
+    )
+    h.update(
+      {
+        sessionUpdate: 'tool_call',
+        toolCallId: 'other_call',
+        name: 'manage_task',
+        title: 'manage_task',
+        kind: 'other',
+        status: 'in_progress',
+        rawInput: { Action: 'list' }
+      },
+      130
+    )
+
+    const midTurn = h.update(
+      { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Scheduled.' } },
+      200
+    )
+    expect(h.blocks(midTurn)).toEqual([
+      expect.objectContaining({
+        taskId: 'timer_dur',
+        parentToolUseId: 'timer_dur',
+        kind: 'unknown',
+        label: 'schedule 20m: Check deploy status',
+        state: 'working',
+        startedAt: 100
+      }),
+      expect.objectContaining({
+        taskId: 'timer_cron',
+        parentToolUseId: 'timer_cron',
+        kind: 'unknown',
+        label: 'schedule */5 * * * *: Poll CI build',
+        state: 'working',
+        startedAt: 110
+      })
+    ])
+    expect(h.translator.backgroundTasks.runningIds).toEqual(['timer_dur', 'timer_cron'])
+    expect(h.childWork.restated(210)).toHaveLength(2)
+
+    const done = h.update(
+      { sessionUpdate: 'tool_call_update', toolCallId: 'timer_dur', status: 'completed' },
+      500
+    )
+    expect(h.blocks(done)).toEqual([
+      expect.objectContaining({ taskId: 'timer_dur', state: 'done', settledAt: 500 })
+    ])
+    const failed = h.update(
+      { sessionUpdate: 'tool_call_update', toolCallId: 'timer_cron', status: 'failed' },
+      600
+    )
+    expect(h.blocks(failed)).toEqual([
+      expect.objectContaining({ taskId: 'timer_cron', state: 'blocked', settledAt: 600 })
+    ])
+    expect(h.childWork.restated(610)).toEqual([])
+  })
+
+  it('transfers live schedule ownership across steers, preserves schedule-or-workflow usageLimitWork after demotion, and settles on cancel/error', () => {
+    const h = createHarness()
+    h.translator.openPrompt('msg-1', 10)
+    h.update(
+      {
+        sessionUpdate: 'tool_call',
+        toolCallId: 'timer_steer',
+        name: 'schedule',
+        title: 'schedule',
+        kind: 'other',
+        status: 'in_progress',
+        rawInput: { DurationSeconds: 90, Prompt: 'Follow up' }
+      },
+      100
+    )
+    h.update(
+      { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Waiting.' } },
+      200
+    )
+    h.apply(
+      h.translator.promptResult(
+        'msg-1',
+        { stopReason: 'end_turn' },
+        250,
+        undefined,
+        acpPromptTurnId('msg-2')
+      ),
+      250
+    )
+    expect(h.childWork.restated(260)).toHaveLength(1)
+
+    h.translator.openPrompt('msg-2', 280)
+    h.update(
+      {
+        sessionUpdate: 'agent_message_chunk',
+        content: { type: 'text', text: '\n⚠ You have exhausted your quota on this model.\n' }
+      },
+      300
+    )
+    h.apply(h.translator.promptResult('msg-2', { stopReason: 'end_turn' }, 350), 350)
+    expect(h.childWork.restated(360)).toEqual([])
+    expect(h.translator.usageLimitWork(400)).toBe('schedule-or-workflow')
+
+    const cancelled = createHarness()
+    cancelled.translator.openPrompt('msg-c', 10)
+    cancelled.update(
+      {
+        sessionUpdate: 'tool_call',
+        toolCallId: 'timer_c',
+        name: 'schedule',
+        title: 'schedule',
+        kind: 'other',
+        status: 'in_progress',
+        rawInput: { DurationSeconds: 30 }
+      },
+      100
+    )
+    cancelled.update(
+      { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Armed.' } },
+      150
+    )
+    const cancelEvents = cancelled.apply(
+      cancelled.translator.promptResult('msg-c', { stopReason: 'cancelled' }, 200, 'stop'),
+      200
+    )
+    expect(cancelled.blocks(cancelEvents)).toEqual([
+      expect.objectContaining({ taskId: 'timer_c', state: 'idle', label: 'schedule 30s' })
+    ])
+
+    const errored = createHarness()
+    errored.translator.openPrompt('msg-e', 10)
+    errored.update(
+      {
+        sessionUpdate: 'tool_call',
+        toolCallId: 'timer_e',
+        name: 'schedule',
+        title: 'schedule',
+        kind: 'other',
+        status: 'in_progress',
+        rawInput: { DurationSeconds: 45 }
+      },
+      100
+    )
+    errored.update(
+      { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Armed.' } },
+      150
+    )
+    const errEvents = errored.apply(
+      errored.translator.promptFailed('msg-e', new Error('boom'), 200),
+      200
+    )
+    expect(errored.blocks(errEvents)).toEqual([
+      expect.objectContaining({ taskId: 'timer_e', state: 'unverifiable', label: 'schedule 45s' })
+    ])
+  })
+
+  it('leaves non-Antigravity dialects unchanged for kind other schedule calls', () => {
+    const h = createHarness({})
+    h.translator.openPrompt('msg-1', 10)
+    h.update(
+      {
+        sessionUpdate: 'tool_call',
+        toolCallId: 'timer_other',
+        name: 'schedule',
+        title: 'schedule',
+        kind: 'other',
+        status: 'in_progress',
+        rawInput: { DurationSeconds: 60 }
+      },
+      100
+    )
+    const midTurn = h.update(
+      { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Hi.' } },
+      150
+    )
+    expect(h.blocks(midTurn)).toEqual([])
+    expect(h.translator.backgroundTasks.runningIds).toEqual([])
+  })
+})

@@ -118,14 +118,19 @@ export class AcpToolTimeline {
         continue
       }
       const liveInTurn =
-        options?.liveInTurn === true && (!options.liveExecuteOnly || snapshot.execute === true)
+        options?.liveInTurn === true &&
+        (options.liveInclude
+          ? options.liveInclude({ name: snapshot.body.name, execute: snapshot.execute })
+          : !options.liveExecuteOnly || snapshot.execute === true)
+      const fallbackLabel = options?.formatLabel?.({ name: snapshot.body.name, input })
       tasks.push(
         this.backgrounded.handoff(callId, snapshot.body, input, {
           turn: options?.ownerTurn ?? turn,
           liveInTurn,
           unverifiable: options?.unverifiable,
           startedAt: snapshot.startedAt ?? options?.at,
-          at: options?.at
+          at: options?.at,
+          ...(fallbackLabel === undefined ? {} : { fallbackLabel })
         })
       )
     }
