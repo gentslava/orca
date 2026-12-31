@@ -26,7 +26,8 @@ type Props = {
   onResume?: (session: AiVaultSession) => void | Promise<void>
   primaryAction?: 'resume' | 'handoff'
   onLongPress?: (session: AiVaultSession) => void
-  onRefresh: () => Promise<void>
+  onRefresh: () => void | Promise<void>
+  hideSectionHeaders?: boolean
   /** Clears the bottom search bar floating over the list. */
   bottomPadding?: number
   list: RefObject<SectionList<AiVaultSession, MobileAgentHistorySection> | null>
@@ -46,7 +47,8 @@ function SessionHistoryList({
   onRefresh,
   bottomPadding = 0,
   list,
-  onClearSearch
+  onClearSearch,
+  hideSectionHeaders = false
 }: Props) {
   const colors = useMobileColors()
   const t = useMobileTranslation()
@@ -91,6 +93,9 @@ function SessionHistoryList({
           />
         }
         renderSectionHeader={({ section }) => {
+          if (hideSectionHeaders) {
+            return null
+          }
           // A folder section shares one normalized cwd, so announce its workspace once visually.
           const current =
             showCurrentWorktreeBadges &&
