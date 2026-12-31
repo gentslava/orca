@@ -17,6 +17,7 @@ import { useRefreshHint } from '../query/refresh-hint'
 import { asNavBarButton, NavBarButton } from '../components/nav-bar/NavBarButton'
 import { useRedial } from '../components/host-connection/use-redial'
 import { mobileSessionStatusLabel } from '../transport/connection/mobile-session-connection-copy'
+import type { useMobileChatHandoff } from './native-chat/history/use-mobile-chat-handoff'
 import {
   MobileSessionHeaderMoreMenu,
   type MobileSessionHeaderMoreMenuController
@@ -162,7 +163,8 @@ export function MobileSessionHeader({
   summaries,
   sidebar,
   motion,
-  connectionIssue
+  connectionIssue,
+  handoff
 }: {
   controller: MobileSessionHeaderController
   summaries: MobileSessionTabSummaryChannel
@@ -170,6 +172,7 @@ export function MobileSessionHeader({
   motion: SessionPageMotion
   /** Something is wrong with the connection, so the subtitle says what instead of the workspace. */
   connectionIssue: boolean
+  handoff: ReturnType<typeof useMobileChatHandoff>
 }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
@@ -400,6 +403,7 @@ export function MobileSessionHeader({
         tabs={tabs}
         anchorRef={botItems ? titleRef : moreRef}
         align={botItems ? 'center' : 'end'}
+        handoff={handoff}
       />
     </View>
   )
