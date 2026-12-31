@@ -21,6 +21,7 @@ export type OpenCodeSqliteListRequest = {
   dbPaths: readonly string[]
   limit: number | null
   agent?: SqliteReaderAgent
+  selectedSessionId?: string
   /** Lists only sessions whose directory is in scope (Hermes: the newest plus those in scope); an older reader ignores it and lists unfiltered. */
   scopePaths?: readonly string[]
 }
@@ -113,6 +114,7 @@ export type OpenCodeSqliteWorkerRequest = (
   | OpenCodeNativeChatReadRequest
   | OpenCodeForkCoverageRequest
   | OpenCodeStoredSessionIdsRequest
+  | { id: number; kind: 'antigravity-usage'; dbPath: string }
   | AntigravitySummaryWorkspacesRequest
   | AntigravitySummaryWorkspacesCloseRequest
   | AntigravitySummaryTitlesRequest
