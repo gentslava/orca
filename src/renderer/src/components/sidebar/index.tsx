@@ -92,7 +92,7 @@ function Sidebar({
   )
   const agentDashboardDrawerOpen = useAppStoreKey('agentDashboardDrawerOpen')
   const agentReadFilter = useAppStoreKey('agentsReadFilter')
-  const showingAgents = !setScoped && (!unified || activityInbox) && body === 'agents'
+  const showingAgents = !setScoped && body === 'agents'
   const agentGroupBy = useAppStoreKey('agentsGroupBy')
   const [agentQuery, setAgentQuery] = React.useState('')
   const [agentOptionsTarget, setAgentOptionsTarget] = React.useState<HTMLDivElement | null>(null)
@@ -172,7 +172,7 @@ function Sidebar({
         </SidebarLoadingBoundary>
       </SidebarBotsSplit>
     ) : null
-  const bellBySearch = !unified && sections.projects.turnedOff && !activityInbox
+  const bellBySearch = sections.projects.turnedOff && !activityInbox
   const header = (
     <SidebarHeader
       hideActivityBell={bellBySearch}
@@ -198,7 +198,7 @@ function Sidebar({
           <UnkeptTerminalsBanner />
         </>
       )}
-      {projectScoped || (unified && !activityInbox) ? null : (
+      {projectScoped ? null : (
         <SidebarActivityBody
           inbox={activityInbox}
           active={showingAgents}
