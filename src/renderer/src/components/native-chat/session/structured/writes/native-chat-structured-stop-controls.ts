@@ -22,6 +22,7 @@ export function nativeChatStructuredStopControls(
     escapeStops: boolean
     turnId: string | null
     steerHead: (() => boolean) | undefined
+    steerLast: (() => boolean) | undefined
     afterStop: NativeChatAfterStopSend | undefined
   }
 } {
@@ -43,6 +44,7 @@ export function nativeChatStructuredStopControls(
       escapeStops: !(controller.canStop && kickoff?.live === true),
       turnId: controller.turnId,
       steerHead: stopping ? undefined : controller.queuedMessages.steerHead,
+      steerLast: stopping ? undefined : controller.queuedMessages.steerLast,
       afterStop: stopping ? (controller.sendsQueue ? 'queue' : 'send') : undefined
     }
   }
