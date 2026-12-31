@@ -6,18 +6,14 @@ import {
   structuredAgentSteerInterrupts,
   useHostStructuredAgent
 } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
-import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { structuredAgentSessionDefaultModelChoice } from '../../../../../../../shared/structured-agent-session-default-model-choice'
 import { useStructuredAgentSessionModelDefaultWrite } from './use-structured-agent-session-model-default-write'
 import type { StructuredAgentSessionOptionsArgs } from './structured-agent-session-options-contract'
 import { toast } from 'sonner'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-<<<<<<< HEAD
 import { useAppStore } from '@/store/index'
 import { reportOrcaOpenedChatUsed } from '@/store/native-chat/orca-opened-chats'
 import { isAgentCliUpdateAgent } from '../../../../../../../shared/agent-launch/installation/agent-cli-update'
-=======
->>>>>>> 74bbc81814d (fork: integrate PR 33362)
 import { structuredAgentSessionSeedCatalog } from '../../../../../../../shared/agent-session/options/model-catalog/structured-agent-session-seed-catalog'
 import type { SessionOptionsSurface } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import {
