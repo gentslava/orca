@@ -20,6 +20,8 @@ type DesktopOnlyWritableUIState =
 
 // Main-only UI fields never arrive from clients; parity checks enforce their deliberate omission from the strict schema.
 type MainOnlyReadOnlyUIState =
+  | 'personalProjectOrder'
+  | 'conversationPreferences'
   | 'botSidebarFolders'
   | 'jiraSavedFilterState'
   | 'jiraQuickFilterState'

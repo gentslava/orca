@@ -175,7 +175,9 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   hostRepos,
   label,
   projectGroups,
-  actions
+  actions,
+  children,
+  alwaysVisible
 }: {
   repo: Repo
   /** The checkout the header's icon comes from; only Change Project Icon opens on it. */
@@ -185,6 +187,8 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   label: string
   projectGroups: readonly ProjectGroup[]
   actions: RepoHeaderProjectActions
+  children?: React.ReactNode
+  alwaysVisible?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const scope = useContext(RepoHeaderMenuContext)
@@ -218,6 +222,7 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
               variant="ghost"
               size="icon-xs"
               className={REPO_HEADER_ACTION_BUTTON_CLASS}
+              data-always-visible={alwaysVisible || undefined}
               data-repo-header-action=""
               data-repo-header-actions-menu-trigger=""
               aria-label={t(
@@ -247,7 +252,9 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
           projectGroups={projectGroups}
           actions={actions}
           resolvedWindowEntries={resolvedWindowEntries}
-        />
+        >
+          {children}
+        </LazyRepoHeaderProjectActionsMenuContent>
       ) : null}
     </DropdownMenu>
   )

@@ -1,6 +1,7 @@
 import { assertSettingsWriteAllowed, isPairedDesktopPerson } from './settings-write-access'
 import type { HostUiReply } from '#shared/rpc-contract/client-ui/client-ui-rpc-results'
 import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
+import { CLIENT_UI_PROJECT_PREFERENCE_METHODS } from './client-ui-project-preferences'
 import { normalizeJiraQuickFilterState } from '../../../../../shared/jira/jira-quick-filters'
 import { JiraQuickFilterStateParam } from '../../../../../shared/rpc-contract/jira/jira-quick-filter-params'
 import {
@@ -8,13 +9,10 @@ import {
   mutateJiraSavedFilterState
 } from '../../../../../shared/jira/jira-saved-filters'
 import { JiraSavedFilterMutationParam } from '../../../../../shared/rpc-contract/jira/jira-saved-filter-params'
-import {
-  omitPairingLocalUiFields,
-  type PairingLocalUiField
-} from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
+import { omitPairingLocalUiFields } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import { isWorkspaceHostScope } from '../../../../../shared/orcad-migration/orcad-migration-client-state-value-validation'
-import { defineMethod, InvalidArgumentError, type RpcContext } from '../../core'
+import { defineMethod, InvalidArgumentError } from '../../core'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
 import { remembersInteractiveChatPicks } from '#shared/native-chat/input/native-chat-session-options'
 import { keepSessionPicksOnBot } from '../../../../bots/chats/bot-session-option-picks'
@@ -24,11 +22,7 @@ import { botsBlockedByTeam } from '../../../../bots/access/bot-team-policy'
 import { withoutSendCheckedEffortPicks } from '../../../../native-chat/agent-session-wire/options/send-checked-effort-picks'
 import { isHostOwnPhone } from '../../callers/host-own-phone'
 import { omitChatNamingForNonDesktopCaller } from '../../../client/settings/runtime-client-settings-shape'
-import {
-  NativeChatSessionOptionsMutation,
-  PRBotAuthorOverrideUpdate,
-  SettingsUpdate
-} from '../../../../../shared/rpc-contract/client-ui/client-settings-params'
+import * as clientSettings from '../../../../../shared/rpc-contract/client-ui/client-settings-params'
 import {
   FeatureInteractionIdParam,
   UiUpdate
@@ -71,6 +65,7 @@ const projectSettingsForCaller = <T extends { chatNaming?: unknown }>(
 ): T => (isPairedDesktopPerson(ctx) ? settings : omitChatNamingForNonDesktopCaller(settings))
 
 export const CLIENT_UI_METHODS = [
+  ...CLIENT_UI_PROJECT_PREFERENCE_METHODS,
   defineMethod({
     name: 'ui.getJiraQuickFilters',
     permission: 'workspace',
@@ -156,7 +151,7 @@ export const CLIENT_UI_METHODS = [
     permission: 'settings-write',
     share: 'not-shared',
     callers: { phone: 'paired-desktop', teammate: 'refused' },
-    params: SettingsUpdate,
+    params: clientSettings.SettingsUpdate,
     handler: async (params, context): Promise<RpcResultByMethod['settings.update']> => {
       const { runtime } = context
       await assertSettingsWriteAllowed(params, context)
@@ -208,7 +203,7 @@ export const CLIENT_UI_METHODS = [
     permission: 'settings-write',
     share: 'not-shared',
     callers: { phone: 'refused', teammate: 'refused' },
-    params: PRBotAuthorOverrideUpdate,
+    params: clientSettings.PRBotAuthorOverrideUpdate,
     handler: (params, context): RpcResultByMethod['settings.updatePRBotAuthorOverride'] => ({
       settings: projectSettingsForCaller(
         context.runtime.parts.commands.clientSettings.updatePRBotAuthorOverride(params),

@@ -48,6 +48,7 @@ export function useAiVaultPanelSessions(
     projectLabelByKey,
     sessionKind,
     hideEmptySessions,
+    preserveStructuredSessions,
     alwaysHideEmptySessions = false,
     searchHits,
     titleFallback = null,
@@ -75,7 +76,8 @@ export function useAiVaultPanelSessions(
         activeProjectKey,
         sessionProjectById,
         projectLabelByKey,
-        hideEmptySessions: alwaysHideEmptySessions || hideEmptySessions
+        hideEmptySessions: alwaysHideEmptySessions || hideEmptySessions,
+        preserveStructuredSessions: !alwaysHideEmptySessions && preserveStructuredSessions
       })
     if (mode !== 'search-hits') {
       const matches = titleMatches(sessions)
@@ -118,6 +120,7 @@ export function useAiVaultPanelSessions(
     alwaysHideEmptySessions,
     hitEvidence,
     titleFallback,
+    preserveStructuredSessions,
     roomRows
   ])
   // Folded like the list, so a room's other members never read as hidden; unfiltered rows are already folded.
