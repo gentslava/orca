@@ -27,6 +27,7 @@ function fixture(
   state: 'default' | 'discovered' | 'hidden' | 'registered' | 'loading' = 'default'
 ) {
   const props = conversationListProps()
+  props.getSessionLiveState = (session) => (session.id === 'chat-1' ? 'waiting' : null)
   if (state === 'loading') {
     props.groups = []
     props.loading = true
@@ -65,6 +66,7 @@ function fixture(
         runtimeProtocolVersion: 3,
         minCompatibleRuntimeClientVersion: 2,
         capabilities: [
+          'ui.conversationFolders.v1',
           'ui.conversationPreferences.v1',
           'ui.conversationProjectVisibility.v1',
           'ui.personalProjectOrder.v1'
