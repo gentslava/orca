@@ -178,6 +178,7 @@ export class AcpStructuredSessionAdapter implements SessionAdapter {
         ) {
           reportAcpModelOptionSwitch(session, this.deps.onEvent)
         }
+        session.reviewContext?.recordUserMessage(input.body, input.prependedContext)
         session.turns.dispatch(
           {
             clientMessageId: input.clientMessageId,
