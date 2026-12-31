@@ -1,7 +1,6 @@
 import { ChevronRight } from 'lucide-react-native'
 import { memo, useMemo, type ReactNode } from 'react'
 import { Alert, Pressable, Text, View } from 'react-native'
-import { agentRowWorkspaceKey } from '../agents/agent-list-model'
 import { rowWorks, type AgentListRow } from '../agents/agent-list-rows'
 import { MobileAgentListRow, type AgentListRowHandlers } from '../agents/MobileAgentListRows'
 import { RowBoundary } from '../components/feedback/RowBoundary'
@@ -15,7 +14,7 @@ import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { formatTimeAgo } from '../worktree/agent-lineage/agent-row-display'
 import { ListMoves } from '../components/motion/ListMoves'
 import { MobileHomeFeedAskRow } from './MobileHomeFeedAskRow'
-import { feedAskRows, feedAskText, type FeedAskRow } from './feed-ask-rows'
+import { feedAskRows, feedAskText, feedAskTitle, type FeedAskRow } from './feed-ask-rows'
 import type { HomeBotRow } from './bots/home-bot-row-views'
 import { MobileAgentIcon } from '../components/icons/MobileAgentIcon'
 import { MobileBotAvatar } from '../bots/avatars/MobileBotAvatar'
@@ -85,9 +84,6 @@ export const MobileHomeFeedAgents = memo(function MobileHomeFeedAgents(live: {
   // Named only when what's working really spans computers.
   const nameDesktop = new Set(working.map((agent) => agent.hostId)).size > 1
   const shownWorking = working.slice(0, FEED_WORKING_SHOWN)
-  const shownWorkspaces = shownWorking.map(agentRowWorkspaceKey)
-  const sharesWorkspace = (key: string) =>
-    shownWorkspaces.indexOf(key) !== shownWorkspaces.lastIndexOf(key)
   const row = (agent: AgentListRow) => (
     <MobileAgentListRow
       key={agent.key}
@@ -100,7 +96,7 @@ export const MobileHomeFeedAgents = memo(function MobileHomeFeedAgents(live: {
       staleStateEmpty
       visibilityKey={agent.key}
       simple
-      feedLead={sharesWorkspace(agentRowWorkspaceKey(agent)) ? 'chat' : 'workspace'}
+      feedPlace
     />
   )
   const { openAsk, openBotLine } = useOpenFeedAsk((chat) => {
@@ -131,7 +127,7 @@ export const MobileHomeFeedAgents = memo(function MobileHomeFeedAgents(live: {
       return (
         <MobileHomeFeedAskRow
           leading={agentType ? <MobileAgentIcon agentId={agentType} size={16} /> : null}
-          title={askTitle(line)}
+          title={feedAskTitle(line)}
           computer={computer}
           ask={feedAskText(line.ask, t)}
           more={0}
@@ -154,7 +150,7 @@ export const MobileHomeFeedAgents = memo(function MobileHomeFeedAgents(live: {
             circular
           />
         }
-        title={askTitle(line)}
+        title={feedAskTitle(line)}
         computer={computer}
         ask={feedAskText(line.first, t)}
         more={line.more}
