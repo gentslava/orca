@@ -1,7 +1,7 @@
 import type {
   CodexAutomaticResetPolicy,
   CodexAutomaticResetKind
-} from '../../../shared/agent-accounts/codex/codex-automatic-reset-policy'
+} from '#shared/agent-accounts/codex/codex-automatic-reset-policy'
 import { randomUUID } from 'node:crypto'
 import type {
   CodexManagedAccount,
@@ -15,6 +15,7 @@ import {
   type ShownCodexResetOffer
 } from '../../../shared/agent-accounts/codex/codex-reset-credit-scope'
 import type {
+  CodexRateLimitResetResult,
   RateLimitState,
   RateLimitRuntimeTarget,
   ShownCodexResetResult

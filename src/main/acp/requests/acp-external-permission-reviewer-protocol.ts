@@ -1,6 +1,8 @@
 // Security boundary: fail-closed canonicalization, response parser, and eligibility gate for
 // delegating ACP permission review to an independent, tool-free Orca agent.
+import { isPlainRecord as isRecord } from '#shared/validation/plain-record'
 import * as z from 'zod'
+export { isRecord }
 import { agentChatPermissionModes } from '#shared/agent-launch/permissions/agent-chat-permission-support'
 import type { AgentChatPermissionChoice } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
@@ -66,9 +68,6 @@ const reviewResponseSchema = lazyZodSchema(() =>
     forSession: z.boolean().nullish()
   })
 )
-
-export const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 export function readConsistentBooleanField(
   rawInput: Record<string, unknown>,

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   NativeChatMessage,
   NativeChatToolCallBlock
-} from '../../../../../../src/shared/native-chat/native-chat-types'
+} from '#shared/native-chat/native-chat-types'
 
 vi.mock('../../../../host-update-notice/HostUpdateNotice', () => ({
   useHostUpdateToast: () => ({ message: 'Needs a newer Orca on the computer', action: null })

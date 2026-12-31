@@ -1,5 +1,6 @@
 // Tracks trusted direct human prompts and compact, output-free recent tool metadata for external permission review.
 import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { isPlainRecord as isRecord } from '#shared/validation/plain-record'
 import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type { AgentSessionPrependedContext } from '../../native-chat/agent-session-wire/providers/structured-agent-session-dispatch-input'
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
@@ -76,9 +77,6 @@ type TrackedAction = {
   targetPaths: string[]
   isWrite: boolean
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 function normalizeSingleLine(raw: string | null | undefined, limit: number): string | null {
   if (typeof raw !== 'string') {

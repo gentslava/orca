@@ -1,9 +1,9 @@
-import type { CodexAutomaticResetKind } from '../../../shared/agent-accounts/codex/codex-automatic-reset-policy'
+import type { CodexAutomaticResetKind } from '#shared/agent-accounts/codex/codex-automatic-reset-policy'
 import type {
   CodexExpiringResetStatus,
   CodexManagedAccount,
   CodexManagedAccountSummary
-} from '../../../shared/agent-accounts/managed-account-types'
+} from '#shared/agent-accounts/managed-account-types'
 import type { Store } from '../../persistence/loading-store/store'
 
 export class CodexAutomaticResetSettings {

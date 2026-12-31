@@ -324,5 +324,3 @@ export function useAiVaultSessionRefresh(
     loadedSessionLimit: shown?.limit ?? null
   }
 }
-
-export { resetAiVaultForcedRescanThrottleForTest } from './ai-vault-refresh-test-reset'

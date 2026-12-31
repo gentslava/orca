@@ -143,7 +143,7 @@ export function NavBar({
           <View style={[styles.side, reserveTwoButtonSides && styles.twoButtonSide]}>
             <NavBarButtonGroup>{leading}</NavBarButtonGroup>
           </View>
-          <Animated.View style={[styles.center, titleOpacity && { opacity: titleOpacity }]}>
+          <View style={styles.center}>
             {center ?? (
               <>
                 {title !== undefined && titleLeading ? (
@@ -175,7 +175,7 @@ export function NavBar({
                 ) : null}
               </>
             )}
-          </Animated.View>
+          </View>
           <View
             style={[styles.side, reserveTwoButtonSides && styles.twoButtonSide, styles.trailing]}
           >
@@ -356,6 +356,10 @@ const stylesSheet = themedStyleSheet((colors) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm
+  },
+  // The chevron is narrower than its box, so it moves out as far as its 44 pt target allows; `left` keeps the title centred.
+  leading: {
+    left: spacing.xs - BAR_INSET
   },
   twoButtonSide: {
     minWidth: 2 * NAV_BAR_BUTTON_SIZE + spacing.sm

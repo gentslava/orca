@@ -58,7 +58,7 @@ type MobileWebShellBridgeMessageEvent = {
   readonly nativeEvent: MobileWebShellBridgeMessagePayload
 }
 
-type MobileWebShellBridgeView = {
+export type MobileWebShellBridgeView = {
   // Keep bridgeEnabled tied to ready, not client arrival: toggling it reloads native. Without a client, let the page retry ready until a host can answer.
   readonly bridgeEnabled: boolean
   readonly viewRef: (handle: OrcaMobileWebShellViewHandle | null) => void

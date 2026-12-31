@@ -7,7 +7,7 @@ import type {
   TokenUsageScope,
   TokenUsageSessionRow,
   TokenUsageSummary
-} from '../../../shared/agent-usage/analytics/token-usage-types'
+} from '#shared/agent-usage/analytics/token-usage-types'
 import type { UsageDailyAggregate, UsageSession } from './usage-rollup-records'
 export type TokenUsageDailyAggregate = UsageDailyAggregate<Record<never, never>>
 export type TokenUsageSession = UsageSession<Record<never, never>>

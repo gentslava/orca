@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { createAgentChildWorkAdmission } from '../../../shared/agent-status/child-work/agent-status-child-work-admission'
-import { reconcileAgentChildWorkEvidence } from '../../../shared/agent-status/child-work/agent-status-child-work-reconciliation'
-import { createAgentStatusStore } from '../../../shared/agent-status/store/agent-status-store'
-import { makeStructuredAgentStatusSubject } from '../../../shared/agent-status/contracts/agent-status-subject'
+import { createAgentChildWorkAdmission } from '#shared/agent-status/child-work/agent-status-child-work-admission'
+import { reconcileAgentChildWorkEvidence } from '#shared/agent-status/child-work/agent-status-child-work-reconciliation'
+import { createAgentStatusStore } from '#shared/agent-status/store/agent-status-store'
+import { makeStructuredAgentStatusSubject } from '#shared/agent-status/contracts/agent-status-subject'
 import {
   adapterFor,
   fakeClaude,

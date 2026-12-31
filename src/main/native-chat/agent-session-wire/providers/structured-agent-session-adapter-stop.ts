@@ -11,7 +11,7 @@ import type {
 } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { ProviderDiagnostic } from '#shared/agent-session/failures/agent-session-failure'
 import type { AgentSessionPromptCacheClock } from '../recovery/structured-agent-session-idle-compaction'
-import type { AgentSessionForegroundTask } from '../../../../shared/agent-session/agent-session-foreground-task'
+import type { AgentSessionForegroundTask } from '#shared/agent-session/agent-session-foreground-task'
 
 export type AgentSessionCloseEvidence = {
   root?: 'live' | 'unverifiable' | 'exited'

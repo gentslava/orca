@@ -1,12 +1,10 @@
 import { lstat, readdir, readFile, readlink } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
-import { isDaemonProtocolDowngrade } from '../../../shared/updater/daemon-protocol-downgrade'
-import { darwinVersionForMacos } from '../../../shared/updater/requirements/macos-darwin-floor'
-import {
-  updaterCodedMessage,
-  type UpdaterCodedMessage
-} from '../../../shared/updater/updater-failure-copy'
+import { isDaemonProtocolDowngrade } from '#shared/updater/daemon-protocol-downgrade'
+import { isRecord as isObject } from '#shared/validation/record'
+import { darwinVersionForMacos } from '#shared/updater/requirements/macos-darwin-floor'
+import { updaterCodedMessage, type UpdaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import {
   FORK_MAC_PREVIEW_CERT_SHA1,
   type ForkMacReleaseOffer
@@ -54,10 +52,6 @@ export type VerifiedForkMetadata = {
   executableSha256: string
   treeSha256: string
   minimumMacosVersion?: string
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 export function isCurrentDarwinSatisfyingMacosFloor(
@@ -271,9 +265,9 @@ export async function verifyStagedForkApp(params: {
   if (plistMinMacos && !isCurrentDarwinSatisfyingMacosFloor(plistMinMacos, darwinRelease)) {
     throw new Error(`Staged Orca.app requires macOS ${plistMinMacos} or newer.`)
   }
-  const localBuildRaw = JSON.parse(
+  const localBuildRaw: unknown = JSON.parse(
     await readFile(join(stagedAppPath, 'Contents', 'Resources', 'orca-local-build.json'), 'utf8')
-  ) as unknown
+  )
   if (
     !isObject(localBuildRaw) ||
     localBuildRaw.commit !== metadata.commit ||

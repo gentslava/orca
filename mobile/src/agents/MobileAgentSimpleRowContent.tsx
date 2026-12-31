@@ -18,9 +18,9 @@ import { useSnoozeTime } from './threads/use-snooze-time'
 import { agentRowGlyph } from './agent-row-glyph'
 import { agentRowSlotWord, type AgentRowSlot } from './agent-row-slot'
 import { useAgentAge } from './presentation/AgentRelativeTime'
-import { simpleSessionLines } from './simple-session-lines'
+import { simpleSessionLines, type SimpleSessionLines } from './simple-session-lines'
 
-export { simpleSessionLines, type SimpleSessionLines } from './simple-session-lines'
+export { simpleSessionLines } from './simple-session-lines'
 
 /** A Simple session row's text: the name with the agent's mark, then where and when, then its workers. */
 export function MobileAgentSimpleRowContent(props: {
