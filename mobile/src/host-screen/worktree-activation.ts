@@ -25,7 +25,10 @@ export function activateWorktree(client: RpcClient, worktreeId: string): Promise
   })
 }
 
-export function activateTappedWorktree(client: RpcClient, worktreeId: string): void {
+export function activateTappedWorktree(
+  client: RpcClient,
+  worktreeId: string
+): Promise<RpcResponse> {
   const reply = activateWorktree(client, worktreeId)
   reply.catch(() => {})
   rowActivations.set(client, {
@@ -34,6 +37,7 @@ export function activateTappedWorktree(client: RpcClient, worktreeId: string): v
     at: Date.now(),
     reply
   })
+  return reply
 }
 
 /** The opened session's activation: the tap's own when that was just now and worked, else a new one. */

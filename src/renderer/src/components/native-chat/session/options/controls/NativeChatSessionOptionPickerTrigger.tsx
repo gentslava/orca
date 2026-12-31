@@ -47,18 +47,16 @@ export function NativeChatSessionOptionPickerTrigger({
             type="button"
             variant="chat-ghost"
             size="xs"
-            aria-label={
-              (() => {
-                const label = props.forFutureTurn
-                  ? t(
-                      'components.native-chat.composer.nextTurnOptionsLabel',
-                      'Next turn: {{options}}',
-                      { options: props.accessibleName }
-                    )
-                  : props.accessibleName
-                return answeringLabel ? `${label}, ${answeringLabel}` : label
-              })()
-            }
+            aria-label={(() => {
+              const label = props.forFutureTurn
+                ? t(
+                    'components.native-chat.composer.nextTurnOptionsLabel',
+                    'Next turn: {{options}}',
+                    { options: props.accessibleName }
+                  )
+                : props.accessibleName
+              return answeringLabel ? `${label}, ${answeringLabel}` : label
+            })()}
             aria-description={props.ariaDescription || undefined}
             aria-disabled={props.disabled || undefined}
             className={

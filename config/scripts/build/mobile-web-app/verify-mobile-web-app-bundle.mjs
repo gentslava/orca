@@ -155,7 +155,7 @@ export const MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP = [
   ['./appearance-settings.tsx', 8],
   ['./browser-settings.tsx', 10],
   ['./h/[hostId]/[...page].tsx', 12],
-  ['./h/[hostId]/accounts.tsx', 14],
+  ['./h/[hostId]/accounts.tsx', 15],
   ['./h/[hostId]/agent-history/[worktreeId].tsx', 19],
   ['./h/[hostId]/automations.tsx', 22],
   ['./h/[hostId]/edit.tsx', 23],

@@ -8,7 +8,7 @@ import type { botChatHostDeps } from '../../session-tabs/chat/bot-chat-host-deps
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
 import { createStructuredExternalPermissionReviewer } from '../../../acp/requests/acp-external-permission-reviewer-runner'
 import { bindWorkerRuntime } from '../../orchestration/workers/launch/worker-runtime'
-import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
+import { parseWslUncPath } from '#shared/file-access/wsl-paths'
 import { listedWorkspacePaths } from '../../../workspaces/cleanup/chat-history/deleted-workspace-folders'
 import { nativeChatTemporaryGitExpiry } from '../../../native-chat/conversation-files/native-chat-temporary-expiry'
 import { crewChatStatusChange } from '../../orchestration/crew/crew-changes'
@@ -27,8 +27,7 @@ import { maybeAutoRenameWorkspaceOnFirstStructuredTurn } from '../../../agent-ho
 import { firstWorkRenameDeps } from '../../../agent-hooks/first-work/first-work-rename-runtime'
 import { createStructuredChatNamingHandler } from '../../../native-chat/structured-chat-naming'
 import { structuredChatNamingDeps } from '../naming/structured-chat-naming-runtime'
-import { createStructuredPromptSuggestionFallback } from '../prompt-suggestion/prompt-suggestion-fallback-runtime'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { chatWorkerTurnStopReporter } from '../../orchestration/workers/turn-stops/chat-worker-turn-stops'
 import {
   isStructuredWorkerChat,
@@ -40,13 +39,14 @@ import { resolveStructuredWorkerIdentityForRoot } from '../../orchestration/term
 import { structuredAgentSettingGates } from '../launch/structured-agent-setting-gates'
 import { structuredChatWorkspaceTrustDecision } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import { keepOpenClaudeConversations } from '../../../claude/transcripts/claude-open-chat-retention'
-import { nativeChatIdleStopMs } from '../../../../shared/native-chat/settings/native-chat-idle-stop'
+import { nativeChatIdleStopMs } from '#shared/native-chat/settings/native-chat-idle-stop'
 import type { prWatchWorkspaceSources } from '../lifecycle/pr-watch-workspace-sources'
 import { workerDockFailureSink } from '../../orchestration/dock/worker-dock-provider-failures'
 import { botStructuredSessionWiring } from '../../../bots/chats/bot-structured-session-wiring'
 import { workerDockSourceOfSession } from '../../orchestration/dock/worker-dock-source'
 import type { WorkerAutoReleaseActivity } from '../../orchestration/terminal-authority/release/worker-auto-release-activity'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
+import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { isPhoneFinishSnoozed } from '../../push/notifications/thread-notification-snoozes'
 import { hostAntigravityChatCanSwitchAccount } from '../../../antigravity/chat/antigravity-chat-can-switch-account'
@@ -70,11 +70,10 @@ type NamingRuntime = Parameters<typeof structuredChatNamingDeps>[1]
 type PrWatchSourcesRuntime = Parameters<typeof prWatchWorkspaceSources>[0]
 
 type HostDep<K extends keyof StructuredHostDeps> = NonNullable<StructuredHostDeps[K]>
-type SessionStatusSummary = Parameters<HostDep<'onSessionStatusChanged'>>[0]
 
 export type RuntimeStructuredAgentSessionHostBootstrapContext = {
-  getLocalProvider?: OrcaRuntimeService['getLocalProvider']
-  listTerminals?: OrcaRuntimeService['listTerminals']
+  getLocalProvider?: OrcaRuntimeService['parts']['host']['getLocalProvider']
+  listTerminals?: OrcaRuntimeService['parts']['queries']['listTerminals']
   legacySessionTabIds: StructuredHostDeps['legacySessionTabIds']
   teammateHomeBots: StructuredHostDeps['teammateHomeBots']
   claimKeyId: StructuredHostDeps['claimKeyId']
@@ -136,22 +135,9 @@ export async function ensureRuntimeStructuredAgentSessionHost(
   await installStructuredAgentSessionHost(() => {
     installs = true
     const logger = createStructuredAgentSessionLogger()
-    const resolveWorkspace = async (workspaceId: string) => {
-      const target = await context.resolveRuntimeFileTarget(`id:${workspaceId}`)
-      return { path: target.worktree.path, executionHostId: target.executionHostId }
-    }
     const hostDeps = context.botStructuredSessionHostDeps(
       () => context.requireStore(),
       botStructuredSessionWiring
-    )
-    const promptSuggestionFallback = createStructuredPromptSuggestionFallback(
-      () => context.requireStore(),
-      {
-        resolveWorkspace,
-        getAgentEnvResolvers: () => context.getCommitMessageAgentEnvironmentResolvers(),
-        isBotHome: hostDeps.isBotHome
-      },
-      logger
     )
     const nameChat = createStructuredChatNamingHandler(
       structuredChatNamingDeps(
@@ -186,12 +172,7 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       claimKeyId: context.claimKeyId,
       logger,
       ...context.structuredAgentCatalogDependencies(),
-      ...context.botStructuredSessionHostDeps(
-        () => context.requireStore(),
-        botStructuredSessionWiring
-      ),
       ...hostDeps,
-      claudeCliFlags: claudeCliFlagSupport,
       usageLimitAutoContinue: context.usageLimitAutoContinueHostDeps(),
       isWorkspaceGone: (workspaceId, hostId) =>
         workspaceRecordGone(context.requireStore(), workspaceId, hostId),
@@ -221,11 +202,15 @@ export async function ensureRuntimeStructuredAgentSessionHost(
             await import('../../../workspaces/cleanup/workspace-cleanup-temporary-storage')
           return createWorkspaceCleanupTemporarySessionGate(
             {
-              getLocalProvider: () => context.getLocalProvider?.() ?? null,
-              listTerminals: (...args) =>
-                context.listTerminals
-                  ? context.listTerminals(...args)
-                  : Promise.reject(new Error('Terminal inventory unavailable'))
+              parts: {
+                host: { getLocalProvider: () => context.getLocalProvider?.() ?? null },
+                queries: {
+                  listTerminals: (...args) =>
+                    context.listTerminals
+                      ? context.listTerminals(...args)
+                      : Promise.reject(new Error('Terminal inventory unavailable'))
+                }
+              }
             },
             getProfileUserDataPath()
           )(key, currentPath)
@@ -280,9 +265,6 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         context.onStructuredSessionStatusForMail(summary)
         context.workerAutoReleaseActivity.observeChat(summary)
         nameChat(summary, options)
-        if (!options.replay) {
-          void promptSuggestionFallback.observeStatus(summary)
-        }
         void maybeAutoRenameWorkspaceOnFirstStructuredTurn(
           summary,
           options,
@@ -290,8 +272,6 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         )
       },
       onSessionAtRest: (sessionId) => context.workerAutoReleaseActivity.observeChatRest(sessionId),
-      onPromptSuggestionInterest: (sessionId, wanted) =>
-        promptSuggestionFallback.interestChanged(sessionId, wanted),
       statusSink: workerDockFailureSink(context.structuredAgentStatusSinkFn, {
         withOrchestrationDb: context.withOrchestrationDb
       }),

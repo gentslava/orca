@@ -3,7 +3,7 @@ import type {
   TokenUsageDailyPoint,
   TokenUsageSessionRow,
   TokenUsageSummary
-} from '../../../../shared/agent-usage/analytics/token-usage-types'
+} from '#shared/agent-usage/analytics/token-usage-types'
 import { CodexUsageDailyChart } from './CodexUsageDailyChart'
 import { UsageBreakdownSection, type UsageBreakdownRow } from './UsageBreakdownSection'
 import { UsageRecentSessionsTable } from './UsageRecentSessionsTable'

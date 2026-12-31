@@ -25,7 +25,7 @@ import { ConversationProjectOrderSheet } from './conversation-project-order-shee
 import { ConversationDetailsSheet } from './conversation-details-sheet'
 import { useConversationPreferences } from './use-conversation-preferences'
 import { useConversationDetails } from './use-conversation-details'
-import { PROJECT_CONVERSATION_PAGE_SIZE } from '../../../src/shared/project-conversation-list'
+import { PROJECT_CONVERSATION_PAGE_SIZE } from '#shared/project-conversation-list'
 import { useProjectConversations } from './use-project-conversations'
 
 export function HostConversations({
@@ -97,7 +97,7 @@ export function HostConversations({
         repos: [...controller.sectionsResult.repoById.values()],
         tabs: data.tabs,
         history: data.history,
-        now: now,
+        now,
         untitled: copy.untitled,
         query,
         projectCatalog,

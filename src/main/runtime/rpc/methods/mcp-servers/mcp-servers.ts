@@ -1,7 +1,7 @@
 // mcpServers.*: the host's own MCP server list, for any of the user's clients. Every change tells
 // the other clients to re-read.
-import { readMcpListWithCounts } from '../../../mcp-servers/mcp-process-counts'
-import { isPersonRpcCaller } from '../callers/rpc-caller-identity'
+import { readMcpListWithCounts } from '../../../../mcp-servers/mcp-process-counts'
+import { isPersonRpcCaller } from '../../callers/rpc-caller-identity'
 import { join } from 'node:path'
 import type { McpHostList, McpServer } from '#shared/mcp-servers/mcp-servers'
 import {

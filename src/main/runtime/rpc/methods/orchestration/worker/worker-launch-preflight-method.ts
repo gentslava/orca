@@ -1,13 +1,15 @@
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
-import { FederationWorkerLaunchParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-federation-start-params'
+import { FederationWorkerLaunchParams } from '#shared/rpc-contract/orchestration/orchestration-federation-start-params'
 import { prepareFederationWorkerLaunchOnHost } from './start/launch/worker-opencode-model-preflight'
 
 export const ORCHESTRATION_WORKER_LAUNCH_PREFLIGHT_METHODS = [
   defineOrchestrationMethod({
     name: 'orchestration.workerLaunchPreflight',
+    share: 'not-shared',
     access: { kind: 'reads', targets: { terminal: 'worker' } },
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: FederationWorkerLaunchParams,
     handler: async (params, { runtime }) => {
       if (params.worktree === 'current' || params.worktree === 'new-child') {
