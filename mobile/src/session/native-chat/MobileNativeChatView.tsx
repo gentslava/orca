@@ -18,7 +18,6 @@ import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-n
 import { MobileNativeChatReadMark } from './status/MobileNativeChatReadMark'
 import { MobileNativeChatSendErrorBanner } from './status/MobileNativeChatSendErrorBanner'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { MobileNativeChatInputLockStatus } from './composer/field/MobileNativeChatInputLockStatus'
 import { stylesSheet } from './mobile-native-chat-view-styles'
@@ -170,7 +169,8 @@ export function MobileNativeChatView({
     ...tray
   } = NO_COMPOSER_TRAY,
   onOpenFile,
-  keyboardInset = 0
+  keyboardInset = 0,
+  covered = false
 }: Props): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
   const underlay = useMobileNativeChatUnderlay()
@@ -306,7 +306,7 @@ export function MobileNativeChatView({
 
   const workerReceipts = useMobileWorkerApprovalReceiptPlacement(turns, workerApprovals?.receipts)
   const rowKeys = useMobileNativeChatRowKeys(folded, messages, sendSurfaceId, turns.presentation)
-  const disclosures = useMobileNativeChatDisclosures(sendSurfaceId)
+  const disclosures = useMobileNativeChatDisclosures(sendSurfaceId, tail.releaseFollow)
   const taskListPredecessors = useMemo(() => nativeChatTaskListPredecessors(data), [data])
   const renderItem = useMobileNativeChatRowRenderer({
     scope: sendSurfaceId,
@@ -491,32 +491,37 @@ export function MobileNativeChatView({
   return (
     <MobileNativeChatOpenFileContext value={onOpenFile}>
       <GestureHandlerRootView style={styles.gestureRoot}>
-        <MobileNativeChatRidingColumn
+        <MobileNativeChatComposerMenuHost
           testID="native-chat-view"
           style={styles.root}
-          keyboardLift={keyboardInset}
-          floor={insets.bottom}
-          isFollowing={tail.pageListProps.isFollowing}
+          ariaHidden={covered}
         >
-          {readFailedFinally && emptyStateView ? (
-            emptyStateView
-          ) : (
-            <>
-              {body}
-              <MobileNativeChatDockMotion
-                scope={sendSurfaceId}
-                dock={dockKey}
-                markRows={tail.markRows}
-              />
-              <MobileNativeChatLowerRegion
-                scopeKey={sendSurfaceId}
-                composerPresent={!promptOwnsInput}
-              >
-                {lowerContent}
-              </MobileNativeChatLowerRegion>
-            </>
-          )}
-        </MobileNativeChatRidingColumn>
+          <MobileNativeChatRidingColumn
+            style={styles.root}
+            keyboardLift={keyboardInset}
+            floor={insets.bottom}
+            isFollowing={tail.pageListProps.isFollowing}
+          >
+            {readFailedFinally && emptyStateView ? (
+              emptyStateView
+            ) : (
+              <>
+                {body}
+                <MobileNativeChatDockMotion
+                  scope={sendSurfaceId}
+                  dock={dockKey}
+                  markRows={tail.markRows}
+                />
+                <MobileNativeChatLowerRegion
+                  scopeKey={sendSurfaceId}
+                  composerPresent={!promptOwnsInput}
+                >
+                  {lowerContent}
+                </MobileNativeChatLowerRegion>
+              </>
+            )}
+          </MobileNativeChatRidingColumn>
+        </MobileNativeChatComposerMenuHost>
       </GestureHandlerRootView>
     </MobileNativeChatOpenFileContext>
   )

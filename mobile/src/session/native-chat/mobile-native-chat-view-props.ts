@@ -111,6 +111,8 @@ export type MobileNativeChatViewProps = MobileNativeChatSendProps &
     promptKey?: string | null
     /** Setup while the agent is missing from the chat's computer; sending waits for it. */
     agentInstall?: MobileAgentInstall | null
-    onOpenFile?: (relativePath: string) => void
+    onOpenFile?: (relativePath: string, pathKind?: 'literal') => void
     keyboardInset?: number
+    /** A subagent's view covers the chat: still mounted at its place, hidden from assistive tech. */
+    covered?: boolean
   }
