@@ -2,12 +2,8 @@ import { appendSessionLinkMessage, type SessionLinkAppend } from './session-link
 import { mintAgentSessionOperationId } from '../mailbox/structured-pointer/structured-pointer-operation-id'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import {
-  SessionLink,
-  SessionLinkEvent,
-  SESSION_LINK_TURN_LIMIT
-} from '../../../../shared/session-link'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { SessionLink, SessionLinkEvent, SESSION_LINK_TURN_LIMIT } from '#shared/session-link'
 import type Database from '../../../sqlite/sync-database'
 import type { MessageInsert } from '../db/messages/message-insert'
 import { runLifecycleWriteTransaction } from '../db/lifecycle-write-transaction-runner'
@@ -16,10 +12,15 @@ const storedDocument = lazyZodSchema(() => z.object({ document: z.string() }))
 const storedId = lazyZodSchema(() => z.object({ link_id: z.string() }))
 
 /** The orchestration database connection the store runs on: the worker's own, or a test's. */
-export type SessionLinkDatabase = {
-  readonly db: Database.Database
-  insertMessage(message: MessageInsert): { id: string }
-}
+export type SessionLinkDatabase =
+  | {
+      readonly db: Database.Database
+      insertMessage(message: MessageInsert): { id: string }
+    }
+  | {
+      readonly db: Database.Database
+      readonly messages: { insertMessage(message: MessageInsert): { id: string } }
+    }
 
 /** Runs only in the session link worker; the event loop reaches it through `sessionLinks`. */
 export class SessionLinkStore {

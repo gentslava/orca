@@ -4,7 +4,7 @@ import {
   CONVERSATION_PROJECT_VISIBILITY_CAPABILITY,
   type ConversationPreference,
   type SetConversationPreferenceParams
-} from '../../../src/shared/conversation-navigation-preferences'
+} from '#shared/conversation-navigation-preferences'
 import type { z } from 'zod'
 import type { HostScreenController } from './use-host-screen-controller'
 import { conversationPreferenceWrite } from './host-screen-operations'

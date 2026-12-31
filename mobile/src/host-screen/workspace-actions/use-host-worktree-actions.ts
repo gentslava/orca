@@ -6,7 +6,6 @@ import {
 } from '../../worktree/personal-project-opening'
 import { useQueryClient } from '@tanstack/react-query'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '#shared/sidebar-list/feed/sidebar-inputs-switch'
-import type { useRouter } from 'expo-router'
 import { BRIDGE_OPEN_INTENT_ROUTE_PARAM } from '../../mobile-web-shell/bridge/page-lifecycle/bridge-route-update'
 import { floatingWorkspaceSessionPath } from '../../session/floating-workspace'
 import { holdSessionLeave } from '../../session/session-leave-guard'
@@ -26,11 +25,11 @@ import {
 import { noteLastVisitedWorktree } from '../../worktree/navigation/last-visited-worktree-by-host'
 import { isWorktreePinned } from '../../worktree/workspace-list/workspace-list-sections'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
-import { worktreeActivate, worktreePinWrite, worktreeSleep } from '../host-screen-operations'
+import { worktreeSleep } from '../host-screen-operations'
+import { activateTappedWorktree } from '../worktree-activation'
 import { useNativeLauncher } from '../../new-workspace/use-native-launcher'
-import type { HostScreenState } from '../use-host-screen-state'
 import { removeHostErrorMessage, useHostWorktreeDelete } from './use-host-worktree-delete'
-import { useHostWorktreeRowWrites, type OnRowPatched } from './use-host-worktree-row-writes'
+import { useHostWorktreeRowWrites } from './use-host-worktree-row-writes'
 import { useHostMutation, type HostMutationPhase } from '../../query/host-mutation'
 
 import { workspaceRename } from './workspace-rename-mutation'
@@ -43,7 +42,6 @@ const SLEPT_ROW_MAX_MS = 15_000
 
 export function useHostWorktreeActions(
   args: HostWorktreeActionsArgs & {
-    onRowPatched?: OnRowPatched
     onRowTaken?: (row: Worktree, taken: boolean | 'deleted') => void
   }
 ) {
@@ -55,8 +53,6 @@ export function useHostWorktreeActions(
     forgetHostClient,
     hostCapabilities,
     hostId,
-    leaveHostList,
-    onRowPatched,
     onRowTaken,
     pathname,
     router,
@@ -70,7 +66,7 @@ export function useHostWorktreeActions(
     setOptimisticActiveWorktreeIdentity,
     setPinnedIds,
     serverWorkspaces,
-    setNewWorktreeVisible: setNewWorkspace,
+    setNewWorktreeVisible,
     setServerNotice,
     setSleptIds,
     worktrees
@@ -86,9 +82,9 @@ export function useHostWorktreeActions(
   // A removed host leaves unconditionally; this is the user's own leave, which a recording session holds first.
   const leaveHost = useCallback(() => {
     if (!holdSessionLeave()) {
-      leaveHostList()
+      leaveHostRoute(router)
     }
-  }, [leaveHostList])
+  }, [router])
 
   const openNativeLauncher = useNativeLauncher(router)
   const openLauncherOn = useCallback(
@@ -130,12 +126,11 @@ export function useHostWorktreeActions(
   const { setWorktreePin, ...rowWrites } = useHostWorktreeRowWrites({
     clientForRow,
     hostId,
-    onRowPatched,
     state,
     updateLocalPins
   })
 
-  // A list drawn elsewhere holds its own rows, so only the pressed one says what the desktop has.
+  // A list drawn elsewhere is never told of a tap, so only the row it read says what the desktop has.
   const isRowPinned = useCallback(
     (row: Worktree) => (onRowTaken ? row.isPinned : isWorktreePinned(row, pinnedIds)),
     [onRowTaken, pinnedIds]
@@ -148,8 +143,10 @@ export function useHostWorktreeActions(
         onRowTaken || item.hostId?.startsWith('runtime:')
           ? item
           : worktrees.find((w) => isSameWorktreeRow(w, item))
-      const isPinned = worktree ? isRowPinned(worktree) : pinnedIds.has(item.worktreeId)
-      setWorktreePin(item, !isPinned, isPinned)
+      const locallyPinned = pinnedIds.has(item.worktreeId)
+      const isPinned = worktree ? isRowPinned(worktree) : locallyPinned
+      // That row can be older than the last tap, so a refusal restores this phone's own pin.
+      setWorktreePin(item, !isPinned, onRowTaken ? locallyPinned : isPinned)
     },
     [isRowPinned, onRowTaken, worktrees, pinnedIds, setWorktreePin]
   )
@@ -304,12 +301,7 @@ export function useHostWorktreeActions(
         }
         const rowClient = clientForRow(item)
         if (rowClient && connState === 'connected') {
-          void worktreeActivate
-            .request(rowClient, {
-              worktree: `id:${item.worktreeId}`,
-              notifyClients: false,
-              navigation: 'caller'
-            })
+          void activateTappedWorktree(rowClient, item.worktreeId)
             .then(acknowledgeMobilePersonalOpening(personalOpening, state, client))
             .catch(() => null)
         }

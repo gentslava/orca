@@ -25,7 +25,14 @@
       "weeklyWindow": "7 дн.",
       "signedOut": "Вход не выполнен",
       "addAccount": "Добавить учётную запись",
-      "signIn": "Войти"
+      "signIn": "Войти",
+      "autoResetChangeFailed": "Не удалось изменить настройку сброса",
+      "autoResetOfferChanged": "Бесплатный сброс больше недоступен.",
+      "autoResetUnconfirmed": "Результат последней автоматической попытки неизвестен.",
+      "autoUseExpiringReset": "Автоматически использовать истекающий бесплатный сброс",
+      "autoUseExpiringResetDescription": "Использует бесплатный сброс в последние 30 минут срока действия, пока выбран этот аккаунт.",
+      "autoUseLowQuotaReset": "Использовать бесплатный сброс при остатке 1%",
+      "autoUseLowQuotaResetDescription": "Пока выбран этот аккаунт, использует бесплатный сброс при остатке 1% или меньше в сессионном или недельном лимите."
     },
     "claude": {
       "usageSignInLabel": "Войти снова",
@@ -94,7 +101,8 @@
       "loading": "Загрузка обсуждений агентов…",
       "showAllAgents": "Показать всех агентов",
       "needsNewerOrca": "Для истории агентов нужна более новая версия.",
-      "showAllSessions": "Показать все типы обсуждений"
+      "showAllSessions": "Показать все типы обсуждений",
+      "conversationUnavailable": "История этого разговора недоступна на этом компьютере."
     },
     "resumeTarget": {
       "differentHost": "Это обсуждение принадлежит другому серверу. Откройте рабочее пространство на том же сервере, чтобы продолжить его.",
@@ -836,7 +844,9 @@
       "permissionAppliesNextMessageCompact": "{{saved}} · следующее сообщение",
       "permissionAppliesNextMessageTiming": "Применится к следующему сообщению · сейчас действует {{active}}",
       "modelsLoading": "Загрузка моделей…",
-      "signInForModels": "Войдите, чтобы увидеть доступные вам модели."
+      "signInForModels": "Войдите, чтобы увидеть доступные вам модели.",
+      "defaultModel": "По умолчанию",
+      "futureOptionsRequireUpdate": "Обновите Orca на этом хосте, чтобы менять параметры следующих ответов во время работы агента."
     },
     "sessionOptionPickers": {
       "dispatchUnconfirmed": "Отправлено агенту — получение не подтверждено",
@@ -906,7 +916,8 @@
       "stateWorkingCount_many": "Работает: {{count}}",
       "stateWorkingCount_one": "Работает: {{count}}",
       "stateWorkingCount_other": "Работает: {{count}}",
-      "tokens": "Токенов: {{value0}}"
+      "tokens": "Токенов: {{value0}}",
+      "openAgent": "Открыть {{value0}}"
     },
     "taskList": {
       "added": "Добавлена задача: {{task}}",
@@ -1119,7 +1130,9 @@
       "imageCountLimit": "В одном сообщении можно прикрепить до {{max}} изображений. Удалите другие изображения или разделите снимок экрана.",
       "disconnected": "Не удалось прикрепить (нет соединения)",
       "imageTooLarge": "Изображение слишком большое для прикрепления",
-      "permissionDenied": "Нет доступа к фото"
+      "permissionDenied": "Нет доступа к фото",
+      "capacityReached": "Достигнут лимит вложений",
+      "mediaUnavailable": "Здесь недоступны медиавложения"
     },
     "textAttachmentPreview": {
       "unreadableReply": "Не удалось прочитать ответ для вложения. Повторите попытку.",
@@ -1335,7 +1348,8 @@
       },
       "agentWorker": "Исполнитель {{agent}}",
       "openChat": "Открыть чат",
-      "openWorker": "Открыть исполнителя"
+      "openWorker": "Открыть исполнителя",
+      "sessionLink": "Связь"
     },
     "urlRequest": {
       "title": "Запрошен вход",
@@ -1939,10 +1953,10 @@
       "waitingOnTasks_other": "Ожидание завершения {{count}} фоновой задачи",
       "waitingOnTasks_few": "Ожидание завершения {{count}} фоновых задач",
       "waitingOnTasks_many": "Ожидание завершения {{count}} фоновых задач",
-      "waitingOnSubagents_one": "Ожидание завершения {{count}} дочернего агента",
-      "waitingOnSubagents_other": "Ожидание завершения {{count}} дочернего агента",
-      "waitingOnSubagents_few": "Ожидание завершения {{count}} дочерних агентов",
-      "waitingOnSubagents_many": "Ожидание завершения {{count}} дочерних агентов",
+      "waitingOnSubagents_one": "Ожидание завершения {{count}} субагента",
+      "waitingOnSubagents_other": "Ожидание завершения {{count}} субагента",
+      "waitingOnSubagents_few": "Ожидание завершения {{count}} субагентов",
+      "waitingOnSubagents_many": "Ожидание завершения {{count}} субагентов",
       "waitingOnCombined": "Ожидание: {{first}} и {{second}}",
       "waitingOnCommandPart_one": "{{count}} команда",
       "waitingOnCommandPart_other": "{{count}} команды",
@@ -1952,10 +1966,10 @@
       "waitingOnTaskPart_other": "{{count}} фоновой задачи",
       "waitingOnTaskPart_few": "{{count}} фоновые задачи",
       "waitingOnTaskPart_many": "{{count}} фоновых задач",
-      "waitingOnSubagentPart_one": "{{count}} дочерний агент",
-      "waitingOnSubagentPart_other": "{{count}} дочернего агента",
-      "waitingOnSubagentPart_few": "{{count}} дочерних агента",
-      "waitingOnSubagentPart_many": "{{count}} дочерних агентов"
+      "waitingOnSubagentPart_one": "{{count}} субагент",
+      "waitingOnSubagentPart_other": "{{count}} субагента",
+      "waitingOnSubagentPart_few": "{{count}} субагента",
+      "waitingOnSubagentPart_many": "{{count}} субагентов"
     },
     "question": {
       "fromChat": "Из чата «{{chat}}»",
@@ -2004,6 +2018,19 @@
       "earlierMessages": "Предыдущие сообщения",
       "notCarriedOver": "Не перенесены",
       "carriedOver": "Перенесены"
+    },
+    "subagentView": {
+      "backTo": "Назад к {{value0}}",
+      "beforeClear": "Этот субагент работал до очистки чата",
+      "mainAgent": "Основной агент",
+      "noReply": "Завершил работу без ответа",
+      "noSteps": "Шагов пока нет",
+      "promptFromMain": "Запрос основного агента",
+      "stoppedBeforeReply": "Остановлен до ответа",
+      "unnamed": "Субагент"
+    },
+    "tool": {
+      "activity": "Активность"
     }
   },
   "common": {
@@ -3762,7 +3789,8 @@
       "automations": "Автоматизации",
       "moreActions": "Дополнительные действия",
       "sharedLinks": "Общие ссылки",
-      "mcpServers": "Серверы MCP"
+      "mcpServers": "Серверы MCP",
+      "backToHosts": "К списку компьютеров"
     },
     "hostScreenOverlays": {
       "deleteConfirmMessage": "Удалить «{{name}}» ({{branch}})?",
@@ -3829,11 +3857,13 @@
       "prMrLink": "Ссылка на PR/MR",
       "project": "Проект",
       "recent": "Недавние",
-      "recentProjectOrderDescription": "Недавняя активность рабочих пространств",
       "searchProjects": "Поиск проектов",
       "searchProjectsPlaceholder": "Поиск проектов…",
       "selectedCount": "{{count}} из {{total}}",
-      "status": "Статус"
+      "status": "Статус",
+      "frequent": "Часто используемые",
+      "frequentProjectOrderDescription": "Сначала проекты, которые вы открываете чаще",
+      "recentProjectOpeningDescription": "Сначала проекты, которые вы открывали недавно"
     },
     "workspaceOptionsSheet": {
       "backToOptions": "Вернуться к параметрам рабочих пространств",
@@ -4599,7 +4629,9 @@
       "stop": "Остановить",
       "stopTask": "Остановить {{value0}}",
       "task": "Фоновая задача",
-      "workflow": "Фоновый рабочий процесс"
+      "workflow": "Фоновый рабочий процесс",
+      "background": "В фоновый режим",
+      "backgrounding": "Перевод в фоновый режим…"
     },
     "browserTabActionSheet": {
       "hardReload": "Полная перезагрузка"
@@ -4848,7 +4880,8 @@
       "conversationOpenElsewhere": "Этот разговор открыт в другом окне, терминале или чате Codex. Закройте его там и повторите попытку.",
       "conversationHeldByOrcaServer": "Собственный сервер Codex в Orca всё ещё удерживает этот разговор. Закройте другие чаты Codex, подождите около двух минут и повторите попытку.",
       "permissionCheckUnavailable": "Агент {{agent}} не смог проверить разрешения для инструментов. Некоторые действия не выполнены. Вы можете продолжить в этом чате.",
-      "antigravityAuthUnreachable": "Antigravity не удалось связаться с Google, чтобы подтвердить ваш вход."
+      "antigravityAuthUnreachable": "Antigravity не удалось связаться с Google, чтобы подтвердить ваш вход.",
+      "flaggedRequestNotSwitched": "{{agent}} отклонил этот запрос, а переключение моделей для помеченных запросов отключено. Переформулируйте запрос и отправьте его снова или измените «Когда Claude помечает запрос» в разделе «Настройки → Агенты»."
     },
     "fileReader": {
       "copyReviewNotes": "Копировать заметки по проверке",
@@ -5353,7 +5386,8 @@
       "pickDropsApprovals": "Выбранный агент не может запрашивать разрешение перед действием, а в этом чате оно требуется. В чате останется прежний агент.",
       "pickUnavailable": "Выбранный агент недоступен на компьютере, где запущен этот чат, поэтому в чате остаётся прежний агент. Установите выбранного агента на этом компьютере или выберите другого.",
       "workerTaskOpen": "В этом чате ещё открыта задача воркера.",
-      "waitForWorkerTask": "Повторите попытку после завершения этой задачи."
+      "waitForWorkerTask": "Повторите попытку после завершения этой задачи.",
+      "notDoneBackgroundTask": "Не удалось перевести задачу в фоновый режим."
     },
     "workerAutoClose": {
       "changeFailed": "Не удалось изменить автоматическое закрытие. Повторите попытку.",
@@ -10942,7 +10976,11 @@
       "badAddCommand": "Проверьте команду mcp add: нужны имя и URL или команда.",
       "badJson": "Проверьте вставленный JSON: он не разбирается.",
       "none": "Orca не нашла серверов, которые можно добавить. Серверы SSE, серверы с собственным клиентом OAuth или фильтрами инструментов, а также значения из окружения (${VAR}) не поддерживаются."
-    }
+    },
+    "off": "Выключен",
+    "enabled": "Включён",
+    "disabledNote": "Выключен для всех агентов и рабочих пространств. Настройки и вход сохраняются.",
+    "updateHostForToggle": "Обновите Orca на этом компьютере, чтобы включать и выключать MCP-серверы"
   },
   "hostFolders": {
     "chooseFolderTitle": "Выбрать папку",
@@ -11009,6 +11047,10 @@
       "removedOne": "Удалён 1 скрытый символ ({{kinds}}). Скрытые символы могут содержать невидимые инструкции.",
       "removedMany": "Удалено скрытых символов: {{count}} ({{kinds}}). Скрытые символы могут содержать невидимые инструкции.",
       "listSeparator": ", "
+    },
+    "approval": {
+      "antigravityAutoReviewSummary": "Автоматическая проверка Antigravity: {{decision}} ({{mode}}).",
+      "antigravityAutoReviewUnavailable": "Результат автоматической проверки и причина запроса разрешения Antigravity недоступны."
     }
   },
   "markdown": {
@@ -11325,5 +11367,8 @@
   "whatsNew": {
     "title": "Что нового",
     "page": "Страница {{number}} из {{count}}"
+  },
+  "workspaceOptions": {
+    "recentActivity": "По последней активности рабочей области"
   }
 }

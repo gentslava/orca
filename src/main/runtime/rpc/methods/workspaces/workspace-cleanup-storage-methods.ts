@@ -1,7 +1,7 @@
 import {
   WorkspaceCleanupProfileStorageStartParams,
   WorkspaceCleanupTemporaryParams
-} from '../../../../../shared/rpc-contract/workspace-cleanup/workspace-cleanup-storage-params'
+} from '#shared/rpc-contract/workspace-cleanup/workspace-cleanup-storage-params'
 import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
 import {
   startWorkspaceCleanupProfileStorage,

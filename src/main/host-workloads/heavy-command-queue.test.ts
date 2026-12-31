@@ -10,7 +10,7 @@ import {
   defaultHeavyCommandPolicy,
   heavyCommandRequiredAvailableMemoryBytes,
   heavyCommandWaitReason
-} from '../../shared/host-workloads/heavy-command-policy'
+} from '#shared/host-workloads/heavy-command-policy'
 import { HeavyCommandQueue } from './heavy-command-queue'
 import { readHeavyCommandOwner } from './heavy-command-owner'
 import {
@@ -68,7 +68,7 @@ async function openQueue() {
   return { directory, queue }
 }
 
-// ast-grep-ignore: test-timeout-needs-reason -- Six independent runtimes must complete real SQLite contention.
+// Six independent runtimes must complete real SQLite contention.
 it('reserves at most two host slots across six independent processes', async () => {
   const { directory, queue } = await openQueue()
   const fixture = resolve('src/main/host-workloads/heavy-command-process.test-fixture.ts')
@@ -553,16 +553,12 @@ it.skipIf(process.platform === 'win32')(
         encoding: 'utf8'
       })
       expect(withExplicit.status).toBe(0)
-      const captured = JSON.parse(withExplicit.stdout) as {
-        argv: string[]
-        nodeOptions: string | null
-        orcaNodeOptions: string | null
-        orcaNodeRepl: string | null
-      }
-      expect(captured.argv).toEqual(['work', 'wrap', '--', realVitest, 'run'])
-      expect(captured.nodeOptions).toBeNull()
-      expect(captured.orcaNodeOptions).toBe('--require ./preload.js --max-old-space-size=1536')
-      expect(captured.orcaNodeRepl).toBe('./repl.js')
+      expect(JSON.parse(withExplicit.stdout)).toMatchObject({
+        argv: ['work', 'wrap', '--', realVitest, 'run'],
+        nodeOptions: null,
+        orcaNodeOptions: '--require ./preload.js --max-old-space-size=1536',
+        orcaNodeRepl: './repl.js'
+      })
 
       const preloadOnly = spawnSync(shim, ['run'], {
         env: {
@@ -572,12 +568,10 @@ it.skipIf(process.platform === 'win32')(
         encoding: 'utf8'
       })
       expect(preloadOnly.status).toBe(0)
-      const capturedPreload = JSON.parse(preloadOnly.stdout) as {
-        nodeOptions: string | null
-        orcaNodeOptions: string | null
-      }
-      expect(capturedPreload.nodeOptions).toBeNull()
-      expect(capturedPreload.orcaNodeOptions).toBe('--require ./preload.js')
+      expect(JSON.parse(preloadOnly.stdout)).toMatchObject({
+        nodeOptions: null,
+        orcaNodeOptions: '--require ./preload.js'
+      })
 
       const withoutNodeOptions = spawnSync(shim, ['run'], {
         env: {
@@ -587,10 +581,9 @@ it.skipIf(process.platform === 'win32')(
         encoding: 'utf8'
       })
       expect(withoutNodeOptions.status).toBe(0)
-      const capturedCleared = JSON.parse(withoutNodeOptions.stdout) as {
-        orcaNodeOptions: string | null
-      }
-      expect(capturedCleared.orcaNodeOptions).toBe('')
+      expect(JSON.parse(withoutNodeOptions.stdout)).toMatchObject({
+        orcaNodeOptions: ''
+      })
     }
   }
 )

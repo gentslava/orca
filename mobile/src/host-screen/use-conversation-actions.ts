@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { rpcClientForExecutionHost } from '../worktree/execution-hosts/execution-host-scoped-rpc-client'
-import { chatPaneKey } from '../../../src/shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import {
   loadMobileAgentLaunchContext,
   newTabAgentOptionsFrom,
@@ -197,6 +198,9 @@ export function useConversationActions(
     const target = newChat
     setNewChat(null)
     void perform(target.project.key, async (current) => {
+      if (!isTuiAgent(option.agent)) {
+        return
+      }
       const launched = await launchAgentInExistingWorkspace({
         client: rowClient(target.workspace),
         hostCapabilities: data.capabilitiesFor(target.project.hostId),

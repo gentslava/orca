@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native'
 import type {
   ConversationPreference,
   ConversationPreferences
-} from '../../../src/shared/conversation-navigation-preferences'
+} from '#shared/conversation-navigation-preferences'
 import { BottomDrawer } from '../components/bottom-drawer/BottomDrawer'
 import type { ConversationRow } from './project-conversations'
 import { conversationCopy } from './conversation-copy'

@@ -1,6 +1,7 @@
 // Security boundary: Orca-managed session-scoped approvals for ACP permission prompts.
 // Capability-tiered prefix grants apply only to single commands classified by
 // safeExecuteCommandScope bound to (cwd, bypassSandbox); everything else stays exact-match.
+import { isPlainRecord as isRecord } from '#shared/validation/plain-record'
 import type { AcpRequestPresentation } from '../acp-dialects/acp-dialect'
 import type { RequestPermissionRequest } from '../generated/acp-protocol.generated'
 import {
@@ -23,10 +24,6 @@ const BYPASS_SANDBOX_KEYS = ['BypassSandbox', 'bypass_sandbox', 'bypassSandbox']
 export type AcpSessionAllowScope = {
   readonly matchKey: string
   readonly grantKeys: readonly string[]
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function readConsistentBooleanField(

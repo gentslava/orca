@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { UsageProviderKey } from '../../shared/backend/backend-service-contract'
+import type { UsageProviderKey } from '#shared/backend/backend-service-contract'
 
 const INTERVAL_MS = 15 * 60_000
 const REPORTS: Record<UsageProviderKey, string> = {

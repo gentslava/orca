@@ -60,7 +60,6 @@ import { runNativeChatTerminalPaneShortcut } from './pane/routing/native-chat-pa
 import { NativeChatMarkdownImageOwnerContext } from './media/images/native-chat-markdown-image-owner'
 import { useRecheckNativeChatFileLinksWhenTurnEnds } from './links/actions/use-native-chat-file-link-existence'
 import { useNativeChatLocalCommandAnswer } from './session/options/terminal/use-native-chat-local-command-answer'
-import { appStoreActions } from '@/store/actions'
 
 export function NativeChatResolvedView({
   paneKey,
@@ -206,7 +205,7 @@ export function NativeChatResolvedView({
     sendWorkingEpoch,
     hookPreview,
     liveWorking,
-    hookPreviewIsToolOutput
+    false
   )
   // Include pending sends when selecting view state so the first echo leaves the empty screen immediately.
   const viewState = selectNativeChatViewState(sessionWithPending)
@@ -249,7 +248,7 @@ export function NativeChatResolvedView({
   )
   const stopAgent = useCallback(() => {
     setWorkingInterrupted(true)
-    clear()
+    clearDelivery()
     const delivery = targetPtyId && backendChatDelivery(targetPtyId)
     if (!delivery) {
       interactiveSend.cancel()
@@ -262,7 +261,7 @@ export function NativeChatResolvedView({
         delivery.onDeliverySettled(false)
       }
     })
-  }, [interactiveSend, clear, targetPtyId])
+  }, [interactiveSend, clearDelivery, targetPtyId])
   const onSplit = useMemo<NativeChatSurfaceArgs['onSplit']>(
     () =>
       contextMenuActions

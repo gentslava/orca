@@ -160,7 +160,7 @@ export function McpServersPane({
         line={line}
         status={mcpServerStatus(server, problems[server.id], hostName, t)}
         matchingProcesses={
-          server.plugin || server.sharedProcess || server.transport !== 'command'
+          disabled || server.plugin || server.sharedProcess || server.transport !== 'command'
             ? undefined
             : server.matchingProcesses
         }
@@ -398,11 +398,7 @@ export function McpServersPane({
             {t(
               'settings.mcpServers.empty.copyProgress',
               'Copying servers from {{host}} ({{done}} of {{total}})… Saved keys and sign-ins aren’t copied.',
-              {
-                host: copyProgress.fromHost,
-                done: copyProgress.done,
-                total: copyProgress.total
-              }
+              { host: copyProgress.fromHost, done: copyProgress.done, total: copyProgress.total }
             )}
           </span>
         </div>

@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { ConversationPreferencesSchema } from '../../../src/shared/conversation-navigation-preferences'
+import { ConversationPreferencesSchema } from '#shared/conversation-navigation-preferences'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../transport/rpc/rpc-operation-result-reader'
 import {
