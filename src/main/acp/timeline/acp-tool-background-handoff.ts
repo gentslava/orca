@@ -25,6 +25,8 @@ export type AcpToolBackgroundOptions = {
   detaches?: (call: { name: string }) => boolean
   liveInTurn?: boolean
   liveExecuteOnly?: boolean
+  liveInclude?: (call: { name: string; execute?: boolean }) => boolean
+  formatLabel?: (call: { name: string; input: unknown }) => string | undefined
   unverifiable?: boolean
   ownerTurn?: string
   at?: number
@@ -53,6 +55,7 @@ export class AcpToolBackgroundHandoff {
       unverifiable?: boolean
       startedAt?: number
       at?: number
+      fallbackLabel?: string
     }
   ): AcpBackgroundTaskUpdate {
     const command = parseBackgroundCommand(input)
@@ -60,7 +63,7 @@ export class AcpToolBackgroundHandoff {
     const baseTask = {
       taskId: callId,
       parentToolUseId: callId,
-      fallbackLabel: command ?? body.name,
+      fallbackLabel: command ?? options?.fallbackLabel ?? body.name,
       fallbackKind,
       ...(options?.startedAt === undefined ? {} : { startedAt: options.startedAt })
     }
@@ -78,7 +81,8 @@ export class AcpToolBackgroundHandoff {
         state: 'unverifiable',
         update: task,
         liveInTurn: false,
-        holdUntil: now + UNVERIFIABLE_BACKGROUND_IDLE_HOLD_MS
+        holdUntil: now + UNVERIFIABLE_BACKGROUND_IDLE_HOLD_MS,
+        name: body.name
       })
       return task
     }
@@ -87,7 +91,13 @@ export class AcpToolBackgroundHandoff {
     this.active.set(
       callId,
       liveInTurn && options?.turn !== undefined
-        ? { state: 'running', turn: options.turn, liveInTurn: true }
+        ? {
+            state: 'running',
+            turn: options.turn,
+            name: body.name,
+            command: !!command,
+            liveInTurn: true
+          }
         : {
             state: 'running',
             name: body.name,
@@ -146,13 +156,13 @@ export class AcpToolBackgroundHandoff {
         continue
       }
       if (
-        entry.liveInTurn ||
-        (entry.state === 'running' ? entry.command : entry.update.fallbackKind === 'command')
+        entry.state === 'running' ? entry.command === true : entry.update.fallbackKind === 'command'
       ) {
         command = true
         continue
       }
-      const name = entry.state === 'running' ? entry.name : entry.update.fallbackLabel
+      const name =
+        entry.state === 'running' ? entry.name : (entry.name ?? entry.update.fallbackLabel)
       if (name && hold?.({ name })) {
         return 'schedule-or-workflow'
       }
@@ -161,9 +171,15 @@ export class AcpToolBackgroundHandoff {
   }
 
   private settleTask(taskId: string, update: AcpBackgroundTaskUpdate, liveInTurn: boolean): void {
+    const name = this.active.get(taskId)?.name ?? this.settled.get(taskId)?.name
     this.active.delete(taskId)
     this.aliases.retire(taskId, update.state === 'unverifiable')
-    this.settled.set(taskId, { state: 'settled', update, liveInTurn })
+    this.settled.set(taskId, {
+      state: 'settled',
+      update,
+      liveInTurn,
+      ...(name === undefined ? {} : { name })
+    })
   }
 
   private pruneExpiredUnverified(now: number): boolean {
@@ -264,7 +280,8 @@ export class AcpToolBackgroundHandoff {
           state: 'unverifiable',
           update: latched.update,
           liveInTurn: latched.liveInTurn,
-          holdUntil: at + UNVERIFIABLE_BACKGROUND_IDLE_HOLD_MS
+          holdUntil: at + UNVERIFIABLE_BACKGROUND_IDLE_HOLD_MS,
+          ...(latched.name === undefined ? {} : { name: latched.name })
         })
         return latched.update
       }
@@ -297,9 +314,8 @@ export class AcpToolBackgroundHandoff {
       return
     }
     const command =
-      held.liveInTurn ||
-      (held.state === 'running' ? held.command : held.update.fallbackKind === 'command')
-    const name = held.state === 'running' ? held.name : held.update.fallbackLabel
+      held.state === 'running' ? held.command === true : held.update.fallbackKind === 'command'
+    const name = held.name ?? (held.state === 'running' ? undefined : held.update.fallbackLabel)
     if (
       command
         ? state !== 'working' && !terminated
@@ -334,7 +350,13 @@ export class AcpToolBackgroundHandoff {
       }
       if (state === 'unverifiable') {
         const holdUntil = at + UNVERIFIABLE_BACKGROUND_IDLE_HOLD_MS
-        this.active.set(taskId, { state: 'unverifiable', update, liveInTurn: true, holdUntil })
+        this.active.set(taskId, {
+          state: 'unverifiable',
+          update,
+          liveInTurn: true,
+          holdUntil,
+          name: entry.name
+        })
       } else {
         this.settleTask(taskId, update, true)
       }
@@ -349,7 +371,7 @@ export class AcpToolBackgroundHandoff {
       if (entry.state !== 'running' || !entry.liveInTurn || entry.turn !== fromTurn) {
         continue
       }
-      this.active.set(taskId, { state: 'running', turn: toTurn, liveInTurn: true })
+      this.active.set(taskId, { ...entry, turn: toTurn })
     }
   }
 
@@ -363,7 +385,8 @@ export class AcpToolBackgroundHandoff {
       }
       this.active.set(taskId, {
         state: 'running',
-        command: true,
+        name: entry.name,
+        command: entry.command === true,
         liveInTurn: false,
         holdUntil: at + UNVERIFIABLE_BACKGROUND_IDLE_HOLD_MS
       })
