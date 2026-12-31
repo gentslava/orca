@@ -3,6 +3,7 @@ import {
   waitForPromiseWithSignal
 } from '#shared/concurrency/abort-signal-reason'
 import type { RemoveWorktreeResult } from '#shared/worktree/create-types'
+import { assertCleanupDiscardResumeAllowed } from '../../../workspaces/removal/worktree-cleanup-discard-resume'
 import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import {
@@ -56,6 +57,7 @@ export function interruptedLocalWorktreeRemovalJob(
 ): BackgroundWorktreeRemovalJob {
   return {
     run: async (stopSignal) => {
+      assertCleanupDiscardResumeAllowed(record, host.explicitCleanupDiscardRetry)
       const removedMeta = resolveWorktreeRemovalMetadata(
         host.store,
         record.repoId,
