@@ -149,7 +149,7 @@ export function NavBar({
           <View style={[styles.side, narrow, reserveTwoButtonSides && styles.twoButtonSide]}>
             <NavBarButtonGroup>{leading}</NavBarButtonGroup>
           </View>
-          <Animated.View style={[styles.center, titleOpacity && { opacity: titleOpacity }]}>
+          <View style={styles.center}>
             {center ?? (
               <>
                 {title !== undefined && titleLeading ? (
@@ -181,7 +181,7 @@ export function NavBar({
                 ) : null}
               </>
             )}
-          </Animated.View>
+          </View>
           <View
             style={[
               styles.side,

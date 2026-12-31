@@ -8,7 +8,6 @@ import type { NativeChatLiveSession } from '../../session/terminal/read/native-c
 import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
-import { DndContext } from '@dnd-kit/core'
 import { stubBots, stubServerBots } from '../../../../component-fixtures/fixture-bots'
 import { publishBots, readBots, setBotHostListing } from '@/lib/bot-catalog-snapshot'
 import type { Bot } from '#shared/bot-types'
@@ -18,8 +17,6 @@ import { BOTS_HOME_PIN_RUNTIME_CAPABILITY } from '#shared/bot-runtime-capabiliti
 import type { RuntimeEnvironmentStatus } from '#shared/remote-runtime/host-status/runtime-host-status'
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import TabBar from '../../../tab-bar/TabBar'
-import { NativeChatMessageList } from '../../NativeChatMessageList'
-import type { NativeChatLiveSession } from '../../session/terminal/read/native-chat-live-session-contract'
 import { NativeChatPaneHeader } from './NativeChatPaneHeader'
 
 const noop = (): void => {}
@@ -167,7 +164,6 @@ function ToolbarTranscript({
           nativeChat={{ sessionId: 'codex-checkout', agent: 'codex' }}
           focused={focused}
           colorScheme={undefined}
-          handOff={{ open: () => {}, disabled: false }}
         />
       ) : null}
       {empty ? (

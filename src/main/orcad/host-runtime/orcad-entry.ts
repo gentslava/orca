@@ -1,5 +1,5 @@
 import process from 'node:process'
-import { readAntigravityWslSources } from '../../antigravity-usage/wsl-sources'
+import { readAntigravityWslSources } from '../../usage/antigravity-usage/wsl-sources'
 import { startBackendCore } from '../../backend/core-runtime'
 import { resolveUserDataPath } from './orcad-app-paths'
 import { prepareOrcadCliLauncher } from '../serve-startup/orcad-cli-launcher'

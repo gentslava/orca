@@ -6,7 +6,7 @@ import {
   CONVERSATION_PROJECT_VISIBILITY_CAPABILITY,
   SetConversationPreferenceParams,
   updateConversationPreference
-} from '../../../src/shared/conversation-navigation-preferences'
+} from '#shared/conversation-navigation-preferences'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import type { RpcResponse } from '../transport/rpc/rpc-wire-types'
 import { FakeSession } from '../transport/connection/mobile-endpoint-supervisor-test-fakes'

@@ -1,6 +1,6 @@
 import { lstat, open } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { isSafeOwnedDirectory } from '../../shared/secure-storage/owned-private-directory'
+import { isSafeOwnedDirectory } from '#shared/secure-storage/owned-private-directory'
 import { isTransientSqliteContention } from '../sqlite/sqlite-read-failure'
 import SyncDatabase, { isSqliteAvailable } from '../sqlite/sync-database'
 import { ensureHeavyCommandDirectory, type HeavyCommandPaths } from './heavy-command-paths'

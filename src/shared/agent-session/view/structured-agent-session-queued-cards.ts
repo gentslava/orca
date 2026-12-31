@@ -340,6 +340,14 @@ export function headSendableQueuedMessageCard(
   return head && eligible(head) && queuedMessageCardOffersSend(head, agentWorking) ? head : null
 }
 
+/** The newest card in the queue when it can be steered right away. */
+export function lastSteerableQueuedMessageCard(
+  cards: readonly QueuedMessageCard[]
+): QueuedMessageCard | null {
+  const last = cards.at(-1)
+  return last && last.hold !== 'sending' && queuedMessageCardSteers(last) ? last : null
+}
+
 /** A card's own Send: never for a command waiting on the agent, and an automation run's only while
  *  the agent is idle, where Send starts its own turn instead of joining the running one. */
 export const queuedMessageCardOffersSend = (

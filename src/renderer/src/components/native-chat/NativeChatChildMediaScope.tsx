@@ -2,13 +2,13 @@ import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useMemo, type ReactNode } from 'react'
 import { resolveWorkspaceDirectory } from '@/lib/workspace/paths/workspace-directory'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
 import { NativeChatMarkdownImageOwnerContext } from './media/images/native-chat-markdown-image-owner'
 import {
   NativeChatVisualOwnerContext,
   type NativeChatVisualOwner
-} from './media/visuals/native-chat-visual-owner'
+} from '@/lib/agent-session/tab-identity/native-chat-visual-owner'
 
 export function NativeChatChildMediaScope({
   target,

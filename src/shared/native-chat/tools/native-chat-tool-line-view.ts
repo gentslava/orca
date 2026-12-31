@@ -30,7 +30,7 @@ const NO_SEARCH_RESULTS: NativeChatWebSearchResult[] = []
 
 export function nativeChatToolLineView(
   block: NativeChatToolCallBlock | NativeChatToolResultBlock,
-  result: NativeChatToolResultBlock | undefined,
+  result?: NativeChatToolResultBlock,
   _hasDiffRow?: boolean
 ): NativeChatToolLineView {
   const call = isToolCallBlock(block) ? block : undefined

@@ -12,7 +12,6 @@ import type {
   AiVaultScope,
   AiVaultSession
 } from '#shared/ai-vault/contracts/ai-vault-types'
-import type { Worktree } from '../worktree/workspace-list/workspace-list-types'
 import type { MobileAgentHistoryStateParams } from './mobile-agent-history-state-contract'
 import { AI_VAULT_SELECTED_SESSION_RUNTIME_CAPABILITY } from '#shared/ai-vault/contracts/ai-vault-runtime-capabilities'
 import { useWorkspaceExecutionHost } from '../navigation/workspace-execution-host'
@@ -229,7 +228,7 @@ export function useMobileAgentHistoryState(params: MobileAgentHistoryStateParams
       queryKey: ['orca', hostId, agentHistoryStorage.family, target],
       refetchType: 'none'
     })
-    reloadWorkspaceContext()
+    reloadWorkspaceContext?.()
   }, [hostId, queryClient, reloadWorkspaceContext, target])
 
   const onRefresh = useCallback(async () => {

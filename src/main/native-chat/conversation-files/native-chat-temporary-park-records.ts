@@ -6,7 +6,7 @@ import {
   type TemporaryScanBudget
 } from './native-chat-temporary-scan-budget.ts'
 
-import { syncDirectory } from '../../../shared/file-write/sync-directory.ts'
+import { syncDirectory } from '#shared/file-write/sync-directory'
 import { isPnpmStoreVersion } from './native-chat-pnpm-store.ts'
 import { isRegenerableEntry } from '../../git/worktrees/removal/regenerable-local-paths.ts'
 

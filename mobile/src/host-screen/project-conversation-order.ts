@@ -1,6 +1,6 @@
-import { resolveProjectPreferenceKey } from '../../../src/shared/project-preference-identity'
-import type { ConversationPreferences } from '../../../src/shared/conversation-navigation-preferences'
-import { sortProjectEntries } from '../../../src/shared/sidebar-list/sections/project-section-order'
+import { resolveProjectPreferenceKey } from '#shared/project-preference-identity'
+import type { ConversationPreferences } from '#shared/conversation-navigation-preferences'
+import { sortProjectEntries } from '#shared/sidebar-list/sections/project-section-order'
 import type { ProjectSectionCatalog } from '../worktree/workspace-list/workspace-list-sections'
 import type { ConversationProject } from './project-conversations'
 

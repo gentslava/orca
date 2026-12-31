@@ -50,6 +50,13 @@ export function formatCleanupKeepCause(
       return t('components.settings.workspaceCleanup.keep.noRuleMatched', 'No rule matched')
     case 'recently-active':
       return t('components.settings.workspaceCleanup.keep.recentlyActive', 'Used in the last hour')
+    case 'activity-unknown':
+      return t('components.settings.workspaceCleanup.keep.activityUnknown', 'Activity unknown')
+    case 'local-activity-unknown':
+      return t(
+        'components.settings.workspaceCleanup.keep.localActivityUnknown',
+        'Could not verify activity of local changes'
+      )
     case 'active-workspace':
       return t('components.settings.workspaceCleanup.keep.activeWorkspace', 'Open right now')
     case 'agent-running':
