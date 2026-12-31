@@ -17,7 +17,8 @@ export function useHostProjectCatalog(state: HostScreenState): ProjectSectionCat
       desktopRepos,
       hostProjectGroups,
       view.filters.visibleHostIds,
-      view.projectOrderBy
+      view.projectOrderBy,
+      view.personalProjectOrder
     )
     return unlistedHostIds?.length ? { ...catalog, unlistedHostIds } : catalog
   }, [
@@ -26,6 +27,7 @@ export function useHostProjectCatalog(state: HostScreenState): ProjectSectionCat
     hostProjectGroups,
     view.filters.visibleHostIds,
     view.projectOrderBy,
+    view.personalProjectOrder,
     unlistedHostIds
   ])
 }
