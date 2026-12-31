@@ -103,6 +103,7 @@ type NavBarProps = {
   center?: ReactNode
   /** At most two NavBarButtons; anything more belongs in the ⋯ menu. */
   trailing?: ReactNode
+  reserveTwoButtonSides?: boolean
   /** A switcher or filter row under the title; it shares the bar's band, so the list slides under both. */
   accessory?: ReactNode
   style?: StyleProp<ViewStyle>
@@ -123,6 +124,7 @@ export function NavBar({
   subtitle,
   center,
   trailing,
+  reserveTwoButtonSides = false,
   accessory,
   style,
   grouped = false,
@@ -144,10 +146,10 @@ export function NavBar({
         ]}
       >
         <View style={styles.bar}>
-          <View style={[styles.side, narrow]}>
+          <View style={[styles.side, narrow, reserveTwoButtonSides && styles.twoButtonSide]}>
             <NavBarButtonGroup>{leading}</NavBarButtonGroup>
           </View>
-          <View style={styles.center}>
+          <Animated.View style={[styles.center, titleOpacity && { opacity: titleOpacity }]}>
             {center ?? (
               <>
                 {title !== undefined && titleLeading ? (
@@ -179,8 +181,15 @@ export function NavBar({
                 ) : null}
               </>
             )}
-          </View>
-          <View style={[styles.side, narrow, styles.trailing]}>
+          </Animated.View>
+          <View
+            style={[
+              styles.side,
+              narrow,
+              reserveTwoButtonSides && styles.twoButtonSide,
+              styles.trailing
+            ]}
+          >
             <NavBarButtonGroup>{trailing}</NavBarButtonGroup>
           </View>
         </View>
@@ -360,6 +369,9 @@ const stylesSheet = themedStyleSheet((colors) => ({
     gap: spacing.sm
   },
   sideNarrow: { minWidth: NAV_BAR_BUTTON_SIZE },
+  twoButtonSide: {
+    minWidth: 2 * NAV_BAR_BUTTON_SIZE + spacing.sm
+  },
   trailing: {
     justifyContent: 'flex-end'
   },
