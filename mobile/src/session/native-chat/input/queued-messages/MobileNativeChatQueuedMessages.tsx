@@ -95,7 +95,7 @@ export type MobileNativeChatQueuedMessagesProps = {
   /** The host would likely refuse a send now; an estimate, so Send now stays in each menu. */
   limitHolds?: boolean
   steerHeld?: boolean
-  /** Lights the head card while the composer previews sending it (Steer queued). */
+  /** Lights the newest card while the composer previews sending it (Steer queued). */
   headLight?: MobileQueuedHeadLight
   /** The agent is working: a steerable card's Send steers into the turn. */
   agentWorking?: boolean
