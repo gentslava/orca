@@ -1,8 +1,15 @@
-import { net } from 'electron'
 import { createHash } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
 import type { ForkMacReleaseAsset } from '../releases/updater-fork-release-feed'
+import {
+  fetchViaElectronNetRequest,
+  type ForkNetRequestFactory,
+  type ForkNetRequestLike,
+  type ForkNetResponseLike
+} from './mac-fork-net-request'
 import { sha256Buffer } from './mac-fork-update-verify'
+
+export type { ForkNetRequestFactory, ForkNetRequestLike, ForkNetResponseLike }
 
 const ALLOWED_DOWNLOAD_HOSTS = new Set([
   'github.com',
@@ -26,9 +33,21 @@ export function assertAllowedForkDownloadUrl(rawUrl: string): URL {
 
 export async function fetchAllowedForkResponse(
   rawUrl: string,
-  options: { fetchImpl?: ForkFetchLike; signal?: AbortSignal } = {}
+  options: {
+    fetchImpl?: ForkFetchLike
+    requestImpl?: ForkNetRequestFactory
+    signal?: AbortSignal
+  } = {}
 ): Promise<Response> {
-  const fetchImpl = options.fetchImpl ?? ((url, init) => net.fetch(url, init))
+  if (!options.fetchImpl) {
+    return fetchViaElectronNetRequest(rawUrl, {
+      maxRedirects: MAX_REDIRECTS,
+      validateUrl: assertAllowedForkDownloadUrl,
+      requestImpl: options.requestImpl,
+      signal: options.signal
+    })
+  }
+  const fetchImpl = options.fetchImpl
   let currentUrl = assertAllowedForkDownloadUrl(rawUrl).toString()
 
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
