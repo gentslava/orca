@@ -52,11 +52,13 @@ import { blockingAiVaultScanIssue } from '#shared/ai-vault/scanning/ai-vault-sca
 import { useAgentHistorySessionResume } from './use-agent-history-session-resume'
 import { useThemedStyles } from '../theme/themed-styles'
 import { LoadedContent } from '../components/motion/LoadedContent'
+import { conversationCopy } from '../host-screen/conversation-copy'
 
 export type MobileAgentSessionHistoryPanelProps = {
   hostId: string
   worktreeId: string
   name?: string
+  conversationId?: string
   /** `handoff`: opened from the workspace menu to pick a session to hand off. */
   origin?: string
 }
@@ -69,6 +71,7 @@ function MobileAgentSessionHistoryPanelContent({
   hostId,
   worktreeId,
   name = '',
+  conversationId,
   origin = ''
 }: MobileAgentSessionHistoryPanelProps) {
   const styles = useThemedStyles(stylesSheet)
@@ -84,6 +87,7 @@ function MobileAgentSessionHistoryPanelContent({
   const { worktrees, worktreesLoaded, projectSetups, reloadWorkspaceContext } =
     useAgentHistoryWorkspaceContext(client, connState, hostId, worktreeId)
   const [query, setQuery] = useState('')
+  const effectiveQuery = conversationId ? '' : query
   const clearSearch = useCallback(() => setQuery(''), [])
   const list = useRef<SectionList<AiVault.AiVaultSession, MobileAgentHistorySection>>(null)
   const [selectedAgents, setSelectedAgents] = useState<readonly AiVault.AiVaultAgent[] | null>(null)
@@ -109,17 +113,23 @@ function MobileAgentSessionHistoryPanelContent({
   } = useMobileAgentHistoryState({
     hostId,
     worktreeId,
+    conversationId,
     worktrees,
     worktreesLoaded,
     projectSetups,
     reloadWorkspaceContext
   })
 
-  const sessions = screenState.kind === 'ready' ? screenState.sessions : EMPTY_SESSIONS
+  const allSessions = screenState.kind === 'ready' ? screenState.sessions : EMPTY_SESSIONS
+  const sessions = useMemo(
+    () =>
+      conversationId ? allSessions.filter((session) => session.id === conversationId) : allSessions,
+    [allSessions, conversationId]
+  )
   // The filter sheet keeps the last loaded sessions' agents while a newly picked scope loads.
-  const [sheetSessions, setSheetSessions] = useState(sessions)
-  if (screenState.kind === 'ready' && sheetSessions !== sessions) {
-    setSheetSessions(sessions)
+  const [sheetSessions, setSheetSessions] = useState(allSessions)
+  if (screenState.kind === 'ready' && sheetSessions !== allSessions) {
+    setSheetSessions(allSessions)
   }
   const allAgents = useMemo(() => {
     const seen = new Set<AiVault.AiVaultAgent>(AiVault.AI_VAULT_AGENTS)
@@ -139,14 +149,14 @@ function MobileAgentSessionHistoryPanelContent({
   const sections = useMemo(
     () =>
       buildMobileAgentHistorySections(sessions, {
-        query,
+        query: effectiveQuery,
         agents,
         sessionKind,
         sort,
-        scope,
+        scope: conversationId ? 'all' : scope,
         scopeFilterPaths
       }),
-    [sessions, query, agents, sessionKind, sort, scope, scopeFilterPaths]
+    [sessions, effectiveQuery, agents, sessionKind, sort, conversationId, scope, scopeFilterPaths]
   )
 
   const showRefreshLine = useRefreshHint(revalidating)
@@ -180,7 +190,9 @@ function MobileAgentSessionHistoryPanelContent({
           title={
             pickingHandoff
               ? t('agentHistory.handoff.title', 'Hand off to agent')
-              : t('agentHistory.panel.title', 'Agent history')
+              : conversationId
+                ? conversationCopy().history
+                : t('agentHistory.panel.title', 'Agent history')
           }
           subtitle={worktreeLabel}
           // The bar's line is the busy state for a tapped Refresh too.
@@ -235,14 +247,24 @@ function MobileAgentSessionHistoryPanelContent({
             <AgentHistoryScanNotices hostId={hostId} sessions={sessions} issues={issues} />
           ) : resumeMessage || handoff.notice ? null : (
             <>
-              <AgentHistoryInterruptedNotice offer={restartOffer} />
-              {agentHistoryInterruptedShown(restartOffer) ? null : (
+              {conversationId ? null : <AgentHistoryInterruptedNotice offer={restartOffer} />}
+              {!conversationId && agentHistoryInterruptedShown(restartOffer) ? null : (
                 <AgentHistoryScanNotices hostId={hostId} sessions={sessions} issues={issues} />
               )}
             </>
           )}
-          {sections.length === 0 && !query ? (
-            sessionKind !== 'all' ? (
+          {sections.length === 0 && !effectiveQuery ? (
+            conversationId ? (
+              <MobileStateView
+                icon={History}
+                title={t('agentHistory.panel.noSessions', 'No agent threads')}
+                message={t(
+                  'agentHistory.panel.conversationUnavailable',
+                  "This conversation's history is unavailable on this host."
+                )}
+                bottomInset={searchBarHeight}
+              />
+            ) : sessionKind !== 'all' ? (
               <MobileNoMatchState
                 onClear={() => setSessionKind('all')}
                 clearLabel={t('agentHistory.panel.showAllSessions', 'Show all thread types')}
@@ -263,11 +285,15 @@ function MobileAgentSessionHistoryPanelContent({
             )
           ) : (
             <MobileAgentSessionHistoryList
+              key={conversationId ?? 'history'}
               sections={sections}
-              searching={query.trim() !== ''}
+              searching={effectiveQuery.trim() !== ''}
               activeWorktreePath={activeWorktreePath}
               refreshing={refreshing}
-              showCurrentWorktreeBadges={shouldShowMobileCurrentWorktreeBadge(scope)}
+              showCurrentWorktreeBadges={
+                !conversationId && shouldShowMobileCurrentWorktreeBadge(scope)
+              }
+              hideSectionHeaders={Boolean(conversationId)}
               resumingSessionId={resumingSessionId}
               onResume={pickingHandoff ? handoff.open : onResumeSession}
               primaryAction={pickingHandoff ? 'handoff' : 'resume'}
@@ -278,11 +304,11 @@ function MobileAgentSessionHistoryPanelContent({
               onClearSearch={clearSearch}
             />
           )}
-          <SearchScroll query={query} list={list} />
+          {conversationId ? null : <SearchScroll query={query} list={list} />}
         </LoadedContent>
       )}
       {/* Outside the states, so a scope picked in its sheet keeps the sheet while that scope loads or fails. */}
-      {screenState.kind === 'unsupported' ? null : (
+      {conversationId || screenState.kind === 'unsupported' ? null : (
         <AgentHistoryBottomBar
           query={query}
           onQueryChange={setQuery}

@@ -92,6 +92,7 @@ it('asks after a conflict between WSL distro spellings ends, and claims no accou
         owner,
         rateLimits: createEmptyRateLimitState(),
         accounts: null,
+        accountsUnverifiable: false,
         remoteOwner: null,
         refreshRemote: null
       },

@@ -547,8 +547,8 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
 
     const makeIdleGate = () => {
       let resolveIdle!: () => void
-      const pending = new Promise<void>((resolve) => {
-        resolveIdle = resolve
+      const pending = new Promise<undefined>((resolve) => {
+        resolveIdle = () => resolve(undefined)
       })
       return { whenIdle: vi.fn(() => pending), settleTurn: () => resolveIdle() }
     }

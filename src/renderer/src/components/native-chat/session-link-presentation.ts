@@ -3,8 +3,8 @@ import {
   type SessionLink,
   type SessionLinkEvent,
   type SessionLinkSnapshot
-} from '../../../../shared/session-link'
-import { sessionLinkWaitingFor } from '../../../../shared/session-link-wait'
+} from '#shared/session-link'
+import { sessionLinkWaitingFor } from '#shared/session-link-wait'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 

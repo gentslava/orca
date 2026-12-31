@@ -1,8 +1,5 @@
-import { requestedExecutionHostScope } from '../../../shared/execution-host/execution-host'
-import type {
-  AiVaultListArgs,
-  AiVaultListResult
-} from '../../../shared/ai-vault/contracts/ai-vault-types'
+import { requestedExecutionHostScope } from '#shared/execution-host/execution-host'
+import type { AiVaultListArgs, AiVaultListResult } from '#shared/ai-vault/contracts/ai-vault-types'
 import { boundedAiVaultConversationList } from '../../ai-vault/structured-conversation-navigation'
 import {
   OPENS_EVERY_STRUCTURED_CHAT,

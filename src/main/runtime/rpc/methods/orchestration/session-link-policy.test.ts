@@ -6,9 +6,9 @@ import { SessionLinkStore } from '../../../orchestration/session-links/session-l
 import { inProcessSessionLinks } from '../../../orchestration/session-links/worker/session-link-worker.test-fixture'
 import { sessionLinkTestParticipants as participants } from '../../../orchestration/session-links/session-link-test-fixture'
 import { SESSION_LINK_METHODS } from './session-link-methods'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
-import { sessionLinkSendReceipt } from '../../../../../shared/session-link-receipt'
-import { sessionLinkNextMessage } from '../../../../../shared/session-link-wait'
+import { testOrcaSessionId } from '#shared/agent-session/identity/orca-session-address-test-fixture'
+import { sessionLinkSendReceipt } from '#shared/session-link-receipt'
+import { sessionLinkNextMessage } from '#shared/session-link-wait'
 import {
   peerCoordinatorCaller,
   type OrchestrationSessionCaller
@@ -35,7 +35,7 @@ describe('owner-controlled collaboration policy', () => {
   beforeEach(() => {
     db = new OrchestrationDb(':memory:')
     const runtime = new OrcaRuntimeService()
-    runtime.setOrchestrationDb(db)
+    runtime.parts.crew.setOrchestrationDb(db)
     inProcessSessionLinks(db)
     store = new SessionLinkStore(db)
     store.create('link', 'Synthetic local review', participants)
@@ -88,7 +88,7 @@ describe('owner-controlled collaboration policy', () => {
 
   it('refuses a paired peer coordinator as both a link owner and a participant without effects', async () => {
     const peer = peerCoordinatorCaller(
-      db.admitPeerRun({
+      db.peerRuns.admitPeerRun({
         peerFingerprint: 'paired-server',
         peerRun: { runId: 'remote-run', conversationId: 'remote-conversation', label: 'Peer' }
       })

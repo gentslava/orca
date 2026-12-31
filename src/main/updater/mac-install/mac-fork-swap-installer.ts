@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess, type SpawnOptions } from 'node:child_process'
+import { spawnProcess } from '@orca/process-host'
 import { constants } from 'node:fs'
 import { access, chmod, mkdir, mkdtemp, rename, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -83,11 +83,21 @@ if [ "$relaunch" = "1" ]; then
 fi
 `.trim()
 
+export type SwapSpawnOptions = {
+  detached: true
+  stdio: 'ignore'
+  env: NodeJS.ProcessEnv
+}
+
+export type SwapSpawnHandle = {
+  unref: () => void
+}
+
 export type SpawnHelperFn = (
   command: string,
   args: readonly string[],
-  options: SpawnOptions
-) => ChildProcess
+  options: SwapSpawnOptions
+) => SwapSpawnHandle
 
 export type LaunchForkMacSwapOptions = {
   relaunch: boolean
@@ -214,7 +224,16 @@ export async function launchForkMacSwapInstaller(
       ? ['--exec-without-inherited-fds', '--', '/bin/sh', ...scriptArgs]
       : scriptArgs
 
-    const spawnImpl = options.spawnHelper ?? spawn
+    const spawnImpl: SpawnHelperFn =
+      options.spawnHelper ??
+      ((program, spawnArgs, spawnOptions) =>
+        spawnProcess({
+          program,
+          args: spawnArgs,
+          detached: spawnOptions.detached,
+          stdio: spawnOptions.stdio,
+          env: spawnOptions.env
+        }))
     const child = spawnImpl(command, args, {
       detached: true,
       stdio: 'ignore',

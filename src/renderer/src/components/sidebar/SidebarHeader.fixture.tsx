@@ -1,7 +1,7 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
-import type { BuiltInUiLanguage } from '../../../../shared/i18n/ui-language'
-import type { SidebarView } from '../../../../shared/ui-chrome/sidebar-body'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import type { BuiltInUiLanguage } from '#shared/i18n/ui-language'
+import type { SidebarView } from '#shared/ui-chrome/sidebar-body'
 import SidebarHeader from './chrome/SidebarHeader'
 
 // Presses the title where a pointer would land, so a fold button drawn over it keeps the menu shut.

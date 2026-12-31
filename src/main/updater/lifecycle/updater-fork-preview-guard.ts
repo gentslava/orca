@@ -1,11 +1,11 @@
 import { app } from 'electron'
-import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
-import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+import type { ReleaseBuild, ReleaseChannel } from '#shared/updater/release-channel'
+import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import type {
   QuitAndInstallAdmission,
   UpdateCheckOptions,
   UpdateStatus
-} from '../../../shared/updater/update-status-types'
+} from '#shared/updater/update-status-types'
 import type { UpdateCheckFailures } from '../checks/update-check-failures'
 import type { UpdateCheckResults } from '../checks/update-check-results'
 import type { UpdateCheckRun } from '../checks/update-check-run'
@@ -259,6 +259,14 @@ export class UpdaterForkPreviewGuard {
     }
     this.updater.status.send({ state: 'not-available', userInitiated })
     return true
+  }
+
+  handleDownload(automatic = false): boolean {
+    if (this.usesForkPreviewDownload()) {
+      this.downloadUpdate(automatic)
+      return true
+    }
+    return this.rejectForkPreviewUpdate(!automatic)
   }
 
   filterMenuCheckOptions(options?: UpdateCheckOptions): UpdateCheckOptions | undefined {

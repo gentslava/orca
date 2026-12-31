@@ -19,7 +19,7 @@ import {
   useMobileQueuedCardActions,
   type MobileQueuedCardActions
 } from './mobile-queued-card-actions'
-import { headSendableQueuedMessageCard } from '#shared/agent-session/view/structured-agent-session-queued-cards'
+import { lastSteerableQueuedMessageCard } from '#shared/agent-session/view/structured-agent-session-queued-cards'
 import { queuedMessageCardSendNowAction } from '#shared/agent-session/view/queued-message-send-now-action'
 import {
   queueBatchBlockText,
@@ -65,11 +65,11 @@ export function mobileNativeChatChordHeadId(
   input: ChordHeadInput,
   offersChoice: boolean
 ): string | null {
-  const { cards, steerHeld, agentWorking = false, steerInterrupts = false, editor } = input
-  // Mid-turn in either follow-up mode where the chord offers a choice, or with no turn running (a paused queue after Stop).
+  const { cards, steerHeld, agentWorking = false, editor } = input
+  // Mid-turn only where the chord's other way is steer, or a second press would steer the card
+  // the first one just queued; with no turn running the card's own Send (a paused queue after Stop).
   const steers = !steerHeld && (offersChoice || !agentWorking)
-  const head =
-    cards && steers ? headSendableQueuedMessageCard(cards, agentWorking, steerInterrupts) : null
+  const head = cards && steers ? lastSteerableQueuedMessageCard(cards) : null
   return head && editor?.messageId !== head.messageId ? head.messageId : null
 }
 
@@ -213,7 +213,7 @@ export function MobileNativeChatQueuedMessages({
   // Above a prompt card, keep the header to one line by omitting a blocked Send all and its reason.
   const shownSendAll = abovePrompt && actionReason ? undefined : sendAll
   // The card the steer shortcut presses.
-  const headId = headSendableQueuedMessageCard(cards, agentWorking, steerInterrupts)?.messageId
+  const headId = lastSteerableQueuedMessageCard(cards)?.messageId
   const messageIds = cards.map((card) => card.messageId)
   const clearIds = heldIds ? [...heldIds] : messageIds
   // Clear all takes every held message, so it waits for any one's own action rather than skip it.

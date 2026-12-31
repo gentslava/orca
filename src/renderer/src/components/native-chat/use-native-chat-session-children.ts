@@ -3,12 +3,12 @@ import { createCoalescedPollRunner } from '@/lib/source-control/refresh/coalesce
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useAppStore } from '@/store'
 import { useEffect, useMemo, useState } from 'react'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   ORCHESTRATION_SESSION_CHILDREN_CAPABILITY,
   type OrchestrationSessionChild,
   type OrchestrationSessionChildren
-} from '../../../../shared/orchestration-session-children'
+} from '#shared/orchestration-session-children'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 
@@ -40,7 +40,7 @@ async function readSessionChildren(
   const visited = new Set<string>()
   let cursor: string | null = null
   do {
-    const page: OrchestrationSessionChildren = await callRuntimeRpc(
+    const page: OrchestrationSessionChildren = await callRuntimeRpc<OrchestrationSessionChildren>(
       target,
       'orchestration.sessionChildren',
       {

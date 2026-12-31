@@ -3,20 +3,21 @@ import {
   STRUCTURED_CLIENT
 } from './structured-sessions/protocol/structured-agent-session-rpc-client.test-fixture'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { AgentSessionBackgroundTaskState } from '../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
-import type { AgentChildWorkView } from '../../../../shared/agent-status/child-work/agent-status-child-work-view'
-import { AGENT_SESSION_BACKGROUND_TASK_ROW_STOP_CAPABILITY } from '../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
-import { AGENT_SESSION_BACKGROUND_TASK_CHILD_VIEWS_CAPABILITY } from '../../../../shared/agent-session/background-tasks/agent-session-background-task-child-views-capability'
-import { remoteRuntimeClientCapabilities } from '../../../../shared/remote-runtime/remote-runtime-client-capabilities'
+import type { AgentSessionBackgroundTaskState } from '#shared/agent-session/background-tasks/agent-session-background-task-wire'
+import type { AgentChildWorkView } from '#shared/agent-status/child-work/agent-status-child-work-view'
+import { AGENT_SESSION_BACKGROUND_TASK_ROW_STOP_CAPABILITY } from '#shared/agent-session/capabilities/agent-session-runtime-capabilities'
+import { AGENT_SESSION_BACKGROUND_TASK_CHILD_VIEWS_CAPABILITY } from '#shared/agent-session/background-tasks/agent-session-background-task-child-views-capability'
+import { remoteRuntimeClientCapabilities } from '#shared/remote-runtime/remote-runtime-client-capabilities'
 import type { AgentSessionSubscribeInput } from '../../../native-chat/agent-session-wire/publication/subscribers/agent-session-subscribe-input'
+import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   call,
   clearStructuredHostStub,
   hostCalls,
-  installStructuredHostStub
+  hostStub
 } from './structured-sessions/protocol/structured-agent-session-rpc.test-fixture'
 
-beforeEach(installStructuredHostStub)
+beforeEach(() => setStructuredAgentSessionHost(hostStub()))
 afterEach(clearStructuredHostStub)
 
 const CURRENT_CLIENT = {

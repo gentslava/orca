@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useLocalSearchParams, useNavigation, usePathname } from 'expo-router'
-import { useLeaveHostList, useRouteHandoff } from '../navigation/route-handoff'
+import { useRouteHandoff } from '../navigation/route-handoff'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useHostProtocolGates } from '../components/host-connection/host-protocol-gates-context'
 import { useRedial } from '../components/host-connection/use-redial'
@@ -60,8 +60,7 @@ export function useHostScreenController({
   hostId: hostIdProp,
   hidden = false,
   onHideSidebar,
-  onRowTaken,
-  onRowPatched
+  onRowTaken
 }: HostScreenProps = {}) {
   const t = useMobileTranslation()
   const params = useLocalSearchParams<{ hostId: string; notice?: string }>()
@@ -130,6 +129,10 @@ export function useHostScreenController({
     : { client, hostId, state }
   const sidebarFeed = useSwitchedHostSidebarFeed(client, hostId, !listHidden)
   const queryClient = useQueryClient()
+  const projectCatalog =
+    sidebarFeed?.feed.kind === 'ready'
+      ? (sidebarFeed.feed.domains.projectCatalog ?? state.servedProjectSections)
+      : state.servedProjectSections
   // The computer New bot starts on, while it is open.
   const [newBotHostId, setNewBotHostId] = useState<ExecutionHostId | null>(null)
   // Close sidebar-owned sheets if the sidebar collapses (e.g. flattening out of book posture).
@@ -197,8 +200,6 @@ export function useHostScreenController({
     forgetHostClient,
     hostCapabilities,
     hostId,
-    leaveHostList: useLeaveHostList(embedded),
-    onRowPatched,
     onRowTaken,
     pathname,
     router,
@@ -285,11 +286,13 @@ export function useHostScreenController({
     collapsedGroups,
     feed,
     projectOrderBy,
+    projectCatalog,
     client,
     connectionVerdict,
     connState,
     contentMaxWidth,
     displayWorktrees,
+    hostContextOf,
     embedded,
     floatingWorkspaceEnabled,
     hostCapabilities,

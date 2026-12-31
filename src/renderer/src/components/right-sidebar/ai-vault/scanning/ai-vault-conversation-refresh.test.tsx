@@ -1,16 +1,16 @@
-import { AgentSessionAssociationObservation } from '../../../../../../shared/agent-session/view/agent-session-status-snapshot-fold'
+import { AgentSessionAssociationObservation } from '#shared/agent-session/view/agent-session-status-snapshot-fold'
 // @vitest-environment happy-dom
 
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { AgentSessionStatusSummary } from '../../../../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionStatusSummary } from '#shared/agent-session/agent-session-wire'
 import type {
   AiVaultListArgs,
   AiVaultListResult,
   AiVaultSession
-} from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
-import type { ExecutionHostScope } from '../../../../../../shared/execution-host/execution-host'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/ai-vault/contracts/ai-vault-types'
+import type { ExecutionHostScope } from '#shared/execution-host/execution-host'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { useAppStore } from '@/store'
 import { acceptedAgentStatuses } from '@/store/slices/agent-status/status-ownership/accepted-agent-statuses'
 import { useAiVaultSessionRefresh } from './ai-vault-session-refresh'

@@ -1,38 +1,35 @@
-import { toAiVaultProjectKey } from '../../../../shared/ai-vault/scanning/ai-vault-project-key'
-import { createConversationWorkspaceMatcher } from '../../../../shared/conversation-workspace-matcher'
-import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
+import { toAiVaultProjectKey } from '#shared/ai-vault/scanning/ai-vault-project-key'
+import { createConversationWorkspaceMatcher } from '#shared/conversation-workspace-matcher'
+import type { AiVaultSession } from '#shared/ai-vault/contracts/ai-vault-types'
 import {
   folderGroupKey,
   type AiVaultSessionProject
-} from '../../../../shared/ai-vault/session-display/ai-vault-session-filters'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../shared/worktree/types'
-import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
+} from '#shared/ai-vault/session-display/ai-vault-session-filters'
+import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
+import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
 import {
   folderWorkspaceToWorktree,
   getFolderWorkspaceWorktreeHostId
-} from '../../../../shared/folder-workspaces/folder-workspace-worktree'
-import type { ProjectHostSetupProjection } from '../../../../shared/project/host-setup/project-host-setup-projection'
-import type {
-  ProjectOrderBy,
-  ManualRepoOrderEntry
-} from '../../../../shared/ui-chrome/ui-chrome-types'
+} from '#shared/folder-workspaces/folder-workspace-worktree'
+import type { ProjectHostSetupProjection } from '#shared/project/host-setup/project-host-setup-projection'
+import type { ProjectOrderBy, ManualRepoOrderEntry } from '#shared/ui-chrome/ui-chrome-types'
 import {
   getRepoExecutionHostId,
   getExecutionHostLabel,
   normalizeExecutionHostId,
   type ExecutionHostId,
   type ExecutionHostScope
-} from '../../../../shared/execution-host/execution-host'
-import { applyManualRepoOrder } from '../../../../shared/repository/manual-repo-order'
+} from '#shared/execution-host/execution-host'
+import { applyManualRepoOrder } from '#shared/repository/manual-repo-order'
 import {
   buildProjectGroupingIndex,
   buildProjectSections,
   getProjectGroupingForRepo,
   type ProjectSectionEntry
-} from '../../../../shared/sidebar-list/sections/project-section-grouping'
-import type { PersonalProjectOrder } from '../../../../shared/personal-project-order'
-import { sortProjectEntries } from '../../../../shared/sidebar-list/sections/project-section-order'
+} from '#shared/sidebar-list/sections/project-section-grouping'
+import type { PersonalProjectOrder } from '#shared/personal-project-order'
+import { sortProjectEntries } from '#shared/sidebar-list/sections/project-section-order'
 
 type ConversationItem = { session: AiVaultSession; repo: Repo; lastActivityAt?: number }
 export type ConversationProjectGroup = {

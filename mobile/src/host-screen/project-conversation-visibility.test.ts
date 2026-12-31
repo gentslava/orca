@@ -1,9 +1,9 @@
-import { projectHostSetupProjectionFromRepos } from '../../../src/shared/project/host-setup/project-host-setup-projection'
+import { projectHostSetupProjectionFromRepos } from '#shared/project/host-setup/project-host-setup-projection'
 import { getWorktreeRowIdentity } from '../worktree/row-presentation/worktree-host-row-identity'
 import { expect, it } from 'vitest'
 import { buildProjectConversations, projectConversationTarget } from './project-conversations'
 import { conversationHistory, conversationWorkspace } from './project-conversations.test-fixture'
-import { updateConversationPreference } from '../../../src/shared/conversation-navigation-preferences'
+import { updateConversationPreference } from '#shared/conversation-navigation-preferences'
 
 const defaults = {
   repos: [],

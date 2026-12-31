@@ -1,16 +1,13 @@
 import { useMemo } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStateValue } from '@/store/retained-views/app-state-view'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import {
-  hasEnabledWorkspaceCleanupRule,
-  type WorkspaceCleanupRules
-} from '../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { hasEnabledWorkspaceCleanupRule } from '#shared/workspace-cleanup/workspace-cleanup-policy'
 import {
   getDisabledWorkspaceCleanupRules,
   getRecommendedWorkspaceCleanupRules,
   isFullRecommendedCleanupEnabled
-} from '../../../../../shared/workspace-cleanup/workspace-cleanup-preset'
+} from '#shared/workspace-cleanup/workspace-cleanup-preset'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -179,21 +176,20 @@ export function WorkspaceCleanupSettingsPane({
     )
   }
   const toggleAllCleanup = (enable: boolean): void => {
-    const title = t(
-      'components.settings.workspaceCleanup.automatic.masterTitle',
-      'Automatic Orca cleanup'
-    )
-    void flow.applyChange({
-      buildNext: (latest) =>
-        enable
-          ? {
-              ...getRecommendedWorkspaceCleanupRules(supportsBotWorkspaces),
-              keepWhen: latest.keepWhen
-            }
-          : getDisabledWorkspaceCleanupRules(latest),
-      request: () => (enable ? { kind: 'enable', ruleTitle: title } : null),
-      pendingKey: null,
-      initialPhase: enable ? 'checking' : 'saving'
+    draft.edit((current) => {
+      if (!enable) {
+        return getDisabledWorkspaceCleanupRules(current)
+      }
+      const recommended = getRecommendedWorkspaceCleanupRules(supportsBotWorkspaces)
+      return {
+        ...current,
+        ...recommended,
+        keepWhen: current.keepWhen,
+        inactive: {
+          ...current.inactive,
+          ...recommended.inactive
+        }
+      }
     })
   }
 
@@ -218,7 +214,7 @@ export function WorkspaceCleanupSettingsPane({
         'Automatically remove merged, unchanged, and 7-day inactive workspaces, finished bots and workers, and disposable app caches. Uncommitted work and unmerged branches are always kept.'
       )}
       checked={hasEnabledWorkspaceCleanupRule(currentRules)}
-      disabled={flow.busy}
+      disabled={draft.saving}
       onChange={() => toggleAllCleanup(!hasEnabledWorkspaceCleanupRule(currentRules))}
     />
   )
@@ -235,7 +231,6 @@ export function WorkspaceCleanupSettingsPane({
         showRules={showRuleRows}
         presetRow={presetRow}
         rulesSummary={rulesSummary}
-        forceRulesOpen={Boolean(flow.operation.pending || flow.operation.failedKey)}
       >
         {ruleRows}
       </WorkspaceCleanupAutomaticSection>
