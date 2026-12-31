@@ -1,5 +1,6 @@
 import { withClaudeProfileTerminalEnv } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { customCliNamesClaudeFolder } from '../../../claude-accounts/runtime-auth/pane-launch-account'
+import { withClaudeFlaggedRequestTerminalEnv } from '../../../pty/host-env/claude-flagged-request-env'
 import { mintPtySessionId } from '../../../daemon/sessions/pty-session-id'
 import { LocalPtyProvider } from '../../../providers/local-pty/local-pty-provider'
 import {
@@ -125,6 +126,11 @@ export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promis
   if (!namesClaudeFolder) {
     args.env = withClaudeProfileTerminalEnv(args.env, ctx.codexSelectionTarget)
   }
+  args.env = withClaudeFlaggedRequestTerminalEnv(
+    args.env,
+    ctx.isClaudeLaunch || (!ctx.preAdoptedStablePane && args.launchAgent === 'claude'),
+    ctx.deps.getSettings?.()
+  )
   ctx.claudeAuth =
     ctx.isClaudeLaunch && !namesClaudeFolder && ctx.deps.prepareClaudeAuth
       ? await ctx.deps.prepareClaudeAuth(ctx.codexSelectionTarget)
