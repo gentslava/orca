@@ -1,4 +1,0 @@
-# Folder scans skip upstream code; .oxlintrc.json covers files named on the command line.
-src/**
-addons/**
-typings/**
