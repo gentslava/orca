@@ -296,6 +296,7 @@ export function MobileNativeChatView({
     thinking: turnIndicator?.thinking === true,
     activityText: turnIndicator?.activityText ?? null,
     retry: turnIndicator?.retry ?? null,
+    backgroundWait: turnIndicator?.backgroundWait ?? null,
     stopping: turnIndicator?.stopping === true,
     waitingOnYou,
     receipts,
