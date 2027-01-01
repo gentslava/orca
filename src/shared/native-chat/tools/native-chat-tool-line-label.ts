@@ -19,7 +19,7 @@ import type { NativeChatToolCallBlock, NativeChatToolResultBlock } from '../nati
 import { isPlainRecord } from '../../validation/plain-record'
 
 /** Shared desktop/mobile tool verbs; desktop translates the English record. */
-const NATIVE_CHAT_TOOL_ROW_VERB_COPY = {
+export const NATIVE_CHAT_TOOL_ROW_VERB_COPY = {
   running: 'Running',
   ran: 'Ran',
   reading: 'Reading',
@@ -194,6 +194,12 @@ const ANTIGRAVITY_TASK_ROWS = new Map<string, NativeChatTaskRow>([
   ...ANTIGRAVITY_SUBAGENT_ROWS
 ])
 
+function antigravityTaskRow(call: NativeChatToolCallBlock): NativeChatTaskRow | undefined {
+  return nativeChatToolCategory(call.name, call.mcpIdentity) === 'mcpToolCall'
+    ? undefined
+    : ANTIGRAVITY_TASK_ROWS.get(call.name.trim().toLowerCase())
+}
+
 // Claude's WebFetch, Grok/Copilot's web_fetch, and Antigravity's read_url_content fetch one URL.
 const WEB_FETCH_ROW_WORDS = new Set(['webfetch', 'web_fetch', 'read_url_content'])
 
@@ -204,10 +210,7 @@ export function nativeChatToolLineLabel(
 ): NativeChatToolLineLabel {
   const category = nativeChatToolCategory(call.name, call.mcpIdentity)
   const command = category === 'unknown'
-  const taskRow =
-    category === 'mcpToolCall'
-      ? undefined
-      : ANTIGRAVITY_TASK_ROWS.get(call.name.trim().toLowerCase())
+  const taskRow = antigravityTaskRow(call)
   const running = call.state === 'running'
   const completed =
     call.state !== 'failed' &&
@@ -334,5 +337,39 @@ export function nativeChatToolLineLabel(
     fullCommand,
     commandDetail,
     commandLanguage
+  }
+}
+
+/** Formats a live run header call using structured task/tool labels instead of raw JSON previews. */
+export function formatNativeChatLiveToolLabel(
+  call: NativeChatToolCallBlock,
+  {
+    running = call.state === 'running',
+    translateVerb = (verb: NativeChatToolRowVerb) => NATIVE_CHAT_TOOL_ROW_VERB_COPY[verb]
+  }: {
+    running?: boolean
+    translateVerb?: (verb: NativeChatToolRowVerb) => string
+  } = {}
+): { label: string; command: string | null } {
+  const line = nativeChatToolLineLabel({
+    ...call,
+    state: running ? 'running' : (call.state ?? 'completed')
+  })
+  if (line.command) {
+    const row = nativeChatCommandRow(call.name, call.input)
+    return {
+      label: row?.text || line.target || call.name,
+      command: row?.command ?? line.fullCommand
+    }
+  }
+  const verbText = line.verb !== null ? translateVerb(line.verb) : call.name
+  const label = line.target ? `${verbText} ${line.target}` : verbText
+  const searchable =
+    line.commandDetail ??
+    line.filePath ??
+    (line.title && line.title !== line.target ? line.title : null)
+  return {
+    label,
+    command: searchable
   }
 }
