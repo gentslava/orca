@@ -48,8 +48,11 @@ export type OwnerAccountsState = {
   pausedAccounts?: PausedAccountLookup
 }
 
+export type OwnerAccountsKey = string | null
+
 type Stream = {
   state: OwnerAccountsState | null
+  revision: number
   live: boolean
   listeners: Set<() => void>
   close: () => void
@@ -57,11 +60,11 @@ type Stream = {
 type CachedOwnerState = { state: OwnerAccountsState; cachedAt: number }
 
 // One accounts stream per host, shared by every reader while mounted; bounded cache prevents empty-bar flashes across focus switches.
-const streams = new Map<string, Stream>()
+const streams = new Map<OwnerAccountsKey, Stream>()
+const lastKnownStates = new Map<OwnerAccountsKey, CachedOwnerState>()
 export const observedOwnerPauseChanged = hostWindowEvent('orca:observed-owner-pause-changed')
-const lastKnownStates = new Map<string, CachedOwnerState>()
 
-function readCachedState(environmentId: string): OwnerAccountsState | null {
+function readCachedState(environmentId: OwnerAccountsKey): OwnerAccountsState | null {
   const entry = lastKnownStates.get(environmentId)
   if (!entry) {
     return null
@@ -73,7 +76,7 @@ function readCachedState(environmentId: string): OwnerAccountsState | null {
   return entry.state
 }
 
-function rememberCachedState(environmentId: string, state: OwnerAccountsState): void {
+function rememberCachedState(environmentId: OwnerAccountsKey, state: OwnerAccountsState): void {
   if (state.failure !== null || state.snapshot === null) {
     lastKnownStates.delete(environmentId)
     return
@@ -116,15 +119,20 @@ export function readObservedOwnerPausedAccounts(
   return stream?.live ? stream.state?.pausedAccounts : undefined
 }
 
-function notifyPauseChange(environmentId: string, previous: PausedAccountLookup | undefined): void {
-  if (previous !== readObservedOwnerPausedAccounts(environmentId)) {
+function notifyPauseChange(
+  environmentId: OwnerAccountsKey,
+  previous: PausedAccountLookup | undefined
+): void {
+  if (environmentId !== null && previous !== readObservedOwnerPausedAccounts(environmentId)) {
     observedOwnerPauseChanged.emit(toRuntimeExecutionHostId(environmentId))
   }
 }
 
-function publish(environmentId: string, stream: Stream, state: OwnerAccountsState): void {
-  const previous = readObservedOwnerPausedAccounts(environmentId)
+function publish(environmentId: OwnerAccountsKey, stream: Stream, state: OwnerAccountsState): void {
+  const previous =
+    environmentId === null ? undefined : readObservedOwnerPausedAccounts(environmentId)
   stream.state = state
+  stream.revision += 1
   stream.live = state.failure === null && state.snapshot !== null
   rememberCachedState(environmentId, state)
   notifyPauseChange(environmentId, previous)
@@ -132,7 +140,7 @@ function publish(environmentId: string, stream: Stream, state: OwnerAccountsStat
 }
 
 function replacePausedAccounts(
-  environmentId: string,
+  environmentId: OwnerAccountsKey,
   stream: Stream,
   state: OwnerAccountsState,
   pausedAccounts: PausedAccountLookup | undefined
@@ -154,7 +162,7 @@ function snapshotState(
   }
 }
 
-function connect(environmentId: string, stream: Stream): void {
+function connect(environmentId: OwnerAccountsKey, stream: Stream): void {
   let closed = false
   let disconnected = false
   let retry: ReturnType<typeof setTimeout> | undefined
@@ -189,7 +197,7 @@ function connect(environmentId: string, stream: Stream): void {
   }
   const stale = setTimeout(reopen, STALE_REOPEN_MS)
   const watcher = watchProviderAccounts(
-    { kind: 'environment', environmentId },
+    environmentId ? { kind: 'environment', environmentId } : { kind: 'local' },
     {
       onSnapshot: (snapshot, pausedAccounts) => {
         // A surviving shared-control handle can replay its ready after a recoverable error.
@@ -228,7 +236,8 @@ function connect(environmentId: string, stream: Stream): void {
         lost()
       },
       onClosedAfterSnapshot: lost
-    }
+    },
+    { liveLocalUsage: true }
   )
   const stop = (): void => {
     closed = true
@@ -239,12 +248,16 @@ function connect(environmentId: string, stream: Stream): void {
   stream.close = stop
 }
 
-export function subscribeOwnerAccounts(environmentId: string, listener: () => void): () => void {
+export function subscribeOwnerAccounts(
+  environmentId: OwnerAccountsKey,
+  listener: () => void
+): () => void {
   let stream = streams.get(environmentId)
   if (!stream) {
     stream = {
       state: readCachedState(environmentId),
       live: false,
+      revision: 0,
       listeners: new Set(),
       close: () => {}
     }
@@ -260,7 +273,8 @@ export function subscribeOwnerAccounts(environmentId: string, listener: () => vo
       if (current.live && current.state?.failure === null && current.state.snapshot !== null) {
         rememberCachedState(environmentId, current.state)
       }
-      const previous = readObservedOwnerPausedAccounts(environmentId)
+      const previous =
+        environmentId === null ? undefined : readObservedOwnerPausedAccounts(environmentId)
       streams.delete(environmentId)
       current.state = null
       current.live = false
@@ -270,28 +284,27 @@ export function subscribeOwnerAccounts(environmentId: string, listener: () => vo
   }
 }
 
-export function readOwnerAccounts(environmentId: string): OwnerAccountsState | null {
+export function readOwnerAccounts(environmentId: OwnerAccountsKey): OwnerAccountsState | null {
   return streams.get(environmentId)?.state ?? readCachedState(environmentId)
 }
 
-/** One host's live stream; a forced refresh compares it to tell whether it outlived that stream. */
-export type OwnerAccountsStreamToken = Stream
+export type OwnerAccountsStreamToken = { stream: Stream; revision: number }
 
-export function currentOwnerAccountsStream(environmentId: string): OwnerAccountsStreamToken | null {
-  return streams.get(environmentId) ?? null
+export function currentOwnerAccountsStream(
+  environmentId: OwnerAccountsKey
+): OwnerAccountsStreamToken | null {
+  const stream = streams.get(environmentId)
+  return stream ? { stream, revision: stream.revision } : null
 }
 
-/**
- * A direct read of the host (forced refresh) lands where every reader sees it.
- * Why the token: once that stream closed (e.g. A→B→A), the read belongs to an earlier observation.
- */
+// Bind a direct refresh to the original subscription and its last observation.
 export function applyOwnerAccountsSnapshot(
-  environmentId: string,
+  environmentId: OwnerAccountsKey,
   snapshot: ProviderAccountsSnapshot,
   startedOn: OwnerAccountsStreamToken | null
 ): void {
   const stream = streams.get(environmentId)
-  if (stream && stream === startedOn) {
+  if (stream && stream === startedOn?.stream && stream.revision === startedOn.revision) {
     publish(
       environmentId,
       stream,

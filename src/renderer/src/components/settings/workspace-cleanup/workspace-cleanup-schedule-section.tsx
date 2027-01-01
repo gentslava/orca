@@ -5,12 +5,12 @@ import {
   runtimeTargetEnvironmentId,
   runtimeTargetForOwnerEnvironment
 } from '@/runtime/rpc/targets/runtime-client-target'
-import { hasRuntimeRpcErrorCode } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { hasRuntimeRpcErrorCode } from '#shared/remote-runtime/rpc/runtime-rpc-error-code'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   WorkspaceCleanupSchedule,
   WorkspaceCleanupScheduleStatus
-} from '../../../../../shared/workspace-cleanup/workspace-cleanup-schedule'
+} from '#shared/workspace-cleanup/workspace-cleanup-schedule'
 import { Input } from '../../ui/input'
 import { Switch } from '../../ui/switch'
 import {
@@ -31,7 +31,9 @@ export function WorkspaceCleanupScheduleSection({
   const environmentId = runtimeTargetEnvironmentId(owner)
   const ownerKey = environmentId ?? 'local'
   const currentOwner = useRef(ownerKey)
-  currentOwner.current = ownerKey
+  useEffect(() => {
+    currentOwner.current = ownerKey
+  }, [ownerKey])
   const [state, setState] = useState<{
     ownerKey: string
     status: WorkspaceCleanupScheduleStatus
@@ -44,7 +46,7 @@ export function WorkspaceCleanupScheduleSection({
     setFailure(null)
     setUnsupported(false)
     setBusy(false)
-    void callRuntimeRpc<WorkspaceCleanupScheduleStatus>(
+    void callRuntimeRpc(
       runtimeTargetForOwnerEnvironment(environmentId),
       'workspaceCleanup.schedule',
       {}
@@ -83,7 +85,7 @@ export function WorkspaceCleanupScheduleSection({
     setBusy(true)
     setFailure(null)
     try {
-      const saved = await callRuntimeRpc<WorkspaceCleanupScheduleStatus>(
+      const saved = await callRuntimeRpc(
         runtimeTargetForOwnerEnvironment(environmentId),
         'workspaceCleanup.schedule',
         { schedule }
@@ -101,10 +103,9 @@ export function WorkspaceCleanupScheduleSection({
           )
         )
       }
-    } finally {
-      if (currentOwner.current === writeOwner) {
-        setBusy(false)
-      }
+    }
+    if (currentOwner.current === writeOwner) {
+      setBusy(false)
     }
   }
   return (

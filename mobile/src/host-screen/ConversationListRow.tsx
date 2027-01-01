@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 import { MoreHorizontal, Pin } from 'lucide-react-native'
-import { formatAgentTypeLabel } from '../../../src/shared/agent-status/presentation/agent-type-label'
+import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
 import { MobileAgentIcon } from '../components/icons/MobileAgentIcon'
 import { AgentStateDot } from '../agents/presentation/AgentStateDot'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'

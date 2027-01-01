@@ -1,5 +1,5 @@
 import { setRendererUiLanguage } from '@/i18n/i18n'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { setLocalRuntimeCapabilitiesForTests } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import {
@@ -7,7 +7,7 @@ import {
   WORKSPACE_CLEANUP_PROFILE_STORAGE_EXTENDED_RECLAIM_CAPABILITY,
   type WorkspaceCleanupProfileStorageStatus,
   type WorkspaceCleanupTemporaryPreview
-} from '../../../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
+} from '#shared/workspace-cleanup/workspace-cleanup-profile-storage'
 import { WorkspaceCleanupStorageSection } from './workspace-cleanup-storage-section'
 
 const sampledAt = Date.now()

@@ -204,12 +204,6 @@ function PickersBody(
     return null
   }
   const busy = pendingId !== null || sendInFlight
-  const resetModel =
-    controller.optionSurface?.resetOption && activeDescriptor?.defaultChoice
-      ? () => {
-          void controller.optionSurface?.resetOption?.(activeDescriptor.id)
-        }
-      : undefined
   const locked = (d: SessionOptionDescriptor) => busy || (isWorking && locksMidTurn(d))
   const reason = nativeChatSessionOptionDisabledReason(activeDescriptor?.disabledReason, say)
   const permissionValue = mobileEffectivePermissionValue(permission)
@@ -293,22 +287,19 @@ function PickersBody(
         }}
       />
       <BottomDrawer
-        visible={sheetVisible && !modelUpdate.coversPicker}
+        visible={sheetVisible}
         scrollResetKey={presentation?.page ?? null}
         fillAvailable={searchSheet}
         contentScrollable={!searchSheet}
         onClose={closePicker}
-        onLeave={modelUpdate.coversPicker ? undefined : onDrawerLeave}
         onAfterClose={() => {
           moreModels.reset()
           setSearchLayout({ page: null, search: false })
-          if (!modelUpdate.followsPicker()) {
-            onDrawerAfterClose?.()
-          }
+          onDrawerAfterClose?.()
         }}
       >
         {sheetVisible ? (
-          <View key={presentation?.page} style={[styles.sheet, searchSheet && styles.sheetFill]}>
+          <View style={[styles.sheet, searchSheet && styles.sheetFill]}>
             <View style={styles.header}>
               <SheetHeader
                 title={
@@ -339,13 +330,7 @@ function PickersBody(
                   ) : undefined
                 }
                 {...(!v.agentView
-                  ? {
-                      trailing: {
-                        label: t('common.done', 'Done'),
-                        symbol: 'check',
-                        onPress: closePicker
-                      }
-                    }
+                  ? { trailing: { label: t('common.done', 'Done'), onPress: closePicker } }
                   : {})}
               />
             </View>
@@ -374,7 +359,6 @@ function PickersBody(
                     disabled={locked(activeDescriptor)}
                     moreChoices={moreModels}
                     updateRow={modelUpdate.row}
-                    onReset={resetModel}
                     onSetOption={(v) => applyOption(activeDescriptor, v)}
                   />
                 ) : (
@@ -383,7 +367,6 @@ function PickersBody(
                       {
                         descriptor: activeDescriptor,
                         disabled: locked(activeDescriptor),
-                        onReset: resetModel,
                         onSetOption: (v) => applyOption(activeDescriptor, v),
                         onInvokeAction: () => invokeAction(activeDescriptor),
                         ...(activeDescriptor === model ? { moreChoices: moreModels } : {}),

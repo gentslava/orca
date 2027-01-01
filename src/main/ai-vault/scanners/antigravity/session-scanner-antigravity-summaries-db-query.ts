@@ -20,6 +20,9 @@ const MAX_CACHED_ANCESTORS = 4_096
 export type OpenedAntigravitySummaryDb = {
   db: SyncDatabase
   hasParent: boolean
+  hasNestingDepth: boolean
+  hasAgentName: boolean
+  hasLastUserInputStepIndex: boolean
   hasWorkspaceUris: boolean
   hasTitle: boolean
   ancestorCache: Map<string, string | null>
@@ -46,10 +49,12 @@ export function openAntigravitySummaryDb(dbPath: string): OpenedAntigravitySumma
       db.close()
       return null
     }
-    const hasParent = columnExists(db, SUMMARY_TABLE, 'parent_conversation_id')
     return {
       db,
-      hasParent,
+      hasParent: columnExists(db, SUMMARY_TABLE, 'parent_conversation_id'),
+      hasNestingDepth: columnExists(db, SUMMARY_TABLE, 'nesting_depth'),
+      hasAgentName: columnExists(db, SUMMARY_TABLE, 'agent_name'),
+      hasLastUserInputStepIndex: columnExists(db, SUMMARY_TABLE, 'last_user_input_step_index'),
       hasWorkspaceUris,
       hasTitle,
       ancestorCache: new Map(),

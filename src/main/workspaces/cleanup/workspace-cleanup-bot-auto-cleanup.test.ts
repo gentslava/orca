@@ -14,7 +14,7 @@ import {
 import { existsSync, writeFileSync } from 'node:fs'
 
 import { join } from 'node:path'
-import { tmpdir } from 'node:os'
+import { installRealWorkerThreadChildProcesses } from '../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
 import { describe, expect, it } from 'vitest'
 import type { Bot } from '#shared/bot-types'
 import type { Repo } from '#shared/repository/repo-types'
@@ -43,21 +43,17 @@ import { removeWorkspacesForCleanup } from './workspace-cleanup-removal-step'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { collectWorkspaceCleanupWorkspaces } from './workspace-cleanup-run-evidence'
 import { peekWorktreeMetaForHost } from '../../persistence/loading-store/worktree-metadata/worktree-identity-metadata'
-import { lastKnownWslMappedDrives } from '../../wsl/filesystem/wsl-mapped-drive-last-known-read'
-import { installRealWorkerThreadChildProcesses } from '../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
 import { deleteBranchAfterWorktreeRemoval } from '../../git/worktrees/removal/worktree-branch-removal'
 
 describe('bot worktree auto-cleanup policy defaults and opt-out preservation', () => {
   it('enables botWorkspaces by default while keeping all human/general cleanup rules OFF', () => {
-    const defaults = getDefaultWorkspaceCleanupRules()
-    expect(defaults.botWorkspaces.enabled).toBe(true)
-    expect(defaults.merged.enabled).toBe(false)
-    expect(defaults.unchanged.enabled).toBe(false)
-    expect(defaults.inactive).toEqual({ enabled: false, afterDays: 30, action: 'delete' })
-    expect(defaults.automationRuns.enabled).toBe(false)
-    expect(defaults.orchestrationWorkers.enabled).toBe(false)
-    expect(defaults.keepWhen).toBe('any-local-files')
-    expect(defaults.includeHiddenExternalWorktrees).toBe(false)
+    const d = getDefaultWorkspaceCleanupRules()
+    expect(d.botWorkspaces.enabled && !d.merged.enabled && !d.unchanged.enabled).toBe(true)
+    expect(d.inactive).toEqual({ enabled: false, afterDays: 30, action: 'delete' })
+    expect(d.automationRuns.enabled).toBe(false)
+    expect(d.orchestrationWorkers.enabled).toBe(false)
+    expect(d.keepWhen).toBe('any-local-files')
+    expect(d.includeHiddenExternalWorktrees).toBe(false)
   })
 
   it('preserves external cleanup opt-in across old client writes and supports turning it off', () => {
@@ -181,13 +177,6 @@ describe('bot worktree auto-cleanup policy defaults and opt-out preservation', (
       )
     ).toEqual({ action: 'keep', cause: 'uncommitted-changes', reason: 'bot-workspace' })
   })
-})
-
-// Unanswered, a temp folder's drive other than C: may lead into a stopped WSL distro, and cleanup keeps it.
-lastKnownWslMappedDrives.set(tmpdir().charAt(0).toUpperCase(), {
-  share: null,
-  at: 0,
-  lookup: 'read'
 })
 
 describe('dedicated bot worktree qualification and human-only fast path', () => {
@@ -631,8 +620,8 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
         seedSettledBotWorker(db, 'linked', worktreeId)
         itemWrite = items.add(itemInput('dispatch', 'linked'), itemActor)
       } else if (
-        change === 'pending question' ||
         switchRules ||
+        change === 'pending question' ||
         change === 'pending question with a general rule'
       ) {
         addQuestion()

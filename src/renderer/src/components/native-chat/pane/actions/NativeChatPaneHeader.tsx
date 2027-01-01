@@ -1,4 +1,4 @@
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { SessionLinkControl } from '../../SessionLinkControl'
 import './native-chat-pane-header.css'
 import { useTranslate } from '@/i18n/use-translate'

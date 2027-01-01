@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type * as UsageHistoryClient from './usage-history-client'
-import type { UsageHistoryRow } from '../../../../shared/usage-history-types'
+import type { UsageHistoryRow } from '#shared/usage-history-types'
 import { useUsageHistory } from './use-usage-history'
 
 const remote = vi.hoisted(() => ({ supports: vi.fn(), call: vi.fn() }))

@@ -16,6 +16,7 @@ import type { QueuedEditTransport } from './editing/native-chat-queued-edit-sess
 import type { StructuredAgentSessionPendingSend } from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
 import {
   headSendableQueuedMessageCard,
+  lastSteerableQueuedMessageCard,
   projectQueuedMessageCards
 } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
 import { useStructuredAgentSessionWaitingAgentMail } from './use-structured-agent-session-waiting-agent-mail'
@@ -214,17 +215,15 @@ export function useStructuredAgentSessionQueuedMessages(args: {
 
   // The host's whole queue, in the order a pending drag will leave it: its head is what the shortcut sends.
   const order = reordered.held
-  const head = enabled ? headSendableQueuedMessageCard(order, isWorking, steerInterrupts) : null
-  const steerHead = useCallback((): boolean => {
-    if (!head || editingMessageId === head.messageId || readInFlight().has(head.messageId)) {
-      return false
-    }
-    void steer(head.messageId)
-    return true
-  }, [editingMessageId, head, readInFlight, steer])
-  // The same checks as the press, read from rendered state, so the composer never offers a dead steer.
-  const headSteers =
-    head !== null && editingMessageId !== head.messageId && !inFlight.has(head.messageId)
+  const { steerHead, steerLast } = useQueuedMessageSteerShortcuts({
+    enabled,
+    editingMessageId,
+    inFlight,
+    readInFlight,
+    steer,
+    head: headSendableQueuedMessageCard(order, isWorking, steerInterrupts),
+    last: lastSteerableQueuedMessageCard(reordered.cards)
+  })
 
   const { begin: edit, capable: editCapable, editor } = editing
   const editAcquiring = editor?.acquiring
@@ -348,7 +347,7 @@ export function useStructuredAgentSessionQueuedMessages(args: {
     editNewest,
     editCapable,
     editor,
-    steerHead: headSteers ? steerHead : undefined,
+    steerHead,
     steerLast,
     isWorking,
     steerInterrupts,

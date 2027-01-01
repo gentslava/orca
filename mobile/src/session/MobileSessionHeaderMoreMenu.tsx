@@ -21,6 +21,7 @@ import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useMobileBrowserProfiles } from '../browser/tab-navigation/use-mobile-browser-profiles'
 import { browserSessionProfileLabel } from '../../../src/shared/browser/profiles/browser-session-profile-label'
+import type { useMobileChatHandoff } from './native-chat/history/use-mobile-chat-handoff'
 import { getMobileNativeChatCliForkActions } from './native-chat/history/mobile-native-chat-cli-fork'
 import {
   getMobileTerminalChatContinuationActions,
@@ -58,6 +59,7 @@ type Props = {
   align?: 'end' | 'center'
   /** Opens the tabs sidebar, where the bar shows no button for it. */
   onShowTabs?: () => void
+  handoff: ReturnType<typeof useMobileChatHandoff>
 }
 
 export type MobileSessionHeaderMoreMenuController = Pick<
@@ -71,6 +73,7 @@ export type MobileSessionHeaderMoreMenuController = Pick<
   | 'sheets'
   | 'selection'
   | 'hostFeatures'
+  | 'feedback'
   | 'nativeChat'
   | 'streamDisplay'
   | 'documentReaders'
@@ -92,7 +95,8 @@ export function MobileSessionHeaderMoreMenu({
   tabs,
   anchorRef,
   align,
-  onShowTabs
+  onShowTabs,
+  handoff
 }: Props) {
   const colors = useMobileColors()
   const t = useMobileTranslation()
@@ -228,6 +232,7 @@ export function MobileSessionHeaderMoreMenu({
     }
     // Open a copy in terminal for a chat, resume in new chat for a terminal: [] for any other tab.
     const continueIn: ActionSheetAction[] = [
+      ...handoff.actionsForTab(tab, tabActionsDisabled),
       ...getMobileNativeChatCliForkActions({
         controller,
         tab: tab.type === 'agent-session' ? tab : null,

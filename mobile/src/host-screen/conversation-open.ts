@@ -1,6 +1,6 @@
 import * as z from 'zod'
-import { STRUCTURED_AGENT_SESSION_REVEAL_RUNTIME_CAPABILITY } from '../../../src/shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
-import { chatPaneKey } from '../../../src/shared/agent-session/view/structured-agent-session-projection'
+import { STRUCTURED_AGENT_SESSION_REVEAL_RUNTIME_CAPABILITY } from '#shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import type { ConversationRow } from './project-conversations'
 

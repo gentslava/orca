@@ -1,5 +1,5 @@
-import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
-import { SessionChildrenParams } from '../../../../../shared/rpc-contract/orchestration/orchestration-params'
+import { isOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
+import { SessionChildrenParams } from '#shared/rpc-contract/orchestration/orchestration-params'
 import { structuredSessionChildWorkers } from '../../../orchestration/structured-session-child-workers'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import { defineOrchestrationMethod } from './access/orchestration-method-access'
@@ -12,6 +12,7 @@ export const ORCHESTRATION_SESSION_CHILDREN_METHODS = [
     share: 'not-shared',
     access: { kind: 'reads', targets: { sessionId: 'session' }, collection: true },
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: SessionChildrenParams,
     handler: async (params, ctx) => {
       if (!isOrcaSessionId(params.sessionId)) {
@@ -24,7 +25,7 @@ export const ORCHESTRATION_SESSION_CHILDREN_METHODS = [
       return structuredSessionChildWorkers({
         ...params,
         sessionId: params.sessionId,
-        db: ctx.runtime.getOrchestrationDb(),
+        db: ctx.runtime.parts.orchestration.getOrchestrationDb(),
         records: conversationRecordReader(host.deps.store)
       })
     }

@@ -1,6 +1,6 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
-import type { SidebarView } from '../../../../shared/ui-chrome/sidebar-body'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import type { SidebarView } from '#shared/ui-chrome/sidebar-body'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import { stubBots } from '../../component-fixtures/fixture-bots'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
