@@ -34,7 +34,7 @@ vi.mock('./session/structured/read/use-structured-agent-session-read', () => ({
 }))
 
 import { useStructuredAgentSession } from './session/structured/use-structured-agent-session'
-import { resetStructuredAgentSessionSendsForTests } from './session/structured/delivery/structured-agent-session-message-sender'
+import { resetStructuredAgentSessionSendsForTests } from '@/lib/agent-session/messaging/structured-delivery/structured-agent-session-message-sender'
 import { setLocalRuntimeCapabilitiesForTests } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
 
 afterEach(() => {

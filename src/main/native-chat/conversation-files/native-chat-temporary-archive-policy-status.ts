@@ -1,7 +1,7 @@
 import { lstat, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { temporaryCheckoutArchiveRoot } from './native-chat-temporary-archive-git'
-import type { TemporaryRecoveryArchiveStatus } from '../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
+import type { TemporaryRecoveryArchiveStatus } from '#shared/workspace-cleanup/workspace-cleanup-profile-storage'
 
 export async function readTemporaryRecoveryArchiveStatus(
   stateDirectory: string
