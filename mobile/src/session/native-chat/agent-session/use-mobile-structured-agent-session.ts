@@ -14,10 +14,7 @@ import { runningStructuredAgentSessionTurnId } from '#shared/agent-session/view/
 import { useMobileStructuredLinkedPrompts } from '../input/prompts/mobile-structured-linked-prompts'
 import { projectStructuredQuestion } from '../input/prompts/mobile-structured-agent-prompts'
 import { useMobileStructuredPermission } from '../input/prompts/use-mobile-structured-permission'
-import type {
-  MobileStructuredAgentSessionArgs,
-  StructuredMobileSession
-} from './mobile-structured-agent-session-contract'
+import type * as sessionTypes from './mobile-structured-agent-session-contract'
 import { useMobileNativeChatVisualSource } from '../visual/mobile-native-chat-visual-read'
 import { useMobileStructuredAgentState } from './use-mobile-structured-agent-state'
 import { useMobileStructuredStopPress } from '../composer/delivery/use-mobile-structured-stop-press'
@@ -45,18 +42,15 @@ import { useMobileStructuredStopOffer } from '../composer/delivery/use-mobile-st
 import { useMobileStructuredTurnIndicator } from '../transcript/ingestion/use-mobile-structured-turn-indicator'
 import { useMobileStructuredContextUsage } from '../composer/commands/use-mobile-structured-context-usage'
 import { useMobileStructuredInterruptedContinue } from '../composer/delivery/use-mobile-structured-interrupted-continue'
-import {
-  useMobileStructuredThreadGoal,
-  useMobileStructuredThreadGoalSend
-} from '../input/tasks/use-mobile-structured-thread-goal'
+import * as threadGoals from '../input/tasks/use-mobile-structured-thread-goal'
 import { useMobileStructuredTranscript } from '../transcript/ingestion/use-mobile-structured-transcript'
 import { useMobileStructuredMcpPanel } from '../mcp/use-mobile-structured-mcp-panel'
 import { useMobileStructuredAgentRewind } from './use-mobile-structured-agent-rewind'
 import { useMobileNativeChatUsageLimit } from '../status/use-mobile-native-chat-usage-limit'
 
 export function useMobileStructuredAgentSession(
-  args: MobileStructuredAgentSessionArgs
-): StructuredMobileSession {
+  args: sessionTypes.MobileStructuredAgentSessionArgs
+): sessionTypes.StructuredMobileSession {
   const { agent, client, pairedHostClient: paired, connected, sessionId, enabled } = args
   const { sourceIdentity = '', onSendError, hostSupport, onCommandsChanged } = args
   const queueCapable = hostSupport?.queuedMessages === true
@@ -79,7 +73,7 @@ export function useMobileStructuredAgentSession(
     ? (tuiAgentDisplayName(effectiveAgent) ?? effectiveAgent)
     : undefined
   const mutate = useMobileStructuredAgentMutate({ ...common, ...(agentName && { agentName }) })
-  const turnId = runningStructuredAgentSessionTurnId(state)
+  const turnId = liveTurn.runningStructuredAgentSessionTurnId(state)
   const options = useMobileStructuredAgentOptions({
     ...common,
     agent: effectiveAgent,
@@ -104,7 +98,7 @@ export function useMobileStructuredAgentSession(
   const { contextUsageSupport, accountUsageReported, ...optionFields } = options
 
   const linked = useMobileStructuredLinkedPrompts(sessionState, args, sessionKey)
-  const { approvalPrompt, questionPrompt } = linked
+  const { approvalPrompt, questionPrompt, navigation, promptIdentity } = linked
   // The read starts a commit after the chat shows, which is part of the same wait.
   const status = online && state.status === 'idle' ? 'loading' : state.status
 
@@ -124,10 +118,11 @@ export function useMobileStructuredAgentSession(
   const { clearing, transcriptItems, messages, receipts } = transcript
   const timing = useMobileStructuredAgentTurnTiming({ ...state, items: transcriptItems }, turnId)
   const backgroundTasks = useMobileStructuredBackgroundTasks({
-    sessionKey,
+    ...stateArgs,
     state,
     turnId,
     connected,
+    onSendError,
     mutate
   })
   const queueSendsNext = structuredAgentSessionQueueSendsNext(state, {
@@ -161,7 +156,7 @@ export function useMobileStructuredAgentSession(
     queueSendsNext,
     switchesAgent: Boolean(harnessSwitchBase.pickedTargetSelection)
   })
-  const goal = useMobileStructuredThreadGoal(args, state, {
+  const goal = threadGoals.useMobileStructuredThreadGoal(args, state, {
     sessionKey,
     report: options.threadGoalSupport,
     turnId,
@@ -177,6 +172,7 @@ export function useMobileStructuredAgentSession(
     agent: effectiveAgent,
     queueCapable,
     queueFollowUps: queueFollowUps || options.steering === 'queue',
+    steerCapable: hostSupport?.steerDraft === true,
     commandsWait: queueCapable && hostSupport?.queuedCommands === true,
     stopping: turnIndicator.stopping,
     commandPending: commandPendingRef,
@@ -184,6 +180,8 @@ export function useMobileStructuredAgentSession(
     sendsOut,
     controller: mcp.commands,
     sessionCommands: args.sessionCommands,
+    onSendError,
+    isModelWritePending: options.isModelWritePending,
     queueSendsNext,
     sendSelection: options.sendSelection,
     targetSelection: harnessSwitchBase.targetSelection,
@@ -202,7 +200,7 @@ export function useMobileStructuredAgentSession(
     queuedMessages,
     send: sendWithOutcomeUngated
   })
-  useMobileStructuredThreadGoalSend(goal.sendRef, rewindState.sendWithOutcome)
+  threadGoals.useMobileStructuredThreadGoalSend(goal.sendRef, rewindState.sendWithOutcome)
   const promptResponses = useMobileStructuredPromptResponses({
     ...common,
     approvalItemId: approvalPrompt?.itemId,
@@ -255,13 +253,14 @@ export function useMobileStructuredAgentSession(
     ...optionFields,
     attentionRead,
     journal: { items: state.items, submissions: state.submissions },
+    continuationEpoch: savedAt === null ? (state.epoch ?? undefined) : undefined,
     contextUsage: useMobileStructuredContextUsage(state, contextUsageSupport),
     visualSource: useMobileNativeChatVisualSource(client, sessionId),
     ...useMobileStructuredAsyncQuestions(args, state.epoch),
     imagePreviewsByMessageId: sends.imagePreviewsByMessageId,
     submissions: state.submissions,
     session: {
-      itemNavigation: savedAt === null ? linked.navigation : null,
+      itemNavigation: savedAt === null ? navigation : null,
       messages,
       askers: state.askers,
       status,
@@ -273,6 +272,7 @@ export function useMobileStructuredAgentSession(
       loadEarlier: sessionState.loadEarlier,
       savedAt
     },
+    subagentSource: { journalItems: state.items, roster: state.subagentRoster },
     isWorking: busy,
     canStop,
     sendFollowUp: turnIndicator.sendFollowUp ?? null,
@@ -283,7 +283,7 @@ export function useMobileStructuredAgentSession(
     holdUnconfirmed: sends.holdUnconfirmed,
     cancel: () => void stopPress.track(() => requestCancel()),
     cancelPrompt: (prompt?: { itemId: string; expectedRevision: number }) =>
-      requestCancel(prompt ?? linked.promptIdentity),
+      requestCancel(prompt ?? promptIdentity),
     receipts,
     actionablePromptIds: state.actionablePromptIds,
     permission: useMobileStructuredPermission(approvalPrompt, { ...args, sessionKey }),

@@ -100,6 +100,7 @@ export function useMobileStructuredSendWithOutcome(args: {
   sessionId: string | null
   enabled: boolean
   queueCapable: boolean
+  steerCapable?: boolean
   queueFollowUps: boolean
   commandsWait: boolean
   stateRef: { readonly current: StructuredAgentSessionState }
@@ -208,6 +209,16 @@ export function useMobileStructuredSendWithOutcome(args: {
       }
       const sendAttachments = attachments ?? []
       const hasAttachments = Boolean(sendAttachments.length || images?.length)
+      if (a.isModelWritePending?.()) {
+        onSendError('Message not sent (model selection is still updating)')
+        return 'rejected'
+      }
+      const steerCapable = a.steerCapable === true
+      const immediate = intent?.delivery === 'immediate'
+      if (immediate && a.queueCapable && !steerCapable) {
+        onSendError('Update Orca on this host to answer while the agent works.')
+        return 'rejected'
+      }
       const goal = await tryMobileStructuredHostGoal({
         text,
         sendAttachments,
@@ -342,6 +353,9 @@ export function useMobileStructuredSendWithOutcome(args: {
         attachments: imageAttachments,
         skills,
         ...sendControl,
+        ...(immediate
+          ? { delivery: undefined, ...(steerCapable ? { steer: true as const } : {}) }
+          : {}),
         ...(intent?.usageLimitContinuationOfTurnItemId
           ? { usageLimitContinuationOfTurnItemId: intent.usageLimitContinuationOfTurnItemId }
           : {}),
