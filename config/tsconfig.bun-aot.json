@@ -1,8 +1,0 @@
-{
-  "extends": "./tsconfig.node.json",
-  "compilerOptions": {
-    // Workspace @xterm/headless typed source uses legacy DI parameter decorators and class-field assignment semantics.
-    "experimentalDecorators": true,
-    "useDefineForClassFields": false
-  }
-}
