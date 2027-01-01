@@ -1,9 +1,5 @@
 import { useState } from 'react'
-import {
-  SESSION_LINK_TURN_LIMIT,
-  SessionLinkPolicy,
-  type SessionLink
-} from '../../../../shared/session-link'
+import { SESSION_LINK_TURN_LIMIT, SessionLinkPolicy, type SessionLink } from '#shared/session-link'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { SessionLinkPolicyField } from './SessionLinkPolicyField'

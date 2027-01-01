@@ -1,6 +1,6 @@
 import { geminiApiEquivalent } from './gemini-api-equivalent'
-import type { AntigravityUsageDailyAggregate } from '../antigravity-usage/types'
-import type { UsageHistoryProvider, UsageHistoryRow } from '../../shared/usage-history-types'
+import type { AntigravityUsageDailyAggregate } from './antigravity-usage/types'
+import type { UsageHistoryProvider, UsageHistoryRow } from '#shared/usage-history-types'
 import type { ClaudeUsageDailyAggregate } from '../claude-usage/types'
 import type { CodexUsageDailyAggregate } from '../codex-usage/types'
 import type { OpenCodeUsageDailyAggregate } from '../opencode-usage/types'

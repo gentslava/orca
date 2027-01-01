@@ -37,6 +37,7 @@ import { copyClaudeConversation } from '../transcripts/claude-conversation-copy'
 import * as claudeGoneRun from '../transcripts/claude-gone-run-catch-up'
 import { createClaudeAtRestHistoryReconciler } from '../transcripts/claude-at-rest-history'
 import { ClaudeConversationNaming } from '../conversation-naming/claude-conversation-naming'
+import { claudeForegroundTasks, backgroundClaudeTask } from './claude-structured-background-task'
 import { syncClaudePromptSuggestionPause } from './claude-prompt-suggestion-pause'
 import { ClaudePromptSuggestionReaders } from './claude-prompt-suggestion-readers'
 import * as keptPermission from '../relay/claude-kept-permission'
@@ -167,6 +168,9 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
     dispatchClaudeMessage(this.session(input.sessionId), input, this.deps)
 
   forkForRewind = claudeForkForRewind
+  foregroundTasks = (sessionId: string) => claudeForegroundTasks(this.sessions.get(sessionId))
+  backgroundTask: NonNullable<StructuredAgentSessionAdapter['backgroundTask']> = (input) =>
+    backgroundClaudeTask(this.sessions, input, this.deps.requestTimeoutMs)
   copyConversation: NonNullable<StructuredAgentSessionAdapter['copyConversation']> = async (
     input
   ) => copyClaudeConversation(input, (await this.deps.resolveLaunchEnv?.()) ?? {})

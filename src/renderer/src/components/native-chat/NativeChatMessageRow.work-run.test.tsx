@@ -24,16 +24,13 @@ afterEach(() => {
   expect(unusedChatLeaves.inlineVisual).not.toHaveBeenCalled()
   expect(unusedChatLeaves.openSender).not.toHaveBeenCalled()
 })
-import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { MessageRow } from './messages/rows/NativeChatMessageRow'
 import {
   buildNativeChatTranscriptSlots,
   type NativeChatMessageSlot
 } from './conversation/slots/native-chat-transcript-slots'
-import {
-  APPROVED_REVIEW,
-  approvalReviewMessage
-} from '../../../../shared/native-chat-activity.test-fixture'
+import { APPROVED_REVIEW, approvalReviewMessage } from '#shared/native-chat-activity.test-fixture'
 
 afterEach(() => {
   cleanup()

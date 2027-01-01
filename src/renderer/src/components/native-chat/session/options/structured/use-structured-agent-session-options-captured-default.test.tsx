@@ -9,13 +9,13 @@ import {
 } from './use-structured-agent-session-options.test-fixture'
 import { act, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import type { AgentSessionOptionsResult } from '../../../../../../../shared/agent-session/options/protocol/agent-session-options-result'
+import type { AgentSessionOptionsResult } from '#shared/agent-session/options/protocol/agent-session-options-result'
 import { forgetStructuredSessionSelection } from '@/lib/agent-session/options/structured-agent-session-selection-controller'
 import {
   resetHostModelCatalogSnapshotsForTests,
   recordHostModelCatalogSnapshot
 } from '@/runtime/native-chat/model-catalogs/host-model-catalog-snapshots'
-import type { AgentSessionModelCatalogResult } from '../../../../../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionModelCatalogResult } from '#shared/agent-session/agent-session-wire'
 import { resetStructuredAgentSessionStatusFeedsForTests } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import { subscribeStructuredAgentSessionStatus } from '@/runtime/native-chat/requests/structured-agent-session-subscriptions'
 

@@ -14,7 +14,7 @@ import type { AgentSessionRecordStore } from './agent-session-record-store'
 import type { JournalSqlDatabase } from '../../../native-chat/agent-session-journal/database/journal-sql-database'
 import type { openStructuredAgentSessionSqlJournalDatabase } from '../installation/structured-agent-session-journal-open'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
-import { setAgentProcessChatReader } from '../../../memory/agent-process-registry'
+import { setAgentProcessChatReader } from '../../../agent-processes/agent-process-registry'
 
 export type AgentSessionRecordStoreLocation = {
   stateDirectory: string

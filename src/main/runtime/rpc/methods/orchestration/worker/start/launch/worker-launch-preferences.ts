@@ -1,15 +1,16 @@
-import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
-import {
-  checkAgentLaunchModelPreferences,
-  isStructuredOnlyWorkerLaunchPreferences,
-  structuredOnlyModelLaunchRefusal
-} from '../../../../../../../../shared/agent-launch/choices/agent-launch-model-preferences'
+import type { AgentLaunchPreferences } from '#shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { yieldAgentChoicesToArgs } from '#shared/agent-launch/choices/agent-choice-layers'
 import { AGENT_COMMAND_OVERRIDE_CONFLICT } from '#shared/agent-launch/startup/tui-agent-launch-command'
 import {
   resolveStartupShell,
   tokenizeStartupCommand
 } from '#shared/agent-launch/startup/tui-agent-startup-shell'
+import type { RuntimeHostPart } from '../../../../../../construction/runtime-host-part'
+import {
+  checkAgentLaunchModelPreferences,
+  isStructuredOnlyWorkerLaunchPreferences,
+  structuredOnlyModelLaunchRefusal
+} from '../../../../../../../../shared/agent-launch/choices/agent-launch-model-preferences'
 import {
   ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_ROLE_ROUTING_RUNTIME_CAPABILITY
@@ -17,16 +18,20 @@ import {
 import type { AgentLaunchSurface } from '#shared/agent-launch/contracts/agent-launch-surface'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
-import type { RuntimeHostPart } from '../../../../../../construction/runtime-host-part'
-import type { AgentMailPart } from '../../../../../../orchestration/mailbox/agent-mail-part'
-import type { AgentMessageSender } from '../../../../../../../../shared/agent-session/journal/agent-session-message-source'
-import { lazyZodSchema } from '../../../../../../../../shared/schema/lazy-zod-schema'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
-import { z } from 'zod'
 
 import {
   createPendingWorkerLaunchReceipt,
   createWorkerLaunchReceipt,
+  type OrchestrationWorkerLaunchReceipt
+} from './worker-launch-receipt'
+
+export {
+  createPendingWorkerLaunchReceipt,
+  createWorkerLaunchReceipt,
+  resolveFederatedWorkerLaunchReceipt,
+  reusedWorkerLaunchReceipt,
+  structuredWorkerLaunchReceipt,
   type OrchestrationWorkerLaunchReceipt
 } from './worker-launch-receipt'
 
@@ -40,16 +45,26 @@ export type ResolvedWorkerLaunch = {
   warning?: string
 }
 
-export {
-  createPendingWorkerLaunchReceipt,
-  createWorkerLaunchReceipt,
-  parseWorkerLaunchPreflight,
-  resolveFederatedWorkerLaunchReceipt,
-  reusedWorkerLaunchReceipt,
-  structuredWorkerLaunchReceipt,
-  type OrchestrationWorkerLaunchReceipt,
-  type OrchestrationWorkerLaunchSelection
-} from './worker-launch-receipt'
+/** Why a terminal cannot add these preferences to the user's own command for the agent, which already sets one. */
+export function agentCommandOverrideRefusal(
+  host: Pick<RuntimeHostPart, 'requireStore'>,
+  agent: TuiAgent,
+  { model, effort }: { model?: string; effort?: string }
+): string | undefined {
+  const override = host.requireStore().getSettings().agentCmdOverrides?.[agent]
+  if (!override) {
+    return undefined
+  }
+  const command = tokenizeStartupCommand(override, resolveStartupShell(process.platform))
+  if (!command.ok) {
+    return AGENT_COMMAND_OVERRIDE_CONFLICT
+  }
+  const requested = { ...(model ? { model } : {}), ...(effort ? { effort } : {}) }
+  const kept = yieldAgentChoicesToArgs(agent, requested, command.tokens)
+  return Object.keys(kept).length < Object.keys(requested).length
+    ? AGENT_COMMAND_OVERRIDE_CONFLICT
+    : undefined
+}
 
 export function formatDroppedInheritedLaunchWarning(
   dropped: { model?: string; effort?: string },
@@ -60,7 +75,7 @@ export function formatDroppedInheritedLaunchWarning(
     dropped.effort ? `effort ${dropped.effort}` : undefined
   ].filter((part): part is string => Boolean(part))
   const detail = reason.replace(/\s+/g, ' ').trim()
-  return `not carrying over ${parts.join(' / ')}: ${detail}`
+  return `not carrying over ${parts.join(' / ')} from the earlier worker: ${detail}`
 }
 
 export function joinWorkerStartWarnings(
@@ -133,17 +148,15 @@ export function resolveWorkerLaunchPreferences(
   })
   if ('refusal' in checked) {
     if (args.inheritedLaunchPreferences && (args.model || args.effort)) {
-      const { agent, model, effort } = args
+      const launch = resolveWorkerLaunchPreferences({
+        ...args,
+        model: undefined,
+        effort: undefined,
+        inheritedLaunchPreferences: false
+      })
       return {
-        preferences: { model, effort },
-        receipt: createWorkerLaunchReceipt({
-          agent,
-          role: args.role,
-          model,
-          effort,
-          ...(args.fastMode !== undefined ? { fastMode: args.fastMode } : {})
-        }),
-        terminalRefusal: checked.refusal.message
+        ...launch,
+        warning: formatDroppedInheritedLaunchWarning(args, checked.refusal.message)
       }
     }
     throw new OrchestrationError(checked.refusal.code, checked.refusal.message)
@@ -164,34 +177,8 @@ export function resolveWorkerLaunchPreferences(
       role: args.role,
       ...preferences,
       ...(args.fastMode !== undefined ? { fastMode: args.fastMode } : {})
-    }),
-    ...(args.inheritedLaunchPreferences &&
-    preferences &&
-    isStructuredOnlyWorkerLaunchPreferences(args.agent)
-      ? { terminalRefusal: structuredOnlyModelLaunchRefusal(args.agent) }
-      : {})
+    })
   }
-}
-
-/** Why a terminal cannot add these preferences to the user's own command for the agent, which already sets one. */
-export function agentCommandOverrideRefusal(
-  host: Pick<RuntimeHostPart, 'requireStore'>,
-  agent: TuiAgent,
-  { model, effort }: { model?: string; effort?: string }
-): string | undefined {
-  const override = host.requireStore().getSettings().agentCmdOverrides?.[agent]
-  if (!override) {
-    return undefined
-  }
-  const command = tokenizeStartupCommand(override, resolveStartupShell(process.platform))
-  if (!command.ok) {
-    return AGENT_COMMAND_OVERRIDE_CONFLICT
-  }
-  const requested = { ...(model ? { model } : {}), ...(effort ? { effort } : {}) }
-  const kept = yieldAgentChoicesToArgs(agent, requested, command.tokens)
-  return Object.keys(kept).length < Object.keys(requested).length
-    ? AGENT_COMMAND_OVERRIDE_CONFLICT
-    : undefined
 }
 
 export function assertWorkerLaunchPreferencesCreateTerminal(args: {
@@ -297,56 +284,5 @@ export function resolveFederatedWorkerLaunchPreferences(args: {
     effort,
     requestedLaunch: createPendingWorkerLaunchReceipt({ agent: tuiAgent, model, effort }),
     ...(warning ? { warning } : {})
-  }
-}
-
-const RecordedStartOptions = lazyZodSchema(() =>
-  z.looseObject({
-    agent: z.string().nullish(),
-    resolvedWorktreeId: z.string().nullish(),
-    launch: z
-      .looseObject({
-        requested: z
-          .looseObject({
-            agent: z.string().nullish(),
-            model: z.string().nullish(),
-            effort: z.string().nullish()
-          })
-          .nullish()
-      })
-      .nullish()
-  })
-)
-
-export type RecordedWorkerLaunchOptions = {
-  agent?: string
-  requestedAgent?: string
-  model?: string
-  effort?: string
-  resolvedWorktreeId?: string
-}
-
-const nonEmptyOption = (value: string | null | undefined): string | undefined =>
-  value?.trim() || undefined
-
-export function parseRecordedWorkerLaunchOptions(raw: string): RecordedWorkerLaunchOptions {
-  let decoded: unknown
-  try {
-    decoded = JSON.parse(raw)
-  } catch {
-    return {}
-  }
-  const parsed = RecordedStartOptions.safeParse(decoded)
-  if (!parsed.success) {
-    return {}
-  }
-  const requested = parsed.data.launch?.requested
-  const requestedAgent = nonEmptyOption(requested?.agent)
-  return {
-    agent: nonEmptyOption(parsed.data.agent) ?? requestedAgent,
-    requestedAgent,
-    model: nonEmptyOption(requested?.model),
-    effort: nonEmptyOption(requested?.effort),
-    resolvedWorktreeId: nonEmptyOption(parsed.data.resolvedWorktreeId)
   }
 }

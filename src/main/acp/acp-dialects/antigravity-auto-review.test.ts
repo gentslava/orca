@@ -3,7 +3,7 @@ import { antigravityAutoReview } from './antigravity-auto-review'
 import {
   ApprovalAutoReviewSchema,
   approvalAutoReviewText
-} from '../../../shared/agent-session/requests/prompts/approval-auto-review'
+} from '#shared/agent-session/requests/prompts/approval-auto-review'
 const antigravityAutoReviewReason = (params: unknown, context?: { expectsAutoReview?: boolean }) =>
   antigravityAutoReview(params, context)?.decisionReason
 

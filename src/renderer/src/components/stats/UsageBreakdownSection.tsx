@@ -81,7 +81,7 @@ export function UsageBreakdownSection({
                 ? ` ${t('auto.components.stats.UsageBreakdownSection.247c93ca92', '• inferred pricing')}`
                 : ''}
               {row.estimatedCostUsd !== null && row.estimatedCostUsd !== undefined
-                ? ` • ${formatCost(row.estimatedCostUsd, intlLocale)}`
+                ? ` • ${formatCost(row.estimatedCostUsd, t, intlLocale)}`
                 : ''}
             </div>
           </div>
