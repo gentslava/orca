@@ -6,7 +6,7 @@ import {
   SessionLinkSnapshot,
   LinkCreateParams,
   SESSION_LINK_PAIRED_DESKTOP_CAPABILITY
-} from '../../../../shared/session-link'
+} from '#shared/session-link'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { useSessionLink } from './use-session-link'
 

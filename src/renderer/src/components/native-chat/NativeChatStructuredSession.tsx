@@ -34,9 +34,10 @@ import {
 } from './slack-mirror/native-chat-slack-mirror'
 import { useStructuredNativeChatPaneCommands } from './pane/actions/use-structured-native-chat-pane-commands'
 import { useNativeChatSurface } from './use-native-chat-surface'
-import { NativeChatHostFindContext } from './viewport/find/native-chat-host-find'
 import { useStructuredNativeChatHostFind } from './viewport/find/use-structured-native-chat-host-find'
-import { NativeChatSurface, NativeChatSurfaceFindBar } from './NativeChatSurface'
+import { nativeChatForegroundTasks } from './NativeChatForegroundTaskAction'
+import { sessionLinkOwnerQuestion } from './SessionLinkOwnerQuestion'
+import { NativeChatSurface, nativeChatStoredFindOverlay } from './NativeChatSurface'
 import type { NativeChatStructuredViewProps } from './native-chat-view-types'
 import { useNativeChatInterruptedContinuation } from './usage/NativeChatInterruptedContinue'
 import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'
@@ -313,7 +314,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
       focusComposer
     }
   }
-  return (
+  const content = (
     <NativeChatAntigravityAuthProvider target={install.antigravityAuth}>
       <NativeChatSlackMirrorContext.Provider value={slackMirror}>
         <QueuedMessagesBlockedReason.Provider value={controller.rewind.memberReason}>
@@ -335,11 +336,12 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 <NativeChatWorkerChipHost chip={subagents.chip}>
                   <NativeChatContextClearFade
                     clearing={controller.contextClear.clearing && viewState.kind !== 'error'}
-                    overlay={
-                      <NativeChatHostFindContext value={hostFind}>
-                        <NativeChatSurfaceFindBar surface={surface} isVisible={props.isVisible} />
-                      </NativeChatHostFindContext>
-                    }
+                    overlay={nativeChatStoredFindOverlay(
+                      surface,
+                      props.isVisible,
+                      props.sessionId,
+                      hostFind
+                    )}
                   >
                     {viewState.kind !== 'ready' ? (
                       <NativeChatHistoryPlaceholder
@@ -405,6 +407,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
               </NativeChatDockTranscript>
               <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
                 {subagents.dock}
+                {props.isVisible ? sessionLinkOwnerQuestion(activeProps) : null}
                 <NativeChatPairedServerAskStack {...pairedAsks} />
                 {composerShown ? null : <NativeChatPromptSlotNotices notices={notices} />}
                 {subagents.promptSlot(
@@ -479,4 +482,5 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
       </NativeChatSlackMirrorContext.Provider>
     </NativeChatAntigravityAuthProvider>
   )
+  return nativeChatForegroundTasks(props.sessionId, controller, content)
 }

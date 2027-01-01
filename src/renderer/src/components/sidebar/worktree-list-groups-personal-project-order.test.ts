@@ -1,6 +1,6 @@
-import { projectHostSetupProjectionFromRepos } from '../../../../shared/project/host-setup/project-host-setup-projection'
-import { planSidebarRows } from '../../../../shared/sidebar-list/sidebar-row-plan'
-import { cloneDefaultWorkspaceStatuses } from '../../../../shared/workspace/status/workspace-statuses'
+import { projectHostSetupProjectionFromRepos } from '#shared/project/host-setup/project-host-setup-projection'
+import { planSidebarRows } from '#shared/sidebar-list/sidebar-row-plan'
+import { cloneDefaultWorkspaceStatuses } from '#shared/workspace/status/workspace-statuses'
 import { expect, it } from 'vitest'
 import { repo, worktree } from './worktree-list/grouping/worktree-list-groups-test-fixtures'
 it('keeps host-local same-ID folder projects and their pins on their actual owners', () => {
@@ -38,7 +38,7 @@ it('keeps host-local same-ID folder projects and their pins on their actual owne
     worktreeMap: new Map(),
     nestLineage: false,
     projectGroups: [],
-    placeholderRepoIds: new Set(),
+    placeholderRepos: new Map(),
     importedWorktreesByRepo: new Map(),
     newExternalWorktreesInboxByRepo: new Map(),
     pendingCreations: [],

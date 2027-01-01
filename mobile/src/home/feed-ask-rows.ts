@@ -56,11 +56,6 @@ export function feedAskRows(
   return rows
 }
 
-/** A plain chat is known by its workspace. */
-export function feedAskTitle(line: FeedAskRow): string {
-  return line.kind === 'agent' ? line.ask.row.entry.workspaceName : line.bot.title
-}
-
 export function feedAskHost(line: FeedAskRow): string {
   return line.kind === 'agent' ? line.ask.row.hostId : line.bot.pairedHostId
 }
@@ -72,11 +67,12 @@ export function feedAskNames(
   line: FeedAskRow,
   sameTitle: readonly FeedAskRow[]
 ): { title: string; detail: string | null } {
-  const workspace = feedAskTitle(line)
+  const chatTitle = feedAskTitle(line)
   if (line.kind !== 'agent') {
-    return { title: workspace, detail: null }
+    return { title: chatTitle, detail: null }
   }
-  const { hostId, title, entry } = line.ask.row
+  const { hostId, entry } = line.ask.row
+  const workspace = entry.workspaceName
   const repos = sameTitle.flatMap((other) =>
     other !== line && other.kind === 'agent' && other.ask.row.hostId === hostId
       ? [other.ask.row.entry.repo]
@@ -84,10 +80,10 @@ export function feedAskNames(
   )
   const project =
     entry.repo !== workspace && repos.some((repo) => repo !== entry.repo) ? entry.repo : null
-  const chat = repos.includes(entry.repo) && title !== workspace ? title : null
+  const showsWorkspace = chatTitle !== workspace
   return {
-    title: chat ?? workspace,
-    detail: [chat && workspace, project].filter(Boolean).join(' · ') || null
+    title: chatTitle,
+    detail: [showsWorkspace && workspace, project].filter(Boolean).join(' · ') || null
   }
 }
 

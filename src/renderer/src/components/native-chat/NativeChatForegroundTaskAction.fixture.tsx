@@ -27,6 +27,7 @@ export const runningCommand = defineFixture({
           },
           state: 'running'
         }}
+        hasDiffRow={false}
       />
     </NativeChatForegroundTasksProvider>
   )

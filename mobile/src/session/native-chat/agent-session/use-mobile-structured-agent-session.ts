@@ -73,7 +73,7 @@ export function useMobileStructuredAgentSession(
     ? (tuiAgentDisplayName(effectiveAgent) ?? effectiveAgent)
     : undefined
   const mutate = useMobileStructuredAgentMutate({ ...common, ...(agentName && { agentName }) })
-  const turnId = liveTurn.runningStructuredAgentSessionTurnId(state)
+  const turnId = runningStructuredAgentSessionTurnId(state)
   const options = useMobileStructuredAgentOptions({
     ...common,
     agent: effectiveAgent,

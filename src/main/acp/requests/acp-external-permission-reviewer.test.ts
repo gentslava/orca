@@ -389,6 +389,7 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
         })
     )
     const pending = agy.handler(makeRequest(), context)
+    await vi.waitFor(() => expect(resolveReview).toBeTypeOf('function'))
     agy.promptsStub.withdrawalGeneration += 1
     resolveReview({ decision: 'approve', reason: 'Late approval' })
     expect(await pending).toEqual(CANCELLED)
@@ -435,6 +436,7 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
         })
     )
     const inFlight = handler(makeRequest({ toolCallId: 'call_4' }), context)
+    await vi.waitFor(() => expect(resolveInFlight).toBeTypeOf('function'))
     settings = { ...settings, enabled: false }
     resolveInFlight({ decision: 'approve', reason: 'late' })
     expect(await inFlight).toEqual(PROMPTED)

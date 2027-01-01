@@ -1,4 +1,4 @@
-import type { AgentSessionExecutionOptions } from '../../../../shared/agent-session/options/protocol/agent-session-execution-options'
+import type { AgentSessionExecutionOptions } from '#shared/agent-session/options/protocol/agent-session-execution-options'
 import type { JournalSqlQueueFacts } from '../queued-messages/journal-sql-queue-read'
 import type { JournalQueuePickAnswer } from '../submissions/journal-domain-submission-consume'
 import type { JournalSqlFailure } from '../journal-sql-failure'

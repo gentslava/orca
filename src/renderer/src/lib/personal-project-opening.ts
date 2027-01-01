@@ -2,7 +2,7 @@ import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store'
 import type { WorktreeActivationOptions } from './workspace/activation/worktree-activation-surface-selection'
 import { getProjectHostSetupProjectionFromState } from '@/store/projects/project-host-setup-selector'
-import { resolveProjectPreferenceKey } from '../../../shared/project-preference-identity'
+import { resolveProjectPreferenceKey } from '#shared/project-preference-identity'
 import { writePersonalProjectPreference } from '@/runtime/personal-project-order-client'
 import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
 
