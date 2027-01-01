@@ -6,10 +6,11 @@ import { deriveNativeChatRowContent } from '../row-content/native-chat-row-conte
 import { isStoppedBeforeStartBlock } from '../pending-sends/native-chat-stopped-before-start'
 import { pairToolBlocks } from '../../tools/native-chat-tool-pairs'
 import type { NativeChatBlock, NativeChatMessage } from '../../native-chat-types'
+import { isNativeChatSuccessfulReviewMessage } from '../../../native-chat-successful-review'
 
 /** `lead`: the agent's words with calls already folded under them, which may head a run but
  *  never join one. */
-type NativeChatWorkRunMember = 'lead' | 'tool' | 'thought'
+export type NativeChatWorkRunMember = 'lead' | 'tool' | 'thought' | 'notice'
 
 const memberFacts = new WeakMap<NativeChatMessage, NativeChatWorkRunMember | null>()
 
@@ -21,6 +22,9 @@ export function nativeChatWorkRunMember(
 ): NativeChatWorkRunMember | null {
   if (hasReceipt) {
     return null
+  }
+  if (isNativeChatSuccessfulReviewMessage(message)) {
+    return 'notice'
   }
   if (isNativeChatThought(message)) {
     // Live thinking stays separate; ended thoughts join runs, including textless thoughts that render nothing.
@@ -91,7 +95,7 @@ export function nativeChatPauses<T>(
   return pauses
 }
 
-/** Derive ascending run-member indexes: at least two members and one call, or only thoughts that `joins` puts in one pause. A lead can head but never join another run. */
+/** Derive ascending run-member indexes: at least two members and one activity, or only thoughts that `joins` puts in one pause. A lead can head but never join another run. */
 export function nativeChatWorkRunSpans(
   rows: readonly NativeChatWorkRunRow[],
   joins?: (above: number, below: number) => boolean
@@ -135,20 +139,20 @@ export function nativeChatWorkRunSpans(
 type NativeChatWorkRunEntries = {
   /** Every member's tool blocks, in order: the run's one block list. */
   blocks: NativeChatBlock[]
-  /** Thoughts drawn just before a block, keyed by that block. */
-  thoughtsBefore: Map<NativeChatBlock, NativeChatMessage[]>
-  /** Thoughts after the run's last block. */
-  thoughtsAfter: NativeChatMessage[]
+  /** Thoughts and successful reviews drawn just before a block, keyed by that block. */
+  asidesBefore: Map<NativeChatBlock, NativeChatMessage[]>
+  /** Asides after the run's last block. */
+  asidesAfter: NativeChatMessage[]
 }
 
 export function nativeChatWorkRunEntries(
   members: readonly NativeChatMessage[]
 ): NativeChatWorkRunEntries {
   const blocks: NativeChatBlock[] = []
-  const thoughtsBefore = new Map<NativeChatBlock, NativeChatMessage[]>()
+  const asidesBefore = new Map<NativeChatBlock, NativeChatMessage[]>()
   let waiting: NativeChatMessage[] = []
   for (const message of members) {
-    if (message.role === 'reasoning') {
+    if (message.role === 'reasoning' || isNativeChatSuccessfulReviewMessage(message)) {
       waiting.push(message)
       continue
     }
@@ -157,12 +161,12 @@ export function nativeChatWorkRunEntries(
       continue
     }
     if (waiting.length > 0) {
-      thoughtsBefore.set(tools[0]!, waiting)
+      asidesBefore.set(tools[0]!, waiting)
       waiting = []
     }
     blocks.push(...tools)
   }
-  return { blocks, thoughtsBefore, thoughtsAfter: waiting }
+  return { blocks, asidesBefore, asidesAfter: waiting }
 }
 
 /** Map message-local diff target indexes into the run’s combined edit numbering. */
