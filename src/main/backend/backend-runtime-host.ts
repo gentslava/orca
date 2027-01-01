@@ -35,7 +35,7 @@ import { DEFAULT_RPC_DISPATCH_CONFIG } from '../runtime/rpc/methods/eager-rpc-me
 import { acquireProfileStateRuntimeAdmission } from '../persistence/profile-state/access/profile-state-access'
 import type { Store } from '../persistence/loading-store/store'
 import { BackendCoreProfileShutdown } from './core-profile-shutdown'
-import type { BackendExposedCoreServices } from './core-runtime'
+import type { BackendCoreHost, BackendExposedCoreServices } from './core-runtime'
 import { installBackendPowerSignals } from './backend-power-signals'
 import { activateBackendRuntime } from './core-runtime-activation'
 import { createBackendCoreIpcHost } from './backend-core-ipc-host'
@@ -85,6 +85,7 @@ export async function startDesktopBackendRuntimeHost(args: {
   desktopRequest?: ElectronRequestFactory
   control: BackendPortRpc
   registerWorkerReceiver: (receive: ReturnType<typeof installBackendHeavyWorkerHost>) => void
+  antigravityWslSources?: BackendCoreHost['antigravityWslSources']
   abortSignal: AbortSignal
   progress: (stage: string) => void
   registerCleanup: (cleanup: BackendServiceCleanup) => void
@@ -249,6 +250,7 @@ export async function startDesktopBackendRuntimeHost(args: {
         }
       },
       hasSavedTabWindows: config.windowRestore?.records.some((record) => record.kind === 'tab'),
+      antigravityWslSources: args.antigravityWslSources,
       desktopTerminal: { ...terminalIpcHost.desktopTerminal, systemAppearance: appearance },
       options: { noPairing: true },
       agentHookEnv: config.isPackaged ? 'production' : 'development',
