@@ -84,6 +84,12 @@ export class RuntimeAgentSessionCreation {
             ? null
             : Object.entries(request.sessionOptions).sort(),
           request.extraAgentArgs ?? null,
+          ...(request.launchPreferences?.fastMode !== undefined
+            ? ['fastMode', request.launchPreferences.fastMode]
+            : []),
+          ...(request.launchPreferences?.serviceTier !== undefined
+            ? ['serviceTier', request.launchPreferences.serviceTier]
+            : []),
           request.startupCwd ?? null,
           ...(request.trustWorktreeId ? [request.trustWorktreeId] : []),
           request.presentation ?? null,
@@ -150,6 +156,12 @@ export class RuntimeAgentSessionCreation {
               ? null
               : Object.entries(request.sessionOptions).sort(),
             request.extraAgentArgs ?? null,
+            ...(request.launchPreferences?.fastMode !== undefined
+              ? ['fastMode', request.launchPreferences.fastMode]
+              : []),
+            ...(request.launchPreferences?.serviceTier !== undefined
+              ? ['serviceTier', request.launchPreferences.serviceTier]
+              : []),
             startupCwd ?? null,
             ...(request.trustWorktreeId ? [request.trustWorktreeId] : []),
             request.presentation ?? null,
