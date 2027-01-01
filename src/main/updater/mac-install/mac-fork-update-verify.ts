@@ -1,5 +1,5 @@
-import { lstat, readdir, readFile, readlink } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'
+import { lstat, readdir, readlink, readUtf8File } from '../../filesystem/asar-transparent-fs'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import { isDaemonProtocolDowngrade } from '../../../shared/updater/daemon-protocol-downgrade'
 import { darwinVersionForMacos } from '../../../shared/updater/requirements/macos-darwin-floor'
@@ -272,7 +272,7 @@ export async function verifyStagedForkApp(params: {
     throw new Error(`Staged Orca.app requires macOS ${plistMinMacos} or newer.`)
   }
   const localBuildRaw = JSON.parse(
-    await readFile(join(stagedAppPath, 'Contents', 'Resources', 'orca-local-build.json'), 'utf8')
+    await readUtf8File(join(stagedAppPath, 'Contents', 'Resources', 'orca-local-build.json'))
   ) as unknown
   if (
     !isObject(localBuildRaw) ||

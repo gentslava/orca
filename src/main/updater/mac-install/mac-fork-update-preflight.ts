@@ -1,9 +1,10 @@
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { constants, createReadStream } from 'node:fs'
-import { access, lstat, mkdtemp, realpath, rm } from 'node:fs/promises'
+import { constants } from 'node:fs'
+import { access, mkdtemp } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { promisify } from 'node:util'
+import { lstat, open, realpath, rm } from '../../filesystem/asar-transparent-fs'
 import { FORK_MAC_PREVIEW_CERT_SHA1 } from '../releases/updater-fork-release-feed'
 
 const execFileAsync = promisify(execFile)
@@ -21,8 +22,18 @@ export function sha256Buffer(bytes: Uint8Array): string {
 
 export async function sha256File(filePath: string): Promise<string> {
   const hash = createHash('sha256')
-  for await (const chunk of createReadStream(filePath)) {
-    hash.update(chunk as Uint8Array)
+  const handle = await open(filePath, 'r')
+  try {
+    const buffer = Buffer.allocUnsafe(256 * 1024)
+    for (;;) {
+      const { bytesRead } = await handle.read(buffer, 0, buffer.length, null)
+      if (bytesRead === 0) {
+        break
+      }
+      hash.update(buffer.subarray(0, bytesRead))
+    }
+  } finally {
+    await handle.close()
   }
   return hash.digest('hex')
 }

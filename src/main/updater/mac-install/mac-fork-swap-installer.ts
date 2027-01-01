@@ -1,8 +1,9 @@
 import { spawn, type ChildProcess, type SpawnOptions } from 'node:child_process'
 import { constants } from 'node:fs'
-import { access, chmod, mkdir, mkdtemp, rename, rm } from 'node:fs/promises'
+import { access, chmod, mkdir, mkdtemp } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { rename, rm } from '../../filesystem/asar-transparent-fs'
 import {
   ORCA_MAC_BUNDLE_ID,
   preflightForkMacDestination,

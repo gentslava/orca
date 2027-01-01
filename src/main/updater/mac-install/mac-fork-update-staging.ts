@@ -1,8 +1,9 @@
 import { app } from 'electron'
 import { randomUUID } from 'node:crypto'
-import { chmod, lstat, mkdir, readdir, rm, stat } from 'node:fs/promises'
+import { chmod, mkdir, stat } from 'node:fs/promises'
 import { release as osRelease } from 'node:os'
 import { join } from 'node:path'
+import { lstat, readdir, rm } from '../../filesystem/asar-transparent-fs'
 import { forkReleasePage, type ForkMacReleaseOffer } from '../releases/updater-fork-release-feed'
 import { runMacTool, type MacToolRunner } from './mac-fork-update-preflight'
 import {
