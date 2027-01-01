@@ -1,3 +1,5 @@
+import { CODEX_AUDIO_FILE } from '../../agent-session/agent-session-attachments'
+import { matchesNativeChatFileReference } from '../../native-chat/input/composer/agent-image-paste'
 import * as z from 'zod'
 import { AgentSessionSelectionSchema } from '../../agent-session/options/protocol/agent-session-execution-options'
 import { Identifier } from './structured-agent-session-identifiers'
@@ -42,7 +44,16 @@ export const SendImageRefBlock = lazyZodSchema(() =>
 /** Clients may author only user turns; provider-owned assistant/tool content must never be forged into another client’s timeline. */
 export const SendBlock = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
-    z.object({ type: z.literal('text'), text: z.string() }).strict(),
+    z
+      .object({
+        type: z.literal('text'),
+        text: z.string(),
+        audioPath: z.string().max(4096).regex(CODEX_AUDIO_FILE).optional()
+      })
+      .strict()
+      .refine(
+        (block) => !block.audioPath || matchesNativeChatFileReference(block.text, block.audioPath)
+      ),
     SendImageRefBlock
   ])
 )

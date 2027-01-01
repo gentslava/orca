@@ -46,6 +46,7 @@ const Block = lazyZodSchema(() =>
       z.object({
         type: z.literal('text'),
         text: z.string(),
+        audioPath: z.string().optional(),
         presentation: z.string().optional(),
         tone: z.string().optional(),
         providerFrame: ProviderFrame.optional()
