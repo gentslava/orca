@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { UsageHistoryRow } from '../../../../shared/usage-history-types'
+import type { UsageHistoryRow } from '#shared/usage-history-types'
 import { Button } from '../ui/button'
 import { UsageRecentSessionsTable } from './UsageRecentSessionsTable'
 import {

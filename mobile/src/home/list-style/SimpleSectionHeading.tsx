@@ -1,17 +1,17 @@
-import { ChevronDown } from 'lucide-react-native'
+import { ChevronDown, ChevronUp, Pin } from 'lucide-react-native'
 import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 import { SectionHeader } from '../../components/list/ListGroup'
 import { HostPendingCreationRow } from '../../host-screen/workspace-list/host-pending-creation-row'
 import { projectGroupHeaderIndent } from '../../worktree/project-sections/project-group-indent'
 import type { Section } from '../../worktree/workspace-list/workspace-list-types'
 import { LIST_LEADING_SLOT } from '../../components/list/ListRow'
-import { spacing, type } from '../../theme/mobile-theme'
+import { pressedStyle, spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
-import { DisclosureChevron } from '../../components/list/DisclosureChevron'
+import type { HostScreenController } from '../../host-screen/use-host-screen-controller'
 
 /** A project's heading: its name large enough to find, and a chevron at the end that folds it. */
-function SimpleSectionHeading(props: {
+export function SimpleSectionHeading(props: {
   title: string
   collapsed: boolean
   first?: boolean
@@ -19,8 +19,14 @@ function SimpleSectionHeading(props: {
   /** A fold the desktop hasn't answered yet spins in place of nothing. */
   pending?: boolean
   onToggle?: () => void
+  pinRepo?: Section['repo']
+  pinLabel?: string
+  projectPinned?: boolean
+  onToggleProjectPin?: HostScreenController['settings']['toggleProjectPin']
 }) {
   const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
+  const { pinRepo } = props
   return (
     <View style={props.indent ? { paddingLeft: props.indent } : undefined}>
       <SectionHeader
@@ -29,6 +35,19 @@ function SimpleSectionHeading(props: {
         first={props.first}
         trailing={
           props.pending ? <ActivityIndicator size="small" color={colors.textMuted} /> : undefined
+        }
+        action={
+          pinRepo && props.onToggleProjectPin ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={props.pinLabel}
+              accessibilityState={{ selected: props.projectPinned }}
+              onPress={() => void props.onToggleProjectPin?.(pinRepo)}
+              style={({ pressed }) => [styles.pin, pressed && pressedStyle]}
+            >
+              <Pin size={14} color={props.projectPinned ? colors.textPrimary : colors.textMuted} />
+            </Pressable>
+          ) : undefined
         }
         expanded={props.onToggle ? !props.collapsed : undefined}
         onToggle={props.onToggle}
@@ -41,6 +60,7 @@ function SimpleSectionHeading(props: {
 export function SimpleMoreRow(props: { label: string; open: boolean; onPress: () => void }) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
+  const Chevron = props.open ? ChevronUp : ChevronDown
   return (
     <Pressable
       accessibilityRole="button"
@@ -49,9 +69,7 @@ export function SimpleMoreRow(props: { label: string; open: boolean; onPress: ()
       style={({ pressed }) => [styles.more, pressed && styles.pressed]}
     >
       <View style={styles.lane}>
-        <DisclosureChevron expanded={props.open} collapsedDeg={0} expandedDeg={180}>
-          <ChevronDown size={16} color={colors.textMuted} />
-        </DisclosureChevron>
+        <Chevron size={16} color={colors.textMuted} />
       </View>
       <Text style={styles.moreText}>{props.label}</Text>
     </Pressable>
@@ -68,7 +86,8 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   pressed: { backgroundColor: colors.translucentFill },
   lane: { width: LIST_LEADING_SLOT, alignItems: 'center', justifyContent: 'center' },
-  moreText: { ...type.rowSubtitle, color: colors.textSecondary }
+  moreText: { ...type.rowSubtitle, color: colors.textSecondary },
+  pin: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }
 }))
 
 /** A section's Simple heading and any workspaces still being created under it. */
@@ -78,6 +97,10 @@ export function SimpleSectionBlock(props: {
   collapsed: boolean
   pending?: boolean
   onToggle?: () => void
+  pinRepo?: Section['repo']
+  pinLabel?: string
+  projectPinned?: boolean
+  onToggleProjectPin?: HostScreenController['settings']['toggleProjectPin']
 }) {
   const { section } = props
   return (
@@ -90,6 +113,10 @@ export function SimpleSectionBlock(props: {
           pending={props.pending}
           indent={projectGroupHeaderIndent(section.projectGroupDepth)}
           onToggle={props.onToggle}
+          pinRepo={props.pinRepo}
+          pinLabel={props.pinLabel}
+          projectPinned={props.projectPinned}
+          onToggleProjectPin={props.onToggleProjectPin}
         />
       ) : null}
       {section.pendingCreations?.map((creation) => (

@@ -4,8 +4,8 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NativeChatQuestionCard } from './NativeChatQuestionCard'
-import { NATIVE_CHAT_QUESTION_AUTO_ADVANCE_MS } from '../../../../../shared/native-chat/input/questions/native-chat-question-auto-advance'
-import type { AskPrompt } from '../../../../../shared/native-chat/input/questions/native-chat-ask-types'
+import { NATIVE_CHAT_QUESTION_AUTO_ADVANCE_MS } from '#shared/native-chat/input/questions/native-chat-question-auto-advance'
+import type { AskPrompt } from '#shared/native-chat/input/questions/native-chat-ask-types'
 
 let container: HTMLDivElement
 let root: ReturnType<typeof createRoot>

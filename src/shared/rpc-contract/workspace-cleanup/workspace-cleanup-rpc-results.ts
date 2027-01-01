@@ -11,6 +11,11 @@ import type {
   WorkspaceCleanupRun
 } from '../../workspace-cleanup/workspace-cleanup-run'
 import type { WorkspaceCleanupScanResult } from '../../workspace-cleanup/workspace-cleanup'
+import type {
+  WorkspaceCleanupProfileStorageStatus,
+  WorkspaceCleanupTemporaryPreview
+} from '../../workspace-cleanup/workspace-cleanup-profile-storage'
+import type { WorkspaceCleanupScheduleStatus } from '../../workspace-cleanup/workspace-cleanup-schedule'
 
 export type WorkspaceCleanupRpcResults = {
   'workspaceCleanup.applyRules': WorkspaceCleanupApplyResult
@@ -19,9 +24,15 @@ export type WorkspaceCleanupRpcResults = {
   'workspaceCleanup.oldOrcaChats': OldOrcaChatsPreview | null
   'workspaceCleanup.orcaChatHistoryDiskUsage': OrcaChatHistoryDiskUsage
   'workspaceCleanup.preview': WorkspaceCleanupPreview
+  'workspaceCleanup.profileStorage.start': WorkspaceCleanupProfileStorageStatus
+  'workspaceCleanup.profileStorage.status': WorkspaceCleanupProfileStorageStatus
+  'workspaceCleanup.profileStorage.temporaryCleanup': WorkspaceCleanupProfileStorageStatus
+  'workspaceCleanup.profileStorage.temporaryPreview': WorkspaceCleanupTemporaryPreview
   'workspaceCleanup.releaseCodexHistoryDiskUsage': { released: boolean }
   'workspaceCleanup.report': WorkspaceCleanupReport
   'workspaceCleanup.reportUnsavedEditors': { recorded: boolean }
   'workspaceCleanup.runNow': WorkspaceCleanupRun
   'workspaceCleanup.scan': WorkspaceCleanupScanResult
+  'workspaceCleanup.schedule': WorkspaceCleanupScheduleStatus
+  'workspaceCleanup.start': { id: string; running: true }
 }

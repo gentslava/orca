@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../../runtime/connection/types'
 import { orchestrationTestContext } from '../orchestration-handler-test-context'
-import { SESSION_LINK_OWNER_CHOICES_CAPABILITY } from '../../../shared/session-link'
+import { SESSION_LINK_OWNER_CHOICES_CAPABILITY } from '#shared/session-link'
 import { ORCHESTRATION_LINK_HANDLERS } from './session-link-handlers'
 
 describe('link operation recovery errors', () => {
