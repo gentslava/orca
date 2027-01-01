@@ -54,7 +54,10 @@ export function ConversationProjectMenu({
           </TooltipTrigger>
           <TooltipContent>{label}</TooltipContent>
         </Tooltip>
-        <DropdownMenuContent align="end">{hide}</DropdownMenuContent>
+        <DropdownMenuContent align="end">
+          {children}
+          {hide}
+        </DropdownMenuContent>
       </DropdownMenu>
     )
   }
