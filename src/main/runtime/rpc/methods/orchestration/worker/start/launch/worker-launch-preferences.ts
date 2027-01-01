@@ -1,15 +1,16 @@
-import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
-import {
-  checkAgentLaunchModelPreferences,
-  isStructuredOnlyWorkerLaunchPreferences,
-  structuredOnlyModelLaunchRefusal
-} from '../../../../../../../../shared/agent-launch/choices/agent-launch-model-preferences'
+import type { AgentLaunchPreferences } from '#shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { yieldAgentChoicesToArgs } from '#shared/agent-launch/choices/agent-choice-layers'
 import { AGENT_COMMAND_OVERRIDE_CONFLICT } from '#shared/agent-launch/startup/tui-agent-launch-command'
 import {
   resolveStartupShell,
   tokenizeStartupCommand
 } from '#shared/agent-launch/startup/tui-agent-startup-shell'
+import type { RuntimeHostPart } from '../../../../../../construction/runtime-host-part'
+import {
+  checkAgentLaunchModelPreferences,
+  isStructuredOnlyWorkerLaunchPreferences,
+  structuredOnlyModelLaunchRefusal
+} from '../../../../../../../../shared/agent-launch/choices/agent-launch-model-preferences'
 import {
   ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_ROLE_ROUTING_RUNTIME_CAPABILITY
@@ -17,16 +18,20 @@ import {
 import type { AgentLaunchSurface } from '#shared/agent-launch/contracts/agent-launch-surface'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
-import type { RuntimeHostPart } from '../../../../../../construction/runtime-host-part'
-import type { AgentMailPart } from '../../../../../../orchestration/mailbox/agent-mail-part'
-import type { AgentMessageSender } from '../../../../../../../../shared/agent-session/journal/agent-session-message-source'
-import { lazyZodSchema } from '../../../../../../../../shared/schema/lazy-zod-schema'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
-import { z } from 'zod'
 
 import {
   createPendingWorkerLaunchReceipt,
   createWorkerLaunchReceipt,
+  type OrchestrationWorkerLaunchReceipt
+} from './worker-launch-receipt'
+
+export {
+  createPendingWorkerLaunchReceipt,
+  createWorkerLaunchReceipt,
+  resolveFederatedWorkerLaunchReceipt,
+  reusedWorkerLaunchReceipt,
+  structuredWorkerLaunchReceipt,
   type OrchestrationWorkerLaunchReceipt
 } from './worker-launch-receipt'
 
@@ -36,139 +41,6 @@ export type ResolvedWorkerLaunch = {
   /** Why a terminal cannot take these inherited preferences; a chat seeds them as its options. */
   terminalRefusal?: string
   warning?: string
-}
-
-export {
-  createPendingWorkerLaunchReceipt,
-  createWorkerLaunchReceipt,
-  parseWorkerLaunchPreflight,
-  resolveFederatedWorkerLaunchReceipt,
-  reusedWorkerLaunchReceipt,
-  structuredWorkerLaunchReceipt,
-  type OrchestrationWorkerLaunchReceipt,
-  type OrchestrationWorkerLaunchSelection
-} from './worker-launch-receipt'
-
-export function formatDroppedInheritedLaunchWarning(
-  dropped: { model?: string; effort?: string },
-  reason: string
-): string {
-  const parts = [
-    dropped.model ? `model ${dropped.model}` : undefined,
-    dropped.effort ? `effort ${dropped.effort}` : undefined
-  ].filter((part): part is string => Boolean(part))
-  const detail = reason.replace(/\s+/g, ' ').trim()
-  return `not carrying over ${parts.join(' / ')}: ${detail}`
-}
-
-export function joinWorkerStartWarnings(
-  ...warnings: readonly (string | undefined)[]
-): string | undefined {
-  const present = warnings.filter((warning): warning is string => Boolean(warning))
-  return present.length ? present.join(' ') : undefined
-}
-
-export function settleWorkerLaunchPreferencesForMode(
-  agent: TuiAgent | undefined,
-  mode: 'structured' | 'terminal',
-  inheritedLaunchPreferences: boolean | undefined,
-  launch: ResolvedWorkerLaunch,
-  warning: string | undefined
-): { launch: ResolvedWorkerLaunch; warning: string | undefined } {
-  if (
-    !agent ||
-    mode === 'structured' ||
-    (!launch.preferences?.model && !launch.preferences?.effort)
-  ) {
-    return { launch, warning }
-  }
-  const message =
-    launch.terminalRefusal ??
-    (isStructuredOnlyWorkerLaunchPreferences(agent)
-      ? structuredOnlyModelLaunchRefusal(agent)
-      : undefined)
-  if (!message) {
-    return { launch, warning }
-  }
-  if (!inheritedLaunchPreferences) {
-    throw new OrchestrationError('capability_unsupported', message)
-  }
-  return {
-    launch: { preferences: undefined, receipt: createWorkerLaunchReceipt({ agent }) },
-    warning: joinWorkerStartWarnings(
-      warning,
-      formatDroppedInheritedLaunchWarning(launch.preferences, message)
-    )
-  }
-}
-
-export function resolveWorkerLaunchPreferences(
-  args: Parameters<typeof checkAgentLaunchModelPreferences>[0] & {
-    inheritedLaunchPreferences?: boolean
-    fastMode?: boolean
-    role?: string
-    structuredFastModeSupported?: boolean
-    structuredFastServiceTier?: string
-  }
-): ResolvedWorkerLaunch {
-  const structuredFast =
-    args.structuredFastModeSupported === true && (args.agent === 'claude' || args.agent === 'codex')
-  if (
-    structuredFast &&
-    args.agent === 'codex' &&
-    args.fastMode !== undefined &&
-    !args.structuredFastServiceTier
-  ) {
-    throw new OrchestrationError(
-      'capability_unsupported',
-      'Codex Fast requires a verified service tier. No effects were applied.',
-      { effectsApplied: false }
-    )
-  }
-  const checked = checkAgentLaunchModelPreferences({
-    ...args,
-    fastMode: structuredFast ? undefined : args.fastMode
-  })
-  if ('refusal' in checked) {
-    if (args.inheritedLaunchPreferences && (args.model || args.effort)) {
-      const { agent, model, effort } = args
-      return {
-        preferences: { model, effort },
-        receipt: createWorkerLaunchReceipt({
-          agent,
-          role: args.role,
-          model,
-          effort,
-          ...(args.fastMode !== undefined ? { fastMode: args.fastMode } : {})
-        }),
-        terminalRefusal: checked.refusal.message
-      }
-    }
-    throw new OrchestrationError(checked.refusal.code, checked.refusal.message)
-  }
-  const preferences =
-    structuredFast && args.fastMode !== undefined
-      ? {
-          ...checked.preferences,
-          ...(args.agent === 'codex'
-            ? { serviceTier: args.structuredFastServiceTier }
-            : { fastMode: args.fastMode })
-        }
-      : checked.preferences
-  return {
-    preferences,
-    receipt: createWorkerLaunchReceipt({
-      agent: args.agent,
-      role: args.role,
-      ...preferences,
-      ...(args.fastMode !== undefined ? { fastMode: args.fastMode } : {})
-    }),
-    ...(args.inheritedLaunchPreferences &&
-    preferences &&
-    isStructuredOnlyWorkerLaunchPreferences(args.agent)
-      ? { terminalRefusal: structuredOnlyModelLaunchRefusal(args.agent) }
-      : {})
-  }
 }
 
 /** Why a terminal cannot add these preferences to the user's own command for the agent, which already sets one. */
@@ -190,6 +62,122 @@ export function agentCommandOverrideRefusal(
   return Object.keys(kept).length < Object.keys(requested).length
     ? AGENT_COMMAND_OVERRIDE_CONFLICT
     : undefined
+}
+
+export function formatDroppedInheritedLaunchWarning(
+  dropped: { model?: string; effort?: string },
+  reason: string
+): string {
+  const parts = [
+    dropped.model ? `model ${dropped.model}` : undefined,
+    dropped.effort ? `effort ${dropped.effort}` : undefined
+  ].filter((part): part is string => Boolean(part))
+  const detail = reason.replace(/\s+/g, ' ').trim()
+  return `not carrying over ${parts.join(' / ')} from the earlier worker: ${detail}`
+}
+
+export function joinWorkerStartWarnings(
+  ...warnings: readonly (string | undefined)[]
+): string | undefined {
+  const present = warnings.filter((warning): warning is string => Boolean(warning))
+  return present.length ? present.join(' ') : undefined
+}
+
+export function settleWorkerLaunchPreferencesForMode(
+  agent: TuiAgent | undefined,
+  mode: 'structured' | 'terminal',
+  inheritedLaunchPreferences: boolean | undefined,
+  launch: {
+    preferences: AgentLaunchPreferences | undefined
+    receipt: OrchestrationWorkerLaunchReceipt
+  },
+  warning: string | undefined
+) {
+  if (
+    !agent ||
+    mode === 'structured' ||
+    !isStructuredOnlyWorkerLaunchPreferences(agent) ||
+    (!launch.preferences?.model && !launch.preferences?.effort)
+  ) {
+    return { launch, warning }
+  }
+  const message = structuredOnlyModelLaunchRefusal(agent)
+  if (!inheritedLaunchPreferences) {
+    throw new OrchestrationError('capability_unsupported', message)
+  }
+  return {
+    launch: { preferences: undefined, receipt: createWorkerLaunchReceipt({ agent }) },
+    warning: joinWorkerStartWarnings(
+      warning,
+      formatDroppedInheritedLaunchWarning(launch.preferences, message)
+    )
+  }
+}
+
+export function resolveWorkerLaunchPreferences(
+  args: Parameters<typeof checkAgentLaunchModelPreferences>[0] & {
+    inheritedLaunchPreferences?: boolean
+    fastMode?: boolean
+    role?: string
+    structuredFastModeSupported?: boolean
+    structuredFastServiceTier?: string
+  }
+): {
+  preferences: AgentLaunchPreferences | undefined
+  receipt: OrchestrationWorkerLaunchReceipt
+  warning?: string
+} {
+  const structuredFast =
+    args.structuredFastModeSupported === true && (args.agent === 'claude' || args.agent === 'codex')
+  if (
+    structuredFast &&
+    args.agent === 'codex' &&
+    args.fastMode !== undefined &&
+    !args.structuredFastServiceTier
+  ) {
+    throw new OrchestrationError(
+      'capability_unsupported',
+      'Codex Fast requires a verified service tier. No effects were applied.',
+      { effectsApplied: false }
+    )
+  }
+  const checked = checkAgentLaunchModelPreferences({
+    ...args,
+    fastMode: structuredFast ? undefined : args.fastMode
+  })
+  if ('refusal' in checked) {
+    if (args.inheritedLaunchPreferences && (args.model || args.effort)) {
+      const launch = resolveWorkerLaunchPreferences({
+        ...args,
+        model: undefined,
+        effort: undefined,
+        inheritedLaunchPreferences: false
+      })
+      return {
+        ...launch,
+        warning: formatDroppedInheritedLaunchWarning(args, checked.refusal.message)
+      }
+    }
+    throw new OrchestrationError(checked.refusal.code, checked.refusal.message)
+  }
+  const preferences =
+    structuredFast && args.fastMode !== undefined
+      ? {
+          ...checked.preferences,
+          ...(args.agent === 'codex'
+            ? { serviceTier: args.structuredFastServiceTier }
+            : { fastMode: args.fastMode })
+        }
+      : checked.preferences
+  return {
+    preferences,
+    receipt: createWorkerLaunchReceipt({
+      agent: args.agent,
+      role: args.role,
+      ...preferences,
+      ...(args.fastMode !== undefined ? { fastMode: args.fastMode } : {})
+    })
+  }
 }
 
 export function assertWorkerLaunchPreferencesCreateTerminal(args: {
@@ -295,56 +283,5 @@ export function resolveFederatedWorkerLaunchPreferences(args: {
     effort,
     requestedLaunch: createPendingWorkerLaunchReceipt({ agent: tuiAgent, model, effort }),
     ...(warning ? { warning } : {})
-  }
-}
-
-const RecordedStartOptions = lazyZodSchema(() =>
-  z.looseObject({
-    agent: z.string().nullish(),
-    resolvedWorktreeId: z.string().nullish(),
-    launch: z
-      .looseObject({
-        requested: z
-          .looseObject({
-            agent: z.string().nullish(),
-            model: z.string().nullish(),
-            effort: z.string().nullish()
-          })
-          .nullish()
-      })
-      .nullish()
-  })
-)
-
-export type RecordedWorkerLaunchOptions = {
-  agent?: string
-  requestedAgent?: string
-  model?: string
-  effort?: string
-  resolvedWorktreeId?: string
-}
-
-const nonEmptyOption = (value: string | null | undefined): string | undefined =>
-  value?.trim() || undefined
-
-export function parseRecordedWorkerLaunchOptions(raw: string): RecordedWorkerLaunchOptions {
-  let decoded: unknown
-  try {
-    decoded = JSON.parse(raw)
-  } catch {
-    return {}
-  }
-  const parsed = RecordedStartOptions.safeParse(decoded)
-  if (!parsed.success) {
-    return {}
-  }
-  const requested = parsed.data.launch?.requested
-  const requestedAgent = nonEmptyOption(requested?.agent)
-  return {
-    agent: nonEmptyOption(parsed.data.agent) ?? requestedAgent,
-    requestedAgent,
-    model: nonEmptyOption(requested?.model),
-    effort: nonEmptyOption(requested?.effort),
-    resolvedWorktreeId: nonEmptyOption(parsed.data.resolvedWorktreeId)
   }
 }

@@ -4,7 +4,11 @@ import { dirname, isAbsolute, join, parse, resolve } from 'node:path'
 import { isDescendantOrEqualExact } from '../../../filesystem/local-file-io/filesystem-path-containment'
 import { parseAgentSessionAttachmentStorePath } from '../../../native-chat/agent-session-attachments/agent-session-attachment-references'
 import { getAgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
-import { nativeChatScratchFolderFor } from '../../../native-chat/conversation-files/native-chat-scratch-folder'
+import {
+  nativeChatScratchFolderFor,
+  nativeChatScratchFolderName
+} from '../../../native-chat/conversation-files/native-chat-scratch-folder'
+import { chatTemporaryRoot } from '../../../native-chat/conversation-files/native-chat-temporary-storage'
 import { sanitizeAgentSessionAttachmentName } from '#shared/agent-session/agent-session-attachments'
 
 export function viewedImageFile(path: string): string | null {
@@ -37,8 +41,15 @@ function rootForFile(root: string, file: string): string {
 export function viewedImageScope(stateDirectory: string, sessionId: string, file: string) {
   if (isDescendantOrEqualExact(file, rootForFile(stateDirectory, file))) {
     const scratch = nativeChatScratchFolderFor(stateDirectory, sessionId)
-    return isDescendantOrEqualExact(file, rootForFile(scratch, file))
-      ? { boundary: stateDirectory, scope: scratch }
+    if (isDescendantOrEqualExact(file, rootForFile(scratch, file))) {
+      return { boundary: stateDirectory, scope: scratch }
+    }
+    const temporary = join(
+      chatTemporaryRoot(stateDirectory),
+      nativeChatScratchFolderName(sessionId)
+    )
+    return isDescendantOrEqualExact(file, rootForFile(temporary, file))
+      ? { boundary: stateDirectory, scope: temporary }
       : null
   }
   // Only transient host files. A replay must never read a reused temporary name.

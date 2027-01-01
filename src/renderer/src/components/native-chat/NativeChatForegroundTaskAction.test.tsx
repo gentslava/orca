@@ -10,7 +10,7 @@ import {
 import type {
   AgentSessionForegroundTask,
   AgentSessionBackgroundResult
-} from '../../../../shared/agent-session/agent-session-foreground-task'
+} from '#shared/agent-session/agent-session-foreground-task'
 
 afterEach(cleanup)
 
@@ -39,6 +39,7 @@ it('lets the running command and its task row share one targeted action, then re
           input: { command: 'pnpm build' },
           state: 'running'
         }}
+        hasDiffRow={false}
       />
       <NativeChatForegroundTaskAction taskId="shell-31" />
     </NativeChatForegroundTasksProvider>

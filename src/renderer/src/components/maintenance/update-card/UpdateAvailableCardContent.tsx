@@ -1,4 +1,8 @@
-import type { ChangelogData } from '../../../../../shared/updater/update-status-types'
+import { manualDownloadMessage, ManualUpdateVersion } from './ManualUpdateProgress'
+import type {
+  ChangelogData,
+  ManualDownloadResult
+} from '../../../../../shared/updater/update-status-types'
 import { Button } from '../../ui/button'
 import { Collapse } from '../../ui/collapse'
 import { NoticeCloseButton } from '../../ui/notice-close-button'
@@ -27,6 +31,8 @@ export function UpdateAvailableContent({
   version,
   releaseUrl,
   changelog,
+  manualInstall = false,
+  result,
   prefersReducedMotion,
   mediaFailed,
   mediaLoaded,
@@ -39,6 +45,8 @@ export function UpdateAvailableContent({
   version: string
   releaseUrl?: string
   changelog: ChangelogData | null
+  manualInstall?: boolean
+  result?: ManualDownloadResult
   prefersReducedMotion: boolean
   mediaFailed: boolean
   mediaLoaded: boolean
@@ -64,11 +72,16 @@ export function UpdateAvailableContent({
         label={t('auto.components.UpdateCard.318d3b4bc7', 'Dismiss update')}
         onClick={onClose}
       />
-      <h3 className="text-sm font-semibold">
+      <h3
+        className={release ? 'text-sm font-semibold' : 'text-sm font-semibold pr-5 wrap-anywhere'}
+        role={release ? undefined : 'status'}
+      >
         {release ? (
           <>
             {t('auto.components.UpdateCard.f58b5c57a6', 'New:')} {release.title}
           </>
+        ) : result ? (
+          manualDownloadMessage(result, t)
         ) : (
           t('auto.components.UpdateCard.9abc59f814', 'Update Available')
         )}
@@ -120,22 +133,33 @@ export function UpdateAvailableContent({
       </Collapse>
       {!release ? (
         <>
-          <p className="mt-2.5 text-sm text-muted-foreground">
-            {t('auto.components.UpdateCard.05ad78a6d1', 'Orca v{{value0}} is ready.', {
-              value0: version
-            })}
-          </p>
+          {manualInstall ? (
+            <div className="mt-2.5">
+              <ManualUpdateVersion version={version} />
+            </div>
+          ) : (
+            <p className="mt-2.5 text-sm text-muted-foreground">
+              {t('auto.components.UpdateCard.05ad78a6d1', 'Orca v{{value0}} is ready.', {
+                value0: version
+              })}
+            </p>
+          )}
           {externallyManaged ? (
             <div className="mt-2.5">
               <ExternallyManagedNote />
             </div>
           ) : (
-            reassuranceSeen && (
+            (manualInstall ? result?.state === 'completed' : reassuranceSeen) && (
               <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
-                {t(
-                  'auto.components.UpdateCard.b1d867f4fb',
-                  "Your terminal sessions won't be interrupted during the update."
-                )}
+                {manualInstall
+                  ? t(
+                      'updates.forkPreview.manualInstall',
+                      'Install the downloaded update manually.'
+                    )
+                  : t(
+                      'auto.components.UpdateCard.b1d867f4fb',
+                      "Your terminal sessions won't be interrupted during the update."
+                    )}
               </p>
             )
           )}
@@ -160,14 +184,16 @@ export function UpdateAvailableContent({
         <div className="mt-3">
           <ExternallyManagedNote />
         </div>
-      ) : !externallyManaged ? (
+      ) : !externallyManaged && result?.state !== 'completed' ? (
         <Button
           variant="default"
           size="sm"
           onClick={onUpdate}
           className="mt-3 w-full cursor-pointer"
         >
-          {t('auto.components.UpdateCard.ec8fe71cfc', 'Update')}
+          {manualInstall
+            ? t('updates.forkPreview.downloadUpdate', 'Download update')
+            : t('auto.components.UpdateCard.ec8fe71cfc', 'Update')}
         </Button>
       ) : null}
     </div>

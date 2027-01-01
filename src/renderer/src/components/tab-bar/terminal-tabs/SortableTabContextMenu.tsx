@@ -1,4 +1,14 @@
-import { CopyX, Link2, Pencil, Pin, PinOff, RefreshCw, SquareTerminal, Timer, X } from 'lucide-react'
+import {
+  CopyX,
+  Link2,
+  Pencil,
+  Pin,
+  PinOff,
+  RefreshCw,
+  SquareTerminal,
+  Timer,
+  X
+} from 'lucide-react'
 import {
   ContextMenuItem,
   ContextMenuSeparator,

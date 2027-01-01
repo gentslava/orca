@@ -1,4 +1,4 @@
-import { validCall } from '../../../../antigravity-usage/measured-calls'
+import { validCall } from '../../antigravity/usage/measured-calls'
 import {
   encodeOpenCodeSqliteFrame,
   OPENCODE_SQLITE_RESPONSE_MAX_BYTES

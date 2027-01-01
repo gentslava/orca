@@ -2,9 +2,9 @@ import {
   APPROVAL_AUTO_REVIEW_LIMITS,
   approvalAutoReviewText,
   type ApprovalAutoReview
-} from '../../../shared/agent-session/requests/prompts/approval-auto-review'
+} from '#shared/agent-session/requests/prompts/approval-auto-review'
 import * as z from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 
 const autoReviewSchema = lazyZodSchema(() =>
   z.object({

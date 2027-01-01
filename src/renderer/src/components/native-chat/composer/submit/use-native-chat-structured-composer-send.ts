@@ -1,5 +1,5 @@
 import { admitNativeChatDelivery, commandAttachmentError } from './native-chat-delivery-admission'
-import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
+import { serializeNativeChatAgentReferences } from '@/store/native-chat/drafts/native-chat-agent-reference-send'
 import {
   readNativeChatReplyTarget,
   nativeChatReplyCustody,

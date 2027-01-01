@@ -1,8 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Activity, BrushCleaning, ListOrdered, Terminal } from 'lucide-react'
 import React, { useState } from 'react'
-import { HeavyCommandPanel } from '../../../host-workloads/HeavyCommandPanel'
-import { LOCAL_SETTINGS_HOST_SCOPE } from '@/runtime/hosts/selection/settings-host-scope'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { ResourcePtyPanel, type ResourcePtyEndAllConfirmation } from '../pty/ResourcePtyPanel'
 import type { useResourceUsageStatusController } from '../use-resource-usage-status-controller'
@@ -17,6 +15,8 @@ import { HostRecoveryBlock } from './resource-usage-host-notice-row'
 import { LocalOnlyGate } from './resource-usage-machine-scope'
 import { OpenedMachineBar, ResourceMachines } from '../machines/ResourceMachines'
 import { UsageMachineSwitcher } from '../../usage/UsageMachineSwitcher'
+import { HeavyCommandPanel } from '../../../settings/host-workloads/HeavyCommandPanel'
+import { LOCAL_SETTINGS_HOST_SCOPE } from '@/runtime/hosts/selection/settings-host-scope'
 
 export { ResourceUsageDialogs } from './ResourceUsageDialogs'
 

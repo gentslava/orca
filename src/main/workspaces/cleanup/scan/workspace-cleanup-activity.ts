@@ -143,17 +143,12 @@ export async function readWorkspaceCleanupFilesystemActivity(
     }
   }
   const gitPath = path.join(worktreePath, '.git')
-  const gitDirPath = await readLocalWorktreeGitDir(
-    worktreePath,
-    gitPath,
-    readTextFile,
-    (error) => {
-      if (error instanceof Error && 'code' in error && error.code === 'EISDIR') {
-        return
-      }
-      throw error
+  const gitDirPath = await readLocalWorktreeGitDir(worktreePath, gitPath, readTextFile, (error) => {
+    if (error instanceof Error && 'code' in error && error.code === 'EISDIR') {
+      return
     }
-  )
+    throw error
+  })
   const resolvedGitDir = gitDirPath ?? gitPath
   const timestamps = await Promise.all([
     readMtime(worktreePath, statPath, throwFailure),

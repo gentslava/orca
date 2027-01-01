@@ -11,7 +11,7 @@ import {
 import {
   projectNativeChatPastedText,
   projectNativeChatPastedTextParts
-} from './native-chat-composer-pasted-text-references'
+} from './native-chat-pasted-text-projection'
 
 type SelectedReference = {
   reference: OrchestrationAgentReference

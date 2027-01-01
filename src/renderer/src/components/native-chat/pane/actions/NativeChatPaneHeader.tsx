@@ -1,6 +1,5 @@
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { SessionLinkControl } from '../../SessionLinkControl'
-import './native-chat-pane-header.css'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
@@ -115,7 +114,7 @@ export function NativeChatPaneHeader({
           : undefined
   return (
     <div
-      className="pane-title-bar native-chat-pane-header z-20"
+      className="pane-title-bar z-20"
       data-chromeless=""
       data-active-pane={focused ? '' : undefined}
       data-pane-title-surface={light ? 'light' : 'dark'}
