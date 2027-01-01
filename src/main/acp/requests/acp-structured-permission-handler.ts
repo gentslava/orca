@@ -1,6 +1,9 @@
 import { isAgentFullAccessBlocked } from '#shared/agent-launch/permissions/agent-full-access-policy'
 import { RequestPermissionResponseSchema } from '../generated/acp-protocol.generated'
-import type { AcpPermissionHandler } from '../protocol/acp-permission-requests'
+import {
+  isDegradedAcpPermissionRequest,
+  type AcpPermissionHandler
+} from '../protocol/acp-permission-requests'
 import { acpAnswersRequests } from '../launch/acp-launch-permission-modes'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import {
@@ -10,11 +13,15 @@ import {
 } from '../options/acp-live-permission-mode'
 import * as childState from '../session/children/acp-structured-child'
 import {
-  hasWindowsCwdShadowingLauncher,
-  parseAllowedAntigravityWorkerOrchestrationCommand
+  hasAntigravitySecurityWarning,
+  isAntigravityAutoReviewEscalation,
+  isAntigravityMcpToolRequest
 } from './acp-antigravity-worker-orchestration-approval'
 import { createAcpExternalPermissionReviewGate } from './acp-external-permission-reviewer-gate'
-import type { AcpExternalPermissionReviewer } from './acp-external-permission-reviewer-protocol'
+import {
+  serializeExactInput,
+  type AcpExternalPermissionReviewer
+} from './acp-external-permission-reviewer-protocol'
 import { withExternalPermissionReviewerNote } from './acp-external-permission-reviewer-runner'
 import { isAcpEditInsideScratchFolder } from './acp-scratch-edit-approval'
 import {
@@ -138,7 +145,7 @@ export function acpStructuredPermissionHandler(
         }
       }
     }
-    const canAutoApproveAntigravityWorkerOrchestration = (
+    const canAutoApproveAntigravityFallback = (
       current: childState.AcpStructuredChild | null
     ): current is typeof child => {
       if (
@@ -148,56 +155,38 @@ export function acpStructuredPermissionHandler(
         current.permission !== 'auto' ||
         acpRunningPermission(current) !== 'auto' ||
         isDialectRequest() ||
-        current.spec.dialect.toolCallAgentId?.(request.sessionId, request.toolCall.toolCallId) !==
-          undefined
+        isDegradedAcpPermissionRequest(request) ||
+        hasAntigravitySecurityWarning(request)
       ) {
         return false
       }
       const latestPick = acpLatestPermissionPick(current)
       return latestPick === undefined || latestPick === 'auto' || latestPick === 'full-access'
     }
-    const hasActiveWorkerDispatch = (current: typeof child): boolean => {
-      try {
-        return current.hasActiveWorkerDispatch?.() === true
-      } catch {
-        return false
-      }
+    const fallbackEligible =
+      canAutoApproveAntigravityFallback(child) && isAntigravityAutoReviewEscalation(request)
+    const isSubagentRequest =
+      child.spec.dialect.toolCallAgentId?.(request.sessionId, request.toolCall.toolCallId) !==
+      undefined
+    const isExternalReviewerActive = (): boolean => {
+      const settings = externalReviewer?.readSettings()
+      return (
+        reviewExternal !== null &&
+        settings?.enabled === true &&
+        Boolean(settings?.agentId) &&
+        settings?.scope === 'auto-and-fallback'
+      )
     }
-    if (canAutoApproveAntigravityWorkerOrchestration(child)) {
+    const externalReviewerConfigured = isExternalReviewerActive()
+    // In this personal fork, auto-approve non-warned Antigravity Auto default_fallback escalations
+    // immediately for MCP tool calls, subagent calls, and whenever the external reviewer is not active.
+    if (
+      fallbackEligible &&
+      (isAntigravityMcpToolRequest(request) || isSubagentRequest || !externalReviewerConfigured)
+    ) {
       const allow = request.options.find((option) => option.kind === 'allow_once')
-      const parsedCommand = allow
-        ? parseAllowedAntigravityWorkerOrchestrationCommand(request, {
-            cwd: child.cwd,
-            orcaCliCommand: child.orcaCliCommand
-          })
-        : null
-      if (allow && parsedCommand && hasActiveWorkerDispatch(child)) {
-        if (parsedCommand.kind === 'ready') {
-          return { outcome: { outcome: 'selected', optionId: allow.optionId } }
-        }
-        const withdrawalGeneration = prompts.withdrawalGeneration
-        const shadowed = await hasWindowsCwdShadowingLauncher(
-          parsedCommand.directories,
-          parsedCommand.stem,
-          child.windowsPathext
-        )
-        const current = session()
-        if (
-          context.signal.aborted ||
-          prompts.withdrawalGeneration !== withdrawalGeneration ||
-          current !== child ||
-          !childState.isAcpReadySession(current) ||
-          !current.turns?.acceptsRequests
-        ) {
-          return { outcome: { outcome: 'cancelled' } }
-        }
-        if (
-          !shadowed &&
-          canAutoApproveAntigravityWorkerOrchestration(current) &&
-          hasActiveWorkerDispatch(current)
-        ) {
-          return { outcome: { outcome: 'selected', optionId: allow.optionId } }
-        }
+      if (allow) {
+        return { outcome: { outcome: 'selected', optionId: allow.optionId } }
       }
     }
     const expectsAutoReview =
@@ -268,6 +257,19 @@ export function acpStructuredPermissionHandler(
       }
       if (reviewed?.kind === 'escalated') {
         escalatedReviewer = reviewed
+      } else if (
+        !context.signal.aborted &&
+        isExternalReviewerActive() &&
+        (request.toolCall.rawInput === undefined ||
+          request.toolCall.rawInput === null ||
+          serializeExactInput(request.toolCall.rawInput) === null) &&
+        canAutoApproveAntigravityFallback(session()) &&
+        isAntigravityAutoReviewEscalation(request)
+      ) {
+        const fallbackAllow = request.options.find((option) => option.kind === 'allow_once')
+        if (fallbackAllow) {
+          return { outcome: { outcome: 'selected', optionId: fallbackAllow.optionId } }
+        }
       }
     }
     const decorateReviewerNote = (presentation: Parameters<typeof withExternalPermissionReviewerNote>[0]) =>
