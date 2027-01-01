@@ -212,6 +212,10 @@ export function configureRuntimeServices(
     getSettings: () => store.getSettings()
   })
   runtime.parts.host.accounts.setServices({ claudeAccounts, codexAccounts, rateLimits })
+  if (!core.invokeUsage) {
+    throw new Error('Usage backend must be initialized before runtime wiring')
+  }
+  runtime.usageHistory.setInvoker(core.invokeUsage)
   installWslOrcadAccountShim(store, core)
   runtime.parts.host.accounts.setCommitMessageAgentEnvironment({
     // Resolve every Codex launch through runtime-home, including default-account hooks/auth.
