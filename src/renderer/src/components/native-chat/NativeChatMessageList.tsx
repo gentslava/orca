@@ -154,7 +154,6 @@ export function NativeChatMessageList({
   // Ids never change with a reply's text, so the set holds while one streams.
   const saved = turnRows.structureMessages ?? messages
   const loadedMessageIds = useMemo(() => new Set(saved.map(({ id }) => id)), [saved])
-  const taskListPredecessors = useNativeChatTaskListPredecessors(messages)
   const { liveTurnKey } = turnRows
   const shown = useNativeChatShownRows(turnRows)
   const { messages: rows, turnKeys, structureMessages } = shown
@@ -163,6 +162,7 @@ export function NativeChatMessageList({
   const turns = scope.conversationTurns
   const turnDiffs = useNativeChatTurnDiffs(showTurnDiffs && !turnBot ? turns : null, rowsInOrder)
   const openedPullRequests = useNativeChatTurnOpenedPullRequests(turns, rowsInOrder)
+  const view = { scrollRef, transcriptKey, isVisible }
   // The clock starts once the host has the opening message.
   const turnWorking =
     working && (liveTurnKey === undefined || deliveryNotices?.get(liveTurnKey)?.sending !== true)
@@ -181,9 +181,7 @@ export function NativeChatMessageList({
     holdingWork,
     turnChange
   } = useNativeChatTurnFoldMotion({
-    scrollRef,
-    transcriptKey,
-    isVisible,
+    ...view,
     isWorking: turnWorking,
     liveTurnKey,
     turnKeys,
@@ -261,18 +259,16 @@ export function NativeChatMessageList({
     transcriptKey
   )
   const transcriptWindow = useNativeChatTranscriptWindow({
-    scrollRef,
+    ...view,
     slots,
     unfoldedForFind: transcript.unfoldedForFind,
-    isVisible,
     // Rail jumps, diff reveals and subagent reveals share one mutually exclusive pin.
     revealIndex: navigationRequest.revealIndex,
     newRowsMarkerIndex: newRows.index,
-    typography,
-    transcriptKey
+    typography
   })
   const transcriptScroll = useNativeChatTranscriptScroll({
-    scrollRef,
+    ...view,
     contentRef,
     // While streaming, the resize observer follows measured growth before paint. Pinning each estimate can block on the compositor.
     itemCount: displayWorking && typeof ResizeObserver !== 'undefined' ? undefined : slots.length,
@@ -280,7 +276,6 @@ export function NativeChatMessageList({
     landing: `${session.readCurrent}:${saved[0]?.id}`,
     isWorking: displayWorking,
     showsTailRow: tail.tailRow !== null,
-    isVisible,
     turnToggleRevision,
     alignToViewportTop: transcriptWindow.alignToViewportTop,
     isAlignPending: transcriptWindow.isAlignPending,
@@ -291,8 +286,7 @@ export function NativeChatMessageList({
     reconcileReaderScroll: transcriptWindow.reconcileReaderScroll,
     onLeaveEnd: historyRetention.leaveEnd,
     onReturnToEnd: historyRetention.returnToEnd,
-    onToggleResumesFollowing: historyRetention.resumeLive,
-    transcriptKey
+    onToggleResumesFollowing: historyRetention.resumeLive
   })
   const { showJump, onScroll, scrollToBottom, readerAtEnd, scrollMessageToTop, readerLeavesEnd } =
     transcriptScroll
@@ -335,6 +329,7 @@ export function NativeChatMessageList({
     outline: railOutline
   })
   const navigation = useNativeChatNavigation({
+    ...view,
     request: navigationRequest,
     rail,
     slots,
@@ -345,15 +340,12 @@ export function NativeChatMessageList({
     journalItems,
     subagentId,
     subagentOpened: subagentView?.opened,
-    transcriptKey,
     session,
     catchUp,
-    isVisible,
     loadEarlier: olderHistory.loadEarlier,
     offerManualPaging: olderHistory.offerManualPaging,
     holdHistory: historyRetention.leaveEnd,
     releaseHistory: historyRetention.returnToEnd,
-    scrollRef,
     scrollMessageToTop,
     readerLeavesEnd,
     readerAtEnd,
@@ -367,16 +359,15 @@ export function NativeChatMessageList({
       return true
     }
   })
-  const { askForOlder } = historyRetention
   const onReaderScroll = useCallback(
     (gesture?: ReaderGesture) => {
       navigation.beginNavigation()
       transcriptScroll.recordReaderScroll()
       if (gesture && readerGestureDirection(gesture) !== 1) {
-        askForOlder()
+        historyRetention.askForOlder()
       }
     },
-    [navigation, transcriptScroll, askForOlder]
+    [navigation, transcriptScroll, historyRetention]
   )
   const readerInput = useNativeChatReaderScrollInput(scrollRef, {
     onReaderScroll,
@@ -401,7 +392,7 @@ export function NativeChatMessageList({
     structuredAttachments,
     expandSignal,
     revealedDiff: navigationRequest.revealedDiff,
-    taskListPredecessors,
+    taskListPredecessors: useNativeChatTaskListPredecessors(messages),
     expandedTurnIds,
     latestTurnKey,
     deliveryNotices,

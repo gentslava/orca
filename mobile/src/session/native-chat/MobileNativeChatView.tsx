@@ -10,10 +10,9 @@ import { useCallback, useContext, useMemo } from 'react'
 import { MobileNativeChatBotIdentityContext } from './mobile-native-chat-bot-identity'
 import { MobileBotPausedContext } from './use-mobile-paused-bot'
 import { nativeChatTaskListPredecessors } from '#shared/native-chat/input/task-lists/native-chat-task-list-history'
-import {
-  MobileNativeChatDisclosureContext,
-  useMobileNativeChatDisclosures
-} from './transcript/viewport/mobile-native-chat-disclosure-store'
+import * as Disclosures from './transcript/viewport/mobile-native-chat-disclosure-store'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { MobileNativeChatComposerMenuHost } from './composer/menus/MobileNativeChatComposerMenuHost'
 import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
 import { MobileNativeChatReadMark } from './status/MobileNativeChatReadMark'
 import { MobileNativeChatComposerNotices } from './status/MobileNativeChatComposerNotices'
@@ -37,15 +36,9 @@ import { MobileNativeChatFloatingControls } from './lower-region/MobileNativeCha
 import { MobileNativeChatDraftComposer } from './composer/MobileNativeChatDraftComposer'
 import { MobileNativeChatComposerSlot } from './composer/MobileNativeChatComposerSlot'
 import { MobileNativeChatPromptCard } from './input/prompts/MobileNativeChatPromptCard'
-import {
-  MobileWorkerApprovalReceiptsContext,
-  useMobileWorkerApprovalReceiptPlacement
-} from './transcript/messages/MobileNativeChatWorkerApprovalReceipts'
+import * as ApprovalReceipts from './transcript/messages/MobileNativeChatWorkerApprovalReceipts'
 import type { MobileNativeChatMicProps } from './composer/dictation/MobileNativeChatComposerMic'
-import {
-  NO_COMPOSER_TRAY,
-  type ComposerTrayProps
-} from './composer/menus/use-mobile-native-chat-composer-tray'
+import * as Tray from './composer/menus/use-mobile-native-chat-composer-tray'
 import { MobileNativeChatScrollRootsBoundary } from './transcript/viewport/MobileNativeChatScrollRootsBoundary'
 import { useMobileNativeChatUnderfill } from './transcript/ingestion/use-mobile-native-chat-underfill'
 import { MobileNativeChatRowList } from './transcript/MobileNativeChatRowList'
@@ -68,7 +61,7 @@ import { useSystemTextScale } from '../../theme/use-system-text-scale'
 
 export type { MobileNativeChatInputLockReason } from './mobile-native-chat-view-props'
 
-type Props = ComposerTrayProps & MobileNativeChatMicProps & MobileNativeChatViewProps
+type Props = Tray.ComposerTrayProps & MobileNativeChatMicProps & MobileNativeChatViewProps
 
 export function MobileNativeChatView({
   itemNavigation,
@@ -167,7 +160,7 @@ export function MobileNativeChatView({
     queueKey,
     composerInputRef: inputRef,
     ...tray
-  } = NO_COMPOSER_TRAY,
+  } = Tray.NO_COMPOSER_TRAY,
   onOpenFile,
   keyboardInset = 0,
   covered = false
@@ -305,9 +298,12 @@ export function MobileNativeChatView({
     showsTurnDiffs: drawsChangedFilesCard
   })
 
-  const workerReceipts = useMobileWorkerApprovalReceiptPlacement(turns, workerApprovals?.receipts)
+  const workerReceipts = ApprovalReceipts.useMobileWorkerApprovalReceiptPlacement(
+    turns,
+    workerApprovals?.receipts
+  )
   const rowKeys = useMobileNativeChatRowKeys(folded, messages, sendSurfaceId, turns.presentation)
-  const disclosures = useMobileNativeChatDisclosures(sendSurfaceId, tail.releaseFollow)
+  const disclosures = Disclosures.useMobileNativeChatDisclosures(sendSurfaceId)
   const taskListPredecessors = useMemo(() => nativeChatTaskListPredecessors(data), [data])
   const renderItem = useMobileNativeChatRowRenderer({
     scope: sendSurfaceId,
@@ -447,7 +443,7 @@ export function MobileNativeChatView({
     ) : (
       <View ref={underlay.wrapRef} style={styles.listWrap}>
         <LoadedContent fill>
-          <MobileNativeChatDisclosureContext.Provider value={disclosures}>
+          <Disclosures.MobileNativeChatDisclosureContext.Provider value={disclosures}>
             <MobileBotCardContexts
               typed={handleSend}
               {...{ sessionId, fontScale }}
@@ -456,25 +452,24 @@ export function MobileNativeChatView({
               <MobileNativeChatScrollRootsBoundary
                 {...{ rowKeys, layoutKey, roots: disclosures.roots }}
               >
-                <MobileWorkerApprovalReceiptsContext value={workerReceipts}>
+                <ApprovalReceipts.MobileWorkerApprovalReceiptsContext value={workerReceipts}>
                   <MobileNativeChatChangedFilesCardContext value={drawsChangedFilesCard}>
                     <View ref={underlay.holderRef} style={underlay.holderStyle ?? styles.listFill}>
                       <MobileNativeChatRowList
                         {...list}
                         {...{ tail, rowKeys, footer, emptyStateView, onScroll, layoutKey }}
                         {...{ header, hasHeader: hasMore === true, onNearTop: loadEarlierNearTop }}
-                        onUnderfilled={underfill.fill}
-                        turnEnds={turns.turnEnds}
-                        onStepsLeft={turns.onStepsLeft}
-                        {...{ roots: disclosures.roots, contentContainerStyle: styles.listContent }}
-                        {...{ itemJump, pinchGesture, promptCardState }}
+                        {...{ onUnderfilled: underfill.fill, turnEnds: turns.turnEnds }}
+                        {...{ onStepsLeft: turns.onStepsLeft, roots: disclosures.roots }}
+                        {...{ contentContainerStyle: styles.listContent, itemJump }}
+                        {...{ pinchGesture, promptCardState }}
                       />
                     </View>
                   </MobileNativeChatChangedFilesCardContext>
-                </MobileWorkerApprovalReceiptsContext>
+                </ApprovalReceipts.MobileWorkerApprovalReceiptsContext>
               </MobileNativeChatScrollRootsBoundary>
             </MobileBotCardContexts>
-          </MobileNativeChatDisclosureContext.Provider>
+          </Disclosures.MobileNativeChatDisclosureContext.Provider>
           <MobileNativeChatFloatingControls
             canvasFades
             {...{ showJumpToTail: tail.showJumpToTail, onJumpToTail: jumpToTail }}
@@ -482,12 +477,6 @@ export function MobileNativeChatView({
         </LoadedContent>
       </View>
     )
-
-  const body = (
-    <MobileNativeChatDeliveryContext.Provider value={delivery}>
-      {transcript}
-    </MobileNativeChatDeliveryContext.Provider>
-  )
 
   return (
     <MobileNativeChatOpenFileContext value={onOpenFile}>
@@ -507,7 +496,9 @@ export function MobileNativeChatView({
               emptyStateView
             ) : (
               <>
-                {body}
+                <MobileNativeChatDeliveryContext.Provider value={delivery}>
+                  {transcript}
+                </MobileNativeChatDeliveryContext.Provider>
                 <MobileNativeChatDockMotion
                   scope={sendSurfaceId}
                   dock={dockKey}

@@ -4,7 +4,7 @@ import { parsePairingCode } from '../../../src/shared/remote-runtime/pairing/pai
 import { pairedRuntimeConnectionFromOffer } from '../../../src/shared/remote-runtime/pairing/paired-runtime-connection.ts'
 import { RemoteRuntimeRequestConnection } from '../../../src/shared/remote-runtime/requests/remote-runtime-request-connection.ts'
 import { checkDaemonHealthWithCoverage } from '../../../src/main/daemon/health/daemon-health.ts'
-import { resolveDaemonUnixSocketPath } from '../../../src/main/daemon/endpoint/publication/daemon-socket-endpoint-path.ts'
+import { resolveDaemonUnixSocketPath } from '../../../src/main/daemon/endpoint/publication/daemon-unix-socket-path.ts'
 
 async function main() {
   try {

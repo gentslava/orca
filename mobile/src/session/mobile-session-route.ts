@@ -15,6 +15,7 @@ export type MobileSessionRouteParams = {
   hostId: string
   worktreeId: string
   paneKey?: string
+  projectOpen?: string
   botItem?: string
   /** Added once to the bot's Home Chat draft, as its Ask in chat does. */
   homeDraft?: string
@@ -47,6 +48,7 @@ export function mobileSessionRouteTarget({
   expectedPeerFingerprint,
   expectedBotRuntimeId,
   expectedBotSourceId,
+  projectOpen,
   standalone,
   itemOnly
 }: MobileSessionRouteParams): HostStackRouteTarget {
@@ -67,6 +69,7 @@ export function mobileSessionRouteTarget({
       ...(expectedPeerFingerprint ? { expectedPeerFingerprint } : {}),
       ...(expectedBotRuntimeId ? { expectedBotRuntimeId } : {}),
       ...(expectedBotSourceId ? { expectedBotSourceId } : {}),
+      ...(projectOpen ? { projectOpen } : {}),
       ...(standalone ? { [STANDALONE_SESSION_PARAM]: '1' } : {}),
       ...(itemOnly ? { [ITEM_ONLY_PARAM]: '1' } : {})
     }

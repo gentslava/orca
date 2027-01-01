@@ -18,9 +18,14 @@ export function ownedCodexRolloutRoots(home: string): string[] {
     }
   })
 }
+import type { UsageAccountRoot } from '../../../usage/usage-account-attribution'
 
 // Enumerate disk to include retired accounts without a settings store; WSL scans its own homes.
 export function getCodexAccountHomeRolloutRoots(): string[] {
+  return getCodexAccountHomeSessionSources().map((source) => source.path)
+}
+
+export function getCodexAccountHomeSessionSources(): UsageAccountRoot[] {
   const accountsRoot = join(getOrcaUserDataPath(), 'codex-accounts')
   try {
     return readdirSync(accountsRoot, { withFileTypes: true })
@@ -34,7 +39,10 @@ export function getCodexAccountHomeRolloutRoots(): string[] {
             systemCodexHomePath: getSystemCodexHomePath(),
             expectedAccountId: entry.name
           })
-          return ownedCodexRolloutRoots(accountHome)
+          return ownedCodexRolloutRoots(accountHome).map((path) => ({
+            path,
+            accountId: entry.name
+          }))
         } catch {
           return []
         }

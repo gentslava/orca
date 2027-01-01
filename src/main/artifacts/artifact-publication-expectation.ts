@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { ArtifactAuthContext } from './artifact-cloud-auth-context'
-import type { ArtifactWriteRequest } from '../../shared/artifacts/artifacts'
+import type { ArtifactWriteRequest } from '#shared/artifacts/artifacts'
 import {
   artifactWriteBody,
   artifactWriteBodiesMatch,

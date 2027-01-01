@@ -271,7 +271,12 @@ describe('Antigravity in-turn schedule background-task handoff', () => {
         liveInTurn,
         'schedule'
       )
-      expect(h.translator.usageLimitWork(300)).toBe('schedule-or-workflow')
+      expect(
+        h.translator.ownership.tools.backgrounded.usageLimitWork(
+          300,
+          ANTIGRAVITY_ACP_DIALECT.canOutliveFailedTurn
+        )
+      ).toBe('schedule-or-workflow')
       h.update(
         { sessionUpdate: 'tool_call_update', toolCallId: 'timer_restored', status: 'completed' },
         400
@@ -379,7 +384,12 @@ describe('Antigravity in-turn schedule background-task handoff', () => {
       150
     )
     sched.apply(sched.translator.promptFailed('msg-sched', new Error('boom'), 200), 200)
-    expect(sched.translator.usageLimitWork(250)).toBe('schedule-or-workflow')
+    expect(
+      sched.translator.ownership.tools.backgrounded.usageLimitWork(
+        250,
+        ANTIGRAVITY_ACP_DIALECT.canOutliveFailedTurn
+      )
+    ).toBe('schedule-or-workflow')
     sched.translator.ownership.tools.backgrounded.hasUnverified(4_000_000)
     sched.update(
       { sessionUpdate: 'tool_call_update', toolCallId: 'sched_unv', status: 'completed' },

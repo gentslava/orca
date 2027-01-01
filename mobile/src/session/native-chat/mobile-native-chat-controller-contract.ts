@@ -46,6 +46,7 @@ import type { NativeChatContextUsageSummary } from '#shared/native-chat/native-c
 import type { useMobileStructuredSessionCommands } from './composer/commands/use-mobile-structured-session-commands'
 import type { MobileChatAttentionRead } from './status/use-mobile-chat-attention-read'
 import type { MobileNativeChatUsageLimit } from './status/use-mobile-native-chat-usage-limit'
+import type { MobileNativeChatSubagentSource } from './subagents/mobile-native-chat-subagent-view'
 
 export type MobileNativeChatController = {
   sessionViewReady: boolean
@@ -169,4 +170,6 @@ export type MobileNativeChatController = {
   /** Suggested next message for an empty, idle composer; null when unavailable. */
   nativeChatPromptSuggestion: string | null
   nativeChatPickedTargetSelection?: StructuredAgentSessionTargetSelection
+  continuationEpoch?: string
+  nativeChatSubagents?: MobileNativeChatSubagentSource
 }

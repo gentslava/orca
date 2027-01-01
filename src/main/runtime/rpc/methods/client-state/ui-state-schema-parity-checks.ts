@@ -24,7 +24,6 @@ type DesktopOnlyWritableUIState =
 type MainOnlyReadOnlyUIState =
   | 'personalProjectOrder'
   | 'conversationPreferences'
-  | 'botSidebarFolders'
   | 'jiraSavedFilterState'
   | 'jiraQuickFilterState'
   | '_explorerDisplayRootMigrated'
