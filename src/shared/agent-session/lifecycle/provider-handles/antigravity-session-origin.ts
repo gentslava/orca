@@ -5,7 +5,13 @@ export const ANTIGRAVITY_HISTORY_ROOTS = [
 ] as const
 /** The ACP server's home under GEMINI_HOME; Orca's managed chat runtime writes here. */
 export const ANTIGRAVITY_ACP_HOME = 'antigravity-acp'
-type AntigravitySessionOrigin =
+export const ANTIGRAVITY_USAGE_ROOTS = [
+  ...ANTIGRAVITY_HISTORY_ROOTS,
+  ANTIGRAVITY_ACP_HOME,
+  'antigravity-backup'
+] as const
+
+export type AntigravitySessionOrigin =
   | (typeof ANTIGRAVITY_HISTORY_ROOTS)[number]
   | typeof ANTIGRAVITY_ACP_HOME
 
