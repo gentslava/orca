@@ -4,7 +4,12 @@ import { Platform } from 'react-native'
 import { saveImageToPhotos, shareFile } from '../../../modules/orca-mobile-web-shell/src/index'
 import { filePreviewExtension, filePreviewForPath } from '#shared/file-preview/file-preview-kind'
 import { mobileFileMediaMime } from '../../files/media/mobile-file-media'
-import { fileShareParamsSchema } from '../../mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
+import {
+  artifactShareParamsSchema,
+  fileShareParamsSchema,
+  type BridgeArtifactShareParams,
+  type BridgeFileShareParams
+} from '../../mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
 import { videoSaveParamsSchema } from '../../mobile-web-shell/bridge/native-capabilities/bridge-video-save-verb'
 import { BridgeNativeVerbRefusedError } from '../../mobile-web-shell/host-bridge/bridge-host-errors'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -13,6 +18,7 @@ import { createNativeHostFileHandoff } from '../host-file-handoff/native-host-fi
 // Android's share intent needs a type; iOS reads it from the file's extension.
 const UNKNOWN_FILE_MIME = 'application/octet-stream'
 
+<<<<<<< 6953cc8dd78d248a1f8c25fbaf255c2bf1359844
 // Types the preview and media tables lack.
 const OTHER_SHARED_FILE_MIME_TYPES: Readonly<Record<string, string>> = {
   '.txt': 'text/plain',
@@ -49,6 +55,10 @@ function sharedFileMimeType(file: { type: string; name: string }): string {
 }
 
 // Serves native.file.share: the system share sheet (Save to Files on iOS) for any workspace file up to the download cap.
+=======
+// Serves native.file.share and native.artifact.share: the system share sheet (Save to Files on iOS) for
+// any workspace file, or a granted host file outside every workspace, up to the download cap.
+>>>>>>> 50a7dc27eefc1749a94ede0a1460fda85e54cd73
 export function createNativeFileSharer(
   readClient: () => RpcClient | null,
   isFocused: () => boolean
@@ -63,16 +73,23 @@ export function createNativeFileSharer(
     // The image share's native code takes any file: iOS hands the URL to the activity sheet, Android sends the content URI.
     present: (uri, file) => shareFile(uri, sharedFileMimeType(file))
   })
+  // One handoff for both verbs: a newer share of either kind abandons the older download.
+  const run = async (
+    request:
+      | ({ action: 'open' } & (BridgeFileShareParams | BridgeArtifactShareParams))
+      | { action: 'cancel' }
+  ): Promise<Record<string, never>> => {
+    if (request.action === 'open') {
+      const { action: _open, ...file } = request
+      await handoff.open(file)
+    } else {
+      handoff.cancel()
+    }
+    return {}
+  }
   return {
-    serve: async (params: unknown): Promise<Record<string, never>> => {
-      const request = fileShareParamsSchema.parse(params)
-      if (request.action === 'open') {
-        await handoff.open(request)
-      } else {
-        handoff.cancel()
-      }
-      return {}
-    },
+    serve: (params: unknown) => run(fileShareParamsSchema.parse(params)),
+    serveArtifact: (params: unknown) => run(artifactShareParamsSchema.parse(params)),
     dispose: handoff.cancel
   }
 }
