@@ -22,6 +22,10 @@ import type {
 } from '../../../shared/agent-usage/analytics/muse-usage-types'
 import type { ShownCodexResetOffer } from '#shared/agent-accounts/codex/codex-reset-credit-scope'
 import type {
+  AntigravityUsageBreakdownKind,
+  AntigravityUsageSnapshot
+} from '../../../shared/agent-usage/analytics/antigravity-usage-types'
+import type {
   AntigravityTargetUsageRead,
   HeldTargetUsageLogins,
   RateLimitRuntimeTarget,
@@ -51,7 +55,7 @@ type UsageProviderApi<Snapshot extends UsageProviderSnapshot, BreakdownKind> = {
   setEnabled: (args: { enabled: boolean }) => Promise<Snapshot['scanState']>
   refresh: (args?: { force?: boolean }) => Promise<Snapshot['scanState']>
   getSnapshot: (
-    args: UsageQueryArgs<Snapshot> & { limit?: number },
+    args: UsageQueryArgs<Snapshot> & { limit?: number; includeHistory?: boolean },
     purpose?: BackendConnectionPurpose
   ) => Promise<Snapshot>
   getSummary: (args: UsageQueryArgs<Snapshot>) => Promise<Snapshot['summary']>
@@ -71,6 +75,10 @@ export type CodexUsageApi = UsageProviderApi<CodexUsageSnapshot, CodexUsageBreak
 export type OpenCodeUsageApi = UsageProviderApi<OpenCodeUsageSnapshot, OpenCodeUsageBreakdownKind>
 
 export type MuseUsageApi = UsageProviderApi<MuseUsageSnapshot, MuseUsageBreakdownKind>
+export type AntigravityUsageApi = UsageProviderApi<
+  AntigravityUsageSnapshot,
+  AntigravityUsageBreakdownKind
+>
 
 export type RateLimitsApi = {
   get: () => Promise<RateLimitState>
