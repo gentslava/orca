@@ -1,3 +1,4 @@
+import type { AgentSessionBackgroundResult } from '#shared/agent-session/agent-session-foreground-task'
 import type {
   AgentSessionAttachResult,
   AgentSessionCancelResult,
@@ -86,9 +87,10 @@ export type AgentSessionRpcResults = {
   'agentSession.adoptCodexThreadNames': Record<string, never>
   'agentSession.approveAutoReviewDenial': AgentSessionAutoReviewApprovalResult
   'agentSession.backgroundCommand': { command: string | null }
+  'agentSession.backgroundTask': AgentSessionMutationResult<AgentSessionBackgroundResult>
   'agentSession.cancel': AgentSessionMutationResult<AgentSessionCancelResult>
   'agentSession.cancelUsageLimitContinue': { ok: true }
-  'agentSession.close': { ok: true }
+  'agentSession.close': { ok: true; found?: boolean }
   'agentSession.commands': AgentSessionCommandsResult
   'agentSession.continuationContext': AgentSessionContinuationContext
   'agentSession.continueInterrupted': {

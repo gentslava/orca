@@ -1,4 +1,4 @@
-import { SetCodexAutoUseExpiringResetParams } from '../../../shared/rpc-contract/accounts/accounts-params'
+import { SetCodexAutoUseExpiringResetParams } from '#shared/rpc-contract/accounts/accounts-params'
 import type { CodexAccountService } from '../../codex-accounts/service'
 import type { CodexAccountAddTarget } from '../../codex-accounts/account-management/codex-account-service-types'
 import type { CodexAccountSelectionTarget } from '../../../shared/agent-accounts/codex/codex-selection-lane'

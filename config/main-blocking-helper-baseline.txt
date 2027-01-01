@@ -75,7 +75,7 @@
 1 src/main/backend/backend-ipc-rows.ts # one-shot catalog Git router registration moved from backend-runtime-host.ts (3 -> 2)
 2 src/main/backend/backend-runtime-host.ts # one-shot backend utility startup via activateBackendRuntime and acquireProfileStateRuntimeAdmission
 1 src/main/backend/backend-wsl-startup.ts # one-shot backend core startup: main's WSL steps (UNC conversion, move recovery), run here when main skips its foundation
-12 src/main/backend/core-runtime-activation.ts # +1 one-shot: registerRuntimeMetadataCleanup, which only runs its delete at the end of shutdown
+11 src/main/backend/core-runtime-activation.ts # +1 one-shot: registerRuntimeMetadataCleanup, which only runs its delete at the end of shutdown
 2 src/main/backend/core-runtime.ts
 1 src/main/backend/runtime-metadata-cleanup.ts # one-shot: clears this runtime's metadata file at the end of shutdown (the desktop does the same on quit)
 1 src/main/bots/access/bot-access-request-watch.ts
@@ -109,7 +109,6 @@
 1 src/main/bots/team-share/bot-share-chats.ts
 1 src/main/bots/team-share/bot-share-phone-credentials.ts # per phone key removal writeSecureFileAsync keeps only its renameSync, as bot-share-device-store does
 1 src/main/bots/team-share/bot-share-roles.ts # writeSecureFileAsync: only its rename, when a team list is saved (every 5 minutes at most); all else is async
-1 src/main/bots/wishes/bot-wish-store.ts # writeOwnerOnlyFileDurable: async; only its Windows add-on lookup is sync, once a process
 1 src/main/bots/team-share/bot-share-session-start.ts
 2 src/main/bots/team-share/work-person.ts
 5 src/main/bots/tool-oauth/bot-tool-credential-source.ts # +1: endRefusedBotToolSignIn, once per sign-in the app refuses right after a refresh
@@ -130,6 +129,7 @@
 1 src/main/bots/tools/bot-tools-snapshot.ts # moved from bot-tools-file.ts with the snapshot read of the credential store
 1 src/main/bots/turns/bot-turn-ended.ts
 1 src/main/bots/turns/bot-turn-for.ts
+1 src/main/bots/wishes/bot-wish-store.ts # writeOwnerOnlyFileDurable: async; only its Windows add-on lookup is sync, once a process
 1 src/main/bots/work/bot-work-runtime.ts
 4 src/main/browser-passwords/browser-password-chromium-import.ts
 3 src/main/browser-passwords/browser-password-store.ts
@@ -257,8 +257,6 @@
 1 src/main/codex-accounts/runtime-home/wsl/legacy-wsl-auth-drains.ts
 1 src/main/codex-accounts/service.ts
 5 src/main/codex-cli/command.ts
-1 src/main/codex-usage/codex-usage-provider.ts
-1 src/main/codex-usage/store.ts
 1 src/main/codex/app-server/codex-app-server-connection.ts
 2 src/main/codex/app-server/codex-app-server-session.ts
 1 src/main/codex/app-server/shared-servers/codex-shared-server-windows-job.ts # the windows-process-tree loader: one cached readFileSync per process (relay addon check)
@@ -1307,6 +1305,7 @@
 1 src/main/runtime/rpc/methods/connectors/connector-react.ts
 1 src/main/runtime/rpc/methods/connectors/connector.ts
 1 src/main/runtime/rpc/methods/google/google-files.ts
+1 src/main/runtime/rpc/methods/history/ai-vault.ts # reviewed fork PR 34895: calls aiVaultOrchestrationChildSessionIds on history list
 1 src/main/runtime/rpc/methods/mcp-servers/mcp-servers-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 2 src/main/runtime/rpc/methods/mcp-servers/mcp-servers.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 1 src/main/runtime/rpc/methods/orcad/orcad-migration.ts
@@ -1370,6 +1369,8 @@
 1 src/main/runtime/rpc/methods/orchestration/runs/mutation-request-show.ts
 4 src/main/runtime/rpc/methods/orchestration/runs/reset-methods.ts
 6 src/main/runtime/rpc/methods/orchestration/runs/runs.ts
+8 src/main/runtime/rpc/methods/orchestration/session-link-methods.ts # reviewed fork PR 37744: orchestration session-link RPC methods
+1 src/main/runtime/rpc/methods/orchestration/session-link-rpc-state.ts # reviewed fork PR 37744: orchestration session-link RPC state helper
 13 src/main/runtime/rpc/methods/orchestration/worker-dock-methods.ts
 1 src/main/runtime/rpc/methods/orchestration/worker/fleet/worker-list-projection.ts
 2 src/main/runtime/rpc/methods/orchestration/worker/follow-up/worker-follow-up-choice.ts
@@ -1397,6 +1398,7 @@
 1 src/main/runtime/rpc/methods/orchestration/worker/worker-approval-answer.ts
 4 src/main/runtime/rpc/methods/orchestration/worker/worker-control.ts
 7 src/main/runtime/rpc/methods/orchestration/worker/worker-keep-open.ts
+1 src/main/runtime/rpc/methods/orchestration/worker/worker-launch-preflight-method.ts # reviewed fork PR 33369: worker launch preflight orchestration RPC method
 2 src/main/runtime/rpc/methods/orchestration/worker/worker-list-method.ts
 8 src/main/runtime/rpc/methods/orchestration/worker/worker-release.ts
 7 src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts # +1: the handoff a new worker is for, read once per start

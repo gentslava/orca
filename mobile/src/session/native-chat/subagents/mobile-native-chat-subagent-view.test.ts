@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { NativeChatMessage } from '../../../../../src/shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { mobileNativeChatSubagentView } from './mobile-native-chat-subagent-view'
 
 it('shows the selected subagent’s rows and one final reply', () => {

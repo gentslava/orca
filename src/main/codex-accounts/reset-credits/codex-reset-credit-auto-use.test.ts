@@ -1,9 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { parseCodexResetCreditAttemptLedger } from '../../../shared/agent-accounts/codex/codex-reset-credit-attempt-ledger'
+import { parseCodexResetCreditAttemptLedger } from '#shared/agent-accounts/codex/codex-reset-credit-attempt-ledger'
 import { CodexResetCreditLedger } from './codex-reset-credit-ledger'
-import type { CodexManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
-import type { RateLimitState } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { createEmptyRateLimitState } from '../../../shared/agent-usage/rate-limits/rate-limit-state-factory'
+import type { CodexManagedAccount } from '#shared/agent-accounts/managed-account-types'
+import type { RateLimitState } from '#shared/agent-usage/rate-limits/rate-limit-types'
+import { createEmptyRateLimitState } from '#shared/agent-usage/rate-limits/rate-limit-state-factory'
 import { createCodexAccountSettings } from '../account-management/codex-account-settings-fixture'
 import {
   CODEX_EXPIRING_RESET_WINDOW_MS,

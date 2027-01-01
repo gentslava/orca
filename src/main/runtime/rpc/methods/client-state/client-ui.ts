@@ -9,10 +9,14 @@ import {
   mutateJiraSavedFilterState
 } from '../../../../../shared/jira/jira-saved-filters'
 import { JiraSavedFilterMutationParam } from '../../../../../shared/rpc-contract/jira/jira-saved-filter-params'
-import { omitPairingLocalUiFields } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
+import {
+  omitPairingLocalUiFields,
+  type PairingLocalUiField
+} from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
+import { NativeChatSessionOptionsMutation } from '../../../../../shared/rpc-contract/client-ui/client-settings-params'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import { isWorkspaceHostScope } from '../../../../../shared/orcad-migration/orcad-migration-client-state-value-validation'
-import { defineMethod, InvalidArgumentError } from '../../core'
+import { defineMethod, InvalidArgumentError, type RpcContext } from '../../core'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
 import { remembersInteractiveChatPicks } from '#shared/native-chat/input/native-chat-session-options'
 import { changeOriginOf } from '../../callers/rpc-change-origin'
@@ -20,7 +24,7 @@ import { botsBlockedByTeam } from '../../../../bots/access/bot-team-policy'
 import { withoutSendCheckedEffortPicks } from '../../../../native-chat/agent-session-wire/options/send-checked-effort-picks'
 import { isHostOwnPhone } from '../../callers/host-own-phone'
 import { omitChatNamingForNonDesktopCaller } from '../../../client/settings/runtime-client-settings-shape'
-import * as clientSettings from '../../../../../shared/rpc-contract/client-ui/client-settings-params'
+import * as clientSettings from '#shared/rpc-contract/client-ui/client-settings-params'
 import {
   FeatureInteractionIdParam,
   UiUpdate

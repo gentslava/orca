@@ -1,14 +1,17 @@
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import { resolveWorkerRoleParams } from '#shared/orchestration-worker-roles'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../shared/agent-launch/contracts/agent-launch-intent'
+import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '#shared/agent-launch/contracts/agent-launch-intent'
 import { lineageModeForResolvedAgent } from './start/worker-chat-lineage'
 import { resolveLocalWorkerStartPreferences } from './start/launch/worker-opencode-model-preflight'
 import type { WorkerWorktreeCreationTarget } from './start/placement/worker-worktree-creation'
 import type { WorkerStartInput } from './start/worker-start-input'
 import { preflightStructuredWorkerFast } from './worker-structured-fast-preflight'
 import { prepareLocalWorkerStart } from './start/launch/worker-start-validation'
-import { preflightWorkerAgentOnHost } from './start/launch/worker-agent-host-preflight'
+import {
+  preflightWorkerAgentOnHost,
+  preflightWorkerLaunchMode
+} from './start/launch/worker-agent-host-preflight'
 import {
   refuseUnmatchedWorkerSelector,
   type WorkerStartSelectorLabel
@@ -21,6 +24,7 @@ export async function preflightLocalWorkerStartLaunch(args: {
   targetLabel: WorkerStartSelectorLabel
   createsWorktree: boolean
   creationTargetFor: () => Promise<WorkerWorktreeCreationTarget>
+  reopensTerminal?: true
   mode: WorkerStartModeReceipt
   chatLineage?: boolean
 }) {
@@ -43,7 +47,9 @@ export async function preflightLocalWorkerStartLaunch(args: {
     agent: launchParams.agent
   })
 
-  let fastWorkspace: Awaited<ReturnType<typeof runtime.showManagedTerminalWorkspace>> | undefined
+  let fastWorkspace:
+    | Awaited<ReturnType<typeof runtime.parts.catalog.showManagedTerminalWorkspace>>
+    | undefined
   let fastWorkerMode: WorkerStartModeReceipt | undefined
   let structuredFastModeSupported = false
   let structuredFastServiceTier: string | undefined
@@ -60,7 +66,7 @@ export async function preflightLocalWorkerStartLaunch(args: {
       )
     }
     fastWorkspace = await refuseUnmatchedWorkerSelector(args.targetLabel, () =>
-      runtime.showManagedTerminalWorkspace(existingWorktree)
+      runtime.parts.catalog.showManagedTerminalWorkspace(existingWorktree)
     )
     fastWorkerMode = await preflightWorkerAgentOnHost({
       runtime,
@@ -93,31 +99,26 @@ export async function preflightLocalWorkerStartLaunch(args: {
   return { ...prepared, launchParams, fastWorkspace, fastWorkerMode, warning }
 }
 
-export async function preflightWorkerLaunchPreferencesOnHost(
-  {
-    runtime,
-    agent,
-    mode,
-    createsWorktree,
-    creationTarget,
-    resolvedWorktree
-  }: {
-    runtime: OrcaRuntimeService
-    agent: TuiAgent | undefined
-    mode: WorkerStartModeReceipt
+export async function preflightPreparedWorkerStart(
+  args: Omit<Parameters<typeof preflightWorkerLaunchMode>[0], 'resolvedLaunch'> & {
     createsWorktree: boolean
-    creationTarget?: WorkerWorktreeCreationTarget
-    resolvedWorktree?: { id: string }
   },
   prepared: Awaited<ReturnType<typeof preflightLocalWorkerStartLaunch>>
-): Promise<void> {
-  const { launch, launchParams: params } = prepared
+) {
+  const preflight = await preflightWorkerLaunchMode({
+    ...args,
+    mode: prepared.fastWorkerMode ?? args.mode,
+    resolvedLaunch: prepared
+  })
+  const { runtime, agent, createsWorktree, creationTarget, resolvedWorktree } = args
+  const { launch, mode } = preflight
+  const params = prepared.launchParams
   if (
     agent &&
     (mode.mode === 'terminal' || createsWorktree) &&
     (params.role || params.fastMode !== undefined)
   ) {
-    await runtime.preflightOrchestrationWorkerLaunch(
+    await runtime.parts.workers.preflightOrchestrationWorkerLaunch(
       agent,
       launch.preferences,
       createsWorktree
@@ -125,6 +126,25 @@ export async function preflightWorkerLaunchPreferencesOnHost(
         : resolvedWorktree
           ? { worktree: `id:${resolvedWorktree.id}` }
           : {}
+    )
+  }
+  return preflight
+}
+
+export function applyWorkerStartRole(runtime: OrcaRuntimeService, params: WorkerStartInput) {
+  if (!params.role) {
+    return params
+  }
+  try {
+    return resolveWorkerRoleParams(
+      params,
+      runtime.parts.host.requireStore().getSettings().orchestrationWorkerRoles
+    )
+  } catch (error) {
+    throw new OrchestrationError(
+      'invalid_argument',
+      error instanceof Error ? error.message : 'Invalid worker role profile.',
+      { effectsApplied: false }
     )
   }
 }

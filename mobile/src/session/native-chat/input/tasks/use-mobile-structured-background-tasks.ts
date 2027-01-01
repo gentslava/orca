@@ -1,4 +1,4 @@
-import { agentSessionWriteNoticeParts } from '../../../../../../src/shared/agent-session/failures/agent-session-refusal-notice'
+import { agentSessionWriteNoticeParts } from '#shared/agent-session/failures/agent-session-refusal-notice'
 import { mobileAgentSessionWriteNoticeText } from '../../agent-session/agent-session-write-notice-copy'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { useCallback, useMemo } from 'react'
@@ -15,10 +15,7 @@ import { rowsBesideStreamedText } from '#shared/agent-session/view/structured-ag
 import type { StructuredAgentSessionMutationResult } from '../../agent-session/mobile-structured-agent-session-rpc'
 import type { MobileStructuredAgentMutate } from '../../agent-session/use-mobile-structured-agent-mutation'
 import { mobileStructuredHostClockOffsetMs } from '../../agent-session/mobile-structured-host-clock-offset'
-import type {
-  AgentSessionForegroundTask,
-  AgentSessionBackgroundResult
-} from '../../../../../../src/shared/agent-session/agent-session-foreground-task'
+import type { AgentSessionForegroundTask } from '#shared/agent-session/agent-session-foreground-task'
 
 export type MobileStructuredBackgroundTasks = {
   // Scope strip expansion and stopping state to the conversation.
@@ -74,11 +71,9 @@ export function useMobileStructuredBackgroundTasks(args: {
       if (!streamLive) {
         return false
       }
-      const result = await mutate<AgentSessionBackgroundResult>(
-        'agentSession.backgroundTask',
-        'agentSession.backgroundTask',
-        { target }
-      )
+      const result = await mutate('agentSession.backgroundTask', 'agentSession.backgroundTask', {
+        target
+      })
       if (result.status === 'unknown') {
         onSendError(
           mobileAgentSessionWriteNoticeText(
