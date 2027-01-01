@@ -10,6 +10,8 @@ type LaunchChoice = {
   agent?: string | null
   model?: string | null
   effort?: string | null
+  fastMode?: boolean
+  serviceTier?: string
 }
 
 export type WorkerStartReceipt = {
@@ -34,7 +36,7 @@ export type WorkerStartReceipt = {
   screen?: string
   setup?: { state: string }
   mode?: { mode?: string; preferred?: string; detail: string }
-  launch?: { requested?: LaunchChoice; effective?: LaunchChoice | null }
+  launch?: { role?: string; requested?: LaunchChoice; effective?: LaunchChoice | null }
   warning?: string
   effects?: unknown[]
   residualResources?: unknown[]
