@@ -3,6 +3,9 @@ import { PaneSplitButton } from '@/components/pane-header/PaneActionButton'
 import { observeElementResize } from '@/lib/dom/shared-resize-observer'
 import { smartPaneSplitSide } from '@/lib/pane-manager/pane-layout/smart-pane-split'
 
+import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { SessionLinkControl } from '../../SessionLinkControl'
+import './native-chat-pane-header.css'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
@@ -61,7 +64,8 @@ export function NativeChatPaneHeader({
   nativeChat,
   focused,
   colorScheme,
-  handOff
+  handOff,
+  target
 }: {
   tabId: string
   worktreeId: string
@@ -70,6 +74,7 @@ export function NativeChatPaneHeader({
   focused: boolean
   colorScheme: React.CSSProperties['colorScheme']
   handOff?: NativeChatHeaderHandOff
+  target?: RuntimeClientTarget
 }): React.JSX.Element {
   const t = useTranslate()
   const { headerRef, side } = useChatPaneSplitSide()
@@ -133,7 +138,7 @@ export function NativeChatPaneHeader({
   return (
     <div
       ref={headerRef}
-      className="pane-title-bar z-20"
+      className="pane-title-bar native-chat-pane-header z-20"
       data-chromeless=""
       data-active-pane={focused ? '' : undefined}
       data-pane-title-surface={light ? 'light' : 'dark'}
@@ -148,6 +153,9 @@ export function NativeChatPaneHeader({
         available={availableButtons}
         className="ml-auto gap-0"
       >
+        {nativeChat.sessionId && target ? (
+          <SessionLinkControl sessionId={nativeChat.sessionId} target={target} />
+        ) : null}
         {handOffShown && handOff && focused ? (
           <PaneHandOffButton surface="chat" disabled={handOff.disabled} onHandOff={handOff.open} />
         ) : null}
@@ -189,6 +197,7 @@ export function nativeChatPaneHeader(
     | 'isVisible'
     | 'isFocusedGroup'
     | 'contextMenuActions'
+    | 'target'
   >,
   worktreeId: string | null,
   colorScheme: React.CSSProperties['colorScheme'],
@@ -200,6 +209,7 @@ export function nativeChatPaneHeader(
       worktreeId={worktreeId}
       groupId={view.groupId}
       nativeChat={{ sessionId: view.sessionId, agent: view.agent }}
+      target={view.target}
       focused={view.isFocusedGroup}
       colorScheme={colorScheme}
       handOff={
