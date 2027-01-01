@@ -1,0 +1,59 @@
+diff --git a/mobile/src/session/native-chat/input/session-options/mobile-native-chat-model-default-picker.test.ts b/mobile/src/session/native-chat/input/session-options/mobile-native-chat-model-default-picker.test.ts
+index 5090fb7d7d..a60de318af 100644
+--- a/mobile/src/session/native-chat/input/session-options/mobile-native-chat-model-default-picker.test.ts
++++ b/mobile/src/session/native-chat/input/session-options/mobile-native-chat-model-default-picker.test.ts
+@@ -11,6 +11,9 @@ import {
+ } from './MobileNativeChatSessionOptionPickers'
+ import type { MobileNativeChatSessionOptionsController } from './use-mobile-native-chat-session-options'
+ 
++vi.mock('../../../../host-update-notice/HostUpdateNotice', () => ({
++  HostUpdateNotice: 'HostUpdateNotice'
++}))
+ vi.mock('../../../../components/controls/MobileSwitch', () => ({ MobileSwitch: 'Switch' }))
+ vi.mock('react-native', () => ({
+   AccessibilityInfo: { announceForAccessibilityWithOptions: vi.fn() },
+diff --git a/mobile/src/session/native-chat/input/session-options/mobile-native-chat-pinned-model-options.test.ts b/mobile/src/session/native-chat/input/session-options/mobile-native-chat-pinned-model-options.test.ts
+index 68b85ed643..795df4844d 100644
+--- a/mobile/src/session/native-chat/input/session-options/mobile-native-chat-pinned-model-options.test.ts
++++ b/mobile/src/session/native-chat/input/session-options/mobile-native-chat-pinned-model-options.test.ts
+@@ -15,6 +15,9 @@ import {
+ } from './MobileNativeChatSessionOptionPickers'
+ import type { MobileNativeChatSessionOptionsController } from './use-mobile-native-chat-session-options'
+ 
++vi.mock('../../../../host-update-notice/HostUpdateNotice', () => ({
++  HostUpdateNotice: 'HostUpdateNotice'
++}))
+ vi.mock('../../../../components/controls/MobileSwitch', () => ({ MobileSwitch: 'Switch' }))
+ vi.mock('react-native', () => ({
+   AccessibilityInfo: { announceForAccessibilityWithOptions: vi.fn() },
+diff --git a/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx b/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx
+index 715e3518c53ff8091d669a3964bab96101e349a9..25a52d2ec3ebc45c39de3beb8dcf3d94e5d2fb1a 100644
+--- a/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx
++++ b/mobile/src/session/native-chat/transcript/messages/MobileNativeChatMessage.tool-result-availability.test.tsx
+@@ -7,6 +7,12 @@
+   NativeChatToolCallBlock
+ } from '../../../../../../src/shared/native-chat/native-chat-types'
+ 
++vi.mock('../../../../host-update-notice/HostUpdateNotice', () => ({
++  useHostUpdateToast: () => ({ message: 'Needs a newer Orca on the computer', action: null })
++}))
++vi.mock('../bot-cards/MobileBotCreateOfferCard', () => ({
++  MobileBotCreateOfferCard: 'MobileBotCreateOfferCard'
++}))
+ vi.mock('react-native', async () => {
+   const React = await import('react')
+   const Text = ({ children, ...props }: { children?: ReactNode }): ReactNode =>
+diff --git a/mobile/src/session/use-mobile-structured-model-default-send.test.tsx b/mobile/src/session/use-mobile-structured-model-default-send.test.tsx
+index 0ae82b0916..d5763aaf7f 100644
+--- a/mobile/src/session/use-mobile-structured-model-default-send.test.tsx
++++ b/mobile/src/session/use-mobile-structured-model-default-send.test.tsx
+@@ -13,6 +13,9 @@ import { mobileNativeChatDraftDestination } from './native-chat/composer/drafts/
+ import { closeMobileNativeChatTabDraft } from './native-chat/composer/drafts/mobile-native-chat-draft-store'
+ import type { MobileNativeChatSendOrigin } from './native-chat/transcript/sending/mobile-native-chat-pending-echo'
+ 
++vi.mock('../host-update-notice/HostUpdateNotice', () => ({
++  useHostUpdateToast: () => ({ message: 'Needs a newer Orca on the computer', action: null })
++}))
+ vi.mock('react-native', async () => {
+   const { reactNativeMotionStub } = await import('../test-support/react-native-motion-stub')
+   const motion = reactNativeMotionStub()
