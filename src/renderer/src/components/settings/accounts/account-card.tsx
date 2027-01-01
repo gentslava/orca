@@ -68,6 +68,7 @@ export function AccountCard({
   action,
   shortAction = false,
   menu,
+  footer,
   onSelect,
   selecting = false,
   selectDisabled = false
@@ -101,6 +102,7 @@ export function AccountCard({
   /** The action is short enough to stay beside the name in narrow rows. */
   shortAction?: boolean
   menu?: ReactNode
+  footer?: ReactNode
   onSelect?: () => void
   selecting?: boolean
   selectDisabled?: boolean
@@ -320,6 +322,7 @@ export function AccountCard({
           {menu}
         </div>
       </div>
+      {footer ? <div className="relative mt-2 border-t border-border pt-2">{footer}</div> : null}
     </div>
   )
 }
