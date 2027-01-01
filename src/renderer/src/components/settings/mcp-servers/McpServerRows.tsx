@@ -2,6 +2,7 @@
 import React from 'react'
 import { ChevronRight, Copy, Ellipsis, FileText, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -65,6 +66,9 @@ export function McpServerListRow({
   status,
   summary,
   matchingProcesses,
+  disabled = false,
+  toggling = false,
+  onToggleEnabled,
   onOpen,
   onSignIn,
   onEnterKey
@@ -75,50 +79,70 @@ export function McpServerListRow({
   status: McpRowStatus | null
   summary: string
   matchingProcesses?: number
+  disabled?: boolean
+  toggling?: boolean
+  onToggleEnabled?: (enabled: boolean) => void
   onOpen: () => void
   onSignIn?: () => void
   onEnterKey?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const title = mcpServerTitle(name)
-  const action = onSignIn
-    ? { label: t('settings.mcpServers.signIn', 'Sign in'), onClick: onSignIn }
-    : onEnterKey
-      ? { label: t('bots.toolApp.enterKey', 'Enter key'), onClick: onEnterKey }
-      : null
+  const action = disabled
+    ? null
+    : onSignIn
+      ? { label: t('settings.mcpServers.signIn', 'Sign in'), onClick: onSignIn }
+      : onEnterKey
+        ? { label: t('bots.toolApp.enterKey', 'Enter key'), onClick: onEnterKey }
+        : null
+  const trailingText = disabled ? t('settings.mcpServers.status.off', 'Off') : summary
+  const separateTrailing = action !== null || onToggleEnabled !== undefined
   return (
     <div data-settings-row="" className="relative flex items-center gap-3">
       <button type="button" onClick={onOpen} className={cn(ROW, 'min-w-0 flex-1')}>
-        <BotToolLogo name={name} detail={detail} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm leading-5 font-medium" title={title}>
-            {title}
-          </span>
-          <McpStatusLine line={line} status={status} />
-          {matchingProcesses && matchingProcesses > 1 ? (
-            <span className="mt-1 block text-xs text-muted-foreground">
-              {t(
-                'settings.mcpServers.shared.matchingProcesses',
-                '{{total}} matching processes. Open to review sharing across agents.',
-                { total: matchingProcesses }
-              )}
+        <span className={cn('flex min-w-0 flex-1 items-center gap-3', disabled && 'opacity-60')}>
+          <BotToolLogo name={name} detail={detail} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm leading-5 font-medium" title={title}>
+              {title}
             </span>
-          ) : null}
+            <McpStatusLine line={line} status={disabled ? null : status} />
+            {!disabled && matchingProcesses && matchingProcesses > 1 ? (
+              <span className="mt-1 block text-xs text-muted-foreground">
+                {t(
+                  'settings.mcpServers.shared.matchingProcesses',
+                  '{{total}} matching processes. Open to review sharing across agents.',
+                  { total: matchingProcesses }
+                )}
+              </span>
+            ) : null}
+          </span>
         </span>
         {action ? null : (
           <span className="flex max-w-[45%] min-w-0 shrink-0 items-center gap-2 text-xs text-muted-foreground">
             <span className="truncate" title={summary}>
-              {summary}
+              {trailingText}
             </span>
-            <ChevronRight className="size-4 shrink-0" />
+            {separateTrailing ? null : <ChevronRight className="size-4 shrink-0" />}
           </span>
         )}
       </button>
-      {action ? (
+      {separateTrailing ? (
         <span className="flex shrink-0 items-center gap-2">
-          <Button variant="secondary" size="pill" className="shrink-0" onClick={action.onClick}>
-            {action.label}
-          </Button>
+          {action ? (
+            <Button variant="secondary" size="pill" className="shrink-0" onClick={action.onClick}>
+              {action.label}
+            </Button>
+          ) : null}
+          {onToggleEnabled ? (
+            <Switch
+              checked={!disabled}
+              disabled={toggling}
+              pending={toggling ? 'saving' : undefined}
+              aria-label={t('settings.mcpServers.toggleServer', 'Enable {{name}}', { name: title })}
+              onCheckedChange={onToggleEnabled}
+            />
+          ) : null}
           <button
             type="button"
             onClick={onOpen}
