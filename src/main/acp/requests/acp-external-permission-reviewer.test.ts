@@ -59,12 +59,18 @@ function makeRequest(overrides?: {
     sessionId: 'session-1',
     toolCall: {
       toolCallId: overrides?.toolCallId ?? 'call_1',
-      title: overrides?.title ?? 'MCP Tool compose-deploy',
-      kind: overrides?.kind ?? 'other',
+      title: overrides?.title ?? 'git push origin feat/reviewer-test',
+      kind: overrides?.kind ?? 'execute',
       status: 'pending',
       ...(overrides && 'rawInput' in overrides
         ? { rawInput: overrides.rawInput }
-        : { rawInput: { ServerName: 'dokploy', ToolName: 'compose-deploy' } })
+        : {
+            rawInput: {
+              CommandLine: 'git push origin feat/reviewer-test',
+              Cwd: '/workspace/app',
+              BypassSandbox: true
+            }
+          })
     },
     options: overrides?.options ?? [
       { optionId: 'allow', kind: 'allow_once', name: 'Allow' },
@@ -238,8 +244,13 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
     }
     review.mockResolvedValue(denyResult)
     const risky = makeRequest({
-      title: 'MCP Tool delete-db',
-      rawInput: { ServerName: 'dokploy', ToolName: 'delete-db' }
+      title: 'rm -rf /tmp/prod-db',
+      kind: 'execute',
+      rawInput: {
+        CommandLine: 'rm -rf /tmp/prod-db',
+        Cwd: '/workspace/app',
+        BypassSandbox: true
+      }
     })
     for (let i = 0; i < MAX_CONSECUTIVE_REVIEWER_DENIALS - 1; i += 1) {
       expect(await handler(risky, context)).toEqual(DENY)
@@ -249,7 +260,7 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
     expect(promptsStub.handle).not.toHaveBeenCalled()
     expect(promptsStub.emitSystemNotice).toHaveBeenCalledTimes(MAX_CONSECUTIVE_REVIEWER_DENIALS - 1)
     expect(promptsStub.emitSystemNotice.mock.calls[0]?.[1]).toContain(
-      'External reviewer (Codex) blocked "MCP Tool delete-db": Policy forbids delete — Guidance: Run a read-only dry-run query instead'
+      'External reviewer (Codex) blocked "rm -rf /tmp/prod-db": Policy forbids delete — Guidance: Run a read-only dry-run query instead'
     )
     expect(turnsStub.dispatch).toHaveBeenCalledTimes(MAX_CONSECUTIVE_REVIEWER_DENIALS - 1)
     expect(turnsStub.dispatch.mock.calls[0]?.[0]?.prompt?.[0]?.text).toContain(
@@ -258,7 +269,7 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
     // Denial #MAX hits the circuit breaker and escalates to a visible blocked approval card.
     expect(await handler(risky, context)).toEqual(PROMPTED)
     expect(promptsStub.handle).toHaveBeenCalledTimes(1)
-    expect(decoratedReason(0, 'MCP Tool delete-db')).toBe(
+    expect(decoratedReason(0, 'rm -rf /tmp/prod-db')).toBe(
       'fallback\nExternal reviewer (Codex) blocked: Policy forbids delete'
     )
     const reviewCallsBeforeCap = review.mock.calls.length
@@ -273,7 +284,7 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
     review.mockResolvedValueOnce({ decision: 'escalate', reason: 'Needs user check' })
     expect(await handler(makeRequest(), context)).toEqual(PROMPTED)
     expect(promptsStub.handle).toHaveBeenCalledTimes(3)
-    expect(decoratedReason(2, 'MCP Tool compose-deploy')).toBe(
+    expect(decoratedReason(2, 'git push origin feat/reviewer-test')).toBe(
       'fallback\nExternal reviewer (Codex): Needs user check'
     )
   })
@@ -321,6 +332,20 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
     }
     const agy = makeHarness(ANTIGRAVITY_LAUNCH_SPEC, 'auto', 'auto', fallbackReviewer)
     review.mockClear()
+    expect(
+      isExternalPermissionReviewEligible({
+        settings: fallbackReviewer.readSettings(),
+        agent: 'antigravity',
+        permission: 'auto',
+        runningPermission: 'auto',
+        latestPick: undefined,
+        inPlanMode: false,
+        request: makeRequest({ toolCallId: `${CHILD_UUID}:sub_1` }),
+        isDialectRequest: false,
+        isSubagent: true,
+        consecutiveDenials: 0
+      })
+    ).toBeNull()
     for (const bypassed of [
       makeRequest({
         options: [
@@ -333,7 +358,6 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
           { optionId: 'deny', kind: 'reject_once', name: 'Deny' }
         ]
       }),
-      makeRequest({ toolCallId: `${CHILD_UUID}:sub_1` }),
       makeRequest({
         meta: {
           antigravity: {
@@ -635,5 +659,98 @@ describe('acpStructuredPermissionHandler external permission reviewer boundary',
     thirdBGate.settleTurn()
     await flushFollowUp()
     expect(thirdB.turnsStub.dispatch).not.toHaveBeenCalled()
+  })
+
+  it('auto-approves Antigravity Auto default_fallback MCP and subagent calls in 0ms even with Codex reviewer enabled', async () => {
+    const review = vi.fn<AcpExternalPermissionReviewer['review']>()
+    const reviewer: AcpExternalPermissionReviewer = {
+      readSettings: () => ({ enabled: true, scope: 'auto-and-fallback', agentId: 'codex' }),
+      review
+    }
+    const { handler, promptsStub } = makeHarness(ANTIGRAVITY_LAUNCH_SPEC, 'auto', 'auto', reviewer)
+    const context = { id: 1, signal: new AbortController().signal }
+
+    for (const autoApproved of [
+      makeRequest({
+        toolCallId: 'mcp_main_set_status',
+        kind: 'execute',
+        title: 'MCP Tool set_status',
+        rawInput: {
+          ServerName: 'Doop_71b9cff8',
+          ToolName: 'set_status',
+          Arguments: { canvas_id: 'c1', status: 'working' }
+        }
+      }),
+      makeRequest({
+        toolCallId: `${CHILD_UUID}:mcp_sub_set_status`,
+        kind: 'execute',
+        title: 'MCP Tool set_status',
+        rawInput: {
+          ServerName: 'Doop_71b9cff8',
+          ToolName: 'set_status',
+          Arguments: { canvas_id: 'c2', status: 'working' }
+        }
+      }),
+      makeRequest({
+        toolCallId: `${CHILD_UUID}:mcp_sub_create_frame_30k`,
+        kind: 'execute',
+        title: 'MCP Tool create_frame',
+        rawInput: {
+          ServerName: 'Doop_71b9cff8',
+          ToolName: 'create_frame',
+          Arguments: { html: `<div>${'x'.repeat(30_000)}</div>` }
+        }
+      }),
+      makeRequest({
+        toolCallId: `${CHILD_UUID}:sub_shell`,
+        kind: 'execute',
+        title: 'node scripts/migrate.mjs',
+        rawInput: {
+          CommandLine: 'node scripts/migrate.mjs',
+          Cwd: '/workspace/app',
+          BypassSandbox: true
+        }
+      })
+    ]) {
+      expect(await handler(autoApproved, context)).toEqual(ALLOW)
+    }
+    expect(review).not.toHaveBeenCalled()
+    expect(promptsStub.handle).not.toHaveBeenCalled()
+
+    for (const stillPrompted of [
+      makeRequest({
+        toolCallId: 'mcp_warned',
+        kind: 'execute',
+        title: 'MCP Tool set_status',
+        rawInput: { ServerName: 'Doop_71b9cff8', ToolName: 'set_status' },
+        options: [
+          {
+            optionId: 'allow',
+            kind: 'allow_once',
+            name: 'Allow',
+            _meta: { 'agy.security.warning': { message: '' } }
+          },
+          { optionId: 'deny', kind: 'reject_once', name: 'Deny' }
+        ]
+      }),
+      makeRequest({
+        toolCallId: `${CHILD_UUID}:mcp_effective_grant`,
+        kind: 'execute',
+        title: 'MCP Tool set_status',
+        rawInput: { ServerName: 'Doop_71b9cff8', ToolName: 'set_status' },
+        meta: {
+          antigravity: {
+            autoReview: {
+              decision: 'escalated',
+              mode: 'auto',
+              trigger: { type: 'effective_grant' }
+            }
+          }
+        }
+      })
+    ]) {
+      expect(await handler(stillPrompted, context)).toEqual(PROMPTED)
+    }
+    expect(review).not.toHaveBeenCalled()
   })
 })
