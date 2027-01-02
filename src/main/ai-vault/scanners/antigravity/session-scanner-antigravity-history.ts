@@ -1,3 +1,4 @@
+import { isDeterministicMetadataReadMiss } from './antigravity-metadata-read-miss'
 import {
   ANTIGRAVITY_INDEX_MAX_BYTES,
   antigravityCachePath,
@@ -32,20 +33,12 @@ import {
   isAntigravitySessionSlotTranscriptPath
 } from './session-scanner-antigravity-paths'
 
-function isDeterministicMetadataReadMiss(error: unknown): boolean {
-  if (error instanceof NodeFileReadTooLargeError || error instanceof NodeFileNotRegularError) {
-    return true
-  }
-  const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null
-  // Permission errors persist until file mode changes (which invalidates statFingerprint).
-  return code === 'ENOENT' || code === 'ENOTDIR' || code === 'EACCES' || code === 'EPERM'
-}
-
 /** Propagate cancellation and WSL gate errors so scans report failures and rejected reads remain retryable. */
 export async function readLocalAntigravityHistory(
   path: string,
   signal?: AbortSignal,
-  onTransientError?: () => void
+  onTransientError?: () => void,
+  options?: { retryDenied: boolean }
 ): Promise<string | null> {
   try {
     throwIfAiVaultScanCancelled(signal)
@@ -79,7 +72,7 @@ export async function readLocalAntigravityHistory(
     ) {
       throw error
     }
-    if (!isDeterministicMetadataReadMiss(error)) {
+    if (!isDeterministicMetadataReadMiss(error, options?.retryDenied)) {
       onTransientError?.()
     }
     return null
