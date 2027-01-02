@@ -10,28 +10,25 @@ import {
   resolveStartupShell,
   tokenizeStartupCommand
 } from '#shared/agent-launch/startup/tui-agent-startup-shell'
-import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY } from '../../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
+import {
+  ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY,
+  ORCHESTRATION_WORKER_ROLE_ROUTING_RUNTIME_CAPABILITY
+} from '../../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { AgentLaunchSurface } from '#shared/agent-launch/contracts/agent-launch-surface'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { RuntimeHostPart } from '../../../../../../construction/runtime-host-part'
 import type { AgentMailPart } from '../../../../../../orchestration/mailbox/agent-mail-part'
 import type { AgentMessageSender } from '../../../../../../../../shared/agent-session/journal/agent-session-message-source'
+import { lazyZodSchema } from '../../../../../../../../shared/schema/lazy-zod-schema'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
-import { structuredWorkerSession } from '../../../../../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
+import { z } from 'zod'
 
-export type OrchestrationWorkerLaunchSelection = {
-  agent: string | null
-  model: string | null
-  effort: string | null
-}
-
-export type OrchestrationWorkerLaunchReceipt = {
-  requested: OrchestrationWorkerLaunchSelection
-  effective: (OrchestrationWorkerLaunchSelection & { savedArguments?: string[] }) | null
-  /** Where a reused worker's model and effort were read; absent for a launch and on older hosts. */
-  effectiveSource?: 'session' | 'unavailable'
-}
+import {
+  createPendingWorkerLaunchReceipt,
+  createWorkerLaunchReceipt,
+  type OrchestrationWorkerLaunchReceipt
+} from './worker-launch-receipt'
 
 export type ResolvedWorkerLaunch = {
   /** A host-registered chat only. Never a terminal command. */
@@ -40,74 +37,19 @@ export type ResolvedWorkerLaunch = {
   receipt: OrchestrationWorkerLaunchReceipt
   /** Why a terminal cannot take these inherited preferences; a chat seeds them as its options. */
   terminalRefusal?: string
+  warning?: string
 }
 
-export function createWorkerLaunchReceipt(args: {
-  agent: string | null
-  model?: string
-  effort?: string
-}): OrchestrationWorkerLaunchReceipt {
-  const selection = {
-    agent: args.agent,
-    model: args.model ?? null,
-    effort: args.effort ?? null
-  }
-  return { requested: selection, effective: { ...selection } }
-}
-
-/** A chat worker launches with the model and effort its session was seeded with, not only those the caller asked for. */
-export function structuredWorkerLaunchReceipt(
-  receipt: OrchestrationWorkerLaunchReceipt,
-  options: Readonly<Record<string, string>> | undefined
-): OrchestrationWorkerLaunchReceipt {
-  return {
-    ...receipt,
-    effective: {
-      ...(receipt.effective ?? receipt.requested),
-      model: options?.model ?? null,
-      effort: options?.effort ?? null
-    }
-  }
-}
-
-/** A reuse start launches nothing: what already runs there is its effective launch, so mail from a
- *  start that never binds still names it. A terminal's model can change unseen, so it is unavailable. */
-export function reusedWorkerLaunchReceipt(
-  mail: Pick<AgentMailPart, 'orchestrationSenderNames'>,
-  receipt: OrchestrationWorkerLaunchReceipt,
-  party: AgentMessageSender['party']
-): OrchestrationWorkerLaunchReceipt {
-  const liveAgent = mail.orchestrationSenderNames.liveAgentOf(party)
-  const session = party.orcaSessionId
-    ? structuredWorkerSession({ sessionId: party.orcaSessionId })
-    : undefined
-  const running = session?.kind === 'here' ? session.record : undefined
-  return {
-    ...receipt,
-    effective: {
-      agent:
-        receipt.effective?.agent ?? running?.provider ?? (isTuiAgent(liveAgent) ? liveAgent : null),
-      model: running?.options?.model ?? null,
-      effort: running?.options?.effort ?? null
-    },
-    effectiveSource: running ? 'session' : 'unavailable'
-  }
-}
-
-export function createPendingWorkerLaunchReceipt(args: {
-  agent: string | null
-  model?: string
-  effort?: string
-}): OrchestrationWorkerLaunchReceipt {
-  return {
-    requested: {
-      agent: args.agent,
-      model: args.model ?? null,
-      effort: args.effort ?? null
-    },
-    effective: null
-  }
-}
+export {
+  createPendingWorkerLaunchReceipt,
+  createWorkerLaunchReceipt,
+  parseWorkerLaunchPreflight,
+  resolveFederatedWorkerLaunchReceipt,
+  reusedWorkerLaunchReceipt,
+  structuredWorkerLaunchReceipt,
+  type OrchestrationWorkerLaunchReceipt,
+  type OrchestrationWorkerLaunchSelection
+} from './worker-launch-receipt'
 
 export function formatDroppedInheritedLaunchWarning(
   dropped: { model?: string; effort?: string },
@@ -165,24 +107,64 @@ export function settleWorkerLaunchPreferencesForMode(
 export function resolveWorkerLaunchPreferences(
   args: Parameters<typeof checkAgentLaunchModelPreferences>[0] & {
     inheritedLaunchPreferences?: boolean
+    fastMode?: boolean
+    role?: string
+    structuredFastModeSupported?: boolean
+    structuredFastServiceTier?: string
   }
 ): ResolvedWorkerLaunch {
-  const checked = checkAgentLaunchModelPreferences(args)
+  const structuredFast =
+    args.structuredFastModeSupported === true && (args.agent === 'claude' || args.agent === 'codex')
+  if (
+    structuredFast &&
+    args.agent === 'codex' &&
+    args.fastMode !== undefined &&
+    !args.structuredFastServiceTier
+  ) {
+    throw new OrchestrationError(
+      'capability_unsupported',
+      'Codex Fast requires a verified service tier. No effects were applied.',
+      { effectsApplied: false }
+    )
+  }
+  const checked = checkAgentLaunchModelPreferences({
+    ...args,
+    fastMode: structuredFast ? undefined : args.fastMode
+  })
   if ('refusal' in checked) {
     if (args.inheritedLaunchPreferences && (args.model || args.effort)) {
       const { agent, model, effort } = args
       return {
         preferences: { model, effort },
-        receipt: createWorkerLaunchReceipt({ agent, model, effort }),
+        receipt: createWorkerLaunchReceipt({
+          agent,
+          role: args.role,
+          model,
+          effort,
+          ...(args.fastMode !== undefined ? { fastMode: args.fastMode } : {})
+        }),
         terminalRefusal: checked.refusal.message
       }
     }
     throw new OrchestrationError(checked.refusal.code, checked.refusal.message)
   }
-  const { preferences } = checked
+  const preferences =
+    structuredFast && args.fastMode !== undefined
+      ? {
+          ...checked.preferences,
+          ...(args.agent === 'codex'
+            ? { serviceTier: args.structuredFastServiceTier }
+            : { fastMode: args.fastMode })
+        }
+      : checked.preferences
   return {
     preferences,
-    receipt: createWorkerLaunchReceipt({ agent: args.agent, ...preferences }),
+    receipt: createWorkerLaunchReceipt({
+      agent: args.agent,
+      role: args.role,
+      ...preferences,
+      ...(args.fastMode !== undefined ? { fastMode: args.fastMode } : {})
+    }),
     ...(args.inheritedLaunchPreferences &&
     preferences &&
     isStructuredOnlyWorkerLaunchPreferences(args.agent)
@@ -216,11 +198,13 @@ export function assertWorkerLaunchPreferencesCreateTerminal(args: {
   terminal?: string
   model?: string
   effort?: string
+  fastMode?: boolean
+  role?: string
 }): void {
-  if (args.terminal && (args.model || args.effort)) {
+  if (args.terminal && (args.role || args.model || args.effort || args.fastMode !== undefined)) {
     throw new OrchestrationError(
       'invalid_argument',
-      '--model and --effort cannot be applied when reusing an existing terminal.'
+      '--role, --model and --effort or --fast cannot be applied when reusing an existing terminal.'
     )
   }
 }
@@ -228,9 +212,21 @@ export function assertWorkerLaunchPreferencesCreateTerminal(args: {
 export function assertWorkerLaunchPreferencesRuntimeSupported(args: {
   model?: string
   effort?: string
+  fastMode?: boolean
+  role?: string
   capabilities?: readonly string[]
   serverName: string
 }): void {
+  if (
+    (args.role || args.fastMode !== undefined) &&
+    !args.capabilities?.includes(ORCHESTRATION_WORKER_ROLE_ROUTING_RUNTIME_CAPABILITY)
+  ) {
+    throw new OrchestrationError(
+      'capability_unsupported',
+      `Connected server ${args.serverName} does not support worker roles or Fast launch options. No effects were applied.`,
+      { effectsApplied: false }
+    )
+  }
   if (
     (args.model || args.effort) &&
     !args.capabilities?.includes(ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY)
@@ -304,15 +300,53 @@ export function resolveFederatedWorkerLaunchPreferences(args: {
   }
 }
 
-export function resolveFederatedWorkerLaunchReceipt(
-  remote: OrchestrationWorkerLaunchReceipt | undefined,
-  requested: OrchestrationWorkerLaunchReceipt,
-  remoteReady: boolean
-): OrchestrationWorkerLaunchReceipt {
-  if (remote) {
-    return remote
+const RecordedStartOptions = lazyZodSchema(() =>
+  z.looseObject({
+    agent: z.string().nullish(),
+    resolvedWorktreeId: z.string().nullish(),
+    launch: z
+      .looseObject({
+        requested: z
+          .looseObject({
+            agent: z.string().nullish(),
+            model: z.string().nullish(),
+            effort: z.string().nullish()
+          })
+          .nullish()
+      })
+      .nullish()
+  })
+)
+
+export type RecordedWorkerLaunchOptions = {
+  agent?: string
+  requestedAgent?: string
+  model?: string
+  effort?: string
+  resolvedWorktreeId?: string
+}
+
+const nonEmptyOption = (value: string | null | undefined): string | undefined =>
+  value?.trim() || undefined
+
+export function parseRecordedWorkerLaunchOptions(raw: string): RecordedWorkerLaunchOptions {
+  let decoded: unknown
+  try {
+    decoded = JSON.parse(raw)
+  } catch {
+    return {}
   }
-  return remoteReady
-    ? { requested: requested.requested, effective: { ...requested.requested } }
-    : requested
+  const parsed = RecordedStartOptions.safeParse(decoded)
+  if (!parsed.success) {
+    return {}
+  }
+  const requested = parsed.data.launch?.requested
+  const requestedAgent = nonEmptyOption(requested?.agent)
+  return {
+    agent: nonEmptyOption(parsed.data.agent) ?? requestedAgent,
+    requestedAgent,
+    model: nonEmptyOption(requested?.model),
+    effort: nonEmptyOption(requested?.effort),
+    resolvedWorktreeId: nonEmptyOption(parsed.data.resolvedWorktreeId)
+  }
 }
