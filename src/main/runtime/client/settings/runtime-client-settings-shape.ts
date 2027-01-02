@@ -5,7 +5,11 @@ import { isBotsEnabled } from '#shared/bots-switch'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { normalizeGlobalWindowsRuntimeDefault } from '#shared/execution-host/project-runtime-preference'
 import { hostNativeChatDefaults } from '#shared/native-chat/settings/native-chat-providers'
-import { mergeWorkspaceCleanupRulesInput } from '#shared/workspace-cleanup/workspace-cleanup-policy'
+import {
+  mergeWorkspaceCleanupRulesInput,
+  workspaceCleanupRulesEqual,
+  WORKSPACE_CLEANUP_RULES_CHANGED
+} from '#shared/workspace-cleanup/workspace-cleanup-policy'
 import { legacyLaunchTextUpdates } from '#shared/agent-launch/choices/agent-launch-permission-updates'
 import { getDefaultNotificationSettings } from '#shared/notifications/notification-settings-defaults'
 import type { NotificationSettings } from '#shared/notifications/notification-settings-types'
@@ -175,9 +179,20 @@ export function buildRuntimeClientSettingsPatch(
     agentDefaultEnv,
     hostNotifications,
     workspaceCleanupPolicy,
+    expectedWorkspaceCleanupPolicy,
+    workspaceCleanupKeepWorktreeIds: _keep,
     chatNaming,
     ...otherUpdates
   } = updates
+  if (
+    expectedWorkspaceCleanupPolicy !== undefined &&
+    !workspaceCleanupRulesEqual(
+      beforeSettings.workspaceCleanupPolicy,
+      expectedWorkspaceCleanupPolicy
+    )
+  ) {
+    throw new Error(WORKSPACE_CLEANUP_RULES_CHANGED)
+  }
   return {
     ...otherUpdates,
     ...(chatNaming !== undefined

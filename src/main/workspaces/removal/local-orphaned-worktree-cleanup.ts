@@ -32,7 +32,8 @@ export async function cleanupLocalOrphanedWorktreeDirectory(
   closeWatchers: (path: string) => Promise<void>,
   signal?: AbortSignal,
   markerOptions: { expectedMarker?: string; forbidAnyMarker?: boolean } = {},
-  onTrashed?: (trashPath: string) => Promise<void>
+  onTrashed?: (trashPath: string) => Promise<void>,
+  beforeCheckoutDelete?: () => Promise<void>
 ): Promise<void> {
   throwIfSignalAborted(signal)
   const access = getLocalWorktreePathAccess(options, path)
@@ -79,6 +80,8 @@ export async function cleanupLocalOrphanedWorktreeDirectory(
         if (markerAfter.kind !== 'file' || markerAfter.identity !== guard.expectedMarker) {
           throw differentCheckoutAtPathError(path)
         }
+        await beforeCheckoutDelete?.()
+        throwIfSignalAborted(signal)
         const trashPath = await renameDirectoryToWorktreeTrash(path, {
           expectedRoot: guard.expectedRoot,
           expectedMarker: guard.expectedMarker
@@ -96,6 +99,8 @@ export async function cleanupLocalOrphanedWorktreeDirectory(
         }
       }
     } else {
+      await beforeCheckoutDelete?.()
+      throwIfSignalAborted(signal)
       await removeLocalWorktreePath(path, options, signal, guard).catch((error: unknown) => {
         throwIfSignalAborted(signal)
         if (error instanceof CheckoutIdentityRefusal) {

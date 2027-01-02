@@ -20,10 +20,7 @@ import {
   type RemoveManagedWorktreeOptions
 } from '../catalog/runtime-worktree-selection'
 import { withWorktreeSpan } from '../../../observability/instrumentation'
-import {
-  assertWslMoveWorkspaceWritable,
-  isWslMoveSourceHost
-} from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
+import * as wslGuard from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { worktreeHostIdentity } from '../../../persistence/worktree-meta-host-identity'
 
 /** Removes a worktree on its own host: stops what runs there, then its checkout, branch and saved state. */
@@ -62,8 +59,8 @@ export class ManagedWorktreeRemoval {
     const repo = repoOwner.kind === 'resolved' ? repoOwner.repo : undefined
     const fenceHostId = repo ? getRepoExecutionHostId(repo) : targetHostId
     const cleanupHostId = requestedHostId ?? (repo && fenceHostId)
-    if (isWslMoveSourceHost(fenceHostId)) {
-      assertWslMoveWorkspaceWritable(store, removalTarget.id)
+    if (wslGuard.isWslMoveSourceHost(fenceHostId)) {
+      wslGuard.assertWslMoveWorkspaceWritable(store, removalTarget.id)
     }
     // Why: a retry or a second client asking while Git still deletes joins that removal.
     const wait = options.waitForBackgroundRemoval
@@ -195,6 +192,9 @@ export class ManagedWorktreeRemoval {
           Boolean(removedMeta)
         )
         if (!registeredWorktree) {
+          if (options.cleanupDiscardGuard) {
+            throw new Error('Automatic discard requires a registered linked checkout.')
+          }
           return mods.removeRuntimeUnregisteredWorktree({
             repo: repo!,
             target: removalTarget,
@@ -275,6 +275,8 @@ export class ManagedWorktreeRemoval {
           assertShown,
           deleteBranch,
           ...localRemovalBranchPolicy(options),
+          isArchive: Boolean(options.archive),
+          verifyCleanupDiscard: options.cleanupDiscardGuard?.check,
           requestedDeleteBranch: options.deleteBranch,
           acquireWatcherRemoval: this.host.fileWatchers.acquireRemoval,
           stopPtys: (accepted) => stopPtys(undefined, undefined, accepted),

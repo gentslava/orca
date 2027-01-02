@@ -110,6 +110,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
   /** Runs after every refusal and the teardown, before any checkout file is deleted. */
   beforeCheckoutDelete?: (worktree: GitWorktreeInfo) => Promise<void>
   retirePreservedBranch?: () => void
+  verifyCleanupDiscard?: (worktree: GitWorktreeInfo) => Promise<void>
   closeWatchers: (path: string) => Promise<void>
   preserveBranchHead: RuntimePreservedBranchCleanup['preserveHead']
   finishRemoval: (
@@ -274,13 +275,17 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
     let accepted = false
     try {
       await prepared.verifyUnlocked()
+      await args.verifyCleanupDiscard?.(refreshed)
       await args.stopPtys(acceptedFields)
       if (args.beforeCheckoutDelete || args.retirePreservedBranch) {
         await guard.verify()
       }
       await args.beforeCheckoutDelete?.(refreshed)
+      await args.verifyCleanupDiscard?.(refreshed)
       args.retirePreservedBranch?.()
-      await removeLinkedPaths()
+      if (!args.verifyCleanupDiscard) {
+        await removeLinkedPaths()
+      }
       accepted = true
       forgetFailedScriptChanges(unshownCheck)
     } finally {
@@ -295,7 +300,13 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
         refreshed,
         gate,
         stopSignal,
-        () => prepared.verifyBeforeDelete(stopSignal),
+        async () => {
+          await prepared.verifyBeforeDelete(stopSignal)
+          if (args.verifyCleanupDiscard) {
+            await args.verifyCleanupDiscard(refreshed)
+            await removeLinkedPaths()
+          }
+        },
         guard.markerOptions
       )
     if (!background) {
@@ -314,7 +325,8 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
         checkoutRootId: prepared.checkoutRootId,
         deleteBranch: args.deleteBranch,
         force: args.force,
-        ...(args.keepCompanionChanges ? { keepCompanionChanges: true } : {})
+        ...(args.keepCompanionChanges ? { keepCompanionChanges: true } : {}),
+        ...(args.verifyCleanupDiscard ? { cleanupDiscard: true as const } : {})
       },
       run: async (stopSignal) => {
         const { result, notifyRemoved } = await runFinish(stopSignal)

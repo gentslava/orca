@@ -1,6 +1,10 @@
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { HostedReviewProvider } from '../source-control/hosted-review/hosted-review-contracts'
-import { getWorkspaceCleanupCandidateHostId } from './workspace-cleanup-host-identity'
+import { WORKSPACE_CLEANUP_CLASSIFIER_VERSION } from './workspace-cleanup-host-identity'
+export {
+  WORKSPACE_CLEANUP_CLASSIFIER_VERSION,
+  shouldHideWorkspaceCleanupCandidate
+} from './workspace-cleanup-host-identity'
 import type { WorktreeAtRiskLocalFiles } from '../worktree/removal/at-risk-local-files'
 import type { AutomationWorkspaceProvenance } from '../worktree/types'
 import {
@@ -8,7 +12,6 @@ import {
   type AutomationRun
 } from '../automations/history/automation-run'
 
-export const WORKSPACE_CLEANUP_CLASSIFIER_VERSION = 2
 export const WORKSPACE_CLEANUP_ARCHIVED_IDLE_MS = 7 * 24 * 60 * 60 * 1000
 export const WORKSPACE_CLEANUP_IDLE_MS = 30 * 24 * 60 * 60 * 1000
 
@@ -119,11 +122,14 @@ export type WorkspaceCleanupCandidate = {
     retainedDoneAgentCount?: number
   }
   git: {
+    /** A named local ref makes keeping unpushed history possible when the checkout is removed. */
+    detachedHead?: string
+    /** Fresh metadata of dirty paths; null or absent never authorizes discarding local files. */
+    localChangesLastActivityAt?: number | null
     clean: boolean | null
     upstreamAhead: number | null
     upstreamBehind: number | null
     checkedAt: number | null
-    localBranch?: { ref: string; head: string }
     /** Changed/untracked entries in `git status`; absent from older hosts. */
     dirtyFileCount?: number | null
     /** Absent when Git was not read or the base ref could not be resolved. */
@@ -136,6 +142,7 @@ export type WorkspaceCleanupCandidate = {
     stoppedWslDistro?: string
     /** Multi-repo workspaces only, keyed by repo folder: approving one repo's risk does not cover another's. */
     blockersByRepo?: Record<string, WorkspaceCleanupBlocker[]>
+    localBranch?: { ref: string; head: string }
   }
   fingerprint: string
 }
@@ -342,13 +349,12 @@ export function getPersistedWorkspaceCleanupActivityAt(workspace: {
   lastActivityAt: number
   lastTerminalUseAt?: number
 }): number {
-  const lastActivityAt = Number.isFinite(workspace.lastActivityAt) ? workspace.lastActivityAt : 0
-  const createdAt = Number.isFinite(workspace.createdAt) ? (workspace.createdAt ?? 0) : 0
-  // Written only by a sidebar-inputs host; absent on every other build.
-  const terminalUseAt = Number.isFinite(workspace.lastTerminalUseAt)
-    ? (workspace.lastTerminalUseAt ?? 0)
-    : 0
-  return Math.max(lastActivityAt, createdAt, terminalUseAt)
+  const { createdAt, lastActivityAt, lastTerminalUseAt } = workspace
+  return Math.max(
+    ...[lastActivityAt, createdAt, lastTerminalUseAt].map((n) =>
+      Number.isFinite(n) ? (n ?? 0) : 0
+    )
+  )
 }
 
 export function isWorkspaceOldForCleanup(
@@ -356,21 +362,4 @@ export function isWorkspaceOldForCleanup(
   scannedAt: number
 ): boolean {
   return getWorkspaceCleanupInactivityReasons(workspace, scannedAt).length > 0
-}
-
-export function shouldHideWorkspaceCleanupCandidate(
-  candidate: Pick<
-    WorkspaceCleanupCandidate,
-    'worktreeId' | 'fingerprint' | 'connectionId' | 'executionHostId'
-  >,
-  dismissal: WorkspaceCleanupDismissal | undefined
-): boolean {
-  return (
-    dismissal?.worktreeId === candidate.worktreeId &&
-    dismissal.fingerprint === candidate.fingerprint &&
-    dismissal.classifierVersion === WORKSPACE_CLEANUP_CLASSIFIER_VERSION &&
-    // New dismissals hide only their host’s row; legacy unqualified ones retain fingerprint-only matching.
-    (dismissal.executionHostId === undefined ||
-      dismissal.executionHostId === getWorkspaceCleanupCandidateHostId(candidate))
-  )
 }

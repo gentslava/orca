@@ -30,6 +30,7 @@ export function retryFailedLocalWorktreeRemoval(
     interruptedLocalWorktreeRemovalJob(record, {
       discardSubmoduleWork: args.force === true && args.allowUnverifiedPtyStop === true,
       store,
+      explicitCleanupDiscardRetry: args.force === true,
       acquireWatcherRemoval: (path) => runtime.parts.commands.acquireFileWatcherRemoval(path),
       closeWatchers: (path) => runtime.parts.commands.closeFileWatchersForRemoval(path),
       stopPtys: () =>
