@@ -1,3 +1,5 @@
+import { readCleanupSessions } from './workspace-cleanup-session-evidence'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { getEffectiveHooksFromConfig } from '../../workspace-hooks/effective-hook-config'
@@ -27,6 +29,7 @@ import { tagCleanupFailure } from '../../telemetry/bot-cleanup-outcomes'
 import { evaluateWithCleanupBlocker } from './workspace-cleanup-host-evidence'
 import { openWorkElsewhereBlocker, readCleanupOpenWork } from './workspace-cleanup-open-work'
 import { keptRunOutcome } from './workspace-cleanup-run-summary'
+import { createWorkspaceCleanupDiscardGuard } from './workspace-cleanup-discard-guard'
 import {
   createBotUsageLimitHoldChecker,
   type BotUsageLimitHoldChecker
@@ -103,7 +106,6 @@ async function decideWorkspaceCleanup(
   }
   return evaluation
 }
-
 /** Every workspace's verdict, in order; a folder workspace's worktrees go together or not at all. */
 export async function decideWorkspaceCleanups(
   runtime: OrcaRuntimeService,
@@ -331,7 +333,36 @@ export async function removeWorkspacesForCleanup<TRef>(args: {
         ...args,
         workspace: entry.workspace,
         recheck: entry.evaluation,
-        readAutomationIndex
+        readAutomationIndex,
+        verifyDiscard: createWorkspaceCleanupDiscardGuard({
+          heldNow: () =>
+            !store.getWorktreeMetaForHost ||
+            store.getWorktreeMetaForHost(workspace.ref.worktreeId, LOCAL_EXECUTION_HOST_ID)
+              ?.isPinned === true ||
+            readCleanupSessions(store, runtime)(workspace.ref.worktreeId).dirtyEditor,
+          workspace: entry.workspace,
+          now: args.now,
+          signal,
+          readCurrent: () =>
+            collectWorkspaceCleanupWorkspaces({
+              store,
+              runtime,
+              globalRules: args.globalRules(),
+              now: args.now(),
+              reviewNow: args.now,
+              worktreeId: workspace.ref.worktreeId,
+              withFolderSiblings: true,
+              readPairedFolderChildren: () => paired.readPairedFolderChildren(runtime),
+              readAutomationIndex,
+              signal
+            }),
+          decide: (current) =>
+            decideWorkspaceCleanups(runtime, current, args.now(), {
+              store,
+              signal,
+              usageLimitChecker
+            })
+        })
       })
       if (folderKey && outcome.outcome !== 'removed' && outcome.outcome !== 'archived') {
         folderRechecks.delete(folderKey)

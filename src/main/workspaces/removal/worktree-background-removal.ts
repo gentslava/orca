@@ -121,6 +121,7 @@ export function startBackgroundWorktreeRemoval(
       | 'keepCompanionChanges'
       | 'gitdir'
       | 'checkoutRootId'
+      | 'cleanupDiscard'
     > & { worktree: Pick<GitWorktreeInfo, 'path' | 'branch' | 'head'> }
   } & BackgroundWorktreeRemovalJob
 ): Promise<RemoveWorktreeResult> {

@@ -18,7 +18,6 @@ import { createNativeHostFileHandoff } from '../host-file-handoff/native-host-fi
 // Android's share intent needs a type; iOS reads it from the file's extension.
 const UNKNOWN_FILE_MIME = 'application/octet-stream'
 
-<<<<<<< 6953cc8dd78d248a1f8c25fbaf255c2bf1359844
 // Types the preview and media tables lack.
 const OTHER_SHARED_FILE_MIME_TYPES: Readonly<Record<string, string>> = {
   '.txt': 'text/plain',
@@ -54,11 +53,8 @@ function sharedFileMimeType(file: { type: string; name: string }): string {
   )
 }
 
-// Serves native.file.share: the system share sheet (Save to Files on iOS) for any workspace file up to the download cap.
-=======
 // Serves native.file.share and native.artifact.share: the system share sheet (Save to Files on iOS) for
 // any workspace file, or a granted host file outside every workspace, up to the download cap.
->>>>>>> 50a7dc27eefc1749a94ede0a1460fda85e54cd73
 export function createNativeFileSharer(
   readClient: () => RpcClient | null,
   isFocused: () => boolean

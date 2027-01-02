@@ -125,6 +125,46 @@ async function resolveWorkspaceCleanupActivityAt(
   return { at: Math.max(persistedActivityAt, at), unreadable }
 }
 
+export async function readWorkspaceCleanupFilesystemActivity(
+  worktreePath: string,
+  statPath: StatPath = statLocalPath,
+  readTextFile: ReadTextFile = readLocalTextFile,
+  strict = false
+): Promise<number> {
+  if (!strict) {
+    return (await getNewestLocalWorktreeActivityAt(worktreePath, statPath, readTextFile, false)).at
+  }
+  const throwFailure: NoteFailure = (error) => {
+    throw error
+  }
+  const throwUnlessAbsent: NoteFailure = (error) => {
+    if (!isPathAbsentError(error)) {
+      throw error
+    }
+  }
+  const gitPath = path.join(worktreePath, '.git')
+  const gitDirPath = await readLocalWorktreeGitDir(worktreePath, gitPath, readTextFile, (error) => {
+    if (error instanceof Error && 'code' in error && error.code === 'EISDIR') {
+      return
+    }
+    throw error
+  })
+  const resolvedGitDir = gitDirPath ?? gitPath
+  const timestamps = await Promise.all([
+    readMtime(worktreePath, statPath, throwFailure),
+    readMtime(gitPath, statPath, throwFailure),
+    readMtime(path.join(resolvedGitDir, 'HEAD'), statPath, throwFailure),
+    readMtime(path.join(resolvedGitDir, 'COMMIT_EDITMSG'), statPath, throwUnlessAbsent),
+    readMtime(path.join(resolvedGitDir, 'ORIG_HEAD'), statPath, throwUnlessAbsent),
+    readNewestReflogEntryAt(
+      path.join(resolvedGitDir, 'logs', 'HEAD'),
+      readTextFile,
+      throwUnlessAbsent
+    )
+  ])
+  return Math.max(0, ...timestamps)
+}
+
 async function getNewestLocalWorktreeActivityAt(
   worktreePath: string,
   statPath: StatPath,
@@ -288,7 +328,6 @@ export function persistedWorkspaceCleanupActivity(worktree: Worktree): Workspace
     activityUnreadable: true
   }
 }
-
 export async function resolveWorkspaceCleanupActivityWithTimeout(
   route: WorkspaceCleanupGitRoute,
   worktree: Worktree,
