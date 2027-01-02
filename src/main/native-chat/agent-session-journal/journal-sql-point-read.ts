@@ -3,6 +3,7 @@ import { readCodexReplies } from './provider-history/journal-domain-codex-replie
 import { readJournalDomainCodexHistory } from './provider-history/journal-domain-codex-history'
 import { readJournalDomainPiHistory } from './provider-history/journal-domain-pi-history'
 import { readClaudeHistoryHead } from '../../claude/transcripts/claude-transcript-journal-rows'
+import { readJournalDomainConversationPreview } from './journal-domain-conversation-preview'
 import { planJournalDomainRewindCut } from './rewind/journal-domain-rewind-cut'
 import { readJournalDomainMailObservation } from './submissions/journal-domain-mail-observation'
 import { readJournalDomainOutline } from './outline/journal-domain-outline'
@@ -101,6 +102,11 @@ function read(
           operation.inheritedAnchor,
           operation.compareSubmissions
         )
+      }
+    case 'conversation-preview':
+      return {
+        kind: operation.kind,
+        preview: readJournalDomainConversationPreview(scope, operation.workspaceId)
       }
     case 'saved-content':
       return { kind: operation.kind, content: readJournalDomainSavedContent(scope) }

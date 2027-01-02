@@ -83,7 +83,10 @@ function resolveWorktreeInfoFromCandidates(
     session.structuredSession?.workspaceId ??
     (isFloatingWorkspaceId(paneOwnerWorkspaceId) ? paneOwnerWorkspaceId : undefined)
   const recorded = hostCandidates.find(
-    (candidate) => candidate.worktree.id === recordedWorkspaceId && !candidate.worktree.isArchived
+    (candidate) =>
+      candidate.worktree.id === recordedWorkspaceId &&
+      candidate.source === 'current-path' &&
+      !candidate.worktree.isArchived
   )
   if (recorded) {
     return worktreeInfoFromCandidate(recorded)
