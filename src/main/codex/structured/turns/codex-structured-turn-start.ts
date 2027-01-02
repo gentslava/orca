@@ -10,7 +10,10 @@ import {
 import { steerCodexTurn } from './codex-structured-turn-steer'
 import { checkDispatchAuthority } from './codex-structured-dispatch-authority'
 import { StructuredAgentSessionInputNotAdmitted } from '../../../native-chat/agent-session-wire/delivery/structured-agent-session-input-admission'
-import { prepareCodexKickoffTurn, requestCodexTurn } from './codex-structured-message-options'
+import {
+  prepareCodexKickoffTurn,
+  prepareCodexTurnRequest
+} from './codex-structured-message-options'
 import { reportedCodexPermissionMode } from '../threads/codex-structured-thread-open'
 import { admitCodexTurnPermission } from './codex-structured-turn-permission'
 import {
@@ -129,15 +132,13 @@ export async function startCodexTurn(
     inputChoices = input.executionOptions ?? input.turnOptions ?? Object.fromEntries(host.options)
     previousOptions = input.turnOptions ? new Map(host.options) : null
     const choices = input.turnOptions ?? Object.fromEntries(host.options)
-    if (input.turnOptions) {
-      host.options.clear()
-      for (const [key, value] of Object.entries(
-        codexMessageInputOptions(inputChoices, {}, input.turnOptions)
-      )) {
-        host.options.set(key, value)
-      }
-    }
-    const compilerInputs = captureCodexMessageCompilerInputs(host, kickoffModels)
+    const nextOptions = input.turnOptions
+      ? new Map(Object.entries(codexMessageInputOptions(inputChoices, {}, input.turnOptions)))
+      : host.options
+    const compilerInputs = captureCodexMessageCompilerInputs(
+      { ...host, options: nextOptions },
+      kickoffModels
+    )
     requested = {
       interactionMode: 'default',
       ...compileCodexMessageOptions(compilerInputs, choices)
@@ -164,6 +165,18 @@ export async function startCodexTurn(
         // A pick dropped as unsupported must not bring back the thread's earlier effort.
         reasoning_effort: nativeOptions.effort ?? carried ?? null,
         developer_instructions: null
+      }
+    }
+    const request = prepareCodexTurnRequest(
+      host,
+      body,
+      input.mcpAppContext,
+      input.audio?.models.has(model ?? '') ? input.audio.paths : undefined
+    )
+    if (input.turnOptions) {
+      host.options.clear()
+      for (const [key, value] of nextOptions) {
+        host.options.set(key, value)
       }
     }
     requestControls = {
@@ -200,10 +213,8 @@ export async function startCodexTurn(
       host.permissions.appliedMode = mode
     }
     return {
-      response: requestCodexTurn(
-        host,
+      response: request(
         'turn/start',
-        { body, mcpAppContext: input.mcpAppContext },
         {
           threadId: host.threadId,
           clientUserMessageId: input.clientMessageId,
