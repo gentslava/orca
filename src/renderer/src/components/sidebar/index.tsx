@@ -41,6 +41,7 @@ import { LazySidebarViewExample } from './view-example/LazySidebarViewExample'
 import { WslSidebarAskSlot } from '../wsl-move/sidebar-prompts/WslSidebarAskSlot'
 import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
 import { SidebarContentViewport } from './SidebarContentViewport'
+import { SidebarConversationsList } from './SidebarConversationsList'
 import { SidebarSectionDragArea } from './SidebarSectionDragOverlay'
 import { useSidebarSectionLayout } from './use-sidebar-section-layout'
 import { useWorktreeRefreshOnRepoCountChange } from './use-worktree-refresh-on-repo-count-change'
@@ -134,13 +135,14 @@ function Sidebar({
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
 
-  useWorkspaceRevealBodyRedirect(sidebarOpen && showingAgents)
+  useWorkspaceRevealBodyRedirect(sidebarOpen && (showingAgents || sidebarBody === 'conversations'))
   const threadListOnly = !setScoped && showsThreadListOnly(settings)
   const sections = useSidebarSectionLayout({
     settings,
     popoutWindow: setScoped,
     showingAgents
   })
+  const projectsCollapsed = sections.projects.hidden
   const sidebarRef = React.useCallback(
     (node: HTMLDivElement | null) => {
       containerRef.current = node
@@ -154,7 +156,7 @@ function Sidebar({
     sections.bots.shown && (sidebarOpen || MainSidebarBotsSection.isLoaded()) ? (
       <SidebarBotsSplit
         key="bots"
-        projectsCollapsed={sections.projects.collapsed}
+        projectsCollapsed={projectsCollapsed}
         projectsHidden={sections.projects.hidden}
         standalone={sections.bots.standalone}
         projectsFirst={sections.projectsFirst}
@@ -181,13 +183,12 @@ function Sidebar({
       onWorkspaceBoardMenuOpenChange={setWorkspaceBoardMenuOpen}
       activityOptionsTarget={setAgentOptionsTarget}
       activityCountTarget={setActivityCountTarget}
-      collapsible={sections.bots.shown}
       reorderable={sections.bots.shown || sections.threads.shown}
       projectsCollapseTarget={setCollapseTarget}
       projectScoped={projectScoped}
     />
   )
-  const projectsVisible = sidebarOpen && !showingAgents && !sections.projects.collapsed
+  const projectsVisible = sidebarOpen && !showingAgents && !projectsCollapsed
   const projectsSection = (
     <ThreadRowsVisible.Provider key="projects" value={projectsVisible}>
       {!sections.projects.hidden && header}
@@ -215,9 +216,16 @@ function Sidebar({
           scrollTopRef={agentsScrollTopRef}
         />
       )}
-      {!showingAgents && (
+      {sidebarBody === 'conversations' && (
+        <SidebarConversationsList
+          botsShown={sections.bots.shown || sections.threads.shown}
+          collapsed={projectsCollapsed}
+          onOpen={closeWorkspaceBoard}
+        />
+      )}
+      {!showingAgents && sidebarBody !== 'conversations' && (
         <>
-          {sections.projects.collapsed ? null : (
+          {projectsCollapsed ? null : (
             <>
               <LocalGitToolchainScanBanner />
               <WslSidebarAskSlot />
@@ -226,7 +234,7 @@ function Sidebar({
           )}
           <SidebarProjectsListSlot
             botsShown={sections.bots.shown || sections.threads.shown}
-            collapsed={sections.projects.collapsed}
+            collapsed={projectsCollapsed}
             covered={exampleShown}
           >
             {unified ? (
@@ -256,7 +264,7 @@ function Sidebar({
               />
             )}
           </SidebarProjectsListSlot>
-          {sections.projects.collapsed || projectScoped ? null : <WslMovedProjectsSection />}
+          {projectsCollapsed || projectScoped ? null : <WslMovedProjectsSection />}
         </>
       )}
     </ThreadRowsVisible.Provider>
@@ -270,7 +278,7 @@ function Sidebar({
         visible={sections.threads.shown && sidebarOpen}
         onOpen={closeWorkspaceBoard}
         standalone={sections.threads.standalone}
-        projectsCollapsed={sections.projects.collapsed}
+        projectsCollapsed={projectsCollapsed}
         projectsFirst={sections.threads.belowOpenSection}
       />
     )
