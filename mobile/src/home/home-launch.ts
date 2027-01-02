@@ -23,10 +23,28 @@ import { decideSharedAppPage, setSharedAppPage } from '../mobile-web-shell/app-p
 import type { AppPageSlot } from '../mobile-web-shell/app-page/app-page-slot-keys'
 import { RESTORE_WITHIN_MS } from '../navigation/restore/launch-place'
 import { processGenerationStore } from '../mobile-web-shell/generations/process-generation-store'
+import { Platform } from 'react-native'
 import { bootAppPage, dropHomeSparePage } from '../mobile-web-shell/page-document/home-spare-page'
 
-/** Building with 0 ships an app that draws Home and Settings itself. */
-export const HOME_PAGE_ENABLED = process.env.EXPO_PUBLIC_ORCA_HOME_PAGE !== '0'
+function isForkAndroidBuild(): boolean {
+  if (Platform.OS !== 'android') {
+    return false
+  }
+  try {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: optional native manifest read outside Expo test hosts.
+    const constants = require('expo-constants') as {
+      default?: { expoConfig?: { extra?: { orcaForkAndroidBuild?: unknown } } }
+    }
+    const build = constants.default?.expoConfig?.extra?.orcaForkAndroidBuild
+    return typeof build === 'string' && build.length > 0
+  } catch {
+    return false
+  }
+}
+
+/** Building with 0 or packaging a personal fork Android APK disables Stably-signed shared AppPages so the fork renders its own Home and paired-host bundles. */
+export const HOME_PAGE_ENABLED =
+  process.env.EXPO_PUBLIC_ORCA_HOME_PAGE !== '0' && !isForkAndroidBuild()
 
 // Only a backstop: a page that does not draw is replaced by the app's own Home before this.
 const FIRST_FRAME_DEADLINE_MS = 7_000
