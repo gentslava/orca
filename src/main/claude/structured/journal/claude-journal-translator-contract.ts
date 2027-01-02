@@ -46,6 +46,8 @@ export type ClaudeJournalTranslatorDeps = {
   externalAuth?: () => boolean
   /** Whose Claude Code the running process is; absent for an imported transcript. */
   cliOwner?: () => AgentCliOwner
+  /** True when the child runs with Claude's switch to another model for flagged requests off. */
+  stopsOnFlaggedRequest?: () => boolean
   goalBackgroundWork?: () => ClaudeGoalBackgroundWork
   /** The agent was handed to the terminal host at quit: its open tasks aren't settled. */
   handedOff?: () => boolean
@@ -92,6 +94,7 @@ export type ClaudeJournalTranslator = {
   childTaskParent?: (taskId: string, run?: string) => string | undefined
   childToolOwner?: ClaudeChildToolQueries['childToolOwner']
   childActivity?: ClaudeChildToolQueries['childActivity']
+  foregroundToolIds?: ClaudeChildToolQueries['foregroundToolIds']
   retryPendingTaskRows?: () => StructuredAgentSessionSinkAdmission
   retryPendingCancellations?: () => StructuredAgentSessionSinkAdmission
   /** Streamed blocks awaiting final frames; settlement clears them. */
