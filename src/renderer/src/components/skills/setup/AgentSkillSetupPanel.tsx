@@ -20,6 +20,7 @@ import { recheckSurfacesAfterAgentSkillInstall } from './agent-skill-recheck-sur
 import { useBundledSkillInstallAction } from '@/hooks/skills/installation/use-bundled-skill-install-action'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { ManageInstalledSkillsButton } from './ManageInstalledSkillsButton'
 
 function BundledAgentSkillSetupPanel({
   title,
@@ -149,6 +150,11 @@ function BundledAgentSkillSetupPanel({
             variant={installVariant}
             onInstall={startInstall}
           />
+        ) : null
+      }
+      extraActions={
+        effectivelyInstalled && !unsupported ? (
+          <ManageInstalledSkillsButton target={target} />
         ) : null
       }
       isRow={isRow}
