@@ -1,5 +1,6 @@
 import { access } from 'node:fs/promises'
 import type { AutomationClaudeChatTurn } from '#shared/backend/backend-service-constants'
+import type { UsageAccountRoot } from '../usage-account-attribution'
 import { spawnWorkerThread } from '../../worker-threads/worker-thread-spawn'
 import {
   currentWorkerEntryLayout,
@@ -8,7 +9,6 @@ import {
 import type { ClaudeUsageDailyAggregate, ClaudeUsageSession } from '../../claude-usage/types'
 import type { CodexUsageDailyAggregate, CodexUsageSession } from '../../codex-usage/types'
 import type { OpenCodeUsageDailyAggregate, OpenCodeUsageSession } from '../../opencode-usage/types'
-import type { MuseUsageDailyAggregate, MuseUsageSession } from '../../muse-usage/types'
 import type { UsageScanWorktreeRef } from '../provider-lifecycle/usage-provider-contract'
 import type {
   UsageCacheSplitRequest,
@@ -19,6 +19,8 @@ import {
   scanClaudeUsageOnWorker,
   scanCodexUsageOnWorker,
   scanMuseUsageOnWorker,
+  scanAntigravityUsageOnWorker,
+  type AntigravityUsageScanRequest,
   scanOpenCodeUsageOnWorker,
   UsageScanWorkerClient,
   UsageScanWorkerUnavailableError
@@ -59,7 +61,8 @@ function getSharedClient(): Promise<UsageScanWorkerClient> {
 export function scanClaudeUsageFilesViaWorker(
   worktrees: UsageScanWorktreeRef[],
   sourceCache: UsageSourceCacheRef,
-  profileDirs: string[]
+  profileDirs: string[],
+  accountRoots?: UsageAccountRoot[]
 ): Promise<{
   sessions: ClaudeUsageSession[]
   dailyAggregates: ClaudeUsageDailyAggregate[]
@@ -67,7 +70,7 @@ export function scanClaudeUsageFilesViaWorker(
   return scanClaudeUsageOnWorker(
     async (body) =>
       (await getSharedClient()).scan(
-        body.providerId === 'claude' ? { ...body, profileDirs } : body
+        body.providerId === 'claude' ? { ...body, profileDirs, accountRoots } : body
       ),
     worktrees,
     sourceCache
@@ -103,7 +106,7 @@ export function scanCodexUsageFilesViaWorker(
 export function scanOpenCodeUsageDatabasesViaWorker(
   worktrees: UsageScanWorktreeRef[],
   sourceCache: UsageSourceCacheRef,
-  accountDataDirs: string[]
+  accountSources?: (UsageAccountRoot | string)[]
 ): Promise<{
   sessions: OpenCodeUsageSession[]
   dailyAggregates: OpenCodeUsageDailyAggregate[]
@@ -111,7 +114,7 @@ export function scanOpenCodeUsageDatabasesViaWorker(
   return scanOpenCodeUsageOnWorker(
     async (body) =>
       (await getSharedClient()).scan(
-        body.providerId === 'opencode' ? { ...body, accountDataDirs } : body
+        body.providerId === 'opencode' ? { ...body, accountSources } : body
       ),
     worktrees,
     sourceCache
@@ -130,6 +133,10 @@ export function scanMuseUsageFilesViaWorker(
     worktrees,
     sourceCache
   )
+}
+
+export function scanAntigravityUsageViaWorker(request: AntigravityUsageScanRequest) {
+  return scanAntigravityUsageOnWorker(async (body) => (await getSharedClient()).scan(body), request)
 }
 
 /** Split source records on the worker; return only report JSON and whether migration occurred. */
