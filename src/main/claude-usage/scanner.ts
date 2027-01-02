@@ -1,26 +1,23 @@
+import { planClaudeUsageFile, type ClaudeUsageFilePlan } from './claude-usage-file-plan'
 import type {
   ClaudeUsageDailyAggregate,
-  ClaudeUsageParseResumeState,
   ClaudeUsagePersistedFile,
   ClaudeUsageSession
 } from './types'
 import { listClaudeTranscriptFiles } from './transcript-file-discovery'
 import {
-  getClaudeUsageProcessedFileStat,
-  readClaudeUsageScanFile,
-  type ClaudeUsageScanFile
-} from './transcript-record-parser'
+  createUsageAccountAttribution,
+  createUsageAccountRootResolver,
+  type UsageAccountRoot
+} from '../usage/usage-account-attribution'
+import { readClaudeUsageScanFile, type ClaudeUsageScanFile } from './transcript-record-parser'
 import { buildWorktreeLookup, type ClaudeUsageWorktreeRef } from './worktree-attribution'
 import {
   finalizeClaudeSessions,
   mergeClaudeDailyAggregates,
   mergeClaudeSessions
 } from './usage-aggregation'
-import {
-  CLAUDE_USAGE_PROJECTION_VERSION,
-  CLAUDE_USAGE_UNSPLIT_PROJECTION_VERSION,
-  projectClaudeUsageScanFile
-} from './transcript-usage-projection'
+import { projectClaudeUsageScanFile } from './transcript-usage-projection'
 import { reconcileDeferredClaudeTokenMaxima } from './deferred-token-maxima'
 import {
   normalizeClaudeUsageSourceFiles,
@@ -95,7 +92,6 @@ async function nullIfDeleted<T>(pending: Promise<T>): Promise<T | null> {
     throw error
   }
 }
-
 async function yieldToEventLoop(): Promise<void> {
   await new Promise((resolve) => setImmediate(resolve))
 }
@@ -106,6 +102,8 @@ export async function scanClaudeUsageFiles(
   onFilesScanned?: (count: number) => void,
   profileDirs?: string[],
   verifiedSources?: ClaudeUsageVerifiedSources,
+  accountRoots: UsageAccountRoot[] = [],
+  reuseProjections = true,
   onCheckpoint?: UsageScanCheckpoint<ClaudeUsagePersistedFile>
 ): Promise<{
   processedFiles: ClaudeUsagePersistedFile[]
@@ -117,16 +115,25 @@ export async function scanClaudeUsageFiles(
   const normalized = normalizeClaudeUsageSourceFiles(previousProcessedFiles, verifiedSources)
   previousProcessedFiles = normalized.processedFiles
   const previousByPath = new Map(previousProcessedFiles.map((file) => [file.path, file]))
+  const accountAttribution = createUsageAccountAttribution(
+    previousProcessedFiles.map((file) => ({
+      keys: file.ownedDedupeKeys ?? [],
+      accountIds: file.ownedAccountIds
+    }))
+  )
+  const resolveAccount = createUsageAccountRootResolver(accountRoots)
+  const sourceAccounts = new Map<string, string | null>()
   const worktreeLookup = await buildWorktreeLookup(worktrees)
   const plans = new Map<string, ClaudeUsageFilePlan>()
   for (let index = 0; index < listedFiles.length; index += FILE_SCAN_BATCH_SIZE) {
     const batch = listedFiles.slice(index, index + FILE_SCAN_BATCH_SIZE)
     const batchPlans = await Promise.all(
-      batch.map((path) =>
-        nullIfDeleted(
+      batch.map(async (path) => {
+        sourceAccounts.set(path, await resolveAccount(path))
+        return nullIfDeleted(
           planClaudeUsageFile(path, previousByPath.get(path), normalized.resumable, timeZone)
         )
-      )
+      })
     )
     for (const [offset, plan] of batchPlans.entries()) {
       if (plan) {
@@ -205,7 +212,14 @@ export async function scanClaudeUsageFiles(
         ownerByKey.set(key, path)
         return true
       },
-      previous
+      previous,
+      undefined,
+      (key) =>
+        key
+          ? accountAttribution.observe(key, sourceAccounts.get(path) ?? null)
+          : previous
+            ? null
+            : (sourceAccounts.get(path) ?? null)
     )
     const retainedKeys = new Set(projected.ownedDedupeKeys)
     lateOwnerLoss ||= releasedKeys.some((key) => !retainedKeys.has(key))
@@ -265,6 +279,20 @@ export async function scanClaudeUsageFiles(
       await readBudget.consume(previous.size)
     }
   }
+  for (const path of files) {
+    const current = projections.get(path)
+    if (
+      current &&
+      accountAttribution.needsReprojection({
+        keys: current.ownedDedupeKeys,
+        accountIds: current.ownedAccountIds
+      })
+    ) {
+      await publishRead(path, await readClaudeUsageScanFile(path), current)
+      onFilesScanned?.(1)
+      await readBudget.consume(current.size)
+    }
+  }
   // Coalesce deferred maxima only for changed or checkpoint-interrupted files, then update each affected owner once.
   await reconcileDeferredClaudeTokenMaxima({
     projections,
@@ -301,7 +329,11 @@ export async function scanClaudeUsageFiles(
           return true
         },
         undefined,
-        updates
+        updates,
+        (key) =>
+          key
+            ? accountAttribution.observe(key, sourceAccounts.get(ownerPath) ?? null)
+            : (sourceAccounts.get(ownerPath) ?? null)
       )
       // If the owner grew with new deferred rows before this re-read, reconcile them on the next scan.
       const hasNewDeferred = Boolean(
