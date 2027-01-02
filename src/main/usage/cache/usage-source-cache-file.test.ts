@@ -5,9 +5,11 @@ import { gunzipSync } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   readUsageSourceCache,
+  readUsageSourceCacheForScan,
   splitUsageCacheFile,
   usageSourceCachePath,
-  writeUsageSourceCache
+  writeUsageSourceCache,
+  writeUsageSourceCacheData
 } from './usage-source-cache-file'
 
 describe('usage source cache file', () => {
@@ -44,6 +46,27 @@ describe('usage source cache file', () => {
       worktreeFingerprint: '[]',
       sources: [{ path: 'a.jsonl' }]
     })
+  })
+
+  it('keeps the previous sidecar if a scan is cancelled mid-write', async () => {
+    const ref = {
+      path: join(directory, 'sources.json'),
+      schemaVersion: 7,
+      worktreeFingerprint: null
+    }
+    await writeUsageSourceCache(ref, [{ totalTokens: 29 }])
+    const owner = new AbortController()
+    function* replacement() {
+      yield '{"sources":[]}'
+      owner.abort()
+    }
+    await expect(writeUsageSourceCacheData(ref, replacement(), owner.signal)).rejects.toMatchObject(
+      {
+        name: 'AbortError'
+      }
+    )
+    expect(await readUsageSourceCache(ref)).toEqual([{ totalTokens: 29 }])
+    expect(readdirSync(directory)).toEqual(['sources.json'])
   })
 
   it('gzips large ownership records and still reads plain files, preserving JSON values and Unicode', async () => {
@@ -103,6 +126,29 @@ describe('usage source cache file', () => {
     }
   })
 
+  it('drops entries that are not records so one bad entry cannot fail every later scan', async () => {
+    const ref = {
+      path: join(directory, 'sources.json'),
+      schemaVersion: 7,
+      worktreeFingerprint: 'w'
+    }
+    writeFileSync(
+      ref.path,
+      '{"schemaVersion":7,"worktreeFingerprint":"w","sources":[null,7,["a.jsonl"],{"path":"a.jsonl"}]}'
+    )
+    expect(await readUsageSourceCache(ref)).toEqual([{ path: 'a.jsonl' }])
+    expect(await readUsageSourceCacheForScan({ ...ref, hadPreviousHistory: true })).toEqual({
+      sources: [{ path: 'a.jsonl' }],
+      reuseProjections: true,
+      accountAttributionAvailable: true
+    })
+    writeFileSync(ref.path, '{"schemaVersion":7,"worktreeFingerprint":"w","sources":[null,7,[]]}')
+    expect(await readUsageSourceCacheForScan({ ...ref, hadPreviousHistory: true })).toEqual({
+      sources: [],
+      reuseProjections: true,
+      accountAttributionAvailable: false
+    })
+  })
   it('keeps the prior cache and removes the partial temp when encoding fails after writing', async () => {
     const ref = {
       path: join(directory, 'sources.json'),

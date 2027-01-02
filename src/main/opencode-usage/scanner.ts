@@ -26,6 +26,11 @@ import type {
   OpenCodeUsagePersistedDatabase,
   OpenCodeUsageSession
 } from './types'
+import {
+  createUsageAccountAttribution,
+  createUsageAccountRootResolver,
+  type UsageAccountRoot
+} from '../usage/usage-account-attribution'
 
 const YIELD_EVERY_DATABASES = 2
 const MAX_SCAN_ATTEMPTS = 5
@@ -72,7 +77,10 @@ const { finalizeSessions, mergeSessions, mergeDailyAggregates, sortDailyAggregat
 export async function parseOpenCodeUsageDatabase(
   dbPath: string,
   resolveWorktree: UsageWorktreeResolver,
-  options: { claimSession?: (sessionId: string) => boolean } = {}
+  options: {
+    claimSession?: (sessionId: string) => boolean
+    accountIdForSession?: (sessionId: string) => string | null
+  } = {}
 ): Promise<OpenCodeUsagePersistedDatabase> {
   const processedDatabase = await getProcessedDatabaseInfo(dbPath)
   let db: Database
@@ -88,6 +96,7 @@ export async function parseOpenCodeUsageDatabase(
     db.pragma('query_only = ON')
     const usage = openCodeUsageAggregation.createAccumulator()
     const claimedBySessionId = new Map<string, boolean>()
+    const accountBySessionId = new Map<string, string | null>()
     let hasDeferredClaims = false
     for (const row of selectUsageRows(db)) {
       const parsed = parseOpenCodeUsageRow(row)
@@ -97,6 +106,10 @@ export async function parseOpenCodeUsageDatabase(
       // Sibling backups duplicate sessions; count each from one owner.
       let owned = claimedBySessionId.get(parsed.sessionId)
       if (owned === undefined) {
+        accountBySessionId.set(
+          parsed.sessionId,
+          options.accountIdForSession?.(parsed.sessionId) ?? null
+        )
         owned = options.claimSession ? options.claimSession(parsed.sessionId) : true
         claimedBySessionId.set(parsed.sessionId, owned)
       }
@@ -106,15 +119,19 @@ export async function parseOpenCodeUsageDatabase(
       }
       const attributed = await attributeOpenCodeUsageEvent(parsed, resolveWorktree)
       if (attributed) {
-        usage.add(attributed)
+        const accountId = accountBySessionId.get(parsed.sessionId)
+        usage.add(accountId ? { ...attributed, accountId } : attributed)
       }
     }
+    const ownedSessionIds = [...claimedBySessionId.entries()]
+      .filter(([, owned]) => owned)
+      .map(([id]) => id)
+    const ownedAccountIds = ownedSessionIds.map((id) => accountBySessionId.get(id) ?? null)
     return {
       ...processedDatabase,
       ...usage.finalize(),
-      ownedSessionIds: [...claimedBySessionId.entries()]
-        .filter(([, owned]) => owned)
-        .map(([sessionId]) => sessionId),
+      ownedSessionIds,
+      ...(ownedAccountIds.some((id) => id !== null) ? { ownedAccountIds } : {}),
       hasDeferredClaims
     }
   } finally {
@@ -132,8 +149,9 @@ export async function scanOpenCodeUsageDatabases(
   worktrees: OpenCodeUsageWorktreeRef[],
   previousProcessedDatabases: OpenCodeUsagePersistedDatabase[],
   onFilesScanned?: (count: number) => void,
-  /** Orca-managed accounts relocate XDG_DATA_HOME, so the default lookup misses their stores. */
-  accountDataDirs: readonly string[] = []
+  accountSources: readonly (UsageAccountRoot | string)[] = [],
+  reuseProjections = true,
+  accountAttributionAvailable = true
 ): Promise<OpenCodeUsageScanResult> {
   for (let attempt = 1; ; attempt += 1) {
     try {
@@ -141,7 +159,9 @@ export async function scanOpenCodeUsageDatabases(
         worktrees,
         previousProcessedDatabases,
         onFilesScanned,
-        accountDataDirs
+        accountSources,
+        reuseProjections,
+        accountAttributionAvailable
       )
     } catch (error) {
       // A vanished owner can release sessions to a cached backup with deferred claims, so list again.
@@ -156,15 +176,34 @@ async function scanListedOpenCodeUsageDatabases(
   worktrees: OpenCodeUsageWorktreeRef[],
   previousProcessedDatabases: OpenCodeUsagePersistedDatabase[],
   onFilesScanned: ((count: number) => void) | undefined,
-  accountDataDirs: readonly string[]
+  accountSources: readonly (UsageAccountRoot | string)[],
+  reuseProjections: boolean,
+  accountAttributionAvailable: boolean
 ): Promise<OpenCodeUsageScanResult> {
+  const accountRoots = accountSources.filter(
+    (root): root is UsageAccountRoot => typeof root !== 'string'
+  )
   const discovered = await Promise.all([
     listOpenCodeDatabases(),
-    ...accountDataDirs.map((dir) => listOpenCodeDatabasesInDirectory(dir))
+    ...accountSources.map((root) =>
+      listOpenCodeDatabasesInDirectory(typeof root === 'string' ? root : root.path)
+    )
   ])
-  const dbPaths = [...new Set(discovered.flat())]
+  const dbPaths = [...new Set(discovered.flat())].sort()
   const previousByPath = new Map(
     previousProcessedDatabases.map((database) => [database.path, database])
+  )
+  const accountAttribution = createUsageAccountAttribution(
+    previousProcessedDatabases.map((database) => ({
+      keys: database.ownedSessionIds ?? [],
+      accountIds: database.ownedAccountIds
+    }))
+  )
+  const resolveAccount = createUsageAccountRootResolver(
+    accountAttributionAvailable ? accountRoots : []
+  )
+  const sourceAccounts = new Map(
+    await Promise.all(dbPaths.map(async (path) => [path, await resolveAccount(path)] as const))
   )
   // Share per-cwd resolution memoization across databases.
   const resolveWorktree = await createUsageWorktreeResolver(worktrees)
@@ -185,6 +224,7 @@ async function scanListedOpenCodeUsageDatabases(
     const previous = previousByPath.get(dbPath)
     const mustReclaimDeferred = lostOwnerPath && previous?.hasDeferredClaims !== false
     const canReuse =
+      reuseProjections &&
       !mustReclaimDeferred &&
       previous &&
       previous.mtimeMs === databaseInfo.mtimeMs &&
@@ -237,6 +277,8 @@ async function scanListedOpenCodeUsageDatabases(
   const orderedPathsToParse = [...pathsToParse].sort(compareOpenCodeClaimPriority)
   for (const [index, dbPath] of orderedPathsToParse.entries()) {
     const processed = await parseOpenCodeUsageDatabase(dbPath, resolveWorktree, {
+      accountIdForSession: (id) =>
+        accountAttribution.observe(id, sourceAccounts.get(dbPath) ?? null),
       claimSession: (sessionId) => {
         const owner = sessionOwnerById.get(sessionId)
         if (owner !== undefined && owner !== dbPath) {
@@ -251,6 +293,26 @@ async function scanListedOpenCodeUsageDatabases(
     onFilesScanned?.(1)
     if ((index + 1) % YIELD_EVERY_DATABASES === 0) {
       await yieldToEventLoop()
+    }
+  }
+
+  for (const dbPath of dbPaths) {
+    const current = parsedByPath.get(dbPath) ?? reusedByPath.get(dbPath)
+    if (
+      current &&
+      accountAttribution.needsReprojection({
+        keys: current.ownedSessionIds,
+        accountIds: current.ownedAccountIds
+      })
+    ) {
+      const processed = await parseOpenCodeUsageDatabase(dbPath, resolveWorktree, {
+        accountIdForSession: (id) =>
+          accountAttribution.observe(id, sourceAccounts.get(dbPath) ?? null),
+        claimSession: (id) => sessionOwnerById.get(id) === dbPath
+      })
+      reusedByPath.delete(dbPath)
+      parsedByPath.set(dbPath, processed)
+      onFilesScanned?.(1)
     }
   }
 
