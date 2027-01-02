@@ -1,0 +1,28 @@
+{
+  "nativeChat": {
+    "approval": {
+      "antigravityAutoReviewUnavailable": "Результат автоматической проверки и причина запроса разрешения Antigravity недоступны.",
+      "antigravityAutoReviewSummary": "Автоматическая проверка Antigravity: {{decision}} ({{mode}})."
+    }
+  },
+  "session": {
+    "failure": {
+      "permissionCheckUnavailable": "{{agent}} не удалось проверить разрешения на инструменты. Некоторые действия не выполнены. Вы можете продолжить в этом чате."
+    }
+  },
+  "host": {
+    "routeNotice": {
+      "botMoved": "Этот бот теперь на другом компьютере."
+    }
+  },
+  "bots": {
+    "move": {
+      "row": {
+        "moving": "Перемещение на {{computer}}…"
+      },
+      "phone": {
+        "moving": "{{name}} перемещается на {{computer}}. Скоро вы сможете написать ему там."
+      }
+    }
+  }
+}
