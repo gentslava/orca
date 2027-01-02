@@ -1,5 +1,6 @@
+// COMPAT(composer-inline-image-tokens): older saved drafts may hold inline image reference tokens; revisit 2027-06-30.
 import type { JSONContent } from '@tiptap/react'
-import { splitImageReferences } from '../../../../../shared/native-chat/attachments/native-chat-image-reference'
+import { splitImageReferences } from '#shared/native-chat/attachments/native-chat-image-reference'
 import { nativeChatPastedTextToken } from './native-chat-pasted-text-reference'
 import { IMAGE_REFERENCE_NODE, promptLeafString } from './native-chat-prompt-document-text'
 

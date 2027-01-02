@@ -1,15 +1,10 @@
 import { createHash } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
 import type { ForkMacReleaseAsset } from '../releases/updater-fork-release-feed'
-import {
-  fetchViaElectronNetRequest,
-  type ForkNetRequestFactory,
-  type ForkNetRequestLike,
-  type ForkNetResponseLike
-} from './mac-fork-net-request'
+import { fetchViaElectronNetRequest, type ForkNetRequestFactory } from './mac-fork-net-request'
 import { sha256Buffer } from './mac-fork-update-verify'
 
-export type { ForkNetRequestFactory, ForkNetRequestLike, ForkNetResponseLike }
+export type { ForkNetRequestFactory }
 
 const ALLOWED_DOWNLOAD_HOSTS = new Set([
   'github.com',

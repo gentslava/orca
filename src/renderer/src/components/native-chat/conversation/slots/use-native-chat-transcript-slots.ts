@@ -101,6 +101,11 @@ type UseNativeChatTranscriptSlotsInput = Omit<
       activityText?: string | null
       retry?: AgentSessionTurnRetryActivity | null
       backgroundWait?: AgentSessionTurnBackgroundWaitActivity | null
+      turnActivity?: {
+        text?: string | null
+        retry?: AgentSessionTurnRetryActivity | null
+        backgroundWait?: AgentSessionTurnBackgroundWaitActivity | null
+      } | null
       waitingFor?: string | null
       delivering?: boolean
     }
@@ -209,15 +214,10 @@ export function useNativeChatTranscriptSlots(input: UseNativeChatTranscriptSlots
     forkOffer,
     timedRows
   } = input
-  const {
-    tailRow,
-    stopping = false,
-    activityText,
-    retry = null,
-    backgroundWait = null,
-    waitingFor,
-    delivering
-  } = line
+  const { tailRow, stopping = false, waitingFor, delivering } = line
+  const activityText = line.activityText ?? line.turnActivity?.text
+  const retry = line.retry ?? line.turnActivity?.retry ?? null
+  const backgroundWait = line.backgroundWait ?? line.turnActivity?.backgroundWait ?? null
   const working = isWorking || lifecycleWorking
   // Which rows are in the live turn is structure: found once per save, not per streamed frame.
   const structureRows = structureMessages?.length === messages.length ? structureMessages : messages
@@ -286,7 +286,10 @@ export function useNativeChatTranscriptSlots(input: UseNativeChatTranscriptSlots
   const draws =
     tailRow === 'activity' &&
     (liveStep.previousPauseStart !== undefined ||
-      !nativeChatLiveLineYields({ ...line, thinking }, liveTail))
+      !nativeChatLiveLineYields(
+        { ...line, activityText, retry, backgroundWait, thinking },
+        liveTail
+      ))
   // Their words can grow between saves; nothing else of the transcript is read here.
   const thoughtRows = pause.length > 0 ? messages : NO_ROWS
   const [turnWatch] = useState(createNativeChatTurnWatch)

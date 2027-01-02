@@ -1,3 +1,9 @@
+// @orca-isolated-worker -- This suite owns a real journal worker bundle and profile slot.
+import type { WorkerEntryLayout } from '../../../worker-threads/worker-thread-entry-path'
+import {
+  journalSqlReaderPath,
+  journalSqlWorkerPath
+} from '../../../native-chat/agent-session-journal/sql-writer/journal-sql-worker-bundle.test-fixture'
 import '../../rpc/dispatch/testing/unused-default-rpc-methods.test-fixture'
 import { expect, it, vi } from 'vitest'
 import { createStructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
@@ -5,12 +11,12 @@ import { openTestAgentSessionRecordStoreSlot } from '../records/agent-session-re
 import { RpcDispatcher } from '../../rpc/dispatcher'
 import { STRUCTURED_AGENT_SESSION_REVEAL_METHODS } from '../../rpc/methods/structured-sessions/conversation/structured-agent-session-reveal'
 import { STRUCTURED_AGENT_SESSION_CLOSE_METHOD } from '../../rpc/methods/structured-sessions/conversation/structured-agent-session-close-method'
-import { STRUCTURED_AGENT_SESSION_RUNTIME_CAPABILITY } from '../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
-import { AGENT_LAUNCH_RUNTIME_CAPABILITY } from '../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { STRUCTURED_AGENT_SESSION_RUNTIME_CAPABILITY } from '#shared/agent-session/capabilities/agent-session-runtime-capabilities'
+import { AGENT_LAUNCH_RUNTIME_CAPABILITY } from '#shared/agent-launch/contracts/agent-launch-runtime-capability'
 import {
   AGENT_SESSION_CLOSE_ONLY_CLIENT_CAPABILITY,
   AGENT_SESSION_RENAME_ONLY_CLIENT_CAPABILITY
-} from '../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
+} from '#shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import {
   AuthorityRuntime,
   B,
@@ -19,6 +25,22 @@ import {
   openAuthorityRuntime,
   root
 } from './structured-agent-session-tab-authority.test-support'
+
+vi.mock(import('../../../worker-threads/worker-thread-entry-path'), async (importOriginal) => {
+  const original = await importOriginal()
+  return {
+    ...original,
+    resolveWorkerThreadEntryPath(layout: WorkerEntryLayout, entry: string) {
+      if (entry === 'journal-sql-worker-entry.js') {
+        return journalSqlWorkerPath()
+      }
+      if (entry === 'journal-sql-reader-entry.js') {
+        return journalSqlReaderPath()
+      }
+      return original.resolveWorkerThreadEntryPath(layout, entry)
+    }
+  }
+})
 
 vi.mock('../../../claude/cli-capabilities/claude-cli-flag-prewarm', () => ({
   prewarmClaudeCliFlags: async () => undefined
@@ -43,8 +65,10 @@ const PAIRED_CLI = {
 }
 
 async function closeRig() {
-  const rig = await openAuthorityRuntime(await authorityProfile([], { records: [B], visible: [] }))
-  await rig.runtime.restoreStructuredAgentSessionTabs()
+  const rig = await openAuthorityRuntime(
+    await authorityProfile([B], { records: [B], visible: [B] })
+  )
+  await rig.runtime.parts.chats.restoreStructuredAgentSessionTabs()
   const rpc = new RpcDispatcher({
     runtime: rig.runtime,
     methods: [STRUCTURED_AGENT_SESSION_CLOSE_METHOD, ...STRUCTURED_AGENT_SESSION_REVEAL_METHODS]
@@ -89,6 +113,8 @@ it.each([
   await openTestAgentSessionRecordStoreSlot({
     stateDirectory: root,
     hostId: 'local',
+    teammateHomeBots: () => [],
+    legacySessionTabIds: [],
     logger: createStructuredAgentSessionLogger()
   })
   const rpc = new RpcDispatcher({

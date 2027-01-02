@@ -6,7 +6,7 @@ import { Copy, RefreshCw, Share } from 'lucide-react-native'
 import type {
   ArtifactWriteRequest,
   ArtifactDocumentPublicationState
-} from '../../../../src/shared/artifacts/artifacts'
+} from '#shared/artifacts/artifacts'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
 import { SheetPrimaryButton } from '../../components/sheets/SheetPrimaryButton'

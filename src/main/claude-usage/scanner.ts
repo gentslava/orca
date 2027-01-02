@@ -34,53 +34,6 @@ import {
 
 const FILE_SCAN_BATCH_SIZE = 4
 
-type ClaudeUsageFilePlan = {
-  previous: ClaudeUsagePersistedFile | undefined
-  reusable: boolean
-  resume: ClaudeUsageParseResumeState | null
-  /** Bytes a changed file's read covers: its unread suffix when resumed. */
-  readBytes: number
-}
-
-async function planClaudeUsageFile(
-  filePath: string,
-  previous: ClaudeUsagePersistedFile | undefined,
-  resumable: ReadonlySet<ClaudeUsagePersistedFile>,
-  timeZone: string
-): Promise<ClaudeUsageFilePlan> {
-  const fileInfo = await getClaudeUsageProcessedFileStat(filePath)
-  const validProjection =
-    previous &&
-    Array.isArray(previous.sessions) &&
-    Array.isArray(previous.dailyAggregates) &&
-    Array.isArray(previous.ownedDedupeKeys) &&
-    typeof previous.hasDeferredClaims === 'boolean' &&
-    (previous.projectionVersion === CLAUDE_USAGE_PROJECTION_VERSION ||
-      previous.projectionVersion === CLAUDE_USAGE_UNSPLIT_PROJECTION_VERSION) &&
-    previous.projectionTimeZone === timeZone
-  const previousId = previous?.physicalFileId ?? previous?.parseResumeState?.physicalFileId
-  const reusable = Boolean(
-    validProjection &&
-    previous.physicalFileId !== undefined &&
-    typeof previous.ctimeMs === 'number' &&
-    previous.mtimeMs === fileInfo.mtimeMs &&
-    previous.size === fileInfo.size &&
-    (previous.ctimeMs === undefined || previous.ctimeMs === fileInfo.ctimeMs) &&
-    (!previousId || !fileInfo.physicalFileId || previousId === fileInfo.physicalFileId)
-  )
-  const current = validProjection && previous.projectionVersion === CLAUDE_USAGE_PROJECTION_VERSION
-  const resume =
-    !reusable && current && fileInfo.size > previous.size && resumable.has(previous)
-      ? (previous.parseResumeState ?? null)
-      : null
-  return {
-    previous,
-    reusable,
-    resume,
-    readBytes: reusable ? 0 : fileInfo.size - (resume?.parsedBytes ?? 0)
-  }
-}
-
 /** Claude or the user can delete a transcript between its listing and its read. */
 async function nullIfDeleted<T>(pending: Promise<T>): Promise<T | null> {
   try {
@@ -131,7 +84,13 @@ export async function scanClaudeUsageFiles(
       batch.map(async (path) => {
         sourceAccounts.set(path, await resolveAccount(path))
         return nullIfDeleted(
-          planClaudeUsageFile(path, previousByPath.get(path), normalized.resumable, timeZone)
+          planClaudeUsageFile(
+            path,
+            previousByPath.get(path),
+            normalized.resumable,
+            reuseProjections,
+            timeZone
+          )
         )
       })
     )

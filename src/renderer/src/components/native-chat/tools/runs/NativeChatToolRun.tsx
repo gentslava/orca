@@ -177,6 +177,10 @@ export function NativeChatToolRun({
   const runSentence = recomputeOn([t], () =>
     nativeChatToolRunSentence(headerBlocks, { live: running })
   )
+  const asideCount = asides
+    ? [...asides.before.values()].reduce((total, items) => total + items.length, 0) +
+      asides.after.length
+    : 0
   const fallbackLabel =
     callCount === 0 && asideCount > 0
       ? t('components.native-chat.tool.activity', 'Activity')

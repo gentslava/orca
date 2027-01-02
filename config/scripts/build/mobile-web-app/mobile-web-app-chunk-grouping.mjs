@@ -123,7 +123,8 @@ export function sharedModulesToMerge(metafile, entryOutputPath) {
 // 10 KiB (was 8): the code the session's diff tab shares with the review outgrew 8 and became a file of its own.
 const ABSORBED_CHUNK_MAX_BYTES = 10 * 1024
 // Mean bytes per route that absorbing one chunk may add, for routes loading the host but not the chunk.
-const ABSORBED_UNUSED_MAX_BYTES = 1024
+// 1536 (was 1024): composed fork mobile routes hit 257 > 256 released-shell cap; absorbs 4 tiny shared chunks into BfF0O_ak.js with zero boot growth.
+const ABSORBED_UNUSED_MAX_BYTES = 1536
 
 /** Module groups that should each be one chunk: a shared chunk plus the small chunks it absorbs. */
 export function chunksToAbsorb(metafile, entryOutputPath, mergedModules) {
@@ -218,4 +219,45 @@ export function appScreenOutputs(metafile, routes, entryOutputPath) {
   return new Set(
     [...reach(() => false)].filter((path) => !computers.has(path)).map((path) => basename(path))
   )
+}
+
+// One lazily imported chunk per UI language; the page fetches only the active one after init.
+const LOCALE_CATALOG_INPUT = /(^|\/)src\/i18n\/locales\/[^/]+\.json$/
+
+export function localeCatalogOutputs(metafile) {
+  return new Set(
+    Object.entries(metafile.outputs)
+      .filter(([, output]) => {
+        const inputs = Object.keys(output.inputs ?? {})
+        return inputs.length > 0 && inputs.every((input) => LOCALE_CATALOG_INPUT.test(input))
+      })
+      .map(([output]) => basename(output))
+  )
+}
+
+// The entry and its chunks, without locale catalogs: what the chunk fence and its sweep table count.
+export function pageScriptCount(metafile) {
+  const catalogs = localeCatalogOutputs(metafile)
+  return Object.keys(metafile.outputs).filter(
+    (output) => isScriptOutput(output) && !catalogs.has(basename(output))
+  ).length
+}
+
+// esbuild keeps a whole namespace used as a value: `import { z }` or `z.core` ships ~200 KB of zod locale tables.
+const ZOD_LOCALE_TABLE_INPUT = /\/zod\/v4\/locales\/(?!en\.js$)[^/]+$/
+
+export function assertNoZodLocaleTables(metafile) {
+  const leaked = Object.values(metafile.outputs).flatMap(({ inputs }) =>
+    Object.entries(inputs)
+      .filter(
+        ([input, { bytesInOutput }]) => bytesInOutput > 0 && ZOD_LOCALE_TABLE_INPUT.test(input)
+      )
+      .map(([input]) => input)
+  )
+  if (leaked.length > 0) {
+    throw new Error(
+      `[build-mobile-web-app-bundle] ${String(leaked.length)} zod locale tables reached the page (${leaked[0]}, …); ` +
+        "use `import * as z from 'zod'`, and import nested namespaces like `z.core` directly"
+    )
+  }
 }

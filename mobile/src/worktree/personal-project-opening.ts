@@ -6,12 +6,12 @@ import type { HostWorktreeActionsArgs } from '../host-screen/host-worktree-actio
 import type { RpcResponse } from '../transport/rpc/rpc-wire-types'
 import type { MobileViewState } from './workspace-list/workspace-view-settings'
 import { randomUUID } from 'expo-crypto'
-import { resolveProjectPreferenceKey } from '../../../src/shared/project-preference-identity'
+import { resolveProjectPreferenceKey } from '#shared/project-preference-identity'
 import {
   PERSONAL_PROJECT_ORDER_CAPABILITY,
   newerPersonalProjectOrder,
   type PersonalProjectOrder
-} from '../../../src/shared/personal-project-order'
+} from '#shared/personal-project-order'
 import type { ServedProjectSections } from './project-sections/project-sections-operations'
 import { projectOpenWrite, worktreeActivate } from '../host-screen/host-screen-operations'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'

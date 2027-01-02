@@ -1,8 +1,5 @@
-import type { UsageHistoryProvider, UsageHistoryRow } from '../../../../shared/usage-history-types'
-import {
-  totalUsageHistory,
-  type UsageHistoryTotals
-} from '../../../../shared/usage-history-aggregation'
+import type { UsageHistoryProvider, UsageHistoryRow } from '#shared/usage-history-types'
+import { totalUsageHistory, type UsageHistoryTotals } from '#shared/usage-history-aggregation'
 
 export const USAGE_PROVIDER_COLORS: Record<UsageHistoryProvider, { color: string }> = {
   claude: { color: 'var(--chart-provider-claude)' },

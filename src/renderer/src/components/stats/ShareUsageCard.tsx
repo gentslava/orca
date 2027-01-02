@@ -140,7 +140,7 @@ function StatsGrid(props: {
   const intlLocale = useIntlLocale()
   const cards = [
     {
-      value: formatCost(props.summary.estimatedCostUsd ?? null, intlLocale),
+      value: formatCost(props.summary.estimatedCostUsd ?? null, t, intlLocale),
       label: t('auto.components.stats.ShareUsageCard.beb6f24f37', 'Est. cost'),
       bg: 'rgba(20, 71, 230, 0.1)',
       border: '1px solid rgba(20, 71, 230, 0.2)',

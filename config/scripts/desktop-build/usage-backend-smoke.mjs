@@ -80,7 +80,11 @@ const hasSmokeTotals = (summary) =>
 const HOST_REPLIES = new Map([
   ['usage.catalog', { repoIds: [], worktreesByRepo: [] }],
   ['usage.claudeProfileDirs', []],
-  ['usage.telemetry.enabled', false]
+  ['usage.openCodeAccountDataDirs', []],
+  ['usage.accountRoots', []],
+  ['usage.antigravityWslSources', { confirmed: true, geminiHomes: [], readers: [] }],
+  ['usage.telemetry.enabled', false],
+  ['usage.telemetry.captureDaily', false]
 ])
 
 /** Talks the started backend through the check: turn usage on, scan, compare totals, then the recorded calls. */

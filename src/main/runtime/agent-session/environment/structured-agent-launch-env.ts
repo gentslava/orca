@@ -5,7 +5,7 @@ import { resolveTuiAgentLaunchEnv } from '../../../../shared/agent-launch/choice
 import { expandHomeEnv } from '#shared/shell/command-resolution/node-cli-command-resolution'
 import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import { claudeFlaggedRequestEnv } from '../../../../shared/agent-launch/startup/claude-flagged-request-launch'
+import { claudeFlaggedRequestEnv } from '#shared/agent-launch/startup/claude-flagged-request-launch'
 
 export type StructuredAgentLaunchEnvSettings = Pick<
   GlobalSettings,

@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type {
   WorkspaceCleanupProfileStorageStatus,
   WorkspaceCleanupTemporaryPreview
-} from '../../../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
+} from '#shared/workspace-cleanup/workspace-cleanup-profile-storage'
 import { Button } from '../../ui/button'
 import { Checkbox } from '../../ui/checkbox'
 import {

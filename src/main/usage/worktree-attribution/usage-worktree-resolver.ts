@@ -6,7 +6,7 @@ import {
   toWindowsWslUncPath,
   uncRouteKey,
   wslUncDrivePathToWindows
-} from '../../../shared/file-access/wsl-paths'
+} from '#shared/file-access/wsl-paths'
 import {
   areWorktreePathsEqual,
   isWorktreePathDescendant

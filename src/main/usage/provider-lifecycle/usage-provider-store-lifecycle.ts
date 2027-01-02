@@ -10,7 +10,7 @@ import {
 } from '../worktree-attribution/usage-worktree-refs'
 import { UsageInlineCachePreservation } from '../cache/usage-inline-cache-preservation'
 import { usageSourceCachePath } from '../cache/usage-source-cache-file'
-import { readUsageCacheJson } from '../cache/usage-cache-json'
+import { loadUsageCacheOnWorker } from './usage-provider-worker-cache-load'
 import type {
   ActiveUsageScan,
   UsageProviderStoreState,
@@ -189,59 +189,17 @@ export abstract class UsageProviderStoreLifecycle<
     }
   }
 
-  private async loadOnWorker(cacheFile: string): Promise<void> {
-    if (this.stopping) {
-      return
-    }
-    try {
-      let fallback = false
-      let fallbackState: State | null = null
-      const { reportText, migrated, reportIntegrityVerified } = await Promise.resolve()
-        .then(() =>
-          this.config.splitCacheFile({
-            cacheFile,
-            sourceKey: this.config.sourceKey,
-            ...(this.config.providerId ? { providerId: this.config.providerId } : {})
-          })
-        )
-        .catch(async (error: unknown) => {
-          // Stopping cancels the worker on purpose; reading the whole cache here would be wasted.
-          if (this.stopping) {
-            return { reportText: null, migrated: false, reportIntegrityVerified: false }
-          }
-          // Preserve usage history when the worker cannot start.
-          console.warn(`${this.config.logTag} Reading the usage cache on the main thread:`, error)
-          fallback = true
-          const loaded = this.config.readFallbackCache
-            ? await this.config.readFallbackCache(cacheFile)
-            : { state: await readUsageCacheJson<State>(cacheFile), integrityVerified: false }
-          fallbackState = loaded.state
-          if (!fallbackState) {
-            throw new Error('Saved usage cache is invalid')
-          }
-          return {
-            reportText: '',
-            migrated: false,
-            reportIntegrityVerified: loaded.integrityVerified
-          }
-        })
-      if (reportText === null) {
-        return
-      }
-      const parsed: State = fallbackState ?? JSON.parse(reportText)
-      this.inlineCache.active =
-        fallback &&
-        !('usageIntegrity' in parsed) &&
-        Array.isArray(parsed[this.config.sourceKey]) &&
-        parsed[this.config.sourceKey].length > 0
-      await this.applyReport(reportText, parsed, reportIntegrityVerified === true)
-      if (migrated) {
-        // Future launches can read the compact report without the worker.
-        await this.writeToDisk().catch(() => {})
-      }
-    } catch (error) {
-      console.error(`${this.config.logTag} Failed to load persisted state, starting fresh:`, error)
-    }
+  private loadOnWorker(cacheFile: string): Promise<void> {
+    return loadUsageCacheOnWorker({
+      cacheFile,
+      config: this.config,
+      isStopping: () => this.stopping,
+      setInlineCacheActive: (active) => {
+        this.inlineCache.active = active
+      },
+      applyReport: (text, parsed, verified) => this.applyReport(text, parsed, verified),
+      writeToDisk: () => this.writeToDisk()
+    })
   }
 
   private normalizeReport(parsed: State): State {

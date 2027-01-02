@@ -59,7 +59,7 @@ export {
 
 // +4 for the daemon/session-scanner/workers-zod/workers `-desktop` halves that keep worker-only code off idle boot, +1 daemon-emulation, +1 worker-login-shell, +1 worker-zodfree-shared, +1 worker-zodfree-lazy, +1 worker-job.
 export const MAX_UNPACKED_MAIN_CHUNKS = maxUnpackedMainChunks
-export const MAX_PRE_WHEN_READY_CHUNKS = 27
+export const MAX_PRE_WHEN_READY_CHUNKS = 28
 // One packed catalog per non-English language. English uses caller fallbacks.
 const LAZY_CATALOG_COUNT = SUPPORTED_UI_LOCALES.filter((locale) => locale !== 'en').length
 // Allow packed lazy domain chunks (main-only + shared backend) alongside the fixed main chunks (+5 `-desktop` halves, +1 orchestration-db, +1 workspace cleanup runner, +1 daemon-emulation, +1 page parser, +1 electron-backend-entry, +1 worker-zodfree-lazy, +1 worker-job).

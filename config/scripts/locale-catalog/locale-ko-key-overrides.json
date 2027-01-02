@@ -3470,12 +3470,6 @@
   "auto.components.stats.OpenCodeUsagePane.6cc7782458": {
     "ko": " • 마지막 스캔 오류: {{value0}}"
   },
-  "auto.components.stats.UsageOverviewPane.6c00c46815": {
-    "ko": "공급자를 활성화해 로컬 에이전트 로그를 스캔하고 통합 토큰 원장을 만드세요."
-  },
-  "auto.components.stats.UsageOverviewPane.e06d1baf5c": {
-    "ko": "사용량 개요 새로고침"
-  },
   "auto.components.stats.share.card.utils.19f4b4dc75": {
     "ko": "github.com/stablyai/orca"
   },
@@ -3484,24 +3478,6 @@
   },
   "auto.components.stats.stats.search.26bb901fcd": {
     "ko": "Orca 통계와 Claude, Codex, OpenCode, Muse 토큰 분석 및 Grok 구독 사용량."
-  },
-  "auto.components.stats.usage.overview.sections.1dd166c920": {
-    "ko": "적음"
-  },
-  "auto.components.stats.usage.overview.sections.3a795542fa": {
-    "ko": "통합 토큰 구성"
-  },
-  "auto.components.stats.usage.overview.sections.4ff104da47": {
-    "ko": "토큰 구성"
-  },
-  "auto.components.stats.usage.overview.sections.c424eb3f8e": {
-    "ko": "최고:"
-  },
-  "auto.components.stats.usage.overview.sections.e65084cb4b": {
-    "ko": "추론"
-  },
-  "auto.components.stats.usage.overview.sections.f6df0d7d6d": {
-    "ko": "많음"
   },
   "auto.components.status.bar.ResourceUsageStatusSegment.0f9e50eb07": {
     "ko": "기타"
@@ -5197,9 +5173,6 @@
   },
   "auto.components.sidebar.WorktreeContextMenu.sleepWithDescendantsDescription": {
     "ko": "메모리와 CPU를 확보하려면 이 워크스페이스와 모든 중첩 하위 항목의 활성 패널을 닫으세요."
-  },
-  "auto.components.stats.usage.overview.sections.statusOff": {
-    "ko": "꺼짐"
   },
   "auto.components.settings.contrast.off": {
     "ko": "꺼짐"

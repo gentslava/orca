@@ -78,7 +78,7 @@ export class RuntimeAccountController {
   }
 
   /** Refused where this host has account services of its own: they already decide every launch. */
-  setHostLaunchEnv(launchEnv: HostAccountLaunchEnv): Promise<void> {
+  setHostLaunchEnv(launchEnv: HostAccountLaunchEnv): void {
     return this.hostAccounts.setHostLaunchEnv(launchEnv)
   }
 

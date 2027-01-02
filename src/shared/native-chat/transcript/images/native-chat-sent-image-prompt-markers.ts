@@ -1,8 +1,5 @@
 import { NATIVE_CHAT_QUOTED_FILE_REFERENCE } from '../../input/composer/agent-image-paste'
-import {
-  imageReferenceToken,
-  replaceImageReferences
-} from '../../attachments/native-chat-image-reference'
+import { replaceImageReferences } from '../../attachments/native-chat-image-reference'
 import { isTextBlock, type NativeChatBlock, type NativeChatMessage } from '../../native-chat-types'
 
 export const IMAGE_PROMPT_MARKER = /\[Image #\d+\]/
@@ -178,14 +175,6 @@ export function sentImagePromptMarkers(
     found.push({ number, start, end })
   })
   return found
-}
-
-/** Restore sent markers as image chips; leave out-of-range numbers literal. */
-export function promptMarkersToImageReferences(text: string, imageIds: readonly string[]): string {
-  return replaceSentImagePromptMarkers(text, (number, marker) => {
-    const attachmentId = imageIds[number - 1]
-    return attachmentId === undefined ? marker : imageReferenceToken(attachmentId)
-  })
 }
 
 /** Remove only markers belonging to this structured send’s imageCount; leave out-of-range numbers literal. */

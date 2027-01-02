@@ -1,14 +1,10 @@
-import { z } from 'zod'
-import { lazyZodSchema } from '../../../../../../../../shared/schema/lazy-zod-schema'
-import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
-import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
-import type { AgentMessageSender } from '../../../../../../../../shared/agent-session/journal/agent-session-message-source'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import type { AgentMessageSender } from '#shared/agent-session/journal/agent-session-message-source'
 import type { AgentMailPart } from '../../../../../../orchestration/mailbox/agent-mail-part'
-import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 import { structuredWorkerSession } from '../../../../../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
 
 export type OrchestrationWorkerLaunchSelection = {
-  agent: TuiAgent | null
+  agent: string | null
   model: string | null
   effort: string | null
   fastMode?: boolean
@@ -23,38 +19,8 @@ export type OrchestrationWorkerLaunchReceipt = {
   effective: (OrchestrationWorkerLaunchSelection & { savedArguments?: string[] }) | null
 }
 
-const PreflightSelection = lazyZodSchema(() =>
-  z.object({
-    agent: z.custom<TuiAgent>((value) => typeof value === 'string' && isTuiAgent(value)),
-    model: z.string().nullable(),
-    effort: z.string().nullable(),
-    fastMode: z.boolean().optional(),
-    serviceTier: z.string().optional()
-  })
-)
-
-export function parseWorkerLaunchPreflight(value: unknown): OrchestrationWorkerLaunchReceipt {
-  const parsed = z
-    .object({
-      launch: z.object({
-        role: z.string().optional(),
-        requested: PreflightSelection,
-        effective: z.null()
-      })
-    })
-    .safeParse(value)
-  if (!parsed.success) {
-    throw new OrchestrationError(
-      'capability_unsupported',
-      'The execution host returned an invalid launch preflight receipt. No effects were applied.',
-      { effectsApplied: false }
-    )
-  }
-  return parsed.data.launch
-}
-
 export function createWorkerLaunchReceipt(args: {
-  agent: TuiAgent | null
+  agent: string | null
   model?: string
   effort?: string
   fastMode?: boolean
@@ -108,7 +74,8 @@ export function reusedWorkerLaunchReceipt(
   return {
     ...receipt,
     effective: {
-      agent: receipt.effective?.agent ?? (isTuiAgent(liveAgent) ? liveAgent : null),
+      agent:
+        receipt.effective?.agent ?? running?.provider ?? (isTuiAgent(liveAgent) ? liveAgent : null),
       model: running?.options?.model ?? null,
       effort: running?.options?.effort ?? null
     },
@@ -117,7 +84,7 @@ export function reusedWorkerLaunchReceipt(
 }
 
 export function createPendingWorkerLaunchReceipt(args: {
-  agent: TuiAgent | null
+  agent: string | null
   model?: string
   effort?: string
   fastMode?: boolean

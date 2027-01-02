@@ -2,19 +2,19 @@ import {
   groupUsageHistory,
   type UsageHistoryTotals,
   type UsageHistoryGroup
-} from '../../../../shared/usage-history-aggregation'
+} from '#shared/usage-history-aggregation'
 export {
   groupUsageHistory,
   totalUsageHistory,
   type UsageHistoryTotals,
   type UsageHistoryGroup
-} from '../../../../shared/usage-history-aggregation'
-import { localUsageDay, usageHistoryStartDay } from '../../../../shared/usage-history-range'
+} from '#shared/usage-history-aggregation'
+import { localUsageDay, usageHistoryStartDay } from '#shared/usage-history-range'
 import type {
   UsageHistoryProvider,
   UsageHistoryRange,
   UsageHistoryRow
-} from '../../../../shared/usage-history-types'
+} from '#shared/usage-history-types'
 
 export type UsageHistorySelection = {
   range: UsageHistoryRange

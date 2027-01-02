@@ -61,6 +61,10 @@ export const ToolRun = memo(function ToolRun({
   const t = useMobileTranslation()
   const locale = intlLocaleFor(useMobileUiLocale())
   const runKey = disclosureId === undefined ? undefined : `run:${disclosureId}`
+  const asideCount = asides
+    ? asides.after.length +
+      Array.from(asides.before.values()).reduce((count, rows) => count + rows.length, 0)
+    : 0
   const header = useMemo(
     () =>
       nativeChatToolRunHeader(blocks, {

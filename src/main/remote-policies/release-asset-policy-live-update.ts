@@ -40,6 +40,9 @@ export type ReleaseAssetPolicySpec<P extends { revision: number }> = {
 export function releaseAssetPolicyChannelForAppVersion(
   appVersion: string
 ): ReleaseAssetPolicyChannel | null {
+  if (appVersion.includes('local.forkpreview') || appVersion.includes('-local.')) {
+    return null
+  }
   const channel = getVersionChannel(appVersion)
   if (!channel) {
     return null

@@ -269,7 +269,8 @@ it('clears another spelling usage on error and still retries a reset once across
         activeAccountId: null,
         activeAccountIdsByRuntime: settings.activeCodexManagedAccountIdsByRuntime
       }),
-      toSummary
+      toSummary,
+      onAutomaticResult: vi.fn()
     }
     const coordinator = () => new CodexResetCreditCoordinator(deps)
     return { limits, coordinator, accounts, wsl }

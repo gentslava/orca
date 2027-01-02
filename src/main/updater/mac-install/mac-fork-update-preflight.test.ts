@@ -1,13 +1,18 @@
 import { chmod, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FORK_MAC_PREVIEW_CERT_SHA1 } from '../releases/updater-fork-release-feed'
 import {
   isCompatibleRunningSignature,
   preflightForkMacDestination,
   type MacToolRunner
 } from './mac-fork-update-preflight'
+
+vi.mock('electron', () => ({
+  app: { getVersion: () => '', isPackaged: false },
+  net: { fetch: vi.fn() }
+}))
 
 const tempDirs: string[] = []
 

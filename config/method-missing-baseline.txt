@@ -8,6 +8,7 @@
 1 mobile/src/bots/links/bot-access-request-redeem.ts
 1 mobile/src/bots/webhooks/mobile-webhook-copy.ts
 1 mobile/src/dictation/mobile-dictation-setup.ts
+1 mobile/src/files/sharing/MobileDocumentArtifactSheet.tsx
 1 mobile/src/host-screen/workspace-actions/workspace-delete-loss.ts
 1 mobile/src/new-workspace/creation/setup-hook-trust.ts
 2 mobile/src/pairing/pairing-relay-rpc-unavailable.ts
@@ -28,6 +29,9 @@
 2 src/main/runtime/rpc/dispatch/bot-share-call-admission.ts
 2 src/main/runtime/rpc/dispatch/rpc-request-admission-prologue.ts
 1 src/main/runtime/workspace-layout/remote-server-upstream-session.ts
+2 src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-profile-storage.ts
+1 src/renderer/src/components/settings/workspace-cleanup/workspace-cleanup-schedule-section.tsx
+1 src/renderer/src/components/stats/usage-history-client.ts
 1 src/renderer/src/lib/agent-session/launch/structured-agent-session-launch-create-call.ts
 1 src/renderer/src/lib/bots/hosts/bot-read-retry.ts
 1 src/renderer/src/runtime/browser/creation/web-runtime-browser-create-failure-code.ts

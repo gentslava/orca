@@ -1,6 +1,6 @@
 import type { StoreParts } from '../../persistence/loading-store/store-parts'
 import { automaticResetReadingAt } from './codex-automatic-reset-attempt-key'
-import type { CodexManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
+import type { CodexManagedAccount } from '#shared/agent-accounts/managed-account-types'
 import type {
   CodexResetCreditAttemptLedger,
   DurableCodexResetCreditAttempt

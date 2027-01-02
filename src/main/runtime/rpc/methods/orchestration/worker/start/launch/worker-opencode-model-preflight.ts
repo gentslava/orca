@@ -85,18 +85,38 @@ export async function resolveLocalWorkerStartPreferences(args: {
       }
     }
   }
-  const prepared = await prepareLocalWorkerStart({
-    params: resumeDropWarning
+  return {
+    launchParams: resumeDropWarning
       ? { ...launchParams, model: undefined, effort: undefined, inheritedLaunchPreferences: false }
       : launchParams,
     openCodeModelLaunchSupported,
-    probeDropWarning,
+    resumeDropWarning,
+    terminalRefusal,
     listedEfforts: await readAntigravityListedEfforts(runtime, launchParams, resolveTarget)
+  }
+}
+
+export async function resolveLocalWorkerStartLaunch(
+  args: Parameters<typeof resolveLocalWorkerStartPreferences>[0]
+) {
+  const {
+    launchParams,
+    openCodeModelLaunchSupported,
+    resumeDropWarning,
+    terminalRefusal: initialTerminalRefusal,
+    listedEfforts
+  } = await resolveLocalWorkerStartPreferences(args)
+  const prepared = await prepareLocalWorkerStart({
+    params: launchParams,
+    createsWorktree: args.createsWorktree,
+    runtime: args.runtime,
+    openCodeModelLaunchSupported,
+    listedEfforts
   })
-  // A resume runs the worker's recorded command, not the one in Settings.
+  let terminalRefusal = initialTerminalRefusal
   if (launchParams.inheritedLaunchPreferences && !args.reopensTerminal && prepared.agent) {
     terminalRefusal ??= agentCommandOverrideRefusal(
-      runtime.parts.host,
+      args.runtime.parts.host,
       prepared.agent,
       prepared.launch.preferences ?? {}
     )

@@ -75,33 +75,46 @@ const block = lazyZodSchema(() => {
     subagentBlock,
     backgroundTaskBlock
   ] = AgentJournalKnownSchemas.blocks
+  const storedTextBlock = textBlock.extend({
+    contextClear: z
+      .object({ operationId: z.string(), afterFence: z.number(), clearedAt: z.number() })
+      .optional(),
+    failure: storedFailureFact.optional(),
+    liveRetryShown: z.literal(true).optional(),
+    ciResultAt: z.number().optional(),
+    orcaStop: z.object({ cause: z.string(), turnItemId: text }).optional(),
+    usageLimitTurnItemId: text,
+    ...botSchema.storedBotStatusNotes,
+    automationResultCleared: z.literal(true).optional(),
+    forkedFrom: z
+      .object({
+        sessionId: z.string(),
+        sourceForked: z.literal(true).optional(),
+        sourceMissing: z.literal(true).optional(),
+        sourceKeepsSchedules: z.literal(true).optional()
+      })
+      .optional(),
+    harnessSwitch: AgentJournalHarnessSwitchSchema.optional(),
+    compaction: z
+      .object({
+        tokensBefore: z.number().optional(),
+        tokensAfter: z.number().optional(),
+        idle: z.literal(true).optional()
+      })
+      .optional()
+  })
   return z.discriminatedUnion('type', [
-    textBlock.extend({
-      contextClear: z
-        .object({ operationId: z.string(), afterFence: z.number(), clearedAt: z.number() })
-        .optional(),
-      failure: storedFailureFact.optional(),
-      liveRetryShown: z.literal(true).optional(),
-      ciResultAt: z.number().optional(),
-      orcaStop: z.object({ cause: z.string(), turnItemId: text }).optional(),
-      usageLimitTurnItemId: text,
-      ...botSchema.storedBotStatusNotes,
-      automationResultCleared: z.literal(true).optional(),
-      forkedFrom: z
-        .object({
-          sessionId: z.string(),
-          sourceForked: z.literal(true).optional(),
-          sourceMissing: z.literal(true).optional(),
-          sourceKeepsSchedules: z.literal(true).optional()
-        })
-        .optional(),
-      harnessSwitch: AgentJournalHarnessSwitchSchema.optional(),
-      compaction: z
-        .object({
-          tokensBefore: z.number().optional(),
-          tokensAfter: z.number().optional(),
-          idle: z.literal(true).optional()
-        })
+    storedTextBlock.extend({
+      pullRequestEventGroup: z
+        .array(
+          z.object({
+            messageId: z.string(),
+            block: storedTextBlock.extend({
+              pullRequestEventGroup: z.array(z.unknown()).optional()
+            }),
+            timestamp: z.number().nullable()
+          })
+        )
         .optional()
     }),
     toolCallBlock.extend({ state: text, endedAs: text }),
