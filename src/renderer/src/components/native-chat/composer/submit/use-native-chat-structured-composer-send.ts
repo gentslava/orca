@@ -1,4 +1,5 @@
-import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
+import { admitNativeChatDelivery, commandAttachmentError } from './native-chat-delivery-admission'
+import { serializeNativeChatAgentReferences } from '@/store/native-chat/drafts/native-chat-agent-reference-send'
 import {
   readNativeChatReplyTarget,
   nativeChatReplyCustody,
@@ -7,12 +8,7 @@ import {
 } from '@/store/native-chat/replies/native-chat-reply-target'
 import { addressNativeChatReply } from './native-chat-structured-composer-reply'
 import type { NativeChatPickerState } from '../pickers/use-native-chat-picker-state'
-import {
-  hasNativeChatStagedFiles,
-  hasRestoredNativeChatDraftPaths,
-  captureNativeChatStagedInput,
-  forgetRemovedNativeChatStagedFiles
-} from '@/store/native-chat/drafts/native-chat-draft-attachment-staging'
+import { forgetRemovedNativeChatStagedFiles } from '@/store/native-chat/drafts/native-chat-draft-attachment-staging'
 import { mayHoldAgentReferences } from '../../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
 import {
   promptHasInteractionModeSkill,
@@ -30,13 +26,13 @@ import type { AgentType } from '../../../../../../shared/agent-status/contracts/
 import {
   classifyNativeChatStructuredSubmission,
   dispatchNativeChatStructuredComposerText,
+  stageComposerInput,
   nativeChatStructuredSendFailureNotice
 } from './native-chat-structured-composer-dispatch'
 import type { NativeChatComposerSendIntent } from './native-chat-composer-send-intent'
 import type { NativeChatStructuredComposerTransport } from './native-chat-structured-composer-transport'
 import type { NativeChatComposerImageAttachment } from '@/store/native-chat/attachments/native-chat-image-attachment'
 import { nativeChatAttachImagesAgainReason } from '../../attachments/chips/native-chat-image-reattach'
-import { translate } from '@/i18n/i18n'
 import { showOrcaAwayNow } from '@/runtime/orca-away/orca-away-status'
 import {
   captureNativeChatComposerSubmission,
@@ -52,7 +48,7 @@ import { nativeChatComposerDraftLeftAfterSend } from '@/store/native-chat/drafts
 import {
   admitNativeChatPastedText,
   projectNativeChatPastedText
-} from '../../paste/native-chat-composer-pasted-text-references'
+} from '@/store/native-chat/drafts/native-chat-composer-pasted-text-references'
 
 export type UseNativeChatStructuredComposerSendArgs = {
   agent: AgentType
@@ -115,6 +111,9 @@ export function useNativeChatStructuredComposerSend({
       if (interactionPrefix && pendingModeScopeRef.current === draftScopeKey) {
         return false
       }
+      if (!admitNativeChatDelivery(structuredTransport, intent, hostCommand)) {
+        return false
+      }
       // Blocked hosts cannot take turns/conversation commands; option commands only configure later turns.
       if (
         structuredTransport.sendBlockedReason !== undefined &&
@@ -125,18 +124,11 @@ export function useNativeChatStructuredComposerSend({
         return false
       }
       // A command picked while images await re-attaching would send them without a file.
-      const attachAgain = nativeChatAttachImagesAgainReason(attachments)
-      if (attachAgain) {
-        structuredTransport.onError(attachAgain)
-        return false
-      }
-      if (attachments.length > 0 && hostCommand) {
-        structuredTransport.onError(
-          translate(
-            'components.native-chat.composer.commandAttachmentsUnsupported',
-            'Remove attachments before using a chat-session command.'
-          )
-        )
+      const attachmentError =
+        nativeChatAttachImagesAgainReason(attachments) ??
+        commandAttachmentError(hostCommand, attachments.length)
+      if (attachmentError) {
+        structuredTransport.onError(attachmentError)
         return false
       }
       // A conversation command reveals at the press, not after its round trip; options move nothing.
@@ -177,6 +169,18 @@ export function useNativeChatStructuredComposerSend({
       }
       const { reply } = quoted
       text = quoted.text
+      const targetSelection = structuredTransport.harnessSwitch?.targetSelection
+      const files = hostCommand
+        ? undefined
+        : stageComposerInput(
+            draftScopeKey,
+            submitted.document,
+            text,
+            attachments,
+            structuredTransport,
+            (targetSelection?.agent ?? agent) === 'codex'
+          )
+      const stagedInput = files?.stagedInput
       const submission = captureNativeChatComposerSubmission(draftScopeKey)
       let consumed = false
       let replyTakenAt: number | undefined
@@ -189,14 +193,6 @@ export function useNativeChatStructuredComposerSend({
           }
         }
       )
-      const stagedInput =
-        !hostCommand &&
-        (!structuredTransport.attachmentStagingScope || structuredTransport.sessionPending) &&
-        (hasNativeChatStagedFiles(draftScopeKey) ||
-          (structuredTransport.runtimeEnvironmentId !== null &&
-            hasRestoredNativeChatDraftPaths(draftScopeKey)))
-          ? captureNativeChatStagedInput(draftScopeKey, { text, attachments })
-          : undefined
       let transferred = false
       const consume = () => {
         // A round trip may outlast edits in any composer for this conversation; remove only the submitted content.
@@ -263,7 +259,6 @@ export function useNativeChatStructuredComposerSend({
         finishNativeChatComposerSubmission(draftScopeKey, submission, recoversDraft())
         returnReply()
       }
-      const targetSelection = structuredTransport.harnessSwitch?.targetSelection
       if (interactionPrefix) {
         pendingModeScopeRef.current = draftScopeKey
       }
@@ -274,12 +269,12 @@ export function useNativeChatStructuredComposerSend({
         promptSkillRefs(submission.draft?.document),
         {
           ...intent,
+          files,
           ...(structuredTransport.sessionPending ? { onLaunchAbandoned: returnDraft } : {}),
           ...(interactionPrefix ? { interactionModeCommand: interactionPrefix.token } : {}),
           ...(targetSelection ? { targetSelection } : {}),
           ...(stagedInput && {
-            prepareAttachments: (input, _, controls) =>
-              stagedInput.prepare(input, structuredTransport, controls),
+            prepareAttachments: stagedInput.prepare,
             onSettled: () => stagedInput.release()
           }),
           // Read if the message comes back: only a reply this send took, still undecided since, returns.

@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { structuredAgentSessionComposerSnapshot } from '../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 import type { NativeChatMcpTrayState } from '@/components/native-chat/mcp/use-native-chat-mcp-tray'
+import type { StructuredAgentSessionQueueDelivery } from '../../queue/structured-agent-session-queue-request'
+import type { StructuredAgentSessionHostCapabilityState } from '#shared/agent-session/capabilities/structured-agent-session-host-capability'
 import type { CaptureStructuredAgentSessionPresentation } from '../../session/structured/writes/use-structured-agent-session-mutate'
 import type { AgentSessionThreadGoalOutcome } from '../../../../../../shared/agent-session/failures/agent-session-write-failure'
 import type { AgentSessionConversationCommand } from '../../../../../../shared/agent-session/conversation-context/agent-session-conversation-command'
@@ -24,6 +26,9 @@ import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import type { NativeChatSideChat } from '../../messages/actions/use-native-chat-side-chat'
 
 export type NativeChatStructuredComposerTransport = {
+  queue?: StructuredAgentSessionQueueDelivery
+  isWorking?: boolean
+  steerCapability?: StructuredAgentSessionHostCapabilityState
   capturePresentation: CaptureStructuredAgentSessionPresentation
   /** A group addresses a quoted reply before the composer adds its quote; a command goes without one. */
   addressReply?: (
