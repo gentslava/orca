@@ -53,8 +53,7 @@ import type { StructuredChatWorkspaceTrust } from '../../../agent-launch/trust/a
 import { codexReadOnlyThreadConfig } from '../prompts/codex-read-only-thread-config'
 
 import {
-  LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
-  NATIVE_CHAT_SCRATCH_DIR_ENV,
+  nativeChatVisualsInheritedEnvToDelete,
   withNativeChatVisualsEnv
 } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import { linkedSkillsSection } from '../../../native-chat/native-chat-skill-roots'
@@ -343,11 +342,7 @@ export function codexStructuredLaunchPart(
         visuals
       ),
       commandEnv: tools.commandEnv,
-      // Clear inherited scratch paths that may belong to another chat.
-      inheritedEnvToDelete: [
-        ...(visuals ? [] : [NATIVE_CHAT_SCRATCH_DIR_ENV]),
-        LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
-      ],
+      inheritedEnvToDelete: nativeChatVisualsInheritedEnvToDelete(visuals),
       cliRuntimeCommand: command
     }
   }
