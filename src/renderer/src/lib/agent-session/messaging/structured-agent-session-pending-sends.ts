@@ -20,6 +20,7 @@ export type StructuredAgentSessionPendingSend = {
   dispatchQueuedAt?: number
   delivery?: 'queue-if-active'
   writtenBehindTurn?: true
+  steer?: true
   selection?: Readonly<Record<string, string>>
   options?: Readonly<Record<string, string>>
   optionsAgent?: string

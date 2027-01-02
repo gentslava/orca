@@ -17,6 +17,8 @@ export type StructuredAgentSessionSendControl = {
   delivery?: 'queue-if-active'
   /** Written while a turn ran: if that turn fails first, it stays behind the cards already held. */
   writtenBehindTurn?: true
+  /** Steer with the running turn's captured choices, preserving future-message settings. */
+  steer?: true
   options?: Readonly<Record<string, string>>
   selection?: Readonly<Record<string, string>>
   /** Harness the client's options/selection were composed for; mismatch drops stale options after a switch. */
@@ -47,6 +49,7 @@ export function agentSessionSendControlFields(
   return {
     ...(send.delivery ? { delivery: send.delivery } : {}),
     ...(send.writtenBehindTurn ? { writtenBehindTurn: true as const } : {}),
+    ...(send.steer ? { steer: send.steer } : {}),
     ...(send.options ? { options: send.options } : {}),
     ...(send.selection !== undefined ? { selection: send.selection } : {}),
     ...(send.optionsAgent ? { optionsAgent: send.optionsAgent } : {}),

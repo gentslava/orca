@@ -215,6 +215,12 @@ function PickersBody(
     return null
   }
   const busy = pendingId !== null || sendInFlight
+  const resetModel =
+    controller.optionSurface?.resetOption && activeDescriptor?.defaultChoice
+      ? () => {
+          void controller.optionSurface?.resetOption?.(activeDescriptor.id)
+        }
+      : undefined
   const locked = (d: SessionOptionDescriptor) => busy || (isWorking && locksMidTurn(d))
   const reason = nativeChatSessionOptionDisabledReason(activeDescriptor?.disabledReason, say)
   const permissionValue = mobileEffectivePermissionValue(permission)
@@ -379,6 +385,7 @@ function PickersBody(
                     disabled={locked(activeDescriptor)}
                     moreChoices={moreModels}
                     updateRow={modelUpdate.row}
+                    onReset={resetModel}
                     onSetOption={(v) => applyOption(activeDescriptor, v)}
                   />
                 ) : (
@@ -387,6 +394,7 @@ function PickersBody(
                       {
                         descriptor: activeDescriptor,
                         disabled: locked(activeDescriptor),
+                        onReset: resetModel,
                         onSetOption: (v) => applyOption(activeDescriptor, v),
                         onInvokeAction: () => invokeAction(activeDescriptor),
                         ...(activeDescriptor === model ? { moreChoices: moreModels } : {}),
