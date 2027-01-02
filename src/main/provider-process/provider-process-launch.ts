@@ -17,15 +17,18 @@ export type ProviderProcessLaunch = {
 
 export function resolveProviderChildEnv(
   launch: Pick<ProviderProcessLaunch, 'env' | 'envToDelete'>,
-  baseEnv: NodeJS.ProcessEnv
+  baseEnv: NodeJS.ProcessEnv,
+  platform: NodeJS.Platform = process.platform
 ): NodeJS.ProcessEnv {
   const childEnv: NodeJS.ProcessEnv = { ...baseEnv }
   // Windows children keep only the first sorted alias, so an inherited `PATH` would shadow an overlaid `Path`.
   deleteEnvKeys(childEnv, [...Object.keys(launch.env ?? {}), ...(launch.envToDelete ?? [])])
   if (launch.env) {
-    const deletedKeys = launch.envToDelete?.length ? new Set(launch.envToDelete) : null
+    // Windows names are case-insensitive: a differently cased inherited key is the same variable.
+    const named = (key: string): string => (platform === 'win32' ? key.toUpperCase() : key)
+    const deletedKeys = launch.envToDelete?.length ? new Set(launch.envToDelete.map(named)) : null
     for (const key of Object.keys(launch.env)) {
-      if (deletedKeys === null || !deletedKeys.has(key)) {
+      if (deletedKeys === null || !deletedKeys.has(named(key))) {
         childEnv[key] = launch.env[key]
       }
     }

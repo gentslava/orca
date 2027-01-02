@@ -5,6 +5,7 @@ import type { Store } from '../persistence/loading-store/store'
 import { collectMemorySnapshot } from '../memory/collector'
 import { countHiddenBrowserPages } from '../perf-notices/hidden-browser-pages'
 import { readPerfNoticeSignals } from '../perf-notices/perf-notice-signals'
+import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 
 import {
   assertResourceViewVisible,
@@ -22,7 +23,9 @@ export function registerMemoryHandlers(store: Store, ipc: IpcHandleRegistrar = i
         : collectMemorySnapshot(store)
     }
   )
-  ipc.handle('memory:readPerfNoticeSignals', () => readPerfNoticeSignals(store))
+  ipc.handle('memory:readPerfNoticeSignals', () =>
+    readPerfNoticeSignals(store, getCanonicalUserDataPath())
+  )
   ipc.handle('memory:countHiddenBrowserPages', (_event, hiddenForMs: unknown) =>
     countHiddenBrowserPages(typeof hiddenForMs === 'number' ? hiddenForMs : 0)
   )
