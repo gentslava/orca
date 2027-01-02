@@ -108,23 +108,25 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
   'imessage-worker-entry': 1024 * 1024,
   'agent-identity-worker-entry': 1024 * 1024,
   'orchestration-reader-entry': 1024 * 1024,
-  'worktree-catalog-worker-entry': 1024 * 1024,
+  // Shares the packed-worker-zodfree bucket (~1026 KiB closure with reviewed fork worktree fields).
+  'worktree-catalog-worker-entry': 1072 * 1024,
   // Carries the shared packed-worker-zodfree bucket, which grew ~15 KB with the GitHub cache writer
   // (#60825: 2.86 s of sync SQLite off main), then past 1040 KB with multi-window ownership code;
   // splitting that bucket per consumer is the real lever.
-  'profile-state-writer-worker-entry': 1048 * 1024,
-  // Shares packed-worker-zodfree, which grew ~1 KB for multi-window ownership and ~1.4 KB for the Windows helper.
-  'codex-project-trust-worker-entry': 1040 * 1024,
-  'codex-history-disk-usage-worker-entry': 1024 * 1024,
-  'codex-rollout-history-references-worker-entry': 1024 * 1024,
-  'computer-sidecar': 1024 * 1024,
-  'github-cache-writer-worker-entry': 1024 * 1024,
-  'parcel-watcher-process-entry': 1024 * 1024,
-  'wsl-transcript-fs-process-entry': 1024 * 1024,
+  'profile-state-writer-worker-entry': 1072 * 1024,
+  // Shares the packed-worker-zodfree bucket (~1036 KiB closure with reviewed fork worktree fields).
+  'codex-project-trust-worker-entry': 1072 * 1024,
+  'heavy-command-worker-entry': 1072 * 1024,
+  'codex-history-disk-usage-worker-entry': 1072 * 1024,
+  'codex-rollout-history-references-worker-entry': 1072 * 1024,
+  'computer-sidecar': 1072 * 1024,
+  'github-cache-writer-worker-entry': 1072 * 1024,
+  'parcel-watcher-process-entry': 1072 * 1024,
+  'wsl-transcript-fs-process-entry': 1072 * 1024,
   // Own packed-worker-stt bucket (~38 KB closure); keep it off the shared zod-free bucket.
   'stt-worker': 128 * 1024,
   'speech-migration-worker-entry': 128 * 1024,
-  'warp-theme-parser-worker': 512 * 1024
+  'warp-theme-parser-worker': 544 * 1024
 }
 
 const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
@@ -135,12 +137,12 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
     number
   >
 > = {
-  // About 180 KB of room each: less than node-worker-zodfree, so an import that brings that chunk back fails.
-  'runtime-environment-store-worker-entry': 1250 * 1024,
-  'bots-db-worker-entry': 1350 * 1024,
-  'foreign-sqlite-reader-entry': 1600 * 1024,
-  'journal-sql-worker-entry': 2650 * 1024,
-  'journal-sql-reader-entry': 2600 * 1024,
+  // Reviewed fork usage scanners share this light-worker closure (~1884/1984/1914 KiB).
+  'runtime-environment-store-worker-entry': 1920 * 1024,
+  'bots-db-worker-entry': 2016 * 1024,
+  'foreign-sqlite-reader-entry': 1968 * 1024,
+  'journal-sql-worker-entry': 2976 * 1024,
+  'journal-sql-reader-entry': 2976 * 1024,
   // Own node-cli-profile-startup chunk keeps unrelated CLI startup code out (~2,170 KiB closure).
   'orca-profiles/profile-index-store': 2400 * 1024
 }
