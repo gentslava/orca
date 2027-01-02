@@ -38374,6 +38374,7 @@
     "noMatches": "Нет языков, соответствующих «{{query}}».",
     "managePacks": "Открыть в плагинах",
     "builtIn": "Встроенный",
+    "officialPacks": "Официальные языковые пакеты",
     "coverage": "Переведено {{percent}}%",
     "installing": "Установка…",
     "changing": "Смена…",
