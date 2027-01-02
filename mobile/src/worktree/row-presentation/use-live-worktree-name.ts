@@ -1,3 +1,4 @@
+import { createWorktreeNameTimers } from './worktree-name-timers'
 import { useCallback, useContext, useRef, useState } from 'react'
 import { BotHomeEntry } from '../../session/bot-home-entry'
 import { AppState } from 'react-native'
@@ -7,6 +8,8 @@ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { subscribeSharedClientEvents } from '../../transport/connection/shared-client-events'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import { sessionWorktreeRecordRead } from '../catalog/session-worktree-record-operations'
+import { parseRoutableExecutionHostId } from '#shared/execution-host/execution-host'
+import { sessionProjectNameRead } from '../session-project-name-operations'
 import { getLiveWorktreeDisplayName } from './worktree-display-name'
 import {
   getFloatingWorkspaceTitle,
@@ -15,6 +18,7 @@ import {
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import {
   classifyWorktreeShowResponse,
+  confirmMissingWorktree,
   type WorktreeShowResolution
 } from '../navigation/worktree-show-resolution'
 
@@ -27,8 +31,9 @@ type Params = {
   worktreeId: string
 }
 
-type LiveWorktreeName = {
+export type LiveWorktreeName = {
   name: string
+  projectName: string | null
   /** Where the worktree lives on its host; null until the host's record arrives. */
   path: string | null
   hostId: string | null
@@ -49,31 +54,42 @@ export function useLiveWorktreeName({
   const isFloatingWorkspace = isFloatingWorkspaceWorktreeId(worktreeId)
   const routeNameHint = routeName?.trim() ?? ''
   const [worktreeName, setWorktreeName] = useState<{
+    client: RpcClient | null
     worktreeId: string
     name: string
+    projectName?: string | null
     path?: string | null
     hostId?: string | null
     branch?: string | null
-  }>(() => ({ worktreeId, name: routeNameHint }))
+  }>(() => ({ client, worktreeId, name: routeNameHint }))
   // Key verdicts by route so a previous workspace’s deletion cannot escape into the new one.
   const [resolved, setResolved] = useState<{
+    client: RpcClient | null
     worktreeId: string
     resolution: WorktreeShowResolution
-  }>(() => ({ worktreeId, resolution: 'unknown' }))
+  }>(() => ({ client, worktreeId, resolution: 'unknown' }))
   // Repo-scan failures can misreport live workspaces as missing; require a confirming fallback read.
-  const missingStreakRef = useRef({ worktreeId, count: 0 })
+  const missingStreakRef = useRef({ client, worktreeId, count: 0 })
 
   // Reset during render on route change; an effect would commit and re-render the session screen.
-  const [routeSource, setRouteSource] = useState({ worktreeId, routeNameHint })
-  if (routeSource.worktreeId !== worktreeId || routeSource.routeNameHint !== routeNameHint) {
-    setRouteSource({ worktreeId, routeNameHint })
+  const [routeSource, setRouteSource] = useState({ client, worktreeId, routeNameHint })
+  if (
+    routeSource.client !== client ||
+    routeSource.worktreeId !== worktreeId ||
+    routeSource.routeNameHint !== routeNameHint
+  ) {
+    setRouteSource({ client, worktreeId, routeNameHint })
     setWorktreeName((current) =>
-      current.worktreeId === worktreeId && current.name === routeNameHint
+      current.client === client &&
+      current.worktreeId === worktreeId &&
+      current.name === routeNameHint
         ? current
-        : { worktreeId, name: routeNameHint }
+        : { client, worktreeId, name: routeNameHint }
     )
     setResolved((current) =>
-      current.worktreeId === worktreeId ? current : { worktreeId, resolution: 'unknown' }
+      current.client === client && current.worktreeId === worktreeId
+        ? current
+        : { client, worktreeId, resolution: 'unknown' }
     )
   }
 
@@ -86,15 +102,13 @@ export function useLiveWorktreeName({
       let eventStreamReady = false
       let reusedAdmission = false
       let hasSuccessfulRefresh = false
-      let cancelPoll: (() => void) | undefined
       let refreshInFlight = false
       let refreshSuperseded = false
+      let refreshProjectName = true
+      let projectGeneration = 0
+      const timers = createWorktreeNameTimers(WORKTREE_NAME_FALLBACK_POLL_MS)
       const repoId = getRepoIdFromWorktreeId(worktreeId)
 
-      const stopFallbackPoll = (): void => {
-        cancelPoll?.()
-        cancelPoll = undefined
-      }
       const refreshWorktreeName = async (): Promise<void> => {
         if (stale || refreshInFlight) {
           return
@@ -117,20 +131,19 @@ export function useLiveWorktreeName({
             return
           }
           const classified = classifyWorktreeShowResponse(response)
-          const streak = missingStreakRef.current
-          missingStreakRef.current = {
-            worktreeId,
-            count:
-              classified === 'missing'
-                ? (streak.worktreeId === worktreeId ? streak.count : 0) + 1
-                : 0
-          }
-          const resolution =
-            classified === 'missing' && missingStreakRef.current.count < 2 ? 'unknown' : classified
+          const key = { client, worktreeId }
+          const { streak, resolution } = confirmMissingWorktree(
+            classified,
+            key,
+            missingStreakRef.current
+          )
+          missingStreakRef.current = streak
           setResolved((current) =>
-            current.worktreeId === worktreeId && current.resolution === resolution
+            current.client === client &&
+            current.worktreeId === worktreeId &&
+            current.resolution === resolution
               ? current
-              : { worktreeId, resolution }
+              : { client, worktreeId, resolution }
           )
           // Read selector_not_found before skip interpretation; only its confirmed code proves deletion.
           const accepted = sessionWorktreeRecordRead.interpret(response)
@@ -145,18 +158,69 @@ export function useLiveWorktreeName({
             // Match desktop formatBranchName by hiding the refs/heads/ prefix.
             const branch = worktree?.branch?.replace(/^refs\/heads\//, '') || null
             setWorktreeName((current) =>
+              current.client === client &&
               current.worktreeId === worktreeId &&
               current.name === liveName &&
               current.path === path &&
               current.hostId === hostId &&
               current.branch === branch
                 ? current
-                : { worktreeId, name: liveName, path, hostId, branch }
+                : {
+                    ...(current.client === client && current.worktreeId === worktreeId
+                      ? current
+                      : {}),
+                    client,
+                    worktreeId,
+                    name: liveName,
+                    path,
+                    hostId,
+                    branch
+                  }
             )
+            const projectHost = parseRoutableExecutionHostId(hostId)
+            if (refreshProjectName && (!hostId || projectHost)) {
+              refreshProjectName = false
+              let projectRetries = 0
+              timers.cancelRetry()
+              const readProjectName = (): void => {
+                const projectRequest = ++projectGeneration
+                void sessionProjectNameRead
+                  .request(client, {
+                    repo: `id:${repoId}`,
+                    ...(projectHost ? { repoHostId: projectHost.id } : {})
+                  })
+                  .then((reply) => {
+                    if (stale || projectRequest !== projectGeneration) {
+                      return
+                    }
+                    const project = sessionProjectNameRead.interpret(reply)
+                    if (project.accepted) {
+                      setWorktreeName((current) =>
+                        current.client === client && current.worktreeId === worktreeId
+                          ? { ...current, projectName: project.value || null }
+                          : current
+                      )
+                    }
+                  })
+                  .catch(() => {
+                    if (stale || projectRequest !== projectGeneration || projectRetries >= 3) {
+                      return
+                    }
+                    projectRetries += 1
+                    timers.scheduleRetry(() => {
+                      if (stale || projectRequest !== projectGeneration) {
+                        return
+                      }
+                      readProjectName()
+                    })
+                  })
+              }
+              readProjectName()
+            }
           }
           hasSuccessfulRefresh = true
           if (eventStreamReady) {
-            stopFallbackPoll()
+            timers.stopPoll()
           }
         } catch {
           // Non-fatal: the route param remains a usable label until the next refresh.
@@ -170,10 +234,15 @@ export function useLiveWorktreeName({
       }
 
       const startFallbackPoll = (): void => {
-        if (stale || cancelPoll) {
+        if (stale) {
           return
         }
-        cancelPoll = pollWorktreeName(refreshWorktreeName)
+        timers.startPoll(() => {
+          // Skip fallback polling while backgrounded so inactive phones don't wake the radio every 3s.
+          if (AppState.currentState === 'active') {
+            void refreshWorktreeName()
+          }
+        })
       }
       const invalidateAndRefresh = (): void => {
         hasSuccessfulRefresh = false
@@ -195,9 +264,12 @@ export function useLiveWorktreeName({
           eventStreamReady = true
           // The admission read predates this subscription and can miss a rename.
           if (reusedAdmission || 'replayed' in event) {
+            if ('replayed' in event) {
+              refreshProjectName = true
+            }
             invalidateAndRefresh()
           } else if (hasSuccessfulRefresh) {
-            stopFallbackPoll()
+            timers.stopPoll()
           }
           return
         }
@@ -210,6 +282,9 @@ export function useLiveWorktreeName({
           event.type === 'reposChanged' ||
           (event.type === 'worktreesChanged' && event.repoId === repoId)
         ) {
+          if (event.type === 'reposChanged') {
+            refreshProjectName = true
+          }
           invalidateAndRefresh()
         }
       })
@@ -217,7 +292,7 @@ export function useLiveWorktreeName({
       void refreshWorktreeName()
       return () => {
         stale = true
-        stopFallbackPoll()
+        timers.dispose()
         unsubscribe()
       }
     }, [client, connState, worktreeId, isFloatingWorkspace])
@@ -226,27 +301,23 @@ export function useLiveWorktreeName({
   if (isFloatingWorkspace) {
     return {
       name: getFloatingWorkspaceTitle(t),
+      projectName: null,
       path: null,
       hostId: 'local',
       branch: null,
       resolution: 'unknown'
     }
   }
+  const current = worktreeName.client === client && worktreeName.worktreeId === worktreeId
   return {
-    name: worktreeName.worktreeId === worktreeId ? worktreeName.name : routeNameHint,
-    path: worktreeName.worktreeId === worktreeId ? (worktreeName.path ?? null) : null,
-    hostId: worktreeName.worktreeId === worktreeId ? (worktreeName.hostId ?? null) : null,
-    branch: worktreeName.worktreeId === worktreeId ? (worktreeName.branch ?? null) : null,
-    resolution: resolved.worktreeId === worktreeId ? resolved.resolution : 'unknown'
+    name: current ? worktreeName.name : routeNameHint,
+    projectName: current ? (worktreeName.projectName ?? null) : null,
+    path: current ? (worktreeName.path ?? null) : null,
+    hostId: current ? (worktreeName.hostId ?? null) : null,
+    branch: current ? (worktreeName.branch ?? null) : null,
+    resolution:
+      resolved.client === client && resolved.worktreeId === worktreeId
+        ? resolved.resolution
+        : 'unknown'
   }
-}
-
-function pollWorktreeName(refresh: () => Promise<void>): () => void {
-  const timer = setInterval(() => {
-    // Skip fallback polling while backgrounded so inactive phones don't wake the radio every 3s.
-    if (AppState.currentState === 'active') {
-      void refresh()
-    }
-  }, WORKTREE_NAME_FALLBACK_POLL_MS)
-  return () => clearInterval(timer)
 }
