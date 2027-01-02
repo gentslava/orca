@@ -187,10 +187,7 @@ export function claudeStructuredLaunchPart(
     const discovery = claudeDiscoveryOptions({
       configuredArgs: launchArgs,
       homePath: claudeChildHomePath(sources),
-      visuals: visuals && {
-        pluginDir: visuals.pluginDir,
-        scratchDirectory: visuals.visuals.folder
-      },
+      visuals: visuals && { pluginDir: visuals.pluginDir, launch: visuals.visuals },
       linkedRoot: linked.root
     })
     const permission = claudeStructuredPermissionOptions(basis.permissionMode ?? 'ask')
