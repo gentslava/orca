@@ -21,7 +21,6 @@ import { useMobileNativeChatSettlingSend } from './composer/delivery/use-mobile-
 import { MobileNativeChatComposerNotices } from './status/MobileNativeChatComposerNotices'
 import { MobileNativeChatStateProvider } from './status/MobileNativeChatStateProvider'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { stylesSheet } from './mobile-native-chat-view-styles'
 import { MobileNativeChatRidingColumn } from './composer/menus/MobileNativeChatRidingColumn'
@@ -172,7 +171,8 @@ export function MobileNativeChatView({
     ...tray
   } = NO_COMPOSER_TRAY,
   onOpenFile,
-  keyboardInset = 0
+  keyboardInset = 0,
+  covered = false
 }: Props): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
@@ -293,7 +293,7 @@ export function MobileNativeChatView({
 
   const workerReceipts = useMobileWorkerApprovalReceiptPlacement(turns, workerApprovals?.receipts)
   const rowKeys = useMobileNativeChatRowKeys(folded, messages, sendSurfaceId, turns.presentation)
-  const disclosures = useMobileNativeChatDisclosures(sendSurfaceId)
+  const disclosures = useMobileNativeChatDisclosures(sendSurfaceId, tail.releaseFollow)
   const taskListPredecessors = useMemo(() => nativeChatTaskListPredecessors(data), [data])
   const renderItem = useMobileNativeChatRowRenderer({
     scope: sendSurfaceId,
@@ -475,23 +475,27 @@ export function MobileNativeChatView({
   return (
     <MobileNativeChatOpenFileContext value={onOpenFile}>
       <GestureHandlerRootView style={styles.gestureRoot}>
-        <MobileNativeChatRidingColumn
+        <MobileNativeChatComposerMenuHost
           testID="native-chat-view"
           style={styles.root}
-          keyboardLift={keyboardInset}
-          floor={insets.bottom}
-          isFollowing={tail.pageListProps.isFollowing}
+          ariaHidden={covered}
         >
-          <MobileNativeChatStateProvider
-            {...{ lockReason: offlineQueue.lockReason, waitingText: composerPlaceholder }}
-            {...{ hostOutage, messages, error: banner }}
-            startFailure={agentInstall ? null : startFailure}
+          <MobileNativeChatRidingColumn
+            style={styles.root}
+            keyboardLift={keyboardInset}
+            floor={insets.bottom}
+            isFollowing={tail.pageListProps.isFollowing}
           >
-            {readFailedFinally && emptyStateView ? (
-              <>
-                {emptyStateView}
-                {stateCard}
-              </>
+            <MobileNativeChatStateProvider
+              {...{ lockReason: offlineQueue.lockReason, waitingText: composerPlaceholder }}
+              {...{ hostOutage, messages, error: banner }}
+              startFailure={agentInstall ? null : startFailure}
+            >
+              {readFailedFinally && emptyStateView ? (
+                <>
+                  {emptyStateView}
+                  {stateCard}
+                </>
             ) : (
               <>
                 {body}
@@ -508,8 +512,9 @@ export function MobileNativeChatView({
                 </MobileNativeChatLowerRegion>
               </>
             )}
-          </MobileNativeChatStateProvider>
-        </MobileNativeChatRidingColumn>
+            </MobileNativeChatStateProvider>
+          </MobileNativeChatRidingColumn>
+        </MobileNativeChatComposerMenuHost>
       </GestureHandlerRootView>
     </MobileNativeChatOpenFileContext>
   )
