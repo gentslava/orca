@@ -13,6 +13,23 @@ import {
   type CrewMutation
 } from './crew-mutation-scopes'
 
+export type CrewMessageFacts = Pick<
+  MessageRow,
+  'type' | 'delivery_contract' | 'from_handle' | 'to_handle'
+>
+
+/** What a stored message changes for Crew; a heartbeat changes nothing. */
+export function crewMessageInvalidation(message: CrewMessageFacts): CrewInvalidation | null {
+  if (message.type === 'heartbeat') {
+    return null
+  }
+  return message.delivery_contract === 'legacy_direct'
+    ? new Set(['topology'])
+    : Object.assign(new Set(['traffic'] as const), {
+        trafficAddresses: new Set([message.from_handle, message.to_handle])
+      })
+}
+
 type MailboxScope = (input: unknown, result: unknown) => string[] | undefined
 
 const idOf = (value: unknown): string | undefined =>

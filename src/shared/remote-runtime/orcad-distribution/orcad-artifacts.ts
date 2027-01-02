@@ -307,6 +307,7 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   // Worker thread that reads other apps' SQLite (the OpenCode binder and history) off the event loop.
   { filename: ORCAD_FOREIGN_SQLITE_READER_ENTRY },
   { filename: 'journal-sql-worker-entry.js' },
+  { filename: 'session-link-worker-entry.js' },
   { filename: 'journal-sql-reader-entry.js' },
   // Terminal agent identity SQL runs in this worker thread, off the hook server's loop.
   { filename: 'agent-identity-worker-entry.js' },

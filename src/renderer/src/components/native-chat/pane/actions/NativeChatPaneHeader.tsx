@@ -3,7 +3,8 @@ import { SquareTerminal } from 'lucide-react'
 import { paneSplitAction } from '@/components/pane-header/PaneActionButton'
 import { observeElementResize } from '@/lib/dom/shared-resize-observer'
 import { smartPaneSplitSide } from '@/lib/pane-manager/pane-layout/smart-pane-split'
-
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { SessionLinkControl } from '../../SessionLinkControl'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
@@ -58,7 +59,8 @@ export const NativeChatPaneHeader = memo(function NativeChatPaneHeader({
   focused,
   colorScheme,
   onHandOff,
-  handOffDisabled = false
+  handOffDisabled = false,
+  target
 }: {
   tabId: string
   worktreeId: string
@@ -70,6 +72,7 @@ export const NativeChatPaneHeader = memo(function NativeChatPaneHeader({
   /** Absent where this chat can't be handed off. */
   onHandOff?: () => void
   handOffDisabled?: boolean
+  target?: RuntimeClientTarget
 }): React.JSX.Element {
   const t = useTranslate()
   const nativeChat = { sessionId, agent }
@@ -158,7 +161,7 @@ export const NativeChatPaneHeader = memo(function NativeChatPaneHeader({
   return (
     <div
       ref={headerRef}
-      className="pane-title-bar z-20"
+      className="pane-title-bar native-chat-pane-header z-20"
       data-chromeless=""
       data-active-pane={focused ? '' : undefined}
       data-pane-title-surface={light ? 'light' : 'dark'}
@@ -168,6 +171,9 @@ export const NativeChatPaneHeader = memo(function NativeChatPaneHeader({
         <BotHomeBanner bot={bot} note={homeNote} opensPage={sharedHost === null} />
       ) : null}
       <PaneHeaderButtons surface="chat" actions={buttons} className="ml-auto gap-0">
+        {nativeChat.sessionId && target ? (
+          <SessionLinkControl sessionId={nativeChat.sessionId} target={target} />
+        ) : null}
         <PaneHeaderEndButtons expansion={actions.expansion} close={actions.close} />
       </PaneHeaderButtons>
     </div>
@@ -184,6 +190,7 @@ export function nativeChatPaneHeader(
     | 'isVisible'
     | 'isFocusedGroup'
     | 'contextMenuActions'
+    | 'target'
   >,
   worktreeId: string | null,
   colorScheme: React.CSSProperties['colorScheme'],
@@ -196,6 +203,7 @@ export function nativeChatPaneHeader(
       groupId={view.groupId}
       sessionId={view.sessionId}
       agent={view.agent}
+      target={view.target}
       focused={view.isFocusedGroup}
       colorScheme={colorScheme}
       onHandOff={handOff?.available ? handOff.open : undefined}

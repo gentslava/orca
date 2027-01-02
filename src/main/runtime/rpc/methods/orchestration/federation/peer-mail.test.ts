@@ -23,6 +23,7 @@ import { RpcDispatcher } from '../../../dispatcher'
 import type { RpcContext } from '../../../core'
 import { ORCHESTRATION_METHODS } from '../orchestration'
 import { readInboxReply } from '../../../../orchestration/db/messages/inbox-reply-read'
+import { inProcessSessionLinks } from '../../../../orchestration/session-links/worker/session-link-worker.test-fixture'
 import { OrcaRuntimeRpcServer } from '../../../server/runtime-rpc'
 import { STATUS_METHODS } from '../../host-management/status'
 import { TERMINAL_QUERY_METHODS } from '../../terminal/terminal-query-methods'
@@ -109,6 +110,7 @@ describe('agent mail between paired Orca servers', () => {
       (handle) => panes[handle] ?? null
     )
     runtime.parts.crew.setOrchestrationDb(db)
+    inProcessSessionLinks(db)
     return {
       db,
       runtime,
