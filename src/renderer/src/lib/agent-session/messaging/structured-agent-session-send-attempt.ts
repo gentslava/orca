@@ -174,6 +174,7 @@ export async function attemptStructuredAgentSessionSend(args: {
     body,
     ...(entry.delivery ? { delivery: entry.delivery } : {}),
     ...(entry.writtenBehindTurn ? { writtenBehindTurn: true as const } : {}),
+    ...(entry.steer ? { steer: entry.steer } : {}),
     ...(entry.options ? { options: entry.options } : {}),
     ...(entry.selection !== undefined ? { selection: entry.selection } : {}),
     ...(sendOptionsAgent ? { optionsAgent: sendOptionsAgent } : {}),
