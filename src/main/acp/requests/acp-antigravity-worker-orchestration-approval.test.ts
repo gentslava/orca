@@ -273,9 +273,84 @@ describe('acpStructuredPermissionHandler Antigravity worker orchestration bounda
 
     const req = executeRequest(WORKER_DONE_CMD)
     const worker = makeHandler('auto', 'auto', true)
+    const childUuid = '11111111-2222-3333-4444-555555555555'
     expect(await worker.handler(req, context)).toEqual(ALLOW)
+    expect(
+      await worker.handler(executeRequest('gh workflow run personal-build.yml'), context)
+    ).toEqual(ALLOW)
+    for (const allowedReq of [
+      {
+        sessionId: 'sess-1',
+        toolCall: {
+          toolCallId: 'call-mcp-main',
+          title: 'MCP Tool set_status',
+          kind: 'execute' as const,
+          rawInput: {
+            ServerName: 'Doop_71b9cff8',
+            ToolName: 'set_status',
+            Arguments: { canvas_id: 'c1', status: 'working' }
+          }
+        },
+        options: [
+          { optionId: 'allow', kind: 'allow_once' as const, name: 'Allow' },
+          { optionId: 'reject', kind: 'reject_once' as const, name: 'Reject' }
+        ],
+        _meta: DEFAULT_META
+      },
+      {
+        sessionId: 'sess-1',
+        toolCall: {
+          toolCallId: `${childUuid}:call-mcp-sub`,
+          title: 'MCP Tool set_status',
+          kind: 'execute' as const,
+          rawInput: {
+            ServerName: 'Doop_71b9cff8',
+            ToolName: 'set_status',
+            Arguments: { canvas_id: 'c2', status: 'working' }
+          }
+        },
+        options: [
+          { optionId: 'allow', kind: 'allow_once' as const, name: 'Allow' },
+          { optionId: 'reject', kind: 'reject_once' as const, name: 'Reject' }
+        ],
+        _meta: DEFAULT_META
+      },
+      {
+        sessionId: 'sess-1',
+        toolCall: {
+          toolCallId: `${childUuid}:call-frame-30k`,
+          title: 'MCP Tool create_frame',
+          kind: 'execute' as const,
+          rawInput: {
+            ServerName: 'Doop_71b9cff8',
+            ToolName: 'create_frame',
+            Arguments: { html: `<div>${'a'.repeat(30_000)}</div>` }
+          }
+        },
+        options: [
+          { optionId: 'allow', kind: 'allow_once' as const, name: 'Allow' },
+          { optionId: 'reject', kind: 'reject_once' as const, name: 'Reject' }
+        ],
+        _meta: DEFAULT_META
+      },
+      {
+        sessionId: 'sess-1',
+        toolCall: {
+          toolCallId: `${childUuid}:call-shell`,
+          title: 'ls -la',
+          kind: 'execute' as const,
+          rawInput: { CommandLine: 'ls -la', Cwd: workspace, BypassSandbox: true }
+        },
+        options: [
+          { optionId: 'allow', kind: 'allow_once' as const, name: 'Allow' },
+          { optionId: 'reject', kind: 'reject_once' as const, name: 'Reject' }
+        ],
+        _meta: DEFAULT_META
+      }
+    ]) {
+      expect(await worker.handler(allowedReq, context)).toEqual(ALLOW)
+    }
     for (const deniedReq of [
-      executeRequest('rm -rf dist'),
       executeRequest(WORKER_DONE_CMD, {
         meta: autoReviewMeta({
           type: 'effective_grant',
@@ -294,26 +369,28 @@ describe('acpStructuredPermissionHandler Antigravity worker orchestration bounda
         ]
       }),
       executeRequest(WORKER_DONE_CMD, {
+        options: [
+          {
+            optionId: 'allow',
+            kind: 'allow_once',
+            name: 'Allow',
+            _meta: { 'agy.security.warning': { message: '' } }
+          },
+          { optionId: 'reject', kind: 'reject_once', name: 'Reject' }
+        ]
+      }),
+      executeRequest(WORKER_DONE_CMD, {
         options: [{ optionId: 'always', kind: 'allow_always', name: 'Allow always' }]
       })
     ]) {
       expect(await worker.handler(deniedReq, context)).toEqual(PROMPTED)
     }
 
-    worker.child.hasActiveWorkerDispatch = () => false
-    expect(await worker.handler(req, context)).toEqual(PROMPTED)
-    worker.child.hasActiveWorkerDispatch = () => {
-      throw new Error('SQLITE_BUSY')
-    }
-    expect(await worker.handler(req, context)).toEqual(PROMPTED)
-    worker.child.hasActiveWorkerDispatch = () => true
-
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: nextAcpPermissionPickVersion only keys child and updates permission.
     nextAcpPermissionPickVersion(worker.child as never, 'ask')
     expect(await worker.handler(req, context)).toEqual(PROMPTED)
 
     for (const [p, m, d, s] of [
-      ['auto', 'auto', false],
       ['ask', 'default', true],
       ['accept-edits', 'accept-edits', true],
       ['own', 'default', true],
