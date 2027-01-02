@@ -40,6 +40,7 @@ import {
 import { listCompanionCheckouts } from './scan/workspace-cleanup-companion-checkouts'
 import { checkCleanupHiddenEdits } from './scan/workspace-cleanup-git-evidence'
 import { readCleanupSession } from './workspace-cleanup-session-evidence'
+import type { GitWorktreeInfo } from '#shared/worktree/types'
 
 export function describeRemovalError(error: unknown): string {
   return errorMessage(error).split(/\r?\n/)[0] || 'Removal failed.'
@@ -125,6 +126,7 @@ export async function deleteCheckedWorkspace(args: {
   /** Nobody asked for this run: `git worktree remove` looks into every linked folder, so it waits. */
   unattended?: boolean
   signal?: AbortSignal
+  verifyDiscard?: (worktree: GitWorktreeInfo) => Promise<void>
 }): Promise<RemovalOutcome> {
   const { runtime, store, workspace, recheck, readAutomationIndex, now, signal } = args
   const { worktreeId, repoId, path, executionHostId } = workspace.ref
@@ -222,7 +224,8 @@ export async function deleteCheckedWorkspace(args: {
       const evidence = await readWorkspaceCleanupRemovalEvidence(
         runtime,
         runtime.parts.overview,
-        worktreeId
+        worktreeId,
+        workspace.includeHiddenExternalWorktrees === true
       )
       assertCleanupRunning(signal)
       if (!evidence) {
@@ -267,11 +270,15 @@ export async function deleteCheckedWorkspace(args: {
         ...(recheck.localBranch ? { branchHeadKept: recheck.localBranch.head } : {})
       }
     }
-    // Never forced: Git's dirty-checkout refusal, or removal's own clean recheck for submodule checkouts, stays the last guard.
+    const discarding = recheck.discardLocalChanges === true
+    if (discarding && !args.verifyDiscard) {
+      throw new Error('Automatic discard requires a fresh inactivity and checkout check.')
+    }
     // Missing checkouts take stale-registration removal, which intentionally preserves local branches.
-    const verifiedMergedBranch = workspace.input.git.missingCheckout
-      ? undefined
-      : readVerifiedMergedBranchHead(workspace)
+    const verifiedMergedBranch =
+      discarding || workspace.input.git.missingCheckout
+        ? undefined
+        : readVerifiedMergedBranchHead(workspace)
     const result = await runtime.parts.workspaces.removeManagedWorktree(selector, {
       hostId,
       waitForBackgroundRemoval: true,
@@ -279,7 +286,17 @@ export async function deleteCheckedWorkspace(args: {
       ...(workspace.input.git.missingCheckout
         ? { requireMissingCheckout: true }
         : { afterPtyStop }),
-      ...(verifiedMergedBranch ? { verifiedMergedBranch } : {})
+      ...(verifiedMergedBranch ? { verifiedMergedBranch } : {}),
+      ...(discarding && args.verifyDiscard
+        ? {
+            force: true,
+            deleteBranch: false,
+            cleanupDiscardGuard: {
+              key: `${workspace.identity}:${workspace.input.git.localBranch?.head ?? workspace.input.git.detachedHead}`,
+              check: args.verifyDiscard
+            }
+          }
+        : {})
     })
     if (result.replacementCheckoutAtPath) {
       const unconfirmed = keptCheckoutCertainty(result) === 'unconfirmed'
@@ -294,6 +311,9 @@ export async function deleteCheckedWorkspace(args: {
     return {
       outcome: 'removed',
       reason: recheck.reason,
+      ...(discarding && workspace.input.git.detachedHead
+        ? { branchHeadKept: workspace.input.git.detachedHead }
+        : {}),
       ...(result.preservedBranch ? { branchKept: result.preservedBranch.branchName } : {})
     }
   }

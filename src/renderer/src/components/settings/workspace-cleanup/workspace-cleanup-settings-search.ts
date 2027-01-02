@@ -36,6 +36,17 @@ export const getWorkspaceCleanupSettingsSearchParts = createLocalizedCatalog(
         ])
       },
       // The Automatic cleanup heading, shown whether rules are off, on or running.
+      master: {
+        title: translate(
+          'components.settings.workspaceCleanup.automatic.masterTitle',
+          'Automatic Orca cleanup'
+        ),
+        description: translate(
+          'components.settings.workspaceCleanup.automatic.masterDescription',
+          'Automatically remove merged, unchanged, and 7-day inactive workspaces, finished bots and workers, and disposable app caches. Uncommitted work and unmerged branches are always kept.'
+        ),
+        keywords: cleanupKeywords()
+      },
       status: {
         title: translate(
           'components.settings.workspaceCleanup.automatic.title',
@@ -132,6 +143,17 @@ export const getWorkspaceCleanupSettingsSearchParts = createLocalizedCatalog(
           ['components.settings.workspaceCleanup.search.orchestration', 'orchestration']
         ])
       },
+      includeHiddenWorktrees: {
+        title: translate(
+          'components.settings.workspaceCleanup.protection.includeHiddenWorktrees',
+          'Include hidden external worktrees'
+        ),
+        description: translate(
+          'components.settings.workspaceCleanup.protection.includeHiddenWorktreesDescription',
+          'Apply automatic cleanup rules to registered worktrees hidden from the sidebar.'
+        ),
+        keywords: cleanupKeywords()
+      },
       keepIgnoredFiles: {
         title: translate(
           'components.settings.workspaceCleanup.protection.keepIgnoredFiles',
@@ -146,6 +168,17 @@ export const getWorkspaceCleanupSettingsSearchParts = createLocalizedCatalog(
           ...botsSearchKeywords(),
           ['components.settings.workspaceCleanup.search.envFile', '.env', { englishOnly: true }]
         ])
+      },
+      discardLocalChanges: {
+        title: translate(
+          'components.settings.workspaceCleanup.protection.discardLocalChanges',
+          'Discard local changes in abandoned workspaces'
+        ),
+        description: translate(
+          'components.settings.workspaceCleanup.protection.discardLocalChangesDescription',
+          'After the inactive period, permanently delete uncommitted and untracked files when removing the checkout. Local branches are retained.'
+        ),
+        keywords: cleanupKeywords()
       },
       activity: {
         title: translate('components.settings.workspaceCleanup.activity.title', 'Activity'),
