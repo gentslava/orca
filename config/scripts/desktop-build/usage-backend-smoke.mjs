@@ -131,7 +131,11 @@ export async function smokeUsageBackend({
     const hostReplies = new Map([
       ['usage.catalog', { repoIds: [], worktreesByRepo: [] }],
       ['usage.claudeProfileDirs', []],
-      ['usage.telemetry.enabled', false]
+      ['usage.openCodeAccountDataDirs', []],
+      ['usage.accountRoots', []],
+      ['usage.antigravityWslSources', { confirmed: true, geminiHomes: [], readers: [] }],
+      ['usage.telemetry.enabled', false],
+      ['usage.telemetry.captureDaily', false]
     ])
     const remaining = recordOrder ? [...RECORDED_USAGE_CALLS] : []
     const sendNextRecorded = () => {

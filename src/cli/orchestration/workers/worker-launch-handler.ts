@@ -8,7 +8,10 @@ import {
 } from '../../arguments/flags'
 import { RuntimeClientError } from '../../runtime/connection/types'
 import type { RuntimeClient } from '../../runtime/client'
-import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY } from '../../../shared/orchestration/orchestration-runtime-capabilities'
+import {
+  ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY,
+  ORCHESTRATION_WORKER_ROLE_ROUTING_RUNTIME_CAPABILITY
+} from '../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { callOrchestrationMutation } from '../recovery/mutation-request'
 import { getOptionalPositiveIntegerValueFlag } from '../numeric-flags'
@@ -38,12 +41,33 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
     // it came from.
     const wakeNote = await readWorkerStartWakeNote(client)
     await refuseAgentServerRoute('worker-start', ctx)
+    for (const name of ['role', 'agent', 'model', 'effort', 'fast']) {
+      const value = flags.get(name)
+      if (typeof value === 'string' && !value.trim()) {
+        throw new RuntimeClientError('invalid_argument', `--${name} requires a nonempty value.`)
+      }
+    }
     const terminalFlag = getPresentStringFlag(flags, 'terminal')
-    const model = getPresentNonBlankStringFlag(flags, 'model')
-    const effort = getPresentNonBlankStringFlag(flags, 'effort')
-    if (model || effort) {
+    const model = getOptionalStringFlag(flags, 'model')
+    const effort = getOptionalStringFlag(flags, 'effort')
+    const role = getOptionalStringFlag(flags, 'role')
+    const fast = getOptionalStringFlag(flags, 'fast')
+    if (fast !== undefined && fast !== 'on' && fast !== 'off') {
+      throw new RuntimeClientError('invalid_argument', '--fast must be on or off.')
+    }
+    if (role || fast !== undefined || model || effort) {
       const status = await client.call('status.get')
       if (
+        (role || fast !== undefined) &&
+        !status.result.capabilities?.includes(ORCHESTRATION_WORKER_ROLE_ROUTING_RUNTIME_CAPABILITY)
+      ) {
+        throw new RuntimeClientError(
+          'incompatible_runtime',
+          'The connected Orca runtime does not support worker roles or Fast launch options. Update or restart Orca before launching.'
+        )
+      }
+      if (
+        (model || effort) &&
         !status.result.capabilities?.includes(
           ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY
         )
@@ -83,15 +107,17 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
       // An empty --on/--worktree/--repo must fail: a dropped selector silently places the worker here.
       on,
       worktree: getPresentStringFlag(flags, 'worktree'),
-      name: getPresentNonBlankStringFlag(flags, 'name'),
+      name: getOptionalStringFlag(flags, 'name'),
       repo: getPresentStringFlag(flags, 'repo'),
       baseBranch: getPresentNonBlankStringFlag(flags, 'base-branch'),
       displayName: getOptionalStringFlag(flags, 'display-name'),
       comment: getOptionalStringFlag(flags, 'comment'),
-      setup: getPresentNonBlankStringFlag(flags, 'setup'),
+      setup: getOptionalStringFlag(flags, 'setup'),
       agent: getPresentNonBlankStringFlag(flags, 'agent'),
+      ...(role ? { role } : {}),
       model,
       effort,
+      ...(fast !== undefined ? { fastMode: fast === 'on' } : {}),
       terminal,
       retryOf: getPresentNonBlankStringFlag(flags, 'retry-of'),
       timeoutMs: getOptionalPositiveIntegerValueFlag(flags, 'timeout-ms'),

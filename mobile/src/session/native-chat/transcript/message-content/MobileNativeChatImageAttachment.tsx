@@ -30,12 +30,14 @@ export function ImageAttachment({
   block,
   fontScale,
   onLongPress,
-  allowRemote = false
+  allowRemote = false,
+  compact = false
 }: {
   block: NativeChatViewedImage
   fontScale: number
   onLongPress?: () => void
   allowRemote?: boolean
+  compact?: boolean
 }): React.JSX.Element {
   const remote = !allowRemote ? classifyRemoteImageRefBlock(block) : null
   if (remote) {
@@ -51,12 +53,20 @@ export function ImageAttachment({
             fontScale={fontScale}
             onLongPress={onLongPress}
             allowRemote
+            compact={compact}
           />
         )}
       />
     )
   }
-  return <ImageAttachmentContent block={block} fontScale={fontScale} onLongPress={onLongPress} />
+  return (
+    <ImageAttachmentContent
+      block={block}
+      fontScale={fontScale}
+      onLongPress={onLongPress}
+      compact={compact}
+    />
+  )
 }
 
 type HostRead = {
@@ -75,11 +85,13 @@ type HostRead = {
 function ImageAttachmentContent({
   block,
   fontScale,
-  onLongPress
+  onLongPress,
+  compact = false
 }: {
   block: NativeChatViewedImage
   fontScale: number
   onLongPress?: () => void
+  compact?: boolean
 }): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
@@ -172,7 +184,13 @@ function ImageAttachmentContent({
   const placeholder = `🖼 ${block.path ? mobileNativeChatImageLabel(block, t) : label}`
   if (hostPath && !read) {
     if (round === 0) {
-      return <View ref={thumb} style={styles.imageThumb} accessibilityLabel={label} />
+      return (
+        <View
+          ref={thumb}
+          style={compact ? styles.imageCompactThumb : styles.imageThumb}
+          accessibilityLabel={label}
+        />
+      )
     }
     // A retry keeps the row's place and says it is working; the read can wait up to 15 s.
     const loading = t('chat.nativeChatProse.imageLoading', 'Loading image…')
@@ -247,8 +265,12 @@ function ImageAttachmentContent({
       accessibilityLabel={label}
       accessibilityHint={t('chat.nativeChatProse.openImageHint', 'Opens the image full size')}
     >
-      <View style={styles.imageThumb}>
-        <ImageFadeIn uri={uri} aspectRatio={CHAT_IMAGE_ASPECT_RATIO} onError={onError} />
+      <View style={compact ? styles.imageCompactThumb : styles.imageThumb}>
+        <ImageFadeIn
+          uri={uri}
+          aspectRatio={compact ? 1 : CHAT_IMAGE_ASPECT_RATIO}
+          onError={onError}
+        />
       </View>
     </Pressable>
   )

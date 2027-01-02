@@ -44,10 +44,6 @@ export const SetConversationPreferenceParams = lazyZodSchema(() =>
   z.union([SetChatPreferenceParams, SetConversationProjectVisibilityParams, folderRequest])
 )
 
-export function conversationProjectVisibilityKey(host: string, projectKey: string): string {
-  return JSON.stringify([host, projectKey])
-}
-
 export function normalizeConversationPreferences(value: unknown): ConversationPreferences {
   const result = ConversationPreferencesSchema.safeParse(value)
   return result.success ? result.data : { revision: 0, entries: {} }

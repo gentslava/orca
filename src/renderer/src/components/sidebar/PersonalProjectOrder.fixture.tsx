@@ -1,21 +1,21 @@
 import { refreshLocalRuntimeCapabilities } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
 import { ConfirmationDialogProvider } from '@/components/dismiss/confirmation/confirmation-dialog'
-import type { PersistedUIState } from '../../../../shared/orca-profiles/persisted-ui-state-types'
+import type { PersistedUIState } from '#shared/orca-profiles/persisted-ui-state-types'
 import { useRef } from 'react'
 import { z } from 'zod'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import WorktreeList from './worktree-list/listing/WorktreeList'
 import SidebarWorkspaceOptionsMenu from './worktree-list/controls/SidebarWorkspaceOptionsMenu'
 import { useAppStore } from '@/store'
-import { getDefaultUIState } from '../../../../shared/orca-profiles/constants'
-import { projectHostSetupProjectionFromRepos } from '../../../../shared/project/host-setup/project-host-setup-projection'
-import { mutatePersonalProjectOrder } from '../../../../shared/personal-project-order-writes'
+import { getDefaultUIState } from '#shared/orca-profiles/constants'
+import { projectHostSetupProjectionFromRepos } from '#shared/project/host-setup/project-host-setup-projection'
+import { mutatePersonalProjectOrder } from '#shared/personal-project-order-writes'
 import {
   RecordProjectOpenParams,
   SetProjectPinnedParams
-} from '../../../../shared/rpc-contract/personal-project-order-params'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../shared/worktree/types'
+} from '#shared/rpc-contract/personal-project-order-params'
+import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
 import type { VirtualizedScrollAnchor } from '@/lib/list-interaction/virtualized-scrolling/useVirtualizedScrollAnchor'
 
 const beta: Repo = {

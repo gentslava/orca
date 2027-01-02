@@ -1,21 +1,21 @@
 import { readStructuredConversationJournalPreviews } from './structured-conversation-journal-preview'
-import { migrateJournalDomainSchema } from '../native-chat/agent-session-journal/journal-domain-schema'
+import { migrateJournalDomainSchema } from '../native-chat/agent-session-journal/database/journal-domain-schema'
 import { prepareJournalDomainImport } from '../native-chat/agent-session-journal/journal-domain-import'
 import {
   insertJournalDomainImportPage,
   finishJournalDomainImport
-} from '../native-chat/agent-session-journal/journal-domain-import-rows'
+} from '../native-chat/agent-session-journal/history-import/journal-domain-import-rows'
 import { readJournalSqlPoint } from '../native-chat/agent-session-journal/journal-sql-point-read'
 import {
   openJournalDatabase,
   runJournalTransaction
 } from '../native-chat/agent-session-journal/database/journal-database'
-import { agentSessionConversationView } from '../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+import { agentSessionConversationView } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { agentSessionRecordFixture } from '../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
-import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
-import type { AiVaultListResult } from '../../shared/ai-vault/contracts/ai-vault-types'
-import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
+import { agentSessionRecordFixture } from '#shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import type { AiVaultListResult } from '#shared/ai-vault/contracts/ai-vault-types'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { AgentSessionConversationKeys } from '../runtime/agent-session/records/agent-session-conversation-key-index'
 import {
@@ -147,7 +147,7 @@ describe('durable conversation names and bounded content evidence', async () => 
     register()
     const result = await project()
     expect(result.sessions[0]).toMatchObject({ conversationContent: 'empty', title: 'Claude Chat' })
-    expect(parseAiVaultListResult(result).sessions[0]?.conversationContent).toBe('empty')
+    expect((await parseAiVaultListResult(result)).sessions[0]?.conversationContent).toBe('empty')
   })
 
   it('derives the first human prompt from the journal while skipping commands, agent mail and child messages', async () => {

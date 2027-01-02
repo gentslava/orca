@@ -121,7 +121,11 @@ export class AcpTurnFlight {
       return
     }
     this.active = entry
-    this.send(entry, flightCtx.openAdoptedAcpPrompt(this.ctx, send.clientMessageId, at, opening), answered)
+    this.send(
+      entry,
+      flightCtx.openAdoptedAcpPrompt(this.ctx, send.clientMessageId, at, opening),
+      answered
+    )
     this.advanceActive(entry)
   }
 

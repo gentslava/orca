@@ -7,12 +7,12 @@ import {
 } from '@/runtime/rpc/targets/runtime-client-target'
 import type { RuntimeCapabilityProof } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import { storageReclaimCapabilityProof } from './storage-reclaim-capability'
-import { hasRuntimeRpcErrorCode } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { hasRuntimeRpcErrorCode } from '#shared/remote-runtime/rpc/runtime-rpc-error-code'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   WorkspaceCleanupProfileStorageStatus,
   WorkspaceCleanupTemporaryPreview
-} from '../../../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
+} from '#shared/workspace-cleanup/workspace-cleanup-profile-storage'
 
 export function useWorkspaceCleanupProfileStorage(owner: RuntimeClientTarget): {
   status: WorkspaceCleanupProfileStorageStatus | null
@@ -70,7 +70,7 @@ export function useWorkspaceCleanupProfileStorage(owner: RuntimeClientTarget): {
       },
       () => {}
     )
-    void callRuntimeRpc<WorkspaceCleanupProfileStorageStatus>(
+    void callRuntimeRpc(
       runtimeTargetForOwnerEnvironment(environmentId),
       'workspaceCleanup.profileStorage.status',
       undefined,
@@ -117,7 +117,7 @@ export function useWorkspaceCleanupProfileStorage(owner: RuntimeClientTarget): {
     const epoch = ++requestEpoch.current
     setBusy(true)
     setFailure(false)
-    void callRuntimeRpc<WorkspaceCleanupProfileStorageStatus>(
+    void callRuntimeRpc(
       runtimeTargetForOwnerEnvironment(environmentId),
       'workspaceCleanup.profileStorage.start',
       { refresh: true },
@@ -179,7 +179,7 @@ export function useWorkspaceCleanupProfileStorage(owner: RuntimeClientTarget): {
         throw new DOMException('Preview cancelled.', 'AbortError')
       }
       return settleTemporaryStorageRequest(async () => {
-        const result = await callRuntimeRpc<WorkspaceCleanupTemporaryPreview>(
+        const result = await callRuntimeRpc(
           runtimeTargetForOwnerEnvironment(environmentId),
           'workspaceCleanup.profileStorage.temporaryPreview',
           {
@@ -244,7 +244,7 @@ export function useWorkspaceCleanupProfileStorage(owner: RuntimeClientTarget): {
           ) {
             throw new Error('The selected computer changed. Review temporary cleanup again.')
           }
-          const next = await callRuntimeRpc<WorkspaceCleanupProfileStorageStatus>(
+          const next = await callRuntimeRpc(
             runtimeTargetForOwnerEnvironment(environmentId),
             'workspaceCleanup.profileStorage.temporaryCleanup',
             {
