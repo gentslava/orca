@@ -224,7 +224,6 @@ export const DESKTOP_DEFERRED_STARTUP_ROOT_SUFFIXES = [
   // Gmail drafts and paired-server replies share this. PR refresh must not pull in the orchestration database through it.
   '/src/shared/remote-runtime/paired-request-budget.ts',
   // PR file contents and the plugin catalog share this; PR files must not load plugin startup through it.
-  '/src/main/git/objects/git-blob-sha1.ts',
   // Boot agentSession.availability, preflight RPCs and plugin workspace names; inside
   // packed-backend-lazy-orchestration-db they would load the database graph on every profile.
   '/src/main/runtime/agent-session/launch/structured-agent-availability.ts',

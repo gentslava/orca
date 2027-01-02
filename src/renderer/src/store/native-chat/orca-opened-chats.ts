@@ -20,11 +20,6 @@ function openChannel(): BroadcastChannel | null {
   return channel
 }
 
-export function recordOrcaOpenedChat(sessionId: string): void {
-  openChannel()
-  untouched.add(sessionId)
-}
-
 export function isUntouchedOrcaOpenedChat(sessionId: string): boolean {
   return untouched.has(sessionId)
 }

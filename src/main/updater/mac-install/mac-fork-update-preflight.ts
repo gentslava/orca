@@ -1,13 +1,10 @@
-import { execFile } from 'node:child_process'
+import { runProcess } from '@orca/process-host'
 import { createHash } from 'node:crypto'
 import { constants } from 'node:fs'
 import { access, mkdtemp } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import { promisify } from 'node:util'
 import { lstat, open, realpath, rm } from '../../filesystem/asar-transparent-fs'
 import { FORK_MAC_PREVIEW_CERT_SHA1 } from '../releases/updater-fork-release-feed'
-
-const execFileAsync = promisify(execFile)
 
 export const ORCA_MAC_BUNDLE_ID = 'com.stablyai.orca'
 
@@ -42,11 +39,22 @@ export async function runMacTool(
   program: string,
   args: readonly string[]
 ): Promise<{ stdout: string; stderr: string }> {
-  const { stdout, stderr } = await execFileAsync(program, [...args], {
-    encoding: 'utf8',
-    maxBuffer: 16 * 1024 * 1024
+  const result = await runProcess({
+    program,
+    args,
+    maxOutputBytes: 16 * 1024 * 1024,
+    timeoutMs: null
   })
-  return { stdout, stderr }
+  if (result.code !== 0 || result.signal || result.timedOut) {
+    const detail = result.stderr.trim() || result.stdout.trim()
+    const status = result.signal
+      ? `signal ${result.signal}`
+      : result.timedOut
+        ? 'timed out'
+        : `exit code ${result.code}`
+    throw new Error(`${program} failed (${status})${detail ? `: ${detail}` : ''}`)
+  }
+  return { stdout: result.stdout, stderr: result.stderr }
 }
 
 export type MacForkPreflightFailureReason =

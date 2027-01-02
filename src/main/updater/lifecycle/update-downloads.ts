@@ -29,6 +29,7 @@ import type { UpdaterSettings } from './updater-settings'
 import {
   classifyDownloadError,
   createActiveDownload,
+  downloadableUpdateVersion,
   evaluateDownloadingProgress,
   recordDownloadOutcome,
   type ActiveDownload
@@ -67,10 +68,7 @@ export class UpdateDownloads {
       preparation: Pick<InstallPreparation, 'deferUnsupervisedServe'>
       installs: Pick<InstallRequests, 'request'>
       recheck: (options?: UpdateCheckOptions) => void
-      forkPreview?: Pick<
-        UpdaterForkPreviewGuard,
-        'usesForkPreviewDownload' | 'downloadUpdate' | 'rejectForkPreviewUpdate'
-      >
+      forkPreview?: Pick<UpdaterForkPreviewGuard, 'handleDownload'>
     }
   ) {}
 
@@ -95,8 +93,11 @@ export class UpdateDownloads {
     const isAvail = offer.state === 'available'
     const autoEligible = isAvail && !offer.externallyManaged
     available.setAutomaticOffer(eligible && backgroundCheck && autoEligible ? offer.version : null)
-    const canAuto = backgroundCheck && check.queuedUserCheck === null && autoEligible
-    const autoDownload = canAuto && this.canDownloadAutomatically(offer.version)
+    const autoDownload =
+      backgroundCheck &&
+      check.queuedUserCheck === null &&
+      autoEligible &&
+      this.canDownloadAutomatically(offer.version)
     status.send(
       required
         ? { ...offer, ...teamRules.requiredStatusFields() }
@@ -361,25 +362,9 @@ export class UpdateDownloads {
     )
   }
 
-  private getDownloadableVersion(): string | null {
-    const { available, status } = this.updater
-    const cur = status.current
-    if (cur.state === 'available') {
-      return cur.version
-    }
-    return cur.state === 'error' && available.isInstallable() ? available.version : null
-  }
-
   download(automatic = false): void {
-    const { forkPreview } = this.updater
-    if (forkPreview) {
-      if (forkPreview.usesForkPreviewDownload()) {
-        forkPreview.downloadUpdate(automatic)
-        return
-      }
-      if (forkPreview.rejectForkPreviewUpdate(!automatic)) {
-        return
-      }
+    if (this.updater.forkPreview?.handleDownload(automatic)) {
+      return
     }
     const { available, check, feed, status, teamRules } = this.updater
     if (
@@ -389,7 +374,7 @@ export class UpdateDownloads {
       return
     }
     // Retain the available version after errors so Retry Download still works.
-    const version = this.getDownloadableVersion()
+    const version = downloadableUpdateVersion(status.current, available)
     const exhausted = automatic && Boolean(version && this.hasExhaustedAutomaticDownloads(version))
     if (!version || teamRules.hold(version) || exhausted) {
       return
@@ -411,7 +396,7 @@ export class UpdateDownloads {
           this.isDownloadBusy(automatic) ||
           (automatic && check.launchPending) ||
           available.offerGeneration !== offerGeneration ||
-          this.getDownloadableVersion() !== version ||
+          downloadableUpdateVersion(status.current, available) !== version ||
           teamRules.hold(version) ||
           (automatic && !this.canDownloadAutomatically(version))
         ) {
@@ -495,7 +480,7 @@ export class UpdateDownloads {
     void (staging ? staging.then(runAttempt) : runAttempt())
   }
 
-  private startOrQueueAttempt(attempt: ActiveDownload): void {
+  private startOrQueueAttempt(attempt: ActiveDownload, rearm = false): void {
     if (!this.isAttemptActive(attempt)) {
       return
     }
@@ -505,18 +490,10 @@ export class UpdateDownloads {
       return
     }
     attempt.waitingForPriorTransfer = false
-    void this.launchNativeTransfer(attempt)
-  }
-
-  private drainPendingRetry(): void {
-    const next = this.pendingRetry
-    this.pendingRetry = null
-    if (!next || !this.isAttemptActive(next)) {
-      return
+    if (rearm) {
+      this.armStallTimer(attempt)
     }
-    next.waitingForPriorTransfer = false
-    this.armStallTimer(next)
-    void this.launchNativeTransfer(next)
+    void this.launchNativeTransfer(attempt)
   }
 
   private async launchNativeTransfer(attempt: ActiveDownload): Promise<void> {
@@ -542,7 +519,11 @@ export class UpdateDownloads {
     } finally {
       if (this.activeNativeDownload === attempt) {
         this.activeNativeDownload = null
-        this.drainPendingRetry()
+        const next = this.pendingRetry
+        this.pendingRetry = null
+        if (next) {
+          this.startOrQueueAttempt(next, true)
+        }
       }
     }
   }

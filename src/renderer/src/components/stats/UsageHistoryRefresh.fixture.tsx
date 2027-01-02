@@ -1,6 +1,6 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
-import type { UsageHistoryRow } from '../../../../shared/usage-history-types'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import type { UsageHistoryRow } from '#shared/usage-history-types'
 import {
   emptyClaudeAccountsState,
   emptyCodexAccountsState

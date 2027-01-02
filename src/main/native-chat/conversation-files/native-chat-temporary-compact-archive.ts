@@ -2,7 +2,7 @@ import { temporaryRepositoryObjectSources } from './native-chat-temporary-object
 import { randomUUID } from 'node:crypto'
 import { lstat, open, readFile, rm } from 'node:fs/promises'
 import { join, relative } from 'node:path'
-import { syncDirectory } from '../../../shared/file-write/sync-directory'
+import { syncDirectory } from '#shared/file-write/sync-directory'
 import {
   durableTemporaryArchiveFile,
   preserveTemporaryArchiveFiles,

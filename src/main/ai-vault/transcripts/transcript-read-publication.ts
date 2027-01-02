@@ -82,6 +82,7 @@ export async function publishResumableRead(
     byteOffset: number
     trailingPartialLine: string | null
     prefixHash: PrefixHasher | null
+    hasSkippedRecords?: boolean
   }
 ): Promise<AiVaultSession | null> {
   state.touchFile(args.candidate.file)
@@ -95,7 +96,10 @@ export async function publishResumableRead(
   }
 
   throwIfAiVaultScanCancelled(args.signal)
-  const session = await displayState.finalize(args.platform, { signal: args.signal })
+  let session = await displayState.finalize(args.platform, { signal: args.signal })
+  if (session?.conversationContent === 'empty' && consumed.hasSkippedRecords) {
+    session = { ...session, conversationContent: 'unknown' }
+  }
   await completeForConsumers(args, session, (completed) =>
     channel.finishRead({
       session: completed,

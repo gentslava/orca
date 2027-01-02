@@ -1154,20 +1154,6 @@
           "script_other": "{{count}} scripts"
         }
       },
-      "stats": {
-        "usage": {
-          "overview": {
-            "sections": {
-              "eventCount_one": "{{formatted}} event",
-              "eventCount_other": "{{formatted}} events",
-              "sessionCount_one": "{{formatted}} session",
-              "sessionCount_other": "{{formatted}} sessions",
-              "turnCount_one": "{{formatted}} turn",
-              "turnCount_other": "{{formatted}} turns"
-            }
-          }
-        }
-      },
       "status": {
         "bar": {
           "NativeChatResumeStatusSegment": {
@@ -1827,7 +1813,6 @@
         "neon": "Run SQL and manage Postgres branches",
         "netlify": "Deploy sites and check their builds",
         "notion": "Search, read and edit pages",
-        "penpot": "Read and work with design files",
         "posthog": "Query product analytics and feature flags",
         "sentry": "Look into errors and the events behind them",
         "stripe": "Look up payments, customers and subscriptions",
@@ -2685,6 +2670,10 @@
         "notSentTo": "Not sent to",
         "paused": "{{bot}} is paused."
       },
+      "ciResultLine": {
+        "resultsCount_one": "{{count}} result",
+        "resultsCount_other": "{{count}} results"
+      },
       "composer": {
         "botCount_one": "{{count}} bot",
         "botCount_other": "{{count}} bots",
@@ -3342,7 +3331,6 @@
           "description_other": "This change makes {{count}} more workspaces match right now. They'll be deleted a few seconds after you apply it."
         },
         "draft": {
-          "reviewDescription": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run.",
           "reviewDescription_one": "1 workspace matches these rules right now. The host will recheck protections before removing it on its next cleanup run.",
           "reviewDescription_other": "{{count}} workspaces match these rules right now. The host will recheck protections before removing eligible workspaces on its next cleanup run."
         },
@@ -3366,7 +3354,6 @@
         "status": {
           "lastRunChats_one": "Last run {{when}} deleted 1 chat from a deleted workspace.",
           "lastRunChats_other": "Last run {{when}} deleted {{count}} chats from deleted workspaces.",
-          "lastRunRemovedData": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
           "lastRunRemovedData_one": "Last run {{when}} removed 1 workspace containing approximately {{size}} of data.",
           "lastRunRemovedData_other": "Last run {{when}} removed {{count}} workspaces containing approximately {{size}} of data.",
           "lastRunRemoved_one": "Last run {{when}} removed 1 workspace.",
@@ -4546,7 +4533,10 @@
     "snooze": {
       "forHours_one": "{{count}} hour",
       "forHours_other": "{{count}} hours"
-    }
+    },
+    "workersWaiting": "{{count}} workers waiting",
+    "workersWaiting_one": "{{count}} worker waiting",
+    "workersWaiting_other": "{{count}} workers waiting"
   },
   "updates": {
     "failure": {

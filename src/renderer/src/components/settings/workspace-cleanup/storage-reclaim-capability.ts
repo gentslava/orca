@@ -6,7 +6,7 @@ import {
 import {
   WORKSPACE_CLEANUP_PROFILE_STORAGE_RECLAIM_CAPABILITY,
   WORKSPACE_CLEANUP_PROFILE_STORAGE_EXTENDED_RECLAIM_CAPABILITY
-} from '../../../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
+} from '#shared/workspace-cleanup/workspace-cleanup-profile-storage'
 
 export async function storageReclaimCapabilityProof(
   environmentId: string | null,

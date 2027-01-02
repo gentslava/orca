@@ -1,27 +1,27 @@
 import { translate } from '../i18n/mobile-i18n'
-import { documentQueryClient } from '../test-support/rpc-recording/react-mounting/hook-mount'
+import { documentQueryClient } from '../test-support/query-client-test-renderer'
 import { buildProjectSectionCatalog } from '../worktree/project-sections/project-section-catalog'
 import { buildSections } from '../worktree/workspace-list/workspace-list-sections'
-import { NO_WORKSPACE_ROW_FILTERS } from '../../../src/shared/workspace-view/workspace-row-filters'
+import { NO_WORKSPACE_ROW_FILTERS } from '#shared/workspace-view/workspace-row-filters'
 import { createElement, useEffect } from 'react'
 import { act, create } from 'react-test-renderer'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getDefaultUIState } from '../../../src/shared/orca-profiles/constants'
-import { projectHostSetupProjectionFromRepos } from '../../../src/shared/project/host-setup/project-host-setup-projection'
-import { buildMobileProjectSectionCatalog } from '../../../src/shared/sidebar-list/catalog/mobile-project-sections-contract'
-import { mutatePersonalProjectOrder } from '../../../src/shared/personal-project-order-writes'
+import { getDefaultUIState } from '#shared/orca-profiles/constants'
+import { projectHostSetupProjectionFromRepos } from '#shared/project/host-setup/project-host-setup-projection'
+import { buildMobileProjectSectionCatalog } from '#shared/sidebar-list/catalog/mobile-project-sections-contract'
+import { mutatePersonalProjectOrder } from '#shared/personal-project-order-writes'
 import {
   RecordProjectOpenParams,
   SetProjectPinnedParams
-} from '../../../src/shared/rpc-contract/personal-project-order-params'
-import type { Repo } from '../../../src/shared/repository/repo-types'
+} from '#shared/rpc-contract/personal-project-order-params'
+import type { Repo } from '#shared/repository/repo-types'
 import { useHostWorktreeActions } from './workspace-actions/use-host-worktree-actions'
 import { useHostViewSettings } from './view-settings/use-host-view-settings'
 import { useHostScreenState } from './use-host-screen-state'
 import { stubRpcClient } from '../transport/rpc/rpc-client-test-stub'
 import type { RpcResponse } from '../transport/rpc/rpc-wire-types'
 import type { Worktree } from '../worktree/workspace-list/workspace-list-types'
-import { ProjectSectionCatalogSchema } from '../../../src/shared/sidebar-list/catalog/project-section-catalog-schema'
+import { ProjectSectionCatalogSchema } from '#shared/sidebar-list/catalog/project-section-catalog-schema'
 
 vi.mock('expo-router', () => ({}))
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' } }))

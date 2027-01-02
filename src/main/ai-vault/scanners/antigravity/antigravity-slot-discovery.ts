@@ -16,7 +16,7 @@ import { WslTranscriptFsError } from '../../../native-chat/transcript-filesystem
 import type { SessionDiscoveryStatCache } from '../../discovery/session-discovery-stat-cache'
 import { observeSessionFile } from '../../discovery/session-file-observation'
 import { SessionNewestFiles } from '../../discovery/session-newest-files'
-import { withNativeDiscoverySlot } from '../../discovery/session-scanner-discovery'
+import { withNativeDiscoverySlot } from '../../discovery/native-discovery-slots'
 import { recordSessionScanIssue, scanIssueTextFromError } from '../../parsing/session-scan-issues'
 import { throwIfAiVaultScanCancelled } from '../../scan-lifecycle/ai-vault-scan-cancellation'
 import {

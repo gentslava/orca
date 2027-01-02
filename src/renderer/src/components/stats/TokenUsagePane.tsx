@@ -1,12 +1,12 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { AntigravityUsageCoverage } from '../../../../shared/agent-usage/analytics/antigravity-usage-types'
+import type { AntigravityUsageCoverage } from '#shared/agent-usage/analytics/antigravity-usage-types'
 import { usageFailureMessage } from './usage-failure-message'
 import { useUsageObservation } from '../../store/slices/usage/use-usage-observation'
 import { Activity, Brain, DatabaseZap, FolderKanban, Sigma, Sparkles } from 'lucide-react'
 import type {
   TokenUsageRange,
   TokenUsageScope
-} from '../../../../shared/agent-usage/analytics/token-usage-types'
+} from '#shared/agent-usage/analytics/token-usage-types'
 import { ClaudeUsageLoadingState } from './ClaudeUsageLoadingState'
 import { TokenUsageDetails } from './TokenUsageDetails'
 import { StatCard } from './StatCard'

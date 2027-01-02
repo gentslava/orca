@@ -1,11 +1,11 @@
 import { assertTemporaryGitCensusComplete } from './native-chat-temporary-git-census'
-import { isPathInsideOrEqual } from '../../../shared/file-access/cross-platform-path'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { isPathInsideOrEqual } from '#shared/file-access/cross-platform-path'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { lstat, readFile, realpath, readdir } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { runProcess } from '@orca/process-host'
 import { bundledRipgrepCommandAsync } from '../../ripgrep/bundled-ripgrep-path'
-import { decodeGitCQuotedPath } from '../../../shared/git/paths/git-cquoted-path.ts'
+import { decodeGitCQuotedPath } from '#shared/text/git-cquoted-path'
 
 export async function temporaryGitDependents(
   roots: readonly string[],

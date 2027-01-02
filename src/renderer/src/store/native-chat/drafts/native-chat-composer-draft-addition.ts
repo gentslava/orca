@@ -30,7 +30,7 @@ export function parseLaunchAddition(addition: Record<string, unknown>) {
 }
 
 export function buildJournalAddition(
-  parsed: NativeChatComposerDraft,
+  parsed: StoredNativeChatComposerDraft,
   addition: Record<string, unknown>
 ): NativeChatComposerDraftAddition {
   return {

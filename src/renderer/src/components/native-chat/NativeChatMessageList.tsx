@@ -223,13 +223,7 @@ export function NativeChatMessageList({
     lifecycleWorking: subagentId === null && session.transcriptLifecycle?.state === 'working',
     subagentHeads: scope.heads,
     forkOffer: useNativeChatSideChatForkOffer(latestTurnKey),
-    line: {
-      ...tail,
-      stopping,
-      activityText: turnActivity?.text,
-      retry: turnActivity?.retry,
-      backgroundWait: turnActivity?.backgroundWait ?? null
-    }
+    line: { ...tail, stopping, turnActivity }
   })
   useNativeChatSettledTurnFold(turnChange, transcript.quietTurnKeys)
   useNativeChatSideChatForkPointReport(transcript.forkPoint)

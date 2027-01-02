@@ -47,6 +47,18 @@ export function structuredAgentSessionStatusForProvider(
   return summary
 }
 
+export function useStructuredAgentSessionOptionStamp(
+  sessionId: string,
+  target: RuntimeClientTarget
+): string {
+  const { feed, subscribe } = useSessionFeed(sessionId, target)
+  return useSyncExternalStore(
+    subscribe,
+    () => structuredAgentSessionOptionStamp(feed.getSnapshot().get(sessionId)),
+    () => ''
+  )
+}
+
 /** Option state reads only the permission answer and observation, so other summary fields never re-render the chat. */
 export function useStructuredAgentSessionPermissionStatus(
   sessionId: string,

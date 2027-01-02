@@ -1,6 +1,6 @@
 import { lstat } from 'node:fs/promises'
-import { isPathInsideOrEqual } from '../../../shared/file-access/cross-platform-path'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { isPathInsideOrEqual } from '#shared/file-access/cross-platform-path'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 
 export async function assertTemporaryGitCensusComplete(
   scan: { code: number | null; stderr: string; timedOut?: boolean; outputTruncated?: boolean },

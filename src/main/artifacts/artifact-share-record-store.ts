@@ -1,4 +1,4 @@
-import { ARTIFACT_PUBLICATION_CONFLICT_CODE } from '../../shared/artifacts/artifacts'
+import { ARTIFACT_PUBLICATION_CONFLICT_CODE } from '#shared/artifacts/artifacts'
 import { randomUUID } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'

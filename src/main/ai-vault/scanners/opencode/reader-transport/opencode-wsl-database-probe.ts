@@ -1,5 +1,5 @@
-import { ANTIGRAVITY_USAGE_ROOTS } from '../../../../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
-import { parseWslUncPath } from '../../../../../shared/file-access/wsl-paths'
+import { ANTIGRAVITY_USAGE_ROOTS } from '#shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
+import { parseWslUncPath } from '#shared/file-access/wsl-paths'
 import type { WslSpec } from '../../../../wsl/execution/wsl-runner'
 
 const FIND_TRANSCRIPT = [

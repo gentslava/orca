@@ -1,9 +1,9 @@
 import type {
   AgentSessionForegroundTask,
   AgentSessionBackgroundResult
-} from '../../../shared/agent-session/agent-session-foreground-task'
-import type { AgentSessionMutationEnvelope } from '../../../shared/agent-session/agent-session-wire'
-import { refuseUnclassified } from '../../../shared/agent-session/failures/agent-session-wire-refusals'
+} from '#shared/agent-session/agent-session-foreground-task'
+import type { AgentSessionMutationEnvelope } from '#shared/agent-session/agent-session-wire'
+import { refuseUnclassified } from '#shared/agent-session/failures/agent-session-wire-refusals'
 import type { StructuredAgentSessionCaller } from './host/structured-agent-session-host-types'
 import {
   mutateStructuredAgentSession,

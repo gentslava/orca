@@ -254,7 +254,9 @@ export class UpdateInstaller {
         if (this.updater.forkPreview?.usesForkPreviewSelfUpdate()) {
           await this.updater.forkPreview.launchStagedInstaller(!supervisorOwnsRelaunch)
         } else {
-          runWithLaunchPath(() => feed.autoUpdater().quitAndInstall(silent, !supervisorOwnsRelaunch))
+          runWithLaunchPath(() =>
+            feed.autoUpdater().quitAndInstall(silent, !supervisorOwnsRelaunch)
+          )
         }
         span.addEvent('native_quit_and_install_invoked')
 

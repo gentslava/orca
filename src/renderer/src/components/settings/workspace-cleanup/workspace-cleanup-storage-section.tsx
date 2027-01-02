@@ -1,12 +1,12 @@
 import { Loader2 } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   AgentStorageOverview,
   AgentStorageTotals
-} from '../../../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
-import { formatBytes } from '../../../../../shared/text/format-bytes'
+} from '#shared/workspace-cleanup/workspace-cleanup-profile-storage'
+import { formatBytes } from '#shared/text/format-bytes'
 import { Button } from '../../ui/button'
 import { SettingsRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'

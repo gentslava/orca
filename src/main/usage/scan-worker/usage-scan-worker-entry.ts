@@ -1,6 +1,6 @@
 import { configureOpenCodeWslReaders } from '../../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-wsl-client'
-import { scanAntigravityUsage, type CachedConversation } from '../../antigravity-usage/scanner'
-import { conversationRoots } from '../../antigravity-usage/conversation-sources'
+import { scanAntigravityUsage, type CachedConversation } from '../antigravity-usage/scanner'
+import { conversationRoots } from '../antigravity-usage/conversation-sources'
 import { parentPort } from 'node:worker_threads'
 import { readClaudeReusedChatWindowUsage } from '../../claude-usage/claude-reused-chat-window-usage'
 import { scanClaudeUsageFiles } from '../../claude-usage/scanner'
@@ -27,7 +27,8 @@ import type {
   UsageScanWorkerValue
 } from './usage-scan-worker-protocol'
 import {
-  canKeepCodexUsageCache,
+  canKeepUsageSourceCache,
+  loadUsageSourceCache,
   readUsageSourceCache,
   readUsageSourceCacheForScan,
   splitUsageCacheFile,

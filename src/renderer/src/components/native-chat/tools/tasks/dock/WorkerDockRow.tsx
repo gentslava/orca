@@ -11,7 +11,7 @@ import type { WorkflowRunView } from '#shared/agent-status/presentation/workflow
 import type { WorkerDockExpandedDetail } from './worker-dock-open'
 import { WorkerDockRowHoverCard, type WorkerDockRowDetails } from './WorkerDockRowHoverCard'
 import { WorkerDockRowLine, WorkerDockWorkflowProgress } from './WorkerDockRowLine'
-import { WorkerDockGlyph, WorkerDockKindIcon } from './WorkerDockGlyph'
+import { WorkerDockGlyph } from './WorkerDockGlyph'
 import {
   workerDockLoadingWords,
   workerDockRowWords,
@@ -259,7 +259,6 @@ export const WorkerDockRow = memo(function WorkerDockRow({
                 title={
                   // A command reads as mono; a loading row is muted.
                   <span className="flex min-w-0 items-center gap-1.5">
-                    {row && row.kind !== 'worker' ? <WorkerDockKindIcon kind={row.kind} /> : null}
                     <span
                       className={cn(
                         // The shared row's 13px, following the chat's label size.

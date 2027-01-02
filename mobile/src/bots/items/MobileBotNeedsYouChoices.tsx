@@ -1,7 +1,7 @@
 import {
   approvalDecisionReason,
   type ApprovalAutoReview
-} from '../../../../src/shared/agent-session/requests/prompts/approval-auto-review'
+} from '#shared/agent-session/requests/prompts/approval-auto-review'
 // A Needs you card's answers: a question's as full-width rows that wrap at any length, an approval's as
 // Deny beside Allow with the rest under ⋯, as chat's card has them, and what the approval would do above.
 import { useRef, useState } from 'react'

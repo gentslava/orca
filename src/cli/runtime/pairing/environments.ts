@@ -2,6 +2,7 @@ import {
   addEnvironmentFromPairingCode as addEnvironmentFromPairingCodeInStore,
   addOrUpdateEnvironmentFromPairingCode as addOrUpdateEnvironmentFromPairingCodeInStore,
   removeEnvironment as removeEnvironmentFromStore,
+  renameEnvironment as renameEnvironmentInStore,
   resolveEnvironment as resolveEnvironmentFromStore,
   resolveEnvironmentPairingOffer as resolveEnvironmentPairingOfferFromStore
 } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
@@ -46,6 +47,18 @@ export async function addOrUpdateEnvironmentFromPairingCode(
   return await translateStoreError(
     async () => await addOrUpdateEnvironmentFromPairingCodeInStore(userDataPath, args)
   )
+}
+
+export async function renameEnvironment(
+  userDataPath: string,
+  selector: string,
+  name: string
+): Promise<KnownRuntimeEnvironment> {
+  return await translateStoreError(async () => {
+    const existing = await resolveEnvironmentFromStore(userDataPath, selector)
+    await renameEnvironmentInStore(userDataPath, existing.id, { name })
+    return await resolveEnvironmentFromStore(userDataPath, existing.id)
+  })
 }
 
 export async function removeEnvironment(

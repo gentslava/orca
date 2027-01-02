@@ -16,7 +16,7 @@ import {
 import { TerminalWorkerApprovalHolds } from './terminal-worker-approval-holds'
 import { answerChatWorkerApproval } from './chat-worker-approval-prompt'
 import { redactWorkerApprovalSummary } from './worker-approval'
-import { WorkerApprovalPayloadSchema } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
+import { WorkerApprovalPayloadSchema } from '#shared/orchestration/approvals/worker-approval-payload'
 
 const PANE = 'pane-agy-1'
 const FIXED_TIME = 1_700_000_000_000

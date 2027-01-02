@@ -8,6 +8,8 @@ import { isFeatureInteractionId } from '../feature-education/interactions/featur
 import { isGitHistoryRefName } from '../git/history/git-history-revisions'
 import { normalizeJiraQuickFilterState } from '../jira/jira-quick-filters'
 import { normalizeJiraSavedFilterState } from '../jira/jira-saved-filters'
+import { ConversationPreferencesSchema } from '../conversation-navigation-preferences'
+import { PersonalProjectOrderSchema } from '../personal-project-order'
 import { PendingRuntimeRepoRemovalSchema } from '../remote-runtime/host-catalog/pending-runtime-repo-removal'
 import { KNOWN_STATUS_BAR_ITEM_SET } from '../rpc-contract/client-ui/client-ui-status-bar-params'
 import {
@@ -417,5 +419,9 @@ export const MAIN_ONLY_READ_ONLY_UI_CHECKS = {
       choice: opt(sfb('state:open|done|deleted at:nn turn:nn? doneAt:nn? returnedAt:nn?')),
       last: opt(sfb('title:s at:nn turn:nn? midTurn:t?'))
     })
-  )
+  ),
+  personalProjectOrder: (v: unknown) =>
+    G.noReservedDeep(v) && PersonalProjectOrderSchema.safeParse(v).success,
+  conversationPreferences: (v: unknown) =>
+    G.noReservedDeep(v) && ConversationPreferencesSchema.safeParse(v).success
 } as const satisfies Partial<Record<keyof PersistedUIState, UiCheck>>

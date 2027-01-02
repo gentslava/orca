@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import type { UnvalidatedRpcRequestPort } from '../../transport/rpc/unvalidated-rpc-request-port'
 import { createMobileDocumentArtifactRequest } from './mobile-document-artifact-request'
 import { resolveMobileFileTabDoc } from '../session-documents/mobile-file-tab-doc'

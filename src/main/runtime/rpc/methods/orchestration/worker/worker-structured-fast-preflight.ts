@@ -8,10 +8,12 @@ import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 
 export async function preflightStructuredWorkerFast(args: {
-  runtime: Pick<
-    OrcaRuntimeService,
-    'ensureStructuredAgentSessionHost' | 'resolveStructuredAgentSessionLocalWorkspacePath'
-  >
+  runtime: Pick<OrcaRuntimeService, 'resolveStructuredAgentSessionLocalWorkspacePath'> & {
+    parts?: {
+      chatHost?: Pick<OrcaRuntimeService['parts']['chatHost'], 'ensureStructuredAgentSessionHost'>
+    }
+    ensureStructuredAgentSessionHost?: () => Promise<void>
+  }
   agent: 'claude' | 'codex'
   worktree: string
   model: string | undefined
@@ -27,7 +29,8 @@ export async function preflightStructuredWorkerFast(args: {
   if (!args.model) {
     return refuse('--fast requires --model or a model in the role profile')
   }
-  await args.runtime.ensureStructuredAgentSessionHost?.()
+  await (args.runtime.parts?.chatHost?.ensureStructuredAgentSessionHost?.() ??
+    args.runtime.ensureStructuredAgentSessionHost?.())
   const host = getStructuredAgentSessionHost()
   if (!host?.deps.modelCatalog) {
     return refuse('the execution host has no verified model catalog')

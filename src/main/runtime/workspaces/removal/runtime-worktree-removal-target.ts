@@ -1,7 +1,9 @@
+import type { LocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import {
   parseExactWorktreeIdSelector,
   worktreeRemovalTargetHost,
+  type RemoveManagedWorktreeOptions,
   type RuntimeWorktreeRemovalTarget
 } from '../catalog/runtime-worktree-selection'
 import type { ResolvedWorktree } from '../catalog/runtime-worktree-path-identity'
@@ -16,6 +18,7 @@ import { differentCheckoutAtPathError } from '#shared/worktree/removal/removal'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import {
   captureAcceptedCheckoutGuard,
+  readCheckoutRootState,
   type AcceptedCheckoutGuard
 } from '../../../workspaces/removal/worktree-removal-gitdir-identity'
 import { failedWorktreeRemovals } from '../../../workspaces/removal/worktree-removal-table'
@@ -222,4 +225,15 @@ export function worktreeRemovalTargetFromKnownCheckout(
     owner?.kind === 'resolved' ? owner.ownerCount : undefined
   )
   return { ...target, owner, instanceId: meta?.instanceId, pushTarget: meta?.pushTarget }
+}
+
+export async function missingCheckoutReappeared(
+  target: RuntimeWorktreeRemovalTarget,
+  options: RemoveManagedWorktreeOptions,
+  gitOptions: LocalProjectWorktreeGitOptions
+): Promise<boolean> {
+  return (
+    options.requireMissingCheckout === true &&
+    (await readCheckoutRootState(target.path, gitOptions)).kind !== 'absent'
+  )
 }

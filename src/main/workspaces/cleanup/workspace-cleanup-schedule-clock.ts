@@ -8,8 +8,8 @@ import {
   normalizeWorkspaceCleanupSchedule,
   nextWorkspaceCleanupScheduleAt,
   type WorkspaceCleanupScheduleStatus
-} from '../../../shared/workspace-cleanup/workspace-cleanup-schedule'
-import type { WorkspaceCleanupRunTrigger } from '../../../shared/workspace-cleanup/workspace-cleanup-run'
+} from '#shared/workspace-cleanup/workspace-cleanup-schedule'
+import type { WorkspaceCleanupRunTrigger } from '#shared/workspace-cleanup/workspace-cleanup-run'
 
 const HOUR_MS = 3_600_000
 
