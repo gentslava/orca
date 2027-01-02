@@ -1,5 +1,5 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Activity, BrushCleaning, Terminal } from 'lucide-react'
+import { Activity, BrushCleaning, ListOrdered, Terminal } from 'lucide-react'
 import React, { useState } from 'react'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { ResourcePtyPanel, type ResourcePtyEndAllConfirmation } from '../pty/ResourcePtyPanel'
@@ -15,6 +15,8 @@ import { HostRecoveryBlock } from './resource-usage-host-notice-row'
 import { LocalOnlyGate } from './resource-usage-machine-scope'
 import { OpenedMachineBar, ResourceMachines } from '../machines/ResourceMachines'
 import { UsageMachineSwitcher } from '../../usage/UsageMachineSwitcher'
+import { HeavyCommandPanel } from '../../../settings/host-workloads/HeavyCommandPanel'
+import { LOCAL_SETTINGS_HOST_SCOPE } from '@/runtime/hosts/selection/settings-host-scope'
 
 export { ResourceUsageDialogs } from './ResourceUsageDialogs'
 
@@ -112,41 +114,46 @@ export function ResourceUsagePopoverPanel({
                 <span className="size-1.5 rounded-full bg-theme-accent" aria-hidden />
               ) : null}
             </TabsTrigger>
+            <TabsTrigger value="commands">
+              <ListOrdered aria-hidden="true" className="size-3" />
+              {t('heavyCommands.tab', 'Commands')}
+            </TabsTrigger>
           </TabsList>
           <div className="flex items-center">
-            {renderResourceUsagePopoverHeaderActions(
-              {
-                daemonActions,
-                // Resources moves between machines through its list.
-                beforeMenu: controller.machine.hasOtherMachines &&
-                  !(controller.hasMachineList && controller.selectedTab === 'resources') && (
-                    <UsageMachineSwitcher machine={controller.machine} iconOnly />
-                  ),
-                serverShown: serverEnvironmentId !== null,
-                stale:
-                  !listShown &&
-                  (controller.selectedTab === 'resources' ||
-                    controller.selectedTab === 'cleanup') &&
-                  !daemonUnreachable &&
-                  sessionsOnlyError,
-                staleSince:
-                  controller.resourcesObservedAt === null
-                    ? null
-                    : new Date(controller.resourcesObservedAt).toLocaleTimeString(intlLocale),
-                onRefresh: listShown
-                  ? undefined
-                  : serverEnvironmentId
-                    ? controller.selectedTab === 'resources'
-                      ? controller.refreshResources
-                      : undefined
-                    : controller.selectedTab === 'ptys'
-                      ? () => void controller.localPtyInventory.refreshSessions()
-                      : controller.selectedTab === 'cleanup'
-                        ? controller.refreshCleanupSessions
-                        : controller.refreshResources
-              },
-              t
-            )}
+            {controller.selectedTab !== 'commands' &&
+              renderResourceUsagePopoverHeaderActions(
+                {
+                  daemonActions,
+                  // Resources moves between machines through its list.
+                  beforeMenu: controller.machine.hasOtherMachines &&
+                    !(controller.hasMachineList && controller.selectedTab === 'resources') && (
+                      <UsageMachineSwitcher machine={controller.machine} iconOnly />
+                    ),
+                  serverShown: serverEnvironmentId !== null,
+                  stale:
+                    !listShown &&
+                    (controller.selectedTab === 'resources' ||
+                      controller.selectedTab === 'cleanup') &&
+                    !daemonUnreachable &&
+                    sessionsOnlyError,
+                  staleSince:
+                    controller.resourcesObservedAt === null
+                      ? null
+                      : new Date(controller.resourcesObservedAt).toLocaleTimeString(intlLocale),
+                  onRefresh: listShown
+                    ? undefined
+                    : serverEnvironmentId
+                      ? controller.selectedTab === 'resources'
+                        ? controller.refreshResources
+                        : undefined
+                      : controller.selectedTab === 'ptys'
+                        ? () => void controller.localPtyInventory.refreshSessions()
+                        : controller.selectedTab === 'cleanup'
+                          ? controller.refreshCleanupSessions
+                          : controller.refreshResources
+                },
+                t
+              )}
           </div>
         </div>
         <TabsContent
@@ -266,6 +273,13 @@ export function ResourceUsagePopoverPanel({
               t={t}
             />
           </LocalOnlyGate>
+        </TabsContent>
+        <TabsContent value="commands" className="min-h-0 data-[state=inactive]:hidden">
+          <div className="h-full overflow-y-auto scrollbar-sleek">
+            {controller.commandViewActive ? (
+              <HeavyCommandPanel compact scope={LOCAL_SETTINGS_HOST_SCOPE} />
+            ) : null}
+          </div>
         </TabsContent>
       </div>
     </Tabs>
