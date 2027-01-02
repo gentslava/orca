@@ -17,7 +17,10 @@ import { isWorktreeMetaOwnedByRepo } from '../../catalog/worktree-metadata-owner
 import { synthesizeDisconnectedSshCleanupCandidates } from './workspace-cleanup-disconnected-ssh'
 import { listWorkspaceCleanupFolderWorkspaces } from './workspace-cleanup-folder-workspaces'
 import { createCompanionCheckoutFilter } from './workspace-cleanup-companion-checkouts'
-import { shouldScanBroadWorkspaceCleanupWorktree } from './workspace-cleanup-scan-eligibility'
+import {
+  shouldScanBroadWorkspaceCleanupWorktree,
+  workspaceCleanupInactivityCheck
+} from './workspace-cleanup-scan-eligibility'
 import type {
   WorkspaceCleanupCatalogCheck,
   WorkspaceCleanupScanRepoProgress
@@ -292,7 +295,8 @@ export async function discoverWorkspaceCleanupRepo(
             includeAllWorkspaces,
             repoIsFolder,
             worktree,
-            scannedAt
+            scannedAt,
+            isInactive: workspaceCleanupInactivityCheck(store.getSettings(), repo, scannedAt)
           })
         )
       )
