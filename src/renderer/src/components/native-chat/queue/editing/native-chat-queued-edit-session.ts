@@ -21,8 +21,6 @@ import {
   type NativeChatQueuedEditDraft
 } from './native-chat-queued-edit-draft'
 import type { NativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-storage'
-import { promptMarkersToImageReferences } from '#shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
-import { nativeChatImageRowIds } from '../../composer/editor/native-chat-composer-image-references'
 import { useCallback, useContext, useEffect } from 'react'
 import {
   NativeChatViewTabContext,
@@ -271,7 +269,7 @@ export function changeNativeChatQueuedEditText(
     updateNativeChatComposerDraft(
       edit.scopeKey,
       {
-        text: promptMarkersToImageReferences(text, nativeChatImageRowIds(edit.scopeKey)),
+        text,
         document: undefined
       },
       'immediate'
