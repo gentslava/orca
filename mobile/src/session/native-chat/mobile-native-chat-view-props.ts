@@ -115,6 +115,8 @@ export type MobileNativeChatViewProps = MobileNativeChatSendProps &
     agentInstall?: MobileAgentInstall | null
     /** The failed start the composer says until the agent runs again. */
     startFailure?: NativeChatMessage | null
-    onOpenFile?: (relativePath: string) => void
+    onOpenFile?: (relativePath: string, pathKind?: 'literal') => void
     keyboardInset?: number
+    /** A subagent's view covers the chat: still mounted at its place, hidden from assistive tech. */
+    covered?: boolean
   }
