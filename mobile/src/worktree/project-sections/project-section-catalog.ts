@@ -1,3 +1,4 @@
+import type { PersonalProjectOrder } from '../../../../src/shared/personal-project-order'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
@@ -42,7 +43,9 @@ export function buildProjectSectionCatalog(
   /** The host's own groups (projectGroup.list), for a desktop whose catalog carries none. */
   hostProjectGroups: readonly ProjectGroup[],
   visibleHostIds: readonly ExecutionHostId[] | null,
-  projectOrderBy: ProjectOrderBy | null
+  /** The shared UI value; null until read, when the served one stands in. */
+  projectOrderBy: ProjectOrderBy | null,
+  personalProjectOrder?: PersonalProjectOrder
 ): ProjectSectionCatalog {
   const shown = (repos: readonly SectionRepo[]) =>
     visibleHostIds
@@ -72,7 +75,11 @@ export function buildProjectSectionCatalog(
   )
   return {
     repos: shown(repos),
-    grouping: { projects: served.projects, projectHostSetups: served.setups },
+    grouping: {
+      projects: served.projects,
+      projectHostSetups: served.setups,
+      personalProjectOrder: personalProjectOrder ?? served.personalProjectOrder
+    },
     projectGroups,
     // Why: served repos come in the sidebar's header order, cross-host manual order included.
     repoOrder: getLogicalRepoOrderRankById(served.repos.map((repo) => repo.id)),

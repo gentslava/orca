@@ -1,8 +1,11 @@
+import type { HostWorkspaceListProps } from './host-workspace-list-props'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Platform, SectionList, View } from 'react-native'
 import { RefreshControl } from '../../components/list/RefreshControl'
+import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+import { resolveProjectPreferenceKey } from '../../../../src/shared/project-preference-identity'
+import { getRepoExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { useMobileBotsListParts } from '../../bots/use-mobile-bots-list-parts'
-import type { MobileBotGroupEditor } from '../../bots/use-mobile-bot-group-editor'
 import { useOptionalHostProtocolGates } from '../../components/host-connection/host-protocol-gates-context'
 import { isComputerOff, isConnectionOutage } from '../../transport/connection/connection-health'
 import { WorktreeListRow } from '../../worktree/row-presentation/WorktreeListRow'
@@ -39,7 +42,6 @@ import { ListMoves } from '../../components/motion/ListMoves'
 import { useHostListFolds } from './host-list-fold'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
 import { useHostMutationDrafts } from '../../query/host-mutation-drafts'
-import type { HostScreenController } from '../use-host-screen-controller'
 import { isWorktreePinned } from '../../worktree/workspace-list/workspace-list-sections'
 import { swipeable, unsavedRename } from './host-workspace-row-edits'
 import { useThemedStyles } from '../../theme/themed-styles'
@@ -65,15 +67,11 @@ export function HostWorkspaceList({
   controller,
   botGroupEditor,
   bottomBarHeight
-}: {
-  controller: HostScreenController
-  botGroupEditor: MobileBotGroupEditor
-  /** The bottom bar floats over the list's end; rows pad by it so the last one stays reachable. */
-  bottomBarHeight: number
-}) {
+}: HostWorkspaceListProps) {
   const styles = useThemedStyles(stylesSheet)
   const rowStyles = useThemedStyles(rowStylesSheet)
   const colors = useMobileColors()
+  const t = useMobileTranslation()
   const colorScheme = useMobileColorScheme()
   const {
     actions,
@@ -204,6 +202,17 @@ export function HostWorkspaceList({
   const renderSectionHeader = useCallback(
     ({ section }: { section: Section }) => {
       const collapseKey = section.collapseKey ?? section.key
+      const projectKey =
+        section.repo && controller.projectCatalog
+          ? resolveProjectPreferenceKey(
+              section.repo.id,
+              controller.projectCatalog.setups,
+              getRepoExecutionHostId(section.repo)
+            )
+          : null
+      const pinned = projectKey
+        ? state.view.personalProjectOrder?.projects[projectKey]?.pinned === true
+        : false
       return (
         bots.header(section, collapsedGroups, pendingCollapseKeys, toggleCollapsed) ?? (
           <SimpleSectionBlock
@@ -212,11 +221,31 @@ export function HostWorkspaceList({
             collapsed={isSearching ? false : collapsedGroups.has(collapseKey)}
             pending={pendingCollapseKeys.has(collapseKey)}
             onToggle={isSearching ? undefined : () => toggleCollapsed(collapseKey)}
+            pinRepo={projectKey && settings.supportsPersonalProjectOrder ? section.repo : undefined}
+            pinLabel={
+              pinned
+                ? t('hostScreen.project.unpin', 'Unpin project')
+                : t('hostScreen.project.pin', 'Pin project')
+            }
+            projectPinned={pinned}
+            onToggleProjectPin={settings.toggleProjectPin}
           />
         )
       )
     },
-    [collapsedGroups, isSearching, pendingCollapseKeys, toggleCollapsed, bots, folds.sections]
+    [
+      collapsedGroups,
+      isSearching,
+      pendingCollapseKeys,
+      toggleCollapsed,
+      controller.projectCatalog,
+      state.view.personalProjectOrder,
+      settings.supportsPersonalProjectOrder,
+      settings.toggleProjectPin,
+      t,
+      bots,
+      folds.sections
+    ]
   )
 
   const renderSectionFooter = useCallback(
