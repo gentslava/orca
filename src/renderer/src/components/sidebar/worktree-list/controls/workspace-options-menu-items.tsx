@@ -9,6 +9,7 @@ import {
   Server,
   SquareStack
 } from 'lucide-react'
+import { usePersonalProjectOrderSupported } from '@/hooks/use-personal-project-order'
 import { isSecondaryAppWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { useUserManagedRepos } from '@/store/repos/user-managed-repos'
 import { useAppStore } from '@/store'
@@ -177,6 +178,7 @@ function ProjectOrderOptionItem({
   icon,
   preserveWorkspaceBoardOpen
 }: OptionItemProps): JSX.Element {
+  const supportsPersonalOrder = usePersonalProjectOrderSupported()
   const t = useTranslate()
   const projectOrderBy = useAppStoreKey('projectOrderBy')
   const { setProjectOrderBy } = appStoreActions
@@ -184,7 +186,17 @@ function ProjectOrderOptionItem({
     <OptionChoiceSubmenu
       icon={icon}
       label={t('auto.components.sidebar.SidebarWorkspaceOptionsMenu.09faabd875', 'Project order')}
-      choices={PROJECT_ORDER_OPTIONS}
+      choices={PROJECT_ORDER_OPTIONS.map((option) => ({
+        ...option,
+        disabled: !supportsPersonalOrder && (option.id === 'name' || option.id === 'frequent'),
+        description:
+          !supportsPersonalOrder && option.id === 'recent'
+            ? t(
+                'auto.components.sidebar.SidebarWorkspaceOptionsMenu.af9249c505',
+                'Most recent workspace activity'
+              )
+            : option.description
+      }))}
       value={projectOrderBy}
       onChange={setProjectOrderBy}
       preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
