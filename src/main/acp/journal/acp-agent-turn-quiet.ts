@@ -9,6 +9,9 @@ const QUIET_MS = 20_000
 const SILENT_WORK_QUIET_MS = 120_000
 const PASSIVE_TURN_EVENTS = new Set(['context.usage', 'turn.end', 'session.ended'])
 
+const isPassiveTurnEvent = (event: ProviderTimelineEvent): boolean =>
+  PASSIVE_TURN_EVENTS.has(event.type) || (event.type === 'activity' && event.passive === true)
+
 type AcpAgentTurnLane = {
   readonly translator: AcpTimelineTranslator
   apply(events: readonly ProviderTimelineEvent[]): void
@@ -94,7 +97,7 @@ export class AcpAgentTurnQuiet {
     if (this.turnStart === null || events.some((event) => event.type === 'turn.open')) {
       this.turnStart = this.markClock()
     }
-    if (events.some((event) => !PASSIVE_TURN_EVENTS.has(event.type))) {
+    if (events.some((event) => !isPassiveTurnEvent(event))) {
       this.restart(calls)
     }
   }
