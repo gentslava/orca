@@ -262,6 +262,7 @@ export async function launchCreatedWorktreeFromCrossWindowPayload(
     crossWindowHandoff: {
       hasPendingChatInput: payload.hasPendingChatInput,
       heldChatAttachments: payload.heldChatAttachments,
+      heldChatAudio: payload.heldChatAudio,
       heldChatSkills: payload.heldChatSkills,
       stagedAttachmentPaths: payload.stagedAttachmentPaths,
       composerDraft: payload.composerDraft,
