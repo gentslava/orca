@@ -1,3 +1,4 @@
+import { ClaudeRefusalDetails } from './claude-refusal-details'
 import {
   agentSessionFailureFact,
   providerDiagnostic
@@ -63,11 +64,11 @@ export function claudeAuthRetryStatus(
  *  Only as the whole answer's start: the same words can be quoted in another refusal. */
 const CLI_TOO_OLD =
   /^\s*(?:API Error: 400 )?Claude Code \S+ does not support this model; version (\d+\.\d+\.\d+) or newer is required\b/
-
 type ClaudeFailureRow = AgentSessionFailureRowWords & { kind: 'status'; tone: 'error' }
 
 /** Associates the assistant's typed error with its duplicate result, never with error text. */
 export class ClaudeAssistantFailures {
+  private readonly refusals = new ClaudeRefusalDetails(() => this.stopsOnFlaggedRequest?.())
   private readonly shown = new BoundedMap<string, string | null>({ maxEntries: 128 })
   /** The turn a credential retry failed, and its row; another turn never reads it. */
   private authFailure: {
@@ -91,7 +92,8 @@ export class ClaudeAssistantFailures {
     private readonly account?: () => AgentSessionAccountKind | undefined,
     private readonly model?: () => string | undefined,
     private readonly externalAuth?: () => boolean,
-    private readonly runningCli?: () => { owner: AgentCliOwner; version: string | null }
+    private readonly runningCli?: () => { owner: AgentCliOwner; version: string | null },
+    private readonly stopsOnFlaggedRequest?: () => boolean
   ) {}
 
   private isExternalAuth(): boolean {
@@ -235,10 +237,17 @@ export class ClaudeAssistantFailures {
     return notice
   }
 
-  /** Classify without recording it as shown; a caller that keeps the row must write it. */
+  foldsNoFallbackNotice(message: Record<string, unknown>) {
+    return this.refusals.foldsNoFallbackNotice(message)
+  }
   notice(message: Record<string, unknown>) {
     if (message.type !== 'assistant') {
       return null
+    }
+    const text = claudeAssistantText(message)
+    const detail = this.refusals.detail(message, text)
+    if (detail !== null) {
+      return this.failureRow('flaggedRequestNotSwitched', providerDiagnostic(detail, 'person'))
     }
     if ((message.parent_tool_use_id ?? null) === null) {
       const refusal = claudeGatewayModelRefusal(message)
@@ -277,7 +286,6 @@ export class ClaudeAssistantFailures {
     if (message.error !== 'authentication_failed') {
       return null
     }
-    const text = claudeAssistantText(message)
     const kind = claudeAuthFailureKind(message, text, this.isExternalAuth())
     const row = this.failureRow(kind, providerDiagnostic(text, 'person'))
     if (kind === 'notSignedIn' && isFirstPartySignInApiError(message)) {
@@ -377,7 +385,11 @@ export class ClaudeAssistantFailures {
   }
 
   private failureRow(
-    kind: 'modelUnavailable' | 'notSignedIn' | 'providerResponseFailed',
+    kind:
+      | 'modelUnavailable'
+      | 'notSignedIn'
+      | 'providerResponseFailed'
+      | 'flaggedRequestNotSwitched',
     detail: ReturnType<typeof providerDiagnostic>,
     {
       cliTooOld,

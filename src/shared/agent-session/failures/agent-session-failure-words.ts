@@ -254,6 +254,7 @@ const FAILURE_SENTENCES = {
           : 'providerSafetyStopped',
       agent(say, context)
     ),
+  flaggedRequestNotSwitched: namingAgent('flaggedRequestNotSwitched'),
   providerResponseFailed: quotingForAgent('providerResponseFailed', 'providerResponseFailedQuoted'),
   permissionCheckUnavailable: namingAgent('permissionCheckUnavailable'),
   contextFull: (_context, fact, _surface, say) =>
