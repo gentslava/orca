@@ -46,6 +46,7 @@ export function createClaudeSessionJournalTranslator(
         },
         ...(cliOwner ? { cliOwner } : {}),
         externalAuth: () => currentSession()?.usesExternalAuth === true,
+        stopsOnFlaggedRequest: () => attempt.stopsOnFlaggedRequest === true,
         model: () => {
           const session = currentSession()
           return (
