@@ -1,8 +1,15 @@
 // Journal reader and trusted-user-message windowing for external permission review context.
 import type {
   AgentJournalItemBody,
-  AgentJournalMessageItem
+  AgentJournalMessageItem,
+  AgentJournalQuestionItem
 } from '#shared/agent-session/journal/agent-session-journal-types'
+import {
+  agentSessionPromptQuestions,
+  legacyAgentSessionQuestionAnswers,
+  type AgentSessionPromptResponse
+} from '#shared/agent-session/requests/prompts/agent-session-question-answer'
+import { nativeChatQuestionOptionLabel } from '#shared/native-chat/input/questions/native-chat-question-option-label'
 import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { journalSqlReads } from '../../native-chat/agent-session-journal/journal-sql-reads'
 import type { JournalSqlReaderPool } from '../../native-chat/agent-session-journal/journal-sql-reader-pool'
@@ -13,8 +20,8 @@ import type { AcpExternalPermissionReviewer } from './acp-external-permission-re
 export const MAX_RECENT_USER_MESSAGES = 16
 const MAX_USER_MESSAGE_CHARS = 1_200
 const MAX_USER_MESSAGE_HEAD_CHARS = 760
-const MAX_ASSISTANT_MESSAGE_CHARS = 1_200
-const MAX_TOTAL_USER_MESSAGES_CHARS = 8_000
+const MAX_ASSISTANT_MESSAGE_CHARS = 4_000
+const MAX_TOTAL_USER_MESSAGES_CHARS = 12_000
 const SAVED_USER_MESSAGES_LOAD_TIMEOUT_MS = 2_000
 
 /** Keeps the tail of text within `limit` UTF-16 code units without splitting a surrogate pair. */
@@ -119,25 +126,81 @@ export function mergeSavedAndLiveUserMessages(
   return { ...(first ? { initialUserMessage: first } : {}), recentUserMessages: selected }
 }
 
+/** Formats a human-answered question card as trusted user authorization text. */
+export function formatAnsweredQuestionForReview(
+  body: AgentJournalQuestionItem,
+  response?: AgentSessionPromptResponse
+): string | null {
+  const answers = response
+    ? response.kind === 'answers'
+      ? response.answers
+      : legacyAgentSessionQuestionAnswers(body, response.optionId)
+    : body.resolution.state === 'answered'
+      ? (body.resolution.answers ??
+        (body.resolution.selectedOptionId
+          ? legacyAgentSessionQuestionAnswers(body, body.resolution.selectedOptionId)
+          : null))
+      : null
+  if (!answers || answers.length === 0) {
+    return null
+  }
+  const questions = agentSessionPromptQuestions(body)
+  const parts: string[] = []
+  for (const answer of answers) {
+    const question = questions.find((entry) => entry.id === answer.questionId)
+    if (!question) {
+      continue
+    }
+    const chosen: string[] = []
+    for (const optionId of answer.optionIds) {
+      const option = question.options.find((entry) => entry.id === optionId)
+      const label = option
+        ? nativeChatQuestionOptionLabel(option.label).shown.trim() || option.label.trim()
+        : optionId.trim()
+      if (label) {
+        chosen.push(label)
+      }
+    }
+    const other = answer.other?.trim()
+    if (other) {
+      chosen.push(other)
+    }
+    if (chosen.length === 0) {
+      continue
+    }
+    const promptText = question.question.replace(/\s+/gu, ' ').trim()
+    parts.push(`${promptText}: ${chosen.join(', ')}`)
+  }
+  if (parts.length === 0) {
+    return null
+  }
+  return normalizeReviewUserText(`[Answered question] ${parts.join(' | ')}`)
+}
+
 type MessageVisitReader = {
   visitItems: (
-    filter: { kinds: readonly ['message']; signal?: AbortSignal },
+    filter: { kinds: readonly ('message' | 'question')[]; signal?: AbortSignal },
     visit: (itemId: string, sequence: number, body: AgentJournalItemBody) => void
   ) => Promise<void>
 }
 
-/** Reads verified direct human messages from a session's persisted journal while keeping O(1) memory. */
+/** Reads verified direct human messages and answered questions from a session's persisted journal while keeping O(1) memory. */
 export async function readSavedUserMessagesFromJournal(
   reads: MessageVisitReader,
   signal: AbortSignal
 ): Promise<readonly string[]> {
   let first: string | undefined
   const recent: string[] = []
-  await reads.visitItems({ kinds: ['message'], signal }, (_itemId, _sequence, body) => {
-    if (body.kind !== 'message' || ('agentId' in body && body.agentId)) {
+  await reads.visitItems({ kinds: ['message', 'question'], signal }, (_itemId, _sequence, body) => {
+    if ('agentId' in body && body.agentId) {
       return
     }
-    const text = extractDirectUserMessageText(body)
+    const text =
+      body.kind === 'message'
+        ? extractDirectUserMessageText(body)
+        : body.kind === 'question' && body.resolution.state === 'answered'
+          ? formatAnsweredQuestionForReview(body)
+          : null
     if (!text) {
       return
     }

@@ -83,7 +83,9 @@ describe('runtime environment store rename', () => {
     expect(() => renameEnvironment(userDataPath, first.id, { name: '   ' })).toThrow(
       RuntimeEnvironmentStoreError
     )
-    expect(readFileSync(getEnvironmentStorePath(userDataPath))).toEqual(storeBytes)
+    const unchangedBytes = readFileSync(getEnvironmentStorePath(userDataPath))
+    expect(unchangedBytes.length).toBe(storeBytes.length)
+    expect(unchangedBytes.equals(storeBytes)).toBe(true)
     // Renaming to the same spelling keeps the store write-free and is allowed.
     expect(renameEnvironment(userDataPath, first.id, { name: 'Build' }).name).toBe('Build')
     expect(listEnvironments(userDataPath).map((entry) => entry.name)).toEqual(['Build', 'dev box'])

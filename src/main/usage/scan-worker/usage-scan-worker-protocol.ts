@@ -7,7 +7,7 @@ import type { OpenCodeUsageDailyAggregate, OpenCodeUsageSession } from '../../op
 import type {
   AntigravityUsageDailyAggregate,
   AntigravityUsageSession
-} from '../../antigravity-usage/types'
+} from '../antigravity-usage/types'
 import type { MuseUsageDailyAggregate, MuseUsageSession } from '../../muse-usage/types'
 import type { UsageScanWorktreeRef } from '../provider-lifecycle/usage-provider-contract'
 import type { UsageAccountRoot } from '../usage-account-attribution'

@@ -1,7 +1,7 @@
 // @protected-copy
 import { Check } from 'lucide-react'
-import type { SessionLinkParticipant } from '../../../../shared/session-link'
-import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
+import type { SessionLinkParticipant } from '#shared/session-link'
+import { tuiAgentDisplayName } from '#shared/agent-launch/catalog/tui-agent-display-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { Label } from '@/components/ui/label'
 import {

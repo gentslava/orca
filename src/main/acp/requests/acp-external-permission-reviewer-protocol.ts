@@ -9,6 +9,7 @@ import {
   type ExternalPermissionReviewerSettings
 } from '#shared/settings/external-permission-reviewer-settings'
 import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
+import { isPlainRecord } from '#shared/validation/plain-record'
 import type { RequestPermissionRequest } from '../generated/acp-protocol.generated'
 import { isDegradedAcpPermissionRequest } from '../protocol/acp-permission-requests'
 import * as workerApproval from './acp-antigravity-worker-orchestration-approval'
@@ -17,7 +18,7 @@ import type { ExternalPermissionReviewScriptPreview } from './acp-external-permi
 
 export const MAX_CONSECUTIVE_REVIEWER_DENIALS = 3
 export const MAX_SESSION_REVIEWER_DENIALS = 20
-export const EXTERNAL_PERMISSION_REVIEW_TIMEOUT_MS = 30_000
+export const EXTERNAL_PERMISSION_REVIEW_TIMEOUT_MS = 45_000
 export const MAX_RAW_INPUT_CHARS = 64_000
 export const MAX_TITLE_CHARS = 500
 
@@ -67,8 +68,7 @@ const reviewResponseSchema = lazyZodSchema(() =>
   })
 )
 
-export const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
+export { isPlainRecord as isRecord } from '#shared/validation/plain-record'
 
 export function readConsistentBooleanField(
   rawInput: Record<string, unknown>,
@@ -89,7 +89,9 @@ export function readConsistentBooleanField(
 }
 
 export const hasSecurityWarningMetadata = (request: RequestPermissionRequest): boolean =>
-  request.options.some((option) => isRecord(option._meta) && 'agy.security.warning' in option._meta)
+  request.options.some(
+    (option) => isPlainRecord(option._meta) && 'agy.security.warning' in option._meta
+  )
 
 function canonicalizeJsonValue(
   value: unknown,

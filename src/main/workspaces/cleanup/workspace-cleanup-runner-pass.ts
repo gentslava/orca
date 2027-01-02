@@ -1,98 +1,91 @@
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
-import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { WorkspaceCleanupRules } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
-import type {
-  WorkspaceCleanupRunRow,
-  WorkspaceCleanupRunTrigger
-} from '../../../shared/workspace-cleanup/workspace-cleanup-run'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import type * as bo from '../../telemetry/bot-cleanup-outcomes'
-import { runWithGitCause } from '../../observability/git-operation-cause'
-import type { WorkspaceCleanupGitEvidencePass } from './scan/workspace-cleanup-git-evidence-reuse'
+import type { WorkspaceCleanupRules } from '#shared/workspace-cleanup/workspace-cleanup-policy'
+import type * as cleanup from '#shared/workspace-cleanup/workspace-cleanup-run'
 import { WorkspaceCleanupScanCancelledError } from './scan/workspace-cleanup-scan-primitives'
+import { runWithGitCause } from '../../observability/git-operation-cause'
 import { createPassBotAutomationIndex } from './scan/workspace-cleanup-bot-automation-index'
-import {
-  evaluateWorkspaceCleanupPass,
-  partitionDecidedWorkspaceCleanups
-} from './workspace-cleanup-enabled-rules'
+import * as enabledRulesApi from './workspace-cleanup-enabled-rules'
 import { measureRemovalSizes } from './workspace-cleanup-removal-sizes'
 import { removeWorkspacesForCleanup } from './workspace-cleanup-removal-step'
-import {
-  filterScopedCleanupDecided,
-  type WorkspaceCleanupScopedSelection
-} from './workspace-cleanup-run-gate'
+import * as gate from './workspace-cleanup-run-gate'
+import * as evaluation from './workspace-cleanup-runner-evaluation'
+import type { WorkspaceCleanupProgress } from './workspace-cleanup-progress'
 
-const RUNNER_GIT_CAUSE = { family: 'cleanup', reason: 'cleanup-runner', cache: 'uncached' } as const
-
-export async function runWorkspaceCleanupRemovalPass(args: {
-  runtime: OrcaRuntimeService
-  store: RuntimeStore
-  historyDirectory: string
+export async function runWorkspaceCleanupRemovalPass(options: {
+  deps: evaluation.WorkspaceCleanupRunnerDeps
+  evaluate: ReturnType<typeof evaluation.createWorkspaceCleanupRunnerEvaluation>
   globalRules: () => WorkspaceCleanupRules
-  trigger: WorkspaceCleanupRunTrigger
+  progress: WorkspaceCleanupProgress
+  trigger: cleanup.WorkspaceCleanupRunTrigger
   startedAt: number
   hasEnabledRules: boolean
-  only?: WorkspaceCleanupScopedSelection
-  beginPass: () => Promise<WorkspaceCleanupGitEvidencePass | undefined>
+  only?: gate.WorkspaceCleanupScopedSelection
   signal: AbortSignal
 }): Promise<{
-  rows: WorkspaceCleanupRunRow[]
+  rows: cleanup.WorkspaceCleanupRunRow[]
   error?: string
   trRem: { reason: string }[]
   trRes: bo.BotCleanupResultRow[]
   trKept: bo.BotCleanupKeptRow[]
 }> {
-  const rows: WorkspaceCleanupRunRow[] = []
+  const {
+    deps,
+    evaluate,
+    globalRules,
+    progress,
+    trigger,
+    startedAt,
+    hasEnabledRules,
+    only,
+    signal
+  } = options
+  const rows: cleanup.WorkspaceCleanupRunRow[] = []
   let error: string | undefined
   let [trRem, trKept]: [{ reason: string }[], bo.BotCleanupKeptRow[]] = [[], []]
   let trRes: bo.BotCleanupResultRow[] = []
-  const passAutomationIndex = createPassBotAutomationIndex(args.store, args.runtime)
+  const passAutomationIndex = createPassBotAutomationIndex(deps.store, deps.runtime)
   try {
-    const pass = args.only ? undefined : await args.beginPass()
+    const pass = only ? undefined : await progress.beginPass(trigger, startedAt)
+    // With no rule on every workspace is kept unwatched, so skip the Git reads behind that verdict.
     const decided =
-      args.only || args.hasEnabledRules
-        ? await runWithGitCause(RUNNER_GIT_CAUSE, undefined, () =>
-            evaluateWorkspaceCleanupPass({
-              store: args.store,
-              runtime: args.runtime,
-              historyDirectory: args.historyDirectory,
-              globalRules: args.globalRules(),
-              now: args.startedAt,
-              reviewNow: () => Date.now(),
-              readAutomationIndex: passAutomationIndex.read,
-              gitEvidenceReuse: pass,
-              onlyWorktreeIds: args.only?.ids,
-              signal: args.signal
-            })
+      only || hasEnabledRules
+        ? await evaluate(
+            globalRules(),
+            startedAt,
+            passAutomationIndex.read,
+            pass,
+            undefined,
+            only?.ids
           )
         : []
-    const { keptRows, keptIds, removals } = partitionDecidedWorkspaceCleanups(
-      args.only ? filterScopedCleanupDecided(decided, args.only) : decided
+    const { keptRows, keptIds, removals } = enabledRulesApi.partitionDecidedWorkspaceCleanups(
+      only ? gate.filterScopedCleanupDecided(decided, only) : decided
     )
-    ;[trRem, trKept] = [removals, keptRows]
+    trKept = keptRows
+    trRem = removals
     rows.push(...keptRows)
     pass?.commit(keptIds)
-    await measureRemovalSizes(removals, args.signal)
+    await measureRemovalSizes(removals, signal)
     // Nested checkouts first, so a parent's removal never sweeps a child it did not re-check.
     removals.sort((a, b) => b.ref.path.length - a.ref.path.length)
-    const removalResults = await runWithGitCause(RUNNER_GIT_CAUSE, undefined, () =>
+    const removalResults = await runWithGitCause(evaluation.RUNNER_GIT_CAUSE, undefined, () =>
       removeWorkspacesForCleanup({
-        runtime: args.runtime,
-        store: args.store,
-        globalRules: args.globalRules,
+        ...deps,
+        globalRules,
         removals,
         now: () => Date.now(),
         readAutomationIndex: passAutomationIndex.read,
-        expectedBranches: args.only?.expectedBranches,
-        unattended: !args.only && args.trigger !== 'run-now' && args.trigger !== 'cli',
-        signal: args.signal
+        expectedBranches: only?.expectedBranches,
+        unattended: !only && trigger !== 'run-now' && trigger !== 'cli',
+        signal
       })
     )
     for (const { ref, reason, outcome } of (trRes = removalResults)) {
       rows.push({ ...ref, reason, ...outcome })
     }
   } catch (cause) {
-    if (!(cause instanceof WorkspaceCleanupScanCancelledError && args.signal.aborted)) {
+    if (!(cause instanceof WorkspaceCleanupScanCancelledError && signal.aborted)) {
       error = errorMessage(cause)
     }
   } finally {

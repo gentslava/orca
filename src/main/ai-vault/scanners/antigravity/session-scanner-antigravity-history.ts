@@ -12,11 +12,7 @@ import {
   openTranscriptReadStream,
   wslGatedStat
 } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
-import {
-  NodeFileNotRegularError,
-  NodeFileReadTooLargeError,
-  readNodeFileWithinLimit
-} from '#shared/file-content/node-bounded-file-reader'
+import { readNodeFileWithinLimit } from '#shared/file-content/node-bounded-file-reader'
 import { isWslUncPath } from '#shared/file-access/wsl-paths'
 import { throwIfAiVaultScanCancelled } from '../../scan-lifecycle/ai-vault-scan-cancellation'
 import { WslTranscriptFsError } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-error'
@@ -104,7 +100,7 @@ type AntigravityWorkspaceResolverOptions = {
   slotJournalCwd?: (historyPath: string, sessionId: string) => string | null
 }
 
-type AntigravityWorkspaceTarget = Pick<
+export type AntigravityWorkspaceTarget = Pick<
   AiVaultSession,
   'agent' | 'cwd' | 'filePath' | 'sessionId' | 'antigravityOpeningPrompt'
 >

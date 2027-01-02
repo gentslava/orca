@@ -59,7 +59,9 @@ export async function steerCodexTurn(
             host,
             input.body,
             input.mcpAppContext,
-            input.audio?.models.has(host.appliedTurnOptions?.model ?? host.reportedOptions?.model ?? '')
+            input.audio?.models.has(
+              host.appliedTurnOptions?.model ?? host.reportedOptions?.model ?? ''
+            )
               ? input.audio.paths
               : undefined
           )
