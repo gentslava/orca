@@ -107,6 +107,7 @@ export type CodexModelCatalogListing = {
 }
 
 export type CodexModelPages = {
+  audioModels: ReadonlySet<string>
   models: AgentSessionModelOption[]
   /** False when a page was malformed, a row unreadable, or the page cap cut the listing short. */
   complete: boolean
@@ -117,6 +118,7 @@ export async function listCodexModelPages(
   request: (params: Record<string, unknown>) => Promise<unknown>
 ): Promise<CodexModelPages> {
   const models: AgentSessionModelOption[] = []
+  const audioModels = new Set<string>()
   const seen = new Set<string>()
   let cursor: string | null = null
   let complete = true
@@ -138,6 +140,10 @@ export async function listCodexModelPages(
         complete = false
       }
       if (parsed && !seen.has(parsed.id)) {
+        const modalities = record(row)?.inputModalities
+        if (Array.isArray(modalities) && modalities.includes('audio')) {
+          audioModels.add(parsed.id)
+        }
         seen.add(parsed.id)
         models.push(parsed)
       }
@@ -154,7 +160,7 @@ export async function listCodexModelPages(
       break
     }
   }
-  return { models, complete: complete && cursor === null }
+  return { models, audioModels, complete: complete && cursor === null }
 }
 
 export async function fetchCodexModelCatalogListing(input: {

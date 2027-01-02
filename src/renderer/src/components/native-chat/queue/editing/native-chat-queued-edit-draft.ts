@@ -49,7 +49,7 @@ import {
 import {
   nativeChatPastedTextAdmission,
   resolveNativeChatPastedText
-} from '../../paste/native-chat-composer-pasted-text-references'
+} from '@/store/native-chat/drafts/native-chat-composer-pasted-text-references'
 import { nativeChatQueuedEditValueKey, sameQueuedEditImage } from './native-chat-queued-edit-value'
 import type {
   NativeChatComposerDraft,
