@@ -17,8 +17,11 @@ import {
   getServerAutomaticUpdatesSearchEntry,
   getUpdateDelaySearchEntry
 } from '../updates/updates-search'
+import { getHoldQuitEntries } from './general-hold-quit-search'
 import { getDefaultWorktreeHostSearchEntry } from './default-worktree-host-search'
 import { getSystemTrayEntries } from '../appearance/appearance-system-presence-search'
+
+export { getHoldQuitEntries } from './general-hold-quit-search'
 
 export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() => [
   generalSetting(GENERAL_SETTING_ANCHORS.folder, {
@@ -122,7 +125,7 @@ export const getGeneralPreviewTabsSearchEntry = createLocalizedCatalog((): Setti
   ])
 }))
 
-export const getGeneralNavigationSearchEntries = createLocalizedCatalog(() => [
+const getGeneralNavigationEntryCatalog = createLocalizedCatalog(() => [
   {
     title: translate('auto.components.settings.general.search.b180c1041b', 'Tab order'),
     description: translate(
@@ -143,6 +146,12 @@ export const getGeneralNavigationSearchEntries = createLocalizedCatalog(() => [
   },
   getGeneralPreviewTabsSearchEntry()
 ])
+
+export function getGeneralNavigationSearchEntries(
+  options: { showHoldQuit?: boolean } = {}
+): SettingsSearchEntry[] {
+  return [...getGeneralNavigationEntryCatalog(), ...getHoldQuitEntries(options)]
+}
 
 export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
   {
@@ -216,6 +225,7 @@ type GeneralPaneSearchOptions = GeneralUpdateSearchOptions & {
   includeProjectRuntime?: boolean
   includeDefaultWorktreeHost?: boolean
   includeSettingsFile?: boolean
+  showHoldQuit?: boolean
 }
 
 export function getGeneralPaneSearchEntries(
@@ -226,8 +236,9 @@ export function getGeneralPaneSearchEntries(
     ...(isWebClientLocation() || options.includeDefaultWorktreeHost === false
       ? []
       : [getDefaultWorktreeHostSearchEntry()]),
-    ...getGeneralNavigationSearchEntries(),
+    ...getGeneralNavigationSearchEntries({ showHoldQuit: false }),
     ...getSystemTrayEntries(),
+    ...getHoldQuitEntries(options),
     ...Object.values(getGeneralConfirmationSearchEntries()),
     ...getGeneralDestinationSearchEntries(),
     ...(options.includeUpdatesHeading === false ? [] : getGeneralUpdatesHeadingSearchEntries()),

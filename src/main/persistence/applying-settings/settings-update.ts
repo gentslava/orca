@@ -11,7 +11,7 @@ import {
 } from '../../../shared/native-chat/settings/native-chat-providers'
 import { sanitizeCustomAgentSettingsUpdates } from './custom-agent-settings-update'
 import { resolveNestedWorkerMaxDepth } from '../../../shared/orchestration/workers/nested-worker-depth'
-import { sanitizeWorkerRoleProfileUpdates } from '../../../shared/orchestration-worker-roles'
+import { sanitizeWorkerRoleProfileUpdates } from '#shared/orchestration-worker-roles'
 import { sanitizeAgentLaunchProfileUpdates } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { normalizeTerminalQuickCommands } from '../../../shared/terminal/quick-commands/terminal-quick-commands'
 import { assertTerminalQuickCommandsStorable } from '../../../shared/terminal/quick-commands/terminal-quick-command-prompt-limit'
@@ -49,6 +49,7 @@ import {
 import { chatHistoryDeletionUpdates } from '../../../shared/settings/workspace-chat-history-settings'
 import { applyProviderAccountOrderUpdate } from './provider-account-order-update'
 import { applyAutomaticAccountSwitchSettingsUpdate } from './automatic-account-switch-settings-update'
+import { normalizeHoldQuitMode } from '#shared/mac-hold-quit'
 
 export type SettingsMutationOperations = {
   state: PersistedState
@@ -96,6 +97,11 @@ export function updateSettings(
   }
   if ('showMenuBarIcon' in updates) {
     sanitizedUpdates.showMenuBarIcon = updates.showMenuBarIcon === true
+  }
+  if ('holdQuitWhileAgentsWork' in updates) {
+    sanitizedUpdates.holdQuitWhileAgentsWork = normalizeHoldQuitMode(
+      updates.holdQuitWhileAgentsWork
+    )
   }
   if ('linuxTilingWindowMode' in updates) {
     sanitizedUpdates.linuxTilingWindowMode = updates.linuxTilingWindowMode === true

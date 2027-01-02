@@ -1,3 +1,4 @@
+import { DEFAULT_EXTERNAL_PERMISSION_REVIEWER_SETTINGS } from './external-permission-reviewer-settings'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
 import { DEFAULT_LINK_OPENING_SETTINGS } from './default-link-opening-settings'
@@ -141,6 +142,7 @@ export function buildDefaultSettings(args: {
     minimizeToTrayOnClose: false,
     // Why: default-on everywhere so it round-trips across platforms; only darwin acts on it.
     showMenuBarIcon: true,
+    holdQuitWhileAgentsWork: 'off',
     terminalClipboardOnSelect: false,
     // Trim only the shared leading-space gutter, preserving relative indentation.
     terminalCopyTrimsGutter: true,
@@ -177,6 +179,7 @@ export function buildDefaultSettings(args: {
     nestedWorkerMaxDepthDefaultedToFour: true,
     orchestrationWorkerAutoReleaseEnabled: true,
     orchestrationCoordinatorApprovalsEnabled: false,
+    externalPermissionReviewer: DEFAULT_EXTERNAL_PERMISSION_REVIEWER_SETTINGS,
     showArtifactsButton: false,
     showSkillsButton: false,
     showPluginsButton: true,
