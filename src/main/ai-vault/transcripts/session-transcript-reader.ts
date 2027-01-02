@@ -70,10 +70,16 @@ export async function readResumableTranscript(
     // Archives are covered through their compressed size, which search cursors compare to stat size.
     const byteOffset = format === 'lines' ? consumed.consumedThrough : (file.sizeBytes ?? 0)
     const prefixHash = consumed.prefixHash ?? null
+    // Retain earlier skips only for append reads; replacements revisit those records.
+    const skippedRecords = mergeSkippedTranscriptRecords(
+      resume ? resume.skippedRecords : [],
+      consumed.skippedRecords
+    )
     const session = await publishResumableRead(args, read, {
       byteOffset,
       trailingPartialLine: consumed.trailingPartialLine,
-      prefixHash
+      prefixHash,
+      hasSkippedRecords: skippedRecords.length > 0
     })
     return {
       session,
@@ -83,11 +89,7 @@ export async function readResumableTranscript(
         mtimeMs: file.mtimeMs,
         sizeBytes: file.sizeBytes,
         channel: read.channel,
-        // Retain earlier skips only for append reads; replacements revisit those records.
-        skippedRecords: mergeSkippedTranscriptRecords(
-          resume ? resume.skippedRecords : [],
-          consumed.skippedRecords
-        ),
+        skippedRecords,
         prefixHash
       }
     }

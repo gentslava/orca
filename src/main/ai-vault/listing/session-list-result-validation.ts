@@ -57,6 +57,8 @@ const sessionPreviewMessageSchema = lazyZodSchema(() =>
 
 const aiVaultSessionSchema = lazyZodSchema(() =>
   z.object({
+    source: z.literal('structured-record').optional(),
+    conversationContent: z.enum(['empty', 'present', 'unknown']).optional().catch(undefined),
     accountHome: AiVaultSessionAccountHomeSchema,
     accountWslDistro: z.string().nullable().optional().catch(undefined),
     id: z.string(),
@@ -140,7 +142,8 @@ const aiVaultListResultEnvelopeSchema = lazyZodSchema(() =>
         .string()
         .regex(/^[0-9a-f]{64}$/)
         .optional(),
-      unchanged: z.literal(true).optional()
+      unchanged: z.literal(true).optional(),
+      includesStructuredSessions: z.literal(true).optional()
     })
     .refine(
       (value) =>
@@ -218,6 +221,9 @@ export async function parseAiVaultListResult(
     ...(envelope.data.hiddenRowCount ? { hiddenRowCount: envelope.data.hiddenRowCount } : {}),
     issues,
     scannedAt: envelope.data.scannedAt,
+    ...(envelope.data.includesStructuredSessions
+      ? { includesStructuredSessions: true as const }
+      : {}),
     ...(envelope.data.fingerprint ? { fingerprint: envelope.data.fingerprint } : {}),
     ...(envelope.data.unchanged ? { unchanged: true as const } : {})
   }
