@@ -28,6 +28,8 @@ export type RuntimeDesktopSurface = {
   isAwayForMobileNotifications?(): boolean | undefined
   /** A separate desktop process can answer only asynchronously. */
   requestDesktopAway?(signal: AbortSignal): Promise<boolean | undefined>
+  /** Unknown or absent on headless hosts; scheduled cleanup must wait rather than infer idle. */
+  isIdleForWorkspaceCleanup?(thresholdSeconds: number): boolean | undefined
   /** Show a native notification. False when the host cannot, so callers can say so; a separate desktop process answers later and never rejects.
    *  `sound` is the one chosen in Settings; a host that can play it mutes the banner's OS tone. */
   showNotification(input: {
