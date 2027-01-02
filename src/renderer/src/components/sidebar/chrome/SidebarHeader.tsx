@@ -6,6 +6,7 @@ import { SidebarHeaderActions } from './sidebar-header-actions'
 import { cancelPendingProjectsReveal } from '../worktree-list/navigation/pending-reveal-inputs'
 import { SidebarSectionHeader } from '../SidebarSectionHeader'
 import { useSidebarListTitle } from '../use-sidebar-list-title'
+import { useSidebarBodyTitles } from './sidebar-view-titles'
 import { PROJECTS_SECTION_GROUP_KEY } from '#shared/sidebar-list/sections/group-keys'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -69,7 +70,9 @@ const SidebarHeader = React.memo(function SidebarHeader({
     'settings',
     (settings) => !scopedWindow && showsThreadListOnly(settings)
   )
-  const agentsViewActive = (!unified || activityInbox) && sidebarBody === 'agents'
+  const chooseSidebarView = appStoreActions.chooseSidebarView
+  const titles = useSidebarBodyTitles({ scopedWindow })
+  const agentsViewActive = sidebarBody === 'agents'
   const activityBadgeId = useId()
   const projectsCollapsed = useAppStoreKey(
     'collapsedGroups',
@@ -77,15 +80,20 @@ const SidebarHeader = React.memo(function SidebarHeader({
   )
   const toggleCollapsedGroup = appStoreActions.toggleCollapsedGroup
   const inboxShowing = !scopedWindow && activityInbox && agentsViewActive
-  const listTitle = useSidebarListTitle(threadListOnly)
-  const sidebarTitle = inboxShowing ? t('appRail.activity', 'Activity') : listTitle
+  const sidebarTitle = inboxShowing
+    ? t('appRail.activity', 'Activity')
+    : agentsViewActive
+      ? titles.agents
+      : sidebarBody === 'conversations'
+        ? titles.conversations
+        : titles.workspaces
   const activityLabel = t(
     agentsViewActive ? 'dashboard.sidebar.closeActivity' : 'dashboard.sidebar.openActivity',
     agentsViewActive ? 'Turn off activity view' : 'View activity'
   )
 
   const activityBell =
-    unified || activityInbox || scopedWindow || hideActivityBell ? null : (
+    activityInbox || scopedWindow || hideActivityBell ? null : (
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
