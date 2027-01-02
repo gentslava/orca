@@ -18,6 +18,10 @@ export const getStatusBarUsageFormatEntry = createLocalizedCatalog((): SettingsS
     ['auto.components.settings.appearance.search.896eb53fd4', 'status bar'],
     ['auto.components.settings.appearance.search.statusBarUsageFormat.format', 'format'],
     ['auto.components.settings.appearance.search.statusBarUsageFormat.template', 'template'],
-    ['auto.components.settings.appearance.search.statusBarUsageFormat.placeholder', 'placeholder']
+    ['auto.components.settings.appearance.search.statusBarUsageFormat.placeholder', 'placeholder'],
+    [
+      'auto.components.settings.appearance.search.statusBarUsageFormat.resetCountdown',
+      'reset countdown'
+    ]
   ])
 }))
