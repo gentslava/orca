@@ -11,6 +11,7 @@ import type { CodexHistoryRead } from './provider-history/journal-domain-codex-h
 import type { ClaudeHistoryHead } from '../../claude/transcripts/claude-transcript-journal-rows'
 import type { readJournalDomainPiHistory } from './provider-history/journal-domain-pi-history'
 import type { JournalOutlineCache } from './outline/journal-outline-checkpoint'
+import type { StructuredConversationJournalPreview } from '../../ai-vault/structured-conversation-journal-preview'
 import type { JournalBotAsk } from '../../../shared/bots/needs-you/bot-ask-row'
 import type {
   JournalMailAttempt,
@@ -92,6 +93,7 @@ export type JournalSqlPointRead = {
       }
     | { kind: 'saved-content' }
     | { kind: 'continuation-transcript'; input: ContinuationTranscript }
+    | { kind: 'conversation-preview'; workspaceId: string }
     | { kind: 'conversation-outline'; budgetBytes: number }
     | { kind: 'rewind-target'; itemId: string }
     | { kind: 'rewind-cut'; target: JournalRewindSelection }
@@ -157,6 +159,7 @@ export type JournalSqlPointReadResult =
   | { kind: 'fork-boundary'; boundary: JournalForkBoundary }
   | { kind: 'saved-content'; content: JournalSavedContent }
   | { kind: 'continuation-transcript'; transcript: AgentSessionContinuationContext }
+  | { kind: 'conversation-preview'; preview: StructuredConversationJournalPreview }
   | {
       kind: 'conversation-outline'
       outline: AgentSessionConversationOutline
