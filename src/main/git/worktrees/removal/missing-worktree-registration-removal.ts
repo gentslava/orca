@@ -94,7 +94,7 @@ export async function stageAndDisposeLinkedWorktreeAdminDir(args: {
   options: GitWorktreeExecOptions
   force: boolean
   verifyBeforeStage: () => Promise<void>
-  verifyAfterStage?: () => Promise<void>
+  verifyAfterStage?: (stagedDir: string) => Promise<void>
   beforeDisposeStaged?: (stagedDir: string) => Promise<void>
 }): Promise<void> {
   const {
@@ -133,7 +133,7 @@ export async function stageAndDisposeLinkedWorktreeAdminDir(args: {
     throw error
   }
   try {
-    await verifyAfterStage?.()
+    await verifyAfterStage?.(stagedDir)
     if (
       !(await doesLinkedWorktreeAdminMatchPath(stagedDir, worktreePath, adminOptions, adminDir))
     ) {
@@ -145,7 +145,7 @@ export async function stageAndDisposeLinkedWorktreeAdminDir(args: {
     await assertWorktreeAdminHasNoSubmodules(stagedDir, force, options.signal)
     if (beforeDisposeStaged) {
       await beforeDisposeStaged(stagedDir)
-      await verifyAfterStage?.()
+      await verifyAfterStage?.(stagedDir)
     }
   } catch (error) {
     // A concurrent checkout, repair, lock, or submodule appeared: put the admin entry back untouched.
