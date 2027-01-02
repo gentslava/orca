@@ -1,3 +1,4 @@
+import { useRpcClientContext } from '../transport/connection/client-context'
 import { useState } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams } from 'expo-router'
@@ -34,6 +35,7 @@ export function useMobileSessionFoundation() {
     worktreeId,
     name: routeWorktreeName,
     created,
+    projectOpen,
     warning: createdWarning,
     [CREATED_SETUP_UPDATE_PARAM]: setupParam,
     [CREATED_HOST_WARNING_PARAM]: hostWarningParam,
@@ -43,6 +45,7 @@ export function useMobileSessionFoundation() {
     worktreeId: string
     name?: string
     created?: string
+    projectOpen?: string
     warning?: string
     [CREATED_SETUP_UPDATE_PARAM]?: string
     [CREATED_HOST_WARNING_PARAM]?: string
@@ -61,12 +64,17 @@ export function useMobileSessionFoundation() {
     workspaceServer
   } = useWorkspaceClient(hostId)
   const { hostCapabilities } = useHostProtocolGates()
+  const uiViewClient =
+    useRpcClientContext()
+      .getAllClients()
+      .find((entry) => entry.hostId === hostId)?.client ?? null
   const lastConnectedAt = useLastConnectedAt(hostId)
   // What every part of the screen shows, so a brief self-healing drop flickers no label and dims no key.
   const presentedConnState = useCalmConnectionState(connState, lastConnectedAt, hostId)
   const forceReconnectHost = useForceReconnect()
   const {
     name: worktreeName,
+    projectName: worktreeProjectName,
     path: worktreePath,
     hostId: worktreeHostId,
     branch: worktreeBranch,
@@ -136,6 +144,7 @@ export function useMobileSessionFoundation() {
       routeWorktreeName,
       created,
       createdWarning,
+      projectOpen,
       isFolderWorkspaceRoute,
       isFloatingWorkspaceRoute,
       router,
@@ -149,6 +158,7 @@ export function useMobileSessionFoundation() {
       presentedConnState,
       pairedHostClient,
       pairedHostState,
+      uiViewClient,
       workspaceServer,
       hostCapabilities,
       lastConnectedAt,
@@ -156,6 +166,7 @@ export function useMobileSessionFoundation() {
     },
     workspace: {
       worktreeName,
+      worktreeProjectName,
       worktreePath,
       worktreeHostId,
       worktreeBranch,
