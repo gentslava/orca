@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { z } from 'zod'
-import type { LinkControlParams, LinkSetPolicyParams } from '../../../../shared/session-link'
-import { sessionLinkOwnerRequest } from '../../../../shared/session-link-wait'
+import type { LinkControlParams, LinkSetPolicyParams } from '#shared/session-link'
+import { sessionLinkOwnerRequest } from '#shared/session-link-wait'
 import type { SessionLinkStore } from './session-link-store'
 
 export function sessionLinkEventId(...values: string[]): string {

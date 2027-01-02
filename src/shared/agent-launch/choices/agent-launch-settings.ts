@@ -47,6 +47,8 @@ export type AgentLaunchSettingsSource = Partial<
     GlobalSettings,
     | 'defaultTuiAgent'
     | 'newWorkspaceSetupOnly'
+    | 'nativeChatProviders'
+    | 'agentDefaultSurface'
     | 'disabledTuiAgents'
     | 'agentCmdOverrides'
     | 'agentLaunchChoices'
@@ -63,6 +65,10 @@ export type AgentLaunchSettingsSource = Partial<
 export type AgentLaunchSettings = {
   defaultTuiAgent: GlobalSettings['defaultTuiAgent']
   newWorkspaceSetupOnly?: boolean
+  workerChatDefaults?: Pick<
+    AgentLaunchSettingsSource,
+    'agentDefaultSurface' | 'nativeChatProviders'
+  >
   disabledTuiAgents: TuiAgent[]
   customCliAgents?: CustomCliAgentConfig[]
   agentCmdOverrides: NonNullable<GlobalSettings['agentCmdOverrides']>
@@ -129,6 +135,10 @@ export function projectAgentLaunchSettings(
   return {
     defaultTuiAgent: settings.defaultTuiAgent ?? null,
     newWorkspaceSetupOnly: false,
+    workerChatDefaults: {
+      agentDefaultSurface: settings.agentDefaultSurface,
+      nativeChatProviders: settings.nativeChatProviders
+    },
     disabledTuiAgents: normalizeDisabledTuiAgents(settings.disabledTuiAgents),
     ...(settings.customCliAgents && settings.customCliAgents.length > 0
       ? { customCliAgents: normalizeCustomCliAgents(settings.customCliAgents) }

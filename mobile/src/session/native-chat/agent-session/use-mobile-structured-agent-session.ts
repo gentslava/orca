@@ -81,7 +81,7 @@ export function useMobileStructuredAgentSession(
   const common = { ...stateArgs, stateRef, onSendError, hostSupport }
   const agentName = useMobileTuiAgentLabel(effectiveAgent)
   const mutate = useMobileStructuredAgentMutate({ ...common, ...(agentName && { agentName }) })
-  const turnId = liveTurn.runningStructuredAgentSessionTurnId(state)
+  const turnId = runningStructuredAgentSessionTurnId(state)
   const options = useMobileStructuredAgentOptions({
     ...common,
     agent: effectiveAgent,

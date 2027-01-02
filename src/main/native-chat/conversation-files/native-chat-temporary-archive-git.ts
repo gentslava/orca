@@ -1,9 +1,9 @@
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { randomUUID } from 'node:crypto'
 import { lstat, readFile, realpath } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { runProcess } from '@orca/process-host'
-import { decodeGitCQuotedPath } from '../../../shared/git/paths/git-cquoted-path.ts'
+import { decodeGitCQuotedPath } from '#shared/text/git-cquoted-path'
 
 export type TemporaryStorageGit = (
   cwd: string,

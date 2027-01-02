@@ -6,7 +6,6 @@ import {
 } from '../../worktree/personal-project-opening'
 import { useQueryClient } from '@tanstack/react-query'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '#shared/sidebar-list/feed/sidebar-inputs-switch'
-import type { useRouter } from 'expo-router'
 import { BRIDGE_OPEN_INTENT_ROUTE_PARAM } from '../../mobile-web-shell/bridge/page-lifecycle/bridge-route-update'
 import { floatingWorkspaceSessionPath } from '../../session/floating-workspace'
 import { holdSessionLeave } from '../../session/session-leave-guard'
@@ -26,9 +25,9 @@ import {
 import { noteLastVisitedWorktree } from '../../worktree/navigation/last-visited-worktree-by-host'
 import { isWorktreePinned } from '../../worktree/workspace-list/workspace-list-sections'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
-import { worktreeActivate, worktreePinWrite, worktreeSleep } from '../host-screen-operations'
+import { activateTappedWorktree } from '../worktree-activation'
+import { worktreeSleep } from '../host-screen-operations'
 import { useNativeLauncher } from '../../new-workspace/use-native-launcher'
-import type { HostScreenState } from '../use-host-screen-state'
 import { removeHostErrorMessage, useHostWorktreeDelete } from './use-host-worktree-delete'
 import { useHostWorktreeRowWrites, type OnRowPatched } from './use-host-worktree-row-writes'
 import { useHostMutation, type HostMutationPhase } from '../../query/host-mutation'
@@ -94,16 +93,13 @@ export function useHostWorktreeActions(
   const openLauncherOn = useCallback(
     (launcherHostId: string | undefined) => {
       if (!launcherHostId || !openNativeLauncher(launcherHostId)) {
-        setNewWorktreeVisible(true)
+        setNewWorkspace(true)
       }
     },
-    [openNativeLauncher, setNewWorktreeVisible]
+    [openNativeLauncher, setNewWorkspace]
   )
   const openNewWorktreeModal = useCallback(() => openLauncherOn(hostId), [hostId, openLauncherOn])
-  const closeNewWorktreeModal = useCallback(
-    () => setNewWorktreeVisible(false),
-    [setNewWorktreeVisible]
-  )
+  const closeNewWorktreeModal = useCallback(() => setNewWorkspace(false), [setNewWorkspace])
 
   const updateLocalPins = useCallback(
     (worktreeId: string, pinned: boolean) => {
@@ -309,12 +305,7 @@ export function useHostWorktreeActions(
         }
         const rowClient = clientForRow(item)
         if (rowClient && connState === 'connected') {
-          void worktreeActivate
-            .request(rowClient, {
-              worktree: `id:${item.worktreeId}`,
-              notifyClients: false,
-              navigation: 'caller'
-            })
+          void activateTappedWorktree(rowClient, item.worktreeId)
             .then(acknowledgeMobilePersonalOpening(personalOpening, state, client))
             .catch(() => null)
         }

@@ -179,6 +179,10 @@ export function useHostScreenController({
     refreshGeneration: catalog.refreshGeneration
   })
   const feed = sidebarFeed?.feed ?? null
+  const projectCatalog =
+    feed?.kind === 'ready'
+      ? (feed.domains.projectCatalog ?? state.servedProjectSections)
+      : state.servedProjectSections
   useHostProjectSections({
     client,
     hostId,
@@ -283,6 +287,7 @@ export function useHostScreenController({
     collapsedGroups,
     feed,
     projectOrderBy,
+    projectCatalog,
     client,
     connectionVerdict,
     connState,

@@ -3,7 +3,7 @@ import type { AiVaultSearchSort, AiVaultSort } from '#shared/ai-vault/contracts/
 import { isFloatingWorkspaceId } from '#shared/workspace/identity/floating-workspace-worktree'
 import { useAiVaultSearchFilter, useResolvedAiVaultAgents } from './ai-vault-panel-agents'
 import { useShallow } from '@/store/shallow'
-import { AI_VAULT_AGENTS } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
+import { AI_VAULT_AGENTS } from '#shared/ai-vault/contracts/ai-vault-types'
 import { useAiVaultConversationSearch } from '../search/ai-vault-conversation-search'
 import { useAppStore } from '@/store/index'
 import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
@@ -82,21 +82,18 @@ function AiVaultPanelSortBar({
   onSearchSortChange: (value: AiVaultSearchSort) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const shared = { counts, sessionKind, onSessionKindChange }
   return searching ? (
     <AiVaultSessionListBar
-      counts={counts}
-      sessionKind={sessionKind}
-      onSessionKindChange={onSessionKindChange}
+      {...shared}
       value={searchSort}
       menu={aiVaultSearchSortMenu(t)}
       onChange={onSearchSortChange}
     />
   ) : (
     <AiVaultSessionListBar
-      counts={counts}
+      {...shared}
       loaded={loaded}
-      sessionKind={sessionKind}
-      onSessionKindChange={onSessionKindChange}
       value={sort}
       menu={aiVaultBrowseSortMenu(t)}
       onChange={onSortChange}
@@ -175,7 +172,6 @@ export default function AiVaultPanel({
   const { executionHostScope, onExecutionHostScopeChange, hostScopeOptions } =
     useAiVaultPanelHostScope(activeWorktreeId ?? null, resumeTargetState)
   useAiVaultResumeCatalogs(executionHostScope)
-  const activeWorktreePath = activeWorktree?.path ?? null
   const { activeWorktreePaths, activeProjectKey, projectLabelByKey } =
     useAiVaultPanelProjectContext({
       folderWorkspaces: selectFolderWorkspaces(resumeTargetState),
@@ -194,7 +190,7 @@ export default function AiVaultPanel({
     toggleGroup
   } = useAiVaultPanelScope({
     activeProjectKey,
-    activeWorktreePath,
+    activeWorktreePath: activeWorktree?.path ?? null,
     local: workspace !== undefined
   })
   const [query, setQuery, querySubmitted] = useAiVaultPanelQuery(initialQuery, {
@@ -385,7 +381,7 @@ export default function AiVaultPanel({
         query={query}
         searching={searching}
         loading={searching ? search.loading : loading}
-        activeWorktreePath={activeWorktreePath}
+        activeWorktreePath={activeWorktree?.path ?? null}
         activeProjectKey={activeProjectKey}
         scope={scope}
         executionHostScope={executionHostScope}

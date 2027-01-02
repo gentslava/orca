@@ -1,6 +1,6 @@
 import type { ViewStyle } from 'react-native'
-import { formatNativeChatDuration } from '../../../../../src/shared/native-chat/transcript/turns/native-chat-turn-status'
-import type { NativeChatSubagentState } from '../../../../../src/shared/native-chat/native-chat-types'
+import { formatNativeChatDuration } from '#shared/native-chat/transcript/turns/native-chat-turn-status'
+import type { NativeChatSubagentState } from '#shared/native-chat/native-chat-types'
 import { useNow } from '../../../hooks/use-now'
 import type { MobilePalette } from '../../../theme/mobile-theme'
 

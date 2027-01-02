@@ -2,8 +2,8 @@ import { appStoreActions } from '@/store/actions'
 import { usageFailureMessage } from './usage-failure-message'
 import { useMemo, useState } from 'react'
 import { CalendarDays, Coins, DatabaseZap, RefreshCw, Sparkles } from 'lucide-react'
-import type { UsageHistoryProvider } from '../../../../shared/usage-history-types'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { UsageHistoryProvider } from '#shared/usage-history-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { Button } from '../ui/button'
 import { StatCard } from './StatCard'
 import { UsageHistoryFilters } from './UsageHistoryFilters'
@@ -45,7 +45,9 @@ const PROVIDERS: readonly { value: UsageHistoryProvider; label: string }[] = [
   },
   {
     value: 'antigravity',
-    label: 'Antigravity · Gemini'
+    get label() {
+      return `${getAgentLabel('antigravity')} · ${getAgentLabel('gemini')}`
+    }
   },
   {
     value: 'muse',
