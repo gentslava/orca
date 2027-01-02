@@ -3,7 +3,7 @@ import {
   SESSION_LINK_DEFAULT_TURN_LIMIT,
   SessionLinkPolicy,
   type SessionLinkParticipant
-} from '../../../../shared/session-link'
+} from '#shared/session-link'
 import { useTranslate } from '@/i18n/use-translate'
 import { SessionLinkPolicyField } from './SessionLinkPolicyField'
 import { SessionLinkParticipantCard } from './SessionLinkParticipantCard'

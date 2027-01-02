@@ -17,8 +17,11 @@ export async function disposeArchivedTemporaryWorktree(
   if (!administrativeFiles) {
     return
   }
-  const { buildWorktreeAdminOptions, stageAndDisposeLinkedWorktreeAdminDir } =
-    await import('../../git/worktrees/removal/missing-worktree-registration-removal')
+  const [{ buildWorktreeAdminOptions }, { stageAndDisposeLinkedWorktreeAdminDir }] =
+    await Promise.all([
+      import('../../git/worktrees/catalog/worktree-admin-options'),
+      import('../../git/worktrees/removal/missing-worktree-registration-removal')
+    ])
   const { adminOptions } = buildWorktreeAdminOptions(snapshot.commonDirectory, { signal })
   const unchanged = async (directory: string): Promise<void> => {
     if (

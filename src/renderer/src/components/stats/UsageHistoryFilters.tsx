@@ -3,9 +3,9 @@ import type {
   UsageHistoryProvider,
   UsageHistoryRange,
   UsageHistoryRow
-} from '../../../../shared/usage-history-types'
+} from '#shared/usage-history-types'
 import { Button } from '../ui/button'
-import { SettingsSegmentedControl } from '../settings/form-controls/SettingsFormControls'
+import { SettingsSegmentedControl } from '../ui/segmented-control'
 import { UsageHistoryFilter } from './UsageHistoryFilter'
 import {
   filterUsageHistory,

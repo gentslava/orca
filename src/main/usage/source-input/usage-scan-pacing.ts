@@ -30,7 +30,7 @@ export class UsageScanReadBudget {
 }
 
 // A paced cold scan can outlast a session; saving progress lets the next launch resume instead of restart.
-const USAGE_SCAN_CHECKPOINT_INTERVAL_MS = 30_000
+export const USAGE_SCAN_CHECKPOINT_INTERVAL_MS = 30_000
 
 /** Saves the per-source records a scan would leave if it stopped now. */
 export type UsageScanCheckpoint<T> = (sources: T[]) => Promise<void>

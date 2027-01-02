@@ -67,9 +67,15 @@ function makeMenuFixture(
             hasTabsToRight
             hasTabsToLeft={false}
             isPinned={false}
-            canSplitTerminal={!isNativeChat}
+            canSplitTerminal={!isNativeChat && !workTogether}
             canContinueInTerminal={!isNativeChat}
-            nativeChat={isNativeChat ? { sessionId: 'chat-1', agent: 'claude' } : undefined}
+            nativeChat={
+              workTogether
+                ? { sessionId: 'claude-review', agent: 'claude' }
+                : isNativeChat
+                  ? { sessionId: 'chat-1', agent: 'claude' }
+                  : undefined
+            }
             onActivate={noop}
             onClose={noop}
             onCloseOthers={noop}
@@ -78,8 +84,6 @@ function makeMenuFixture(
             onRenameOpen={noop}
             onSetTabColor={noop}
             onTogglePin={noop}
-            canSplitTerminal={!workTogether}
-            nativeChat={workTogether ? { sessionId: 'claude-review', agent: 'claude' } : undefined}
             onWorkTogether={workTogether ? noop : undefined}
           />
         </ContextMenu>

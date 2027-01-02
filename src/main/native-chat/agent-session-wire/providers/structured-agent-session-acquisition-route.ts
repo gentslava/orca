@@ -167,3 +167,13 @@ export function acknowledgeSessionRouteRelease(
     routes.delete(sessionId)
   }
 }
+
+export function routeHasOwnedAcquisition(
+  route: SessionRoute | undefined,
+  sessionId: string
+): boolean {
+  return (
+    ((route?.state === 'stopped' || route?.state === 'kill-delivered') && !!route.acquisition) ||
+    route?.registration.adapter.hasOwnedAcquisition?.(sessionId) === true
+  )
+}

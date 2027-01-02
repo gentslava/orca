@@ -7,15 +7,15 @@ import * as z from 'zod'
 import {
   normalizeExecutionHostId,
   type ExecutionHostId
-} from '../../../src/shared/execution-host/execution-host'
-import { PERSONAL_PROJECT_ORDER_CAPABILITY } from '../../../src/shared/personal-project-order'
-import { resolveProjectPreferenceKey } from '../../../src/shared/project-preference-identity'
+} from '#shared/execution-host/execution-host'
+import { PERSONAL_PROJECT_ORDER_CAPABILITY } from '#shared/personal-project-order'
+import { resolveProjectPreferenceKey } from '#shared/project-preference-identity'
 import { projectOpenWrite } from '../host-screen/host-screen-operations'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { readMirroredKeyOrStore } from '../storage/mirrored-storage-keys'
 import { LAST_VISITED_WORKTREE_STORAGE_KEY } from './navigation/last-visited-worktree-repo'
 import { readLastVisitedWorktreeOnHost } from './navigation/last-visited-worktree-by-host'
-import { getRepoIdFromWorktreeId } from '../../../src/shared/worktree/id'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import { projectSectionsRead } from './project-sections/project-sections-operations'
 
 const Intent = z.object({
