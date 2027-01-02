@@ -1,6 +1,7 @@
 import type { MobileSessionGroups } from './mobile-session-groups'
 import { useEffect, useState, type RefObject } from 'react'
 import { useHostUpdateToast } from '../host-update-notice/HostUpdateNotice'
+import { useMobileSessionDocumentSharing } from '../files/session-documents/use-mobile-session-document-sharing'
 import type { HostInstance } from 'react-native'
 import {
   Columns2,
@@ -20,6 +21,7 @@ import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useMobileBrowserProfiles } from '../browser/tab-navigation/use-mobile-browser-profiles'
 import { browserSessionProfileLabel } from '../../../src/shared/browser/profiles/browser-session-profile-label'
+import type { useMobileChatHandoff } from './native-chat/history/use-mobile-chat-handoff'
 import { getMobileNativeChatCliForkActions } from './native-chat/history/mobile-native-chat-cli-fork'
 import {
   getMobileTerminalChatContinuationActions,
@@ -58,11 +60,13 @@ type Props = {
   align?: 'end' | 'center'
   /** Opens the tabs sidebar, where the bar shows no button for it. */
   onShowTabs?: () => void
+  handoff: ReturnType<typeof useMobileChatHandoff>
 }
 
 export type MobileSessionHeaderMoreMenuController = Pick<
   MobileSessionGroups,
   | 'route'
+  | 'workspace'
   | 'connection'
   | 'tabState'
   | 'terminalState'
@@ -70,6 +74,7 @@ export type MobileSessionHeaderMoreMenuController = Pick<
   | 'sheets'
   | 'selection'
   | 'hostFeatures'
+  | 'feedback'
   | 'nativeChat'
   | 'streamDisplay'
   | 'documentReaders'
@@ -91,7 +96,8 @@ export function MobileSessionHeaderMoreMenu({
   tabs,
   anchorRef,
   align,
-  onShowTabs
+  onShowTabs,
+  handoff
 }: Props) {
   const colors = useMobileColors()
   const t = useMobileTranslation()
@@ -133,6 +139,7 @@ export function MobileSessionHeaderMoreMenu({
     setRenderedTab(menu.tab)
   }
   const menuTab = menu.visible ? menu.tab : renderedTab
+  const documentSharing = useMobileSessionDocumentSharing(controller, menuTab)
   const workspaceOnPairedHost = useWorkspaceOnPairedHost()
   // Hosts that can't take a phone's rename leave the row out.
   const renamesChats = useRouteCapability(AGENT_SESSION_PHONE_RENAME_RUNTIME_CAPABILITY)
@@ -231,6 +238,7 @@ export function MobileSessionHeaderMoreMenu({
     }
     // Open a copy in terminal for a chat, resume in new chat for a terminal: [] for any other tab.
     const continueIn: ActionSheetAction[] = [
+      ...handoff.actionsForTab(tab, tabActionsDisabled),
       ...getMobileNativeChatCliForkActions({
         controller,
         tab: tab.type === 'agent-session' ? tab : null,
@@ -296,6 +304,7 @@ export function MobileSessionHeaderMoreMenu({
           tab.type === 'markdown' ? controller.documents.markdownDocs.get(tab.id) : undefined
         const path = tab.filePath || tab.relativePath
         return [
+          ...documentSharing.actions,
           // Copies what the phone shows, edits included, and leaves the draft in place.
           ...(doc?.status === 'ready'
             ? [
@@ -372,6 +381,7 @@ export function MobileSessionHeaderMoreMenu({
       {thread.sheets}
       {textSize.sheet}
       {stopConfirm}
+      {documentSharing.sheet}
     </>
   )
 }
