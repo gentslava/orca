@@ -29,6 +29,28 @@ export function parseLaunchAddition(addition: Record<string, unknown>) {
     : {}
 }
 
+export function buildJournalAddition(
+  parsed: NativeChatComposerDraft,
+  addition: Record<string, unknown>
+): NativeChatComposerDraftAddition {
+  return {
+    ...parseLaunchAddition(addition),
+    stagedAudio: parsed.stagedAudio,
+    text: parsed.text,
+    textFormat: 'literal',
+    images: parsed.images,
+    targetSelection: parsed.targetSelection,
+    document: parsed.document,
+    ...(parsed.skillOrigin ? { skillOrigin: parsed.skillOrigin } : {}),
+    pastedTextFiles: parsed.pastedTextFiles,
+    ...(addition.fromUser === true ? { fromUser: true } : {}),
+    ...(typeof addition.before === 'string' ? { before: addition.before } : {}),
+    ...(Array.isArray(addition.fills)
+      ? { fills: addition.fills.filter((id) => typeof id === 'string') }
+      : {})
+  }
+}
+
 export type NativeChatComposerDraftAddition = {
   readonly owner?: NativeChatComposerDraftOwner
   readonly launchMoveTarget?: LaunchMoveTarget
@@ -37,6 +59,7 @@ export type NativeChatComposerDraftAddition = {
   readonly transferId?: string
   readonly targetSelection?: NativeChatComposerDraft['targetSelection']
   readonly text?: string
+  readonly textFormat?: 'literal'
   readonly document?: JSONContent
   readonly skillOrigin?: string
   readonly pastedTextFiles?: Readonly<Record<string, string>>
@@ -106,7 +129,7 @@ export function withNativeChatComposerDraftAddition(
 ): Pick<
   NativeChatComposerDraft,
   'text' | 'images' | 'document' | 'skillOrigin' | 'pastedTextFiles'
-> {
+> & { readonly textFormat?: 'literal' } {
   // Launch moves are deduplicated by their receipt, including when joinPaneDrafts passes the source.
   if (addition.transferId || addition.launchMoveTarget) {
     return withIndependentNativeChatComposerDraft(draft, addition)
@@ -177,6 +200,7 @@ export function withNativeChatComposerDraftAddition(
           : appendPromptDocumentText(draft.document, draft.text, text)
   return {
     text,
+    textFormat: 'literal',
     images,
     document,
     skillOrigin: replaces ? addition.skillOrigin : draft.skillOrigin,
@@ -188,7 +212,7 @@ export function withNativeChatComposerDraftAddition(
 export function withIndependentNativeChatComposerDraft(
   base: NativeChatComposerDraft,
   contribution: NativeChatComposerDraftAddition
-): NativeChatComposerDraft {
+): NativeChatComposerDraft & { readonly textFormat: 'literal' } {
   const held = new Set(base.images.map((image) => image.id))
   const returned = contribution.text ?? ''
   const kept = base.text.trimEnd()
@@ -214,6 +238,7 @@ export function withIndependentNativeChatComposerDraft(
           }
   return {
     text,
+    textFormat: 'literal',
     document,
     skillOrigin: replaces ? contribution.skillOrigin : base.skillOrigin,
     images: [...base.images, ...(contribution.images ?? []).filter((image) => !held.has(image.id))],
