@@ -72,6 +72,7 @@ export function sendStructuredAgentSessionTurn(
     retryUnknown?: true
     delivery?: 'queue-if-active'
     writtenBehindTurn?: true
+    steer?: true
     queuedImageCards?: boolean
     options?: Readonly<Record<string, string>>
     selection?: Readonly<Record<string, string>>

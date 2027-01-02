@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useQueuedMessageEditTransport } from '../../queue/editing/use-queued-message-edit-transport'
 import { useNativeChatViewGuardRef } from '../../pane/ownership/native-chat-view-memory'
 import type { StructuredAgentSessionViewArgs } from './structured-agent-session-view-contract'
@@ -7,11 +7,8 @@ import { useQueuedMessageIds } from '../../queue/use-structured-agent-session-qu
 import { useStructuredAgentSessionSendOptions } from './delivery/use-structured-agent-session-send-options'
 import { useStructuredAgentSessionSends } from './delivery/use-structured-agent-session-sends'
 import { useStructuredAgentSessionCommandWrite } from './writes/use-structured-agent-session-command-write'
-import { structuredAgentSessionSendQueues } from '../../queue/structured-agent-session-queue-request'
-import {
-  nativeChatQueueFollowUps,
-  nativeChatSendFollowUp
-} from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
+import { structuredAgentSessionQueueControls } from '../../queue/structured-agent-session-queue-request'
+import { nativeChatQueueFollowUps } from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { recomputeOn } from '@/lib/recompute-on'
 import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
@@ -23,20 +20,14 @@ import {
 } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { structuredAgentSessionStopControl } from '../../../../../../shared/agent-session/view/structured-agent-session-stop-control'
 import type { AgentSessionPromptResponse } from '../../../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
-import {
-  respondToStructuredAgentSessionPrompt,
-  cancelStructuredAgentSessionPrompt
-} from '../../prompts/structured-agent-session-prompt-response'
+import * as promptResponse from '../../prompts/structured-agent-session-prompt-response'
 import {
   pendingStructuredSessionPrompts,
   type StructuredPromptItem
 } from '../../../../../../shared/agent-session/view/structured-agent-session-message-projection'
 import { useNativeChatHostClockOffset } from '../../conversation/turns/native-chat-host-clock-context'
 import { useStructuredAgentSessionTransportState } from './use-structured-agent-session-transport-state'
-import {
-  stopStructuredAgentSessionBackgroundTask,
-  useStructuredAgentSessionStop
-} from './writes/use-structured-agent-session-stop'
+import { useStructuredAgentSessionStop } from './writes/use-structured-agent-session-stop'
 import { useStructuredAgentSessionTransport } from './use-structured-agent-session-transport'
 import { useStructuredAgentSessionOptions } from '../options/structured/use-structured-agent-session-options'
 import { useStructuredAgentSessionThreadGoal } from '../goals/use-structured-agent-session-thread-goal'
@@ -50,6 +41,7 @@ import { queuedMessagesBlockRewind } from '#shared/agent-session/lifecycle/rewin
 import { useStructuredAgentSessionRewind } from '../../messages/actions/use-structured-agent-session-rewind'
 import { useStructuredAgentSessionTranscript } from './use-structured-agent-session-transcript'
 import { readStreamedTranscript } from './read/streamed-reply-hold'
+import { structuredAgentSessionTaskActions } from '../../structured-agent-session-task-actions'
 
 export function useStructuredAgentSession(
   args: StructuredAgentSessionViewArgs &
@@ -110,6 +102,7 @@ export function useStructuredAgentSession(
     transportEnabled && target.kind === 'environment' ? state.hostClock : null
   )
   const readOptions = args.readComposerOptions !== false
+  const taskActions = useMemo(() => structuredAgentSessionTaskActions(mutate), [mutate])
   const options = useStructuredAgentSessionOptions({
     agent,
     sessionId,
@@ -118,6 +111,7 @@ export function useStructuredAgentSession(
     isVisible: args.isVisible && readOptions,
     providerVisible: providerVisible && readOptions,
     providerStarting,
+    isWorking: transportState.isWorking,
     ...(args.providerRunning ? { providerRunning: true } : {}),
     ...(args.hostOptionStamp ? { hostOptionStamp: args.hostOptionStamp } : {}),
     ...(args.onProviderObserved ? { onProviderObserved: args.onProviderObserved } : {}),
@@ -132,6 +126,8 @@ export function useStructuredAgentSession(
     capturePresentation,
     ...(launch ? { launch } : {})
   })
+  const sendOptions = useStructuredAgentSessionSendOptions(args, options.sendSource)
+  const isModelWritePending = () => false
   // Only a capable host may see `delivery`; a card any host publishes shows, with its actions.
   const queueCapability = useStructuredAgentSessionHostQueuesMessagesState(target)
   const queuedMessageIds = useQueuedMessageIds(transportState.queuedMessages)
@@ -166,9 +162,10 @@ export function useStructuredAgentSession(
     queuedMessages: transportState.queuedMessages,
     queue,
     historyLoaded: transportEnabled && state.status === 'ready',
-    isWorking: transportState.isWorking,
+    isWorking,
     stopping: stopControl.stopping,
-    sendSelection: useStructuredAgentSessionSendOptions(args, options.sendSource)
+    sendSelection: sendOptions,
+    isModelWritePending
   })
 
   const usage = useStructuredAgentSessionContextUsage(
@@ -360,16 +357,12 @@ export function useStructuredAgentSession(
     stopPressed: stopControl.pressed,
     queuedMessages: queuedController,
     capturePresentation,
-    /** A plain send would queue: the host takes it, the setting or a waiting command asks, and no unanswerable prompt blocks it. */
-    sendsQueue: structuredAgentSessionSendQueues(queue),
-    /** What a plain send does now, and whether its alternate would send any differently. */
-    sendFollowUp: nativeChatSendFollowUp((alt) => structuredAgentSessionSendQueues(queue, alt)),
+    ...structuredAgentSessionQueueControls(queue, sends.steerCapability),
     cancel: (turnId: string | undefined, prompt?: { itemId: string; expectedRevision: number }) =>
-      cancelStructuredAgentSessionPrompt(admit(), turnId, prompt),
-    stopBackgroundTask: (taskId?: string) =>
-      stopStructuredAgentSessionBackgroundTask(mutate, taskId),
+      promptResponse.cancelStructuredAgentSessionPrompt(admit(), turnId, prompt),
+    ...taskActions,
     respond: (item: StructuredPromptItem, response: AgentSessionPromptResponse) =>
-      respondToStructuredAgentSessionPrompt({ item, response, action: admit() }),
+      promptResponse.respondToStructuredAgentSessionPrompt({ item, response, action: admit() }),
     optionSnapshot: options.optionSnapshot,
     optionSurface: options.optionSurface,
     sessionCommands: transportEnabled ? (state.commands ?? undefined) : undefined,

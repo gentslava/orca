@@ -1,3 +1,4 @@
+import type { ChatAttachmentSpan } from '#shared/native-chat/attachments/native-chat-text-attachment-references'
 import type { AgentJournalCursor } from '../../../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type {
   AgentJournalSkillRef,
@@ -34,20 +35,35 @@ export type StructuredAgentSessionAttachmentPreparationControls = {
   signal?: AbortSignal
 }
 
-export type StructuredAgentSessionAttachmentPreparation = (
-  input: { text: string; attachments?: readonly StructuredAgentSessionAttachment[] },
-  isCurrent: () => boolean,
-  controls?: StructuredAgentSessionAttachmentPreparationControls
-) => Promise<{ text: string; attachments?: readonly StructuredAgentSessionAttachment[] }>
+export type StructuredAgentSessionAttachmentPreparation = {
+  committedAudio?: (
+    sessionId: string
+  ) => Pick<PreparedMessage, 'text' | 'audioRefs' | 'pickedAudio'> | undefined
+  pickedAudio?: readonly ChatAttachmentSpan[]
+  restoredAudio?: readonly ChatAttachmentSpan[]
+  (
+    input: { text: string; attachments?: readonly StructuredAgentSessionAttachment[] },
+    isCurrent: () => boolean,
+    controls?: StructuredAgentSessionAttachmentPreparationControls
+  ): Promise<{
+    text: string
+    attachments?: readonly StructuredAgentSessionAttachment[]
+    audioRefs?: readonly ChatAttachmentSpan[]
+    pickedAudio?: readonly ChatAttachmentSpan[]
+  }>
+}
 
 export type StructuredAgentSessionSendInput = {
   sessionId: string
+  audioRefs?: readonly ChatAttachmentSpan[]
+  pickedAudio?: readonly ChatAttachmentSpan[]
   prepareAttachments?: StructuredAgentSessionAttachmentPreparation
   text: string
   attachments?: readonly StructuredAgentSessionAttachment[]
   /** Asks the host to hold it as a card while the agent works; decided once, at the send. */
   delivery?: 'queue-if-active'
   writtenBehindTurn?: true
+  steer?: true
   /** The composer's model and effort for the turn it starts, read once at the send. */
   selection?: Readonly<Record<string, string>>
   options?: Readonly<Record<string, string>>
@@ -80,10 +96,16 @@ export type StructuredAgentSessionSendRequest = Pick<
   | 'replyCustody'
   | 'targetSelection'
 > & {
-  onSettled?: (outcome: StructuredAgentSessionSendOutcome) => void
-  /** Do the other thing than the follow-up setting: Cmd/Ctrl+Enter, or the phone's hold menu. */
+  /** An explicit keyboard choice overrides the Enter preference for this draft. */
+  delivery?: 'immediate' | 'queue-if-active'
   alternate?: true
+  onSettled?: (outcome: StructuredAgentSessionSendOutcome) => void
 }
+
+type PreparedMessage = Pick<
+  StructuredAgentSessionSendInput,
+  'text' | 'attachments' | 'skills' | 'audioRefs' | 'pickedAudio'
+>
 
 export type StructuredAgentSessionReservedSend = {
   clientMessageId: string
@@ -93,9 +115,7 @@ export type StructuredAgentSessionReservedSend = {
   /** Older creates wait for acquisition; their send budget still begins at send. */
   legacy: () => void
   active: () => boolean
-  prepare: (
-    input: Pick<StructuredAgentSessionSendInput, 'text' | 'attachments' | 'skills'>
-  ) => boolean
+  prepare: (input: PreparedMessage) => boolean
   /** Sends it once ready; null when the reservation was released or dropped meanwhile. */
   send: (
     target: RuntimeClientTarget,
@@ -129,11 +149,18 @@ export function takeStructuredAgentSessionSendSlot(
   const entry: StructuredAgentSessionPendingSend = {
     clientMessageId: createStructuredAgentSessionOperationId(createBrowserUuid),
     sessionId: input.sessionId,
-    body: structuredAgentSessionSendBody(input.text, attachments, input.skills),
+    body: structuredAgentSessionSendBody(
+      input.text,
+      attachments,
+      input.skills,
+      input.audioRefs ?? input.prepareAttachments?.restoredAudio
+    ),
+    pickedAudio: input.pickedAudio ?? input.prepareAttachments?.pickedAudio,
     previewUris: attachments.map((attachment) => attachment.previewUri),
     queuedAt: input.now ?? Date.now(),
     ...(input.delivery ? { delivery: input.delivery } : {}),
     ...(input.writtenBehindTurn ? { writtenBehindTurn: true as const } : {}),
+    ...(input.steer ? { steer: input.steer } : {}),
     ...(input.options ? { options: { ...input.options } } : {}),
     ...(input.selection !== undefined ? { selection: { ...input.selection } } : {}),
     ...(input.optionsAgent ? { optionsAgent: input.optionsAgent } : {}),
@@ -167,14 +194,15 @@ export function takeStructuredAgentSessionSendSlot(
 /** Update a held send slot's body and previews after staged attachment preparation. */
 export function prepareStructuredAgentSessionSendSlot(
   current: StructuredAgentSessionPendingSend | undefined,
-  input: Pick<StructuredAgentSessionSendInput, 'text' | 'attachments' | 'skills'>
+  { text, attachments = [], skills, audioRefs, pickedAudio }: PreparedMessage
 ): boolean {
   if (!current) {
     return false
   }
   updateStructuredAgentSessionPendingSend(current.sessionId, current.clientMessageId, {
-    body: structuredAgentSessionSendBody(input.text, input.attachments ?? [], input.skills),
-    previewUris: (input.attachments ?? []).map((image) => image.previewUri)
+    body: structuredAgentSessionSendBody(text, attachments, skills, audioRefs),
+    pickedAudio,
+    previewUris: attachments.map((image) => image.previewUri)
   })
   return true
 }

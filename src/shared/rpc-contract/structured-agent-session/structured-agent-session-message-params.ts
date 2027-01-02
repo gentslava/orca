@@ -1,4 +1,10 @@
+import { CODEX_AUDIO_FILE } from '../../agent-session/agent-session-attachments'
+import { matchesNativeChatFileReference } from '../../native-chat/input/composer/agent-image-paste'
 import * as z from 'zod'
+import { AgentSessionSelectionSchema } from '../../agent-session/options/protocol/agent-session-execution-options'
+import { Identifier } from './structured-agent-session-identifiers'
+import { isStructuredAgentId } from '../../agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+import { MutationEnvelope } from './structured-agent-session-mutation-envelope'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isAgentSessionOptions } from '../../agent-session/lifecycle/agent-session-record'
 import { measureUtf8ByteLength } from '../../text/utf8-byte-limits'
@@ -38,7 +44,16 @@ export const SendImageRefBlock = lazyZodSchema(() =>
 /** Clients may author only user turns; provider-owned assistant/tool content must never be forged into another client’s timeline. */
 export const SendBlock = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
-    z.object({ type: z.literal('text'), text: z.string() }).strict(),
+    z
+      .object({
+        type: z.literal('text'),
+        text: z.string(),
+        audioPath: z.string().max(4096).regex(CODEX_AUDIO_FILE).optional()
+      })
+      .strict()
+      .refine(
+        (block) => !block.audioPath || matchesNativeChatFileReference(block.text, block.audioPath)
+      ),
     SendImageRefBlock
   ])
 )
@@ -79,4 +94,43 @@ export const SendBody = lazyZodSchema(() =>
     (value) => !structuredAgentSessionBlocksTooLarge(value.blocks),
     'Message is too large'
   )
+)
+
+export const SendParams = lazyZodSchema(() =>
+  z
+    .strictObject({
+      envelope: MutationEnvelope,
+      retryUnknown: z.literal(true).optional(),
+      /** Host-held draft while active; gate strict payloads on agent-session.queued-messages.v2.
+       * Operation fingerprint only, never body fingerprint. */
+      delivery: z.literal('queue-if-active').optional(),
+      /** Requires agent-session.steer-draft.v1; the host captures running-turn choices. */
+      steer: z.literal(true).optional(),
+      /** Preserve composer options until dispatch; requires agent-session.send-options.v1. Operation fingerprint only. */
+      options: AgentSessionOptions.optional(),
+      selection: AgentSessionSelectionSchema.optional(),
+      optionsAgent: z.string().refine(isStructuredAgentId, 'Invalid agent').optional(),
+      targetSelection: z
+        .strictObject({
+          agent: z.string().refine(isStructuredAgentId, 'Invalid agent'),
+          options: AgentSessionOptions.optional(),
+          permissionMode: z.enum(['own', 'ask', 'accept-edits', 'auto', 'full-access']).optional()
+        })
+        .optional(),
+      // Strict payload: only hosts advertising the bound usage-limit send capability accept this.
+      usageLimitContinuationOfTurnItemId: Identifier('Invalid source turn item id').optional(),
+      usageLimitContinuation: z
+        .strictObject({
+          turnItemId: Identifier('Invalid source turn item id'),
+          resetsAt: z.number().finite(),
+          resetFromSwitch: z.literal(true)
+        })
+        .optional(),
+      body: SendBody
+    })
+    .refine(
+      (value) => value.options === undefined || value.selection === undefined,
+      'Choose options or selection'
+    )
+    .refine((send) => !(send.steer && send.delivery), 'Steering cannot request queued delivery')
 )
