@@ -2,7 +2,6 @@ import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
-import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
 import {
   managesUpdates,
   requiredMinimumVersion,
@@ -26,6 +25,8 @@ import type { TeamRestartOptions } from '../install/required-team-restart'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-install-diagnostic'
 import { LinuxPackageRecoveryActions } from '../linux-package/updater-package-recovery'
+import { isForkMacUpdateBuild } from '../releases/updater-fork-release-feed'
+import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
 import { configureMacShipItScheduling } from '../mac-install/macos-shipit-scheduling'
 import type { UpdateNudgeStore } from '../nudges/update-nudge-campaign'
 import { getServeUpdateHandoffFailure } from '../serve-update-handoff'
@@ -67,19 +68,28 @@ export class UpdaterSetup {
     getStatus: () => this.updater.status.current,
     sendStatus: (status) => this.updater.status.send(status)
   })
-
   checkForUpdates(): void {
-    this.updater.checks.checkInBackground()
+    const { forkPreview, checks } = this.updater
+    if (!forkPreview.usesForkPreviewDownload() && forkPreview.rejectForkPreviewUpdate()) {
+      return
+    }
+    checks.checkInBackground()
   }
 
   checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
-    this.updater.checks.checkFromMenu(options)
+    const { forkPreview, checks } = this.updater
+    if (forkPreview.usesForkPreviewDownload()) {
+      forkPreview.checkForkPreview(true, options?.ignoreUpdateDelay)
+      return
+    }
+    if (!forkPreview.rejectForkPreviewUpdate(true)) {
+      checks.checkFromMenu(forkPreview.filterMenuCheckOptions(options))
+    }
   }
 
   downloadUpdate(automatic = false): void {
     this.updater.downloads.download(automatic)
   }
-
   applyAutomaticUpdatesSetting(): void {
     const { settings, status, schedule, results, monitors, downloads } = this.updater
     if (!settings.areBackgroundChecksEnabled()) {
@@ -91,8 +101,12 @@ export class UpdaterSetup {
     if (this.isInitialized) {
       monitors.arm()
     }
+    const { forkPreview } = this.updater
     if (!settings.isAutomaticDownloadAndInstallEnabled()) {
       downloads.revealSuppressedOffer()
+      return
+    }
+    if (forkPreview.usesForkPreviewDownload() && !forkPreview.usesForkPreviewSelfUpdate()) {
       return
     }
     if (status.current.state === 'downloaded' && !status.current.installing) {
@@ -103,10 +117,12 @@ export class UpdaterSetup {
   }
 
   quitAndInstall(
-    trigger: UpdateInstallTrigger,
+    trigger: UpdateInstallTrigger = 'manual',
     isCurrentTeamRestart?: () => boolean
   ): QuitAndInstallAdmission {
-    return this.updater.installs.request(trigger, isCurrentTeamRestart)
+    return this.updater.forkPreview.guardQuitAndInstall(trigger, () =>
+      this.updater.installs.request(trigger, isCurrentTeamRestart)
+    )
   }
 
   getInstallReadiness(expectedVersion?: string): InstallReadiness {
@@ -120,11 +136,9 @@ export class UpdaterSetup {
   applyTeamPolicyBeforeQuit(): void {
     this.updater.quitTimeInstall.prepareForQuit()
   }
-
   recordInstallOnQuit(): Promise<void> {
     return this.updater.quitTimeInstall.recordInstallOnQuit()
   }
-
   isQuittingForUpdate(): boolean {
     return this.updater.handoff.isQuittingForUpdate
   }
@@ -136,9 +150,8 @@ export class UpdaterSetup {
   }
 
   getUpdateStatus(): UpdateStatus {
-    return this.updater.status.current
+    return this.updater.forkPreview.getUpdateStatus()
   }
-
   getRemoteServerUpdateSupport(): RemoteServerUpdateSupport {
     return this.remote.support()
   }
@@ -181,9 +194,10 @@ export class UpdaterSetup {
     channel: ReleaseChannel,
     options?: ReleaseBuildListOptions
   ): Promise<ReleaseBuild[]> {
-    return this.updater.chosenBuilds.list(channel, options)
+    return this.updater.forkPreview.listAvailableReleaseBuilds(channel, () =>
+      this.updater.chosenBuilds.list(channel, options)
+    )
   }
-
   dismissNudge(): void {
     this.updater.nudges.dismiss()
   }
@@ -232,6 +246,25 @@ export class UpdaterSetup {
       return
     }
 
+    const { forkPreview } = this.updater
+    if (forkPreview.usesForkPreviewDownload()) {
+      forkPreview.initializeForkPreviewUpdater()
+      if (!this.isInitialized) {
+        this.isInitialized = true
+        const policy = this.trackTeamUpdatePolicy(opts?.onTeamUpdatePolicyChanged)
+        monitors.start({
+          lastUpdateCheckAt: opts?.getLastUpdateCheckAt?.() ?? null,
+          forceImmediate: Boolean(
+            policy?.forceUpdates || requiredMinimumVersion(policy, app.getVersion())
+          )
+        })
+      }
+      return
+    }
+    if (forkPreview.rejectForkPreviewUpdate()) {
+      return
+    }
+
     const autoUpdater = feed.autoUpdater()
     configureMacShipItScheduling()
     // Start automatic downloads after Orca publishes the offer and finishes release checks.
@@ -260,7 +293,7 @@ export class UpdaterSetup {
     }
 
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
-    if (feed.source === 'release') {
+    if (!isForkMacUpdateBuild() && feed.source === 'release') {
       feed.pointAt('https://github.com/stablyai/orca/releases/latest/download')
     }
     if (this.isInitialized) {
@@ -272,9 +305,23 @@ export class UpdaterSetup {
     }
     autoUpdater.on('login', handleElectronUpdaterProxyLogin)
 
+    const previousPolicy = this.trackTeamUpdatePolicy(opts?.onTeamUpdatePolicyChanged)
+
+    registerAutoUpdaterHandlers(createUpdaterHandlerContext(autoUpdater, this.updater))
+
+    monitors.start({
+      lastUpdateCheckAt: opts?.getLastUpdateCheckAt?.() ?? null,
+      forceImmediate: Boolean(
+        previousPolicy?.forceUpdates || requiredMinimumVersion(previousPolicy, app.getVersion())
+      )
+    })
+  }
+
+  private trackTeamUpdatePolicy(register: UpdaterSetupOptions['onTeamUpdatePolicyChanged']) {
+    const { settings, requiredRestart, monitors } = this.updater
     let previousPolicy = settings.teamPolicy()
     let previousScope = requiredRestart.scope()
-    opts?.onTeamUpdatePolicyChanged?.(() => {
+    register?.(() => {
       const next = settings.teamPolicy()
       const nextScope = requiredRestart.scope()
       const checkNeeded =
@@ -288,14 +335,6 @@ export class UpdaterSetup {
       }
       monitors.applyTeamPolicyChange(next)
     })
-
-    registerAutoUpdaterHandlers(createUpdaterHandlerContext(autoUpdater, this.updater))
-
-    monitors.start({
-      lastUpdateCheckAt: opts?.getLastUpdateCheckAt?.() ?? null,
-      forceImmediate: Boolean(
-        previousPolicy?.forceUpdates || requiredMinimumVersion(previousPolicy, app.getVersion())
-      )
-    })
+    return previousPolicy
   }
 }
