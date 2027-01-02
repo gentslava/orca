@@ -54,11 +54,16 @@ import { sendGuardedCodexGet } from './codex-usage-retry-guard'
 export async function requestCodexBackend(
   url: string,
   init: RequestInit,
-  options: Pick<CodexRateLimitFetchOptions, 'codexHomePath' | 'networkProxySettings'> | undefined
+  options?: Pick<CodexRateLimitFetchOptions, 'codexHomePath' | 'networkProxySettings'>,
+  beforeDispatch?: () => void
 ): Promise<Response> {
   const client = getRateLimitHttpClient()
   // Keep account authentication explicit; the desktop session may hold unrelated cookies.
-  const request: RequestInit = { ...init, credentials: 'omit' }
+  const request: RequestInit = {
+    ...init,
+    credentials: 'omit',
+    ...(beforeDispatch ? { beforeSend: beforeDispatch } : {})
+  }
   // A WSL agent's proxy address may only resolve inside the guest.
   const isWslHome = Boolean(options?.codexHomePath && parseWslUncPath(options.codexHomePath))
   const agentProxyEnv = isWslHome

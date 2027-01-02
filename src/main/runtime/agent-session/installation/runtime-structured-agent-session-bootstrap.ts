@@ -187,15 +187,12 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       claimKeyId: context.claimKeyId,
       logger,
       ...context.structuredAgentCatalogDependencies(),
-<<<<<<< 51990a89ac9273de53dd3d316558e6ba296b743e
       ...context.botStructuredSessionHostDeps(
         () => context.requireStore(),
         botStructuredSessionWiring
       ),
-=======
       ...hostDeps,
       claudeCliFlags: claudeCliFlagSupport,
->>>>>>> c903261c6a34902891a4e0a999fc4170d1633d17
       usageLimitAutoContinue: context.usageLimitAutoContinueHostDeps(),
       isWorkspaceGone: (workspaceId, hostId) =>
         workspaceRecordGone(context.requireStore(), workspaceId, hostId),
