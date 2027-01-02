@@ -98,7 +98,6 @@ export function useStructuredAgentSessionOptions(
     (args.hasTurn === true ||
       args.providerRunning ||
       !(optionState.sessionNeverStarted ?? newLaunch))
-
   const interactionReadyRef = useRef(acceptsPicks)
   const lockSnapshotRef = useRef(
     (snapshot: ReturnType<typeof structuredAgentSessionOptionSnapshot>) => snapshot
@@ -214,13 +213,8 @@ export function useStructuredAgentSessionOptions(
     async (id: string, value: string | boolean) => {
       reportOrcaOpenedChatUsed(sessionId)
       await setStructuredOption(id, value)
-      return {
-        snapshot: lockSnapshotRef.current(
-          structuredAgentSessionShownSnapshot(
-            optionView(optionStateRef.current, launchSeedOptions, pickerOptions)
-          )
-        )
-      }
+      const view = optionView(optionStateRef.current, launchSeedOptions, pickerOptions)
+      return { snapshot: lockSnapshotRef.current(structuredAgentSessionShownSnapshot(view)) }
     },
     [pickerOptions, launchSeedOptions, optionStateRef, optionView, sessionId, setStructuredOption]
   )
