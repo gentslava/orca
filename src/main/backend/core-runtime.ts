@@ -18,6 +18,7 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { CodexRuntimeAuthSync } from '../providers/accounts/agent-auth-restart-preservation'
 import type { ProviderAccountStatusBarVisibilitySource } from '../providers/accounts/status-bar-usage-policy-sync'
 import type { RuntimeAccountServices } from '../runtime/agent-session/environment/runtime-account-services'
+import type { UsageStoreHost } from '../usage/usage-store-host'
 import type { StatsCollector } from '../stats/collector'
 import type { UsageTelemetryHost } from '../usage/usage-store-host'
 import type { OrcadProfileStateAuthoritySelection } from '../orcad/profile-state/orcad-profile-state-telemetry'
@@ -55,6 +56,7 @@ export type BackendCoreHost = {
   browsers?: DesktopAccountBrowsers
   hasSavedTabWindows?: boolean
   options: OrcadOptions
+  antigravityWslSources?: UsageStoreHost['antigravityWslSources']
   agentHookEnv?: 'development' | 'production'
   agentHookEndpointNamespace?: string
   statusBarVisibility?: ProviderAccountStatusBarVisibilitySource

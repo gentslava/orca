@@ -2,6 +2,7 @@ import { LazyWorkerThreadHost } from '../worker-threads/lazy-worker-thread-host'
 import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'
 import {
   isUsageScanWorkerProgress,
+  type UsageScanWorkerCommand,
   type UsageScanWorkerMessage,
   type UsageScanWorkerRequest,
   type UsageScanWorkerRequestBody,
@@ -12,6 +13,7 @@ type ScanCall = {
   request: UsageScanWorkerRequest
   timeoutMs: number
   timer: NodeJS.Timeout | null
+  removeAbortListener?: () => void
   resolve: (response: UsageScanWorkerResponse) => void
   reject: (error: Error) => void
 }
@@ -57,13 +59,38 @@ export class UsageScanRequestScheduler {
       if (this.active.size === 0 && this.pending.length === 0) {
         this.consecutiveDeaths = 0
       }
-      this.pending.push({
+      const call: ScanCall = {
         request: { ...body, id: this.nextId++ },
         timeoutMs,
         timer: null,
         resolve,
         reject
-      })
+      }
+      if (body.operation === 'scan' && body.providerId === 'antigravity') {
+        const { signal } = body
+        signal.throwIfAborted()
+        const cancel = () => {
+          const id = call.request.id
+          if (this.active.has(id)) {
+            // Hold the provider slot until the worker drains its cache writes.
+            try {
+              this.host.current?.postMessage({
+                operation: 'cancel',
+                id
+              } satisfies UsageScanWorkerCommand)
+            } catch {
+              // An exiting worker settles active requests through the existing fault path.
+            }
+            return
+          }
+          this.pending = this.pending.filter((item) => item !== call)
+          this.settle(call, () => reject(signal.reason))
+          this.pump()
+        }
+        signal.addEventListener('abort', cancel, { once: true })
+        call.removeAbortListener = () => signal.removeEventListener('abort', cancel)
+      }
+      this.pending.push(call)
       this.pump()
     })
   }
@@ -111,7 +138,13 @@ export class UsageScanRequestScheduler {
       this.host.clearIdleTimer()
       this.armDeadline(call)
       try {
-        worker.postMessage(call.request)
+        const { request } = call
+        if ('signal' in request) {
+          const { signal: _signal, ...command } = request
+          worker.postMessage(command)
+        } else {
+          worker.postMessage(request)
+        }
       } catch (error) {
         this.onFault(error instanceof Error ? error : new Error(String(error)))
         return
@@ -174,7 +207,13 @@ export class UsageScanRequestScheduler {
       return
     }
     this.consecutiveDeaths = 0
-    this.settle(call, () => call.resolve(response))
+    this.settle(call, () => {
+      if ('signal' in call.request && call.request.signal.aborted) {
+        call.reject(call.request.signal.reason)
+      } else {
+        call.resolve(response)
+      }
+    })
     this.pump()
   }
 
@@ -214,6 +253,7 @@ export class UsageScanRequestScheduler {
       call.timer = null
     }
     this.active.delete(call.request.id)
+    call.removeAbortListener?.()
     finish()
   }
 }
