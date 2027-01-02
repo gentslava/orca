@@ -1,6 +1,7 @@
 import { HOSTED_BROWSER_EVENT } from '#shared/backend/backend-hosted-browser'
 import { hostedBrowserEvent } from './backend-hosted-browser'
 import type { AgentSessionResumeTrigger } from '#shared/agent-session/lifecycle/resume/agent-session-resume-marker'
+import { readAntigravityWslSources } from '../antigravity-usage/wsl-sources'
 import {
   BrowserWindow,
   type IpcMainInvokeEvent,
@@ -14,7 +15,11 @@ import { BoundedMap } from '#shared/collections/bounded-map'
 import { MAX_MEMORY_CLOUD_SESSIONS } from '#shared/orca-profiles/orca-profiles'
 import { pathToFileURL } from 'node:url'
 import { agentTokenUsageDailySchema } from '#shared/telemetry/schemas/telemetry-agent-token-usage-schema'
-import { claudeProfileTranscriptDirs } from '../claude-usage/transcript-file-discovery'
+import {
+  claudeProfileTranscriptDirs,
+  claudeProfileTranscriptSources
+} from '../claude-usage/transcript-file-discovery'
+import { openCodeUsageAccountRoots } from '../opencode-usage/opencode-usage-account-roots'
 import { managedOpenCodeAccountDataDirs } from '../opencode/accounts/opencode-managed-account-data-dirs'
 import { readUsageWorktreeCatalog } from '../usage/worktree-attribution/usage-worktree-metadata'
 import { isTelemetryEnabled } from '../telemetry/client'
@@ -154,8 +159,35 @@ export function createBackendDesktopCapabilities(
     if (method === 'usage.claudeProfileDirs') {
       return claudeProfileTranscriptDirs()
     }
+    if (method === 'usage.antigravityWslSources') {
+      if (
+        !params ||
+        typeof params !== 'object' ||
+        !('waitForReady' in params) ||
+        !('force' in params)
+      ) {
+        throw new Error('Invalid Antigravity WSL source request.')
+      }
+      return readAntigravityWslSources(
+        {
+          waitForReady: params.waitForReady === true,
+          force: params.force === true,
+          retryDistros:
+            'retryDistros' in params && Array.isArray(params.retryDistros)
+              ? params.retryDistros.filter((distro): distro is string => typeof distro === 'string')
+              : undefined
+        },
+        signal
+      )
+    }
     if (method === 'usage.openCodeAccountDataDirs') {
       return managedOpenCodeAccountDataDirs()
+    }
+    if (method === 'usage.accountRoots' && params === 'claude') {
+      return claudeProfileTranscriptSources()
+    }
+    if (method === 'usage.accountRoots' && params === 'opencode') {
+      return openCodeUsageAccountRoots()
     }
     if (method === 'usage.telemetry.enabled') {
       return isTelemetryEnabled()
@@ -271,30 +303,7 @@ export function admitBackendPortRequest(
   }
 }
 
-export const BACKEND_IDLE_STOP_MS = 2 * 60_000
-
-/** Schedules one-shot idle teardown when no renderer documents or control calls remain. */
-export class BackendIdleStopTimer {
-  private timer: ReturnType<typeof setTimeout> | undefined
-
-  constructor(private readonly delayMs = BACKEND_IDLE_STOP_MS) {}
-
-  schedule(onIdle: () => void): void {
-    this.clear()
-    this.timer = setTimeout(() => {
-      this.timer = undefined
-      onIdle()
-    }, this.delayMs)
-    this.timer.unref?.()
-  }
-
-  clear(): void {
-    if (this.timer !== undefined) {
-      clearTimeout(this.timer)
-      this.timer = undefined
-    }
-  }
-}
+export { BackendIdleStopTimer, BACKEND_IDLE_STOP_MS } from './backend-idle-stop-timer'
 
 /** Signals explicit stop, closes control/owner-watch channels, and kills the backend child if it does not exit in time. */
 export async function stopBackendUtilityChild(args: {
