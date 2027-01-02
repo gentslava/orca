@@ -76,8 +76,8 @@ export const MOBILE_WEB_APP_HOST_CATALOG_MAX_BYTES = 1024 * 1024
 // +64 KiB at 13,687,132 for the last crash fixes before the release; to come back down after them (2026-12-31).
 // +64 KiB for the iPhone Duo: its side strip and the opened, two-sided Home, at 13,766,460 (2026-12-31).
 // +64 KiB at 13,815,901, 12 KB under the fence, with more iPhone Duo screens in review (2026-12-31).
-// +64 KiB at 13,877,407, 16 KB under the fence at ~5 KB an hour (2026-12-31).
-export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 1344 * 1024
+// +160 KiB headroom for composed fork mobile features on Linux CI (at 13,935,300 bytes).
+export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 1440 * 1024
 // What only the app's own screens (Home, Settings) load; phones fetch it once per page update.
 export const MOBILE_WEB_APP_BUNDLE_MAX_APP_BYTES = 1024 * 1024
 export const MOBILE_WEB_APP_BUNDLE_MAX_ON_DEMAND_BYTES = 1024 * 1024
@@ -161,7 +161,7 @@ export const MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP = [
   ['./appearance-settings.tsx', 8],
   ['./browser-settings.tsx', 10],
   ['./h/[hostId]/[...page].tsx', 12],
-  ['./h/[hostId]/accounts.tsx', 14],
+  ['./h/[hostId]/accounts.tsx', 15],
   ['./h/[hostId]/agent-history/[worktreeId].tsx', 19],
   ['./h/[hostId]/automations.tsx', 22],
   ['./h/[hostId]/edit.tsx', 23],

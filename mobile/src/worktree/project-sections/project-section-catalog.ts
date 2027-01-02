@@ -1,4 +1,4 @@
-import type { PersonalProjectOrder } from '../../../../src/shared/personal-project-order'
+import type { PersonalProjectOrder } from '#shared/personal-project-order'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,

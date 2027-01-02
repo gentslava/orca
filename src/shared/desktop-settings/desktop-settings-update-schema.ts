@@ -5,8 +5,19 @@ import * as Portable from '../settings/settings-file/portable-settings'
 import * as G from '../validation/settings-object-guards'
 import * as F from '../settings/desktop-settings-field-checks'
 
-type RpcOnlyKey = 'chatNaming' | 'hostNotifications' | 'experimentalAccountSwitching'
-const RPC_ONLY = new Set(['chatNaming', 'hostNotifications', 'experimentalAccountSwitching'])
+type RpcOnlyKey =
+  | 'chatNaming'
+  | 'hostNotifications'
+  | 'experimentalAccountSwitching'
+  | 'expectedWorkspaceCleanupPolicy'
+  | 'workspaceCleanupKeepWorktreeIds'
+const RPC_ONLY = new Set([
+  'chatNaming',
+  'hostNotifications',
+  'experimentalAccountSwitching',
+  'expectedWorkspaceCleanupPolicy',
+  'workspaceCleanupKeepWorktreeIds'
+])
 const IGNORED_KEYS = new Set(['terminalScrollbackBytes'])
 type SharedRpcKey = Exclude<keyof typeof SettingsUpdateObject.shape, RpcOnlyKey>
 const isSharedRpcKey = (k: string): k is SharedRpcKey =>

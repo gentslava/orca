@@ -22,7 +22,7 @@ export type HostChatAnswer =
   /** The installed CLI on the host is older than chat requires. */
   | 'too-old'
   | 'no-chats'
-type ChatProgramObservation = AgentSessionChatProgram | 'unlearned'
+export type ChatProgramObservation = AgentSessionChatProgram | 'unlearned'
 const chatProgramOffered = (program: ChatProgramObservation) =>
   program === 'available' || program === 'installable'
 

@@ -1,4 +1,4 @@
-import type { CodexAutomaticResetKind } from '../../../src/shared/agent-accounts/codex/codex-automatic-reset-policy'
+import type { CodexAutomaticResetKind } from '#shared/agent-accounts/codex/codex-automatic-reset-policy'
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { hashKey, useQuery, useQueryClient } from '@tanstack/react-query'
 import { normalizeProviderAccountOrder } from '#shared/agent-accounts/provider-account-order'

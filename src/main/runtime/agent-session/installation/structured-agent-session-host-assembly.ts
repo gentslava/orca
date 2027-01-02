@@ -19,10 +19,6 @@ import { createAgentHomeSessionFileEntry } from '../../../native-chat/chat-files
 import * as chatFileCleanupApi from '../../../native-chat/chat-files/chat-file-cleanup'
 import { sharedToolProcessCaller } from '../environment/shared-tool-process-callers'
 import * as runtimeTeardown from './structured-agent-session-runtime-teardown'
-import {
-  createPendingWritesDrainer,
-  type InstalledRuntime
-} from './structured-agent-session-runtime-teardown'
 import { AgentSessionRecoveryCapsule } from '../records/recovery/agent-session-recovery-capsule'
 import type { OpenedAgentSessionRecordStore } from '../records/agent-session-record-store-slot'
 import { installAgentSessionAttachments } from './structured-agent-session-attachment-wiring'
@@ -360,7 +356,10 @@ export async function installOnJournal(
       const onTurnAttention = turnAttention.onTurnAttention
       stopTurnAttention = installed.subscribeTurnCompletions({
         id: 'host-turn-attention',
-        routeWorkerPrompt: (event) => onTurnAttention(event, installed.readStatusSummary),
+        routeWorkerPrompt: async (event) => {
+          const result = await onTurnAttention(event, installed.readStatusSummary)
+          return typeof result === 'boolean' ? null : (result ?? null)
+        },
         includePrompts: true,
         includeRaisedTogether: true,
         emit: (event) => onTurnAttention(event, installed.readStatusSummary)

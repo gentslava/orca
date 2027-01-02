@@ -1,7 +1,7 @@
 import type { Dirent } from 'node:fs'
 import { lstat } from 'node:fs/promises'
 import { setImmediate } from 'node:timers/promises'
-import { openDirectory } from '../../../shared/open-directory.ts'
+import { openDirectory } from '#shared/open-directory'
 
 export function rotateTemporaryFolders(entries: Dirent[], after?: string): void {
   entries.sort((a, b) => a.name.localeCompare(b.name))

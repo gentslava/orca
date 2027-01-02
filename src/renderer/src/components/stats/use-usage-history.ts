@@ -1,8 +1,8 @@
-import type { BackendConnectionPurpose } from '../../../../shared/backend/backend-service-contract'
+import type { BackendConnectionPurpose } from '#shared/backend/backend-service-contract'
 import { mergeUsageFailure } from '../../store/slices/usage/usage-provider-slice-state'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { UsageHistoryProvider } from '../../../../shared/usage-history-types'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { UsageHistoryProvider } from '#shared/usage-history-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type { ProviderAccountsSnapshot } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
 import {
   resolveUsageHistoryTarget,
@@ -40,7 +40,9 @@ export function useUsageHistory(target: RuntimeClientTarget = LOCAL_TARGET) {
   }))
   const [isRefreshing, setRefreshing] = useState(false)
   const latest = useRef(owned)
-  latest.current = owned
+  useEffect(() => {
+    latest.current = owned
+  }, [owned])
   const observation = useRef<UsageHistoryScanObservation | null>(null)
   const scanPoller = useRef<ReturnType<typeof observeUsageHistoryScans> | null>(null)
   const generation = useRef(0)

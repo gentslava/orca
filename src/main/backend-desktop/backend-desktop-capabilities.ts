@@ -1,7 +1,7 @@
 import { HOSTED_BROWSER_EVENT } from '#shared/backend/backend-hosted-browser'
 import { hostedBrowserEvent } from './backend-hosted-browser'
 import type { AgentSessionResumeTrigger } from '#shared/agent-session/lifecycle/resume/agent-session-resume-marker'
-import { readAntigravityWslSources } from '../antigravity-usage/wsl-sources'
+import { readAntigravityWslSources } from '../usage/antigravity-usage/wsl-sources'
 import {
   BrowserWindow,
   type IpcMainInvokeEvent,
@@ -19,7 +19,7 @@ import {
   claudeProfileTranscriptDirs,
   claudeProfileTranscriptSources
 } from '../claude-usage/transcript-file-discovery'
-import { openCodeUsageAccountRoots } from '../opencode-usage/opencode-usage-account-roots'
+import { openCodeUsageAccountRoots } from '../opencode/accounts/opencode-usage-account-roots'
 import { managedOpenCodeAccountDataDirs } from '../opencode/accounts/opencode-managed-account-data-dirs'
 import { readUsageWorktreeCatalog } from '../usage/worktree-attribution/usage-worktree-metadata'
 import { isTelemetryEnabled } from '../telemetry/client'

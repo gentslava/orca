@@ -1,4 +1,4 @@
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { translate } from '@/i18n/i18n'
 import type { CodexRateLimitAccountsState } from '#shared/agent-accounts/managed-account-types'

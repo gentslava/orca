@@ -1,4 +1,5 @@
 import { app, net } from 'electron'
+import { isRecord as isObject } from '#shared/validation/record'
 import { compareVersions, isValidVersion } from './updater-fallback'
 import { FETCH_TIMEOUT_MS } from './updater-release-readiness'
 import type { DatedReleaseTag } from './updater-release-delay'
@@ -56,10 +57,6 @@ export function forkReleasePage(tag: string): string {
 
 export function forkReleaseDownloadUrl(tag: string): string {
   return `${releasesUrl}/download/${tag}`
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function parseUploadedAssets(

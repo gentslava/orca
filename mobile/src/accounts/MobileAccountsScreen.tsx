@@ -87,7 +87,7 @@ export function MobileAccountsScreen() {
     connState,
     lastConnectedAt: connectionInputs.lastConnectedAt
   })
-  const { snapshot, live, refreshing, acceptSnapshot, refresh: refreshAccounts } = accounts
+  const { snapshot, live, acceptSnapshot, refresh: refreshAccounts } = accounts
   const [providerAccountsReload, setProviderAccountsReload] = useState(0)
   const refresh = useCallback(async () => {
     setProviderAccountsReload((value) => value + 1)

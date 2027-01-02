@@ -13,10 +13,7 @@ import {
   nodeModeEnv
 } from '#shared/runtime/install-sibling-require'
 import { buildOrcaInternalChildArgs } from '#shared/runtime/orcad-internal-child'
-import {
-  getAppEnvironment,
-  hasAppEnvironment
-} from '#shared/app-lifecycle/app-environment'
+import { getAppEnvironment, hasAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import {
   pickAllowedEnv,
   RUNTIME_ENV_ALLOWLIST
@@ -88,10 +85,14 @@ async function resolveNodeEntry(): Promise<void> {
   if (process.env.ORCA_ORCAD_SLOT_BUNDLE === '1' || (useInternalChild && !hasAppEnvironment())) {
     candidates.push(join(installSiblingDir(__dirname), PROCESS_ENTRY_FILENAME))
   } else if (useInternalChild) {
-    candidates.push(join(toUnpackedDir(getAppEnvironment().getAppPath()), 'out', 'main', PROCESS_ENTRY_FILENAME))
+    candidates.push(
+      join(toUnpackedDir(getAppEnvironment().getAppPath()), 'out', 'main', PROCESS_ENTRY_FILENAME)
+    )
   }
   candidates.push(
-    ...[__dirname, join(__dirname, '..')].map((dir) => join(toUnpackedDir(dir), PROCESS_ENTRY_FILENAME))
+    ...[__dirname, join(__dirname, '..')].map((dir) =>
+      join(toUnpackedDir(dir), PROCESS_ENTRY_FILENAME)
+    )
   )
   if (process.resourcesPath) {
     candidates.push(

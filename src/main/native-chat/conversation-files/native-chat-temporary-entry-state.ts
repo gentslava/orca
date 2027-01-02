@@ -11,7 +11,7 @@ import { randomUUID } from 'node:crypto'
 import type { BigIntStats } from 'node:fs'
 import { lstat, rename } from 'node:fs/promises'
 import { dirname, isAbsolute, join, relative, sep } from 'node:path'
-import { syncDirectory } from '../../../shared/file-write/sync-directory.ts'
+import { syncDirectory } from '#shared/file-write/sync-directory'
 import { recordTemporaryPark, restoreTemporaryPark } from './native-chat-temporary-park-records.ts'
 
 type TemporaryEntryScanPolicy = {

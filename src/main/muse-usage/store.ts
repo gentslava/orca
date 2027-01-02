@@ -1,4 +1,4 @@
-import { localUsageDay } from '../../shared/usage-history-range'
+import { localUsageDay } from '#shared/usage-history-range'
 import { projectEventUsageHistory } from '../usage/usage-history-projection'
 import { join } from 'node:path'
 import type {

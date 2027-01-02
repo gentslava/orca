@@ -9,7 +9,7 @@ import {
 import type {
   WorkspaceCleanupTemporaryPreview,
   WorkspaceCleanupTemporaryJob
-} from '../../../shared/workspace-cleanup/workspace-cleanup-profile-storage'
+} from '#shared/workspace-cleanup/workspace-cleanup-profile-storage'
 import { createWorkspaceCleanupTemporaryOptions } from './workspace-cleanup-temporary-session-gate'
 export { createWorkspaceCleanupTemporarySessionGate } from './workspace-cleanup-temporary-session-gate'
 

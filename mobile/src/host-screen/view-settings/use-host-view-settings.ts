@@ -13,19 +13,10 @@ import {
   type MobileViewState,
   type WorkspaceViewSettings
 } from '../../worktree/workspace-list/workspace-view-settings'
-import {
-  changedWorkspaceRowFilters,
-  NO_WORKSPACE_ROW_FILTERS
-} from '#shared/workspace-view/workspace-row-filters'
 import * as rowFilters from '#shared/workspace-view/workspace-row-filters'
-import {
-  hostCardLayoutWrite,
-  hostViewSettingsRead,
-  hostViewSettingsWrite
-} from '../host-screen-operations'
 import * as hostOps from '../host-screen-operations'
 import { hostListSettingsRead } from './host-list-settings-operations'
-import type { ProjectOrderBy, WorktreeCardProperty } from '#shared/ui-chrome/ui-chrome-types'
+import type { WorktreeCardProperty } from '#shared/ui-chrome/ui-chrome-types'
 import { getWorktreeCardModeUpdates } from '#shared/worktree/row-display/card-properties'
 import type { HostScreenState } from '../use-host-screen-state'
 import {

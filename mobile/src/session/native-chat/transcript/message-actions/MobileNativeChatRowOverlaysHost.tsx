@@ -51,6 +51,7 @@ export function MobileNativeChatRowOverlaysHost({
   rewind,
   rewindUnavailable = null,
   editDraft,
+  openSubagent: _openSubagent,
   children
 }: {
   conversation: MobileNativeChatConversation
@@ -63,6 +64,7 @@ export function MobileNativeChatRowOverlaysHost({
   rewindUnavailable?: MobileNativeChatRewindUnavailable | null
   /** The chat composer's draft, which Select text can quote into; absent where there is no composer. */
   editDraft?: Dispatch<SetStateAction<string>>
+  openSubagent?: (agentId: string) => void
   children?: React.ReactNode
 }): React.JSX.Element {
   const t = useMobileTranslation()

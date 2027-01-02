@@ -1,4 +1,4 @@
-import type { CodexAutomaticResetKind } from '../../shared/agent-accounts/codex/codex-automatic-reset-policy'
+import type { CodexAutomaticResetKind } from '#shared/agent-accounts/codex/codex-automatic-reset-policy'
 import { terminateWindowsProcessTree } from '../pty/process-retirement/windows-process-tree-kill'
 import { spawn } from 'node:child_process'
 import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
@@ -68,8 +68,6 @@ export class CodexAccountService {
   private serializeMutation<T>(operation: () => Promise<T>): Promise<T> {
     return this.mutations.person(operation)
   }
-  private readonly renameListeners = new Set<() => void>()
-  private cancelPendingCodexLogin: (() => boolean) | null = null
   private pendingLoginUrl: string | null = null
   private readonly pendingLoginUrlListeners = new Set<(url: string | null) => void>()
   private openLoginUrl: ((url: string) => void) | null = null
@@ -87,7 +85,7 @@ export class CodexAccountService {
   private readonly registration: CodexAccountRegistration
 
   constructor(
-    store: Store,
+    private readonly store: Store,
     rateLimits: RateLimitService,
     private readonly runtimeHome: CodexRuntimeHomeService,
     lifecycle: CodexAccountServiceLifecycle = {},
