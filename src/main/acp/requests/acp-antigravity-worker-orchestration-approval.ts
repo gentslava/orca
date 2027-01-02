@@ -90,6 +90,38 @@ export function isAntigravityAutoReviewEscalation(request: RequestPermissionRequ
   return isPlainRecord(autoReview.trigger) && autoReview.trigger.type === 'default_fallback'
 }
 
+const MCP_SERVER_KEYS = ['ServerName', 'server_name', 'serverName'] as const
+const MCP_TOOL_KEYS = ['ToolName', 'tool_name', 'toolName'] as const
+
+/** True when any permission option carries `agy.security.warning` metadata, even if blank. */
+export function hasAntigravitySecurityWarning(request: RequestPermissionRequest): boolean {
+  return request.options.some(
+    (option) => isPlainRecord(option._meta) && 'agy.security.warning' in option._meta
+  )
+}
+
+/** True for Antigravity MCP tool calls without shell command fields (fail-closed on hybrid execute inputs). */
+export function isAntigravityMcpToolRequest(request: RequestPermissionRequest): boolean {
+  const rawInput = isPlainRecord(request.toolCall.rawInput) ? request.toolCall.rawInput : null
+  if (
+    rawInput &&
+    COMMAND_INPUT_KEYS.some((key) => key in rawInput && rawInput[key] !== undefined)
+  ) {
+    return false
+  }
+  if (rawInput) {
+    const serverName = readConsistentStringField(rawInput, MCP_SERVER_KEYS, false)
+    const toolName = readConsistentStringField(rawInput, MCP_TOOL_KEYS, false)
+    if (serverName?.trim() && toolName?.trim()) {
+      return true
+    }
+  }
+  if (request.toolCall.name?.trim() === 'call_mcp_tool') {
+    return true
+  }
+  return /^MCP Tool\b/u.test(request.toolCall.title?.trim() ?? '')
+}
+
 function canonicalAbsolutePath(filePath: string, platform: NodeJS.Platform): string | null {
   const pathOps = platform === 'win32' ? win32 : posix
   if (
