@@ -17,12 +17,9 @@ export function selectActivityInboxEnabled(
   )
 }
 
-/** Whether the sidebar is showing the Activity/Agents body (false when Unified sidebar hides the legacy view). */
+/** Whether the sidebar is showing the Activity/Agents body. */
 export function selectSidebarShowingAgents(
   state: Pick<AppState, 'sidebarBody' | 'settings'> & Partial<Pick<AppState, 'appRailIntroStage'>>
 ): boolean {
-  return (
-    state.sidebarBody === 'agents' &&
-    (state.settings?.experimentalUnifiedSidebar !== true || selectActivityInboxEnabled(state))
-  )
+  return state.sidebarBody === 'agents'
 }
