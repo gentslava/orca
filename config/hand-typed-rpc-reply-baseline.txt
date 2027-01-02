@@ -1,0 +1,11 @@
+# callRuntimeRpc<Reply>, callRememberedRuntimeWrite<Reply>, callAuthority<Reply> and CLI client.call<Reply> or callOrchestrationMutation<Reply> calls into a domain whose replies are in RpcResultByMethod, per file.
+# Counts may only go DOWN. Prune: pnpm check:ratchets hand-typed-rpc-reply --prune
+1 src/cli/agents/chat.ts # fork PR compatibility until upstream RPC results include this method
+2 src/cli/orchestration/session-links/session-link-handlers.ts # fork PR compatibility until upstream RPC results include this method
+1 src/renderer/src/components/settings/host-workloads/HeavyCommandPanel.tsx # fork PR compatibility until upstream RPC results include this method
+4 src/renderer/src/components/sidebar/use-conversation-preferences.ts # fork PR compatibility until upstream RPC results include this method
+2 src/renderer/src/runtime/native-chat/model-catalogs/host-model-catalog-snapshots.ts # fork PR compatibility until upstream RPC results include this method
+1 src/renderer/src/runtime/personal-project-order-client.ts # fork PR compatibility until upstream RPC results include this method
+2 src/renderer/src/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client.ts # builds the method name from an action, whose params differ
+1 src/renderer/src/runtime/source-control/git/runtime-git-model-discovery.ts # an older host omits catalogOrigin
+1 src/renderer/src/store/github/pull-requests/pull-request-execution.ts # an older host answers a bare PR

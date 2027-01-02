@@ -1,0 +1,85 @@
+import { useMobileTasksRouteAndItemState } from './screen-state/use-mobile-tasks-route-and-item-state'
+import { useMobileTasksWorkspaceAndProjectState } from './project-board/use-mobile-tasks-workspace-and-project-state'
+import { useMobileTasksProjectProjection } from './project-board/use-mobile-tasks-project-projection'
+import { useOpenProjectRow } from './project-board/use-open-project-row'
+import { useProjectBoard } from './project-board/use-project-board'
+import { useProjectBoardRepositories } from './project-board/use-project-board-repositories'
+import { useProjectBoardState } from './project-board/use-project-board-state'
+import { useMobileTasksClientSettingsActions } from './screen-state/use-mobile-tasks-client-settings-actions'
+import { useMobileTasksRuntimeHydration } from './screen-state/use-mobile-tasks-runtime-hydration'
+import { useMobileTasksProviderLoadActions } from './task-list/use-mobile-tasks-provider-load-actions'
+import { useTaskStreams } from './task-list/use-task-streams'
+import { useMobileTasksTaskListLoading } from './task-list/use-mobile-tasks-task-list-loading'
+import { useMobileTasksTaskPaginationActions } from './task-list/use-mobile-tasks-task-pagination-actions'
+import { useMobileTasksListLoadEffects } from './task-list/use-mobile-tasks-list-load-effects'
+import { useMobileTasksListAndDetailEffects } from './task-list/use-mobile-tasks-list-and-detail-effects'
+import { useOpenTaskItem } from './item-detail/use-open-task-item'
+import { useMobileTasksItemDetailLoading } from './item-detail/use-mobile-tasks-item-detail-loading'
+import { useCreateWorkspaceFromProjectRow } from './project-board/use-create-workspace-from-project-row'
+import { useWorkspaceCreation } from './workspace-creation/use-workspace-creation'
+import { useWorkspaceCreationState } from './workspace-creation/use-workspace-creation-state'
+import { useMobileTasksGitlabGithubStatusActions } from './item-detail/use-mobile-tasks-gitlab-github-status-actions'
+import { useMobileTasksHostedCommentReviewActions } from './item-detail/use-mobile-tasks-hosted-comment-review-actions'
+import { useMobileTasksMergeAndLinearStatusActions } from './item-detail/use-mobile-tasks-merge-and-linear-status-actions'
+import { useMobileTasksLinearItemActions } from './providers/linear/use-mobile-tasks-linear-item-actions'
+import { useMobileTasksTaskCreateActions } from './task-list/use-mobile-tasks-task-create-actions'
+import { useMobileTasksDetailCommentRenderers } from './item-detail/use-mobile-tasks-detail-comment-renderers'
+import { useMobileTasksPickerProjection } from './project-board/use-mobile-tasks-picker-projection'
+import { useMobileTasksProviderViewProjection } from './project-board/use-mobile-tasks-provider-view-projection'
+import { useTaskWorkspaces } from './task-workspaces/use-task-workspaces'
+import { useMobileTasksConnectionPresentation } from './screen-state/use-mobile-tasks-connection-presentation'
+import { MobileTasksLegacySurface } from './MobileTasksLegacySurface'
+
+export function MobileTasksScreen() {
+  const stage1 = useMobileTasksRouteAndItemState()
+  const projectBoardState = useProjectBoardState(stage1.hostId)
+  const openItem = useOpenTaskItem(
+    stage1.hostId,
+    stage1.client,
+    projectBoardState.setProjectItemState
+  )
+  const stage2 = useMobileTasksWorkspaceAndProjectState(stage1)
+  const openProjectRow = useOpenProjectRow()
+  const workspaceCreationState = useWorkspaceCreationState()
+  const stage3 = useMobileTasksProjectProjection(stage2)
+  const projectBoardRepositories = useProjectBoardRepositories(stage3, projectBoardState)
+  const stage5 = useMobileTasksClientSettingsActions(stage3)
+  const stage6 = useMobileTasksRuntimeHydration(
+    stage5,
+    workspaceCreationState,
+    projectBoardState,
+    openProjectRow,
+    openItem
+  )
+  const stage7 = useMobileTasksProviderLoadActions(stage6)
+  const stage7Streams = useTaskStreams(stage7)
+  const stage8 = useMobileTasksTaskListLoading(stage7Streams)
+  const stage9 = useMobileTasksTaskPaginationActions(stage8)
+  useMobileTasksListLoadEffects(stage9)
+  const projectBoard = useProjectBoard(stage9, projectBoardState, projectBoardRepositories)
+  const stage11 = useMobileTasksListAndDetailEffects(stage9, openItem)
+  const stage13 = useMobileTasksItemDetailLoading(stage11)
+  const workspaceCreation = useWorkspaceCreation(stage13, workspaceCreationState)
+  const createWorkspaceFromProjectRow = useCreateWorkspaceFromProjectRow(
+    { ...stage13, ...projectBoard, ...openProjectRow },
+    workspaceCreation.openWorkspaceCreate
+  )
+  const stage21 = useMobileTasksGitlabGithubStatusActions(stage13)
+  const stage23 = useMobileTasksHostedCommentReviewActions(stage21)
+  const stage25 = useMobileTasksMergeAndLinearStatusActions(stage23)
+  const stage26 = useMobileTasksLinearItemActions(stage25)
+  const stage27 = useMobileTasksTaskCreateActions(stage26)
+  const stage28 = useMobileTasksDetailCommentRenderers(stage27)
+  const stage29 = useMobileTasksPickerProjection(stage28)
+  const stage30 = useMobileTasksProviderViewProjection(stage29)
+  const stage30Workspaces = useTaskWorkspaces(stage30)
+  const stage31 = useMobileTasksConnectionPresentation(stage30Workspaces, projectBoard)
+  return (
+    <MobileTasksLegacySurface
+      screen={stage31}
+      projectBoard={projectBoard}
+      projectRow={{ ...openProjectRow, createWorkspaceFromProjectRow }}
+      workspaceCreation={workspaceCreation}
+    />
+  )
+}

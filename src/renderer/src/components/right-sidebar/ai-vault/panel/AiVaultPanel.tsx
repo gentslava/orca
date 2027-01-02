@@ -1,0 +1,511 @@
+import { useMemo, useRef } from 'react'
+import type { AiVaultSearchSort, AiVaultSort } from '#shared/ai-vault/contracts/ai-vault-types'
+import { isFloatingWorkspaceId } from '#shared/workspace/identity/floating-workspace-worktree'
+import { useAiVaultSearchFilter, useResolvedAiVaultAgents } from './ai-vault-panel-agents'
+import { useShallow } from '@/store/shallow'
+import { AI_VAULT_AGENTS } from '#shared/ai-vault/contracts/ai-vault-types'
+import { useAiVaultConversationSearch } from '../search/ai-vault-conversation-search'
+import { useAppStore } from '@/store/index'
+import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
+import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
+import { useRepos } from '@/store/repos/use-repository-catalog'
+import { useAiVaultPanelSessions } from '../session-list/ai-vault-session-filters'
+import {
+  countAiVaultViewAdjustments,
+  DEFAULT_AI_VAULT_HIDE_EMPTY_SESSIONS
+} from '../scope/ai-vault-view-defaults'
+import { useAiVaultSessionLaunchActions } from '../session-actions/ai-vault-session-launch-actions'
+import { useAiVaultOriginalPaneActions } from '../session-actions/ai-vault-original-pane-actions'
+import {
+  useAiVaultPanelProjectContext,
+  useAiVaultPanelSessionProjects,
+  useAiVaultPanelScopePaths,
+  useAiVaultPanelSearchWithin
+} from '../scope/use-ai-vault-panel-projects'
+import { useAiVaultSessionRowHandlers } from '../session-actions/use-ai-vault-session-row-handlers'
+import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
+import { AiVaultPanelHeader } from './AiVaultPanelHeader'
+import { AiVaultSessionListBar, EmptySessionKind } from '../session-list/AiVaultSessionListBar'
+import { aiVaultBrowseSortMenu, aiVaultSearchSortMenu } from '../scope/ai-vault-sort-options'
+import { AiVaultShowMoreSessionsRow } from '../session-list/AiVaultShowMoreSessionsRow'
+import { useFloatingSessionOwnerWorkspace } from '../session-list/use-floating-session-owner-workspace'
+import { AiVaultSessionVirtualList } from '../session-list/AiVaultSessionVirtualList'
+import { useAiVaultSessionRefresh } from '../scanning/ai-vault-session-refresh'
+import { useAiVaultPanelHostScope } from '../scope/ai-vault-host-scope'
+import { useAiVaultPanelScope } from '../scope/use-ai-vault-panel-scope'
+import { usePersistedAiVaultViewOptions } from '../scope/use-persisted-ai-vault-view-options'
+import { AgentSessionContinuationDialog } from '@/components/agent-session-continuation/AgentSessionContinuationDialog'
+import { AiVaultScanIssueBanners } from '../scanning/AiVaultScanIssueBanners'
+import { aiVaultScanIssueDisplayText } from '../scanning/ai-vault-scan-issue-copy'
+import { blockingAiVaultScanIssue } from '#shared/ai-vault/scanning/ai-vault-scan-issue-state'
+import { useAiVaultSessionDeleteAction } from '../session-actions/ai-vault-session-delete-action'
+import { useAiVaultPanelSearch } from '../search/use-ai-vault-search'
+import { useAiVaultPanelSearchSessions } from '../search/ai-vault-search-session'
+import { AiVaultPanelSearch } from '../search/AiVaultPanelSearch'
+import { useAiVaultResumeCatalogs } from '../session-actions/use-ai-vault-resume-catalogs'
+import { useAiVaultPanelSessionResume } from '../session-actions/use-ai-vault-panel-session-resume'
+import { AiVaultScanProgressStrip } from '../scanning/AiVaultScanProgressStrip'
+import { useAiVaultScanProgress } from '../scanning/ai-vault-scan-progress-store'
+import { aiVaultLocalScanKey } from '../../../../../../shared/ai-vault/scanning/ai-vault-local-scan-key'
+import { useAiVaultPanelWorkspace } from '../scope/use-ai-vault-panel-workspace'
+import { useAiVaultPanelQuery } from '../scope/use-ai-vault-panel-query'
+import { ProjectConversationList } from '../../../sidebar/ProjectConversationList'
+import { useAiVaultGroupRoomRows } from './use-ai-vault-group-room-rows'
+import type { AiVaultSessionListKeyboard } from '../session-list/use-ai-vault-session-keyboard-navigation'
+import { useAiVaultPanelHandle, type AiVaultPanelProps } from '../scope/ai-vault-panel-handle'
+import { aiVaultSearchHitHostLabels } from '../search/ai-vault-search-hit-hosts'
+import {
+  selectFolderWorkspaces,
+  selectWorktreesByRepo
+} from '@/store/workspaces/catalog/workspace-record-fields'
+
+function AiVaultPanelSortBar({
+  searching,
+  counts,
+  loaded,
+  sessionKind,
+  onSessionKindChange,
+  sort,
+  searchSort,
+  onSortChange,
+  onSearchSortChange
+}: {
+  searching: boolean
+  counts: Parameters<typeof AiVaultSessionListBar>[0]['counts']
+  loaded: number
+  sessionKind: Parameters<typeof AiVaultSessionListBar>[0]['sessionKind']
+  onSessionKindChange: Parameters<typeof AiVaultSessionListBar>[0]['onSessionKindChange']
+  sort: AiVaultSort
+  searchSort: AiVaultSearchSort
+  onSortChange: (value: AiVaultSort) => void
+  onSearchSortChange: (value: AiVaultSearchSort) => void
+}): React.JSX.Element {
+  const t = useTranslate()
+  const shared = { counts, sessionKind, onSessionKindChange }
+  return searching ? (
+    <AiVaultSessionListBar
+      {...shared}
+      value={searchSort}
+      menu={aiVaultSearchSortMenu(t)}
+      onChange={onSearchSortChange}
+    />
+  ) : (
+    <AiVaultSessionListBar
+      {...shared}
+      loaded={loaded}
+      value={sort}
+      menu={aiVaultBrowseSortMenu(t)}
+      onChange={onSortChange}
+    />
+  )
+}
+
+export default function AiVaultPanel({
+  ref,
+  workspace,
+  initialQuery = '',
+  initialAgents,
+  headerAction,
+  insetGroupScrollbar,
+  onSessionOpened,
+  resumeHere,
+  conversationNavigation = false
+}: AiVaultPanelProps): React.JSX.Element {
+  const t = useTranslate()
+  const {
+    workspaceId: activeWorktreeId,
+    worktree: activeWorktree,
+    repo: activeRepo
+  } = useAiVaultPanelWorkspace(workspace)
+  const repos = useRepos()
+  const allWorktrees = useAllWorktrees()
+  const projectHostSetupProjection = useProjectHostSetupProjection()
+  const floatingOwner = useFloatingSessionOwnerWorkspace()
+  // `/resume` continues a session in its own chat, so only a floating chat may resolve to floating.
+  const floatingWorkspace =
+    !resumeHere || isFloatingWorkspaceId(resumeHere.workspaceId) ? floatingOwner : null
+  const resumeTargetState = useAppStore(
+    useShallow((state) => ({
+      projects: state.projects,
+      settings: state.settings,
+      folderWorkspaces: selectFolderWorkspaces(state),
+      floatingWorkspace,
+      projectGroups: state.projectGroups,
+      repos: state.repos,
+      worktreesByRepo: selectWorktreesByRepo(state)
+    }))
+  )
+  const agentCmdOverrides = resumeTargetState.settings?.agentCmdOverrides
+  const paneActions = useAiVaultOriginalPaneActions()
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const listKeyboardRef = useRef<AiVaultSessionListKeyboard>(null)
+  const keyboardRows = onSessionOpened !== undefined
+  const configuredCustomAgents = useMemo(
+    () => (resumeTargetState.settings?.customAcpAgents ?? []).map((entry) => entry.id),
+    [resumeTargetState.settings?.customAcpAgents]
+  )
+  // Why: scope depends on current workspace/project availability, so only stable view options persist.
+  const {
+    agents: historyAgents,
+    availableAgents,
+    allAgentsSelected,
+    disabledAgents,
+    sort,
+    searchSort,
+    group,
+    sessionKind,
+    hideEmptySessions,
+    sessionLimit: historySessionLimit,
+    setSort,
+    setSearchSort,
+    setSessionKind,
+    setGroup,
+    setHideEmptySessions,
+    setSessionLimit,
+    setAgentEnabled,
+    setAllAgentsEnabled,
+    resetViewOptions
+  } = usePersistedAiVaultViewOptions(initialAgents, configuredCustomAgents)
+  const sessionLimit = conversationNavigation ? 'unlimited' : historySessionLimit
+  const agents = conversationNavigation ? AI_VAULT_AGENTS : historyAgents
+  const { executionHostScope, onExecutionHostScopeChange, hostScopeOptions } =
+    useAiVaultPanelHostScope(activeWorktreeId ?? null, resumeTargetState)
+  useAiVaultResumeCatalogs(executionHostScope)
+  const { activeWorktreePaths, activeProjectKey, projectLabelByKey } =
+    useAiVaultPanelProjectContext({
+      folderWorkspaces: selectFolderWorkspaces(resumeTargetState),
+      repos,
+      worktrees: allWorktrees,
+      projectHostSetupProjection,
+      settings: resumeTargetState.settings ?? undefined,
+      activeRepo,
+      activeWorktree
+    })
+  const {
+    scope: panelScope,
+    preferredScope,
+    handleScopeChange,
+    collapsedGroups,
+    toggleGroup
+  } = useAiVaultPanelScope({
+    activeProjectKey,
+    activeWorktreePath: activeWorktree?.path ?? null,
+    local: workspace !== undefined
+  })
+  const [query, setQuery, querySubmitted] = useAiVaultPanelQuery(initialQuery, {
+    preferredScope,
+    activeWorktreeId,
+    activeProjectKey
+  })
+  const scope = conversationNavigation ? 'all' : panelScope
+  const scopePaths = useAiVaultPanelScopePaths(
+    conversationNavigation ? null : activeWorktree,
+    allWorktrees,
+    { projectHostSetupProjection, scope, activeProjectKey }
+  )
+  const searchWithin = useAiVaultPanelSearchWithin(scope, activeWorktree?.id, activeProjectKey)
+  const {
+    error,
+    loading,
+    refreshing,
+    scopePending,
+    refresh,
+    scanResult,
+    sessions: history,
+    loadedSessionLimit
+  } = useAiVaultSessionRefresh(
+    scopePaths,
+    executionHostScope,
+    sessionLimit,
+    scope !== 'all',
+    conversationNavigation
+  )
+  const searchFilter = useAiVaultSearchFilter(
+    availableAgents,
+    history,
+    agents,
+    disabledAgents,
+    initialAgents,
+    allAgentsSelected
+  )
+  const search = useAiVaultPanelSearch(
+    query,
+    searchFilter.agents,
+    searchWithin,
+    executionHostScope,
+    {
+      sort: searchSort,
+      submitted: querySubmitted,
+      allAgentsSelected: searchFilter.allAgentsSelected
+    }
+  )
+  const { searching, searchHits } = search
+  const {
+    listMode,
+    stale,
+    titleFallback,
+    sessions: projectedSessions,
+    resolverSessions,
+    searchSessions
+  } = useAiVaultPanelSearchSessions(search, history)
+  const requestedScanKey = aiVaultLocalScanKey({
+    scopePaths,
+    scopeOnly: scope !== 'all',
+    includeAntigravityIdeSessions: true,
+    limit: sessionLimit === 'unlimited' ? undefined : sessionLimit,
+    unlimited: sessionLimit === 'unlimited'
+  })
+  const scanProgress = useAiVaultScanProgress(executionHostScope, requestedScanKey)
+  const stripProgress = searching || conversationNavigation ? null : scanProgress
+  const sessionProjectById = useAiVaultPanelSessionProjects(
+    {
+      folderWorkspaces: selectFolderWorkspaces(resumeTargetState),
+      repos,
+      worktrees: allWorktrees,
+      projectHostSetupProjection,
+      settings: resumeTargetState.settings ?? undefined
+    },
+    history,
+    searchSessions,
+    searching,
+    conversationNavigation
+  )
+  const filters = {
+    query,
+    agents,
+    scope,
+    sort,
+    activeWorktreePaths,
+    activeProjectKey,
+    sessionProjectById,
+    projectLabelByKey,
+    sessionKind,
+    hideEmptySessions: conversationNavigation ? false : hideEmptySessions,
+    preserveStructuredSessions: conversationNavigation
+  }
+  const metadataSearch = useAiVaultConversationSearch(
+    conversationNavigation && searching,
+    searchSessions,
+    history,
+    filters
+  )
+  const sessions = metadataSearch?.sessions ?? projectedSessions
+  const effectiveActiveWorktreeId = activeWorktreeId ?? activeWorktree?.id ?? null
+  const {
+    getSessionWorktreeInfo,
+    getSessionResumeState,
+    getSessionResumeActions,
+    getSessionResumeInChat
+  } = useAiVaultPanelSessionResume({
+    sessions: conversationNavigation ? sessions : resolverSessions,
+    repos,
+    allWorktrees,
+    workspaceId: effectiveActiveWorktreeId,
+    resumeTargetState,
+    getSessionPaneOwnerWorkspaceId: paneActions.getSessionPaneOwnerWorkspaceId
+  })
+  const launchActions = useAiVaultSessionLaunchActions({
+    activeWorktree: activeWorktree ?? null,
+    activeWorktreeId: effectiveActiveWorktreeId,
+    targetState: resumeTargetState,
+    agentCmdOverrides
+  })
+  const { allAvailableAgents, effectiveAgents } = useResolvedAiVaultAgents({
+    availableAgents,
+    resolverSessions,
+    agents,
+    disabledAgents,
+    initialAgents
+  })
+  // The Session History picker always hides empty sessions, so the sidebar's empty-session setting does not apply.
+  const alwaysHideEmptySessions = resumeHere !== undefined
+  const viewAdjustmentCount = countAiVaultViewAdjustments({
+    agents: effectiveAgents,
+    availableAgents: allAvailableAgents,
+    group,
+    sessionKind,
+    hideEmptySessions: alwaysHideEmptySessions
+      ? DEFAULT_AI_VAULT_HIDE_EMPTY_SESSIONS
+      : hideEmptySessions,
+    sessionLimit
+  })
+
+  const roomRows = useAiVaultGroupRoomRows()
+  const SessionList = conversationNavigation ? ProjectConversationList : AiVaultSessionVirtualList
+  const { filteredSessions, counts, groups, loadedCount } = useAiVaultPanelSessions(
+    sessions,
+    listMode,
+    conversationNavigation ? 'project' : group,
+    {
+      ...filters,
+      agents: effectiveAgents,
+      alwaysHideEmptySessions,
+      searchHits,
+      titleFallback,
+      // A group room's member rows list once, in the group's home.
+      roomRows
+    }
+  )
+  const blockingIssue = searching ? null : blockingAiVaultScanIssue(scanResult)
+  const hiddenByKind = counts.all > 0 && filteredSessions.length === 0
+  const searchHitHostLabels = useMemo(
+    () => (searching ? aiVaultSearchHitHostLabels(filteredSessions, hostScopeOptions, t) : null),
+    [filteredSessions, hostScopeOptions, searching, t]
+  )
+
+  useAiVaultPanelHandle(ref, { query, setQuery, changeScope: handleScopeChange, searchInputRef })
+  const requestDelete = useAiVaultSessionDeleteAction({ refresh, onDeleted: search.onDeleted })
+  const rowHandlers = useAiVaultSessionRowHandlers({
+    jumpToOriginalPane: paneActions.jumpToOriginalPane,
+    onSessionOpened,
+    copyResumeCommand: launchActions.copyResumeCommand,
+    requestDelete
+  })
+
+  return (
+    <div
+      className={cn(
+        '@container/ai-vault flex h-full min-h-0 flex-col outline-none',
+        !conversationNavigation && 'bg-sidebar'
+      )}
+      tabIndex={keyboardRows ? -1 : undefined}
+      onKeyDown={
+        keyboardRows
+          ? (e) => e.target === e.currentTarget && listKeyboardRef.current?.handleKeyDown(e)
+          : undefined
+      }
+    >
+      <AiVaultPanelHeader
+        conversationNavigation={conversationNavigation}
+        query={query}
+        searching={searching}
+        loading={searching ? search.loading : loading}
+        activeWorktreePath={activeWorktree?.path ?? null}
+        activeProjectKey={activeProjectKey}
+        scope={scope}
+        executionHostScope={executionHostScope}
+        hostScopeOptions={hostScopeOptions}
+        agents={effectiveAgents}
+        availableAgents={allAvailableAgents}
+        group={group}
+        hideEmptySessions={hideEmptySessions}
+        sessionLimit={sessionLimit}
+        adjustmentCount={viewAdjustmentCount}
+        searchInputRef={searchInputRef}
+        headerAction={headerAction}
+        onSearchKeyDown={
+          onSessionOpened ? (event) => listKeyboardRef.current?.handleKeyDown(event) : undefined
+        }
+        onQueryChange={setQuery}
+        onScopeChange={handleScopeChange}
+        onExecutionHostScopeChange={onExecutionHostScopeChange}
+        onAgentEnabledChange={setAgentEnabled}
+        onAllAgentsEnabledChange={(enabled) => setAllAgentsEnabled(enabled, allAvailableAgents)}
+        onGroupChange={setGroup}
+        onHideEmptySessionsChange={alwaysHideEmptySessions ? undefined : setHideEmptySessions}
+        onSessionLimitChange={setSessionLimit}
+        onReset={() => resetViewOptions(allAvailableAgents)}
+        onRefresh={() => (searching ? search.retry() : void refresh({ force: true }))}
+      />
+
+      {stripProgress ? <AiVaultScanProgressStrip {...stripProgress} /> : null}
+
+      {!searching && error ? (
+        <div className="border-b border-sidebar-border px-3 py-2 text-xs text-destructive wrap-anywhere">
+          {error}
+        </div>
+      ) : null}
+
+      {!searching && <AiVaultScanIssueBanners scanResult={scanResult} />}
+      {searching || !conversationNavigation ? (
+        <AiVaultPanelSortBar
+          searching={searching}
+          counts={counts}
+          loaded={loadedCount}
+          sessionKind={sessionKind}
+          onSessionKindChange={setSessionKind}
+          sort={sort}
+          searchSort={searchSort}
+          onSortChange={setSort}
+          onSearchSortChange={setSearchSort}
+        />
+      ) : null}
+      <AiVaultPanelSearch
+        search={search}
+        hostOptions={hostScopeOptions}
+        noAgents={effectiveAgents.length === 0}
+        listed={counts.all > 0}
+        listIncomplete={refreshing && !searching}
+      >
+        {hiddenByKind ? (
+          <EmptySessionKind sessionKind={sessionKind} onSessionKindChange={setSessionKind} />
+        ) : (
+          (!searching || filteredSessions.length > 0 || search.loading) && (
+            <SessionList
+              sessionProjects={sessionProjectById}
+              executionHostScope={executionHostScope}
+              conversationNavigation={conversationNavigation}
+              key={searching ? 'search' : 'history'}
+              // Preserve title matches on an empty reply; a different filter or hit list starts at the top.
+              resultsKey={JSON.stringify([
+                sessionKind,
+                listMode === 'search-hits' ? search.resultsKey : null
+              ])}
+              stale={stale}
+              searchHits={searching ? searchHits : undefined}
+              searchHitHostLabels={searchHitHostLabels}
+              groups={groups}
+              insetGroupScrollbar={insetGroupScrollbar}
+              collapsedGroups={collapsedGroups}
+              loading={searching ? search.loading : loading}
+              scopePending={!searching && scopePending}
+              scanProgressShown={stripProgress !== null}
+              sessionsCount={searching ? filteredSessions.length : loadedCount}
+              filteredSessionsCount={filteredSessions.length}
+              noAgentsSelected={effectiveAgents.length === 0}
+              error={error}
+              blockedReason={blockingIssue && aiVaultScanIssueDisplayText(blockingIssue)}
+              vaultScope={scope}
+              buildResumeStartup={launchActions.buildResumeStartup}
+              getSessionResumeState={getSessionResumeState}
+              getSessionResumeActions={getSessionResumeActions}
+              getOriginalPaneTarget={paneActions.getOriginalPaneTarget}
+              isStructuredSessionOpen={paneActions.isStructuredSessionOpen}
+              getSessionLiveState={paneActions.getSessionLiveState}
+              getWorktreeInfo={getSessionWorktreeInfo}
+              onToggleGroup={toggleGroup}
+              keyboardRef={keyboardRows ? listKeyboardRef : undefined}
+              query={query}
+              resumeHere={resumeHere}
+              onJumpToWorktree={paneActions.jumpToWorktree}
+              onResume={launchActions.handleResume}
+              getSessionResumeInChat={getSessionResumeInChat}
+              onContinueInNewSession={launchActions.handleContinueInNewSession}
+              onResumeInNewChat={launchActions.handleResumeInNewChat}
+              onResumeInNewCli={launchActions.handleResumeInNewCli}
+              {...rowHandlers}
+            />
+          )
+        )}
+        {!searching && !conversationNavigation && (
+          <AiVaultShowMoreSessionsRow
+            loaded={sessions.length + (scanResult?.hiddenRowCount ?? 0)}
+            loadedSessionLimit={loadedSessionLimit}
+            loading={loading}
+            sessionLimit={sessionLimit}
+            onSessionLimitChange={setSessionLimit}
+          />
+        )}
+      </AiVaultPanelSearch>
+      {launchActions.continuationOpen && (
+        <AgentSessionContinuationDialog
+          open
+          request={launchActions.continuationRequest}
+          onOpenChange={launchActions.handleContinuationDialogOpenChange}
+          onStarted={onSessionOpened}
+        />
+      )}
+    </div>
+  )
+}

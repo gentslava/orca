@@ -1,0 +1,51 @@
+import {
+  getRepoExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID,
+  toRuntimeExecutionHostId
+} from '../../../../../../shared/execution-host/execution-host'
+import type { Repo } from '../../../../../../shared/repository/repo-types'
+import { useAppStore } from '@/store/index'
+import { mergeProjectCompatibilityForHostRepoChange } from '@/store/repos/repo-catalog-identity'
+import { getRepoHostIdentity } from '../../../../../../shared/repository/repo-host-identity'
+import { normalizeRepoRow } from '#shared/repository/repo-row-normalization'
+
+type AddedRepoOwner = {
+  runtimeEnvironmentId?: string | null
+}
+
+function repoWithCapturedOwner(repo: Repo, owner: AddedRepoOwner): Repo {
+  if (owner.runtimeEnvironmentId !== undefined) {
+    const runtimeEnvironmentId = owner.runtimeEnvironmentId?.trim()
+    return {
+      ...repo,
+      executionHostId: runtimeEnvironmentId
+        ? toRuntimeExecutionHostId(runtimeEnvironmentId)
+        : LOCAL_EXECUTION_HOST_ID
+    }
+  }
+  return repo
+}
+
+export function upsertAddedRepoWithProjectHostSetup(
+  repo: Repo,
+  owner: AddedRepoOwner = {}
+): { alreadyPresent: boolean; repo: Repo } {
+  const state = useAppStore.getState()
+  const ownedRepo = repoWithCapturedOwner(normalizeRepoRow(repo), owner)
+  const repoIdentity = getRepoHostIdentity(ownedRepo)
+  const alreadyPresent = state.repos.some((entry) => getRepoHostIdentity(entry) === repoIdentity)
+  const repos = alreadyPresent
+    ? state.repos.map((entry) => (getRepoHostIdentity(entry) === repoIdentity ? ownedRepo : entry))
+    : [...state.repos, ownedRepo]
+
+  // Direct IPC bypasses repo-slice compatibility projection; synchronize project-first state here.
+  useAppStore.setState({
+    repos,
+    ...mergeProjectCompatibilityForHostRepoChange({
+      previous: { projects: state.projects, projectHostSetups: state.projectHostSetups },
+      nextRepos: repos,
+      hostId: getRepoExecutionHostId(ownedRepo)
+    })
+  })
+  return { alreadyPresent, repo: ownedRepo }
+}

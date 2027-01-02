@@ -1,0 +1,222 @@
+import { reconcileRetainedCodexPanes, startRestoredStatusSweep } from './desktop-terminal-restore'
+import { recordCodexMigrationPtySpawn } from '../../codex/history/backfill/desktop-codex-session-migration'
+import { app } from 'electron'
+import {
+  registerDesktopDaemonRetry,
+  reportDaemonError,
+  withManualRetry
+} from './desktop-daemon-retry'
+import { hasInProcessTerminalSessions } from '../../providers/pty/kill-all'
+import {
+  getHostDaemonLaunchSignal,
+  isHostQuitPending,
+  isHostStoppingOrShuttingDown
+} from '../../host/host-shutdown-state'
+import {
+  getDaemonLifecycleEpoch,
+  getDaemonProvider,
+  type DeferredDaemonInitContext
+} from '../../daemon/providers/lifecycle/daemon-provider-state'
+import { RetiredMacPrimaryBlockedError } from '../../daemon/executable-host/macos/macos-retired-primary'
+import { initDaemonPtyProvider } from '../../daemon/providers/lifecycle/daemon-provider-init'
+import { repairExistingDaemonHistoryDirPermissions } from '../../daemon/launch/daemon-launch-paths'
+import {
+  initializeDesktopProviderScope,
+  installDesktopDaemonProviderRoutes,
+  installServeProviderScope
+} from './daemon-provider-relay-binding'
+import { shouldDeferDesktopDaemonStartup } from './daemon-startup-probes'
+import { resolveTerminalSpawnAdmissionMode } from '../../daemon/admission/terminal-spawn-admission-mode'
+import { inspectRecordedRetainedCodexPanes } from '../../codex/configuration/homes/codex-retained-pane-inspection'
+import type { CodexPaneHomeRoute } from '../../codex/configuration/homes/codex-pane-account-registry-types'
+import {
+  applyHookSettings,
+  hookServerSettings
+} from '../../agent-hooks/installation/agent-hook-host-settings'
+import { pendingAgentHookBirthProof } from '../../agent-hooks/installation/agent-hook-birth-proof'
+import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
+import { installLocalHookRootEvidence } from '../../agent-hooks/observations/local-hook-root-evidence'
+import { startFirstWindowStartupServices } from './first-window-startup-services'
+import { logStartupMilestone } from '../../diagnostics/startup-diagnostics'
+import type { WindowsDesktopStartupServices } from '../../shell-environment/windows-desktop-shell-path-startup'
+import { mainProcessState as state } from '../main-process-state'
+
+export function handleCodexHomePtySpawned(args: {
+  id: string
+  codexHomePath: string | null
+  reattached?: boolean
+  reattachedHomeRoute?: CodexPaneHomeRoute | null
+  launchEnv?: NodeJS.ProcessEnv
+  startedAt?: Date
+  startedSequence?: number
+}): void {
+  recordCodexMigrationPtySpawn(state.core.codexSessionMigration, state.core.codexRuntimeHome, args)
+}
+
+export function handlePtyExit(id: string, exitSequence: number): void {
+  state.core.codexSessionMigration?.finishLaunch(id, exitSequence)
+}
+
+export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServices {
+  const initializeProviderScope = (): void => {
+    if (!state.isServeMode) {
+      initializeDesktopProviderScope()
+    }
+  }
+  // One inventory read serves hook acquisition and tmux status.
+  installLocalHookRootEvidence(agentHookServer, true)
+  const runDaemonPtyProviderStartup = async (
+    options: Partial<DeferredDaemonInitContext> & { signal: AbortSignal; lazy: boolean }
+  ): Promise<void> => {
+    const { lazy, signal } = options
+    logStartupMilestone('startup-service-start', {
+      service: 'daemon-pty-provider',
+      ...(lazy ? { lazy: true } : {})
+    })
+    // Only GUI macOS daemons follow login-session death; serve must survive SSH disconnect.
+    try {
+      await initDaemonPtyProvider(signal, {
+        macosLoginSessionWatch: process.platform === 'darwin' && !state.isServeMode,
+        // Desktop and serve share one per-machine restore budget.
+        spawnAdmission: resolveTerminalSpawnAdmissionMode(),
+        // Headless serve has nobody to confirm the Restart that clears a hung daemon.
+        preserveUnresponsiveWork: !state.isServeMode,
+        manualRestart: options.manualRestart,
+        onDemand: lazy,
+        restartOwner: options.restartOwner,
+        shouldInstall: options.shouldInstall,
+        shouldKillOnAbort: options.shouldKillOnAbort,
+        onCommitted: lazy ? options.onCommitted : undefined,
+        onOnlyOlderDaemonsAdopted: lazy ? undefined : reportDaemonError
+      })
+    } finally {
+      // Failed and unscoped launches still need standalone provider isolation.
+      initializeProviderScope()
+    }
+    if (!getDaemonProvider()) {
+      return
+    }
+    if (!lazy) {
+      const { restartLocalTerminalsAfterElevation } =
+        await import('../quit/windows-administrator-restart')
+      await restartLocalTerminalsAfterElevation(signal)
+      options.onCommitted?.()
+    }
+    await reconcileRetainedCodexPanes(
+      state.core.codexRuntimeHome,
+      () => state.store?.getSettings(),
+      'main'
+    )
+    logStartupMilestone('startup-service-done', {
+      service: 'daemon-pty-provider',
+      ...(lazy ? { lazy: true } : {})
+    })
+  }
+  logStartupMilestone('first-window-startup-services-start')
+  const startupServices = startFirstWindowStartupServices({
+    // Desktop/serve must adopt existing persistent providers before terminals or renderers exist;
+    // clean idle desktop profiles defer spawning `orcad` until first local PTY or relay demand.
+    startDaemonPtyProvider: withManualRetry(runDaemonPtyProviderStartup, async (signal) => {
+      const startupEpoch = getDaemonLifecycleEpoch()
+      const launchSignal = getHostDaemonLaunchSignal()
+      const hasRetainedCodexPane =
+        !state.isServeMode && state.store !== null
+          ? (await inspectRecordedRetainedCodexPanes()).hasAnyRetainedCodexPane
+          : false
+      const deferStartup = await shouldDeferDesktopDaemonStartup({
+        isServeMode: state.isServeMode,
+        store: state.store,
+        hasRetainedCodexPane
+      })
+      const armDeferredStartup = () =>
+        registerDesktopDaemonRetry(runDaemonPtyProviderStartup, deferStartup)
+      const eligible = (): boolean =>
+        !signal.aborted &&
+        startupEpoch === getDaemonLifecycleEpoch() &&
+        !getDaemonProvider() &&
+        !hasInProcessTerminalSessions()
+      const shouldInstall = (): boolean => {
+        if (!eligible()) {
+          return false
+        }
+        if (isHostQuitPending() || launchSignal.aborted) {
+          // A veto or a changed uninstall plan restores admission. Commit drops the initializer.
+          armDeferredStartup()
+          return false
+        }
+        return !isHostStoppingOrShuttingDown()
+      }
+      if (!shouldInstall()) {
+        return
+      }
+      if (deferStartup) {
+        initializeProviderScope()
+        void repairExistingDaemonHistoryDirPermissions()
+        armDeferredStartup()
+        return
+      }
+      try {
+        await runDaemonPtyProviderStartup({ signal, lazy: false, shouldInstall })
+      } catch (error) {
+        if (error instanceof RetiredMacPrimaryBlockedError && eligible()) {
+          armDeferredStartup()
+          throw error
+        }
+        // An aborted launcher may reject before it reaches the next installation check.
+        if (!launchSignal.aborted || !eligible()) {
+          throw error
+        }
+        armDeferredStartup()
+      }
+    }),
+    // Restored PTYs need live ORCA_AGENT_HOOK_* endpoint state before reconnecting.
+    startAgentHookServer: async () => {
+      const settings = state.store?.getSettings()
+      logStartupMilestone('startup-service-start', { service: 'agent-hook-server' })
+      const proof = pendingAgentHookBirthProof()
+      if (proof) {
+        void proof.then(() => {
+          applyHookSettings(agentHookServer, state.store?.getSettings())
+        })
+      }
+      await agentHookServer.start({
+        ...hookServerSettings(settings, () => state.core.runtime),
+        env: app.isPackaged ? 'production' : 'development',
+        // Hooks read this file at invocation to reach the new process after restart; namespace dev worktrees sharing orca-dev.
+        userDataPath: app.getPath('userData'),
+        endpointNamespace: state.devAgentHookEndpointNamespace
+      })
+      logStartupMilestone('startup-service-done', { service: 'agent-hook-server' })
+    },
+    onDaemonError: reportDaemonError,
+    onAgentHookServerError: (error) => {
+      // Hook status enriches the sidebar; loopback receiver failure must not block startup.
+      console.error('[agent-hooks] Failed to start local hook server:', error)
+    }
+  })
+  void startupServices.firstWindowReady.then(() =>
+    logStartupMilestone('first-window-startup-services-ready')
+  )
+  void startupServices.localPtyReady.then(() => {
+    logStartupMilestone('local-pty-startup-ready')
+    startRestoredStatusSweep(state.core.runtime, state.store)
+  })
+  return startupServices
+}
+
+export function bindTerminalRuntimeStartupServices(
+  services: Promise<WindowsDesktopStartupServices>
+): void {
+  if (state.isServeMode) {
+    installServeProviderScope()
+  } else {
+    installDesktopDaemonProviderRoutes({
+      appVersion: app.getVersion(),
+      store: () => state.store,
+      daemonReady: () => state.localPtyProviderStartupReady
+    })
+  }
+  state.firstWindowStartupServicesReady = services.then((value) => value.firstWindowReady)
+  state.localPtyStartupReady = services.then((value) => value.localPtyReady)
+  state.localPtyProviderStartupReady = services.then((value) => value.localPtyProviderReady)
+}

@@ -1,0 +1,102 @@
+import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
+import type { AgentJournalSkillRef } from '#shared/agent-session/journal/agent-session-journal-types'
+import {
+  agentSessionSendControlFields,
+  structuredAgentSessionSendBody,
+  type StructuredAgentSessionAttachment,
+  type StructuredAgentSessionTargetSelection
+} from '#shared/agent-session/requests/structured-agent-session-send-mutation'
+import type { StructuredAgentId } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+import { structuredAgentSessionBlocksTooLarge } from '#shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
+import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
+import type { MobileNativeChatSendOutcome } from '../composer/delivery/mobile-native-chat-send'
+import {
+  requestStructuredAgentSessionMutation,
+  timeoutForDeadline
+} from './mobile-structured-agent-session-rpc'
+import { mobileStructuredSendDelivery } from '../composer/delivery/mobile-structured-send-delivery'
+import { reportMobileMessageTooLong } from '../composer/delivery/mobile-message-too-long'
+import type { MobileNativeChatSendErrorReporter } from '../composer/delivery/use-mobile-native-chat-send-error'
+import { translate } from '../../../i18n/mobile-i18n'
+
+export async function sendMobileStructuredAgentSessionMessage(input: {
+  client: RpcClient
+  sessionId: string
+  /** Null only for a host that takes no fence (`sendsWithoutFence`). */
+  expectedRuntimeFence: number | null
+  text: string
+  attachments: readonly StructuredAgentSessionAttachment[]
+  /** Sent only when the host advertises `agent-session.send-skills.v1`. */
+  skills?: readonly AgentJournalSkillRef[]
+  /** Sent only when the host advertises `agent-session.queued-messages.v2`. */
+  delivery?: 'queue-if-active'
+  /** Sent only when the host advertises `agent-session.send-behind-turn.v1`. */
+  writtenBehindTurn?: true
+  /** Sent only when the host advertises immediate steering. */
+  steer?: true
+  /** Sent only when the host advertises `agent-session.send-selection.v1`. */
+  selection?: Readonly<Record<string, string>>
+  /** Sent only when the host advertises `agent-session.send-options.v1`. */
+  options?: Readonly<Record<string, string>>
+  /** Sent only when the host advertises `agent-session.switch-provider.v2`. */
+  optionsAgent?: StructuredAgentId
+  /** Sent only when the host advertises `agent-session.switch-provider.v2`. */
+  targetSelection?: StructuredAgentSessionTargetSelection
+  /** Sent only when the host advertises `agent-session.send-usage-limit-continuation.v1`. */
+  usageLimitContinuationOfTurnItemId?: string
+  deadline?: number
+  clientMessageId: string
+  onError: MobileNativeChatSendErrorReporter
+  onAccepted?: (cursor: AgentJournalCursor | undefined) => void
+  onSettledRefusal?: () => void
+  /** The chat's computer's shared update line, for a refusal only an update fixes. */
+  hostUpdate?: string
+}): Promise<MobileNativeChatSendOutcome> {
+  const timeoutMs = timeoutForDeadline(input.deadline)
+  if (timeoutMs === null) {
+    input.onError(translate('session.structuredSendDelivery.messageNotSent', 'Message not sent'))
+    return 'rejected'
+  }
+  const body = structuredAgentSessionSendBody(input.text, input.attachments, input.skills)
+  // The host refuses it unexplained, so say why here and keep the draft.
+  if (structuredAgentSessionBlocksTooLarge(body.blocks)) {
+    reportMobileMessageTooLong(input.onError)
+    input.onSettledRefusal?.()
+    return 'rejected'
+  }
+  // Use one operation id per Send action so separate taps cannot replay each other.
+  const result = await requestStructuredAgentSessionMutation({
+    client: input.client,
+    method: 'agentSession.send',
+    fingerprintMethod: 'agentSession.send',
+    sessionId: input.sessionId,
+    expectedRuntimeFence: input.expectedRuntimeFence,
+    fields: {
+      body,
+      ...(input.steer ? { steer: input.steer } : {}),
+      ...agentSessionSendControlFields({
+        delivery: input.delivery,
+        writtenBehindTurn: input.writtenBehindTurn,
+        options: input.options,
+        selection: input.selection,
+        optionsAgent: input.optionsAgent,
+        targetSelection: input.targetSelection,
+        usageLimitContinuationOfTurnItemId: input.usageLimitContinuationOfTurnItemId
+      })
+    },
+    clientOperationId: input.clientMessageId,
+    timeoutMs,
+    ...(input.hostUpdate ? { hostUpdate: input.hostUpdate } : {})
+  })
+  const outcome = mobileStructuredSendDelivery(result)
+  if (outcome.error !== null) {
+    input.onError(outcome.error)
+  }
+  if (outcome.outcome === 'accepted' && result.status === 'accepted') {
+    input.onAccepted?.(result.cursor)
+  }
+  if (outcome.settledRefusal) {
+    input.onSettledRefusal?.()
+  }
+  return outcome.outcome
+}

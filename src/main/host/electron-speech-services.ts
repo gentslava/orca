@@ -1,0 +1,35 @@
+import { net, session } from 'electron'
+import { broadcastToFullWindowsOrFallback } from './full-window-broadcast-port'
+import { answerProxyLoginOnce } from '../network/electron-proxy-credentials'
+import { getMainSystemLocale } from '../i18n/main-i18n'
+import { ModelManager } from '../speech/model-manager'
+import { SttService } from '../speech/stt-service'
+import { createSttGpuPolicy } from '../speech/stt-gpu-failure-marker'
+import { spawnSttWorkerWithCpuFallback } from '../speech/stt-worker-cpu-fallback'
+import { spawnSttUtilityProcess } from '../speech/stt-worker-utility-process'
+import type { SpeechServiceFactories } from '../speech/speech-runtime-service'
+import { electronSpeechDownloadRequest } from './electron-speech-download-request'
+import type { OpenSpeechDownloadRequest } from '../speech/speech-model-download-response'
+
+export const openElectronSpeechDownloadRequest: OpenSpeechDownloadRequest = (url) => {
+  const request = net.request({ method: 'GET', url })
+  answerProxyLoginOnce(request, session.defaultSession)
+  return electronSpeechDownloadRequest(request)
+}
+
+/** Importing these factories loads Electron net. */
+export const electronSpeechServiceFactories: SpeechServiceFactories = {
+  createModelManager: (customModelsDir) =>
+    new ModelManager(customModelsDir, openElectronSpeechDownloadRequest, undefined, (modelId) => {
+      broadcastToFullWindowsOrFallback(null, 'speech:downloadProgress', { modelId, progress: -1 })
+    }),
+  createSttService: (models, gpuEnabled) => {
+    const gpu = createSttGpuPolicy(models.getModelsDir(), gpuEnabled)
+    return new SttService(
+      models,
+      () => spawnSttWorkerWithCpuFallback(spawnSttUtilityProcess, gpu),
+      () => spawnSttUtilityProcess({ cpuOnly: false })
+    )
+  },
+  getSystemLocale: getMainSystemLocale
+}

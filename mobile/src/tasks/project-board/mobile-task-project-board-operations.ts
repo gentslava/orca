@@ -1,0 +1,63 @@
+import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
+import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'
+import { githubPrRepoSlugSchema } from '../../source-control/review/github-operations/github-pr-read-reply-schema'
+import {
+  taskProjectAccessibleListSchema,
+  taskProjectRefSchema,
+  taskProjectViewListSchema,
+  taskProjectViewTableSchema
+} from './task-project-board-reply-schema'
+
+// Project callers interpret accepted ok/error envelopes; policy handles refusal and malformed-envelope errors.
+// Reuse plain PR operations where method and acceptance match, regardless of extra prRepo parameters.
+
+export const githubProjectListRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'github.project.accessible-list',
+    method: 'github.project.listAccessible',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('github-project-list', taskProjectAccessibleListSchema)
+  })
+)
+
+export const githubProjectViewListRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'github.project.view-list',
+    method: 'github.project.listViews',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('github-project-views', taskProjectViewListSchema)
+  })
+)
+
+export const githubProjectViewTableRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'github.project.view-table',
+    method: 'github.project.viewTable',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('github-project-table', taskProjectViewTableSchema)
+  })
+)
+
+export const githubProjectRefResolve = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'github.project.resolve-ref',
+    method: 'github.project.resolveRef',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('github-project-ref', taskProjectRefSchema)
+  })
+)
+
+// Board slug reads must distinguish no slug from failure for retry; Smart paste can skip refusal. Both share the session schema.
+export const githubProjectRepoSlugRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'github.project-repo-slug',
+    method: 'github.repoSlug',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('repo-slug', githubPrRepoSlugSchema)
+  })
+)

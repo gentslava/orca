@@ -1,0 +1,106 @@
+import { themedStyleSheet } from '../../theme/themed-styles'
+import { radii, spacing, typography } from '../../theme/mobile-theme'
+
+export const mobileTasksWorkspaceReviewStylesSheet = themedStyleSheet((colors) => ({
+  workspaceCreateForm: {
+    gap: 0
+  },
+  workspaceCreateField: {
+    marginBottom: spacing.md
+  },
+  workspaceCreateLabel: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: colors.textSecondary,
+    marginBottom: spacing.xs
+  },
+  workspaceCreateLabelHint: {
+    fontWeight: '400',
+    color: colors.textMuted
+  },
+  workspaceAdvancedToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    marginBottom: spacing.xs
+  },
+  workspaceAdvancedText: {
+    fontSize: typography.bodySize,
+    fontWeight: '500',
+    color: colors.textSecondary
+  },
+  workspaceCreateActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginTop: spacing.sm
+  },
+  workspaceCreateButton: {
+    minWidth: 160,
+    paddingHorizontal: spacing.lg
+  },
+  sshConnectCard: {
+    backgroundColor: colors.bgRaised,
+    borderRadius: radii.surface,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: spacing.xs
+  },
+  sshStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm
+  },
+  sshStatusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: radii.pill
+  },
+  sshStatusDotConnected: {
+    backgroundColor: colors.statusGreen
+  },
+  sshStatusDotProgress: {
+    backgroundColor: colors.statusAmber
+  },
+  sshStatusDotDisconnected: {
+    backgroundColor: colors.statusRed
+  },
+  sshStatusCopy: {
+    flex: 1,
+    minWidth: 0
+  },
+  sshStatusTitle: {
+    fontSize: typography.bodySize,
+    color: colors.textPrimary,
+    fontWeight: '600'
+  },
+  pipelineStatusChip: {
+    flexShrink: 0,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    borderRadius: radii.pill,
+    backgroundColor: colors.bgRaised,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2
+  },
+  pipelineStatusSuccess: {
+    borderColor: colors.statusGreen
+  },
+  pipelineStatusWarning: {
+    borderColor: colors.statusAmber
+  },
+  pipelineStatusDanger: {
+    borderColor: colors.statusRed
+  },
+  pipelineStatusActive: {
+    borderColor: colors.accentBlue
+  },
+  pipelineStatusText: {
+    fontSize: 10,
+    color: colors.textSecondary,
+    fontWeight: '600',
+    textTransform: 'uppercase'
+  }
+}))

@@ -1,0 +1,43 @@
+import { registerLazyIpcGroup, type IpcHandleRegistrar } from '../lazy-ipc-group'
+import type { PluginService } from '../../plugins/plugin-service'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { PluginApproveConsent, PluginMarketplaceHandlerServices } from './plugin-marketplaces'
+import type {
+  PluginAutoUpdateState,
+  PluginUpdateReviewNotice
+} from '#shared/plugins/catalog/plugin-update-policy'
+
+import { CATALOG_CHANNELS } from '#shared/backend/backend-plugin-ipc-channels'
+export { PLUGIN_MARKETPLACE_IPC_CHANNELS } from '#shared/backend/backend-plugin-ipc-channels'
+export type PluginMarketplaceHandlerServicesSource = {
+  load: () => Promise<PluginMarketplaceHandlerServices>
+  getAutoUpdateState: () => PluginAutoUpdateState
+  takeUpdateReviewNotices: () => Promise<PluginUpdateReviewNotice[]>
+  getInstallCounts: () => Promise<Record<string, number>>
+}
+
+export function registerLazyPluginMarketplaceHandlers(
+  pluginService: PluginService,
+  services: PluginMarketplaceHandlerServicesSource,
+  getSettings: () => GlobalSettings,
+  approveConsent: PluginApproveConsent,
+  registrar: IpcHandleRegistrar
+): void {
+  // Startup reads the existing update state without needing the catalog or installer.
+  registrar.handle('plugins:getAutoUpdateState', () => services.getAutoUpdateState())
+  registrar.handle('plugins:takeUpdateReviewNotices', () => services.takeUpdateReviewNotices())
+  registrar.handle('plugins:getInstallCounts', () => services.getInstallCounts().catch(() => ({})))
+  registerLazyIpcGroup(registrar, CATALOG_CHANNELS, async (ipc) => {
+    const [{ registerPluginMarketplaceHandlers }, resolvedServices] = await Promise.all([
+      import('./plugin-marketplaces'),
+      services.load()
+    ])
+    registerPluginMarketplaceHandlers(
+      pluginService,
+      resolvedServices,
+      getSettings,
+      approveConsent,
+      ipc
+    )
+  })
+}

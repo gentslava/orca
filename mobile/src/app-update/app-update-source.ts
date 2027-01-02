@@ -1,0 +1,25 @@
+import {
+  compareAppVersions,
+  isPrereleaseAppVersion,
+  isValidAppVersion
+} from '#shared/app-lifecycle/identity/app-version'
+
+import type { KnownAppUpdate } from '../storage/app-update-preferences'
+
+export type AppUpdateCheckResult = ({ kind: 'available' } & KnownAppUpdate) | { kind: 'current' }
+
+/** One install channel. Rejects when the channel could not be asked; never retries itself. */
+export type AppUpdateSource = {
+  isApplicable?(update: KnownAppUpdate): boolean
+  check(installedVersion: string, signal: AbortSignal): Promise<AppUpdateCheckResult>
+}
+
+/** True for a plain release version newer than the installed one; prerelease suffixes never qualify. */
+export function isNewerReleaseVersion(candidate: string, installed: string): boolean {
+  return (
+    isValidAppVersion(candidate) &&
+    isValidAppVersion(installed) &&
+    !isPrereleaseAppVersion(candidate) &&
+    compareAppVersions(candidate, installed) > 0
+  )
+}

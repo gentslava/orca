@@ -1,0 +1,31 @@
+import { sendToOtherFullWindows } from '../../window/app-window-routing'
+import type { GitHubWorkItemMutation } from '../../github/work-items/github-work-item-mutation-port'
+
+export function broadcastGitHubWorkItemMutation(
+  payload: GitHubWorkItemMutation,
+  senderId?: number
+): void {
+  sendToOtherFullWindows(senderId, 'gh:workItemMutated', payload)
+}
+
+export function parseGitHubWorkItemMutation(value: unknown): GitHubWorkItemMutation | null {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('repoPath' in value) ||
+    typeof value.repoPath !== 'string' ||
+    !('type' in value) ||
+    (value.type !== 'issue' && value.type !== 'pr') ||
+    !('number' in value) ||
+    typeof value.number !== 'number'
+  ) {
+    return null
+  }
+  const repoId = 'repoId' in value && typeof value.repoId === 'string' ? value.repoId : undefined
+  return {
+    repoPath: value.repoPath,
+    ...(repoId ? { repoId } : {}),
+    type: value.type,
+    number: value.number
+  }
+}

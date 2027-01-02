@@ -1,0 +1,102 @@
+import * as z from 'zod'
+import type { GitHubProjectOwnerType } from '../../../../src/shared/github/projects/project-types'
+import {
+  hostUnionArms,
+  salvagedOptional,
+  salvagingArray
+} from '../../../../src/shared/validation/zod-salvage'
+
+// Require only unguarded consumer reads: discriminated outcomes need ok, while guarded envelopes may omit it.
+
+// Owner type round-trips in project params; reject unknown arms instead of inventing a host-rejected token.
+const PROJECT_OWNER_TYPE = hostUnionArms<GitHubProjectOwnerType>({
+  organization: true,
+  user: true
+})
+
+const projectMessage = (name: string) => salvagedOptional(name, z.string())
+const projectCount = (name: string) => salvagedOptional(name, z.number())
+
+const requiredProjectError = z
+  .looseObject({ message: projectMessage('message') })
+  .transform((error) => ({
+    ...error,
+    message: error.message ?? ''
+  }))
+
+// Project identity and searchable title are read unguarded; optional metadata must not reject older host rows.
+const projectSummary = z.looseObject({
+  owner: z.string(),
+  ownerType: z.enum(PROJECT_OWNER_TYPE),
+  number: z.number(),
+  title: z.string(),
+  host: projectMessage('host')
+})
+
+// Success publishes projects directly and refusal reads error.message unguarded; partial failures have a fallback.
+export const taskProjectAccessibleListSchema = z.union([
+  z.looseObject({
+    ok: z.literal(true),
+    projects: salvagingArray(projectSummary),
+    partialFailures: salvagedOptional(
+      'partialFailures',
+      salvagingArray(
+        z.looseObject({ owner: projectMessage('owner'), message: projectMessage('message') })
+      )
+    )
+  }),
+  z.looseObject({ ok: z.literal(false), error: requiredProjectError })
+])
+
+// Views need ids for selection; keep layout open so newer host layouts reach existing unsupported-view handling.
+export const taskProjectViewListSchema = z.union([
+  z.looseObject({
+    ok: z.literal(true),
+    views: salvagingArray(
+      z.looseObject({
+        id: z.string(),
+        number: projectCount('number'),
+        name: projectMessage('name'),
+        layout: projectMessage('layout')
+      })
+    )
+  }),
+  z.looseObject({ ok: z.literal(false), error: requiredProjectError })
+])
+
+// Require selectedView’s container and project.id for mutations; guarded view/row fields remain optional.
+export const taskProjectViewTableSchema = z.union([
+  z.looseObject({
+    ok: z.literal(true),
+    data: z.looseObject({
+      project: z.looseObject({ id: z.string() }),
+      selectedView: z.looseObject({
+        id: projectMessage('id'),
+        number: projectCount('number'),
+        name: projectMessage('name'),
+        layout: projectMessage('layout'),
+        filter: projectMessage('filter')
+      }),
+      rows: salvagedOptional('rows', salvagingArray(z.looseObject({ id: z.string() })))
+    })
+  }),
+  z.looseObject({
+    ok: z.literal(false),
+    error: requiredProjectError,
+    totalCount: projectCount('totalCount')
+  })
+])
+
+// Resolved owner/type/number become project keys and RPC params; ownerType must stay within host validation.
+export const taskProjectRefSchema = z.union([
+  z.looseObject({
+    ok: z.literal(true),
+    owner: z.string(),
+    ownerType: z.enum(PROJECT_OWNER_TYPE),
+    number: z.number(),
+    title: projectMessage('title'),
+    host: projectMessage('host'),
+    viewNumber: projectCount('viewNumber')
+  }),
+  z.looseObject({ ok: z.literal(false), error: requiredProjectError })
+])

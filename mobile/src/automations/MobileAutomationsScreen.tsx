@@ -1,0 +1,178 @@
+import { useMobileTranslation } from '../i18n/use-mobile-translation'
+import { useRef, useState } from 'react'
+import { useLocalSearchParams } from 'expo-router'
+import { View } from 'react-native'
+import { ChevronLeft } from 'lucide-react-native'
+import { normalizeExecutionHostId } from '#shared/execution-host/execution-host'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { firstParam } from '../navigation/route-param-reader'
+import { HostUpdateServerContext } from '../host-update-notice/HostUpdateNotice'
+import { useRouteHandoff } from '../navigation/route-handoff'
+import { useHostClient } from '../transport/connection/host-client-hooks'
+import { useHostDisplay } from '../host-descriptors/use-host-display'
+import { useHostProfile } from '../host-catalog/use-host-profile'
+import { useHostProtocolGates } from '../components/host-connection/host-protocol-gates-context'
+import { NavBar, NavBarTitleButton } from '../components/nav-bar/NavBar'
+import { backButton, NavBarButton } from '../components/nav-bar/NavBarButton'
+import { PickerModal, type PickerOption } from '../components/sheets/PickerModal'
+import { useBottomDrawerFollowUp } from '../components/bottom-drawer/use-bottom-drawer-follow-up'
+import { useAutomationServer } from './use-automation-server'
+import { hostStackRouteHref } from '../navigation/host-stack-navigation'
+import { automationsPageRoute } from './use-open-mobile-automations'
+import { AutomationManager } from './AutomationManager'
+import { leaveThrough, type AutomationLeaveGuard } from './AutomationEditorNavigation'
+import { automationStylesSheet } from './automation-styles'
+import { useThemedStyles } from '../theme/themed-styles'
+
+export function MobileAutomationsScreen() {
+  const styles = useThemedStyles(automationStylesSheet)
+  const t = useMobileTranslation()
+  const params = useLocalSearchParams<{
+    hostId?: string | string[]
+    new?: string | string[]
+    automation?: string | string[]
+    run?: string | string[]
+    runs?: string | string[]
+    server?: string | string[]
+    reopened?: string | string[]
+  }>()
+  const hostId = firstParam(params.hostId)
+  // Spent once the user picks another host, so switching back doesn't reopen the editor.
+  const [creating, setCreating] = useState(firstParam(params.new) === '1')
+  const [opening, setOpening] = useState(firstParam(params.automation) || undefined)
+  const runs = firstParam(params.runs) === '1'
+  // Opened on a target, as Home's rows, Runs and + do: Back returns where it came from.
+  const [rooted] = useState(creating || runs || opening !== undefined)
+  const { client } = useHostClient(hostId)
+  const { hostCapabilities } = useHostProtocolGates()
+  const host = useHostProfile(hostId)
+  const hostTitle = useHostDisplay(host).title
+  const [authority, setAuthority] = useState(firstParam(params.server) || 'paired')
+  const [reopened, setReopened] = useState(firstParam(params.reopened) === '1')
+  const [pickingHost, setPickingHost] = useState(false)
+  const leaveGuard = useRef<AutomationLeaveGuard | null>(null)
+  // A discard prompt may follow, so switch once the picker's sheet is gone.
+  const hostPicker = useBottomDrawerFollowUp(() => setPickingHost(false))
+  const automationServer = useAutomationServer({
+    client,
+    hostCapabilities,
+    authority
+  })
+  const selectedClient = authority === 'paired' ? client : automationServer.client
+  const router = useRouteHandoff()
+  const insets = useSafeAreaInsets()
+  const hostOptions: PickerOption[] = [
+    {
+      value: 'paired',
+      label: (host && hostTitle) || t('automations.mobile.pairedHost', 'Paired host')
+    },
+    ...automationServer.options
+  ]
+  const title = t('automations.mobile.automations', 'Automations')
+  // Keep the subtitle line blank, not generic, until the paired host's name loads.
+  const hostLabel =
+    authority === 'paired'
+      ? host
+        ? hostTitle
+        : ''
+      : hostOptions.find((option) => option.value === authority)?.label
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      {/* A selected server is named in its update notices; its computer updates it. */}
+      <HostUpdateServerContext.Provider
+        value={authority === 'paired' ? undefined : automationServer.name}
+      >
+        <AutomationManager
+          key={`${hostId}:${authority}`}
+          hostId={hostId}
+          client={selectedClient}
+          hostName={hostLabel ?? ''}
+          serverDown={automationServer.down}
+          reopened={reopened}
+          startInEditor={creating}
+          startOnAutomation={opening}
+          startOnRun={(opening && firstParam(params.run)) || undefined}
+          leaveGuard={leaveGuard}
+          startOnRuns={runs}
+          leave={rooted ? () => router.back() : undefined}
+          onOpenRuns={(automation) =>
+            // Pushed, not navigated: navigating to this same screen would only update its params.
+            router.push(
+              hostStackRouteHref(
+                automationsPageRoute(hostId, {
+                  runs: true,
+                  automation,
+                  ...(authority === 'paired' ? {} : { server: authority })
+                })
+              )
+            )
+          }
+          executionHost={
+            authority === 'paired' ? undefined : (normalizeExecutionHostId(authority) ?? undefined)
+          }
+          renderHeader={(tabs, bar) =>
+            bar.page ? (
+              <NavBar
+                grouped
+                leading={backButton(bar.page.onBack, t('automations.mobile.back', 'Back'))}
+                title={bar.page.title}
+                subtitle={bar.page.subtitle}
+                trailing={bar.trailing}
+              />
+            ) : (
+              <NavBar
+                grouped
+                leading={
+                  <NavBarButton
+                    icon={ChevronLeft}
+                    accessibilityLabel={t('automations.mobile.back', 'Back')}
+                    onPress={() => router.back()}
+                  />
+                }
+                title={title}
+                subtitle={hostLabel}
+                center={
+                  hostOptions.length > 1 ? (
+                    <NavBarTitleButton
+                      title={title}
+                      subtitle={hostLabel}
+                      onPress={() => setPickingHost(true)}
+                      accessibilityLabel={t(
+                        'automations.mobile.chooseHost',
+                        'Automations on {{host}}, choose another host',
+                        { host: hostLabel }
+                      )}
+                    />
+                  ) : undefined
+                }
+                trailing={bar.trailing}
+                create={bar.create}
+                accessory={tabs}
+              />
+            )
+          }
+        />
+      </HostUpdateServerContext.Provider>
+      <PickerModal
+        visible={pickingHost}
+        title={t('automations.mobile.host', 'Host')}
+        options={hostOptions}
+        selected={authority}
+        onSelect={(next) => {
+          if (next !== authority) {
+            hostPicker.closeThen(() =>
+              leaveThrough(leaveGuard, () => {
+                setReopened(false)
+                setCreating(false)
+                setOpening(undefined)
+                setAuthority(next)
+              })
+            )
+          }
+        }}
+        {...hostPicker.drawerProps}
+        searchable={hostOptions.length > 6}
+      />
+    </View>
+  )
+}

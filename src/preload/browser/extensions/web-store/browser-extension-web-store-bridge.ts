@@ -1,0 +1,50 @@
+import type { ContextBridge, IpcRenderer } from 'electron'
+import {
+  BROWSER_EXTENSION_WEB_STORE_CHANNEL,
+  BROWSER_EXTENSION_WEB_STORE_EVENT_CHANNEL
+} from '#shared/browser/extensions/browser-extension-channels'
+import {
+  installChromeWebStoreApis,
+  type ChromeWebStoreBridgeReply,
+  type ChromeWebStoreMainWorldBridge
+} from './browser-extension-web-store-main-world'
+import { adaptChromeWebStoreWordingForOrca } from './browser-extension-web-store-wording'
+
+/**
+ * The store page's "Add to Chrome" bridge. Main re-checks the sender (exact origin, top frame,
+ * Orca browser tab in a local profile) on every call; this side only relays.
+ */
+export function installChromeWebStoreBridge(): void {
+  const electron: { contextBridge: ContextBridge; ipcRenderer: IpcRenderer } = require('electron')
+  const { contextBridge, ipcRenderer } = electron
+  let dispatch: ((event: string, args: unknown[]) => void) | null = null
+  ipcRenderer.on(BROWSER_EXTENSION_WEB_STORE_EVENT_CHANNEL, (_event, payload: unknown) => {
+    if (payload && typeof payload === 'object' && 'event' in payload && 'args' in payload) {
+      const { event, args } = payload
+      if (typeof event === 'string' && Array.isArray(args)) {
+        dispatch?.(event, args)
+      }
+    }
+  })
+  const bridge: ChromeWebStoreMainWorldBridge = {
+    call: async (method, args) => {
+      try {
+        const reply: ChromeWebStoreBridgeReply = await ipcRenderer.invoke(
+          BROWSER_EXTENSION_WEB_STORE_CHANNEL,
+          { method, args }
+        )
+        return reply
+      } catch {
+        return { error: 'Orca could not handle this request' }
+      }
+    },
+    onEvent: (handler) => {
+      dispatch = handler
+    }
+  }
+  contextBridge.executeInMainWorld({
+    func: installChromeWebStoreApis,
+    args: [bridge, typeof process !== 'undefined' ? (process.versions.chrome ?? '') : '']
+  })
+  contextBridge.executeInMainWorld({ func: adaptChromeWebStoreWordingForOrca })
+}

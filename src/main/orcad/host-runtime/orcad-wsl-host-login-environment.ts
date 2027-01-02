@@ -1,0 +1,81 @@
+// WSL exec skips shell setup; hydrate login-shell credentials/proxies before git and daemon startup.
+import { isWslHostOrcadProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { SHELL_NETWORK_ENVIRONMENT_KEYS } from '../../shell-environment/sign-in-network-environment'
+import { PROBE_MARKER_ENV_VAR } from '../../shell-environment/hydrate-shell-path'
+import { resolveLoginShellEnvironment } from '../../shell-environment/login-shell-environment'
+
+// Allowlist excludes GUI askpass (which could block) and PATH (which has separate drive filtering).
+const WSL_HOST_LOGIN_ENV_NAMES: readonly string[] = [
+  'SSH_AUTH_SOCK',
+  'SSH_AGENT_PID',
+  'GIT_SSH',
+  'GIT_SSH_COMMAND',
+  'GIT_SSH_VARIANT',
+  'GIT_CONFIG_GLOBAL',
+  'GNUPGHOME',
+  ...SHELL_NETWORK_ENVIRONMENT_KEYS,
+  'GIT_SSL_CAINFO',
+  'CURL_CA_BUNDLE',
+  'REQUESTS_CA_BUNDLE',
+  'GH_TOKEN',
+  'GITHUB_TOKEN',
+  'GH_HOST',
+  'GH_ENTERPRISE_TOKEN',
+  'GITHUB_ENTERPRISE_TOKEN',
+  'GH_CONFIG_DIR',
+  'GITLAB_TOKEN',
+  'GITLAB_ACCESS_TOKEN',
+  'OAUTH_TOKEN',
+  'GITLAB_HOST',
+  'GL_HOST',
+  'GLAB_CONFIG_DIR',
+  'GLAB_PROXY',
+  'GLAB_CA_CERT',
+  'XDG_CONFIG_HOME',
+  'XDG_RUNTIME_DIR'
+]
+
+function wslHostLoginEnvironmentOverlay(
+  shellEnv: NodeJS.ProcessEnv,
+  current: NodeJS.ProcessEnv
+): Record<string, string> {
+  const overlay: Record<string, string> = {}
+  for (const name of WSL_HOST_LOGIN_ENV_NAMES) {
+    const value = shellEnv[name]
+    if (value !== undefined && value !== current[name]) {
+      overlay[name] = value
+    }
+  }
+  return overlay
+}
+
+/** Failed login probes retain the launch environment; non-WSL hosts remain unchanged. */
+async function adoptWslHostLoginEnvironment(
+  env: NodeJS.ProcessEnv = process.env,
+  // Reuse PATH probe markers to suppress interactive rc behavior within its startup budget.
+  resolveShellEnv: () => Promise<NodeJS.ProcessEnv> = () =>
+    resolveLoginShellEnvironment({
+      env: { ...env, [PROBE_MARKER_ENV_VAR]: '1' },
+      timeoutMs: 10_000
+    }),
+  isWslHost: () => boolean = () => isWslHostOrcadProcess(env)
+): Promise<string[]> {
+  if (!isWslHost()) {
+    return []
+  }
+  const overlay = wslHostLoginEnvironmentOverlay(await resolveShellEnv(), env)
+  Object.assign(env, overlay)
+  return Object.keys(overlay)
+}
+
+/** Adopts and logs the overlay; never rejects, so startup steps can chain on it. */
+export function adoptWslHostLoginEnvironmentLogged(): Promise<void> {
+  return adoptWslHostLoginEnvironment().then(
+    (names) => {
+      if (names.length > 0) {
+        console.info(`[orcad] adopted login-shell variables: ${names.join(', ')}`)
+      }
+    },
+    (error: unknown) => console.warn('[orcad] could not adopt login-shell variables:', error)
+  )
+}

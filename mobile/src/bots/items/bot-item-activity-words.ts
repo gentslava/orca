@@ -1,0 +1,13 @@
+// The words an item's Activity lines put in: a status, as the desktop says them.
+import { botItemStatusName } from '#shared/bots/items/bot-item-status-name'
+import { BOT_ITEM_STATUSES } from '#shared/bots/items/bot-items'
+import type { Translate } from '../../i18n/mobile-i18n'
+
+export function str(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
+export function statusWord(value: unknown, t: Translate): string {
+  const status = BOT_ITEM_STATUSES.find((entry) => entry === value)
+  return status ? botItemStatusName(status, t) : str(value)
+}
