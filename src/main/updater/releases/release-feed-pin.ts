@@ -11,6 +11,8 @@ import { holdForDaemonProtocol } from './updater-daemon-protocol-hold'
 import { resolveHostPinnedRemoteTarget } from './updater-pinned-remote-target'
 import { managesUpdates } from './updater-release-policy'
 import { getReleaseDownloadUrl } from './updater-release-readiness'
+import { isForkMacUpdateBuild } from './updater-fork-release-feed'
+import type { UpdaterForkPreviewGuard } from '../lifecycle/updater-fork-preview-guard'
 
 /** Picks the release a check looks at and pins the feed to its tag. */
 export class ReleaseFeedPin {
@@ -23,6 +25,7 @@ export class ReleaseFeedPin {
       feed: UpdateFeed
       check: UpdateCheckRun
       teamRules: TeamUpdateRules
+      forkPreview?: Pick<UpdaterForkPreviewGuard, 'pinSignedReleaseFeed'>
     }
   ) {}
 
@@ -31,6 +34,11 @@ export class ReleaseFeedPin {
   }
 
   async pinDefault(variant: UpdateCheckVariant = 'default'): Promise<'ready' | 'not-available'> {
+    if (isForkMacUpdateBuild() && this.updater.forkPreview) {
+      const ignoreDelayOnce = this.ignoreDelayOnce
+      this.ignoreDelayOnce = false
+      return this.updater.forkPreview.pinSignedReleaseFeed(ignoreDelayOnce)
+    }
     const { settings, feed, check, teamRules } = this.updater
     const attemptId = check.attempts.activeId
     // Pin the concrete tag because latest/download can move between check and download; stable checks exclude prereleases.
