@@ -62,6 +62,8 @@ export function acpStructuredPermissionHandler(
       // Nobody can answer during Stop, a steer or teardown.
       return { outcome: { outcome: 'cancelled' } }
     }
+    const releasePending = prompts.beginPending?.()
+    try {
     const running = acpRunningPermission(child)
     const modeValue = child.options.configOptions.find(
       (option) => option.id === child.options.modeConfigId()
@@ -278,7 +280,7 @@ export function acpStructuredPermissionHandler(
           )
         : presentation
     if (sessionAllowEligible(activeChild) && allow && sessionScope !== null) {
-      return prompts
+      return await prompts
         .handle('session/request_permission', request, context, {
           expectsAutoReview,
           decoratePresentation: (presentation) =>
@@ -332,11 +334,14 @@ export function acpStructuredPermissionHandler(
         })
         .then((reply) => RequestPermissionResponseSchema.parse(reply))
     }
-    return prompts
+    return await prompts
       .handle('session/request_permission', request, context, {
         expectsAutoReview,
         ...(escalatedReviewer ? { decoratePresentation: decorateReviewerNote } : {})
       })
       .then((reply) => RequestPermissionResponseSchema.parse(reply))
+    } finally {
+      releasePending?.()
+    }
   }
 }
