@@ -33,6 +33,17 @@ export function formatWorkerStart(value: WorkerStartReceipt): string {
   if (value.mode) {
     lines.push(value.mode.detail)
   }
+  if (value.launch?.role) {
+    lines.push(`Role: ${value.launch.role}`)
+  }
+  if (value.launch) {
+    const selection = value.launch.effective
+    lines.push(
+      selection
+        ? `Launch configuration: agent=${selection.agent ?? 'unobserved'} model=${selection.model ?? 'agent-default'} effort=${selection.effort ?? 'agent-default'}${selection.fastMode === undefined ? '' : ` Fast=${selection.fastMode ? 'on' : 'off'}`}${selection.serviceTier ? ` serviceTier=${selection.serviceTier}` : ''}`
+        : 'Launch configuration: unverified'
+    )
+  }
   const workspace = createdWorktreeField(value.effects, 'name')
   if (workspace) {
     const baseRef = createdWorktreeField(value.effects, 'baseRef')
