@@ -1,4 +1,4 @@
-import { parentPort, workerData } from 'node:worker_threads'
+import { parentPort, workerData, isMainThread, type MessagePort } from 'node:worker_threads'
 import { errorMessage } from '#shared/errors/error-message'
 import { closeCachedAntigravitySummaryDb } from '../ai-vault/scanners/antigravity/session-scanner-antigravity-summaries-db-cache'
 import { handleOpenCodeSqliteRequest } from '../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-dispatch'
@@ -15,15 +15,6 @@ import type {
   ForeignSqliteReaderResponse
 } from './foreign-sqlite-reader-protocol'
 import { installWorkerSendLedger } from '../worker-threads/worker-send-ledger'
-
-installWorkerSendLedger('orca-foreign-sqlite-reader')
-
-// Keep OpenCode dispatch separate because SSH/WSL relays bundle it without the other readers.
-
-if (!parentPort) {
-  throw new Error('Foreign SQLite reader worker must run with a parent port.')
-}
-const port = parentPort
 
 type ReaderRequest =
   | OpenCodeSqliteWorkerRequest
@@ -60,16 +51,6 @@ let pending = Promise.resolve()
 const isCancelled = (): boolean =>
   closing || (cancelView !== null && Atomics.load(cancelView, 0) !== 0)
 
-function closeWorker(): void {
-  if (closed) {
-    return
-  }
-  closing = true
-  closed = true
-  closeCachedAntigravitySummaryDb()
-  port.close()
-}
-
 // A Record so a new OpenCode request kind fails typecheck until it is routed here.
 const OPENCODE_REQUEST_KINDS: Record<OpenCodeSqliteWorkerRequest['kind'], true> = {
   list: true,
@@ -81,6 +62,7 @@ const OPENCODE_REQUEST_KINDS: Record<OpenCodeSqliteWorkerRequest['kind'], true> 
   'hermes-exists': true,
   'fork-coverage': true,
   'stored-session-ids': true,
+  'antigravity-usage': true,
   'antigravity-summary-workspaces': true,
   'antigravity-summary-workspaces-close': true,
   'antigravity-summary-titles': true
@@ -102,53 +84,80 @@ function handle(
   return Promise.resolve(handleForeignSqliteReaderRequest(request))
 }
 
-port.on('message', (message: ReaderRequest | ReaderCloseMessage) => {
-  if (isCloseMessage(message)) {
+function startNativeReader(port: MessagePort) {
+  const closeWorker = (): void => {
+    if (closed) {
+      return
+    }
     closing = true
-    void pending.finally(closeWorker)
-    return
+    closed = true
+    closeCachedAntigravitySummaryDb()
+    port.close()
   }
-  if (closing) {
-    return
-  }
-  const request = message
-  pending = pending
-    .then(async () => {
-      if (isCancelled()) {
-        return
-      }
-      const response = await handle(request)
-      if (isCancelled()) {
-        return
-      }
-      try {
-        port.postMessage(response)
-      } catch {
-        // Reply with a serialization failure instead of leaving the client waiting for its timeout.
-        port.postMessage({
-          id: request.id,
-          ok: false,
-          error: 'Foreign SQLite reader result could not be serialized.'
-        })
-      }
-    })
-    .catch((error: unknown) => {
-      if (closing || isCancelled()) {
-        return
-      }
-      try {
-        port.postMessage({
-          id: request.id,
-          ok: false,
-          error: errorMessage(error)
-        })
-      } catch {
-        // Ignore post errors if the parent port closed concurrently.
-      }
-    })
-})
 
-port.on('close', () => {
-  closing = true
-  closeCachedAntigravitySummaryDb()
-})
+  installWorkerSendLedger('orca-foreign-sqlite-reader')
+  port.on('message', (message: ReaderRequest | ReaderCloseMessage) => {
+    if (isCloseMessage(message)) {
+      closing = true
+      void pending.finally(closeWorker)
+      return
+    }
+    if (closing) {
+      return
+    }
+    const request = message
+    pending = pending
+      .then(async () => {
+        if (isCancelled()) {
+          return
+        }
+        const response = await handle(request)
+        if (isCancelled()) {
+          return
+        }
+        try {
+          port.postMessage(response)
+        } catch {
+          // Reply with a serialization failure instead of leaving the client waiting for its timeout.
+          port.postMessage({
+            id: request.id,
+            ok: false,
+            error: 'Foreign SQLite reader result could not be serialized.'
+          })
+        }
+      })
+      .catch((error: unknown) => {
+        if (closing || isCancelled()) {
+          return
+        }
+        try {
+          port.postMessage({
+            id: request.id,
+            ok: false,
+            error: errorMessage(error)
+          })
+        } catch {
+          // Ignore post errors if the parent port closed concurrently.
+        }
+      })
+  })
+
+  port.on('close', () => {
+    closing = true
+    closeCachedAntigravitySummaryDb()
+  })
+}
+
+// A standalone orcad slot also ships this entry to WSL's Node via the framed process protocol.
+if (
+  process.env.ORCA_ORCAD_SLOT_BUNDLE === '1' &&
+  (isMainThread || workerData === 'opencode-sqlite-process')
+) {
+  void import('../ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-process').then(
+    ({ startOpenCodeSqliteProcess }) => startOpenCodeSqliteProcess()
+  )
+} else if (parentPort) {
+  startNativeReader(parentPort)
+} else {
+  throw new Error('Foreign SQLite reader worker must run with a parent port.')
+}

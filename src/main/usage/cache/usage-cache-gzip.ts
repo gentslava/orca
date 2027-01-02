@@ -1,5 +1,5 @@
 import type { Stats } from 'node:fs'
-import { open, mkdir, rm, stat } from 'node:fs/promises'
+import { open, mkdir, stat } from 'node:fs/promises'
 import { threadId } from 'node:worker_threads'
 import { dirname } from 'node:path'
 import { Readable } from 'node:stream'
@@ -7,9 +7,8 @@ import { StringDecoder } from 'node:string_decoder'
 import { createGzip, createGunzip } from 'node:zlib'
 import {
   durableWriteTempPath,
-  renameDurable,
   removeStaleDurableWriteTempFiles,
-  writeTempFileDurable
+  writeFileDurableIfCurrent
 } from '../../filesystem/durable-file-write'
 
 export const MIN_GZIP_PLAIN_BYTES = 64 * 1024
@@ -109,7 +108,8 @@ class PlainSizeLimitError extends Error {}
 export async function publishGzipUsageCache(
   path: string,
   text: Iterable<string>,
-  maxPlainBytes = MAX_GZIP_PLAIN_BYTES
+  maxPlainBytes = MAX_GZIP_PLAIN_BYTES,
+  signal?: AbortSignal
 ): Promise<boolean> {
   const chunks = text[Symbol.iterator]()
   const head: string[] = []
@@ -140,7 +140,7 @@ export async function publishGzipUsageCache(
   await removeStaleDurableWriteTempFiles(path)
   const candidate = durableWriteTempPath(path, threadId > 0 ? String(threadId) : undefined)
   async function* gzipChunks(): AsyncGenerator<Buffer> {
-    const input = Readable.from(counted())
+    const input = Readable.from(counted(), { signal })
     const compressed = input.pipe(createGzip({ level: 1, chunkSize: CHUNK_BYTES }))
     input.on('error', (error) => compressed.destroy(error))
     try {
@@ -150,22 +150,24 @@ export async function publishGzipUsageCache(
       compressed.destroy()
     }
   }
-  let published = false
   try {
-    await writeTempFileDurable(candidate, gzipChunks(), 0o600)
-    if ((await stat(candidate)).size < plainBytes) {
-      await renameDurable(candidate, path)
-      published = true
-    }
+    const published = await writeFileDurableIfCurrent(
+      candidate,
+      path,
+      gzipChunks(),
+      async () => {
+        const { size } = await stat(candidate)
+        signal?.throwIfAborted()
+        return size < plainBytes
+      },
+      0o600
+    )
+    signal?.throwIfAborted()
     return published
   } catch (error) {
     if (error instanceof PlainSizeLimitError) {
       return false
     }
     throw error
-  } finally {
-    if (!published) {
-      await rm(candidate, { force: true }).catch(() => {})
-    }
   }
 }

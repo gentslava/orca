@@ -3,7 +3,7 @@ import type {
   WorkerThreadFactory
 } from '../../worker-threads/worker-thread-transport'
 import { removeStaleDurableWriteTempFiles } from '../../filesystem/durable-file-write'
-import type { UsageScanWorkerRequest } from './usage-scan-worker-protocol'
+import type { UsageScanWorkerCommand } from './usage-scan-worker-protocol'
 import { usageSourceCachePath } from '../cache/usage-source-cache-file'
 
 export function createUsageScanWorkerTransport(
@@ -20,7 +20,7 @@ export function createUsageScanWorkerTransport(
     off: (...args) => worker.off(...args),
     removeAllListeners: () => worker.removeAllListeners(),
     unref: () => worker.unref(),
-    postMessage: (request: UsageScanWorkerRequest, transferList) => {
+    postMessage: (request: UsageScanWorkerCommand, transferList) => {
       if (request.operation === 'scan') {
         cachePaths.add(request.sourceCache.path)
       } else if (request.operation === 'splitCacheFile') {
