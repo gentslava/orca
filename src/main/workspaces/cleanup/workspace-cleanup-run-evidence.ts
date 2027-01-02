@@ -20,7 +20,12 @@ import {
   type WorkspaceCleanupRepoOverride,
   type WorkspaceCleanupRules
 } from '#shared/workspace-cleanup/workspace-cleanup-policy'
-import type { WorkspaceCleanupEvaluationInput } from '#shared/workspace-cleanup/workspace-cleanup-evaluation'
+import {
+  evaluateWorkspaceCleanup,
+  type WorkspaceCleanupEvaluationInput
+} from '#shared/workspace-cleanup/workspace-cleanup-evaluation'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
+import { readWorkspaceCleanupLocalFileActivity } from './workspace-cleanup-local-file-activity'
 import type { WorkspaceCleanupWorkspaceRef } from '#shared/workspace-cleanup/workspace-cleanup-run'
 import { shortWorkspaceCleanupBranchName } from '#shared/workspace-cleanup/workspace-cleanup-candidate-fields'
 import { scanCleanupTargets, unscannedCleanupInput } from './workspace-cleanup-target-scan'
@@ -54,6 +59,7 @@ const WORKTREE_PS_LIMIT = 100_000
 export type WorkspaceCleanupWorkspace = {
   ref: WorkspaceCleanupWorkspaceRef
   repo: Repo
+  includeHiddenExternalWorktrees?: boolean
   policy: ResolvedWorkspaceCleanupPolicy
   input: WorkspaceCleanupEvaluationInput
   paneAgentStates: WorkspaceCleanupPaneAgentStates
@@ -130,7 +136,11 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
         WORKTREE_PS_LIMIT,
         true,
         false,
-        scopedWorktreeId
+        scopedWorktreeId,
+        {
+          viewer: 'owner',
+          includeHiddenExternalWorktrees: globalRules.includeHiddenExternalWorktrees === true
+        }
       )
       if (ps.truncated) {
         throw new Error('Could not list every workspace on this host.')
@@ -234,7 +244,7 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
     const sessionOf = readCleanupSessions(store, runtime, summaries.length)
     const scanned = new Set(gitTargets)
     const reviewAt = args.reviewNow ? args.reviewNow() : now
-    return summaries.map((summary, index) => {
+    const workspaces = summaries.map((summary, index) => {
       const repo = repos.get(summary.repoId)!
       const candidate = candidates.get(summary.worktreeId)
       const freshSummary = freshSummaries[index]!
@@ -270,6 +280,7 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
           path: summary.path
         },
         repo,
+        includeHiddenExternalWorktrees: globalRules.includeHiddenExternalWorktrees === true,
         policy: policies.get(summary.repoId)!,
         input,
         paneAgentStates: workspaceCleanupPaneAgentStates(summary),
@@ -279,6 +290,26 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
         localFolderKey,
         findPairedHeldFolders: membership.findPairedHeldFolders,
         readPairedFolderChildren
+      }
+    })
+    return await mapWithConcurrency(workspaces, 2, async (workspace) => {
+      const evaluation = evaluateWorkspaceCleanup(workspace.input, workspace.policy, reviewAt)
+      if (evaluation.action !== 'keep' || evaluation.cause !== 'local-activity-unknown') {
+        return workspace
+      }
+      const activity = await readWorkspaceCleanupLocalFileActivity(
+        workspace.ref.path,
+        workspace.input.git.atRiskLocalFiles,
+        signal,
+        workspace.policy.rules.keepWhen
+      )
+      return {
+        ...workspace,
+        input: {
+          ...workspace.input,
+          lastActivityAt: Math.max(workspace.input.lastActivityAt, activity ?? 0),
+          git: { ...workspace.input.git, localChangesLastActivityAt: activity }
+        }
       }
     })
   } finally {
