@@ -176,10 +176,11 @@ export async function activateBackendRuntime(
   const isDesktop = Boolean(host.desktopProfile)
   await installBackendProviderRoutes(daemonStartup, profileStore, isDesktop)
   const { installOrcadUsageService } = await import('../orcad/host-runtime/orcad-usage-service')
-  const usageClients = installOrcadUsageService(
+  const usage = installOrcadUsageService(
     profileStore,
     runtimeUserDataPath,
     registerCleanup,
+    host,
     host.getUsageTelemetry?.()
   )
   registerCleanup(() => worktreeRemovalLifetime.close())
@@ -487,7 +488,7 @@ export async function activateBackendRuntime(
   const { automations } = startOrcadSchedulers(
     runtime,
     profileStore,
-    usageClients,
+    usage,
     registerCleanup,
     host
   )
