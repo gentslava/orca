@@ -1,7 +1,13 @@
+export { walkSessionFiles, forEachSessionFile } from './session-file-walk'
+export { withNativeDiscoverySlot } from './native-discovery-slots'
 import type { Dirent } from 'node:fs'
 import { extname, join } from 'node:path'
 import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
-import { PrioritySemaphore } from '../../../shared/concurrency/priority-semaphore'
+import {
+  NATIVE_DISCOVERY_CONCURRENCY,
+  NATIVE_DISCOVERY_BATCH_SIZE,
+  withNativeDiscoverySlot
+} from './native-discovery-slots'
 import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { SessionNewestFiles } from './session-newest-files'
 import type {
@@ -12,6 +18,7 @@ import { wslGatedReaddir } from '../../native-chat/transcript-filesystem/wsl-tra
 import { WslTranscriptFsError } from '../../native-chat/transcript-filesystem/wsl-transcript-fs-error'
 import { recordSessionScanIssue, scanIssueTextFromError } from '../parsing/session-scan-issues'
 import { aiVaultScanIssueText } from '../../../shared/ai-vault/scanning/ai-vault-scan-issue-copy'
+import { isSelectedSessionFile } from '../session-scanner-selection'
 import type {
   FileWithMtime,
   SessionFileDiscovery,
@@ -41,10 +48,6 @@ import {
 } from './session-file-observation'
 import { StatReuseBypass, type StatReuseBypassMatcher } from './session-stat-reuse-bypass'
 
-const NATIVE_DISCOVERY_CONCURRENCY = 4
-const NATIVE_DISCOVERY_BATCH_SIZE = 16
-const nativeDiscoverySlots = new PrioritySemaphore(8)
-
 type DirectoryWalkListing = readonly Dirent[] | CachedDirectoryLayout
 
 type DirectoryListingContext = {
@@ -62,15 +65,6 @@ function isCachedDirectoryLayout(listing: DirectoryWalkListing): listing is Cach
   return !Array.isArray(listing)
 }
 
-export async function withNativeDiscoverySlot<T>(read: () => Promise<T>): Promise<T> {
-  const release = await nativeDiscoverySlots.acquire(0)
-  try {
-    return await read()
-  } finally {
-    release()
-  }
-}
-
 export async function discoverFiles(args: {
   rootDir: string
   limit: number
@@ -86,8 +80,9 @@ export async function discoverFiles(args: {
   onDirectoryEntries?: (dirPath: string, entries: readonly Dirent[]) => void
   // A scoped scan walks every file this agent has, not only the newest `limit`.
   keepScopeFiles?: boolean
-  // Unlimited scans stream files past `limit` here instead of keeping them.
   overflow?: UnlimitedOverflowSink
+  selectedSessionId?: string
+  executionHostId?: string
   statCache?: SessionDiscoveryStatCache
   bypassStatReuse?: Promise<StatReuseBypassMatcher | null>
   signal?: AbortSignal
@@ -95,6 +90,7 @@ export async function discoverFiles(args: {
   const { filePredicate, selectFiles } = args
   const files = new SessionNewestFiles(args.limit)
   const collectedForSelect: FileWithMtime[] | null = selectFiles ? [] : null
+  const selectedFiles: FileWithMtime[] = []
   const scopeFiles: FileWithMtime[] | undefined = args.keepScopeFiles ? [] : undefined
   let refusedSidecar = false
   let paths: string[] = []
@@ -104,6 +100,30 @@ export async function discoverFiles(args: {
   const statCache = args.contentDependencyPath ? undefined : args.statCache
   const allowZeroDevice = args.agent !== 'codex'
   const source = { close: (): void => undefined }
+
+  function retainFile(file: Omit<FileWithMtime, 'modifiedAt'>): void {
+    const modifiedAt = new Date(file.mtimeMs)
+    const selected =
+      selectedFiles.length === 0 &&
+      isSelectedSessionFile(args.selectedSessionId, args.agent, file.path, args.executionHostId)
+    if (
+      Number.isNaN(modifiedAt.getTime()) ||
+      selected ||
+      files.wouldRetain(file.mtimeMs) ||
+      scopeFiles ||
+      args.overflow
+    ) {
+      const candidate = { ...file, modifiedAt: modifiedAt.toISOString() }
+      if (selected) {
+        selectedFiles.push(candidate)
+      }
+      const left = files.add(candidate)
+      keepOverflow(left)
+      if (left) {
+        scopeFiles?.push(left)
+      }
+    }
+  }
 
   function consume(observations: readonly SessionFileObservation[]): void {
     // A stat the cancel cut short is not an unreadable file; never record it.
@@ -126,24 +146,13 @@ export async function discoverFiles(args: {
         })
       }
       try {
-        const modifiedAt = new Date(observation.file.mtimeMs)
         if (collectedForSelect) {
           collectedForSelect.push({
             ...observation.file,
-            modifiedAt: modifiedAt.toISOString()
+            modifiedAt: new Date(observation.file.mtimeMs).toISOString()
           })
-        } else if (
-          Number.isNaN(modifiedAt.getTime()) ||
-          files.wouldRetain(observation.file.mtimeMs) ||
-          scopeFiles ||
-          args.overflow
-        ) {
-          keepOverflow(
-            files.add({
-              ...observation.file,
-              modifiedAt: modifiedAt.toISOString()
-            })
-          )
+        } else {
+          retainFile(observation.file)
         }
       } catch (err) {
         recordSessionScanIssue(args.issues, {
@@ -296,13 +305,17 @@ export async function discoverFiles(args: {
   }
   if (selectFiles && collectedForSelect) {
     for (const file of selectFiles(collectedForSelect)) {
-      if (files.wouldRetain(file.mtimeMs) || scopeFiles || args.overflow) {
-        keepOverflow(files.add(file))
-        await args.overflow?.settle()
-      }
+      retainFile(file)
+      await args.overflow?.settle()
     }
   }
-  return { agent: args.agent, rootDir: args.rootDir, files: files.newest(), scopeFiles }
+  return {
+    agent: args.agent,
+    rootDir: args.rootDir,
+    files: files.newest(),
+    scopeFiles,
+    selectedFiles
+  }
 }
 
 async function readSessionDirectoryListing(
@@ -383,32 +396,6 @@ async function readCachedNativeDirectoryListing(
   }
   statCache.observeDirectory(path, null)
   return entries
-}
-
-/** Collecting form for callers that want every match; bounded scans stream. */
-export async function walkSessionFiles(
-  dirPath: string,
-  agent: AiVaultAgent,
-  issues: AiVaultScanIssue[],
-  options: SessionFileWalkOptions
-): Promise<string[]> {
-  const files: string[] = []
-  await forEachSessionFile(dirPath, agent, issues, options, async (path) => {
-    files.push(path)
-  })
-  return files
-}
-
-/** Streams matches to `onFile` so a bounded consumer never retains the whole tree. */
-export async function forEachSessionFile(
-  dirPath: string,
-  _agent: AiVaultAgent,
-  _issues: AiVaultScanIssue[],
-  options: SessionFileWalkOptions,
-  onFile: (path: string) => void | Promise<void>,
-  depth = 0
-): Promise<void> {
-  await walkSessionDirectory(dirPath, options, onFile, depth)
 }
 
 async function walkSessionDirectory(

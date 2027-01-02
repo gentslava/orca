@@ -40,7 +40,7 @@ import {
 import { listCompanionCheckouts } from './scan/workspace-cleanup-companion-checkouts'
 import { checkCleanupHiddenEdits } from './scan/workspace-cleanup-git-evidence'
 import { readCleanupSession } from './workspace-cleanup-session-evidence'
-import type { GitWorktreeInfo } from '../../../shared/worktree/types'
+import type { GitWorktreeInfo } from '#shared/worktree/types'
 
 export function describeRemovalError(error: unknown): string {
   return errorMessage(error).split(/\r?\n/)[0] || 'Removal failed.'

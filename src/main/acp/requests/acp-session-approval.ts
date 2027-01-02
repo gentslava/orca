@@ -1,6 +1,7 @@
 // Security boundary: Orca-managed session-scoped approvals for ACP permission prompts.
 // Capability-tiered prefix grants apply only to single commands classified by
 // safeExecuteCommandScope bound to (cwd, bypassSandbox); everything else stays exact-match.
+import { isPlainRecord } from '#shared/validation/plain-record'
 import type { AcpRequestPresentation } from '../acp-dialects/acp-dialect'
 import type { RequestPermissionRequest } from '../generated/acp-protocol.generated'
 import {
@@ -23,10 +24,6 @@ const BYPASS_SANDBOX_KEYS = ['BypassSandbox', 'bypass_sandbox', 'bypassSandbox']
 export type AcpSessionAllowScope = {
   readonly matchKey: string
   readonly grantKeys: readonly string[]
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function readConsistentBooleanField(
@@ -53,7 +50,11 @@ function readConsistentBooleanField(
 // Fail closed on non-default_fallback Antigravity auto-review escalations (e.g. policy/hook/ask).
 function hasBlockedAutoReviewEscalation(request: RequestPermissionRequest): boolean {
   const meta = request._meta
-  if (!isRecord(meta) || !isRecord(meta.antigravity) || meta.antigravity.autoReview === undefined) {
+  if (
+    !isPlainRecord(meta) ||
+    !isPlainRecord(meta.antigravity) ||
+    meta.antigravity.autoReview === undefined
+  ) {
     return false
   }
   return !isAntigravityAutoReviewEscalation(request)
@@ -62,7 +63,7 @@ function hasBlockedAutoReviewEscalation(request: RequestPermissionRequest): bool
 function readMcpIdentity(
   rawInput: unknown
 ): { readonly serverName: string; readonly toolName: string } | null | undefined {
-  if (!isRecord(rawInput)) {
+  if (!isPlainRecord(rawInput)) {
     return undefined
   }
   if (COMMAND_INPUT_KEYS.some((key) => key in rawInput && rawInput[key] !== undefined)) {
@@ -87,7 +88,7 @@ export function acpSessionAllowScope(
 ): AcpSessionAllowScope | null {
   // Reject any option carrying agy.security.warning metadata, even if its display text is blank.
   const hasSecurityWarning = request.options.some(
-    (option) => isRecord(option._meta) && 'agy.security.warning' in option._meta
+    (option) => isPlainRecord(option._meta) && 'agy.security.warning' in option._meta
   )
   const hasAllowOnce = request.options.some((option) => option.kind === 'allow_once')
   const hasAllowAlways = request.options.some((option) => option.kind === 'allow_always')
@@ -120,7 +121,7 @@ export function acpSessionAllowScope(
     return { matchKey: key, grantKeys: [key] }
   }
   if (toolCall.kind === 'execute') {
-    if (!isRecord(toolCall.rawInput)) {
+    if (!isPlainRecord(toolCall.rawInput)) {
       return null
     }
     const command = readConsistentStringField(toolCall.rawInput, COMMAND_INPUT_KEYS, true)
@@ -154,7 +155,7 @@ export function acpSessionAllowScope(
   }
   let serverName = ''
   let toolName = ''
-  if (isRecord(toolCall.rawInput)) {
+  if (isPlainRecord(toolCall.rawInput)) {
     const parsedServer = readConsistentStringField(toolCall.rawInput, MCP_SERVER_KEYS, false)
     const parsedTool = readConsistentStringField(toolCall.rawInput, MCP_TOOL_KEYS, false)
     if (parsedServer === null || parsedTool === null) {

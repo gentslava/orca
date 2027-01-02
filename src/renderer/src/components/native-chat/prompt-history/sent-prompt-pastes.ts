@@ -1,7 +1,7 @@
 import {
   projectNativeChatPastedText,
   settleNativeChatPastedText
-} from '../paste/native-chat-composer-pasted-text-references'
+} from '@/store/native-chat/drafts/native-chat-composer-pasted-text-references'
 import { userNamedFileAccess } from '@/lib/files/access/local-file-access'
 import {
   isBrowserAttachmentFileToken,

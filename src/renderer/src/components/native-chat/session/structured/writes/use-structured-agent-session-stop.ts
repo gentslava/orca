@@ -5,17 +5,6 @@ import type { StructuredAgentSessionMutate } from './use-structured-agent-sessio
 import { useStructuredAgentSessionStopPress } from './use-structured-agent-session-stop-press'
 import type { useStructuredAgentSessionTransportState } from '../use-structured-agent-session-transport-state'
 
-export function stopStructuredAgentSessionBackgroundTask(
-  mutate: StructuredAgentSessionMutate,
-  taskId?: string
-) {
-  return mutate('agentSession.cancel', 'agentSession.cancel', {
-    turnId: 'background-tasks',
-    scope: 'background-tasks',
-    ...(taskId ? { taskId } : {})
-  })
-}
-
 /** This session's Stop: whether the chat reads "Stopping…", and the request itself. */
 export function useStructuredAgentSessionStop(input: {
   sessionId: string

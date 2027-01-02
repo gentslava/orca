@@ -1,6 +1,9 @@
 // Claim requests through journal commit before replying so competing clients cannot answer twice.
 
-import type { AgentJournalMessageItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
+import type {
+  AgentJournalMessageItem,
+  AgentJournalQuestionItem
+} from '#shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionPromptResponse } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import { errorMessage } from '../../../shared/errors/error-message'
 import {
@@ -45,7 +48,11 @@ export class AcpStructuredPrompts {
   constructor(
     private readonly lane: () => AcpStructuredLane | null,
     /** Allows interactive requests and content from requests that settled immediately. */
-    private readonly admits: () => boolean
+    private readonly admits: () => boolean,
+    private readonly onQuestionAnswered?: (
+      body: AgentJournalQuestionItem,
+      response: AgentSessionPromptResponse
+    ) => void
   ) {}
 
   get size(): number {
@@ -228,6 +235,9 @@ export class AcpStructuredPrompts {
     const expiredPermission = entry.permission && entry.signal.aborted
     if (!expiredPermission && !entry.withdrawing) {
       entry.onCommitted?.(input.response)
+      if (entry.presentation.body.kind === 'question') {
+        this.onQuestionAnswered?.(entry.presentation.body, input.response)
+      }
     }
     entry.settle(reply)
     // Release the timeline's hold; withdrawal keeps the committed answer.
