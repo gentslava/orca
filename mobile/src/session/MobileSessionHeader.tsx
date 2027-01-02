@@ -13,6 +13,7 @@ import { sessionChatStatusWord } from './session-connection-verdict'
 import { pickMobileNativeChatState } from './native-chat/status/mobile-native-chat-state'
 import { useMobileNativeChatLimitReached } from './native-chat/status/use-mobile-native-chat-usage-limit'
 import { mobileSessionStatusLabel } from '../transport/connection/mobile-session-connection-copy'
+import type { useMobileChatHandoff } from './native-chat/history/use-mobile-chat-handoff'
 import {
   MobileSessionHeaderMoreMenu,
   type MobileSessionHeaderMoreMenuController
@@ -177,7 +178,8 @@ export function MobileSessionHeader({
   sidebar,
   motion,
   connectionIssue,
-  paused
+  paused,
+  handoff
 }: {
   controller: MobileSessionHeaderController
   summaries: MobileSessionTabSummaryChannel
@@ -187,6 +189,7 @@ export function MobileSessionHeader({
   connectionIssue: boolean
   /** The open chat is one of a paused bot's own. */
   paused: boolean
+  handoff: ReturnType<typeof useMobileChatHandoff>
 }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
@@ -391,7 +394,12 @@ export function MobileSessionHeader({
         </View>
       </GestureDetector>
       <AppColorScheme>
-        <MobileSessionHeaderMoreMenu controller={controller} tabs={tabs} {...menu} />
+        <MobileSessionHeaderMoreMenu
+          controller={controller}
+          tabs={tabs}
+          {...menu}
+          handoff={handoff}
+        />
       </AppColorScheme>
     </View>
   )
