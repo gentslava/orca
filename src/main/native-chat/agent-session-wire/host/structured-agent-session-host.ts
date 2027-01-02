@@ -423,6 +423,7 @@ export class StructuredAgentSessionHost {
   publishBackgroundTasks = (sessionId: string): void => this.background.publish(sessionId)
   commandDetail: Background['commandDetail'] = (...a) => this.background.commandDetail(...a)
 
+  publishForegroundTasks = (id: string): void => this.publishBackgroundTasks(id)
   publishChildWorkEvidence = this.clientDelivery.publishChildWork
   hasChildWorkOpen = this.clientDelivery.childWorkOpen
   publishPromptSuggestion: StructuredAgentSessionClientDelivery['subscribers']['promptSuggestions']['publish'] =
