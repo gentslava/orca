@@ -10,6 +10,8 @@ export type InterruptedWorktreeRemovalHost = {
   preservedBranchCleanup: Pick<RuntimePreservedBranchCleanup, 'preserveHead' | 'remember'>
   /** A retry's teardown: terminals opened in the folder before the user removed it. */
   stopPtys?: () => Promise<void>
+  /** Only a new explicit manual force retry; never reconstructed from a saved force bit. */
+  explicitCleanupDiscardRetry?: boolean
   /** Drops the worktree's host state (metadata, history, caches), as every removal path does. */
   purge: (record: WorktreeRemovalRecord) => void | Promise<void>
   onRemoved: (record: WorktreeRemovalRecord) => void
