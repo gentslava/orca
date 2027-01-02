@@ -1,3 +1,7 @@
+import {
+  countUsageDailySessions,
+  applyUsageBreakdownSessionCounts
+} from '../usage/usage-session-selection'
 import { highestUsageKey, highestUsageProjectLabel } from '../usage/rollups/highest-usage-key'
 import { countScopedBreakdownSessions } from '../usage/rollups/scoped-breakdown-session-counts'
 import type {
@@ -54,7 +58,7 @@ export function buildOpenCodeUsageSummary(
   return {
     scope,
     range,
-    sessions: filteredSessions.length,
+    sessions: countUsageDailySessions(filteredDaily, filteredSessions.length),
     events,
     inputTokens,
     cachedInputTokens,
@@ -126,5 +130,6 @@ export function buildOpenCodeUsageBreakdownRows(
 
   countScopedBreakdownSessions(rows, kind, scope, filteredSessions)
 
+  applyUsageBreakdownSessionCounts(rows.values(), filteredDaily, kind)
   return [...rows.values()].sort((left, right) => right.totalTokens - left.totalTokens)
 }

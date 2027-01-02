@@ -1,14 +1,14 @@
 import type {
   BackendConnectionListener,
-  BackendConnectionPurpose
+  BackendConnectionPurpose,
+  UsageProviderKey
 } from '../../shared/backend/backend-service-constants'
 import type { PreloadApi } from '../api-types'
 
-type UsageProviderApiKey = 'claudeUsage' | 'codexUsage' | 'openCodeUsage' | 'museUsage'
-type UsageProviderApi = PreloadApi[UsageProviderApiKey]
+type UsageProviderApi = PreloadApi[UsageProviderKey]
 type UsageRangeArgs = { scope: string; range: string }
 
-export function createUsageProviderApi<Key extends UsageProviderApiKey>(
+export function createUsageProviderApi<Key extends UsageProviderKey>(
   ipc: {
     invoke(channel: string, args?: unknown, purpose?: BackendConnectionPurpose): Promise<unknown>
     onConnectionChanged?: (listener: BackendConnectionListener) => () => void
@@ -20,7 +20,7 @@ export function createUsageProviderApi(
     invoke(channel: string, args?: unknown, purpose?: BackendConnectionPurpose): Promise<unknown>
     onConnectionChanged?: (listener: BackendConnectionListener) => () => void
   },
-  prefix: UsageProviderApiKey
+  prefix: UsageProviderKey
 ): UsageProviderApi {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The prefix selects its typed service methods; only the transport boundary erases their return types.
   return {
@@ -31,7 +31,10 @@ export function createUsageProviderApi(
         : ipc.invoke(`${prefix}:getScanState`),
     setEnabled: (args: { enabled: boolean }) => ipc.invoke(`${prefix}:setEnabled`, args),
     refresh: (args?: { force?: boolean }) => ipc.invoke(`${prefix}:refresh`, args),
-    getSnapshot: (args: UsageRangeArgs & { limit?: number }, purpose?: BackendConnectionPurpose) =>
+    getSnapshot: (
+      args: UsageRangeArgs & { limit?: number; includeHistory?: boolean },
+      purpose?: BackendConnectionPurpose
+    ) =>
       purpose
         ? ipc.invoke(`${prefix}:getSnapshot`, args, purpose)
         : ipc.invoke(`${prefix}:getSnapshot`, args),
