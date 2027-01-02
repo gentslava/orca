@@ -68,6 +68,7 @@ export class CodexResetCreditUse {
     idempotencyKey: string
     target: RateLimitRuntimeTarget
     codexHomePath: string | null
+    beforeDispatch?: () => void
   }): Promise<CodexRateLimitResetResult> {
     const { getState, queue } = this.deps
     const codexTarget = normalizeCodexAccountSelectionTarget(options.target)
@@ -86,6 +87,7 @@ export class CodexResetCreditUse {
       const outcome = await consumeCodexRateLimitResetCredit({
         codexHomePath,
         idempotencyKey: options.idempotencyKey,
+        beforeDispatch: options.beforeDispatch,
         networkProxySettings: this.deps.networkProxySettings()
       })
       const state = await this.readAfterReset(

@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { loadHosts, peekHosts } from '../host-catalog/host-store'
 import { MobileLoadErrorState, MobileStateView } from '../components/feedback/MobileStateView'
 import { MobileOfflineState } from '../components/host-connection/MobileOfflineState'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -51,4 +53,34 @@ export function MobileAccountsLoadState({
       title={t('accounts.screen.loadingAccounts', 'Loading accounts…')}
     />
   )
+}
+
+export function useAccountsHostName(hostId: string | undefined) {
+  const t = useMobileTranslation()
+  const [hostName, setHostName] = useState(
+    () => peekHosts()?.find((host) => host.id === hostId)?.name ?? ''
+  )
+  const [hostError, setHostError] = useState<string | null>(null)
+  useEffect(() => {
+    if (!hostId) {
+      return
+    }
+    let stale = false
+    void loadHosts().then((hosts) => {
+      if (stale) {
+        return
+      }
+      const host = hosts.find((h) => h.id === hostId)
+      if (!host) {
+        setHostError(t('accounts.screen.hostNotFound', 'Host not found'))
+        return
+      }
+      setHostName(host.name)
+    })
+    return () => {
+      stale = true
+    }
+  }, [hostId, t])
+
+  return { hostName, hostError }
 }

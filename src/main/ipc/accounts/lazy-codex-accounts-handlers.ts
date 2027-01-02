@@ -5,6 +5,20 @@ import { broadcastCodexPendingLoginUrl } from './codex-pending-login-url-broadca
 import { openAccountSignInLink } from './account-sign-in-link-opener'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 
+const CODEX_ACCOUNT_IPC_CHANNELS = [
+  'codexAccounts:listStalePanes',
+  'codexAccounts:listRecordedPaneLanes',
+  'codexAccounts:forgetStalePanes',
+  'codexAccounts:list',
+  'codexAccounts:add',
+  'codexAccounts:cancelPendingLogin',
+  'codexAccounts:pendingLoginUrl',
+  'codexAccounts:reauthenticate',
+  'codexAccounts:remove',
+  'codexAccounts:rename',
+  'codexAccounts:setAutoUseExpiringReset',
+  'codexAccounts:select'
+] as const
 export function registerLazyCodexAccountHandlers(
   codexAccounts: CodexAccountService,
   getSettings?: () => GlobalSettings

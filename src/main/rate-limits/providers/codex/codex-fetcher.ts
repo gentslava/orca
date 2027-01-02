@@ -110,6 +110,7 @@ export async function consumeCodexRateLimitResetCredit(options: {
   codexHomePath?: string | null
   idempotencyKey: string
   networkProxySettings?: CodexUsageProxySettings
+  beforeDispatch?: () => void
 }): Promise<CodexRateLimitResetOutcome> {
   if (!options.idempotencyKey.trim()) {
     throw new Error('Codex reset idempotency key is required')
@@ -135,7 +136,12 @@ export async function consumeCodexRateLimitResetCredit(options: {
             networkProxySettings: options.networkProxySettings,
             rpcTimeoutMs: REDEEM_RPC_TIMEOUT_MS
           },
-          (ctx) => consumeCodexResetCreditViaRpc({ ...ctx, idempotencyKey: options.idempotencyKey })
+          (ctx) =>
+            consumeCodexResetCreditViaRpc({
+              ...ctx,
+              idempotencyKey: options.idempotencyKey,
+              beforeDispatch: options.beforeDispatch
+            })
         )
       }
     )
@@ -143,7 +149,7 @@ export async function consumeCodexRateLimitResetCredit(options: {
     // Older Codex CLIs lack account/rateLimitResetCredit/consume; fall back to HTTP (#5494).
     if (error instanceof CodexRpcMethodUnsupportedError) {
       return consumeCodexRateLimitResetCreditFromBackend(options, (url, init) =>
-        requestCodexBackend(url, init, options)
+        requestCodexBackend(url, init, options, options.beforeDispatch)
       )
     }
     throw error
