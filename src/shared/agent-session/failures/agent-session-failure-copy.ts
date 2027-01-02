@@ -5,9 +5,7 @@ import {
 } from '../../agent-accounts/claude/claude-profile-routing'
 import type { AgentSessionRefusalReference } from './agent-session-wire-refusals'
 import { agentSessionRefusalAgentInstallation } from './agent-session-write-failure'
-import type { AgentCliInstallationProblem } from '../../agent-launch/catalog/agent-cli-installation-problem'
 import { LAUNCH_PREPARATION_COPY } from './agent-session-wsl-offline'
-import { tuiAgentDisplayName } from '../../agent-launch/catalog/tui-agent-display-names'
 // Share whole English sentence pieces: the host interpolates them; desktop translates each with the same fallback.
 
 /** Sentences a refusal notice shows too, so a chat says them one way. */
@@ -189,7 +187,7 @@ export const AGENT_SESSION_FAILURE_COPY = {
   attachmentTotalTooLarge:
     'The images on this message are too large together, so the message was not sent.',
   attachmentTotalMoreThan:
-    'The images on this message add up to more than {{size}} MB, so the message was not sent.',
+    'The attachments on this message add up to more than {{size}} MB, so the message was not sent.',
   attachmentUnsupportedType:
     '{{agent}} accepts only PNG, JPEG, GIF, and WebP images, so this message was not sent.',
   attachmentNotAFile: "An image on this message isn't a file, so the message was not sent.",
