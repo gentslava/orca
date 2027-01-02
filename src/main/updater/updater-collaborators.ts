@@ -16,6 +16,7 @@ import { UpdateInstaller } from './install/update-installer'
 import { AvailableUpdate } from './lifecycle/available-update'
 import { TeamUpdateRules } from './lifecycle/team-update-rules'
 import { UpdateDownloads } from './lifecycle/update-downloads'
+import { UpdaterForkPreviewGuard } from './lifecycle/updater-fork-preview-guard'
 import { UpdateStatusPublisher } from './lifecycle/update-status-publisher'
 import { UpdaterSettings } from './lifecycle/updater-settings'
 import { UpdateNudgeCampaign } from './nudges/update-nudge-campaign'
@@ -55,6 +56,21 @@ export function createUpdaterCollaborators() {
   })
   const handoff = new InstallHandoff()
   const macStaging = new MacStagingWatch(status)
+  const forkPreview = new UpdaterForkPreviewGuard({
+    settings,
+    feed,
+    available,
+    check,
+    status,
+    schedule,
+    results: () => results,
+    failures: () => failures,
+    teamRules,
+    handoff,
+    quitTimeInstall: () => quitTimeInstall,
+    preparation: () => preparation,
+    downloads: () => downloads
+  })
 
   // Checking.
   const results: UpdateCheckResults = new UpdateCheckResults({
@@ -86,11 +102,12 @@ export function createUpdaterCollaborators() {
     results,
     failures,
     teamRules,
-    feedPin: new ReleaseFeedPin({ settings, feed, check, teamRules }),
+    feedPin: new ReleaseFeedPin({ settings, feed, check, teamRules, forkPreview }),
     chosenBuilds,
     nudges,
     handoff,
-    macStaging
+    macStaging,
+    forkPreview
   })
   const monitors = new UpdateCheckMonitors({
     settings,
@@ -128,7 +145,8 @@ export function createUpdaterCollaborators() {
     handoff,
     preparation,
     quitTimeInstall,
-    requiredRestart
+    requiredRestart,
+    forkPreview
   })
   const installs: InstallRequests = new InstallRequests({
     settings,
@@ -157,7 +175,8 @@ export function createUpdaterCollaborators() {
     handoff,
     preparation,
     installs,
-    recheck: (options) => checks.checkFromMenu(options)
+    recheck: (options) => checks.checkFromMenu(options),
+    forkPreview
   })
 
   return {
@@ -171,6 +190,7 @@ export function createUpdaterCollaborators() {
     teamRules,
     handoff,
     macStaging,
+    forkPreview,
     results,
     failures,
     chosenBuilds,
