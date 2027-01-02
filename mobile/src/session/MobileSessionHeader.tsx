@@ -14,6 +14,7 @@ import type { MobileHeldBot } from './native-chat/use-mobile-held-bot'
 import { pickMobileNativeChatState } from './native-chat/status/mobile-native-chat-state'
 import { useMobileNativeChatLimitReached } from './native-chat/status/use-mobile-native-chat-usage-limit'
 import { mobileSessionStatusLabel } from '../transport/connection/mobile-session-connection-copy'
+import type { useMobileChatHandoff } from './native-chat/history/use-mobile-chat-handoff'
 import {
   MobileSessionHeaderMoreMenu,
   type MobileSessionHeaderMoreMenuController
@@ -179,7 +180,8 @@ export function MobileSessionHeader({
   sidebar,
   motion,
   connectionIssue,
-  held
+  held,
+  handoff
 }: {
   controller: MobileSessionHeaderController
   summaries: MobileSessionTabSummaryChannel
@@ -189,12 +191,13 @@ export function MobileSessionHeader({
   connectionIssue: boolean
   /** Why the bot whose own chat is open takes no messages. */
   held: MobileHeldBot['state'] | undefined
+  handoff: ReturnType<typeof useMobileChatHandoff>
 }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const { hostId, worktreeId } = controller.route
   const { forceReconnectHost, connState } = controller.connection
-  const { worktreeName } = controller.workspace
+  const { worktreeName, worktreeProjectName } = controller.workspace
   const { canReturnToChat, handleBack, chatReturn } = controller.fileActions
   const { presentation } = controller
   const { pendingTab } = presentation
@@ -261,9 +264,17 @@ export function MobileSessionHeader({
   )
   const workspace = routeBot
     ? routeBot.bot.name
-    : worktreeName || t('session.header.terminalTitle', 'Terminal')
+    : worktreeProjectName || worktreeName || t('session.header.terminalTitle', 'Terminal')
+  const workspacePlace =
+    worktreeName && worktreeProjectName && worktreeName !== worktreeProjectName
+      ? `${worktreeProjectName} · ${worktreeName}`
+      : workspace
   // A bot's place line says how it's doing (Paused, Working…), as its header always has.
-  const place = routeBot && botStatus ? `${routeBot.bot.name} · ${botStatus.line}` : workspace
+  const place = routeBot
+    ? botStatus
+      ? `${routeBot.bot.name} · ${botStatus.line}`
+      : workspace
+    : workspacePlace
   const tabStatus = chat?.line ?? (connectionIssue ? terminalSummary : place)
   const headerDot = connectionIssue && !inChat ? statusDot : null
   const tabSubtitle =
@@ -361,6 +372,7 @@ export function MobileSessionHeader({
             edges={topChrome.space ? [] : ['top']}
           >
             <NavBar
+              reserveTwoButtonSides
               leading={leading}
               center={title}
               trailing={
@@ -384,7 +396,12 @@ export function MobileSessionHeader({
         </View>
       </GestureDetector>
       <AppColorScheme>
-        <MobileSessionHeaderMoreMenu controller={controller} tabs={tabs} {...menu} />
+        <MobileSessionHeaderMoreMenu
+          controller={controller}
+          tabs={tabs}
+          {...menu}
+          handoff={handoff}
+        />
       </AppColorScheme>
     </View>
   )
