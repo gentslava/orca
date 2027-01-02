@@ -10,8 +10,8 @@ import { replayedPaneEdits } from './native-chat-pane-draft-edits'
 import type { UnconfirmedDraftChange } from './native-chat-composer-draft-memory'
 import * as launches from './native-chat-launch-draft-checkpoint'
 import {
+  buildJournalAddition,
   hasReturnedDraftPrefix,
-  parseLaunchAddition,
   withIndependentNativeChatComposerDraft,
   withNativeChatComposerDraftAddition,
   type NativeChatComposerDraftAddition
@@ -98,21 +98,7 @@ function parseEntry(entry: unknown, pane: boolean): JournalEntry[] {
           run,
           priorCopies: typeof entry.priorCopies === 'number' ? entry.priorCopies : undefined,
           destinationOwner: parsed.owner,
-          addition: {
-            ...parseLaunchAddition(addition),
-            stagedAudio: parsed.stagedAudio,
-            text: parsed.text,
-            images: parsed.images,
-            targetSelection: parsed.targetSelection,
-            document: parsed.document,
-            ...(parsed.skillOrigin ? { skillOrigin: parsed.skillOrigin } : {}),
-            pastedTextFiles: parsed.pastedTextFiles,
-            ...(addition.fromUser === true ? { fromUser: true } : {}),
-            ...(typeof addition.before === 'string' ? { before: addition.before } : {}),
-            ...(Array.isArray(addition.fills)
-              ? { fills: addition.fills.filter((id) => typeof id === 'string') }
-              : {})
-          }
+          addition: buildJournalAddition(parsed, addition)
         }
       ]
     : []
@@ -352,9 +338,17 @@ export function journalNativeChatComposerDraftAddition(
   destinationOwner?: NativeChatComposerDraftOwner
 ): boolean {
   const entries = readEntries(JOURNAL_KEY)
+  const literalAddition: NativeChatComposerDraftAddition = { ...addition, textFormat: 'literal' }
   const copies = before === undefined ? undefined : trailingCopies(before, addition.text)
   const priorCopies = copies || addition.images?.length ? copies : undefined
-  entries.push({ scopeKey, at, run: THIS_RUN, addition, priorCopies, destinationOwner })
+  entries.push({
+    scopeKey,
+    at,
+    run: THIS_RUN,
+    addition: literalAddition,
+    priorCopies,
+    destinationOwner
+  })
   // Recovery metadata must not displace a returned message at the input limit.
   const additions = entries
     .filter(isAddition)
