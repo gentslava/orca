@@ -37,7 +37,7 @@ export async function probeWorkerOpenCodeModelLaunchSupport(
   )
 }
 
-export async function resolveLocalWorkerStartLaunch(args: {
+export async function resolveLocalWorkerStartPreferences(args: {
   params: WorkerStartInput
   createsWorktree: boolean
   existingWorktree: string
@@ -89,9 +89,8 @@ export async function resolveLocalWorkerStartLaunch(args: {
     params: resumeDropWarning
       ? { ...launchParams, model: undefined, effort: undefined, inheritedLaunchPreferences: false }
       : launchParams,
-    createsWorktree,
-    runtime,
     openCodeModelLaunchSupported,
+    probeDropWarning,
     listedEfforts: await readAntigravityListedEfforts(runtime, launchParams, resolveTarget)
   })
   // A resume runs the worker's recorded command, not the one in Settings.
@@ -126,5 +125,17 @@ export async function prepareFederationWorkerLaunchOnHost(
     (await probeWorkerOpenCodeModelLaunchSupport(args.runtime.parts.workers, params, {
       worktree: params.worktree
     }))
-  return prepareFederationConfiguredWorkerStart({ ...args, params, openCodeModelLaunchSupported })
+  const prepared = await prepareFederationConfiguredWorkerStart({
+    ...args,
+    params,
+    openCodeModelLaunchSupported
+  })
+  if (prepared.agent && (params.role || params.fastMode !== undefined)) {
+    await args.runtime.parts.workers.preflightOrchestrationWorkerLaunch(
+      prepared.agent,
+      prepared.launch.preferences,
+      args.createsWorktree ? { repo: params.repo } : { worktree: params.worktree }
+    )
+  }
+  return prepared
 }
