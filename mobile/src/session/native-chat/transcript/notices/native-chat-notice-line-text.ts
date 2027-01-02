@@ -109,6 +109,7 @@ export function noticeLineText(
         'modelUnavailable',
         'providerUnavailable',
         'providerSafetyStopped',
+        'flaggedRequestNotSwitched',
         'providerResponseFailed',
         'permissionCheckUnavailable',
         'hostDiskFull',
