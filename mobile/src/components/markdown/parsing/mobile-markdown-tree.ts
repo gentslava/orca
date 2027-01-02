@@ -57,19 +57,11 @@ const LINE_BREAK_TAG = /^<br\s*\/?>$/i
 const HEADING_DEPTHS = [1, 2, 3, 4, 5, 6] as const
 /** Parents that hold blocks; any other parent holds inline content. */
 const BLOCK_PARENTS = new Set(['root', 'blockquote', 'listItem', 'footnoteDefinition', 'details'])
-const CLOSING_TOKENS = new Set([
-  'paragraph_close',
-  'heading_close',
-  'blockquote_close',
-  'bullet_list_close',
-  'ordered_list_close',
-  'list_item_close',
-  'table_close',
-  'tr_close',
-  'th_close',
-  'td_close',
-  'footnote_close'
-])
+const CLOSING_TOKENS = new Set(
+  'paragraph heading blockquote bullet_list ordered_list list_item table tr th td footnote'
+    .split(' ')
+    .map((name) => `${name}_close`)
+)
 
 /** Inline tokens up to `close`, and the index of that closing token. */
 function phrasing(
@@ -302,7 +294,6 @@ function hasBlockTableAt(source: string, line: number): boolean {
   markdown.block.parse(source, markdown, {}, tokens)
   return tokens.some((token) => token.type === 'table_open' && token.map?.[0] === line)
 }
-
 /** `growing`: the text is still arriving, so markup its end leaves open is closed first, instead
  *  of flashing raw markers and half-written links. `chatMath`: chat's `\(` and `\[` math too.
  *  `parsed`: the source's tokens and their env, when the caller has read them already.

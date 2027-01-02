@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
-import type { AgentJournalItemBody } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalItemBody } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { StructuredAgentSessionEventSink } from '../../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
-import { readAgentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+import { readAgentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
 import { createClaudeJournalTranslator } from './claude-structured-journal-translation'
 
 const REFUSAL_TEXT =

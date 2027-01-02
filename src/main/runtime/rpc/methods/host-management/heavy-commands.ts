@@ -1,7 +1,7 @@
 import {
   HeavyCommandControlParams,
   HeavyCommandPolicyParams
-} from '../../../../../shared/rpc-contract/host-heavy-command-params'
+} from '#shared/rpc-contract/host-heavy-command-params'
 import { prepareHeavyCommandHost } from '../../../../host-workloads/heavy-command-host'
 import { defineMethod } from '../../core'
 

@@ -5,7 +5,7 @@ import {
   SessionLinkSnapshot,
   SESSION_LINK_CAPABILITY,
   SESSION_LINK_POLICY_CAPABILITY
-} from '../../../../shared/session-link'
+} from '#shared/session-link'
 import { setLocalRuntimeCapabilitiesForTests } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
 
 const rows = [
@@ -100,7 +100,8 @@ export const states = defineFixture({
               tabId={`chat-${row.id}`}
               worktreeId="app"
               groupId="checkout-group"
-              nativeChat={{ sessionId: `codex-checkout-${row.id}`, agent: 'codex' }}
+              sessionId={`codex-checkout-${row.id}`}
+              agent="codex"
               target={{ kind: 'local' }}
               focused={row.focused}
               colorScheme={undefined}

@@ -1,4 +1,4 @@
-import { watch } from 'node:fs'
+import { watchDirectoryEntries } from '../filesystem/directory-entry-watch'
 import { heavyCommandPaths } from './heavy-command-paths'
 import { HeavyCommandWorkerClient } from './heavy-command-worker-client'
 
@@ -63,17 +63,12 @@ export function prepareHeavyCommandHost(): Promise<HeavyCommandWorkerClient> {
           schedule(delay)
         }
       }
-      try {
-        const watcher = watch(heavyCommandPaths().directory, (_event, filename) => {
-          if (!filename || filename.toString() === 'queue.sqlite-wal') {
-            schedule(100)
-          }
-        })
-        watcher.unref()
-        watcher.on('error', (error) => console.warn('[heavy-commands] Queue watcher:', error))
-      } catch (error) {
-        console.warn('[heavy-commands] Queue watcher:', error)
-      }
+      watchDirectoryEntries(
+        heavyCommandPaths().directory,
+        ['queue.sqlite-wal', 'queue.sqlite'],
+        () => schedule(100),
+        () => console.warn('[heavy-commands] Queue watcher unavailable; continuing with poll.')
+      )
       schedule(0)
       return client
     } catch (error) {

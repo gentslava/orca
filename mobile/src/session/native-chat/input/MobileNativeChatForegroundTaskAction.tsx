@@ -11,7 +11,7 @@ import { Pressable, Text } from 'react-native'
 import {
   agentSessionForegroundTaskKey,
   type AgentSessionForegroundTask
-} from '../../../../../src/shared/agent-session/agent-session-foreground-task'
+} from '#shared/agent-session/agent-session-foreground-task'
 import type { MobileStructuredBackgroundTasks } from './tasks/use-mobile-structured-background-tasks'
 import { spacing, typography, pressedStyle, radii } from '../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'

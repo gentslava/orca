@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { isValidAppVersion } from '../../../src/shared/app-lifecycle/identity/app-version'
+import { isValidAppVersion } from '#shared/app-lifecycle/identity/app-version'
 import type { KnownAppUpdate } from '../storage/app-update-preferences'
 import type { AppUpdateSource } from './app-update-source'
 
