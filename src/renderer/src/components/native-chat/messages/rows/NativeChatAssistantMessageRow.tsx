@@ -73,8 +73,9 @@ export function NativeChatAssistantMessageRow({
   const isNarration = isNativeChatNarration(message)
   const isAgentProse = isNativeChatAgentProse(message)
   // The same words slot construction chooses the turn's action holder by; Copy needs them.
-  const words = nativeChatAgentRowWords(message, t)
   const streaming = messageIsStreaming(message, activeTurnIsWorking, trailingProse)
+  const words =
+    message.role === 'reasoning' || (isSystem && run) ? '' : nativeChatAgentRowWords(message, t)
   const inBotChat = useNativeChatBotAnswers()
   const unfoldedForFind = useContext(NativeChatBotFindUnfoldedContext)
   const quiet =
