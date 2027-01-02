@@ -9,6 +9,7 @@ import { cn } from '@/lib/class-names'
 /** A setup panel's buttons: the install button, Re-check, and why installing is not possible. */
 export function BundledSkillSetupActions({
   installButton,
+  extraActions,
   isRow,
   checklist,
   ready,
@@ -18,6 +19,7 @@ export function BundledSkillSetupActions({
   freshnessSkillName
 }: {
   installButton: ReactNode
+  extraActions?: ReactNode
   isRow: boolean
   checklist: boolean
   ready: boolean
@@ -41,6 +43,7 @@ export function BundledSkillSetupActions({
           {t('auto.components.settings.AgentSkillSetupPanel.c689392435', 'Re-check')}
         </Button>
       ) : null}
+      {extraActions}
       {ready ? null : (
         <p className="basis-full text-[12px] leading-snug text-muted-foreground">
           {t(

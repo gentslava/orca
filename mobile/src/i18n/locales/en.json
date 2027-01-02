@@ -604,7 +604,14 @@
       "mcpWindow": "MCP",
       "signedOut": "Signed out",
       "signIn": "Sign in",
-      "addAccount": "Add account"
+      "addAccount": "Add account",
+      "autoUseExpiringReset": "Use expiring free resets automatically",
+      "autoUseLowQuotaReset": "Use a free reset at 1% remaining",
+      "autoResetUnconfirmed": "The last automatic attempt could not be verified.",
+      "autoResetOfferChanged": "The free reset is no longer available.",
+      "autoUseExpiringResetDescription": "Uses a free reset in its last 30 minutes while this account is active.",
+      "autoUseLowQuotaResetDescription": "While this account is selected, uses a free reset when its session or weekly limit has 1% or less remaining.",
+      "autoResetChangeFailed": "Could not change the reset setting"
     },
     "claude": {
       "usageSignInLabel": "Sign in again",
@@ -1246,7 +1253,9 @@
       "moreActions": "More actions",
       "automations": "Automations",
       "sharedLinks": "Shared links",
-      "mcpServers": "MCP servers"
+      "mcpServers": "MCP servers",
+      "showThreads": "Show threads",
+      "showWorkspaces": "Show workspaces"
     },
     "deleteConfirm": {
       "changes_one": "{{count}} uncommitted change",
@@ -1320,7 +1329,6 @@
       "agentActivitySortDescription": "Agents that need attention, then most recent activity.",
       "manualWorkspaceOrderDescription": "Drag workspaces to arrange them within each group.",
       "manualProjectOrderDescription": "Drag projects to arrange them",
-      "recentProjectOrderDescription": "Most recent workspace activity",
       "detailed": "Detailed",
       "compact": "Compact",
       "githubTicket": "GitHub ticket",
@@ -1342,7 +1350,10 @@
       "allHosts": "All hosts",
       "allProjects": "All projects",
       "searchProjectsPlaceholder": "Search projects…",
-      "searchProjects": "Search projects"
+      "searchProjects": "Search projects",
+      "frequent": "Frequently used",
+      "frequentProjectOrderDescription": "Most project openings by you",
+      "recentProjectOpeningDescription": "Most recently opened by you"
     },
     "workspaceOptionsSheet": {
       "projects": "Projects",
@@ -3422,7 +3433,9 @@
       "groupShell": "Shell",
       "groupMonitors": "Monitors",
       "groupWorkflows": "Workflows",
-      "groupTasks": "Tasks"
+      "groupTasks": "Tasks",
+      "backgrounding": "Backgrounding…",
+      "background": "Background"
     },
     "bulkCloseSheetActions": {
       "closeOtherTabs": "Close other tabs"
@@ -3813,7 +3826,6 @@
       "startNoAnswerStep": "Check whether it is overloaded, then send your message again.",
       "startNoAnswerHint": "On Linux, its user service (systemd) may not be answering.",
       "startServiceRestarted": "Orca's background service restarted while this chat was starting.",
-      "startModelProviderMissing": "{{agent}} can't find this chat's model provider. Add it back to config.toml, or start a new chat.",
       "startServerLog": "The server's log has more: logs/orcad.trace.ndjson in Orca's data folder on that computer.",
       "mcpServerFailed": "The {{server}} MCP server failed to connect. Reconnect it or remove it.",
       "cliTooOld": "{{agent}} {{installedVersion}} is too old for chats. Update to {{minimumVersion}} or newer.",
@@ -3874,6 +3886,8 @@
       "chooseClaudeAccountThenSend": "Choose or add one in Claude Accounts settings, then send your message again.",
       "unconfirmed": "Couldn't confirm whether this was sent. It hasn't been resent.",
       "permissionCheckUnavailable": "{{agent}} couldn't check tool permissions. Some actions did not run. You can continue in this chat.",
+      "flaggedRequestNotSwitched": "{{agent}} declined this request, and switching models on flagged requests is off. Rephrase it and send again, or change \"When Claude flags a request\" in Settings → Agents.",
+      "startModelProviderMissing": "{{agent}} can't find this chat's model provider. Add it back to config.toml, or start a new chat.",
       "promptAnswerInvalidDate": "\"{{field}}\" needs a valid date (YYYY-MM-DD).",
       "promptAnswerInvalidDateTime": "\"{{field}}\" needs a valid date and time with a time-zone offset (YYYY-MM-DDTHH:MM:SSZ).",
       "promptAnswerInvalidValue": "\"{{field}}\" isn't a valid answer."
@@ -3966,6 +3980,7 @@
       "startNewChat": "Start a new chat to continue.",
       "tryAgain": "Try again.",
       "requestLimit": "Orca hit a request limit.",
+      "notDoneBackgroundTask": "Couldn't move the task to the background.",
       "promptAnswerInvalid": "This answer isn't valid."
     },
     "workerAutoClose": {
@@ -4246,7 +4261,9 @@
       "disconnected": "Attach failed (disconnected)",
       "permissionDenied": "Photo permission denied",
       "imageTooLarge": "Image too large to attach",
-      "attachFailed": "Attach failed"
+      "attachFailed": "Attach failed",
+      "mediaUnavailable": "Media attachments unavailable here",
+      "capacityReached": "Attachment capacity reached"
     },
     "ask": {
       "send": "Send",
@@ -4418,7 +4435,9 @@
       "permissionAppliesNextMessageCompact": "{{saved}} · next message",
       "permissionAppliesNextMessageTiming": "Applies next message · running {{active}}",
       "modelsLoading": "Loading models…",
-      "signInForModels": "Sign in to see the models you can use."
+      "signInForModels": "Sign in to see the models you can use.",
+      "defaultModel": "Default",
+      "futureOptionsRequireUpdate": "Update Orca on this host to change future-turn choices while the agent works."
     },
     "streamFrame": {
       "streamFailed": "Transcript stream failed",
@@ -4830,7 +4849,8 @@
       "started_other": "Kicked off {{count}} subagents",
       "ran_one": "Ran {{count}} subagent",
       "ran_other": "Ran {{count}} subagents",
-      "tokens": "{{value0}} tokens"
+      "tokens": "{{value0}} tokens",
+      "openAgent": "Open {{value0}}"
     },
     "textAttachmentPreview": {
       "unreadableReply": "Unreadable attachment reply. Try again.",
@@ -4886,7 +4906,8 @@
       },
       "agentWorker": "{{agent}} worker",
       "openChat": "Open chat",
-      "openWorker": "Open worker"
+      "openWorker": "Open worker",
+      "sessionLink": "Link"
     },
     "fork": {
       "busy": "Another chat or terminal is opening. Wait, then fork the {{agent}} chat again.",
@@ -5698,6 +5719,19 @@
       "download": "One-time {{size}} MB download. It's shared by {{agent}} chats on the computer running this chat.",
       "downloadNoSize": "One-time download. It's shared by {{agent}} chats on the computer running this chat.",
       "downloadShort": "{{size}} MB download"
+    },
+    "subagentView": {
+      "noSteps": "No steps yet",
+      "beforeClear": "This subagent ran before the chat was cleared",
+      "stoppedBeforeReply": "Stopped before replying",
+      "noReply": "Ended without a reply",
+      "mainAgent": "Main agent",
+      "unnamed": "Subagent",
+      "backTo": "Back to {{value0}}",
+      "promptFromMain": "Prompt from main agent"
+    },
+    "tool": {
+      "activity": "Activity"
     },
     "stateCard": {
       "paused": "{{bot}} takes no messages until you resume it.",
@@ -10578,7 +10612,8 @@
       "limited": "Limited",
       "stopped": "Stopped",
       "finished": "Finished",
-      "snoozed": "Snoozed"
+      "snoozed": "Snoozed",
+      "newThreadInProject": "New thread in {{project}}"
     },
     "swipe": {
       "read": "Read",
@@ -10598,6 +10633,7 @@
       "allComputers": "All computers",
       "show": "Show",
       "workers": "Workers",
+      "closedThreads": "Closed threads",
       "projects": "Projects",
       "all": "All",
       "backToFilter": "Back to Filter"
@@ -11165,5 +11201,8 @@
       "snoozeBody": "It comes back at the time you pick, or sooner if it needs you.",
       "open": "Open Threads"
     }
+  },
+  "workspaceOptions": {
+    "recentActivity": "Most recent workspace activity"
   }
 }
