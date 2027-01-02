@@ -156,6 +156,7 @@ export type RuntimeStore = {
     automaticAccountSwitchFloors?: GlobalSettings['automaticAccountSwitchFloors']
     managedAccountDisplayNames?: GlobalSettings['managedAccountDisplayNames']
     codexSessionSourceHome?: GlobalSettings['codexSessionSourceHome']
+    orchestrationWorkerRoles?: GlobalSettings['orchestrationWorkerRoles']
     workspaceDir: string
     nestWorkspaces: boolean
     workspaceDirHistory?: GlobalSettings['workspaceDirHistory']
