@@ -157,6 +157,7 @@ export type RuntimeStore = {
     managedAccountDisplayNames?: GlobalSettings['managedAccountDisplayNames']
     codexSessionSourceHome?: GlobalSettings['codexSessionSourceHome']
     orchestrationWorkerRoles?: GlobalSettings['orchestrationWorkerRoles']
+    externalPermissionReviewer?: GlobalSettings['externalPermissionReviewer']
     workspaceDir: string
     nestWorkspaces: boolean
     workspaceDirHistory?: GlobalSettings['workspaceDirHistory']

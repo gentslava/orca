@@ -13,6 +13,9 @@ import {
   hasWindowsCwdShadowingLauncher,
   parseAllowedAntigravityWorkerOrchestrationCommand
 } from './acp-antigravity-worker-orchestration-approval'
+import { createAcpExternalPermissionReviewGate } from './acp-external-permission-reviewer-gate'
+import type { AcpExternalPermissionReviewer } from './acp-external-permission-reviewer-protocol'
+import { withExternalPermissionReviewerNote } from './acp-external-permission-reviewer-runner'
 import { isAcpEditInsideScratchFolder } from './acp-scratch-edit-approval'
 import {
   ACP_SESSION_ALLOW_OPTION_ID,
@@ -34,11 +37,13 @@ function isAcpPlanMode(
 
 /** A chat's permission answers: none while nobody can answer, Orca's own in full access (and narrow
  *  agent-mode exceptions: scratch edits in accept-edits, Antigravity worker orchestration commands
- *  in auto, and user-confirmed session approvals), else the person's. */
+ *  in auto, user-confirmed session approvals, and an optional external tool-free Orca agent
+ *  reviewer), else the person's. */
 export function acpStructuredPermissionHandler(
   session: () => childState.AcpStructuredChild | null,
   _spec: AcpLaunchSpec,
-  prompts: AcpStructuredPrompts
+  prompts: AcpStructuredPrompts,
+  externalReviewer?: AcpExternalPermissionReviewer
 ): AcpPermissionHandler {
   let sessionAllowState: {
     child: childState.AcpStructuredChild
@@ -47,6 +52,9 @@ export function acpStructuredPermissionHandler(
     pickVersion: number
     keys: Set<string>
   } | null = null
+  const reviewExternal = externalReviewer
+    ? createAcpExternalPermissionReviewGate(session, prompts, externalReviewer)
+    : null
 
   return async (request, context) => {
     const child = session()
@@ -217,79 +225,118 @@ export function acpStructuredPermissionHandler(
     if (activeInPlanMode) {
       sessionAllowState = null
     }
-    if (sessionAllowEligible(activeChild)) {
-      const allow = request.options.find((option) => option.kind === 'allow_once')
-      const sessionScope = allow ? acpSessionAllowScope(request, { cwd: activeChild.cwd }) : null
-      if (allow && sessionScope !== null) {
-        const modeSignature = `${activeChild.permission}:${activeRunning ?? ''}:${activeModeValue ?? ''}`
-        const modeTransitionVersion = activeChild.options.modeTransitionVersion ?? 0
-        const pickVersion = acpPermissionPickVersion(activeChild)
-        if (
-          sessionAllowState?.child === activeChild &&
-          sessionAllowState.modeSignature === modeSignature &&
-          sessionAllowState.modeTransitionVersion === modeTransitionVersion &&
-          sessionAllowState.pickVersion === pickVersion &&
-          sessionAllowState.keys.has(sessionScope.matchKey)
-        ) {
-          return { outcome: { outcome: 'selected', optionId: allow.optionId } }
-        }
-        return prompts
-          .handle('session/request_permission', request, context, {
-            expectsAutoReview,
-            decoratePresentation: (presentation) =>
-              withAcpSessionAllowOption(presentation, allow.optionId),
-            onCommitted: (response) => {
-              if (response.kind !== 'option' || response.optionId !== ACP_SESSION_ALLOW_OPTION_ID) {
-                return
-              }
-              const current = session()
-              if (
-                current !== activeChild ||
-                !childState.isAcpReadySession(current) ||
-                current.turns?.acceptsRequests !== true
-              ) {
-                return
-              }
-              const currentModeValue = current.options.configOptions.find(
-                (option) => option.id === current.options.modeConfigId()
-              )?.currentValue
-              if (isAcpPlanMode(current, currentModeValue)) {
-                return
-              }
-              const currentSignature = `${current.permission}:${acpRunningPermission(current) ?? ''}:${currentModeValue ?? ''}`
-              const currentModeTransition = current.options.modeTransitionVersion ?? 0
-              const currentVersion = acpPermissionPickVersion(current)
-              if (
-                currentSignature !== modeSignature ||
-                currentModeTransition !== modeTransitionVersion ||
-                currentVersion !== pickVersion
-              ) {
-                return
-              }
-              if (
-                sessionAllowState?.child !== current ||
-                sessionAllowState.modeSignature !== currentSignature ||
-                sessionAllowState.modeTransitionVersion !== currentModeTransition ||
-                sessionAllowState.pickVersion !== currentVersion
-              ) {
-                sessionAllowState = {
-                  child: current,
-                  modeSignature: currentSignature,
-                  modeTransitionVersion: currentModeTransition,
-                  pickVersion: currentVersion,
-                  keys: new Set()
-                }
-              }
-              for (const key of sessionScope.grantKeys) {
-                sessionAllowState.keys.add(key)
-              }
-            }
-          })
-          .then((reply) => RequestPermissionResponseSchema.parse(reply))
+    const allow = sessionAllowEligible(activeChild)
+      ? request.options.find((option) => option.kind === 'allow_once')
+      : undefined
+    const sessionScope =
+      allow && sessionAllowEligible(activeChild)
+        ? acpSessionAllowScope(request, { cwd: activeChild.cwd })
+        : null
+    const modeSignature = activeChild
+      ? `${activeChild.permission}:${activeRunning ?? ''}:${activeModeValue ?? ''}`
+      : ''
+    const modeTransitionVersion = activeChild?.options.modeTransitionVersion ?? 0
+    const pickVersion = activeChild ? acpPermissionPickVersion(activeChild) : 0
+    if (
+      sessionAllowEligible(activeChild) &&
+      allow &&
+      sessionScope !== null &&
+      sessionAllowState?.child === activeChild &&
+      sessionAllowState.modeSignature === modeSignature &&
+      sessionAllowState.modeTransitionVersion === modeTransitionVersion &&
+      sessionAllowState.pickVersion === pickVersion &&
+      sessionAllowState.keys.has(sessionScope.matchKey)
+    ) {
+      return { outcome: { outcome: 'selected', optionId: allow.optionId } }
+    }
+    let escalatedReviewer: {
+      decision: 'deny' | 'escalate'
+      reviewerAgent: string
+      reason: string
+    } | null = null
+    if (reviewExternal) {
+      const reviewed = await reviewExternal({
+        expectedChild: child,
+        request,
+        signal: context.signal,
+        isDialectRequest
+      })
+      if (reviewed?.kind === 'resolved') {
+        return reviewed.response
+      }
+      if (reviewed?.kind === 'escalated') {
+        escalatedReviewer = reviewed
       }
     }
+    const decorateReviewerNote = (presentation: Parameters<typeof withExternalPermissionReviewerNote>[0]) =>
+      escalatedReviewer
+        ? withExternalPermissionReviewerNote(
+            presentation,
+            escalatedReviewer.reviewerAgent,
+            escalatedReviewer.reason,
+            escalatedReviewer.decision
+          )
+        : presentation
+    if (sessionAllowEligible(activeChild) && allow && sessionScope !== null) {
+      return prompts
+        .handle('session/request_permission', request, context, {
+          expectsAutoReview,
+          decoratePresentation: (presentation) =>
+            withAcpSessionAllowOption(decorateReviewerNote(presentation), allow.optionId),
+          onCommitted: (response) => {
+            if (response.kind !== 'option' || response.optionId !== ACP_SESSION_ALLOW_OPTION_ID) {
+              return
+            }
+            const current = session()
+            if (
+              current !== activeChild ||
+              !childState.isAcpReadySession(current) ||
+              current.turns?.acceptsRequests !== true
+            ) {
+              return
+            }
+            const currentModeValue = current.options.configOptions.find(
+              (option) => option.id === current.options.modeConfigId()
+            )?.currentValue
+            if (isAcpPlanMode(current, currentModeValue)) {
+              return
+            }
+            const currentSignature = `${current.permission}:${acpRunningPermission(current) ?? ''}:${currentModeValue ?? ''}`
+            const currentModeTransition = current.options.modeTransitionVersion ?? 0
+            const currentVersion = acpPermissionPickVersion(current)
+            if (
+              currentSignature !== modeSignature ||
+              currentModeTransition !== modeTransitionVersion ||
+              currentVersion !== pickVersion
+            ) {
+              return
+            }
+            if (
+              sessionAllowState?.child !== current ||
+              sessionAllowState.modeSignature !== currentSignature ||
+              sessionAllowState.modeTransitionVersion !== currentModeTransition ||
+              sessionAllowState.pickVersion !== currentVersion
+            ) {
+              sessionAllowState = {
+                child: current,
+                modeSignature: currentSignature,
+                modeTransitionVersion: currentModeTransition,
+                pickVersion: currentVersion,
+                keys: new Set()
+              }
+            }
+            for (const key of sessionScope.grantKeys) {
+              sessionAllowState.keys.add(key)
+            }
+          }
+        })
+        .then((reply) => RequestPermissionResponseSchema.parse(reply))
+    }
     return prompts
-      .handle('session/request_permission', request, context, { expectsAutoReview })
+      .handle('session/request_permission', request, context, {
+        expectsAutoReview,
+        ...(escalatedReviewer ? { decoratePresentation: decorateReviewerNote } : {})
+      })
       .then((reply) => RequestPermissionResponseSchema.parse(reply))
   }
 }
