@@ -298,22 +298,19 @@ function PickersBody(
         }}
       />
       <BottomDrawer
-        visible={sheetVisible && !modelUpdate.coversPicker}
+        visible={sheetVisible}
         scrollResetKey={presentation?.page ?? null}
         fillAvailable={searchSheet}
         contentScrollable={!searchSheet}
         onClose={closePicker}
-        onLeave={modelUpdate.coversPicker ? undefined : onDrawerLeave}
         onAfterClose={() => {
           moreModels.reset()
           setSearchLayout({ page: null, search: false })
-          if (!modelUpdate.followsPicker()) {
-            onDrawerAfterClose?.()
-          }
+          onDrawerAfterClose?.()
         }}
       >
         {sheetVisible ? (
-          <View key={presentation?.page} style={[styles.sheet, searchSheet && styles.sheetFill]}>
+          <View style={[styles.sheet, searchSheet && styles.sheetFill]}>
             <View style={styles.header}>
               <SheetHeader
                 title={

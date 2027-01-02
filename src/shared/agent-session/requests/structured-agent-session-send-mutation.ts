@@ -1,3 +1,8 @@
+import { matchesNativeChatFileReference } from '../../native-chat/input/composer/agent-image-paste'
+import type {
+  ChatAttachmentSpan,
+  ChatAttachmentPart
+} from '../../native-chat/attachments/native-chat-text-attachment-references'
 import type {
   AgentJournalItemBody,
   AgentJournalMessageItem,
@@ -17,6 +22,8 @@ export type StructuredAgentSessionSendControl = {
   delivery?: 'queue-if-active'
   /** Written while a turn ran: if that turn fails first, it stays behind the cards already held. */
   writtenBehindTurn?: true
+  /** Steer with the running turn's captured choices, preserving future-message settings. */
+  steer?: true
   options?: Readonly<Record<string, string>>
   selection?: Readonly<Record<string, string>>
   /** Harness the client's options/selection were composed for; mismatch drops stale options after a switch. */
@@ -47,6 +54,7 @@ export function agentSessionSendControlFields(
   return {
     ...(send.delivery ? { delivery: send.delivery } : {}),
     ...(send.writtenBehindTurn ? { writtenBehindTurn: true as const } : {}),
+    ...(send.steer ? { steer: send.steer } : {}),
     ...(send.options ? { options: send.options } : {}),
     ...(send.selection !== undefined ? { selection: send.selection } : {}),
     ...(send.optionsAgent ? { optionsAgent: send.optionsAgent } : {}),
@@ -144,22 +152,57 @@ export function structuredAgentSessionStoredText(text: string): string {
   return text.trimEnd()
 }
 
+export function agentSessionDraftText(body: AgentJournalMessageItem): string {
+  const split = body.blocks.some((block) => block.type === 'text' && block.audioPath)
+  return body.blocks
+    .flatMap((block) => (block.type === 'text' ? [block.text] : []))
+    .join(split ? '' : '\n')
+}
+
 /** Text then images, retaining only picked skills still mentioned by $name. */
 export function structuredAgentSessionSendBody(
   text: string,
   attachments: readonly StructuredAgentSessionAttachment[],
-  skills: readonly AgentJournalSkillRef[] = []
+  skills: readonly AgentJournalSkillRef[] = [],
+  audioRefs: readonly ChatAttachmentSpan[] = []
 ): z.infer<typeof SendBody> {
   const picked = pickedSkillsInText(text, skills)
   if (picked.length > MAX_SKILL_REFS) {
     throw new SkillRefLimitError()
   }
+  const stored = structuredAgentSessionStoredText(text)
+  const parts: ChatAttachmentPart[] = []
+  let cursor = 0
+  const seen = new Set<string>()
+  for (const { start, end, path, token } of audioRefs) {
+    if (
+      start < cursor ||
+      stored.slice(start, end) !== token ||
+      !matchesNativeChatFileReference(token, path) ||
+      seen.has(path)
+    ) {
+      continue
+    }
+    if (start > cursor) {
+      parts.push({ text: stored.slice(cursor, start) })
+    }
+    parts.push({ text: token, path })
+    seen.add(path)
+    cursor = end
+  }
+  if (cursor < stored.length) {
+    parts.push({ text: stored.slice(cursor) })
+  }
   return {
     kind: 'message',
     role: 'user',
     blocks: [
-      ...(text.trim().length > 0
-        ? [{ type: 'text' as const, text: structuredAgentSessionStoredText(text) }]
+      ...(stored
+        ? parts.map((part) => ({
+            type: 'text' as const,
+            text: part.text,
+            ...(part.path ? { audioPath: part.path } : {})
+          }))
         : []),
       ...attachments.map((attachment) => ({ type: 'image-ref' as const, path: attachment.path }))
     ],

@@ -1,16 +1,20 @@
-import { translate } from '@/i18n/i18n'
 import type { SessionOptionSelectChoice } from '#shared/native-chat/input/native-chat-session-options'
 import {
   nativeChatSessionChoiceLabel,
-  sayNativeChatSessionOptionEnglish,
-  type NativeChatSessionOptionCopyId,
-  type NativeChatSessionOptionSay
+  sayNativeChatSessionOptionEnglish
+} from '#shared/native-chat/input/session-options/native-chat-session-option-labels'
+import { translate } from '@/i18n/i18n'
+import type { Translate } from '@/i18n/use-translate'
+import type {
+  NativeChatSessionOptionCopyId,
+  NativeChatSessionOptionSay
 } from '#shared/native-chat/input/session-options/native-chat-session-option-labels'
 
 // Literal English defaults: the localization gate only reads string literals at the call site.
 
 const PIECES: Record<NativeChatSessionOptionCopyId, (values?: { value0: string }) => string> = {
   model: () => translate('components.native-chat.composer.model', 'Model'),
+  defaultModel: () => translate('components.native-chat.composer.defaultModel', 'Default'),
   effort: () => translate('components.native-chat.composer.effort', 'Effort'),
   fastMode: () => translate('components.native-chat.composer.fastMode', 'Fast mode'),
   speed: () => translate('components.native-chat.composer.speed', 'Speed'),
@@ -49,6 +53,11 @@ const PIECES: Record<NativeChatSessionOptionCopyId, (values?: { value0: string }
       'components.native-chat.composer.availableAfterSessionStarts',
       'Available after the session starts.'
     ),
+  futureOptionsRequireUpdate: () =>
+    translate(
+      'components.native-chat.composer.futureOptionsRequireUpdate',
+      'Update Orca on this host to change future-turn choices while the agent works.'
+    ),
   modelsLoading: () =>
     translate('components.native-chat.composer.modelsLoading', 'Loading models…'),
   signInForModels: () =>
@@ -68,6 +77,16 @@ export const sayStartPageSessionOption: NativeChatSessionOptionSay = (id, values
   id === 'ultracode'
     ? `${PIECES.xhighShort()} ${PIECES.ultracode()}`
     : sayNativeChatSessionOptionTranslated(id, values)
+
+// Keep visible value text inside the accessible name for voice control (WCAG 2.5.3).
+export function pillAccessibleName(title: string, value: string, t: Translate = translate): string {
+  return value === title
+    ? title
+    : t('components.native-chat.composer.pillAccessibleName', '{{value0}} {{value1}}', {
+        value0: title,
+        value1: value
+      })
+}
 
 export function translatedSessionChoiceLabel(
   choice: SessionOptionSelectChoice,
