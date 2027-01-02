@@ -21,6 +21,7 @@ type SidebarSectionFold = {
 
 type SidebarSectionHeaderProps = {
   title: string
+  titleControl?: React.ReactNode
   /** Names the section for tests and tours, e.g. `projects`. */
   sectionId: string
   customizeSection?: SidebarSection
@@ -41,6 +42,7 @@ type SidebarSectionHeaderProps = {
 /** A top-level sidebar section's header row: its title on the left, its controls on the right. */
 export function SidebarSectionHeader({
   title,
+  titleControl,
   sectionId,
   customizeSection,
   actions,
@@ -123,17 +125,19 @@ export function SidebarSectionHeader({
             </TooltipContent>
           </Tooltip>
         ) : null}
-        <span
-          className={cn(
-            'min-w-0 truncate select-none pl-2 text-xs font-semibold text-muted-foreground/80',
-            !projectHeader && 'pr-0.5',
-            fold && 'pointer-events-none'
-          )}
-          data-sidebar-section-title={sectionId}
-          title={projectHeader && !fold ? title : undefined}
-        >
-          {title}
-        </span>
+        {titleControl ?? (
+          <span
+            className={cn(
+              'min-w-0 truncate select-none pl-2 text-xs font-semibold text-muted-foreground/80',
+              !projectHeader && 'pr-0.5',
+              fold && 'pointer-events-none'
+            )}
+            data-sidebar-section-title={sectionId}
+            title={projectHeader && !fold ? title : undefined}
+          >
+            {title}
+          </span>
+        )}
         {showChevron ? (
           <SidebarSectionFoldChevron collapsed={fold.collapsed} compact={projectHeader} />
         ) : null}

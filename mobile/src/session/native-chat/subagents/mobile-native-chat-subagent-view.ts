@@ -1,23 +1,23 @@
 // One subagent's own view, built from the rows the phone already holds for its parent chat.
 
-import type { AgentJournalRenderItem } from '../../../../../src/shared/agent-session/journal/agent-session-journal-types'
-import { agentJournalItemSubagentId } from '../../../../../src/shared/agent-session/journal/agent-session-journal-producer'
-import type { StructuredAgentSubagentRoster } from '../../../../../src/shared/agent-session/view/structured-agent-session-subagent-roster'
-import type { AgentType } from '../../../../../src/shared/agent-status/contracts/agent-status-types'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { agentJournalItemSubagentId } from '#shared/agent-session/journal/agent-session-journal-producer'
+import type { StructuredAgentSubagentRoster } from '#shared/agent-session/view/structured-agent-session-subagent-roster'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import {
   isSubagentBlock,
   isSubagentGroupBlock,
   type NativeChatMessage,
   type NativeChatSubagentEntry
-} from '../../../../../src/shared/native-chat/native-chat-types'
-import type { NativeChatSubagentRow } from '../../../../../src/shared/native-chat/transcript/native-chat-transcript-projection'
-import { nativeChatSubagentHandoff } from '../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-handoff'
+} from '#shared/native-chat/native-chat-types'
+import type { NativeChatSubagentRow } from '#shared/native-chat/transcript/native-chat-transcript-projection'
+import { nativeChatSubagentHandoff } from '#shared/native-chat/transcript/subagents/native-chat-subagent-handoff'
 import {
   nativeChatSubagentEnding,
   nativeChatSubagentEndingMessage,
   type NativeChatSubagentAside
-} from '../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-ending'
-import { subagentEntryOf } from '../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-items'
+} from '#shared/native-chat/transcript/subagents/native-chat-subagent-ending'
+import { subagentEntryOf } from '#shared/native-chat/transcript/subagents/native-chat-subagent-items'
 import { foldMobileNativeChatMessages } from '../transcript/projection/mobile-native-chat-render-data'
 import type { Translate } from '../../../i18n/mobile-i18n'
 

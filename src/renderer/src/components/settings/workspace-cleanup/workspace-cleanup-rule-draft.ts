@@ -1,4 +1,4 @@
-import type { WorkspaceCleanupRules } from '../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
+import type { WorkspaceCleanupRules } from '#shared/workspace-cleanup/workspace-cleanup-policy'
 
 function edited<T>(before: T, draft: T, latest: T): T {
   return draft === before ? latest : draft

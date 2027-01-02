@@ -1,17 +1,17 @@
-import type { ArtifactWriteRequest } from '../../../../src/shared/artifacts/artifacts'
-import { fileArtifactSourceKey } from '../../../../src/shared/artifacts/file-artifact-source-key'
+import type { ArtifactWriteRequest } from '#shared/artifacts/artifacts'
+import { fileArtifactSourceKey } from '#shared/artifacts/file-artifact-source-key'
 import {
   canonicalExecutionHostId,
   normalizeExecutionHostId,
   parseExecutionHostId,
   type ExecutionHostId
-} from '../../../../src/shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   getRuntimePathBasename,
   isPathInsideOrEqual,
   isRuntimePathAbsolute,
   resolveRuntimePath
-} from '../../../../src/shared/file-access/cross-platform-path'
+} from '#shared/file-access/cross-platform-path'
 import type { UnvalidatedRpcRequestPort } from '../../transport/rpc/unvalidated-rpc-request-port'
 import { sessionWorktreeRecordRead } from '../../worktree/catalog/session-worktree-record-operations'
 

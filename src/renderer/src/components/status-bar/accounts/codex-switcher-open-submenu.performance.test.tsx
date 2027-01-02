@@ -81,6 +81,7 @@ function makeOwnerUsage(accountCount: number): OwnerUsageRateLimits {
     owner: OWNER,
     rateLimits,
     accounts: snapshot,
+    accountsUnverifiable: false,
     remoteOwner: { environmentId: 'remote-1', label: 'Remote host' },
     refreshRemote: null
   }

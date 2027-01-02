@@ -102,11 +102,13 @@ export function createCoordinatorMailObservationClock(
       await drain()
     },
     async edgesAnswered(
-      runtime: Pick<OrcaRuntimeService, 'onStructuredSessionStatusForMail'>,
+      runtime: {
+        parts: { mail: Pick<OrcaRuntimeService['parts']['mail'], 'structuredSessionMail'> }
+      },
       _wait: { timeout: number }
     ): Promise<void> {
-      runtime.onStructuredSessionStatusForMail({ sessionId, status: null })
-      runtime.onStructuredSessionStatusForMail({ sessionId, status: 'idle' })
+      runtime.parts.mail.structuredSessionMail.onStatus({ sessionId, status: null })
+      runtime.parts.mail.structuredSessionMail.onStatus({ sessionId, status: 'idle' })
       await drain()
     },
     async drainClosedDatabaseRepair(): Promise<void> {

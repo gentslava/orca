@@ -2,7 +2,7 @@ import type { Stats } from 'node:fs'
 import { lstat, mkdir } from 'node:fs/promises'
 import { dirname, join, parse } from 'node:path'
 import { threadId } from 'node:worker_threads'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import {
   durableWriteTempPath,
   removeStaleDurableWriteTempFiles,

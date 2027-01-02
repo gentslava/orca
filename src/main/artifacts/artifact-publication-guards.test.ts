@@ -19,7 +19,7 @@ import { artifactRequest } from './artifact-cloud-request'
 import {
   assertArtifactSharingAllowed,
   ARTIFACT_SHARING_DISABLED_CODE
-} from '../../shared/artifacts/artifact-sharing-gate'
+} from '#shared/artifacts/artifact-sharing-gate'
 
 vi.mock('../network/main-session-fetch', () => ({ mainSessionFetch: vi.fn() }))
 const auth = {

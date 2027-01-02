@@ -1,9 +1,9 @@
 import { resolveUnknownSessionLinkDelivery } from './session-link-resolution'
-import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
-import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
+import { AGENT_JOURNAL_THREAD_SCOPE } from '#shared/agent-session/journal/agent-session-journal-types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OrchestrationDb } from '../db/orchestration-db'
-import { SessionLinkParticipant } from '../../../../shared/session-link'
+import { SessionLinkParticipant } from '#shared/session-link'
 import { SessionLinkStore } from './session-link-store'
 import { inProcessSessionLinks } from './worker/session-link-worker.test-fixture'
 import type { SessionLinks } from './worker/session-link-worker-protocol'
@@ -118,7 +118,7 @@ describe('session link delivery through the real structured host', () => {
 
   it('wakes an idle chat with typed peer provenance, once, and does not touch an empty partner journal', async () => {
     const { host, dispatch } = hostTestState()
-    const read = vi.spyOn(host, 'currentWorkAtRest')
+    const read = vi.spyOn(host.reads, 'currentWorkAtRest')
     await redriveSessionLinks(db, SESSION)
     expect(read).not.toHaveBeenCalled()
     const event = message()
@@ -209,9 +209,9 @@ describe('session link delivery through the real structured host', () => {
       throw new Error('Missing report')
     }
     await providerTurn('running', event.operationId)
-    const cancel = host.cancel
+    const cancel = host.mutations.cancel.bind(host.mutations)
     const calls: string[] = []
-    vi.spyOn(host, 'cancel').mockImplementation(async (caller, params) => {
+    vi.spyOn(host.mutations, 'cancel').mockImplementation(async (caller, params) => {
       calls.push(params.envelope.clientOperationId)
       expect(
         store
@@ -364,8 +364,8 @@ describe('session link delivery through the real structured host', () => {
     const { host, dispatch } = hostTestState()
     const event = message()
     store.reserve('link-test', event.id)
-    const readAnswer = host.sendAnswer
-    const answer = vi.spyOn(host, 'sendAnswer').mockResolvedValue({ kind: 'waiting' })
+    const readAnswer = host.reads.sendAnswer.bind(host.reads)
+    const answer = vi.spyOn(host.reads, 'sendAnswer').mockResolvedValue({ kind: 'waiting' })
     await redriveSessionLinks(db, SESSION)
     expect(store.event(event.id)?.state).toBe('dispatching')
     expect(store.get('link-test').state).toBe('active')

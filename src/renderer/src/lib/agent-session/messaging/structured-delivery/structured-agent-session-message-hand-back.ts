@@ -171,7 +171,7 @@ export function returnMessageToComposer(
   let document = skills?.length || fileSpans.length > 0 ? promptTextContent(text) : undefined
   if (document && fileSpans.length > 0) {
     const audio = new Map<number, string>()
-    let offset = sentText.length - sent.length
+    let offset = text.length - sent.length
     const sessionId = structuredAgentSessionIdOfDraftScope(composerScopeKey)
     for (const block of blocks) {
       if (block.type !== 'text') {
@@ -180,22 +180,16 @@ export function returnMessageToComposer(
       if (sessionId && block.audioPath && offset >= 0) {
         const id = agentSessionAttachmentUploadIdOfPath(block.audioPath)
         if (id && !expiredUploadIds?.has(id)) {
-          audio.set(
-            promptMarkersToImageReferences(sentText.slice(0, offset), imageIds).length,
-            sessionId
-          )
+          audio.set(offset, sessionId)
         }
       }
       offset += block.text.length
     }
     const picked = new Map<number, string>()
     for (const span of pickedAudio ?? []) {
-      const start = span.start + sentText.length - sent.length
-      if (start >= 0 && sentText.startsWith(span.token, start)) {
-        picked.set(
-          promptMarkersToImageReferences(sentText.slice(0, start), imageIds).length,
-          span.path
-        )
+      const start = span.start + text.length - sent.length
+      if (start >= 0 && text.startsWith(span.token, start)) {
+        picked.set(start, span.path)
       }
     }
     for (const span of fileSpans) {

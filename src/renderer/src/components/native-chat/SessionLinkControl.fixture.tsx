@@ -1,10 +1,7 @@
 import { useAppStore } from '@/store'
 import { loadRendererUiLanguage, i18n } from '@/i18n/i18n'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import {
-  SESSION_LINK_POLICY_CAPABILITY,
-  SESSION_LINK_CAPABILITY
-} from '../../../../shared/session-link'
+import { SESSION_LINK_POLICY_CAPABILITY, SESSION_LINK_CAPABILITY } from '#shared/session-link'
 import { setLocalRuntimeCapabilitiesForTests } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
 import { SessionLinkOwnerQuestion } from './SessionLinkOwnerQuestion'
 import { SessionLinkControl } from './SessionLinkControl'

@@ -93,3 +93,13 @@ export function evaluateDownloadingProgress(
   }
   return advanced ? 'arm-timer' : 'keep'
 }
+
+export function downloadableUpdateVersion(
+  current: UpdateStatus,
+  available: { version: string | null; isInstallable: () => boolean }
+): string | null {
+  if (current.state === 'available') {
+    return current.version
+  }
+  return current.state === 'error' && available.isInstallable() ? available.version : null
+}

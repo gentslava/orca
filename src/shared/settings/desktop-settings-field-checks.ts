@@ -384,5 +384,9 @@ export const DESK_CHECKS = {
   ),
   commitMessageAi: aiCheck(V.salvageCommitMessageAiFields, COMMIT_AI, 'customPrompt'),
   sourceControlAi: aiCheck(V.salvageSourceControlAiFields, SOURCE_AI, 'instructionsByOperation'),
-  voice: obj({ ...V.VOICE_FIELD_CHECKS, dictationTerms: opt(arr(obj(V.DICTATION_TERM_SPEC))) })
+  voice: obj({ ...V.VOICE_FIELD_CHECKS, dictationTerms: opt(arr(obj(V.DICTATION_TERM_SPEC))) }),
+  workspaceCleanupSchedule: spec(
+    'mode:hourly|daily|startup dailyTime:s onlyWhenIdle:b idleMinutes:n'
+  ),
+  workspaceCleanupLastFinishedAt: (v) => isFiniteNumber(v) && v >= 0
 } as const satisfies Partial<Record<keyof GlobalSettings, Check>>

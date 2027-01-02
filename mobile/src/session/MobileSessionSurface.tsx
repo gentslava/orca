@@ -190,7 +190,7 @@ export function MobileSessionSurface({
                 sidebar={sidebar}
                 motion={motion}
                 connectionIssue={connectionIssue}
-                paused={pausedBot !== null},
+                paused={pausedBot !== null}
                 handoff={handoff}
               />
             </TerminalRailScheme>

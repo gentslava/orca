@@ -1,14 +1,16 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import { useTranslation } from 'react-i18next'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { i18n, loadRendererUiLanguage } from '@/i18n/i18n'
 import { planOf, sharedEntry } from '../bundled-skill-plan-fixtures.test-support'
 import { AgentSkillSetupPanel } from './AgentSkillSetupPanel'
 import { useAppStore } from '@/store'
-import { ConfirmationDialogProvider } from '@/components/confirmation-dialog'
+import { ConfirmationDialogProvider } from '@/components/dismiss/confirmation/confirmation-dialog'
 import { CliSetupTipDialog } from '../../feature-tips/CliSetupTipDialog'
 import SkillsPage from '../SkillsPage'
-import { FEATURE_TIPS } from '../../../../../shared/feature-education/feature-tips'
-import type { SkillDiscoveryResult } from '../../../../../shared/skills/discovery/skills'
+import { FEATURE_TIPS } from '#shared/feature-education/feature-tips'
+import type { SkillDiscoveryResult } from '#shared/skills/discovery/skills'
 
 function InstalledSkill(): React.JSX.Element {
   useTranslation()
@@ -74,14 +76,13 @@ async function setupTipSkills() {
   window.api.skills.bundledPlan = async () =>
     planOf(installedNames.map((name) => sharedEntry(name, 'keep', { agents: ['codex', 'claude'] })))
   window.api.skills.discover = async () => inventory
-  window.api.skills.deleteSupported = async () => true
   window.api.skills.listOwnedShares = async () => ({ status: 'ok', value: [] })
 }
 
 function SkillManagerNavigation(): React.JSX.Element {
-  const activeView = useAppStore((state) => state.activeView)
-  const activeModal = useAppStore((state) => state.activeModal)
-  const closeModal = useAppStore((state) => state.closeModal)
+  const activeView = useAppStoreKey('activeView')
+  const activeModal = useAppStoreKey('activeModal')
+  const closeModal = appStoreActions.closeModal
   const tip = FEATURE_TIPS.find((entry) => entry.id === 'orca-cli')
   if (!tip) {
     throw new Error('Missing CLI feature tip')

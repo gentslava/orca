@@ -1,6 +1,6 @@
 import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import type { AppState } from '@/store/types'
-import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import {
   structuredAgentSessionOwnerForTab,
   structuredAgentSessionTargetForTab

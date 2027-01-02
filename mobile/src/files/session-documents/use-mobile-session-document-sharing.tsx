@@ -1,4 +1,4 @@
-import { normalizeExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
+import { normalizeExecutionHostId } from '#shared/execution-host/execution-host'
 import { Share } from 'lucide-react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { MobileSessionGroups } from '../../session/mobile-session-groups'

@@ -8,8 +8,7 @@ import { hostNativeChatDefaults } from '#shared/native-chat/settings/native-chat
 import {
   mergeWorkspaceCleanupRulesInput,
   workspaceCleanupRulesEqual,
-  WORKSPACE_CLEANUP_RULES_CHANGED,
-  type WorkspaceCleanupRules
+  WORKSPACE_CLEANUP_RULES_CHANGED
 } from '#shared/workspace-cleanup/workspace-cleanup-policy'
 import { legacyLaunchTextUpdates } from '#shared/agent-launch/choices/agent-launch-permission-updates'
 import { getDefaultNotificationSettings } from '#shared/notifications/notification-settings-defaults'

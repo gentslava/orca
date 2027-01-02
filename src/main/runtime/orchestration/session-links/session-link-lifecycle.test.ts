@@ -6,18 +6,20 @@ import { pauseSessionLinkForSession } from './session-link-lifecycle'
 import { inProcessSessionLinks } from './worker/session-link-worker.test-fixture'
 class RuntimeWithRestore extends OrcaRuntimeService {
   restoreMail() {
-    this.scheduleRestoredMessageRepoints()
+    this.parts.mail.scheduleRestoredMessageRepoints()
   }
 }
 afterEach(() => vi.restoreAllMocks())
 it('keeps existing mail recovery and forgetting available if the link database cannot open', () => {
   const runtime = new RuntimeWithRestore()
   vi.spyOn(console, 'warn').mockImplementation(() => {})
-  vi.spyOn(runtime, 'getExistingOrchestrationDb').mockImplementation(() => {
+  vi.spyOn(runtime.parts.orchestration, 'getExistingOrchestrationDb').mockImplementation(() => {
     throw new Error('DB unavailable')
   })
-  expect(() => runtime.notifyStructuredSessionJournalActivity('codex_work')).not.toThrow()
-  expect(() => runtime.forgetStructuredSessionMail('codex_work')).not.toThrow()
+  expect(() =>
+    runtime.parts.mail.notifyStructuredSessionJournalActivity('codex_work')
+  ).not.toThrow()
+  expect(() => runtime.parts.mail.forgetStructuredSessionMail('codex_work')).not.toThrow()
   expect(() => runtime.restoreMail()).not.toThrow()
 })
 it('keeps session forgetting best effort when the link store cannot be read', async () => {

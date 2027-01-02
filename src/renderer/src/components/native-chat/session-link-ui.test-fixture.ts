@@ -1,8 +1,4 @@
-import {
-  SessionLink,
-  SessionLinkEvent,
-  SessionLinkParticipant
-} from '../../../../shared/session-link'
+import { SessionLink, SessionLinkEvent, SessionLinkParticipant } from '#shared/session-link'
 
 export const source = SessionLinkParticipant.parse({
   sessionId: 'codex-checkout',

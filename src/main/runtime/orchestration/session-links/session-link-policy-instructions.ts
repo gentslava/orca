@@ -1,4 +1,4 @@
-import type { SessionLink } from '../../../../shared/session-link'
+import type { SessionLink } from '#shared/session-link'
 
 export function sessionLinkPolicyInstructions(link: SessionLink): string {
   const limit = link.policy

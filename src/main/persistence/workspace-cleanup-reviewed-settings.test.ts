@@ -2,15 +2,15 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { SettingsUpdate } from '../../shared/rpc-contract/client-ui/client-settings-params'
+import { SettingsUpdate } from '#shared/rpc-contract/client-ui/client-settings-params'
 import {
   getDefaultWorkspaceCleanupRules,
   WORKSPACE_CLEANUP_RULES_CHANGED
-} from '../../shared/workspace-cleanup/workspace-cleanup-policy'
+} from '#shared/workspace-cleanup/workspace-cleanup-policy'
 import { buildRuntimeClientSettingsPatch } from '../runtime/client/settings/runtime-client-settings-shape'
 import { closeTestStores, createStore, testState, writeDataFile } from './persistence-test-harness'
 import { pinWorkspaceCleanupReviewedWorktrees } from '../workspaces/cleanup/workspace-cleanup-reviewed-pins'
-import { hostWorktreeTarget } from '../../shared/worktree/host-qualified-identity'
+import { hostWorktreeTarget } from '#shared/worktree/host-qualified-identity'
 
 vi.mock('electron', () => ({
   app: { getPath: () => testState.dir },

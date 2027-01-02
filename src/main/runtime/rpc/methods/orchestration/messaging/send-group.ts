@@ -1,4 +1,5 @@
 import type { OrchestrationSendResult } from '#shared/orchestration/mailbox/orchestration-send-result'
+import type { SendReceipt } from './send-recipient-warning'
 import type {
   MessagePriority,
   MessageType

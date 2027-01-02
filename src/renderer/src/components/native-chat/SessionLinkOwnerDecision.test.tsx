@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { SessionLink, SessionLinkEvent } from '../../../../shared/session-link'
+import { SessionLink, SessionLinkEvent } from '#shared/session-link'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { SessionLinkOwnerDecision } from './SessionLinkOwnerDecision'
 const link = SessionLink.parse({

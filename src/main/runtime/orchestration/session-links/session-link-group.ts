@@ -4,10 +4,10 @@ import type {
   LinkSendParams,
   SessionLink,
   SessionLinkParticipant
-} from '../../../../shared/session-link'
-import { sessionLinkPeers } from '../../../../shared/session-link'
+} from '#shared/session-link'
+import { sessionLinkPeers } from '#shared/session-link'
 import { sessionLinkEventId } from './session-link-owner-control'
-import { appendSessionLinkIntroductions } from './session-link-message'
+import { appendSessionLinkIntroductions } from './session-link-introductions'
 import type { SessionLinkStore } from './session-link-store'
 import type { OrchestrationCliCommand } from '../workers/launch/orchestration-cli-command'
 import type { SessionLinks } from './worker/session-link-worker-protocol'

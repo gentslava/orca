@@ -135,7 +135,7 @@ function Sidebar({
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
 
-  useWorkspaceRevealBodyRedirect(sidebarOpen && (showingAgents || sidebarBody === 'conversations'))
+  useWorkspaceRevealBodyRedirect(sidebarOpen && (showingAgents || body === 'conversations'))
   const threadListOnly = !setScoped && showsThreadListOnly(settings)
   const sections = useSidebarSectionLayout({
     settings,
@@ -216,14 +216,14 @@ function Sidebar({
           scrollTopRef={agentsScrollTopRef}
         />
       )}
-      {sidebarBody === 'conversations' && (
+      {body === 'conversations' && (
         <SidebarConversationsList
           botsShown={sections.bots.shown || sections.threads.shown}
           collapsed={projectsCollapsed}
           onOpen={closeWorkspaceBoard}
         />
       )}
-      {!showingAgents && sidebarBody !== 'conversations' && (
+      {!showingAgents && body !== 'conversations' && (
         <>
           {projectsCollapsed ? null : (
             <>

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { fireEvent, render, screen, within, cleanup } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { SessionLinkParticipant } from '../../../../shared/session-link'
+import { SessionLinkParticipant } from '#shared/session-link'
 import { SessionLinkCreate } from './SessionLinkCreate'
 
 vi.mock('@/i18n/i18n', () => ({ translate: (_: string, fallback: string) => fallback }))

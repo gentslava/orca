@@ -15,19 +15,15 @@ import type { MobileNewTabAgentOption } from '../../agent-launch/mobile-new-tab-
 import { useMobileSendCompletionGeneration } from '../../use-mobile-send-completion-generation'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import type { MobileSessionTab } from '../../tabs/mobile-session-tabs'
-import type { MobileSessionController } from '../../use-mobile-session-controller'
+import type { MobileSessionGroups } from '../../mobile-session-groups'
 import { callAgentSession } from '../agent-session/mobile-structured-agent-session-rpc'
-import { AGENT_SESSION_CONTINUATION_CONTEXT_RUNTIME_CAPABILITY } from '../../../../../src/shared/agent-session/capabilities/agent-session-runtime-capabilities'
-import type {
-  AgentSessionContinuationContext,
-  AgentSessionHistoryResult
-} from '../../../../../src/shared/agent-session/agent-session-wire'
+import { AGENT_SESSION_CONTINUATION_CONTEXT_RUNTIME_CAPABILITY } from '#shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import {
   buildAgentSessionContinuationPrompt,
   type AgentSessionContinuationContextMode
-} from '../../../../../src/shared/agent-session/conversation-context/agent-session-continuation'
-import { isTuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-agent-config'
-import { buildAgentSessionHandoffContext } from '../../../../../src/shared/native-chat/transcript/agent-session-handoff-context'
+} from '#shared/agent-session/conversation-context/agent-session-continuation'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import { buildAgentSessionHandoffContext } from '#shared/native-chat/transcript/agent-session-handoff-context'
 
 type ChatHandoff = {
   title: string
@@ -37,23 +33,21 @@ type ChatHandoff = {
   client: RpcClient
 }
 
-export function useMobileChatHandoff(scope: MobileSessionController) {
+export function useMobileChatHandoff(
+  scope: Pick<
+    MobileSessionGroups,
+    'route' | 'connection' | 'workspace' | 'selection' | 'feedback' | 'nativeChat'
+  >
+) {
   const t = useMobileTranslation()
   const hostUpdate = useHostUpdateToast().message
   const openLaunchedAgent = useOpenLaunchedAgent()
-  const {
-    activeSessionTab,
-    client,
-    connState,
-    hostCapabilities,
-    hostId,
-    nativeChatController,
-    isFloatingWorkspaceRoute,
-    showNativeChat,
-    showToast,
-    worktreeId,
-    worktreePath
-  } = scope
+  const { hostId, worktreeId, isFloatingWorkspaceRoute } = scope.route
+  const { client, connState, hostCapabilities } = scope.connection
+  const { worktreePath } = scope.workspace
+  const { activeSessionTab } = scope.selection
+  const { showToast } = scope.feedback
+  const { nativeChatController, showNativeChat } = scope.nativeChat
   const { nativeChatAgent, continuationEpoch, nativeChatSession, nativeChatVisualSource } =
     nativeChatController
   const [target, setTarget] = useState<ChatHandoff | null>(null)
@@ -86,7 +80,7 @@ export function useMobileChatHandoff(scope: MobileSessionController) {
     showToast(
       t(
         'agentHistory.handoff.noContext',
-        'No session context is available to continue in a new session.'
+        'No thread context is available to continue in a new thread.'
       ),
       4000
     )
@@ -130,7 +124,7 @@ export function useMobileChatHandoff(scope: MobileSessionController) {
               isOpenChat && continuationEpoch
                 ? continuationEpoch
                 : (
-                    await callAgentSession<AgentSessionHistoryResult>(
+                    await callAgentSession(
                       launchClient,
                       'agentSession.history',
                       { sessionId, direction: 'tail', limit: 1 },
@@ -141,7 +135,7 @@ export function useMobileChatHandoff(scope: MobileSessionController) {
             if (started !== generation()) {
               return null
             }
-            return callAgentSession<AgentSessionContinuationContext>(
+            return callAgentSession(
               launchClient,
               'agentSession.continuationContext',
               { sessionId, workspaceId: worktreeId, expectedCursor: { epoch, sequence: 0 } },

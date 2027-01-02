@@ -7,7 +7,7 @@ import {
   SESSION_LINK_GROUP_CAPABILITY,
   SESSION_LINK_POLICY_CAPABILITY,
   SessionLinkParticipant
-} from '../../../../shared/session-link'
+} from '#shared/session-link'
 import { SessionLinkControl } from './SessionLinkControl'
 import { source, partner, link, report } from './session-link-ui.test-fixture'
 

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
-import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
-import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { structuredAgentSessionPayloadFingerprint } from '../../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
+import { readAgentJournalTurn } from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
+import { structuredAgentSessionPayloadFingerprint } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { mintAgentSessionOperationId } from '../mailbox/structured-pointer/structured-pointer-operation-id'
 import type { SessionLinks } from './worker/session-link-worker-protocol'
@@ -59,8 +59,12 @@ export async function stopSessionLinkTurns(
       const inputIds = events
         .filter((event) => event.recipient === sessionId && event.operationId)
         .map((event) => event.operationId)
-      const snapshot = await host.automationRun(sessionId, inputIds[0] ?? operationId, inputIds)
-      const work = await host.currentWorkAtRest(sessionId)
+      const snapshot = await host.reads.automationRun(
+        sessionId,
+        inputIds[0] ?? operationId,
+        inputIds
+      )
+      const work = await host.reads.currentWorkAtRest(sessionId)
       const turn = work?.activeTurn()
       const userItemId = readAgentJournalTurn(turn?.item.body)?.userItemId
       const completedInputs = new Set(
@@ -133,7 +137,7 @@ export async function stopSessionLinkTurns(
         detail: 'stop-pending'
       }
       await links.write(intent)
-      const result = await host.cancel(
+      const result = await host.mutations.cancel(
         { callerKey: `trusted-local:session-link:${id}` },
         {
           envelope: {

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, expect, it, vi } from 'vitest'
 import { SessionLinkAddParticipants } from './SessionLinkAddParticipants'
 import { source, partner } from './session-link-ui.test-fixture'
-import { SessionLinkParticipant } from '../../../../shared/session-link'
+import { SessionLinkParticipant } from '#shared/session-link'
 import { TranslationScopeContext, type Translate } from '@/i18n/use-translate'
 
 vi.mock('@/i18n/i18n', () => ({ translate: (_: string, fallback: string) => fallback }))

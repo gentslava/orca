@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { runProcess } from '@orca/process-host'
-import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment, hasAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { getBundledLauncherPath } from '../cli/packaged-assets/bundled-cli-launcher-path'
 
 export type WindowsHostMemory = {

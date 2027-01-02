@@ -4,28 +4,36 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, vi } from 'vitest'
 
-import type { PRInfo } from '../../../shared/github/pull-requests/pull-request-types'
-import type { Repo } from '../../../shared/repository/repo-types'
-import { getDefaultPersistedState } from '../../../shared/orca-profiles/constants'
-import type { RuntimeWorktreePsSummary } from '../../../shared/worktree/catalog/runtime-worktree-contracts'
-import { composeWorktreeHostIdentity } from '../../../shared/worktree/host-qualified-identity'
-import { canonicalWorktreeIdentity } from '../../../shared/worktree/identity'
-import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
+import type { PRInfo } from '#shared/github/pull-requests/pull-request-types'
+import type { Repo } from '#shared/repository/repo-types'
+import { getDefaultPersistedState } from '#shared/orca-profiles/constants'
+import type { RuntimeWorktreePsSummary } from '#shared/worktree/catalog/runtime-worktree-contracts'
+import { composeWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
+import { canonicalWorktreeIdentity } from '#shared/worktree/identity'
+import type { WorktreeMeta } from '#shared/worktree/meta-types'
 
-import { WORKSPACE_CLEANUP_RULE_GRACE_MS } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
+import { WORKSPACE_CLEANUP_RULE_GRACE_MS } from '#shared/workspace-cleanup/workspace-cleanup-evaluation'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 
-import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { mergeWorktreeMetaForWrite } from '../../persistence/loading-store/worktree-metadata/worktree-meta-write-normalization'
 import { LocalPtyProvider } from '../../providers/local-pty/local-pty-provider'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 import { OrcaRuntimeService } from '../../runtime/orca-runtime'
-import type { WorkspaceCleanupRules } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
+import type { WorkspaceCleanupRules } from '#shared/workspace-cleanup/workspace-cleanup-policy'
 import { WorkspaceCleanupRunner } from './workspace-cleanup-runner'
 import {
   closeWorktreeRemovalRecords,
   setWorktreeRemovalRecordsDirectory
 } from '../removal/worktree-removal-table'
+import { lastKnownWslMappedDrives } from '../../wsl/filesystem/wsl-mapped-drive-last-known-read'
+
+// Unanswered, a temp folder's drive other than C: may lead into a stopped WSL distro, and cleanup keeps it.
+lastKnownWslMappedDrives.set(tmpdir().charAt(0).toUpperCase(), {
+  share: null,
+  at: 0,
+  lookup: 'read'
+})
 
 export const DAY_MS = 24 * 60 * 60 * 1000
 

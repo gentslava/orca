@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { prepareMcpCommandLaunch } from './mcp-command-launch'
-import { heavyCommandChildLimits } from '../../shared/host-workloads/heavy-command-child-limits'
-import { defaultHeavyCommandPolicy } from '../../shared/host-workloads/heavy-command-policy'
+import { heavyCommandChildLimits } from '#shared/host-workloads/heavy-command-child-limits'
+import { defaultHeavyCommandPolicy } from '#shared/host-workloads/heavy-command-policy'
 
 describe('prepareMcpCommandLaunch ORCA_USER_DATA_PATH boundary', () => {
   it('preserves ORCA_USER_DATA_PATH only for opted-in structured-session launches', () => {

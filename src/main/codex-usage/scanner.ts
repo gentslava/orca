@@ -80,6 +80,8 @@ export async function scanCodexUsageFiles(
         worktrees,
         savedFiles,
         onFilesScanned,
+        reuseProjections,
+        accountAttributionAvailable,
         async (files) => {
           savedFiles = files
           await onCheckpoint?.(files)
@@ -98,6 +100,8 @@ async function scanListedCodexUsageFiles(
   worktrees: CodexUsageWorktreeRef[],
   previousProcessedFiles: CodexUsagePersistedFile[],
   onFilesScanned: ((count: number) => void) | undefined,
+  reuseProjections: boolean,
+  accountAttributionAvailable: boolean,
   onCheckpoint: UsageScanCheckpoint<CodexUsagePersistedFile>
 ): Promise<CodexUsageScanResult> {
   const files = await listCodexSessionFiles()

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { SessionLinkDeliveryResolution } from '../../../../shared/session-link'
+import type { SessionLinkDeliveryResolution } from '#shared/session-link'
 import type { SessionLinkStore } from './session-link-store'
 
 export function resolveUnknownSessionLinkDelivery(

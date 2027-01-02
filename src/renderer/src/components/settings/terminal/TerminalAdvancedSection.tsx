@@ -1,5 +1,5 @@
 import { TerminalLimitSetting } from './session-management/TerminalLimitSetting'
-import { HeavyCommandPanel } from '../../host-workloads/HeavyCommandPanel'
+import { HeavyCommandPanel } from '../host-workloads/HeavyCommandPanel'
 import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import { useState } from 'react'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'

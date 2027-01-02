@@ -1,6 +1,16 @@
 import { BotChatTabShareMenu } from '@/components/bots/chat-tree/BotChatShareMenu'
 import { PaneExpandMenuItem, type PaneExpansion } from '@/components/pane-header/PaneExpandAndClose'
-import { CopyX, Link2, Pencil, Pin, PinOff, RefreshCw, SquareTerminal, Timer, X } from 'lucide-react'
+import {
+  CopyX,
+  Link2,
+  Pencil,
+  Pin,
+  PinOff,
+  RefreshCw,
+  SquareTerminal,
+  Timer,
+  X
+} from 'lucide-react'
 import {
   ContextMenuItem,
   ContextMenuSeparator,

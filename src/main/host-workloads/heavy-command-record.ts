@@ -1,7 +1,7 @@
 import {
   isHeavyCommandKind,
   type HeavyCommandJob
-} from '../../shared/host-workloads/heavy-command-types'
+} from '#shared/host-workloads/heavy-command-types'
 import type SyncDatabase from '../sqlite/sync-database'
 import type { SqliteRow } from '../sqlite/sqlite-statement'
 

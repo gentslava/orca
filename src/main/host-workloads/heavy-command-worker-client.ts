@@ -6,7 +6,7 @@ import {
   currentWorkerEntryLayout,
   resolveWorkerThreadEntryPath
 } from '../worker-threads/worker-thread-entry-path'
-import type { HeavyCommandPolicy } from '../../shared/host-workloads/heavy-command-types'
+import type { HeavyCommandPolicy } from '#shared/host-workloads/heavy-command-types'
 import type { HeavyCommandLease } from './heavy-command-queue'
 import { windowsHostMemoryLauncher } from './heavy-command-windows-memory'
 import type {

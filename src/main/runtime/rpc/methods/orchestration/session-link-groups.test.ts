@@ -7,8 +7,8 @@ import { inProcessSessionLinks } from '../../../orchestration/session-links/work
 import { sessionLinkCandidates } from '../../../orchestration/session-links/session-link-participants'
 import { sessionLinkTestParticipants as pair } from '../../../orchestration/session-links/session-link-test-fixture'
 import { SESSION_LINK_METHODS } from './session-link-methods'
-import { SessionLinkParticipant } from '../../../../../shared/session-link'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { SessionLinkParticipant } from '#shared/session-link'
+import { testOrcaSessionId } from '#shared/agent-session/identity/orca-session-address-test-fixture'
 
 vi.mock('../../../orchestration/session-links/session-link-delivery', () => ({
   redriveSessionLinks: vi.fn(async () => {}),
@@ -65,7 +65,7 @@ const send = (operationId: string, fields: Record<string, unknown> = {}) => ({
 beforeEach(() => {
   db = new OrchestrationDb(':memory:')
   runtime = new OrcaRuntimeService()
-  runtime.setOrchestrationDb(db)
+  runtime.parts.crew.setOrchestrationDb(db)
   inProcessSessionLinks(db)
   store = new SessionLinkStore(db)
   owner = { runtime, caller: { kind: 'paired-device', deviceId: 'windows' }, clientKind: 'runtime' }

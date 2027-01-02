@@ -1,15 +1,15 @@
-import type { GitWorktreeInfo } from '../../../shared/worktree/types'
+import type { GitWorktreeInfo } from '#shared/worktree/types'
 import {
   evaluateWorkspaceCleanup,
   type WorkspaceCleanupEvaluation
-} from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
+} from '#shared/workspace-cleanup/workspace-cleanup-evaluation'
 import type { WorkspaceCleanupWorkspace } from './workspace-cleanup-run-evidence'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import { withWorkspaceCleanupTimeout } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-primitives'
-import { CheckoutIdentityRefusal } from '../../../shared/worktree/removal/removal'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { withWorkspaceCleanupTimeout } from './scan/workspace-cleanup-scan-primitives'
+import { CheckoutIdentityRefusal } from '#shared/worktree/removal/removal'
+import { errorMessage } from '#shared/errors/error-message'
 import { retainCleanupDetachedHead } from '../../git/refs/maintenance/retained-cleanup-detached-head'
-import { workspaceCleanupCheckoutRef } from '../../../shared/workspace-cleanup/workspace-cleanup-candidate-fields'
+import { workspaceCleanupCheckoutRef } from '#shared/workspace-cleanup/workspace-cleanup-candidate-fields'
 import { readWorkspaceCleanupLocalFileActivity } from './workspace-cleanup-local-file-activity'
 import { readWorktreeAtRiskLocalFiles } from '../../git/worktrees/removal/worktree-at-risk-local-files'
 

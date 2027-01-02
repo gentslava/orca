@@ -1,28 +1,29 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { appStoreActions } from '@/store/actions'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
-import { getLocalExecutionHostLabel } from '../../../../../../shared/execution-host/execution-host'
-import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { getLocalExecutionHostLabel } from '#shared/execution-host/execution-host'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import {
   getCommitMessageAgentCapability,
   getCommitMessageAgentSpec,
   isNamingOnlyTextAgent
-} from '../../../../../../shared/source-control/ai/generation/commit-message-agent-spec'
-import { resolveExternalPermissionReviewerSelection } from '../../../../../../shared/settings/external-permission-reviewer-model-selection'
-import { LOCAL_COMMIT_MESSAGE_HOST_KEY } from '../../../../../../shared/source-control/ai/generation/commit-message-host-key'
+} from '#shared/source-control/ai/generation/commit-message-agent-spec'
+import { resolveExternalPermissionReviewerSelection } from '#shared/settings/external-permission-reviewer-model-selection'
+import { LOCAL_COMMIT_MESSAGE_HOST_KEY } from '#shared/source-control/ai/generation/commit-message-host-key'
 import {
+  getDiscoveredModels,
   getFreshAccountModelListing,
   getTextGenerationModels
-} from '../../../../../../shared/source-control/ai/settings/source-control-ai-model-selection'
-import { normalizeSourceControlAiSettings } from '../../../../../../shared/source-control/ai/settings/source-control-ai-settings'
-import type { SourceControlAiSettingsPatch } from '../../../../../../shared/source-control/ai/settings/source-control-ai-settings-types'
+} from '#shared/source-control/ai/settings/source-control-ai-model-selection'
+import { normalizeSourceControlAiSettings } from '#shared/source-control/ai/settings/source-control-ai-settings'
+import type { SourceControlAiSettingsPatch } from '#shared/source-control/ai/settings/source-control-ai-settings-types'
 import {
   DEFAULT_EXTERNAL_PERMISSION_REVIEWER_SETTINGS,
   type ExternalPermissionReviewerSettings
-} from '../../../../../../shared/settings/external-permission-reviewer-settings'
-import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
+} from '#shared/settings/external-permission-reviewer-settings'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
 import { usePickedSettingsHostName } from '../../host-scope/setting-scope-label'
 import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
@@ -159,20 +160,39 @@ function ExternalPermissionReviewerSettingContent({
     () => normalizeSourceControlAiSettings(settings.sourceControlAi, settings.commitMessageAi),
     [settings.sourceControlAi, settings.commitMessageAi]
   )
-  const { models, effectiveModel, autoModelLabel } = useMemo(() => {
+  const { models, effectiveModel, autoModelLabel, hasFreshListing } = useMemo(() => {
     if (!isTuiAgent(selectedAgentId)) {
-      return { models: [], effectiveModel: undefined, autoModelLabel: undefined }
+      return {
+        models: [],
+        effectiveModel: undefined,
+        autoModelLabel: undefined,
+        hasFreshListing: true
+      }
     }
     const capability = getCommitMessageAgentCapability(selectedAgentId)
     if (!capability) {
-      return { models: [], effectiveModel: undefined, autoModelLabel: undefined }
+      return {
+        models: [],
+        effectiveModel: undefined,
+        autoModelLabel: undefined,
+        hasFreshListing: true
+      }
     }
-    const listing = getFreshAccountModelListing(
+    const freshListing = getFreshAccountModelListing(
       sourceControlAi,
       settings.commitMessageAi,
       LOCAL_COMMIT_MESSAGE_HOST_KEY,
       selectedAgentId
     )
+    const discovered = freshListing
+      ? null
+      : getDiscoveredModels(
+          sourceControlAi,
+          settings.commitMessageAi,
+          LOCAL_COMMIT_MESSAGE_HOST_KEY,
+          selectedAgentId
+        )
+    const listing = freshListing ?? (discovered && discovered.length > 0 ? discovered : null)
     const available =
       listing ??
       getTextGenerationModels(
@@ -200,8 +220,27 @@ function ExternalPermissionReviewerSettingContent({
       autoResolved.model !== 'default'
         ? (autoResolved.modelMeta?.label ?? autoResolved.model)
         : undefined
-    return { models: selectable, effectiveModel: active, autoModelLabel: resolvedAutoLabel }
+    return {
+      models: selectable,
+      effectiveModel: active,
+      autoModelLabel: resolvedAutoLabel,
+      hasFreshListing: freshListing !== null
+    }
   }, [current.model, selectedAgentId, settings.commitMessageAi, sourceControlAi])
+  const refreshedForRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (
+      !isLocalHost ||
+      !current.enabled ||
+      !isTuiAgent(selectedAgentId) ||
+      hasFreshListing ||
+      refreshedForRef.current === selectedAgentId
+    ) {
+      return
+    }
+    refreshedForRef.current = selectedAgentId
+    discovery.discover(selectedAgentId)
+  }, [current.enabled, discovery, hasFreshListing, isLocalHost, selectedAgentId])
 
   return (
     <SettingsGroup

@@ -30,7 +30,7 @@ import {
   toDetectedWorktree
 } from '../../../../shared/worktree/visibility/ownership'
 import { isLegacyRepoForExternalWorktreeVisibility } from '../../../../shared/worktree/visibility/external-worktree-visibility'
-import { isForgottenWorktreePath } from '../../../../shared/worktree/visibility/external-worktree-inbox'
+import { isForgottenWorktreePath } from '#shared/worktree/visibility/external-worktree-inbox'
 import { projectWorktreeLineageWithHostPeers } from '../../../workspaces/catalog/worktree-lineage-host-peers'
 import {
   createWorktreeVisibilitySourceMatcher,

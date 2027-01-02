@@ -10,8 +10,8 @@ import {
   type HoldQuitMode,
   type HoldQuitNotice
 } from '#shared/mac-hold-quit'
-import { keybindingMatchesInput } from '../../shared/keybindings/matching'
-import type { KeybindingOverrides } from '../../shared/keybindings/types'
+import { keybindingMatchesInput } from '#shared/keybindings/matching'
+import type { KeybindingOverrides } from '#shared/keybindings/types'
 import { readDevToolsShortcutInput } from '../browser/guest-lifecycle/devtools/browser-guest-devtools-close-shortcut'
 import { onNativePopupQuitSurfaceChanged } from '../browser/guest-lifecycle/popups/presentation/native-browser-popup-windows'
 import {

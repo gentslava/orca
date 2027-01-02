@@ -1,4 +1,4 @@
-import { CheckoutIdentityRefusal } from '../../../shared/worktree/removal/removal'
+import { CheckoutIdentityRefusal } from '#shared/worktree/removal/removal'
 import type { WorktreeRemovalRecord } from './worktree-removal-records'
 
 export function assertCleanupDiscardResumeAllowed(

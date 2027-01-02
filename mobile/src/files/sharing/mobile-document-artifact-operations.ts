@@ -1,11 +1,11 @@
 import { cloudOperation } from '../../transport/rpc/rpc-cloud-operation-schema'
 import * as z from 'zod'
-import { DocumentWriteRequest } from '../../../../src/shared/rpc-contract/artifacts/artifacts-params'
+import { DocumentWriteRequest } from '#shared/rpc-contract/artifacts/artifacts-params'
 import {
   ARTIFACT_CLI_REQUEST_TIMEOUT_MS,
   type ArtifactWriteRequest,
   type ArtifactDocumentPublicationState
-} from '../../../../src/shared/artifacts/artifacts'
+} from '#shared/artifacts/artifacts'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'
 import type { UnvalidatedRpcRequestPort } from '../../transport/rpc/unvalidated-rpc-request-port'

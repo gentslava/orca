@@ -34,8 +34,8 @@ it('offers registered agents through mail reach, excluding unavailable or closed
     .mockReturnValue({ ...registered, definition: { ...registered.definition, agent: 'gemini' } })
   vi.mocked(getStructuredAgentSessionHost).mockReturnValue(host)
   const runtime = new OrcaRuntimeService()
-  vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
-  vi.spyOn(runtime, 'getWorktreePs').mockResolvedValue({
+  vi.spyOn(runtime.parts.chatHost, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
+  vi.spyOn(runtime.parts.overview, 'getWorktreePs').mockResolvedValue({
     worktrees: [],
     totalCount: 0,
     truncated: false

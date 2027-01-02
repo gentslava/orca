@@ -4,7 +4,7 @@ import { getKnownLocalDaemonPid } from '../../memory/local-daemon-pid'
 import {
   hasAgentProcessRegistrations,
   listAgentProcessRoots
-} from '../../memory/agent-process-registry'
+} from '../../agent-processes/agent-process-registry'
 import { claimProcessTree, claimPtyProcessTrees } from '../../memory/pty-process-trees'
 import { hasRegisteredPtyWithPid, listRegisteredPtys } from '../../memory/pty-registry'
 import { getSystemMemoryDetails, SYSTEM_MEMORY_KEY_PREFIX } from './system-memory-details'

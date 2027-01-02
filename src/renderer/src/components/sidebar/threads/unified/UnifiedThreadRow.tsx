@@ -32,6 +32,7 @@ import { ThreadRowTime } from './ThreadRowTime'
 import { UnifiedThreadMenu } from './UnifiedThreadMenu'
 import {
   currentThread,
+  getUnifiedThreadRecords,
   inWorkspaceOf,
   subscribeThreadRow,
   useUnifiedThreads,
@@ -146,8 +147,7 @@ export function UnifiedThreadRow({
       {mark ? <ThreadMarkState mark={mark} /> : null}
     </ThreadMarkSwap>
   )
-  const isPinned =
-    pinned || isSidebarThreadPinned(thread, pinnedKeys, useUnifiedThreads.getState().records)
+  const isPinned = pinned || isSidebarThreadPinned(thread, pinnedKeys, getUnifiedThreadRecords())
   const waitingWorkers = !archived && !snoozed ? (thread.waitingWorkers ?? []) : []
   const waitingPill =
     waitingWorkers.length > 0 ? (
@@ -157,7 +157,7 @@ export function UnifiedThreadRow({
           event.stopPropagation()
           actions.open(waitingWorkers[0])
         }}
-        className="pointer-events-auto relative z-10 inline-flex h-4.5 max-w-full items-center gap-1 rounded-full bg-amber-500/15 px-1.5 text-[11px] leading-none font-medium text-amber-700 hover:bg-amber-500/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-worktree-sidebar-ring dark:text-amber-300"
+        className="pointer-events-auto relative z-10 inline-flex h-4.5 max-w-full items-center gap-1 rounded-full bg-status-warning-background px-1.5 text-[11px] leading-none font-medium text-status-warning-text hover:bg-status-warning/20 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-worktree-sidebar-ring"
       >
         <span className="truncate">
           {waitingWorkers.length === 1
@@ -165,7 +165,8 @@ export function UnifiedThreadRow({
                 name: waitingWorkers[0].paneTitle || waitingWorkers[0].tab.title
               })
             : t('threads.workersWaiting', '{{count}} workers waiting', {
-                count: waitingWorkers.length
+                count: waitingWorkers.length,
+                defaultValue_one: '{{count}} worker waiting'
               })}
         </span>
       </button>
@@ -209,9 +210,7 @@ export function UnifiedThreadRow({
                     snoozed={snoozed}
                     snoozable={snoozable}
                     pinned={isPinned}
-                    onTogglePin={() =>
-                      toggleSidebarThreadPin(thread, useUnifiedThreads.getState().records)
-                    }
+                    onTogglePin={() => toggleSidebarThreadPin(thread, getUnifiedThreadRecords())}
                     running={busy}
                     woke={mark === 'woke'}
                     actions={actions}

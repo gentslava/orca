@@ -34,7 +34,7 @@ export function useWorkspaceCleanupRulesPreview(
         owner,
         'workspaceCleanup.preview',
         {
-          rules: serializeWorkspaceCleanupRulesForHost(rules, supportsBotWorkspaces, false)
+          rules: serializeWorkspaceCleanupRulesForHost(rules, supportsBotWorkspaces)
         },
         { timeoutMs: EVALUATE_TIMEOUT_MS }
       ),
@@ -55,11 +55,36 @@ export type WorkspaceCleanupHostReport =
   | { state: 'ready'; report: WorkspaceCleanupReport; readAt: number }
 
 /** What the selected host's runner did and would do now; refreshed when it finishes a run. */
+async function startWorkspaceCleanupRun(
+  owner: RuntimeClientTarget
+): Promise<{ id: string; running: true } | null> {
+  try {
+    return await callRuntimeRpc(
+      owner,
+      'workspaceCleanup.start',
+      { trigger: 'run-now' },
+      { timeoutMs: REPORT_TIMEOUT_MS }
+    )
+  } catch (error) {
+    if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_259)) {
+      throw error
+    }
+    await callRuntimeRpc(
+      owner,
+      'workspaceCleanup.runNow',
+      { trigger: 'run-now' },
+      { timeoutMs: EVALUATE_TIMEOUT_MS }
+    )
+    return null
+  }
+}
+
 export function useWorkspaceCleanupHostActivity(
   owner: RuntimeClientTarget,
   rules: WorkspaceCleanupRules | null,
   supportsBotWorkspaces = true,
-  supportsHiddenExternalWorktrees = false
+  supportsHiddenExternalWorktrees = false,
+  supportsDiscardLocalChanges = false
 ): {
   hostReport: WorkspaceCleanupHostReport
   /** What the host's current rules match now; null until read or while no rule is on. */
@@ -67,6 +92,7 @@ export function useWorkspaceCleanupHostActivity(
   matchesCheck?: WorkspaceCleanupMatchesCheck
   cleaningUp: boolean
   cleanUpNow: () => Promise<void>
+  refreshReport: () => void
   previewRules: (rules: WorkspaceCleanupRules) => Promise<WorkspaceCleanupPreview>
   /** Makes a preview of rules that were just saved the page's matches, instead of scanning them again. */
   adoptPreview: (rules: WorkspaceCleanupRules, preview: WorkspaceCleanupPreview) => void
@@ -88,9 +114,10 @@ export function useWorkspaceCleanupHostActivity(
     revision: number
     preview: WorkspaceCleanupPreview | 'loading' | 'error'
   } | null>(null)
+  const [accepted, setAccepted] = useState<{ ownerKey: string; id: string } | null>(null)
   const [cleaningUp, setCleaningUp] = useState(false)
   const [revision, setRevision] = useState(0)
-  const [reportAttempt, setReportAttempt] = useState(0)
+  const [reportRevision, setReportRevision] = useState(0)
 
   useEffect(
     () =>
@@ -114,6 +141,12 @@ export function useWorkspaceCleanupHostActivity(
     }).then(
       (report) => {
         if (current) {
+          setAccepted((prev) =>
+            prev?.ownerKey === ownerKey &&
+            (!report.running || report.runs.some((run) => run.id === prev.id))
+              ? null
+              : prev
+          )
           setReportState({ ownerKey, hostReport: { state: 'ready', report, readAt: Date.now() } })
         }
       },
@@ -124,7 +157,7 @@ export function useWorkspaceCleanupHostActivity(
             retry: () => {
               if (current) {
                 setReportState(null)
-                setReportAttempt((value) => value + 1)
+                setReportRevision((value) => value + 1)
               }
             },
             hostReport: isMethodMissing(error, HOSTS_BEFORE.v1_4_259)
@@ -138,7 +171,7 @@ export function useWorkspaceCleanupHostActivity(
       current = false
     }
     // A rule change reschedules the next run, so the report is read again with the rules.
-  }, [environmentId, ownerKey, rulesKey, revision, reportAttempt])
+  }, [environmentId, ownerKey, rulesKey, revision, reportRevision])
 
   const scopedPreview =
     anyRuleOn && previewState?.ownerKey === ownerKey && previewState.rulesKey === rulesKey
@@ -180,14 +213,28 @@ export function useWorkspaceCleanupHostActivity(
   const cleanUpNow = useCallback(async () => {
     setCleaningUp(true)
     try {
-      await callRuntimeRpc(
-        owner,
-        'workspaceCleanup.runNow',
-        { trigger: 'run-now' },
-        {
-          timeoutMs: EVALUATE_TIMEOUT_MS
-        }
-      )
+      const started = await startWorkspaceCleanupRun(owner)
+      if (started) {
+        setAccepted({ ownerKey, id: started.id })
+        setReportRevision((value) => value + 1)
+        setReportState((previous) => {
+          if (previous?.ownerKey !== ownerKey || previous.hostReport.state !== 'ready') {
+            return previous
+          }
+          const { report } = previous.hostReport
+          if (report.runs.some((run) => run.id === started.id)) {
+            return previous
+          }
+          return {
+            ownerKey,
+            hostReport: {
+              state: 'ready',
+              readAt: Date.now(),
+              report: { ...report, running: true, currentRunId: started.id }
+            }
+          }
+        })
+      }
     } catch (error) {
       toast.error(t('components.settings.workspaceCleanup.runFailed', "Couldn't run cleanup."), {
         description: errorMessage(error)
@@ -195,23 +242,24 @@ export function useWorkspaceCleanupHostActivity(
     }
     // The host's finished-run event refreshes the report and the matches.
     setCleaningUp(false)
-  }, [owner, t])
+  }, [owner, ownerKey, t])
 
   const previewRules = useCallback(
     (nextRules: WorkspaceCleanupRules): Promise<WorkspaceCleanupPreview> =>
-      callRuntimeRpc<WorkspaceCleanupPreview>(
+      callRuntimeRpc(
         owner,
         'workspaceCleanup.preview',
         {
           rules: serializeWorkspaceCleanupRulesForHost(
             nextRules,
             supportsBotWorkspaces,
-            supportsHiddenExternalWorktrees
+            supportsHiddenExternalWorktrees,
+            supportsDiscardLocalChanges
           )
         },
         { timeoutMs: EVALUATE_TIMEOUT_MS }
       ),
-    [owner, supportsBotWorkspaces, supportsHiddenExternalWorktrees]
+    [owner, supportsBotWorkspaces, supportsHiddenExternalWorktrees, supportsDiscardLocalChanges]
   )
 
   return {
@@ -229,8 +277,9 @@ export function useWorkspaceCleanupHostActivity(
             }
           }
         : undefined,
-    cleaningUp,
+    cleaningUp: cleaningUp || accepted?.ownerKey === ownerKey,
     cleanUpNow,
+    refreshReport: () => setReportRevision((value) => value + 1),
     previewRules,
     adoptPreview: (savedRules, preview) =>
       setPreviewState({ ownerKey, rulesKey: JSON.stringify(savedRules), revision, preview })

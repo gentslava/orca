@@ -190,9 +190,10 @@ export async function activateBackendRuntime(
   const stats = startOrcadStats(runtimeUserDataPath, agentHookServer, registerCleanup, profileStore)
   let activeRuntime: Parameters<NonNullable<BackendCoreHost['exposeRuntime']>>[0] | null = null
   // Start the new-profile check before hook server or startup installs can read or write hooks.
-  const birthProof = isDesktop ? ensureAgentHookBirthProof(profileStore) : null
-  if (birthProof) {
-    void birthProof.then(() => applyHookSettings(agentHookServer, profileStore.getSettings()))
+  if (isDesktop) {
+    void ensureAgentHookBirthProof(profileStore)?.then(() =>
+      applyHookSettings(agentHookServer, profileStore.getSettings())
+    )
   }
   const publishStatus = host.installDesktopAgentStatusPublisher?.(agentHookServer, registerCleanup)
   let desktopHome: CodexRuntimeHomeService | null = null
@@ -352,7 +353,7 @@ export async function activateBackendRuntime(
   // Restore prior desktop-pushed account selection before automations or CLI launches.
   const { restoreOrcadHostAccountLaunchEnv } =
     await import('../orcad/account-launch/orcad-host-account-launch-env-store')
-  restoreOrcadHostAccountLaunchEnv(runtime.parts.host.accounts, runtimeUserDataPath)
+  await restoreOrcadHostAccountLaunchEnv(runtime.parts.host.accounts, runtimeUserDataPath)
   featureReadiness.open('accounts')
   sessionSearch = await startOrcadHostSearchAndModels(profileStore, runtimeUserDataPath)
   featureReadiness.open('sessionSearch')
@@ -482,13 +483,7 @@ export async function activateBackendRuntime(
   }
   worktreeRemovalLifetime.resume(() => runtime.parts.workspaces.finishInterruptedWorktreeRemovals())
   sweepOrcadWorktreeTrash(profileStore, worktreeRemovalLifetime.signal)
-  const { automations } = startOrcadSchedulers(
-    runtime,
-    profileStore,
-    usage,
-    registerCleanup,
-    host
-  )
+  const { automations } = startOrcadSchedulers(runtime, profileStore, usage, registerCleanup, host)
   connector.connect()
   relay.start(rpc, host.relayNetwork?.(), host.publishRelayStatus)
   startOrcadDesktopPushService(runtime, rpc, host.desktopPairing?.executionHostPushCoverage)

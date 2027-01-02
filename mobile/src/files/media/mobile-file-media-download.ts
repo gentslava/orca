@@ -72,7 +72,9 @@ export type MobileMediaDownloadTarget =
   | Pick<MobileWorktreeFileMedia, 'worktreeId' | 'relativePath'>
   | { source: 'terminalArtifact'; artifact: MobileTerminalArtifactPreviewSource }
 
-export type MobileHostFileAddress = MobileMediaDownloadTarget | Pick<MobileTerminalArtifactPreviewSource, 'worktreeId' | 'absolutePath' | 'grantId'>
+export type MobileHostFileAddress =
+  | Pick<MobileWorktreeFileMedia, 'worktreeId' | 'relativePath'>
+  | Pick<MobileTerminalArtifactPreviewSource, 'worktreeId' | 'absolutePath' | 'grantId'>
 
 export type MobileMediaSink = {
   append(bytes: Uint8Array): void | Promise<void>
@@ -175,19 +177,22 @@ export async function statMobileMediaTarget(
 
 export async function downloadMobileFileMedia(
   client: MobileFilePreviewRpcSender,
-  media: MobileHostFileAddress,
+  media: MobileMediaDownloadTarget | MobileHostFileAddress,
   sink: MobileMediaSink | (() => MobileMediaSink),
   signal: AbortSignal,
   onProgress: (bytes: number, total: number) => void,
   download: MobileMediaDownloadOptions = {}
 ): Promise<string> {
   const options = { failWhenDisconnected: true, timeoutMs: 30_000, signal }
+  const statTarget: MobileMediaDownloadTarget =
+    'grantId' in media
+      ? { source: 'terminalArtifact', artifact: { source: 'terminalArtifact', ...media } }
+      : media
   let activeArtifact: MobileTerminalArtifactPreviewSource | null =
-    'grantId' in media ? { source: 'terminalArtifact', ...media } :
-    'source' in media && media.source === 'terminalArtifact' ? media.artifact : null
+    'artifact' in statTarget ? statTarget.artifact : null
   const worktreeParams =
-    activeArtifact === null && 'relativePath' in media
-      ? { worktree: `id:${media.worktreeId}`, relativePath: media.relativePath }
+    'relativePath' in statTarget
+      ? { worktree: `id:${statTarget.worktreeId}`, relativePath: statTarget.relativePath }
       : null
   const requestChunk = (offset: number, length: number) =>
     activeArtifact
@@ -213,7 +218,7 @@ export async function downloadMobileFileMedia(
     checkDownloadActive(signal)
     const opened = await statMobileMediaTarget(
       client,
-      media,
+      statTarget,
       options,
       download.refreshTerminalArtifactSource
     )

@@ -1,8 +1,5 @@
 import { useId } from 'react'
-import {
-  SESSION_LINK_DEFAULT_TURN_LIMIT,
-  type SessionLinkPolicy
-} from '../../../../shared/session-link'
+import { SESSION_LINK_DEFAULT_TURN_LIMIT, type SessionLinkPolicy } from '#shared/session-link'
 import { useTranslate } from '@/i18n/use-translate'
 import { SecuritySurface } from '@/components/ui/security-surface'
 import { Input } from '@/components/ui/input'

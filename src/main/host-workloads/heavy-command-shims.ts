@@ -5,9 +5,9 @@ import { delimiter, isAbsolute, join } from 'node:path'
 import {
   resolveCliCommandAsync,
   withCliCommandLookupPass
-} from '../../shared/shell/command-resolution/node-cli-command-async-resolution'
-import { quotePosixShell } from '../../shared/shell/launch/shell-argument-quoting'
-import { isSafeOwnedDirectory } from '../../shared/secure-storage/owned-private-directory'
+} from '#shared/shell/command-resolution/node-cli-command-async-resolution'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
+import { isSafeOwnedDirectory } from '#shared/secure-storage/owned-private-directory'
 import { heavyCommandPaths, ensureHeavyCommandDirectory } from './heavy-command-paths'
 import { prepareHeavyCommandHost } from './heavy-command-host'
 import { isSqliteAvailable } from '../sqlite/sync-database'

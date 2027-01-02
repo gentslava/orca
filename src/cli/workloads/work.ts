@@ -1,5 +1,5 @@
 import type { CommandHandler } from '../dispatch/dispatch'
-import type { HeavyCommandQueueStatus } from '../../shared/host-workloads/heavy-command-types'
+import type { HeavyCommandQueueStatus } from '#shared/host-workloads/heavy-command-types'
 import { printResult } from '../output/command-result-output'
 import { runHeavyCommandCli } from './heavy-command-runner'
 
