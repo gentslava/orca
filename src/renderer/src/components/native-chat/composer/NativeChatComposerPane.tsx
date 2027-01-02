@@ -172,7 +172,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       attachmentScopeKey: draftScopeKey,
       allowWithoutTarget: Boolean(structuredTransport),
       acceptsImages,
-      imageReferences: Boolean(structuredTransport),
+      imageReferences: false,
       caret,
       disabled,
       isComposing: imeEnterGesture.isComposing,
