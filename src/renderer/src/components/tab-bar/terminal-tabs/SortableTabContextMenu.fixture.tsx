@@ -9,12 +9,13 @@ const noop = (): void => {}
 
 function makeMenuFixture(
   color: string | null,
-  options?: { nativeChat?: boolean; regenerating?: boolean }
+  options?: { nativeChat?: boolean; regenerating?: boolean; workTogether?: boolean }
 ) {
   const isNativeChat = options?.nativeChat === true
   const regenerating = options?.regenerating === true
+  const workTogether = options?.workTogether === true
   return defineFixture({
-    width: 320,
+    width: workTogether ? 480 : 320,
     setup: isNativeChat
       ? () => {
           setLocalRuntimeCapabilitiesForTests([
@@ -45,6 +46,7 @@ function makeMenuFixture(
           }
         }
       : undefined,
+
     render: () => (
       <div className="relative h-[420px] overflow-hidden bg-background">
         <FixtureCodeBackdrop />
@@ -65,7 +67,13 @@ function makeMenuFixture(
             hasTabsToLeft={false}
             isPinned={false}
             canContinueInTerminal={!isNativeChat}
-            nativeChat={isNativeChat ? { sessionId: 'chat-1', agent: 'claude' } : undefined}
+            nativeChat={
+              workTogether
+                ? { sessionId: 'claude-review', agent: 'claude' }
+                : isNativeChat
+                  ? { sessionId: 'chat-1', agent: 'claude' }
+                  : undefined
+            }
             onClose={noop}
             onCloseOthers={noop}
             onCloseToRight={noop}
@@ -73,6 +81,7 @@ function makeMenuFixture(
             onRenameOpen={noop}
             onSetTabColor={noop}
             onTogglePin={noop}
+            onWorkTogether={workTogether ? noop : undefined}
           />
         </ContextMenu>
       </div>
@@ -94,3 +103,5 @@ export const nativeChatRegenerating = makeMenuFixture(null, {
   nativeChat: true,
   regenerating: true
 })
+
+export const chatWorkTogether = makeMenuFixture(null, { workTogether: true })
