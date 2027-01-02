@@ -505,10 +505,6 @@
     {
       "number": 103409,
       "reason": "Supplied by upstream merged PR 103409 for issue 103404: pin mobile sent messages by the message bubble rather than the outer newTurn paddingTop wrapper."
-    },
-    {
-      "number": 103512,
-      "reason": "Translate missing desktop Russian bots.move strings, bots.chats.needsYouCount plural forms, and 3 mobile bot-move strings for issue 103509."
     }
   ],
   "exclude": {
@@ -531,7 +527,8 @@
     "55503": "Closed by upstream: reads Codex private session files whose format is private and encrypted in practice; issue 55452 stays open for Codex to expose the assignment on subAgentActivity.",
     "64454": "Rewritten after snapshot. Keep reviewed measured-antigravity-usage with WSL coverage until the replacement is reconciled.",
     "68213": "Closed by upstream on issue 68210 as not planned: upstream keeps the current wording where 'Pair with X' counts as a handoff unless a result or supervision is requested.",
-    "73529": "Closed by upstream for security: literal newlines inside single quotes split commands under csh and tcsh on macOS. Issue 73516 remains open for a delivery path that avoids shell newlines."
+    "73529": "Closed by upstream for security: literal newlines inside single quotes split commands under csh and tcsh on macOS. Issue 73516 remains open for a delivery path that avoids shell newlines.",
+    "103512": "Closed by upstream after 103495 and 103520 translated desktop and mobile bot-move strings in all 10 languages after frozen snapshot 60855aacbbb; Russian translations remain in the fork localization overlay until the next upstream mirror."
   },
   "replacements": {
     "33360": 45985,
