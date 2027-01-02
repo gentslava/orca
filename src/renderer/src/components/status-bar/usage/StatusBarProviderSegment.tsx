@@ -39,7 +39,9 @@ import { formatUsageChipReading } from './usage-chip-title'
 import { UsageReadingTooltip } from './UsageReadingTooltip'
 import { ApiSpendChip } from './ApiSpendChip'
 import { formatBalanceOnlyLabel, formatCompactExtraUsage } from './format-compact-extra-usage'
-import { useTranslate, useIntlLocale } from '@/i18n/use-translate'
+import { formatLocalizedResetDuration } from './usage-reset-caption'
+import { translate } from '@/i18n/i18n'
+import { useTranslate, useIntlLocale, type Translate } from '@/i18n/use-translate'
 import {
   getStatusBarCountdownResetTimestamps,
   getStatusBarUsageSections
@@ -268,6 +270,7 @@ export function ProviderSegment({
       : getTightestUsageSection(p, t, 'all')
     : null
   const showLabels = mode === 'verbose' || !compact
+  const compactBar = barMode === 'compact'
   // Why: gate only the clock, never the label, so visibility can't change width and re-trigger itself.
   const now = useResetCountdownClock(
     !p
@@ -282,7 +285,11 @@ export function ProviderSegment({
   const sections = getStatusBarUsageSections(p, mode, t, activeNow, !measuring)
   const groupedBuckets = sections.map((section) => section.window).filter(isGroupedUsagePool)
 
-  const compactBar = barMode === 'compact'
+  const compactResetAt =
+    compactBar && mode === 'compact' && !compact && !template && usageFormat?.compactResetCountdown
+      ? sections[0]?.window.resetsAt
+      : undefined
+  const resetCountdown = formatLocalizedResetDuration(compactResetAt, now, intlLocale)
   const chipClass = compactBar
     ? 'inline-flex items-center gap-[5px]'
     : 'inline-flex items-center gap-1.5'
@@ -420,6 +427,9 @@ export function ProviderSegment({
               labelFirst={section.labelFirst}
               compact={compactBar}
             />
+            {resetCountdown ? (
+              <span className="tabular-nums text-muted-foreground">{resetCountdown}</span>
+            ) : null}
           </React.Fragment>
         ))
       )}
